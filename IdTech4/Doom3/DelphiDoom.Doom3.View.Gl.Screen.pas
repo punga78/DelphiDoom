@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 map viewer - the window                                  }
 {                                                                              }
-{  The window is the one of Framework\GameHost (derived from OpenXcom, GPL v3  }
+{  The window is the one of Framework\Sistema\GameHost (derived from OpenXcom, GPL v3 }
 {  or later). Licensed under the GNU General Public License, version 2 or      }
 {  later                                                                       }
 {                                                                              }

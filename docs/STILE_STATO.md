@@ -61,50 +61,50 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `(radice)` | 1 | 1 | 0 |
 | `Framework\Audio` | 54 | 0 | 206 |
 | `Framework\AudioMix` | 11 | 0 | 30 |
-| `Framework\Bytes` | 4 | 0 | 19 |
-| `Framework\Cinematic` | 30 | 0 | 113 |
-| `Framework\Clock` | 8 | 0 | 35 |
-| `Framework\CommandLine` | 14 | 0 | 65 |
-| `Framework\Compression` | 12 | 0 | 38 |
-| `Framework\Configuration` | 10 | 0 | 95 |
-| `Framework\Console` | 58 | 0 | 347 |
-| `Framework\Ddc` | 3 | 1 | 82 |
-| `Framework\Flic` | 2 | 0 | 12 |
-| `Framework\GameHost` | 25 | 0 | 87 |
-| `Framework\GameMath` | 19 | 0 | 350 |
-| `Framework\Geometry` | 17 | 0 | 238 |
-| `Framework\IdLib` | 26 | 0 | 521 |
-| `Framework\Imaging` | 26 | 0 | 83 |
-| `Framework\Input` | 11 | 0 | 71 |
-| `Framework\Jpeg` | 37 | 1 | 116 |
-| `Framework\Logging` | 5 | 0 | 16 |
+| `Framework\Base\Bytes` | 4 | 0 | 19 |
+| `Framework\Formati\Cinematic` | 30 | 0 | 113 |
+| `Framework\Base\Clock` | 8 | 0 | 35 |
+| `Framework\Base\CommandLine` | 14 | 0 | 65 |
+| `Framework\Formati\Compression` | 12 | 0 | 38 |
+| `Framework\Base\Configuration` | 10 | 0 | 95 |
+| `Framework\Base\Console` | 58 | 0 | 347 |
+| `Framework\Scripting\Ddc` | 3 | 1 | 82 |
+| `Framework\Formati\Flic` | 2 | 0 | 12 |
+| `Framework\Sistema\GameHost` | 25 | 0 | 87 |
+| `Framework\Matematica\GameMath` | 19 | 0 | 350 |
+| `Framework\Matematica\Geometry` | 17 | 0 | 238 |
+| `Framework\Matematica\IdLib` | 26 | 0 | 521 |
+| `Framework\Formati\Imaging` | 26 | 0 | 83 |
+| `Framework\Sistema\Input` | 11 | 0 | 71 |
+| `Framework\Formati\Jpeg` | 37 | 1 | 116 |
+| `Framework\Base\Logging` | 5 | 0 | 16 |
 | `Framework\Audio\Midi\M2m` | 10 | 0 | 21 |
-| `Framework\MathCore` | 89 | 0 | 1455 |
+| `Framework\Matematica\MathCore` | 89 | 0 | 1455 |
 | `Framework\Audio\Midi\Midi` | 9 | 0 | 25 |
 | `Framework\Audio\Formati\Mikmod` | 28 | 1 | 148 |
-| `Framework\Models` | 121 | 0 | 906 |
+| `Framework\Formati\Models` | 121 | 0 | 906 |
 | `Framework\Audio\Formati\Mp3` | 24 | 1 | 472 |
-| `Framework\NetTransport` | 5 | 0 | 12 |
+| `Framework\Sistema\NetTransport` | 5 | 0 | 12 |
 | `Framework\Audio\Formati\Ogg` | 7 | 0 | 35 |
-| `Framework\OpenGlBinding` | 12 | 0 | 247 |
+| `Framework\Sistema\OpenGlBinding` | 12 | 0 | 247 |
 | `Framework\Audio\Midi\Opl` | 13 | 0 | 99 |
-| `Framework\Palette` | 25 | 0 | 81 |
-| `Framework\Platform` | 21 | 0 | 91 |
-| `Framework\Png` | 26 | 1 | 80 |
-| `Framework\Scanner` | 48 | 0 | 346 |
-| `Framework\Screenshot` | 11 | 0 | 28 |
-| `Framework\Script` | 13 | 1 | 128 |
-| `Framework\ScriptHost` | 78 | 0 | 1368 |
-| `Framework\Serializer` | 14 | 0 | 73 |
+| `Framework\Formati\Palette` | 25 | 0 | 81 |
+| `Framework\Sistema\Platform` | 21 | 0 | 91 |
+| `Framework\Formati\Png` | 26 | 1 | 80 |
+| `Framework\Base\Scanner` | 48 | 0 | 346 |
+| `Framework\Sistema\Screenshot` | 11 | 0 | 28 |
+| `Framework\Scripting\Script` | 13 | 1 | 128 |
+| `Framework\Scripting\ScriptHost` | 78 | 0 | 1368 |
+| `Framework\Base\Serializer` | 14 | 0 | 73 |
 | `Framework\Audio\Formati\Sndfile` | 6 | 1 | 20 |
 | `Framework\Audio\Formati\Sound` | 49 | 0 | 158 |
-| `Framework\Texture` | 33 | 0 | 92 |
-| `Framework\Threading` | 10 | 0 | 36 |
-| `Framework\Video` | 29 | 0 | 140 |
-| `Framework\Wad` | 58 | 1 | 483 |
+| `Framework\Formati\Texture` | 33 | 0 | 92 |
+| `Framework\Base\Threading` | 10 | 0 | 36 |
+| `Framework\Sistema\Video` | 29 | 0 | 140 |
+| `Framework\Formati\Wad` | 58 | 1 | 483 |
 | `Framework\Audio\Midi\Xmi` | 20 | 1 | 58 |
-| `Framework\Yaml` | 25 | 0 | 583 |
-| `Framework\Zlib` | 8 | 1 | 37 |
+| `Framework\Base\Yaml` | 25 | 0 | 583 |
+| `Framework\Formati\Zlib` | 8 | 1 | 37 |
 | `Games\Greed` | 172 | 1 | 975 |
 | `Games\Keen` | 113 | 1 | 1059 |
 | `Games\OpenXcom` | 25 | 0 | 109 |
@@ -252,7 +252,7 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Hexen\a_action.pas` | 1579 | 222 | S08 x 104, S09 x 53, S13 x 49 |
 | `Tools\Verifica\167\HarnessVoxel.dpr` | 1126 | 215 | S09 x 194, S08 x 19, S14 x 2 |
 | `IdTech1\Base\r_hires.pas` | 1460 | 213 | S09 x 129, S08 x 62, S13 x 21 |
-| `Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas` | 612 | 207 | S08 x 206, S03 x 1 |
+| `Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas` | 612 | 207 | S08 x 206, S03 x 1 |
 | `IdTech1\Hexen\sv_save.pas` | 2922 | 196 | S09 x 129, S08 x 44, S14 x 18 |
 | `IdTech1\Base\p_slopes.pas` | 704 | 193 | S08 x 116, S09 x 60, S13 x 10 |
 | `IdTech1\Base\p_mobj.pas` | 1411 | 191 | S08 x 117, S09 x 62, S14 x 11 |
@@ -268,8 +268,8 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Heretic\info.pas` | 28100 | 7 |
 | `IdTech1\Doom\info.pas` | 25303 | 7 |
 | `IdTech1\Base\p_common.pas` | 12579 | 1859 |
-| `Framework\GameMath\DelphiDoom.MathCore.TableFixedSine.pas` | 10262 | 1 |
-| `Framework\GameMath\DelphiDoom.MathCore.TableTanToAngleEx.pas` | 8215 | 1 |
+| `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFixedSine.pas` | 10262 | 1 |
+| `Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngleEx.pas` | 8215 | 1 |
 | `IdTech1\Doom\m_menu.pas` | 7942 | 433 |
 | `IdTech1\Strife\m_menu.pas` | 7678 | 469 |
 | `IdTech1\Hexen\m_menu.pas` | 7560 | 440 |
@@ -299,8 +299,8 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 
 | Voce | Unit escluse |
 |---|---:|
-| `Framework\OpenGlBinding\dglOpenGL.pas` | 1 |
-| `Framework\PascalScript` | 8 |
+| `Framework\Sistema\OpenGlBinding\dglOpenGL.pas` | 1 |
+| `Framework\Scripting\PascalScript` | 8 |
 | `Strumenti\DD_IDE\SynEdit` | 32 |
 | `Tests\Data\Stile` | 91 |
 | `**\Win32` | 1 |
@@ -310,16 +310,16 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 
 Registro delle unit senza violazioni (escluse le informative): il codice toccato di queste unit resta a norma.
 
-- `Framework\Ddc\ddc.dpr`
-- `Framework\Jpeg\DDJpeg.dpr`
+- `Framework\Scripting\Ddc\ddc.dpr`
+- `Framework\Formati\Jpeg\DDJpeg.dpr`
 - `Framework\Audio\Formati\Mikmod\DDMikmod.dpr`
 - `Framework\Audio\Formati\Mp3\DDMp3.dpr`
-- `Framework\Png\DDPng.dpr`
-- `Framework\Script\DDScript.dpr`
+- `Framework\Formati\Png\DDPng.dpr`
+- `Framework\Scripting\Script\DDScript.dpr`
 - `Framework\Audio\Formati\Sndfile\DDSndfile.dpr`
-- `Framework\Wad\DDWad.dpr`
+- `Framework\Formati\Wad\DDWad.dpr`
 - `Framework\Audio\Midi\Xmi\DDXmi.dpr`
-- `Framework\Zlib\DDZlib.dpr`
+- `Framework\Formati\Zlib\DDZlib.dpr`
 - `Games\Greed\Greed32.dpr`
 - `Games\Keen\Keen32.dpr`
 - `Games\War\DelphiDoom.War.App.Session.pas`

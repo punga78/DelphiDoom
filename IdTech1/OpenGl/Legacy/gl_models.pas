@@ -317,7 +317,7 @@ end;
 //
 // SC_ParseModelDefinition
 //
-// JVAL: Parse a MODELDEF lump. The text is read by the parser of Framework\Models
+// JVAL: Parse a MODELDEF lump. The text is read by the parser of Framework\Formati\Models
 // (issue #177), the models, textures and states go to modeldef_sink.
 //
 //==============================================================================

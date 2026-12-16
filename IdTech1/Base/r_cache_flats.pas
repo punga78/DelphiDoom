@@ -66,7 +66,7 @@ type
     //==============================================================================
     //
     // R_ConfigureFlatCache
-    // The grower of the 64x64 flats of Framework\Imaging, given by the composition root
+    // The grower of the 64x64 flats of Framework\Formati\Imaging, given by the composition root
     //
     //==============================================================================
     class procedure R_ConfigureFlatCache(const AGrower: IImagingSpanGrower); static;
@@ -184,7 +184,7 @@ end;
 //==============================================================================
 //
 // R_GrowSpan
-// The 64x64 pixels of the cache go to the grower of Framework\Imaging and the
+// The 64x64 pixels of the cache go to the grower of Framework\Formati\Imaging and the
 // bigger flat comes back in the same cache item (it was r_grow.pas)
 //
 //==============================================================================

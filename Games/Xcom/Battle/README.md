@@ -3,7 +3,7 @@
 Modello e logica della battaglia tattica di OpenXcom (Battlescape), senza interfaccia: tegole, unita', oggetti, battaglia salvata, percorsi, luce e visibilita', esplosioni e generazione di una missione (mappa dallo script, UFO e velivoli, X-COM, alieni, civili); nelle fette successive proiettili, azioni, intelligenza artificiale.
 
 - **Derivato da OpenXcom** (GPL v3 o successiva). La licenza del derivato la decide l'utente (README di `Games\Xcom\Formats`).
-- Dipende da `Games\Xcom\Mod`, `Games\Xcom\Save` e `Framework\Yaml`.
+- Dipende da `Games\Xcom\Mod`, `Games\Xcom\Save` e `Framework\Base\Yaml`.
 - Parita': `Tools\Verifica\176\battle` (oggetti di una vera build di OpenXcom collegati a un harness), dati in `Tests\Data\XcomBattle`.
 - Test: `Tests\DelphiDoom.Tests.XcomBattle`.
 - Dettagli per chi lavora sul codice: [CLAUDE.md](CLAUDE.md).

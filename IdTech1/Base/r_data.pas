@@ -334,7 +334,7 @@ var
 //==============================================================================
 //
 // R_ConfigureNameHash
-// The hash table of the names of Framework\MathCore, given by the composition root
+// The hash table of the names of Framework\Matematica\MathCore, given by the composition root
 //
 //==============================================================================
 class procedure TRendererData.R_ConfigureNameHash(const ATable: IStringHashTable);
@@ -429,7 +429,7 @@ end;
 //==============================================================================
 //
 // R_ConfigureColormaps
-// The color matcher and the colormap preparer of Framework\Palette, given by the
+// The color matcher and the colormap preparer of Framework\Formati\Palette, given by the
 // composition root
 //
 //==============================================================================
@@ -444,7 +444,7 @@ end;
 //==============================================================================
 //
 // R_ConfigureComposite
-// The painter and the rebuilder of columns of Framework\Imaging, given by the
+// The painter and the rebuilder of columns of Framework\Formati\Imaging, given by the
 // composition root
 //
 //==============================================================================

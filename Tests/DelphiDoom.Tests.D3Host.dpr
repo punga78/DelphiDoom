@@ -98,7 +98,7 @@ uses
   DelphiDoom.D3Game.Item in '..\IdTech4\D3Game\DelphiDoom.D3Game.Item.pas',
   DelphiDoom.Tests.D3Game.Item in 'Source\DelphiDoom.Tests.D3Game.Item.pas',
   DelphiDoom.Tests.D3Game.MoveableItem in 'Source\DelphiDoom.Tests.D3Game.MoveableItem.pas',
-  DelphiDoom.Geometry.TraceModel.Mass in '..\Framework\Geometry\DelphiDoom.Geometry.TraceModel.Mass.pas',
+  DelphiDoom.Geometry.TraceModel.Mass in '..\Framework\Matematica\Geometry\DelphiDoom.Geometry.TraceModel.Mass.pas',
   DelphiDoom.D3Game.Physics.Impact.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.Physics.Impact.Intf.pas',
   DelphiDoom.D3Game.PhysicsRigidBody in '..\IdTech4\D3Game\DelphiDoom.D3Game.PhysicsRigidBody.pas',
   DelphiDoom.D3Game.CollisionModels.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.CollisionModels.Intf.pas',

@@ -4,7 +4,7 @@
 
 Port in classi di **xGreed**, il source port Delphi di Jim Valavanis (2020-2022; licenza: vedi sotto, **non risolta**) di **"In Pursuit of Greed"** (Softdisk / Channel 7, 1996, motore "Raven 3D", disegno di John Carmack). Sorgenti originali in `Reference\xGreed` (non si modificano); issue #175.
 
-Non e' un gioco del motore Doom: ha il suo eseguibile (`Games\Greed\Greed32.dpr`, composition root `Games\Greed\DelphiDoom.Greed.Composition.pas`, `Tools\build.bat Games\Greed\Greed32`, output `bin\Greed`) e **non tocca** `ComposeEngine` ne' `TIdTechGeneration`. Riusa `Framework\Video` (`IPaletteConverter`), `Framework\Png` (`TPngClient`), `Framework\Platform` (`IFileStore`) e `Framework\MathCore` (`TCrc32`).
+Non e' un gioco del motore Doom: ha il suo eseguibile (`Games\Greed\Greed32.dpr`, composition root `Games\Greed\DelphiDoom.Greed.Composition.pas`, `Tools\build.bat Games\Greed\Greed32`, output `bin\Greed`) e **non tocca** `ComposeEngine` ne' `TIdTechGeneration`. Riusa `Framework\Sistema\Video` (`IPaletteConverter`), `Framework\Formati\Png` (`TPngClient`), `Framework\Sistema\Platform` (`IFileStore`) e `Framework\Matematica\MathCore` (`TCrc32`).
 
 ## Licenza: decisione dell'utente (2026-11-17)
 
@@ -43,7 +43,7 @@ Cosa ne segue per questa libreria:
 | G10 (secondo pezzo) | liste di sprite e ascensori, ascensori, movimento del giocatore, morte dei sprite | `Actor.Types`, `LinkedPool`, `Elevator.Intf`, `ElevatorRules`, `PlayerMovement`, `SpriteDeath` |
 | G11 | renderer a fotogramma di Raven 3D (muri, scalini, pavimenti e soffitti inclinati, cielo, porte, sprite, trasparenze, interpolazione), parita' sui pixel con l'originale su 699 fotogrammi | `Render.Types`, `Render.Tables`, `Render.State`, `Render.WallRenderer`, `Render.PlaneRenderer`, `Render.ContentRenderer`, `Render.SpanDrawer`, `Render.SpanSorter`, `Render.SpriteInterpolator`, `Render.FrameRenderer`, `Render.Assets.Intf`, `Render.ArchiveAssets`, `Random` |
 | G10 (porte) | le porte della mappa e `CheckDoors` | `Door.Intf`, `DoorSpawner`, `DoorRules` |
-| G12 (parziale) | ciclo di gioco a 70 tic, finestra GDI e vista in prima persona a 640x400 (`-topdown` per la vista dall'alto): `Greed32 -play` | `Frame.Intf`, `GameLoop`, `TopDownRenderer`, `MovementHost`, `Games\Greed\DelphiDoom.Greed.HostWindow` (sulla finestra di `Framework\GameHost`), `AutoPlayInput` |
+| G12 (parziale) | ciclo di gioco a 70 tic, finestra GDI e vista in prima persona a 640x400 (`-topdown` per la vista dall'alto): `Greed32 -play` | `Frame.Intf`, `GameLoop`, `TopDownRenderer`, `MovementHost`, `Games\Greed\DelphiDoom.Greed.HostWindow` (sulla finestra di `Framework\Sistema\GameHost`), `AutoPlayInput` |
 | G4 | prova visiva: `Greed32 -data <cartella> [-list] [-map N] [-lump nome] [-png file]` | `PngEncoder`, `MapRenderer`, `PngExporter`, `Games\Greed\` |
 
 **Stato (2026-11-12)**: tutte le unit di xGreed sono portate (censimento in [CLAUDE.md](CLAUDE.md)) e `Greed32` senza argomenti, con `GREED.BLO` accanto all'eseguibile, e' il gioco: titoli, menu, briefing, livelli, finali, salva e carica. Fette oltre la G4 (ognuna con parita' sull'originale): G5 audio (`SoundEffects`, `Music`, `PcmMixer`), G6 `FixedMath`, G7 salvataggi, G8 impostazioni, G9 mondo, G10 logica (`Spawner`, `SpriteLogic`, `PlayerControl`, `PlayerWeapons`, `ItemRules`, `SwitchRules`, `LevelRules`, `CheatCodes`, `Events`, `MapSession`), G11 renderer, HUD (`Canvas`, `Font`, `Hud`...), menu (`Menu*`), filmati (`FliDecoder`, `FliPlayer`), introduzione (`Intro`, `Briefing`, `EndGame`), `TGreedGame` e `TGreedApplication`. **Non fatto**: `RearView` (rendering), rete, demo registrate, joystick e mouse, Win64.
@@ -63,7 +63,7 @@ Cosa ne segue per questa libreria:
 | `LoadTextures` (`utils.pas`, colonne dei muri) | `TGreedWallDecoder` |
 | `scalepic_t`, `DrawSprite`, `ScaleMaskedPost` (`r_spans.pas`) | `TGreedSpriteDecoder` |
 | i gruppi `startsprites`/`endsprites`... (`r_public.pas:176-182`) | `TGreedLumpClassifier` |
-| `m_screenshot`, `pngimage` | `TGreedPngEncoder` sopra `Framework\Png` |
+| `m_screenshot`, `pngimage` | `TGreedPngEncoder` sopra `Framework\Formati\Png` |
 
 ## Formati (dall'originale e dai dati delle demo)
 

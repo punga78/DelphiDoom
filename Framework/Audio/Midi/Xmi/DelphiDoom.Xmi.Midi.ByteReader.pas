@@ -21,7 +21,7 @@ type
   TXmiVarLengthStatus = (Complete, Overflow, EndOfData);
 
   /// <summary>
-  ///   A cursor over a part of a block of bytes (TByteReader of Framework\Bytes, created with the
+  ///   A cursor over a part of a block of bytes (TByteReader of Framework\Base\Bytes, created with the
   ///   start and the length of the part): ReadByte raises EXmiDataException at the end of the
   ///   part. It copies nothing: the block must stay alive while the reader is used. It adds
   ///   the variable length numbers of MIDI and XMI

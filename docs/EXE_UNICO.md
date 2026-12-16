@@ -29,7 +29,7 @@ Scopo della #252: un eseguibile per gioco (Doom, Heretic, Hexen, Strife) con il 
 | `IdTech1\Heretic` | 12 | 90 | 42 | 14 | 8 | 20 | 6 |
 | `IdTech1\Hexen` | 11 | 87 | 38 | 14 | 12 | 20 | 3 |
 | `IdTech1\Strife` | 12 | 141 | 82 | 17 | 9 | 26 | 7 |
-| `IdTech1\Radix`, `Speed`, `ScriptEngine`, `Framework\OpenGlBinding` | 4 | 5 | - | 1 | - | 2 | 2 |
+| `IdTech1\Radix`, `Speed`, `ScriptEngine`, `Framework\Sistema\OpenGlBinding` | 4 | 5 | - | 1 | - | 2 | 2 |
 | **Totale** | **86** | **893** | **452** | **155** | **81** | **167** | **38** |
 
 Lettura: meta' delle aperture (452) e' **logica** dentro una routine; un sesto (155) sono **dati** (campi di record e `class var`, dichiarazioni di metodi che esistono in un solo programma); 81 sono `uses` (quale unit entra, e quale tra due omonime vince, par. 1.5).
@@ -69,7 +69,7 @@ Le altre 56 unit hanno da 1 a 4 aperture: le regole del renderer per gioco (`Del
 
 ### 1.4 Unit che entrano in un solo programma e classi gemelle
 
-Dai `.dpr` (Doom; gli altri giochi sono uguali a meno delle unit di gioco): **66 unit solo in `Doom32`** (67 Heretic, 72 Hexen, 67 Strife: il renderer software, `i_main`, `i_video`, `v_displaymode`, le classi `Engine.Video.*`) e **112 solo in `GLDoom32`** (le 66 di `IdTech1\OpenGl\Legacy`, `dglOpenGL`, `Framework\Models`, `IdTech1\GlMath`, `GlLevel`, `GlTexture`, `GlScene`, `GlAutomap`, `GlContext`, le unit di `Voxel` per le mesh). Il `.map` di Release (Win32, base) conta 80 unit solo software e 111 solo OpenGL, unit di sistema comprese.
+Dai `.dpr` (Doom; gli altri giochi sono uguali a meno delle unit di gioco): **66 unit solo in `Doom32`** (67 Heretic, 72 Hexen, 67 Strife: il renderer software, `i_main`, `i_video`, `v_displaymode`, le classi `Engine.Video.*`) e **112 solo in `GLDoom32`** (le 66 di `IdTech1\OpenGl\Legacy`, `dglOpenGL`, `Framework\Formati\Models`, `IdTech1\GlMath`, `GlLevel`, `GlTexture`, `GlScene`, `GlAutomap`, `GlContext`, le unit di `Voxel` per le mesh). Il `.map` di Release (Win32, base) conta 80 unit solo software e 111 solo OpenGL, unit di sistema comprese.
 
 Le **coppie gia' nella forma finale** (una interfaccia, due classi, scelta in `ComposeEngine`; passi 1-8 della #252, vedi `IdTech1\OpenGl\CLAUDE.md`):
 

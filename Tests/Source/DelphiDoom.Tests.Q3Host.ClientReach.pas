@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: tests of the Quake III host library - how far cgame and ui of    }
 {  OpenArena 0.8.8 get with the client services of phase 2c: the file system of  }
-{  Framework\Wad on the real folder, the map oa_dm1, a qagame that ran          }
+{  Framework\Formati\Wad on the real folder, the map oa_dm1, a qagame that ran  }
 {  GAME_INIT and told its configstrings to the client, a recording renderer.    }
 {  cgame: CG_INIT and the first CG_DRAW_ACTIVE_FRAME; ui: UI_INIT and UI_REFRESH. }
 {  The golden (Tests\Data\Q3Host\reach-client.golden.txt) has the calls served,   }

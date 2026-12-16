@@ -127,7 +127,7 @@ const
 // The declaration of the options of the game (issue #185): name, global, who can change it,
 // values it starts with and kind, in the order of the file. Nobody reads or writes the array
 // after the start: TEngineConfigurationTable (DelphiDoom.Engine.Configuration.Table) builds
-// the rows of Framework\Configuration from it, and they are what the file, the console and the
+// the rows of Framework\Base\Configuration from it, and they are what the file, the console and the
 // scripts use.
 // A row with a nil location that is not a group has a variable that depends on the renderer:
 // IEngineConfigurationLocations gives it (software or OpenGL), by the name of the row (issue #252).

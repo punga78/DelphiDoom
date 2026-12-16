@@ -24,7 +24,7 @@ uses
 
 type
   /// <summary>
-  ///   IQ3PakChecksums on the paks of the file system of Framework\Wad: the order is the search order of the file
+  ///   IQ3PakChecksums on the paks of the file system of Framework\Formati\Wad: the order is the search order of the file
   ///   system, the checksum of a pak is the one of LoadZipFile (MD4 of the CRC-32 of its files) and the one with the
   ///   feed (Com_BlockChecksumKey) is made on demand, so a new feed needs no restart of the file system. What the C
   ///   keeps in the pak (<c>referenced</c>) is kept here by the name of its file. Differences: none known; the

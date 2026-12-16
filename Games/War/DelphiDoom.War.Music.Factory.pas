@@ -15,7 +15,7 @@ uses
 type
   /// <summary>
   ///   The only place that knows the concrete classes of the music. In its own unit: who uses it lists also the
-  ///   units of Framework\Audio\Midi\Midi, Framework\Audio\Midi\M2m and Framework\Logging (see Tests\DelphiDoom.Tests.War.dpr)
+  ///   units of Framework\Audio\Midi\Midi, Framework\Audio\Midi\M2m and Framework\Base\Logging (see Tests\DelphiDoom.Tests.War.dpr)
   /// </summary>
   TWarMusicFactory = class
   public

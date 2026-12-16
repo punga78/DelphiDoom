@@ -5,7 +5,7 @@
 {                                                                              }
 {  The backend (tr_backend.c, tr_shade.c) makes its qgl* calls through this    }
 {  small sink. The sink of the library writes each call as a line to the      }
-{  frame of an IGlCallRecorder (Framework\OpenGlBinding\Recorder): the name    }
+{  frame of an IGlCallRecorder (Framework\Sistema\OpenGlBinding\Recorder): the name }
 {  and the arguments, integers in decimal, enums as $XXXX, floats as # and     }
 {  their 32 bits, arrays as h:HASH/SIZE (FNV-1a of the bytes the C would read   }
 {  through the pointer). No OpenGL context is ever made.                       }

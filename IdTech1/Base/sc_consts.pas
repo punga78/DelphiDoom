@@ -75,7 +75,7 @@ type
   TScriptConstsData = class sealed
   public
     class var
-      // the rules of the table (names, buckets, duplicates) are in Framework\Scanner
+      // the rules of the table (names, buckets, duplicates) are in Framework\Base\Scanner
       consts: TScannerConstTable;
   end;
 

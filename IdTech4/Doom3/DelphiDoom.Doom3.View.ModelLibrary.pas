@@ -18,7 +18,7 @@ uses
 type
   /// <summary>
   ///   Reads the .md5mesh (reference pose), .ase and .lwo files of the game, each once. The readers are the ones of
-  ///   <c>Framework\Models</c>
+  ///   <c>Framework\Formati\Models</c>
   /// </summary>
   TD3ViewModelLibrary = class
   strict private

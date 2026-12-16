@@ -2,8 +2,8 @@
 # Una voce per riga; le righe vuote e quelle che iniziano per # si ignorano.
 #   percorso\relativo   prefisso (cartella o file) rispetto alla radice del repository
 #   **\nome             ogni cartella o file con quel nome, a qualsiasi livello
-Framework\PascalScript
-Framework\OpenGlBinding\dglOpenGL.pas
+Framework\Scripting\PascalScript
+Framework\Sistema\OpenGlBinding\dglOpenGL.pas
 Strumenti\DD_IDE\SynEdit
 Reference
 .claude

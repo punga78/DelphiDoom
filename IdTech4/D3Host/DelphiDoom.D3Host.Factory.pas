@@ -31,7 +31,7 @@ type
     Files: ID3CommonFileSystem;
     Calendar: ID3CommonCalendar;
     Lifecycle: ID3CommonLifecycle;
-    /// <summary>The command buffer (Framework\Console, profile id Tech 4)</summary>
+    /// <summary>The command buffer (Framework\Base\Console, profile id Tech 4)</summary>
     Buffer: ICmdBuffer;
     Keys: ID3KeyTracker;
     Events: ID3EventSource;

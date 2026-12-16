@@ -2,7 +2,7 @@
 
 Issue #255, fase 7 del censimento (`docs\DOOM3_CENSIMENTO.md`): il mondo del suono di Doom 3 senza OpenAL. Uso e
 unit: [README.md](README.md). Modulo `IdTech4` in `docs\Strati.psd1`; usa `Framework\Audio` (L2), `IdTech4\Decl`,
-`Framework\IdLib` e `Framework\MathCore`, **mai** `IdTech4\D3Game` (e' il gioco che usa `D3Sound.Intf`).
+`Framework\Matematica\IdLib` e `Framework\Matematica\MathCore`, **mai** `IdTech4\D3Game` (e' il gioco che usa `D3Sound.Intf`).
 
 ## Classi
 

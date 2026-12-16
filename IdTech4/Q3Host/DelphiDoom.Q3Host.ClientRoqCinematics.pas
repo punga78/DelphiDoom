@@ -27,7 +27,7 @@ type
   TQ3CinematicDraw = reference to procedure(AHandle, AX, AY, AWidth, AHeight: Integer; const AImage: TRoqPlayerImage);
 
   /// <summary>
-  ///   IQ3HostCinematics on the RoQ decoder and player of Framework\Cinematic: 16 handles, the file read from the
+  ///   IQ3HostCinematics on the RoQ decoder and player of Framework\Formati\Cinematic: 16 handles, the file read from the
   ///   game file system ("video/name" when the name has no slash), the frame chosen from the time of the clock of the
   ///   host. Differences from cl_cin.c: a cinematic that wants the game state (CIN_system) does not close the menu or
   ///   change cls.state here (the program does it: IdTech4\Quake3, Cinematic.Session); the sound goes to AudioSink,

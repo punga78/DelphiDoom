@@ -5,7 +5,7 @@
 {  their first frames against the adapter of this library (the recording       }
 {  renderer of Q3Host stays under it: same calls, same numbers). The setup is  }
 {  that of Tests\DelphiDoom.Tests.Q3Host.ClientReach: file system of            }
-{  Framework\Wad over the real folder, map oa_dm1, a qagame that ran GAME_INIT.  }
+{  Framework\Formati\Wad over the real folder, map oa_dm1, a qagame that ran GAME_INIT. }
 {  Golden: Tests\Data\Q3Render\reach.golden.txt. Ignored when OpenArena is not }
 {  there                                                                       }
 {                                                                              }

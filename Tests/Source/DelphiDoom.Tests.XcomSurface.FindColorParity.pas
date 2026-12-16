@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the xcom surface library - SDL_FindColor on       }
-{  TNearestColor of Framework\Palette against a copy of the loop it had        }
+{  TNearestColor of Framework\Formati\Palette against a copy of the loop it had }
 {  before (issue #259): the same index for every color and palette             }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }

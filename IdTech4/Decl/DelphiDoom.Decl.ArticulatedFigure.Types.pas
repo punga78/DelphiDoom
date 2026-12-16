@@ -43,7 +43,7 @@ type
 
   /// <summary>
   ///   The shape of a body: the values and the order of <c>TRM_*</c> of idTraceModel, so that a caller turns it into
-  ///   a <c>TTraceModelKind</c> of <c>Framework\Geometry</c> by its ordinal (the declaration itself does not build any model)
+  ///   a <c>TTraceModelKind</c> of <c>Framework\Matematica\Geometry</c> by its ordinal (the declaration itself does not build any model)
   /// </summary>
   TAfBodyModel = (abmInvalid, abmBox, abmOctahedron, abmDodecahedron, abmCylinder, abmCone, abmBone);
 

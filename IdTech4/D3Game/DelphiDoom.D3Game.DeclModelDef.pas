@@ -3,7 +3,7 @@
 {  DelphiDoom: Doom 3 game library - the declaration of a model (idDeclModelDef)}
 {                                                                              }
 {  Port of Doom 3 (id Software): game\anim\Anim_Blend.cpp (idDeclModelDef:     }
-{  DefaultDefinition, Parse, FreeData; the reading is in Framework\Models).    }
+{  DefaultDefinition, Parse, FreeData; the reading is in Framework\Formati\Models). }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +27,7 @@ uses
 
 type
   /// <summary>
-  ///   idDeclModelDef over the reader of <c>Framework\Models</c>: the text is read on the first find, a text that
+  ///   idDeclModelDef over the reader of <c>Framework\Formati\Models</c>: the text is read on the first find, a text that
   ///   does not give a definition makes the declaration default.
   /// </summary>
   TD3DeclModelDef = class(TDecl, ID3DeclModelDef)

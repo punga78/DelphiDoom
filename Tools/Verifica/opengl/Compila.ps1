@@ -24,7 +24,7 @@ if ($Which -eq 'Old') {
   if ($OldTree -eq '') { throw 'Serve -OldTree per il vecchio' }
   $tree = (Resolve-Path $OldTree).Path
   # un albero di prima della #226 ha le cartelle di Libs\ (e la patch con quei percorsi); uno di dopo, di Framework\
-  $recorderFolder = 'Framework\OpenGlBinding\Recorder'
+  $recorderFolder = 'Framework\Sistema\OpenGlBinding\Recorder'
   if (Test-Path (Join-Path $tree 'Libs\OpenGlBinding')) {
     $recorderFolder = 'Libs\OpenGlBinding\Recorder'
     $patch = Join-Path $PSScriptRoot 'hook-gl.pre226.patch'
@@ -35,7 +35,7 @@ if ($Which -eq 'Old') {
   }
   New-Item -ItemType Directory -Force (Join-Path $tree $recorderFolder) | Out-Null
   New-Item -ItemType Directory -Force (Join-Path $tree 'Tools\Verifica\opengl') | Out-Null
-  Copy-Item (Join-Path $here 'Framework\OpenGlBinding\Recorder\*.pas') (Join-Path $tree $recorderFolder) -Force
+  Copy-Item (Join-Path $here 'Framework\Sistema\OpenGlBinding\Recorder\*.pas') (Join-Path $tree $recorderFolder) -Force
   # prima di F06 del #266 (renderer OpenGL a classi) il contesto della patch nel preprocessore del livello era un altro
   $render = Join-Path $tree 'IdTech1\OpenGl\Legacy\gl_render.pas'
   if ((Test-Path $render) -and -not (Select-String -Path $render -Pattern 'TGlRenderRoutines' -Quiet)) {

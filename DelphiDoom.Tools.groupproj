@@ -22,7 +22,7 @@
         <Projects Include="Strumenti\Launcher\Launcher.dproj">
             <Dependencies/>
         </Projects>
-        <Projects Include="Framework\Ddc\ddc.dproj">
+        <Projects Include="Framework\Scripting\Ddc\ddc.dproj">
             <Dependencies/>
         </Projects>
         <Projects Include="IdTech1\Parity\ParityTool.dproj">
@@ -100,13 +100,13 @@
         <MSBuild Projects="Strumenti\Launcher\Launcher.dproj" Targets="Make"/>
     </Target>
     <Target Name="ddc">
-        <MSBuild Projects="Framework\Ddc\ddc.dproj"/>
+        <MSBuild Projects="Framework\Scripting\Ddc\ddc.dproj"/>
     </Target>
     <Target Name="ddc:Clean">
-        <MSBuild Projects="Framework\Ddc\ddc.dproj" Targets="Clean"/>
+        <MSBuild Projects="Framework\Scripting\Ddc\ddc.dproj" Targets="Clean"/>
     </Target>
     <Target Name="ddc:Make">
-        <MSBuild Projects="Framework\Ddc\ddc.dproj" Targets="Make"/>
+        <MSBuild Projects="Framework\Scripting\Ddc\ddc.dproj" Targets="Make"/>
     </Target>
     <Target Name="ParityTool">
         <MSBuild Projects="IdTech1\Parity\ParityTool.dproj"/>

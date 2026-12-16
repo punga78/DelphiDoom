@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: Quake III program - the screen on a window of Windows           }
 {                                                                              }
-{  The window is the one of Framework\GameHost (derived from OpenXcom, GPL v3  }
+{  The window is the one of Framework\Sistema\GameHost (derived from OpenXcom, GPL v3 }
 {  or later). Licensed under the GNU General Public License, version 2 or      }
 {  later                                                                       }
 {                                                                              }

@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the Quake III host library - the cinematic calls on the  }
-{  RoQ player of Framework\Cinematic (handles, the name of the file, the end of  }
+{  RoQ player of Framework\Formati\Cinematic (handles, the name of the file, the end of }
 {  the file, the frame handed to the renderer), with the small RoQ file of      }
 {  Tests\Data\Cinematic                                                         }
 {                                                                              }

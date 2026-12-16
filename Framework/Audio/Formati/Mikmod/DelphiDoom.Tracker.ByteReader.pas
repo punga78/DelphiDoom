@@ -18,7 +18,7 @@ type
   /// <summary>
   ///   Reads numbers and text from a block of bytes. A read past the end
   ///   raises ETrackerException: a truncated module is an error, not a crash.
-  ///   The cursor is the common TByteReader of Framework\Bytes (little endian ReadWord and ReadCardinal,
+  ///   The cursor is the common TByteReader of Framework\Base\Bytes (little endian ReadWord and ReadCardinal,
   ///   big endian ReadWordBE); this class adds the text and the truncating block, and gives it the
   ///   exception of this library
   /// </summary>

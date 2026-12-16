@@ -24,13 +24,13 @@ uses
 
 type
   /// <summary>
-  ///   IQ3HostFileSystem on the file system of Framework\Wad: 63 handles (MAX_FILE_HANDLES 64, the 0 is "none",
+  ///   IQ3HostFileSystem on the file system of Framework\Formati\Wad: 63 handles (MAX_FILE_HANDLES 64, the 0 is "none",
   ///   none free is the Com_Error of FS_HandleForFile), a file opened for reading is read whole and served from
   ///   memory, a file opened for writing goes to the writer (nil writer: -1). Defects of the C kept: a seek in a
   ///   file of a pak starts again from the beginning of the file and reads the offset (as the unzip based
   ///   FS_Seek does: the origin is ignored unless the offset is 0 and the origin FS_SEEK_SET) and an offset of
   ///   65536 or more is a fatal error. Differences: the names of the files listed from a pak are in lower case
-  ///   (the file system of Framework\Wad lists them so); a name that could leave the folder of the writer is not
+  ///   (the file system of Framework\Formati\Wad lists them so); a name that could leave the folder of the writer is not
   ///   opened for writing (see Open)
   /// </summary>
   TQ3GameHostFiles = class(TInterfacedObject, IQ3HostFileSystem, IQ3HostModList)

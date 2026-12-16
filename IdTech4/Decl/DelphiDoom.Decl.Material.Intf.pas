@@ -25,7 +25,7 @@ type
   /// <summary>
   ///   Reads one image program from a lexer that is in the middle of a material and gives its canonical text
   ///   (<c>R_ParsePastImageProgram</c>); the images are not loaded. The implementation over the interpreter of
-  ///   <c>Framework\Imaging</c> is <c>TMaterialImageProgramNamer</c>.
+  ///   <c>Framework\Formati\Imaging</c> is <c>TMaterialImageProgramNamer</c>.
   /// </summary>
   IMaterialImageNamer = interface
     ['{7A3B2C10-5D4E-4F61-9A72-8B1C0D3E4F01}']

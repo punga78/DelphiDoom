@@ -31,7 +31,7 @@ uses
 
 type
   /// <summary>
-  ///   <c>ID3RenderModelCollision</c> over the loaders of <c>Framework\Models</c>: the file is read and finished as
+  ///   <c>ID3RenderModelCollision</c> over the loaders of <c>Framework\Formati\Models</c>: the file is read and finished as
   ///   the renderer does (no renderer: only the geometry and the material names), then the collision library builds
   ///   the model of its triangles.
   /// </summary>

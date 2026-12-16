@@ -26,7 +26,7 @@ type
   ///   Cvar_VariableStringBuffer, Cvar_SetValue, Cvar_Reset, Cvar_Get, Cvar_InfoStringBuffer, Cmd_Argc, Cmd_ArgvBuffer,
   ///   Cmd_ArgsBuffer, Cbuf_ExecuteText, Cbuf_AddText, Cmd_AddCommand and Cmd_RemoveCommand as the three modules
   ///   call them: each module has the subset of sv_game.c, cl_cgame.c and cl_ui.c. The work is the one of
-  ///   IQ3CVarSystem, IQ3CommandArguments and IQ3CommandBuffer (Framework\Console, equal to the C); here only the
+  ///   IQ3CVarSystem, IQ3CommandArguments and IQ3CommandBuffer (Framework\Base\Console, equal to the C); here only the
   ///   vmCvar_t of 272 bytes (handle, modificationCount, value, integer, string[256]) is read and written in the
   ///   data of the program
   /// </summary>

@@ -1,4 +1,4 @@
-# Dati di prova di Framework\Console
+# Dati di prova di Framework\Base\Console
 
 Issue #76. I file `*.golden.txt` sono l'effetto del **vecchio** codice (`IdTech1\Base\c_cmds.pas`, `IdTech1\Base\m_cheat.pas`,
 `Cmd_Set`/`Cmd_Get`/`Cmd_TypeOf` di `IdTech1\Base\m_misc.pas`, `C_ExecCommandFile`/`C_ExecCommands` di `IdTech1\Base\c_con.pas`)

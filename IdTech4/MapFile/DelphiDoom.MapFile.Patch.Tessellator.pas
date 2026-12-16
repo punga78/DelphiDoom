@@ -4,7 +4,7 @@
 {                                                                              }
 {  Port of ParsePatch of the dmap compiler (tools\compilers\dmap\map.cpp)      }
 {  that turns an idMapPatch into the triangles of idSurface_Patch. The         }
-{  subdivision itself is TGeoSurfacePatch of Framework\Geometry, which has     }
+{  subdivision itself is TGeoSurfacePatch of Framework\Matematica\Geometry, which has }
 {  its own parity with the idSurface_Patch of Doom 3. Based on the Doom 3 GPL  }
 {  Source Code (id Software). This unit is derived from it and is therefore    }
 {  available under the GNU General Public License, version 3 or (at your       }

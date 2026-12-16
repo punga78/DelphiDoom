@@ -19,7 +19,7 @@ uses
 type
   /// <summary>
   ///   IEngineParityFrameSource of the OpenGL executables, which have no frame to hash or to dump: the calls to
-  ///   OpenGL are recorded by Framework\OpenGlBinding\Recorder
+  ///   OpenGL are recorded by Framework\Sistema\OpenGlBinding\Recorder
   /// </summary>
   TEngineGlParityFrameSource = class(TInterfacedObject, IEngineParityFrameSource)
   public

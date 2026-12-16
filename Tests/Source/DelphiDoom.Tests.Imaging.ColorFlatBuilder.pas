@@ -25,7 +25,7 @@ uses
 type
   /// <summary>
   ///   The old R_TextureAsFlat of r_pk3textures.pas, copied in this unit on the real TTextureImage of
-  ///   Framework\Texture (the texture of the engine only forwards to it): TImagingColorFlatBuilder, which
+  ///   Framework\Formati\Texture (the texture of the engine only forwards to it): TImagingColorFlatBuilder, which
   ///   r_pk3textures now asks, must write the same bytes, because they end in the cache DATA\WADS\pk3flat_*.wad
   /// </summary>
   [TestFixture]

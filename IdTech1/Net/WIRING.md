@@ -5,19 +5,19 @@ cosa resta nel motore, cosa si può cancellare.
 
 ## 1. Unit da aggiungere ai `.dpr` dei giochi (e a `ddc_*` solo se `d_net` è nei loro `uses`)
 
-Dipendenze già nei progetti: `Framework\Logging` (Types, Intf), `Framework\Clock` (Intf), `IdTech1\GameState` (Intf).
+Dipendenze già nei progetti: `Framework\Base\Logging` (Types, Intf), `Framework\Base\Clock` (Intf), `IdTech1\GameState` (Intf).
 
 ```
-DelphiDoom.Net.Transport.Types      in 'Framework\NetTransport\DelphiDoom.Net.Transport.Types.pas'
-DelphiDoom.Net.Transport.Intf       in 'Framework\NetTransport\DelphiDoom.Net.Transport.Intf.pas'
+DelphiDoom.Net.Transport.Types      in 'Framework\Sistema\NetTransport\DelphiDoom.Net.Transport.Types.pas'
+DelphiDoom.Net.Transport.Intf       in 'Framework\Sistema\NetTransport\DelphiDoom.Net.Transport.Intf.pas'
 DelphiDoom.Net.Types                in 'IdTech1\Net\DelphiDoom.Net.Types.pas'
 DelphiDoom.Net.Intf                 in 'IdTech1\Net\DelphiDoom.Net.Intf.pas'
 DelphiDoom.Net.PacketCodec          in 'IdTech1\Net\DelphiDoom.Net.PacketCodec.pas'
 DelphiDoom.Net.TicSync              in 'IdTech1\Net\DelphiDoom.Net.TicSync.pas'
 DelphiDoom.Net.ConsistencyTracker   in 'IdTech1\Net\DelphiDoom.Net.ConsistencyTracker.pas'
 DelphiDoom.Net.StartArbiter         in 'IdTech1\Net\DelphiDoom.Net.StartArbiter.pas'
-DelphiDoom.Net.NodeListParser       in 'Framework\NetTransport\DelphiDoom.Net.NodeListParser.pas'
-DelphiDoom.Net.WinsockTransport     in 'Framework\NetTransport\DelphiDoom.Net.WinsockTransport.pas'
+DelphiDoom.Net.NodeListParser       in 'Framework\Sistema\NetTransport\DelphiDoom.Net.NodeListParser.pas'
+DelphiDoom.Net.WinsockTransport     in 'Framework\Sistema\NetTransport\DelphiDoom.Net.WinsockTransport.pas'
 DelphiDoom.Net.Factory              in 'IdTech1\Net\DelphiDoom.Net.Factory.pas'
 ```
 

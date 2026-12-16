@@ -23,7 +23,7 @@ interface
 type
   /// <summary>
   ///   The "CRC" of a map is not a CRC-32: it is the exclusive or of the bit patterns of the
-  ///   floats and of a text hash, so it cannot be computed with TCrc32 of Framework\MathCore
+  ///   floats and of a text hash, so it cannot be computed with TCrc32 of Framework\Matematica\MathCore
   /// </summary>
   TMapGeometryCrc = class
   public

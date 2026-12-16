@@ -10,12 +10,12 @@ Cosa ha fatto lo script (decisioni dell'utente del 2026-11-17): nelle unit deriv
 
 Probabile codice scritto per il repository (contratti, registrazioni, test) o riscrittura da una RFC (Md4/Md5: *rewrite from RFC 1320*): non derivano da un file di Doom 3, quindi restano v2 o successive. Se invece una di queste copia codice di Doom 3 va portata a v3 o successive.
 
-- `Framework\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md4.pas`
-- `Framework\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md5.pas`
-- `Framework\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Types.pas`
-- `Framework\MathCore\DelphiDoom.MathCore.Float.GeometryAdapter.pas`
-- `Framework\Texture\DelphiDoom.Texture.Dds.BlockDecoder.pas`
-- `Framework\Texture\DelphiDoom.Texture.Dds.Reader.pas`
+- `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md4.pas`
+- `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Md5.pas`
+- `Framework\Matematica\IdLib\Hashing\DelphiDoom.IdLib.Hashing.Types.pas`
+- `Framework\Matematica\MathCore\DelphiDoom.MathCore.Float.GeometryAdapter.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Dds.BlockDecoder.pas`
+- `Framework\Formati\Texture\DelphiDoom.Texture.Dds.Reader.pas`
 - `IdTech4\Decl\DelphiDoom.Decl.ArticulatedFigure.Intf.pas`
 - `IdTech4\Decl\DelphiDoom.Decl.Fx.Intf.pas`
 - `IdTech4\Decl\DelphiDoom.Decl.Fx.Registration.pas`
@@ -38,19 +38,19 @@ Probabile codice scritto per il repository (contratti, registrazioni, test) o ri
 
 Il decoder RoQ di Quake III e di Doom 3 e il disegno di Gui: l'opera combinata ricade nella v3, ma la formula non e' quella delle altre unit e serve scegliere come scriverla.
 
-- `Framework\Cinematic\DelphiDoom.Cinematic.Codebook.pas`
-- `Framework\Cinematic\DelphiDoom.Cinematic.Decoder.pas`
-- `Framework\Cinematic\DelphiDoom.Cinematic.FramePainter.pas`
-- `Framework\Cinematic\DelphiDoom.Cinematic.QuadMap.pas`
-- `Framework\Cinematic\DelphiDoom.Cinematic.Types.pas`
-- `Framework\Cinematic\DelphiDoom.Cinematic.YuvConverter.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Codebook.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Decoder.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.FramePainter.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.QuadMap.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Types.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.YuvConverter.pas`
 - `IdTech4\Gui\DelphiDoom.Gui.DeviceContext.Intf.pas`
 
 ### Termini aggiuntivi di Doom 3 scritti con parole diverse (6)
 
 - `Framework\Audio\DelphiDoom.Audio.D3.Intf.pas`
 - `Framework\Audio\DelphiDoom.Audio.WaveFile.Intf.pas`
-- `Framework\Cinematic\DelphiDoom.Cinematic.Player.pas`
+- `Framework\Formati\Cinematic\DelphiDoom.Cinematic.Player.pas`
 - `IdTech4\Collision\DelphiDoom.Collision.CmFile.Tokenizer.pas`
 - `IdTech4\Collision\DelphiDoom.Collision.Factory.pas`
 - `Tests\DelphiDoom.Tests.Collision.dpr`
@@ -60,8 +60,8 @@ Il decoder RoQ di Quake III e di Doom 3 e il disegno di Gui: l'opera combinata r
 
 Dicono che la unit e' v2 o successive e che solo alcune parti sono v3: da decidere quali parti (contratti e eccezioni scritti per il repository, o porting).
 
-- `Framework\IdLib\Core\DelphiDoom.IdLib.Core.Exceptions.pas`
-- `Framework\IdLib\Core\DelphiDoom.IdLib.Core.Intf.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.Core.Exceptions.pas`
+- `Framework\Matematica\IdLib\Core\DelphiDoom.IdLib.Core.Intf.pas`
 - `IdTech4\Decl\DelphiDoom.Decl.Source.Intf.pas`
 
 ## Unit derivate da OpenXcom non toccate
@@ -137,4 +137,4 @@ Codice nato per questo repository (caratteri di sistema, overlay dei font, file 
 
 ### Fuori dall'ambito dello script (gia' v3 o successive, non normalizzate)
 
-Le unit derivate da OpenXcom che stanno fuori da `Games\` (`Framework\Audio\Midi\Opl` con XcomAdlib.*, `Framework\GameHost`, `Framework\Flic`, `Framework\Bytes`, `Framework\AudioMix`, `Framework\Cinematic\Flic`) hanno gia' *GPL v3 or later* e non sono state toccate (`Opl` ha anche il mopl LGPL 2.1 da conservare; `Bytes` ha unit con entrambe le diciture). Le terze parti di `Games\Xcom\Surface` (SDL_gfx zlib/LGPL) conservano la propria licenza.
+Le unit derivate da OpenXcom che stanno fuori da `Games\` (`Framework\Audio\Midi\Opl` con XcomAdlib.*, `Framework\Sistema\GameHost`, `Framework\Formati\Flic`, `Framework\Base\Bytes`, `Framework\AudioMix`, `Framework\Formati\Cinematic\Flic`) hanno gia' *GPL v3 or later* e non sono state toccate (`Opl` ha anche il mopl LGPL 2.1 da conservare; `Bytes` ha unit con entrambe le diciture). Le terze parti di `Games\Xcom\Surface` (SDL_gfx zlib/LGPL) conservano la propria licenza.

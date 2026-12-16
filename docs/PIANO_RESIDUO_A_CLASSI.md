@@ -24,7 +24,7 @@ Riferimenti: [INVENTARIO_NON_MIGRATO.md](INVENTARIO_NON_MIGRATO.md) par. 0bis, [
 | Gruppo | Dove | Routine |
 |---|---|---:|
 | Composition root `Compose*` | 5 unit `*Composition.pas` | 64 |
-| Ganci del registratore GL (indirizzi installati nei puntatori OpenGL) | `Framework\OpenGlBinding\Recorder` | 88 |
+| Ganci del registratore GL (indirizzi installati nei puntatori OpenGL) | `Framework\Sistema\OpenGlBinding\Recorder` | 88 |
 | Accessori `P_Configure*` e servizi (`LightRandom`, `DoorRunner`...) | `IdTech1\Base\DelphiDoom.Engine.*.Services` | circa 20 |
 | Export delle DLL | `DD*.dpr` | 1 per DLL |
 | Regole per gioco scelte dalla `uses` (`P_FindSectorFromTag`, `P_FindSectorFromTag2`, `P_FindLine`, `P_ExecuteLineSpecial`, `P_FindMobjFromTID`, `P_GiveArmor`, `P_SpawnDroppedMobj`, `A_NoBlocking`) | `Engine.World.SpecRules`, `MobjRules`, `PickupGivers`, `EnemyRules` | circa 14 |
@@ -34,7 +34,7 @@ Riferimenti: [INVENTARIO_NON_MIGRATO.md](INVENTARIO_NON_MIGRATO.md) par. 0bis, [
 
 ### 1.1 Come ho contato
 
-Script PowerShell su `git ls-files` (`.pas`, `.inc`, `.dpr`) all'albero `c22681835`, esclusi `Tests\`, `Tools\`, `Reference\`, `Framework\PascalScript`, `dglOpenGL.pas`, `Strumenti\DD_IDE\SynEdit` (gli script stanno nello scratchpad di sessione, non nel repository).
+Script PowerShell su `git ls-files` (`.pas`, `.inc`, `.dpr`) all'albero `c22681835`, esclusi `Tests\`, `Tools\`, `Reference\`, `Framework\Scripting\PascalScript`, `dglOpenGL.pas`, `Strumenti\DD_IDE\SynEdit` (gli script stanno nello scratchpad di sessione, non nel repository).
 
 - Commenti e stringhe tolti prima di contare. **Routine libera**: intestazione `procedure`/`function` a colonna 0, senza punto nel nome, nell'`implementation` (nei `.inc` e nei `.dpr` ovunque), non `external` ne' `forward`. Si contano i **nomi distinti per file**: le varianti in rami `{$IF}` e gli `overload` valgono uno. Un `.inc` incluso piu' volte vale uno.
 - **Delega**: routine di al piu' 8 righe il cui corpo chiama un membro di una classe `T*`.

@@ -14,7 +14,7 @@ uses
 
 type
   /// <summary>
-  ///   IQ3Clock on the IClock of Framework\Clock (the real one on the counters of Windows, or the manual
+  ///   IQ3Clock on the IClock of Framework\Base\Clock (the real one on the counters of Windows, or the manual
   ///   one of the tests, whose Sleep moves the time forward)
   /// </summary>
   TQ3ClockAdapter = class(TInterfacedObject, IQ3Clock)

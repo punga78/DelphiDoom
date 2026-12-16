@@ -24,7 +24,7 @@ uses
 type
   /// <summary>
   ///   CG_PC_LOAD_SOURCE, FREE_SOURCE, READ_TOKEN, SOURCE_FILE_AND_LINE and the UI_PC_* twins, on the numbered
-  ///   sources of the precompiler of botlib (TQ3SourceHandles of Framework\Scanner: the port of l_precomp.c, equal to
+  ///   sources of the precompiler of botlib (TQ3SourceHandles of Framework\Base\Scanner: the port of l_precomp.c, equal to
   ///   the C on its golden). The table of sources is the one of botlib and is shared with the bots, as in the C
   ///   (botlib_export): the BOTLIB_PC_* of qagame are registered on it too (TQ3BotFactory), with the same object.
   ///   The three PC_ADD_GLOBAL_DEFINE are served on the same table (PC_AddGlobalDefine of l_precomp.c)

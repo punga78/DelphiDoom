@@ -145,7 +145,7 @@ end;
 //==============================================================================
 //
 // R_DefaultPalette
-// The 256 colors of the default palette, as the builders of Framework\Imaging ask them
+// The 256 colors of the default palette, as the builders of Framework\Formati\Imaging ask them
 //
 //==============================================================================
 class function TRendererPk3Textures.R_DefaultPalette: TImagingPixels;
@@ -157,7 +157,7 @@ end;
 //==============================================================================
 //
 // R_TextureAsPatch
-// The patch is written by IImagingColorPatchBuilder (Framework\Imaging), the one of
+// The patch is written by IImagingColorPatchBuilder (Framework\Formati\Imaging), the one of
 // the sprites of w_sprite.pas: this function only gathers the colors of the texture
 // and the default palette. The caller frees APatch with memfree
 //
@@ -204,7 +204,7 @@ end;
 //==============================================================================
 //
 // R_TextureAsFlat
-// The flat is written by IImagingColorFlatBuilder (Framework\Imaging): this function
+// The flat is written by IImagingColorFlatBuilder (Framework\Formati\Imaging): this function
 // only gathers the colors of the texture and the default palette. False when the two
 // sides are not one a multiple of the other. The caller frees AFlat with memfree
 //
