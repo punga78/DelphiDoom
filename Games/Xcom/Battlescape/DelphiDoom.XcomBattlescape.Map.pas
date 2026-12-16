@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: xcom battlescape drawing library - the map of the battlefield   }
 {  (Map: the tiles, the walls, the objects, the units, the smoke and the       }

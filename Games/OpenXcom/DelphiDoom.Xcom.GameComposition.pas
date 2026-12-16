@@ -193,7 +193,8 @@ uses
   DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows, DelphiDoom.XcomGeoscape.EventPolicy,
   DelphiDoom.XcomGeoscape.EventRows, DelphiDoom.XcomEngine.SmoothingOptions,
   DelphiDoom.XcomEngine.LightingOptions, DelphiDoom.XcomEngine.GlobeOptions, DelphiDoom.XcomEngine.HdSpriteOptions,
-  DelphiDoom.XcomEngine.HdPngDecoder, DelphiDoom.XcomSurface.HdCatalog, DelphiDoom.XcomSurface.HdDiskFiles;
+  DelphiDoom.XcomEngine.HdPngDecoder, DelphiDoom.XcomSurface.HdCatalog, DelphiDoom.XcomSurface.HdDiskFiles,
+  DelphiDoom.XcomSurface.SvgDecoder;
 
 const
   KEY_FPS = 288;
@@ -333,6 +334,8 @@ var
   LFiles: IXcomHdFiles;
   LCatalog: TXcomHdCatalog;
   LDecoder: IXcomHdDecoder;
+  LLog: IXcomLog;
+  LWarning: TXcomHdWarning;
 begin
   Result := nil;
   LFolder := ASettings.HdFolder;
@@ -341,11 +344,22 @@ begin
   LFiles := TXcomHdDiskFiles.Create(LFolder);
   if Length(LFiles.SetNames) = 0 then
     Exit;
-  LCatalog := TXcomHdCatalog.Create(LFiles);
+  LLog := ASettings.Log;
+  LWarning := nil;
+  // the files of the pack that are not used are said in the log, when it is found out
+  if Assigned(LLog) then
+    LWarning :=
+      procedure(const AText: string)
+      begin
+        LLog.Write('WARN', 'hd: ' + AText);
+      end;
+  LCatalog := TXcomHdCatalog.Create(LFiles, LWarning);
   Result := LCatalog;
   // in a variable: an object made inside the argument of a const interface parameter is not counted
   LDecoder := TXcomHdPngDecoder.Create(TPngProvider.Client);
   LCatalog.AddDecoder('png', LDecoder);
+  LDecoder := TXcomSvgDecoder.Create;
+  LCatalog.AddDecoder('svg', LDecoder);
   if Assigned(ASettings.Log) then
     ASettings.Log.Write('INFO', Format('hd: %d sets in %s', [Length(LFiles.SetNames), LFolder]));
 end;

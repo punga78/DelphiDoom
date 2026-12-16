@@ -73,7 +73,26 @@ uses
   DelphiDoom.Tests.XcomSurface.HdResampler in 'Source\DelphiDoom.Tests.XcomSurface.HdResampler.pas',
   DelphiDoom.Tests.XcomSurface.HdDiskFiles in 'Source\DelphiDoom.Tests.XcomSurface.HdDiskFiles.pas',
   DelphiDoom.Tests.XcomSurface.HdSpriteIndex in 'Source\DelphiDoom.Tests.XcomSurface.HdSpriteIndex.pas',
-  DelphiDoom.Tests.XcomSurface.HdSpritePainter in 'Source\DelphiDoom.Tests.XcomSurface.HdSpritePainter.pas';
+  DelphiDoom.Tests.XcomSurface.HdSpritePainter in 'Source\DelphiDoom.Tests.XcomSurface.HdSpritePainter.pas',
+  DelphiDoom.XcomSurface.SvgFixed in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgFixed.pas',
+  DelphiDoom.XcomSurface.SvgTypes in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgTypes.pas',
+  DelphiDoom.XcomSurface.SvgElement in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgElement.pas',
+  DelphiDoom.XcomSurface.SvgXmlReader in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgXmlReader.pas',
+  DelphiDoom.XcomSurface.SvgNumberReader in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgNumberReader.pas',
+  DelphiDoom.XcomSurface.SvgColorReader in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgColorReader.pas',
+  DelphiDoom.XcomSurface.SvgPathBuilder in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgPathBuilder.pas',
+  DelphiDoom.XcomSurface.SvgPathParser in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgPathParser.pas',
+  DelphiDoom.XcomSurface.SvgStroker in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgStroker.pas',
+  DelphiDoom.XcomSurface.SvgCoverage in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgCoverage.pas',
+  DelphiDoom.XcomSurface.SvgGradientPaint in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgGradientPaint.pas',
+  DelphiDoom.XcomSurface.SvgCanvas in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgCanvas.pas',
+  DelphiDoom.XcomSurface.SvgRenderer in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgRenderer.pas',
+  DelphiDoom.XcomSurface.SvgDecoder in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.SvgDecoder.pas',
+  DelphiDoom.Tests.XcomSurface.SvgFixed in 'Source\DelphiDoom.Tests.XcomSurface.SvgFixed.pas',
+  DelphiDoom.Tests.XcomSurface.SvgNumberReader in 'Source\DelphiDoom.Tests.XcomSurface.SvgNumberReader.pas',
+  DelphiDoom.Tests.XcomSurface.SvgXmlReader in 'Source\DelphiDoom.Tests.XcomSurface.SvgXmlReader.pas',
+  DelphiDoom.Tests.XcomSurface.SvgRenderer in 'Source\DelphiDoom.Tests.XcomSurface.SvgRenderer.pas',
+  DelphiDoom.Tests.XcomSurface.SvgDecoder in 'Source\DelphiDoom.Tests.XcomSurface.SvgDecoder.pas';
 
 var
   Runner: ITestRunner;
