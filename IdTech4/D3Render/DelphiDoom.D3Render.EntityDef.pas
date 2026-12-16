@@ -38,6 +38,10 @@ type
     FNeedsPortalSky: Boolean;
     FIsWorldArea: Boolean;
     FAreas: TList<Integer>;
+    FViewCount: Integer;
+    FVisibleCount: Integer;
+    FDynamicModel: ID3RenderModel;
+    FDynamicModelFrameCount: Integer;
   public
     /// <summary>A definition with this handle</summary>
     constructor Create(const AIndex: Integer);
@@ -56,6 +60,14 @@ type
     property IsWorldArea: Boolean read FIsWorldArea write FIsWorldArea;
     /// <summary>The areas of the references (owned by the definition; the world keeps it in step with the areas)</summary>
     property Areas: TList<Integer> read FAreas;
+    /// <summary>The view count of the last view that has it (viewCount; the frontend sets it)</summary>
+    property ViewCount: Integer read FViewCount write FViewCount;
+    /// <summary>The view count of the last view that drew one of its surfaces (visibleCount)</summary>
+    property VisibleCount: Integer read FVisibleCount write FVisibleCount;
+    /// <summary>The model made for this entity (dynamicModel), nil if none or not made yet</summary>
+    property DynamicModel: ID3RenderModel read FDynamicModel write FDynamicModel;
+    /// <summary>The frame the dynamic model was made in (dynamicModelFrameCount)</summary>
+    property DynamicModelFrameCount: Integer read FDynamicModelFrameCount write FDynamicModelFrameCount;
   end;
 
 implementation

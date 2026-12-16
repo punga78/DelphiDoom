@@ -30,11 +30,14 @@ type
     class var FStart: TGeoVec3;
     class var FYaw: Single;
     class var FTried: Boolean;
-    class function Base: string; static;
     class function Load: Boolean; static;
     function ViewAreas(const AYaw: Single): TArray<Integer>;
     function WidestYaw: Single;
   public
+    /// <summary>The folder of pak000.pk4, '' if there is none</summary>
+    class function Base: string; static;
+    /// <summary>The origin of the first info_player_start in the text of a .map</summary>
+    class function PlayerStart(const AMap: AnsiString): TGeoVec3; static;
     [SetupFixture]
     procedure SetupFixture;
     [TearDownFixture]
@@ -122,6 +125,23 @@ begin
       Break;
     LCurrent := IncludeTrailingPathDelimiter(LParent);
   end;
+end;
+
+class function TTestD3RenderMarsCity.PlayerStart(const AMap: AnsiString): TGeoVec3;
+var
+  LPos: Integer;
+  LParts: TArray<string>;
+  LFormat: TFormatSettings;
+begin
+  LFormat := TFormatSettings.Invariant;
+  LPos := Pos(AnsiString(SPlayerStart), AMap);
+  Assert.IsTrue(LPos > 0, 'no info_player_start');
+  // back to the opening brace of the entity
+  while (LPos > 1) and (AMap[LPos] <> '{') do
+    Dec(LPos);
+  LParts := KeyValue(AMap, LPos, 'origin').Split([' '], TStringSplitOptions.ExcludeEmpty);
+  Result := TGeoVec3.Make(StrToFloat(LParts[0], LFormat), StrToFloat(LParts[1], LFormat),
+    StrToFloat(LParts[2], LFormat));
 end;
 
 class function TTestD3RenderMarsCity.Load: Boolean;
