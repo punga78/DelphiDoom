@@ -1012,10 +1012,13 @@ end;
 
 initialization
   // the names of m_defs of Rad-X (its rows were booleans: 0 or 1 here)
+  // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
+{$TYPEDADDRESS ON}
   TEngineConfigurationTable.RegisterExtraKey('g_vanillalevel1neutroncannon', @radix_cfg_vanillal1neutroncannon, 0);
   TEngineConfigurationTable.RegisterExtraKey('g_vanillalevel1plasmaspreader', @radix_cfg_vanillal1plasmaspreader, 0);
   TEngineConfigurationTable.RegisterExtraKey('g_fastweaponrefire', @radix_cfg_fastweaponrefire, 0);
   TEngineConfigurationTable.RegisterExtraKey('g_bigbarrelexplosion', @radix_cfg_bigbarrelexplosion, 0);
   TEngineConfigurationTable.RegisterExtraKey('showbriefingscreen', @radix_cfg_showbriefingscreen, 1);
+{$TYPEDADDRESS OFF}
 
 end.

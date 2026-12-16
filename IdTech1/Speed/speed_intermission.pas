@@ -399,13 +399,13 @@ begin
   if not ACourse then
   begin
     TSpeedTextRoutines.SH_DrawText(LX, 65, 'lap records', VALUE_FONT, SCN_TMP);
-    SH_DrawTable(@SH_ScoreTable.Records.LapRecords[TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map, LCarType]);
+    SH_DrawTable(@TSpeedRaceRoutines.SH_ScoreTable.Records.LapRecords[TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map, LCarType]);
   end
   else
   begin
     LX := TSpeedTextRoutines.SH_DrawText(LX, 65, 'course records ', VALUE_FONT, SCN_TMP);
     TSpeedTextRoutines.SH_DrawText(LX, 65, Format('(%d Laps)', [TSpeedIntermissionData.in_score.NumLaps]), LABEL_FONT, SCN_TMP);
-    SH_DrawTable(@SH_ScoreTable.Records.CourseRecords[TSpeedIntermissionData.in_score.NumLaps][TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map, LCarType]);
+    SH_DrawTable(@TSpeedRaceRoutines.SH_ScoreTable.Records.CourseRecords[TSpeedIntermissionData.in_score.NumLaps][TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map, LCarType]);
   end;
 end;
 

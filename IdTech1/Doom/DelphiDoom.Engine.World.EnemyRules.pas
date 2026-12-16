@@ -2413,7 +2413,7 @@ begin
         end;
     end;
   end;
-  G_ExitLevel;
+  TGameRoutines.G_ExitLevel;
 end;
 
 //==============================================================================
@@ -2633,7 +2633,7 @@ end;
 //==============================================================================
 class procedure TDoomMonsterActions.A_BrainDie(mo: Pmobj_t);
 begin
-  G_ExitLevel;
+  TGameRoutines.G_ExitLevel;
 end;
 
 //==============================================================================

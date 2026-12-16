@@ -35,13 +35,6 @@ interface
 uses
   p_mobj_h;
 
-//==============================================================================
-//
-// A_SimpleDialog
-//
-//==============================================================================
-procedure A_SimpleDialog(AActor: Pmobj_t);
-
 type
   /// <summary>
   ///   The simple dialogs of A_SimpleDialog as static methods with the names of the old free routines (issue #266): no
@@ -313,11 +306,6 @@ begin
 {$ENDIF}
   TSoundRoutines.S_StartSound(nil, LSoundId);
   TMenuRoutines.currentMenu := @simpledialogmenus[0];
-end;
-
-procedure A_SimpleDialog(AActor: Pmobj_t);
-begin
-  TSimpleDialogRoutines.A_SimpleDialog(AActor);
 end;
 
 end.

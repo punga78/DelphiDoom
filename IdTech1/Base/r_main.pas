@@ -2170,7 +2170,7 @@ begin
   TConsoleCommandRoutines.C_AddCmd('useexternaltextures', @TRendererHires.R_CmdUseExternalTextures);
   TRendererData.R_GameRules.AddFuzzCommand;
   TConsoleCommandRoutines.C_AddCmd('diher8bittransparency', @TRendererMainLocal.R_CmdDiher8bitTransparency);
-  TConsoleCommandRoutines.C_AddCmd('lightboostfactor', @R_CmdLightBoostFactor);
+  TConsoleCommandRoutines.C_AddCmd('lightboostfactor', @TRendererLights.R_CmdLightBoostFactor);
   TConsoleCommandRoutines.C_AddCmd('screenwidth', @TRendererMainLocal.R_CmdScreenWidth);
   TConsoleCommandRoutines.C_AddCmd('screenheight', @TRendererMainLocal.R_CmdScreenHeight);
   TConsoleCommandRoutines.C_AddCmd('clearcache, cleartexturecache', @TRendererMainLocal.R_CmdClearCache);

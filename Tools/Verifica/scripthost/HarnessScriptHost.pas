@@ -898,7 +898,7 @@ begin
     AScripts.Add(Format('// ---- %d PROP.%s', [LIndex, LName]));
     AScripts.Add(LScript);
     WriteProgress(Format('%d PROP.%s', [LIndex, LName]));
-    PS_SetMapStr('vsh_result', '');
+    TScriptGlobalImports.PS_SetMapStr('vsh_result', '');
     LText := '';
     LOk := False;
     LExec := nil;
@@ -920,7 +920,7 @@ begin
           if LExec.LoadData(LPCode) then
           begin
             if LExec.RunScript then
-              LText := 'result=' + PS_GetMapStr('vsh_result')
+              LText := 'result=' + TScriptGlobalImports.PS_GetMapStr('vsh_result')
             else
               LText := 'RUNTIME: ' + string(TIFErrorToString(LExec.ExceptionCode, LExec.ExceptionString));
           end
@@ -1007,7 +1007,7 @@ begin
       LScripts.Add(Format('// ---- %d %s.%s', [LIndex, LFunction.UnitName, LFunction.Name]));
       LScripts.Add(LScript);
       WriteProgress(Format('%d %s.%s', [LIndex, LFunction.UnitName, LFunction.Name]));
-      PS_SetMapStr('vsh_result', '');
+      TScriptGlobalImports.PS_SetMapStr('vsh_result', '');
       LText := '';
       LOk := False;
       LExec := nil;
@@ -1029,7 +1029,7 @@ begin
             if LExec.LoadData(LPCode) then
             begin
               if LExec.RunScript then
-                LText := 'result=' + PS_GetMapStr('vsh_result')
+                LText := 'result=' + TScriptGlobalImports.PS_GetMapStr('vsh_result')
               else
                 LText := 'RUNTIME: ' + string(TIFErrorToString(LExec.ExceptionCode, LExec.ExceptionString));
             end
@@ -1114,7 +1114,7 @@ var
 
   procedure Add(const AName: string);
   begin
-    LResults.Add(Format('%s=%s state=%.8x', [AName, PS_GetMapStr(AName), StateFingerprint]));
+    LResults.Add(Format('%s=%s state=%.8x', [AName, TScriptGlobalImports.PS_GetMapStr(AName), StateFingerprint]));
   end;
 
 begin
@@ -1125,24 +1125,24 @@ begin
     LSecond := mobjlist.FindMobjFromKey(GKeys[1]);
     LResults.Add(Format('# first=%d second=%d initial state=%.8x', [GKeys[0], GKeys[1], StateFingerprint]));
     // the events path
-    PS_SetMapStr('ctx_enter', '');
+    TScriptGlobalImports.PS_SetMapStr('ctx_enter', '');
     PS_EventPlayerEnter(0);
     Add('ctx_enter');
-    PS_SetMapStr('ctx_died', '');
+    TScriptGlobalImports.PS_SetMapStr('ctx_died', '');
     PS_EventActorDied(LSecond, LFirst);
     Add('ctx_died');
-    PS_SetMapStr('ctx_use', '');
+    TScriptGlobalImports.PS_SetMapStr('ctx_use', '');
     PS_EventUseLine(LSecond, 0, 1);
     Add('ctx_use');
     // the path of A_RunScript, for two actors
-    PS_SetMapStr('ctx_run', '');
+    TScriptGlobalImports.PS_SetMapStr('ctx_run', '');
     LResults.Add(Format('# run first=%d', [Ord(GRunner(LFirst, 'VSHRUN'))]));
     Add('ctx_run');
-    PS_SetMapStr('ctx_run', '');
+    TScriptGlobalImports.PS_SetMapStr('ctx_run', '');
     LResults.Add(Format('# run second=%d', [Ord(GRunner(LSecond, 'VSHRUN'))]));
     Add('ctx_run');
     // outside of both paths there is no implicit actor
-    PS_SetMapStr('ctx_run', '');
+    TScriptGlobalImports.PS_SetMapStr('ctx_run', '');
     LResults.Add(Format('# run nil=%d', [Ord(GRunner(nil, 'VSHRUN'))]));
     Add('ctx_run');
     LResults.SaveToFile('verify_scripthost_L2_context.txt');
@@ -1190,7 +1190,7 @@ begin
   begin
     // -vsh shot: a screenshot at tic 70 (taken by the next G_Ticker), then the end
     if ATick = 70 then
-      G_ScreenShot;
+      TGameRoutines.G_ScreenShot;
     if ATick = 80 then
       Halt(0);
     Exit;

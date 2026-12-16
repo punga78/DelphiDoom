@@ -61,14 +61,6 @@ uses
 //==============================================================================
 procedure SH_StartLevel(const APath: TArray<TRacingPathThing>);
 
-//==============================================================================
-//
-// SH_ScoreTable
-// The table of the best times (the file SPEED.REC of the data folder)
-//
-//==============================================================================
-function SH_ScoreTable: IRacingScoreTable;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
@@ -183,11 +175,6 @@ var
 procedure SH_StartLevel(const APath: TArray<TRacingPathThing>);
 begin
   TSpeedRaceRoutines.SH_StartLevel(APath);
-end;
-
-function SH_ScoreTable: IRacingScoreTable;
-begin
-  Result := TSpeedRaceRoutines.SH_ScoreTable;
 end;
 
 //==============================================================================

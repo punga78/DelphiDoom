@@ -256,7 +256,7 @@ begin
   if (ALevelTime >= QUIT_TIME) and not hs_quit_posted then
   begin
     hs_quit_posted := true;
-    I_Quit;
+    TSystemRoutines.I_Quit;
   end;
 end;
 

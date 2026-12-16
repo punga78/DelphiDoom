@@ -25,12 +25,18 @@ uses
   DelphiDoom.Configuration.Table in '..\Framework\Base\Configuration\DelphiDoom.Configuration.Table.pas',
   DelphiDoom.Configuration.TableStore in '..\Framework\Base\Configuration\DelphiDoom.Configuration.TableStore.pas',
   DelphiDoom.Configuration.Factory in '..\Framework\Base\Configuration\DelphiDoom.Configuration.Factory.pas',
+  DelphiDoom.Engine.Configuration.Defs.Types in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Defs.Types.pas',
+  DelphiDoom.Engine.Configuration.Locations.Types in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Types.pas',
+  DelphiDoom.Engine.Configuration.Locations.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Intf.pas',
+  DelphiDoom.Engine.Configuration.Global in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Global.pas',
+  DelphiDoom.Engine.Configuration.Rows in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Rows.pas',
   DelphiDoom.Tests.Configuration.Values in 'Source\DelphiDoom.Tests.Configuration.Values.pas',
   DelphiDoom.Tests.Configuration.Format in 'Source\DelphiDoom.Tests.Configuration.Format.pas',
   DelphiDoom.Tests.Configuration.Fakes in 'Source\DelphiDoom.Tests.Configuration.Fakes.pas',
   DelphiDoom.Tests.Configuration.Legacy in 'Source\DelphiDoom.Tests.Configuration.Legacy.pas',
   DelphiDoom.Tests.Configuration.Table in 'Source\DelphiDoom.Tests.Configuration.Table.pas',
-  DelphiDoom.Tests.Configuration.Parity in 'Source\DelphiDoom.Tests.Configuration.Parity.pas';
+  DelphiDoom.Tests.Configuration.Parity in 'Source\DelphiDoom.Tests.Configuration.Parity.pas',
+  DelphiDoom.Tests.Configuration.EngineRows in 'Source\DelphiDoom.Tests.Configuration.EngineRows.pas';
 
 var
   Runner: ITestRunner;

@@ -53,16 +53,6 @@ uses
 
 //==============================================================================
 //
-// I_Quit
-//
-//  Called by M_Responder when quit is selected.
-//  Clean exit, displays sell blurb.
-//
-//==============================================================================
-procedure I_Quit;
-
-//==============================================================================
-//
 // I_Error
 //
 //==============================================================================
@@ -374,11 +364,6 @@ var
 type
   shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
     Directory: PChar; ShowCmd: Integer): HINST; stdcall; // stile-ok: S06 nome storico
-
-procedure I_Quit;
-begin
-  TSystemRoutines.I_Quit;
-end;
 
 procedure I_Error(const AError: string; const AArgs: array of const);
 begin

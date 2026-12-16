@@ -476,7 +476,7 @@ end;
 //==============================================================================
 class procedure TRadixSaveGameRoutines.RX_ScriptLoadGame(ASlot: integer);
 begin
-  G_LoadGame(IntToStr(ASlot));
+  TGameRoutines.G_LoadGame(IntToStr(ASlot));
 end;
 
 //==============================================================================

@@ -5449,7 +5449,7 @@ begin
   end;
   extrahelpscreens_idx := 0;
   TConsoleCommandRoutines.C_AddCmd('exit, quit', @TMenuLocalRoutines.M_CmdQuit);
-  TConsoleCommandRoutines.C_AddCmd('halt', @I_Quit);
+  TConsoleCommandRoutines.C_AddCmd('halt', @TSystemRoutines.I_Quit);
   TConsoleCommandRoutines.C_AddCmd('endgame', @TMenuLocalRoutines.M_CmdEndGame);
   TConsoleCommandRoutines.C_AddCmd('menu_main', @TMenuLocalRoutines.M_CmdMenuMainDef);
   TConsoleCommandRoutines.C_AddCmd('menu_newgame, menu_new', @TMenuLocalRoutines.M_CmdMenuNewDef);

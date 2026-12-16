@@ -603,7 +603,7 @@ begin
   DEH_AddAction(@TCommonJumpActions.A_GoToIfTargetCustomParamGreater, 'A_GoToIfTargetCustomParamGreater(param: string, value: integer, state: state_t)'); // 310
   DEH_AddAction(@TCommonStateBitActions.A_SetNoDamage, 'A_SetNoDamage()'); // 311
   DEH_AddAction(@TCommonStateBitActions.A_UnSetNoDamage, 'A_UnSetNoDamage()'); // 312
-  DEH_AddAction(@A_RunScript, 'A_RunScript(script1: string, [script2: string], ...)'); // 313
+  DEH_AddAction(@TScriptMainRoutines.A_RunScript, 'A_RunScript(script1: string, [script2: string], ...)'); // 313
   DEH_AddAction(@TCommonAppearanceActions.A_GhostOn, 'A_GhostOn()'); // 314
   DEH_AddAction(@TCommonAppearanceActions.A_GhostOff, 'A_GhostOff()'); // 315
   DEH_AddAction(@TCommonMovementActions.A_Turn5, 'A_Turn5()'); // 316
@@ -755,16 +755,16 @@ begin
   DEH_AddAction(@TCommonMovementActions.A_SetWeaveIndexZ, 'A_SetWeaveIndexZ(weavez: integer)'); // 462
   DEH_AddAction(@TCommonMovementActions.A_SetWeaveIndexes, 'A_SetWeaveIndexes(weavexy: integer, weavez: integer)'); // 463
   DEH_AddAction(@TCommonStateBitActions.A_SetHeight, 'A_SetHeight(newheight: float)'); // 464
-  DEH_AddAction(@A_OverlayClear, 'A_OverlayClear()'); // 465
-  DEH_AddAction(@A_OverlayDrawPatch, 'A_OverlayDrawPatch(ticks: Integer; patchname: string; x, y: Integer ;)'); // 466
-  DEH_AddAction(@A_OverlayDrawPatchStretched, 'A_OverlayDrawPatchStretched(ticks: Integer; patchname: string; x1, y1, x2, y2: Integer ;)'); // 467
-  DEH_AddAction(@A_OverlayDrawPixel, 'A_OverlayDrawPixel(ticks: Integer; red, green, blue: byte; x, y: Integer ;)'); // 468
-  DEH_AddAction(@A_OverlayDrawRect, 'A_OverlayDrawRect(ticks: Integer; red, green, blue: byte; x1, y1, x2, y2: Integer ;)'); // 469
-  DEH_AddAction(@A_OverlayDrawLine, 'A_OverlayDrawLine(ticks: Integer; red, green, blue: byte; x1, y1, x2, y2: Integer ;)'); // 470
-  DEH_AddAction(@A_OverlayDrawText, 'A_OverlayDrawText(ticks: Integer; txt: string; align: Integer; x, y: Integer ;)'); // 471
-  DEH_AddAction(@A_OverlayDrawLeftText, 'A_OverlayDrawLeftText(ticks: Integer; txt: string; x, y: Integer ;)'); // 472
-  DEH_AddAction(@A_OverlayDrawRightText, 'A_OverlayDrawRightText(ticks: Integer; txt: string; x, y: Integer ;)'); // 473
-  DEH_AddAction(@A_OverlayDrawCenterText, 'A_OverlayDrawCenterText(ticks: Integer; txt: string; x, y: Integer ;)'); // 474
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayClear, 'A_OverlayClear()'); // 465
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawPatch, 'A_OverlayDrawPatch(ticks: Integer; patchname: string; x, y: Integer ;)'); // 466
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawPatchStretched, 'A_OverlayDrawPatchStretched(ticks: Integer; patchname: string; x1, y1, x2, y2: Integer ;)'); // 467
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawPixel, 'A_OverlayDrawPixel(ticks: Integer; red, green, blue: byte; x, y: Integer ;)'); // 468
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawRect, 'A_OverlayDrawRect(ticks: Integer; red, green, blue: byte; x1, y1, x2, y2: Integer ;)'); // 469
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawLine, 'A_OverlayDrawLine(ticks: Integer; red, green, blue: byte; x1, y1, x2, y2: Integer ;)'); // 470
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawText, 'A_OverlayDrawText(ticks: Integer; txt: string; align: Integer; x, y: Integer ;)'); // 471
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawLeftText, 'A_OverlayDrawLeftText(ticks: Integer; txt: string; x, y: Integer ;)'); // 472
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawRightText, 'A_OverlayDrawRightText(ticks: Integer; txt: string; x, y: Integer ;)'); // 473
+  DEH_AddAction(@TScriptOverlayImports.A_OverlayDrawCenterText, 'A_OverlayDrawCenterText(ticks: Integer; txt: string; x, y: Integer ;)'); // 474
   DEH_AddAction(@TCommonStateBitActions.A_SetFriction, 'A_SetFriction(newfriction: float)'); // 475
   DEH_AddAction(@TCommonDamageActions.A_PlayerHurtExplode, 'A_PlayerHurtExplode(damage: integer, radius: integer)'); // 476
   DEH_AddAction(@TCommonGameDependentActions.A_SetPushable, 'A_SetPushable()'); // 477
@@ -781,7 +781,7 @@ begin
   DEH_AddAction(@TCommonMovementActions.A_MatchTargetZ, 'A_MatchTargetZ(zspeed: integer; threshold: integer; maxmomz: integer)'); // 488
   DEH_AddAction(@TCommonStateBitActions.A_SetInteractive, 'A_SetInteractive()'); // 489
   DEH_AddAction(@TCommonStateBitActions.A_UnSetInteractive, 'A_UnSetInteractive()'); // 490
-  DEH_AddAction(@A_SimpleDialog, 'A_SimpleDialog(dialog1: string; [dialog2...])'); // 491
+  DEH_AddAction(@TSimpleDialogRoutines.A_SimpleDialog, 'A_SimpleDialog(dialog1: string; [dialog2...])'); // 491
   DEH_AddAction(@TCommonCustomParamActions.A_SetMasterCustomParam, 'A_SetMasterCustomParam(param: string, value: integer)');
   DEH_AddAction(@TCommonCustomParamActions.A_AddMasterCustomParam, 'A_AddMasterCustomParam(param: string, value: integer)');
   DEH_AddAction(@TCommonCustomParamActions.A_SubtractMasterCustomParam, 'A_SubtractMasterCustomParam(param: string, value: integer)');
@@ -1088,14 +1088,14 @@ begin
   TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, deh_tokens.MiscFields);
 
 
-  TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @DEH_ParseFile);
-  TConsoleCommandRoutines.C_AddCmd('DEH_ParseLump, BEX_ParseLump', @DEH_ParseLumpName);
-  TConsoleCommandRoutines.C_AddCmd('DEH_PrintCurrentSettings, DEH_PrintSettings, BEX_PrintCurrentSettings, BEX_PrintSettings', @DEH_PrintCurrentSettings);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveCurrentSettings, DEH_SaveToFile, BEX_SaveCurrentSettings, BEX_SaveToFile', @DEH_SaveCurrentSettings);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveMobjInfoCSV, BEX_SaveMobjInfoCSV', @DEH_SaveMobjInfoCSV);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveStatesCSV, BEX_SaveStatesCSV', @DEH_SaveStatesCSV);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveSpritesCSV, BEX_SaveSpritesCSV', @DEH_SaveSpritesCSV);
-  TConsoleCommandRoutines.C_AddCmd('DEH_PrintActions, DEH_ShowActions, BEX_PrintActions, BEX_ShowActions', @DEH_PrintActions);
+  TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @TDehBaseRoutines.DEH_ParseFile);
+  TConsoleCommandRoutines.C_AddCmd('DEH_ParseLump, BEX_ParseLump', @TDehBaseRoutines.DEH_ParseLumpName);
+  TConsoleCommandRoutines.C_AddCmd('DEH_PrintCurrentSettings, DEH_PrintSettings, BEX_PrintCurrentSettings, BEX_PrintSettings', @TDehBaseRoutines.DEH_PrintCurrentSettings);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveCurrentSettings, DEH_SaveToFile, BEX_SaveCurrentSettings, BEX_SaveToFile', @TDehBaseRoutines.DEH_SaveCurrentSettings);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveMobjInfoCSV, BEX_SaveMobjInfoCSV', @TDehBaseRoutines.DEH_SaveMobjInfoCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveStatesCSV, BEX_SaveStatesCSV', @TDehBaseRoutines.DEH_SaveStatesCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveSpritesCSV, BEX_SaveSpritesCSV', @TDehBaseRoutines.DEH_SaveSpritesCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_PrintActions, DEH_ShowActions, BEX_PrintActions, BEX_ShowActions', @TDehBaseRoutines.DEH_PrintActions);
 end;
 
 //==============================================================================

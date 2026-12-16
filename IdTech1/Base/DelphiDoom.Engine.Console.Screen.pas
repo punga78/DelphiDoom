@@ -369,16 +369,21 @@ begin
       Clear;
     end);
   // the commands of the game keep the old way: they get both parameters, whatever their own declaration
-  TConsoleCommandRoutines.C_AddCmd('screenshot', @G_ScreenShot);
-  TConsoleCommandRoutines.C_AddCmd('playdemo', @G_CmdPlayDemo);
+  TConsoleCommandRoutines.C_AddCmd('screenshot', @TGameRoutines.G_ScreenShot);
+  // the demos of Hexen are in g_demo
+{$IFDEF HEXEN}
+  TConsoleCommandRoutines.C_AddCmd('playdemo', @TGameDemoRoutines.G_CmdPlayDemo);
+{$ELSE}
+  TConsoleCommandRoutines.C_AddCmd('playdemo', @TGameRoutines.G_CmdPlayDemo);
+{$ENDIF}
   TConsoleCommandRoutines.C_AddCmd('start, playgame, engage, visit'
 {$IFDEF STRIFE} + ', rift'
-{$ENDIF}, @G_CmdNewGame);
+{$ENDIF}, @TGameRoutines.G_CmdNewGame);
 {$IFDEF DOOM}
-  TConsoleCommandRoutines.C_AddCmd('testmap,test', @G_CmdTestMap);
+  TConsoleCommandRoutines.C_AddCmd('testmap,test', @TGameRoutines.G_CmdTestMap);
 {$ENDIF}
-  TConsoleCommandRoutines.C_AddCmd('load, loadgame', @G_LoadGame);
-  TConsoleCommandRoutines.C_AddCmd('save, savegame', @G_CmdSaveGame);
+  TConsoleCommandRoutines.C_AddCmd('load, loadgame', @TGameRoutines.G_LoadGame);
+  TConsoleCommandRoutines.C_AddCmd('save, savegame', @TGameRoutines.G_CmdSaveGame);
   FStandard.Register; // cmdlist, exec and printf
   FVariables.Register; // set, get and typeof
   FRegistry.Add('pause_console, pauseconsole',
@@ -693,7 +698,7 @@ begin
 
   if (AEvent._type = ev_keydown) and ((TMainRoutines.devparm and (LKey = KEY_F1)) or (LKey = KEY_PRNT)) then
   begin
-    G_ScreenShot;
+    TGameRoutines.G_ScreenShot;
     Exit(True);
   end;
 

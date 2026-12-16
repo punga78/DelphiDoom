@@ -1460,6 +1460,12 @@ Le routine libere portate a classi dalle ondate 1-6 avevano lasciato il nome sto
 
 **Aggiornamento (#273, parte 2, 2026-12-15)**: i motivi "stringa", "callback", "omonimo", "`Tools\`" e "molti" delle colonne qui sotto contavano il nome nel testo, senza distinguere i campi, le variabili e i metodi omonimi; il censimento e' stato rifatto con il compilatore (metodo della sezione "Residuo #273" in fondo: tutte le deleghe marcate `deprecated`, modifica non committata, build Win32 di 42 progetti, ogni `W1000` un sito; per ogni sito la riga dice se e' una chiamata, un `@Nome` o un valore procedurale). Le deleghe trovate erano **457** per unit (397 nomi; 36 in `d_delphi`), piu' 11 con la firma su piu' di due righe che il censimento non vedeva (`MT_Execute`, `MT_Execute4`, `MT_Execute6`, `MT_Execute8`, `MT_Execute12`, `MT_Execute16`, `DEH_ConfigureExport`, `PS_ConfigureWorldFunctions`, e tre di `psi_map` prese per indirizzo): 468 in tutto (408 nomi). Tolte: **229** per unit (194 nomi), tutte quelle i cui siti sono solo chiamate, con i chiamanti qualificati sul posto (nessun sito senza qualifica): i cinque nomi rimasti per i salvataggi (`G_InitNew`, `R_NameForSideTexture`, `R_InitMobjTranslation`, `S_StartSequence`, `Z_Malloc`), 158 nomi di `IdTech1` (tutti gli ex "stringa", "molti", "`Tools\`", gli omonimi in copie dei test, i gemelli di `gl_main` che ormai sono solo metodi, `EVH_Thing*`, `P_InitLightning`, `P_ForceLightning`), 23 di `d_delphi` e le 8 a firma lunga non prese per indirizzo. Restano **239** per unit (214 nomi), ognuna con un vincolo vero: tabella qui sotto, che sostituisce quella dell'ondata 7.
 
+**Aggiornamento (#273, parte 3, 2026-12-16): le deleghe prese per indirizzo.** Censimento con `Tools\Verifica\273\Censisci-Indirizzi.ps1` (sola lettura: ogni delega di `IdTech1` con almeno un `@Nome` fuori dalla sua unit; dove va l'indirizzo, se il metodo e' `static`, se la firma e' quella della delega, se l'indirizzo e' confrontato o preso in una unit che questo lavoro non tocca): **199** deleghe per unit (181 nomi): le 196 della parte 2 fuori da `d_delphi` (comprese le tre di `psi_map` con la firma su piu' righe) meno `SH_ScoreTable` (il suo `@` e' di un campo del risultato, il censimento non la conta) piu' le 4 di `d_delphi`. Per tabella: 140 script (`ATable.Add` di `ps_import`, `DelphiDoom.Engine.Script.Routines`), 27 console (`C_AddCmd`), 25 azioni (`DEH_AddAction`), 3 variabili procedurali (`outproc`), 4 `C_AddCmd` scritte su piu' righe, 1 confrontata. Tutti i metodi erano gia' `static` con la firma della delega (l'unico avviso di firma, `R_CmdLightBoostFactor`, e' il valore di default del parametro scritto solo nell'interfaccia). Il vincolo 'indirizzo' non era tecnico: `@TClasse.Metodo` di un metodo `static` e' un puntatore a una routine con la stessa convenzione, e l'interprete, la console e il registro delle azioni la chiamano allo stesso modo (e senza il salto in piu' della delega). Il rischio vero e' un indirizzo **confrontato**: un sito con il nome vecchio e uno con il nuovo darebbero due puntatori diversi; togliere la delega lo esclude, perche' un sito dimenticato non compila.
+
+**Tolte 195** con `Togli-Deleghe.ps1 -MaxCallers 1000` (a mano le tre a firma lunga), in cinque commit annullabili: gruppo A 13 (console, `outproc`, `A_SimpleDialog`), gruppo B 139 (tabelle degli script: `psi_map` 77, `psi_system` 36, `psi_globals` 12, `psi_game` 3, `psi_overlay` 10, `A_RunScript`), gruppo C 29 per unit (`g_game` dei quattro giochi, `g_demo` e `p_mapinfo` di Hexen; il comando `playdemo` sceglie `TGameDemoRoutines` o `TGameRoutines` con `{$IFDEF HEXEN}` in `DelphiDoom.Engine.Console.Screen`, come gia' faceva la `uses`), gruppo D 13 (armi di Radix), piu' `SH_ScoreTable` di `speed_race` (l'indirizzo era di un campo del risultato, non della routine). **Restano 5** (nel conteggio della parte 2 le prese per indirizzo erano 200 per unit, 196 fuori da `d_delphi` e 4 dentro: 200 - 195), per l'unit in cui stanno i siti o la delega, non per l'indirizzo in se': `TH_InterpretACS` (`p_acs`), il cui indirizzo e' scritto nel thinker e **confrontato** da `p_saveg` dei tre giochi e scritto da `sv_save` di Hexen (unit di un altro ramo della #273: si toglie con loro, 8 siti in 5 file); `IsDoubleInRange`, `IsExtendedInRange`, `IsFloatInRange`, `IsLongWordInRange`, deleghe di `d_delphi` (anch'essa di un altro ramo; l'unico sito e' `DelphiDoom.Engine.Script.Routines`). Dopo la parte 3, nel conteggio della parte 2, restano **44** deleghe per unit (239 - 195): 5 per indirizzo, 15 callback, 8 array aperto, 6 omonimi della RTL o di Windows, 10 omonimi voluti scelti dalla `uses`. Lo schema di `Togli-Deleghe.ps1` (una routine il cui corpo e' solo la chiamata al metodo omonimo, firme su piu' righe comprese) ne trova in `IdTech1` 248 alla base `e86abd60b` e 53 dopo: conta anche alcune `*_Configure*` e routine del composition root non elencate qui.
+
+**Le variabili prese per indirizzo dalla tabella delle opzioni (#273, parte 3)**: non sono deleghe (le 199 sono tutte routine), ma il loro vincolo e' quello che ha prodotto il difetto di `usegamma` (un `byte` letto e scritto come `Integer` attraverso un puntatore senza tipo). Ora `default_t` (`DelphiDoom.Engine.Configuration.Defs.Types`) ha un campo per tipo (`integerlocation`, `cardinallocation`, `booleanlocation`, `stringlocation`) e `m_defs` e' compilata con `{$TYPEDADDRESS ON}`: una variabile di un altro tipo non compila (provato: `usegamma: byte` da' E2010 in `m_defs`); `TEngineConfigurationRows` rifiuta una riga il cui campo non e' del suo `_type` e una variabile del renderer di un altro tipo (le variabili dei renderer portano il tipo del campo del loro record, `TEngineConfigurationLocation.Kind`); `{$TYPEDADDRESS ON}` anche nelle quattro unit delle opzioni dei renderer e intorno a `RegisterExtraKey` di Radix e Speed. `lightboostfactor` e' un `Cardinal`: riga `cardinallocation`, letta e scritta come intero come prima. `Controlla-Defs.ps1` resta come conferma sul `.map`. Le variabili restano globali: il legame per indirizzo e' ora tipizzato, non tolto (vale anche per i menu, `pmi.pBoolVal := @...`, non toccati).
+
 | Motivo | Nomi (ondata 7) | Nomi (#273) | Per unit (#273, parte 2) |
 |---|---:|---:|---:|
 | preso per indirizzo (`@Nome`: tabelle di azioni, comandi, DeHackEd, script, interprete) | 200 | 200 | 196 |
@@ -1479,32 +1485,32 @@ Note del censimento: dcc scrive il percorso troncato per i nomi di file lunghi (
 | `d_delphi` (`TDelphiRoutines`) | array aperto | `fprintf`, `printf`, `sprintf` |
 | `d_delphi` (`TDelphiRoutines`) | omonimo della RTL o di Windows | `FreeAndNil`, `ZeroMemory`, `tan` |
 | `deh_base` (`TDehBaseRoutines`) | array aperto | `DEH_AddAction` |
-| `deh_base` (`TDehBaseRoutines`) | indirizzo | `DEH_ParseFile`, `DEH_ParseLumpName`, `DEH_PrintActions`, `DEH_PrintCurrentSettings`, `DEH_SaveCurrentSettings`, `DEH_SaveMobjInfoCSV`, `DEH_SaveSpritesCSV`, `DEH_SaveStatesCSV` |
-| `g_demo` (`TGameDemoRoutines`) | indirizzo | `G_CmdPlayDemo` |
+| `deh_base` (`TDehBaseRoutines`) | indirizzo: **tolte (parte 3)** | `DEH_ParseFile`, `DEH_ParseLumpName`, `DEH_PrintActions`, `DEH_PrintCurrentSettings`, `DEH_SaveCurrentSettings`, `DEH_SaveMobjInfoCSV`, `DEH_SaveSpritesCSV`, `DEH_SaveStatesCSV` |
+| `g_demo` (`TGameDemoRoutines`) | indirizzo: **tolte (parte 3)** | `G_CmdPlayDemo` |
 | `g_demo` (`TGameDemoRoutines`) | omonimo voluto | `G_CheckDemoStatus`, `G_ConfigureFiles` |
-| `g_game` (`TGameRoutines`) | indirizzo | `G_CmdNewGame`, `G_CmdPlayDemo`, `G_CmdSaveGame`, `G_CmdTestMap`, `G_Completed` (Hexen), `G_ExitLevel`, `G_LoadGame`, `G_ScreenShot`, `G_SecretExitLevel` |
+| `g_game` (`TGameRoutines`) | indirizzo: **tolte (parte 3)** | `G_CmdNewGame`, `G_CmdPlayDemo`, `G_CmdSaveGame`, `G_CmdTestMap`, `G_Completed` (Hexen), `G_ExitLevel`, `G_LoadGame`, `G_ScreenShot`, `G_SecretExitLevel` |
 | `g_game` (`TGameRoutines`) | omonimo voluto | `G_CheckDemoStatus`, `G_ConfigureFiles` (Doom, Heretic, Strife) |
-| `i_io` (`TIoRoutines`) | indirizzo | `I_IOMessageBox` |
-| `i_startup` (`TStartupConsoleRoutines`) | indirizzo | `SUC_Outproc` |
+| `i_io` (`TIoRoutines`) | indirizzo: **tolte (parte 3)** | `I_IOMessageBox` |
+| `i_startup` (`TStartupConsoleRoutines`) | indirizzo: **tolte (parte 3)** | `SUC_Outproc` |
 | `i_system` (`TSystemRoutines`) | array aperto | `I_DevError`, `I_DevWarning`, `I_Error`, `I_Warning` |
-| `i_system` (`TSystemRoutines`) | indirizzo | `I_Quit` |
-| `p_acs` (`TAcsScriptRoutines`) | indirizzo | `TH_InterpretACS` |
+| `i_system` (`TSystemRoutines`) | indirizzo: **tolte (parte 3)** | `I_Quit` |
+| `p_acs` (`TAcsScriptRoutines`) | indirizzo, confrontato da `p_saveg` (resta) | `TH_InterpretACS` |
 | `p_anim` (`THexenAnimationRoutines`) | omonimo voluto | `P_AnimateSurfaces` |
 | `p_animdefs` (`TAnimDefsRoutines`) | omonimo voluto | `P_AnimateSurfaces` |
-| `p_mapinfo` (`TMapInfoRoutines`) | indirizzo | `P_GetMapNextMap`, `P_TranslateMap` |
-| `p_simpledialog` (`TSimpleDialogRoutines`) | indirizzo | `A_SimpleDialog` |
+| `p_mapinfo` (`TMapInfoRoutines`) | indirizzo: **tolte (parte 3)** | `P_GetMapNextMap`, `P_TranslateMap` |
+| `p_simpledialog` (`TSimpleDialogRoutines`) | indirizzo: **tolte (parte 3)** | `A_SimpleDialog` |
 | `ps_main` (`TScriptMainRoutines`) | callback | `ScriptOnExportCheck` |
-| `ps_main` (`TScriptMainRoutines`) | indirizzo | `A_RunScript` |
-| `psi_game` (`TScriptGameImports`) | indirizzo | `PS_P_PointOnLineSide`, `PS_R_PointInSector`, `PS_R_PointInSubSector` |
-| `psi_globals` (`TScriptGlobalImports`) | indirizzo | i 12 `PS_Get*`/`PS_Set*` di `Map` e `World` |
-| `psi_map` (`TScriptMapImports`) | indirizzo | i 77 `PS_*` delle funzioni di mappa (soffitti, pavimenti, porte, luci, piattaforme, pilastri, polyobj; con `PS_Floor_Waggle`, `PS_Light_Strobe`, `PS_Polyobj_DoorSlide`) |
-| `psi_overlay` (`TScriptOverlayImports`) | indirizzo | i 10 `A_Overlay*` |
-| `psi_system` (`TScriptSystemImports`) | indirizzo | i 36 `PS_*` di sistema (console, matematica, `PS_Merge*Arrays`, `PS_Write*`, `PS_Format`) |
-| `r_lights` (`TRendererLights`) | indirizzo | `R_CmdLightBoostFactor` |
+| `ps_main` (`TScriptMainRoutines`) | indirizzo: **tolte (parte 3)** | `A_RunScript` |
+| `psi_game` (`TScriptGameImports`) | indirizzo: **tolte (parte 3)** | `PS_P_PointOnLineSide`, `PS_R_PointInSector`, `PS_R_PointInSubSector` |
+| `psi_globals` (`TScriptGlobalImports`) | indirizzo: **tolte (parte 3)** | i 12 `PS_Get*`/`PS_Set*` di `Map` e `World` |
+| `psi_map` (`TScriptMapImports`) | indirizzo: **tolte (parte 3)** | i 77 `PS_*` delle funzioni di mappa (soffitti, pavimenti, porte, luci, piattaforme, pilastri, polyobj; con `PS_Floor_Waggle`, `PS_Light_Strobe`, `PS_Polyobj_DoorSlide`) |
+| `psi_overlay` (`TScriptOverlayImports`) | indirizzo: **tolte (parte 3)** | i 10 `A_Overlay*` |
+| `psi_system` (`TScriptSystemImports`) | indirizzo: **tolte (parte 3)** | i 36 `PS_*` di sistema (console, matematica, `PS_Merge*Arrays`, `PS_Write*`, `PS_Format`) |
+| `r_lights` (`TRendererLights`) | indirizzo: **tolte (parte 3)** | `R_CmdLightBoostFactor` |
 | `radix_controls`, `radix_intermission`, `radix_saveg`, `radix_wipe` | callback | `RX_TiccmdKeys`, `RX_Intermission_Start`, `RX_LoadGame`, `RX_SaveGame`, `RX_ScriptLoadGame`, `RX_ScriptSaveGame`, `RX_WipeFade` |
-| `radix_weapons` (`TRadixWeaponsRoutines`) | indirizzo | i 13 `A_*` delle armi |
+| `radix_weapons` (`TRadixWeaponsRoutines`) | indirizzo: **tolte (parte 3)** | i 13 `A_*` delle armi |
 | `speed_controls`, `speed_intermission`, `speed_race`, `speed_saveg` | callback | `SH_TiccmdKeys`, `SH_Intermission_Start`, `SH_StartLevel`, `SH_LoadGame`, `SH_SaveGame`, `SH_ScriptLoadGame`, `SH_ScriptSaveGame` |
-| `speed_race` (`TSpeedRaceRoutines`) | indirizzo | `SH_ScoreTable` |
+| `speed_race` (`TSpeedRaceRoutines`) | indirizzo: **tolte (parte 3)** | `SH_ScoreTable` |
 
 La tabella dell'ondata 7 (prima della parte 2), con i motivi contati sul testo:
 

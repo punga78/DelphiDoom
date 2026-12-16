@@ -256,7 +256,7 @@ begin
     FRenderFunctionsDone := True;
     FWriteRenderFunctions(FRenderFunctionsFile);
     Flush;
-    I_Quit;
+    TSystemRoutines.I_Quit;
   end;
   if Assigned(FStateSource) then
     FStateSource.Publish(TGameSession.GameTic);
@@ -271,7 +271,7 @@ begin
   begin
     FPilotDone := True;
     Flush;
-    I_Quit;
+    TSystemRoutines.I_Quit;
   end;
 end;
 
@@ -348,7 +348,7 @@ begin
   if TGameSession.DemoRecording then
     G_CheckDemoStatus
   else
-    I_Quit;
+    TSystemRoutines.I_Quit;
 end;
 
 procedure TEngineParity.Flush;

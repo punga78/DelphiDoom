@@ -40,6 +40,8 @@ type
     procedure DovrebbeSollevareEccezioneSeUnaVariabileENil;
     [Test]
     procedure DovrebbeDareUnaCopiaDelleRighe;
+    [Test]
+    procedure DovrebbeDareIlTipoDelleRigheDiMDefs;
   end;
 
 implementation
@@ -47,6 +49,7 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
+  DelphiDoom.Engine.Configuration.Defs.Types,
   DelphiDoom.Engine.Configuration.Locations.Intf,
   DelphiDoom.Engine.Configuration.Locations;
 
@@ -92,6 +95,9 @@ const
     (Name: 'r_generatespritesfromvoxels'; Group: 'C'), (Name: 'showfullhdlogo'; Group: 'S'),
     (Name: 'force_numwallrenderingthreads_8bit'; Group: 'S'),
     (Name: 'force_numwallrenderingthreads_32bit'; Group: 'S'));
+
+  // the kind of each row in m_defs (_type), in the order of EXPECTED_ROWS: I tInteger, B tBoolean, S tString
+  EXPECTED_KINDS = 'IIIIIIIBIIBBBBBBIBIIIBBIBIBIISBBBBBBBBBBBBBBBBIIBBII';
 
 // every pointer field of the record gets the address of its own cell of the storage
 procedure FillFields(var ARecord; ARecordSize: Integer; var AStorage: array of NativeInt);
@@ -210,6 +216,23 @@ begin
   LRows := LLocations.Locations;
   LRows[0].Name := 'changed';
   Assert.AreEqual('soft_screenwidth', LLocations.Locations[0].Name);
+end;
+
+procedure TTestConfigurationLocations.DovrebbeDareIlTipoDelleRigheDiMDefs;
+const
+  KIND_LETTERS: array[ttype_t] of Char = ('S', 'I', 'B', 'G');
+var
+  LLocations: IEngineConfigurationLocations;
+  LRows: TArray<TEngineConfigurationLocation>;
+  LIndex: Integer;
+begin
+  // the type of the field of the renderer gives the kind (issue #273): TEngineConfigurationRows refuses a row of
+  // m_defs whose kind is not that of its variable
+  LLocations := TEngineConfigurationLocations.Create(FSoftware, FOpenGl, FShared);
+  LRows := LLocations.Locations;
+  Assert.AreEqual(Length(EXPECTED_KINDS), Integer(Length(LRows)));
+  for LIndex := 0 to High(LRows) do
+    Assert.AreEqual(EXPECTED_KINDS[LIndex + 1], KIND_LETTERS[LRows[LIndex].Kind], LRows[LIndex].Name);
 end;
 
 end.

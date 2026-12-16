@@ -1904,7 +1904,7 @@ begin
     inc(p);
     while (p < TArgvRoutines.myargc) and (myargv[p][1] <> '-') do
     begin
-      DEH_ParseFile(myargv[p]);
+      TDehBaseRoutines.DEH_ParseFile(myargv[p]);
       inc(p);
     end;
   end;
@@ -2357,7 +2357,7 @@ begin
   startloadingtime := TSystemRoutines.I_GetTickCount;
 
   TStartupConsoleRoutines.SUC_Open;
-  TDelphiRoutines.outproc := @SUC_Outproc;
+  TDelphiRoutines.outproc := @TStartupConsoleRoutines.SUC_Outproc;
   TMainLocalRoutines.wadfiles := TDSTringList.Create;
 
   printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
@@ -2737,11 +2737,11 @@ begin
   end;
 
   if TGameStatState.customgame in [cg_chex, cg_chex2] then
-    if not DEH_ParseLumpName('CHEX.DEH') then
+    if not TDehBaseRoutines.DEH_ParseLumpName('CHEX.DEH') then
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump for CHEX QUEST not found, using defaults.'#13#10);
 
   if TGameStatState.customgame = cg_hacx then
-    if not DEH_ParseLumpName('HACX.DEH') then
+    if not TDehBaseRoutines.DEH_ParseLumpName('HACX.DEH') then
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump for HACX not found, using defaults.'#13#10);
 
   TStartupConsoleRoutines.SUC_Progress(42);
@@ -2914,7 +2914,7 @@ begin
 {$IFDEF FPC}0
 {$ELSE}TStartupConsoleRoutines.SUC_GetHandle
 {$ENDIF});
-      TDelphiRoutines.outproc := @I_IOMessageBox; // Print the message again to messagebox
+      TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
       printf(MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := oldoutproc;
     end;
@@ -3087,7 +3087,7 @@ begin
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
-    G_LoadGame(filename);
+    TGameRoutines.G_LoadGame(filename);
   end;
 
   if TGameSession.GameAction <> ga_loadgame then

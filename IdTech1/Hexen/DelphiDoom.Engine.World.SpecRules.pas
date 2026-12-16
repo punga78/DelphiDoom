@@ -677,7 +677,7 @@ begin
             end
             else
             begin
-              G_Completed(args[0], args[1]);
+              TGameRoutines.G_Completed(args[0], args[1]);
               result := true;
             end;
           end;
@@ -693,11 +693,11 @@ begin
             result := true;
             if TGameSession.DeathMatch <> 0 then
             begin // Winning in deathmatch just goes back to map 1
-              G_Completed(1, 0);
+              TGameRoutines.G_Completed(1, 0);
             end
             else
             begin // Passing -1, -1 to G_Completed starts the Finale
-              G_Completed(-1, -1);
+              TGameRoutines.G_Completed(-1, -1);
             end;
           end;
         end;

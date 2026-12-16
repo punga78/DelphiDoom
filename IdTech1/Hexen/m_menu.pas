@@ -2165,7 +2165,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_LoadSelect(choice: integer);
 begin
-  G_LoadGame(choice);
+  TGameRoutines.G_LoadGame(choice);
   M_ClearMenus;
 end;
 
@@ -3975,7 +3975,7 @@ begin
     TSoundRoutines.S_StartSound(nil, Ord(SFX_CHAT));
     TSystemRoutines.I_WaitVBL(1000);
   end;
-  I_Quit;
+  TSystemRoutines.I_Quit;
 end;
 
 //==============================================================================
@@ -5392,7 +5392,7 @@ begin
 
   TConsoleCommandRoutines.C_AddCmd('keyboardmode', @TMenuLocalRoutines.M_CmdKeyboardMode);
   TConsoleCommandRoutines.C_AddCmd('exit, quit', @TMenuLocalRoutines.M_CmdQuit);
-  TConsoleCommandRoutines.C_AddCmd('halt', @I_Quit);
+  TConsoleCommandRoutines.C_AddCmd('halt', @TSystemRoutines.I_Quit);
   TConsoleCommandRoutines.C_AddCmd('endgame', @TMenuLocalRoutines.M_CmdEndGame);
   TConsoleCommandRoutines.C_AddCmd('menu_main', @TMenuLocalRoutines.M_CmdMenuMainDef);
   TConsoleCommandRoutines.C_AddCmd('menu_newgame, menu_new', @TMenuLocalRoutines.M_CmdMenuNewDef);

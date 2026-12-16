@@ -35,13 +35,6 @@ uses
   DelphiDoom.Engine.Platform.Intf,
   d_ticcmd;
 
-//==============================================================================
-//
-// G_CmdPlayDemo
-//
-//==============================================================================
-procedure G_CmdPlayDemo(const AName: string);
-
 { Only called by startup code. }
 
 //==============================================================================
@@ -124,11 +117,6 @@ uses
 var
   // given by the composition root
   g_files_ref: IEngineFiles = nil;
-
-procedure G_CmdPlayDemo(const AName: string);
-begin
-  TGameDemoRoutines.G_CmdPlayDemo(AName);
-end;
 
 function G_CheckDemoStatus: boolean;
 begin
@@ -227,7 +215,7 @@ begin
   if TGameSession.DemoPlayback then
   begin
     if TGameSession.SingleDemo then
-      I_Quit;
+      TSystemRoutines.I_Quit;
 
     TZoneRoutines.Z_Free(TGameDemoData.demoBuffer);
     G_FinishedDemoPlayback;

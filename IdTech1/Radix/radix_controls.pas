@@ -111,9 +111,12 @@ end;
 initialization
   // the names and the values of m_defs of Rad-X; the table of the options is built before the
   // game is composed, so the rows are registered here
+  // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
+{$TYPEDADDRESS ON}
   TEngineConfigurationTable.RegisterExtraKey('key_flyup', @key_jump, 101);
   TEngineConfigurationTable.RegisterExtraKey('key_flydown', @key_crouch, 113);
   TEngineConfigurationTable.RegisterExtraKey('key_plasmabomb', @key_plasmabomb, Ord('b'));
   TEngineConfigurationTable.RegisterExtraKey('key_afterburner', @key_afterburner, 47);
+{$TYPEDADDRESS OFF}
 
 end.

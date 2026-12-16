@@ -40,65 +40,9 @@ uses
 
 //==============================================================================
 //
-// DEH_ParseLumpName
-//
-//==============================================================================
-function DEH_ParseLumpName(const ALumpName: string): boolean;
-
-//==============================================================================
-//
-// DEH_ParseFile
-//
-//==============================================================================
-procedure DEH_ParseFile(const AFileName: string);
-
-//==============================================================================
-//
 // DEH_StringToCString
 //
 //==============================================================================
-
-//==============================================================================
-//
-// DEH_PrintCurrentSettings
-//
-//==============================================================================
-procedure DEH_PrintCurrentSettings;
-
-//==============================================================================
-//
-// DEH_SaveCurrentSettings
-//
-//==============================================================================
-procedure DEH_SaveCurrentSettings(const AFileName: string);
-
-//==============================================================================
-//
-// DEH_PrintActions
-//
-//==============================================================================
-procedure DEH_PrintActions;
-
-//==============================================================================
-//
-// DEH_SaveMobjInfoCSV
-//
-//==============================================================================
-procedure DEH_SaveMobjInfoCSV(const AFileName: string);
-
-//==============================================================================
-//
-// DEH_SaveStatesCSV
-//
-//==============================================================================
-procedure DEH_SaveStatesCSV(const AFileName: string);
-
-//==============================================================================
-//
-// DEH_SaveSpritesCSV
-//
-//==============================================================================
-procedure DEH_SaveSpritesCSV(const AFileName: string);
 
 //==============================================================================
 //
@@ -365,46 +309,6 @@ uses
 var
   // given by ComposeEngine (DEH_ConfigureActions)
   dehactions: IActionRegistry = nil;
-
-function DEH_ParseLumpName(const ALumpName: string): boolean;
-begin
-  Result := TDehBaseRoutines.DEH_ParseLumpName(ALumpName);
-end;
-
-procedure DEH_ParseFile(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_ParseFile(AFileName);
-end;
-
-procedure DEH_PrintCurrentSettings;
-begin
-  TDehBaseRoutines.DEH_PrintCurrentSettings;
-end;
-
-procedure DEH_SaveCurrentSettings(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveCurrentSettings(AFileName);
-end;
-
-procedure DEH_PrintActions;
-begin
-  TDehBaseRoutines.DEH_PrintActions;
-end;
-
-procedure DEH_SaveMobjInfoCSV(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveMobjInfoCSV(AFileName);
-end;
-
-procedure DEH_SaveStatesCSV(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveStatesCSV(AFileName);
-end;
-
-procedure DEH_SaveSpritesCSV(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveSpritesCSV(AFileName);
-end;
 
 procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string);
 begin

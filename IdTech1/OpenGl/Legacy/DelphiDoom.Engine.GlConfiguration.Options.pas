@@ -9,6 +9,8 @@
 unit DelphiDoom.Engine.GlConfiguration.Options;
 
 {$I Doom32.inc}
+// typed addresses (issue #273): the variable of each field must have the type of the field
+{$TYPEDADDRESS ON}
 
 interface
 

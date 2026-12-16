@@ -50,90 +50,6 @@ var
   mapvars: IScriptVariables;
   worldvars: IScriptVariables;
 
-//==============================================================================
-//
-// PS_GetMapStr
-//
-//==============================================================================
-function PS_GetMapStr(const AName: string): string;
-
-//==============================================================================
-//
-// PS_SetMapStr
-//
-//==============================================================================
-procedure PS_SetMapStr(const AName: string; const AValue: string);
-
-//==============================================================================
-//
-// PS_GetMapInt
-//
-//==============================================================================
-function PS_GetMapInt(const AName: string): integer;
-
-//==============================================================================
-//
-// PS_SetMapInt
-//
-//==============================================================================
-procedure PS_SetMapInt(const AName: string; const AValue: integer);
-
-//==============================================================================
-//
-// PS_GetMapFloat
-//
-//==============================================================================
-function PS_GetMapFloat(const AName: string): float;
-
-//==============================================================================
-//
-// PS_SetMapFloat
-//
-//==============================================================================
-procedure PS_SetMapFloat(const AName: string; const AValue: float);
-
-//==============================================================================
-//
-// PS_GetWorldStr
-//
-//==============================================================================
-function PS_GetWorldStr(const AName: string): string;
-
-//==============================================================================
-//
-// PS_SetWorldStr
-//
-//==============================================================================
-procedure PS_SetWorldStr(const AName: string; const AValue: string);
-
-//==============================================================================
-//
-// PS_GetWorldInt
-//
-//==============================================================================
-function PS_GetWorldInt(const AName: string): integer;
-
-//==============================================================================
-//
-// PS_SetWorldInt
-//
-//==============================================================================
-procedure PS_SetWorldInt(const AName: string; const AValue: integer);
-
-//==============================================================================
-//
-// PS_GetWorldFloat
-//
-//==============================================================================
-function PS_GetWorldFloat(const AName: string): float;
-
-//==============================================================================
-//
-// PS_SetWorldFloat
-//
-//==============================================================================
-procedure PS_SetWorldFloat(const AName: string; const AValue: float);
-
 // Script Runtime Helpers
 // Global strings
 type
@@ -226,7 +142,8 @@ type
   /// <summary>
   ///   The routines of the variables of the scripts, as static methods with the names of the old free routines (issue
   ///   #266): the accessors of Map/World variables, the console commands and the accessors of the classes of the
-  ///   scripts. The old names stay in the interface as one line delegates
+  ///   scripts. The tables of the scripts take the address of the static methods (issue #273: the one line delegates with
+  ///   the old names are gone)
   /// </summary>
   TScriptGlobalImports = class sealed
   strict private
@@ -333,11 +250,6 @@ begin
   Result := mapvars.StrVal[AName];
 end;
 
-function PS_GetMapStr(const AName: string): string;
-begin
-  Result := TScriptGlobalImports.PS_GetMapStr(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetMapStr
@@ -346,11 +258,6 @@ end;
 class procedure TScriptGlobalImports.PS_SetMapStr(const AName: string; const AValue: string);
 begin
   mapvars.StrVal[AName] := AValue;
-end;
-
-procedure PS_SetMapStr(const AName: string; const AValue: string);
-begin
-  TScriptGlobalImports.PS_SetMapStr(AName, AValue);
 end;
 
 //==============================================================================
@@ -363,11 +270,6 @@ begin
   Result := mapvars.IntVal[AName];
 end;
 
-function PS_GetMapInt(const AName: string): integer;
-begin
-  Result := TScriptGlobalImports.PS_GetMapInt(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetMapInt
@@ -376,11 +278,6 @@ end;
 class procedure TScriptGlobalImports.PS_SetMapInt(const AName: string; const AValue: integer);
 begin
   mapvars.IntVal[AName] := AValue;
-end;
-
-procedure PS_SetMapInt(const AName: string; const AValue: integer);
-begin
-  TScriptGlobalImports.PS_SetMapInt(AName, AValue);
 end;
 
 //==============================================================================
@@ -393,11 +290,6 @@ begin
   Result := mapvars.FloatVal[AName];
 end;
 
-function PS_GetMapFloat(const AName: string): float;
-begin
-  Result := TScriptGlobalImports.PS_GetMapFloat(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetMapFloat
@@ -406,11 +298,6 @@ end;
 class procedure TScriptGlobalImports.PS_SetMapFloat(const AName: string; const AValue: float);
 begin
   mapvars.FloatVal[AName] := AValue;
-end;
-
-procedure PS_SetMapFloat(const AName: string; const AValue: float);
-begin
-  TScriptGlobalImports.PS_SetMapFloat(AName, AValue);
 end;
 
 //==============================================================================
@@ -423,11 +310,6 @@ begin
   Result := worldvars.StrVal[AName];
 end;
 
-function PS_GetWorldStr(const AName: string): string;
-begin
-  Result := TScriptGlobalImports.PS_GetWorldStr(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetWorldStr
@@ -436,11 +318,6 @@ end;
 class procedure TScriptGlobalImports.PS_SetWorldStr(const AName: string; const AValue: string);
 begin
   worldvars.StrVal[AName] := AValue;
-end;
-
-procedure PS_SetWorldStr(const AName: string; const AValue: string);
-begin
-  TScriptGlobalImports.PS_SetWorldStr(AName, AValue);
 end;
 
 //==============================================================================
@@ -453,11 +330,6 @@ begin
   Result := worldvars.IntVal[AName];
 end;
 
-function PS_GetWorldInt(const AName: string): integer;
-begin
-  Result := TScriptGlobalImports.PS_GetWorldInt(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetWorldInt
@@ -466,11 +338,6 @@ end;
 class procedure TScriptGlobalImports.PS_SetWorldInt(const AName: string; const AValue: integer);
 begin
   worldvars.IntVal[AName] := AValue;
-end;
-
-procedure PS_SetWorldInt(const AName: string; const AValue: integer);
-begin
-  TScriptGlobalImports.PS_SetWorldInt(AName, AValue);
 end;
 
 //==============================================================================
@@ -483,11 +350,6 @@ begin
   Result := worldvars.FloatVal[AName];
 end;
 
-function PS_GetWorldFloat(const AName: string): float;
-begin
-  Result := TScriptGlobalImports.PS_GetWorldFloat(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetWorldFloat
@@ -496,11 +358,6 @@ end;
 class procedure TScriptGlobalImports.PS_SetWorldFloat(const AName: string; const AValue: float);
 begin
   worldvars.FloatVal[AName] := AValue;
-end;
-
-procedure PS_SetWorldFloat(const AName: string; const AValue: float);
-begin
-  TScriptGlobalImports.PS_SetWorldFloat(AName, AValue);
 end;
 
 //==============================================================================

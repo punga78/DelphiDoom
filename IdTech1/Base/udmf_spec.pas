@@ -1492,7 +1492,7 @@ begin
     if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
     begin
       result := true;
-      G_ExitLevel
+      TGameRoutines.G_ExitLevel
 {$IFDEF STRIFE}(args[0])
 {$ENDIF};
     end;

@@ -822,7 +822,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MAPSTR(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := PS_GetMapStr(Param(p, 0));
+  result := TScriptGlobalImports.PS_GetMapStr(Param(p, 0));
 end;
 
 //==============================================================================
@@ -832,7 +832,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WORLDSTR(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := PS_GetWorldStr(Param(p, 0));
+  result := TScriptGlobalImports.PS_GetWorldStr(Param(p, 0));
 end;
 
 //==============================================================================
@@ -842,7 +842,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MAPINT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := TDelphiRoutines.itoa(PS_GetMapInt(Param(p, 0)));
+  result := TDelphiRoutines.itoa(TScriptGlobalImports.PS_GetMapInt(Param(p, 0)));
 end;
 
 //==============================================================================
@@ -852,7 +852,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WORLDINT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := TDelphiRoutines.itoa(PS_GetWorldInt(Param(p, 0)));
+  result := TDelphiRoutines.itoa(TScriptGlobalImports.PS_GetWorldInt(Param(p, 0)));
 end;
 
 //==============================================================================
@@ -862,7 +862,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MAPFLOAT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := TDelphiRoutines.ftoa(PS_GetMapFloat(Param(p, 0)));
+  result := TDelphiRoutines.ftoa(TScriptGlobalImports.PS_GetMapFloat(Param(p, 0)));
 end;
 
 //==============================================================================
@@ -872,7 +872,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WORLDFLOAT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := TDelphiRoutines.ftoa(PS_GetWorldFloat(Param(p, 0)));
+  result := TDelphiRoutines.ftoa(TScriptGlobalImports.PS_GetWorldFloat(Param(p, 0)));
 end;
 
 //==============================================================================

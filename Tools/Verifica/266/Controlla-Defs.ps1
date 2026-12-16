@@ -17,10 +17,22 @@ $ErrorActionPreference = 'Stop'
 $radice = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $dimensioni = @{ tInteger = 4; tBoolean = 1; tString = 4 }
 
-# le righe della tabella: nome, variabile (o nil), tipo
+# le righe della tabella: nome, campo, variabile (o nil), tipo
 $testo = [IO.File]::ReadAllText((Join-Path $radice 'IdTech1\Base\m_defs.pas'))
-$righe = foreach ($m in [regex]::Matches($testo, "\(name:\s*'([^']*)';\s*location:\s*@?([\w\.\[\]]+);[^)]*?_type:\s*(t\w+)")) {
-  [pscustomobject]@{ Nome = $m.Groups[1].Value; Variabile = $m.Groups[2].Value; Tipo = $m.Groups[3].Value }
+# issue #273: la variabile sta nel campo del suo tipo (integerlocation, cardinallocation, booleanlocation,
+# stringlocation); una riga senza campo prende la variabile dal renderer (come la vecchia 'location: nil')
+$campoTipo = @{ integer = 'tInteger'; cardinal = 'tInteger'; boolean = 'tBoolean'; string = 'tString' }
+$righe = foreach ($m in [regex]::Matches($testo, "\(name:\s*'([^']*)';(?:\s*(\w+)location:\s*@?([\w\.\[\]]+);)?[^)]*?_type:\s*(t\w+)")) {
+  $variabile = if ($m.Groups[3].Success) { $m.Groups[3].Value } else { 'nil' }
+  [pscustomobject]@{ Nome = $m.Groups[1].Value; Campo = $m.Groups[2].Value; Variabile = $variabile; Tipo = $m.Groups[4].Value }
+}
+$esito = 0
+# il campo deve essere quello del tipo della riga (lo controlla anche TEngineConfigurationRows all'avvio)
+foreach ($r in $righe) {
+  if ($r.Campo -and $campoTipo[$r.Campo] -ne $r.Tipo) {
+    Write-Output "CAMPO $($r.Tipo) '$($r.Nome)': variabile in $($r.Campo)location"
+    $esito = 1
+  }
 }
 # le variabili delle righe 'location: nil', date dal composition root (issue #252, fetta 2): la tabella unica
 # (Configuration.Locations: Add('riga', A<Gruppo>.<Campo>)) dice il campo di ogni riga, le quattro unit dei renderer
@@ -51,7 +63,6 @@ foreach ($file in 'IdTech1\Base\DelphiDoom.Engine.Configuration.SoftwareOptions.
   }
 }
 
-$esito = 0
 foreach ($fileMap in ($Map | ForEach-Object { $_ -split ',' } | Where-Object { $_ })) {
   Write-Output "=== $fileMap"
   # una string e' un puntatore: 8 byte negli eseguibili a 64 bit (bin\Win64\...)

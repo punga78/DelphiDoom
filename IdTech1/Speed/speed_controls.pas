@@ -104,11 +104,14 @@ end;
 
 initialization
   // the table of the options is built before the game is composed, so the rows are registered here
+  // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
+{$TYPEDADDRESS ON}
   TEngineConfigurationTable.RegisterExtraKey('key_gearup', @key_gearup, Ord('a'));
   TEngineConfigurationTable.RegisterExtraKey('key_geardown', @key_geardown, Ord('z'));
   TEngineConfigurationTable.RegisterExtraKey('speed_car', @speed_car, 1);
   TEngineConfigurationTable.RegisterExtraKey('speed_laps', @speed_laps, 2);
   TEngineConfigurationTable.RegisterExtraKey('speed_transmission', @speed_transmission, 0);
   TEngineConfigurationTable.RegisterExtraKey('speed_gametype', @speed_gametype, SH_GAME_SINGLERACE);
+{$TYPEDADDRESS OFF}
 
 end.

@@ -36,20 +36,6 @@ interface
 uses
   m_fixed;
 
-//==============================================================================
-//
-// P_TranslateMap
-//
-//==============================================================================
-function P_TranslateMap(AMap: integer): integer;
-
-//==============================================================================
-//
-// P_GetMapNextMap
-//
-//==============================================================================
-function P_GetMapNextMap(AMap: integer): integer;
-
 type
   /// <summary>
   ///   MAPINFO of Hexen as static methods with the names of the old free routines (issue #266): no virtual call and no
@@ -493,16 +479,6 @@ end;
 class function TMapInfoRoutines.P_GetMapFadeTable(AMap: integer): integer;
 begin
   Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].fadetable;
-end;
-
-function P_GetMapNextMap(AMap: integer): integer;
-begin
-  Result := TMapInfoRoutines.P_GetMapNextMap(AMap);
-end;
-
-function P_TranslateMap(AMap: integer): integer;
-begin
-  Result := TMapInfoRoutines.P_TranslateMap(AMap);
 end;
 
 end.
