@@ -1710,7 +1710,7 @@ begin
   THexenSaveRoutines.SV_SaveGame(TGameSessionData.savegameslot, savedescription);
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
-  TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], GGSAVED, true);
+  TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], THexenTexts.GGSAVED, true);
   TRendererDraw.borderneedsrefresh := true;
 end;
 
@@ -1815,7 +1815,7 @@ begin
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) > -1 then
   begin
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(THexenTexts.STSTR_CLEV);
     G_DeferedInitNewUntranslated(TGameSession.GameSkill, LMap);
     TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end

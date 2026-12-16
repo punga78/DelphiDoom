@@ -1575,7 +1575,7 @@ begin
         end
         else
         begin
-          TInterRoutines.P_SetYellowMessage(player, TXT_USEPUZZLEFAILED, false);
+          TInterRoutines.P_SetYellowMessage(player, THexenTexts.TXT_USEPUZZLEFAILED, false);
           result := false;
           exit;
         end;

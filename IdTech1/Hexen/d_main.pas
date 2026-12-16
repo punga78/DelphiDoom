@@ -1945,7 +1945,7 @@ class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
   if TArgvRoutines.M_CheckParmCDROM then
   begin
-    printf(D_CDROM);
+    printf(THexenTexts.D_CDROM);
     basedefault := CD_WORKDIR + 'Hexen32.ini';
   end
   else
@@ -2068,7 +2068,7 @@ begin
             [D_EngineVersion div 100, 2, D_EngineVersion mod 100]);
 
   if devparm then
-    printf(D_DEVSTR);
+    printf(THexenTexts.D_DEVSTR);
 
   // turbo option
   p := TArgvRoutines.M_CheckParm('-turbo');
@@ -2394,7 +2394,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(58);
 
   sharewaremsg := '';
-  sprintf(sharewaremsg, MSG_SHAREWARE, [TMainLocalRoutines.numwadmaps]);
+  sprintf(sharewaremsg, THexenTexts.MSG_SHAREWARE, [TMainLocalRoutines.numwadmaps]);
 
   TStartupConsoleRoutines.SUC_Progress(59);
 
@@ -2421,13 +2421,13 @@ begin
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!');
 
   // If additonal PWAD files are used, print modified banner
-    printf(MSG_MODIFIEDGAME);
+    printf(THexenTexts.MSG_MODIFIEDGAME);
     if showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
       TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
-      printf(MSG_MODIFIEDGAME);
+      printf(THexenTexts.MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := oldoutproc;
     end;
   end;
@@ -2436,7 +2436,7 @@ begin
 
   if hexdd_pack then
   begin
-    printf(MSG_HEXDD);
+    printf(THexenTexts.MSG_HEXDD);
     TStartupConsoleRoutines.SUC_SetGameMode('Hexen: Death Kings of the Dark Citadel');
   end
   else if gamemode = registered then
@@ -2448,10 +2448,10 @@ begin
     shareware:
       printf(sharewaremsg);
     registered:
-      printf(MSG_COMMERCIAL);
+      printf(THexenTexts.MSG_COMMERCIAL);
   else
     begin
-      printf(MSG_UNDETERMINED);
+      printf(THexenTexts.MSG_UNDETERMINED);
     end;
   end;
 
