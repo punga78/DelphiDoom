@@ -68,7 +68,7 @@ begin
   Result.ScreenWidth := @soft_SCREENWIDTH;
   Result.ScreenHeight := @soft_SCREENHEIGHT;
   // the full screen of the software renderer is a variable of doomdef in both programs
-  Result.FullScreen := @doomdef.soft_fullscreen;
+  Result.FullScreen := @TGameDefState.soft_fullscreen;
   Result.WindowXPos := @soft_windowxpos;
   Result.WindowYPos := @soft_windowypos;
   // gl_main keeps it: the menu of the OpenGL programs shows it

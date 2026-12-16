@@ -36,7 +36,7 @@ uses
 
 procedure TEngineSoundInfoListener.SongForMap(AMapId: Integer; const ASongName: string);
 begin
-  if (AMapId > 0) and (AMapId < nummusic) then
+  if (AMapId > 0) and (AMapId < TSoundDataState.nummusic) then
     S_music[AMapId].name := ASongName;
 end;
 

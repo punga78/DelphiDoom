@@ -37,14 +37,13 @@ interface
 uses
   doomdef;
 
-var
-// Game Mode - identify IWAD as shareware, retail etc.
-  gamemode: GameMode_t = indetermined;
-
 type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameStatState = class sealed
   public
+    const
+      // Game Mode - identify IWAD as shareware, retail etc.
+      gamemode: GameMode_t = indetermined;
     class var
       customgame: CustomGame_t;
       // Language.

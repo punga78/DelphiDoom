@@ -216,12 +216,12 @@ var
   LIndex, LOther: integer;
   LList: TDNumberList;
 begin
-  for LIndex := 1 to numsfx - 1 do
+  for LIndex := 1 to TSoundDataState.numsfx - 1 do
   begin
     if Assigned(S_sfx[LIndex].randomsoundlist) then
     begin
       LList := S_sfx[LIndex].randomsoundlist;
-      for LOther := LIndex + 1 to numsfx - 1 do
+      for LOther := LIndex + 1 to TSoundDataState.numsfx - 1 do
         if S_sfx[LOther].randomsoundlist = LList then
           S_sfx[LIndex].randomsoundlist := nil;
       FreeAndNil(S_sfx[LIndex].randomsoundlist);
@@ -239,11 +239,11 @@ var
   LIndex, LOther: integer;
   LStream: TDStream;
 begin
-  for LIndex := 0 to nummusic - 1 do
+  for LIndex := 0 to TSoundDataState.nummusic - 1 do
     if Assigned(S_music[LIndex].mp3stream) then
     begin
       LStream := S_music[LIndex].mp3stream;
-      for LOther := LIndex + 1 to nummusic - 1 do
+      for LOther := LIndex + 1 to TSoundDataState.nummusic - 1 do
         if S_music[LOther].mp3stream = LStream then
           S_music[LOther].mp3stream := nil;
       FreeAndNil(S_music[LIndex].mp3stream);

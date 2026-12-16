@@ -66,11 +66,11 @@ procedure TEngineGlRendererWipe.StartMelt(const AMelt: IImagingMeltWipe; const A
 var
   LSettings: TImagingWipeSettings;
 begin
-  LSettings.Width := SCREENWIDTH;
-  LSettings.Height := SCREENHEIGHT;
+  LSettings.Width := TGameDefState.SCREENWIDTH;
+  LSettings.Height := TGameDefState.SCREENHEIGHT;
   // the buffer of the wipe is f_wipe's: TEngineGlFrameEnder and wipe_ClearMemory read it there
-  f_wipe.WIPESCREENWIDTH := PowerOfTwo(SCREENWIDTH);
-  f_wipe.WIPESCREENHEIGHT := PowerOfTwo(SCREENHEIGHT);
+  f_wipe.WIPESCREENWIDTH := PowerOfTwo(TGameDefState.SCREENWIDTH);
+  f_wipe.WIPESCREENHEIGHT := PowerOfTwo(TGameDefState.SCREENHEIGHT);
   if not Assigned(f_wipe.w_screen32) then
     f_wipe.w_screen32 := TDelphiRoutines.malloc(f_wipe.WIPESCREENWIDTH * f_wipe.WIPESCREENHEIGHT * SizeOf(Cardinal));
   LSettings.DestinationPitch := f_wipe.WIPESCREENWIDTH;

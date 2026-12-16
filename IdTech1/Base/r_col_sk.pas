@@ -109,7 +109,7 @@ begin
 {$ELSE}
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
 {$ENDIF}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -193,7 +193,7 @@ begin
 {$ELSE}
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 {$ENDIF}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   {$I R_DrawSkyColumnMedium.inc}
 end;

@@ -232,7 +232,7 @@ end;
 //==============================================================================
 class procedure TStateNamesRoutines.SC_FillStateNames;
 begin
-  while TStateNamesRoutines.statenames.Count < numstates do
+  while TStateNamesRoutines.statenames.Count < TInfoRoutines.numstates do
     TStateNamesRoutines.statenames.Add('S_' + TDelphiRoutines.itoa(TStateNamesRoutines.statenames.Count));
 end;
 

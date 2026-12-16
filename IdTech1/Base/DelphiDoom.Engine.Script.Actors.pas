@@ -262,7 +262,7 @@ begin
     acfSector: Result := Psubsector_t(LMobj.subsector).sector.iSectorID;
     acfMobjType: Result := LMobj._type;
     acfEditorNumber: Result := LMobj.info.doomednum;
-    acfState: Result := TDelphiRoutines.pDiff(LMobj.state, @states[0], SizeOf(state_t));
+    acfState: Result := TDelphiRoutines.pDiff(LMobj.state, @TInfoRoutines.states[0], SizeOf(state_t));
   else
     Result := ANotFound;
   end;
@@ -576,7 +576,7 @@ end;
 
 function TEngineScriptActors.MobjTypeCount: Integer;
 begin
-  Result := nummobjtypes;
+  Result := TInfoRoutines.nummobjtypes;
 end;
 
 function TEngineScriptActors.MobjTypeFromName(const AName: string): Integer;
@@ -686,7 +686,7 @@ end;
 
 function TEngineScriptActors.StateCount: Integer;
 begin
-  Result := numstates;
+  Result := TInfoRoutines.numstates;
 end;
 
 procedure TEngineScriptActors.SetState(const AKey: Cardinal; const AState: Integer);

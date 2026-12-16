@@ -252,7 +252,7 @@ const
      _type: tBoolean),
 
     (name: 'zaxisshift';
-     booleanlocation: @zaxisshift;
+     booleanlocation: @TGameDefState.zaxisshift;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF DOOM}
@@ -347,7 +347,7 @@ const
      _type: tBoolean),
 
     (name: 'displayendscreen';
-     booleanlocation: @displayendscreen;
+     booleanlocation: @TGameDefState.displayendscreen;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -365,7 +365,7 @@ const
      _type: tBoolean),
 
     (name: 'displayendscreen';
-     booleanlocation: @displayendscreen;
+     booleanlocation: @TGameDefState.displayendscreen;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;

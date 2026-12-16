@@ -99,7 +99,7 @@ function WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
 begin
   // no handler only after the finalization of the units: the window behaves like any other
   if Assigned(window_messages) then
-    if window_messages.Handle(AWindow, AMessage, AWParam, soft_fullscreen = FULLSCREEN_EXCLUSIVE, Result) then
+    if window_messages.Handle(AWindow, AMessage, AWParam, TGameDefState.soft_fullscreen = FULLSCREEN_EXCLUSIVE, Result) then
       Exit;
 
   Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
@@ -137,7 +137,7 @@ begin
       halt(1);
   end;
 
-  if soft_fullscreen = FULLSCREEN_EXCLUSIVE then
+  if TGameDefState.soft_fullscreen = FULLSCREEN_EXCLUSIVE then
     LExStyle := WS_EX_TOPMOST
   else
     LExStyle := 0;

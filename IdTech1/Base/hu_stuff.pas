@@ -780,7 +780,7 @@ begin
     s := THudMapTitle.FromMapInfo(TGameSession.GameMapInfo.mapname, TGameSession.GameMapInfo.mlabel, TGameSession.GameMapInfo.levelname)
   else
   begin
-    case gamemode of
+    case TGameStatState.gamemode of
       shareware,
       registered,
       retail: s := HU_TITLE;

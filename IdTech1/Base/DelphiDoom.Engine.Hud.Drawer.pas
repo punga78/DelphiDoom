@@ -217,7 +217,7 @@ begin
     LLineHeight := THudRoutines.hu_font[0].height + 1;
     LLineHeight := LLineHeight * HUD_MAX_LINE_ROWS;
     LY := TVideoRoutines.V_PreserveY(ALine.Y);
-    LOffset := LY * SCREENWIDTH;
+    LOffset := LY * TGameDefState.SCREENWIDTH;
     // the erase of a row of the two renderers stays a branch: R_VideoErase runs per row of the
     // screen (issue #252, slice 4 leaves it to the slice of r_draw)
     while LY < TVideoRoutines.V_PreserveY(ALine.Y) + TVideoRoutines.V_PreserveY(LLineHeight) + 1 do
@@ -226,7 +226,7 @@ begin
 {$IFDEF OPENGL}
         TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset), GLDRAWWIDTH) // erase entire line
 {$ELSE}
-        TRendererDraw.R_VideoErase(LOffset, SCREENWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(LOffset, TGameDefState.SCREENWIDTH) // erase entire line
 {$ENDIF}
       else
       begin
@@ -244,7 +244,7 @@ begin
 {$ENDIF}
       end;
       inc(LY);
-      LOffset := LOffset + SCREENWIDTH;
+      LOffset := LOffset + TGameDefState.SCREENWIDTH;
     end;
   end;
 

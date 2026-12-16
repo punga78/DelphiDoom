@@ -31,12 +31,12 @@ uses
 
 function TEngineScreenSize.GetWidth: Integer;
 begin
-  Result := SCREENWIDTH;
+  Result := TGameDefState.SCREENWIDTH;
 end;
 
 function TEngineScreenSize.GetHeight: Integer;
 begin
-  Result := SCREENHEIGHT;
+  Result := TGameDefState.SCREENHEIGHT;
 end;
 
 end.

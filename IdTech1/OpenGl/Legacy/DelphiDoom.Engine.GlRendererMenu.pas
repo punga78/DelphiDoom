@@ -41,12 +41,12 @@ uses
 
 procedure TEngineGlRendererMenu.ToggleFullScreen;
 begin
-  TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
+  TGlMainRoutines.GL_ChangeFullScreen(not TGameDefState.gl_fullscreen);
 end;
 
 function TEngineGlRendererMenu.FullScreenText: string;
 begin
-  Result := yesnoStrings[gl_fullscreen];
+  Result := yesnoStrings[TGameDefState.gl_fullscreen];
 end;
 
 function TEngineGlRendererMenu.ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;

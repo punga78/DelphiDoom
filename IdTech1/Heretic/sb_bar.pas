@@ -251,9 +251,9 @@ begin
     if TStatusBarData.CPlayer.cheats and CF_GODMODE <> 0 then
     begin
       if TStatusBarData.CPlayer.mo <> nil then
-        TStatusBarData.CPlayer.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+        TStatusBarData.CPlayer.mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
-      TStatusBarData.CPlayer.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+      TStatusBarData.CPlayer.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
       TStatusBarData.CPlayer._message := ShortString(THereticTexts.TXT_CHEATGODON);
     end
     else
@@ -318,7 +318,7 @@ begin
   for i := 0 to Ord(NUMWEAPONS) - 1 do
     TStatusBarData.CPlayer.weaponowned[i] := 1;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     TStatusBarData.CPlayer.weaponowned[Ord(wp_skullrod)] := 0;
     TStatusBarData.CPlayer.weaponowned[Ord(wp_phoenixrod)] := 0;
@@ -349,7 +349,7 @@ begin
   for i := 0 to Ord(NUMWEAPONS) - 1 do
     TStatusBarData.CPlayer.weaponowned[i] := 1;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     TStatusBarData.CPlayer.weaponowned[Ord(wp_skullrod)] := 0;
     TStatusBarData.CPlayer.weaponowned[Ord(wp_phoenixrod)] := 0;
@@ -443,9 +443,9 @@ begin
     exit;
 
   if TStatusBarData.CPlayer.chickenTics <> 0 then
-    health := p_maxchickenhealth
+    health := TInterRoutines.p_maxchickenhealth
   else
-    health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+    health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
   TStatusBarData.CPlayer.health := health;
   TStatusBarData.CPlayer.mo.health := health;
@@ -491,11 +491,11 @@ begin
   end
   else
   begin
-    if TStatusBarData.CPlayer.inventory[i].count >= p_maxartifacts then // Player already has p_maxartifacts of this item
+    if TStatusBarData.CPlayer.inventory[i].count >= TInterRoutines.p_maxartifacts then // Player already has p_maxartifacts of this item
       exit;
     inc(TStatusBarData.CPlayer.inventory[i].count, num);
-    if TStatusBarData.CPlayer.inventory[i].count > p_maxartifacts then
-      TStatusBarData.CPlayer.inventory[i].count := p_maxartifacts;
+    if TStatusBarData.CPlayer.inventory[i].count > TInterRoutines.p_maxartifacts then
+      TStatusBarData.CPlayer.inventory[i].count := TInterRoutines.p_maxartifacts;
   end;
 
   if TStatusBarData.CPlayer.artifactCount = 0 then
@@ -523,18 +523,18 @@ begin
   begin
     if TDelphiRoutines.strlower(art) = 'all' then
     begin
-      SB_GiveArtifacts(arti_health, p_maxartifacts);
-      SB_GiveArtifacts(arti_fly, p_maxartifacts);
-      SB_GiveArtifacts(arti_invulnerability, p_maxartifacts);
-      SB_GiveArtifacts(arti_tomeofpower, p_maxartifacts);
-      SB_GiveArtifacts(arti_invisibility, p_maxartifacts);
-      SB_GiveArtifacts(arti_egg, p_maxartifacts);
-      SB_GiveArtifacts(arti_torch, p_maxartifacts);
-      SB_GiveArtifacts(arti_firebomb, p_maxartifacts);
-      if gamemode <> shareware then
+      SB_GiveArtifacts(arti_health, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_fly, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_invulnerability, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_tomeofpower, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_invisibility, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_egg, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_torch, TInterRoutines.p_maxartifacts);
+      SB_GiveArtifacts(arti_firebomb, TInterRoutines.p_maxartifacts);
+      if TGameStatState.gamemode <> shareware then
       begin
-        SB_GiveArtifacts(arti_superhealth, p_maxartifacts);
-        SB_GiveArtifacts(arti_teleport, p_maxartifacts);
+        SB_GiveArtifacts(arti_superhealth, TInterRoutines.p_maxartifacts);
+        SB_GiveArtifacts(arti_teleport, TInterRoutines.p_maxartifacts);
       end;
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIALL);
     end
@@ -553,7 +553,7 @@ begin
       TDelphiRoutines.printf('      egg (7)'#13#10);
       TDelphiRoutines.printf('      fly (8)'#13#10);
       TDelphiRoutines.printf('      teleport (9)'#13#10);
-      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [TInterRoutines.p_maxartifacts]);
       TDelphiRoutines.printf('      all (no number required)'#13#10);
     end;
     exit;
@@ -594,10 +594,10 @@ begin
   if num <> '' then
   begin
     howmany := TDelphiRoutines.atoi(num, -1);
-    if (howmany < 1) or (howmany > p_maxartifacts) then
+    if (howmany < 1) or (howmany > TInterRoutines.p_maxartifacts) then
     begin
       TDelphiRoutines.printf('Bad number of artifacts: %s'#13#10, [num]);
-      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [TInterRoutines.p_maxartifacts]);
       exit;
     end;
   end
@@ -643,7 +643,7 @@ begin
 
     arti_superhealth:
       begin
-        if gamemode <> shareware then
+        if TGameStatState.gamemode <> shareware then
         begin
           SB_GiveArtifacts(arti_superhealth, howmany);
           TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTISUPERHEALTH, false);
@@ -666,7 +666,7 @@ begin
 
     arti_teleport:
       begin
-        if gamemode <> shareware then
+        if TGameStatState.gamemode <> shareware then
         begin
           SB_GiveArtifacts(arti_teleport, howmany);
           TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTITELEPORT);
@@ -1483,7 +1483,7 @@ begin
     SB_DrawPatch(153, 180, 'bkeyicon');
 
   // Ammo
-  temp := TStatusBarData.CPlayer.ammo[Ord(wpnlev1info[Ord(TStatusBarData.CPlayer.readyweapon)].ammo)];
+  temp := TStatusBarData.CPlayer.ammo[Ord(TPspriteHState.wpnlev1info[Ord(TStatusBarData.CPlayer.readyweapon)].ammo)];
   SB_DrawPatch(108, 161, TStatusBarData.PatchBLACKSQ);
   if (temp <> 0) and (Ord(TStatusBarData.CPlayer.readyweapon) > 0) and (Ord(TStatusBarData.CPlayer.readyweapon) < 7) then
   begin
@@ -1606,7 +1606,7 @@ begin
     TStatusBarData.CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
     if not TRendererMain.R_StOff or (TAutomapRoutines.amstate = am_only) then
     begin
-      if (TRendererDraw.viewheight = SCREENHEIGHT) and (TAutomapRoutines.amstate <> am_only) then
+      if (TRendererDraw.viewheight = TGameDefState.SCREENHEIGHT) and (TAutomapRoutines.amstate <> am_only) then
       begin
         TStatusBarLocalRoutines.SB_DrawFullScreenStuff;
         SB_state := -1;
@@ -1639,8 +1639,8 @@ begin
 
     TStatusBarLocalRoutines.SB_PaletteFlash;
 
-    icons_x := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div SCREENWIDTH - 20;
-    icons_y := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT + 25;
+    icons_x := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div TGameDefState.SCREENWIDTH - 20;
+    icons_y := TRendererDraw.viewwindowy * 200 div TGameDefState.SCREENHEIGHT + 25;
 
     // Flight icons
     if TStatusBarData.CPlayer.powers[Ord(pw_flight)] <> 0 then
@@ -1789,8 +1789,8 @@ begin
         musnum := Ord(mus_e1m1) + (Ord(buf[1]) - Ord('1')) * 9 + Ord(buf[2]) - Ord('1');
 
         if (musnum > 0) and (buf[2] <> '0') and
-           ( ((musnum < 28) and (gamemode <> shareware)) or
-             ((musnum < 10) and (gamemode = shareware))) then
+           ( ((musnum < 28) and (TGameStatState.gamemode <> shareware)) or
+             ((musnum < 10) and (TGameStatState.gamemode = shareware))) then
           TSoundRoutines.S_ChangeMusic(musnum, true)
         else
           TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_NOMUS);
@@ -1850,13 +1850,13 @@ begin
         end;
 
       // Ohmygod - this is not going to work.
-      if (gamemode = extendedwad) and (epsd > 5) then
+      if (TGameStatState.gamemode = extendedwad) and (epsd > 5) then
         exit;
 
-      if (gamemode = registered) and (epsd > 3) then
+      if (TGameStatState.gamemode = registered) and (epsd > 3) then
         exit;
 
-      if (gamemode = shareware) and (epsd > 1) then
+      if (TGameStatState.gamemode = shareware) and (epsd > 1) then
         exit;
 
       // So be it.

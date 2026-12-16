@@ -129,7 +129,7 @@ begin
       break;
     end;
 
-    LState := @states[Ord(AStnum)];
+    LState := @TInfoRoutines.states[Ord(AStnum)];
     LPsp.state := LState;
     LPsp.tics := TCommonStateParamActions.P_TicsFromState(LState); // could be 0
 

@@ -75,13 +75,13 @@ var
 begin
   LParameter := TArgvRoutines.M_CheckParm('-fullscreen');
   if (LParameter <> 0) and (LParameter <= TArgvRoutines.myargc - 1) then
-    gl_fullscreen := True;
+    TGameDefState.gl_fullscreen := True;
 
   LParameter := TArgvRoutines.M_CheckParm('-nofullscreen');
   if LParameter = 0 then
     LParameter := TArgvRoutines.M_CheckParm('-windowed');
   if (LParameter <> 0) and (LParameter <= TArgvRoutines.myargc - 1) then
-    gl_fullscreen := False;
+    TGameDefState.gl_fullscreen := False;
 end;
 
 procedure TEngineGlRendererStartup.ReadRendererParameters;

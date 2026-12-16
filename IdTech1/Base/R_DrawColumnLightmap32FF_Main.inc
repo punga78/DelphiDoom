@@ -1,5 +1,5 @@
   destb := @((TRendererDraw.ylookupl[parms.dl_yl]^)[TRendererDraw.columnofs[x]]);
-  pitch := SCREENWIDTH * SizeOf(Cardinal);
+  pitch := TGameDefState.SCREENWIDTH * SizeOf(Cardinal);
   for y := parms.dl_yl to parms.dl_yh do
   begin
     dls := source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)];

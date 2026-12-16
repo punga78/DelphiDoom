@@ -75,7 +75,7 @@ uses
 
 function TEngineInfoTables.Count: Integer;
 begin
-  Result := nummobjtypes;
+  Result := TInfoRoutines.nummobjtypes;
 end;
 
 function TEngineInfoTables.BuiltInCount: Integer;
@@ -87,7 +87,7 @@ function TEngineInfoTables.Get(const AIndex: Integer): TInfoMobj;
 var
   LInfo: Pmobjinfo_t;
 begin
-  LInfo := @mobjinfo[AIndex];
+  LInfo := @TInfoRoutines.mobjinfo[AIndex];
   Result.Name := TInfoCommonRoutines.Info_GetMobjName(LInfo);
   Result.DoomedNum := LInfo.doomednum;
   Result.InheritsFrom := LInfo.inheritsfrom;
@@ -114,40 +114,40 @@ end;
 
 function TEngineInfoTables.DoomedNum(const AIndex: Integer): Integer;
 begin
-  Result := mobjinfo[AIndex].doomednum;
+  Result := TInfoRoutines.mobjinfo[AIndex].doomednum;
 end;
 
 function TEngineInfoTables.InheritsFrom(const AIndex: Integer): Integer;
 begin
-  Result := mobjinfo[AIndex].inheritsfrom;
+  Result := TInfoRoutines.mobjinfo[AIndex].inheritsfrom;
 end;
 
 function TEngineInfoTables.StateCount: Integer;
 begin
-  Result := numstates;
+  Result := TInfoRoutines.numstates;
 end;
 
 function TEngineInfoTables.StateGet(const AIndex: Integer): TInfoState;
 begin
-  Result.Sprite := states[AIndex].sprite;
-  Result.Frame := states[AIndex].frame and FF_FRAMEMASK;
-  Result.NextState := Ord(states[AIndex].nextstate);
-  Result.Tics := states[AIndex].tics;
+  Result.Sprite := TInfoRoutines.states[AIndex].sprite;
+  Result.Frame := TInfoRoutines.states[AIndex].frame and FF_FRAMEMASK;
+  Result.NextState := Ord(TInfoRoutines.states[AIndex].nextstate);
+  Result.Tics := TInfoRoutines.states[AIndex].tics;
 end;
 
 function TEngineInfoTables.IsOwnedBy(const AState, AMobj: Integer): Boolean;
 begin
-  Result := (states[AState].owners <> nil) and (states[AState].owners.IndexOf(AMobj) >= 0);
+  Result := (TInfoRoutines.states[AState].owners <> nil) and (TInfoRoutines.states[AState].owners.IndexOf(AMobj) >= 0);
 end;
 
 function TEngineInfoTables.SpriteCount: Integer;
 begin
-  Result := numsprites;
+  Result := TInfoRoutines.numsprites;
 end;
 
 function TEngineInfoTables.SpriteCode(const AIndex: Integer): Integer;
 begin
-  Result := sprnames[AIndex];
+  Result := TInfoRoutines.sprnames[AIndex];
 end;
 
 end.

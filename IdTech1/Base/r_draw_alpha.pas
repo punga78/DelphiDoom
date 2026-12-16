@@ -116,7 +116,7 @@ begin
 
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -171,7 +171,7 @@ begin
 
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -229,7 +229,7 @@ begin
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -276,14 +276,14 @@ begin
   // Use columnofs LUT for subwindows?
   dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   if Odd(TRendererColumnDrawers.dc_yl + TRendererColumnDrawers.dc_x) then
-    inc(dest, SCREENWIDTH);
+    inc(dest, TGameDefState.SCREENWIDTH);
 
   // Determine scaling,
   //  which is the only mapping to be done.
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
   fraclimit := frac + count * TRendererColumnDrawers.dc_iscale;
   fracstep := 2 * TRendererColumnDrawers.dc_iscale;
-  swidth := 2 * SCREENWIDTH;
+  swidth := 2 * TGameDefState.SCREENWIDTH;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.

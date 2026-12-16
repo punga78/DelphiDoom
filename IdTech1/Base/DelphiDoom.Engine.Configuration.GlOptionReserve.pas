@@ -73,7 +73,7 @@ begin
   Result.ScreenWidth := @gl_SCREENWIDTH;
   Result.ScreenHeight := @gl_SCREENHEIGHT;
   // the full screen of the OpenGL renderer is a variable of doomdef in both programs
-  Result.FullScreen := @doomdef.gl_fullscreen;
+  Result.FullScreen := @TGameDefState.gl_fullscreen;
   Result.WindowXPos := @gl_windowxpos;
   Result.WindowYPos := @gl_windowypos;
   Result.TransparentFilterPercent := @tran_filter_pct;

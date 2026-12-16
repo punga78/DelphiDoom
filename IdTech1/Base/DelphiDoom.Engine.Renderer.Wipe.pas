@@ -52,9 +52,9 @@ procedure TEngineRendererWipe.StartMelt(const AMelt: IImagingMeltWipe; const ASt
 var
   LSettings: TImagingWipeSettings;
 begin
-  LSettings.Width := SCREENWIDTH;
-  LSettings.Height := SCREENHEIGHT;
-  LSettings.DestinationPitch := SCREENWIDTH;
+  LSettings.Width := TGameDefState.SCREENWIDTH;
+  LSettings.Height := TGameDefState.SCREENHEIGHT;
+  LSettings.DestinationPitch := TGameDefState.SCREENWIDTH;
   LSettings.AlphaMask := 0;
   AMelt.StartOnBuffers(LSettings, @AStart[0], @AEnd[0], @TVideoDataRoutines.screen32[0]);
 end;

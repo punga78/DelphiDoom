@@ -1027,7 +1027,7 @@ begin
   // see if the border needs to be updated to the screen
     if TAutomapRoutines.amstate <> am_only then
     begin
-      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> TGameDefState.SCREENWIDTH then
       begin
         if TMenuRoutines.menuactive or TMainLocalRoutines.menuactivestate or not TMainLocalRoutines.viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           TMainLocalRoutines.borderdrawcount := 3;
@@ -1055,7 +1055,7 @@ begin
     if TAutomapRoutines.amstate = am_only then
       LY := 4
     else
-      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div TGameDefState.SCREENHEIGHT + 4;
     TVideoRoutines.V_DrawPatch(160, LY, SCN_FG,
       'PAUSED', true);
   end;
@@ -1269,7 +1269,7 @@ begin
 {$IFNDEF OPENGL}
   if showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
-      if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
+      if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
       begin
         if fullhdpatch = -2 then
           fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
@@ -1346,7 +1346,7 @@ begin
       begin
         TMainLocalRoutines.pagetic := 200;
         TGameSession.GameState := GS_DEMOSCREEN;
-        if gamemode = shareware then
+        if TGameStatState.gamemode = shareware then
           pagename := pg_ORDER
         else
           pagename := pg_CREDIT;
@@ -1529,7 +1529,7 @@ begin
   if iwad_identifier.TryIdentifyCustom(customname, ident) then
   begin
     TDelphiRoutines.printf(' External main wad in use: %s'#13#10, [ident.CustomPath]);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     TMainRoutines.D_AddFile(ident.CustomPath);
     exit;
   end;
@@ -1537,13 +1537,13 @@ begin
   if not ident.Found then
   begin
     TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     exit;
   end;
 
   case ident.Mode of
-    igmShareware: gamemode := shareware;
-    igmIndetermined: gamemode := indetermined; // Will check if register or extended wad later
+    igmShareware: TGameStatState.gamemode := shareware;
+    igmIndetermined: TGameStatState.gamemode := indetermined; // Will check if register or extended wad later
   end;
   TMainRoutines.D_AddFile(ident.Files[0]);
 end;
@@ -1662,7 +1662,7 @@ begin
 
   // JVAL
   // If a shareware game do not allow external files
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('You cannot use external files with the shareware version. Register!'#13#10);
     exit;
@@ -1808,12 +1808,12 @@ var
   i: integer;
   wad: string;
 begin
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     gamedirectorystring := 'HERETIC1,HERETIC'
   else
   begin
     gamedirectorystring := 'HERETIC,HERETIC1';
-    if gamemode = extendedwad then
+    if TGameStatState.gamemode = extendedwad then
       gamedirectorystring := 'EXTENDED,HERETIC-EXT,' + gamedirectorystring;
   end;
   SetLength(wadnames, wadfiles.Count);
@@ -1844,11 +1844,11 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := true;
+    TGameDefState.zaxisshift := true;
 
   p := TArgvRoutines.M_CheckParm('-nozaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := false;
+    TGameDefState.zaxisshift := false;
 
   TMainLocalRoutines.D_RendererStartup.ReadRendererParameters;
 
@@ -1926,9 +1926,9 @@ begin
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usejoystick := true;
 
-  D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
+  D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
-  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(SCREENWIDTH, SCREENHEIGHT);
+  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TMainRoutines.singletics := TArgvRoutines.M_CheckParm('-singletics') > 0;
   TMainRoutines.noartiskip := TArgvRoutines.M_CheckParm('-noartiskip') > 0;
@@ -1973,29 +1973,29 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.D_CheckInteterminedMode;
 begin
-  if gamemode = indetermined then
+  if TGameStatState.gamemode = indetermined then
   begin
     if TWadRoutines.W_CheckNumForName('e5m1') <> -1 then
     begin
-      gamemode := extendedwad;
+      TGameStatState.gamemode := extendedwad;
     end
     else if TWadRoutines.W_CheckNumForName('e3m1') <> -1 then
     begin
-      gamemode := registered;
+      TGameStatState.gamemode := registered;
     end
     else
     begin
-      gamemode := shareware;
+      TGameStatState.gamemode := shareware;
     end
   end;
 
   if TWadRoutines.W_CheckNumForName('e1m4') = -1 then
   begin
-    gamemode := shareware;
+    TGameStatState.gamemode := shareware;
     TGameStatState.customgame := cg_beta;
   end;
 
-  case gamemode of
+  case TGameStatState.gamemode of
     extendedwad: TStartupConsoleRoutines.SUC_SetGameMode('Heretic: Extented Version');
     registered: TStartupConsoleRoutines.SUC_SetGameMode('Registered Heretic');
     shareware: if TGameStatState.customgame = cg_beta then TStartupConsoleRoutines.SUC_SetGameMode('HERETIC - WIDE AREA BETA') else TStartupConsoleRoutines.SUC_SetGameMode('Shareware Heretic');
@@ -2011,7 +2011,7 @@ class procedure TMainLocalRoutines.D_FillGameDefines;
 begin
   D_GameDefines.Add('heretic');
 
-  case gamemode of
+  case TGameStatState.gamemode of
     extendedwad: D_GameDefines.Add('extented');
     registered: D_GameDefines.Add('registered');
     shareware: D_GameDefines.Add('shareware');
@@ -2139,7 +2139,7 @@ begin
   else if TArgvRoutines.M_CheckParm('-deathmatch') > 0 then
     TGameSession.DeathMatch := 1;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     TDelphiRoutines.printf(
            '                           ' +
            'Heretic Shareware Startup v%d.%.*d' +
@@ -2511,7 +2511,7 @@ begin
   // Allow modified games if -devparm is specified, for debuging reasons
   if TGameStatState.modifiedgame and not devparm then
   begin
-    if gamemode = shareware then
+    if TGameStatState.gamemode = shareware then
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!')
   // Check for fake IWAD with right name,
   // but w/o all the lumps of the registered version.
@@ -2552,7 +2552,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(65);
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware:
       TDelphiRoutines.printf(THereticTexts.MSG_SHAREWARE);
     registered,

@@ -190,20 +190,20 @@ begin
 
   if LMax_yl < 0 then
     LMax_yl := 0
-  else if LMax_yl >= SCREENHEIGHT then
-    LMax_yl := SCREENHEIGHT - 1;
+  else if LMax_yl >= TGameDefState.SCREENHEIGHT then
+    LMax_yl := TGameDefState.SCREENHEIGHT - 1;
   if LMin_yl < 0 then
     LMin_yl := 0
-  else if LMin_yl >= SCREENHEIGHT then
-    LMin_yl := SCREENHEIGHT - 1;
+  else if LMin_yl >= TGameDefState.SCREENHEIGHT then
+    LMin_yl := TGameDefState.SCREENHEIGHT - 1;
   if LMin_yh < 0 then
     LMin_yh := 0
-  else if LMin_yh >= SCREENHEIGHT then
-    LMin_yh := SCREENHEIGHT - 1;
+  else if LMin_yh >= TGameDefState.SCREENHEIGHT then
+    LMin_yh := TGameDefState.SCREENHEIGHT - 1;
   if LMax_yh < 0 then
     LMax_yh := 0
-  else if LMax_yh >= SCREENHEIGHT then
-    LMax_yh := SCREENHEIGHT - 1;
+  else if LMax_yh >= TGameDefState.SCREENHEIGHT then
+    LMax_yh := TGameDefState.SCREENHEIGHT - 1;
 
   LSk := @TRendererBatchSkyData.skies8.skies[0];
   LDest := @((TRendererDraw.ylookup[LMin_yl]^)[TRendererDraw.columnofs[LSk.dc_x]]);
@@ -233,8 +233,8 @@ begin
 
   LDc_source8 := LSk.dc_source;
 
-  LSwidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
-  LSwidth2 := SCREENWIDTH - (MAXBATCHWALLS - 4);
+  LSwidth := TGameDefState.SCREENWIDTH - (MAXBATCHWALLS - 1);
+  LSwidth2 := TGameDefState.SCREENWIDTH - (MAXBATCHWALLS - 4);
 
   LYpos := LMin_yl;
   while LYpos < LMax_yl do
@@ -494,20 +494,20 @@ begin
 
   if LMax_yl < 0 then
     LMax_yl := 0
-  else if LMax_yl >= SCREENHEIGHT then
-    LMax_yl := SCREENHEIGHT - 1;
+  else if LMax_yl >= TGameDefState.SCREENHEIGHT then
+    LMax_yl := TGameDefState.SCREENHEIGHT - 1;
   if LMin_yl < 0 then
     LMin_yl := 0
-  else if LMin_yl >= SCREENHEIGHT then
-    LMin_yl := SCREENHEIGHT - 1;
+  else if LMin_yl >= TGameDefState.SCREENHEIGHT then
+    LMin_yl := TGameDefState.SCREENHEIGHT - 1;
   if LMin_yh < 0 then
     LMin_yh := 0
-  else if LMin_yh >= SCREENHEIGHT then
-    LMin_yh := SCREENHEIGHT - 1;
+  else if LMin_yh >= TGameDefState.SCREENHEIGHT then
+    LMin_yh := TGameDefState.SCREENHEIGHT - 1;
   if LMax_yh < 0 then
     LMax_yh := 0
-  else if LMax_yh >= SCREENHEIGHT then
-    LMax_yh := SCREENHEIGHT - 1;
+  else if LMax_yh >= TGameDefState.SCREENHEIGHT then
+    LMax_yh := TGameDefState.SCREENHEIGHT - 1;
 
   LSk := @TRendererBatchSkyData.skies32.skies[0];
   LDestl := @((TRendererDraw.ylookupl[LMin_yl]^)[TRendererDraw.columnofs[LSk.dc_x]]);
@@ -542,7 +542,7 @@ begin
 
   LDc_source8 := LSk.dc_source32;
 
-  LSwidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
+  LSwidth := TGameDefState.SCREENWIDTH - (MAXBATCHWALLS - 1);
 
   LYpos := LMin_yl;
   while LYpos < LMax_yl do

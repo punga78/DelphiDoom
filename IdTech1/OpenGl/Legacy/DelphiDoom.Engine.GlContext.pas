@@ -110,15 +110,15 @@ begin
   end;
 
   // Change to fullscreen if so desired
-  if gl_fullscreen then
+  if TGameDefState.gl_fullscreen then
   begin
-    TGlFullScreenMode.Describe(SCREENWIDTH, SCREENHEIGHT, dmScreenSettings);
+    TGlFullScreenMode.Describe(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, dmScreenSettings);
 
     // Try to change screen mode to fullscreen
     if ChangeDisplaySettings(dmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
     begin
       I_Error('GL_InitGraphics(): Unable to switch to fullscreen!');
-      gl_fullscreen := False;
+      TGameDefState.gl_fullscreen := False;
     end;
   end;
 
@@ -136,8 +136,8 @@ begin
     PChar(caption),
     dwStyle,        // Window styles
     0, 0,           // Window position
-    SCREENWIDTH,
-    SCREENHEIGHT,
+    TGameDefState.SCREENWIDTH,
+    TGameDefState.SCREENHEIGHT,
     0,              // No parent window
     0,              // No menu
     h_Instance,     // Instance
@@ -208,7 +208,7 @@ end;
 
 procedure TEngineGlContext.Close;
 begin
-  if gl_fullscreen then          // Change back to non fullscreen
+  if TGameDefState.gl_fullscreen then          // Change back to non fullscreen
     ChangeDisplaySettings(devmode(nil^), 0);
 
   if FInitialized then
@@ -238,11 +238,11 @@ procedure TEngineGlContext.ApplyFullScreen(const AFull: Boolean);
 var
   dmScreenSettings: DEVMODE;   // Screen settings (fullscreen, etc...)
 begin
-  gl_fullscreen := AFull;
+  TGameDefState.gl_fullscreen := AFull;
   // Change to fullscreen if so desired
-  if gl_fullscreen then
+  if TGameDefState.gl_fullscreen then
   begin
-    TGlFullScreenMode.Describe(SCREENWIDTH, SCREENHEIGHT, dmScreenSettings);
+    TGlFullScreenMode.Describe(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, dmScreenSettings);
 
     // Try to change screen mode to fullscreen
     if ChangeDisplaySettings(dmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
@@ -254,10 +254,10 @@ end;
 
 class procedure TEngineGlContext.ResizeViewport;
 begin
-  glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);    // Set the viewport for the OpenGL window
+  glViewport(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);    // Set the viewport for the OpenGL window
   glMatrixMode(GL_PROJECTION);        // Change Matrix Mode to Projection
   glLoadIdentity;                     // Reset View
-  gluPerspective(45.0, SCREENWIDTH / SCREENHEIGHT, 1.0, 100.0);  // Do the perspective calculations. Last value = max clipping depth
+  gluPerspective(45.0, TGameDefState.SCREENWIDTH / TGameDefState.SCREENHEIGHT, 1.0, 100.0);  // Do the perspective calculations. Last value = max clipping depth
 
   glMatrixMode(GL_MODELVIEW);         // Return to the modelview matrix
   glLoadIdentity;                     // Reset View

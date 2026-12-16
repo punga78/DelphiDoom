@@ -588,7 +588,7 @@ begin
   TRendererBspLocal.newend.first := TRendererDraw.viewwidth;
   TRendererBspLocal.newend.last := $7fffffff;
   inc(TRendererBspLocal.newend);
-  TDelphiRoutines.ZeroMemory(@TRendererSegs.solidcol, SCREENWIDTH);
+  TDelphiRoutines.ZeroMemory(@TRendererSegs.solidcol, TGameDefState.SCREENWIDTH);
 end;
 {$ENDIF}
 

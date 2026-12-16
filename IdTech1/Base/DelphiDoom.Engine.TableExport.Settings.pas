@@ -119,15 +119,15 @@ function TEngineExportSettings.Misc(AIndex: Integer): Integer;
 begin
 {$IFDEF DOOM}
   case AIndex of
-    0: Result := p_maxhealth;
-    1: Result := p_soulspherehealth;
-    2: Result := p_megaspherehealth;
-    3: Result := p_medikithealth;
-    4: Result := p_stimpackhealth;
-    5: Result := p_bonushealth;
-    6: Result := p_maxarmor;
-    7: Result := p_greenarmorclass;
-    8: Result := p_bluearmorclass;
+    0: Result := TInterRoutines.p_maxhealth;
+    1: Result := TInterRoutines.p_soulspherehealth;
+    2: Result := TInterRoutines.p_megaspherehealth;
+    3: Result := TInterRoutines.p_medikithealth;
+    4: Result := TInterRoutines.p_stimpackhealth;
+    5: Result := TInterRoutines.p_bonushealth;
+    6: Result := TInterRoutines.p_maxarmor;
+    7: Result := TInterRoutines.p_greenarmorclass;
+    8: Result := TInterRoutines.p_bluearmorclass;
     9: Result := p_initialbullets;
     10: Result := p_bfgcells;
     11: Result := p_idfaarmor;
@@ -141,17 +141,17 @@ begin
 {$ENDIF}
 {$IFDEF HERETIC}
   case AIndex of
-    0: Result := p_maxhealth;
-    1: Result := p_soulspherehealth;
-    2: Result := p_megaspherehealth;
-    3: Result := p_medikithealth;
-    4: Result := p_stimpackhealth;
-    5: Result := p_bonushealth;
-    6: Result := p_maxarmor;
-    7: Result := p_greenarmorclass;
-    8: Result := p_bluearmorclass;
-    9: Result := p_maxchickenhealth;
-    10: Result := p_maxartifacts;
+    0: Result := TInterRoutines.p_maxhealth;
+    1: Result := TInterRoutines.p_soulspherehealth;
+    2: Result := TInterRoutines.p_megaspherehealth;
+    3: Result := TInterRoutines.p_medikithealth;
+    4: Result := TInterRoutines.p_stimpackhealth;
+    5: Result := TInterRoutines.p_bonushealth;
+    6: Result := TInterRoutines.p_maxarmor;
+    7: Result := TInterRoutines.p_greenarmorclass;
+    8: Result := TInterRoutines.p_bluearmorclass;
+    9: Result := TInterRoutines.p_maxchickenhealth;
+    10: Result := TInterRoutines.p_maxartifacts;
   else
     Result := 0;
   end;
@@ -159,7 +159,7 @@ begin
 {$IFDEF HEXEN}
   case AIndex of
     0: Result := p_maxmorphhealth;
-    1: Result := p_maxartifacts;
+    1: Result := TInterRoutines.p_maxartifacts;
     2: Result := p_quartzflaskhealth;
     3: Result := p_mysticurnhealth;
     4: Result := MAX_MANA;
@@ -169,15 +169,15 @@ begin
 {$ENDIF}
 {$IFDEF STRIFE}
   case AIndex of
-    0: Result := p_maxhealth;
-    1: Result := p_soulspherehealth;
-    2: Result := p_megaspherehealth;
-    3: Result := p_medikithealth;
-    4: Result := p_stimpackhealth;
-    5: Result := p_bonushealth;
-    6: Result := p_maxarmor;
-    7: Result := p_greenarmorclass;
-    8: Result := p_bluearmorclass;
+    0: Result := TInterRoutines.p_maxhealth;
+    1: Result := TInterRoutines.p_soulspherehealth;
+    2: Result := TInterRoutines.p_megaspherehealth;
+    3: Result := TInterRoutines.p_medikithealth;
+    4: Result := TInterRoutines.p_stimpackhealth;
+    5: Result := TInterRoutines.p_bonushealth;
+    6: Result := TInterRoutines.p_maxarmor;
+    7: Result := TInterRoutines.p_greenarmorclass;
+    8: Result := TInterRoutines.p_bluearmorclass;
   else
     Result := 0;
   end;
@@ -223,7 +223,7 @@ end;
 
 function TEngineExportSettings.MusicCount: Integer;
 begin
-  Result := nummusic;
+  Result := TSoundDataState.nummusic;
 end;
 
 function TEngineExportSettings.MusicName(AIndex: Integer): string;
@@ -238,7 +238,7 @@ end;
 
 function TEngineExportSettings.SoundCount: Integer;
 begin
-  Result := numsfx;
+  Result := TSoundDataState.numsfx;
 end;
 
 function TEngineExportSettings.SoundName(AIndex: Integer): string;

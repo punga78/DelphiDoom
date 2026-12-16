@@ -92,11 +92,11 @@ begin
   end
   else
   begin
-    LX := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div SCREENWIDTH - 9;
+    LX := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div TGameDefState.SCREENWIDTH - 9;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    LY := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT;
+    LY := TRendererDraw.viewwindowy * 200 div TGameDefState.SCREENHEIGHT;
 {$ELSE}
-    LY := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT + 1;
+    LY := TRendererDraw.viewwindowy * 200 div TGameDefState.SCREENHEIGHT + 1;
 {$ENDIF}
   end;
   for LIndex := Length(AText) downto 1 do

@@ -38,12 +38,12 @@ uses
 
 function TEngineMusicTable.GetCount: Integer;
 begin
-  Result := nummusic;
+  Result := TSoundDataState.nummusic;
 end;
 
 procedure TEngineMusicTable.SetCount(AValue: Integer);
 begin
-  nummusic := AValue;
+  TSoundDataState.nummusic := AValue;
 end;
 
 function TEngineMusicTable.Capacity: Integer;
@@ -55,7 +55,7 @@ function TEngineMusicTable.FindByName(const AUpperName: string): Integer;
 var
   LIndex: Integer;
 begin
-  for LIndex := 1 to nummusic - 1 do
+  for LIndex := 1 to TSoundDataState.nummusic - 1 do
     if TSoundNames.MusicMatches(S_music[LIndex].name, AUpperName) then
     begin
       Result := LIndex;

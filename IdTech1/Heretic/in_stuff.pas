@@ -44,6 +44,9 @@ type
   /// </summary>
   TIntermissionRoutines = class sealed
   public
+    const
+      intertime: integer = -1;
+  public
     //==============================================================================
     //
     // IN_Start
@@ -106,6 +109,8 @@ type
   TIntermissionData = class sealed
   public
     class var
+      exitpic: string; // UMAPINFO
+      enterpic: string; // UMAPINFO
       intermission: boolean;
       skipintermission: boolean;
       interstate: integer;
@@ -140,9 +145,6 @@ type
       in_sounds3: integer;
       oldinterstate: integer;
   end;
-
-var
-  intertime: integer = -1;
 
 const
   KillersText: array[0..6] of AnsiChar = ('K', 'I', 'L', 'L', 'E', 'R', 'S');
@@ -187,9 +189,6 @@ const
     (x: 247; y:  57),
     (x: 107; y:  80)
   ));
-
-var
-  exitpic, enterpic: string; // UMAPINFO
 
 type
   /// <summary>
@@ -261,25 +260,25 @@ class procedure TIntermissionLocalRoutines.IN_CheckCustomPics;
 begin
   if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.exitpic <> '') then
   begin
-    exitpic := string(TIntermissionData.wbs.lastmapinfo.exitpic);
-    if exitpic = '-' then
-      exitpic := ''
-    else if TWadRoutines.W_CheckNumForName(exitpic) < 0 then
-      exitpic := '';
+    TIntermissionData.exitpic := string(TIntermissionData.wbs.lastmapinfo.exitpic);
+    if TIntermissionData.exitpic = '-' then
+      TIntermissionData.exitpic := ''
+    else if TWadRoutines.W_CheckNumForName(TIntermissionData.exitpic) < 0 then
+      TIntermissionData.exitpic := '';
   end
   else
-    exitpic := '';
+    TIntermissionData.exitpic := '';
 
   if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.enterpic <> '') then
   begin
-    enterpic := string(TIntermissionData.wbs.nextmapinfo.enterpic);
-    if enterpic = '-' then
-      enterpic := ''
-    else if TWadRoutines.W_CheckNumForName(enterpic) < 0 then
-      enterpic := '';
+    TIntermissionData.enterpic := string(TIntermissionData.wbs.nextmapinfo.enterpic);
+    if TIntermissionData.enterpic = '-' then
+      TIntermissionData.enterpic := ''
+    else if TWadRoutines.W_CheckNumForName(TIntermissionData.enterpic) < 0 then
+      TIntermissionData.enterpic := '';
   end
   else
-    enterpic := '';
+    TIntermissionData.enterpic := '';
 end;
 
 //========================================================================
@@ -392,7 +391,7 @@ begin
   TIntermissionData.intermission := true;
   TIntermissionData.interstate := -1;
   TIntermissionData.skipintermission := false;
-  intertime := 0;
+  TIntermissionRoutines.intertime := 0;
   TIntermissionData.oldintertime := 0;
   TAutomapRoutines.AM_Stop;
   TSoundRoutines.S_ChangeMusic(Ord(mus_intr), true)
@@ -509,8 +508,8 @@ begin
 
   TIntermissionLocalRoutines.IN_CheckForSkip;
 
-  inc(intertime);
-  if TIntermissionData.oldintertime < intertime then
+  inc(TIntermissionRoutines.intertime);
+  if TIntermissionData.oldintertime < TIntermissionRoutines.intertime then
   begin
     inc(TIntermissionData.interstate);
     if (TGameSession.GameEpisode > 3) and (TIntermissionData.interstate >= 1) then
@@ -520,13 +519,13 @@ begin
     case TIntermissionData.interstate of
       0:
         begin
-          TIntermissionData.oldintertime := intertime + 300;
+          TIntermissionData.oldintertime := TIntermissionRoutines.intertime + 300;
           if TGameSession.GameEpisode > 3 then
-            TIntermissionData.oldintertime := intertime + 1200;
+            TIntermissionData.oldintertime := TIntermissionRoutines.intertime + 1200;
         end;
       1:
         begin
-          TIntermissionData.oldintertime := intertime + 200;
+          TIntermissionData.oldintertime := TIntermissionRoutines.intertime + 200;
         end;
       2:
         begin
@@ -541,9 +540,9 @@ begin
 
   if TIntermissionData.skipintermission then
   begin
-    if (TIntermissionData.interstate = 0) and (intertime < 150) then
+    if (TIntermissionData.interstate = 0) and (TIntermissionRoutines.intertime < 150) then
     begin
-      intertime := 150;
+      TIntermissionRoutines.intertime := 150;
       TIntermissionData.skipintermission := false;
       exit;
     end
@@ -575,8 +574,8 @@ var
   src: PByteArray;
   dest: integer;
 begin
-  if exitpic <> '' then
-    TVideoRoutines.V_TileScreen8(exitpic, SCN_TMP)
+  if TIntermissionData.exitpic <> '' then
+    TVideoRoutines.V_TileScreen8(TIntermissionData.exitpic, SCN_TMP)
   else
   begin
     src := TWadRoutines.W_CacheLumpName ('FLOOR16', PU_STATIC);
@@ -838,13 +837,13 @@ begin
 
   IN_DrawFinished;
 
-  if intertime < 30 then
+  if TIntermissionRoutines.intertime < 30 then
   begin
     TIntermissionData.in_sounds := 0;
     exit;
   end;
 
-  if (TIntermissionData.in_sounds < 1) and (intertime >= 30) then
+  if (TIntermissionData.in_sounds < 1) and (TIntermissionRoutines.intertime >= 30) then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(sfx_dorcls));
     inc(TIntermissionData.in_sounds);
@@ -853,10 +852,10 @@ begin
   TVideoRoutines.V_DrawPatch(237, 65, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
   IN_DrawNumber(TTickRoutines.P_World.Totals.Kills, 248, 65, 3);
 
-  if intertime < 60 then
+  if TIntermissionRoutines.intertime < 60 then
     exit;
 
-  if (TIntermissionData.in_sounds < 2) and (intertime >= 60) then
+  if (TIntermissionData.in_sounds < 2) and (TIntermissionRoutines.intertime >= 60) then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(sfx_dorcls));
     inc(TIntermissionData.in_sounds);
@@ -866,10 +865,10 @@ begin
   TVideoRoutines.V_DrawPatch(237, 90, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
   IN_DrawNumber(TTickRoutines.P_World.Totals.Items, 248, 90, 3);
 
-  if intertime < 90 then
+  if TIntermissionRoutines.intertime < 90 then
     exit;
 
-  if (TIntermissionData.in_sounds < 3) and (intertime >= 90) then
+  if (TIntermissionData.in_sounds < 3) and (TIntermissionRoutines.intertime >= 90) then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(sfx_dorcls));
     inc(TIntermissionData.in_sounds);
@@ -878,16 +877,16 @@ begin
   TVideoRoutines.V_DrawPatch(237, 115, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
   IN_DrawNumber(TTickRoutines.P_World.Totals.Secrets, 248, 115, 3);
 
-  if intertime < 150 then
+  if TIntermissionRoutines.intertime < 150 then
     exit;
 
-  if (TIntermissionData.in_sounds < 4) and (intertime >= 150) then
+  if (TIntermissionData.in_sounds < 4) and (TIntermissionRoutines.intertime >= 150) then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(sfx_dorcls));
     inc(TIntermissionData.in_sounds);
   end;
 
-  if (gamemode <> extendedwad) or (TGameSession.GameEpisode < 4) then
+  if (TGameStatState.gamemode <> extendedwad) or (TGameSession.GameEpisode < 4) then
   begin
     IN_DrTextB('TIME', 85, 160);
     IN_DrawTime(155, 160, TIntermissionData.hours, TIntermissionData.minutes, TIntermissionData.seconds);
@@ -927,13 +926,13 @@ begin
     if TGameSession.PlayerInGame[i] then
     begin
       TVideoRoutines.V_DrawPatch(25, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
-      if intertime < 40 then
+      if TIntermissionRoutines.intertime < 40 then
       begin
         TIntermissionData.in_sounds2 := 0;
         ypos := ypos + 37;
         continue;
       end
-      else if (intertime >= 40) and (TIntermissionData.in_sounds2 < 1) then
+      else if (TIntermissionRoutines.intertime >= 40) and (TIntermissionData.in_sounds2 < 1) then
       begin
         TSoundRoutines.S_StartSound(nil, Ord(sfx_dorcls));
         inc(TIntermissionData.in_sounds2);
@@ -975,16 +974,16 @@ begin
   TMenuRoutines.M_WriteText(140, 8, 'VICTIMS');
   for i := 0 to 6 do
     TMenuRoutines.M_WriteText(10, 80 + 9 * i, KillersText[i]);
-  if intertime < 20 then
+  if TIntermissionRoutines.intertime < 20 then
   begin
     for i := 0 to MAXPLAYERS - 1 do
     begin
       if TGameSession.PlayerInGame[i] then
       begin
-        TVideoRoutines.V_DrawPatch(40, ((ypos * FRACUNIT) + TIntermissionData.dSlideY[i] * intertime) div FRACUNIT,
+        TVideoRoutines.V_DrawPatch(40, ((ypos * FRACUNIT) + TIntermissionData.dSlideY[i] * TIntermissionRoutines.intertime) div FRACUNIT,
           SCN_TMP,
             TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
-        TVideoRoutines.V_DrawPatch(((xpos * FRACUNIT) + TIntermissionData.dSlideX[i] * intertime) div FRACUNIT, 18,
+        TVideoRoutines.V_DrawPatch(((xpos * FRACUNIT) + TIntermissionData.dSlideX[i] * TIntermissionRoutines.intertime) div FRACUNIT, 18,
           SCN_TMP,
             TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false);  // V_DrawShadowedPatch
       end;
@@ -993,13 +992,13 @@ begin
     exit;
   end;
 
-  if (intertime >= 20) and (TIntermissionData.in_sounds3 < 1) then
+  if (TIntermissionRoutines.intertime >= 20) and (TIntermissionData.in_sounds3 < 1) then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(sfx_dorcls));
     inc(TIntermissionData.in_sounds3);
   end;
 
-  if (intertime >= 100) and (TIntermissionData.slaughterboy <> 0) and (TIntermissionData.in_sounds3 < 2) then
+  if (TIntermissionRoutines.intertime >= 100) and (TIntermissionData.slaughterboy <> 0) and (TIntermissionData.in_sounds3 < 2) then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(sfx_wpnup));
     inc(TIntermissionData.in_sounds3);
@@ -1009,7 +1008,7 @@ begin
   begin
     if TGameSession.PlayerInGame[i] then
     begin
-      if (intertime < 100) or (i = TGameSession.ConsolePlayer) then
+      if (TIntermissionRoutines.intertime < 100) or (i = TGameSession.ConsolePlayer) then
       begin
         TVideoRoutines.V_DrawPatch(40, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
         TVideoRoutines.V_DrawPatch(xpos, 18, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false); // V_DrawShadowedPatch
@@ -1030,7 +1029,7 @@ begin
       end;
       if (TIntermissionData.slaughterboy and (1 shl i)) <> 0 then
       begin
-        if intertime and 16 = 0 then
+        if TIntermissionRoutines.intertime and 16 = 0 then
         begin
           IN_DrawNumber(TIntermissionData.totalFrags[i], 263, ypos + 10, 3);
         end;
@@ -1058,7 +1057,7 @@ var
 begin
   IN_DrawFinished;
 
-  if enterpic = '' then
+  if TIntermissionData.enterpic = '' then
   begin
     if TIntermissionData.wbs.last + 1 = 9 then
     begin
@@ -1068,7 +1067,7 @@ begin
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
-      if intertime and 16 = 0 then
+      if TIntermissionRoutines.intertime and 16 = 0 then
       begin
         TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
           SCN_TMP,
@@ -1089,7 +1088,7 @@ begin
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
-      if intertime and 16 = 0 then
+      if TIntermissionRoutines.intertime and 16 = 0 then
       begin
         TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][TIntermissionData.wbs.last].x, YAHspot[TGameSession.GameEpisode - 1][TIntermissionData.wbs.last].y,
           SCN_TMP,
@@ -1113,7 +1112,7 @@ var
 begin
   IN_DrawEntering(10);
 
-  if (enterpic = '') or (TIntermissionData.wbs.lastmapinfo <> nil) then
+  if (TIntermissionData.enterpic = '') or (TIntermissionData.wbs.lastmapinfo <> nil) then
   begin
     if TIntermissionData.wbs.last = 8 then
       prevmap := TGameSession.GameMap - 1
@@ -1130,7 +1129,7 @@ begin
         SCN_TMP,
           TIntermissionData.patchBEENTHERE, false);
 
-    if (intertime and 16 = 0) or (TIntermissionData.interstate = 3) then
+    if (TIntermissionRoutines.intertime and 16 = 0) or (TIntermissionData.interstate = 3) then
     begin // draw the destination 'X'
       TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][TGameSession.GameMap - 1].x, YAHspot[TGameSession.GameEpisode - 1][TGameSession.GameMap - 1].y,
         SCN_TMP,
@@ -1179,9 +1178,9 @@ begin
       end;
     1: // leaving old level
       begin
-        if enterpic <> '' then
+        if TIntermissionData.enterpic <> '' then
         begin
-          TVideoRoutines.V_TileScreen8(enterpic, SCN_TMP);
+          TVideoRoutines.V_TileScreen8(TIntermissionData.enterpic, SCN_TMP);
           TIntermissionLocalRoutines.IN_DrawFinished;
         end
         else if TGameSession.GameEpisode < 4 then
@@ -1192,9 +1191,9 @@ begin
       end;
     2: // going to the next level
       begin
-        if enterpic <> '' then
+        if TIntermissionData.enterpic <> '' then
         begin
-          TVideoRoutines.V_TileScreen8(enterpic, SCN_TMP);
+          TVideoRoutines.V_TileScreen8(TIntermissionData.enterpic, SCN_TMP);
           TIntermissionLocalRoutines.IN_DrawEntering(10);
         end
         else if TGameSession.GameEpisode < 4 then
@@ -1205,8 +1204,8 @@ begin
       end;
     3: // waiting before going to the next level
       begin
-        if enterpic <> '' then
-          TVideoRoutines.V_TileScreen8(enterpic, SCN_TMP)
+        if TIntermissionData.enterpic <> '' then
+          TVideoRoutines.V_TileScreen8(TIntermissionData.enterpic, SCN_TMP)
         else if TGameSession.GameEpisode < 4 then
           TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
       end;

@@ -114,12 +114,12 @@ end;
 
 function TEngineVideoPageHost.GetScreenWidth: Integer;
 begin
-  Result := SCREENWIDTH;
+  Result := TGameDefState.SCREENWIDTH;
 end;
 
 function TEngineVideoPageHost.GetScreenHeight: Integer;
 begin
-  Result := SCREENHEIGHT;
+  Result := TGameDefState.SCREENHEIGHT;
 end;
 
 procedure TEngineVideoPageHost.OpenTemporaryPage(const AWidth, AHeight: Integer);

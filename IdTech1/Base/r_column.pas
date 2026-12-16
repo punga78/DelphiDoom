@@ -127,7 +127,7 @@ begin
 
   frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -182,7 +182,7 @@ begin
 
   frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -243,7 +243,7 @@ begin
   frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   fraclimit2 := frac + (count - 16) * fracstep;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   dc_local := dc_source;
 
   // Inner loop that does the actual texture mapping,

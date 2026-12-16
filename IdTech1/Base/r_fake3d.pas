@@ -174,12 +174,12 @@ begin
   if not Assigned(TRendererFake3DData.f3dinfobuffer[AL]) then
   begin
     TRendererFake3DData.f3dinfobuffer[AL] := TZoneRoutines.Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].ylookup := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].yPresent := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].left := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].right := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].fracstep := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].xclip := TZoneRoutines.Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].ylookup := TZoneRoutines.Z_Malloc(TGameDefState.SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].yPresent := TZoneRoutines.Z_Malloc(TGameDefState.SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].left := TZoneRoutines.Z_Malloc(TGameDefState.SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].right := TZoneRoutines.Z_Malloc(TGameDefState.SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].fracstep := TZoneRoutines.Z_Malloc(TGameDefState.SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].xclip := TZoneRoutines.Z_Malloc(TGameDefState.SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
   end;
 
   LF3d := TRendererFake3DData.f3dinfobuffer[AL];
@@ -378,7 +378,7 @@ var
   LF3d: Pf3dinfo_t;
   LL: integer;
 begin
-  if not usefake3d or not zaxisshift then
+  if not usefake3d or not TGameDefState.zaxisshift then
   begin
     fake3dtopclip := -1;
     fake3dbottomclip := TRendererDraw.viewheight;
@@ -693,7 +693,7 @@ begin
     exit;
 
   // If we don't use z-axis shift return again
-  if not zaxisshift then
+  if not TGameDefState.zaxisshift then
     exit;
 
   // If we look straigh ahead return
@@ -801,7 +801,7 @@ begin
     exit;
   end;
 
-  if zaxisshift and usefake3d and (AP.lookdir16 <> 0) then
+  if TGameDefState.zaxisshift and usefake3d and (AP.lookdir16 <> 0) then
   begin
     result := 2.0 - TRendererFake3DData.FAKE3D_ANGLE_COSINES[AP.lookdir16]
 {    if f3dinfobuffer[p.lookdir16] = nil then

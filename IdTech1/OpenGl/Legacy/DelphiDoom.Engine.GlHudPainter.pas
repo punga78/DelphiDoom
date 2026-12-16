@@ -77,7 +77,7 @@ uses
 class function TEngineGlHudPainter.ScaleX(const AX: Integer; const AFlags: Integer): float;
 begin
   if AFlags and VPT_STRETCH <> 0 then
-    Result := AX * SCREENWIDTH / 320.0
+    Result := AX * TGameDefState.SCREENWIDTH / 320.0
   else
     Result := AX;
 end;
@@ -85,7 +85,7 @@ end;
 class function TEngineGlHudPainter.ScaleY(const AY: Integer; const AFlags: Integer): float;
 begin
   if AFlags and VPT_STRETCH <> 0 then
-    Result := AY * SCREENHEIGHT / 200.0
+    Result := AY * TGameDefState.SCREENHEIGHT / 200.0
   else
     Result := AY;
 end;
@@ -174,9 +174,9 @@ begin
   fV2 := (200
 {$IFDEF DOOM} - sbar
 {$ENDIF}) / gltexture.realtexheight;
-  width := SCREENWIDTH;
-  height := SCREENHEIGHT
-{$IFDEF DOOM} - sbar * SCREENHEIGHT / 200
+  width := TGameDefState.SCREENWIDTH;
+  height := TGameDefState.SCREENHEIGHT
+{$IFDEF DOOM} - sbar * TGameDefState.SCREENHEIGHT / 200
 {$ENDIF};
 
   glBegin(GL_TRIANGLE_STRIP);

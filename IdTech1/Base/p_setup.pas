@@ -241,19 +241,19 @@ begin
   end;
 {$IF DEFINED(HERETIC)}
   // Do not registered monsters if shareware
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
-    if (ADoomdnum = mobjinfo[Ord(MT_WSKULLROD)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_WPHOENIXROD)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_AMSKRDWIMPY)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_AMSKRDHEFTY)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_AMPHRDWIMPY)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_AMPHRDHEFTY)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_AMMACEWIMPY)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_AMMACEHEFTY)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_ARTISUPERHEAL)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_ARTITELEPORT)].doomednum) or
-       (ADoomdnum = mobjinfo[Ord(MT_ITEMSHIELD2)].doomednum) then
+    if (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_WSKULLROD)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_WPHOENIXROD)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_AMSKRDWIMPY)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_AMSKRDHEFTY)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_AMPHRDWIMPY)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_AMPHRDHEFTY)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_AMMACEWIMPY)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_AMMACEHEFTY)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_ARTISUPERHEAL)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_ARTITELEPORT)].doomednum) or
+       (ADoomdnum = TInfoRoutines.mobjinfo[Ord(MT_ITEMSHIELD2)].doomednum) then
     begin
       result := false;
       exit;
@@ -274,7 +274,7 @@ begin
 
 {$ELSEIF DEFINED(HEXEN)}
   // Do not registered monsters if shareware
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     case ADoomdnum of
       34,     // MT_WRAITG
@@ -295,7 +295,7 @@ begin
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
   // Do not spawn cool, new monsters if !commercial
-  if gamemode <> commercial then
+  if TGameStatState.gamemode <> commercial then
   begin
     case ADoomdnum of
       68, // Arachnotron
@@ -344,7 +344,7 @@ begin
   else
     TDelphiRoutines.sprintf(result,'map%d', [AMap]);
 {$ELSE}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     if AMap < 10 then
       TDelphiRoutines.sprintf(result,'map0%d', [AMap])

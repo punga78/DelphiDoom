@@ -42,14 +42,14 @@ uses
 
 procedure TEngineRendererMenu.ToggleFullScreen;
 begin
-  TVideoOutputRoutines.I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
+  TVideoOutputRoutines.I_ChangeFullScreen((TGameDefState.soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
 end;
 
 function TEngineRendererMenu.FullScreenText: string;
 begin
-  soft_fullscreen := soft_fullscreen mod NUMFULLSCREEN_MODES;
+  TGameDefState.soft_fullscreen := TGameDefState.soft_fullscreen mod NUMFULLSCREEN_MODES;
   // literals, not a constant array of strings (the list of m_menu): this unit needs no finalization
-  case soft_fullscreen of
+  case TGameDefState.soft_fullscreen of
     FULLSCREEN_SHARED:
       Result := 'SHARED';
     FULLSCREEN_EXCLUSIVE:

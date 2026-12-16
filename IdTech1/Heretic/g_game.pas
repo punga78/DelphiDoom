@@ -835,7 +835,7 @@ begin
     L_forward := L_forward - forwardmove[LSpeed];
 
   // JVAL Look up/down/center keys
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
     if TGameSession.gamekeydown[key_lookup] then
       LLook := LLookSpeed;
@@ -1021,7 +1021,7 @@ begin
 
   if TGameSession.Players[TGameSession.ConsolePlayer].playerstate = PST_LIVE then
   begin
-    if zaxisshift then
+    if TGameDefState.zaxisshift then
     begin
       if LLook < 0 then
         LLook := LLook + 16;
@@ -1762,7 +1762,7 @@ var
   LIndex: integer;
 begin
   LSettings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
-  LSettings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  LSettings.SpawnHealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
@@ -2442,7 +2442,7 @@ begin
     AMap := 9;
   LMapMissing := not TMenuRoutines.EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware: LEdition := ngeShareware;
     extendedwad: LEdition := ngeExtended;
   else
@@ -2466,15 +2466,15 @@ begin
   LSpeedChange := TSkillSpeed.Change(TGameSession.FastParm, ASkill = sk_nightmare, TGameSession.GameSkill = sk_nightmare);
   if LSpeedChange = sscFast then
   begin
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].fastspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].fastspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].fastspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].fastspeed;
   end
   else if LSpeedChange = sscNormal then
   begin
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].normalspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].normalspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].normalspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].normalspeed;
   end;
 
   // force players to be initialized upon first level load
@@ -2969,7 +2969,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_Quit;
 begin
-  if displayendscreen then
+  if TGameDefState.displayendscreen then
   begin
     TGameSession.GameState := GS_ENDOOM;
     TSoundRoutines.S_PauseSound; // Stop music in ENDOOM screen

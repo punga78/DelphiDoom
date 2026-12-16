@@ -236,7 +236,7 @@ var
   LSrcstop: PByte;
 begin
   LSrc := @(screens[SCN_FG][0]);
-  LSrcstop := @(screens[SCN_FG][SCREENWIDTH * SCREENHEIGHT - 1]);
+  LSrcstop := @(screens[SCN_FG][TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1]);
 
   LDest := @TVideoOutputData.screen[0];
   while NativeInt(LSrc) < NativeInt(LSrcstop) do
@@ -296,7 +296,7 @@ begin
       LSlicecount := TVideoBlitSlices.SliceCount(TSystemRoutines.I_GetNumCPUs);
       for LI := 0 to LSlicecount - 1 do
       begin
-        LSlice := TVideoBlitSlices.Slice(SCREENWIDTH * SCREENHEIGHT, LSlicecount, LI);
+        LSlice := TVideoBlitSlices.Slice(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT, LSlicecount, LI);
         LP[LI].start := LSlice.Start;
         LP[LI].finish := LSlice.Finish;
       end;
@@ -359,10 +359,10 @@ begin
   LDestrect.Bottom := TGameDefState.WINDOWHEIGHT;
 
   // the position of the window is saved in the configuration
-  if soft_fullscreen = FULLSCREEN_OFF then
+  if TGameDefState.soft_fullscreen = FULLSCREEN_OFF then
     TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
-  video_presenter.Present(TVideoDataRoutines.screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
+  video_presenter.Present(TVideoDataRoutines.screen32, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LDestrect, r_blitmultiplier);
 end;
 
 //==============================================================================
@@ -403,10 +403,10 @@ begin
   TVideoOutputRoutines.I_DisplayModes.Refresh(MAXWIDTH, MAXHEIGHT);
 
   // the window, the full screen mode and the resolution: DelphiDoom.Video.ModeChanger
-  TVideoOutputRoutines.I_ModeChanger.Initialize(soft_fullscreen);
+  TVideoOutputRoutines.I_ModeChanger.Initialize(TGameDefState.soft_fullscreen);
 
   // The frame is always 32 bits: GDI converts it to the depth of the desktop
-  TVideoOutputData.allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
+  TVideoOutputData.allocscreensize := TVideoScreenLayout.FrameBufferSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   TVideoOutputData.screen := TDelphiRoutines.mallocA(TVideoOutputData.allocscreensize, $10000, TVideoOutputData.oscreen); // JVAL: Memory padding may increase performance until 4%
   TVideoDataRoutines.screen32 := TVideoOutputData.screen;
 
@@ -420,7 +420,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_ChangeFullScreen(const ANewmode: integer);
 begin
-  TVideoOutputRoutines.I_ModeChanger.ChangeFullScreen(ANewmode, soft_fullscreen);
+  TVideoOutputRoutines.I_ModeChanger.ChangeFullScreen(ANewmode, TGameDefState.soft_fullscreen);
 end;
 
 //==============================================================================
@@ -438,7 +438,7 @@ begin
   begin
     LSrc := @(screens[SCN_FG]^);
     LDestl := ADest;
-    for LI := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
+    for LI := 0 to TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1 do
     begin
       LDestl^ := TVideoRoutines.curpal[LSrc^];
       inc(LDestl);
@@ -446,7 +446,7 @@ begin
     end;
   end
   else
-    TWorkerRoutines.MT_memcpy(ADest, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+    TWorkerRoutines.MT_memcpy(ADest, TVideoDataRoutines.screen32, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 end;
 
 end.

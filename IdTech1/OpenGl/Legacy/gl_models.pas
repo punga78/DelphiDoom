@@ -278,9 +278,9 @@ begin
 
   TDelphiRoutines.realloc(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t), (1 + TGlModelRoutines.nummodelstates) * SizeOf(modelstate_t));
   TGlModelRoutines.modelstates[TGlModelRoutines.nummodelstates] := AItem;
-  if not Assigned(states[AItem.state].models) then
-    states[AItem.state].models := TDNumberList.Create;
-  states[AItem.state].models.Add(TGlModelRoutines.nummodelstates);
+  if not Assigned(TInfoRoutines.states[AItem.state].models) then
+    TInfoRoutines.states[AItem.state].models := TDNumberList.Create;
+  TInfoRoutines.states[AItem.state].models.Add(TGlModelRoutines.nummodelstates);
   inc(TGlModelRoutines.nummodelstates);
 end;
 
@@ -380,17 +380,17 @@ var
   LI: integer;
   LMapped: boolean;
 begin
-  for LI := 0 to nummobjtypes - 1 do
+  for LI := 0 to TInfoRoutines.nummobjtypes - 1 do
   begin
     LMapped := false;
-    if mobjinfo[LI].spawnstate > 0 then
-      if Assigned(states[mobjinfo[LI].spawnstate].models) then
-        if states[mobjinfo[LI].spawnstate].models.Count > 0 then
+    if TInfoRoutines.mobjinfo[LI].spawnstate > 0 then
+      if Assigned(TInfoRoutines.states[TInfoRoutines.mobjinfo[LI].spawnstate].models) then
+        if TInfoRoutines.states[TInfoRoutines.mobjinfo[LI].spawnstate].models.Count > 0 then
           LMapped := True;
     if LMapped then
-      TDelphiRoutines.printf('%s -> model mapped'#13#10, [mobjinfo[LI].name])
+      TDelphiRoutines.printf('%s -> model mapped'#13#10, [TInfoRoutines.mobjinfo[LI].name])
     else
-      TDelphiRoutines.printf('%s -> model unmapped'#13#10, [mobjinfo[LI].name]);
+      TDelphiRoutines.printf('%s -> model unmapped'#13#10, [TInfoRoutines.mobjinfo[LI].name]);
   end;
 end;
 

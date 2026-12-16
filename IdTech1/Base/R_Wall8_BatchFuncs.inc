@@ -73,20 +73,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -144,10 +144,10 @@ begin
   dc_colormap8 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
-  swidth2 := SCREENWIDTH - (MAXBATCHWALLS - 4);
+  swidth := TGameDefState.SCREENWIDTH - (MAXBATCHWALLS - 1);
+  swidth2 := TGameDefState.SCREENWIDTH - (MAXBATCHWALLS - 4);
   {$ELSE}
-  swidth2 := SCREENWIDTH;
+  swidth2 := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -535,20 +535,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -600,9 +600,9 @@ begin
   dc_colormap7 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - 6;
+  swidth := TGameDefState.SCREENWIDTH - 6;
   {$ELSE}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -957,20 +957,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -1016,10 +1016,10 @@ begin
   dc_colormap6 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - 5;
-  swidth2 := SCREENWIDTH - 4;
+  swidth := TGameDefState.SCREENWIDTH - 5;
+  swidth2 := TGameDefState.SCREENWIDTH - 4;
   {$ELSE}
-  swidth2 := SCREENWIDTH;
+  swidth2 := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -1337,20 +1337,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -1390,9 +1390,9 @@ begin
   dc_colormap5 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - 4;
+  swidth := TGameDefState.SCREENWIDTH - 4;
   {$ELSE}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -1672,20 +1672,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -1719,9 +1719,9 @@ begin
   dc_colormap4 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - 3;
+  swidth := TGameDefState.SCREENWIDTH - 3;
   {$ELSE}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -1809,7 +1809,7 @@ begin
     inc(frac4, fracstep4);
     PLongWord(dest)^ := PLongWord(@buf)^;
 
-    inc(dest, SCREENWIDTH);
+    inc(dest, TGameDefState.SCREENWIDTH);
 
     {$ELSE}
 
@@ -1964,20 +1964,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -2005,9 +2005,9 @@ begin
   dc_colormap3 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - 2;
+  swidth := TGameDefState.SCREENWIDTH - 2;
   {$ELSE}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -2279,20 +2279,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
@@ -2314,9 +2314,9 @@ begin
   dc_colormap2 := w.dc_colormap;
 
   {$IFDEF LEGACY_BLIT}
-  swidth := SCREENWIDTH - 1;
+  swidth := TGameDefState.SCREENWIDTH - 1;
   {$ELSE}
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   {$ENDIF}
 
   ypos := min_yl;
@@ -2369,7 +2369,7 @@ begin
     inc(frac2, fracstep2);
 
     PWord(dest)^ := PWord(@buf)^;
-    inc(dest, SCREENWIDTH);
+    inc(dest, TGameDefState.SCREENWIDTH);
 
     buf.byte1 := dc_colormap1[dc_source1[(Cardinal(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2380,7 +2380,7 @@ begin
     inc(frac2, fracstep2);
 
     PWord(dest)^ := PWord(@buf)^;
-    inc(dest, SCREENWIDTH);
+    inc(dest, TGameDefState.SCREENWIDTH);
 
     {$ELSE}
 
@@ -2421,7 +2421,7 @@ begin
     inc(frac2, fracstep2);
 
     PWord(dest)^ := PWord(@buf)^;
-    inc(dest, SCREENWIDTH);
+    inc(dest, TGameDefState.SCREENWIDTH);
 
     {$ELSE}
 
@@ -2529,7 +2529,7 @@ begin
   dc_source1 := w.dc_source;
   dc_colormap1 := w.dc_colormap;
 
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   ypos := min_y;
 

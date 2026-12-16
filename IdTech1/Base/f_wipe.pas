@@ -188,8 +188,8 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_exitMelt;
 begin
-  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
-  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
+  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 end;
 
 {$IFDEF OPENGL}
@@ -214,7 +214,7 @@ end;
 class procedure TWipeRoutines.wipe_StartScreen;
 begin
   wipe_CheckRenderer;
-  TWipeData.wipe_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TWipeData.wipe_scr_start := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
   renderer_wipe.ReadScreen(TWipeData.wipe_scr_start);
 end;
 
@@ -226,7 +226,7 @@ end;
 class procedure TWipeRoutines.wipe_EndScreen;
 begin
   wipe_CheckRenderer;
-  TWipeData.wipe_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TWipeData.wipe_scr_end := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
   renderer_wipe.ReadScreen(TWipeData.wipe_scr_end);
 end;
 
@@ -255,11 +255,11 @@ begin
   begin
     LFirst := not TWipeData.wiping;
     TWipeData.wiping := true;
-    if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
+    if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, TVideoDataRoutines.screen32, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT, ATicks, LFirst) then
     begin
       TWipeData.wiping := false;
-      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
-      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
+      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
     end;
     result := not TWipeData.wiping;
     exit;

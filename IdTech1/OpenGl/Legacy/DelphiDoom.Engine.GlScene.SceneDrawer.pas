@@ -228,7 +228,7 @@ begin
   LFlatArray := FDrawList.Flats;
   LSpriteArray := FDrawList.Sprites;
 
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
     LWallRange := GLDWF_BOTFLUD;
     if not gl_stencilsky and FWalls.SkyMet then
@@ -334,7 +334,7 @@ begin
   glDisableClientState(GL_TEXTURE_COORD_ARRAY);
   glDisableClientState(GL_VERTEX_ARRAY);
 
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
     if gl_drawsky and FWalls.SkyMet then
     begin

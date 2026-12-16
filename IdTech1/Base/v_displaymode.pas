@@ -116,12 +116,12 @@ var
 begin
   result := false;
 
-  if (SCREENWIDTH = ANewwidth) and (SCREENHEIGHT = ANewheight) then
+  if (TGameDefState.SCREENWIDTH = ANewwidth) and (TGameDefState.SCREENHEIGHT = ANewheight) then
     exit;
 
   TVideoDisplayModeClamp.Clamp(ANewwidth, ANewheight, MINWIDTH, MINHEIGHT, MAXWIDTH, MAXHEIGHT, LNwidth, LNheight);
 
-  if (SCREENWIDTH <> LNwidth) or (SCREENHEIGHT <> LNheight) then
+  if (TGameDefState.SCREENWIDTH <> LNwidth) or (TGameDefState.SCREENHEIGHT <> LNheight) then
     result := V_DoSetDisplayMode(LNwidth, LNheight);
 end;
 
@@ -143,8 +143,8 @@ begin
 
   TVideoOutputRoutines.I_ShutDownGraphics;      // Shut down graphics
 
-  SCREENWIDTH := ANewwidth;
-  SCREENHEIGHT := ANewheight;
+  TGameDefState.SCREENWIDTH := ANewwidth;
+  TGameDefState.SCREENHEIGHT := ANewheight;
 
   TVideoRoutines.V_ReInit;                // Recreate screens
 

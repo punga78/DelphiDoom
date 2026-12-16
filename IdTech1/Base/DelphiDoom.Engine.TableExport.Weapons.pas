@@ -75,13 +75,13 @@ begin
   Result.Level := 1 + AIndex div Ord(NUMWEAPONS);
   if Result.Level = 1 then
   begin
-    LInfo := @wpnlev1info[Result.WeaponNo];
-    Result.Numbers[wfAmmoPerShot] := WeaponAmmoUsePL1[Result.WeaponNo];
+    LInfo := @TPspriteHState.wpnlev1info[Result.WeaponNo];
+    Result.Numbers[wfAmmoPerShot] := TPspriteGameRules.WeaponAmmoUsePL1[Result.WeaponNo];
   end
   else
   begin
-    LInfo := @wpnlev2info[Result.WeaponNo];
-    Result.Numbers[wfAmmoPerShot] := WeaponAmmoUsePL2[Result.WeaponNo];
+    LInfo := @TPspriteHState.wpnlev2info[Result.WeaponNo];
+    Result.Numbers[wfAmmoPerShot] := TPspriteGameRules.WeaponAmmoUsePL2[Result.WeaponNo];
   end;
   Result.Numbers[wfAmmo] := Ord(LInfo.ammo);
 {$ENDIF}

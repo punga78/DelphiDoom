@@ -356,8 +356,8 @@ class procedure TInfoCommonRoutines.Info_CheckStatesArgs;
 var
   LIndex: integer;
 begin
-  for LIndex := 0 to numstates - 1 do
-    TCommonStateParamActions.P_CheckStateArgs(@states[LIndex]);
+  for LIndex := 0 to TInfoRoutines.numstates - 1 do
+    TCommonStateParamActions.P_CheckStateArgs(@TInfoRoutines.states[LIndex]);
 end;
 
 //==============================================================================
@@ -369,18 +369,18 @@ class function TInfoCommonRoutines.Info_GetNewState: integer;
 const
   ST_GROWSTEP = 256;
 begin
-  if numstates >= numrealstates then
+  if TInfoRoutines.numstates >= TInfoRoutines.numrealstates then
   begin
-    TDelphiRoutines.realloc(pointer(states), numrealstates * SizeOf(state_t), (numrealstates + ST_GROWSTEP) * SizeOf(state_t));
-    TDelphiRoutines.ZeroMemory(@states[numrealstates], ST_GROWSTEP * SizeOf(state_t));
-    numrealstates := numrealstates + ST_GROWSTEP;
+    TDelphiRoutines.realloc(pointer(TInfoRoutines.states), TInfoRoutines.numrealstates * SizeOf(state_t), (TInfoRoutines.numrealstates + ST_GROWSTEP) * SizeOf(state_t));
+    TDelphiRoutines.ZeroMemory(@TInfoRoutines.states[TInfoRoutines.numrealstates], ST_GROWSTEP * SizeOf(state_t));
+    TInfoRoutines.numrealstates := TInfoRoutines.numrealstates + ST_GROWSTEP;
   end;
-  states[numstates].sprite := Ord(SPR_NULL);
-  states[numstates].tics := -1;
-  states[numstates].tics2 := -1;
-  states[numstates].nextstate := statenum_t(numstates);
-  result := numstates;
-  inc(numstates);
+  TInfoRoutines.states[TInfoRoutines.numstates].sprite := Ord(SPR_NULL);
+  TInfoRoutines.states[TInfoRoutines.numstates].tics := -1;
+  TInfoRoutines.states[TInfoRoutines.numstates].tics2 := -1;
+  TInfoRoutines.states[TInfoRoutines.numstates].nextstate := statenum_t(TInfoRoutines.numstates);
+  result := TInfoRoutines.numstates;
+  inc(TInfoRoutines.numstates);
 end;
 
 //==============================================================================
@@ -392,26 +392,26 @@ class function TInfoCommonRoutines.Info_GetNewMobjInfo: integer;
 const
   MI_GROWSTEP = 64;
 begin
-  if nummobjtypes >= numrealmobjtypes then
+  if TInfoRoutines.nummobjtypes >= TInfoRoutines.numrealmobjtypes then
   begin
-    TDelphiRoutines.realloc(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t), (numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
-    TDelphiRoutines.ZeroMemory(@mobjinfo[numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
-    numrealmobjtypes := numrealmobjtypes + MI_GROWSTEP;
+    TDelphiRoutines.realloc(pointer(TInfoRoutines.mobjinfo), TInfoRoutines.numrealmobjtypes * SizeOf(mobjinfo_t), (TInfoRoutines.numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
+    TDelphiRoutines.ZeroMemory(@TInfoRoutines.mobjinfo[TInfoRoutines.numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
+    TInfoRoutines.numrealmobjtypes := TInfoRoutines.numrealmobjtypes + MI_GROWSTEP;
   end;
 {$IFDEF STRIFE}
-  mobjinfo[nummobjtypes].name2 := '';
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].name2 := '';
 {$ENDIF}
-  mobjinfo[nummobjtypes].inheritsfrom := -1; // Set to -1
-  mobjinfo[nummobjtypes].doomednum := -1; // Set to -1
-  mobjinfo[nummobjtypes].pushfactor := DEFPUSHFACTOR;
-  mobjinfo[nummobjtypes].friction := ORIG_FRICTION;
-  mobjinfo[nummobjtypes].scale := FRACUNIT;
-  mobjinfo[nummobjtypes].gravity := FRACUNIT;
-  mobjinfo[nummobjtypes].infighting_group := IG_DEFAULT;
-  mobjinfo[nummobjtypes].projectile_group := PG_DEFAULT;
-  mobjinfo[nummobjtypes].splash_group := SG_DEFAULT;
-  result := nummobjtypes;
-  inc(nummobjtypes);
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].inheritsfrom := -1; // Set to -1
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].doomednum := -1; // Set to -1
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].pushfactor := DEFPUSHFACTOR;
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].friction := ORIG_FRICTION;
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].scale := FRACUNIT;
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].gravity := FRACUNIT;
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].infighting_group := IG_DEFAULT;
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].projectile_group := PG_DEFAULT;
+  TInfoRoutines.mobjinfo[TInfoRoutines.nummobjtypes].splash_group := SG_DEFAULT;
+  result := TInfoRoutines.nummobjtypes;
+  inc(TInfoRoutines.nummobjtypes);
 end;
 
 //==============================================================================
@@ -424,25 +424,25 @@ var
   LIndex: integer;
   LCode: integer;
 begin
-  if TInfoSpriteNames.TryParseIndex(AName, numsprites, result) then
+  if TInfoSpriteNames.TryParseIndex(AName, TInfoRoutines.numsprites, result) then
     exit;
 
   if not TInfoSpriteNames.TryCode(AName, LCode) then
     I_Error('Info_GetSpriteNumForName(): Sprite name "%s" must have 4 characters', [AName]);
 
-  for LIndex := 0 to numsprites - 1 do
-    if sprnames[LIndex] = LCode then
+  for LIndex := 0 to TInfoRoutines.numsprites - 1 do
+    if TInfoRoutines.sprnames[LIndex] = LCode then
     begin
       result := LIndex;
       exit;
     end;
 
-  result := numsprites;
+  result := TInfoRoutines.numsprites;
 
-  sprnames[numsprites] := LCode;
-  inc(numsprites);
-  TDelphiRoutines.realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
-  sprnames[numsprites] := 0;
+  TInfoRoutines.sprnames[TInfoRoutines.numsprites] := LCode;
+  inc(TInfoRoutines.numsprites);
+  TDelphiRoutines.realloc(pointer(TInfoRoutines.sprnames), TInfoRoutines.numsprites * 4, (TInfoRoutines.numsprites + 1) * 4);
+  TInfoRoutines.sprnames[TInfoRoutines.numsprites] := 0;
 end;
 
 //==============================================================================
@@ -453,10 +453,10 @@ end;
 class function TInfoCommonRoutines.Info_GetSpriteNameForNum(const ASpriteNumber: integer): string;
 begin
   result := '';
-  if (ASpriteNumber < 0) or (ASpriteNumber >= numsprites) then
+  if (ASpriteNumber < 0) or (ASpriteNumber >= TInfoRoutines.numsprites) then
     exit;
 
-  result := TInfoSpriteNames.NameOfCode(sprnames[ASpriteNumber]);
+  result := TInfoSpriteNames.NameOfCode(TInfoRoutines.sprnames[ASpriteNumber]);
 end;
 
 //==============================================================================
@@ -469,14 +469,14 @@ var
   LIndex: integer;
   LCode: integer;
 begin
-  if TInfoSpriteNames.TryParseIndex(AName, numsprites, result) then
+  if TInfoSpriteNames.TryParseIndex(AName, TInfoRoutines.numsprites, result) then
     exit;
 
   if not TInfoSpriteNames.TryCode(AName, LCode) then
     I_Error('Info_CheckSpriteNumForName(): Sprite name "%s" must have 4 characters', [AName]);
 
-  for LIndex := 0 to numsprites - 1 do
-    if sprnames[LIndex] = LCode then
+  for LIndex := 0 to TInfoRoutines.numsprites - 1 do
+    if TInfoRoutines.sprnames[LIndex] = LCode then
     begin
       result := LIndex;
       exit;
@@ -509,9 +509,9 @@ begin
   if LNameLength > MOBJINFONAMESIZE then
     LNameLength := MOBJINFONAMESIZE;
   for LIndex := 0 to LNameLength - 1 do
-    mobjinfo[AMobjNo].name[LIndex] := AnsiChar(AName[LIndex + 1]);
+    TInfoRoutines.mobjinfo[AMobjNo].name[LIndex] := AnsiChar(AName[LIndex + 1]);
   for LIndex := LNameLength to MOBJINFONAMESIZE - 1 do
-    mobjinfo[AMobjNo].name[LIndex] := #0;
+    TInfoRoutines.mobjinfo[AMobjNo].name[LIndex] := #0;
 end;
 
 //==============================================================================
@@ -525,7 +525,7 @@ var
   LCurrent: PAnsiChar;
 begin
   result := '';
-  LCurrent := @mobjinfo[AMobjNo].name[0];
+  LCurrent := @TInfoRoutines.mobjinfo[AMobjNo].name[0];
   for LIndex := 0 to MOBJINFONAMESIZE - 1 do
     if LCurrent^ = #0 then
       exit
@@ -568,25 +568,25 @@ var
   LIndex: integer;
 begin
   Info_ShutDownDnLookUp;
-  for LIndex := 0 to numstates - 1 do
+  for LIndex := 0 to TInfoRoutines.numstates - 1 do
   begin
-    if Assigned(states[LIndex].params) then
-      FreeAndNil(states[LIndex].params);
-    if Assigned(states[LIndex].owners) then
-      FreeAndNil(states[LIndex].owners);
-    if Assigned(states[LIndex].dlights) then
-      FreeAndNil(states[LIndex].dlights);
+    if Assigned(TInfoRoutines.states[LIndex].params) then
+      FreeAndNil(TInfoRoutines.states[LIndex].params);
+    if Assigned(TInfoRoutines.states[LIndex].owners) then
+      FreeAndNil(TInfoRoutines.states[LIndex].owners);
+    if Assigned(TInfoRoutines.states[LIndex].dlights) then
+      FreeAndNil(TInfoRoutines.states[LIndex].dlights);
 {$IFDEF OPENGL}
-    if Assigned(states[LIndex].models) then
-      FreeAndNil(states[LIndex].models);
+    if Assigned(TInfoRoutines.states[LIndex].models) then
+      FreeAndNil(TInfoRoutines.states[LIndex].models);
 {$ENDIF}
-    if Assigned(states[LIndex].voxels) then
-      FreeAndNil(states[LIndex].voxels);
+    if Assigned(TInfoRoutines.states[LIndex].voxels) then
+      FreeAndNil(TInfoRoutines.states[LIndex].voxels);
   end;
 
-  TDelphiRoutines.memfree(pointer(states), numrealstates * SizeOf(state_t));
-  TDelphiRoutines.memfree(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t));
-  TDelphiRoutines.memfree(pointer(sprnames), (numsprites + 1) * 4);
+  TDelphiRoutines.memfree(pointer(TInfoRoutines.states), TInfoRoutines.numrealstates * SizeOf(state_t));
+  TDelphiRoutines.memfree(pointer(TInfoRoutines.mobjinfo), TInfoRoutines.numrealmobjtypes * SizeOf(mobjinfo_t));
+  TDelphiRoutines.memfree(pointer(TInfoRoutines.sprnames), (TInfoRoutines.numsprites + 1) * 4);
 end;
 
 //==============================================================================
@@ -596,7 +596,7 @@ end;
 //==============================================================================
 class function TInfoCommonRoutines.Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
 begin
-  result := Info_Things.RootOf((NativeInt(AMobjInfo) - NativeInt(@mobjinfo[0])) div SizeOf(mobjinfo_t));
+  result := Info_Things.RootOf((NativeInt(AMobjInfo) - NativeInt(@TInfoRoutines.mobjinfo[0])) div SizeOf(mobjinfo_t));
 end;
 
 //==============================================================================
@@ -624,7 +624,7 @@ end;
 //==============================================================================
 class procedure TInfoCommonRoutines.Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer);
 begin
-  if (AMobjIndex < 0) or (AMobjIndex >= nummobjtypes) then
+  if (AMobjIndex < 0) or (AMobjIndex >= TInfoRoutines.nummobjtypes) then
     exit;
 
   if not Assigned(AState.owners) then
@@ -643,11 +643,11 @@ var
   LNumbers: TDNumberList;
   LIndex, LOther: integer;
 begin
-  for LIndex := 0 to nummobjtypes - 1 do
+  for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
   begin
     LNumbers := Info_GetStatesForMobjInfo(LIndex);
     for LOther := 0 to LNumbers.Count - 1 do
-      Info_AddStateOwner(@states[LNumbers.Numbers[LOther]], LIndex);
+      Info_AddStateOwner(@TInfoRoutines.states[LNumbers.Numbers[LOther]], LIndex);
     LNumbers.Free;
   end;
 end;
@@ -690,7 +690,7 @@ var
   LIndex: integer;
 begin
   for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
-    TInfoCommonData.save_actions[LIndex] := states[LIndex].action;
+    TInfoCommonData.save_actions[LIndex] := TInfoRoutines.states[LIndex].action;
   TInfoCommonData.actions_saved := true;
 end;
 
@@ -708,7 +708,7 @@ begin
     exit;
 
   for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
-    states[LIndex].action := TInfoCommonData.save_actions[LIndex];
+    TInfoRoutines.states[LIndex].action := TInfoCommonData.save_actions[LIndex];
 end;
 
 //==============================================================================

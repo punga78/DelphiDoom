@@ -2758,7 +2758,7 @@ class procedure TMenuLocalRoutines.M_SetVideoMode(choice: integer);
 var
   idx: integer;
 begin
-  idx := M_DisplayModes.NearestIndex(SCREENWIDTH, SCREENHEIGHT);
+  idx := M_DisplayModes.NearestIndex(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   if idx >= 0 then
     TMenuLocalRoutines.mdisplaymode_idx := idx;
   OptionsDisplayVideoModeDef.lastOn := 0;
@@ -3186,7 +3186,7 @@ class procedure TMenuLocalRoutines.M_Episode(choice: integer);
 begin
   if not TMenuRoutines.EpiCustom then
   begin
-    if (gamemode = shareware) and (choice <> 0) then
+    if (TGameStatState.gamemode = shareware) and (choice <> 0) then
     begin
       M_StartMessage(THereticTexts.SWSTRING + #13#10 + THereticTexts.PRESSKEY, nil, false);
       TMenuRoutines.M_SetupNextMenu(@ReadDef1);
@@ -3194,7 +3194,7 @@ begin
     end;
 
     // Yet another hack...
-    if (gamemode = registered) and (choice > 2) then
+    if (TGameStatState.gamemode = registered) and (choice > 2) then
     begin
       I_Warning('M_Episode(): %dth episode requires extended version' + #13#10, [choice + 1]);
       choice := 0;
@@ -3288,7 +3288,7 @@ begin
   M_DrawDisplayOptions;
 
   LPosition := M_WriteText4(OptionsDisplayDetailDef.x, OptionsDisplayDetailDef.y + OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT,
+  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
     TMenuLocalRoutines.M_RendererMenu.ColorDepthText(colordepths[False], colordepths[True])]);
   M_WriteWhiteText4(LPosition.x, LPosition.y, LText);
 end;
@@ -3331,7 +3331,7 @@ begin
   M_DrawThermo(
     OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
 
-  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = SCREENHEIGHT) then
+  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = TGameDefState.SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = TGameDefState.SCREENHEIGHT) then
     LText := 'No change'
   else
     TDelphiRoutines.sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
@@ -4704,8 +4704,8 @@ begin
   half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
   TVideoRoutines.V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
-  half := SCREENWIDTH * SCREENHEIGHT div 2;
-  TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
+  half := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2;
+  TVideoRoutines.V_ShadeScreen(SCN_FG, half, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - half);
 {$ENDIF}
   result := 0;
 end;
@@ -4727,7 +4727,7 @@ begin
 {$IFDEF OPENGL}
       TVideoRoutines.V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
-      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
+      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2);
 {$ENDIF}
       // Wait for extra thread to terminate.
       TMenuLocalRoutines.threadmenushader.Wait;
@@ -5248,7 +5248,7 @@ begin
   // Here we could catch other version dependencies,
   //  like five episodes extended version.
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware,
     registered:
       begin
@@ -5946,7 +5946,7 @@ begin
   pmi.name := '!Display ENDTEXT screen';
   pmi.cmd := 'displayendscreen';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @displayendscreen;
+  pmi.pBoolVal := @TGameDefState.displayendscreen;
   pmi.alphaKey := 'e';
 
   inc(pmi);
@@ -6140,7 +6140,7 @@ begin
   pmi.name := '!Look Up/Down';
   pmi.cmd := 'zaxisshift';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @zaxisshift;
+  pmi.pBoolVal := @TGameDefState.zaxisshift;
   pmi.alphaKey := 'z';
 
   inc(pmi);

@@ -1352,10 +1352,10 @@ begin
   if TGameSession.DemoPlayback then
     exit;
 
-  if TRendererData.numflats > numsprites then
+  if TRendererData.numflats > TInfoRoutines.numsprites then
     LSize := TRendererData.numflats
   else
-    LSize := numsprites;
+    LSize := TInfoRoutines.numsprites;
   if TRendererData.numtextures > LSize then
     LSize := TRendererData.numtextures;
 
@@ -1404,7 +1404,7 @@ begin
       gld_BindTexture(gld_RegisterTexture(LI, true));
 
   // Precache sprites.
-  ZeroMemory(LHitlist, numsprites);
+  ZeroMemory(LHitlist, TInfoRoutines.numsprites);
 
   LTh := TTickState.ThinkerCap.next;
   while LTh <> @TTickState.ThinkerCap do
@@ -1414,7 +1414,7 @@ begin
     LTh := LTh.next;
   end;
 
-  for LI := numsprites - 1 downto 0 do
+  for LI := TInfoRoutines.numsprites - 1 downto 0 do
     if LHitlist[LI] then
     begin
       for LJ := TRendererThings.sprites[LI].numframes - 1 downto 0 do

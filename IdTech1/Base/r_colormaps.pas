@@ -263,7 +263,7 @@ var
   LStep: integer;
   LRows: TArray<Integer>;
 begin
-  LRows := light_tables.ScaleLight(TLightTableConfig.Default, AViewWidth, SCREENWIDTH);
+  LRows := light_tables.ScaleLight(TLightTableConfig.Default, AViewWidth, TGameDefState.SCREENWIDTH);
   for LLevel := 0 to LIGHTLEVELS - 1 do
     for LStep := 0 to MAXLIGHTSCALE - 1 do
       AColormap.scalelight[LLevel][LStep] :=

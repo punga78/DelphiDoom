@@ -1643,15 +1643,15 @@ begin
 {$IFNDEF OPENGL}
   TVideoOutputRoutines.I_BlitBuffer;
 {$ENDIF}
-  SetLength(LBuf, SCREENWIDTH * SCREENHEIGHT * 4);
+  SetLength(LBuf, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * 4);
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(Pointer(LBuf));
 {$ELSE}
   TVideoOutputRoutines.I_ReadScreen32(Pointer(LBuf));
 {$ENDIF}
 
-  LSettings.ScreenWidth := SCREENWIDTH;
-  LSettings.ScreenHeight := SCREENHEIGHT;
+  LSettings.ScreenWidth := TGameDefState.SCREENWIDTH;
+  LSettings.ScreenHeight := TGameDefState.SCREENHEIGHT;
   LSettings.ViewX := TRendererDraw.viewwindowx;
   LSettings.ViewY := TRendererDraw.viewwindowy;
   LSettings.ViewWidth := TRendererDraw.viewwidth;
@@ -1818,7 +1818,7 @@ begin
   // TRendererViewTables, that does the arithmetic
   LRules := TRendererData.R_GameRules;
   LRules.ViewHeights(LFullviewheight, LBlockbase, LBlockdivisor);
-  LDimensions := view_tables.Dimensions(setblocks, SCREENWIDTH, SCREENHEIGHT, LFullviewheight,
+  LDimensions := view_tables.Dimensions(setblocks, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LFullviewheight,
     LBlockbase, LBlockdivisor);
   TRendererDraw.scaledviewwidth := LDimensions.ScaledViewWidth;
   TRendererDraw.viewheight := LDimensions.ViewHeight;
@@ -1847,7 +1847,7 @@ begin
 {$ENDIF};
   projection := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT);
 {$ENDIF}
-  projectiony := (((SCREENHEIGHT * centerx * 320) div 200) div SCREENWIDTH * FRACUNIT); // JVAL for correct aspect
+  projectiony := (((TGameDefState.SCREENHEIGHT * centerx * 320) div 200) div TGameDefState.SCREENWIDTH * FRACUNIT); // JVAL for correct aspect
 
   if olddetail <> setdetail then
   begin
@@ -1871,7 +1871,7 @@ begin
 {$ELSE}
   TRendererThings.pspritescale := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT, 160);
 {$ENDIF}
-  TRendererThings.pspriteyscale := Round((((SCREENHEIGHT * TRendererDraw.viewwidth) / SCREENWIDTH) * FRACUNIT) / 200);
+  TRendererThings.pspriteyscale := Round((((TGameDefState.SCREENHEIGHT * TRendererDraw.viewwidth) / TGameDefState.SCREENWIDTH) * FRACUNIT) / 200);
   TRendererThings.pspriteiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, TRendererThings.pspritescale);
 
   if excludewidescreenplayersprites then
@@ -1907,7 +1907,7 @@ begin
 
   // Calculate the light levels to use
   //  for each level / scale combination.
-  LScalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, TRendererDraw.viewwidth, SCREENWIDTH);
+  LScalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, TRendererDraw.viewwidth, TGameDefState.SCREENWIDTH);
   LScaletable := Pscalelight_t(LRules.BaseScaleLight);
   LBasemap := LRules.BaseColormaps;
   for LIndex := 0 to LIGHTLEVELS - 1 do
@@ -1922,7 +1922,7 @@ begin
 
   if setdetail >= DL_NORMAL then
   begin
-    LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, TRendererDraw.viewwidth, SCREENWIDTH,
+    LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, TRendererDraw.viewwidth, TGameDefState.SCREENWIDTH,
       TRendererData.R_RendererProfile.DoomLightLevelColumns);
     for LIndex := 0 to LIGHTLEVELS - 1 do
       for LColumn := 0 to HLL_MAXLIGHTSCALE - 1 do
@@ -1943,14 +1943,14 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: zaxisshift = %s.'#13#10, [truefalseStrings[zaxisshift]]);
+    TDelphiRoutines.printf('Current setting: zaxisshift = %s.'#13#10, [truefalseStrings[TGameDefState.zaxisshift]]);
     exit;
   end;
 
-  LNewz := TConsoleNumbers.EvaluateBoolean(AParm1, zaxisshift);
-  if LNewz <> zaxisshift then
+  LNewz := TConsoleNumbers.EvaluateBoolean(AParm1, TGameDefState.zaxisshift);
+  if LNewz <> TGameDefState.zaxisshift then
   begin
-    zaxisshift := LNewz;
+    TGameDefState.zaxisshift := LNewz;
     TRendererMain.setsizeneeded := true;
   end;
   R_CmdZAxisShift;
@@ -2018,7 +2018,7 @@ end;
 class procedure TRendererMainLocal.R_CmdScreenWidth;
 begin
 {$IFDEF OPENGL}
-  TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [SCREENWIDTH]);
+  TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [TGameDefState.SCREENWIDTH]);
 {$ELSE}
   TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [TGameDefState.WINDOWWIDTH]);
 {$ENDIF}
@@ -2032,7 +2032,7 @@ end;
 class procedure TRendererMainLocal.R_CmdScreenHeight;
 begin
 {$IFDEF OPENGL}
-  TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [SCREENHEIGHT]);
+  TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [TGameDefState.SCREENHEIGHT]);
 {$ELSE}
   TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [TGameDefState.WINDOWHEIGHT]);
 {$ENDIF}
@@ -2308,7 +2308,7 @@ begin
   TRendererMain.shiftangle := APlayer.lookdir2;
   TRendererMain.viewangle := APlayer.mo.angle + TRendererMain.shiftangle * DIR256TOANGLEUNIT + TRendererMain.viewangleoffset;
   TRendererMain.extralight := APlayer.extralight;
-  TRendererMain.renderlightscale := (SCREENWIDTH * LIGHTSCALEUNIT) div 320;
+  TRendererMain.renderlightscale := (TGameDefState.SCREENWIDTH * LIGHTSCALEUNIT) div 320;
 
   TRendererMain.viewz := APlayer.viewz;
 
@@ -2333,12 +2333,12 @@ begin
   LRules.SetupSkyTop(APlayer);
 //******************************
 // JVAL Enabled z axis shift
-  if zaxisshift and ((APlayer.lookdir16 <> 0) or TSetupBaseRoutines.p_justspawned) and (TRendererMain.viewangleoffset = 0) then
+  if TGameDefState.zaxisshift and ((APlayer.lookdir16 <> 0) or TSetupBaseRoutines.p_justspawned) and (TRendererMain.viewangleoffset = 0) then
   begin
     LSblocks := screenblocks;
     if LSblocks > 11 then
       LSblocks := 11;
-    LCy := Round((TRendererDraw.viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
+    LCy := Round((TRendererDraw.viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * TGameDefState.SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
     if TRendererMain.centery <> LCy then
     begin
       TRendererMain.centery := LCy;
@@ -2383,12 +2383,12 @@ begin
   TRendererMain.dviewsin := Sin(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);
   TRendererMain.dviewcos := Cos(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);
 // JVAL: Widescreen support
-  TRendererMain.planerelativeaspect := 320 / 200 * SCREENHEIGHT / SCREENWIDTH * monitor_relative_aspect;
+  TRendererMain.planerelativeaspect := 320 / 200 * TGameDefState.SCREENHEIGHT / TGameDefState.SCREENWIDTH * monitor_relative_aspect;
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
   TRendererMain.dviewsin := TRendererX87.ViewSine(TRendererMain.viewangle);
   TRendererMain.dviewcos := TRendererX87.ViewCosine(TRendererMain.viewangle);
-  TRendererMain.planerelativeaspect := TRendererX87.PlaneRelativeAspect(SCREENHEIGHT, SCREENWIDTH, monitor_relative_aspect);
+  TRendererMain.planerelativeaspect := TRendererX87.PlaneRelativeAspect(TGameDefState.SCREENHEIGHT, TGameDefState.SCREENWIDTH, monitor_relative_aspect);
 {$ENDIF}
 {$ENDIF}
 

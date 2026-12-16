@@ -1139,7 +1139,7 @@ begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
-    if actor.state <> @states[actor.info.spawnstate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
@@ -1876,7 +1876,7 @@ var
   mo: Pmobj_t;
   fog: Pmobj_t;
 begin
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z - mobjinfo[Ord(MT_WIZARD)].height div 2, Ord(MT_WIZARD));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z - TInfoRoutines.mobjinfo[Ord(MT_WIZARD)].height div 2, Ord(MT_WIZARD));
   if not TMapBaseRoutines.P_TestMobjLocation(mo) then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
@@ -1885,7 +1885,7 @@ begin
   actor.momx := 0;
   actor.momy := 0;
   actor.momz := 0;
-  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(mobjinfo[actor._type].deathstate));
+  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(TInfoRoutines.mobjinfo[actor._type].deathstate));
   actor.flags := actor.flags and not MF_MISSILE;
   fog := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
@@ -2269,7 +2269,7 @@ begin
     actor.momx := 0;
     actor.momy := 0;
     actor.momz := 0;
-    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(mobjinfo[actor._type].deathstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(TInfoRoutines.mobjinfo[actor._type].deathstate));
     actor.flags := actor.flags and not MF_MISSILE;
     exit;
   end;
@@ -3208,9 +3208,9 @@ end;
 class function TEnemyGameRules.FleesMeleeWeapon(player: Pplayer_t): boolean;
 begin
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    result := wpnlev2info[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0
+    result := TPspriteHState.wpnlev2info[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0
   else
-    result := wpnlev1info[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
+    result := TPspriteHState.wpnlev1info[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
 end;
 
 end.

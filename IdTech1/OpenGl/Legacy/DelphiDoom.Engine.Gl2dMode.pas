@@ -85,8 +85,8 @@ begin
   glLoadIdentity;
   glOrtho(
     0,
-    SCREENWIDTH,
-    SCREENHEIGHT,
+    TGameDefState.SCREENWIDTH,
+    TGameDefState.SCREENHEIGHT,
     0,
     -1.0,
     1.0

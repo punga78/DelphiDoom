@@ -85,237 +85,242 @@ type
       AmbientSfx: array[0..9] of PIntegerArray;
   end;
 
-var
-  AmbSndSeqInit: array[0..0] of integer = (
-  // Startup
-    Ord(afxcmd_end)
-  );
+type
+  /// <summary>The ambient sound sequences, as writable typed constants (issue #279)</summary>
+  TAmbientSequences = class sealed
+  public
+    const
+      AmbSndSeqInit: array[0..0] of integer = (
+      // Startup
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq1: array[0..2] of integer = (
- // Scream
-    Ord(afxcmd_play),
-    Ord(sfx_amb1),
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq1: array[0..2] of integer = (
+     // Scream
+        Ord(afxcmd_play),
+        Ord(sfx_amb1),
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq2: array[0..2] of integer = (
-  // Squish
-    Ord(afxcmd_play),
-    Ord(sfx_amb2),
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq2: array[0..2] of integer = (
+      // Squish
+        Ord(afxcmd_play),
+        Ord(sfx_amb2),
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq3: array[0..36] of integer = (
-  // Drops
-    Ord(afxcmd_play),
-    Ord(sfx_amb3),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_delayrand),
-    31,
-    Ord(afxcmd_play),
-    Ord(sfx_amb7),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_delayrand),
-    31,
-    Ord(afxcmd_play),
-    Ord(sfx_amb3),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_delayrand),
-    31,
-    Ord(afxcmd_play),
-    Ord(sfx_amb7),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_delayrand),
-    31,
-    Ord(afxcmd_play),
-    Ord(sfx_amb3),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_delayrand),
-    31,
-    Ord(afxcmd_play),
-    Ord(sfx_amb7),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_delayrand),
-    31,
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq3: array[0..36] of integer = (
+      // Drops
+        Ord(afxcmd_play),
+        Ord(sfx_amb3),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_delayrand),
+        31,
+        Ord(afxcmd_play),
+        Ord(sfx_amb7),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_delayrand),
+        31,
+        Ord(afxcmd_play),
+        Ord(sfx_amb3),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_delayrand),
+        31,
+        Ord(afxcmd_play),
+        Ord(sfx_amb7),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_delayrand),
+        31,
+        Ord(afxcmd_play),
+        Ord(sfx_amb3),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_delayrand),
+        31,
+        Ord(afxcmd_play),
+        Ord(sfx_amb7),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_delayrand),
+        31,
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq4: array[0..37] of integer = (
-  // SlowFootSteps
-    Ord(afxcmd_play),
-    Ord(sfx_amb4),
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb4),
-    -3,
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb4),
-    -3,
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb4),
-    -3,
-    Ord(afxcmd_delay),
-    15,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq4: array[0..37] of integer = (
+      // SlowFootSteps
+        Ord(afxcmd_play),
+        Ord(sfx_amb4),
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb4),
+        -3,
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb4),
+        -3,
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb4),
+        -3,
+        Ord(afxcmd_delay),
+        15,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq5: array[0..14] of integer = (
-  // Heartbeat
-    Ord(afxcmd_play),
-    Ord(sfx_amb5),
-    Ord(afxcmd_delay),
-    35,
-    Ord(afxcmd_play),
-    Ord(sfx_amb5),
-    Ord(afxcmd_delay),
-    35,
-    Ord(afxcmd_play),
-    Ord(sfx_amb5),
-    Ord(afxcmd_delay),
-    35,
-    Ord(afxcmd_play),
-    Ord(sfx_amb5),
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq5: array[0..14] of integer = (
+      // Heartbeat
+        Ord(afxcmd_play),
+        Ord(sfx_amb5),
+        Ord(afxcmd_delay),
+        35,
+        Ord(afxcmd_play),
+        Ord(sfx_amb5),
+        Ord(afxcmd_delay),
+        35,
+        Ord(afxcmd_play),
+        Ord(sfx_amb5),
+        Ord(afxcmd_delay),
+        35,
+        Ord(afxcmd_play),
+        Ord(sfx_amb5),
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq6: array[0..17] of integer = (
-  // Bells
-    Ord(afxcmd_play),
-    Ord(sfx_amb6),
-    Ord(afxcmd_delay),
-    17,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb6),
-    -8,
-    Ord(afxcmd_delay),
-    17,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb6),
-    -8,
-    Ord(afxcmd_delay),
-    17,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb6),
-    -8,
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq6: array[0..17] of integer = (
+      // Bells
+        Ord(afxcmd_play),
+        Ord(sfx_amb6),
+        Ord(afxcmd_delay),
+        17,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb6),
+        -8,
+        Ord(afxcmd_delay),
+        17,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb6),
+        -8,
+        Ord(afxcmd_delay),
+        17,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb6),
+        -8,
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq7: array[0..2] of integer = (
-  // Growl
-    Ord(afxcmd_play),
-    Ord(sfx_bstsit),
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq7: array[0..2] of integer = (
+      // Growl
+        Ord(afxcmd_play),
+        Ord(sfx_bstsit),
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq8: array[0..2] of integer = (
-  // Magic
-    Ord(afxcmd_play),
-    Ord(sfx_amb8),
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq8: array[0..2] of integer = (
+      // Magic
+        Ord(afxcmd_play),
+        Ord(sfx_amb8),
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq9: array[0..27] of integer = (
-  // Laughter
-    Ord(afxcmd_play),
-    Ord(sfx_amb9),
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb9),
-    -4,
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb9),
-    -4,
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb10),
-    -4,
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb10),
-    -4,
-    Ord(afxcmd_delay),
-    16,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb10),
-    -4,
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq9: array[0..27] of integer = (
+      // Laughter
+        Ord(afxcmd_play),
+        Ord(sfx_amb9),
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb9),
+        -4,
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb9),
+        -4,
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb10),
+        -4,
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb10),
+        -4,
+        Ord(afxcmd_delay),
+        16,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb10),
+        -4,
+        Ord(afxcmd_end)
+      );
 
-  AmbSndSeq10: array[0..37] of integer = (
-  // FastFootsteps
-    Ord(afxcmd_play),
-    Ord(sfx_amb4),
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb4),
-    -3,
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb4),
-    -3,
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb4),
-    -3,
-    Ord(afxcmd_delay),
-    8,
-    Ord(afxcmd_playrelvol),
-    Ord(sfx_amb11),
-    -3,
-    Ord(afxcmd_end)
-  );
+      AmbSndSeq10: array[0..37] of integer = (
+      // FastFootsteps
+        Ord(afxcmd_play),
+        Ord(sfx_amb4),
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb4),
+        -3,
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb4),
+        -3,
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb4),
+        -3,
+        Ord(afxcmd_delay),
+        8,
+        Ord(afxcmd_playrelvol),
+        Ord(sfx_amb11),
+        -3,
+        Ord(afxcmd_end)
+      );
+  end;
 
 //----------------------------------------------------------------------------
 //
@@ -329,18 +334,18 @@ begin
   TAmbientData.AmbSfxCount := 0;
   TAmbientData.AmbSfxVolume := 0;
   TAmbientData.AmbSfxTics := 10 * TICRATE;
-  TAmbientData.AmbSfxPtr := @AmbSndSeqInit[0];
+  TAmbientData.AmbSfxPtr := @TAmbientSequences.AmbSndSeqInit[0];
 
-  TAmbientData.AmbientSfx[0] := @AmbSndSeq1;    // Scream
-  TAmbientData.AmbientSfx[1] := @AmbSndSeq2;    // Squish
-  TAmbientData.AmbientSfx[2] := @AmbSndSeq3;    // Drops
-  TAmbientData.AmbientSfx[3] := @AmbSndSeq4;    // SlowFootsteps
-  TAmbientData.AmbientSfx[4] := @AmbSndSeq5;    // Heartbeat
-  TAmbientData.AmbientSfx[5] := @AmbSndSeq6;    // Bells
-  TAmbientData.AmbientSfx[6] := @AmbSndSeq7;    // Growl
-  TAmbientData.AmbientSfx[7] := @AmbSndSeq8;    // Magic
-  TAmbientData.AmbientSfx[8] := @AmbSndSeq9;    // Laughter
-  TAmbientData.AmbientSfx[9] := @AmbSndSeq10;   // FastFootsteps
+  TAmbientData.AmbientSfx[0] := @TAmbientSequences.AmbSndSeq1;    // Scream
+  TAmbientData.AmbientSfx[1] := @TAmbientSequences.AmbSndSeq2;    // Squish
+  TAmbientData.AmbientSfx[2] := @TAmbientSequences.AmbSndSeq3;    // Drops
+  TAmbientData.AmbientSfx[3] := @TAmbientSequences.AmbSndSeq4;    // SlowFootsteps
+  TAmbientData.AmbientSfx[4] := @TAmbientSequences.AmbSndSeq5;    // Heartbeat
+  TAmbientData.AmbientSfx[5] := @TAmbientSequences.AmbSndSeq6;    // Bells
+  TAmbientData.AmbientSfx[6] := @TAmbientSequences.AmbSndSeq7;    // Growl
+  TAmbientData.AmbientSfx[7] := @TAmbientSequences.AmbSndSeq8;    // Magic
+  TAmbientData.AmbientSfx[8] := @TAmbientSequences.AmbSndSeq9;    // Laughter
+  TAmbientData.AmbientSfx[9] := @TAmbientSequences.AmbSndSeq10;   // FastFootsteps
 end;
 
 //----------------------------------------------------------------------------

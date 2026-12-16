@@ -163,10 +163,10 @@ var
 
 begin
   AIndex := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
-  Result := (AIndex >= 0) and (AIndex < nummobjtypes);
+  Result := (AIndex >= 0) and (AIndex < TInfoRoutines.nummobjtypes);
   if not Result then
     Exit;
-  LInfo := @mobjinfo[AIndex];
+  LInfo := @TInfoRoutines.mobjinfo[AIndex];
   AActor := Default(TActorDefActor);
   AActor.Name := TInfoCommonRoutines.Info_GetMobjName(AIndex);
   AActor.DoomedNum := LInfo.doomednum;

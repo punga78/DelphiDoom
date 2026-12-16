@@ -1592,9 +1592,14 @@ type
 
   Pmobjinfo_t = ^mobjinfo_t;
 
-var
-  MT_MAPSPOT: integer = -2;
-  MT_MAPSPOTGRAVITY: integer = -2;
+type
+  /// <summary>Global state of the unit (issue #279)</summary>
+  TInfoHState = class sealed
+  public
+    const
+      MT_MAPSPOT: integer = -2;
+      MT_MAPSPOTGRAVITY: integer = -2;
+  end;
 
 implementation
 

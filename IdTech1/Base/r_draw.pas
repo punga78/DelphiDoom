@@ -383,14 +383,14 @@ begin
   // Handle resize,
   //  e.g. smaller view windows
   //  with border and/or status bar.
-  viewwindowx := (SCREENWIDTH - width) div 2;
+  viewwindowx := (TGameDefState.SCREENWIDTH - width) div 2;
 
   // Column offset. For windows.
   for i := 0 to width - 1 do
     columnofs[i] := viewwindowx + i;
 
   // Same with base row offset.
-  if width = SCREENWIDTH then
+  if width = TGameDefState.SCREENWIDTH then
   begin
     viewwindowy := 0;
   end
@@ -398,9 +398,9 @@ begin
   begin
 {$IFDEF OPENGL}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    viewwindowy := (trunc(SB_Y * SCREENHEIGHT / 200) - height) div 2;
+    viewwindowy := (trunc(SB_Y * TGameDefState.SCREENHEIGHT / 200) - height) div 2;
 {$ELSE}
-    viewwindowy := (trunc(ST_Y * SCREENHEIGHT / 200) - height) div 2;
+    viewwindowy := (trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200) - height) div 2;
 {$ENDIF}
 {$ELSE}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -415,8 +415,8 @@ begin
   // Preclaculate all row offsets.
   for i := 0 to height - 1 do
   begin
-    ylookup[i] := PByteArray(NativeInt(screens[SCN_FG]) + (i + viewwindowy) * SCREENWIDTH);
-    ylookupl[i] := PLongWordArray(@TVideoDataRoutines.screen32[(i + viewwindowy) * SCREENWIDTH]);
+    ylookup[i] := PByteArray(NativeInt(screens[SCN_FG]) + (i + viewwindowy) * TGameDefState.SCREENWIDTH);
+    ylookupl[i] := PLongWordArray(@TVideoDataRoutines.screen32[(i + viewwindowy) * TGameDefState.SCREENWIDTH]);
   end;
 {$ENDIF}
 end;
@@ -430,11 +430,11 @@ class procedure TRendererDrawLocal.R_ScreenBlanc(const scn: integer; const black
 var
   x, i: integer;
 begin
-  x := TRendererDraw.viewwindowy * SCREENWIDTH + TRendererDraw.viewwindowx;
+  x := TRendererDraw.viewwindowy * TGameDefState.SCREENWIDTH + TRendererDraw.viewwindowx;
   for i := 0 to TRendererDraw.viewheight - 1 do
   begin
     TRendererDraw.R_VideoBlanc(scn, x, TRendererDraw.scaledviewwidth, black);
-    inc(x, SCREENWIDTH);
+    inc(x, TGameDefState.SCREENWIDTH);
   end;
 end;
 
@@ -487,25 +487,25 @@ begin
 {$IFDEF OPENGL}
   if not statusbarstretch then
 {$ENDIF}
-    if scaledviewwidth = SCREENWIDTH then
+    if scaledviewwidth = TGameDefState.SCREENWIDTH then
       exit;
 {$ELSEIF DEFINED(STRIFE)}
-  if scaledviewwidth = SCREENWIDTH then
+  if scaledviewwidth = TGameDefState.SCREENWIDTH then
     exit;
 {$ELSE}
   TRendererDefsState.needsbackscreen := false;
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
-  if scaledviewwidth = SCREENWIDTH then
+  if scaledviewwidth = TGameDefState.SCREENWIDTH then
     exit;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     name := 'FLOOR04'   // Shareware border patch.
   else
     name := 'FLAT513';  // Register border patch.
 {$ELSEIF DEFINED(HEXEN)}
-  if scaledviewwidth = SCREENWIDTH then
+  if scaledviewwidth = TGameDefState.SCREENWIDTH then
     exit;
 {$ELSEIF DEFINED(STRIFE)}
   name := 'F_PAVE01'; // Border patch
@@ -513,7 +513,7 @@ begin
 {$IFDEF SPEED}
   name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
 {$ELSE}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     name := 'GRNROCK'   // DOOM II border patch.
   else
     name := 'FLOOR7_2'; // DOOM border patch.
@@ -562,10 +562,10 @@ begin
   TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 
 {$ENDIF}
-  tviewwindowx := viewwindowx * 320 div SCREENWIDTH + 1;
-  tviewwindowy := viewwindowy * 200 div SCREENHEIGHT + 1;
-  tviewheight := viewheight * 200 div SCREENHEIGHT - 2;
-  tscaledviewwidth := scaledviewwidth * 320 div SCREENWIDTH - 2;
+  tviewwindowx := viewwindowx * 320 div TGameDefState.SCREENWIDTH + 1;
+  tviewwindowy := viewwindowy * 200 div TGameDefState.SCREENHEIGHT + 1;
+  tviewheight := viewheight * 200 div TGameDefState.SCREENHEIGHT - 2;
+  tscaledviewwidth := scaledviewwidth * 320 div TGameDefState.SCREENWIDTH - 2;
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordt', PU_STATIC);
@@ -674,8 +674,8 @@ begin
 
   TRendererDrawLocal.R_ScreenBlanc(SCN_BG);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  x := TVideoRoutines.V_PreserveY(SB_Y) * SCREENWIDTH;
-  R_VideoBlanc(SCN_BG, x, (SCREENHEIGHT - TVideoRoutines.V_PreserveY(SB_Y)) * SCREENWIDTH);
+  x := TVideoRoutines.V_PreserveY(SB_Y) * TGameDefState.SCREENWIDTH;
+  R_VideoBlanc(SCN_BG, x, (TGameDefState.SCREENHEIGHT - TVideoRoutines.V_PreserveY(SB_Y)) * TGameDefState.SCREENWIDTH);
 {$ELSE}
   x := TVideoRoutines.V_PreserveY(ST_Y) * TVideoRoutines.V_GetScreenWidth(SCN_BG); //SCREENWIDTH;
   R_VideoBlanc(SCN_BG, x, (TVideoRoutines.V_GetScreenHeight(SCN_BG) - TVideoRoutines.V_PreserveY(ST_Y)) * TVideoRoutines.V_GetScreenWidth(SCN_BG));
@@ -721,7 +721,7 @@ begin
 {$IFDEF SPEED}
   name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
 {$ELSE}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     name := 'GRNROCK'   // DOOM II border patch.
   else
     name := 'FLOOR7_2'; // DOOM border patch.
@@ -845,7 +845,7 @@ end;
 //==============================================================================
 class procedure TRendererDraw.R_DrawViewBorder;
 begin
-  if scaledviewwidth < SCREENWIDTH then
+  if scaledviewwidth < TGameDefState.SCREENWIDTH then
     if (TGameSession.GameState = GS_LEVEL) and (TAutomapRoutines.amstate <> am_only) then
       TVideoRoutines.V_CopyScreenTransparent(SCN_BG, SCN_FG);
 end;

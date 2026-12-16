@@ -439,11 +439,11 @@ class procedure TRendererThings.R_InitNegoArray;
 var
   i: integer;
 begin
-  if TRendererThingsLocal.negosize < SCREENWIDTH then
+  if TRendererThingsLocal.negosize < TGameDefState.SCREENWIDTH then
   begin
-    for i := TRendererThingsLocal.negosize to SCREENWIDTH - 1 do
+    for i := TRendererThingsLocal.negosize to TGameDefState.SCREENWIDTH - 1 do
       negonearray[i] := -1;
-    TRendererThingsLocal.negosize := SCREENWIDTH;
+    TRendererThingsLocal.negosize := TGameDefState.SCREENWIDTH;
   end;
 end;
 
@@ -3035,7 +3035,7 @@ begin
   if (TRendererMain.viewangleoffset = 0) and not chasecamera then
   begin
     // Restore z-axis shift
-    if zaxisshift then
+    if TGameDefState.zaxisshift then
     begin
       old_centery := TRendererMain.centery;
       old_centeryfrac := TRendererMain.centeryfrac;

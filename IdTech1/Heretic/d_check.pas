@@ -59,8 +59,13 @@ uses
   DelphiDoom.MathCore.Crc32,
   w_wadreader;
 
-var
-  savepath: string = 'heretic';
+type
+  /// <summary>Global state of the unit (issue #279)</summary>
+  TWadCheckData = class sealed
+  public
+    const
+      savepath: string = 'heretic';
+  end;
 
 //==============================================================================
 //
@@ -128,7 +133,7 @@ begin
 
   Result := LNumMaps > 0;
   if Result then
-    savepath := LName + '_' + LCrc;
+    TWadCheckData.savepath := LName + '_' + LCrc;
 end;
 
 //==============================================================================
@@ -154,9 +159,9 @@ begin
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\SAVES';
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
-  LPath := LPath + '\' + savepath;
+  LPath := LPath + '\' + TWadCheckData.savepath;
   TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
-  Result := 'DATA\SAVES\' + savepath + '\';
+  Result := 'DATA\SAVES\' + TWadCheckData.savepath + '\';
 end;
 
 end.

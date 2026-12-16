@@ -40,7 +40,7 @@ uses
 
 procedure TEngineConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
-  if soft_fullscreen = FULLSCREEN_EXCLUSIVE then
+  if TGameDefState.soft_fullscreen = FULLSCREEN_EXCLUSIVE then
     TVideoOutputRoutines.I_ChangeFullScreen(FULLSCREEN_SHARED);
   TSystemRoutines.I_GoToWebPage(AAddress);
 end;
