@@ -127,27 +127,6 @@ type
 
 //==============================================================================
 //
-// sprintf
-//
-//==============================================================================
-procedure sprintf(var AText: string; const AFmt: string; const AArgs: array of const);
-
-//==============================================================================
-//
-// printf
-//
-//==============================================================================
-procedure printf(const AText: string); overload;
-
-//==============================================================================
-//
-// printf
-//
-//==============================================================================
-procedure printf(const AFmt: string; const AArgs: array of const); overload;
-
-//==============================================================================
-//
 // ftoafmt
 //
 //==============================================================================
@@ -541,34 +520,6 @@ type
 
 //==============================================================================
 //
-// fprintf
-//
-//==============================================================================
-procedure fprintf(var AFile: file; const AText: string); overload;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-procedure fprintf(var AFile: file; const AFmt: string; const AArgs: array of const); overload;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-procedure fprintf(const AFile: TFile; const AText: string); overload;
-
-//==============================================================================
-//
-// fprintf
-//
-//==============================================================================
-procedure fprintf(const AFile: TFile; const AFmt: string; const AArgs: array of const); overload;
-
-//==============================================================================
-//
 // tan
 //
 //==============================================================================
@@ -927,41 +878,6 @@ uses
   ,DelphiDoom.MathCore.MemoryFill
 {$ENDIF}
   ;
-
-procedure sprintf(var AText: string; const AFmt: string; const AArgs: array of const);
-begin
-  TDelphiRoutines.sprintf(AText, AFmt, AArgs);
-end;
-
-procedure printf(const AText: string);
-begin
-  TDelphiRoutines.printf(AText);
-end;
-
-procedure printf(const AFmt: string; const AArgs: array of const);
-begin
-  TDelphiRoutines.printf(AFmt, AArgs);
-end;
-
-procedure fprintf(var AFile: file; const AText: string);
-begin
-  TDelphiRoutines.fprintf(AFile, AText);
-end;
-
-procedure fprintf(var AFile: file; const AFmt: string; const AArgs: array of const);
-begin
-  TDelphiRoutines.fprintf(AFile, AFmt, AArgs);
-end;
-
-procedure fprintf(const AFile: TFile; const AText: string);
-begin
-  TDelphiRoutines.fprintf(AFile, AText);
-end;
-
-procedure fprintf(const AFile: TFile; const AFmt: string; const AArgs: array of const);
-begin
-  TDelphiRoutines.fprintf(AFile, AFmt, AArgs);
-end;
 
 function tan(const AX: extended): extended;
 begin
