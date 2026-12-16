@@ -48,6 +48,7 @@ uses
   System.SysUtils, DelphiDoom.Console.CheatScrambler;
 
 const
+  SACheatNeedsAtLeastOneKey = 'A cheat needs at least one key';
   PARAMETER_MARK = #1;
   PARAMETER_PLACE = #0;
   END_MARK = #$FF;
@@ -58,7 +59,7 @@ constructor TCheatSequence.Create(const ASequence: AnsiString);
 begin
   inherited Create;
   if ASequence = '' then
-    raise EConsoleException.Create('A cheat needs at least one key');
+    raise EConsoleException.Create(SACheatNeedsAtLeastOneKey);
   FSequence := ASequence;
   FProgress := '';
 end;

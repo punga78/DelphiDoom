@@ -37,6 +37,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TScriptLoader }
 
 constructor TScriptLoader.Create(const ALibraryName: string);
@@ -49,12 +53,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise EScriptException.CreateFmt('Cannot load %s: %s',
+    raise EScriptException.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDScriptCreate(GetProcAddress(FHandle, DDSCRIPT_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise EScriptException.CreateFmt('%s does not export %s',
+    raise EScriptException.CreateFmt(SDoesNotExport,
       [FLibraryName, DDSCRIPT_CREATE_EXPORT]);
 
   LCode := LCreate(FScriptLibrary);

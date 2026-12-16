@@ -153,6 +153,10 @@ implementation
 uses
   DelphiDoom.Script.Native;
 
+const
+  STheType = 'The type ';
+  SUnknownType = 'Unknown type ';
+
 // The events of the compiler are plain functions, not methods: the compiler
 // reaches this object through its ID property
 
@@ -312,7 +316,7 @@ begin
       begin
         LType := ACompiler.FindType(ADeclaration.Text);
         if LType = nil then
-          raise EPSCompilerException.Create('Unknown type ' + string(ADeclaration.Text) +
+          raise EPSCompilerException.Create(SUnknownType + string(ADeclaration.Text) +
             ' for the constant ' + string(ADeclaration.Name));
         LConstant := ACompiler.AddConstant(ADeclaration.Name, LType);
         case LType.BaseType of
@@ -324,7 +328,7 @@ begin
           btS32: LConstant.Value.ts32 := Integer(ADeclaration.IntegerValue);
           btS64: LConstant.Value.ts64 := ADeclaration.IntegerValue;
         else
-          raise EPSCompilerException.Create('The type ' + string(ADeclaration.Text) +
+          raise EPSCompilerException.Create(STheType + string(ADeclaration.Text) +
             ' cannot hold an integer constant');
         end;
       end;

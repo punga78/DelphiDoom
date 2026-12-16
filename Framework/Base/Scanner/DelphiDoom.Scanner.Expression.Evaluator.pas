@@ -86,6 +86,8 @@ uses
   DelphiDoom.Scanner.Strings, DelphiDoom.Scanner.Numbers;
 
 const
+  STEvaluatorAddFuncFunctionNameAlreadyUsed = 'TEvaluator.AddFunc(): Function name "%s" already used';
+  STEvaluatorAddFuncInvalidFunctionName = 'TEvaluator.AddFunc(): Invalid function name "%s"';
   ALLOWED_FIRST_CHARS = ['a'..'z', 'A'..'Z', '_'];
   ALLOWED_CHARS = ['a'..'z', 'A'..'Z', '_', '0'..'9', '(', ')', ',', '"', ' '];
   HIGH_MARKS = ['/', '*'];
@@ -364,9 +366,9 @@ var
 begin
   LName := TScannerStrings.UpperAscii(AName);
   if not IsIdentifier(LName) then
-    raise EExpressionException.CreateFmt('TEvaluator.AddFunc(): Invalid function name "%s"', [LName]);
+    raise EExpressionException.CreateFmt(STEvaluatorAddFuncInvalidFunctionName, [LName]);
   if FFunctions.ContainsKey(LName) then
-    raise EExpressionException.CreateFmt('TEvaluator.AddFunc(): Function name "%s" already used', [LName]);
+    raise EExpressionException.CreateFmt(STEvaluatorAddFuncFunctionNameAlreadyUsed, [LName]);
   LEntry.Body := AFunction;
   LEntry.Params := AParams;
   FFunctions.Add(LName, LEntry);

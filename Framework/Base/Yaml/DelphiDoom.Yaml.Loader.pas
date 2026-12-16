@@ -35,6 +35,9 @@ type
 
 implementation
 
+const
+  SEndlessSequenceOfDocumentsYamlCppStdBad = 'endless sequence of documents (yaml-cpp: std::bad_alloc)';
+
 constructor TYamlLoader.Create(const AFiles: IYamlFileSource);
 begin
   inherited Create;
@@ -92,7 +95,7 @@ begin
       if not LParser.HandleNextDocument(LHandler) then
         Break;
       if LParser.Stuck then
-        raise EYamlEndlessDocumentsException.Create('endless sequence of documents (yaml-cpp: std::bad_alloc)');
+        raise EYamlEndlessDocumentsException.Create(SEndlessSequenceOfDocumentsYamlCppStdBad);
       SetLength(Result, Length(Result) + 1);
       Result[High(Result)] := LBuilder.Root;
     end;

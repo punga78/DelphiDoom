@@ -20,6 +20,9 @@ interface
 uses
   System.Generics.Defaults;
 
+const
+  STIdBTreeTheMaximumNumberOfChildrenPerNode = 'TIdBTree: the maximum number of children per node must be at least 4';
+
 type
   /// <summary>
   ///   A node of TIdBTree (idBTreeNode). A leaf node has <c>Obj</c> set; the other nodes are
@@ -93,7 +96,7 @@ constructor TIdBTree<TObj, TKey>.Create(const AMaxChildrenPerNode: Integer; cons
 begin
   inherited Create;
   if AMaxChildrenPerNode < 4 then
-    raise EArgumentException.Create('TIdBTree: the maximum number of children per node must be at least 4');
+    raise EArgumentException.Create(STIdBTreeTheMaximumNumberOfChildrenPerNode);
   FMaxChildrenPerNode := AMaxChildrenPerNode;
   if Assigned(AComparer) then
     FComparer := AComparer

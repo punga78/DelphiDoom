@@ -122,6 +122,9 @@ uses
   DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath, DelphiDoom.Geometry.Pluecker;
 
 const
+  STGeoSurfaceCreateIndexOutOfRange = 'TGeoSurface.Create: index out of range';
+  STGeoSurfaceCreateTheNumberOfIndexesMust = 'TGeoSurface.Create: the number of indexes must be a multiple of 3';
+  STGeoSurfaceCreateVerticesAndIndexesAreRequired = 'TGeoSurface.Create: vertices and indexes are required';
   SIDE_FRONT = PLANESIDE_FRONT;
   SIDE_BACK = PLANESIDE_BACK;
   SIDE_ON = PLANESIDE_ON;
@@ -175,12 +178,12 @@ var
 begin
   inherited Create;
   if (Length(AVerts) = 0) or (Length(AIndexes) = 0) then
-    raise EGeometryException.Create('TGeoSurface.Create: vertices and indexes are required');
+    raise EGeometryException.Create(STGeoSurfaceCreateVerticesAndIndexesAreRequired);
   if Length(AIndexes) mod 3 <> 0 then
-    raise EGeometryException.Create('TGeoSurface.Create: the number of indexes must be a multiple of 3');
+    raise EGeometryException.Create(STGeoSurfaceCreateTheNumberOfIndexesMust);
   for LIndex := 0 to High(AIndexes) do
     if (AIndexes[LIndex] < 0) or (AIndexes[LIndex] >= Length(AVerts)) then
-      raise EGeometryException.Create('TGeoSurface.Create: index out of range');
+      raise EGeometryException.Create(STGeoSurfaceCreateIndexOutOfRange);
   SetLength(FVerts, Length(AVerts));
   for LIndex := 0 to High(AVerts) do
     FVerts[LIndex] := AVerts[LIndex];

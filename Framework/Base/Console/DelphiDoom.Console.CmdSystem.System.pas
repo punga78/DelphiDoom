@@ -77,6 +77,9 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings;
 
+const
+  SIdCmdSystemLocalBufferCommandArgsBadExecType = 'idCmdSystemLocal::BufferCommandArgs: bad exec type';
+
 { TCmdSystem }
 
 constructor TCmdSystem.Create(const ALog: IIdLibLog; const ASession: IConsoleSession;
@@ -230,7 +233,7 @@ begin
     ceAppend:
       FBuffer.AppendTokenized(AArgs);
   else
-    raise ECmdSystemException.Create('idCmdSystemLocal::BufferCommandArgs: bad exec type');
+    raise ECmdSystemException.Create(SIdCmdSystemLocalBufferCommandArgsBadExecType);
   end;
 end;
 

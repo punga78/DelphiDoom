@@ -96,6 +96,7 @@ uses
   System.Math, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath;
 
 const
+  STGeoWinding2DAddPointTooManyPoints = 'TGeoWinding2D.AddPoint: too many points';
   EDGE_LENGTH: Single = 0.2;
 
 class function TGeoWinding2D.PlaneValue(const APlane: TGeoVec3; const APoint: TIdVec2): Single;
@@ -167,7 +168,7 @@ end;
 procedure TGeoWinding2D.AddPoint(const APoint: TIdVec2);
 begin
   if FCount > High(FPoints) then
-    raise EGeometryException.Create('TGeoWinding2D.AddPoint: too many points');
+    raise EGeometryException.Create(STGeoWinding2DAddPointTooManyPoints);
   FPoints[FCount] := APoint;
   Inc(FCount);
 end;

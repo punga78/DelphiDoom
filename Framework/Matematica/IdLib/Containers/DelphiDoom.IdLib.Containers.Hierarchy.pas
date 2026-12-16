@@ -17,6 +17,9 @@ unit DelphiDoom.IdLib.Containers.Hierarchy;
 
 interface
 
+const
+  SIdHierarchyGetPriorSiblingCouldNotFindNodeInParent = 'idHierarchy::GetPriorSibling: could not find node in parent''s list of children';
+
 type
   /// <summary>
   ///   A node of a hierarchy (idHierarchy): parent, first child and next sibling. An object that is
@@ -186,7 +189,7 @@ begin
     LNode := LNode.FSibling;
   end;
   if LNode <> Self then
-    raise EIdLibException.Create('idHierarchy::GetPriorSibling: could not find node in parent''s list of children');
+    raise EIdLibException.Create(SIdHierarchyGetPriorSiblingCouldNotFindNodeInParent);
   Result := LPrevious;
 end;
 

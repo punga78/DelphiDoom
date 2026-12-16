@@ -73,6 +73,10 @@ type
 
 implementation
 
+const
+  SReadOfBytesAtGoesPastTheEnd = 'Read of %d bytes at %d goes past the end of the data (%d bytes)';
+  SThePartIsOutsideTheData = 'The part is outside the data';
+
 { TByteReader }
 
 constructor TByteReader.Create(const AData: TBytes);
@@ -87,7 +91,7 @@ begin
   inherited Create;
   if (AStart < 0) or (ACount < 0) or (AStart > Length(AData)) or
     (Int64(AStart) + ACount > Length(AData)) then
-    raise EArgumentOutOfRangeException.Create('The part is outside the data');
+    raise EArgumentOutOfRangeException.Create(SThePartIsOutsideTheData);
   FData := AData;
   FStart := AStart;
   FLimit := AStart + ACount;
@@ -107,7 +111,7 @@ end;
 procedure TByteReader.RaiseOverrun(ACount: Integer);
 begin
   raise EByteReaderException.CreateFmt(
-    'Read of %d bytes at %d goes past the end of the data (%d bytes)', [ACount, FPosition, Length(FData)]);
+    SReadOfBytesAtGoesPastTheEnd, [ACount, FPosition, Length(FData)]);
 end;
 
 procedure TByteReader.Need(ACount: Integer);

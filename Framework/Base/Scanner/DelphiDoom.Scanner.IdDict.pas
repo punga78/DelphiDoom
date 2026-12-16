@@ -131,6 +131,9 @@ uses
   DelphiDoom.MathCore.Crc32;
 
 const
+  SIdDictReadFromFileHandleUnexpectedEndOfData = 'idDict::ReadFromFileHandle: unexpected end of data';
+  SIdDictReadFromFileHandleBadString = 'idDict::ReadFromFileHandle: bad string';
+  SIdDictWriteToFileHandleBadString = 'idDict::WriteToFileHandle: bad string';
   MAX_STRING_CHARS = 1024;
   MAX_RANDOM_KEYS = 2048;
 
@@ -609,7 +612,7 @@ var
   begin
     LLength := TIdStrings.Length(AText);
     if LLength >= MAX_STRING_CHARS - 1 then
-      raise EIdLibException.Create('idDict::WriteToFileHandle: bad string');
+      raise EIdLibException.Create(SIdDictWriteToFileHandleBadString);
     if LLength > 0 then
       Move(AText[1], Result[LPosition], LLength);
     Result[LPosition + LLength] := 0;
@@ -653,7 +656,7 @@ var
     while True do
     begin
       if APosition >= System.Length(AData) then
-        raise EIdLibException.Create('idDict::ReadFromFileHandle: unexpected end of data');
+        raise EIdLibException.Create(SIdDictReadFromFileHandleUnexpectedEndOfData);
       if AData[APosition] = 0 then
       begin
         Inc(APosition);
@@ -663,14 +666,14 @@ var
       Inc(APosition);
       Inc(LLength);
       if LLength >= MAX_STRING_CHARS then
-        raise EIdLibException.Create('idDict::ReadFromFileHandle: bad string');
+        raise EIdLibException.Create(SIdDictReadFromFileHandleBadString);
     end;
   end;
 
 begin
   Clear;
   if APosition + 4 > System.Length(AData) then
-    raise EIdLibException.Create('idDict::ReadFromFileHandle: unexpected end of data');
+    raise EIdLibException.Create(SIdDictReadFromFileHandleUnexpectedEndOfData);
   LCount := Integer(Cardinal(AData[APosition]) or (Cardinal(AData[APosition + 1]) shl 8) or
     (Cardinal(AData[APosition + 2]) shl 16) or (Cardinal(AData[APosition + 3]) shl 24));
   Inc(APosition, 4);

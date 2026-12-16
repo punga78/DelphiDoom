@@ -76,6 +76,7 @@ uses
   DelphiDoom.Scanner.IdCNumbers;
 
 const
+  SIdLangDictSaveCannotWrite = 'idLangDict::Save: cannot write ';
   STRTABLE_ID: AnsiString = '#str_';
   STRTABLE_ID_LENGTH = 5;
 
@@ -173,7 +174,7 @@ begin
   if System.Length(LText) > 0 then
     Move(LText[1], LBytes[0], System.Length(LText));
   if (not Assigned(FFileSystem)) or (not FFileSystem.WriteFile(AFileName, LBytes)) then
-    raise EIdLibException.Create('idLangDict::Save: cannot write ' + string(AFileName));
+    raise EIdLibException.Create(SIdLangDictSaveCannotWrite + string(AFileName));
 end;
 
 function TIdLangDict.GetString(const AText: AnsiString): AnsiString;

@@ -95,6 +95,11 @@ implementation
 uses
   System.SysUtils, System.Math;
 
+const
+  SSquareRootOfANegativeNumber = 'Square root of a negative number';
+  STSoftExtendedTheArgumentOfSinAndCosMust = 'TSoftExtended: the argument of Sin and Cos must be less than 64';
+  SDivisionByZero = 'Division by zero';
+
 { TSoftExtended }
 
 class procedure TSoftExtended.Multiply128(const A, B: UInt64; out AHigh, ALow: UInt64);
@@ -357,7 +362,7 @@ var
   LQuotient: UInt64;
 begin
   if ARight.FMantissa = 0 then
-    raise EZeroDivide.Create('Division by zero');
+    raise EZeroDivide.Create(SDivisionByZero);
   if ALeft.FMantissa = 0 then
     Exit(Normalized(False, 0, 0, 0, False));
   if ARight.FMantissa = $8000000000000000 then
@@ -665,7 +670,7 @@ begin
     Exit(AValue);
   end;
   if AValue.FExponent > -58 then
-    raise EArgumentOutOfRangeException.Create('TSoftExtended: the argument of Sin and Cos must be less than 64');
+    raise EArgumentOutOfRangeException.Create(STSoftExtendedTheArgumentOfSinAndCosMust);
   // the argument without its sign is k * (Pi / 2) + r, r in [-Pi / 4, Pi / 4]; |r| = (LHigh:LLow) * 2^LExponent
   LQuadrant := 0;
   LReducedNegative := False;
@@ -834,7 +839,7 @@ begin
   if AValue.FMantissa = 0 then
     Exit(AValue);
   if AValue.FNegative then
-    raise EInvalidOp.Create('Square root of a negative number');
+    raise EInvalidOp.Create(SSquareRootOfANegativeNumber);
   // the number as N * 2^LExponent with LExponent even and N of 127 or 128 bits: its root has 64 bits
   if Odd(AValue.FExponent) then
   begin
