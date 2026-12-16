@@ -51,6 +51,8 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 - Chi aggiunge uno stadio del ciclo sa che con la finestra gira circa 85 volte al secondo, il server 20.
 - Le cvar `com_maxfps` e `cl_maxpackets` si registrano prima di `Config.ForgetChanges`, come le `s_*`.
 
+- **Download dei pk3** (`TQuake3Factory.AddDownloads`, `TQ3DummyClient.Downloads`, 2026-12-17): `cl_allowDownload` si registra sulla console del client, `sv_allowDownload` e' del server; `TQ3ServerSettings.Downloads` e' `TQ3DownloadDiskFiles(fs_homepath, fs_basepath)`. Un client che fallisce un download va in `TQ3DummyClientPhase.Failed` (ultimo valore dell'enumerazione: `Menu.Connection` ha la sua tabella per fase) e smette di giocare. Non c'e' la prova contro un vero OpenArena (M1).
+
 ## Come si prova
 
 ```

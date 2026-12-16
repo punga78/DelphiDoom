@@ -24,7 +24,7 @@ uses
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
   DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ClientDemo.Intf,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Q3Host.Pak.Intf,
-  DelphiDoom.Q3Host.PureClient.Intf;
+  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Q3Host.Download.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -36,7 +36,9 @@ type
     /// <summary>Connected: the first packet is out, the gamestate (in fragments) is on its way</summary>
     Loading,
     /// <summary>The gamestate is in: a packet with a command goes every frame and the snapshots come</summary>
-    Playing);
+    Playing,
+    /// <summary>A download failed (the server refused the file, or it arrived damaged): the client left the server</summary>
+    Failed);
 
   /// <summary>
   ///   The client of a server, without a screen, a sound or a cgame: it joins over the network of the process
@@ -56,6 +58,7 @@ type
       RETRANSMIT_MILLISECONDS = 3000;
       // CL_ReadyToSendPacket: before the gamestate one packet a second; cl_maxpackets is held in these limits
       LOADING_PACKET_MILLISECONDS = 1000;
+      DOWNLOAD_PACKET_MILLISECONDS = 50;
       MINIMUM_PACKETS = 15;
       MAXIMUM_PACKETS = 125;
     var
@@ -93,6 +96,9 @@ type
       FPaks: IQ3PakChecksums;
       FPure: IQ3PureClient;
       FPakGamestate: Integer;
+      FDownloads: IQ3ClientDownloads;
+    procedure SetDownloads(const ADownloads: IQ3ClientDownloads);
+    procedure CheckDownloads;
     procedure SendPureChecksums;
     procedure SetRecorder(const ARecorder: IQ3ClientDemoRecorder);
     function CommandTime(AMilliseconds: Integer): Integer;
@@ -161,6 +167,12 @@ type
     ///   them when the server is pure. nil (the default): the client is never pure. Used with <c>Paks</c>
     /// </summary>
     property PureClient: IQ3PureClient read FPure write FPure;
+    /// <summary>
+    ///   The downloads (CL_InitDownloads): after a gamestate the paks the server referenced and the client lacks are
+    ///   asked for, and the client neither plays nor sends "cp" until the server sends the gamestate again. nil (the
+    ///   default): no file is ever asked for
+    /// </summary>
+    property Downloads: IQ3ClientDownloads read FDownloads write SetDownloads;
     /// <summary>The demo being played; nil on a server</summary>
     property Demo: IQ3ClientDemoPlayback read FDemo;
     /// <summary>CL_SetCGameTime found the time of the snapshots going back (the ERR_DROP of the C)</summary>
@@ -222,6 +234,7 @@ begin
   FLoopback := ALoopback;
   FSinceLastPacket := 0;
   FSink := TQ3ClientMessageSink.Create(FState);
+  (FSink as TQ3ClientMessageSink).Downloads := FDownloads;
   FEntityCodec := TQ3NetFactory.CreateEntityStateCodec;
   FPlayerCodec := TQ3NetFactory.CreatePlayerStateCodec;
   FParser := TQ3NetFactory.CreateServerMessageParser(FCoder, FEntityCodec, FPlayerCodec,
@@ -229,6 +242,13 @@ begin
   FWriter := TQ3ClientPacketWriter.Create(FState, FCoder);
   FNetwork := TQ3ClientNetwork.Create(ATransport, 1, ALoopback, FState, FParser, FWriter, FArguments, FCoder);
   FNetwork.Recorder := FRecorder;
+end;
+
+procedure TQ3DummyClient.SetDownloads(const ADownloads: IQ3ClientDownloads);
+begin
+  FDownloads := ADownloads;
+  if Assigned(FSink) then
+    (FSink as TQ3ClientMessageSink).Downloads := ADownloads;
 end;
 
 procedure TQ3DummyClient.SetRecorder(const ARecorder: IQ3ClientDemoRecorder);
@@ -288,6 +308,9 @@ begin
   // a wire in memory takes every frame, and so does a client that goes at the rate of its server
   if not Assigned(FMaxPackets) or FLoopback then
     Exit(True);
+  // CL_ReadyToSendPacket: when downloading, no less than 50 ms between packets and no wait of a second
+  if Assigned(FDownloads) and FDownloads.IsActive then
+    Exit(FSinceLastPacket >= DOWNLOAD_PACKET_MILLISECONDS);
   if not APrimed then
     Exit(FSinceLastPacket >= LOADING_PACKET_MILLISECONDS);
   LPackets := FMaxPackets();
@@ -319,6 +342,9 @@ begin
   // CL_Disconnect: the demo being recorded ends, the one being played is closed
   StopRecording;
   FDemo := nil;
+  // the file that was coming is dropped
+  if Assigned(FDownloads) then
+    FDownloads.Cancel;
   FreeConnection;
   FState.ResetConnection;
   FPhase := TQ3DummyClientPhase.Waiting;
@@ -466,6 +492,10 @@ begin
   // FS_ConditionalRestart: the new feed starts the file system again, with the paks in the order of the server
   if Assigned(FPure) and LFeedChanged then
     FPure.FileSystemRestarted;
+  // CL_InitDownloads: the paks the server referenced and the client lacks come first; nothing is loaded (and no "cp"
+  // goes) until the server sends the gamestate again
+  if Assigned(FDownloads) and FDownloads.Start then
+    Exit;
   FPaks.Touch('vm/cgame.qvm');
   FPaks.Touch('vm/ui.qvm');
   LServerId := StrToIntDef(string(TQ3InfoString.ValueForKey(FState.ConfigString(1), 'sv_serverid')), 0);
@@ -532,7 +562,18 @@ begin
   end;
 end;
 
+// a download that failed: ERR_DROP of the C, the client leaves the server
+procedure TQ3DummyClient.CheckDownloads;
+begin
+  if not Assigned(FDownloads) or not FDownloads.HasFailed or (FPhase = TQ3DummyClientPhase.Failed) then
+    Exit;
+  LeaveServer;
+  FPhase := TQ3DummyClientPhase.Failed;
+end;
+
 procedure TQ3DummyClient.ReceiveFrame;
+var
+  LRefusal: string;
 begin
   if Assigned(FDemo) then
   begin
@@ -544,9 +585,14 @@ begin
     Exit;
   if FNetwork.Poll > 0 then
     FSilent := 0;
-  if Assigned(FPaks) and (FState.GamestateCount <> FPakGamestate) and (FState.ConfigString(1) <> '') then
+  if Assigned(FDownloads) and (FPhase <> TQ3DummyClientPhase.Failed) and FNetwork.TakeDownloadRefusal(LRefusal) then
+    FDownloads.Refused(LRefusal);
+  if Assigned(FPaks) and (FPhase <> TQ3DummyClientPhase.Failed) and (FState.GamestateCount <> FPakGamestate) and
+    (FState.ConfigString(1) <> '') then
     SendPureChecksums;
-  if (FPhase = TQ3DummyClientPhase.Loading) and (FState.ConfigString(1) <> '') then
+  CheckDownloads;
+  if (FPhase = TQ3DummyClientPhase.Loading) and (FState.ConfigString(1) <> '') and
+    not (Assigned(FDownloads) and FDownloads.IsActive) then
     FPhase := TQ3DummyClientPhase.Playing;
   if FPhase = TQ3DummyClientPhase.Playing then
   begin

@@ -17,6 +17,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.ServerSnapshots;
+{$I DelphiDoom.Q3Host.inc}
 
 // Overflow and range checks are off: the counters of the C are 32 bit integers.
 
@@ -130,9 +131,11 @@ type
     procedure ClientBegin(AClient: Integer);
     /// <summary>
     ///   SV_SendClientSnapshot: builds the snapshot of the frame, writes it (delta compressed from the message
-    ///   the client acknowledged) and counts the message. The data of the game are read from AMemory
+    ///   the client acknowledged) and counts the message. The data of the game are read from AMemory. AAppender, when
+    ///   it is given, writes what goes after the snapshot (the blocks of a download)
     /// </summary>
-    function WriteSnapshot(const AMemory: IQvmMemory; AClient: Integer; out AMessageNumber: Integer): TBytes;
+    function WriteSnapshot(const AMemory: IQvmMemory; AClient: Integer; out AMessageNumber: Integer;
+      const AAppender: TProc<TQ3Message> = nil): TBytes;
     /// <summary>
     ///   What the client tells the server in its next packet (SV_ExecuteClientMessage, SV_UserMove): the last
     ///   message it got, the last server command, and whether it can take a delta (clc_move, not clc_moveNoDelta)
@@ -140,6 +143,7 @@ type
     procedure Acknowledge(AClient, AMessageNumber, AServerCommandSequence: Integer; ADelta: Boolean);
     /// <summary>clc.reliableSequence of the client: the next message tells it (client->lastClientCommand)</summary>
     procedure SetLastClientCommand(AClient, ASequence: Integer);
+    /// <summary>cs->state of a slot (clientState_t)</summary>
     function Phase(AClient: Integer): TQ3ServerClientPhase;
     /// <summary>client->reliableSequence: the commands sent to a client so far</summary>
     function ReliableSequence(AClient: Integer): Integer;
@@ -166,6 +170,7 @@ type
     ///   entities of the frame in the order of the snapshot come from FrameEntityNumbers
     /// </summary>
     procedure BuildClientSnapshot(const AMemory: IQvmMemory; AClient: Integer);
+    /// <summary>The numbers of the entities of the frame that was built for the client, in the order of the snapshot</summary>
     function FrameEntityNumbers(AClient: Integer): TArray<Integer>;
     /// <summary>client->lastClientCommand</summary>
     function LastClientCommand(AClient: Integer): Integer;
@@ -174,8 +179,11 @@ type
     ///   them) and svc_EOF, with no snapshot (the C writes a snapshot of the frame it last had)
     /// </summary>
     function WriteCommandsOnly(AClient: Integer; out AMessageNumber: Integer): TBytes;
+    /// <summary>The reason the client was dropped</summary>
     function DropReason(AClient: Integer): string;
+    /// <summary>svs.time as the snapshots know it</summary>
     property Time: Integer read FTime;
+    /// <summary>sv.checksumFeed: the feed that the pure checksums are made with</summary>
     property ChecksumFeed: Integer read FChecksumFeed write FChecksumFeed;
   end;
 
@@ -784,7 +792,7 @@ end;
 
 // SV_SendClientSnapshot + SV_WriteSnapshotToClient
 function TQ3ServerSnapshots.WriteSnapshot(const AMemory: IQvmMemory; AClient: Integer;
-  out AMessageNumber: Integer): TBytes;
+  out AMessageNumber: Integer; const AAppender: TProc<TQ3Message>): TBytes;
 var
   LClient: ^TClient;
   LMessage: TQ3Message;
@@ -830,6 +838,9 @@ begin
     else
       FPlayerCodec.WriteDelta(LMessage, nil, @LFrame^.PlayerState);
     EmitPacketEntities(LOldFrame, LFrame, LMessage);
+    // SV_WriteDownloadToClient: what goes after the snapshot and before the end of the message
+    if Assigned(AAppender) then
+      AAppender(LMessage);
     Result := Finish(LMessage);
   finally
     LMessage.Free;

@@ -9,6 +9,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Net.Q3.Types;
+{$I DelphiDoom.Net.Q3.inc}
 
 interface
 
@@ -137,6 +138,20 @@ type
   ///   out of range, a refused download): <c>Com_Error(ERR_DROP)</c> of cl_parse.c
   /// </summary>
   EQ3ServerMessageException = class(EQ3NetException);
+
+  /// <summary>
+  ///   The server refuses a download (block 0 with a negative size: <c>Com_Error(ERR_DROP)</c> of CL_ParseDownload).
+  ///   The text the server gave is in <c>ServerText</c>; a client that goes on running catches it and leaves the server
+  /// </summary>
+  EQ3ServerDownloadRefusedException = class(EQ3ServerMessageException)
+  strict private
+    FServerText: string;
+  public
+    /// <summary>AMessage is the text of the exception, AServerText what the server said</summary>
+    constructor Create(const AMessage, AServerText: string);
+    /// <summary>The reason the server gave, as it wrote it</summary>
+    property ServerText: string read FServerText;
+  end;
 
   /// <summary>A demo file with a message longer than MAX_MSGLEN (<c>Com_Error</c> of cl_main.c)</summary>
   EQ3DemoException = class(EQ3NetException);
@@ -328,5 +343,13 @@ type
   end;
 
 implementation
+
+{ EQ3ServerDownloadRefusedException }
+
+constructor EQ3ServerDownloadRefusedException.Create(const AMessage, AServerText: string);
+begin
+  inherited Create(AMessage);
+  FServerText := AServerText;
+end;
 
 end.

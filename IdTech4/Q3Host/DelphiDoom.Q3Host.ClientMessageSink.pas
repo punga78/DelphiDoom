@@ -12,32 +12,45 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.ClientMessageSink;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Q3Host.ClientState;
+  System.SysUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Q3Host.ClientState,
+  DelphiDoom.Q3Host.Download.Intf;
 
 type
   /// <summary>
   ///   The sink of the parser of the server messages (TQ3ServerMessageParser, parity with cl_parse.c) that fills
   ///   the state of the client the system calls of cgame read (TQ3ClientState): the stores into cl.gameState,
   ///   clc.serverCommands and cl.snapshots. The baselines are kept by the parser (it needs them to undo the
-  ///   deltas), so the sink drops them; downloads are not served (no download is ever started)
+  ///   deltas), so the sink drops them; the blocks of a download go to Downloads, if there is one
   /// </summary>
   TQ3ClientMessageSink = class(TInterfacedObject, IQ3ServerMessageSink)
   strict private
     FState: TQ3ClientState;
+    FDownloads: IQ3ClientDownloadBlocks;
   public
     /// <summary>The state is not owned: it must live as long as the sink</summary>
     constructor Create(const AState: TQ3ClientState);
+    /// <summary>Who takes the blocks of a download (svc_download); nil (the default): none, the blocks are dropped</summary>
+    property Downloads: IQ3ClientDownloadBlocks read FDownloads write FDownloads;
+    /// <summary>IQ3ServerMessageSink.ReliableAcknowledge</summary>
     procedure ReliableAcknowledge(AValue: Integer);
+    /// <summary>IQ3ServerMessageSink.ServerCommand</summary>
     procedure ServerCommand(ASequence: Integer; const AText: AnsiString);
+    /// <summary>IQ3ServerMessageSink.GamestateBegin</summary>
     procedure GamestateBegin(AServerCommandSequence: Integer);
+    /// <summary>IQ3ServerMessageSink.ConfigString</summary>
     procedure ConfigString(AIndex: Integer; const AText: AnsiString);
+    /// <summary>IQ3ServerMessageSink.Baseline</summary>
     procedure Baseline(ANumber: Integer; const AState: TQ3EntityState);
+    /// <summary>IQ3ServerMessageSink.GamestateEnd</summary>
     procedure GamestateEnd(AClientNum, AChecksumFeed: Integer);
+    /// <summary>IQ3ServerMessageSink.Snapshot</summary>
     procedure Snapshot(const ASnapshot: TQ3Snapshot);
+    /// <summary>IQ3ServerMessageSink.Download</summary>
     procedure Download(ABlock, ATotalSize: Integer; const AData: TBytes);
   end;
 
@@ -110,7 +123,9 @@ end;
 
 procedure TQ3ClientMessageSink.Download(ABlock, ATotalSize: Integer; const AData: TBytes);
 begin
-  // CL_ParseDownload: the client never asks for a file
+  // CL_ParseDownload: without downloads the client never asks for a file
+  if Assigned(FDownloads) then
+    FDownloads.Block(ABlock, ATotalSize, AData);
 end;
 
 end.

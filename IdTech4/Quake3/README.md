@@ -44,7 +44,7 @@ Di default **nessun socket si apre**: il client del processo parla al server su 
 | entrare in un server | `+connect server[:porta]`, o `\connect`, `\reconnect`, `\disconnect` nella console della finestra (o le voci del menu). La partita del processo si chiude; lasciato il server si torna al menu |
 | server della LAN | `\localservers` (o `+localservers`, o il menu Multiplayer): `getinfo` in broadcast sulle porte 27960..27963; `\ping server[:porta]` |
 
-Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non ci sono master server, autorizzazione, rcon, download, server puri. Il protocollo e' quello di `com_protocol` (vedi "Il protocollo"; 68 di default): ci si collega a un altro `Quake3Server` con lo stesso numero; un motore 1.32 senza `sv_pure` (68) o un OpenArena 0.8.8 senza `sv_pure` (71) **non sono provati**. Differenze dal C:
+Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non ci sono master server, autorizzazione, rcon, server puri senza `sv_pure 1` ne' download via HTTP (`sv_dlURL`); il download in banda dei pk3 (`cl_allowDownload`, `sv_allowDownload`) c'e' dal 2026-12-17. Il protocollo e' quello di `com_protocol` (vedi "Il protocollo"; 68 di default): ci si collega a un altro `Quake3Server` con lo stesso numero; un motore 1.32 senza `sv_pure` (68) o un OpenArena 0.8.8 senza `sv_pure` (71) **non sono provati**. Differenze dal C:
 
 - il tempo di un client remoto e' `cl.serverTime` di `CL_SetCGameTime` (`TQ3ClientServerTime`): vale per i comandi e per `cgame`, che disegna a ogni giro dal primo snapshot di gioco; il giro va a `sv_fps` senza finestra e a `com_maxfps` con (vedi "Il ritmo del giro"); `cl_timeNudge` (-30..30, console del client) come nel C;
 - il nome e' la cvar `name` (`UnnamedPlayer` senza), il `cl_guid` e' fisso, il `qport` viene dall'orologio;
@@ -292,7 +292,7 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 - **Rete**: vedi "Rete" e "Il protocollo".
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); durante il caricamento Esc esce.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0; il client invece e' puro con un server `sv_pure 1`: cerca solo nei pk3 di `sv_paks`).
+- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, pure server (`sv_pure` resta 0; il client invece e' puro con un server `sv_pure 1`: cerca solo nei pk3 di `sv_paks`).
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

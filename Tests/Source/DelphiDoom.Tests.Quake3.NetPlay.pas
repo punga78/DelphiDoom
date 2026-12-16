@@ -37,6 +37,8 @@ type
     procedure CreatePure(const APure: string);
     procedure MakeOtherCgame;
     procedure MakeExtraPak;
+    procedure MakeServerPak;
+    procedure CreateDownloading(const AServerAllow, AClientAllow: string; AClientHasPak: Boolean);
     procedure Step(AFrames: Integer);
     procedure StepUntilPlaying;
   public
@@ -84,6 +86,16 @@ type
     procedure UnClientDiUnServerPuroDovrebbeMettereIPakDelServerPerPrimi;
     [Test]
     procedure UnClientDiUnServerPuroNonDovrebbeLeggereFileDaUnaCartella;
+    [Test]
+    procedure UnClientSenzaIlPk3DovrebbeScaricarloDaUnServerPuroERiavviareIlFileSystem;
+    [Test]
+    procedure IlPk3ScaricatoDovrebbeEssereUgualeAQuelloDelServer;
+    [Test]
+    procedure UnServerSenzaDownloadDovrebbeRifiutareELClientDovrebbeUscire;
+    [Test]
+    procedure UnClientSenzaDownloadDovrebbeSoloAvvisareDelPk3MancanteESenzaScriverlo;
+    [Test]
+    procedure UnClientCheHaGiaIlPk3NonDovrebbeScaricareNulla;
   end;
 
 implementation
@@ -523,6 +535,125 @@ begin
   Assert.Contains(FClientOutput.ToString, 'usage: globalservers <master# 0-1> <protocol> [keywords]');
   Assert.Contains(FClientOutput.ToString, 'globalservers: no master server is asked');
   Assert.AreEqual<Integer>(0, FNetwork.Opened);
+end;
+
+// a pak that only the server has (host 1): it holds a cgame of its own, which the pure server touches (and so
+// references: the clients have to download it) and a file to see that it is there
+procedure TTestQ3NetPlay.MakeServerPak;
+var
+  LFolder: string;
+  LZip: TZipFile;
+begin
+  LFolder := TPath.Combine(FHome, '1\baseoa');
+  TDirectory.CreateDirectory(LFolder);
+  LZip := TZipFile.Create;
+  try
+    LZip.Open(TPath.Combine(LFolder, 'zzz-dl.pk3'), zmWrite);
+    LZip.Add(TEncoding.ASCII.GetBytes('the cgame of the downloaded pak'), 'vm/cgame.qvm');
+    LZip.Add(TEncoding.ASCII.GetBytes('hello from the server'), 'dl/hello.txt');
+    LZip.Close;
+  finally
+    LZip.Free;
+  end;
+end;
+
+// a pure server with the pak above; sv_allowDownload and cl_allowDownload as asked
+procedure TTestQ3NetPlay.CreateDownloading(const AServerAllow, AClientAllow: string; AClientHasPak: Boolean);
+var
+  LFolder: string;
+begin
+  LFolder := OpenArenaFolder;
+  MakeServerPak;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'sv_pure', '1', '+set',
+    'sv_allowDownload', AServerAllow, '+set', 'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  if AClientHasPak then
+  begin
+    // the same pak in the home of the client before it starts
+    TDirectory.CreateDirectory(TPath.Combine(FHome, '2\baseoa'));
+    TFile.Copy(TPath.Combine(FHome, '1\baseoa\zzz-dl.pk3'), TPath.Combine(FHome, '2\baseoa\zzz-dl.pk3'));
+  end;
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+set', 'cl_allowDownload', AClientAllow, '+connect',
+    '10.0.0.1'], FClientOutput, 2);
+end;
+
+procedure TTestQ3NetPlay.UnClientSenzaIlPk3DovrebbeScaricarloDaUnServerPuroERiavviareIlFileSystem;
+begin
+  CreateDownloading('1', '1', False);
+  // the client does not have the pak before
+  Assert.IsFalse(FClient.Parts.Files.FileIsInPak('dl/hello.txt'));
+  StepUntilPlaying;
+  Step(20);
+  // the server lists it among the paks it references (the pure server touches its cgame)
+  Assert.IsTrue(Pos('baseoa/zzz-dl', string(FServer.Parts.Server.CVarString('sv_referencedPakNames'))) > 0,
+    string(FServer.Parts.Server.CVarString('sv_referencedPakNames')));
+  Assert.Contains(FClientOutput.ToString, 'Need paks: baseoa/zzz-dl.pk3');
+  Assert.Contains(FServerOutput.ToString, 'file "baseoa/zzz-dl.pk3" completed');
+  // the file system started again: the new pak is in the search list, and the client is the pure client it had to be
+  Assert.IsTrue(FClient.Parts.Files.FileIsInPak('dl/hello.txt'), FClientOutput.ToString);
+  Assert.IsTrue(FClient.Parts.PureClient.ConnectedToPureServer);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+  Assert.DoesNotContain(FServerOutput.ToString, 'Cannot validate');
+  Assert.IsFalse(FClient.Parts.Dummy.Downloads.HasFailed);
+end;
+
+procedure TTestQ3NetPlay.IlPk3ScaricatoDovrebbeEssereUgualeAQuelloDelServer;
+var
+  LServerFile, LClientFile: string;
+  LServerBytes, LClientBytes: TBytes;
+begin
+  CreateDownloading('1', '1', False);
+  StepUntilPlaying;
+  LServerFile := TPath.Combine(FHome, '1\baseoa\zzz-dl.pk3');
+  LClientFile := TPath.Combine(FHome, '2\baseoa\zzz-dl.pk3');
+  Assert.IsTrue(TFile.Exists(LClientFile), FClientOutput.ToString);
+  Assert.IsFalse(TFile.Exists(LClientFile + '.tmp'), 'the temporary file is renamed');
+  LServerBytes := TFile.ReadAllBytes(LServerFile);
+  LClientBytes := TFile.ReadAllBytes(LClientFile);
+  Assert.AreEqual<Integer>(Length(LServerBytes), Length(LClientBytes));
+  Assert.IsTrue(CompareMem(@LServerBytes[0], @LClientBytes[0], Length(LServerBytes)));
+end;
+
+procedure TTestQ3NetPlay.UnServerSenzaDownloadDovrebbeRifiutareELClientDovrebbeUscire;
+var
+  LFrame: Integer;
+begin
+  CreateDownloading('0', '1', False);
+  LFrame := 0;
+  while (LFrame < 300) and (FClient.Parts.Dummy.Phase <> TQ3DummyClientPhase.Failed) do
+  begin
+    Step(1);
+    Inc(LFrame);
+  end;
+  Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Failed), Ord(FClient.Parts.Dummy.Phase),
+    FServerOutput.ToString + FClientOutput.ToString);
+  // the text of the server, as the C writes it for a pure server
+  Assert.Contains(FClientOutput.ToString, 'Download failed: Could not download "baseoa/zzz-dl.pk3" because autodownloading is disabled on the server.');
+  Assert.Contains(FClientOutput.ToString, 'You will need to get this file elsewhere before you can connect to this pure server.');
+  Assert.Contains(FServerOutput.ToString, 'download disabled');
+  Assert.IsFalse(TFile.Exists(TPath.Combine(FHome, '2\baseoa\zzz-dl.pk3')));
+  // the client left: the server frees the slot
+  Step(10);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] < TQ3ServerClientPhase.Connected, FServerOutput.ToString);
+end;
+
+procedure TTestQ3NetPlay.UnClientSenzaDownloadDovrebbeSoloAvvisareDelPk3MancanteESenzaScriverlo;
+begin
+  CreateDownloading('1', '0', False);
+  Step(40);
+  Assert.Contains(FClientOutput.ToString, 'WARNING: You are missing some files referenced by the server:');
+  Assert.Contains(FClientOutput.ToString, 'baseoa/zzz-dl.pk3');
+  Assert.DoesNotContain(FClientOutput.ToString, 'Need paks');
+  Assert.IsFalse(TFile.Exists(TPath.Combine(FHome, '2\baseoa\zzz-dl.pk3')));
+  Assert.DoesNotContain(FServerOutput.ToString, 'begining');
+end;
+
+procedure TTestQ3NetPlay.UnClientCheHaGiaIlPk3NonDovrebbeScaricareNulla;
+begin
+  CreateDownloading('1', '1', True);
+  StepUntilPlaying;
+  Assert.DoesNotContain(FClientOutput.ToString, 'Need paks');
+  Assert.DoesNotContain(FServerOutput.ToString, 'begining');
 end;
 
 end.

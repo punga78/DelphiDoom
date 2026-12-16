@@ -437,6 +437,7 @@ var
   LTotal: Integer;
   LSize: Integer;
   LData: TBytes;
+  LText: string;
 begin
   LTotal := 0;
   LBlock := AMessage.ReadShort;
@@ -445,7 +446,10 @@ begin
     // block zero is special, it has the size of the file (or the reason of a refusal)
     LTotal := AMessage.ReadLong;
     if LTotal < 0 then
-      RaiseServerError(Format(SQ3ServerDownloadFailed, [string(AMessage.ReadString)]));
+    begin
+      LText := string(AMessage.ReadString);
+      raise EQ3ServerDownloadRefusedException.Create(Format(SQ3ServerDownloadFailed, [LText]), LText);
+    end;
   end;
   LSize := AMessage.ReadShort;
   if LSize > 0 then
