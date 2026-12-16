@@ -46,7 +46,7 @@ uses
   doomdef,
   DelphiDoom.IdTech.Intf,
   DelphiDoom.Iwad.Intf,
-  DelphiDoom.Engine.Nodes.Intf,
+  DelphiDoom.Engine.Renderer.Startup.Intf,
   DelphiDoom.Engine.Console.Intf,
   DelphiDoom.Engine.Net.Intf,
   DelphiDoom.Engine.Configuration.Intf,
@@ -241,16 +241,14 @@ type
     //==============================================================================
     class procedure D_ConfigureIwad(const ALocator: IIwadLocator; const AIdentifier: IIwadIdentifier); static;
 
-{$IFDEF OPENGL}
     //==============================================================================
     //
-    // D_ConfigureGlbsp
-    // Gives the glBSP runner that builds the GL nodes of the files added at startup
-    // (ComposeEngine, OpenGL only)
+    // D_ConfigureRendererStartup
+    // Gives what the start of the game asks of the renderer of the program (ComposeEngine)
     //
     //==============================================================================
-    class procedure D_ConfigureGlbsp(const ARunner: IEngineGlbspRunner); static;
-{$ENDIF}
+    /// <summary>Gives what the start of the game asks of the renderer of the program</summary>
+    class procedure D_ConfigureRendererStartup(const AStartup: IEngineRendererStartup); static;
 
     //==============================================================================
     //
@@ -495,9 +493,7 @@ type
     class procedure D_FinishUpdate; static;
     class procedure D_RenderPlayerView(player: Pplayer_t); static;
     class procedure D_DoomLoop; static;
-{$IFDEF OPENGL}
-    class function D_GlbspRunner: IEngineGlbspRunner; static;
-{$ENDIF}
+    class function D_RendererStartup: IEngineRendererStartup; static;
     class procedure D_WadsAutoLoad(fnames: string); static;
     class procedure D_PaksAutoload(fnames: string); static;
     class procedure D_AddSystemWAD; static;
@@ -1377,33 +1373,31 @@ begin
   D_AdvanceDemo;
 end;
 
-{$IFDEF OPENGL}
 var
-  // given by the composition root (D_ConfigureGlbsp)
-  glbsp_runner: IEngineGlbspRunner = nil;
+  // given by the composition root (D_ConfigureRendererStartup)
+  renderer_startup: IEngineRendererStartup = nil; // stile-ok: S09 historical unit variable, named as its neighbours
 
 //==============================================================================
 //
-// D_ConfigureGlbsp
+// D_ConfigureRendererStartup
 //
 //==============================================================================
-class procedure TMainRoutines.D_ConfigureGlbsp(const ARunner: IEngineGlbspRunner);
+class procedure TMainRoutines.D_ConfigureRendererStartup(const AStartup: IEngineRendererStartup);
 begin
-  glbsp_runner := ARunner;
+  renderer_startup := AStartup;
 end;
 
 //==============================================================================
 //
-// D_GlbspRunner
+// D_RendererStartup
 //
 //==============================================================================
-class function TMainLocalRoutines.D_GlbspRunner: IEngineGlbspRunner;
+class function TMainLocalRoutines.D_RendererStartup: IEngineRendererStartup;
 begin
-  if glbsp_runner = nil then
-    I_Error('D_AddFile(): the glBSP runner was not given (D_ConfigureGlbsp)');
-  result := glbsp_runner;
+  if not Assigned(renderer_startup) then
+    I_Error('D_RendererStartup(): the start of the renderer was not given (D_ConfigureRendererStartup)');
+  Result := renderer_startup;
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -1413,12 +1407,7 @@ end;
 class procedure TMainRoutines.D_AddFile(const fname1: string);
 var
   fname2: string;
-{$IFDEF OPENGL}
-  path: string;
-  ext: string;
-  len: integer;
-  gwafname: string;
-{$ENDIF}
+  LGlNodesFile: string;
 begin
   if fname1 <> '' then
   begin
@@ -1429,37 +1418,10 @@ begin
       TMainLocalRoutines.wadfiles.Add(fname2);
       TPakRoutines.PAK_AddFile(fname2);
       TWadCheckRoutines.D_CheckCustomWad(fname2);
-{$IFDEF OPENGL}
-    // JVAL: If exists automatically loads GWA file
-    // GL_xxxx lumps has lower priority from GWA files, that's for we
-    // first add the *.GWA file.
-      if autoloadgwafiles then
-      begin
-        ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(fname2));
-        if ext = '.WAD' then
-        begin
-          gwafname := fname2;
-          len := Length(gwafname);
-          gwafname[len - 2] := 'G';
-          gwafname[len - 1] := 'W';
-          gwafname[len] := 'A';
-          if TDelphiRoutines.fexists(gwafname) then
-            TMainLocalRoutines.wadfiles.Add(gwafname)
-          else
-          begin
-            path := TArgvRoutines.M_SaveFileName('DATA\');
-            MkDir(path);
-            path := path + 'BSP\';
-            MkDir(path);
-            gwafname := path + TDelphiRoutines.fname(gwafname);
-            if TDelphiRoutines.fexists(gwafname) then
-              TMainLocalRoutines.wadfiles.Add(gwafname)
-            else if TMainLocalRoutines.D_GlbspRunner.BuildGlFriendly(fname2, gwafname) then
-              TMainLocalRoutines.wadfiles.Add(gwafname);
-          end;
-        end;
-      end;
-{$ENDIF}
+      // the GL nodes (.GWA) of the file, before its GL_xxxx lumps (only the OpenGL renderer has them)
+      LGlNodesFile := TMainLocalRoutines.D_RendererStartup.GlNodesFile(fname2);
+      if LGlNodesFile <> '' then
+        TMainLocalRoutines.wadfiles.Add(LGlNodesFile);
     except
       printf('D_AddFile(): Can not add %s'#13#10, [fname1]);
     end;
@@ -1881,23 +1843,7 @@ class procedure TMainLocalRoutines.D_CheckCommonParams;
 var
   p: integer;
 begin
-  p := TArgvRoutines.M_CheckParm('-fullscreen');
-  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-{$IFDEF OPENGL}
-    gl_fullscreen := true;
-{$ELSE}
-    soft_fullscreen := FULLSCREEN_SHARED;
-{$ENDIF}
-
-  p := TArgvRoutines.M_CheckParm('-nofullscreen');
-  if p = 0 then
-    p := TArgvRoutines.M_CheckParm('-windowed');
-  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-{$IFDEF OPENGL}
-    gl_fullscreen := false;
-{$ELSE}
-    soft_fullscreen := FULLSCREEN_OFF;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererStartup.ReadFullScreenParameters;
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
@@ -1907,15 +1853,7 @@ begin
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     zaxisshift := false;
 
-{$IFNDEF OPENGL}
-  p := TArgvRoutines.M_CheckParm('-fake3d');
-  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usefake3d := true;
-
-  p := TArgvRoutines.M_CheckParm('-nofake3d');
-  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usefake3d := false;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererStartup.ReadRendererParameters;
 
   if TArgvRoutines.M_Checkparm('-ultrares') <> 0 then
     detailLevel := DL_ULTRARES;
@@ -1993,10 +1931,7 @@ begin
 
   D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
 
-{$IFNDEF OPENGL}
-  TGameDefState.WINDOWWIDTH := SCREENWIDTH;
-  TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(SCREENWIDTH, SCREENHEIGHT);
 
   TMainRoutines.singletics := TArgvRoutines.M_CheckParm('-singletics') > 0;
   TMainRoutines.noartiskip := TArgvRoutines.M_CheckParm('-noartiskip') > 0;
@@ -2085,9 +2020,7 @@ begin
     shareware: D_GameDefines.Add('shareware');
   end;
 
-{$IFDEF OPENGL}
-  D_GameDefines.Add('OPENGL');
-{$ENDIF}
+  TMainLocalRoutines.D_RendererStartup.AddScriptDefines(D_GameDefines);
 end;
 
 //==============================================================================
@@ -2724,11 +2657,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(93);
 
-{$IFDEF OPENGL}
-  TGlMainRoutines.GL_InitGraphics;
-{$ELSE}
-  TVideoOutputRoutines.I_InitGraphics;
-{$ENDIF}
+  TMainLocalRoutines.D_RendererStartup.InitGraphics;
 
   TStartupConsoleRoutines.SUC_Progress(96);
 

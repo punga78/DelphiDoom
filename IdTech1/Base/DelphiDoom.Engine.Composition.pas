@@ -231,6 +231,7 @@ uses
   DelphiDoom.Engine.GlVoxelItemBuilder,
   DelphiDoom.Engine.GlConfiguration.Options,
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
+  DelphiDoom.Engine.GlRendererStartup,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -240,6 +241,7 @@ uses
   DelphiDoom.Engine.Parity.FrameSource,
   DelphiDoom.Engine.Renderer.FunctionDump,
   DelphiDoom.Engine.Voxel.ItemBuilder,
+  DelphiDoom.Engine.Renderer.Startup,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -1043,9 +1045,12 @@ begin
     LUdmf, AMusInfo, ARegistry, ARandom, ALumps, AZone, LRendererSteps);
   TGameRoutines.G_ConfigureLevel(LLoader);
   TMainRoutines.D_ConfigureLevel(LLoader);
+  // what the start of the game asks of the renderer of the program (D_DoomMain); in OpenGL the GL
+  // nodes of the files added at startup (D_AddFile)
 {$IFDEF OPENGL}
-  // the GL nodes of the files added at startup (D_AddFile)
-  TMainRoutines.D_ConfigureGlbsp(LGlbsp);
+  TMainRoutines.D_ConfigureRendererStartup(TEngineGlRendererStartup.Create(LGlbsp));
+{$ELSE}
+  TMainRoutines.D_ConfigureRendererStartup(TEngineRendererStartup.Create);
 {$ENDIF}
 end;
 
