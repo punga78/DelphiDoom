@@ -5,7 +5,9 @@
 //   Model.h        silEdge_t, lightingCache_t, shadowCache_t, SHADOW_CAP_INFINITE, srfTriangles_t
 //   Interaction.h  LIGHT_TRIS_DEFERRED, LIGHT_CULL_ALL_FRONT, LIGHT_CLIP_EPSILON, srfCullInfo_t
 //   tr_local.h     shadowFrustum_t, shadowGen_t, optimizedShadow_t
-//   tr_main.cpp    R_AxisToModelMatrix, R_GlobalPointToLocal, R_GlobalPlaneToLocal
+//   tr_main.cpp    R_AxisToModelMatrix, R_GlobalPointToLocal, R_GlobalPlaneToLocal, (fifth slice) R_LocalVectorToGlobal,
+//                  R_LocalPlaneToGlobal
+//   tr_lightrun.cpp (fifth slice) R_SetLightFrustum: the planes of the light in the order of the original (-x -y +x +y -z +z)
 //   tr_trisurf.cpp R_BoundTriSurf, R_CreateSilRemap, R_CreateSilIndexes, R_DeriveFacePlanes, R_DefineEdge, SilEdgeSort,
 //                  R_IdentifySilEdges, R_RemoveDegenerateTriangles
 //   Interaction.cpp R_CalcInteractionFacing, R_CalcInteractionCullBits, R_FreeInteractionCullInfo, R_ChopWinding,
@@ -307,14 +309,26 @@ int main( int argc, char **argv ) {
 	}
 	fclose( in );
 
-	// the light as R_DeriveLightData makes it, the planes of the box as TD3RenderLightLocal.Derive makes them
+	// the light as R_DeriveLightData makes it (fifth slice): the projection of a point light (the lines of R_DeriveLightData),
+	// the real R_SetLightFrustum, the planes turned by the real R_LocalPlaneToGlobal
 	light.globalLightOrigin = light.parms.origin + light.parms.axis * light.parms.lightCenter;
-	for ( int axis = 0; axis < 3; axis++ ) {
-		float center = light.parms.origin * light.parms.axis[axis];
-		light.frustum[axis * 2].SetNormal( -light.parms.axis[axis] );
-		light.frustum[axis * 2][3] = center - light.parms.lightRadius[axis];
-		light.frustum[axis * 2 + 1].SetNormal( light.parms.axis[axis] );
-		light.frustum[axis * 2 + 1][3] = -center - light.parms.lightRadius[axis];
+	{
+		idPlane lightProject[4];
+		float lightMatrix[16];
+		memset( lightProject, 0, sizeof( lightProject ) );
+		lightProject[0][0] = 0.5f / light.parms.lightRadius[0];
+		lightProject[1][1] = 0.5f / light.parms.lightRadius[1];
+		lightProject[3][2] = 0.5f / light.parms.lightRadius[2];
+		lightProject[0][3] = 0.5f;
+		lightProject[1][3] = 0.5f;
+		lightProject[2][3] = 1.0f;
+		lightProject[3][3] = 0.5f;
+		R_SetLightFrustum( lightProject, light.frustum );
+		R_AxisToModelMatrix( light.parms.axis, light.parms.origin, lightMatrix );
+		for ( int i = 0; i < 6; i++ ) {
+			idPlane temp = light.frustum[i];
+			R_LocalPlaneToGlobal( lightMatrix, temp, light.frustum[i] );
+		}
 	}
 	light.lightShader = &lightShader;
 	hStencil::R_MakeShadowFrustums( &light );

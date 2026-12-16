@@ -3,7 +3,8 @@
 {  DelphiDoom: Doom 3 render world - the shadow frustums of a light            }
 {                                                                              }
 {  Port of R_MakeShadowFrustums (tr_stencilshadow.cpp, the exact projection    }
-{  of a point light) of the Doom 3 GPL Source Code. Copyright (C) 1999-2011 id }
+{  of a point light and the projected light) of the Doom 3 GPL Source Code.   }
+{  Copyright (C) 1999-2011 id                                                  }
 {  Software LLC, a ZeniMax Media company. This unit is derived from the Doom 3 }
 {  GPL source code and is therefore available under the GNU General Public    }
 {  License, version 3 or (at your option) any later version, with the          }
@@ -20,7 +21,7 @@ unit DelphiDoom.D3Render.ShadowFrustumBuilder;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types;
 
 type
   /// <summary>The frustums the shadows of a light are projected in (R_MakeShadowFrustums)</summary>
@@ -30,16 +31,18 @@ type
     ///   For a point light, one frustum for every side of its box that the center of projection sees: the side is
     ///   plane 4 and 5, the four planes through its edges and the center of projection are 0..3 (positive side in);
     ///   when the center is outside the box, an adjacent side plane is used where the center is behind it and the
-    ///   frustum makes clipped planes. A projected light has no frustum here (its projection is not ported)
+    ///   frustum makes clipped planes. A projected light has none here: see <c>MakeProjected</c>
     /// </summary>
     class function Make(const AParms: TD3RenderLightParms;
       const AGlobalLightOrigin: TGeoVec3): TArray<TD3ShadowFrustum>; static;
+    /// <summary>
+    ///   For a projected light, one frustum: the six planes of its volume flipped so the positive side faces in,
+    ///   with clipped planes (projected lights do not share frustums)
+    /// </summary>
+    class function MakeProjected(const AFrustum: array of TGeoPlane): TArray<TD3ShadowFrustum>; static;
   end;
 
 implementation
-
-uses
-  DelphiDoom.Geometry.Plane;
 
 const
   FACE_CORNERS: array[0..5, 0..3] of Integer = (
@@ -135,6 +138,24 @@ begin
     Inc(LCount);
   end;
   SetLength(Result, LCount);
+end;
+
+class function TD3ShadowFrustumBuilder.MakeProjected(const AFrustum: array of TGeoPlane): TArray<TD3ShadowFrustum>;
+var
+  LIndex: Integer;
+begin
+  SetLength(Result, 1);
+  Result[0] := Default(TD3ShadowFrustum);
+  // flip the frustum planes so the positive side faces inward; it is important to clip against even the near
+  // clip plane, because many projected lights that are faking area lights have their origin behind solid surfaces
+  for LIndex := 0 to 5 do
+  begin
+    Result[0].Planes[LIndex].SetNormal(-AFrustum[LIndex].Normal);
+    Result[0].Planes[LIndex].SetDist(-AFrustum[LIndex].Dist);
+  end;
+  Result[0].NumPlanes := 6;
+  // any clipped edges right on the planes must have a sil plane created for them
+  Result[0].MakeClippedPlanes := True;
 end;
 
 end.

@@ -122,6 +122,16 @@ type
     T: Single;
   end;
 
+  /// <summary>
+  ///   The triangles of a polytope (frustumTris of a light, R_PolytopeSurface): the vertices of every face in turn (a
+  ///   vertex shared by three faces is there three times), a fan of triangles per face and the bounds of the vertices
+  /// </summary>
+  TD3PolytopeSurface = record
+    Verts: TArray<TGeoVec3>;
+    Indexes: TArray<Integer>;
+    Bounds: TGeoBounds;
+  end;
+
 implementation
 
 { TD3CullInfo }

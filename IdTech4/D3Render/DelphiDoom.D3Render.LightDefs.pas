@@ -4,7 +4,7 @@
 {                                                                              }
 {  Port of idRenderWorldLocal::AddLightDef, UpdateLightDef, FreeLightDef,      }
 {  GetRenderLight (RenderWorld.cpp) and R_CreateLightRefs (tr_lightrun.cpp)    }
-{  of the Doom 3 GPL Source Code, without shaders, interactions, fog portals,  }
+{  of the Doom 3 GPL Source Code, without the light portal flow of the        }
 {  prelight models and demos. Copyright (C) 1999-2011 id Software LLC, a       }
 {  ZeniMax Media company. This unit is derived from the Doom 3 GPL source      }
 {  code and is therefore available under the GNU General Public License,       }
@@ -24,15 +24,16 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.AreaRefs,
-  DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.Materials.Intf;
+  DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.PortalFog;
 
 type
   /// <summary>
   ///   The lights of a render world by handle (lightDefs), with free handles reused. A light whose shape changes
   ///   is derived again and pushed down the tree again; one whose shape stays only keeps the new parameters.
-  ///   <para>A point light is pushed as the corners of its box; a projected light has no volume here and is in
-  ///   no area. The light portal flow of prelight models (<c>r_useLightPortalFlow</c>) is not ported. The list
-  ///   owns (frees) the definitions.</para>
+  ///   <para>A point light is pushed as the corners of its box, a projected light as the vertices of its
+  ///   polytope (R_CreateLightRefs); a fog light then takes the portals it encloses (with <c>Fog</c>). The light
+  ///   portal flow of prelight models (<c>r_useLightPortalFlow</c>) is not ported. The list owns (frees) the
+  ///   definitions.</para>
   ///   <para>The light material is the one named by the parameters, else the one the light already had, else
   ///   the default material of a point or projected light. As in the original the shape test compares the new
   ///   shader with the material of the light, so a light without a shader is always derived again. A light
@@ -46,6 +47,7 @@ type
     FInteractions: TD3InteractionTable;
     FMaterials: ID3RenderMaterials;
     FLog: IIdLibLog;
+    FFog: TD3PortalFog;
     procedure Printf(const AMessage: string);
     function FindNull: Integer;
     function SameShape(const ALight: TD3RenderLightLocal; const ANew: TD3RenderLightParms): Boolean;
@@ -74,6 +76,8 @@ type
     function GetParms(const AHandle: Integer; out AParms: TD3RenderLightParms): Boolean;
     /// <summary>FreeDefs: frees every light</summary>
     procedure FreeAll;
+    /// <summary>The fog of the portals (not owned; nil: no fog light closes a portal)</summary>
+    property Fog: TD3PortalFog read FFog write FFog;
   end;
 
 implementation
@@ -87,6 +91,8 @@ const
   SFreeNull = 'idRenderWorld::FreeLightDef: handle %d is NULL';
   SGetOutOfRange = 'idRenderWorld::GetRenderLight: handle %d > %d';
   SGetNull = 'idRenderWorld::GetRenderLight: handle %d is NULL';
+  STooManyPoints = 'R_CreateLightRefs: %d points in frustumTris!';
+  MAX_LIGHT_VERTS = 40;
 
 { TD3LightDefList }
 
@@ -104,6 +110,9 @@ end;
 
 procedure TD3LightDefList.FreeDerivedData(const ALight: TD3RenderLightLocal);
 begin
+  // remove any portal fog references
+  if Assigned(FFog) then
+    FFog.FreeLightDefFogPortals(ALight);
   // free all the interactions
   FInteractions.FreeLightInteractions(ALight);
   // free all the references to the light
@@ -224,28 +233,34 @@ begin
     DeriveLightShader(LLight);
     LLight.Derive;
     CreateLightRefs(LLight);
+    if Assigned(FFog) then
+      FFog.CreateLightDefFogPortals(LLight);
   end;
 end;
 
 procedure TD3LightDefList.CreateLightRefs(const ALight: TD3RenderLightLocal);
 var
-  LCorners: array[0..7] of TGeoVec3;
+  LPoints: TArray<TGeoVec3>;
   LAreas: TList<Integer>;
-  LIndex, LArea: Integer;
+  LArea: Integer;
 begin
+  LPoints := ALight.FrustumVerts;
+  // because a light frustum is made of only six intersecting planes, we should never be able to get a stupid number
+  // of points...
+  if Length(LPoints) > MAX_LIGHT_VERTS then
+    raise ED3RenderException.CreateFmt(STooManyPoints, [Length(LPoints)]);
+
   // the area of the light origin, which may let us cull the light if it is behind a closed door
   ALight.AreaNum := FTree.PointInArea(ALight.GlobalLightOrigin);
   if ALight.AreaNum = -1 then
     ALight.AreaNum := FTree.PointInArea(ALight.Parms.Origin);
 
-  if not ALight.HasVolume then
+  if Length(LPoints) = 0 then
     Exit;
-  for LIndex := 0 to 7 do
-    LCorners[LIndex] := ALight.Corners[LIndex];
   LAreas := TList<Integer>.Create;
   try
     // push these points down the BSP tree into areas
-    FTree.PushVolumeIntoTree(LCorners, 8, LAreas);
+    FTree.PushVolumeIntoTree(LPoints, Length(LPoints), LAreas);
     for LArea in LAreas do
       FRefs.AddLightRef(ALight, LArea);
   finally

@@ -1,0 +1,36 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 headless program - the counts of the render summary      }
+{                                                                              }
+{  Written for this repository; licensed under the GNU General Public License, }
+{  version 2 or later.                                                         }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Doom3.RenderSummary.Types;
+
+{$I DelphiDoom.Doom3.inc}
+
+interface
+
+type
+  /// <summary>What the frontend makes of the definitions the game presented, from the eye of the player</summary>
+  TD3RenderSummaryResult = record
+    /// <summary>The views rendered (eight directions from the eye of the player)</summary>
+    Views: Integer;
+    /// <summary>Summed over the views: ambient surfaces, lights of the views, those that are projected lights</summary>
+    AmbientSurfaces, ViewLights, ProjectedViewLights: Integer;
+    /// <summary>Light surfaces, those with their triangles, lit indexes, light surfaces of projected lights</summary>
+    LightSurfaces, LightSurfacesWithTriangles, LitIndexes, ProjectedLightSurfaces: Integer;
+    /// <summary>
+    ///   Shadows: with a volume, turbo, static, prelight, those of the MD5 models, those of projected lights
+    /// </summary>
+    Shadows, ShadowVolumes, TurboShadows, StaticShadows, PrelightShadows, Md5Shadows, ProjectedShadows: Integer;
+    /// <summary>The view lights that are fog lights or blend lights</summary>
+    FogLights, BlendLights: Integer;
+    /// <summary>The interactions of the world after the views</summary>
+    Interactions: Integer;
+  end;
+
+implementation
+
+end.

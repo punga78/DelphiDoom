@@ -1,6 +1,6 @@
 # IdTech4\D3Render — note per Claude
 
-Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla quarta fetta). Descrizione, classi, differenze dal C++ e
+Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla quinta fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
 mover), creato da `TD3GameComposition`.
 
@@ -96,24 +96,49 @@ mover), creato da `TD3GameComposition`.
 - **Gioco**: `TD3GameComposition` crea il mondo con i materiali delle dichiarazioni (`RenderMaterials`) e con la
   pulizia che riceve (nil nei test: nessun golden cambia); `Doom3` (`TD3EngineSteps`) da'
   `TD3RenderModelFactory.CreateSurfaceCleanup(nil)` (i `DWarning` dei bordi tacciono: `developer` non collegato).
-  Il gioco non presenta ancora entita' e luci (`Present` non portato): i numeri del riepilogo li fa la **sonda**
-  `TD3RenderProbe` di `IdTech4\Doom3`, che aggiunge le definizioni alla fine della corsa e rende 8 viste.
+  Dalla quinta fetta il gioco presenta entita' e luci (sotto); la sonda `TD3RenderProbe` non c'e' piu'.
+
+## Luci proiettate, nebbia e `Present` (quinta fetta, #255)
+
+- **Piani di ogni luce da `R_SetLightFrustum`**, in mondo con `R_LocalPlaneToGlobal`: per una puntiforme l'ordine e'
+  -x, -y, +x, +y, -z, +z (non quello della scatola). L'indice del piano e' il bit dei cull bits e l'ordine di taglio
+  di `R_ChopWinding`: cambiarlo sposta i bit dei golden delle ombre (lo ha fatto: `CULLBITS` di `room_inside` e
+  `two_cubes`). `FACE_CORNERS` segue lo stesso ordine (winding i sul piano i).
+- **Una puntiforme tiene la scatola** per vertici (8 spigoli), facce e limiti; una proiettata ha `R_PolytopeSurface`
+  (`TD3LightPolytope`: vertici di ogni faccia di seguito, ventaglio di triangoli, faccia degenere nil). Chi legge
+  `FrustumWindings` controlla `Assigned` (`CullLightByPortals`, `ClippedLightScissorRectangle`). `R_CreateLightRefs`
+  spinge `FrustumVerts` nell'albero (errore oltre 40, come l'originale).
+- **Rumore del poliedro**: `BaseForPlane` parte da un winding grande come il mondo; le intersezioni hanno la precisione
+  di un float fino a 2^18 (passo 1/32) e il C++ (bcc32c) e il Delphi (uguale a Win32 e Win64) arrotondano a uno o due
+  passi: il test di parita' confronta vertici, facce e limiti entro 1/16 di unita', tutto il resto (aree, rettangoli,
+  nebbia) uguale.
+  Non mettere punti dei dati dei test vicini ai piani dei nodi o a meta' pixel.
+- **Rettangolo di una proiettata**: i vertici del poliedro proiettati; se uno ha `w` del clip <= 1 si passa alle facce
+  posteriori tagliate dai 5 piani della vista (`r_useClippedLightScissors` 1). Ha bisogno di `TD3ViewSetup`
+  (`CalcLightScissorRectangle(Luce, Setup, ViewFrustum)`).
+- **Nebbia**: `TD3PortalFog` (del mondo, creato con il grafo, liberato **dopo** le luci, che gli restituiscono i loro
+  portali) tiene la luce di nebbia di ogni portale doppio; `TD3LightDefList.Fog` e `TD3ViewFinder`/`TD3PortalFlood`
+  lo ricevono (nil: nessun portale nella nebbia). La densita' e' `ID3RenderFogMaterial.FogAlpha` (`TD3DeclMaterial` la
+  valuta dal registro alfa dello stadio 0); senza l'interfaccia vale 1 (distanza 500). `MF_NOPORTALFOG` e' in
+  `TD3MaterialInfo.NoPortalFog`.
+- **Parita'**: `Tools\Verifica\255\Build-Harness-Light.ps1` (cartelle `%TEMP%\dd255light*`; circa 3 minuti; `-NoBuild`
+  rifa solo i golden), 5 scenari in `Tests\Data\D3Render\light`. Il driver ridefinisce `declManager` con una macro (le
+  stub del 108 hanno il loro) e ha finti di luce, mondo, vista e materiale con i soli membri letti dal codice vero.
+- **`Present`** (`IdTech4\D3Game`, `TD3RenderPresenter`): vedi `IdTech4\D3Game\CLAUDE.md`, ondata della quinta fetta.
 
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
-  registri delle superfici (`R_AddDrawSurf`), `R_ClippedLightScissorRectangle` per le luci non puntiformi, profondita'
-  dei rettangoli. **Passo successivo** (quinta fetta): luci proiettate (`R_SetLightProject`, `R_SetLightFrustum`,
-  `R_PolytopeSurface`, poi le aree con `R_CreateLightRefs` e `R_ClippedLightScissorRectangle`: oggi le 6 proiettate di
-  mars_city1 entrano nel mondo dalla sonda ma in nessuna area), con un harness come quello delle ombre; poi luci di
-  nebbia e `PortalIsFoggedOut`, `FlowLightThroughPortals`, skin e `customShader`, decalcomanie e overlay, gui sulle
+  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (sesta fetta):
+  `FlowLightThroughPortals` (le aree delle luci con prelight, `r_useLightPortalFlow` 1), il disegno della nebbia e
+  della fusione nel backend, skin e `customShader`, decalcomanie e overlay, gui sulle
   superfici, sotto-viste (specchi, camere, `R_GenerateSubViews`), `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE e
   particelle come `ID3RenderModelSurfaces`, la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
 - **Backend ARB2** su `Framework\Sistema\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle
   ombre.
 - **Gioco**: `idPVS` (`Pvs.cpp`: usera' `NumPortalsInArea`/`GetPortal` nell'ordine conservato),
-  `idVacuumSeparatorEntity` e `idVacuumEntity` (`PS_BLOCK_AIR`, `vacuumAreaNum`), le entita' come definizioni del
-  mondo (`Present`/`UpdateVisuals`). Gia' collegati: porte e mover, `SpreadLocations`/`LocationForPoint`,
+  `idVacuumSeparatorEntity` e `idVacuumEntity` (`PS_BLOCK_AIR`, `vacuumAreaNum`), `TH_UPDATEVISUALS` al posto del
+  confronto dei parametri del `Present`. Gia' collegati: porte e mover, `SpreadLocations`/`LocationForPoint`,
   `idLocationSeparatorEntity` (`IdTech4\D3Game\CLAUDE.md`, ondata 55).
 - **`-viewmap`**: puo' usare `FindView` per scartare le aree non viste (non fatto: va provato con la finestra).

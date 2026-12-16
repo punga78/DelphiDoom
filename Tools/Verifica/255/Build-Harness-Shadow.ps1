@@ -64,7 +64,10 @@ if (-not $NoBuild) {
 
 	$main = Read-Text (Join-Path $neo 'renderer\tr_main.cpp')
 	$trMain = (Get-Function $main 'R_AxisToModelMatrix') + "`n" + (Get-Function $main 'R_GlobalPointToLocal') + "`n" +
-		(Get-Function $main 'R_GlobalPlaneToLocal')
+		(Get-Function $main 'R_GlobalPlaneToLocal') + "`n" +
+		# fifth slice: the planes of the light as R_DeriveLightData makes them
+		(Get-Function $main 'R_LocalVectorToGlobal') + "`n" + (Get-Function $main 'R_LocalPlaneToGlobal') + "`n" +
+		(Get-Function (Read-Text (Join-Path $neo 'renderer\tr_lightrun.cpp')) 'R_SetLightFrustum')
 
 	$tris = Read-Text (Join-Path $neo 'renderer\tr_trisurf.cpp')
 	$triSurf = (Get-Match $tris '(?s)const int MAX_SIL_EDGES.*?static int\s+numPlanes;' 'the silhouette edge statics') + "`n" +

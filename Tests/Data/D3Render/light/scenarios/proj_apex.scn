@@ -1,0 +1,12 @@
+# the near plane through the apex: the near face is a point and its winding is NULL
+point 0
+origin 0 0 0
+target 300 0 0
+right 0 0 100
+up 0 100 0
+start 0 0 0
+end 300 0 0
+areas 2
+node 0 0 1 -13 -1 -2
+view -100 10 20 0
+view 150 -400 30 90

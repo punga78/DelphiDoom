@@ -21,7 +21,7 @@ interface
 
 uses
   DelphiDoom.Decl.Material.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Material.Intf;
+  DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.FogMaterial.Intf;
 
 type
   /// <summary>
@@ -29,11 +29,12 @@ type
   ///   <c>AddsLight</c> evaluates the registers at every call (the global shader parameters of the view and the
   ///   sound are 0: the view has none)
   /// </summary>
-  TD3DeclMaterial = class(TInterfacedObject, ID3RenderMaterial)
+  TD3DeclMaterial = class(TInterfacedObject, ID3RenderMaterial, ID3RenderFogMaterial)
   strict private
     FMaterial: IDeclMaterial;
     FRegisters: IMaterialRegisters;
     FInfo: TD3MaterialInfo;
+    function EvaluateRegisters(const AShaderParms: TD3ShaderParms; const ATime: Single): TArray<Single>;
   public
     /// <summary>The frontend view of the material <c>AName</c>; the registers may be nil (no stage test)</summary>
     constructor Create(const AName: AnsiString; const AMaterial: IDeclMaterial; const ARegisters: IMaterialRegisters);
@@ -41,6 +42,8 @@ type
     function Info: TD3MaterialInfo;
     /// <summary>The stage test of R_AddLightSurfaces</summary>
     function AddsLight(const AShaderParms: TD3ShaderParms; const ATime: Single): Boolean;
+    /// <summary>The alpha of the color of stage 0 (PortalIsFoggedOut); 1 without registers or stages</summary>
+    function FogAlpha(const AShaderParms: TD3ShaderParms; const ATime: Single): Single;
   end;
 
 implementation
@@ -80,6 +83,7 @@ begin
   FInfo.LightCastsShadows := AMaterial.LightCastsShadows;
   FInfo.IsFogLight := AMaterial.IsFogLight;
   FInfo.IsBlendLight := AMaterial.IsBlendLight;
+  FInfo.NoPortalFog := AMaterial.TestMaterialFlag(MF_NOPORTALFOG);
   FInfo.ReceivesLightingOnBackSides := AMaterial.TestMaterialFlag(MF_NOSELFSHADOW) or
     AMaterial.TestMaterialFlag(MF_NOSHADOWS);
   FInfo.LightEffectsBackSides := AMaterial.IsFogLight or AMaterial.IsAmbientLight or AMaterial.IsBlendLight;
@@ -91,20 +95,37 @@ begin
   Result := FInfo;
 end;
 
-function TD3DeclMaterial.AddsLight(const AShaderParms: TD3ShaderParms; const ATime: Single): Boolean;
+function TD3DeclMaterial.EvaluateRegisters(const AShaderParms: TD3ShaderParms; const ATime: Single): TArray<Single>;
 var
   LInput: TMaterialEvaluationInput;
+  LIndex: Integer;
+begin
+  LInput := Default(TMaterialEvaluationInput);
+  LInput.Time := ATime;
+  for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
+    LInput.Parms[LIndex] := AShaderParms[LIndex];
+  FRegisters.EvaluateRegisters(Result, LInput);
+end;
+
+function TD3DeclMaterial.FogAlpha(const AShaderParms: TD3ShaderParms; const ATime: Single): Single;
+var
+  LRegisters: TArray<Single>;
+begin
+  if not Assigned(FRegisters) or (FMaterial.GetNumStages = 0) then
+    Exit(1);
+  LRegisters := EvaluateRegisters(AShaderParms, ATime);
+  Result := LRegisters[FMaterial.GetStage(0).ColorRegisters[3]];
+end;
+
+function TD3DeclMaterial.AddsLight(const AShaderParms: TD3ShaderParms; const ATime: Single): Boolean;
+var
   LRegisters: TArray<Single>;
   LStageNum, LIndex: Integer;
   LStage: TMaterialStage;
 begin
   if not Assigned(FRegisters) then
     Exit(True);
-  LInput := Default(TMaterialEvaluationInput);
-  LInput.Time := ATime;
-  for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
-    LInput.Parms[LIndex] := AShaderParms[LIndex];
-  FRegisters.EvaluateRegisters(LRegisters, LInput);
+  LRegisters := EvaluateRegisters(AShaderParms, ATime);
   for LStageNum := 0 to FMaterial.GetNumStages - 1 do
   begin
     LStage := FMaterial.GetStage(LStageNum);

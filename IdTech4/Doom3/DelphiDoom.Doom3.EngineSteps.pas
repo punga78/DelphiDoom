@@ -94,7 +94,7 @@ implementation
 
 uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
-  DelphiDoom.D3Render.ModelFactory;
+  DelphiDoom.D3Render.ModelFactory, DelphiDoom.Doom3.Md5RenderModels;
 
 const
   SMapCommand = 'map';
@@ -192,9 +192,10 @@ begin
   if Assigned(FSound) then
     LSoundWorld := FSound.World;
   // the triangles of the surfaces of the .proc: the frontend of the render world makes light triangles and shadow
-  // volumes (the warnings of the silhouette edges are DWarning, printed only in developer mode: not here)
+  // volumes (the warnings of the silhouette edges are DWarning, printed only in developer mode: not here); the game
+  // presents its entities to the render world after every frame, with the render models of its MD5 meshes
   FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars, nil, LSoundWorld,
-    TD3RenderModelFactory.CreateSurfaceCleanup(nil));
+    TD3RenderModelFactory.CreateSurfaceCleanup(nil), TD3Md5RenderModels.Create(nil));
   FLinks.SetGame(FGame);
 end;
 

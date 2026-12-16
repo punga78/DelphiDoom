@@ -23,18 +23,18 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
   DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Material.Intf,
-  DelphiDoom.D3Render.Geometry.Types;
+  DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.LightProjection;
 
 type
   /// <summary>
   ///   A light in the render world (idRenderLightLocal): its handle, a copy of the parameters, the area of its
   ///   origin and the areas it has a reference in (the order of the original: the newest first is not kept here,
   ///   the list is in the order the tree reached them).
-  ///   <para><c>Derive</c> builds the volume of a <b>point light</b>: the eight corners of its box (the vertices of
-  ///   <c>frustumTris</c>), the six planes of the box facing out and the six faces. The original gets them from the
-  ///   projection of the light (<c>R_SetLightFrustum</c>, <c>R_PolytopeSurface</c>): same box, the corners may
-  ///   differ in the last bits. A projected light has no volume here (<c>HasVolume</c> false): the projection,
-  ///   the falloff and the light shaders are not ported.</para>
+  ///   <para><c>Derive</c> makes the projection (<c>R_SetLightProject</c>, or the box of a point light) and the six
+  ///   planes of the volume of the original (<c>R_SetLightFrustum</c> turned into the world: -x, -y, +x, +y, -z, +z
+  ///   for a point light). A <b>projected light</b> has the faces and vertices of <c>R_PolytopeSurface</c> (a face
+  ///   may be missing: its winding is nil); a <b>point light</b> keeps its box: the eight corners (not the 24
+  ///   vertices of R_PolytopeSurface: same points, the last bits may differ) and the four corners of each face.</para>
   /// </summary>
   TD3RenderLightLocal = class
   strict private
@@ -52,7 +52,15 @@ type
     FLightShader: ID3RenderMaterial;
     FLightHasMoved: Boolean;
     FShadowFrustums: TArray<TD3ShadowFrustum>;
+    FLightProject: TD3LightProject;
+    FFrustumVerts: TArray<TGeoVec3>;
+    FFrustumIndexes: TArray<Integer>;
+    FFrustumTrisBounds: TGeoBounds;
+    FFoggedPortals: TList<Integer>;
     procedure FreeWindings;
+    procedure DerivePointVolume;
+    procedure DeriveProjectedVolume;
+    function GetLightProject(AIndex: Integer): TGeoPlane;
     function GetCorner(AIndex: Integer): TGeoVec3;
     function GetFrustumPlane(AIndex: Integer): TGeoPlane;
     function GetFrustumWinding(AIndex: Integer): TGeoWinding;
@@ -61,8 +69,8 @@ type
     constructor Create(const AIndex: Integer);
     destructor Destroy; override;
     /// <summary>
-    ///   R_DeriveLightData for the shape: model matrix, global light origin (with <c>LightCenter</c>, or 100000
-    ///   units along it for a parallel light) and, for a point light, the volume
+    ///   R_DeriveLightData for the shape: projection, model matrix, global light origin (with <c>LightCenter</c>, or
+    ///   100000 units along it for a parallel light), the volume and the shadow frustums
     /// </summary>
     procedure Derive;
     /// <summary>The handle (index in the list of the world)</summary>
@@ -75,15 +83,28 @@ type
     property GlobalLightOrigin: TGeoVec3 read FGlobalLightOrigin;
     /// <summary>The area of the light origin, -1 if none (set by the world)</summary>
     property AreaNum: Integer read FAreaNum write FAreaNum;
-    /// <summary>A point light whose volume was derived</summary>
+    /// <summary>The volume was derived (true after <c>Derive</c>, for point and projected lights)</summary>
     property HasVolume: Boolean read FHasVolume;
-    /// <summary>A corner of the box, 0..7</summary>
+    /// <summary>A corner of the box of a point light, 0..7</summary>
     property Corners[AIndex: Integer]: TGeoVec3 read GetCorner;
-    /// <summary>A plane of the box, 0..5, positive side out</summary>
+    /// <summary>A plane of the volume, 0..5, positive side out</summary>
     property FrustumPlanes[AIndex: Integer]: TGeoPlane read GetFrustumPlane;
-    /// <summary>A face of the box, 0..5, on the plane of the same index (owned)</summary>
+    /// <summary>A face of the volume, 0..5, on the plane of the same index (owned); nil for a degenerate face</summary>
     property FrustumWindings[AIndex: Integer]: TGeoWinding read GetFrustumWinding;
-    /// <summary>The frustums the shadows are projected in (R_MakeShadowFrustums), none for a projected light</summary>
+    /// <summary>The projection of the light in the world, 0..3 (lightProject)</summary>
+    property LightProject[AIndex: Integer]: TGeoPlane read GetLightProject;
+    /// <summary>
+    ///   The vertices of the volume (frustumTris): the eight corners of a point light, the vertices of every face of
+    ///   R_PolytopeSurface for a projected light
+    /// </summary>
+    property FrustumVerts: TArray<TGeoVec3> read FFrustumVerts;
+    /// <summary>The triangles of the volume of a projected light (frustumTris), none for a point light</summary>
+    property FrustumIndexes: TArray<Integer> read FFrustumIndexes;
+    /// <summary>
+    ///   The portals (numbers of the double portals) a fog light closes (foggedPortals; owned, kept by the world)
+    /// </summary>
+    property FoggedPortals: TList<Integer> read FFoggedPortals;
+    /// <summary>The frustums the shadows are projected in (R_MakeShadowFrustums), one for a projected light</summary>
     property ShadowFrustums: TArray<TD3ShadowFrustum> read FShadowFrustums;
     /// <summary>The areas of the references (owned; the world keeps it in step with the areas)</summary>
     property Areas: TList<Integer> read FAreas;
@@ -104,13 +125,14 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.ShadowFrustumBuilder;
+  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.ShadowFrustumBuilder, DelphiDoom.D3Render.LightPolytope;
 
 const
-  // the corners of each face (bit 0 is x, bit 1 y, bit 2 z), the face of plane 2k is the minus side of axis k
+  // the corners of each face (bit 0 is x, bit 1 y, bit 2 z) in the order of the planes of R_SetLightFrustum for a
+  // point light: -x, -y, +x, +y, -z, +z
   FACE_CORNERS: array[0..5, 0..3] of Integer = (
-    (0, 4, 6, 2), (1, 3, 7, 5),
-    (0, 1, 5, 4), (2, 6, 7, 3),
+    (0, 4, 6, 2), (0, 1, 5, 4),
+    (1, 3, 7, 5), (2, 6, 7, 3),
     (0, 2, 3, 1), (4, 5, 7, 6));
 
 { TD3RenderLightLocal }
@@ -121,11 +143,13 @@ begin
   FIndex := AIndex;
   FAreaNum := -1;
   FAreas := TList<Integer>.Create;
+  FFoggedPortals := TList<Integer>.Create;
 end;
 
 destructor TD3RenderLightLocal.Destroy;
 begin
   FreeWindings;
+  FFoggedPortals.Free;
   FAreas.Free;
   inherited Destroy;
 end;
@@ -156,6 +180,11 @@ begin
   Result := FWindings[AIndex];
 end;
 
+function TD3RenderLightLocal.GetLightProject(AIndex: Integer): TGeoPlane;
+begin
+  Result := FLightProject[AIndex];
+end;
+
 function TD3RenderLightLocal.LightShaderName: AnsiString;
 begin
   if Assigned(FLightShader) then
@@ -170,24 +199,31 @@ begin
 end;
 
 function TD3RenderLightLocal.FrustumBounds: TGeoBounds;
-var
-  LIndex: Integer;
 begin
-  Result.Clear;
   if not FHasVolume then
-    Exit;
-  for LIndex := 0 to 7 do
-    Result.AddPoint(FCorners[LIndex]);
+    Result.Clear
+  else
+    Result := FFrustumTrisBounds;
 end;
 
 procedure TD3RenderLightLocal.Derive;
 var
-  LDirection, LNormal: TGeoVec3;
-  LIndex, LAxis, LPoint: Integer;
-  LLocal: TGeoVec3;
-  LCenterDistance: Single;
+  LDirection: TGeoVec3;
+  LIndex: Integer;
+  LProject: TD3LightProject;
+  LFrustum: TD3LightFrustumPlanes;
 begin
+  // set the projection, in the space of the light
+  if not FParms.PointLight then
+    LProject := TD3LightProjection.SetLightProject(TGeoVec3.Make(0, 0, 0), FParms.Target, FParms.Right, FParms.Up,
+      FParms.Start, FParms.EndPoint)
+  else
+    LProject := TD3LightProjection.PointLightProject(FParms.LightRadius);
+
+  // rotate the light planes and projections by the axis
   FModelMatrix := TD3Transform.AxisToModelMatrix(FParms.Axis, FParms.Origin);
+  for LIndex := 0 to 3 do
+    FLightProject[LIndex] := TD3Transform.LocalPlaneToGlobal(FModelMatrix, LProject[LIndex]);
 
   // adjust global light origin for off center projections and parallel projections; parallel is faked by making
   // it a very far off center
@@ -204,13 +240,40 @@ begin
   else
     FGlobalLightOrigin := FParms.Origin + FParms.LightCenter * FParms.Axis;
 
-  FShadowFrustums := TD3ShadowFrustumBuilder.Make(FParms, FGlobalLightOrigin);
+  // set the frustum planes, in the world (R_SetLightFrustum, R_LocalPlaneToGlobal)
+  LFrustum := TD3LightProjection.SetLightFrustum(LProject);
+  for LIndex := 0 to 5 do
+    FFrustum[LIndex] := TD3Transform.LocalPlaneToGlobal(FModelMatrix, LFrustum[LIndex]);
 
   FreeWindings;
-  FHasVolume := FParms.PointLight;
-  if not FHasVolume then
-    Exit;
+  if FParms.PointLight then
+    DerivePointVolume
+  else
+    DeriveProjectedVolume;
+  FHasVolume := True;
 
+  // a projected light will have one shadow frustum, a point light six unless the light center is outside the box
+  if FParms.PointLight then
+    FShadowFrustums := TD3ShadowFrustumBuilder.Make(FParms, FGlobalLightOrigin)
+  else
+    FShadowFrustums := TD3ShadowFrustumBuilder.MakeProjected(FFrustum);
+end;
+
+procedure TD3RenderLightLocal.DeriveProjectedVolume;
+var
+  LSurface: TD3PolytopeSurface;
+begin
+  LSurface := TD3LightPolytope.Make(FFrustum, FWindings);
+  FFrustumVerts := LSurface.Verts;
+  FFrustumIndexes := LSurface.Indexes;
+  FFrustumTrisBounds := LSurface.Bounds;
+end;
+
+procedure TD3RenderLightLocal.DerivePointVolume;
+var
+  LLocal: TGeoVec3;
+  LIndex, LPoint: Integer;
+begin
   for LIndex := 0 to 7 do
   begin
     if LIndex and 1 = 0 then
@@ -228,25 +291,22 @@ begin
     FCorners[LIndex] := TD3Transform.LocalPointToGlobal(FModelMatrix, LLocal);
   end;
 
-  for LAxis := 0 to 2 do
-  begin
-    LCenterDistance := FParms.Origin.Dot(FParms.Axis.Rows[LAxis]);
-    // the minus side of the axis
-    LNormal := -FParms.Axis.Rows[LAxis];
-    FFrustum[LAxis * 2].SetNormal(LNormal);
-    FFrustum[LAxis * 2].D := LCenterDistance - FParms.LightRadius[LAxis];
-    // the plus side
-    LNormal := FParms.Axis.Rows[LAxis];
-    FFrustum[LAxis * 2 + 1].SetNormal(LNormal);
-    FFrustum[LAxis * 2 + 1].D := -LCenterDistance - FParms.LightRadius[LAxis];
-  end;
-
+  // the faces of the box on the planes of R_SetLightFrustum
   for LIndex := 0 to 5 do
   begin
     FWindings[LIndex] := TGeoWinding.Create;
     for LPoint := 0 to 3 do
       FWindings[LIndex].AddPoint(FCorners[FACE_CORNERS[LIndex, LPoint]]);
   end;
+
+  SetLength(FFrustumVerts, 8);
+  FFrustumTrisBounds.Clear;
+  for LIndex := 0 to 7 do
+  begin
+    FFrustumVerts[LIndex] := FCorners[LIndex];
+    FFrustumTrisBounds.AddPoint(FCorners[LIndex]);
+  end;
+  FFrustumIndexes := nil;
 end;
 
 end.

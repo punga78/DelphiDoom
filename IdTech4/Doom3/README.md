@@ -1,4 +1,4 @@
-# Doom3 (senza renderer)
+﻿# Doom3 (senza renderer)
 
 Programma console che avvia il motore di Doom 3 portato (issue #255), carica una mappa, fa girare N fotogrammi del
 gioco e stampa un riepilogo (`-headless`): senza finestra, suono, rete ne' input. C'e' anche `-viewmap`, un
@@ -43,17 +43,23 @@ warnings: <avvisi distinti>
 sound emitters: <emettitori delle entita'> (<quelli con un suono acceso> playing)
 sounds playing: <canali accesi>
 sound blocks: <blocchi mescolati> (<con suono>, peak <valore massimo>, most sounds in a block <canali>)
-render probe: <luci puntiformi> point lights (<con prelight>), <proiettate> projected lights, <modelli del .proc>, <md5>, <senza modello di rendering>
-render probe, 8 views from the player: <superfici ambiente>, <luci>, <superfici di luce> (<con triangoli>, <indici illuminati>), <ombre> (<volumi>: <turbo>, <statici>, <prelight>; <di modelli md5>), <interazioni>
+render world (presented by the game): <luci puntiformi> point lights (<con prelight>), <proiettate> projected lights (<in qualche area> in areas), <modelli del .proc>, <md5>, <senza modello di rendering>
+render world calls: entities <aggiunte> added, <aggiornate> updated, <liberate> freed; lights <aggiunte> added, <aggiornate> updated, <liberate> freed
+render, 8 views from the player: <superfici ambiente>, <luci> (<proiettate>, <nebbia>, <fusione>), <superfici di luce> (<con triangoli>, <indici illuminati>; <di luci proiettate>), <ombre> (<volumi>: <turbo>, <statici>, <prelight>; <di modelli md5>, <di luci proiettate>), <interazioni>
 ```
 
-Le due righe `render probe` vengono dalla **sonda** `TD3RenderProbe` (fase 8, quarta fetta): il gioco non presenta
-ancora entita' e luci al mondo di rendering, quindi alla fine della corsa la sonda vi mette le luci non nascoste e i
-modelli delle entita' (modelli del `.proc` e MD5 posati dall'animator) e fa girare il frontend su 8 viste dall'occhio
-del giocatore, con la geometria vera (pulizia delle superfici, triangoli degli MD5). Su `mars_city1` a 600 fotogrammi:
-459 luci puntiformi (258 con prelight), 6 proiettate, 420 modelli del `.proc`, 64 MD5, 562 senza modello di
-rendering; 337 superfici ambiente, 52 luci, 459 superfici di luce (tutte con triangoli, 80193 indici), 46 ombre (24
-turbo, 22 prelight, 17 di MD5), 453 interazioni; uguale a Win32 e Win64.
+Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
+(`IdTech4\D3Game`, collegato da `TD3GameComposition` con le `ID3RenderModels` di `TD3Md5RenderModels`) presenta al
+mondo di rendering le luci non nascoste e i modelli delle entita' (modelli del `.proc` e MD5 posati dall'animator),
+come `idEntity::Present` e `idLight::PresentLightDefChange`; alla fine `TD3RenderSummary` fa girare il frontend su 8
+viste dall'occhio del giocatore, con la geometria vera, e conta. Su `mars_city1` a 600 fotogrammi (Win32 e Win64):
+459 luci puntiformi (258 con prelight), 6 proiettate (6 in qualche area), 420 modelli del `.proc`, 64 MD5, 562 senza
+modello di rendering; 484 entita' aggiunte e 21232 aggiornamenti (gli MD5 animati; 21215 a Win64: i parametri si confrontano bit per
+bit e alcuni trasformati differiscono nell'ultimo bit tra x87 e SSE), 465 luci aggiunte; 337 superfici
+ambiente, 54 luci (2 proiettate), 463 superfici di luce (tutte con triangoli, 81105 indici; 4 di luci proiettate), 48
+ombre (26 turbo, 22 prelight; 19 di MD5, 2 di luci proiettate), 482 interazioni. Togliendo le proiettate (prova a mano,
+non nel codice) i numeri sono quelli della sonda della quarta fetta, che non c'e' piu': 52 luci, 459 superfici di
+luce, 80193 indici, 46 ombre (24 turbo, 22 prelight, 17 di MD5), 453 interazioni.
 
 Il suono (`IdTech4\D3Sound`) gira su un dispositivo **nullo**: nessuna scheda audio, i blocchi di 4096 campioni
 stereo sono mescolati e contati, non ascoltati. Il tempo del mixaggio avanza di 16 ms a ogni tic (non con l'orologio

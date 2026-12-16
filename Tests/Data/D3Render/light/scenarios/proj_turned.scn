@@ -1,0 +1,15 @@
+# a projected light turned about z and tilted, off-center target, falloff along the target; the eye inside the volume (near clipped)
+point 0
+origin -200 330 150
+axis 0.8 0.6 0 -0.6 0.8 0 0 0 1
+target 40 -30 -400
+right 0 220 0
+up 90 0 90
+start 0 0 -20
+end 40 -30 -400
+areas 3
+node 1 0 0 113 -1 1
+node 0 1 0 -287 -2 -3
+view -190 320 100 225
+view -700 330 40 0
+view 200 900 60 250

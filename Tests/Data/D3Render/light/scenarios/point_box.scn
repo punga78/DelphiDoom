@@ -1,0 +1,13 @@
+# a point light, turned, with the center off: the box planes of TD3RenderLightLocal against R_SetLightFrustum
+point 1
+origin 64 -32 96
+axis 0.6 0.8 0 -0.8 0.6 0 0 0 1
+radius 200 120 80
+center 10 20 5
+fogalpha 1
+areas 3
+node 1 0 0 -21 -1 1
+node 0 1 0 47 -2 -3
+view -400 0 90 0
+view 70 -30 100 30
+winding 4 50 -50 50 50 50 50 50 50 120 50 -50 120

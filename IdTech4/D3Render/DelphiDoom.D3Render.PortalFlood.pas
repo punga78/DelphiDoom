@@ -22,7 +22,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Portal, DelphiDoom.D3Render.PortalGraph,
-  DelphiDoom.D3Render.ViewSetup;
+  DelphiDoom.D3Render.ViewSetup, DelphiDoom.D3Render.PortalFog;
 
 type
   /// <summary>
@@ -31,11 +31,13 @@ type
   ///   edges of what is left. For every area reached it calls the procedure of the references (an area can be
   ///   reached more than once, through different stacks) and widens the screen rectangle of the area.
   ///   <para>The rectangles come from the projection of <c>TD3ViewSetup</c>; they do not stop the flow (as in the
-  ///   original). No portal is fogged out: fog lights are not ported (PortalIsFoggedOut is always false).</para>
+  ///   original). A portal that a fog light closes for this view is not crossed (PortalIsFoggedOut, with the fog of
+  ///   the world; without it no portal is fogged out).</para>
   /// </summary>
   TD3PortalFlood = class
   strict private
     FGraph: TD3PortalGraph;
+    FFog: TD3PortalFog;
     FSetup: TD3ViewSetup;
     FAddAreaRefs: TD3AreaRefsProc;
     FAreaScreenRect: TArray<TD3ScreenRect>;
@@ -44,8 +46,10 @@ type
     procedure AddAreaRefs(const AAreaNum: Integer; const AStack: TD3PortalStack);
     procedure FloodViewThroughArea(const AOrigin: TGeoVec3; const AAreaNum: Integer; const AStack: TD3PortalStack);
   public
-    /// <summary>A flood over the portals of the graph (not owned)</summary>
-    constructor Create(const AGraph: TD3PortalGraph);
+    /// <summary>
+    ///   A flood over the portals of the graph, with the fog of its portals (neither owned; the fog may be nil)
+    /// </summary>
+    constructor Create(const AGraph: TD3PortalGraph; const AFog: TD3PortalFog = nil);
     destructor Destroy; override;
     /// <summary>
     ///   FlowViewThroughPortals: from <c>AOrigin</c>, with the planes of the volume (positive side out; zero planes
@@ -69,10 +73,11 @@ uses
 
 { TD3PortalFlood }
 
-constructor TD3PortalFlood.Create(const AGraph: TD3PortalGraph);
+constructor TD3PortalFlood.Create(const AGraph: TD3PortalGraph; const AFog: TD3PortalFog);
 begin
   inherited Create;
   FGraph := AGraph;
+  FFog := AFog;
   FPath := TList<TD3Portal>.Create;
 end;
 
@@ -146,6 +151,10 @@ begin
           Break;
       if LWinding.NumPoints = 0 then
         Continue; // portal not visible
+
+      // see if it is fogged out
+      if Assigned(FFog) and FFog.PortalIsFoggedOut(LPortal, FSetup.ModelViewMatrix, FSetup.View.Time * 0.001) then
+        Continue;
 
       // find the screen pixel bounding box of the remaining portal so we can scissor things outside it
       LNewStack.Rect := FSetup.ScreenRectFromWinding(LWinding);
