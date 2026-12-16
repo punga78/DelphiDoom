@@ -85,6 +85,17 @@ type
     property AddonInfo: TGameAddonInfo read GetAddonInfo;
   end;
 
+  /// <summary>
+  ///   The CRC-32 values that pack_t.checksum is made of (fs_headerLongs of LoadZipFile): the entries that are not
+  ///   empty, in the order of the ZIP. A pak that offers it (ask with <c>Supports</c>) lets a caller fold them with a
+  ///   key, as the pure checksums of Quake III do
+  /// </summary>
+  IGamePackHeaderCrcs = interface
+    ['{6A1D3E58-92B4-4F07-8C35-D7E40B16A9F2}']
+    /// <summary>The CRC-32 of each entry whose size is not zero, in the order of the ZIP (a copy)</summary>
+    function HeaderCrcs: TArray<Cardinal>;
+  end;
+
   /// <summary>LoadZipFile: makes a pak out of a file; nil when it cannot be opened or is not a ZIP</summary>
   IGamePackLoader = interface
     ['{C8E3A5F1-4D72-4B90-8A16-F07B2E9D3C45}']

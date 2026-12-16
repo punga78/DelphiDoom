@@ -110,7 +110,8 @@ uses
   DelphiDoom.Q3Host.ClientNullSound, DelphiDoom.Q3Host.ClientNullCinematics, DelphiDoom.Q3Host.ClientNullSystem,
   DelphiDoom.Q3Host.ClientKeys, DelphiDoom.Q3Host.GameFiles, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.MapLoader, DelphiDoom.Quake3.ClientGameDriver,
-  DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.ServerNetwork,
+  DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.ServerNetwork, DelphiDoom.Q3Host.PakChecksums,
+  DelphiDoom.Q3Host.PakReferencingFiles,
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
@@ -985,6 +986,9 @@ var
   LCoder: IQ3HuffmanCoder;
   LClientArguments: IQ3CommandArguments;
   LFsSettings: TGameFsSettings;
+  LDiskFiles: IGameFileSystem;
+  LInspector: IGameFileSystemInspector;
+  LPaks: TQ3PakChecksums;
   LSettings: TQ3ServerSettings;
   LLines: TArray<AnsiString>;
   LLine: AnsiString;
@@ -1091,10 +1095,19 @@ begin
     if (LHomePath <> '') and (LFsSettings.SavePath <> LHomePath) then
       LOutput.Print(AnsiString(Format(SHomeInData, [LFsSettings.SavePath]) + #10));
     LFsSettings.PakExtension := '.pk3';
-    LServer.Parts.Files := TGameFileSystemFactory.CreateOnDisk(LFsSettings);
-    LServer.Parts.Files.Startup;
+    LDiskFiles := TGameFileSystemFactory.CreateOnDisk(LFsSettings);
+    LDiskFiles.Startup;
+    // the pure paks: every file the program reads marks the pak it comes from as referenced (fs_fakeChkSum is random)
+    Supports(LDiskFiles, IGameFileSystemInspector, LInspector);
+    LPaks := TQ3PakChecksums.Create(LInspector, LFsSettings.GameBase, '',
+      function: Integer
+      begin
+        Result := 1 + Random(MaxInt - 1);
+      end);
+    LServer.Parts.Paks := LPaks;
+    LServer.Parts.Files := TQ3ReferencingFileSystem.Create(LDiskFiles, LServer.Parts.Paks);
     // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never the data
-    LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings);
+    LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LDiskFiles, LFsSettings);
     LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
     // FS_GetModList for the menu Mods: the folders of fs_homepath and fs_basepath
     if AOptions.GlWindow then
@@ -1126,6 +1139,8 @@ begin
     LSettings.Limits.UnalignedBlockCopy := True;
     LSettings.Sources := LServer.Parts.Sources;
     LSettings.Protocol := ProtocolOf(LServer.Parts.Console.CVars, LOutput).Version;
+    LPaks.DemoExtension := '.dm_' + IntToStr(LSettings.Protocol);
+    LSettings.Paks := LServer.Parts.Paks;
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
@@ -1210,6 +1225,8 @@ begin
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
         LClientArguments, LCoder, LCommandSource, LMaxPackets, LTimeNudge);
       LServer.Parts.Dummy.Protocol := LSettings.Protocol;
+      // CL_SendPureChecksums after every gamestate
+      LServer.Parts.Dummy.Paks := LServer.Parts.Paks;
       // Com_Init: the configuration files, after the client is there (a line that is no command asks for its phase)
       // and before cgame registers its variables
       if AOptions.GlWindow then
