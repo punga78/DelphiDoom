@@ -2029,7 +2029,7 @@ class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
   if TArgvRoutines.M_CheckParmCDROM then
   begin
-    TDelphiRoutines.printf(D_CDROM);
+    TDelphiRoutines.printf(THereticTexts.D_CDROM);
     basedefault := CD_WORKDIR + 'Heretic32.ini';
   end
   else
@@ -2153,7 +2153,7 @@ begin
             [D_EngineVersion div 100, 2, D_EngineVersion mod 100]);
 
   if devparm then
-    TDelphiRoutines.printf(D_DEVSTR);
+    TDelphiRoutines.printf(THereticTexts.D_DEVSTR);
 
   // turbo option
   p := TArgvRoutines.M_CheckParm('-turbo');
@@ -2442,8 +2442,8 @@ begin
   TStartupConsoleRoutines.SUC_Progress(50);
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
-    if startmsg[i] <> '' then
-      TDelphiRoutines.printf('%s'#13#10, [startmsg[i]]);
+    if THereticTexts.startmsg[i] <> '' then
+      TDelphiRoutines.printf('%s'#13#10, [THereticTexts.startmsg[i]]);
 
   TStartupConsoleRoutines.SUC_Progress(51);
 
@@ -2539,13 +2539,13 @@ begin
     end;
 
   // If additonal PWAD files are used, print modified banner
-    TDelphiRoutines.printf(MSG_MODIFIEDGAME);
+    TDelphiRoutines.printf(THereticTexts.MSG_MODIFIEDGAME);
     if showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
       TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
-      TDelphiRoutines.printf(MSG_MODIFIEDGAME);
+      TDelphiRoutines.printf(THereticTexts.MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := oldoutproc;
     end;
   end;
@@ -2554,13 +2554,13 @@ begin
 
   case gamemode of
     shareware:
-      TDelphiRoutines.printf(MSG_SHAREWARE);
+      TDelphiRoutines.printf(THereticTexts.MSG_SHAREWARE);
     registered,
     extendedwad:
-      TDelphiRoutines.printf(MSG_COMMERCIAL);
+      TDelphiRoutines.printf(THereticTexts.MSG_COMMERCIAL);
   else
     begin
-      TDelphiRoutines.printf(MSG_UNDETERMINED);
+      TDelphiRoutines.printf(THereticTexts.MSG_UNDETERMINED);
     end;
   end;
 
@@ -2714,7 +2714,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-loadgame');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    TDelphiRoutines.sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
+    TDelphiRoutines.sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + THereticTexts.SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
     TGameRoutines.G_LoadGame(filename);
   end;
 

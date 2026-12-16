@@ -2022,7 +2022,7 @@ end;
 //==============================================================================
 class function TGameRoutines.G_GetSaveName(const AName: string): string;
 begin
-  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME);
+  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + THereticTexts.SAVEGAMENAME);
 end;
 
 //
@@ -2279,7 +2279,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
 
-  TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(GGSAVED);
+  TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(THereticTexts.GGSAVED);
 
   // draw the pattern into the back screen
 {$IFNDEF OPENGL}
@@ -2300,7 +2300,7 @@ begin
     LName := savename
   else
   begin
-    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
+    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + THereticTexts.SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
   end;
 
   G_DoSaveGameInFile(LName);
@@ -2387,7 +2387,7 @@ begin
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(THereticTexts.STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
     TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end

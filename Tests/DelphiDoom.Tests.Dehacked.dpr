@@ -62,7 +62,10 @@ uses
   DelphiDoom.Tests.Dehacked.TokenTables in 'Source\DelphiDoom.Tests.Dehacked.TokenTables.pas',
   d_englsh in '..\IdTech1\Doom\d_englsh.pas',
   DelphiDoom.Tests.Dehacked.DoomTextsLegacy in 'Source\DelphiDoom.Tests.Dehacked.DoomTextsLegacy.pas',
-  DelphiDoom.Tests.Dehacked.DoomTexts in 'Source\DelphiDoom.Tests.Dehacked.DoomTexts.pas';
+  DelphiDoom.Tests.Dehacked.DoomTexts in 'Source\DelphiDoom.Tests.Dehacked.DoomTexts.pas',
+  h_strings in '..\IdTech1\Heretic\h_strings.pas',
+  DelphiDoom.Tests.Dehacked.HereticTextsLegacy in 'Source\DelphiDoom.Tests.Dehacked.HereticTextsLegacy.pas',
+  DelphiDoom.Tests.Dehacked.HereticTexts in 'Source\DelphiDoom.Tests.Dehacked.HereticTexts.pas';
 
 var
   Runner: ITestRunner;

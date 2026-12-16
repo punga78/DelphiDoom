@@ -185,7 +185,7 @@ begin
 
         if not player.keys[Ord(key_blue)] then
         begin
-          player._message := ShortString(TXT_NEEDBLUEKEY);
+          player._message := ShortString(THereticTexts.TXT_NEEDBLUEKEY);
           TSoundRoutines.S_StartSound(nil, Ord(sfx_plroof));
           exit;
         end;
@@ -198,7 +198,7 @@ begin
 
         if not player.keys[Ord(key_yellow)] then
         begin
-          player._message := ShortString(TXT_NEEDYELLOWKEY);
+          player._message := ShortString(THereticTexts.TXT_NEEDYELLOWKEY);
           TSoundRoutines.S_StartSound(nil, Ord(sfx_plroof));
           exit;
         end;
@@ -211,7 +211,7 @@ begin
 
         if not player.keys[Ord(key_green)] then
         begin
-          player._message := ShortString(TXT_NEEDGREENKEY);
+          player._message := ShortString(THereticTexts.TXT_NEEDGREENKEY);
           TSoundRoutines.S_StartSound(nil, Ord(sfx_plroof));
           exit;
         end;

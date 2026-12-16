@@ -254,10 +254,10 @@ begin
         TStatusBarData.CPlayer.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
       TStatusBarData.CPlayer.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-      TStatusBarData.CPlayer._message := ShortString(TXT_CHEATGODON);
+      TStatusBarData.CPlayer._message := ShortString(THereticTexts.TXT_CHEATGODON);
     end
     else
-      TStatusBarData.CPlayer._message := ShortString(TXT_CHEATGODOFF);
+      TStatusBarData.CPlayer._message := ShortString(THereticTexts.TXT_CHEATGODOFF);
   end
   else
   begin
@@ -279,7 +279,7 @@ begin
   if TStatusBarData.CPlayer.mo.health >= 0 then
   begin
     TInteractionRoutines.P_DamageMobj(TStatusBarData.CPlayer.mo, nil, TStatusBarData.CPlayer.mo, 10000);
-    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATIDDQD, true);
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_CHEATIDDQD, true);
   end;
 end;
 
@@ -295,9 +295,9 @@ begin
 
   TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_LOWGRAVITY;
   if TStatusBarData.CPlayer.cheats and CF_LOWGRAVITY <> 0 then
-    TStatusBarData.CPlayer._message := STSTR_LGON
+    TStatusBarData.CPlayer._message := THereticTexts.STSTR_LGON
   else
-    TStatusBarData.CPlayer._message := ShortString(STSTR_LGOFF);
+    TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_LGOFF);
 end;
 
 //==============================================================================
@@ -328,7 +328,7 @@ begin
   for i := 0 to Ord(NUMAMMO) - 1 do
     TStatusBarData.CPlayer.ammo[i] := TStatusBarData.CPlayer.maxammo[i];
 
-  TStatusBarData.CPlayer._message := ShortString(STSTR_FAADDED);
+  TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_FAADDED);
 end;
 
 //==============================================================================
@@ -363,7 +363,7 @@ begin
      TStatusBarData.CPlayer.keys[i] := true;
    TStatusBarRoutines.playerkeys := 7; // Key refresh flags
 
-   TStatusBarData.CPlayer._message := ShortString(TXT_CHEATWEAPONS);
+   TStatusBarData.CPlayer._message := ShortString(THereticTexts.TXT_CHEATWEAPONS);
 end;
 
 //==============================================================================
@@ -382,7 +382,7 @@ begin
     TStatusBarData.CPlayer.keys[i] := true;
 
   TStatusBarRoutines.playerkeys := 7; // Key refresh flags
-  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATKEYS);
+  TStatusBarData.CPlayer._message := ShortString(THereticTexts.TXT_CHEATKEYS);
 end;
 
 //==============================================================================
@@ -411,9 +411,9 @@ begin
   TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_NOCLIP;
 
   if TStatusBarData.CPlayer.cheats and CF_NOCLIP <> 0 then
-    TStatusBarData.CPlayer._message := STSTR_NCON
+    TStatusBarData.CPlayer._message := THereticTexts.STSTR_NCON
   else
-    TStatusBarData.CPlayer._message := ShortString(STSTR_NCOFF);
+    TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_NCOFF);
 end;
 
 //==============================================================================
@@ -427,7 +427,7 @@ begin
     exit;
 
   THereticMonsterActions.P_Massacre;
-  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATMASSACRE);
+  TStatusBarData.CPlayer._message := ShortString(THereticTexts.TXT_CHEATMASSACRE);
 end;
 
 //==============================================================================
@@ -450,7 +450,7 @@ begin
   TStatusBarData.CPlayer.health := health;
   TStatusBarData.CPlayer.mo.health := health;
 
-  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATHEALTH, false);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_CHEATHEALTH, false);
 end;
 
 //==============================================================================
@@ -462,9 +462,9 @@ class procedure TStatusBarLocalRoutines.SB_CmdCheatSoundFunc;
 begin
   TStatusBarRoutines.DebugSound := not TStatusBarRoutines.DebugSound;
   if TStatusBarRoutines.DebugSound then
-    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATSOUNDON, true)
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_CHEATSOUNDON, true)
   else
-    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATSOUNDOFF, true);
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_CHEATSOUNDOFF, true);
 end;
 
 //==============================================================================
@@ -536,7 +536,7 @@ begin
         SB_GiveArtifacts(arti_superhealth, p_maxartifacts);
         SB_GiveArtifacts(arti_teleport, p_maxartifacts);
       end;
-      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIALL);
+      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIALL);
     end
     else
     begin
@@ -608,37 +608,37 @@ begin
     arti_health:
       begin
         SB_GiveArtifacts(arti_health, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIHEALTH);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIHEALTH);
       end;
 
     arti_fly:
       begin
         SB_GiveArtifacts(arti_fly, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIFLY);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIFLY);
       end;
 
     arti_invulnerability:
       begin
         SB_GiveArtifacts(arti_invulnerability, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIINVULNERABILITY);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIINVULNERABILITY);
       end;
 
     arti_tomeofpower: // Arti_TomeOfPower
       begin
         SB_GiveArtifacts(arti_tomeofpower, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTITOMEOFPOWER);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTITOMEOFPOWER);
       end;
 
     arti_invisibility:
       begin
         SB_GiveArtifacts(arti_invisibility, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIINVISIBILITY, false);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIINVISIBILITY, false);
       end;
 
     arti_egg:
       begin
         SB_GiveArtifacts(arti_egg, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIEGG, false);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIEGG, false);
       end;
 
     arti_superhealth:
@@ -646,22 +646,22 @@ begin
         if gamemode <> shareware then
         begin
           SB_GiveArtifacts(arti_superhealth, howmany);
-          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTISUPERHEALTH, false);
+          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTISUPERHEALTH, false);
         end
         else
-          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATARTIFACTSFAIL, false);
+          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_CHEATARTIFACTSFAIL, false);
       end;
 
     arti_torch:
       begin
         SB_GiveArtifacts(arti_torch, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTITORCH);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTITORCH);
       end;
 
     arti_firebomb:
       begin
         SB_GiveArtifacts(arti_firebomb, howmany);
-        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIFIREBOMB);
+        TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTIFIREBOMB);
       end;
 
     arti_teleport:
@@ -669,10 +669,10 @@ begin
         if gamemode <> shareware then
         begin
           SB_GiveArtifacts(arti_teleport, howmany);
-          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTITELEPORT);
+          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_ARTITELEPORT);
         end
         else
-          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATARTIFACTSFAIL, false);
+          TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THereticTexts.TXT_CHEATARTIFACTSFAIL, false);
       end;
   end;
 end;
@@ -1783,7 +1783,7 @@ begin
       // 'mus' cheat for changing music
       else if check_cheat(@cheat_mus, Chr(ev.data1)) then
       begin
-        TStatusBarData.CPlayer._message := ShortString(STSTR_MUS);
+        TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_MUS);
         TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
 
         musnum := Ord(mus_e1m1) + (Ord(buf[1]) - Ord('1')) * 9 + Ord(buf[2]) - Ord('1');
@@ -1793,7 +1793,7 @@ begin
              ((musnum < 10) and (gamemode = shareware))) then
           TSoundRoutines.S_ChangeMusic(musnum, true)
         else
-          TStatusBarData.CPlayer._message := ShortString(STSTR_NOMUS);
+          TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_NOMUS);
       end
       // Simplified, accepting "kitty", "noclip" and "idspispopd".
       // no clipping mode cheat
@@ -1823,7 +1823,7 @@ begin
     begin
       TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
 
-      TStatusBarData.CPlayer._message := ShortString(STSTR_WLEV);
+      TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_WLEV);
 
       epsd := Ord(buf[1]) - Ord('0');
       map := Ord(buf[2]) - Ord('0');
@@ -1843,7 +1843,7 @@ begin
       if entry <> nil then
         if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
         begin
-          TStatusBarData.CPlayer._message := ShortString(STSTR_CLEV);
+          TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_CLEV);
           TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
           result := result or ateit;
           exit;
@@ -1862,7 +1862,7 @@ begin
       // So be it.
       if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
       begin
-        TStatusBarData.CPlayer._message := ShortString(STSTR_CLEV);
+        TStatusBarData.CPlayer._message := ShortString(THereticTexts.STSTR_CLEV);
         TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
       end;
     end;

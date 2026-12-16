@@ -694,7 +694,7 @@ begin
         if not TInteractionRoutines.P_GiveBody(player, 10) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_ITEMHEALTH);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMHEALTH);
       end;
 
     Ord(SPR_SHLD): // Item_Shield1
@@ -702,7 +702,7 @@ begin
         if not P_GiveArmor(player, 1) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_ITEMSHIELD1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMSHIELD1);
       end;
 
     Ord(SPR_SHD2): // Item_Shield2
@@ -710,7 +710,7 @@ begin
         if not P_GiveArmor(player, 2) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_ITEMSHIELD2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMSHIELD2);
       end;
 
     Ord(SPR_BAGH): // Item_BagOfHolding
@@ -726,7 +726,7 @@ begin
         TInterLocalRoutines.P_GiveAmmo(player, am_crossbow, AMMO_CBOW_WIMPY);
         TInterLocalRoutines.P_GiveAmmo(player, am_skullrod, AMMO_SKRD_WIMPY);
         TInterLocalRoutines.P_GiveAmmo(player, am_phoenixrod, AMMO_PHRD_WIMPY);
-        TInterRoutines.P_SetMessage(player, TXT_ITEMBAGOFHOLDING);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMBAGOFHOLDING);
       end;
 
     Ord(SPR_SPMP): // Item_SuperMap
@@ -734,14 +734,14 @@ begin
         if not TInterRoutines.P_GivePower(player, Ord(pw_allmap)) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_ITEMSUPERMAP);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ITEMSUPERMAP);
       end;
 
     // Keys
     Ord(SPR_BKYY): // Key_Blue
       begin
         if not player.keys[Ord(key_blue)] then
-          TInterRoutines.P_SetMessage(player, TXT_GOTBLUEKEY);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_GOTBLUEKEY);
         TInterLocalRoutines.P_GiveKey(player, key_blue);
         if TGameSession.NetGame then
         begin
@@ -758,7 +758,7 @@ begin
     Ord(SPR_CKYY): // Key_Yellow
       begin
         if not player.keys[Ord(key_yellow)] then
-          TInterRoutines.P_SetMessage(player, TXT_GOTYELLOWKEY);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_GOTYELLOWKEY);
         TInterLocalRoutines.P_GiveKey(player, key_yellow);
         if TGameSession.NetGame then
         begin
@@ -775,7 +775,7 @@ begin
     Ord(SPR_AKYY): // Key_Green
       begin
       if not player.keys[Ord(key_green)] then
-        TInterRoutines.P_SetMessage(player, TXT_GOTGREENKEY);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_GOTGREENKEY);
         TInterLocalRoutines.P_GiveKey(player, key_green);
         if TGameSession.NetGame then
         begin
@@ -794,7 +794,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_health, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTIHEALTH);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIHEALTH);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -809,7 +809,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_fly, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTIFLY);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIFLY);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -824,7 +824,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_invulnerability, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTIINVULNERABILITY);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIINVULNERABILITY);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -839,7 +839,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_tomeofpower, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTITOMEOFPOWER);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTITOMEOFPOWER);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -854,7 +854,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_invisibility, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTIINVISIBILITY, false);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIINVISIBILITY, false);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -869,7 +869,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_egg, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTIEGG, false);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIEGG, false);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -884,7 +884,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_superhealth, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTISUPERHEALTH, false);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTISUPERHEALTH, false);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -899,7 +899,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_torch, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTITORCH);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTITORCH);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -914,7 +914,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_firebomb, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTIFIREBOMB);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTIFIREBOMB);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -929,7 +929,7 @@ begin
       begin
         if TInterRoutines.P_GiveArtifact(player, arti_teleport, special) then
         begin
-          TInterRoutines.P_SetMessage(player, TXT_ARTITELEPORT);
+          TInterRoutines.P_SetMessage(player, THereticTexts.TXT_ARTITELEPORT);
           if special.special <> 0 then
           begin
             TUdmfSpecRoutines.P_ExecuteActorSpecial(special.special, @special.args, toucher);
@@ -946,7 +946,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_goldwand, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOGOLDWAND1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOGOLDWAND1);
       end;
 
     Ord(SPR_AMG2): // Ammo_GoldWandHefty
@@ -954,7 +954,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_goldwand, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOGOLDWAND2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOGOLDWAND2);
       end;
 
     Ord(SPR_AMM1): // Ammo_MaceWimpy
@@ -962,7 +962,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_mace, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOMACE1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOMACE1);
       end;
 
     Ord(SPR_AMM2): // Ammo_MaceHefty
@@ -970,7 +970,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_mace, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOMACE2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOMACE2);
       end;
 
     Ord(SPR_AMC1): // Ammo_CrossbowWimpy
@@ -978,7 +978,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_crossbow, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOCROSSBOW1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOCROSSBOW1);
       end;
 
     Ord(SPR_AMC2): // Ammo_CrossbowHefty
@@ -986,7 +986,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_crossbow, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOCROSSBOW2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOCROSSBOW2);
       end;
 
     Ord(SPR_AMB1): // Ammo_BlasterWimpy
@@ -994,7 +994,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_blaster, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOBLASTER1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOBLASTER1);
       end;
 
     Ord(SPR_AMB2): // Ammo_BlasterHefty
@@ -1002,7 +1002,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_blaster, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOBLASTER2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOBLASTER2);
       end;
 
     Ord(SPR_AMS1): // Ammo_SkullRodWimpy
@@ -1010,7 +1010,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_skullrod, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOSKULLROD1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOSKULLROD1);
       end;
 
     Ord(SPR_AMS2): // Ammo_SkullRodHefty
@@ -1018,7 +1018,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_skullrod, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOSKULLROD2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOSKULLROD2);
       end;
 
     Ord(SPR_AMP1): // Ammo_PhoenixRodWimpy
@@ -1026,7 +1026,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_phoenixrod, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOPHOENIXROD1);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOPHOENIXROD1);
       end;
 
     Ord(SPR_AMP2): // Ammo_PhoenixRodHefty
@@ -1034,7 +1034,7 @@ begin
         if not TInterLocalRoutines.P_GiveAmmo(player, am_phoenixrod, special.health) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_AMMOPHOENIXROD2);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_AMMOPHOENIXROD2);
       end;
 
     // Weapons
@@ -1043,7 +1043,7 @@ begin
         if not TInterLocalRoutines.P_GiveWeapon(player, wp_mace) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_WPNMACE);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNMACE);
         sound := Ord(sfx_wpnup);
       end;
 
@@ -1052,7 +1052,7 @@ begin
         if not TInterLocalRoutines.P_GiveWeapon(player, wp_crossbow) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_WPNCROSSBOW);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNCROSSBOW);
         sound := Ord(sfx_wpnup);
       end;
 
@@ -1061,7 +1061,7 @@ begin
         if not TInterLocalRoutines.P_GiveWeapon(player, wp_blaster) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_WPNBLASTER);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNBLASTER);
         sound := Ord(sfx_wpnup);
       end;
 
@@ -1070,7 +1070,7 @@ begin
         if not TInterLocalRoutines.P_GiveWeapon(player, wp_skullrod) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_WPNSKULLROD);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNSKULLROD);
         sound := Ord(sfx_wpnup);
       end;
 
@@ -1079,7 +1079,7 @@ begin
         if not TInterLocalRoutines.P_GiveWeapon(player, wp_phoenixrod) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_WPNPHOENIXROD);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNPHOENIXROD);
         sound := Ord(sfx_wpnup);
       end;
 
@@ -1088,7 +1088,7 @@ begin
         if not TInterLocalRoutines.P_GiveWeapon(player, wp_gauntlets) then
           exit;
 
-        TInterRoutines.P_SetMessage(player, TXT_WPNGAUNTLETS);
+        TInterRoutines.P_SetMessage(player, THereticTexts.TXT_WPNGAUNTLETS);
         sound := Ord(sfx_wpnup);
       end;
     else

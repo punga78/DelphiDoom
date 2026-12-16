@@ -159,27 +159,27 @@ begin
     1:
       begin
         finaleflat := bgflatE1;
-        finaletext := E1TEXT;
+        finaletext := THereticTexts.E1TEXT;
       end;
     2:
       begin
         finaleflat := bgflatE2;
-        finaletext := E2TEXT;
+        finaletext := THereticTexts.E2TEXT;
       end;
     3:
       begin
         finaleflat := bgflatE3;
-        finaletext := E3TEXT;
+        finaletext := THereticTexts.E3TEXT;
       end;
     4:
       begin
         finaleflat := bgflatE4;
-        finaletext := E4TEXT;
+        finaletext := THereticTexts.E4TEXT;
       end;
     5:
       begin
         finaleflat := bgflatE5;
-        finaletext := E5TEXT;
+        finaletext := THereticTexts.E5TEXT;
       end;
   else
     // Ouch.
