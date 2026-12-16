@@ -37,6 +37,8 @@ uses
   DelphiDoom.Tests.XcomBattle.BattleUnit in 'Source\DelphiDoom.Tests.XcomBattle.BattleUnit.pas',
   DelphiDoom.Tests.XcomBattle.BattlescapeGame in 'Source\DelphiDoom.Tests.XcomBattle.BattlescapeGame.pas',
   DelphiDoom.Tests.XcomBattle.ProjectileFlyState in 'Source\DelphiDoom.Tests.XcomBattle.ProjectileFlyState.pas',
+  DelphiDoom.Tests.XcomBattle.PathfindingPreview in 'Source\DelphiDoom.Tests.XcomBattle.PathfindingPreview.pas',
+  DelphiDoom.Tests.XcomBattle.UnitWalkState in 'Source\DelphiDoom.Tests.XcomBattle.UnitWalkState.pas',
   DelphiDoom.Tests.XcomBattle.ItemScavenger in 'Source\DelphiDoom.Tests.XcomBattle.ItemScavenger.pas',
   DelphiDoom.Tests.XcomBattle.UnitFallState in 'Source\DelphiDoom.Tests.XcomBattle.UnitFallState.pas',
   DelphiDoom.Tests.XcomBattlescape.Particle in 'Source\DelphiDoom.Tests.XcomBattlescape.Particle.pas',
