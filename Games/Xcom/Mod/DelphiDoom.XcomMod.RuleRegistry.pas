@@ -27,6 +27,7 @@ type
     FFactory: TFunc<string, T>;
   public
     /// <param name="AFactory">Makes a blank rule of a type (new T(type))</param>
+    /// <summary>Creates a new rule region instance.</summary>
     constructor Create(const AFactory: TFunc<string, T>);
     destructor Destroy; override;
     /// <summary>
@@ -43,6 +44,7 @@ type
     procedure Add(const AName: string; const ARule: T; AIndexed: Boolean = True);
     /// <summary>Removes the rule with the name from the table and from the index, and frees it</summary>
     procedure Delete(const AName: string);
+    /// <summary>Returns the number of rules in the registry.</summary>
     function Count: Integer;
     /// <summary>The name of the AIndex-th rule in the order of the names</summary>
     function Name(AIndex: Integer): string;

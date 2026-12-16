@@ -41,6 +41,7 @@ type
     FNames: TObjectList<TXcomSoldierNamePool>;
     procedure AddSoldierNamePool(const AFiles: IXcomModFiles; const AFileName: string);
   public
+    /// <summary>Creates a new rule soldier instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>
@@ -48,22 +49,39 @@ type
     ///   .nam files) and "delete" (forgets the pools so far); AFiles gives the files (nil if there are none)
     /// </summary>
     procedure Load(const ANode: IYamlNode; const AOffsets: TXcomModOffsets; const AFiles: IXcomModFiles);
+    /// <summary>Gets the soldier type.</summary>
     property SoldierType: string read FType;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the min stats.</summary>
     property MinStats: TXcomUnitStats read FMinStats;
+    /// <summary>Gets the max stats.</summary>
     property MaxStats: TXcomUnitStats read FMaxStats;
+    /// <summary>Gets the stat caps.</summary>
     property StatCaps: TXcomUnitStats read FStatCaps;
+    /// <summary>Gets the armor name.</summary>
     property ArmorName: string read FArmor;
+    /// <summary>Gets the buy cost.</summary>
     property BuyCost: Integer read FCostBuy;
+    /// <summary>Gets the salary cost.</summary>
     property SalaryCost: Integer read FCostSalary;
+    /// <summary>Gets the stand height.</summary>
     property StandHeight: Integer read FStandHeight;
+    /// <summary>Gets the kneel height.</summary>
     property KneelHeight: Integer read FKneelHeight;
+    /// <summary>Gets the float height.</summary>
     property FloatHeight: Integer read FFloatHeight;
+    /// <summary>Gets the female frequency.</summary>
     property FemaleFrequency: Integer read FFemaleFrequency;
+    /// <summary>Gets the value.</summary>
     property Value: Integer read FValue;
+    /// <summary>Gets the transfer time.</summary>
     property TransferTime: Integer read FTransferTime;
+    /// <summary>Gets the death sound male.</summary>
     property DeathSoundMale: TArray<Integer> read FDeathSoundMale;
+    /// <summary>Gets the death sound female.</summary>
     property DeathSoundFemale: TArray<Integer> read FDeathSoundFemale;
+    /// <summary>Gets the names.</summary>
     property Names: TObjectList<TXcomSoldierNamePool> read FNames;
   end;
 

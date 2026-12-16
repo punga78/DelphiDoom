@@ -27,16 +27,24 @@ type
   public
     /// <summary>Makes the item from a YAML node (the missing fields are 0, 0, NONE and -1)</summary>
     constructor Create(const ANode: IYamlNode); overload;
+    /// <summary>Creates a new equipment layout item instance.</summary>
     constructor Create(const AItemType, ASlot: string; ASlotX, ASlotY: Integer; const AAmmoItem: string;
       AFuseTimer: Integer); overload;
+    /// <summary>Loads the equipment layout item values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
     /// <summary>Saves the item; the slot position, the ammo and the fuse are only saved when they say something</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the item type.</summary>
     property ItemType: string read FItemType;
+    /// <summary>Gets the slot.</summary>
     property Slot: string read FSlot;
+    /// <summary>Gets the slot x.</summary>
     property SlotX: Integer read FSlotX;
+    /// <summary>Gets the slot y.</summary>
     property SlotY: Integer read FSlotY;
+    /// <summary>Gets the ammo item.</summary>
     property AmmoItem: string read FAmmoItem;
+    /// <summary>Gets the fuse timer.</summary>
     property FuseTimer: Integer read FFuseTimer;
   end;
 

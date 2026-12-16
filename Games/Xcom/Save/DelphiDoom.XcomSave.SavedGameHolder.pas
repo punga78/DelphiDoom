@@ -29,9 +29,12 @@ type
     /// <param name="ASave">Owned</param>
     /// <param name="ARules">Owned: the adapters that the objects of the saved game use</param>
     /// <param name="ARandom">The generator of the game (shared with the simulation); nil: none</param>
+    /// <summary>Creates a new saved game holder instance.</summary>
     constructor Create(ASave: TXcomSavedGame; ARules: TXcomRulesetRules; const ARandom: IXcomRandom = nil);
     destructor Destroy; override;
+    /// <summary>Returns the current saved game.</summary>
     function SavedGame: TXcomSavedGame;
+    /// <summary>Returns the random number generator of the saved game.</summary>
     function Random: IXcomRandom;
   end;
 

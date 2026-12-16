@@ -27,15 +27,23 @@ type
     FTotalWeight: Integer;
     FFemaleFrequency: Integer;
   public
+    /// <summary>Creates a new soldier name pool instance.</summary>
     constructor Create;
     /// <summary>Loads the pool from the document of a name file; empty female lists take the male ones</summary>
     procedure Load(const ADocument: IYamlNode);
+    /// <summary>Gets the male first.</summary>
     property MaleFirst: TArray<string> read FMaleFirst;
+    /// <summary>Gets the female first.</summary>
     property FemaleFirst: TArray<string> read FFemaleFirst;
+    /// <summary>Gets the male last.</summary>
     property MaleLast: TArray<string> read FMaleLast;
+    /// <summary>Gets the female last.</summary>
     property FemaleLast: TArray<string> read FFemaleLast;
+    /// <summary>Gets the look weights.</summary>
     property LookWeights: TArray<Integer> read FLookWeights;
+    /// <summary>Gets the total weight.</summary>
     property TotalWeight: Integer read FTotalWeight;
+    /// <summary>Gets the female frequency.</summary>
     property FemaleFrequency: Integer read FFemaleFrequency;
     /// <summary>
     ///   genName: a name by gender (the pool frequency if it has one, otherwise the one of the soldier type);

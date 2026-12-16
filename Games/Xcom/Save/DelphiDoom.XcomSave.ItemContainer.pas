@@ -23,6 +23,7 @@ type
   strict private
     FQuantities: TXcomStringMap<Integer>;
   public
+    /// <summary>Creates a new item container instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -30,6 +31,7 @@ type
     ///   an integer raises EYamlBadConversion and keeps them too
     /// </summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the item container state to a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>addItem: an empty type does nothing</summary>
     procedure AddItem(const AType: string; AQuantity: Integer = 1);

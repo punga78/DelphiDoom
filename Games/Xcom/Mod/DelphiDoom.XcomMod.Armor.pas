@@ -65,44 +65,76 @@ type
     FUnits: TArray<string>;
     function GetDamageModifier(AType: Integer): Single;
   public
+    /// <summary>Creates a new armor instance.</summary>
     constructor Create(const AType: string);
     /// <summary>
     ///   Loads the armor from a YAML node. corpseBattle with no items is EXcomModException (the C++ reads
     ///   the first one anyway)
     /// </summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the armor type.</summary>
     property ArmorType: string read FType;
+    /// <summary>Gets the sprite sheet.</summary>
     property SpriteSheet: string read FSpriteSheet;
+    /// <summary>Gets the sprite inventory.</summary>
     property SpriteInventory: string read FSpriteInv;
+    /// <summary>Gets the corpse geoscape.</summary>
     property CorpseGeoscape: string read FCorpseGeo;
+    /// <summary>Gets the corpse battlescape.</summary>
     property CorpseBattlescape: TArray<string> read FCorpseBattle;
+    /// <summary>Gets the store item.</summary>
     property StoreItem: string read FStoreItem;
+    /// <summary>Gets the special weapon.</summary>
     property SpecialWeapon: string read FSpecWeapon;
+    /// <summary>Gets the front armor.</summary>
     property FrontArmor: Integer read FFrontArmor;
+    /// <summary>Gets the side armor.</summary>
     property SideArmor: Integer read FSideArmor;
+    /// <summary>Gets the rear armor.</summary>
     property RearArmor: Integer read FRearArmor;
+    /// <summary>Gets the under armor.</summary>
     property UnderArmor: Integer read FUnderArmor;
+    /// <summary>Gets the drawing routine.</summary>
     property DrawingRoutine: Integer read FDrawingRoutine;
+    /// <summary>Gets the draw bubbles flag.</summary>
     property DrawBubbles: Boolean read FDrawBubbles;
+    /// <summary>Gets the movement type.</summary>
     property MovementType: Integer read FMovementType;
+    /// <summary>Gets the size.</summary>
     property Size: Integer read FSize;
+    /// <summary>Gets the weight.</summary>
     property Weight: Integer read FWeight;
     /// <summary>getDamageModifier: AType is 0 to DAMAGE_TYPES - 1</summary>
     property DamageModifier[AType: Integer]: Single read GetDamageModifier;
+    /// <summary>Gets the loftemps set.</summary>
     property LoftempsSet: TArray<Integer> read FLoftempsSet;
+    /// <summary>Gets the stats.</summary>
     property Stats: TXcomUnitStats read FStats;
+    /// <summary>Gets the death frames.</summary>
     property DeathFrames: Integer read FDeathFrames;
+    /// <summary>Gets the constant animation flag.</summary>
     property ConstantAnimation: Boolean read FConstantAnimation;
+    /// <summary>Gets the has inventory flag.</summary>
     property HasInventory: Boolean read FHasInventory;
+    /// <summary>Gets the forced torso.</summary>
     property ForcedTorso: Integer read FForcedTorso;
+    /// <summary>Gets the face color group.</summary>
     property FaceColorGroup: Integer read FFaceColorGroup;
+    /// <summary>Gets the hair color group.</summary>
     property HairColorGroup: Integer read FHairColorGroup;
+    /// <summary>Gets the utile color group.</summary>
     property UtileColorGroup: Integer read FUtileColorGroup;
+    /// <summary>Gets the rank color group.</summary>
     property RankColorGroup: Integer read FRankColorGroup;
+    /// <summary>Gets the face color.</summary>
     property FaceColor: TArray<Integer> read FFaceColor;
+    /// <summary>Gets the hair color.</summary>
     property HairColor: TArray<Integer> read FHairColor;
+    /// <summary>Gets the utile color.</summary>
     property UtileColor: TArray<Integer> read FUtileColor;
+    /// <summary>Gets the rank color.</summary>
     property RankColor: TArray<Integer> read FRankColor;
+    /// <summary>Gets the units.</summary>
     property Units: TArray<string> read FUnits;
   end;
 

@@ -37,14 +37,20 @@ type
     FMusic: string;
     FElements: TXcomStringMap<TXcomInterfaceElement>;
   public
+    /// <summary>Creates a new rule interface instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>Loads from a node; an element with an id that exists replaces it</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the interface type.</summary>
     property InterfaceType: string read FType;
+    /// <summary>Gets the palette.</summary>
     property Palette: string read FPalette;
+    /// <summary>Gets the parent.</summary>
     property Parent: string read FParent;
+    /// <summary>Gets the music.</summary>
     property Music: string read FMusic;
+    /// <summary>Gets the elements.</summary>
     property Elements: TXcomStringMap<TXcomInterfaceElement> read FElements;
   end;
 

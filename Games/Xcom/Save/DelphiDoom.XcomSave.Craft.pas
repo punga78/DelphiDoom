@@ -59,6 +59,7 @@ type
     /// <param name="ARules">The rules of the craft (owned by the ruleset)</param>
     /// <param name="ABase">The target of the base; nil while the craft is loaded</param>
     /// <param name="AId">The id; 0 keeps the one that load will read</param>
+    /// <summary>Creates a new craft instance.</summary>
     constructor Create(const ARules: TXcomRuleCraft; const ABase: TXcomTarget; AId: Integer);
     destructor Destroy; override;
     /// <summary>
@@ -73,23 +74,37 @@ type
     class function LoadId(const ANode: IYamlNode): TXcomCraftId; static;
     function TargetType: string; override;
     function Marker: Integer; override;
+    /// <summary>Gets the rules.</summary>
     property Rules: TXcomRuleCraft read FRules;
     /// <summary>changeRules: the empty weapon slots of the new rules</summary>
     procedure ChangeRules(const ARules: TXcomRuleCraft);
+    /// <summary>Gets the base.</summary>
     property Base: TXcomTarget read FBase;
     /// <summary>setBase: the craft goes to the position of the base if AMove</summary>
     procedure SetBase(const ABase: TXcomTarget; AMove: Boolean = True);
+    /// <summary>Gets or sets the status.</summary>
     property Status: string read FStatus write FStatus;
+    /// <summary>Gets the fuel.</summary>
     property Fuel: Integer read FFuel;
+    /// <summary>Gets the damage.</summary>
     property Damage: Integer read FDamage;
+    /// <summary>Gets the weapons.</summary>
     property Weapons: TObjectList<TXcomCraftWeapon> read FWeapons;
+    /// <summary>Gets the items.</summary>
     property Items: TXcomItemContainer read FItems;
+    /// <summary>Gets the vehicles.</summary>
     property Vehicles: TObjectList<TXcomVehicle> read FVehicles;
+    /// <summary>Gets or sets the low fuel flag.</summary>
     property LowFuel: Boolean read FLowFuel write FLowFuel;
+    /// <summary>Gets or sets the mission complete flag.</summary>
     property MissionComplete: Boolean read FMission write FMission;
+    /// <summary>Gets the in battlescape flag.</summary>
     property InBattlescape: Boolean read FInBattlescape;
+    /// <summary>Gets or sets the in dogfight flag.</summary>
     property InDogfight: Boolean read FInDogfight write FInDogfight;
+    /// <summary>Gets or sets the interception order.</summary>
     property InterceptionOrder: Integer read FInterceptionOrder write FInterceptionOrder;
+    /// <summary>Gets or sets the takeoff.</summary>
     property Takeoff: Integer read FTakeoff write FTakeoff;
     /// <summary>setInBattlescape: a craft in a battle stops</summary>
     procedure SetInBattlescape(AInBattle: Boolean);
@@ -97,25 +112,35 @@ type
     procedure SetDestination(const ADestination: TXcomTarget); reintroduce;
     /// <summary>getUniqueId</summary>
     function UniqueId: TXcomCraftId;
+    /// <summary>Returns the number of weapons that are mounted on the craft.</summary>
     function NumWeapons: Integer;
+    /// <summary>Returns the total quantity of equipment items carried by the craft.</summary>
     function NumEquipment: Integer;
+    /// <summary>Returns the number of vehicles carried by the craft.</summary>
     function NumVehicles: Integer;
     /// <summary>setFuel: kept between 0 and the maximum</summary>
     procedure SetFuel(AFuel: Integer);
     /// <summary>setDamage: not below 0</summary>
     procedure SetDamage(ADamage: Integer);
+    /// <summary>Returns the fuel left as a percentage of the maximum fuel (raises an error if the maximum is 0).</summary>
     function FuelPercentage: Integer;
+    /// <summary>Returns the damage as a percentage of the maximum damage.</summary>
     function DamagePercentage: Integer;
     /// <summary>getFuelConsumption: 1 for a craft that burns an item, otherwise speed / 100</summary>
     function FuelConsumption: Integer; overload;
+    /// <summary>Returns the fuel burnt per step at the given speed.</summary>
     function FuelConsumption(ASpeed: Integer): Integer; overload;
+    /// <summary>Returns the fuel needed to reach the given base from the current position at the maximum speed.</summary>
     function FuelLimit(const ABase: TXcomTarget): Integer;
+    /// <summary>Returns the distance the craft can cover with half of its fuel and still return, in radians.</summary>
     function BaseRange: Double;
+    /// <summary>Makes the craft head back to its own base.</summary>
     procedure ReturnToBase;
     /// <summary>checkup: the status when the craft is at the base (repairs, rearming or refuelling)</summary>
     procedure Checkup;
     /// <summary>think: a step of the craft; the craft that reached its base is checked and stops</summary>
     procedure Think;
+    /// <summary>Burns the fuel of one step at the current speed.</summary>
     procedure ConsumeFuel;
     /// <summary>repair</summary>
     procedure Repair;
@@ -124,8 +149,11 @@ type
     ///   the item that is missing, or ''
     /// </summary>
     function Refuel(const AStorage: TXcomItemContainer): string;
+    /// <summary>Returns whether the damage has reached the maximum damage of the craft.</summary>
     function IsDestroyed: Boolean;
+    /// <summary>Returns the total size of the vehicles carried by the craft.</summary>
     function SpaceUsedByVehicles: Integer;
+    /// <summary>Returns how many vehicles of the given type the craft carries.</summary>
     function VehicleCount(const AVehicle: string): Integer;
     /// <summary>insideRadarRange: whether the target is within the radar range (nautical miles)</summary>
     function InsideRadarRange(const ATarget: TXcomTarget): Boolean;

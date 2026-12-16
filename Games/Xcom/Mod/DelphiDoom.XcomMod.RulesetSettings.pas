@@ -57,21 +57,35 @@ type
     constructor Create;
     /// <summary>The part of Mod::loadFile that reads these values; what the document does not have stays</summary>
     procedure Load(const ADocument: IYamlNode);
+    /// <summary>Gets the cost engineer.</summary>
     property CostEngineer: Integer read FCostEngineer;
+    /// <summary>Gets the cost scientist.</summary>
     property CostScientist: Integer read FCostScientist;
+    /// <summary>Gets the time personnel.</summary>
     property TimePersonnel: Integer read FTimePersonnel;
+    /// <summary>Gets the initial funding.</summary>
     property InitialFunding: Integer read FInitialFunding;
+    /// <summary>Gets the turn aiuse grenade.</summary>
     property TurnAIUseGrenade: Integer read FTurnAIUseGrenade;
     /// <summary>Mod::DEBRIEF_MUSIC_GOOD and DEBRIEF_MUSIC_BAD: the music of the debriefing of a mission that went well or badly</summary>
     property GoodDebriefingMusic: string read FGoodDebriefingMusic;
+    /// <summary>Gets the bad debriefing music.</summary>
     property BadDebriefingMusic: string read FBadDebriefingMusic;
+    /// <summary>Gets the turn aiuse blaster.</summary>
     property TurnAIUseBlaster: Integer read FTurnAIUseBlaster;
+    /// <summary>Gets the defeat score.</summary>
     property DefeatScore: Integer read FDefeatScore;
+    /// <summary>Gets the defeat funds.</summary>
     property DefeatFunds: Integer read FDefeatFunds;
+    /// <summary>Gets the difficulty demigod flag.</summary>
     property DifficultyDemigod: Boolean read FDifficultyDemigod;
+    /// <summary>Gets the alien fuel name.</summary>
     property AlienFuelName: string read FAlienFuelName;
+    /// <summary>Gets the alien fuel quantity.</summary>
     property AlienFuelQuantity: Integer read FAlienFuelQuantity;
+    /// <summary>Gets the font name.</summary>
     property FontName: string read FFontName;
+    /// <summary>Gets the alien item levels.</summary>
     property AlienItemLevels: TArray<TArray<Integer>> read FAlienItemLevels;
     /// <summary>The adjustment of a difficulty level (0 to 4)</summary>
     property StatAdjustment[ALevel: Integer]: TXcomStatAdjustment read GetStatAdjustment;

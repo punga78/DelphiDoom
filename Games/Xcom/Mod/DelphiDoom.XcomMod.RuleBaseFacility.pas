@@ -48,35 +48,63 @@ type
     FMapName: string;
     FListOrder: Integer;
   public
+    /// <summary>Creates a new rule base facility instance.</summary>
     constructor Create(const AType: string);
     /// <summary>Loads the facility from a YAML node; AListOrder is the default of listOrder</summary>
     procedure Load(const ANode: IYamlNode; const AOffsets: TXcomModOffsets; AListOrder: Integer);
+    /// <summary>Gets the facility type.</summary>
     property FacilityType: string read FType;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the sprite shape.</summary>
     property SpriteShape: Integer read FSpriteShape;
+    /// <summary>Gets the sprite facility.</summary>
     property SpriteFacility: Integer read FSpriteFacility;
+    /// <summary>Gets the is lift flag.</summary>
     property IsLift: Boolean read FLift;
+    /// <summary>Gets the is hyperwave flag.</summary>
     property IsHyperwave: Boolean read FHyper;
+    /// <summary>Gets the is mind shield flag.</summary>
     property IsMindShield: Boolean read FMind;
+    /// <summary>Gets the is grav shield flag.</summary>
     property IsGravShield: Boolean read FGrav;
+    /// <summary>Gets the size.</summary>
     property Size: Integer read FSize;
+    /// <summary>Gets the build cost.</summary>
     property BuildCost: Integer read FBuildCost;
+    /// <summary>Gets the build time.</summary>
     property BuildTime: Integer read FBuildTime;
+    /// <summary>Gets the monthly cost.</summary>
     property MonthlyCost: Integer read FMonthlyCost;
+    /// <summary>Gets the storage.</summary>
     property Storage: Integer read FStorage;
+    /// <summary>Gets the personnel.</summary>
     property Personnel: Integer read FPersonnel;
+    /// <summary>Gets the aliens.</summary>
     property Aliens: Integer read FAliens;
+    /// <summary>Gets the crafts.</summary>
     property Crafts: Integer read FCrafts;
+    /// <summary>Gets the laboratories.</summary>
     property Laboratories: Integer read FLabs;
+    /// <summary>Gets the workshops.</summary>
     property Workshops: Integer read FWorkshops;
+    /// <summary>Gets the psi laboratories.</summary>
     property PsiLaboratories: Integer read FPsiLabs;
+    /// <summary>Gets the radar range.</summary>
     property RadarRange: Integer read FRadarRange;
+    /// <summary>Gets the radar chance.</summary>
     property RadarChance: Integer read FRadarChance;
+    /// <summary>Gets the defense value.</summary>
     property DefenseValue: Integer read FDefense;
+    /// <summary>Gets the hit ratio.</summary>
     property HitRatio: Integer read FHitRatio;
+    /// <summary>Gets the fire sound.</summary>
     property FireSound: Integer read FFireSound;
+    /// <summary>Gets the hit sound.</summary>
     property HitSound: Integer read FHitSound;
+    /// <summary>Gets the map name.</summary>
     property MapName: string read FMapName;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
   end;
 

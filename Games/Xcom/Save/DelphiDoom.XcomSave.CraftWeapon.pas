@@ -23,13 +23,19 @@ type
     FRearming: Boolean;
   public
     /// <param name="ARules">Required: nil is EXcomSaveException (a null pointer in the C++)</param>
+    /// <summary>Creates a new craft weapon instance.</summary>
     constructor Create(const ARules: IXcomCraftWeaponRule; AAmmo: Integer);
+    /// <summary>Loads the craft weapon values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the craft weapon state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: IXcomCraftWeaponRule read FRules;
+    /// <summary>Gets the ammo.</summary>
     property Ammo: Integer read FAmmo;
     /// <summary>setAmmo: clamps to 0..the ammo capacity; False when the ammo went below zero</summary>
     function SetAmmo(AAmmo: Integer): Boolean;
+    /// <summary>Gets or sets the rearming flag.</summary>
     property Rearming: Boolean read FRearming write FRearming;
     /// <summary>
     ///   rearm: loads what the rate allows from the available clips and returns the clips used (0 without a clip

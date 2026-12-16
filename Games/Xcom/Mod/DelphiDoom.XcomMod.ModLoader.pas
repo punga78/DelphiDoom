@@ -29,6 +29,7 @@ type
     ///   colors), read before the rulesets of all the mods; empty if the mod has none
     /// </summary>
     ResourceConfigFile: string;
+    /// <summary>Creates a mod source with its name, the space it reserves, its files and the optional resource configuration file.</summary>
     class function Make(const AName: string; AReservedSpace: Cardinal; const AFiles: TArray<string>;
       const AResourceConfigFile: string = ''): TXcomModSource; static;
   end;
@@ -46,6 +47,7 @@ type
     class function Failure(const AModName, AError: string): string; static;
   public
     /// <param name="AFiles">The virtual files of the mods (soldier names); nil if there are none</param>
+    /// <summary>Creates a new mod loader instance.</summary>
     constructor Create(const AParser: IYamlParser; const AShared: IXcomSharedResources;
       const AFiles: IXcomModFiles = nil);
     /// <summary>

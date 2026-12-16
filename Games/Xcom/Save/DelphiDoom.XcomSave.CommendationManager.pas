@@ -34,6 +34,7 @@ type
     function KillCriteriaMet(const ARule: TXcomRuleCommendations; const AName: string; AThreshold: Integer): Boolean;
     function KillMatches(const AKill: TXcomBattleUnitKills; const ACondition: TXcomKillCondition): Boolean;
   public
+    /// <summary>Creates a new commendation manager instance.</summary>
     constructor Create(const ADiary: TXcomSoldierDiary; const ARules: IXcomDiaryRules;
       const AMissions: TObjectList<TXcomMissionStatistics>);
     /// <summary>manageCommendations</summary>

@@ -50,16 +50,24 @@ type
     class function ReadMissionZones(const ANode: IYamlNode; const ADefault: TArray<TXcomMissionZone>)
       : TArray<TXcomMissionZone>; static;
   public
+    /// <summary>Creates a new rule region instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
+    /// <summary>Loads the rule region values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the region type.</summary>
     property RegionType: string read FType;
+    /// <summary>Gets the base cost.</summary>
     property BaseCost: Integer read FCost;
     /// <summary>The boxes of the region (getLonMin, getLonMax, getLatMin, getLatMax), in radians</summary>
     property Areas: TXcomGlobeAreas read FAreas;
+    /// <summary>Gets the weight.</summary>
     property Weight: Cardinal read FRegionWeight;
+    /// <summary>Gets the mission region.</summary>
     property MissionRegion: string read FMissionRegion;
+    /// <summary>Gets the mission zones.</summary>
     property MissionZones: TArray<TXcomMissionZone> read FMissionZones;
+    /// <summary>Gets the mission weights.</summary>
     property MissionWeights: TXcomWeightedOptions read FMissionWeights;
     /// <summary>insideRegion</summary>
     function IsInside(ALongitude, ALatitude: Double): Boolean;

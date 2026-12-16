@@ -47,13 +47,21 @@ type
     class function ReadSlide(const ANode: IYamlNode): TXcomSlideshowSlide; static;
     class procedure AppendStrings(var AValues: TArray<string>; const ANode: IYamlNode); static;
   public
+    /// <summary>Creates a new rule video instance.</summary>
     constructor Create(const AId: string);
+    /// <summary>Loads the rule video values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the video id.</summary>
     property VideoId: string read FId;
+    /// <summary>Gets the use ufo audio sequence flag.</summary>
     property UseUfoAudioSequence: Boolean read FUseUfoAudioSequence;
+    /// <summary>Gets the videos.</summary>
     property Videos: TArray<string> read FVideos;
+    /// <summary>Gets the audio tracks.</summary>
     property AudioTracks: TArray<string> read FAudioTracks;
+    /// <summary>Gets the slideshow header.</summary>
     property SlideshowHeader: TXcomSlideshowHeader read FSlideshowHeader;
+    /// <summary>Gets the slides.</summary>
     property Slides: TArray<TXcomSlideshowSlide> read FSlides;
   end;
 

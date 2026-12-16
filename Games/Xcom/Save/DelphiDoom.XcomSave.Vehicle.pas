@@ -23,14 +23,19 @@ type
     FSize: Integer;
   public
     /// <param name="ARules">Required: nil is EXcomSaveException (a null pointer in the C++)</param>
+    /// <summary>Creates a new vehicle instance.</summary>
     constructor Create(const ARules: IXcomItemRule; AAmmo, ASize: Integer);
+    /// <summary>Loads the vehicle values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the vehicle state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: IXcomItemRule read FRules;
     /// <summary>getAmmo: 255 when the ammo is -1 (unlimited)</summary>
     function Ammo: Integer;
     /// <summary>setAmmo: ignored while the ammo is unlimited (-1)</summary>
     procedure SetAmmo(AAmmo: Integer);
+    /// <summary>Gets the size.</summary>
     property Size: Integer read FSize;
   end;
 

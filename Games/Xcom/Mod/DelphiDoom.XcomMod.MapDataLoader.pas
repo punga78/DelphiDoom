@@ -29,6 +29,7 @@ type
     procedure Validate(const ADataSet: TXcomMapDataSet);
   public
     /// <param name="AFiles">The virtual files of the mods (TERRAIN/ folder)</param>
+    /// <summary>Creates a new map data loader instance.</summary>
     constructor Create(const AFiles: IXcomModFiles);
     /// <summary>
     ///   Loads the set once (a second call does nothing). A missing file, a part that points out of the set

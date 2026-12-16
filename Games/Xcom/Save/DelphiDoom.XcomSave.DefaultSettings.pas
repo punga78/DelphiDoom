@@ -18,8 +18,11 @@ type
   /// <summary>The defaults of Options.cpp: diaries on, no psi strength improvement and no evaluation</summary>
   TXcomDefaultSaveSettings = class(TInterfacedObject, IXcomSaveSettings)
   public
+    /// <summary>Returns whether the soldier diaries are enabled.</summary>
     function SoldierDiaries: Boolean;
+    /// <summary>Returns whether psi strength can improve.</summary>
     function AllowPsiStrengthImprovement: Boolean;
+    /// <summary>Returns whether psi strength is evaluated.</summary>
     function PsiStrengthEval: Boolean;
   end;
 

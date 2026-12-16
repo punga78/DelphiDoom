@@ -35,9 +35,12 @@ type
     FLevel: Integer;
     FReplacements: TXcomStringMap<TXcomMcdReplacement>;
   public
+    /// <summary>Creates a new tunnel data instance.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Gets or sets the level.</summary>
     property Level: Integer read FLevel write FLevel;
+    /// <summary>Gets the replacements.</summary>
     property Replacements: TXcomStringMap<TXcomMcdReplacement> read FReplacements;
   end;
 
@@ -97,6 +100,7 @@ type
     class procedure Append(var AValues: TArray<Integer>; AValue: Integer); static;
     class procedure Fill(var AValues: TArray<Integer>; ASize, AValue: Integer); static;
   public
+    /// <summary>Creates a new map script instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -122,22 +126,37 @@ type
     ///   the command has no blocks, otherwise the one picked by number; nil if the number is out of the terrain
     /// </summary>
     function GetNextBlock(const ATerrain: TXcomRuleTerrain; const ARandom: IXcomRandom): TXcomMapBlock;
+    /// <summary>Gets the command type.</summary>
     property CommandType: Integer read FType;
+    /// <summary>Gets the rects.</summary>
     property Rects: TArray<TXcomScriptRect> read FRects;
+    /// <summary>Gets the groups.</summary>
     property Groups: TArray<Integer> read FGroups;
+    /// <summary>Gets the blocks.</summary>
     property Blocks: TArray<Integer> read FBlocks;
+    /// <summary>Gets the frequencies.</summary>
     property Frequencies: TArray<Integer> read FFrequencies;
+    /// <summary>Gets the max uses.</summary>
     property MaxUses: TArray<Integer> read FMaxUses;
+    /// <summary>Gets the conditionals.</summary>
     property Conditionals: TArray<Integer> read FConditionals;
+    /// <summary>Gets the size x.</summary>
     property SizeX: Integer read FSizeX;
+    /// <summary>Gets the size y.</summary>
     property SizeY: Integer read FSizeY;
+    /// <summary>Gets the size z.</summary>
     property SizeZ: Integer read FSizeZ;
+    /// <summary>Gets the chances of execution.</summary>
     property ChancesOfExecution: Integer read FExecutionChances;
+    /// <summary>Gets the executions.</summary>
     property Executions: Integer read FExecutions;
+    /// <summary>Gets the script label.</summary>
     property ScriptLabel: Integer read FLabel;
+    /// <summary>Gets the direction.</summary>
     property Direction: Integer read FDirection;
     /// <summary>The data of a tunnel; nil if the command has none</summary>
     property TunnelData: TXcomTunnelData read FTunnelData;
+    /// <summary>Gets the ufo name.</summary>
     property UfoName: string read FUfoName;
   end;
 

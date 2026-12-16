@@ -20,6 +20,7 @@ type
   strict private
     FStrings: TXcomStringMap<string>;
   public
+    /// <summary>Creates a new extra strings instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -27,6 +28,7 @@ type
     ///   "id_key"; anything else is ignored
     /// </summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the strings.</summary>
     property Strings: TXcomStringMap<string> read FStrings;
   end;
 

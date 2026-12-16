@@ -24,6 +24,7 @@ type
     Name: string;
     Offset: Cardinal;
     Size: Cardinal;
+    /// <summary>Creates the data of a mod with its name, offset and size in the common sets.</summary>
     class function Make(const AName: string; AOffset, ASize: Cardinal): TXcomModData; static;
   end;
 
@@ -59,6 +60,7 @@ type
       TRANSPARENCY_SIZE_REDUCTION = 100;
     /// <param name="AMods">The mods in load order</param>
     /// <param name="ACurrent">The position in AMods of the mod that is being loaded (_modCurrent)</param>
+    /// <summary>Creates a new mod offsets instance.</summary>
     constructor Create(const AMods: TArray<TXcomModData>; ACurrent: Integer; const AShared: IXcomSharedResources);
     /// <summary>
     ///   Mod::getOffset: an id over AMax is one of the current mod and moves by its offset

@@ -28,17 +28,27 @@ type
     FSubY: Integer;
     FMod: TXcomModData;
   public
+    /// <summary>Creates a new extra sprites instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <param name="ACurrent">The mod that the sprites belong to (_current)</param>
+    /// <summary>Loads the type and the sprite definitions from the given YAML node and records the mod that defines them.</summary>
     procedure Load(const ANode: IYamlNode; const ACurrent: TXcomModData);
+    /// <summary>Gets the set name.</summary>
     property SetName: string read FType;
+    /// <summary>Gets the sprites.</summary>
     property Sprites: TXcomIntStringMap read FSprites;
+    /// <summary>Gets the width.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Gets the height.</summary>
     property Height: Integer read FHeight;
+    /// <summary>Gets the single image flag.</summary>
     property SingleImage: Boolean read FSingleImage;
+    /// <summary>Gets the sub x.</summary>
     property SubX: Integer read FSubX;
+    /// <summary>Gets the sub y.</summary>
     property SubY: Integer read FSubY;
+    /// <summary>Gets the mod data.</summary>
     property ModData: TXcomModData read FMod;
   end;
 

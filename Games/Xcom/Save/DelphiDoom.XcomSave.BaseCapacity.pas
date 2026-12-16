@@ -32,44 +32,73 @@ type
     function ItemSize(const AType: string): Double;
     function BuiltRules(ABase: TXcomBase): TArray<TXcomRuleBaseFacility>;
   public
+    /// <summary>Creates a new base capacity instance.</summary>
     constructor Create(ARuleset: TXcomRuleset);
     /// <summary>Transfer::getType</summary>
     class function KindOf(ATransfer: TXcomTransfer): TXcomTransferKind; static;
     /// <summary>Transfer::getQuantity</summary>
     class function QuantityOf(ATransfer: TXcomTransfer): Integer; static;
+    /// <summary>Returns the total number of soldiers at the given base.</summary>
     function TotalSoldiers(ABase: TXcomBase): Integer;
     /// <summary>getSoldierCount: the soldiers of the type, those that are being transferred included</summary>
     function SoldierCount(ABase: TXcomBase; const ASoldierType: string): Integer;
+    /// <summary>Returns the capacity of scientists provided by the given base.</summary>
     function AvailableScientists(ABase: TXcomBase): Integer;
+    /// <summary>Returns the total number of scientists at the given base.</summary>
     function TotalScientists(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of engineers provided by the given base.</summary>
     function AvailableEngineers(ABase: TXcomBase): Integer;
+    /// <summary>Returns the total number of engineers at the given base.</summary>
     function TotalEngineers(ABase: TXcomBase): Integer;
+    /// <summary>Returns the amount of quarters in use at the given base.</summary>
     function UsedQuarters(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of quarters provided by the given base.</summary>
     function AvailableQuarters(ABase: TXcomBase): Integer;
+    /// <summary>Returns the amount of stores in use at the given base.</summary>
     function UsedStores(ABase: TXcomBase): Double;
+    /// <summary>Returns the ignored stores of the given base.</summary>
     function IgnoredStores(ABase: TXcomBase): Double;
+    /// <summary>Returns the capacity of stores provided by the given base.</summary>
     function AvailableStores(ABase: TXcomBase): Integer;
     /// <summary>storesOverfull: the stores plus the offset, cut to hundredths, are more than the capacity</summary>
     function StoresOverfull(ABase: TXcomBase; AOffset: Double): Boolean;
+    /// <summary>Returns the amount of laboratories in use at the given base.</summary>
     function UsedLaboratories(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of laboratories provided by the given base.</summary>
     function AvailableLaboratories(ABase: TXcomBase): Integer;
+    /// <summary>Returns the number of free laboratories at the given base.</summary>
     function FreeLaboratories(ABase: TXcomBase): Integer;
+    /// <summary>Returns the amount of workshops in use at the given base.</summary>
     function UsedWorkshops(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of workshops provided by the given base.</summary>
     function AvailableWorkshops(ABase: TXcomBase): Integer;
+    /// <summary>Returns the number of free workshops at the given base.</summary>
     function FreeWorkshops(ABase: TXcomBase): Integer;
+    /// <summary>Returns the amount of hangars in use at the given base.</summary>
     function UsedHangars(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of hangars provided by the given base.</summary>
     function AvailableHangars(ABase: TXcomBase): Integer;
+    /// <summary>Returns the amount of psi labs in use at the given base.</summary>
     function UsedPsiLabs(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of psi labs provided by the given base.</summary>
     function AvailablePsiLabs(ABase: TXcomBase): Integer;
+    /// <summary>Returns the amount of containment in use at the given base.</summary>
     function UsedContainment(ABase: TXcomBase): Integer;
+    /// <summary>Returns the capacity of containment provided by the given base.</summary>
     function AvailableContainment(ABase: TXcomBase): Integer;
+    /// <summary>Returns the defense value of the given base.</summary>
     function DefenseValue(ABase: TXcomBase): Integer;
+    /// <summary>Returns the grav shields of the given base.</summary>
     function GravShields(ABase: TXcomBase): Integer;
     /// <summary>getDetectionChance: the percentage that an alien detects the base</summary>
     function DetectionChance(ABase: TXcomBase): Integer;
+    /// <summary>Returns the maintenance cost of the craft of the given base.</summary>
     function CraftMaintenance(ABase: TXcomBase): Integer;
+    /// <summary>Returns the maintenance cost of the personnel of the given base.</summary>
     function PersonnelMaintenance(ABase: TXcomBase): Integer;
+    /// <summary>Returns the maintenance cost of the facility of the given base.</summary>
     function FacilityMaintenance(ABase: TXcomBase): Integer;
+    /// <summary>Returns the maintenance cost of the monthly of the given base.</summary>
     function MonthlyMaintenance(ABase: TXcomBase): Integer;
     /// <summary>SavedGame::getBaseMaintenance: the maintenance of all the bases</summary>
     function BaseMaintenance(ASave: TXcomSavedGame): Int64;

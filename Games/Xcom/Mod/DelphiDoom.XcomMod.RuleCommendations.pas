@@ -34,14 +34,18 @@ type
     class function ReadKillCriteria(const ANode: IYamlNode; const ADefault: TArray<TArray<TXcomKillCondition>>)
       : TArray<TArray<TXcomKillCondition>>; static;
   public
+    /// <summary>Creates a new rule commendations instance.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Loads the rule commendations values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the description.</summary>
     property Description: string read FDescription;
     /// <summary>What it takes: a name and the numbers for each level of the commendation</summary>
     property Criteria: TXcomStringMap<TArray<Integer>> read FCriteria;
     /// <summary>Alternatives (the outer list) of lists of conditions</summary>
     property KillCriteria: TArray<TArray<TXcomKillCondition>> read FKillCriteria;
+    /// <summary>Gets the sprite.</summary>
     property Sprite: Integer read FSprite;
   end;
 

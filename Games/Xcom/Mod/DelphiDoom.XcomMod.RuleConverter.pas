@@ -31,10 +31,12 @@ type
     FOffsets: TXcomStringMap<Integer>;
     FLists: array[0..15] of TArray<string>;
   public
+    /// <summary>Creates a new rule converter instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Loads from a node; each list that the node has replaces the one there was</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the offsets.</summary>
     property Offsets: TXcomStringMap<Integer> read FOffsets;
     /// <summary>One of the lists by name (one of LIST_NAMES); empty for another name</summary>
     function List(const AName: string): TArray<string>;

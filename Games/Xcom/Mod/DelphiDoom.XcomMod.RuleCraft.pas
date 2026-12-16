@@ -50,6 +50,7 @@ type
     FMaxAltitude: Integer;
     FDeployment: TArray<TArray<Integer>>;
   public
+    /// <summary>Creates a new rule craft instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>
@@ -58,34 +59,61 @@ type
     /// </summary>
     procedure Load(const ANode: IYamlNode; const AOffsets: TXcomModOffsets;
       const AMapDataSets: TXcomRuleRegistry<TXcomMapDataSet>; AListOrder: Integer);
+    /// <summary>Gets the craft type.</summary>
     property CraftType: string read FType;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the sprite.</summary>
     property Sprite: Integer read FSprite;
+    /// <summary>Gets the marker.</summary>
     property Marker: Integer read FMarker;
+    /// <summary>Gets the max fuel.</summary>
     property MaxFuel: Integer read FFuelMax;
+    /// <summary>Gets the max damage.</summary>
     property MaxDamage: Integer read FDamageMax;
+    /// <summary>Gets the max speed.</summary>
     property MaxSpeed: Integer read FSpeedMax;
+    /// <summary>Gets the acceleration.</summary>
     property Acceleration: Integer read FAccel;
+    /// <summary>Gets the weapons.</summary>
     property Weapons: Integer read FWeapons;
+    /// <summary>Gets the soldiers.</summary>
     property Soldiers: Integer read FSoldiers;
+    /// <summary>Gets the vehicles.</summary>
     property Vehicles: Integer read FVehicles;
+    /// <summary>Gets the buy cost.</summary>
     property BuyCost: Integer read FCostBuy;
+    /// <summary>Gets the rent cost.</summary>
     property RentCost: Integer read FCostRent;
+    /// <summary>Gets the sell cost.</summary>
     property SellCost: Integer read FCostSell;
+    /// <summary>Gets the refuel item.</summary>
     property RefuelItem: string read FRefuelItem;
+    /// <summary>Gets the repair rate.</summary>
     property RepairRate: Integer read FRepairRate;
+    /// <summary>Gets the refuel rate.</summary>
     property RefuelRate: Integer read FRefuelRate;
+    /// <summary>Gets the radar range.</summary>
     property RadarRange: Integer read FRadarRange;
+    /// <summary>Gets the radar chance.</summary>
     property RadarChance: Integer read FRadarChance;
+    /// <summary>Gets the sight range.</summary>
     property SightRange: Integer read FSightRange;
+    /// <summary>Gets the transfer time.</summary>
     property TransferTime: Integer read FTransferTime;
+    /// <summary>Gets the score.</summary>
     property Score: Integer read FScore;
     /// <summary>The terrain of the battle map of the craft; nil if it does not have one</summary>
     property BattlescapeTerrainData: TXcomRuleTerrain read FBattlescapeTerrainData;
+    /// <summary>Gets the spacecraft flag.</summary>
     property Spacecraft: Boolean read FSpacecraft;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
+    /// <summary>Gets the max items.</summary>
     property MaxItems: Integer read FMaxItems;
+    /// <summary>Gets the max altitude.</summary>
     property MaxAltitude: Integer read FMaxAltitude;
+    /// <summary>Gets the deployment.</summary>
     property Deployment: TArray<TArray<Integer>> read FDeployment;
   end;
 

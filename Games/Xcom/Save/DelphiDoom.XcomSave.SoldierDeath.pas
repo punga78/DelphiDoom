@@ -26,10 +26,12 @@ type
     constructor Create; overload;
     /// <param name="ATime">Copied</param>
     /// <param name="ACause">Taken over by the death (freed with it); may be nil</param>
+    /// <summary>Creates a new soldier death instance.</summary>
     constructor Create(const ATime: TXcomGameTime; ACause: TXcomBattleUnitKills); overload;
     destructor Destroy; override;
     /// <summary>Loads the death; a node without the time raises EYamlInvalidNode (as the C++ does)</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the soldier death state to a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>getTime: owned by the death</summary>
     property Time: TXcomGameTime read FTime;

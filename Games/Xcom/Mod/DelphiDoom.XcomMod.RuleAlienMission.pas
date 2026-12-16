@@ -58,6 +58,7 @@ type
     procedure ReadRaces(const AWeights: IYamlNode);
     procedure SetWeight(AMonth: Cardinal; AValue: Integer);
   public
+    /// <summary>Creates a new rule alien mission instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>Loads the mission from a YAML node; raceWeights are merged by month and empty ones dropped</summary>
@@ -66,21 +67,35 @@ type
     function GenerateRace(AMonthsPassed: Cardinal; const ARandom: IXcomRandom): string;
     /// <summary>getWeight: the weight of the last month at or before AMonthsPassed (1 if there are no weights)</summary>
     function GetWeight(AMonthsPassed: Cardinal): Integer;
+    /// <summary>Returns the number of waves of the mission.</summary>
     function WaveCount: Integer;
+    /// <summary>Gets the mission type.</summary>
     property MissionType: string read FType;
+    /// <summary>Gets the waves.</summary>
     property Waves: TArray<TXcomMissionWave> read FWaves;
+    /// <summary>Gets the points.</summary>
     property Points: Integer read FPoints;
+    /// <summary>Gets the objective.</summary>
     property Objective: Integer read FObjective;
+    /// <summary>Gets the spawn ufo.</summary>
     property SpawnUfo: string read FSpawnUfo;
+    /// <summary>Gets the spawn zone.</summary>
     property SpawnZone: Integer read FSpawnZone;
+    /// <summary>Gets the retaliation odds.</summary>
     property RetaliationOdds: Integer read FRetaliationOdds;
+    /// <summary>Gets the site type.</summary>
     property SiteType: string read FSiteType;
     /// <summary>The number of months with a race distribution</summary>
     function RaceMonthCount: Integer;
+    /// <summary>Returns the month of the race entry at the given index.</summary>
     function RaceMonth(AIndex: Integer): Cardinal;
+    /// <summary>Returns the weighted race options of the race entry at the given index.</summary>
     function RaceOptions(AIndex: Integer): TXcomWeightedOptions;
+    /// <summary>Returns the number of month and weight entries of the mission.</summary>
     function WeightMonthCount: Integer;
+    /// <summary>Returns the month at which the weight at the given index applies.</summary>
     function WeightMonth(AIndex: Integer): Cardinal;
+    /// <summary>Returns the weight at the given index.</summary>
     function WeightValue(AIndex: Integer): Integer;
   end;
 

@@ -25,11 +25,15 @@ type
   public
     /// <summary>The value of a key; an invalid handle (IsDefined false) if the key is missing</summary>
     class function Field(const ANode: IYamlNode; const AKey: string): IYamlNode; static;
+    /// <summary>Reads a string from the given key of the node, or returns the default if the key is missing.</summary>
     class function ReadString(const ANode: IYamlNode; const AKey, ADefault: string): string; static;
+    /// <summary>Reads an integer from the given key of the node, or returns the default if the key is missing.</summary>
     class function ReadInteger(const ANode: IYamlNode; const AKey: string; ADefault: Integer): Integer; static;
     /// <summary>as&lt;size_t&gt; with the 32 bit size_t of the Win32 build of OpenXcom</summary>
     class function ReadSize(const ANode: IYamlNode; const AKey: string; ADefault: Cardinal): Cardinal; static;
+    /// <summary>Reads a boolean from the given key of the node, or returns the default if the key is missing.</summary>
     class function ReadBoolean(const ANode: IYamlNode; const AKey: string; ADefault: Boolean): Boolean; static;
+    /// <summary>Reads a floating point number from the given key of the node, or returns the default if the key is missing.</summary>
     class function ReadDouble(const ANode: IYamlNode; const AKey: string; ADefault: Double): Double; static;
     /// <summary>as&lt;std::vector&lt;std::string&gt;&gt;</summary>
     class function ReadStrings(const ANode: IYamlNode; const AKey: string;

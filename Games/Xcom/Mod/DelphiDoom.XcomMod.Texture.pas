@@ -40,9 +40,12 @@ type
     FDeployments: TXcomStringMap<Integer>;
     FTerrain: TArray<TXcomTerrainCriteria>;
   public
+    /// <summary>Creates a new texture instance.</summary>
     constructor Create(AId: Integer);
     destructor Destroy; override;
+    /// <summary>Loads the texture values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the id.</summary>
     property Id: Integer read FId;
     /// <summary>getTerrain</summary>
     property Terrain: TArray<TXcomTerrainCriteria> read FTerrain;

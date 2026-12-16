@@ -34,6 +34,7 @@ type
     FEngineers: Integer;
     FDelivered: Boolean;
   public
+    /// <summary>Creates a new transfer instance.</summary>
     constructor Create(AHours: Integer);
     destructor Destroy; override;
     /// <summary>
@@ -44,13 +45,21 @@ type
       const ARules: TXcomRulesetRules): Boolean;
     /// <summary>save: only the first of soldier, craft, items, scientists, engineers that is set</summary>
     function Save(const ASettings: IXcomSaveSettings): IYamlNode;
+    /// <summary>Gets or sets the hours.</summary>
     property Hours: Integer read FHours write FHours;
+    /// <summary>Gets or sets the soldier.</summary>
     property Soldier: TXcomSoldier read FSoldier write FSoldier;
+    /// <summary>Gets or sets the craft.</summary>
     property Craft: TXcomCraft read FCraft write FCraft;
+    /// <summary>Gets the item id.</summary>
     property ItemId: string read FItemId;
+    /// <summary>Gets the item qty.</summary>
     property ItemQty: Integer read FItemQty;
+    /// <summary>Gets or sets the scientists.</summary>
     property Scientists: Integer read FScientists write FScientists;
+    /// <summary>Gets or sets the engineers.</summary>
     property Engineers: Integer read FEngineers write FEngineers;
+    /// <summary>Gets or sets the delivered flag.</summary>
     property Delivered: Boolean read FDelivered write FDelivered;
     /// <summary>setItems</summary>
     procedure SetItems(const AId: string; AQuantity: Integer);

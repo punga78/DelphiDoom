@@ -36,6 +36,7 @@ type
     procedure FreeMissions;
     function DecodeLocations(const ANode: IYamlNode): TArray<TXcomMissionLocation>;
   public
+    /// <summary>Creates a new alien strategy instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>init: every region of the ruleset with its weight and a copy of its missions</summary>
@@ -45,6 +46,7 @@ type
     ///   places and the runs (a node of another kind keeps what there is)
     /// </summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the alien strategy state to a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>
     ///   chooseRandomRegion: a region by weight; if there are none left the lists start over. Nothing to
@@ -55,17 +57,24 @@ type
     function ChooseRandomMission(const ARegion: string; const ARandom: IXcomRandom): string;
     /// <summary>removeMission: the region is dropped with its odds when it has no missions left; true if none are left</summary>
     function RemoveMission(const ARegion, AMission: string): Boolean;
+    /// <summary>Returns how many times the mission script variable has run, or 0 if never.</summary>
     function MissionsRun(const AVarName: string): Integer;
+    /// <summary>Adds the increment to the run count of the mission script variable (ignored when the name is empty).</summary>
     procedure AddMissionRun(const AVarName: string; AIncrement: Integer);
     /// <summary>
     ///   addMissionLocation: as the C++ does, when the list is over the maximum the FIRST VARIABLE of the map
     ///   is erased (not the first place of this one)
     /// </summary>
     procedure AddMissionLocation(const AVarName, ARegionName: string; AZoneNumber, AMaximum: Integer);
+    /// <summary>Returns False if the region and zone were already used by the mission script variable, otherwise True.</summary>
     function ValidMissionLocation(const AVarName, ARegionName: string; AZoneNumber: Integer): Boolean;
+    /// <summary>Returns whether the region has missions registered.</summary>
     function ValidMissionRegion(const ARegion: string): Boolean;
+    /// <summary>Gets the region chances.</summary>
     property RegionChances: TXcomWeightedOptions read FRegionChances;
+    /// <summary>Gets the mission runs.</summary>
     property MissionRuns: TXcomStringMap<Integer> read FMissionRuns;
+    /// <summary>Gets the mission locations.</summary>
     property MissionLocations: TXcomStringMap<TArray<TXcomMissionLocation>> read FMissionLocations;
   end;
 

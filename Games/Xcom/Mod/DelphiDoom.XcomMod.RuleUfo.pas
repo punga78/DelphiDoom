@@ -39,6 +39,7 @@ type
     FBattlescapeTerrainData: TXcomRuleTerrain;
     FModSprite: string;
   public
+    /// <summary>Creates a new rule ufo instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>Loads the UFO from a YAML node; the markers move by the offset of the mod when they are over 8</summary>
@@ -46,23 +47,39 @@ type
       const AMapDataSets: TXcomRuleRegistry<TXcomMapDataSet>);
     /// <summary>getRadius: the radius in the dogfight window that goes with the size (0 for an unknown size)</summary>
     function Radius: Integer;
+    /// <summary>Gets the ufo type.</summary>
     property UfoType: string read FType;
+    /// <summary>Gets the size.</summary>
     property Size: string read FSize;
+    /// <summary>Gets the sprite.</summary>
     property Sprite: Integer read FSprite;
+    /// <summary>Gets the marker.</summary>
     property Marker: Integer read FMarker;
+    /// <summary>Gets the land marker.</summary>
     property LandMarker: Integer read FMarkerLand;
+    /// <summary>Gets the crash marker.</summary>
     property CrashMarker: Integer read FMarkerCrash;
+    /// <summary>Gets the max damage.</summary>
     property MaxDamage: Integer read FDamageMax;
+    /// <summary>Gets the max speed.</summary>
     property MaxSpeed: Integer read FSpeedMax;
+    /// <summary>Gets the weapon power.</summary>
     property WeaponPower: Integer read FPower;
+    /// <summary>Gets the weapon range.</summary>
     property WeaponRange: Integer read FRange;
+    /// <summary>Gets the score.</summary>
     property Score: Integer read FScore;
+    /// <summary>Gets the weapon reload.</summary>
     property WeaponReload: Integer read FReload;
+    /// <summary>Gets the break off time.</summary>
     property BreakOffTime: Integer read FBreakOffTime;
+    /// <summary>Gets the sight range.</summary>
     property SightRange: Integer read FSightRange;
+    /// <summary>Gets the mission score.</summary>
     property MissionScore: Integer read FMissionScore;
     /// <summary>The terrain of the battle map of the UFO; nil if it does not have one</summary>
     property BattlescapeTerrainData: TXcomRuleTerrain read FBattlescapeTerrainData;
+    /// <summary>Gets the mod sprite.</summary>
     property ModSprite: string read FModSprite;
   end;
 

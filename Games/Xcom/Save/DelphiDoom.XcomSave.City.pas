@@ -23,6 +23,7 @@ type
   public
     /// <param name="AName">The key of the text of the language</param>
     /// <param name="ALongitude">In radians; SetLongitude keeps it between 0 and 2 pi</param>
+    /// <summary>Creates a new city instance.</summary>
     constructor Create(const AName: string; ALongitude, ALatitude: Double);
     /// <summary>getType: a city has no type (the C++ returns the empty text)</summary>
     function TargetType: string; override;

@@ -48,6 +48,7 @@ type
     FMissed: Boolean;
     FDistanceCovered: Integer;
   public
+    /// <summary>Creates a new craft weapon projectile instance.</summary>
     constructor Create;
     /// <summary>setType: a beam has the state 8 that halves each step until it is gone</summary>
     procedure SetType(AType: TXcomProjectileType);
@@ -58,18 +59,31 @@ type
     ///   missed), a beam fades and is removed when its state gets to 1
     /// </summary>
     procedure Move;
+    /// <summary>Marks the projectile to be removed.</summary>
     procedure Remove;
+    /// <summary>Gets the projectile type.</summary>
     property ProjectileType: TXcomProjectileType read FType;
+    /// <summary>Gets the kind.</summary>
     property Kind: TXcomProjectileKind read FKind;
+    /// <summary>Gets the direction.</summary>
     property Direction: Integer read FDirection;
+    /// <summary>Gets or sets the position.</summary>
     property Position: Integer read FPosition write FPosition;
+    /// <summary>Gets or sets the horizontal position.</summary>
     property HorizontalPosition: Integer read FHorizontalPosition write FHorizontalPosition;
+    /// <summary>Gets the state.</summary>
     property State: Integer read FState;
+    /// <summary>Gets the to be removed flag.</summary>
     property ToBeRemoved: Boolean read FToBeRemoved;
+    /// <summary>Gets or sets the damage.</summary>
     property Damage: Integer read FDamage write FDamage;
+    /// <summary>Gets or sets the accuracy.</summary>
     property Accuracy: Integer read FAccuracy write FAccuracy;
+    /// <summary>Gets or sets the missed flag.</summary>
     property Missed: Boolean read FMissed write FMissed;
+    /// <summary>Gets or sets the range.</summary>
     property Range: Integer read FRange write FRange;
+    /// <summary>Gets or sets the speed.</summary>
     property Speed: Integer read FSpeed write FSpeed;
   end;
 

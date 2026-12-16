@@ -20,9 +20,13 @@ type
     FId: string;
     FMembers: TArray<string>;
   public
+    /// <summary>Creates a new alien race instance.</summary>
     constructor Create(const AId: string);
+    /// <summary>Loads the alien race values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the id.</summary>
     property Id: string read FId;
+    /// <summary>Gets the members.</summary>
     property Members: TArray<string> read FMembers;
     /// <summary>getMember: the member of a rank; an index outside the list is EXcomModException (undefined in the C++)</summary>
     function GetMember(AIndex: Integer): string;

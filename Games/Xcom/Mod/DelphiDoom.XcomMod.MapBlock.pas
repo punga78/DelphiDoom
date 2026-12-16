@@ -24,6 +24,7 @@ type
     class function Make(AX, AY, AZ: Integer): TXcomPosition; static; inline;
     /// <summary>operator+ and operator- of Position</summary>
     class operator Add(const ALeft, ARight: TXcomPosition): TXcomPosition;
+    /// <summary>Subtracts position values.</summary>
     class operator Subtract(const ALeft, ARight: TXcomPosition): TXcomPosition;
     /// <summary>operator/(int): each coordinate divided like a C++ int (towards zero)</summary>
     class operator IntDivide(const ALeft: TXcomPosition; ADivisor: Integer): TXcomPosition;
@@ -31,7 +32,9 @@ type
     class operator Multiply(const ALeft, ARight: TXcomPosition): TXcomPosition;
     /// <summary>operator/(Position): each coordinate divided by the one of the other like a C++ int</summary>
     class operator IntDivide(const ALeft, ARight: TXcomPosition): TXcomPosition;
+    /// <summary>Compares for equality position values.</summary>
     class operator Equal(const ALeft, ARight: TXcomPosition): Boolean;
+    /// <summary>Compares for inequality position values.</summary>
     class operator NotEqual(const ALeft, ARight: TXcomPosition): Boolean;
   end;
 
@@ -53,18 +56,28 @@ type
     procedure ReadItems(const ANode: IYamlNode);
     class function ReadPositions(const ANode: IYamlNode): TArray<TXcomPosition>; static;
   public
+    /// <summary>Creates a new map block instance.</summary>
     constructor Create(const AName: string);
     destructor Destroy; override;
     /// <summary>Loads the block; a width or length that is not a multiple of ten is EXcomModException</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the name.</summary>
     property Name: string read FName;
+    /// <summary>Gets the size x.</summary>
     property SizeX: Integer read FSizeX;
+    /// <summary>Gets the size y.</summary>
     property SizeY: Integer read FSizeY;
+    /// <summary>Gets or sets the size z.</summary>
     property SizeZ: Integer read FSizeZ write FSizeZ;
+    /// <summary>Gets the groups.</summary>
     property Groups: TArray<Integer> read FGroups;
+    /// <summary>Gets the revealed floors.</summary>
     property RevealedFloors: TArray<Integer> read FRevealedFloors;
+    /// <summary>Gets the items.</summary>
     property Items: TXcomStringMap<TArray<TXcomPosition>> read FItems;
+    /// <summary>Returns whether the block belongs to the given group.</summary>
     function IsInGroup(AGroup: Integer): Boolean;
+    /// <summary>Returns whether the given floor of the block is revealed at the start of the mission.</summary>
     function IsFloorRevealed(AFloor: Integer): Boolean;
   end;
 

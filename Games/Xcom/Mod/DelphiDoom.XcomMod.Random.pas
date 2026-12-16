@@ -26,7 +26,9 @@ type
     function Generate(AMin, AMax: Integer): Integer; overload;
     /// <summary>RNG::generate(double, double)</summary>
     function Generate(AMin, AMax: Double): Double; overload;
+    /// <summary>Returns the current seed of the generator.</summary>
     function Seed: UInt64;
+    /// <summary>Replaces the seed of the generator.</summary>
     procedure SetSeed(AValue: UInt64);
   end;
 
@@ -41,10 +43,15 @@ type
     function Next: UInt64;
   public
     /// <param name="ASeed">The state; it must not be zero (the C++ seeds it with the time)</param>
+    /// <summary>Creates a new random instance.</summary>
     constructor Create(ASeed: UInt64);
+    /// <summary>Returns a pseudo random integer between the two limits.</summary>
     function Generate(AMin, AMax: Integer): Integer; overload;
+    /// <summary>Returns a pseudo random floating point number between the two limits.</summary>
     function Generate(AMin, AMax: Double): Double; overload;
+    /// <summary>Returns the current seed of the generator.</summary>
     function Seed: UInt64;
+    /// <summary>Replaces the seed of the generator.</summary>
     procedure SetSeed(AValue: UInt64);
   end;
 

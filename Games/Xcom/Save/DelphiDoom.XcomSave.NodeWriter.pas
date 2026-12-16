@@ -34,6 +34,7 @@ type
     class procedure SetInt64(const ANode: IYamlNode; const AKey: string; AValue: Int64); static;
     /// <summary>node[key] = int (the decimal text a stream writes)</summary>
     class procedure SetInteger(const ANode: IYamlNode; const AKey: string; AValue: Integer); static;
+    /// <summary>Stores a string value under the given key of the node.</summary>
     class procedure SetString(const ANode: IYamlNode; const AKey, AValue: string); static;
     /// <summary>node[key] = bool: true or false</summary>
     class procedure SetBoolean(const ANode: IYamlNode; const AKey: string; AValue: Boolean); static;

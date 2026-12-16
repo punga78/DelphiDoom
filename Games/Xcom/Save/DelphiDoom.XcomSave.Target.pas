@@ -35,6 +35,7 @@ type
     /// </summary>
     procedure FollowedTargetGone; virtual;
   public
+    /// <summary>Creates a new target instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -58,8 +59,11 @@ type
     function MarkerName: string; virtual;
     /// <summary>getMarkerId</summary>
     function MarkerId: Integer; virtual;
+    /// <summary>Gets the longitude.</summary>
     property Longitude: Double read FLongitude;
+    /// <summary>Gets the latitude.</summary>
     property Latitude: Double read FLatitude;
+    /// <summary>Gets or sets the id.</summary>
     property Id: Integer read FId write FId;
     /// <summary>The custom name ('' if none: the language default is used by the caller)</summary>
     property Name: string read FName write FName;
@@ -69,6 +73,7 @@ type
     procedure SetLatitude(AValue: Double);
     /// <summary>getDistance: the great circle distance in radians</summary>
     function Distance(ALongitude, ALatitude: Double): Double; overload;
+    /// <summary>Returns the distance in radians from this target to another target.</summary>
     function Distance(const AOther: TXcomTarget): Double; overload;
   end;
 

@@ -39,6 +39,7 @@ type
     procedure LoadTextures(const ANode: IYamlNode);
   public
     /// <param name="AFiles">The virtual files of the mods (the "data" file); nil if there are none</param>
+    /// <summary>Creates a new rule globe instance.</summary>
     constructor Create(const AFiles: IXcomModFiles = nil);
     destructor Destroy; override;
     /// <summary>
@@ -51,11 +52,17 @@ type
     property Polygons: TObjectList<TXcomPolygon> read FPolygons;
     /// <summary>getPolylines</summary>
     property Polylines: TObjectList<TXcomPolyline> read FPolylines;
+    /// <summary>Gets the country label color.</summary>
     property CountryLabelColor: Byte read FCountryLabelColor;
+    /// <summary>Gets the city label color.</summary>
     property CityLabelColor: Byte read FCityLabelColor;
+    /// <summary>Gets the base label color.</summary>
     property BaseLabelColor: Byte read FBaseLabelColor;
+    /// <summary>Gets the line color.</summary>
     property LineColor: Byte read FLineColor;
+    /// <summary>Gets the ocean color.</summary>
     property OceanColor: Byte read FOceanColor;
+    /// <summary>Gets the ocean shading flag.</summary>
     property OceanShading: Boolean read FOceanShading;
     /// <summary>getTexture: nil if the id is not there. The texture belongs to the globe</summary>
     function GetTexture(AId: Integer): TXcomTexture;

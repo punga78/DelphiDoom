@@ -20,11 +20,17 @@ type
   strict private
     FRuleset: TXcomRuleset;
   public
+    /// <summary>Creates a new ruleset diary rules instance.</summary>
     constructor Create(const ARuleset: TXcomRuleset);
+    /// <summary>Returns the commendation rules by name.</summary>
     function Commendations: TXcomStringMap<TXcomRuleCommendations>;
+    /// <summary>Looks up an item and returns whether it exists, giving its battle type and damage type.</summary>
     function FindItem(const AName: string; out ABattleType, ADamageType: Integer): Boolean;
+    /// <summary>Returns the number of UFO rules.</summary>
     function UfoCount: Integer;
+    /// <summary>Returns the number of deployment rules.</summary>
     function DeploymentCount: Integer;
+    /// <summary>Returns the number of country rules.</summary>
     function CountryCount: Integer;
   end;
 

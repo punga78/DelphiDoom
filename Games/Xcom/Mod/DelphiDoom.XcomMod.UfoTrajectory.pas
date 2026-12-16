@@ -37,11 +37,17 @@ type
     class function ReadWaypoints(const ANode: IYamlNode;
       const ADefault: TArray<TXcomTrajectoryWaypoint>): TArray<TXcomTrajectoryWaypoint>; static;
   public
+    /// <summary>Creates a new ufo trajectory instance.</summary>
     constructor Create(const AId: string);
+    /// <summary>Loads the ufo trajectory values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the id.</summary>
     property Id: string read FId;
+    /// <summary>Gets the ground timer.</summary>
     property GroundTimer: Cardinal read FGroundTimer;
+    /// <summary>Gets the waypoints.</summary>
     property Waypoints: TArray<TXcomTrajectoryWaypoint> read FWaypoints;
+    /// <summary>Returns the number of waypoints of the trajectory.</summary>
     function WaypointCount: Integer;
     /// <summary>applySpeedPercentage: the base speed scaled by the waypoint (the product wraps like an int)</summary>
     function ApplySpeedPercentage(AWaypoint: Integer; ABaseSpeed: Integer): Integer;

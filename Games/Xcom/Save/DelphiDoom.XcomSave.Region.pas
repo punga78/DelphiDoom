@@ -28,13 +28,21 @@ type
     class procedure DropFirstIfLong(var AValues: TArray<Integer>); static;
   public
     /// <param name="ARules">Not owned</param>
+    /// <summary>Creates a new region instance.</summary>
     constructor Create(const ARules: TXcomRuleRegion);
+    /// <summary>Loads the region values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the region state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: TXcomRuleRegion read FRules;
+    /// <summary>Gets or sets the activity xcom.</summary>
     property ActivityXcom: TArray<Integer> read FActivityXcom write FActivityXcom;
+    /// <summary>Gets or sets the activity alien.</summary>
     property ActivityAlien: TArray<Integer> read FActivityAlien write FActivityAlien;
+    /// <summary>Adds activity of X-COM to the latest month.</summary>
     procedure AddActivityXcom(AActivity: Integer);
+    /// <summary>Adds alien activity to the latest month.</summary>
     procedure AddActivityAlien(AActivity: Integer);
     /// <summary>newMonth: a new month with no activity; at most 12 are kept</summary>
     procedure NewMonth;

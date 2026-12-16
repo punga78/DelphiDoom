@@ -77,9 +77,11 @@ type
     FDataset: TObject;
     class procedure CheckRange(AIndex, ACount: Integer); static;
   public
+    /// <summary>Creates a new map data instance.</summary>
     constructor Create;
     /// <summary>getSprite / setSprite: the sprite of a frame of animation (0..7)</summary>
     function GetSprite(AFrame: Integer): Integer;
+    /// <summary>Sets the sprite number of the given animation frame.</summary>
     procedure SetSprite(AFrame, AValue: Integer);
     /// <summary>setFlags</summary>
     procedure SetFlags(AIsUfoDoor, AStopLos, AIsNoFloor: Boolean; ABigWall: Integer; AIsGravLift, AIsDoor,
@@ -93,44 +95,73 @@ type
     function BlockValue(AIndex: Integer): Integer;
     /// <summary>setBlockValue: the vision block is 255 and the smoke block 256 if the flag is 1</summary>
     procedure SetBlockValue(ALightBlock, AVisionBlock, AHeBlock, ASmokeBlock, AFireBlock, AGasBlock: Integer);
+    /// <summary>Sets the high explosive block value (third block entry).</summary>
     procedure SetHeBlock(AHeBlock: Integer);
     /// <summary>setSpecialType</summary>
     procedure SetSpecialType(AValue, AObjectType: Integer);
     /// <summary>getTUCost: the cost for walking, flying and sliding; 0 for the other kinds of movement</summary>
     function GetTuCost(AMovementType: Integer): Integer;
+    /// <summary>Sets the time unit costs of walking, flying and sliding through the tile.</summary>
     procedure SetTuCosts(AWalk, AFly, ASlide: Integer);
     /// <summary>getLightSource: the lamp posts (1) give 15, the others the number minus 1</summary>
     function GetLightSource: Integer;
+    /// <summary>Returns the LOFT template number of the given layer.</summary>
     function GetLoftId(ALayer: Integer): Integer;
+    /// <summary>Sets the LOFT template number of the given layer.</summary>
     procedure SetLoftId(ALoft, ALayer: Integer);
     /// <summary>setStopLOS: also sets the vision block (255 or 0)</summary>
     procedure SetStopLos(AValue: Boolean);
+    /// <summary>Gets the special type.</summary>
     property SpecialType: Integer read FSpecialType;
+    /// <summary>Gets or sets the object type.</summary>
     property ObjectType: Integer read FObjectType write FObjectType;
+    /// <summary>Gets the is ufo door flag.</summary>
     property IsUfoDoor: Boolean read FIsUfoDoor;
+    /// <summary>Gets the stop los flag.</summary>
     property StopLos: Boolean read FStopLos;
+    /// <summary>Gets or sets the is no floor flag.</summary>
     property IsNoFloor: Boolean read FIsNoFloor write FIsNoFloor;
+    /// <summary>Gets the is grav lift flag.</summary>
     property IsGravLift: Boolean read FIsGravLift;
+    /// <summary>Gets the is door flag.</summary>
     property IsDoor: Boolean read FIsDoor;
+    /// <summary>Gets the block fire flag.</summary>
     property BlockFire: Boolean read FBlockFire;
+    /// <summary>Gets the block smoke flag.</summary>
     property BlockSmoke: Boolean read FBlockSmoke;
+    /// <summary>Gets the is base module flag.</summary>
     property IsBaseModule: Boolean read FBaseModule;
+    /// <summary>Gets or sets the big wall.</summary>
     property BigWall: Integer read FBigWall write FBigWall;
+    /// <summary>Gets or sets the yoffset.</summary>
     property YOffset: Integer read FYOffset write FYOffset;
+    /// <summary>Gets or sets the tu walk.</summary>
     property TuWalk: Integer read FTuWalk write FTuWalk;
+    /// <summary>Gets or sets the tu fly.</summary>
     property TuFly: Integer read FTuFly write FTuFly;
+    /// <summary>Gets or sets the tu slide.</summary>
     property TuSlide: Integer read FTuSlide write FTuSlide;
+    /// <summary>Gets or sets the terrain level.</summary>
     property TerrainLevel: Integer read FTerrainLevel write FTerrainLevel;
+    /// <summary>Gets or sets the footstep sound.</summary>
     property FootstepSound: Integer read FFootstepSound write FFootstepSound;
+    /// <summary>Gets or sets the alt mcd.</summary>
     property AltMcd: Integer read FAltMcd write FAltMcd;
+    /// <summary>Gets or sets the die mcd.</summary>
     property DieMcd: Integer read FDieMcd write FDieMcd;
     /// <summary>The raw light source number (setLightSource); GetLightSource gives the light that it emits</summary>
     property LightSource: Integer read FLightSource write FLightSource;
+    /// <summary>Gets or sets the armor.</summary>
     property Armor: Integer read FArmor write FArmor;
+    /// <summary>Gets or sets the flammable.</summary>
     property Flammable: Integer read FFlammable write FFlammable;
+    /// <summary>Gets or sets the fuel.</summary>
     property Fuel: Integer read FFuel write FFuel;
+    /// <summary>Gets or sets the explosive.</summary>
     property Explosive: Integer read FExplosive write FExplosive;
+    /// <summary>Gets or sets the explosive type.</summary>
     property ExplosiveType: Integer read FExplosiveType write FExplosiveType;
+    /// <summary>Gets or sets the mini map index.</summary>
     property MiniMapIndex: Word read FMiniMapIndex write FMiniMapIndex;
     /// <summary>
     ///   getDataset: the TXcomMapDataSet that owns the part (a TObject because that unit uses this one); nil

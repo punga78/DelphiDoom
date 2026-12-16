@@ -38,32 +38,55 @@ type
     FSide: Integer;
     FBodyPart: Integer;
   public
+    /// <summary>Creates a new battle unit kills instance.</summary>
     constructor Create; overload;
     /// <summary>Makes the record from a YAML node; the status, faction, side and body part are required</summary>
     constructor Create(const ANode: IYamlNode); overload;
+    /// <summary>Loads the battle unit kills values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the battle unit kills state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets or sets the name.</summary>
     property Name: string read FName write FName;
+    /// <summary>Gets or sets the unit type.</summary>
     property UnitType: string read FUnitType write FUnitType;
+    /// <summary>Gets or sets the rank.</summary>
     property Rank: string read FRank write FRank;
+    /// <summary>Gets or sets the race.</summary>
     property Race: string read FRace write FRace;
+    /// <summary>Gets or sets the weapon.</summary>
     property Weapon: string read FWeapon write FWeapon;
+    /// <summary>Gets or sets the weapon ammo.</summary>
     property WeaponAmmo: string read FWeaponAmmo write FWeaponAmmo;
+    /// <summary>Gets or sets the faction.</summary>
     property Faction: Integer read FFaction write FFaction;
+    /// <summary>Gets or sets the status.</summary>
     property Status: Integer read FStatus write FStatus;
+    /// <summary>Gets or sets the mission.</summary>
     property Mission: Integer read FMission write FMission;
+    /// <summary>Gets or sets the turn.</summary>
     property Turn: Integer read FTurn write FTurn;
+    /// <summary>Gets or sets the id.</summary>
     property Id: Integer read FId write FId;
+    /// <summary>Gets or sets the side.</summary>
     property Side: Integer read FSide write FSide;
+    /// <summary>Gets or sets the body part.</summary>
     property BodyPart: Integer read FBodyPart write FBodyPart;
     /// <summary>makeTurnUnique: the turn counts the missions too (it stays divisible by 3)</summary>
     function MakeTurnUnique: Integer;
+    /// <summary>Returns whether the kill happened in a hostile turn.</summary>
     function HostileTurn: Boolean;
+    /// <summary>Packs the unit turn and the unit faction into the turn number of the kill.</summary>
     procedure SetTurn(AUnitTurn, AUnitFaction: Integer);
+    /// <summary>Returns the translation key describing the kill status (dead, stunned, panicked or controlled).</summary>
     function KillStatusString: string;
+    /// <summary>Returns the translation key describing the status of the killed unit.</summary>
     function UnitStatusString: string;
+    /// <summary>Returns the translation key describing the faction of the killed unit.</summary>
     function UnitFactionString: string;
+    /// <summary>Returns the translation key describing the side of the killed unit that was hit.</summary>
     function UnitSideString: string;
+    /// <summary>Returns the translation key describing the body part of the killed unit that was hit.</summary>
     function UnitBodyPartString: string;
   end;
 

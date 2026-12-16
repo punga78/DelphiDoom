@@ -24,6 +24,7 @@ type
     FDiscovered: Boolean;
   public
     /// <param name="ADeployment">Required (the C++ would use a null pointer): nil is EXcomSaveException</param>
+    /// <summary>Creates a new alien base instance.</summary>
     constructor Create(const ADeployment: IXcomDeploymentRule);
     procedure Load(const ANode: IYamlNode); override;
     function Save: IYamlNode; override;
@@ -31,9 +32,13 @@ type
     function TargetType: string; override;
     /// <summary>-1 while not discovered, else the marker icon of the deployment</summary>
     function Marker: Integer; override;
+    /// <summary>Gets the deployment.</summary>
     property Deployment: IXcomDeploymentRule read FDeployment;
+    /// <summary>Gets or sets the alien race.</summary>
     property AlienRace: string read FRace write FRace;
+    /// <summary>Gets or sets the in battlescape flag.</summary>
     property InBattlescape: Boolean read FInBattlescape write FInBattlescape;
+    /// <summary>Gets or sets the discovered flag.</summary>
     property Discovered: Boolean read FDiscovered write FDiscovered;
   end;
 
