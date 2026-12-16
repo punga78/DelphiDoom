@@ -21,11 +21,17 @@ type
   /// <summary>IWarDatabase over the generated tables (FIND_BY_TYPE of the original: a search by type)</summary>
   TWarDatabase = class(TInterfacedObject, IWarDatabase)
   public
+    /// <summary>Returns the stats of the unit type.</summary>
     function GetUnitStats(AUnitType: Integer): TWarUnitStatsFull;
+    /// <summary>Returns the stats of the unit type and whether they exist.</summary>
     function TryGetUnitStats(AUnitType: Integer; out AStats: TWarUnitStatsFull): Boolean;
+    /// <summary>Returns the stats of the building type.</summary>
     function GetBuildingStats(AUnitType: Integer): TWarBuildingStatsFull;
+    /// <summary>Returns the stats of the upgrade type.</summary>
     function GetUpgradeStats(AUpgradeType: Integer): TWarUpgradeStats;
+    /// <summary>Returns the stats of the spell type.</summary>
     function GetSpellStats(ASpellType: Integer): TWarSpellStats;
+    /// <summary>Returns the size in tiles of the unit type and whether it is known.</summary>
     function TryGetUnitSize(AUnitType: Integer; out ASizeX, ASizeY: Integer): Boolean;
   end;
 

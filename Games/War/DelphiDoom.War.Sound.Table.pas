@@ -27,7 +27,9 @@ type
     function Human(AEvent: TWarSoundEvent): TWarSoundChoice;
     function Orc(AEvent: TWarSoundEvent): TWarSoundChoice;
   public
+    /// <summary>Returns the sound choice for the event and the race.</summary>
     function Choice(AEvent: TWarSoundEvent; ARace: TWarRace): TWarSoundChoice;
+    /// <summary>Returns the ranges of sounds that are picked at random.</summary>
     function RandomRanges: TArray<TWarSoundChoice>;
   end;
 

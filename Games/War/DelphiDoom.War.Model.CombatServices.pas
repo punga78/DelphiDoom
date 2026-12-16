@@ -30,20 +30,33 @@ type
     FProjectiles: TWarProjectiles;
     FAttacks: TWarAttacks;
   public
+    /// <summary>Creates the combat services over the model context and the state machine.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine);
     destructor Destroy; override;
+    /// <summary>Applies a melee attack from the attacker slot to the target slot.</summary>
     procedure MeleeAttack(AAttackerSlot, ATargetSlot: Integer);
+    /// <summary>Applies a ranged attack from the attacker slot to the target slot.</summary>
     procedure RangeAttack(AAttackerSlot, ATargetSlot: Integer);
+    /// <summary>Creates a projectile of the given type from the source toward the target and returns its identifier.</summary>
     function CreateProjectile(AProjectileType: Integer; ASourceId, ATargetId: Word; const AOrigin,
       ATarget: TWarVec2): Integer;
+    /// <summary>Rebuilds the near units data used to find units close to a tile.</summary>
     procedure BuildNearUnits;
+    /// <summary>Advances all projectiles by one update.</summary>
     procedure UpdateProjectiles;
+    /// <summary>Collects the slots of the units within the distance of the tile.</summary>
     procedure CollectNearUnits(const ATile: TWarVec2; ADistance: Integer; AResult: TList<Integer>);
+    /// <summary>Deals random damage between the minimum and the minimum plus the random part to the unit in the slot.</summary>
     procedure TakeDamage(ASlot, AMinDamage, ARndDamage: Integer);
+    /// <summary>Increases the hit points of the unit in the slot.</summary>
     procedure IncreaseHp(ASlot, AHp: Integer);
+    /// <summary>Decreases the hit points of the unit in the slot.</summary>
     procedure DecreaseHp(ASlot, AHp: Integer);
+    /// <summary>Decreases the mana of the unit in the slot and returns whether it had enough.</summary>
     function DecreaseMana(ASlot, AMana: Integer): Boolean;
+    /// <summary>Applies a melee attack from the attacker slot to a wall piece.</summary>
     procedure MeleeWallAttack(AAttackerSlot, APieceIndex: Integer);
+    /// <summary>Applies a ranged attack from the attacker slot to a wall piece.</summary>
     procedure RangeWallAttack(AAttackerSlot, AWallSlot, APieceIndex: Integer);
   end;
 

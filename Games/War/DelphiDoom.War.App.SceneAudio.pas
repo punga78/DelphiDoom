@@ -37,7 +37,9 @@ type
   public
     /// <summary>The music player may be nil (no song is played)</summary>
     constructor Create(const ALibrary: IWarAudioLibrary; const AMixer: IWarSoundMixer; const AMusic: IWarMusicPlayer);
+    /// <summary>Plays the audio item with the given identifier, optionally looping.</summary>
     procedure Play(AAudioId: Integer; ALoop: Boolean);
+    /// <summary>Stops the music that is currently playing.</summary>
     procedure StopMusic;
     /// <summary>
     ///   A sound with a place on the map: the mixer plays it at the volume that the place has for the viewport (a song has
@@ -53,7 +55,9 @@ type
     procedure Synchronize(const ASettings: IWarGameSettings);
     /// <summary>The sounds the mixer was asked to start</summary>
     property SoundsStarted: Integer read FSoundsStarted;
+    /// <summary>Number of songs started.</summary>
     property SongsStarted: Integer read FSongsStarted;
+    /// <summary>Number of songs stopped.</summary>
     property SongsStopped: Integer read FSongsStopped;
     /// <summary>The audio ids that could not be played</summary>
     property Failures: Integer read FFailures;

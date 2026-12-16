@@ -25,6 +25,7 @@ type
   /// </summary>
   TWarLevelMapReader = class
   public
+    /// <summary>Reads the raw record into an array of tile values.</summary>
     class function Read(const ARaw: TBytes): TArray<Word>; static;
   end;
 

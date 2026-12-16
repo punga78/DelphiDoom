@@ -71,13 +71,20 @@ type
     property Panel: TWarCheatsPanel read FPanel;
     property Animations: TWarUiAnimations read FAnimations;
   public
+    /// <summary>Creates the scene over the scene services.</summary>
     constructor Create(const AServices: TWarSceneServices);
     destructor Destroy; override;
+    /// <summary>Returns the type of the scene.</summary>
     function GetSceneType: TWarSceneType; virtual; abstract;
+    /// <summary>Called when the scene becomes the current one.</summary>
     procedure Enter;
+    /// <summary>Updates the scene for one frame.</summary>
     procedure Update;
+    /// <summary>Draws the scene.</summary>
     procedure Render;
+    /// <summary>Called when the scene stops being the current one.</summary>
     procedure Leave; virtual;
+    /// <summary>Handles the text typed by the user.</summary>
     procedure HandleTextInput(const AText: AnsiString);
     /// <summary>The cheat panel of the scene (enabled only by the scenes that create it)</summary>
     property CheatsPanel: TWarCheatsPanel read FPanel;

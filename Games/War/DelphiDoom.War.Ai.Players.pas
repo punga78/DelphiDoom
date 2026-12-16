@@ -31,6 +31,7 @@ type
     function GetCount: Integer;
     function GetPlayer(AIndex: Integer): TWarComputerPlayer;
   public
+    /// <summary>Creates the set of computer players for the world, using the registry to run commands.</summary>
     constructor Create(const AWorld: TWarModelWorld; const ARegistry: TWarAiCommandRegistry);
     destructor Destroy; override;
     /// <summary>wai_initAIPlayer: the player plays by the script of its race (EWarException if it is already a computer player)</summary>
@@ -43,7 +44,9 @@ type
     procedure UnitRequestProgress(AHandle: Cardinal);
     /// <summary>The kinds of command: register another handler to give the AI a new kind of command</summary>
     property Registry: TWarAiCommandRegistry read FRegistry;
+    /// <summary>Number of computer players.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Computer player at the given index.</summary>
     property Players[AIndex: Integer]: TWarComputerPlayer read GetPlayer; default;
   end;
 

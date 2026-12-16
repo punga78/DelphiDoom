@@ -29,6 +29,7 @@ type
     FContext: TWarModelContext;
     FMachine: TWarStateMachine;
   public
+    /// <summary>Creates the combat logic over the model context and the state machine.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine);
     /// <summary>we_getTotalDamage: minimum + max(random - armor, 0)</summary>
     class function TotalDamage(AMinDamage, ARndDamage, AArmor: Integer): Integer; static;

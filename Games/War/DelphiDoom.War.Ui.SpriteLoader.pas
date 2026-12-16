@@ -29,8 +29,11 @@ type
     FGraphics: IWarGraphics;
     FCatalog: IWarCatalog;
   public
+    /// <summary>Creates the loader over the graphics and the catalog.</summary>
     constructor Create(const AGraphics: IWarGraphics; const ACatalog: IWarCatalog);
+    /// <summary>Creates the sprite for the resource index.</summary>
     function CreateSprite(AResourceIndex: Integer): IWarUiSprite;
+    /// <summary>Returns the hotspot of the cursor resource.</summary>
     procedure CursorHotspot(AResourceIndex: Integer; out AX, AY: Integer);
   end;
 

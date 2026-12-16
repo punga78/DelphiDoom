@@ -33,6 +33,7 @@ type
     FContext: TWarModelContext;
     FMachine: TWarStateMachine;
   public
+    /// <summary>Creates the picker over the map, the model context and the state machine.</summary>
     constructor Create(const AMap: TWarGameMap; const AContext: TWarModelContext; const AMachine: TWarStateMachine);
     /// <summary>
     ///   The entity at the point of the map (pixels): its kind and the slot of the pool (the forest or wall entity for a

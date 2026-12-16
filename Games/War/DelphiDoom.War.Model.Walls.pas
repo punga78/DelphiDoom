@@ -35,6 +35,7 @@ type
     FCount: Integer;
     function GetPiece(AIndex: Integer): PWarWallPiece;
   public
+    /// <summary>Creates an empty set of walls.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>we_addWallPiece: a piece with no hit points and no type yet; its index (the pieces are never removed in the game)</summary>
@@ -60,6 +61,7 @@ type
     ///   EWarException if there is no such piece (the original has a pointer)
     /// </summary>
     procedure TakeDamage(AIndex, AMinDamage, ARndDamage: Integer);
+    /// <summary>Number of wall pieces.</summary>
     property Count: Integer read FCount;
     /// <summary>The piece (valid until the next Add); EWarException outside</summary>
     property Pieces[AIndex: Integer]: PWarWallPiece read GetPiece; default;

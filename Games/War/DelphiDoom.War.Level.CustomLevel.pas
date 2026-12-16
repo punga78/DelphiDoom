@@ -27,11 +27,17 @@ type
     FBase: IWarLevel;
     FInfo: TWarLevelInfo;
   public
+    /// <summary>Creates a level that uses the given info over the tile data of the base level.</summary>
     constructor Create(const ABase: IWarLevel; const AInfo: TWarLevelInfo);
+    /// <summary>Returns the level info.</summary>
     function GetInfo: TWarLevelInfo;
+    /// <summary>Returns the visual tile map.</summary>
     function GetVisual: TArray<Word>;
+    /// <summary>Returns the passability map.</summary>
     function GetPassable: TArray<Word>;
+    /// <summary>Returns the visual tile at the given tile coordinates.</summary>
     function VisualAt(AX, AY: Integer): Word;
+    /// <summary>Returns the passability value at the given tile coordinates.</summary>
     function PassableAt(AX, AY: Integer): Word;
   end;
 

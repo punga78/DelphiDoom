@@ -53,7 +53,9 @@ type
     procedure SetMode(AMode: TWarMapEditMode; AUnitType: Integer);
     /// <summary>The click of this frame, if any, in the mode that is on: only a left click on the map panel counts</summary>
     procedure Update(const AInput: IWarUiInput);
+    /// <summary>Current edit mode.</summary>
     property Mode: TWarMapEditMode read FMode;
+    /// <summary>Unit type placed in edit mode.</summary>
     property UnitType: Integer read FUnitType;
     /// <summary>
     ///   Where the spells of editing show the box of their radius (castDebugRainOfFire, castDebugPoisonCloud,

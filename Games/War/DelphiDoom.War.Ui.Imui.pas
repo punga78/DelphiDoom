@@ -88,14 +88,21 @@ type
     procedure SetMapPanel(AActive: Boolean; AX, AY: Single);
     /// <summary>The frame of the game, for the eviction of the cache</summary>
     property GameFrame: Integer read FGameFrame write FGameFrame;
+    /// <summary>Item that is being pressed.</summary>
     property ActiveItem: Cardinal read FActiveItem;
+    /// <summary>Item under the mouse.</summary>
     property HotItem: Cardinal read FHotItem;
+    /// <summary>Whether the mouse is over the UI.</summary>
     property IsMouseOverUi: Boolean read FIsMouseOverUi;
+    /// <summary>Type of the cursor to show.</summary>
     property CursorType: Integer read FCursorType;
     /// <summary>False while the cheat panel is open: the keys do not click buttons</summary>
     property HotkeysEnabled: Boolean read FHotkeysEnabled write FHotkeysEnabled;
+    /// <summary>Whether a tooltip is shown.</summary>
     property ShowTooltip: Boolean read FShowTooltip;
+    /// <summary>Text of the tooltip.</summary>
     property TooltipText: AnsiString read FTooltipText;
+    /// <summary>Cache of the UI sprites.</summary>
     property SpriteCache: TWarUiSpriteCache read FCache;
   end;
 

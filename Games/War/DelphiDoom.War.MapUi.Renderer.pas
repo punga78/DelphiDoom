@@ -75,6 +75,7 @@ type
     procedure RenderTile(ATileIndex, AX, AY: Integer);
     procedure DrawSprite(const ASprite: IWarUiSprite; AScaleX, AScaleY: Single);
   public
+    /// <summary>Creates the map renderer over the render transform, the map and the model context.</summary>
     constructor Create(const ATransform: TWarRenderTransform; const AMap: TWarGameMap; const AContext: TWarModelContext;
       const AMachine: TWarStateMachine; const ASprites: TWarMapSprites; const ACamera: TWarMapCamera);
     /// <summary>renderMapPanel, without the debug drawings</summary>

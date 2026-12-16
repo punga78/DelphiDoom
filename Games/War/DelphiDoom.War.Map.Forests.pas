@@ -85,7 +85,9 @@ type
     ///   and the tiles of the forest are decided again. Returns the wood taken; EWarException if the forest has no tree there
     /// </summary>
     function ChopTree(const AForest: TWarMapForest; AX, AY, AAmount: Integer): Integer;
+    /// <summary>Number of forests.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Forest at the given index.</summary>
     property Forests[AIndex: Integer]: TWarMapForest read GetForest; default;
     /// <summary>map->editing.forest: where the game plants the trees</summary>
     property EditingForest: TWarMapForest read FEditingForest write FEditingForest;

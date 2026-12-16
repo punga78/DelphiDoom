@@ -49,7 +49,9 @@ type
     function IndexOf(ATileId: Integer): Integer; inline;
     /// <summary>WarMapNodeHeapUpdate: replaces the node at AIndex and restores the order</summary>
     procedure Update(AIndex: Integer; const ANode: TWarPathNode);
+    /// <summary>Number of nodes in the heap.</summary>
     property Count: Integer read FCount;
+    /// <summary>Node at the given index.</summary>
     property Items[AIndex: Integer]: TWarPathNode read GetItem; default;
   end;
 

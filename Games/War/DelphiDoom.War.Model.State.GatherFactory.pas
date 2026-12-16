@@ -26,12 +26,17 @@ type
   /// </summary>
   TWarGatherStateFactory = class
   public
+    /// <summary>Creates the gold state for the slot and the goldmine.</summary>
     class function NewGold(AMachine: TWarStateMachine; ASlot: Integer; AGoldmineId: Word): PWarStateGold; static;
+    /// <summary>Creates the mining state for the slot and the goldmine.</summary>
     class function NewMining(AMachine: TWarStateMachine; ASlot: Integer; AGoldmineId: Word): PWarStateMining; static;
+    /// <summary>Creates the wood state for the slot and the forest.</summary>
     class function NewWood(AMachine: TWarStateMachine; ASlot: Integer; AForestId: Word;
       const APosition: TWarVec2): PWarStateWood; static;
+    /// <summary>Creates the chopping state for the slot and the forest.</summary>
     class function NewChopping(AMachine: TWarStateMachine; ASlot: Integer; AForestId: Word;
       const APosition: TWarVec2): PWarStateChopping; static;
+    /// <summary>Creates the deliver state for the slot and the town hall.</summary>
     class function NewDeliver(AMachine: TWarStateMachine; ASlot: Integer; ATownHallId: Word): PWarStateDeliver; static;
     /// <summary>The three lines that the gatherers repeat: an idle state that looks around replaces the active one (completion)</summary>
     class procedure ReplaceWithIdle(AMachine: TWarStateMachine; ASlot: Integer); static;

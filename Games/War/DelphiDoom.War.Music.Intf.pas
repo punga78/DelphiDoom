@@ -28,8 +28,11 @@ type
     procedure ProgramChange(AChannel, AProgram: Integer; AIsDrums: Boolean);
     /// <summary>tsf_channel_note_on: AVelocity is velocity / 127 already scaled by the volume of the music</summary>
     procedure NoteOn(AChannel, AKey: Integer; AVelocity: Single);
+    /// <summary>Releases the key on the channel.</summary>
     procedure NoteOff(AChannel, AKey: Integer);
+    /// <summary>Sets the pitch bend value of the channel.</summary>
     procedure PitchBend(AChannel, AValue: Integer);
+    /// <summary>Sets the controller value of the channel.</summary>
     procedure ControlChange(AChannel, AController, AValue: Integer);
     /// <summary>tsf_note_off_all(TRUE): every note stops at once, without a release</summary>
     procedure AllNotesOff;
@@ -79,7 +82,9 @@ type
     procedure SetSilenced(ASilenced: Boolean);
     /// <summary>Adds ASampleCount samples of the music to ABuffer (it does not clear it)</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Returns the playback state.</summary>
     function GetState: TWarMusicState;
+    /// <summary>Playback state.</summary>
     property State: TWarMusicState read GetState;
   end;
 

@@ -25,11 +25,17 @@ type
     FPassable: TArray<Word>;
     class procedure CheckCell(AX, AY: Integer); static;
   public
+    /// <summary>Creates a level from its info and its visual and passability maps.</summary>
     constructor Create(const AInfo: TWarLevelInfo; const AVisual, APassable: TArray<Word>);
+    /// <summary>Returns the level info.</summary>
     function GetInfo: TWarLevelInfo;
+    /// <summary>Returns the visual tile map.</summary>
     function GetVisual: TArray<Word>;
+    /// <summary>Returns the passability map.</summary>
     function GetPassable: TArray<Word>;
+    /// <summary>Returns the visual tile at the given tile coordinates.</summary>
     function VisualAt(AX, AY: Integer): Word;
+    /// <summary>Returns the passability value at the given tile coordinates.</summary>
     function PassableAt(AX, AY: Integer): Word;
   end;
 

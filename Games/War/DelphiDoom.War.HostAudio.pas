@@ -24,10 +24,12 @@ type
     FSource: IGameHostPcmSource;
     FRate: Integer;
   public
+    /// <summary>Creates the host audio that feeds the output from the PCM source at the given rate.</summary>
     constructor Create(const AOutput: IGameHostPcmOutput; const ASource: IGameHostPcmSource; ARate: Integer);
     destructor Destroy; override;
     /// <summary>Opens the device at the rate; false when there is none</summary>
     function Open: Boolean;
+    /// <summary>Closes the audio output.</summary>
     procedure Close;
     /// <summary>The buffers that the device has played: the proof that the sound goes out</summary>
     function CompletedBuffers: Integer;

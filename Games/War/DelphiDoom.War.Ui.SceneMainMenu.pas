@@ -43,9 +43,13 @@ type
     procedure DoRender; override;
   public
     function GetSceneType: TWarSceneType; override;
+    /// <summary>Panel of the menu.</summary>
     property MenuPanel: TWarMenuPanel read FMenuPanel;
+    /// <summary>Race chosen for the player.</summary>
     property YourRace: TWarRace read FYourRace;
+    /// <summary>Race chosen for the enemy.</summary>
     property EnemyRace: TWarRace read FEnemyRace;
+    /// <summary>Index of the chosen custom map.</summary>
     property CustomMap: Integer read FCustomMap;
   end;
 

@@ -33,22 +33,39 @@ type
     FMusicVolume: Single;
     FSoundVolume: Single;
   public
+    /// <summary>Creates the settings with cheats, music and sound enabled, scale 3, speed 1 and full volumes.</summary>
     constructor Create;
+    /// <summary>Returns whether cheats are enabled.</summary>
     function GetCheatsEnabled: Boolean;
+    /// <summary>Sets whether cheats are enabled.</summary>
     procedure SetCheatsEnabled(AValue: Boolean);
+    /// <summary>Returns whether music is enabled.</summary>
     function GetMusicEnabled: Boolean;
+    /// <summary>Sets whether music is enabled.</summary>
     procedure SetMusicEnabled(AValue: Boolean);
+    /// <summary>Returns whether sound effects are enabled.</summary>
     function GetSoundEnabled: Boolean;
+    /// <summary>Sets whether sound effects are enabled.</summary>
     procedure SetSoundEnabled(AValue: Boolean);
+    /// <summary>Returns whether audio is enabled.</summary>
     function GetAudioEnabled: Boolean;
+    /// <summary>Sets whether audio is enabled.</summary>
     procedure SetAudioEnabled(AValue: Boolean);
+    /// <summary>Returns the window scale.</summary>
     function GetGlobalScale: Single;
+    /// <summary>Returns the game speed.</summary>
     function GetGlobalSpeed: Single;
+    /// <summary>Returns the music volume.</summary>
     function GetMusicVolume: Single;
+    /// <summary>Returns the sound effects volume.</summary>
     function GetSoundVolume: Single;
+    /// <summary>Sets the window scale, not less than 1.</summary>
     procedure SetGlobalScale(AScale: Single);
+    /// <summary>Sets the game speed, not less than 1.</summary>
     procedure SetGlobalSpeed(ASpeed: Single);
+    /// <summary>Sets the music volume, limited between 0 and 1.</summary>
     procedure SetMusicVolume(AVolume: Single);
+    /// <summary>Sets the sound effects volume, limited between 0 and 1.</summary>
     procedure SetSoundVolume(AVolume: Single);
   end;
 

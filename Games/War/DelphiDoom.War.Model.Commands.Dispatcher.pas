@@ -83,7 +83,9 @@ type
     ///   that the command can not have (an assert of the original)
     /// </summary>
     function Execute(const ACommand: TWarCommand): TWarCommandOutcome; overload;
+    /// <summary>Executes the command type with no target and returns the outcome.</summary>
     function Execute(ACommandType: Integer): TWarCommandOutcome; overload;
+    /// <summary>Executes the command type on the target tile, optionally queued, and returns the outcome.</summary>
     function Execute(ACommandType: Integer; const ATarget: TWarVec2; AQueue: Boolean = False): TWarCommandOutcome; overload;
     /// <summary>
     ///   updateCommandFromRightClick with no command pending: the order that fits what is under the point (harvest a mine
@@ -96,13 +98,21 @@ type
     class function TrainOf(ACommandType: Integer; out AUnitType, ABuildingType: Integer): Boolean; static;
     /// <summary>The upgrade of an upgrade command (-1 if it is not one) and the building of a build command (-1)</summary>
     class function UpgradeOf(ACommandType: Integer): Integer; static;
+    /// <summary>Returns the building built by the command type.</summary>
     class function BuildingOf(ACommandType: Integer): Integer; static;
+    /// <summary>Commander record shared by the command families.</summary>
     property Commander: TWarCommander read FCommander;
+    /// <summary>Movement commands.</summary>
     property Movement: TWarMovementCommands read FMovement;
+    /// <summary>Attack commands.</summary>
     property Attack: TWarAttackCommands read FAttack;
+    /// <summary>Gather commands.</summary>
     property Gather: TWarGatherCommands read FGather;
+    /// <summary>Spell commands.</summary>
     property Spells: TWarSpellCommands read FSpells;
+    /// <summary>Construction commands.</summary>
     property Construction: TWarConstructionCommands read FConstruction;
+    /// <summary>Selection commands.</summary>
     property Selecting: TWarSelectionCommands read FSelecting;
   end;
 

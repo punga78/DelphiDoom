@@ -88,6 +88,7 @@ type
     class function UnitNameOf(AUnitType: Integer): AnsiString; static;
     class function PortraitOf(AUnitType: Integer): Integer; static;
   public
+    /// <summary>Creates the HUD over the immediate mode UI and the panel layout.</summary>
     constructor Create(const AImui: TWarImui; const APanels: TWarMapPanels);
     /// <summary>renderStaticPanels: the frame of the interface and the two icons of the resources</summary>
     procedure RenderStaticPanels(ARace: TWarRace);

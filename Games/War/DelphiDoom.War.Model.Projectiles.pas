@@ -52,6 +52,7 @@ type
     procedure MakeExplosion(const APosition: TWarVec2; ARainOfFire: Boolean);
     function IsAlive(ASlot: Integer): Boolean;
   public
+    /// <summary>Creates the projectile handler over the model context, the state machine and the combat logic.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine; const ACombat: TWarCombat;
       const ANear: TWarNearUnits; const AMelee: TWarMeleeHandler);
     destructor Destroy; override;

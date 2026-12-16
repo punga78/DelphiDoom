@@ -22,7 +22,9 @@ type
     FSave: Boolean;
     FLoad: Boolean;
   public
+    /// <summary>Requests that the game be saved.</summary>
     procedure RequestSave;
+    /// <summary>Requests that a saved game be loaded.</summary>
     procedure RequestLoad;
     /// <summary>True once for each RequestSave</summary>
     function TakeSave: Boolean;

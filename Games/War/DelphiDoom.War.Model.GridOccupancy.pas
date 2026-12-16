@@ -21,10 +21,15 @@ type
   strict private
     FGrid: TWarPathGrid;
   public
+    /// <summary>Creates the occupancy over the path grid.</summary>
     constructor Create(const AGrid: TWarPathGrid);
+    /// <summary>Marks the rectangle of tiles as occupied by the static entity.</summary>
     procedure SetStaticEntity(AStartX, AStartY, AWidth, AHeight: Integer; AId: Word);
+    /// <summary>Marks the rectangle of tiles as free.</summary>
     procedure SetFreeTiles(AStartX, AStartY, AWidth, AHeight: Integer);
+    /// <summary>Tells whether the tile is empty.</summary>
     function IsEmpty(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Finds the nearest empty tile starting from the given tile.</summary>
     procedure FindEmptyTile(ATileX, ATileY: Integer; out AFoundX, AFoundY: Integer);
   end;
 

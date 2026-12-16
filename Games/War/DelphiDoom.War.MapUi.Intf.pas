@@ -85,6 +85,7 @@ type
     procedure SkipToBriefing(ARace: TWarRace; AMapType: Integer);
     /// <summary>map->editing.mode and pendingUnitType</summary>
     procedure SetEditing(AMode: TWarMapEditMode; AUnitType: Integer);
+    /// <summary>Returns the current edit mode.</summary>
     function GetEditMode: TWarMapEditMode;
   end;
 
@@ -94,6 +95,7 @@ type
   ///   map is made after them and needs them
   /// </summary>
   IWarMapServicesTarget = interface
+    /// <summary>Attaches the scene services to the target.</summary>
     ['{C3E81F4A-7B25-4D90-A6E1-092D5B73F8A1}']
     procedure AttachServices(const AServices: TWarSceneServices);
   end;
@@ -104,8 +106,10 @@ type
   ///   original has them
   /// </summary>
   IWarMapMenuSessions = interface
+    /// <summary>Saves the game.</summary>
     ['{D8B3F162-4E79-4A0D-9C85-61A7E2F40B93}']
     procedure SaveGame;
+    /// <summary>Loads a saved game.</summary>
     procedure LoadGame;
   end;
 

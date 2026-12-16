@@ -40,6 +40,7 @@ type
   public
     /// <summary>The audio may be nil</summary>
     constructor Create(const ASettings: IWarGameSettings; const AAudio: IWarSceneAudio; AIsDemo: Boolean);
+    /// <summary>Applies the named cheat with its argument and returns the response text.</summary>
     function Apply(const AName: string; const AArgument: AnsiString): AnsiString;
   end;
 

@@ -51,8 +51,11 @@ type
     procedure Run(const ALines: TArray<string>);
     /// <summary>The lines of a script file</summary>
     procedure RunFile(const APath: string);
+    /// <summary>Records a blit.</summary>
     procedure TraceBlit(const ABlit: TWarBlit);
+    /// <summary>Records a rectangle.</summary>
     procedure TraceRect(const ARect: TWarRectF; const AColor: TWarRgba; AStroke: Boolean);
+    /// <summary>Records a line.</summary>
     procedure TraceLine(AX1, AY1, AX2, AY2: Single; const AColor: TWarRgba);
   end;
 

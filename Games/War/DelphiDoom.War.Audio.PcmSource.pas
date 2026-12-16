@@ -29,9 +29,12 @@ type
     FMusic: IWarMusicPlayer;
     FMono: array[0..8191] of SmallInt;
   public
+    /// <summary>Creates a PCM source that renders the mixer only.</summary>
     constructor Create(const AMixer: IWarSoundMixer); overload;
     /// <param name="AMusic">The song that plays under the effects (mixed first, as the music is the first audio of a map); nil for none</param>
+    /// <summary>Creates a PCM source that renders the mixer together with the music player.</summary>
     constructor Create(const AMixer: IWarSoundMixer; const AMusic: IWarMusicPlayer); overload;
+    /// <summary>Renders the requested number of bytes of audio into the buffer.</summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
   end;
 

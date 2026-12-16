@@ -23,6 +23,7 @@ type
   ///   rendering (#197) loads
   /// </summary>
   IWarFontMetrics = interface
+    /// <summary>Returns the number of fonts.</summary>
     ['{C1B6E083-5F2D-47A9-8E4B-6A3D90F7E512}']
     function GetFontCount: Integer;
     /// <summary>getFontData: the data of the font AFont; False if it is not 0 or 1</summary>
@@ -36,6 +37,7 @@ type
     function GlyphIndex(AChar: AnsiChar): Integer;
     /// <summary>The glyph of a character in a font; False if the font does not exist or the character has no glyph</summary>
     function TryGetGlyph(AFont: Integer; AChar: AnsiChar; out AGlyph: TWarGlyph): Boolean;
+    /// <summary>Number of fonts.</summary>
     property FontCount: Integer read GetFontCount;
   end;
 

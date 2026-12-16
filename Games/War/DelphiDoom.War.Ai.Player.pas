@@ -58,13 +58,17 @@ type
     procedure Enqueue(const ACommand: TWarAiCommand);
     /// <summary>A new command of a kind with the next id (ids count from 1; wai_createAICommand). The player owns it once it is enqueued</summary>
     function NewCommand(ACommandType: Integer): TWarAiCommand;
+    /// <summary>Environment used by the player to act on the world.</summary>
     property Environment: TWarAiEnvironment read FEnvironment;
     /// <summary>staticCommandId: the id of the last command made</summary>
     property StaticCommandId: Cardinal read FStaticCommandId;
     /// <summary>The index of the next command of the script (customData->index)</summary>
     property ScriptIndex: Integer read FScriptIndex;
+    /// <summary>Number of commands currently running.</summary>
     property CurrentCount: Integer read GetCurrentCount;
+    /// <summary>Command currently running at the given index.</summary>
     property Current[AIndex: Integer]: TWarAiCommand read GetCurrent;
+    /// <summary>Number of commands queued for the next update.</summary>
     property NextCount: Integer read GetNextCount;
   end;
 

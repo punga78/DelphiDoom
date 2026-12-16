@@ -30,6 +30,7 @@ type
     function GetTrees: TArray<TWarTree>;
     function FindIndex(AX, AY: Integer): Integer;
   public
+    /// <summary>Creates an empty forest.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a tree (the original does not look whether the tile has one: the caller does)</summary>
@@ -45,7 +46,9 @@ type
     procedure DetermineTiles;
     /// <summary>we_validTree: a tree stands if there is another above or below it in the same column</summary>
     function IsValidTree(const ATree: TWarTree): Boolean;
+    /// <summary>Number of trees.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Trees of the forest.</summary>
     property Trees: TArray<TWarTree> read GetTrees;
   end;
 

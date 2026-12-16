@@ -38,6 +38,7 @@ type
     function CreateViewport(const AInfo: TWarLevelInfo; AHasCameraStart: Boolean; ACameraCenterX,
       ACameraCenterY: Integer): TWarViewport;
   public
+    /// <summary>Creates the map builder that takes unit data from the unit catalog.</summary>
     constructor Create(const ACatalog: IWarUnitCatalog);
     /// <summary>
     ///   Makes the map of the level. ATilesetPixels is the image of the tileset of the level (IWarGraphics.GetTileset,

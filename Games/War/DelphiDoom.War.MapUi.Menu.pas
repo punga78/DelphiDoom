@@ -106,6 +106,7 @@ type
     procedure ReturnToMainMenu;
     /// <summary>The volume of the game as the options menu shows it: (s32)(volume * 100) with the product exact</summary>
     class function PercentOf(AVolume: Single): Integer; static;
+    /// <summary>Current state of the menu.</summary>
     property State: TWarMenuState read FState;
     /// <summary>map->playing</summary>
     property Playing: Boolean read FPlaying write FPlaying;

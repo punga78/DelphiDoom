@@ -28,6 +28,7 @@ type
     function GetCount: Integer;
     function GetPieces: TArray<TWarLinePiece>;
   public
+    /// <summary>Creates a line that picks its pieces through the type map.</summary>
     constructor Create(const ATypeMap: TWarLineTypeMap);
     destructor Destroy; override;
     /// <summary>The roads, with roadTileTypeMap</summary>
@@ -52,7 +53,9 @@ type
     ///   we_determine*Types: a neighbor outside the map counts as a piece; bit 0 up, 1 right, 2 down, 3 left
     /// </summary>
     procedure DetermineTypes;
+    /// <summary>Number of pieces in the line.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Pieces of the line.</summary>
     property Pieces: TArray<TWarLinePiece> read GetPieces;
   end;
 

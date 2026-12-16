@@ -38,7 +38,9 @@ type
     procedure Clear;
     /// <summary>WarUnitCommand.type: WAR_COMMAND_NONE (0) when nothing waits</summary>
     property CommandType: Integer read FCommandType write FCommandType;
+    /// <summary>Suppresses the selection when the mouse button is released.</summary>
     property SuppressSelectionOnRelease: Boolean read FSuppressSelectionOnRelease write FSuppressSelectionOnRelease;
+    /// <summary>Suppresses the minimap viewport move when the mouse button is released.</summary>
     property SuppressMinimapViewportOnRelease: Boolean read FSuppressMinimapViewportOnRelease
       write FSuppressMinimapViewportOnRelease;
   end;

@@ -45,6 +45,7 @@ type
     /// <param name="AIndex">The index of the record in the archive</param>
     /// <param name="ATilesetType">Param1 of the catalog entry</param>
     /// <param name="ACustomMap">Param2 of the catalog entry</param>
+    /// <summary>Reads the level info of the given level index from the raw record.</summary>
     class function Read(const ARaw: TBytes; AIndex: Integer; ATilesetType: Word;
       ACustomMap: Boolean): TWarLevelInfo; static;
   end;

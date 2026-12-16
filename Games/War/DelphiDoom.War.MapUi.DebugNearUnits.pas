@@ -54,6 +54,7 @@ type
     procedure RefreshSelected(ASpellEditingActive: Boolean);
     /// <summary>renderNearUnitsDebug</summary>
     procedure Render;
+    /// <summary>Whether the near units debug view is enabled.</summary>
     property Enabled: Boolean read FEnabled;
   end;
 

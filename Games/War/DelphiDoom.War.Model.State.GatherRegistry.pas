@@ -19,6 +19,7 @@ type
   /// </summary>
   TWarGatherRegistry = class
   public
+    /// <summary>Registers all the gather states with the state machine.</summary>
     class procedure RegisterAll(AMachine: TWarStateMachine); static;
   end;
 

@@ -20,6 +20,7 @@ type
   ///   TWarComputerPlayers.MakeHandle(player, command id); 0 means "no request"
   /// </summary>
   IWarAiProgress = interface
+    /// <summary>Advances the progress of the unit request identified by the handle.</summary>
     ['{6B4C1E7A-3D55-4B0E-9E0C-1D2F6A87C3A1}']
     procedure UnitRequestProgress(AHandle: Cardinal);
   end;
@@ -29,6 +30,7 @@ type
   ///   human player and before the requests of change of the states are processed (the order of wmap_updateMap)
   /// </summary>
   IWarComputerUpdate = interface
+    /// <summary>Updates every computer-controlled player.</summary>
     ['{0F8E0B52-7C1B-4F0D-8A55-4C9B6D2E31B7}']
     procedure UpdateComputerPlayers;
   end;

@@ -26,6 +26,7 @@ type
     procedure RampTo(ATarget, ADurationMs: Integer);
     function GainAt(APosition: Integer): Integer;
   public
+    /// <summary>Creates a fade for the given sample rate.</summary>
     constructor Create(ASampleRate: Integer);
     /// <summary>Full volume, no ramp</summary>
     procedure Reset;
@@ -39,6 +40,7 @@ type
     procedure Apply(ABuffer: PSmallInt; ACount: Integer);
     /// <summary>The gain now, from 0 to WAR_MUSIC_GAIN_FULL</summary>
     property Gain: Integer read FGain;
+    /// <summary>Tells whether a volume ramp is in progress.</summary>
     function IsRamping: Boolean;
     /// <summary>The ramp is over and the gain is 0, or it is 0 and nothing rises</summary>
     function IsSilent: Boolean;

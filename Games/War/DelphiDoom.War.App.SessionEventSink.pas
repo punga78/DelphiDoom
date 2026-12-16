@@ -26,6 +26,7 @@ type
   public
     /// <summary>The session is not owned and must outlive the window that posts to this sink</summary>
     constructor Create(const ASession: TWarSession; AScale: Integer);
+    /// <summary>Receives a host event and posts it to the session.</summary>
     procedure Post(const AEvent: TGameHostEvent);
   end;
 

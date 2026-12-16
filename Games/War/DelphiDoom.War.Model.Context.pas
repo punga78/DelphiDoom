@@ -71,14 +71,21 @@ type
     procedure SetConstructionHost(const AValue: IWarConstructionHost);
     procedure SetProbe(const AValue: IWarOccupancyProbe);
   public
+    /// <summary>Creates the model context over the database, the random source and the events.</summary>
     constructor Create(const ADatabase: IWarDatabase; const ARandom: IWarRandom; const AEvents: IWarModelEvents;
       const AOccupancy: IWarOccupancy);
     destructor Destroy; override;
+    /// <summary>Pool of entities.</summary>
     property Pool: TWarEntityPool read FPool;
+    /// <summary>Storage of the entity states.</summary>
     property Storage: TWarStateStorage read FStorage;
+    /// <summary>Database of unit data.</summary>
     property Database: IWarDatabase read FDatabase;
+    /// <summary>Random source.</summary>
     property Random: IWarRandom read FRandom;
+    /// <summary>Receiver of model events.</summary>
     property Events: IWarModelEvents read FEvents;
+    /// <summary>Tile occupancy.</summary>
     property Occupancy: IWarOccupancy read FOccupancy;
     /// <summary>
     ///   The flow fields and the avoidance between units (TWarFlowSteering); nil (the default) means that the units go
@@ -104,6 +111,7 @@ type
     property Fog: TWarFogOfWar read FFog write FFog;
     /// <summary>Questions about the units and the creation of units: given by the factory once the model is built</summary>
     property Queries: IWarUnitQueries read FQueries write FQueries;
+    /// <summary>Entity manager.</summary>
     property Entities: IWarEntityManager read FEntities write FEntities;
     /// <summary>The blows and the projectiles (given by the registration of the attack states); nil if none</summary>
     property Combat: IWarCombatServices read FCombat write FCombat;
@@ -161,6 +169,7 @@ type
     property AiProgress: IWarAiProgress read FAiProgress write FAiProgress;
     /// <summary>The player 0..4 (the original keeps them in the map); EWarException outside</summary>
     property Players[AIndex: Integer]: PWarPlayerInfo read GetPlayer;
+    /// <summary>Number of players.</summary>
     property PlayersCount: Integer read FPlayersCount write FPlayersCount;
     /// <summary>
     ///   The speed of a unit type at a level of speed (pixels per second); 0 for a type without statistics (the original stops on an assert).

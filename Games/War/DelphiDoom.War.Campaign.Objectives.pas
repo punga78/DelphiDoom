@@ -31,9 +31,12 @@ type
     function CheckDefendAndDestroy(const ACensus: IWarCensus): TWarLevelResult;
     function CheckDestroyEnemy(const ACensus: IWarCensus): TWarLevelResult;
   public
+    /// <summary>Creates objectives that use the default campaign catalog.</summary>
     constructor Create; overload;
     /// <param name="ACampaigns">Where the rule of each map is</param>
+    /// <summary>Creates objectives that use the given campaign catalog.</summary>
     constructor Create(const ACampaigns: IWarCampaigns); overload;
+    /// <summary>Evaluates the objectives of the map type against the census and returns the level result.</summary>
     function Check(AMapType: Integer; const ACensus: IWarCensus): TWarLevelResult;
   end;
 

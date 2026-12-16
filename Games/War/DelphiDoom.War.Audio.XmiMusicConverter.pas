@@ -22,6 +22,7 @@ type
   /// </summary>
   TWarXmiMusicConverter = class(TInterfacedObject, IWarMusicConverter)
   public
+    /// <summary>Converts XMI music to MIDI and returns whether the conversion succeeded.</summary>
     function TryConvert(const AXmi: TBytes; out AMidi: TBytes): Boolean;
   end;
 

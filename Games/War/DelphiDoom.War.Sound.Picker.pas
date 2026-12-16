@@ -31,12 +31,19 @@ type
     function Resolve(const AChoice: TWarSoundChoice): Integer;
     class function HpPercent(AHp, AMaxHp: Integer): Integer; static;
   public
+    /// <summary>Creates the picker over the sound table and the random source.</summary>
     constructor Create(const ATable: IWarSoundTable; const ARandom: IWarRandom);
+    /// <summary>Picks a sound for the event and the race.</summary>
     function Pick(AEvent: TWarSoundEvent; ARace: TWarRace): Integer;
+    /// <summary>Picks the sound of the attack step.</summary>
     function AttackSound(AStep: TWarActionStep): Integer;
+    /// <summary>Picks the sound played when a dude is selected.</summary>
     function DudeSelectionSound(ARace: TWarRace; AIsTheOnlySelected: Boolean): Integer;
+    /// <summary>Picks the sound played when a building is selected.</summary>
     function BuildingSelectionSound(const ABuilding: TWarBuildingSoundState): Integer;
+    /// <summary>Picks the death sound for the unit type and race.</summary>
     function DeathSound(AUnitType: Integer; ARace: TWarRace): Integer;
+    /// <summary>Picks the briefing sound for the race and the mission.</summary>
     function BriefingSound(ARace: TWarRace; AMission: Integer): Integer;
   end;
 

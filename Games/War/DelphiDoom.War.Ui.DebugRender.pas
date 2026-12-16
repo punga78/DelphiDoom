@@ -35,9 +35,13 @@ type
   public
     /// <summary>IWarTextDebug: the flag "font", read by the text renderer of every scene</summary>
     function IsFontOutlineOn: Boolean;
+    /// <summary>Returns whether the debug render flag is set.</summary>
     function GetFlag(AFlag: TWarDebugRenderFlag): Boolean;
+    /// <summary>Sets or clears the debug render flag.</summary>
     procedure SetFlag(AFlag: TWarDebugRenderFlag; AValue: Boolean);
+    /// <summary>Applies the cheat argument and returns the response text.</summary>
     function ApplyCheat(const AArgument: AnsiString): AnsiString;
+    /// <summary>Updates the debug flags from the keyboard shortcuts.</summary>
     procedure UpdateShortcuts(const AInput: IWarUiInput);
   end;
 

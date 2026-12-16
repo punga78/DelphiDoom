@@ -20,12 +20,19 @@ type
   /// </summary>
   TWarSilentMusicSynth = class(TInterfacedObject, IWarMusicSynth)
   public
+    /// <summary>Does nothing.</summary>
     procedure ProgramChange(AChannel, AProgram: Integer; AIsDrums: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure NoteOn(AChannel, AKey: Integer; AVelocity: Single);
+    /// <summary>Does nothing.</summary>
     procedure NoteOff(AChannel, AKey: Integer);
+    /// <summary>Does nothing.</summary>
     procedure PitchBend(AChannel, AValue: Integer);
+    /// <summary>Does nothing.</summary>
     procedure ControlChange(AChannel, AController, AValue: Integer);
+    /// <summary>Does nothing.</summary>
     procedure AllNotesOff;
+    /// <summary>Does nothing.</summary>
     procedure Render(ABuffer: PSmallInt; ASampleCount: Integer);
   end;
 

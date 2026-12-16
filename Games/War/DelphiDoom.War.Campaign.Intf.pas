@@ -34,6 +34,7 @@ type
 
   /// <summary>What the objectives need to know of the game in course (wu_* of the original)</summary>
   IWarCensus = interface
+    /// <summary>Returns the race of the given player.</summary>
     ['{B27E4C90-5A18-4D63-8F0A-1E9C6B3D7A45}']
     function GetPlayerRace(APlayer: Integer): TWarRace;
     /// <summary>wu_getNumberOfBuildingsOfType with alreadyBuilt = true</summary>

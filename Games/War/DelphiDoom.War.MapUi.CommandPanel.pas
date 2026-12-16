@@ -46,6 +46,7 @@ type
     /// <summary>getUpgradeLevel: the level of the upgrade of the player (the array is by upgrade / 2)</summary>
     function UpgradeLevel(APlayer: PWarPlayerInfo; AUpgrade: Integer): Integer;
   public
+    /// <summary>Creates the command panel over the model context.</summary>
     constructor Create(const AContext: TWarModelContext);
     /// <summary>updateCommandButtons with the command of the map that waits for a target (0 if none)</summary>
     procedure Update(var APanel: TWarCommandPanel; APendingCommand: Integer); overload;

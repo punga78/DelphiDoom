@@ -32,9 +32,13 @@ type
     procedure AddEvent(const AName: string; ALooping: Boolean; AEvent: Integer; ARace: TWarRace);
     procedure AddMapIntros(const APrefix: string);
   public
+    /// <summary>Creates the catalog of cinematics.</summary>
     constructor Create;
+    /// <summary>Returns the number of cinematics.</summary>
     function Count: Integer;
+    /// <summary>Returns the cinematic at the given index.</summary>
     function Item(AIndex: Integer): TWarCinematicEntry;
+    /// <summary>Finds a cinematic by name and returns whether it exists.</summary>
     function TryFind(const AName: string; out AEntry: TWarCinematicEntry): Boolean;
   end;
 

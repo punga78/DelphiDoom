@@ -51,7 +51,9 @@ type
     function Run(AMaxFrames: Integer): Integer;
     /// <summary>The games saved in the slot and the ones loaded from it, and the loads that failed</summary>
     property Saves: Integer read FSaves;
+    /// <summary>Number of load attempts made.</summary>
     property Loads: Integer read FLoads;
+    /// <summary>Number of load attempts that failed.</summary>
     property LoadErrors: Integer read FLoadErrors;
   end;
 

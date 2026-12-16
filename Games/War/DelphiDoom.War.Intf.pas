@@ -23,14 +23,18 @@ type
     function GetSize: Int64;
     /// <summary>Reads ACount bytes at AOffset into ABuffer; EWarException if they are not all there</summary>
     procedure ReadAt(AOffset: Int64; var ABuffer; ACount: Integer);
+    /// <summary>Size of the source in bytes.</summary>
     property Size: Int64 read GetSize;
   end;
 
   /// <summary>The archive DATA.WAR: a directory of records and the bytes of each, expanded when asked</summary>
   IWarArchive = interface
+    /// <summary>Returns the type of the archive file.</summary>
     ['{A93D61F4-27CB-4E80-9D16-0F5B8C3E7A52}']
     function GetFileType: TWarFileType;
+    /// <summary>Returns the identifier of the archive.</summary>
     function GetArchiveId: Cardinal;
+    /// <summary>Returns the number of entries in the archive.</summary>
     function GetEntryCount: Integer;
     /// <summary>The line of the directory of the record AIndex (0..EntryCount - 1)</summary>
     function GetRecordInfo(AIndex: Integer): TWarRecordInfo;
@@ -38,13 +42,17 @@ type
     function IsAvailable(AIndex: Integer): Boolean;
     /// <summary>The bytes of the record, expanded if it is compressed; EWarException if it cannot be read</summary>
     function ReadRecord(AIndex: Integer): TBytes;
+    /// <summary>Type of the archive file.</summary>
     property FileType: TWarFileType read GetFileType;
+    /// <summary>Identifier of the archive.</summary>
     property ArchiveId: Cardinal read GetArchiveId;
+    /// <summary>Number of entries in the archive.</summary>
     property EntryCount: Integer read GetEntryCount;
   end;
 
   /// <summary>What each record of the archive is (the table assets[] of the original)</summary>
   IWarCatalog = interface
+    /// <summary>Returns the number of entries.</summary>
     ['{E4172B9A-5C03-4F8D-A6E1-93D0B7F24C65}']
     function GetCount: Integer;
     /// <summary>The APosition-th entry of the table, in the order of the original</summary>
@@ -60,6 +68,7 @@ type
     ///   played as a custom map (a level info with Param2 = 1), ASCII letters in any case
     /// </summary>
     function TryGetPredefinedCustomMapIndex(const AName: string; out AIndex: Integer): Boolean;
+    /// <summary>Number of entries.</summary>
     property Count: Integer read GetCount;
   end;
 

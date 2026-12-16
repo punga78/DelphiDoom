@@ -48,6 +48,7 @@ type
     procedure DoRender; override;
   public
     /// <param name="ANames">The animations, in order</param>
+    /// <summary>Creates the scene that plays the named cinematics in sequence.</summary>
     constructor Create(const AServices: TWarSceneServices; const ANames: array of string);
     function GetSceneType: TWarSceneType; override;
     /// <summary>The scene has gone on to the main menu (or has nothing to play)</summary>

@@ -22,10 +22,15 @@ type
   strict private
     FFonts: TArray<TWarFontData>;
   public
+    /// <summary>Creates the font metrics from the font data.</summary>
     constructor Create(const AFonts: TArray<TWarFontData>);
+    /// <summary>Returns the number of fonts.</summary>
     function GetFontCount: Integer;
+    /// <summary>Returns the data of the font and whether it exists.</summary>
     function TryGetFont(AFont: Integer; out AData: TWarFontData): Boolean;
+    /// <summary>Returns the glyph index of the character.</summary>
     function GlyphIndex(AChar: AnsiChar): Integer;
+    /// <summary>Returns the glyph of the character in the font and whether it exists.</summary>
     function TryGetGlyph(AFont: Integer; AChar: AnsiChar; out AGlyph: TWarGlyph): Boolean;
   end;
 

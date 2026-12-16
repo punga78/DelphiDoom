@@ -32,6 +32,7 @@ type
   public
     /// <summary>The game is not owned</summary>
     constructor Create(const AGame: TWarUiGame);
+    /// <summary>Receives a host event and passes it to the UI input.</summary>
     procedure Post(const AEvent: TGameHostEvent);
     /// <summary>getWarKeyFromSDLKey for a virtual key of Windows (wkNone for the keys the game does not use)</summary>
     class function VirtualKeyToKey(AVirtualKey: Integer): TWarKey; static;

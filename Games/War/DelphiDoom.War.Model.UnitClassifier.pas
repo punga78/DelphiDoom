@@ -24,20 +24,35 @@ type
   /// </summary>
   TWarUnitClassifier = class
   public
+    /// <summary>Tells whether the unit type is a dude (a mobile unit).</summary>
     class function IsDude(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a building.</summary>
     class function IsBuilding(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a worker (peasant or peon).</summary>
     class function IsWorker(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a warrior.</summary>
     class function IsWarrior(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type attacks at range.</summary>
     class function IsRange(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type attacks in melee.</summary>
     class function IsMelee(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type attacks with fists.</summary>
     class function IsFist(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type attacks with a sword.</summary>
     class function IsSword(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type uses magic.</summary>
     class function IsMagic(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a corpse.</summary>
     class function IsCorpse(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a catapult.</summary>
     class function IsCatapult(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a conjurer or a warlock.</summary>
     class function IsConjurerOrWarlock(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a cleric or a necrolyte.</summary>
     class function IsClericOrNecrolyte(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a summoned unit.</summary>
     class function IsSummon(AType: Integer): Boolean; static;
+    /// <summary>Tells whether the unit type is a skeleton.</summary>
     class function IsSkeleton(AType: Integer): Boolean; static;
     /// <summary>wu_getUnitTypeRace: the race that has the unit type (neutral for the rest)</summary>
     class function RaceOf(AType: Integer): TWarRace; static;

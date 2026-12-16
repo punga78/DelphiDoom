@@ -38,6 +38,7 @@ type
     function GetTileIndex(AX, AY: Integer): Integer;
     /// <summary>wmap_setMapTileIndex: the tile must be 0..65535 (the original asserts)</summary>
     procedure SetTileIndex(AX, AY, ATile: Integer);
+    /// <summary>Returns the visual tile map.</summary>
     function GetVisual: TArray<Word>;
   end;
 

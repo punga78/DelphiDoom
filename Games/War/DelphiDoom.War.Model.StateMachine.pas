@@ -80,11 +80,14 @@ type
     function ExitReasonOf(AResult: Integer): Integer;
     function GetDescriptor(AType: Integer): TWarStateDescriptor;
   public
+    /// <summary>Creates the state machine over the model context.</summary>
     constructor Create(const AContext: TWarModelContext);
     /// <summary>Sets what a type of state does (the table of stateDescriptors); the mask of interruptions stays the one of the original</summary>
     procedure RegisterHooks(AType: Integer; AOnEnter: TWarStateEnterHook; AOnExit: TWarStateExitHook;
       AUpdateAll: TWarStateUpdateAll);
+    /// <summary>Model context the state machine works in.</summary>
     property Context: TWarModelContext read FContext;
+    /// <summary>Descriptor of the state type.</summary>
     property Descriptors[AType: Integer]: TWarStateDescriptor read GetDescriptor;
 
     /// <summary>wst_allocState + wst_deref: a new zeroed state for the entity, nil if the storage of that type is full</summary>
@@ -115,10 +118,15 @@ type
     function CanSubmitTransition(ASlot: Integer; AInterrupt: Integer): Boolean;
     /// <summary>wst_submitTransition: False if the request is not valid or a request with a higher cause waits already</summary>
     function SubmitTransition(ASlot: Integer; ARequest: TWarTransitionRequest): Boolean;
+    /// <summary>Pushes the state on the stack of the slot and returns whether it was accepted.</summary>
     function PushState(ASlot: Integer; AState: PWarStateBase; ACause: Integer): Boolean;
+    /// <summary>Pops the top state of the slot and returns whether it was popped.</summary>
     function PopState(ASlot: Integer; ACause, AResult: Integer): Boolean;
+    /// <summary>Replaces the top state of the slot with the given state and returns whether it was replaced.</summary>
     function ReplaceState(ASlot: Integer; AState: PWarStateBase; ACause: Integer): Boolean;
+    /// <summary>Resets the stack of the slot to the given state and returns whether it succeeded.</summary>
     function ResetState(ASlot: Integer; AState: PWarStateBase; ACause: Integer): Boolean;
+    /// <summary>Resets the stack of the slot to the given state, for a cancellation, and returns whether it succeeded.</summary>
     function ResetStateForCancellation(ASlot: Integer; AState: PWarStateBase; ACause: Integer): Boolean;
     /// <summary>wst_processPendingTransitions: the requests of all the entities, in the order of the slots</summary>
     procedure ProcessPendingTransitions;
@@ -130,28 +138,40 @@ type
 
     /// <summary>wst_enterState, wst_exitState: the hook of the descriptor; exit also frees the state</summary>
     procedure EnterState(ASlot: Integer; AState: PWarStateBase);
+    /// <summary>Runs the exit hook of the state and frees it.</summary>
     procedure ExitState(ASlot: Integer; AState: PWarStateBase; AReason: Integer);
     /// <summary>The part of we_removeStateMachineComponent that leaves the states: top to bottom, and the pending ones freed</summary>
     procedure TearDown(ASlot: Integer);
 
     /// <summary>wst_getActiveState: the top of the stack</summary>
     function ActiveState(ASlot: Integer): PWarStateBase;
+    /// <summary>Returns the active state of the slot if it is of the type, otherwise nil.</summary>
     function ActiveStateOfType(ASlot, AType: Integer): PWarStateBase;
     /// <summary>wst_findStateInStack: the first state of the type from the top</summary>
     function FindState(ASlot, AType: Integer): PWarStateBase;
+    /// <summary>Tells whether the active state of the slot is of the type.</summary>
     function IsActive(ASlot, AType: Integer): Boolean; inline;
+    /// <summary>Tells whether the stack of the slot contains a state of the type.</summary>
     function Contains(ASlot, AType: Integer): Boolean; inline;
     /// <summary>wst_hasPendingState: the request that waits is for a state of that type</summary>
     function HasPending(ASlot, AType: Integer): Boolean;
     /// <summary>wst_isNextUpdateTime: it is time to update the state (the delay becomes a time)</summary>
     function IsNextUpdateTime(AState: PWarStateBase): Boolean; inline;
+    /// <summary>Tells whether the entity in the slot is dead.</summary>
     function IsDead(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the entity in the slot is going to die.</summary>
     function IsGoingToDie(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the building in the slot is collapsing.</summary>
     function IsCollapsing(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the building in the slot is going to collapse.</summary>
     function IsGoingToCollapse(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the entity in the slot is being built.</summary>
     function IsBuilding(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the entity in the slot is going to be built.</summary>
     function IsGoingToBuild(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the entity in the slot is going to attack.</summary>
     function IsGoingToAttack(ASlot: Integer): Boolean; inline;
+    /// <summary>Tells whether the entity in the slot is attacking.</summary>
     function IsAttacking(ASlot: Integer): Boolean; inline;
     /// <summary>
     ///   wst_isInsideBuilding: the unit mines, or delivers or repairs from inside the building (it is not drawn and can

@@ -28,8 +28,10 @@ type
   public
     /// <param name="AMixer">Where the voices play; nil for scenes without sound</param>
     /// <param name="APicker">Chooses among the sounds of an event; nil for scenes without sound</param>
+    /// <summary>Creates the director over the catalog and the scene maker.</summary>
     constructor Create(const ACatalog: IWarCinematicCatalog; const AMaker: IFlicSceneMaker;
       const AMixer: IWarSoundMixer; const APicker: IWarSoundPicker);
+    /// <summary>Opens the named cinematic for the player race and returns the scene, or nil if it cannot be opened.</summary>
     function TryOpen(const AName: string; APlayerRace: TWarRace): IFlicScene;
   end;
 

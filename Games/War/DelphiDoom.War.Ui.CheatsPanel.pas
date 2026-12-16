@@ -52,6 +52,7 @@ type
     procedure ComputeCursor;
     procedure ComputeMapCursor(const AStatusText: AnsiString);
   public
+    /// <summary>Creates the cheats panel over the scene host, the input and the immediate mode UI.</summary>
     constructor Create(const AHost: IWarSceneHost; const AInput: IWarUiInput; const AImui: TWarImui;
       const ACanvas: TWarUiCanvas; const AEffects: IWarCheatEffects);
     /// <summary>wcheatp_createCheatsPanel: enabled, closed and empty (the other scenes never create it: it is off)</summary>
@@ -76,14 +77,23 @@ type
     function UpdateOnMap(out AStatusText: AnsiString): Boolean;
     /// <summary>wcheatp_renderCheatsPanel</summary>
     procedure Render;
+    /// <summary>Whether cheats are enabled.</summary>
     property Enabled: Boolean read FEnabled;
+    /// <summary>Whether the panel is visible.</summary>
     property Visible: Boolean read FVisible;
+    /// <summary>Position of the caret in the text.</summary>
     property Position: Integer read FPosition;
+    /// <summary>Text typed in the panel.</summary>
     property Text: AnsiString read FText;
+    /// <summary>Whether feedback is shown.</summary>
     property Feedback: Boolean read FFeedback;
+    /// <summary>Text of the feedback.</summary>
     property FeedbackText: AnsiString read FFeedbackText;
+    /// <summary>Horizontal position of the cursor.</summary>
     property CursorX: Single read FCursorX;
+    /// <summary>Whether the debug text is shown.</summary>
     property DebugTextActive: Boolean read FDebugTextActive;
+    /// <summary>Text of the debug display.</summary>
     property DebugText: AnsiString read FDebugText;
   end;
 

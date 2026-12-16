@@ -32,6 +32,7 @@ type
     FEconomy: TWarEconomy;
     FComputerPlayers: IWarComputerUpdate;
   public
+    /// <summary>Creates the model world over the context, the state machine and its services.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine;
       const AQueries: IWarUnitQueries; const AEntities: IWarEntityManager; const ACombat: TWarCombat;
       const AEconomy: TWarEconomy);
@@ -59,11 +60,17 @@ type
     procedure FinishTic;
     /// <summary>A whole tic: AdvanceClock, Update and FinishTic. The orders of the tic are given before it</summary>
     procedure Tick(ADeltaTime: Single);
+    /// <summary>Model context of the world.</summary>
     property Context: TWarModelContext read FContext;
+    /// <summary>State machine of the world.</summary>
     property Machine: TWarStateMachine read FMachine;
+    /// <summary>Queries over the units.</summary>
     property Queries: IWarUnitQueries read FQueries;
+    /// <summary>Manager of the entities.</summary>
     property Entities: IWarEntityManager read FEntities;
+    /// <summary>Combat logic.</summary>
     property Combat: TWarCombat read FCombat;
+    /// <summary>Economy logic.</summary>
     property Economy: TWarEconomy read FEconomy;
     /// <summary>
     ///   The computer players (TWarModelFactory.AttachComputerPlayers), nil if nobody plays the computer. Update runs them

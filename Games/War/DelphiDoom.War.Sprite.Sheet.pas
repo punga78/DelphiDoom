@@ -57,8 +57,11 @@ type
     /// <summary>wspr_renderSubSprite: a part of the area to a rectangle, scaled; one blit</summary>
     procedure RenderPart(const ATransform: TWarRenderTransform; const ASource, ADestination: TWarRectF;
       AScaleX, AScaleY: Single);
+    /// <summary>Width of a frame.</summary>
     property FrameWidth: Integer read FFrameWidth;
+    /// <summary>Height of a frame.</summary>
     property FrameHeight: Integer read FFrameHeight;
+    /// <summary>Number of frames.</summary>
     property FrameCount: Integer read GetFrameCount;
   end;
 

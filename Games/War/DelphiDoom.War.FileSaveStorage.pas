@@ -18,9 +18,13 @@ type
   strict private
     FPath: string;
   public
+    /// <summary>Creates storage that saves to the given file path.</summary>
     constructor Create(const APath: string);
+    /// <summary>Writes the bytes to the save file.</summary>
     procedure Write(const ABytes: TBytes);
+    /// <summary>Reads the save file and returns whether it could be read.</summary>
     function TryRead(out ABytes: TBytes): Boolean;
+    /// <summary>Path of the save file.</summary>
     property Path: string read FPath;
   end;
 

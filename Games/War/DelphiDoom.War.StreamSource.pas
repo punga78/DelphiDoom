@@ -23,9 +23,12 @@ type
     FOwnsStream: Boolean;
   public
     /// <param name="AStream">The stream; it is freed with the source if AOwnsStream</param>
+    /// <summary>Creates a source over the stream, optionally owning it.</summary>
     constructor Create(AStream: TStream; AOwnsStream: Boolean);
     destructor Destroy; override;
+    /// <summary>Returns the size of the stream.</summary>
     function GetSize: Int64;
+    /// <summary>Reads the given number of bytes at the offset into the buffer.</summary>
     procedure ReadAt(AOffset: Int64; var ABuffer; ACount: Integer);
   end;
 

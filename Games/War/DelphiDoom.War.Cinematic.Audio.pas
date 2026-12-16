@@ -28,9 +28,12 @@ type
     FHandle: Integer;
     function ResolveSound: Integer;
   public
+    /// <summary>Creates the cinematic audio that plays sounds through the mixer chosen by the picker.</summary>
     constructor Create(const AMixer: IWarSoundMixer; const APicker: IWarSoundPicker;
       const AEntry: TWarCinematicEntry; APlayerRace: TWarRace);
+    /// <summary>Called when a scene starts.</summary>
     procedure SceneStarted;
+    /// <summary>Called when a scene ends, with whether the player skipped it.</summary>
     procedure SceneFinished(ASkipped: Boolean);
   end;
 

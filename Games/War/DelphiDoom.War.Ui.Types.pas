@@ -103,6 +103,7 @@ type
     Wrapping: TWarTextWrapping;
     Trimming: TWarTextTrimming;
     Multiline: Boolean;
+    /// <summary>Returns the default text arguments.</summary>
     class function Default: TWarUiTextArgs; static;
   end;
 
@@ -115,6 +116,7 @@ type
     SizeX: Single;
     SizeY: Single;
     Color: TWarRgba;
+    /// <summary>Returns the default rectangle arguments.</summary>
     class function Default: TWarUiRectArgs; static;
   end;
 
@@ -125,6 +127,7 @@ type
     PositionY: Single;
     ScaleX: Single;
     ScaleY: Single;
+    /// <summary>Returns the default image arguments.</summary>
     class function Default: TWarUiImageArgs; static;
   end;
 
@@ -156,6 +159,7 @@ type
     TooltipHighlightCount: Integer;
     Gold: Integer;
     Wood: Integer;
+    /// <summary>Returns the default text button arguments.</summary>
     class function Default: TWarUiTextButtonArgs; static;
   end;
 
@@ -176,6 +180,7 @@ type
     Gold: Integer;
     Wood: Integer;
     ForegroundFrameIndex: Integer;
+    /// <summary>Returns the default image button arguments.</summary>
     class function Default: TWarUiImageButtonArgs; static;
   end;
 

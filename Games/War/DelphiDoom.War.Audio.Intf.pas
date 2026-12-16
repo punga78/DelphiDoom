@@ -45,7 +45,9 @@ type
     function Play(ASoundIndex: Integer; ALoop: Boolean): Integer;
     /// <summary>Starts a sound that has a place on the map (pixels): outside the viewport it is quieter</summary>
     function PlayAt(ASoundIndex: Integer; AX, AY: Single; ALoop: Boolean): Integer;
+    /// <summary>Stops the voice identified by the handle.</summary>
     procedure Stop(AHandle: Integer);
+    /// <summary>Stops all voices.</summary>
     procedure StopAll;
     /// <summary>The rectangle of the map that is on screen, in pixels</summary>
     procedure SetViewport(AX, AY, AWidth, AHeight: Single);
@@ -57,6 +59,7 @@ type
     procedure SetSilenced(ASilenced: Boolean);
     /// <summary>Adds ASampleCount samples of the voices to ABuffer (it does not clear it); finished voices go away</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Returns the number of voices currently active.</summary>
     function ActiveVoices: Integer;
   end;
 

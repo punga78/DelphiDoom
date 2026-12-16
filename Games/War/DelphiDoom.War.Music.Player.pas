@@ -55,12 +55,18 @@ type
     procedure StopNow;
     function GetState: TWarMusicState;
   public
+    /// <summary>Creates the player over the synthesizer, the timeline and the sample rate.</summary>
     constructor Create(const ASynth: IWarMusicSynth; const ATimeline: IWarMusicTimeline; ASampleRate: Integer);
     destructor Destroy; override;
+    /// <summary>Starts playing the MIDI data, optionally looping and fading in, and returns whether it was started.</summary>
     function Play(const AMidi: TBytes; ALoop: Boolean; AFadeInMs: Integer): Boolean;
+    /// <summary>Stops the music, fading out over the given milliseconds.</summary>
     procedure Stop(AFadeOutMs: Integer);
+    /// <summary>Sets the volume and whether music is enabled.</summary>
     procedure SetVolume(AVolume: Single; AEnabled: Boolean);
+    /// <summary>Silences or restores the output.</summary>
     procedure SetSilenced(ASilenced: Boolean);
+    /// <summary>Mixes the music into the buffer of 16 bit samples.</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
   end;
 

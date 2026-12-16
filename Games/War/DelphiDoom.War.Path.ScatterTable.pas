@@ -47,6 +47,7 @@ type
     function GetActive(ABucket: Integer): Boolean;
     function GetKey(ABucket: Integer): Integer;
   public
+    /// <summary>Creates an empty scatter table.</summary>
     constructor Create;
     /// <summary>WarMapNodeMapSet: adds the key (a key that is already there stays where it is)</summary>
     procedure Add(AKey: Integer);
@@ -56,6 +57,7 @@ type
     property Capacity: Integer read GetCapacity;
     /// <summary>Whether the bucket holds a key (the order of the walk is the order of the buckets)</summary>
     property Active[ABucket: Integer]: Boolean read GetActive;
+    /// <summary>Key stored in the bucket.</summary>
     property Keys[ABucket: Integer]: Integer read GetKey;
   end;
 

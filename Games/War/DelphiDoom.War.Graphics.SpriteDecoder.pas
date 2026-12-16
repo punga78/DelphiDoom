@@ -28,6 +28,7 @@ type
   /// </summary>
   TWarSpriteDecoder = class
   public
+    /// <summary>Decodes raw sprite data into a sprite, using the color lookup.</summary>
     class function Decode(AIndex: Integer; const ARaw: TBytes; const ALookup: TWarColorLookup): TWarSprite; static;
   end;
 

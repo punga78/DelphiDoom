@@ -16,6 +16,7 @@ type
   /// <summary>IWarGatherEvents that does nothing (the default when nobody listens)</summary>
   TWarNullGatherEvents = class(TInterfacedObject, IWarGatherEvents)
   public
+    /// <summary>Does nothing.</summary>
     procedure TreeChopped(const APosition: TWarVec2);
   end;
 
