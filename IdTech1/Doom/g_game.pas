@@ -2215,7 +2215,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
 
-  TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(GGSAVED);
+  TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.GGSAVED);
 
   // draw the pattern into the back screen
 {$IFNDEF OPENGL}
@@ -2323,7 +2323,7 @@ begin
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
     TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
@@ -2359,7 +2359,7 @@ begin
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
     TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end

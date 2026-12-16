@@ -279,22 +279,22 @@ begin
           1:
             begin
               finaleflat := bgflatE1;
-              finaletext := E1TEXT;
+              finaletext := TDoomTexts.E1TEXT;
             end;
           2:
             begin
               finaleflat := bgflatE2;
-              finaletext := E2TEXT;
+              finaletext := TDoomTexts.E2TEXT;
             end;
           3:
             begin
               finaleflat := bgflatE3;
-              finaletext := E3TEXT;
+              finaletext := TDoomTexts.E3TEXT;
             end;
           4:
             begin
               finaleflat := bgflatE4;
-              finaletext := E4TEXT;
+              finaletext := TDoomTexts.E4TEXT;
             end;
         else
           // Ouch.
@@ -310,60 +310,60 @@ begin
             begin
               finaleflat := bgflat06;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := T1TEXT;
-                pack_plutonia: finaletext := P1TEXT;
+                pack_tnt: finaletext := TDoomTexts.T1TEXT;
+                pack_plutonia: finaletext := TDoomTexts.P1TEXT;
               else
-                finaletext := C1TEXT;
+                finaletext := TDoomTexts.C1TEXT;
               end;
             end;
          11:
             begin
               finaleflat := bgflat11;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := T2TEXT;
-                pack_plutonia: finaletext := P2TEXT;
+                pack_tnt: finaletext := TDoomTexts.T2TEXT;
+                pack_plutonia: finaletext := TDoomTexts.P2TEXT;
               else
-                finaletext := C2TEXT;
+                finaletext := TDoomTexts.C2TEXT;
               end;
             end;
          20:
             begin
               finaleflat := bgflat20;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := T3TEXT;
-                pack_plutonia: finaletext := P3TEXT;
+                pack_tnt: finaletext := TDoomTexts.T3TEXT;
+                pack_plutonia: finaletext := TDoomTexts.P3TEXT;
               else
-                finaletext := C3TEXT;
+                finaletext := TDoomTexts.C3TEXT;
               end;
             end;
          30:
             begin
               finaleflat := bgflat30;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := T4TEXT;
-                pack_plutonia: finaletext := P4TEXT;
+                pack_tnt: finaletext := TDoomTexts.T4TEXT;
+                pack_plutonia: finaletext := TDoomTexts.P4TEXT;
               else
-                finaletext := C4TEXT;
+                finaletext := TDoomTexts.C4TEXT;
               end;
             end;
          15:
             begin
               finaleflat := bgflat15;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := T5TEXT;
-                pack_plutonia: finaletext := P5TEXT;
+                pack_tnt: finaletext := TDoomTexts.T5TEXT;
+                pack_plutonia: finaletext := TDoomTexts.P5TEXT;
               else
-                finaletext := C5TEXT;
+                finaletext := TDoomTexts.C5TEXT;
               end;
             end;
          31:
             begin
               finaleflat := bgflat31;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := T6TEXT;
-                pack_plutonia: finaletext := P6TEXT;
+                pack_tnt: finaletext := TDoomTexts.T6TEXT;
+                pack_plutonia: finaletext := TDoomTexts.P6TEXT;
               else
-                finaletext := C6TEXT;
+                finaletext := TDoomTexts.C6TEXT;
               end;
             end;
         else
@@ -375,7 +375,7 @@ begin
       if not mus_changed then
         TSoundRoutines.S_ChangeMusic(Ord(mus_read_m), true);
       finaleflat := 'F_SKY1'; // Not used anywhere else.
-      finaletext := C1TEXT;   // FIXME - other text, music?
+      finaletext := TDoomTexts.C1TEXT;   // FIXME - other text, music?
     end;
   end;
 

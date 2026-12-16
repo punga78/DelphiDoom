@@ -815,26 +815,48 @@ begin
         begin
           am_navigator.FollowPlayer := not am_navigator.FollowPlayer;
           am_navigator.ForgetPlayerLocation;
+          // the texts of Doom are in TDoomTexts (issue #278); the other games still have the variables
+{$IF DEFINED(DOOM)}
+          if am_navigator.FollowPlayer then
+            TAutomapRoutines.plr._message := TDoomTexts.AMSTR_FOLLOWON
+          else
+            TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_FOLLOWOFF);
+{$ELSE}
           if am_navigator.FollowPlayer then
             TAutomapRoutines.plr._message := AMSTR_FOLLOWON
           else
             TAutomapRoutines.plr._message := ShortString(AMSTR_FOLLOWOFF);
+{$IFEND}
         end;
       akcGrid:
         begin
           automapgrid := not automapgrid;
+{$IF DEFINED(DOOM)}
+          if automapgrid then
+            TAutomapRoutines.plr._message := TDoomTexts.AMSTR_GRIDON
+          else
+            TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_GRIDOFF);
+{$ELSE}
           if automapgrid then
             TAutomapRoutines.plr._message := AMSTR_GRIDON
           else
             TAutomapRoutines.plr._message := ShortString(AMSTR_GRIDOFF);
+{$IFEND}
         end;
       akcRotate:
         begin
           allowautomaprotate := not allowautomaprotate;
+{$IF DEFINED(DOOM)}
+          if allowautomaprotate then
+            TAutomapRoutines.plr._message := TDoomTexts.AMSTR_ROTATEON
+          else
+            TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_ROTATEOFF);
+{$ELSE}
           if allowautomaprotate then
             TAutomapRoutines.plr._message := AMSTR_ROTATEON
           else
             TAutomapRoutines.plr._message := ShortString(AMSTR_ROTATEOFF);
+{$IFEND}
         end;
       akcTextured:
         begin
@@ -846,14 +868,22 @@ begin
         end;
       akcMark:
         begin
+{$IF DEFINED(DOOM)}
+          sprintf(LMessage, '%s %d', [TDoomTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+{$ELSE}
           sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+{$IFEND}
           TAutomapRoutines.plr._message := ShortString(LMessage);
           TAutomapRoutines.AM_addMark;
         end;
       akcClearMarks:
         begin
           TAutomapRoutines.AM_clearMarks;
+{$IF DEFINED(DOOM)}
+          TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_MARKSCLEARED);
+{$ELSE}
           TAutomapRoutines.plr._message := ShortString(AMSTR_MARKSCLEARED);
+{$IFEND}
         end;
     else
       result := false;

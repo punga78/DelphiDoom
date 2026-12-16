@@ -922,7 +922,8 @@ initialization
   // the names of the maps, the chat macros and the keys of the players of Strife are initialized in the
   // declarations above (issue #185, wave 12); what stays here are the typed constants, which are not constant
   // expressions
-{$IFDEF STRIFE}
+  // the texts of Doom are in TDoomTexts (issue #278); Heretic and Hexen still have the variables
+{$IF DEFINED(STRIFE)}
   player_names[0] := HUSTR_PLAYER1;
   player_names[1] := HUSTR_PLAYER2;
   player_names[2] := HUSTR_PLAYER3;
@@ -931,6 +932,16 @@ initialization
   player_names[5] := HUSTR_PLAYER6;
   player_names[6] := HUSTR_PLAYER7;
   player_names[7] := HUSTR_PLAYER8;
+{$ELSEIF DEFINED(DOOM)}
+  player_names[0] := TDoomTexts.HUSTR_PLRGREEN;
+  player_names[1] := TDoomTexts.HUSTR_PLRINDIGO;
+  player_names[2] := TDoomTexts.HUSTR_PLRBROWN;
+  player_names[3] := TDoomTexts.HUSTR_PLRRED;
+
+  destination_keys[0] := TDoomTexts.HUSTR_KEYGREEN;
+  destination_keys[1] := TDoomTexts.HUSTR_KEYINDIGO;
+  destination_keys[2] := TDoomTexts.HUSTR_KEYBROWN;
+  destination_keys[3] := TDoomTexts.HUSTR_KEYRED;
 {$ELSE}
   player_names[0] := HUSTR_PLRGREEN;
   player_names[1] := HUSTR_PLRINDIGO;
@@ -941,6 +952,6 @@ initialization
   destination_keys[1] := HUSTR_KEYINDIGO;
   destination_keys[2] := HUSTR_KEYBROWN;
   destination_keys[3] := HUSTR_KEYRED;
-{$ENDIF}
+{$IFEND}
 
 end.

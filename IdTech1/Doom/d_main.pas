@@ -2297,7 +2297,7 @@ begin
 {$ENDIF};
   if TArgvRoutines.M_CheckParmCDROM then
   begin
-    printf(D_CDROM);
+    printf(TDoomTexts.D_CDROM);
     basedefault := CD_WORKDIR +
 {$IFDEF FPC}'Doom32f.ini'
 {$ELSE}'Doom32.ini'
@@ -2454,7 +2454,7 @@ begin
   end;
 
   if devparm then
-    printf(D_DEVSTR);
+    printf(TDoomTexts.D_DEVSTR);
 
   // turbo option
   p := TArgvRoutines.M_CheckParm('-turbo');
@@ -2906,7 +2906,7 @@ begin
     end;
 
   // If additonal PWAD files are used, print modified banner
-    printf(MSG_MODIFIEDGAME);
+    printf(TDoomTexts.MSG_MODIFIEDGAME);
     if showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
@@ -2915,7 +2915,7 @@ begin
 {$ELSE}TStartupConsoleRoutines.SUC_GetHandle
 {$ENDIF});
       TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
-      printf(MSG_MODIFIEDGAME);
+      printf(TDoomTexts.MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := oldoutproc;
     end;
   end;
@@ -2925,14 +2925,14 @@ begin
   case gamemode of
     shareware,
     indetermined:
-      printf(MSG_SHAREWARE);
+      printf(TDoomTexts.MSG_SHAREWARE);
     registered,
     retail,
     commercial:
-      printf(MSG_COMMERCIAL);
+      printf(TDoomTexts.MSG_COMMERCIAL);
   else
     begin
-      printf(MSG_UNDETERMINED);
+      printf(TDoomTexts.MSG_UNDETERMINED);
     end;
   end;
 
