@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Builder;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -34,11 +36,12 @@ type
   TWarMapBuilder = class
   strict private
     FCatalog: IWarUnitCatalog;
+    FDungeonRockAsForests: Boolean;
     function CreatePlayers(const AInfo: TWarLevelInfo): TArray<TWarPlayerInfo>;
     function CreateViewport(const AInfo: TWarLevelInfo; AHasCameraStart: Boolean; ACameraCenterX,
       ACameraCenterY: Integer): TWarViewport;
   public
-    /// <summary>Creates the map builder that takes unit data from the unit catalog.</summary>
+    /// <summary>The catalog of the units gives the starting units their data; EWarException if it is nil</summary>
     constructor Create(const ACatalog: IWarUnitCatalog);
     /// <summary>
     ///   Makes the map of the level. ATilesetPixels is the image of the tileset of the level (IWarGraphics.GetTileset,
@@ -52,6 +55,12 @@ type
     /// </summary>
     function Build(const ALevel: IWarLevel; const ATilesetPixels: TBytes; AHasCameraStart: Boolean; ACameraCenterX,
       ACameraCenterY: Integer): TWarGameMap; overload;
+    /// <summary>
+    ///   True (the default, as createForestEntities of the C): on a dungeon level the cells 128 of the passable map become
+    ///   forests, like the trees of the forest and the swamp. False (the port, issue 253): on a dungeon level they are the
+    ///   rock of the cave, no forest is made of them and they stay fixed in the grid; forest and swamp levels do not change
+    /// </summary>
+    property DungeonRockAsForests: Boolean read FDungeonRockAsForests write FDungeonRockAsForests;
   end;
 
 implementation
@@ -64,6 +73,7 @@ begin
   if not Assigned(ACatalog) then
     raise EWarException.Create(SWarMapNoBuilder);
   FCatalog := ACatalog;
+  FDungeonRockAsForests := True;
 end;
 
 function TWarMapBuilder.CreateViewport(const AInfo: TWarLevelInfo; AHasCameraStart: Boolean; ACameraCenterX,
@@ -170,7 +180,10 @@ begin
     LForests := TWarMapForests.Create(Result.Grid, Result.Fog, LPainter, LInfo.TilesetType);
     Result.AttachForests(LForests);
     LMap := Result;
-    LForests.CreateFromPassable(LPassable, LMap.AllocateEntityId);
+    // the tiles the forest gives to the cells 128 of a dungeon match none of its visual map (they are the rock of the
+    // cave: DelphiDoom.Tests.War.DungeonRock), so with the rule of the port they are no trees
+    if FDungeonRockAsForests or (LInfo.TilesetType <> WAR_TILESET_DUNGEON) then
+      LForests.CreateFromPassable(LPassable, LMap.AllocateEntityId);
     // the forest where the game plants trees
     LForests.EditingForest := LForests.AddForest(LMap.AllocateEntityId);
 

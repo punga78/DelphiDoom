@@ -272,6 +272,9 @@ begin
   FHost := LHost;
   LBuilder := TWarMapBuilder.Create(FSetup.Units);
   try
+    // the C stops on an assert when it draws a dungeon (renderForest), so no golden file has one: the rock of the cave is
+    // never a forest in the scene, with or without the rules of the port (issue 253)
+    LBuilder.DungeonRockAsForests := False;
     FMap := LBuilder.Build(FSetup.Level, FSetup.TilesetPixels, FSetup.HasCameraStart, FSetup.CameraCenterX,
       FSetup.CameraCenterY);
   finally
