@@ -89,7 +89,13 @@ uses
   DelphiDoom.Tests.XcomEngine.SmoothingOptions in 'Source\DelphiDoom.Tests.XcomEngine.SmoothingOptions.pas',
   DelphiDoom.Tests.XcomEngine.LightingOptions in 'Source\DelphiDoom.Tests.XcomEngine.LightingOptions.pas',
   DelphiDoom.Tests.XcomEngine.GlobeOptions in 'Source\DelphiDoom.Tests.XcomEngine.GlobeOptions.pas',
-  DelphiDoom.Tests.XcomEngine.TrueColorTint in 'Source\DelphiDoom.Tests.XcomEngine.TrueColorTint.pas';
+  DelphiDoom.Tests.XcomEngine.TrueColorTint in 'Source\DelphiDoom.Tests.XcomEngine.TrueColorTint.pas',
+  DelphiDoom.Tests.XcomEngine.SharedResources in 'Source\DelphiDoom.Tests.XcomEngine.SharedResources.pas',
+  DelphiDoom.Tests.XcomEngine.DiskFileSystem in 'Source\DelphiDoom.Tests.XcomEngine.DiskFileSystem.pas',
+  DelphiDoom.Tests.XcomEngine.FileMapModFiles in 'Source\DelphiDoom.Tests.XcomEngine.FileMapModFiles.pas',
+  DelphiDoom.Tests.XcomEngine.ExtraOptionRows in 'Source\DelphiDoom.Tests.XcomEngine.ExtraOptionRows.pas',
+  DelphiDoom.Tests.XcomEngine.KeyNames in 'Source\DelphiDoom.Tests.XcomEngine.KeyNames.pas',
+  DelphiDoom.Tests.XcomEngine.LanguageNames in 'Source\DelphiDoom.Tests.XcomEngine.LanguageNames.pas';
 
 var
   Runner: ITestRunner;
