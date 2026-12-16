@@ -12,10 +12,12 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.Input;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf;
+  System.SysUtils, System.Classes, System.Math, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf;
 
 type
   /// <summary>
@@ -55,6 +57,13 @@ type
     function GetPositionX: Single;
     /// <summary>Returns the vertical position of the mouse.</summary>
     function GetPositionY: Single;
+    /// <summary>
+    ///   What is held and what just changed of every button and key, and the position, one field at a time (the
+    ///   snapshot of a saved game, issue #253)
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Horizontal position of the mouse.</summary>
     property PositionX: Single read GetPositionX;
     /// <summary>Vertical position of the mouse.</summary>
@@ -62,6 +71,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.StreamFields;
 
 { TWarUiInput }
 
@@ -155,6 +167,48 @@ end;
 function TWarUiInput.GetPositionY: Single;
 begin
   Result := FPositionY;
+end;
+
+procedure TWarUiInput.SaveTo(const AStream: TStream);
+
+  procedure SaveState(const AState: TWarInputState);
+  begin
+    TWarStreamFields.WriteBoolean(AStream, AState.Held);
+    TWarStreamFields.WriteBoolean(AStream, AState.JustPressed);
+    TWarStreamFields.WriteBoolean(AStream, AState.JustReleased);
+  end;
+
+var
+  LButton: TWarMouseButton;
+  LKey: TWarKey;
+begin
+  for LButton := Low(TWarMouseButton) to High(TWarMouseButton) do
+    SaveState(FButtons[LButton]);
+  for LKey := Low(TWarKey) to High(TWarKey) do
+    SaveState(FKeys[LKey]);
+  TWarStreamFields.WriteSingle(AStream, FPositionX);
+  TWarStreamFields.WriteSingle(AStream, FPositionY);
+end;
+
+procedure TWarUiInput.LoadFrom(const AStream: TStream);
+
+  function LoadState: TWarInputState;
+  begin
+    Result.Held := TWarStreamFields.ReadBoolean(AStream);
+    Result.JustPressed := TWarStreamFields.ReadBoolean(AStream);
+    Result.JustReleased := TWarStreamFields.ReadBoolean(AStream);
+  end;
+
+var
+  LButton: TWarMouseButton;
+  LKey: TWarKey;
+begin
+  for LButton := Low(TWarMouseButton) to High(TWarMouseButton) do
+    FButtons[LButton] := LoadState;
+  for LKey := Low(TWarKey) to High(TWarKey) do
+    FKeys[LKey] := LoadState;
+  FPositionX := TWarStreamFields.ReadSingle(AStream);
+  FPositionY := TWarStreamFields.ReadSingle(AStream);
 end;
 
 end.

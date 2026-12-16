@@ -11,13 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Menu;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf;
 
 type
   /// <summary>
@@ -106,6 +108,10 @@ type
     procedure ReturnToMainMenu;
     /// <summary>The volume of the game as the options menu shows it: (s32)(volume * 100) with the product exact</summary>
     class function PercentOf(AVolume: Single): Integer; static;
+    /// <summary>The menu that is open, map->playing and the two settings, one field at a time (issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Current state of the menu.</summary>
     property State: TWarMenuState read FState;
     /// <summary>map->playing</summary>
@@ -117,6 +123,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.Types, DelphiDoom.War.StreamFields;
 
 { TWarMapMenu }
 
@@ -335,6 +344,47 @@ procedure TWarMapMenu.ReturnToMainMenu;
 begin
   if Assigned(FHost) then
     FHost.ReturnToMainMenu;
+end;
+
+procedure TWarMapMenu.SaveTo(const AStream: TStream);
+
+  procedure SaveSettings(const ASettings: TWarMapSettings);
+  begin
+    TWarStreamFields.WriteInteger(AStream, ASettings.GameSpeed);
+    TWarStreamFields.WriteInteger(AStream, ASettings.MouseScrollSpeed);
+    TWarStreamFields.WriteInteger(AStream, ASettings.KeyScrollSpeed);
+    TWarStreamFields.WriteInteger(AStream, ASettings.MusicVolume);
+    TWarStreamFields.WriteInteger(AStream, ASettings.SoundVolume);
+  end;
+
+begin
+  TWarStreamFields.WriteByte(AStream, Ord(FState));
+  TWarStreamFields.WriteBoolean(AStream, FPlaying);
+  SaveSettings(FCurrent);
+  SaveSettings(FPending);
+end;
+
+procedure TWarMapMenu.LoadFrom(const AStream: TStream);
+
+  function LoadSettings: TWarMapSettings;
+  begin
+    Result.GameSpeed := TWarStreamFields.ReadInteger(AStream);
+    Result.MouseScrollSpeed := TWarStreamFields.ReadInteger(AStream);
+    Result.KeyScrollSpeed := TWarStreamFields.ReadInteger(AStream);
+    Result.MusicVolume := TWarStreamFields.ReadInteger(AStream);
+    Result.SoundVolume := TWarStreamFields.ReadInteger(AStream);
+  end;
+
+var
+  LState: Byte;
+begin
+  LState := TWarStreamFields.ReadByte(AStream);
+  if Integer(LState) > Ord(High(TWarMenuState)) then
+    raise EWarException.Create(SWarStreamFieldBad);
+  FState := TWarMenuState(LState);
+  FPlaying := TWarStreamFields.ReadBoolean(AStream);
+  FCurrent := LoadSettings;
+  FPending := LoadSettings;
 end;
 
 end.

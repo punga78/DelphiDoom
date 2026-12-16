@@ -37,6 +37,14 @@ type
     PictureWidth: Integer;
     PictureHeight: Integer;
     PictureBytes: TArray<Byte>;
+    /// <summary>CaptureState gives the log as bytes (else no snapshot, as before the snapshots)</summary>
+    CanSnapshot: Boolean;
+    /// <summary>RestoreState refuses every snapshot</summary>
+    RefuseRestore: Boolean;
+    /// <summary>RestoreState puts back a state that is not the saved one</summary>
+    CorruptRestore: Boolean;
+    /// <summary>RestoreState was called and took the snapshot</summary>
+    Restored: Boolean;
     /// <summary>A game of that start, with the requests of the session</summary>
     constructor Create(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests);
     destructor Destroy; override;
@@ -56,6 +64,10 @@ type
     function Width: Integer;
     /// <inheritdoc/>
     function Height: Integer;
+    /// <inheritdoc/>
+    function CaptureState: TBytes;
+    /// <inheritdoc/>
+    procedure RestoreState(const AData: TBytes);
   end;
 
   /// <summary>
@@ -72,9 +84,12 @@ type
     AfterCount: Integer;
     FailLoadedGameAtFrame: Integer;
     SaveEveryFrameWhenLoaded: Boolean;
+    SnapshotsEnabled: Boolean;
+    RefuseRestore: Boolean;
+    CorruptRestore: Boolean;
     Session: TWarSession;
-    /// <summary>A session of fake games on data of ADataSize bytes</summary>
-    constructor Create(ADataSize: Cardinal; ASeed: Cardinal = 1);
+    /// <summary>A session of fake games on data of ADataSize bytes; ASnapshots: the games give snapshots</summary>
+    constructor Create(ADataSize: Cardinal; ASeed: Cardinal = 1; ASnapshots: Boolean = False);
     destructor Destroy; override;
     /// <summary>The last game that was built</summary>
     function CurrentGame: TAppFakeGame;
@@ -120,15 +135,30 @@ type
     procedure DovrebbeRifiutareUnSalvataggioGiocatoConAltriDati;
     [Test]
     procedure DovrebbeRifiutareUnCostruttoreNil;
+    [Test]
+    procedure DovrebbeCaricareDalloSnapshotSenzaRigiocare;
+    [Test]
+    procedure DovrebbeRigiocareSeLoSnapshotERifiutato;
+    [Test]
+    procedure DovrebbeRigiocareSeGliSnapshotSonoSpenti;
+    [Test]
+    procedure DovrebbeConfermareLoSnapshotColRigioco;
+    [Test]
+    procedure DovrebbeTenereIlGiocoRigiocatoSeLoSnapshotNonCoincide;
+    [Test]
+    procedure DovrebbeNonSalvareLoSnapshotConEventiInAttesa;
+    [Test]
+    procedure DovrebbeContinuareLaStoriaDopoUnCaricamentoDalloSnapshot;
   end;
 
 implementation
 
 uses
-  DelphiDoom.War.Save.Types, DelphiDoom.War.Ui.GameSettings;
+  DelphiDoom.War.Types, DelphiDoom.War.Save.Types, DelphiDoom.War.Ui.GameSettings;
 
 resourcestring
   SAppFakeGameFails = 'the game fails';
+  SAppFakeGameRefuses = 'the game refuses the snapshot';
 
 const
   VK_F5 = $74;
@@ -203,13 +233,31 @@ begin
   Result := PictureHeight;
 end;
 
+function TAppFakeGame.CaptureState: TBytes;
+begin
+  Result := nil;
+  if CanSnapshot then
+    Result := TEncoding.UTF8.GetBytes(Log.Text);
+end;
+
+procedure TAppFakeGame.RestoreState(const AData: TBytes);
+begin
+  if RefuseRestore then
+    raise EWarException.Create(SAppFakeGameRefuses);
+  Log.Text := TEncoding.UTF8.GetString(AData);
+  if CorruptRestore then
+    Log.Add('X');
+  Restored := True;
+end;
+
 { TAppSessionRig }
 
-constructor TAppSessionRig.Create(ADataSize: Cardinal; ASeed: Cardinal);
+constructor TAppSessionRig.Create(ADataSize: Cardinal; ASeed: Cardinal; ASnapshots: Boolean);
 var
   LStart: TWarSessionStart;
 begin
   inherited Create;
+  SnapshotsEnabled := ASnapshots;
   Games := TList<TAppFakeGame>.Create;
   Starts := TList<TWarSessionStart>.Create;
   LStart := Default(TWarSessionStart);
@@ -222,11 +270,14 @@ begin
       Starts.Add(AStart);
       LGame := TAppFakeGame.Create(AStart, ARequests);
       LGame.Destroyed := @GamesDestroyed;
+      LGame.CanSnapshot := SnapshotsEnabled;
       // a game that is built by a load (not the first one)
       if Games.Count > 0 then
       begin
         LGame.FailAtFrame := FailLoadedGameAtFrame;
         LGame.SaveEveryFrame := SaveEveryFrameWhenLoaded;
+        LGame.RefuseRestore := RefuseRestore;
+        LGame.CorruptRestore := CorruptRestore;
       end;
       Games.Add(LGame);
       Result := LGame;
@@ -588,6 +639,169 @@ begin
     begin
       TWarSession.Create(nil, Default(TWarSessionStart), DATA_SIZE, nil, nil);
     end, EArgumentNilException);
+end;
+
+procedure TTestWarAppSession.DovrebbeCaricareDalloSnapshotSenzaRigiocare;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LLoading := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  try
+    LSaving.Session.Post(Mouse(10, 20));
+    LSaving.Session.RunFrame(0.1);
+    LSaving.Session.RunFrame(0.2);
+    LLoading.Session.Load(LSaving.Session.Save);
+    Assert.IsTrue(LSaving.Session.LastSaveHadSnapshot);
+    Assert.AreEqual<Integer>(Ord(wlkSnapshot), Ord(LLoading.Session.LastLoad));
+    Assert.IsTrue(LLoading.CurrentGame.Restored);
+    Assert.AreEqual('', LLoading.CurrentGame.Painted, 'nessun fotogramma rigiocato');
+    Assert.AreEqual(LSaving.CurrentGame.Log.Text, LLoading.CurrentGame.Log.Text);
+    Assert.AreEqual(2, LLoading.Session.FrameCount, 'la storia resta nel salvataggio');
+    Assert.AreEqual(1, LLoading.BeforeCount, 'il suono tace mentre lo stato torna');
+    Assert.AreEqual(1, LLoading.AfterCount);
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeRigiocareSeLoSnapshotERifiutato;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LLoading := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  try
+    LLoading.RefuseRestore := True;
+    LSaving.Session.Post(Mouse(10, 20));
+    LSaving.Session.RunFrame(0.1);
+    LLoading.Session.Load(LSaving.Session.Save);
+    Assert.AreEqual<Integer>(Ord(wlkReplay), Ord(LLoading.Session.LastLoad));
+    Assert.AreEqual('the game refuses the snapshot', LLoading.Session.LastSnapshotError);
+    Assert.AreEqual<Integer>(3, LLoading.Games.Count, 'un gioco per lo snapshot rifiutato, uno per il rigioco');
+    Assert.AreEqual('D', LLoading.CurrentGame.Painted, 'il gioco e'' rigiocato');
+    Assert.AreEqual(LSaving.CurrentGame.Log.Text, LLoading.CurrentGame.Log.Text);
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeRigiocareSeGliSnapshotSonoSpenti;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LLoading := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  try
+    LLoading.Session.UseSnapshots := False;
+    LSaving.Session.RunFrame(0.1);
+    LLoading.Session.Load(LSaving.Session.Save);
+    Assert.AreEqual<Integer>(Ord(wlkReplay), Ord(LLoading.Session.LastLoad));
+    Assert.IsFalse(LLoading.CurrentGame.Restored);
+    Assert.AreEqual('', LLoading.Session.LastSnapshotError);
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeConfermareLoSnapshotColRigioco;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+  LRestored: TAppFakeGame;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LLoading := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  try
+    LLoading.Session.VerifyLoad := True;
+    LSaving.Session.Post(Mouse(1, 2));
+    LSaving.Session.RunFrame(0.1);
+    LLoading.Session.Load(LSaving.Session.Save);
+    Assert.AreEqual<Integer>(Ord(wlcSame), Ord(LLoading.Session.LastCheck));
+    Assert.AreEqual<Integer>(Ord(wlkSnapshot), Ord(LLoading.Session.LastLoad));
+    // the game put back goes on, the one played again only checked it
+    LRestored := LLoading.Games[1];
+    Assert.IsTrue(LRestored.Restored);
+    Assert.IsTrue((LRestored as IWarSessionGame) = LLoading.Session.Game);
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeTenereIlGiocoRigiocatoSeLoSnapshotNonCoincide;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LLoading := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  try
+    LLoading.Session.VerifyLoad := True;
+    LLoading.CorruptRestore := True;
+    LSaving.Session.Post(Mouse(1, 2));
+    LSaving.Session.RunFrame(0.1);
+    LLoading.Session.Load(LSaving.Session.Save);
+    Assert.AreEqual<Integer>(Ord(wlcDifferent), Ord(LLoading.Session.LastCheck));
+    Assert.AreEqual<Integer>(Ord(wlkReplay), Ord(LLoading.Session.LastLoad));
+    Assert.IsTrue(LLoading.CurrentGame = LLoading.Games[2]);
+    Assert.IsTrue((LLoading.Games[2] as IWarSessionGame) = LLoading.Session.Game);
+    Assert.AreEqual(LSaving.CurrentGame.Log.Text, LLoading.CurrentGame.Log.Text);
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeNonSalvareLoSnapshotConEventiInAttesa;
+var
+  LRig: TAppSessionRig;
+begin
+  LRig := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  try
+    LRig.Session.RunFrame(0.1);
+    LRig.Session.Save;
+    Assert.IsTrue(LRig.Session.LastSaveHadSnapshot);
+    LRig.Session.Post(Mouse(1, 2));
+    LRig.Session.Save;
+    Assert.IsFalse(LRig.Session.LastSaveHadSnapshot, 'il gioco ha visto un evento che la storia non ha ancora');
+  finally
+    LRig.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeContinuareLaStoriaDopoUnCaricamentoDalloSnapshot;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+  LAgain: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LLoading := TAppSessionRig.Create(DATA_SIZE, 1, True);
+  LAgain := TAppSessionRig.Create(DATA_SIZE, 1, False);
+  try
+    LAgain.Session.UseSnapshots := False;
+    LSaving.Session.RunFrame(0.1);
+    LSaving.Session.RunFrame(0.2);
+    LLoading.Session.Load(LSaving.Session.Save);
+    LLoading.Session.Post(Mouse(3, 4));
+    LLoading.Session.RunFrame(0.3);
+    Assert.AreEqual(3, LLoading.Session.FrameCount);
+    // a game that cannot take snapshots plays the whole history again: the same game
+    LAgain.Session.Load(LLoading.Session.Save);
+    Assert.AreEqual<Integer>(Ord(wlkReplay), Ord(LAgain.Session.LastLoad));
+    Assert.AreEqual(LLoading.CurrentGame.Log.Text, LAgain.CurrentGame.Log.Text);
+  finally
+    LAgain.Free;
+    LLoading.Free;
+    LSaving.Free;
+  end;
 end;
 
 initialization

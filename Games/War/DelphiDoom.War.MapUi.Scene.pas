@@ -20,7 +20,7 @@ unit DelphiDoom.War.MapUi.Scene;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
+  System.SysUtils, System.Classes, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
   DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.Intf,
   DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Builder, DelphiDoom.War.Map.Game, DelphiDoom.War.Text.Types,
   DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.Model.MapBinding,
@@ -42,7 +42,7 @@ type
   ///   projectiles, the spells and the fog), then the panel of the commands, the status bar and the objectives
   /// </summary>
   TWarMapScene = class(TInterfacedObject, IWarScene, IWarPausableScene, IWarScriptedScene, IWarMapMenuHost,
-    IWarMapCheatTarget, IWarMapMenuSessions)
+    IWarMapCheatTarget, IWarMapMenuSessions, IWarSnapshotScene)
   strict private
     FSetup: TWarMapSceneSetup;
     FHost: IWarMapHost;
@@ -100,6 +100,11 @@ type
     function IsEndOfDemo: Boolean;
     function MapSpeedScale: Single;
     function GameDelta: Single;
+    function DebugDrawing: Boolean;
+    procedure SaveLines(const AStream: TStream);
+    procedure LoadLines(const AStream: TStream);
+    procedure SaveHost(const AStream: TStream);
+    procedure LoadHost(const AStream: TStream);
   public
     /// <summary>The scene of a map; nothing is made before Enter</summary>
     constructor Create(const ASetup: TWarMapSceneSetup);
@@ -142,6 +147,21 @@ type
     procedure SaveGame;
     /// <summary>The Load button: asks the program (if it loads games) to load at the end of the frame</summary>
     procedure LoadGame;
+    /// <summary>
+    ///   IWarSnapshotScene: a campaign map that has entered, whose generator keeps its state, with no drawing of debug on
+    ///   (the views of debug keep what they draw and the snapshot does not hold it)
+    /// </summary>
+    function CanSaveState: Boolean;
+    /// <summary>IWarSnapshotScene: the map type of the setup</summary>
+    function SnapshotMapType: Integer;
+    /// <summary>
+    ///   IWarSnapshotScene: the end and the objectives, the panel of the commands and the status line of the last update,
+    ///   the menus, the camera, the drag, the command that waits, the cheat line, the editing, the flash and the time of
+    ///   the host, the audio, the rescue, the tiles of the map, then the model (TWarModelSnapshot, generator included)
+    /// </summary>
+    procedure SaveState(const AStream: TStream);
+    /// <summary>IWarSnapshotScene: what SaveState wrote, then the units of the map are those of the model again</summary>
+    procedure LoadState(const AStream: TStream);
     /// <summary>The menus of the map (map->menuState, map->playing, map->settings)</summary>
     property Menu: TWarMapMenu read FMenu;
     /// <summary>The cheat line of the map (map->status.cheatStatus)</summary>
@@ -180,13 +200,22 @@ uses
   DelphiDoom.War.Model.Factory, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Context,
   DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Commands.Types,
   DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.State.Types, DelphiDoom.War.MapUi.CommandCatalog,
-  DelphiDoom.War.MapUi.CommandCursor, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Sound.Factory, DelphiDoom.War.MapUi.Audio, DelphiDoom.War.Ui.Imui, System.Math,
-  DelphiDoom.War.Render.Types;
+  DelphiDoom.War.MapUi.CommandCursor, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Sound.Factory,
+  DelphiDoom.War.MapUi.Audio, DelphiDoom.War.Ui.Imui, System.Math, DelphiDoom.War.Render.Types,
+  DelphiDoom.War.Model.Snapshot, DelphiDoom.War.StreamFields;
 
 const
   SEntityPoolFull = 'The pool of entities is full';
   SBuildingNotCreated = 'The building could not be created';
   SEndMenuOpen = 'The menu of the end is open and the result is %d';
+  SSnapshotOtherMap = 'The saved state is of the map %d, not of the map %d';
+  SSnapshotNotSaved = 'This moment of the map cannot be saved as a snapshot';
+  // 'WMP1': the state of a scene of the map
+  SCENE_SIGNATURE: Cardinal = $31504D57;
+  // the lines of the panel and of the status are short: far shorter than this
+  MAX_SAVED_TEXT = 4096;
+  // the model is far smaller than this (about 100 KB on a full map)
+  MAX_SAVED_MODEL = 64 * 1024 * 1024;
 
 { TWarMapScene }
 
@@ -880,6 +909,208 @@ procedure TWarMapScene.LoadGame;
 begin
   if Assigned(FSetup.Services.Sessions) then
     FSetup.Services.Sessions.RequestLoad;
+end;
+
+function TWarMapScene.DebugDrawing: Boolean;
+var
+  LFlag: TWarDebugRenderFlag;
+begin
+  Result := False;
+  if Assigned(FSetup.Services.DebugRender) then
+    for LFlag := Low(TWarDebugRenderFlag) to High(TWarDebugRenderFlag) do
+      if FSetup.Services.DebugRender.Flag[LFlag] then
+        Exit(True);
+end;
+
+function TWarMapScene.CanSaveState: Boolean;
+begin
+  Result := Assigned(FBinding) and (not FSetup.Level.Info.CustomMap) and
+    (FSetup.MapType >= WAR_CAMPAIGN_HUMANS_01) and (FSetup.MapType <= WAR_CAMPAIGN_ORCS_12) and
+    Supports(FSetup.Random, IWarRandomState) and Supports(FAudio, IWarSavedState) and (not DebugDrawing);
+end;
+
+function TWarMapScene.SnapshotMapType: Integer;
+begin
+  Result := FSetup.MapType;
+end;
+
+// the panel of the commands and the status line: with a menu open the update stops before it makes them again, and the
+// picture shows the ones of the last update
+procedure TWarMapScene.SaveLines(const AStream: TStream);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to High(FCommandPanel.Slots) do
+  begin
+    TWarStreamFields.WriteBoolean(AStream, FCommandPanel.SlotsActive[LIndex]);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.Slots[LIndex].Command);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.Slots[LIndex].FrameIndex);
+    TWarStreamFields.WriteByte(AStream, Ord(FCommandPanel.Slots[LIndex].HotKey));
+    TWarStreamFields.WriteAnsiString(AStream, FCommandPanel.Slots[LIndex].Tooltip);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.Slots[LIndex].HighlightIndex);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.Slots[LIndex].HighlightCount);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.Slots[LIndex].Gold);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.Slots[LIndex].Wood);
+  end;
+  for LIndex := 0 to High(FCommandPanel.Texts) do
+  begin
+    TWarStreamFields.WriteBoolean(AStream, FCommandPanel.TextsVisible[LIndex]);
+    TWarStreamFields.WriteAnsiString(AStream, FCommandPanel.Texts[LIndex]);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.TextsHighlightIndex[LIndex]);
+    TWarStreamFields.WriteInteger(AStream, FCommandPanel.TextsHighlightCount[LIndex]);
+  end;
+  TWarStreamFields.WriteAnsiString(AStream, FStatus.Text);
+  TWarStreamFields.WriteInteger(AStream, FStatus.HighlightIndex);
+  TWarStreamFields.WriteInteger(AStream, FStatus.HighlightCount);
+  TWarStreamFields.WriteInteger(AStream, FStatus.Gold);
+  TWarStreamFields.WriteInteger(AStream, FStatus.Wood);
+end;
+
+procedure TWarMapScene.LoadLines(const AStream: TStream);
+var
+  LIndex: Integer;
+  LKey: Byte;
+begin
+  for LIndex := 0 to High(FCommandPanel.Slots) do
+  begin
+    FCommandPanel.SlotsActive[LIndex] := TWarStreamFields.ReadBoolean(AStream);
+    FCommandPanel.Slots[LIndex].Command := TWarStreamFields.ReadInteger(AStream);
+    FCommandPanel.Slots[LIndex].FrameIndex := TWarStreamFields.ReadInteger(AStream);
+    LKey := TWarStreamFields.ReadByte(AStream);
+    if Integer(LKey) > Ord(High(TWarKey)) then
+      raise EWarException.Create(SWarStreamFieldBad);
+    FCommandPanel.Slots[LIndex].HotKey := TWarKey(LKey);
+    FCommandPanel.Slots[LIndex].Tooltip := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+    FCommandPanel.Slots[LIndex].HighlightIndex := TWarStreamFields.ReadInteger(AStream);
+    FCommandPanel.Slots[LIndex].HighlightCount := TWarStreamFields.ReadInteger(AStream);
+    FCommandPanel.Slots[LIndex].Gold := TWarStreamFields.ReadInteger(AStream);
+    FCommandPanel.Slots[LIndex].Wood := TWarStreamFields.ReadInteger(AStream);
+  end;
+  for LIndex := 0 to High(FCommandPanel.Texts) do
+  begin
+    FCommandPanel.TextsVisible[LIndex] := TWarStreamFields.ReadBoolean(AStream);
+    FCommandPanel.Texts[LIndex] := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+    FCommandPanel.TextsHighlightIndex[LIndex] := TWarStreamFields.ReadInteger(AStream);
+    FCommandPanel.TextsHighlightCount[LIndex] := TWarStreamFields.ReadInteger(AStream);
+  end;
+  FStatus.Text := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+  FStatus.HighlightIndex := TWarStreamFields.ReadInteger(AStream);
+  FStatus.HighlightCount := TWarStreamFields.ReadInteger(AStream);
+  FStatus.Gold := TWarStreamFields.ReadInteger(AStream);
+  FStatus.Wood := TWarStreamFields.ReadInteger(AStream);
+end;
+
+// the time the host had at the last update (the flash of a message counts from it) and the message, then the audio
+procedure TWarMapScene.SaveHost(const AStream: TStream);
+var
+  LFlash: TWarFlashStatus;
+begin
+  TWarStreamFields.WriteDouble(AStream, FHost.GetRealTime);
+  LFlash := FHost.GetFlash;
+  TWarStreamFields.WriteBoolean(AStream, LFlash.Enabled);
+  TWarStreamFields.WriteDouble(AStream, LFlash.EndRealTime);
+  TWarStreamFields.WriteAnsiString(AStream, LFlash.Text);
+  (FAudio as IWarSavedState).SaveTo(AStream);
+end;
+
+procedure TWarMapScene.LoadHost(const AStream: TStream);
+var
+  LFlash: TWarFlashStatus;
+begin
+  FHost.SetRealTime(TWarStreamFields.ReadDouble(AStream));
+  LFlash.Enabled := TWarStreamFields.ReadBoolean(AStream);
+  LFlash.EndRealTime := TWarStreamFields.ReadDouble(AStream);
+  LFlash.Text := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+  FHost.SetFlash(LFlash);
+  (FAudio as IWarSavedState).LoadFrom(AStream);
+end;
+
+procedure TWarMapScene.SaveState(const AStream: TStream);
+var
+  LModel: TWarModelSnapshot;
+begin
+  if not CanSaveState then
+    raise EWarException.Create(SSnapshotNotSaved);
+  TWarStreamFields.WriteCardinal(AStream, SCENE_SIGNATURE);
+  TWarStreamFields.WriteInteger(AStream, FSetup.MapType);
+  TWarStreamFields.WriteByte(AStream, Ord(FResult));
+  TWarStreamFields.WriteSingle(AStream, FObjectivesTime);
+  SaveLines(AStream);
+  FMenu.SaveTo(AStream);
+  FCamera.SaveTo(AStream);
+  FSelecting.SaveTo(AStream);
+  TWarStreamFields.WriteInteger(AStream, FCommandState.CommandType);
+  TWarStreamFields.WriteBoolean(AStream, FCommandState.SuppressSelectionOnRelease);
+  TWarStreamFields.WriteBoolean(AStream, FCommandState.SuppressMinimapViewportOnRelease);
+  FCheats.SaveTo(AStream);
+  TWarStreamFields.WriteByte(AStream, Ord(FEditing.Mode));
+  TWarStreamFields.WriteInteger(AStream, FEditing.UnitType);
+  SaveHost(AStream);
+  TWarStreamFields.WriteBoolean(AStream, Assigned(FRescue));
+  if Assigned(FRescue) then
+    FRescue.SaveTo(AStream);
+  FMap.SaveTo(AStream);
+  LModel := TWarModelSnapshot.Create(FBinding.World, FMap.Grid, FSetup.Random as IWarRandomState);
+  try
+    TWarStreamFields.WriteBytes(AStream, LModel.Capture);
+  finally
+    LModel.Free;
+  end;
+end;
+
+procedure TWarMapScene.LoadState(const AStream: TStream);
+var
+  LMapType: Integer;
+  LByte: Byte;
+  LUnitType: Integer;
+  LModel: TWarModelSnapshot;
+  LModelData: TBytes;
+begin
+  if not CanSaveState then
+    raise EWarException.Create(SSnapshotNotSaved);
+  if TWarStreamFields.ReadCardinal(AStream) <> SCENE_SIGNATURE then
+    raise EWarException.Create(SWarStreamFieldBad);
+  LMapType := TWarStreamFields.ReadInteger(AStream);
+  if LMapType <> FSetup.MapType then
+    raise EWarException.CreateFmt(SSnapshotOtherMap, [LMapType, FSetup.MapType]);
+  LByte := TWarStreamFields.ReadByte(AStream);
+  if Integer(LByte) > Ord(High(TWarLevelResult)) then
+    raise EWarException.Create(SWarStreamFieldBad);
+  FResult := TWarLevelResult(LByte);
+  FObjectivesTime := TWarStreamFields.ReadSingle(AStream);
+  LoadLines(AStream);
+  FMenu.LoadFrom(AStream);
+  FCamera.LoadFrom(AStream);
+  FSelecting.LoadFrom(AStream);
+  FCommandState.CommandType := TWarStreamFields.ReadInteger(AStream);
+  FCommandState.SuppressSelectionOnRelease := TWarStreamFields.ReadBoolean(AStream);
+  FCommandState.SuppressMinimapViewportOnRelease := TWarStreamFields.ReadBoolean(AStream);
+  FCheats.LoadFrom(AStream);
+  LByte := TWarStreamFields.ReadByte(AStream);
+  LUnitType := TWarStreamFields.ReadInteger(AStream);
+  if Integer(LByte) > Ord(High(TWarMapEditMode)) then
+    raise EWarException.Create(SWarStreamFieldBad);
+  // the unit type is kept only by the mode that adds units
+  FEditing.SetMode(wemAddUnit, LUnitType);
+  FEditing.SetMode(TWarMapEditMode(LByte), LUnitType);
+  LoadHost(AStream);
+  if TWarStreamFields.ReadBoolean(AStream) <> Assigned(FRescue) then
+    raise EWarException.Create(SWarStreamFieldBad);
+  if Assigned(FRescue) then
+    FRescue.LoadFrom(AStream);
+  FMap.LoadFrom(AStream);
+  LModelData := TWarStreamFields.ReadBytes(AStream, MAX_SAVED_MODEL);
+  LModel := TWarModelSnapshot.Create(FBinding.World, FMap.Grid, FSetup.Random as IWarRandomState);
+  try
+    LModel.Restore(LModelData);
+  finally
+    LModel.Free;
+  end;
+  // the units of the map are the model's: the ones of the level just entered are forgotten, not merged
+  FMap.Units.Clear;
+  FBinding.SyncUnits;
+  if Assigned(FPositional) then
+    FPositional.SetViewport(FCamera.X, FCamera.Y, FMap.Viewport.Width, FMap.Viewport.Height);
 end;
 
 procedure TWarMapScene.RestartMap;

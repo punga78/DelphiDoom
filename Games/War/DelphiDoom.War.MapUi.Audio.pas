@@ -21,7 +21,7 @@ unit DelphiDoom.War.MapUi.Audio;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Context, DelphiDoom.War.Ui.Intf,
+  System.SysUtils, System.Classes, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Context, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.MapUi.Intf;
 
 type
@@ -36,7 +36,7 @@ type
   ///   of war hides (IWarMapAudioAt, AAudible False) makes no entity and plays nothing, as wa_createAudioWithPosition
   ///   does, but a random one still draws its number
   /// </summary>
-  TWarMapAudio = class(TInterfacedObject, IWarMapAudio, IWarMapAudioAt)
+  TWarMapAudio = class(TInterfacedObject, IWarMapAudio, IWarMapAudioAt, IWarSavedState)
   strict private
     FContext: TWarModelContext;
     FPicker: IWarSoundPicker;
@@ -70,13 +70,17 @@ type
     procedure DudeSelected(ASlot: Integer);
     /// <summary>wa_playBuildingSelectionSound: one entity, nothing drawn and nothing played</summary>
     procedure BuildingSelected(ASlot: Integer);
+    /// <summary>IWarSavedState: the real time of the last answer (issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>IWarSavedState</summary>
+    procedure LoadFrom(const AStream: TStream);
   end;
 
 implementation
 
 uses
   DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.UnitClassifier,
-  DelphiDoom.War.Sound.Types;
+  DelphiDoom.War.Sound.Types, DelphiDoom.War.StreamFields;
 
 const
   // MIN_ACK_SOUND_INTERVAL of war.h
@@ -207,6 +211,16 @@ procedure TWarMapAudio.BuildingSelected(ASlot: Integer);
 begin
   // the sound of a building does not draw (a click, a fire, a church...): one entity
   CreateEntity(False);
+end;
+
+procedure TWarMapAudio.SaveTo(const AStream: TStream);
+begin
+  TWarStreamFields.WriteDouble(AStream, FLastAcknowledgement);
+end;
+
+procedure TWarMapAudio.LoadFrom(const AStream: TStream);
+begin
+  FLastAcknowledgement := TWarStreamFields.ReadDouble(AStream);
 end;
 
 end.

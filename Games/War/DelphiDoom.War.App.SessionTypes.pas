@@ -26,6 +26,26 @@ type
     Introduction: Boolean;
   end;
 
+  /// <summary>How the last saved game was loaded (issue #253)</summary>
+  TWarLoadKind = (
+    /// <summary>Nothing has been loaded</summary>
+    wlkNone,
+    /// <summary>The history was played again (the file has no snapshot, it was refused, or replays were asked for)</summary>
+    wlkReplay,
+    /// <summary>The snapshot was put back, no frame was played again</summary>
+    wlkSnapshot
+  );
+
+  /// <summary>What the check of a load from the snapshot against the replay said (TWarSession.VerifyLoad)</summary>
+  TWarLoadCheck = (
+    /// <summary>Not checked: the check is off or the load did not use the snapshot</summary>
+    wlcNotDone,
+    /// <summary>The game put back and the game played again have the same state, byte by byte</summary>
+    wlcSame,
+    /// <summary>They differ: the game played again is the one that goes on</summary>
+    wlcDifferent
+  );
+
   /// <summary>
   ///   The game as a session sees it: events in, frames out. The game of the scenes (TWarUiGame) is one; a fake is
   ///   another, in the tests
@@ -52,6 +72,16 @@ type
     function Width: Integer;
     /// <summary>The height of the picture, in pixels</summary>
     function Height: Integer;
+    /// <summary>
+    ///   The state of the whole game between two frames, to be kept in a saved game (issue #253); no bytes when this
+    ///   moment cannot be kept (the saved game is then the history only)
+    /// </summary>
+    function CaptureState: TBytes;
+    /// <summary>
+    ///   Puts back what CaptureState wrote into a game just made by the builder, instead of playing the history again.
+    ///   EWarException if this game cannot take it; the game is then to be thrown away
+    /// </summary>
+    procedure RestoreState(const AData: TBytes);
   end;
 
   /// <summary>

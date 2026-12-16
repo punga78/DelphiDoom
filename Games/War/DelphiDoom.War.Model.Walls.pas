@@ -12,14 +12,16 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Walls;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Autotile.Types, DelphiDoom.War.Autotile.Line,
-  DelphiDoom.War.Model.Construction.Types;
+  System.SysUtils, System.Classes, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Autotile.Types,
+  DelphiDoom.War.Autotile.Line, DelphiDoom.War.Model.Construction.Types;
 
 type
   /// <summary>
@@ -61,6 +63,13 @@ type
     ///   EWarException if there is no such piece (the original has a pointer)
     /// </summary>
     procedure TakeDamage(AIndex, AMinDamage, ARndDamage: Integer);
+    /// <summary>The pieces with their hit points and the line of their types, one field at a time (issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the pieces and the line with the ones SaveTo wrote; EWarException if they are not pieces of a map (the
+    ///   pieces may then be lost: the snapshot that calls it throws the world away)
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Number of wall pieces.</summary>
     property Count: Integer read FCount;
     /// <summary>The piece (valid until the next Add); EWarException outside</summary>
@@ -68,6 +77,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.StreamFields;
 
 { TWarWalls }
 
@@ -179,6 +191,44 @@ begin
   LPiece^.Hp := LPiece^.Hp - (AMinDamage + LRandom);
   if LPiece^.Hp < 0 then
     LPiece^.Hp := 0;
+end;
+
+procedure TWarWalls.SaveTo(const AStream: TStream);
+var
+  LIndex: Integer;
+begin
+  TWarStreamFields.WriteInteger(AStream, FCount);
+  for LIndex := 0 to FCount - 1 do
+  begin
+    TWarStreamFields.WriteByte(AStream, FPieces[LIndex].PieceType);
+    TWarStreamFields.WriteInteger(AStream, FPieces[LIndex].Hp);
+    TWarStreamFields.WriteInteger(AStream, FPieces[LIndex].MaxHp);
+    TWarStreamFields.WriteInteger(AStream, FPieces[LIndex].TileX);
+    TWarStreamFields.WriteInteger(AStream, FPieces[LIndex].TileY);
+    TWarStreamFields.WriteByte(AStream, FPieces[LIndex].Player);
+  end;
+  // the line can differ from the pieces (a piece removed by the cheat takes the first cell of its tile)
+  FLine.SaveTo(AStream);
+end;
+
+procedure TWarWalls.LoadFrom(const AStream: TStream);
+var
+  LPieces: TArray<TWarWallPiece>;
+  LIndex: Integer;
+begin
+  SetLength(LPieces, TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH * WAR_MAP_TILES_HEIGHT * 2));
+  for LIndex := 0 to High(LPieces) do
+  begin
+    LPieces[LIndex].PieceType := TWarStreamFields.ReadByte(AStream);
+    LPieces[LIndex].Hp := TWarStreamFields.ReadInteger(AStream);
+    LPieces[LIndex].MaxHp := TWarStreamFields.ReadInteger(AStream);
+    LPieces[LIndex].TileX := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH - 1);
+    LPieces[LIndex].TileY := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_HEIGHT - 1);
+    LPieces[LIndex].Player := TWarStreamFields.ReadByte(AStream);
+  end;
+  FLine.LoadFrom(AStream);
+  FPieces := LPieces;
+  FCount := Length(LPieces);
 end;
 
 end.

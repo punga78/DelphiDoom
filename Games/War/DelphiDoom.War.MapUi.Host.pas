@@ -33,6 +33,7 @@ type
   end;
 
   /// <summary>What the scene of the map asks of its host besides what the model asks (the scene holds only this interface)</summary>
+  // stile-ok: S05 unit storica della #197: il contratto e il record del messaggio si separano quando la classe viene riscritta
   IWarMapHost = interface
     ['{6A94E1D3-2B07-4C58-9F3A-D1E80B7C5A24}']
     /// <summary>The parts that exist only once the map is built (not owned: they belong to the scene)</summary>
@@ -41,6 +42,8 @@ type
     procedure Detach;
     /// <summary>The real time of this tic, which the flash of the status counts from</summary>
     procedure SetRealTime(AValue: Double);
+    /// <summary>The real time SetRealTime gave last (the snapshot of a saved game keeps it, issue #253)</summary>
+    function GetRealTime: Double;
     /// <summary>The message that the status bar flashes now</summary>
     function GetFlash: TWarFlashStatus;
     /// <summary>Replaces the message of the status bar (the scene shows its own texts too)</summary>
@@ -116,6 +119,8 @@ type
     function IsTileKnown(ATileX, ATileY: Integer): Boolean;
     /// <summary>The real time of this tic, which the flash of the status counts from</summary>
     procedure SetRealTime(AValue: Double);
+    /// <summary>The real time SetRealTime gave last</summary>
+    function GetRealTime: Double;
     /// <summary>The message that the status bar flashes now</summary>
     function GetFlash: TWarFlashStatus;
     /// <summary>Replaces the message of the status bar</summary>
@@ -157,6 +162,11 @@ end;
 procedure TWarMapHost.SetRealTime(AValue: Double);
 begin
   FRealTime := AValue;
+end;
+
+function TWarMapHost.GetRealTime: Double;
+begin
+  Result := FRealTime;
 end;
 
 function TWarMapHost.GetFlash: TWarFlashStatus;

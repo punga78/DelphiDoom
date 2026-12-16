@@ -12,8 +12,8 @@ unit DelphiDoom.War.Model.Rescue;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Model.Context,
-  DelphiDoom.War.Model.Rescue.Types;
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.War.Campaign.Types,
+  DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Rescue.Types;
 
 type
   /// <summary>
@@ -52,6 +52,10 @@ type
     ///   when the level has no Lothar
     /// </summary>
     function Check: TWarLevelResult;
+    /// <summary>The units followed and Lothar's id, one field at a time (the snapshot of a saved game, issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote (instead of Start); EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>The id of Lothar's entity; 0 if the level has none (before Start too)</summary>
     property LotharId: Word read FLotharId;
   end;
@@ -59,9 +63,35 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.UnitReach, DelphiDoom.War.Model.UnitTransform;
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.UnitReach, DelphiDoom.War.Model.UnitTransform,
+  DelphiDoom.War.StreamFields;
 
 { TWarRescue }
+
+procedure TWarRescue.SaveTo(const AStream: TStream);
+var
+  LId: Word;
+begin
+  TWarStreamFields.WriteWord(AStream, FLotharId);
+  TWarStreamFields.WriteInteger(AStream, FTracked.Count);
+  for LId in FTracked do
+    TWarStreamFields.WriteWord(AStream, LId);
+end;
+
+procedure TWarRescue.LoadFrom(const AStream: TStream);
+var
+  LLotharId: Word;
+  LTracked: TArray<Word>;
+  LIndex: Integer;
+begin
+  LLotharId := TWarStreamFields.ReadWord(AStream);
+  SetLength(LTracked, TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MODEL_MAX_ENTITIES));
+  for LIndex := 0 to High(LTracked) do
+    LTracked[LIndex] := TWarStreamFields.ReadWord(AStream);
+  FLotharId := LLotharId;
+  FTracked.Clear;
+  FTracked.AddRange(LTracked);
+end;
 
 constructor TWarRescue.Create(AContext: TWarModelContext; const ARules: TWarRescueRules);
 begin

@@ -12,14 +12,16 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Camera;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.War.Render.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Map.Types,
-  DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types;
+  System.SysUtils, System.Classes, System.Math, DelphiDoom.War.Render.Types, DelphiDoom.War.Model.Types,
+  DelphiDoom.War.Map.Types, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types;
 
 type
   /// <summary>What updateViewport reads besides the input: the state of the commands and of the cheat panel of the map</summary>
@@ -44,6 +46,7 @@ type
   ///   each frame), and the coordinates that go from the screen to the map and back. All the operations are Single
   ///   operations, one at a time, rounded as the original rounds them
   /// </summary>
+  // stile-ok: S05 TWarCameraContext e' il record di ingresso di Update, parte del contratto di questa classe
   TWarMapCamera = class
   strict private
     FPanels: TWarMapPanels;
@@ -77,6 +80,10 @@ type
     class procedure MapToTile(AX, AY: Single; out ATileX, ATileY: Single); static;
     /// <summary>wmap_tileToMapCoordinatesV</summary>
     class procedure TileToMap(ATileX, ATileY: Single; ACentered: Boolean; out AMapX, AMapY: Single); static;
+    /// <summary>Where the window is, its size and the scrolling, one field at a time (issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Horizontal position of the camera.</summary>
     property X: Single read FX write FX;
     /// <summary>Vertical position of the camera.</summary>
@@ -94,6 +101,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.StreamFields;
 
 const
   MAP_EDGE_SCROLL_GAP: Single = 5.0;
@@ -317,6 +327,26 @@ begin
     AMapX := AMapX + 8;
     AMapY := AMapY + 8;
   end;
+end;
+
+procedure TWarMapCamera.SaveTo(const AStream: TStream);
+begin
+  TWarStreamFields.WriteSingle(AStream, FX);
+  TWarStreamFields.WriteSingle(AStream, FY);
+  TWarStreamFields.WriteSingle(AStream, FWidth);
+  TWarStreamFields.WriteSingle(AStream, FHeight);
+  TWarStreamFields.WriteBoolean(AStream, FIsScrolling);
+  TWarStreamFields.WriteBoolean(AStream, FWasScrolling);
+end;
+
+procedure TWarMapCamera.LoadFrom(const AStream: TStream);
+begin
+  FX := TWarStreamFields.ReadSingle(AStream);
+  FY := TWarStreamFields.ReadSingle(AStream);
+  FWidth := TWarStreamFields.ReadSingle(AStream);
+  FHeight := TWarStreamFields.ReadSingle(AStream);
+  FIsScrolling := TWarStreamFields.ReadBoolean(AStream);
+  FWasScrolling := TWarStreamFields.ReadBoolean(AStream);
 end;
 
 end.

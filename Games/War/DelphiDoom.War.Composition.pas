@@ -21,7 +21,7 @@ uses
   DelphiDoom.War.Font.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.Audio.Intf,
   DelphiDoom.War.Music.Intf, DelphiDoom.Midi.Output.Intf,
   DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.Game, DelphiDoom.War.App.Options, DelphiDoom.War.App.Settings,
-  DelphiDoom.War.App.SceneAudio, DelphiDoom.War.App.SessionTypes;
+  DelphiDoom.War.App.SceneAudio, DelphiDoom.War.App.SessionTypes, DelphiDoom.War.App.Session;
 
 type
   /// <summary>
@@ -68,6 +68,7 @@ type
     procedure SaveShot(const APixels: TArray<Byte>; AWidth, AHeight: Integer);
     procedure WriteAudioStatistics(AHost: TObject);
     function RunScript: Integer;
+    procedure LoadAtStart(const ASession: TWarSession);
     function RunSession: Integer;
     function Execute: Integer;
   public
@@ -82,7 +83,8 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, DelphiDoom.Clock.Intf, DelphiDoom.Clock.Factory, DelphiDoom.Configuration.Factory,
+  System.Classes, System.IOUtils, System.Diagnostics, DelphiDoom.Clock.Intf, DelphiDoom.Clock.Factory,
+  DelphiDoom.Configuration.Factory,
   DelphiDoom.GameHost.Audio.Intf, DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.Factory, DelphiDoom.GameHost.Win.Window,
   DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Platform.DataFolder.Intf, DelphiDoom.Platform.DataFolder.Factory, DelphiDoom.Png.Provider,
@@ -91,7 +93,7 @@ uses
   DelphiDoom.War.Sound.Intf, DelphiDoom.War.Audio.Factory, DelphiDoom.War.Audio.Types,
   DelphiDoom.War.Music.Factory, DelphiDoom.War.Ui.Factory, DelphiDoom.War.Ui.FontImageLoader,
   DelphiDoom.War.Ui.ScriptRunner, DelphiDoom.War.MapUi.Launcher, DelphiDoom.War.App.DataLocator,
-  DelphiDoom.War.App.Intf, DelphiDoom.War.App.Session, DelphiDoom.War.App.Runner,
+  DelphiDoom.War.App.Intf, DelphiDoom.War.App.Runner,
   DelphiDoom.War.App.UiSessionGame, DelphiDoom.War.App.SessionEventSink, DelphiDoom.War.App.FrameConverter,
   DelphiDoom.War.HostWindow, DelphiDoom.War.HostAudio, DelphiDoom.War.FileSaveStorage,
   DelphiDoom.War.Cinematic.Factory, DelphiDoom.War.Sound.Factory, DelphiDoom.Cinematic.Flic.SceneFactory;
@@ -104,6 +106,8 @@ resourcestring
     '%s';
   SWarScriptWithSave = '-save and -load do not work with -script: a script moves the input of the game itself, ' +
     'and that is not in a saved game';
+  SWarLoadedAtStart = 'Game loaded by %s (%d frames) in %.1f ms; check against the replay: %s';
+  SWarSnapshotRefused = 'The snapshot of the saved game was refused, the game was played again: %s';
 
 const
   PICTURE_WIDTH = 320;
@@ -334,6 +338,23 @@ begin
   end;
 end;
 
+procedure TWarComposition.LoadAtStart(const ASession: TWarSession);
+const
+  KIND_NAMES: array[TWarLoadKind] of string = ('nothing', 'replay', 'snapshot');
+  CHECK_NAMES: array[TWarLoadCheck] of string = ('not done', 'same', 'different');
+var
+  LWatch: TStopwatch;
+begin
+  // how the game was loaded and how long it took: the measure of the snapshot against the replay (issue #253)
+  LWatch := TStopwatch.StartNew;
+  ASession.Load(TFile.ReadAllBytes(FOptions.LoadPath));
+  LWatch.Stop;
+  Say(Format(SWarLoadedAtStart, [KIND_NAMES[ASession.LastLoad], ASession.FrameCount,
+    LWatch.Elapsed.TotalMilliseconds, CHECK_NAMES[ASession.LastCheck]], TFormatSettings.Invariant));
+  if ASession.LastSnapshotError <> '' then
+    Say(Format(SWarSnapshotRefused, [ASession.LastSnapshotError]));
+end;
+
 function TWarComposition.RunSession: Integer;
 var
   LStart: TWarSessionStart;
@@ -383,8 +404,10 @@ begin
       FSceneAudioObject.Muted := False;
     end);
   try
+    LSession.VerifyLoad := FOptions.VerifyLoad;
+    LSession.UseSnapshots := not FOptions.ReplayLoad;
     if FOptions.LoadPath <> '' then
-      LSession.Load(TFile.ReadAllBytes(FOptions.LoadPath));
+      LoadAtStart(LSession);
     LAudio := nil;
     LWindow := nil;
     if FOptions.Headless then

@@ -13,13 +13,16 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Forests;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, System.Types, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Level.Types,
+  System.SysUtils, System.Types, System.Classes, System.Generics.Collections, DelphiDoom.War.Types,
+  DelphiDoom.War.Level.Types,
   DelphiDoom.War.Autotile.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Forest;
 
@@ -85,6 +88,17 @@ type
     ///   and the tiles of the forest are decided again. Returns the wood taken; EWarException if the forest has no tree there
     /// </summary>
     function ChopTree(const AForest: TWarMapForest; AX, AY, AAmount: Integer): Integer;
+    /// <summary>
+    ///   The trees of every forest and which one is the forest of the editing, one field at a time (the snapshot of a
+    ///   saved game, issue #253). The grid and the tiles of the map are not in it: their owners save them
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the trees with the ones SaveTo wrote. The forests must be the same ones (count and ids: the map makes
+    ///   them all at the start); EWarException if they are not, or if a tree is outside the map, and then nothing is
+    ///   changed
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Number of forests.</summary>
     property Count: Integer read GetCount;
     /// <summary>Forest at the given index.</summary>
@@ -96,7 +110,10 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Autotile.Data;
+  DelphiDoom.War.Autotile.Data, DelphiDoom.War.StreamFields;
+
+resourcestring
+  SWarForestsOtherMap = 'The saved forests are not the ones of this map';
 
 const
   SPREAD_X: array[0..7] of Integer = (0, 1, 1, 1, 0, -1, -1, -1);
@@ -378,6 +395,60 @@ begin
     DetermineTiles(AForest);
   end;
   Result := AAmount;
+end;
+
+procedure TWarMapForests.SaveTo(const AStream: TStream);
+var
+  LForest: TWarMapForest;
+  LTree: TWarTree;
+begin
+  TWarStreamFields.WriteInteger(AStream, FForests.Count);
+  TWarStreamFields.WriteInteger(AStream, FForests.IndexOf(FEditingForest));
+  for LForest in FForests do
+  begin
+    TWarStreamFields.WriteWord(AStream, LForest.Id);
+    TWarStreamFields.WriteInteger(AStream, LForest.Trees.Count);
+    for LTree in LForest.Trees do
+    begin
+      TWarStreamFields.WriteByte(AStream, LTree.TileType);
+      TWarStreamFields.WriteInteger(AStream, LTree.TileX);
+      TWarStreamFields.WriteInteger(AStream, LTree.TileY);
+      TWarStreamFields.WriteInteger(AStream, LTree.Amount);
+    end;
+  end;
+end;
+
+procedure TWarMapForests.LoadFrom(const AStream: TStream);
+var
+  LTrees: TArray<TArray<TWarTree>>;
+  LEditing: Integer;
+  LIndex: Integer;
+  LTree: Integer;
+begin
+  if TWarStreamFields.ReadInteger(AStream) <> FForests.Count then
+    raise EWarException.Create(SWarForestsOtherMap);
+  LEditing := TWarStreamFields.ReadIntegerIn(AStream, -1, FForests.Count - 1);
+  if LEditing <> FForests.IndexOf(FEditingForest) then
+    raise EWarException.Create(SWarForestsOtherMap);
+  SetLength(LTrees, FForests.Count);
+  for LIndex := 0 to FForests.Count - 1 do
+  begin
+    if TWarStreamFields.ReadWord(AStream) <> FForests[LIndex].Id then
+      raise EWarException.Create(SWarForestsOtherMap);
+    SetLength(LTrees[LIndex], TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILE_COUNT * 2));
+    for LTree := 0 to High(LTrees[LIndex]) do
+    begin
+      LTrees[LIndex][LTree].TileType := TWarStreamFields.ReadByte(AStream);
+      LTrees[LIndex][LTree].TileX := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH - 1);
+      LTrees[LIndex][LTree].TileY := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_HEIGHT - 1);
+      LTrees[LIndex][LTree].Amount := TWarStreamFields.ReadInteger(AStream);
+    end;
+  end;
+  for LIndex := 0 to FForests.Count - 1 do
+  begin
+    FForests[LIndex].Trees.Clear;
+    FForests[LIndex].Trees.AddRange(LTrees[LIndex]);
+  end;
 end;
 
 end.

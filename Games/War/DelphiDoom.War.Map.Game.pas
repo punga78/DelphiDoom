@@ -11,13 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Game;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Autotile.Line,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Autotile.Line,
   DelphiDoom.War.Autotile.Ruins, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.FogUpdater, DelphiDoom.War.Map.Forests, DelphiDoom.War.Map.Minimap,
   DelphiDoom.War.Map.TilePainter;
@@ -77,6 +79,13 @@ type
     procedure UpdateFog;
     /// <summary>The pixels of the minimap as renderMinimap leaves them (R, G, B, A, 64 x 64)</summary>
     function RenderMinimap: TBytes;
+    /// <summary>
+    ///   What the game changes of the tiles: the tile of each cell (the felled trees) and the terrain of the minimap,
+    ///   one field at a time (the snapshot of a saved game, issue #253). Grid, fog, forests and units are the model's
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data, and nothing is changed then</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Level info of the map.</summary>
     property Info: TWarLevelInfo read FInfo;
     /// <summary>Path grid of the map.</summary>
@@ -116,6 +125,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.StreamFields;
 
 { TWarGameMap }
 
@@ -217,6 +229,34 @@ end;
 function TWarGameMap.GetVisual: TArray<Word>;
 begin
   Result := FPainter.GetVisual;
+end;
+
+procedure TWarGameMap.SaveTo(const AStream: TStream);
+var
+  LVisual: TArray<Word>;
+  LIndex: Integer;
+begin
+  LVisual := FPainter.GetVisual;
+  for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
+    TWarStreamFields.WriteWord(AStream, LVisual[LIndex]);
+  AStream.WriteBuffer(FMinimap.Terrain[0], WAR_MINIMAP_BYTES);
+end;
+
+procedure TWarGameMap.LoadFrom(const AStream: TStream);
+var
+  LVisual: array[0..WAR_MAP_TILE_COUNT - 1] of Word;
+  LTerrain: TBytes;
+  LIndex: Integer;
+begin
+  for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
+    LVisual[LIndex] := TWarStreamFields.ReadWord(AStream);
+  SetLength(LTerrain, WAR_MINIMAP_BYTES);
+  AStream.ReadBuffer(LTerrain[0], WAR_MINIMAP_BYTES);
+  // only the cells that differ: the painter writes the minimap too, whose terrain is put back after
+  for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
+    if FPainter.GetTileIndex(LIndex mod WAR_MAP_TILES_WIDTH, LIndex div WAR_MAP_TILES_WIDTH) <> LVisual[LIndex] then
+      FPainter.SetTileIndex(LIndex mod WAR_MAP_TILES_WIDTH, LIndex div WAR_MAP_TILES_WIDTH, LVisual[LIndex]);
+  Move(LTerrain[0], FMinimap.Terrain[0], WAR_MINIMAP_BYTES);
 end;
 
 end.

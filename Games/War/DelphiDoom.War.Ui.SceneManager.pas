@@ -12,14 +12,16 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneManager;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, System.Generics.Defaults, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.Input,
-  DelphiDoom.War.Ui.Canvas, DelphiDoom.War.Ui.Imui;
+  System.SysUtils, System.Classes, System.Generics.Defaults, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf,
+  DelphiDoom.War.Ui.Input, DelphiDoom.War.Ui.Canvas, DelphiDoom.War.Ui.Imui;
 
 type
   /// <summary>
@@ -59,6 +61,8 @@ type
     FOriginalWidth: Integer;
     FOriginalHeight: Integer;
     procedure LeaveCurrent;
+    procedure ApplyPendingScene;
+    function GetHasPendingScene: Boolean;
   public
     /// <summary>The scenes are released first: they hold this manager (not counted) as their host</summary>
     destructor Destroy; override;
@@ -105,6 +109,21 @@ type
     function GetOriginalHeight: Integer;
     /// <summary>Returns whether the game is the demo.</summary>
     function GetIsDemo: Boolean;
+    /// <summary>
+    ///   The campaign map of that type becomes the scene at once, as UpdateGame makes it when the map is asked for
+    ///   (the scene that ran leaves, the map enters), without its first update: a saved state is put back on it
+    ///   (issue #253). A scene or a map asked for before is forgotten
+    /// </summary>
+    procedure EnterCampaignMap(AMapType: Integer);
+    /// <summary>
+    ///   The times, the count of frames, the pause and the text input, one field at a time (the snapshot of a saved
+    ///   game, issue #253). The scenes are not in it
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
+    /// <summary>A scene or a map has been asked for and has not entered yet</summary>
+    property HasPendingScene: Boolean read GetHasPendingScene;
     /// <summary>Current scene.</summary>
     property Scene: IWarScene read FScene;
     /// <summary>Real time.</summary>
@@ -126,6 +145,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.StreamFields;
 
 { TWarSceneManager }
 
@@ -246,6 +268,15 @@ begin
       LPausable.UpdatePaused;
     Exit;
   end;
+  ApplyPendingScene;
+  if FRealTime < FTransitionEndRealTime then
+    Exit;
+  if Assigned(FScene) then
+    FScene.Update;
+end;
+
+procedure TWarSceneManager.ApplyPendingScene;
+begin
   if Assigned(FNextScene) then
   begin
     FSettings.AudioEnabled := False;
@@ -270,10 +301,43 @@ begin
     FMapKind := mrkNone;
     FSettings.AudioEnabled := True;
   end;
-  if FRealTime < FTransitionEndRealTime then
-    Exit;
-  if Assigned(FScene) then
-    FScene.Update;
+end;
+
+function TWarSceneManager.GetHasPendingScene: Boolean;
+begin
+  Result := Assigned(FNextScene) or (FMapKind <> mrkNone);
+end;
+
+procedure TWarSceneManager.EnterCampaignMap(AMapType: Integer);
+begin
+  FNextScene := nil;
+  FMapKind := mrkCampaign;
+  FMapType := AMapType;
+  ApplyPendingScene;
+end;
+
+procedure TWarSceneManager.SaveTo(const AStream: TStream);
+begin
+  TWarStreamFields.WriteDouble(AStream, FRealTime);
+  TWarStreamFields.WriteSingle(AStream, FRealDeltaTime);
+  TWarStreamFields.WriteDouble(AStream, FGameTime);
+  TWarStreamFields.WriteSingle(AStream, FGameDeltaTime);
+  TWarStreamFields.WriteDouble(AStream, FTransitionEndRealTime);
+  TWarStreamFields.WriteInteger(AStream, FFrameCount);
+  TWarStreamFields.WriteBoolean(AStream, FPaused);
+  TWarStreamFields.WriteBoolean(AStream, FTextInputActive);
+end;
+
+procedure TWarSceneManager.LoadFrom(const AStream: TStream);
+begin
+  FRealTime := TWarStreamFields.ReadDouble(AStream);
+  FRealDeltaTime := TWarStreamFields.ReadSingle(AStream);
+  FGameTime := TWarStreamFields.ReadDouble(AStream);
+  FGameDeltaTime := TWarStreamFields.ReadSingle(AStream);
+  FTransitionEndRealTime := TWarStreamFields.ReadDouble(AStream);
+  FFrameCount := TWarStreamFields.ReadInteger(AStream);
+  FPaused := TWarStreamFields.ReadBoolean(AStream);
+  FTextInputActive := TWarStreamFields.ReadBoolean(AStream);
 end;
 
 procedure TWarSceneManager.RenderGame;

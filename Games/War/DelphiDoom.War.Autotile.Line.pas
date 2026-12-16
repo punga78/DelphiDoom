@@ -11,10 +11,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Autotile.Line;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Autotile.Types;
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.War.Level.Types,
+  DelphiDoom.War.Autotile.Types;
 
 type
   /// <summary>
@@ -53,6 +56,13 @@ type
     ///   we_determine*Types: a neighbor outside the map counts as a piece; bit 0 up, 1 right, 2 down, 3 left
     /// </summary>
     procedure DetermineTypes;
+    /// <summary>The pieces, one field at a time (the snapshot of a saved game, issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the pieces with the ones SaveTo wrote; EWarException if they are not pieces of a map (the line is
+    ///   not changed then)
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Number of pieces in the line.</summary>
     property Count: Integer read GetCount;
     /// <summary>Pieces of the line.</summary>
@@ -62,7 +72,7 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Autotile.Data;
+  DelphiDoom.War.Autotile.Data, DelphiDoom.War.StreamFields;
 
 const
   DIR_X: array[0..3] of Integer = (0, 1, 0, -1);
@@ -217,6 +227,38 @@ begin
   finally
     LCells.Free;
   end;
+end;
+
+procedure TWarLine.SaveTo(const AStream: TStream);
+var
+  LPiece: TWarLinePiece;
+begin
+  TWarStreamFields.WriteInteger(AStream, FPieces.Count);
+  for LPiece in FPieces do
+  begin
+    TWarStreamFields.WriteByte(AStream, LPiece.PieceType);
+    TWarStreamFields.WriteInteger(AStream, LPiece.TileX);
+    TWarStreamFields.WriteInteger(AStream, LPiece.TileY);
+    TWarStreamFields.WriteByte(AStream, LPiece.Player);
+  end;
+end;
+
+procedure TWarLine.LoadFrom(const AStream: TStream);
+var
+  LPieces: TArray<TWarLinePiece>;
+  LIndex: Integer;
+begin
+  // a wall adds its last cell twice: twice the tiles of the map is the most a line can have
+  SetLength(LPieces, TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH * WAR_MAP_TILES_HEIGHT * 2));
+  for LIndex := 0 to High(LPieces) do
+  begin
+    LPieces[LIndex].PieceType := TWarStreamFields.ReadByte(AStream);
+    LPieces[LIndex].TileX := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH - 1);
+    LPieces[LIndex].TileY := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_HEIGHT - 1);
+    LPieces[LIndex].Player := TWarStreamFields.ReadByte(AStream);
+  end;
+  FPieces.Clear;
+  FPieces.AddRange(LPieces);
 end;
 
 end.

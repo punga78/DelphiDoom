@@ -19,10 +19,10 @@ type
   /// <summary>
   ///   A game and the history that made it. The model of the game is deterministic (the same generator, the same
   ///   times, the same input give the same game), so the history is what is saved: how the game started and, for each
-  ///   frame, the time and the events of the player. Loading makes a new game and plays the history again without
-  ///   showing it. The saved game is small and has no pointers; its cost is that loading takes as long to compute as the
-  ///   game took to play (without the screen, the clock and the painting of the frames but the last). F5 and F9 save and
-  ///   load the quick slot
+  ///   frame, the time and the events of the player. A saved game also holds, when the game can give it, the snapshot
+  ///   of its state at the last frame (issue #253): loading puts it back into a new game without playing anything, and
+  ///   plays the history again only if there is no snapshot or this game refuses it (the history stays the way to check
+  ///   a snapshot, VerifyLoad, and to load what has none). F5 and F9 save and load the quick slot
   /// </summary>
   TWarSession = class
   strict private
@@ -36,12 +36,21 @@ type
     FPending: TList<TGameHostEvent>;
     FBeforeReplay: TProc;
     FAfterReplay: TProc;
+    FUseSnapshots: Boolean;
+    FVerifyLoad: Boolean;
+    FLastLoad: TWarLoadKind;
+    FLastCheck: TWarLoadCheck;
+    FLastSnapshotError: string;
+    FLastSaveHadSnapshot: Boolean;
     function IsHotKey(const AEvent: TGameHostEvent): Boolean;
+    function ReplayGame(const AStart: TWarSessionStart; const AContent: TWarSaveContent): IWarSessionGame;
+    function RestoreGame(const AStart: TWarSessionStart; const ASnapshot: TBytes): IWarSessionGame;
+    class function SameBytes(const ALeft, ARight: TBytes): Boolean; static;
   public
     /// <summary>
     ///   The builder makes the game (now, and each time a game is loaded); ADataSize is the size of the DATA.WAR in
     ///   use (a saved game of another file is refused). The two procedures, which may be nil, are called around the
-    ///   replay of a loaded game: the program mutes the sound while the old frames are played again
+    ///   replay of a loaded game and around the putting back of a snapshot: the program mutes the sound meanwhile
     /// </summary>
     constructor Create(const ABuilder: TWarGameBuilder; const AStart: TWarSessionStart; ADataSize: Cardinal;
       const ABeforeReplay, AAfterReplay: TProc);
@@ -53,12 +62,16 @@ type
     procedure Post(const AEvent: TGameHostEvent);
     /// <summary>One frame of ADelta seconds, with the events posted since the last one</summary>
     procedure RunFrame(ADelta: Single);
-    /// <summary>The bytes of a saved game of the history so far</summary>
+    /// <summary>
+    ///   The bytes of a saved game of the history so far, with the snapshot of the game when it gives one and no event
+    ///   waits for the next frame (an event already seen by the game and not in the history would make the snapshot a
+    ///   game that the history does not give)
+    /// </summary>
     function Save: TBytes;
     /// <summary>
-    ///   Makes a new game and plays on it the history in the bytes; the game that was running is let go when
-    ///   the replay has succeeded, and stays if it has not. EWarSaveException if the bytes are not a game that this
-    ///   program can play
+    ///   Makes a new game: from the snapshot of the bytes if they have one and the game takes it, else playing the
+    ///   history again. The game that was running is let go when the new one is ready, and stays if it is not.
+    ///   EWarSaveException if the bytes are not a game that this program can play
     /// </summary>
     procedure Load(const ABytes: TBytes);
     /// <summary>The game that is being played: the one made at the start, or the last one loaded</summary>
@@ -71,6 +84,21 @@ type
     function FrameCount: Integer;
     /// <summary>How the game that is being played started</summary>
     property Start: TWarSessionStart read FStart;
+    /// <summary>False: Load ignores the snapshots and always plays the history again (to measure it, to compare). True by default</summary>
+    property UseSnapshots: Boolean read FUseSnapshots write FUseSnapshots;
+    /// <summary>
+    ///   True: a load from a snapshot also plays the history again and compares the two states byte by byte
+    ///   (LastCheck); if they differ the game played again is the one that goes on. False by default
+    /// </summary>
+    property VerifyLoad: Boolean read FVerifyLoad write FVerifyLoad;
+    /// <summary>How the last load made the game</summary>
+    property LastLoad: TWarLoadKind read FLastLoad;
+    /// <summary>What the check of the last load said</summary>
+    property LastCheck: TWarLoadCheck read FLastCheck;
+    /// <summary>Why the snapshot of the last load was refused; empty if it was not</summary>
+    property LastSnapshotError: string read FLastSnapshotError;
+    /// <summary>The last Save wrote a snapshot</summary>
+    property LastSaveHadSnapshot: Boolean read FLastSaveHadSnapshot;
   end;
 
 implementation
@@ -95,6 +123,7 @@ begin
   FDataSize := ADataSize;
   FBeforeReplay := ABeforeReplay;
   FAfterReplay := AAfterReplay;
+  FUseSnapshots := True;
   FRequests := TWarSessionRequests.Create;
   FRequestsRef := FRequests;
   FFrames := TList<TWarSaveFrame>.Create;
@@ -162,7 +191,62 @@ begin
   LContent.StartMission := FStart.Mission;
   LContent.Introduction := FStart.Introduction;
   LContent.Frames := FFrames.ToArray;
+  if FPending.Count = 0 then
+    LContent.Snapshot := FGame.CaptureState;
+  FLastSaveHadSnapshot := Length(LContent.Snapshot) > 0;
   Result := TWarSaveWriter.Write(LContent);
+end;
+
+class function TWarSession.SameBytes(const ALeft, ARight: TBytes): Boolean;
+begin
+  Result := (Length(ALeft) = Length(ARight)) and ((Length(ALeft) = 0) or CompareMem(@ALeft[0], @ARight[0],
+    Length(ALeft)));
+end;
+
+function TWarSession.ReplayGame(const AStart: TWarSessionStart; const AContent: TWarSaveContent): IWarSessionGame;
+var
+  LFrame: Integer;
+  LEvent: Integer;
+begin
+  Result := FBuilder(AStart, FRequestsRef);
+  if Assigned(FBeforeReplay) then
+    FBeforeReplay();
+  try
+    for LFrame := 0 to High(AContent.Frames) do
+    begin
+      // only the last frame is painted: every picture starts from a cleared canvas, so the others would be thrown away
+      Result.SetDrawing(LFrame = High(AContent.Frames));
+      for LEvent := 0 to High(AContent.Frames[LFrame].Events) do
+        Result.Post(AContent.Frames[LFrame].Events[LEvent]);
+      Result.RunFrame(AContent.Frames[LFrame].Delta);
+    end;
+  finally
+    if Assigned(FAfterReplay) then
+      FAfterReplay();
+  end;
+end;
+
+function TWarSession.RestoreGame(const AStart: TWarSessionStart; const ASnapshot: TBytes): IWarSessionGame;
+begin
+  Result := FBuilder(AStart, FRequestsRef);
+  if Assigned(FBeforeReplay) then
+    FBeforeReplay();
+  try
+    try
+      Result.RestoreState(ASnapshot);
+    except
+      // whatever the reason, a snapshot that this game does not take back is not loaded: the history is (the caller
+      // plays it again), so the reason is kept and the game made for the snapshot is let go
+      on E: Exception do
+      begin
+        FLastSnapshotError := E.Message;
+        Result := nil;
+      end;
+    end;
+  finally
+    if Assigned(FAfterReplay) then
+      FAfterReplay();
+  end;
 end;
 
 procedure TWarSession.Load(const ABytes: TBytes);
@@ -170,30 +254,39 @@ var
   LContent: TWarSaveContent;
   LStart: TWarSessionStart;
   LGame: IWarSessionGame;
-  LFrame: Integer;
-  LEvent: Integer;
+  LReplayed: IWarSessionGame;
+  LKind: TWarLoadKind;
+  LCheck: TWarLoadCheck;
 begin
   LContent := TWarSaveReader.Read(ABytes, FDataSize);
   LStart.Seed := LContent.Seed;
   LStart.Race := LContent.StartRace;
   LStart.Mission := LContent.StartMission;
   LStart.Introduction := LContent.Introduction;
-  LGame := FBuilder(LStart, FRequestsRef);
-  if Assigned(FBeforeReplay) then
-    FBeforeReplay();
-  try
-    for LFrame := 0 to High(LContent.Frames) do
+  FLastSnapshotError := '';
+  LGame := nil;
+  LKind := wlkReplay;
+  LCheck := wlcNotDone;
+  if FUseSnapshots and (Length(LContent.Snapshot) > 0) then
+    LGame := RestoreGame(LStart, LContent.Snapshot);
+  if Assigned(LGame) then
+  begin
+    LKind := wlkSnapshot;
+    if FVerifyLoad then
     begin
-      // only the last frame is painted: every picture starts from a cleared canvas, so the others would be thrown away
-      LGame.SetDrawing(LFrame = High(LContent.Frames));
-      for LEvent := 0 to High(LContent.Frames[LFrame].Events) do
-        LGame.Post(LContent.Frames[LFrame].Events[LEvent]);
-      LGame.RunFrame(LContent.Frames[LFrame].Delta);
+      LReplayed := ReplayGame(LStart, LContent);
+      if SameBytes(LGame.CaptureState, LReplayed.CaptureState) then
+        LCheck := wlcSame
+      else
+      begin
+        LCheck := wlcDifferent;
+        LGame := LReplayed;
+        LKind := wlkReplay;
+      end;
     end;
-  finally
-    if Assigned(FAfterReplay) then
-      FAfterReplay();
-  end;
+  end
+  else
+    LGame := ReplayGame(LStart, LContent);
   // what the buttons asked while the old frames were played again was asked then, not now
   FRequests.Clear;
   FStart := LStart;
@@ -201,6 +294,8 @@ begin
   FFrames.AddRange(LContent.Frames);
   FPending.Clear;
   FGame := LGame;
+  FLastLoad := LKind;
+  FLastCheck := LCheck;
 end;
 
 end.

@@ -78,13 +78,18 @@ type
     /// <summary>The game started with the introduction after the logo (the flag of the header)</summary>
     Introduction: Boolean;
     Frames: TArray<TWarSaveFrame>;
+    /// <summary>
+    ///   The state of the model at the last frame (TWarModelSnapshot.Capture), or empty. With it the file can be
+    ///   loaded without playing the frames again; the frames stay as the way to play the game on and to check it
+    /// </summary>
+    Snapshot: TBytes;
   end;
 
 const
   /// <summary>The first eight bytes of a saved game</summary>
   WAR_SAVE_MAGIC: array[0..7] of AnsiChar = ('W', 'A', 'R', '1', 'S', 'A', 'V', #26);
   /// <summary>The layout of the file; it changes when this unit changes</summary>
-  WAR_SAVE_FORMAT_VERSION = 1;
+  WAR_SAVE_FORMAT_VERSION = 2;
   /// <summary>
   ///   It changes when the rules of the game change in a way that makes an old game play differently. 2: a sound that has a
   ///   place on the map makes no entity when the fog of war hides the place (wa_createAudioWithPosition), so the ids of
@@ -94,11 +99,17 @@ const
   ///   range by tiles starts the work (the original followed again for ever: issue 253). 5: a sound played on a device
   ///   gives back the slot of its entity (the pool no longer fills after about a thousand sounds, and the slots of the
   ///   entities that come after change), and a training or an upgrade refused for gold or lumber says so (issue 253). 6:
-  ///   the rock of a dungeon map is no forest (fewer entities, so the ids of the units change on those maps: issue 253)
+  ///   the rock of a dungeon map is no forest (fewer entities, so the ids of the units change on those maps: issue 253).
+  ///   7: the file can hold the snapshot of the state of the model (format 2); the rules are the ones of 6, but the
+  ///   files of before are refused (they have no snapshot and are another format)
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 6;
+  WAR_SAVE_MODEL_VERSION = 7;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
+  /// <summary>The bit of TWarSaveHeader.Flags that says a snapshot of the model follows the frames (size, then bytes)</summary>
+  WAR_SAVE_FLAG_SNAPSHOT = 2;
+  /// <summary>The most bytes a snapshot can have: far more than the entities, states and fog of a full game</summary>
+  WAR_SAVE_MAX_SNAPSHOT_SIZE = 64 * 1024 * 1024;
   /// <summary>The most events one frame can hold</summary>
   WAR_SAVE_MAX_EVENTS_PER_FRAME = 4096;
 

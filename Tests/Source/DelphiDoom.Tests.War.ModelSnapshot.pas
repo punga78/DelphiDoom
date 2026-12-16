@@ -80,6 +80,8 @@ type
     [Test]
     procedure DovrebbeRifiutareUnMondoConQuelloCheNonSalva;
     [Test]
+    procedure DovrebbeRipristinareStradeMuriERovine;
+    [Test]
     procedure DovrebbeRipristinareICampiDiFlussoComeEranoENonComeSiRifarebbero;
     [Test]
     procedure DovrebbeAndareAvantiSuUnaMappaComeIlGiocoDaCuiIlMomentoFuPreso;
@@ -109,7 +111,7 @@ uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Sound.SeededRandom, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Map.Grid, DelphiDoom.War.Model.FlowSteering, DelphiDoom.War.Path.FlowField,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math,
-  DelphiDoom.War.Model.Factory, DelphiDoom.Tests.War.ModelDump;
+  DelphiDoom.War.Model.Factory, DelphiDoom.Tests.War.ModelDump, DelphiDoom.Tests.War.PushingSteering;
 
 const
   TICS_BEFORE = 150;
@@ -557,8 +559,9 @@ var
 begin
   PlayABattleInTheFog;
   LData := FPlayedSnapshot.Capture;
-  // the fog is the last part, three bytes for tile: the state of the last tile is none of the three
-  LData[High(LData) - 2] := 3;
+  // three bytes for tile, then the empty roads, walls (pieces and line) and ruins, four counts of 4 bytes: the state
+  // of the last tile is none of the three
+  LData[High(LData) - 2 - 16] := 3;
   FRestoredFog.SetState(0, 30, 30, 30, wtsVisible);
   Assert.WillRaise(
     procedure
@@ -687,12 +690,41 @@ end;
 
 procedure TTestWarModelSnapshot.DovrebbeRifiutareUnMondoConQuelloCheNonSalva;
 begin
-  FPlayed.World.Context.Roads.AddPiece(5, 5, 0);
+  // a steering whose state the snapshot cannot take: its fields would be lost
+  FPlayed.World.Context.Steering := TPushingSteering.Create(FPlayed.World.Machine, TWarModelMath.Vec(0, 0));
   Assert.WillRaise(
     procedure
     begin
       FPlayedSnapshot.Capture;
     end, EWarException);
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRipristinareStradeMuriERovine;
+var
+  LData: TBytes;
+  LWall: Integer;
+begin
+  FPlayed.World.Context.Roads.AddPiece(5, 5, 0);
+  FPlayed.World.Context.Roads.AddPiece(6, 5, 1);
+  FPlayed.World.Context.Roads.DetermineTypes;
+  LWall := FPlayed.World.Context.Walls.Add(7, 7, 0);
+  FPlayed.World.Context.Walls[LWall]^.Hp := 33;
+  FPlayed.World.Context.Walls[LWall]^.MaxHp := 60;
+  FPlayed.World.Context.Walls.Add(8, 7, 0);
+  FPlayed.World.Context.Walls.DetermineTypes;
+  FPlayed.World.Context.Ruins.AddSquare(9, 9, 3);
+  FPlayed.World.Context.Ruins.DetermineTypes;
+  LData := FPlayedSnapshot.Capture;
+  FRestoredSnapshot.Restore(LData);
+  Assert.AreEqual(2, FRestored.World.Context.Roads.Count);
+  Assert.AreEqual(1, Integer(FRestored.World.Context.Roads.Pieces[1].Player));
+  Assert.AreEqual(2, FRestored.World.Context.Walls.Count);
+  Assert.AreEqual(33, FRestored.World.Context.Walls[0]^.Hp);
+  Assert.AreEqual(60, FRestored.World.Context.Walls[0]^.MaxHp);
+  Assert.IsTrue(FRestored.World.Context.Walls.HasPieceAt(8, 7));
+  Assert.AreEqual(FPlayed.World.Context.Ruins.Count, FRestored.World.Context.Ruins.Count);
+  Assert.IsTrue(FRestored.World.Context.Ruins.Count > 0, 'le rovine di un quadrato di 3');
+  AssertSameBytes(LData, FRestoredSnapshot.Capture, 'strade, muri e rovine');
 end;
 
 procedure TTestWarModelSnapshot.DovrebbeRifiutareDipendenzeNil;

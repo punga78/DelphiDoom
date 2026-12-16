@@ -13,10 +13,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Player;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Environment, DelphiDoom.War.Ai.Registry;
+  System.Classes, System.Generics.Collections, DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Environment,
+  DelphiDoom.War.Ai.Registry;
 
 type
   /// <summary>
@@ -41,6 +44,11 @@ type
     function GetCurrentCount: Integer;
     function GetCurrent(AIndex: Integer): TWarAiCommand;
     function GetNextCount: Integer;
+    procedure SaveCommandFields(const AStream: TStream; const ACommand: TWarAiCommand);
+    procedure LoadCommandFields(const AStream: TStream; const ACommand: TWarAiCommand);
+    procedure SaveList(const AStream: TStream; const AList: TList<TWarAiCommand>);
+    function LoadList(const AStream: TStream): TArray<TWarAiCommand>;
+    procedure FreeOwnCommands(const ACommands: array of TWarAiCommand);
   public
     /// <summary>
     ///   wai_initAIPlayer: the environment is owned by the player; the registry is not. The script is made from the race of the
@@ -58,6 +66,16 @@ type
     procedure Enqueue(const ACommand: TWarAiCommand);
     /// <summary>A new command of a kind with the next id (ids count from 1; wai_createAICommand). The player owns it once it is enqueued</summary>
     function NewCommand(ACommandType: Integer): TWarAiCommand;
+    /// <summary>
+    ///   The last id, the index of the script, what the commands of the script hold and the commands that run and wait
+    ///   (a command of the script by its index, a sleep with its fields), one field at a time (issue #253)
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Takes back what SaveTo wrote, on a player of the same race. EWarException for data of another script or
+    ///   damaged; the player is then to be thrown away
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Environment used by the player to act on the world.</summary>
     property Environment: TWarAiEnvironment read FEnvironment;
     /// <summary>staticCommandId: the id of the last command made</summary>
@@ -75,11 +93,17 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Types, DelphiDoom.War.Ai.Types, DelphiDoom.War.Ai.Tables.Data, DelphiDoom.War.Model.Context;
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Ai.Types, DelphiDoom.War.Ai.Tables.Data,
+  DelphiDoom.War.Model.Context, DelphiDoom.War.StreamFields;
 
 const
   SComputerPlayerNeedsEnvironment = 'A computer player needs its environment and its registry';
   SAiCommandNotRunning = 'AI command %d is not running';
+  SAiOtherScript = 'The saved state of the computer player is not of this script';
+  // a list holds the commands of the script and the sleeps that wait: far fewer than this
+  MAX_SAVED_COMMANDS = 4096;
+  // the command of a list that is not in the script (a sleep)
+  OWN_COMMAND = -1;
 
 { TWarComputerPlayer }
 
@@ -249,6 +273,134 @@ end;
 function TWarComputerPlayer.GetNextCount: Integer;
 begin
   Result := FNext.Count;
+end;
+
+procedure TWarComputerPlayer.SaveCommandFields(const AStream: TStream; const ACommand: TWarAiCommand);
+begin
+  TWarStreamFields.WriteInteger(AStream, ACommand.Status);
+  TWarStreamFields.WriteInteger(AStream, ACommand.UnitType);
+  TWarStreamFields.WriteInteger(AStream, ACommand.Count);
+  TWarStreamFields.WriteDouble(AStream, ACommand.EndRealTime);
+end;
+
+procedure TWarComputerPlayer.LoadCommandFields(const AStream: TStream; const ACommand: TWarAiCommand);
+begin
+  ACommand.Status := TWarStreamFields.ReadInteger(AStream);
+  ACommand.UnitType := TWarStreamFields.ReadInteger(AStream);
+  ACommand.Count := TWarStreamFields.ReadInteger(AStream);
+  ACommand.EndRealTime := TWarStreamFields.ReadDouble(AStream);
+end;
+
+procedure TWarComputerPlayer.SaveList(const AStream: TStream; const AList: TList<TWarAiCommand>);
+var
+  LCommand: TWarAiCommand;
+  LIndex: Integer;
+begin
+  TWarStreamFields.WriteInteger(AStream, AList.Count);
+  for LCommand in AList do
+  begin
+    LIndex := FScript.IndexOf(LCommand);
+    TWarStreamFields.WriteInteger(AStream, LIndex);
+    if LIndex = OWN_COMMAND then
+    begin
+      TWarStreamFields.WriteCardinal(AStream, LCommand.Id);
+      TWarStreamFields.WriteInteger(AStream, LCommand.CommandType);
+      SaveCommandFields(AStream, LCommand);
+    end;
+  end;
+end;
+
+function TWarComputerPlayer.LoadList(const AStream: TStream): TArray<TWarAiCommand>;
+var
+  LCount: Integer;
+  LIndex: Integer;
+  LScriptIndex: Integer;
+  LId: Cardinal;
+  LType: Integer;
+begin
+  LCount := TWarStreamFields.ReadIntegerIn(AStream, 0, MAX_SAVED_COMMANDS);
+  SetLength(Result, LCount);
+  try
+    for LIndex := 0 to LCount - 1 do
+    begin
+      LScriptIndex := TWarStreamFields.ReadIntegerIn(AStream, OWN_COMMAND, FScript.Count - 1);
+      if LScriptIndex <> OWN_COMMAND then
+        Result[LIndex] := FScript[LScriptIndex]
+      else
+      begin
+        LId := TWarStreamFields.ReadCardinal(AStream);
+        LType := TWarStreamFields.ReadInteger(AStream);
+        Result[LIndex] := TWarAiCommand.Create(LId, LType);
+        LoadCommandFields(AStream, Result[LIndex]);
+      end;
+    end;
+  except
+    FreeOwnCommands(Result);
+    raise;
+  end;
+end;
+
+procedure TWarComputerPlayer.FreeOwnCommands(const ACommands: array of TWarAiCommand);
+var
+  LCommand: TWarAiCommand;
+begin
+  for LCommand in ACommands do
+    if Assigned(LCommand) and (FScript.IndexOf(LCommand) < 0) then
+      LCommand.Free;
+end;
+
+procedure TWarComputerPlayer.SaveTo(const AStream: TStream);
+var
+  LCommand: TWarAiCommand;
+begin
+  TWarStreamFields.WriteCardinal(AStream, FStaticCommandId);
+  TWarStreamFields.WriteInteger(AStream, FScriptIndex);
+  TWarStreamFields.WriteInteger(AStream, FScript.Count);
+  for LCommand in FScript do
+  begin
+    TWarStreamFields.WriteCardinal(AStream, LCommand.Id);
+    TWarStreamFields.WriteInteger(AStream, LCommand.CommandType);
+    SaveCommandFields(AStream, LCommand);
+  end;
+  SaveList(AStream, FCurrent);
+  SaveList(AStream, FNext);
+end;
+
+procedure TWarComputerPlayer.LoadFrom(const AStream: TStream);
+var
+  LStaticId: Cardinal;
+  LScriptIndex: Integer;
+  LCommand: TWarAiCommand;
+  LCurrent: TArray<TWarAiCommand>;
+  LNext: TArray<TWarAiCommand>;
+begin
+  LStaticId := TWarStreamFields.ReadCardinal(AStream);
+  LScriptIndex := TWarStreamFields.ReadIntegerIn(AStream, 0, FScript.Count);
+  if TWarStreamFields.ReadInteger(AStream) <> FScript.Count then
+    raise EWarException.Create(SAiOtherScript);
+  for LCommand in FScript do
+  begin
+    if (TWarStreamFields.ReadCardinal(AStream) <> LCommand.Id) or
+      (TWarStreamFields.ReadInteger(AStream) <> LCommand.CommandType) then
+      raise EWarException.Create(SAiOtherScript);
+    LoadCommandFields(AStream, LCommand);
+  end;
+  LCurrent := LoadList(AStream);
+  try
+    LNext := LoadList(AStream);
+  except
+    FreeOwnCommands(LCurrent);
+    raise;
+  end;
+  // the sleeps that ran or waited before belong to this player: they go, the saved ones take their place
+  FreeOwnCommands(FCurrent.ToArray);
+  FreeOwnCommands(FNext.ToArray);
+  FCurrent.Clear;
+  FCurrent.AddRange(LCurrent);
+  FNext.Clear;
+  FNext.AddRange(LNext);
+  FStaticCommandId := LStaticId;
+  FScriptIndex := LScriptIndex;
 end;
 
 end.

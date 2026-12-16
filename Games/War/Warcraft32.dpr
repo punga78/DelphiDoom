@@ -48,6 +48,8 @@ begin
   Writeln('           Ctrl+P pauses; the quick slot is the file SAVES\quick.war1sav next to the program;');
   Writeln('           Warcraft32.ini next to the program keeps the volumes');
   Writeln('Warcraft32 -load <file> | -save <file>     starts from a saved game | writes one when the program ends');
+  Writeln('  -verifyload a game loaded from its snapshot is also played again and the two are compared');
+  Writeln('  -replayload a saved game is always played again (its snapshot is not used)');
   Writeln('Warcraft32 -headless [-quitafter <frames>] [-seed <n>] [-shot <file>] [-audiostats] [-play ...] [-script <file>]');
   Writeln('  -headless   no window, no sound device and no clock: a frame is always 1/60 of a second, as fast as the');
   Writeln('              machine goes, and the same options always give the same game (default 1800 frames)');
