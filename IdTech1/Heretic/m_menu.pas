@@ -601,7 +601,7 @@ end;
 
 var
   // given by the composition root (M_ConfigureRendererMenu)
-  m_renderermenu_ref: IEngineRendererMenu = nil; // stile-ok: S09 historical unit variable, named as m_screenshot_ref
+  m_renderermenu_ref: IEngineRendererMenu = nil;
 
 //==============================================================================
 //

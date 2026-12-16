@@ -134,7 +134,8 @@ type
     // D_AddFile
     //
     //==============================================================================
-    class procedure D_AddFile(const fname1: string); static;
+    /// <summary>Adds a WAD or PAK file, and the file of its GL nodes when the renderer reads them</summary>
+    class procedure D_AddFile(const AFileName: string); static;
 
     //==============================================================================
     //
@@ -1296,7 +1297,7 @@ end;
 
 var
   // given by the composition root (D_ConfigureRendererStartup)
-  renderer_startup: IEngineRendererStartup = nil; // stile-ok: S09 historical unit variable, named as its neighbours
+  renderer_startup: IEngineRendererStartup = nil;
 
 //==============================================================================
 //
@@ -1325,31 +1326,31 @@ end;
 // D_AddFile
 //
 //==============================================================================
-class procedure TMainRoutines.D_AddFile(const fname1: string);
+class procedure TMainRoutines.D_AddFile(const AFileName: string);
 var
-  fname2: string;
+  LFileName: string;
   LGlNodesFile: string;
 begin
-  if fname1 <> '' then
+  if AFileName <> '' then
   begin
-    fname2 := D_FileInDoomPath(fname1);
-    if TMainLocalRoutines.wadfiles.IndexOf(fname2) >= 0 then
+    LFileName := D_FileInDoomPath(AFileName);
+    if TMainLocalRoutines.wadfiles.IndexOf(LFileName) >= 0 then
       exit;
     try
-      TMainLocalRoutines.wadfiles.Add(fname2);
-      TPakRoutines.PAK_AddFile(fname2);
-      if TDelphiRoutines.strupper(TDelphiRoutines.fname(fname2)) = 'HEXDD.WAD' then
+      TMainLocalRoutines.wadfiles.Add(LFileName);
+      TPakRoutines.PAK_AddFile(LFileName);
+      if TDelphiRoutines.strupper(TDelphiRoutines.fname(LFileName)) = 'HEXDD.WAD' then
         hexdd_pack := true
       else
       // the parms after p are wadfile/lump names,
       // until end of parms or another - preceded parm
         TGameStatState.modifiedgame := true; // homebrew levels
       // the GL nodes (.GWA) of the file, before its GL_xxxx lumps (only the OpenGL renderer has them)
-      LGlNodesFile := TMainLocalRoutines.D_RendererStartup.GlNodesFile(fname2);
+      LGlNodesFile := TMainLocalRoutines.D_RendererStartup.GlNodesFile(LFileName);
       if LGlNodesFile <> '' then
         TMainLocalRoutines.wadfiles.Add(LGlNodesFile);
     except
-      printf('D_AddFile(): Can not add %s'#13#10, [fname1]);
+      printf('D_AddFile(): Can not add %s'#13#10, [AFileName]);
     end;
   end;
 end;

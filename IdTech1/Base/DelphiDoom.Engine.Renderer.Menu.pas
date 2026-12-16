@@ -38,11 +38,6 @@ uses
   r_hires,
   DelphiDoom.Video.Types;
 
-const
-  SFullScreenModes: array[0..NUMFULLSCREEN_MODES - 1] of string = (
-    'SHARED', 'EXCLUSIVE', 'OFF'
-  );
-
 { TEngineRendererMenu }
 
 procedure TEngineRendererMenu.ToggleFullScreen;
@@ -53,7 +48,15 @@ end;
 function TEngineRendererMenu.FullScreenText: string;
 begin
   soft_fullscreen := soft_fullscreen mod NUMFULLSCREEN_MODES;
-  Result := SFullScreenModes[soft_fullscreen];
+  // literals, not a constant array of strings (the list of m_menu): this unit needs no finalization
+  case soft_fullscreen of
+    FULLSCREEN_SHARED:
+      Result := 'SHARED';
+    FULLSCREEN_EXCLUSIVE:
+      Result := 'EXCLUSIVE';
+  else
+    Result := 'OFF';
+  end;
 end;
 
 function TEngineRendererMenu.ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;

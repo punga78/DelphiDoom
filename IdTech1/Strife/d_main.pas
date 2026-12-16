@@ -1500,7 +1500,7 @@ end;
 
 var
   // given by the composition root (D_ConfigureRendererStartup)
-  renderer_startup: IEngineRendererStartup = nil; // stile-ok: S09 historical unit variable, named as its neighbours
+  renderer_startup: IEngineRendererStartup = nil;
 
 //==============================================================================
 //
