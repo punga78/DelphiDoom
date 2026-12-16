@@ -332,27 +332,27 @@ class function TSetupBaseRoutines.P_GetMapName(const AEpisode, AMap: integer): s
 begin
   // find map name
 {$IF DEFINED(HERETIC)}
-  sprintf(result, 'E%dM%d', [AEpisode, AMap]);
+  TDelphiRoutines.sprintf(result, 'E%dM%d', [AEpisode, AMap]);
 {$ELSEIF DEFINED(HEXEN)}
   if AMap < 10 then
-    sprintf(result,'MAP0%d', [AMap])
+    TDelphiRoutines.sprintf(result,'MAP0%d', [AMap])
   else
-    sprintf(result,'MAP%d', [AMap]);
+    TDelphiRoutines.sprintf(result,'MAP%d', [AMap]);
 {$ELSEIF DEFINED(STRIFE)}
   if AMap < 10 then
-    sprintf(result,'map0%d', [AMap])
+    TDelphiRoutines.sprintf(result,'map0%d', [AMap])
   else
-    sprintf(result,'map%d', [AMap]);
+    TDelphiRoutines.sprintf(result,'map%d', [AMap]);
 {$ELSE}
   if gamemode = commercial then
   begin
     if AMap < 10 then
-      sprintf(result,'map0%d', [AMap])
+      TDelphiRoutines.sprintf(result,'map0%d', [AMap])
     else
-      sprintf(result,'map%d', [AMap]);
+      TDelphiRoutines.sprintf(result,'map%d', [AMap]);
   end
   else
-    sprintf(result, 'E%dM%d', [AEpisode, AMap]);
+    TDelphiRoutines.sprintf(result, 'E%dM%d', [AEpisode, AMap]);
 {$ENDIF}
 end;
 

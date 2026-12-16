@@ -171,7 +171,7 @@ end;
 procedure TLevelLoader.Trace(const AStep: string);
 begin
   if FRules.TracesSteps and FGame.IsDeveloperMode then
-    printf('  %s'#13#10, [AStep]);
+    TDelphiRoutines.printf('  %s'#13#10, [AStep]);
 end;
 
 procedure TLevelLoader.Initialize;
@@ -344,7 +344,7 @@ begin
   FRules.BeforeThings;
 
   if FGame.IsDeveloperMode then
-    printf('P_LoadThings()'#13#10);
+    TDelphiRoutines.printf('P_LoadThings()'#13#10);
   FThings.Load(AMapLump + Ord(ML_THINGS));
 
   // JVAL: 20201229 - Easy floor and ceiling texture angle
@@ -368,7 +368,7 @@ procedure TLevelLoader.FinishLevel;
 begin
   // set up world state
   if FGame.IsDeveloperMode then
-    printf('P_SpawnSpecials()'#13#10);
+    TDelphiRoutines.printf('P_SpawnSpecials()'#13#10);
   Trace('P_SpawnSpecials');
   TSpecRoutines.P_SpawnSpecials;
   FRules.AfterSpecials;
@@ -381,11 +381,11 @@ begin
   if TGameSession.Precache or TGameStatState.externalpakspresent then
   begin
     if FGame.IsDeveloperMode then
-      printf('R_PrecacheLevel()'#13#10);
+      TDelphiRoutines.printf('R_PrecacheLevel()'#13#10);
     Trace('R_PrecacheLevel');
     TRendererData.R_PrecacheLevel;
     if FGame.IsDeveloperMode then
-      printf('S_PrecacheSounds()'#13#10);
+      TDelphiRoutines.printf('S_PrecacheSounds()'#13#10);
     Trace('S_PrecacheSounds');
     TSoundRoutines.S_PrecacheSounds;
   end;

@@ -322,7 +322,7 @@ begin
       Fail(E);
   end;
 
-  printf(' startskill %d  deathmatch: %d  startmap: %d'
+  TDelphiRoutines.printf(' startskill %d  deathmatch: %d  startmap: %d'
 {$IFNDEF STRIFE} + '  startepisode: %d'
 {$ENDIF} +#13#10,
     [Ord(TMainRoutines.startskill), TGameSession.DeathMatch, TMainRoutines.startmap
@@ -332,7 +332,7 @@ begin
   for LIndex := 0 to net_numnodes - 1 do
     TGameSession.PlayerInGame[LIndex] := true;
 
-  printf(' player %d of %d (%d nodes)'#13#10,
+  TDelphiRoutines.printf(' player %d of %d (%d nodes)'#13#10,
     [TGameSession.ConsolePlayer + 1, net_numnodes, net_numnodes]);
 end;
 

@@ -182,9 +182,9 @@ begin
   end;
 
   if FDevice = MIDI_MAPPER then
-    printf(' Using midi mapper'#13#10)
+    TDelphiRoutines.printf(' Using midi mapper'#13#10)
   else
-    printf(' Using midi device %d'#13#10, [FDevice]);
+    TDelphiRoutines.printf(' Using midi device %d'#13#10, [FDevice]);
 
   rc := midiStreamOpen(@FStream, @FDevice, 1, 0, 0, CALLBACK_NULL);
   if rc <> MMSYSERR_NOERROR then

@@ -59,23 +59,23 @@ begin
     on E: EGlbspException do
     begin
       Result := False;
-      printf('%s'#13#10, [E.Message]);
+      TDelphiRoutines.printf('%s'#13#10, [E.Message]);
     end;
   end;
   if TGlbspProvider.Client.Output <> '' then
-    printf('%s', [TGlbspProvider.Client.Output]);
+    TDelphiRoutines.printf('%s', [TGlbspProvider.Client.Output]);
 end;
 
 function TEngineGlbspRunner.BuildGlFriendly(const AWadFile, AGwaFile: string): Boolean;
 var
   LOptions: TGlbspOptions;
 begin
-  printf(#13#10'  gld_BuildNodes: Building GL-Friendly nodes for %s'#13#10, [AWadFile]);
+  TDelphiRoutines.printf(#13#10'  gld_BuildNodes: Building GL-Friendly nodes for %s'#13#10, [AWadFile]);
   LOptions := [goQuiet, goNoProgress];
   if FHexen then
     Include(LOptions, goHexen);
   Result := Run(AWadFile, AGwaFile, LOptions);
-  printf(#13#10);
+  TDelphiRoutines.printf(#13#10);
   if not Result then
     FLog.Warning(Format('gld_BuildNodes(): Failed to build GL-Friendly nodes for %s'#13#10,
       [AWadFile]));

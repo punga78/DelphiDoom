@@ -115,7 +115,7 @@ end;
 procedure TEngineNetServices.Trace(const AText: string);
 begin
   if TMainRoutines.devparm and (TIoRoutines.debugfile <> nil) then
-    fprintf(TIoRoutines.debugfile, '%s', [AText]);
+    TDelphiRoutines.fprintf(TIoRoutines.debugfile, '%s', [AText]);
 end;
 
 // Called while the game waits for the other players: the key ESC aborts

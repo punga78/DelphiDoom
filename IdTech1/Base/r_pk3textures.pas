@@ -338,10 +338,10 @@ begin
     end
     else
     begin
-      printf('R_InitPK3Textures(): Create textures and flats from PK3, please wait'#13#10);
-      printf('---------------------------------------------------------------------'#13#10);
-      printf('  This procedure is performed only once and it will not be repeated at next run'#13#10);
-      printf('---------------------------------------------------------------------'#13#10);
+      TDelphiRoutines.printf('R_InitPK3Textures(): Create textures and flats from PK3, please wait'#13#10);
+      TDelphiRoutines.printf('---------------------------------------------------------------------'#13#10);
+      TDelphiRoutines.printf('  This procedure is performed only once and it will not be repeated at next run'#13#10);
+      TDelphiRoutines.printf('---------------------------------------------------------------------'#13#10);
       LPatchWad := TWadWriter.Create;
       LFlatWad := TWadWriter.Create;
 

@@ -349,7 +349,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: lowestres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOWEST]]);
+    TDelphiRoutines.printf('Current setting: lowestres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOWEST]]);
     exit;
   end;
 
@@ -376,7 +376,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: lowres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOW]]);
+    TDelphiRoutines.printf('Current setting: lowres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOW]]);
     exit;
   end;
 
@@ -403,7 +403,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: mediumres = %s.'#13#10, [truefalseStrings[detailLevel = DL_MEDIUM]]);
+    TDelphiRoutines.printf('Current setting: mediumres = %s.'#13#10, [truefalseStrings[detailLevel = DL_MEDIUM]]);
     exit;
   end;
 
@@ -430,7 +430,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: normalres = %s.'#13#10, [truefalseStrings[detailLevel = DL_NORMAL]]);
+    TDelphiRoutines.printf('Current setting: normalres = %s.'#13#10, [truefalseStrings[detailLevel = DL_NORMAL]]);
     exit;
   end;
 
@@ -457,7 +457,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: hires = %s.'#13#10, [truefalseStrings[detailLevel = DL_HIRES]]);
+    TDelphiRoutines.printf('Current setting: hires = %s.'#13#10, [truefalseStrings[detailLevel = DL_HIRES]]);
     exit;
   end;
 
@@ -484,11 +484,11 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: ultrares = %s.'#13#10, [truefalseStrings[detailLevel = DL_ULTRARES]]);
+    TDelphiRoutines.printf('Current setting: ultrares = %s.'#13#10, [truefalseStrings[detailLevel = DL_ULTRARES]]);
     if detailLevel = DL_ULTRARES then
-      printf('true.'#13#10)
+      TDelphiRoutines.printf('true.'#13#10)
     else
-      printf('false.'#13#10);
+      TDelphiRoutines.printf('false.'#13#10);
     exit;
   end;
 
@@ -516,7 +516,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[detailLevel]]);
+    TDelphiRoutines.printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[detailLevel]]);
     exit;
   end;
 
@@ -552,11 +552,11 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: fullscreen = ');
+    TDelphiRoutines.printf('Current setting: fullscreen = ');
     if gl_fullscreen then
-      printf('true.'#13#10)
+      TDelphiRoutines.printf('true.'#13#10)
     else
-      printf('false.'#13#10);
+      TDelphiRoutines.printf('false.'#13#10);
     exit;
   end;
 
@@ -573,11 +573,11 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: fullscreen = ');
+    TDelphiRoutines.printf('Current setting: fullscreen = ');
     if soft_fullscreen = FULLSCREEN_OFF then
-      printf('false.'#13#10)
+      TDelphiRoutines.printf('false.'#13#10)
     else
-      printf('true(' + TDelphiRoutines.decide(soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
+      TDelphiRoutines.printf('true(' + TDelphiRoutines.decide(soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
     exit;
   end;
 
@@ -607,7 +607,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[extremeflatfiltering]]);
+    TDelphiRoutines.printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[extremeflatfiltering]]);
     exit;
   end;
 
@@ -640,7 +640,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [truefalseStrings[dc_32bittexturepaletteeffects]]);
+    TDelphiRoutines.printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [truefalseStrings[dc_32bittexturepaletteeffects]]);
     exit;
   end;
 
@@ -667,7 +667,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: useexternaltextures = %s.'#13#10, [truefalseStrings[useexternaltextures]]);
+    TDelphiRoutines.printf('Current setting: useexternaltextures = %s.'#13#10, [truefalseStrings[useexternaltextures]]);
     exit;
   end;
 

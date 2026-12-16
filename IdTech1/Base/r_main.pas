@@ -1943,7 +1943,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    printf('Current setting: zaxisshift = %s.'#13#10, [truefalseStrings[zaxisshift]]);
+    TDelphiRoutines.printf('Current setting: zaxisshift = %s.'#13#10, [truefalseStrings[zaxisshift]]);
     exit;
   end;
 
@@ -1969,7 +1969,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    printf('Current setting: usefake3d = %s.'#13#10, [truefalseStrings[usefake3d]]);
+    TDelphiRoutines.printf('Current setting: usefake3d = %s.'#13#10, [truefalseStrings[usefake3d]]);
     exit;
   end;
 
@@ -1995,7 +1995,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    printf('Current setting: diher8bittransparency = %s.'#13#10, [truefalseStrings[diher8bittransparency]]);
+    TDelphiRoutines.printf('Current setting: diher8bittransparency = %s.'#13#10, [truefalseStrings[diher8bittransparency]]);
     exit;
   end;
 
@@ -2018,9 +2018,9 @@ end;
 class procedure TRendererMainLocal.R_CmdScreenWidth;
 begin
 {$IFDEF OPENGL}
-  printf('ScreenWidth = %d.'#13#10, [SCREENWIDTH]);
+  TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [SCREENWIDTH]);
 {$ELSE}
-  printf('ScreenWidth = %d.'#13#10, [TGameDefState.WINDOWWIDTH]);
+  TDelphiRoutines.printf('ScreenWidth = %d.'#13#10, [TGameDefState.WINDOWWIDTH]);
 {$ENDIF}
 end;
 
@@ -2032,9 +2032,9 @@ end;
 class procedure TRendererMainLocal.R_CmdScreenHeight;
 begin
 {$IFDEF OPENGL}
-  printf('ScreenHeight = %d.'#13#10, [SCREENHEIGHT]);
+  TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [SCREENHEIGHT]);
 {$ELSE}
-  printf('ScreenHeight = %d.'#13#10, [TGameDefState.WINDOWHEIGHT]);
+  TDelphiRoutines.printf('ScreenHeight = %d.'#13#10, [TGameDefState.WINDOWHEIGHT]);
 {$ENDIF}
 end;
 
@@ -2051,7 +2051,7 @@ begin
   TRendererCacheMain.R_Clear32Cache;
 {$ENDIF}
   TZoneRoutines.Z_FreeTags(PU_CACHE, PU_CACHE);
-  printf('Texture cache clear'#13#10);
+  TDelphiRoutines.printf('Texture cache clear'#13#10);
 end;
 
 //==============================================================================
@@ -2065,7 +2065,7 @@ begin
   TRendererCacheMain.R_Reset32Cache;
 {$ENDIF}
   TZoneRoutines.Z_FreeTags(PU_CACHE, PU_CACHE);
-  printf('Texture cache reset'#13#10);
+  TDelphiRoutines.printf('Texture cache reset'#13#10);
 end;
 
 {$IFNDEF OPENGL}
@@ -2092,59 +2092,59 @@ end;
 class procedure TRendererMain.R_Init;
 begin
 {$IFNDEF OPENGL}
-  printf('R_Init32Cache'#13#10);
+  TDelphiRoutines.printf('R_Init32Cache'#13#10);
   TRendererCacheMain.R_Init32Cache;
-  printf('R_InitFake3D'#13#10);
+  TDelphiRoutines.printf('R_InitFake3D'#13#10);
   TRendererFake3D.R_InitFake3D;
 {$ENDIF}
-  printf('R_InitAspect'#13#10);
+  TDelphiRoutines.printf('R_InitAspect'#13#10);
   TRendererAspect.R_InitAspect;
-  printf('R_InitData'#13#10);
+  TDelphiRoutines.printf('R_InitData'#13#10);
   TRendererData.R_InitData;
   TRendererData.R_GameRules.InitCustomColormaps;
-  printf('R_InitRippleEffects'#13#10);
+  TDelphiRoutines.printf('R_InitRippleEffects'#13#10);
   TRendererRipple.R_InitRippleEffects;
-  printf('R_InitInterpolations'#13#10);
+  TDelphiRoutines.printf('R_InitInterpolations'#13#10);
   TRendererInterpolation.R_InitInterpolations;
-  printf('R_InitPointToAngle'#13#10);
+  TDelphiRoutines.printf('R_InitPointToAngle'#13#10);
   TRendererMainLocal.R_InitPointToAngle;
-  printf('R_InitTables'#13#10);
+  TDelphiRoutines.printf('R_InitTables'#13#10);
   TRendererMainLocal.R_InitTables;
-  printf('R_SetViewSize'#13#10);
+  TDelphiRoutines.printf('R_SetViewSize'#13#10);
   // viewwidth / viewheight / detailLevel are set by the defaults
   R_SetViewSize;
-  printf('R_InitPlanes'#13#10);
+  TDelphiRoutines.printf('R_InitPlanes'#13#10);
   TRendererPlane.R_InitPlanes;
-  printf('R_InitLightTables'#13#10);
+  TDelphiRoutines.printf('R_InitLightTables'#13#10);
   TRendererMainLocal.R_InitLightTables;
-  printf('R_InitSkyMap'#13#10);
+  TDelphiRoutines.printf('R_InitSkyMap'#13#10);
   TRendererSky.R_InitSkyMap;
-  printf('R_InitTranslationsTables'#13#10);
+  TDelphiRoutines.printf('R_InitTranslationsTables'#13#10);
   TRendererDraw.R_InitTranslationTables;
-  printf('R_InitTranslations'#13#10);
+  TDelphiRoutines.printf('R_InitTranslations'#13#10);
   TRendererTranslations.R_InitTranslations;
 {$IFNDEF OPENGL}
-  printf('R_InitTransparency8Tables'#13#10);
+  TDelphiRoutines.printf('R_InitTransparency8Tables'#13#10);
   TRendererTrans8.R_InitTransparency8Tables;
 {$ENDIF}
-  printf('R_InitPrecalc'#13#10);
+  TDelphiRoutines.printf('R_InitPrecalc'#13#10);
   TRendererPrecalc.R_InitPrecalc;
 {$IFNDEF OPENGL}
-  printf('R_InitVoxels'#13#10);
+  TDelphiRoutines.printf('R_InitVoxels'#13#10);
   TRendererVoxels.R_InitVoxels;
-  printf('R_InitWallsCache8'#13#10);
+  TDelphiRoutines.printf('R_InitWallsCache8'#13#10);
   TRendererWall8.R_InitWallsCache8;
-  printf('R_InitWallsCache32'#13#10);
+  TDelphiRoutines.printf('R_InitWallsCache32'#13#10);
   TRendererWall32.R_InitWallsCache32;
-  printf('R_InitFlatsCache8'#13#10);
+  TDelphiRoutines.printf('R_InitFlatsCache8'#13#10);
   TRendererFlats8.R_InitFlatsCache8;
-  printf('R_InitFlatsCache32'#13#10);
+  TDelphiRoutines.printf('R_InitFlatsCache32'#13#10);
   TRendererFlats32.R_InitFlatsCache32;
-  printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
+  TDelphiRoutines.printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
   TRendererDepthBuffer.R_InitDepthBuffer;
-  printf('R_InitZBuffer'#13#10); // JVAL: version 205
+  TDelphiRoutines.printf('R_InitZBuffer'#13#10); // JVAL: version 205
   TRendererZBuffer.R_InitZBuffer;
-  printf('R_InitDynamicLights'#13#10);
+  TDelphiRoutines.printf('R_InitDynamicLights'#13#10);
   if not Assigned(main_dynlights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   if main_dynlights.Load(gldefs_as_lightdef) then
@@ -2184,58 +2184,58 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_ShutDown;
 begin
-  printf(#13#10 + 'R_ShutDownLightBoost');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownLightBoost');
   TRendererLights.R_ShutDownLightBoost;
 {$IFNDEF OPENGL}
-  printf(#13#10 + 'R_ShutDownLightTexture');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownLightTexture');
   TRendererSoftLights.R_ShutDownLightTexture;
-  printf(#13#10 + 'R_ShutDownFake3D');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownFake3D');
   TRendererFake3D.R_ShutDownFake3D;
-  printf(#13#10 + 'R_ShutDown32Cache');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDown32Cache');
   TRendererCacheMain.R_ShutDown32Cache;
 {$ENDIF}
-  printf(#13#10 + 'R_ShutDownInterpolation');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownInterpolation');
   TRendererInterpolation.R_ResetInterpolationBuffer;
 {$IFNDEF OPENGL}
-  printf(#13#10 + 'R_FreeTransparency8Tables');
+  TDelphiRoutines.printf(#13#10 + 'R_FreeTransparency8Tables');
   TRendererTrans8.R_FreeTransparency8Tables;
 {$ENDIF}
-  printf('R_ShutDownTranslations'#13#10);
+  TDelphiRoutines.printf('R_ShutDownTranslations'#13#10);
   TRendererTranslations.R_ShutDownTranslations;
-  printf(#13#10 + 'R_ShutDownPrecalc');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownPrecalc');
   TRendererPrecalc.R_ShutDownPrecalc;
 {$IFNDEF OPENGL}
-  printf(#13#10 + 'R_ShutDownWallsCache8');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownWallsCache8');
   TRendererWall8.R_ShutDownWallsCache8;
-  printf(#13#10 + 'R_ShutDownWallsCache32');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownWallsCache32');
   TRendererWall32.R_ShutDownWallsCache32;
-  printf(#13#10 + 'R_ShutDownFlatsCache8');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownFlatsCache8');
   TRendererFlats8.R_ShutDownFlatsCache8;
-  printf(#13#10 + 'R_ShutDownFlatsCache32');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownFlatsCache32');
   TRendererFlats32.R_ShutDownFlatsCache32;
 {$ENDIF}
   TRendererData.R_GameRules.ShutDownCustomColormaps;
-  printf(#13#10 + 'R_ShutDownSprites');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownSprites');
   TRendererThings.R_ShutDownSprites;
-  printf(#13#10 + 'R_FreeMemory');
+  TDelphiRoutines.printf(#13#10 + 'R_FreeMemory');
   TRendererData.R_FreeMemory;
 {$IFNDEF OPENGL}
-  printf(#13#10 + 'R_VoxelsDone');
+  TDelphiRoutines.printf(#13#10 + 'R_VoxelsDone');
   TRendererVoxels.R_VoxelsDone;
-  printf(#13#10 + 'R_ShutDownDepthBuffer'); // JVAL: 3d Floors
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownDepthBuffer'); // JVAL: 3d Floors
   TRendererDepthBuffer.R_ShutDownDepthBuffer;
-  printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
   TRendererZBuffer.R_ShutDownZBuffer;
-  printf(#13#10 + 'R_DynamicLightsDone');
+  TDelphiRoutines.printf(#13#10 + 'R_DynamicLightsDone');
   if Assigned(main_dynlights) then
     main_dynlights.Clear;
   TRendererDynLights.R_FreeDynamicLightItems;
 {$ENDIF}
 {$IFDEF OPENGL}
-  printf(#13#10 + 'R_ShutDownOpenGL');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownOpenGL');
   TGlRenderRoutines.R_ShutDownOpenGL;
 {$ENDIF}
-  printf(#13#10);
+  TDelphiRoutines.printf(#13#10);
 end;
 
 //==============================================================================

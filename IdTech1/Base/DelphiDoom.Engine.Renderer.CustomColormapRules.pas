@@ -170,13 +170,13 @@ end;
 
 procedure TRendererCustomColormapRules.InitCustomColormaps;
 begin
-  printf('R_InitCustomColormaps'#13#10);
+  TDelphiRoutines.printf('R_InitCustomColormaps'#13#10);
   TRendererColormaps.R_InitCustomColormaps;
 end;
 
 procedure TRendererCustomColormapRules.ShutDownCustomColormaps;
 begin
-  printf(#13#10 + 'R_ShutDownCustomColormaps');
+  TDelphiRoutines.printf(#13#10 + 'R_ShutDownCustomColormaps');
   TRendererColormaps.R_ShutDownCustomColormaps;
 end;
 

@@ -38,20 +38,20 @@ uses
 
 procedure TEngineScriptOutput.WriteText(const AText: string);
 begin
-  printf(AText);
+  TDelphiRoutines.printf(AText);
 end;
 
 procedure TEngineScriptOutput.WriteDebug(const AText: string);
 begin
   if TIoRoutines.debugfile <> nil then
-    fprintf(TIoRoutines.debugfile, AText);
+    TDelphiRoutines.fprintf(TIoRoutines.debugfile, AText);
 end;
 
 function TEngineScriptOutput.FormatText(const AFormat: string;
   const AArguments: array of const): string;
 begin
   try
-    sprintf(Result, AFormat, AArguments);
+    TDelphiRoutines.sprintf(Result, AFormat, AArguments);
   except
     I_Warning('Script Runtime Error: Invalid Format Parameters (%s)'#13#10, [AFormat]);
     Result := AFormat;
