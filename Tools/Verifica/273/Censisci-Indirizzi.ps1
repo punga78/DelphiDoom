@@ -43,7 +43,7 @@ foreach ($f in $files) { $masks[$f.FullName] = Get-Mask ([IO.File]::ReadAllText(
 
 # le deleghe di IdTech1: nome, classe, intestazione
 $delegates = New-Object System.Collections.Generic.List[object]
-$pattern = '(?im)^(procedure|function)[ \t]+(\w+)\b([^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)?)\r?\nbegin[ \t]*\r?\n[ \t]+(?:Result[ \t]*:=[ \t]*)?(T\w+)\.\2\b[^\r\n]*;[ \t]*\r?\nend;'
+$pattern = '(?im)^(procedure|function)[ \t]+(\w+)\b([^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*)\r?\nbegin[ \t]*\r?\n[ \t]+(?:Result[ \t]*:=[ \t]*)?(T\w+)\.\2\b[^\r\n]*;[ \t]*\r?\nend;'
 foreach ($path in $masks.Keys) {
   if ($path.Substring($root.Length) -notmatch '(?i)^\\?IdTech1\\' -or $path -notmatch '\.pas$') { continue }
   $mask = $masks[$path]

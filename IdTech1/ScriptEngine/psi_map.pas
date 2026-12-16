@@ -35,41 +35,11 @@ interface
 uses
   DelphiDoom.ScriptHost.SectorSpecials.Functions.Intf;
 
-//==============================================================================
-// PS_Floor_Waggle
-//
-// Action 138
-//
-//==============================================================================
-function PS_Floor_Waggle(
-  const ATag: integer; const AAmplitude: integer; const AFrequency: integer; const AOffset: integer;
-  const ATime: integer): boolean;
-
-//==============================================================================
-// PS_Light_Strobe
-//
-// Action 116
-//
-//==============================================================================
-function PS_Light_Strobe(
-  const ATag: integer; const AUpper: integer; const ALower: integer; const AUpperTics: integer;
-  const ALowerTics: integer): boolean;
-
-//==============================================================================
-// PS_Polyobj_DoorSlide
-//
-// Action 8
-//
-//==============================================================================
-function PS_Polyobj_DoorSlide(
-  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer;
-  const ADelay: integer): boolean;
-
 type
   /// <summary>
   ///   The sector special functions of the unit PS_GAME, as static methods with the names of the old free routines
-  ///   (issue #266): each one forwards to IScriptSectorSpecialFunctions. The old names stay in the interface as one line
-  ///   delegates, because the table of PS_GAME takes their address
+  ///   (issue #266): each one forwards to IScriptSectorSpecialFunctions. The table of PS_GAME takes the address of the
+  ///   static methods (issue #273: the one line delegates with the old names are gone)
   /// </summary>
   TScriptMapImports = class sealed
   strict private
@@ -792,13 +762,6 @@ begin
   result := PS_SectorSpecials.Floors.Waggle(ATag, AAmplitude, AFrequency, AOffset, ATime);
 end;
 
-function PS_Floor_Waggle(
-  const ATag: integer; const AAmplitude: integer; const AFrequency: integer; const AOffset: integer;
-  const ATime: integer): boolean;
-begin
-  Result := TScriptMapImports.PS_Floor_Waggle(ATag, AAmplitude, AFrequency, AOffset, ATime);
-end;
-
 //==============================================================================
 //
 // PS_Light_ChangeToValue
@@ -912,13 +875,6 @@ class function TScriptMapImports.PS_Light_Strobe(
   const ALowerTics: integer): boolean;
 begin
   result := PS_SectorSpecials.Lights.Strobe(ATag, AUpper, ALower, AUpperTics, ALowerTics);
-end;
-
-function PS_Light_Strobe(
-  const ATag: integer; const AUpper: integer; const ALower: integer; const AUpperTics: integer;
-  const ALowerTics: integer): boolean;
-begin
-  Result := TScriptMapImports.PS_Light_Strobe(ATag, AUpper, ALower, AUpperTics, ALowerTics);
 end;
 
 //==============================================================================
@@ -1063,13 +1019,6 @@ class function TScriptMapImports.PS_Polyobj_DoorSlide(
   const ADelay: integer): boolean;
 begin
   result := PS_SectorSpecials.Polyobjects.DoorSlide(APolyobject, ASpeed, AAngle, ADistance, ADelay);
-end;
-
-function PS_Polyobj_DoorSlide(
-  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer;
-  const ADelay: integer): boolean;
-begin
-  Result := TScriptMapImports.PS_Polyobj_DoorSlide(APolyobject, ASpeed, AAngle, ADistance, ADelay);
 end;
 
 //==============================================================================

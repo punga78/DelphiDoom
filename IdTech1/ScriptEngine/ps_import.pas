@@ -259,7 +259,7 @@ begin
   ATable.Add('function Floor_RaiseToLowestCeiling(const tag: integer; const speed: integer): boolean;', @TScriptMapImports.PS_Floor_RaiseToLowestCeiling);
   ATable.Add('function Floor_RaiseToNearest(const tag: integer; const speed: integer): boolean;', @TScriptMapImports.PS_Floor_RaiseToNearest);
   ATable.Add('function Floor_ToCeilingInstantNoChange(const tag: integer; const crush: integer; const gap: integer): boolean;', @TScriptMapImports.PS_Floor_ToCeilingInstantNoChange);
-  ATable.Add('function Floor_Waggle(const tag: integer; const amp: integer; const freq: integer; const offset: integer; const time: integer): boolean;', @PS_Floor_Waggle);
+  ATable.Add('function Floor_Waggle(const tag: integer; const amp: integer; const freq: integer; const offset: integer; const time: integer): boolean;', @TScriptMapImports.PS_Floor_Waggle);
   ATable.Add('function Light_ChangeToValue(const tag: integer; const value: integer): boolean;', @TScriptMapImports.PS_Light_ChangeToValue);
   ATable.Add('function Light_Fade(const tag: integer; const value: integer; const tics: integer): boolean;', @TScriptMapImports.PS_Light_Fade);
   ATable.Add('function Light_Flicker(const tag: integer; const upper: integer; const lower: integer): boolean;', @TScriptMapImports.PS_Light_Flicker);
@@ -270,7 +270,7 @@ begin
   ATable.Add('function Light_MaxNeighbor(const tag: integer): boolean;', @TScriptMapImports.PS_Light_MaxNeighbor);
   ATable.Add('function Light_MinNeighbor(const tag: integer): boolean;', @TScriptMapImports.PS_Light_MinNeighbor);
   ATable.Add('function Light_RaiseByValue(const tag: integer; const value: integer): boolean;', @TScriptMapImports.PS_Light_RaiseByValue);
-  ATable.Add('function Light_Strobe(const tag: integer; const upper: integer; const lower: integer; const utics: integer; const ltics: integer): boolean;', @PS_Light_Strobe);
+  ATable.Add('function Light_Strobe(const tag: integer; const upper: integer; const lower: integer; const utics: integer; const ltics: integer): boolean;', @TScriptMapImports.PS_Light_Strobe);
   ATable.Add('function Light_StrobeDoom(const tag: integer; const utics: integer; const ltics: integer): boolean;', @TScriptMapImports.PS_Light_StrobeDoom);
   ATable.Add('function Pillar_BuildAndCrush(const tag: integer; const speed: integer; const height: integer): boolean;', @TScriptMapImports.PS_Pillar_BuildAndCrush);
   ATable.Add('function Pillar_Build(const tag: integer; const speed: integer; const height: integer): boolean;', @TScriptMapImports.PS_Pillar_Build);
@@ -283,7 +283,7 @@ begin
   ATable.Add('function Plat_UpByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;', @TScriptMapImports.PS_Plat_UpByValue);
   ATable.Add('function Plat_UpNearestWaitDownStay (const tag: integer; const speed: integer; const delay: integer): boolean;', @TScriptMapImports.PS_Plat_UpNearestWaitDownStay );
   ATable.Add('function Plat_UpWaitDownStay(const tag: integer; const speed: integer; const delay: integer): boolean;', @TScriptMapImports.PS_Plat_UpWaitDownStay);
-  ATable.Add('function Polyobj_DoorSlide(const po: integer; const speed: integer; const angle: integer; const dist: integer; const delay: integer): boolean;', @PS_Polyobj_DoorSlide);
+  ATable.Add('function Polyobj_DoorSlide(const po: integer; const speed: integer; const angle: integer; const dist: integer; const delay: integer): boolean;', @TScriptMapImports.PS_Polyobj_DoorSlide);
   ATable.Add('function Polyobj_DoorSwing(const po: integer; const speed: integer; const angle: integer; const delay: integer): boolean;', @TScriptMapImports.PS_Polyobj_DoorSwing);
   ATable.Add('function Polyobj_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;', @TScriptMapImports.PS_Polyobj_Move);
   ATable.Add('function Polyobj_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;', @TScriptMapImports.PS_Polyobj_MoveTimes8);
