@@ -80,6 +80,9 @@ begin
   FInfo.LightCastsShadows := AMaterial.LightCastsShadows;
   FInfo.IsFogLight := AMaterial.IsFogLight;
   FInfo.IsBlendLight := AMaterial.IsBlendLight;
+  FInfo.ReceivesLightingOnBackSides := AMaterial.TestMaterialFlag(MF_NOSELFSHADOW) or
+    AMaterial.TestMaterialFlag(MF_NOSHADOWS);
+  FInfo.LightEffectsBackSides := AMaterial.IsFogLight or AMaterial.IsAmbientLight or AMaterial.IsBlendLight;
 end;
 
 function TD3DeclMaterial.Info: TD3MaterialInfo;

@@ -30,6 +30,7 @@ uses
   DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.DynamicModels, DelphiDoom.D3Render.FrustumAreas,
   DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.Frontend, DelphiDoom.D3Render.Areas.Intf,
   DelphiDoom.D3Render.Portals.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Views.Intf,
+  DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.World.Intf;
 
 type
@@ -48,6 +49,7 @@ type
     FReader: IProcFileReader;
     FLog: IIdLibLog;
     FMaterials: ID3RenderMaterials;
+    FCleanup: ID3SurfaceCleanup;
     FState: TD3RenderState;
     FMapName: AnsiString;
     FTree: TD3AreaTree;
@@ -71,9 +73,11 @@ type
   public
     /// <summary>
     ///   A world that reads the .proc files with the reader and finds the materials of the frontend; the log
-    ///   (messages) may be nil, the materials may not
+    ///   (messages) may be nil, the materials may not; with a cleanup the surfaces of the .proc models have their
+    ///   triangles and the frontend makes the light triangles and the shadow volumes (nil: decisions only)
     /// </summary>
-    constructor Create(const AReader: IProcFileReader; const ALog: IIdLibLog; const AMaterials: ID3RenderMaterials);
+    constructor Create(const AReader: IProcFileReader; const ALog: IIdLibLog; const AMaterials: ID3RenderMaterials;
+      const ACleanup: ID3SurfaceCleanup = nil);
     destructor Destroy; override;
   protected
     // the contracts are reached through the interfaces (documented there)
@@ -136,12 +140,13 @@ const
 { TD3RenderWorld }
 
 constructor TD3RenderWorld.Create(const AReader: IProcFileReader; const ALog: IIdLibLog;
-  const AMaterials: ID3RenderMaterials);
+  const AMaterials: ID3RenderMaterials; const ACleanup: ID3SurfaceCleanup);
 begin
   inherited Create;
   FReader := AReader;
   FLog := ALog;
   FMaterials := AMaterials;
+  FCleanup := ACleanup;
   FState := TD3RenderState.Create;
   FProcModels := TDictionary<AnsiString, ID3RenderModel>.Create;
   Build(TD3AreaTree.Create(nil, 0), TD3PortalGraph.Create(0, []));
@@ -244,7 +249,7 @@ begin
   // the models of the file are kept by name, as the model manager of the original keeps them
   for LModel in AFile.Models do
     FProcModels.AddOrSetValue(LModel.Name, TD3ProcAreaModel.Create(LModel,
-      Copy(LModel.Name, 1, Length(LPrefix)) = LPrefix));
+      Copy(LModel.Name, 1, Length(LPrefix)) = LPrefix, FCleanup));
   for LShadowModel in AFile.ShadowModels do
     FProcModels.AddOrSetValue(LShadowModel.Name, TD3ProcShadowModel.Create(LShadowModel));
 

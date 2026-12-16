@@ -23,6 +23,7 @@ interface
 
 uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Frustum, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef;
 
 type
@@ -49,6 +50,17 @@ type
         LightTris: TD3LightTrisState;
         HasShadow: Boolean;
         StaticShadow: Boolean;
+        /// <summary>The triangles of the surface (ambientTris); nil: the surface is decided on without them</summary>
+        Ambient: ID3TriSurface;
+        /// <summary>
+        ///   The facing and cull bits of the surface for the light, kept while the light triangles are deferred
+        ///   (the shadow may have changed the facing)
+        /// </summary>
+        CullInfo: TD3CullInfo;
+        /// <summary>The light triangles, when LightTris is CreatedLightTris and the surface has its triangles</summary>
+        LightTriangles: TD3LightTriangles;
+        /// <summary>The shadow volume, when HasShadow and the surface has its triangles</summary>
+        ShadowVolume: TD3ShadowVolume;
       end;
   strict private
     FEntity: TD3RenderEntityLocal;

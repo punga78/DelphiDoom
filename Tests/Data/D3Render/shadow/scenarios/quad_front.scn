@@ -1,0 +1,12 @@
+# an open quad facing the light, with a degenerate triangle (a vertex at the same place)
+light 0 0 100 200 200 200 0 0 0
+entity 0 0 0 0
+backfaces 0
+v -32 -32 0 0 0
+v -32 32 0 1 0
+v 32 32 0 1 1
+v 32 -32 0 0 1
+v -32 -32 0 0.5 0.5
+t 0 1 2
+t 0 2 3
+t 4 0 1

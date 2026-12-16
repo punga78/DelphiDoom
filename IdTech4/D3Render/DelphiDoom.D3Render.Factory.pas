@@ -16,7 +16,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.Intf, DelphiDoom.Decl.Intf, DelphiDoom.D3Render.Materials.Intf,
-  DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.World.Intf;
 
 type
   /// <summary>Makes the render worlds and the materials of their frontend</summary>
@@ -35,6 +35,15 @@ type
     /// <summary>A render world over a reader of .proc files with the materials given</summary>
     class function CreateWorld(const AReader: IProcFileReader; const ALog: IIdLibLog;
       const AMaterials: ID3RenderMaterials): ID3RenderWorld; overload; static;
+    /// <summary>
+    ///   A render world whose .proc surfaces have their triangles, cleaned by <c>ACleanup</c>: the frontend makes
+    ///   the light triangles and the shadow volumes
+    /// </summary>
+    class function CreateWorld(const AReader: IProcFileReader; const ALog: IIdLibLog;
+      const AMaterials: ID3RenderMaterials; const ACleanup: ID3SurfaceCleanup): ID3RenderWorld; overload; static;
+    /// <summary>The same over the file system</summary>
+    class function CreateWorld(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
+      const AMaterials: ID3RenderMaterials; const ACleanup: ID3SurfaceCleanup): ID3RenderWorld; overload; static;
     /// <summary>The materials of the declaration manager (declManager->FindMaterial)</summary>
     class function CreateDeclMaterials(const AFinder: IDeclFinder): ID3RenderMaterials; static;
     /// <summary>Every name a plain opaque material (drawn, lit, casting shadows, sort SS_OPAQUE)</summary>
@@ -69,6 +78,18 @@ class function TD3RenderFactory.CreateWorld(const AReader: IProcFileReader; cons
   const AMaterials: ID3RenderMaterials): ID3RenderWorld;
 begin
   Result := TD3RenderWorld.Create(AReader, ALog, AMaterials);
+end;
+
+class function TD3RenderFactory.CreateWorld(const AReader: IProcFileReader; const ALog: IIdLibLog;
+  const AMaterials: ID3RenderMaterials; const ACleanup: ID3SurfaceCleanup): ID3RenderWorld;
+begin
+  Result := TD3RenderWorld.Create(AReader, ALog, AMaterials, ACleanup);
+end;
+
+class function TD3RenderFactory.CreateWorld(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
+  const AMaterials: ID3RenderMaterials; const ACleanup: ID3SurfaceCleanup): ID3RenderWorld;
+begin
+  Result := CreateWorld(TProcFileFactory.CreateReader(AFiles, ALog), ALog, AMaterials, ACleanup);
 end;
 
 class function TD3RenderFactory.CreateDeclMaterials(const AFinder: IDeclFinder): ID3RenderMaterials;

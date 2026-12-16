@@ -33,6 +33,8 @@ type
   strict private
     class var FWorld: ID3RenderWorld;
     class var FScenes: ID3RenderScenes;
+    class var FGeometryWorld: ID3RenderWorld;
+    class var FGeometryScenes: ID3RenderScenes;
     class var FDecls: IDeclManager;
     class var FStart: TGeoVec3;
     class var FTried: Boolean;
@@ -44,8 +46,10 @@ type
     class var FNumMissingShaders: Integer;
     class function Load: Boolean; static;
     class function EntityAxis(const AEntity: TMapEntity): TGeoMat3; static;
-    class procedure AddInlineModel(const AEntity: TMapEntity); static;
-    class procedure AddLights(const AMapText: AnsiString); static;
+    class procedure AddInlineModel(const AEntity: TMapEntity; const AWorld: ID3RenderWorld;
+      const AScenes: ID3RenderScenes; const ACount: Boolean); static;
+    class procedure AddLights(const AMapText: AnsiString; const AWorld: ID3RenderWorld;
+      const AScenes: ID3RenderScenes; const ACount: Boolean); static;
     function View(const AYaw: Single): TD3RenderView;
     function WidestScene(out AYaw: Single): TD3SceneResult;
     procedure Print(const ALabel: string; const AScene: TD3SceneResult);
@@ -62,6 +66,8 @@ type
     procedure DovrebbeDareLoStessoOrdineDiDisegnoOgniVolta;
     [Test]
     procedure DovrebbeFareOmbreDeiModelliCheNonSonoAree;
+    [Test]
+    procedure DovrebbeFareLaGeometriaDiLuciEOmbre;
   end;
 
 implementation
@@ -70,7 +76,8 @@ uses
   System.SysUtils, System.IOUtils, System.Zip, System.Math, Winapi.Windows, DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory,
   DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
-  DelphiDoom.D3Render.Factory,
+  DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Geometry.Types,
+  DelphiDoom.D3Render.TriSurface.Intf, System.Generics.Collections,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.D3Render.MarsCity;
 
 const
@@ -110,24 +117,27 @@ begin
   Result := TGeoMat3.Make(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
 end;
 
-class procedure TTestD3RenderMarsCityFrontend.AddInlineModel(const AEntity: TMapEntity);
+class procedure TTestD3RenderMarsCityFrontend.AddInlineModel(const AEntity: TMapEntity;
+  const AWorld: ID3RenderWorld; const AScenes: ID3RenderScenes; const ACount: Boolean);
 var
   LParms: TD3RenderEntityParms;
   LModel: ID3RenderModel;
 begin
   // an entity whose model is one of the .proc (func_static and the like: the model has the name of the entity)
-  LModel := FScenes.FindProcModel(AEntity.Epairs.GetString('model'));
+  LModel := AScenes.FindProcModel(AEntity.Epairs.GetString('model'));
   if not Assigned(LModel) or LModel.IsStaticWorldModel then
     Exit;
   LParms := Default(TD3RenderEntityParms);
   LParms.Model := LModel;
   LParms.Origin := ToGeo(AEntity.Epairs.GetVector('origin', '0 0 0'));
   LParms.Axis := EntityAxis(AEntity);
-  FWorld.Defs.AddEntityDef(LParms);
-  Inc(FNumInlineModels);
+  AWorld.Defs.AddEntityDef(LParms);
+  if ACount then
+    Inc(FNumInlineModels);
 end;
 
-class procedure TTestD3RenderMarsCityFrontend.AddLights(const AMapText: AnsiString);
+class procedure TTestD3RenderMarsCityFrontend.AddLights(const AMapText: AnsiString;
+  const AWorld: ID3RenderWorld; const AScenes: ID3RenderScenes; const ACount: Boolean);
 var
   LFiles: IIdLibFileSystem;
   LMap: TMapFile;
@@ -147,13 +157,14 @@ begin
       LEntity := LMap.GetEntity(LIndex);
       if LEntity.Epairs.GetString('classname') <> 'light' then
       begin
-        AddInlineModel(LEntity);
+        AddInlineModel(LEntity, AWorld, AScenes, ACount);
         Continue;
       end;
       // a projected light has no volume in the render world yet
       if LEntity.Epairs.GetVector('light_target', '', LVector) then
       begin
-        Inc(FNumProjected);
+        if ACount then
+          Inc(FNumProjected);
         Continue;
       end;
       LParms := Default(TD3RenderLightParms);
@@ -194,16 +205,18 @@ begin
       if not Assigned(FDecls.FindType(DECL_MATERIAL, LParms.Shader, False)) then
       begin
         LParms.Shader := '';
-        Inc(FNumMissingShaders);
+        if ACount then
+          Inc(FNumMissingShaders);
       end;
       // see if an optimized shadow volume exists (idLight::Spawn)
       LName := LEntity.Epairs.GetString('name');
       if LName <> '' then
-        LParms.PrelightModel := FScenes.FindProcModel('_prelight_' + LName);
-      if Assigned(LParms.PrelightModel) then
+        LParms.PrelightModel := AScenes.FindProcModel('_prelight_' + LName);
+      if Assigned(LParms.PrelightModel) and ACount then
         Inc(FNumPrelights);
-      FWorld.Defs.AddLightDef(LParms);
-      Inc(FNumLights);
+      AWorld.Defs.AddLightDef(LParms);
+      if ACount then
+        Inc(FNumLights);
     end;
   finally
     LMap.Free;
@@ -247,7 +260,13 @@ begin
   FWorld := TD3RenderFactory.CreateWorld(LFiles, nil, TD3RenderFactory.CreateDeclMaterials(FDecls));
   Assert.IsTrue(FWorld.InitFromMap(SMapName));
   Assert.IsTrue(Supports(FWorld, ID3RenderScenes, FScenes));
-  AddLights(LMapText);
+  AddLights(LMapText, FWorld, FScenes, True);
+  // the same world with the triangles of the surfaces: light triangles and shadow volumes
+  FGeometryWorld := TD3RenderFactory.CreateWorld(LFiles, nil, TD3RenderFactory.CreateDeclMaterials(FDecls),
+    TD3RenderModelFactory.CreateSurfaceCleanup(nil));
+  Assert.IsTrue(FGeometryWorld.InitFromMap(SMapName));
+  Assert.IsTrue(Supports(FGeometryWorld, ID3RenderScenes, FGeometryScenes));
+  AddLights(LMapText, FGeometryWorld, FGeometryScenes, False);
 
   // the first info_player_start of the map
   FStart := TTestD3RenderMarsCity.PlayerStart(LMapText);
@@ -262,6 +281,8 @@ begin
   FTried := False;
   FWorld := nil;
   FScenes := nil;
+  FGeometryWorld := nil;
+  FGeometryScenes := nil;
   FDecls := nil;
   FNumLights := 0;
   FNumProjected := 0;
@@ -272,6 +293,8 @@ end;
 
 procedure TTestD3RenderMarsCityFrontend.TearDownFixture;
 begin
+  FGeometryScenes := nil;
+  FGeometryWorld := nil;
   FScenes := nil;
   FWorld := nil;
   FDecls := nil;
@@ -472,6 +495,163 @@ begin
     Assert.AreEqual(Integer(Length(LFirst.ViewLights[LLight].GlobalShadows)),
       Integer(Length(LSecond.ViewLights[LLight].GlobalShadows)));
   end;
+end;
+
+function VolumeClosedByPosition(const ASurface: TD3DrawSurf): Boolean;
+var
+  LRemap, LIndexes, LSilIndexes: TArray<Integer>;
+  LEdges: TDictionary<Int64, Integer>;
+  LIndex, LTriangle, LCorner, LFrom, LTo, LCount, LReverse: Integer;
+  LKey: Int64;
+
+  function Canonical(const AIndex: Integer): Integer;
+  begin
+    if ASurface.ShadowVolume.UsesAmbientVertexes then
+      Result := LRemap[AIndex shr 1] * 2 + (AIndex and 1)
+    else
+      Result := AIndex;
+  end;
+
+begin
+  // the vertexes at the same place are one (the silhouette remap of the surface), then every directed edge of the
+  // volume must have its reverse as many times
+  SetLength(LRemap, ASurface.Ambient.NumVerts);
+  for LIndex := 0 to High(LRemap) do
+    LRemap[LIndex] := LIndex;
+  LIndexes := ASurface.Ambient.Indexes;
+  LSilIndexes := ASurface.Ambient.SilIndexes;
+  for LIndex := 0 to High(LIndexes) do
+    LRemap[LIndexes[LIndex]] := LSilIndexes[LIndex];
+  LEdges := TDictionary<Int64, Integer>.Create;
+  try
+    for LTriangle := 0 to Length(ASurface.ShadowVolume.Indexes) div 3 - 1 do
+      for LCorner := 0 to 2 do
+      begin
+        LFrom := Canonical(ASurface.ShadowVolume.Indexes[LTriangle * 3 + LCorner]);
+        LTo := Canonical(ASurface.ShadowVolume.Indexes[LTriangle * 3 + (LCorner + 1) mod 3]);
+        LKey := Int64(LFrom) shl 32 or LTo;
+        if LEdges.TryGetValue(LKey, LCount) then
+          LEdges[LKey] := LCount + 1
+        else
+          LEdges.Add(LKey, 1);
+      end;
+    for LKey in LEdges.Keys do
+    begin
+      LFrom := LKey shr 32;
+      LTo := LKey and $FFFFFFFF;
+      if not LEdges.TryGetValue(Int64(LTo) shl 32 or LFrom, LReverse) or (LReverse <> LEdges[LKey]) then
+        Exit(False);
+    end;
+    Result := True;
+  finally
+    LEdges.Free;
+  end;
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeFareLaGeometriaDiLuciEOmbre;
+var
+  LStep, LIndex, LLimit: Integer;
+  LPlain, LScene: TD3SceneResult;
+  LLight: TD3SceneLight;
+  LSurface: TD3DrawSurf;
+  LPlainLit, LLit, LPlainShadows, LShadows, LTurbo, LStatic, LPrelight, LClosed, LLightIndexes: Integer;
+  LAmbientIndexes, LVolumeIndexes: Int64;
+  LWide: Integer;
+  LModel: ID3RenderModel;
+begin
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  LPlainLit := 0;
+  LLit := 0;
+  LPlainShadows := 0;
+  LShadows := 0;
+  LTurbo := 0;
+  LStatic := 0;
+  LPrelight := 0;
+  LClosed := 0;
+  LLightIndexes := 0;
+  LAmbientIndexes := 0;
+  LVolumeIndexes := 0;
+  for LStep := 0 to 7 do
+  begin
+    LPlain := FScenes.RenderScene(View(LStep * 45));
+    LScene := FGeometryScenes.RenderScene(View(LStep * 45));
+    // the ambient surfaces do not depend on the geometry of the lights
+    Assert.AreEqual(Integer(Length(LPlain.DrawSurfs)), Integer(Length(LScene.DrawSurfs)));
+    for LLight in LPlain.ViewLights do
+    begin
+      Inc(LPlainLit, Length(LLight.GlobalInteractions) + Length(LLight.LocalInteractions) +
+        Length(LLight.TranslucentInteractions));
+      Inc(LPlainShadows, Length(LLight.GlobalShadows) + Length(LLight.LocalShadows));
+    end;
+    for LLight in LScene.ViewLights do
+    begin
+      for LSurface in LLight.GlobalInteractions + LLight.LocalInteractions + LLight.TranslucentInteractions do
+      begin
+        Inc(LLit);
+        // a subset of the triangles of its surface
+        Assert.IsTrue(LSurface.HasGeometry, 'light surface without triangles');
+        Assert.IsTrue((Length(LSurface.LightTris.Indexes) > 0) and (Length(LSurface.LightTris.Indexes) mod 3 = 0));
+        Assert.IsTrue(Length(LSurface.LightTris.Indexes) <= LSurface.Ambient.NumIndexes);
+        for LIndex in LSurface.LightTris.Indexes do
+          Assert.IsTrue((LIndex >= 0) and (LIndex < LSurface.Ambient.NumVerts));
+        Inc(LLightIndexes, Length(LSurface.LightTris.Indexes));
+        Inc(LAmbientIndexes, LSurface.Ambient.NumIndexes);
+      end;
+      for LSurface in LLight.GlobalShadows + LLight.LocalShadows do
+      begin
+        Inc(LShadows);
+        Assert.IsTrue(LSurface.HasGeometry, 'shadow without a volume');
+        Assert.IsTrue((Length(LSurface.ShadowVolume.Indexes) > 0) and
+          (Length(LSurface.ShadowVolume.Indexes) mod 3 = 0));
+        Assert.IsTrue(LSurface.ShadowVolume.NumShadowIndexesNoCaps <=
+          LSurface.ShadowVolume.NumShadowIndexesNoFrontCaps);
+        Assert.IsTrue(LSurface.ShadowVolume.NumShadowIndexesNoFrontCaps <= Length(LSurface.ShadowVolume.Indexes));
+        Inc(LVolumeIndexes, Length(LSurface.ShadowVolume.Indexes));
+        if LSurface.EntityHandle = D3_WORLD_SPACE then
+        begin
+          Inc(LPrelight);
+          LLimit := LSurface.ShadowVolume.NumVerts;
+        end
+        else if LSurface.ShadowVolume.UsesAmbientVertexes then
+        begin
+          Inc(LTurbo);
+          LLimit := LSurface.Ambient.NumVerts * 2;
+          if VolumeClosedByPosition(LSurface) then
+            Inc(LClosed);
+        end
+        else
+        begin
+          Inc(LStatic);
+          LLimit := LSurface.ShadowVolume.NumVerts;
+        end;
+        for LIndex in LSurface.ShadowVolume.Indexes do
+          Assert.IsTrue((LIndex >= 0) and (LIndex < LLimit), Format('index %d of %d', [LIndex, LLimit]));
+      end;
+    end;
+  end;
+  // the models of the areas wide enough for the static (clipped) shadow path
+  LWide := 0;
+  for LIndex := 0 to FGeometryWorld.Areas.NumAreas - 1 do
+  begin
+    LModel := FGeometryScenes.FindProcModel(AnsiString(Format('_area%d', [LIndex])));
+    if Assigned(LModel) and (LModel.Bounds.Maxs.X - LModel.Bounds.Mins.X > 3000) then
+      Inc(LWide);
+  end;
+  System.Writeln(Format('mars_city1: %d area models of %d wider than 3000 units (static shadow path)',
+    [LWide, FGeometryWorld.Areas.NumAreas]));
+  System.Writeln(Format('mars_city1 frontend with geometry, 8 directions: %d light surfaces (%d without geometry), ' +
+    '%d of %d indexes of their surfaces lit; %d shadows (%d without geometry): %d turbo (%d closed by position), ' +
+    '%d static, %d prelight, %d indexes; interactions in the world %d (without geometry %d)',
+    [LLit, LPlainLit, LLightIndexes, LAmbientIndexes, LShadows, LPlainShadows, LTurbo, LClosed, LStatic, LPrelight,
+    LVolumeIndexes, FGeometryScenes.NumInteractions, FScenes.NumInteractions]));
+  Assert.IsTrue(LLit > 0);
+  Assert.IsTrue(LLit <= LPlainLit);
+  Assert.IsTrue(LShadows <= LPlainShadows);
+  Assert.IsTrue(LTurbo > 0);
 end;
 
 end.

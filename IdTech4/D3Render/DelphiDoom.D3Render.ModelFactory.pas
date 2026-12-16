@@ -18,7 +18,7 @@ interface
 
 uses
   DelphiDoom.IdLib.Core.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf;
+  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf;
 
 type
   /// <summary>Makes the render models of the entities</summary>
@@ -30,12 +30,17 @@ type
     /// <summary>A static model with the surfaces given</summary>
     class function CreateSurfaceModel(const AName: AnsiString;
       const ASurfaces: TArray<TD3ModelSurface>): ID3RenderModel; static;
+    /// <summary>
+    ///   The cleanup of the static surfaces made with Framework\Models, for TD3RenderFactory.CreateWorld: the surfaces
+    ///   of the .proc models get their triangles (the log of the warnings may be nil)
+    /// </summary>
+    class function CreateSurfaceCleanup(const ALog: IIdLibLog): ID3SurfaceCleanup; static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.D3Render.Md5RenderModel, DelphiDoom.D3Render.SurfaceModel;
+  DelphiDoom.D3Render.Md5RenderModel, DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Render.ModelsSurfaceCleanup;
 
 { TD3RenderModelFactory }
 
@@ -49,6 +54,11 @@ class function TD3RenderModelFactory.CreateSurfaceModel(const AName: AnsiString;
   const ASurfaces: TArray<TD3ModelSurface>): ID3RenderModel;
 begin
   Result := TD3SurfaceModel.Create(AName, ASurfaces);
+end;
+
+class function TD3RenderModelFactory.CreateSurfaceCleanup(const ALog: IIdLibLog): ID3SurfaceCleanup;
+begin
+  Result := TD3ModelsSurfaceCleanup.Create(ALog);
 end;
 
 end.

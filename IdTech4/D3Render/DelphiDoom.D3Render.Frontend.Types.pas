@@ -22,7 +22,8 @@ unit DelphiDoom.D3Render.Frontend.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Types;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
 const
   /// <summary>The material of a point light without a shader (R_DeriveLightData)</summary>
@@ -58,6 +59,10 @@ type
     LightCastsShadows: Boolean;
     IsFogLight: Boolean;
     IsBlendLight: Boolean;
+    /// <summary>ReceivesLightingOnBackSides: MF_NOSELFSHADOW or MF_NOSHADOWS (the light keeps the back faces)</summary>
+    ReceivesLightingOnBackSides: Boolean;
+    /// <summary>LightEffectsBackSides (for a light material): a fog, ambient or blend light</summary>
+    LightEffectsBackSides: Boolean;
   end;
 
   /// <summary>
@@ -97,6 +102,17 @@ type
     Sort: Single;
     ScissorRect: TD3ScreenRect;
     ViewInsideShadow: Boolean;
+    /// <summary>
+    ///   The surface has its triangles (a model with geometry): Ambient, then LightTris for a light surface or
+    ///   ShadowVolume for a shadow; false when the frontend decided without them
+    /// </summary>
+    HasGeometry: Boolean;
+    /// <summary>The triangles of the surface (the vertexes of a light surface and of a turbo shadow)</summary>
+    Ambient: ID3TriSurface;
+    /// <summary>The lit triangles (R_CreateLightTris), for a light surface</summary>
+    LightTris: TD3LightTriangles;
+    /// <summary>The shadow volume, for a shadow (also the prelight shadows, which have it from the file)</summary>
+    ShadowVolume: TD3ShadowVolume;
   end;
 
   /// <summary>

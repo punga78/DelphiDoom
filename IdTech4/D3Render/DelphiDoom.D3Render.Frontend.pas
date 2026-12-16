@@ -78,7 +78,7 @@ uses
   DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Material.Intf,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.ViewLight, DelphiDoom.D3Render.Transform,
-  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.DrawSurfSorter;
+  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.ShadowModel.Intf;
 
 { TD3RenderFrontend }
 
@@ -133,6 +133,7 @@ var
   LInfo: TD3MaterialInfo;
   LShadow: TD3DrawSurf;
   LIdentity: TD3Matrix4;
+  LShadowModel: ID3RenderShadowModel;
 begin
   LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TGeoVec3.Make(0, 0, 0));
   // go through each visible light, possibly removing some from the list
@@ -179,6 +180,11 @@ begin
       LShadow.EntityHandle := D3_WORLD_SPACE;
       LShadow.ScissorRect := LViewLight.ScissorRect;
       LShadow.ViewInsideShadow := True;
+      if Supports(LLight.Parms.PrelightModel, ID3RenderShadowModel, LShadowModel) then
+      begin
+        LShadow.HasGeometry := True;
+        LShadow.ShadowVolume := LShadowModel.ShadowVolume;
+      end;
       LViewLight.GlobalShadows.Add(LShadow);
     end;
   end;
