@@ -2993,7 +2993,7 @@ begin
   if TGameSession.DemoPlayback then
   begin
     if TGameSession.SingleDemo then
-      I_Quit;
+      TSystemRoutines.I_Quit;
 
     TZoneRoutines.Z_Free(TGameSessionData.demoBuffer);
     TGameRoutines.G_FinishedDemoPlayback;
@@ -3055,7 +3055,7 @@ begin
     TGameRoutines.G_EndoomScreen.Initialize;
   end
   else
-    I_Quit;
+    TSystemRoutines.I_Quit;
 end;
 
 //==============================================================================

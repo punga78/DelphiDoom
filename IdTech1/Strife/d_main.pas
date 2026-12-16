@@ -1936,7 +1936,7 @@ begin
     inc(p);
     while (p < TArgvRoutines.myargc) and (myargv[p][1] <> '-') do
     begin
-      DEH_ParseFile(myargv[p]);
+      TDehBaseRoutines.DEH_ParseFile(myargv[p]);
       inc(p);
     end;
   end;
@@ -2243,7 +2243,7 @@ begin
   startloadingtime := TSystemRoutines.I_GetTickCount;
 
   TStartupConsoleRoutines.SUC_Open;
-  TDelphiRoutines.outproc := @SUC_Outproc;
+  TDelphiRoutines.outproc := @TStartupConsoleRoutines.SUC_Outproc;
   TMainLocalRoutines.wadfiles := TDSTringList.Create;
 
   printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
@@ -2690,7 +2690,7 @@ begin
 {$IFDEF FPC}0
 {$ELSE}TStartupConsoleRoutines.SUC_GetHandle
 {$ENDIF});
-      TDelphiRoutines.outproc := @I_IOMessageBox; // Print the message again to messagebox
+      TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
       printf(MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := oldoutproc;
     end;

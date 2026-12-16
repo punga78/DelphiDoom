@@ -40,7 +40,7 @@ end;
 
 procedure TEngineShutdown.Quit;
 begin
-  I_Quit;
+  TSystemRoutines.I_Quit;
 end;
 
 end.

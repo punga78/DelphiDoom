@@ -34,13 +34,6 @@ uses
   d_delphi,
   DelphiDoom.EngineSystem.StdoutBuffer;
 
-//==============================================================================
-//
-// I_IOMessageBox
-//
-//==============================================================================
-procedure I_IOMessageBox(const AText: string);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -109,11 +102,6 @@ const
 {$IFDEF STRIFE}
   basename = 'Strife';
 {$ENDIF}
-
-procedure I_IOMessageBox(const AText: string);
-begin
-  TIoRoutines.I_IOMessageBox(AText);
-end;
 
 //==============================================================================
 //

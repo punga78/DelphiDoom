@@ -57,13 +57,6 @@ type
     { Public declarations }
   end;
 
-//==============================================================================
-//
-// SUC_Outproc
-//
-//==============================================================================
-procedure SUC_Outproc(const AText: string);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -135,11 +128,6 @@ type
 
 var
   suc_enabled: boolean = true;
-
-procedure SUC_Outproc(const AText: string);
-begin
-  TStartupConsoleRoutines.SUC_Outproc(AText);
-end;
 
 //==============================================================================
 //

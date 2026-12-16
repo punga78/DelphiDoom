@@ -51,13 +51,6 @@ var
   uselightboost: boolean;
   uselightboostgodmode: boolean;
 
-//==============================================================================
-//
-// R_CmdLightBoostFactor
-//
-//==============================================================================
-procedure R_CmdLightBoostFactor(const AParm1: string = '');
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -88,11 +81,6 @@ implementation
 uses
   gl_lights;
 {$ENDIF}
-
-procedure R_CmdLightBoostFactor(const AParm1: string);
-begin
-  TRendererLights.R_CmdLightBoostFactor(AParm1);
-end;
 
 //==============================================================================
 //

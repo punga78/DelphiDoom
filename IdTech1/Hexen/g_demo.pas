@@ -227,7 +227,7 @@ begin
   if TGameSession.DemoPlayback then
   begin
     if TGameSession.SingleDemo then
-      I_Quit;
+      TSystemRoutines.I_Quit;
 
     TZoneRoutines.Z_Free(TGameDemoData.demoBuffer);
     G_FinishedDemoPlayback;

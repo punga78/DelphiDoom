@@ -723,7 +723,7 @@ begin
   DEH_AddAction(@TMobjSoundRoutines.A_DeathSound1, 'A_DeathSound()'); // 398
   DEH_AddAction(@TMobjSoundRoutines.A_ActiveSound1, 'A_ActiveSound()'); // 399
   DEH_AddAction(@TCommonMovementActions.A_MatchTargetZ, 'A_MatchTargetZ(zspeed: integer; threshold: integer; maxmomz: integer)'); // 400
-  DEH_AddAction(@A_SimpleDialog, 'A_SimpleDialog(dialog1: string; [dialog2...])'); // 401
+  DEH_AddAction(@TSimpleDialogRoutines.A_SimpleDialog, 'A_SimpleDialog(dialog1: string; [dialog2...])'); // 401
   DEH_AddAction(@TCommonCustomParamActions.A_SetMasterCustomParam, 'A_SetMasterCustomParam(param: string, value: integer)');
   DEH_AddAction(@TCommonCustomParamActions.A_AddMasterCustomParam, 'A_AddMasterCustomParam(param: string, value: integer)');
   DEH_AddAction(@TCommonCustomParamActions.A_SubtractMasterCustomParam, 'A_SubtractMasterCustomParam(param: string, value: integer)');
@@ -1000,14 +1000,14 @@ begin
   TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, deh_tokens.MiscFields);
 
 
-  TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @DEH_ParseFile);
-  TConsoleCommandRoutines.C_AddCmd('DEH_ParseLump, BEX_ParseLump', @DEH_ParseLumpName);
-  TConsoleCommandRoutines.C_AddCmd('DEH_PrintCurrentSettings, DEH_PrintSettings, BEX_PrintCurrentSettings, BEX_PrintSettings', @DEH_PrintCurrentSettings);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveCurrentSettings, DEH_SaveToFile, BEX_SaveCurrentSettings, BEX_SaveToFile', @DEH_SaveCurrentSettings);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveMobjInfoCSV, BEX_SaveMobjInfoCSV', @DEH_SaveMobjInfoCSV);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveStatesCSV, BEX_SaveStatesCSV', @DEH_SaveStatesCSV);
-  TConsoleCommandRoutines.C_AddCmd('DEH_SaveSpritesCSV, BEX_SaveSpritesCSV', @DEH_SaveSpritesCSV);
-  TConsoleCommandRoutines.C_AddCmd('DEH_PrintActions, DEH_ShowActions, BEX_PrintActions, BEX_ShowActions', @DEH_PrintActions);
+  TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @TDehBaseRoutines.DEH_ParseFile);
+  TConsoleCommandRoutines.C_AddCmd('DEH_ParseLump, BEX_ParseLump', @TDehBaseRoutines.DEH_ParseLumpName);
+  TConsoleCommandRoutines.C_AddCmd('DEH_PrintCurrentSettings, DEH_PrintSettings, BEX_PrintCurrentSettings, BEX_PrintSettings', @TDehBaseRoutines.DEH_PrintCurrentSettings);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveCurrentSettings, DEH_SaveToFile, BEX_SaveCurrentSettings, BEX_SaveToFile', @TDehBaseRoutines.DEH_SaveCurrentSettings);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveMobjInfoCSV, BEX_SaveMobjInfoCSV', @TDehBaseRoutines.DEH_SaveMobjInfoCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveStatesCSV, BEX_SaveStatesCSV', @TDehBaseRoutines.DEH_SaveStatesCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveSpritesCSV, BEX_SaveSpritesCSV', @TDehBaseRoutines.DEH_SaveSpritesCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_PrintActions, DEH_ShowActions, BEX_PrintActions, BEX_ShowActions', @TDehBaseRoutines.DEH_PrintActions);
 end;
 
 //==============================================================================
