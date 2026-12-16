@@ -2179,7 +2179,7 @@ class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
   if TArgvRoutines.M_CheckParmCDROM then
   begin
-    printf(D_CDROM);
+    printf(TStrifeTexts.D_CDROM);
     basedefault := CD_WORKDIR +
 {$IFDEF FPC}'Strife32f.ini'
 {$ELSE}'Strife32.ini'
@@ -2327,7 +2327,7 @@ begin
   end;
 
   if devparm then
-    printf(D_DEVSTR);
+    printf(TStrifeTexts.D_DEVSTR);
 
   // turbo option
   p := TArgvRoutines.M_CheckParm('-turbo');
@@ -2682,7 +2682,7 @@ begin
     end;
 
   // If additonal PWAD files are used, print modified banner
-    printf(MSG_MODIFIEDGAME);
+    printf(TStrifeTexts.MSG_MODIFIEDGAME);
     if showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
@@ -2691,7 +2691,7 @@ begin
 {$ELSE}TStartupConsoleRoutines.SUC_GetHandle
 {$ENDIF});
       TDelphiRoutines.outproc := @TIoRoutines.I_IOMessageBox; // Print the message again to messagebox
-      printf(MSG_MODIFIEDGAME);
+      printf(TStrifeTexts.MSG_MODIFIEDGAME);
       TDelphiRoutines.outproc := oldoutproc;
     end;
   end;
@@ -2701,12 +2701,12 @@ begin
   case gamemode of
     shareware,
     indetermined:
-      printf(MSG_SHAREWARE);
+      printf(TStrifeTexts.MSG_SHAREWARE);
     registered:
-      printf(MSG_COMMERCIAL);
+      printf(TStrifeTexts.MSG_COMMERCIAL);
   else
     begin
-      printf(MSG_UNDETERMINED);
+      printf(TStrifeTexts.MSG_UNDETERMINED);
     end;
   end;
 

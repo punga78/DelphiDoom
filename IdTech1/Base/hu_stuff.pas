@@ -924,14 +924,14 @@ initialization
   // expressions
   // the texts of Doom are in TDoomTexts (issue #278); Heretic and Hexen still have the variables
 {$IF DEFINED(STRIFE)}
-  player_names[0] := HUSTR_PLAYER1;
-  player_names[1] := HUSTR_PLAYER2;
-  player_names[2] := HUSTR_PLAYER3;
-  player_names[3] := HUSTR_PLAYER4;
-  player_names[4] := HUSTR_PLAYER5;
-  player_names[5] := HUSTR_PLAYER6;
-  player_names[6] := HUSTR_PLAYER7;
-  player_names[7] := HUSTR_PLAYER8;
+  player_names[0] := TStrifeTexts.HUSTR_PLAYER1;
+  player_names[1] := TStrifeTexts.HUSTR_PLAYER2;
+  player_names[2] := TStrifeTexts.HUSTR_PLAYER3;
+  player_names[3] := TStrifeTexts.HUSTR_PLAYER4;
+  player_names[4] := TStrifeTexts.HUSTR_PLAYER5;
+  player_names[5] := TStrifeTexts.HUSTR_PLAYER6;
+  player_names[6] := TStrifeTexts.HUSTR_PLAYER7;
+  player_names[7] := TStrifeTexts.HUSTR_PLAYER8;
 {$ELSEIF DEFINED(DOOM)}
   player_names[0] := TDoomTexts.HUSTR_PLRGREEN;
   player_names[1] := TDoomTexts.HUSTR_PLRINDIGO;

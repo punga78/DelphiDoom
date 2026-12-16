@@ -2220,7 +2220,7 @@ class procedure TMenuLocalRoutines.M_LoadGame(choice: integer);
 begin
   if TGameSession.NetGame then
   begin
-    M_StartMessage(LOADNET + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TStrifeTexts.LOADNET + #13#10 + TStrifeTexts.PRESSKEY, nil, false);
     exit;
   end;
 
@@ -2273,7 +2273,7 @@ begin
     TSaveSlotRoutines.M_FromCurr;
   end
   else
-    M_StartMessage(TDehMainRoutines.DEH_GetString(QSAVESPOT), nil, false);
+    M_StartMessage(TDehMainRoutines.DEH_GetString(TStrifeTexts.QSAVESPOT), nil, false);
 end;
 
 //==============================================================================
@@ -2331,7 +2331,7 @@ begin
 
   if not TGameSession.UserGame then
   begin
-    M_StartMessage(SAVEDEAD + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TStrifeTexts.SAVEDEAD + #13#10 + TStrifeTexts.PRESSKEY, nil, false);
     exit;
   end;
 
@@ -2403,7 +2403,7 @@ begin
     exit;
   end;
 
-  sprintf(tempstring, QSPROMPT + #13#10 + PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  sprintf(tempstring, TStrifeTexts.QSPROMPT + #13#10 + TStrifeTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickSaveResponse, true);
 end;
 
@@ -2433,17 +2433,17 @@ var
 begin
   if TGameSession.NetGame then
   begin
-    M_StartMessage(QLOADNET + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TStrifeTexts.QLOADNET + #13#10 + TStrifeTexts.PRESSKEY, nil, false);
     exit;
   end;
 
   if TMenuLocalRoutines.quickSaveSlot < 0 then
   begin
-    M_StartMessage(QSAVESPOT + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TStrifeTexts.QSAVESPOT + #13#10 + TStrifeTexts.PRESSKEY, nil, false);
     exit;
   end;
 
-  sprintf(tempstring, QLPROMPT + #13#10 + PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  sprintf(tempstring, TStrifeTexts.QLPROMPT + #13#10 + TStrifeTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickLoadResponse, true);
 end;
 
@@ -3341,7 +3341,7 @@ class procedure TMenuLocalRoutines.M_NewGame(choice: integer);
 begin
   if TGameSession.NetGame and not TGameSession.DemoPlayback then
   begin
-    M_StartMessage(SNEWGAME + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TStrifeTexts.SNEWGAME + #13#10 + TStrifeTexts.PRESSKEY, nil, false);
     exit;
   end;
 
@@ -3392,7 +3392,7 @@ var
 begin
   if choice = Ord(newg_nightmare) then
   begin
-    M_StartMessage(SNIGHTMARE + #13#10 + PRESSYN, @M_VerifyNightmare, true);
+    M_StartMessage(TStrifeTexts.SNIGHTMARE + #13#10 + TStrifeTexts.PRESSYN, @M_VerifyNightmare, true);
     exit;
   end;
 
@@ -3989,9 +3989,9 @@ begin
   showMessages := 1 - showMessages;
 
   if showMessages = 0 then
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := MSGOFF
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := TStrifeTexts.MSGOFF
   else
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(MSGON);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.MSGON);
 
   THudRoutines.message_dontfuckwithme := true;
 
@@ -4029,11 +4029,11 @@ begin
 
   if TGameSession.NetGame then
   begin
-    M_StartMessage(NETEND + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TStrifeTexts.NETEND + #13#10 + TStrifeTexts.PRESSKEY, nil, false);
     exit;
   end;
 
-  M_StartMessage(SENDGAME + #13#10 + PRESSYN, @M_EndGameResponse, true);
+  M_StartMessage(TStrifeTexts.SENDGAME + #13#10 + TStrifeTexts.PRESSYN, @M_EndGameResponse, true);
   TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
@@ -4144,7 +4144,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_QuitGame(choice: integer);
 begin
-  sprintf(endstring, '%s'#13#10#13#10 + DOSY, [QUITMSG]);
+  sprintf(endstring, '%s'#13#10#13#10 + TStrifeTexts.DOSY, [TStrifeTexts.QUITMSG]);
 
   M_StartMessage(endstring, @M_QuitResponse, true);
 end;
@@ -4241,17 +4241,17 @@ begin
 
   case detailLevel of
     DL_LOWEST:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILLOWEST);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILLOWEST);
     DL_LOW:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILLOW);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILLOW);
     DL_MEDIUM:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILMED);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILMED);
     DL_NORMAL:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILNORM);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILNORM);
     DL_HIRES:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILHI);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILHI);
     DL_ULTRARES:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILULTRA);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILULTRA);
   end;
 
 end;
@@ -5499,11 +5499,11 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //gammamsg
-  gammamsg[0] := GAMMALVL0;
-  gammamsg[1] := GAMMALVL1;
-  gammamsg[2] := GAMMALVL2;
-  gammamsg[3] := GAMMALVL3;
-  gammamsg[4] := GAMMALVL4;
+  gammamsg[0] := TStrifeTexts.GAMMALVL0;
+  gammamsg[1] := TStrifeTexts.GAMMALVL1;
+  gammamsg[2] := TStrifeTexts.GAMMALVL2;
+  gammamsg[3] := TStrifeTexts.GAMMALVL3;
+  gammamsg[4] := TStrifeTexts.GAMMALVL4;
 
 ////////////////////////////////////////////////////////////////////////////////
 //cursorName
