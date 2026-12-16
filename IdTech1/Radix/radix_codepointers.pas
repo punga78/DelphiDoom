@@ -827,19 +827,19 @@ end;
 class procedure TRadixCodePointersRoutines.RX_RegisterActions;
 begin
   // weapons (radix_weapons)
-  DEH_AddAction(@A_RaiseRadixWeapon, 'A_RaiseRadixWeapon()');
-  DEH_AddAction(@A_LowerRadixWeapon, 'A_LowerRadixWeapon()');
-  DEH_AddAction(@A_FireRadixPlasma, 'A_FireRadixPlasma()');
-  DEH_AddAction(@A_FireRadixStandardEPC, 'A_FireRadixStandardEPC()');
-  DEH_AddAction(@A_FireRadixEnhancedEPC, 'A_FireRadixEnhancedEPC()');
-  DEH_AddAction(@A_FireRadixSuperEPC1, 'A_FireRadixSuperEPC1()');
-  DEH_AddAction(@A_FireRadixSuperEPC2, 'A_FireRadixSuperEPC2()');
-  DEH_AddAction(@A_FireRadixPlasmaSpread, 'A_FireRadixPlasmaSpread()');
-  DEH_AddAction(@A_FireRadixSeekingMissiles, 'A_FireRadixSeekingMissiles()');
-  DEH_AddAction(@A_FireRadixNuke, 'A_FireRadixNuke()');
-  DEH_AddAction(@A_FireRadixPhaseTorpedo, 'A_FireRadixPhaseTorpedo()');
-  DEH_AddAction(@A_FireRadixGravityWave, 'A_FireRadixGravityWave()');
-  DEH_AddAction(@A_PhaseTorpedoSplit, 'A_PhaseTorpedoSplit()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_RaiseRadixWeapon, 'A_RaiseRadixWeapon()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_LowerRadixWeapon, 'A_LowerRadixWeapon()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixPlasma, 'A_FireRadixPlasma()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixStandardEPC, 'A_FireRadixStandardEPC()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixEnhancedEPC, 'A_FireRadixEnhancedEPC()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixSuperEPC1, 'A_FireRadixSuperEPC1()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixSuperEPC2, 'A_FireRadixSuperEPC2()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixPlasmaSpread, 'A_FireRadixPlasmaSpread()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixSeekingMissiles, 'A_FireRadixSeekingMissiles()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixNuke, 'A_FireRadixNuke()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixPhaseTorpedo, 'A_FireRadixPhaseTorpedo()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_FireRadixGravityWave, 'A_FireRadixGravityWave()');
+  DEH_AddAction(@TRadixWeaponsRoutines.A_PhaseTorpedoSplit, 'A_PhaseTorpedoSplit()');
   // actors
   DEH_AddAction(@A_PlayerPain, 'A_PlayerPain()');
   DEH_AddAction(@A_AmbientSound, 'A_AmbientSound(x: integer, y: integer, sound: string)');
