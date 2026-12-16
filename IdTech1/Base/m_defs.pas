@@ -85,29 +85,9 @@ uses
   r_pk3textures,
   s_sound,
   sc_states,
+  DelphiDoom.Engine.Configuration.Defs.Types,
   DelphiDoom.Engine.Texture.Settings,
   v_video;
-
-const
-  DFS_NEVER = 0;
-  DFS_SINGLEPLAYER = 1;
-  DFS_NETWORK = 2;
-  DFS_ALWAYS = 3;
-
-type
-  ttype_t = (tString, tInteger, tBoolean, tGroup);
-
-  // stile-ok: S06 historical name, shared with the original project
-  default_t = record
-    name: string;
-    location: pointer;
-    setable: byte;
-    defaultsvalue: string;
-    defaultivalue: integer;
-    defaultbvalue: boolean;
-    _type: ttype_t;
-  end;
-  Pdefault_t = ^default_t;
 
 const
 {$IF DEFINED(HERETIC)}
@@ -129,13 +109,17 @@ const
 // after the start: TEngineConfigurationTable (DelphiDoom.Engine.Configuration.Table) builds
 // the rows of Framework\Base\Configuration from it, and they are what the file, the console and the
 // scripts use.
-// A row with a nil location that is not a group has a variable that depends on the renderer:
+// A row that is not a group and has no variable has one that depends on the renderer:
 // IEngineConfigurationLocations gives it (software or OpenGL), by the name of the row (issue #252).
+// The variable is in the field of the kind of the row (integerlocation or cardinallocation, booleanlocation,
+// stringlocation)
+// and the table is compiled with typed addresses (issue #273): a variable of another type does not compile
+// (a byte read and written as an integer was the defect of usegamma, issue #266).
 // JVAL
 // Note: All setable defaults must be in lowercase, don't ask why. Just do it. :)
+{$TYPEDADDRESS ON}
   defaults: array[0..NUMDEFAULTS - 1] of default_t = (
     (name: 'Display';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -143,7 +127,6 @@ const
      _type: tGroup),
 
     (name: 'soft_screenwidth';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -151,7 +134,6 @@ const
      _type: tInteger),
 
     (name: 'soft_screenheight';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -159,7 +141,6 @@ const
      _type: tInteger),
 
     (name: 'soft_fullscreen';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -167,7 +148,6 @@ const
      _type: tInteger),
 
     (name: 'soft_windowxpos';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -175,7 +155,6 @@ const
      _type: tInteger),
 
     (name: 'soft_windowypos';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -183,7 +162,6 @@ const
      _type: tInteger),
 
     (name: 'gl_screenwidth';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -191,7 +169,6 @@ const
      _type: tInteger),
 
     (name: 'gl_screenheight';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -199,7 +176,6 @@ const
      _type: tInteger),
 
     (name: 'gl_fullscreen';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -207,7 +183,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_windowxpos';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -215,7 +190,6 @@ const
      _type: tInteger),
 
     (name: 'gl_windowypos';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -223,7 +197,7 @@ const
      _type: tInteger),
 
     (name: 'interpolate';
-     location: @interpolate;
+     booleanlocation: @interpolate;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -231,7 +205,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolateprecise';
-     location: @interpolateprecise;
+     booleanlocation: @interpolateprecise;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -239,7 +213,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolateoncapped';
-     location: @interpolateoncapped;
+     booleanlocation: @interpolateoncapped;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -247,7 +221,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolatepolyobjs';
-     location: @interpolatepolyobjs;
+     booleanlocation: @interpolatepolyobjs;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -255,7 +229,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolatereducelag';
-     location: @interpolatereducelag;
+     booleanlocation: @interpolatereducelag;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -263,7 +237,6 @@ const
      _type: tBoolean),
 
     (name: 'fixstallhack';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -271,7 +244,7 @@ const
      _type: tBoolean),
 
     (name: '32bittexturepaletteeffects';
-     location: @dc_32bittexturepaletteeffects;
+     booleanlocation: @dc_32bittexturepaletteeffects;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -279,7 +252,7 @@ const
      _type: tBoolean),
 
     (name: 'zaxisshift';
-     location: @zaxisshift;
+     booleanlocation: @zaxisshift;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF DOOM}
@@ -292,7 +265,6 @@ const
      _type: tBoolean),
 
     (name: 'usefake3d';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -300,7 +272,7 @@ const
      _type: tBoolean),
 
     (name: 'chasecamera';
-     location: @chasecamera;
+     booleanlocation: @chasecamera;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -308,7 +280,7 @@ const
      _type: tBoolean),
 
     (name: 'chasecamera_viewxy';
-     location: @chasecamera_viewxy;
+     integerlocation: @chasecamera_viewxy;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 64;
@@ -316,7 +288,7 @@ const
      _type: tInteger),
 
     (name: 'chasecamera_viewz';
-     location: @chasecamera_viewz;
+     integerlocation: @chasecamera_viewz;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 16;
@@ -325,7 +297,7 @@ const
 {$IFDEF DOOM}
 
     (name: 'p_confcoloredblood';
-     location: @p_confcoloredblood;
+     booleanlocation: @p_confcoloredblood;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -334,7 +306,7 @@ const
 {$ENDIF}
 
     (name: 'drawfps';
-     location: @drawfps;
+     booleanlocation: @drawfps;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -342,7 +314,7 @@ const
      _type: tBoolean),
 
     (name: 'drawcrosshair';
-     location: @drawcrosshair;
+     booleanlocation: @drawcrosshair;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -350,7 +322,7 @@ const
      _type: tBoolean),
 
     (name: 'shademenubackground';
-     location: @shademenubackground;
+     integerlocation: @shademenubackground;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -358,7 +330,7 @@ const
      _type: tInteger),
 
     (name: 'menubackgroundflat';
-     location: @menubackgroundflat;
+     stringlocation: @menubackgroundflat;
      setable: DFS_ALWAYS;
      defaultsvalue: DEFMENUBACKGROUNDFLAT;
      defaultivalue: 0;
@@ -366,7 +338,7 @@ const
      _type: tString),
 
     (name: 'displaydiskbusyicon';
-     location: @displaydiskbusyicon;
+     booleanlocation: @displaydiskbusyicon;
 {$IF DEFINED(HERETIC)}
      setable: DFS_ALWAYS;
      defaultsvalue: '';
@@ -375,7 +347,7 @@ const
      _type: tBoolean),
 
     (name: 'displayendscreen';
-     location: @displayendscreen;
+     booleanlocation: @displayendscreen;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -393,7 +365,7 @@ const
      _type: tBoolean),
 
     (name: 'displayendscreen';
-     location: @displayendscreen;
+     booleanlocation: @displayendscreen;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -401,7 +373,7 @@ const
      _type: tBoolean),
 
     (name: 'showdemoplaybackprogress';
-     location: @showdemoplaybackprogress;
+     booleanlocation: @showdemoplaybackprogress;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -410,7 +382,7 @@ const
      _type: tBoolean),
 
     (name: 'screenblocks';
-     location: @screenblocks;
+     integerlocation: @screenblocks;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -422,7 +394,7 @@ const
      _type: tInteger),
 
     (name: 'detaillevel';
-     location: @detailLevel;
+     integerlocation: @detailLevel;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: DL_NORMAL;
@@ -430,7 +402,7 @@ const
      _type: tInteger),
 
     (name: 'allowlowdetails';
-     location: @allowlowdetails;
+     booleanlocation: @allowlowdetails;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -438,7 +410,7 @@ const
      _type: tBoolean),
 
     (name: 'allowhidetails';
-     location: @allowhidetails;
+     booleanlocation: @allowhidetails;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -446,7 +418,7 @@ const
      _type: tBoolean),
 
     (name: 'optimizedcolumnrendering';
-     location: @optimizedcolumnrendering;
+     booleanlocation: @optimizedcolumnrendering;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -454,7 +426,6 @@ const
      _type: tBoolean),
 
     (name: 'optimizedthingsrendering';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -462,7 +433,7 @@ const
      _type: tBoolean),
 
     (name: 'uselightboost';
-     location: @uselightboost;
+     booleanlocation: @uselightboost;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -471,7 +442,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'uselightboostgodmode';
-     location: @uselightboostgodmode;
+     booleanlocation: @uselightboostgodmode;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -480,7 +451,7 @@ const
 
 {$ENDIF}
     (name: 'lightboostfactor';
-     location: @lightboostfactor;
+     cardinallocation: @lightboostfactor;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 192;
@@ -488,7 +459,7 @@ const
      _type: tInteger),
 
     (name: 'usegamma';
-     location: @usegamma;
+     integerlocation: @usegamma;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -496,7 +467,7 @@ const
      _type: tInteger),
 
     (name: 'forcecolormaps';
-     location: @forcecolormaps;
+     booleanlocation: @forcecolormaps;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -505,7 +476,7 @@ const
 
 {$IF DEFINED(HEXEN)}
     (name: 'useclassicfuzzeffect';
-     location: @useclassicfuzzeffect;
+     booleanlocation: @useclassicfuzzeffect;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -515,7 +486,7 @@ const
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
     (name: 'use32bitfuzzeffect';
-     location: @use32bitfuzzeffect;
+     booleanlocation: @use32bitfuzzeffect;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -524,7 +495,7 @@ const
 
 {$ENDIF}
     (name: 'usetransparentsprites';
-     location: @usetransparentsprites;
+     booleanlocation: @usetransparentsprites;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -532,7 +503,7 @@ const
      _type: tBoolean),
 
     (name: 'diher8bittransparency';
-     location: @diher8bittransparency;
+     booleanlocation: @diher8bittransparency;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -541,7 +512,7 @@ const
      _type: tBoolean),
 
     (name: 'hidedoublicatedbarrels';
-     location: @hidedoublicatedbarrels;
+     booleanlocation: @hidedoublicatedbarrels;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -552,7 +523,7 @@ const
      _type: tBoolean),
 
     (name: 'enableflatscrolling';
-     location: @enableflatscrolling;
+     booleanlocation: @enableflatscrolling;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -564,7 +535,7 @@ const
 
 {$ENDIF}
     (name: 'autoadjustmissingtextures';
-     location: @autoadjustmissingtextures;
+     booleanlocation: @autoadjustmissingtextures;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -572,7 +543,7 @@ const
      _type: tBoolean),
 
     (name: 'widescreensupport';
-     location: @widescreensupport;
+     booleanlocation: @widescreensupport;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -580,7 +551,7 @@ const
      _type: tBoolean),
 
     (name: 'intermissionstretch';
-     location: @intermissionstretch;
+     booleanlocation: @intermissionstretch;
 {$IFDEF DOOM}
      setable: DFS_ALWAYS;
      defaultsvalue: '';
@@ -589,7 +560,7 @@ const
      _type: tBoolean),
 
     (name: 'statusbarstretch';
-     location: @statusbarstretch;
+     booleanlocation: @statusbarstretch;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -605,7 +576,7 @@ const
 
 {$ENDIF}
     (name: 'excludewidescreenplayersprites';
-     location: @excludewidescreenplayersprites;
+     booleanlocation: @excludewidescreenplayersprites;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -617,7 +588,7 @@ const
      _type: tBoolean),
 
     (name: 'forcedaspect';
-     location: @forcedaspectstr;
+     stringlocation: @forcedaspectstr;
      setable: DFS_NEVER;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -625,7 +596,6 @@ const
      _type: tString),
 
     (name: 'precisescalefromglobalangle';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -633,7 +603,6 @@ const
      _type: tBoolean),
 
     (name: 'r_uselightmaps';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -641,7 +610,6 @@ const
      _type: tBoolean),
 
     (name: 'r_lightmaponmasked';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -649,7 +617,6 @@ const
      _type: tBoolean),
 
     (name: 'r_lightmapfadeoutfunc';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -657,7 +624,6 @@ const
      _type: tInteger),
 
     (name: 'r_lightmaponemitters';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -665,7 +631,6 @@ const
      _type: tBoolean),
 
     (name: 'lightmapcolorintensity';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 128;
@@ -673,7 +638,6 @@ const
      _type: tInteger),
 
     (name: 'lightwidthfactor';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -681,7 +645,7 @@ const
      _type: tInteger),
 
     (name: 'gldefs_as_lightdef';
-     location: @gldefs_as_lightdef;
+     booleanlocation: @gldefs_as_lightdef;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -689,7 +653,6 @@ const
      _type: tBoolean),
 
     (name: 'r_blitmultiplier';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -698,7 +661,6 @@ const
 
      // JVAL: Slopes
     (name: 'preciseslopedrawing';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -706,7 +668,6 @@ const
      _type: tBoolean),
 
     (name: 'r_fakecontrast';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -718,7 +679,6 @@ const
      _type: tBoolean),
 
     (name: 'OpenGL';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -726,7 +686,6 @@ const
      _type: tGroup),
 
     (name: 'default_transparent_filter_percent';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '66';
      defaultivalue: 66;
@@ -734,7 +693,6 @@ const
      _type: tInteger),
 
     (name: 'use_fog';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -742,7 +700,6 @@ const
      _type: tBoolean),
 
     (name: 'fog_density';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '100';
      defaultivalue: 100;
@@ -750,7 +707,6 @@ const
      _type: tInteger),
 
     (name: 'use_white_fog';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -758,7 +714,6 @@ const
      _type: tBoolean),
 
     (name: 'white_fog_density';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '200';
      defaultivalue: 200;
@@ -766,7 +721,6 @@ const
      _type: tInteger),
 
     (name: 'gl_nearclip';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '5';
      defaultivalue: 5;
@@ -774,7 +728,6 @@ const
      _type: tInteger),
 
     (name: 'gl_tex_filter';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: 'GL_LINEAR';
      defaultivalue: 0;
@@ -782,7 +735,6 @@ const
      _type: tString),
 
     (name: 'gl_texture_filter_anisotropic';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -790,7 +742,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_renderwireframe';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -798,7 +749,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_no_glfinish_hack';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -806,7 +756,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_old_ripple_effect';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -814,7 +763,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_drawsky';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -822,7 +770,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_stencilsky';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -830,7 +777,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_drawmodels';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -838,7 +784,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_smoothmodelmovement';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -846,7 +791,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_precachemodeltextures';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -854,7 +798,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_uselightmaps';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -862,7 +805,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_drawshadows';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -870,7 +812,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_screensync';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -878,7 +819,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_linear_hud';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -886,7 +826,6 @@ const
      _type: tBoolean),
 
     (name: 'gl_add_all_lines';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -894,7 +833,7 @@ const
      _type: tBoolean),
 
     (name: 'useglnodesifavailable';
-     location: @useglnodesifavailable;
+     booleanlocation: @useglnodesifavailable;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -902,7 +841,7 @@ const
      _type: tBoolean),
 
     (name: 'autoloadgwafiles';
-     location: @autoloadgwafiles;
+     booleanlocation: @autoloadgwafiles;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -910,7 +849,6 @@ const
      _type: tBoolean),
 
     (name: 'Voxels';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -918,7 +856,6 @@ const
      _type: tGroup),
 
     (name: 'gl_drawvoxels';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -926,7 +863,6 @@ const
      _type: tBoolean),
 
     (name: 'r_drawvoxels';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -934,7 +870,6 @@ const
      _type: tBoolean),
 
     (name: 'r_voxellightmapaccuracy';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -942,7 +877,6 @@ const
      _type: tInteger),
 
     (name: 'vx_maxoptimizerpasscount';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -950,7 +884,6 @@ const
      _type: tInteger),
 
     (name: 'r_generatespritesfromvoxels';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -958,7 +891,6 @@ const
      _type: tBoolean),
 
     (name: 'Automap';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -966,7 +898,7 @@ const
      _type: tGroup),
 
     (name: 'allowautomapoverlay';
-     location: @allowautomapoverlay;
+     booleanlocation: @allowautomapoverlay;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -974,7 +906,7 @@ const
      _type: tBoolean),
 
     (name: 'allowautomaprotate';
-     location: @allowautomaprotate;
+     booleanlocation: @allowautomaprotate;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -982,7 +914,7 @@ const
      _type: tBoolean),
 
     (name: 'texturedautomap';
-     location: @texturedautomap;
+     booleanlocation: @texturedautomap;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -990,7 +922,7 @@ const
      _type: tBoolean),
 
     (name: 'automapgrid';
-     location: @automapgrid;
+     booleanlocation: @automapgrid;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -998,7 +930,7 @@ const
      _type: tBoolean),
 
     (name: 'automaptraceplayer';
-     location: @automaptraceplayer;
+     integerlocation: @automaptraceplayer;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1007,7 +939,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'amdrawstats';
-     location: @amdrawstats;
+     booleanlocation: @amdrawstats;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1017,7 +949,6 @@ const
 {$ENDIF}
      // Textures
     (name: 'Textures';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1025,7 +956,7 @@ const
      _type: tGroup),
 
     (name: 'useexternaltextures';
-     location: @useexternaltextures;
+     booleanlocation: @useexternaltextures;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1033,7 +964,7 @@ const
      _type: tBoolean),
 
     (name: 'preferetexturesnamesingamedirectory';
-     location: @TEngineTextureSettings.PreferGameDirectory;
+     booleanlocation: @TEngineTextureSettings.PreferGameDirectory;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1041,7 +972,7 @@ const
      _type: tBoolean),
 
     (name: 'extremeflatfiltering';
-     location: @extremeflatfiltering;
+     booleanlocation: @extremeflatfiltering;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1049,7 +980,7 @@ const
      _type: tBoolean),
 
     (name: 'usepk3textures';
-     location: @usepk3textures;
+     booleanlocation: @usepk3textures;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1058,7 +989,7 @@ const
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     (name: 'pngtransparentcolor';
-     location: @TEngineTextureSettings.PngTransparentColor;
+     integerlocation: @TEngineTextureSettings.PngTransparentColor;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: $0;
@@ -1066,7 +997,7 @@ const
      _type: tInteger),
 
     (name: 'pngtransparentcolor2';
-     location: @TEngineTextureSettings.PngTransparentColor2;
+     integerlocation: @TEngineTextureSettings.PngTransparentColor2;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: $0;
@@ -1074,7 +1005,7 @@ const
      _type: tInteger),
 
     (name: 'assumecommontranspantcolors';
-     location: @TEngineTextureSettings.AssumeCommonTransparentColors;
+     booleanlocation: @TEngineTextureSettings.AssumeCommonTransparentColors;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1084,7 +1015,7 @@ const
 {$ELSE}
 {$IFNDEF FPC}
     (name: 'pngtransparentcolor';
-     location: @TEngineTextureSettings.PngTransparentColor;
+     integerlocation: @TEngineTextureSettings.PngTransparentColor;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: $0;
@@ -1092,7 +1023,7 @@ const
      _type: tInteger),
 
     (name: 'pngtransparentcolor2';
-     location: @TEngineTextureSettings.PngTransparentColor2;
+     integerlocation: @TEngineTextureSettings.PngTransparentColor2;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: $0;
@@ -1100,7 +1031,7 @@ const
      _type: tInteger),
 
     (name: 'assumecommontranspantcolors';
-     location: @TEngineTextureSettings.AssumeCommonTransparentColors;
+     booleanlocation: @TEngineTextureSettings.AssumeCommonTransparentColors;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1110,7 +1041,6 @@ const
 {$ENDIF}
      // Compatibility
     (name: 'Compatibility';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1118,7 +1048,7 @@ const
      _type: tGroup),
 
     (name: 'compatibilitymode';
-     location: @TGameSession.CompatibilityMode;
+     booleanlocation: @TGameSession.CompatibilityMode;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1126,7 +1056,7 @@ const
      _type: tBoolean),
 
     (name: 'keepcheatsinplayerreborn';
-     location: @keepcheatsinplayerreborn;
+     booleanlocation: @keepcheatsinplayerreborn;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1134,7 +1064,7 @@ const
      _type: tBoolean),
 
     (name: 'allowplayerjumps';
-     location: @allowplayerjumps;
+     booleanlocation: @allowplayerjumps;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1143,7 +1073,7 @@ const
 
      // JVAL: 20211101 - Crouch
     (name: 'allowplayercrouch';
-     location: @allowplayercrouch;
+     booleanlocation: @allowplayercrouch;
      setable: DFS_SINGLEPLAYER;
 {$IF DEFINED(DOOM)}
      defaultsvalue: '';
@@ -1152,7 +1082,7 @@ const
      _type: tBoolean),
 
     (name: 'allowplayerbreath';
-     location: @allowplayerbreath;
+     booleanlocation: @allowplayerbreath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1160,7 +1090,7 @@ const
      _type: tBoolean),
 
     (name: 'majorbossdeathendsdoom1level';
-     location: @majorbossdeathendsdoom1level;
+     booleanlocation: @majorbossdeathendsdoom1level;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1168,7 +1098,7 @@ const
      _type: tBoolean),
 
     (name: 'allowterrainsplashes';
-     location: @allowterrainsplashes;
+     booleanlocation: @allowterrainsplashes;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1176,7 +1106,7 @@ const
      _type: tBoolean),
 
     (name: 'continueafterplayerdeath';
-     location: @continueafterplayerdeath;
+     booleanlocation: @continueafterplayerdeath;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1184,7 +1114,7 @@ const
      _type: tBoolean),
 
     (name: 'dogs';
-     location: @dogs;
+     integerlocation: @dogs;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1192,7 +1122,7 @@ const
      _type: tInteger),
 
     (name: 'dog_jumping';
-     location: @dog_jumping;
+     integerlocation: @dog_jumping;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1200,7 +1130,7 @@ const
      _type: tInteger),
 
     (name: 'allowvanillademos';
-     location: @allowvanillademos;
+     booleanlocation: @allowvanillademos;
      setable: DFS_ALWAYS;
 {$ELSEIF DEFINED(STRIFE)}
      defaultsvalue: '';
@@ -1209,7 +1139,7 @@ const
      _type: tBoolean),
 
     (name: 'allowplayerbreath';
-     location: @allowplayerbreath;
+     booleanlocation: @allowplayerbreath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1217,7 +1147,7 @@ const
      _type: tBoolean),
 
     (name: 'allowterrainsplashes';
-     location: @allowterrainsplashes;
+     booleanlocation: @allowterrainsplashes;
      setable: DFS_SINGLEPLAYER;
 {$ENDIF}
      defaultsvalue: '';
@@ -1226,7 +1156,7 @@ const
      _type: tBoolean),
 
     (name: 'decorate_as_actordef';
-     location: @decorate_as_actordef;
+     booleanlocation: @decorate_as_actordef;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1234,7 +1164,7 @@ const
      _type: tBoolean),
 
     (name: 'defaultskill';
-     location: @defaultskill;
+     integerlocation: @defaultskill;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1246,7 +1176,6 @@ const
      _type: tInteger),
 
     (name: 'UserInterface';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1254,7 +1183,7 @@ const
      _type: tGroup),
 
     (name: 'showmessageboxonmodified';
-     location: @showmessageboxonmodified;
+     booleanlocation: @showmessageboxonmodified;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1262,7 +1191,6 @@ const
      _type: tBoolean),
 
     (name: 'showfullhdlogo';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1271,7 +1199,6 @@ const
 
      // Navigation
     (name: 'Controls';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1279,7 +1206,7 @@ const
      _type: tGroup),
 
     (name: 'autorunmode';
-     location: @autorunmode;
+     integerlocation: @autorunmode;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -1287,7 +1214,6 @@ const
      _type: tInteger),
 
     (name: 'Keyboard';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1295,7 +1221,7 @@ const
      _type: tGroup),
 
     (name: 'key_right';
-     location: @key_right;
+     integerlocation: @key_right;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RIGHTARROW;
@@ -1303,7 +1229,7 @@ const
      _type: tInteger),
 
     (name: 'key_left';
-     location: @key_left;
+     integerlocation: @key_left;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_LEFTARROW;
@@ -1311,7 +1237,7 @@ const
      _type: tInteger),
 
     (name: 'key_up';
-     location: @key_up;
+     integerlocation: @key_up;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_UPARROW;
@@ -1319,7 +1245,7 @@ const
      _type: tInteger),
 
     (name: 'key_down';
-     location: @key_down;
+     integerlocation: @key_down;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_DOWNARROW;
@@ -1327,7 +1253,7 @@ const
      _type: tInteger),
 
     (name: 'key_strafeleft';
-     location: @key_strafeleft;
+     integerlocation: @key_strafeleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(',');
@@ -1335,7 +1261,7 @@ const
      _type: tInteger),
 
     (name: 'key_straferight';
-     location: @key_straferight;
+     integerlocation: @key_straferight;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('.');
@@ -1344,7 +1270,7 @@ const
 
      // JVAL Jump
     (name: 'key_jump';
-     location: @key_jump;
+     integerlocation: @key_jump;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('a');
@@ -1353,7 +1279,7 @@ const
 
      // JVAL: 20211101 - Crouch
     (name: 'key_crouch';
-     location: @key_crouch;
+     integerlocation: @key_crouch;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1365,7 +1291,7 @@ const
      _type: tInteger),
 
     (name: 'key_fire';
-     location: @key_fire;
+     integerlocation: @key_fire;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RCTRL;
@@ -1373,7 +1299,7 @@ const
      _type: tInteger),
 
     (name: 'key_use';
-     location: @key_use;
+     integerlocation: @key_use;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(' ');
@@ -1381,7 +1307,7 @@ const
      _type: tInteger),
 
     (name: 'key_strafe';
-     location: @key_strafe;
+     integerlocation: @key_strafe;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RALT;
@@ -1389,7 +1315,7 @@ const
      _type: tInteger),
 
     (name: 'key_speed';
-     location: @key_speed;
+     integerlocation: @key_speed;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RSHIFT;
@@ -1398,7 +1324,7 @@ const
 
      // JVAL Look UP and DOWN using z-axis shift
     (name: 'key_lookup';
-     location: @key_lookup;
+     integerlocation: @key_lookup;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1410,7 +1336,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookdown';
-     location: @key_lookdown;
+     integerlocation: @key_lookdown;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1422,7 +1348,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookcenter';
-     location: @key_lookcenter;
+     integerlocation: @key_lookcenter;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IF DEFINED(HERETIC)}
@@ -1433,7 +1359,7 @@ const
 
      // Fly movement
     (name: 'key_flyup';
-     location: @key_flyup;
+     integerlocation: @key_flyup;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_PAGEUP;
@@ -1441,7 +1367,7 @@ const
      _type: tInteger),
 
     (name: 'key_flydown';
-     location: @key_flydown;
+     integerlocation: @key_flydown;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_HOME;
@@ -1449,7 +1375,7 @@ const
      _type: tInteger),
 
     (name: 'key_flycenter';
-     location: @key_flycenter;
+     integerlocation: @key_flycenter;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_END;
@@ -1458,7 +1384,7 @@ const
 
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     location: @key_lookright;
+     integerlocation: @key_lookright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('*');
@@ -1466,7 +1392,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     location: @key_lookleft;
+     integerlocation: @key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('/');
@@ -1474,7 +1400,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookforward';
-     location: @key_lookforward;
+     integerlocation: @key_lookforward;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1482,7 +1408,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';
-     location: @key_invleft;
+     integerlocation: @key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('[');
@@ -1490,7 +1416,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';
-     location: @key_invright;
+     integerlocation: @key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(']');
@@ -1498,7 +1424,7 @@ const
      _type: tInteger),
 
     (name: 'key_useartifact';
-     location: @key_useartifact;
+     integerlocation: @key_useartifact;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1522,7 +1448,7 @@ const
 
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     location: @key_lookright;
+     integerlocation: @key_lookright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_PAGEUP;
@@ -1530,7 +1456,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     location: @key_lookleft;
+     integerlocation: @key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_HOME;
@@ -1538,7 +1464,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookforward';
-     location: @key_lookforward;
+     integerlocation: @key_lookforward;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1547,7 +1473,7 @@ const
 
 {$ENDIF}
     (name: 'key_weapon0';
-     location: @key_weapon0;
+     integerlocation: @key_weapon0;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('1');
@@ -1555,7 +1481,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon1';
-     location: @key_weapon1;
+     integerlocation: @key_weapon1;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('2');
@@ -1563,7 +1489,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon2';
-     location: @key_weapon2;
+     integerlocation: @key_weapon2;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('3');
@@ -1571,7 +1497,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon3';
-     location: @key_weapon3;
+     integerlocation: @key_weapon3;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('4');
@@ -1581,10 +1507,10 @@ const
 {$IFDEF HEXEN}
      // Fly movement
     (name: 'key_flyup';
-     location: @key_flyup;
+     integerlocation: @key_flyup;
 {$ELSE}
     (name: 'key_weapon4';
-     location: @key_weapon4;
+     integerlocation: @key_weapon4;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1598,10 +1524,10 @@ const
 
 {$IFDEF HEXEN}
     (name: 'key_flydown';
-     location: @key_flydown;
+     integerlocation: @key_flydown;
 {$ELSE}
     (name: 'key_weapon5';
-     location: @key_weapon5;
+     integerlocation: @key_weapon5;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1615,10 +1541,10 @@ const
 
 {$IFDEF HEXEN}
     (name: 'key_flycenter';
-     location: @key_flycenter;
+     integerlocation: @key_flycenter;
 {$ELSE}
     (name: 'key_weapon6';
-     location: @key_weapon6;
+     integerlocation: @key_weapon6;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1633,10 +1559,10 @@ const
 {$IFDEF HEXEN}
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     location: @key_lookright;
+     integerlocation: @key_lookright;
 {$ELSE}
     (name: 'key_weapon7';
-     location: @key_weapon7;
+     integerlocation: @key_weapon7;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1646,7 +1572,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     location: @key_lookleft;
+     integerlocation: @key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('/');
@@ -1654,7 +1580,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookforward';
-     location: @key_lookforward;
+     integerlocation: @key_lookforward;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1663,7 +1589,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';
-     location: @key_invleft;
+     integerlocation: @key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('[');
@@ -1671,7 +1597,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';
-     location: @key_invright;
+     integerlocation: @key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(']');
@@ -1679,7 +1605,7 @@ const
      _type: tInteger),
 
     (name: 'key_useartifact';
-     location: @key_useartifact;
+     integerlocation: @key_useartifact;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1689,7 +1615,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon8';
-     location: @key_weapon8;
+     integerlocation: @key_weapon8;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('9');
@@ -1697,7 +1623,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon9';
-     location: @key_weapon9;
+     integerlocation: @key_weapon9;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('0');
@@ -1706,7 +1632,7 @@ const
 
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     location: @key_lookright;
+     integerlocation: @key_lookright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(']');
@@ -1714,7 +1640,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     location: @key_lookleft;
+     integerlocation: @key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('[');
@@ -1723,7 +1649,7 @@ const
 
      // JVAL Inventory
     (name: 'key_invuse';
-     location: @key_invuse;
+     integerlocation: @key_invuse;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1731,7 +1657,7 @@ const
      _type: tInteger),
 
     (name: 'key_invdrop';
-     location: @key_invdrop;
+     integerlocation: @key_invdrop;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_BACKSPACE;
@@ -1739,7 +1665,7 @@ const
      _type: tInteger),
 
     (name: 'key_usehealth';
-     location: @key_usehealth;
+     integerlocation: @key_usehealth;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('h');
@@ -1747,7 +1673,7 @@ const
      _type: tInteger),
 
     (name: 'key_mission';       // 1
-     location: @key_mission;
+     integerlocation: @key_mission;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('w');
@@ -1755,7 +1681,7 @@ const
      _type: tInteger),
 
     (name: 'key_invpop';       // 2
-     location: @key_invpop;
+     integerlocation: @key_invpop;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('z');
@@ -1763,7 +1689,7 @@ const
      _type: tInteger),
 
     (name: 'key_invkey';       // 3
-     location: @key_invkey;
+     integerlocation: @key_invkey;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('k');
@@ -1771,7 +1697,7 @@ const
      _type: tInteger),
 
     (name: 'key_invhome';       // 4
-     location: @key_invhome;
+     integerlocation: @key_invhome;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_HOME;
@@ -1779,7 +1705,7 @@ const
      _type: tInteger),
 
     (name: 'key_invend';       // 5
-     location: @key_invend;
+     integerlocation: @key_invend;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_END;
@@ -1787,7 +1713,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';       // 6
-     location: @key_invleft;
+     integerlocation: @key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_INS;//Ord('h');
@@ -1795,7 +1721,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';       // 7
-     location: @key_invright;
+     integerlocation: @key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_DELETE;//Ord('h');
@@ -1803,7 +1729,7 @@ const
      _type: tInteger),
 
     (name: 'key_invquery';       // 8
-     location: @key_invquery;
+     integerlocation: @key_invquery;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('q');
@@ -1814,7 +1740,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_gobigkey';
-     location: @AM_GOBIGKEY;
+     integerlocation: @AM_GOBIGKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('0');
@@ -1822,7 +1748,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_followkey';
-     location: @AM_FOLLOWKEY;
+     integerlocation: @AM_FOLLOWKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('f');
@@ -1830,7 +1756,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_gridkey';
-     location: @AM_GRIDKEY;
+     integerlocation: @AM_GRIDKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('g');
@@ -1838,7 +1764,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_rotatekey';
-     location: @AM_ROTATEKEY;
+     integerlocation: @AM_ROTATEKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('r');
@@ -1846,7 +1772,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_texturedautomap';
-     location: @AM_TEXTUREDAUTOMAP;
+     integerlocation: @AM_TEXTUREDAUTOMAP;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('t');
@@ -1854,7 +1780,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_markkey';
-     location: @AM_MARKKEY;
+     integerlocation: @AM_MARKKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('m');
@@ -1862,7 +1788,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_clearmarkkey';
-     location: @AM_CLEARMARKKEY;
+     integerlocation: @AM_CLEARMARKKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('c');
@@ -1871,7 +1797,6 @@ const
 
      // Mouse
     (name: 'Mouse';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1879,7 +1804,7 @@ const
      _type: tGroup),
 
     (name: 'use_mouse';
-     location: @usemouse;
+     booleanlocation: @usemouse;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1888,7 +1813,7 @@ const
      _type: tBoolean),
 
     (name: 'mousemove';
-     location: @mousemove;
+     booleanlocation: @mousemove;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1897,7 +1822,7 @@ const
      _type: tBoolean),
 
     (name: 'mouse_sensitivity';
-     location: @mouseSensitivity;
+     integerlocation: @mouseSensitivity;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1905,7 +1830,7 @@ const
      _type: tInteger),
 
     (name: 'mouse_sensitivityx';
-     location: @mouseSensitivityX;
+     integerlocation: @mouseSensitivityX;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1913,7 +1838,7 @@ const
      _type: tInteger),
 
     (name: 'mouse_sensitivityy';
-     location: @mouseSensitivityY;
+     integerlocation: @mouseSensitivityY;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1921,7 +1846,7 @@ const
      _type: tInteger),
 
     (name: 'invertmouselook';
-     location: @invertmouselook;
+     booleanlocation: @invertmouselook;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1929,7 +1854,7 @@ const
      _type: tBoolean),
 
     (name: 'invertmouseturn';
-     location: @invertmouseturn;
+     booleanlocation: @invertmouseturn;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1937,7 +1862,7 @@ const
      _type: tBoolean),
 
     (name: 'mouseb_fire';
-     location: @mousebfire;
+     integerlocation: @mousebfire;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1945,7 +1870,7 @@ const
      _type: tInteger),
 
     (name: 'mouseb_strafe';
-     location: @mousebstrafe;
+     integerlocation: @mousebstrafe;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1953,7 +1878,7 @@ const
      _type: tInteger),
 
     (name: 'mouseb_forward';
-     location: @mousebforward;
+     integerlocation: @mousebforward;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -1962,7 +1887,6 @@ const
 
      // Joystick
     (name: 'Joystick';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1970,7 +1894,7 @@ const
      _type: tGroup),
 
     (name: 'use_joystick';
-     location: @usejoystick;
+     booleanlocation: @usejoystick;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1978,7 +1902,7 @@ const
      _type: tBoolean),
 
     (name: 'joyb_fire';
-     location: @joybfire;
+     integerlocation: @joybfire;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1986,7 +1910,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_strafe';
-     location: @joybstrafe;
+     integerlocation: @joybstrafe;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1994,7 +1918,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_use';
-     location: @joybuse;
+     integerlocation: @joybuse;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 3;
@@ -2002,7 +1926,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_speed';
-     location: @joybspeed;
+     integerlocation: @joybspeed;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -2010,7 +1934,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_jump';
-     location: @joybjump;
+     integerlocation: @joybjump;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 4;
@@ -2019,7 +1943,7 @@ const
 
      // JVAL: 20211101 - Crouch
     (name: 'joyb_crouch';
-     location: @joybcrouch;
+     integerlocation: @joybcrouch;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -2027,7 +1951,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_lookleft';
-     location: @joyblleft;
+     integerlocation: @joyblleft;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 6;
@@ -2035,7 +1959,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_lookright';
-     location: @joyblright;
+     integerlocation: @joyblright;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 7;
@@ -2044,7 +1968,6 @@ const
 
      // Sound
     (name: 'Sound';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2052,7 +1975,7 @@ const
      _type: tGroup),
 
     (name: 'snd_channels';
-     location: @numChannels;
+     integerlocation: @numChannels;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 32;
@@ -2060,7 +1983,7 @@ const
      _type: tInteger),
 
     (name: 'sfx_volume';
-     location: @snd_SfxVolume;
+     integerlocation: @snd_SfxVolume;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 15;
@@ -2068,7 +1991,7 @@ const
      _type: tInteger),
 
     (name: 'music_volume';
-     location: @snd_MusicVolume;
+     integerlocation: @snd_MusicVolume;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -2077,7 +2000,7 @@ const
      _type: tInteger),
 
     (name: 'voice_volume';
-     location: @snd_VoiceVolume;
+     integerlocation: @snd_VoiceVolume;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 15;
@@ -2088,7 +2011,7 @@ const
      _type: tInteger),
 
     (name: 'miditempo';
-     location: @miditempo;
+     integerlocation: @miditempo;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 160;
@@ -2096,7 +2019,7 @@ const
      _type: tInteger),
 
     (name: 'snd_uselegacymidiplayer';
-     location: @snd_uselegacymidiplayer;
+     integerlocation: @snd_uselegacymidiplayer;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -2104,7 +2027,7 @@ const
      _type: tInteger),
 
     (name: 'usemp3';
-     location: @usemp3;
+     booleanlocation: @usemp3;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2112,7 +2035,7 @@ const
      _type: tBoolean),
 
     (name: 'preferemp3namesingamedirectory';
-     location: @preferemp3namesingamedirectory;
+     booleanlocation: @preferemp3namesingamedirectory;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2120,7 +2043,7 @@ const
      _type: tBoolean),
 
     (name: 'useexternalwav';
-     location: @useexternalwav;
+     booleanlocation: @useexternalwav;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2128,7 +2051,7 @@ const
      _type: tBoolean),
 
     (name: 'preferewavnamesingamedirectory';
-     location: @preferewavnamesingamedirectory;
+     booleanlocation: @preferewavnamesingamedirectory;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2136,7 +2059,7 @@ const
      _type: tBoolean),
 
     (name: 'full_sounds';
-     location: @full_sounds;
+     booleanlocation: @full_sounds;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2145,7 +2068,6 @@ const
 
      // Console
     (name: 'Console';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2153,7 +2075,7 @@ const
      _type: tGroup),
 
     (name: 'console_colormap';
-     location: @ConsoleColormap;
+     integerlocation: @ConsoleColormap;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: NUMCOLORMAPS div 2;
@@ -2161,7 +2083,7 @@ const
      _type: tInteger),
 
     (name: 'mirror_stdout';
-     location: @mirror_stdout;
+     booleanlocation: @mirror_stdout;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2169,7 +2091,7 @@ const
      _type: tBoolean),
 
     (name: 'mirrorjpgsshot';
-     location: @mirrorjpgsshot;
+     booleanlocation: @mirrorjpgsshot;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2177,7 +2099,7 @@ const
      _type: tBoolean),
 
     (name: 'screenshotformat';
-     location: @screenshotformat;
+     stringlocation: @screenshotformat;
      setable: DFS_ALWAYS;
      defaultsvalue: 'PNG';
      defaultivalue: 1;
@@ -2185,7 +2107,7 @@ const
      _type: tString),
 
     (name: 'keepsavegamename';
-     location: @keepsavegamename;
+     booleanlocation: @keepsavegamename;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2194,7 +2116,7 @@ const
 
      // Messages
     (name: 'show_messages';
-     location: @showMessages;
+     integerlocation: @showMessages;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2203,7 +2125,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'vulgarquitmessages';
-     location: @vulgarquitmessages;
+     booleanlocation: @vulgarquitmessages;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2212,7 +2134,7 @@ const
 
 {$ENDIF}
     (name: 'show_obituaries';
-     location: @show_obituaries;
+     booleanlocation: @show_obituaries;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2221,7 +2143,6 @@ const
      _type: tBoolean),
 
     (name: 'Dialogs';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2229,7 +2150,7 @@ const
      _type: tGroup),
 
     (name: 'show_talk';
-     location: @dialogshowtext;
+     booleanlocation: @dialogshowtext;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2238,7 +2159,6 @@ const
      _type: tBoolean),
 
     (name: 'Chat strings';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2246,7 +2166,7 @@ const
      _type: tGroup),
 
     (name: 'chatmacro0';
-     location: @chat_macros[0];
+     stringlocation: @chat_macros[0];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO0;
      defaultivalue: 0;
@@ -2254,7 +2174,7 @@ const
      _type: tString),
 
     (name: 'chatmacro1';
-     location: @chat_macros[1];
+     stringlocation: @chat_macros[1];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO1;
      defaultivalue: 0;
@@ -2262,7 +2182,7 @@ const
      _type: tString),
 
     (name: 'chatmacro2';
-     location: @chat_macros[2];
+     stringlocation: @chat_macros[2];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO2;
      defaultivalue: 0;
@@ -2270,7 +2190,7 @@ const
      _type: tString),
 
     (name: 'chatmacro3';
-     location: @chat_macros[3];
+     stringlocation: @chat_macros[3];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO3;
      defaultivalue: 0;
@@ -2278,7 +2198,7 @@ const
      _type: tString),
 
     (name: 'chatmacro4';
-     location: @chat_macros[4];
+     stringlocation: @chat_macros[4];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO4;
      defaultivalue: 0;
@@ -2286,7 +2206,7 @@ const
      _type: tString),
 
     (name: 'chatmacro5';
-     location: @chat_macros[5];
+     stringlocation: @chat_macros[5];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO5;
      defaultivalue: 0;
@@ -2294,7 +2214,7 @@ const
      _type: tString),
 
     (name: 'chatmacro6';
-     location: @chat_macros[6];
+     stringlocation: @chat_macros[6];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO6;
      defaultivalue: 0;
@@ -2302,7 +2222,7 @@ const
      _type: tString),
 
     (name: 'chatmacro7';
-     location: @chat_macros[7];
+     stringlocation: @chat_macros[7];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO7;
      defaultivalue: 0;
@@ -2310,7 +2230,7 @@ const
      _type: tString),
 
     (name: 'chatmacro8';
-     location: @chat_macros[8];
+     stringlocation: @chat_macros[8];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO8;
      defaultivalue: 0;
@@ -2318,7 +2238,7 @@ const
      _type: tString),
 
     (name: 'chatmacro9';
-     location: @chat_macros[9];
+     stringlocation: @chat_macros[9];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO9;
      defaultivalue: 0;
@@ -2326,7 +2246,6 @@ const
      _type: tString),
 
     (name: 'Randomizer';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2334,7 +2253,7 @@ const
      _type: tGroup),
 
     (name: 'spawnrandommonsters';
-     location: @spawnrandommonsters;
+     booleanlocation: @spawnrandommonsters;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2342,7 +2261,6 @@ const
      _type: tBoolean),
 
     (name: 'Advanced';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2350,7 +2268,7 @@ const
      _type: tGroup),
 
     (name: 'safemode';
-     location: @safemode;
+     booleanlocation: @safemode;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2358,7 +2276,7 @@ const
      _type: tBoolean),
 
     (name: 'usemmx';
-     location: @usemmx;
+     booleanlocation: @usemmx;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2366,7 +2284,7 @@ const
      _type: tBoolean),
 
     (name: 'usemultithread';
-     location: @usemultithread;
+     booleanlocation: @usemultithread;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2374,7 +2292,7 @@ const
      _type: tBoolean),
 
     (name: 'dotestactivethreads';
-     location: @dotestactivethreads;
+     booleanlocation: @dotestactivethreads;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2382,7 +2300,6 @@ const
      _type: tBoolean),
 
     (name: 'force_numwallrenderingthreads_8bit';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2390,7 +2307,6 @@ const
      _type: tInteger),
 
     (name: 'force_numwallrenderingthreads_32bit';
-     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2398,7 +2314,7 @@ const
      _type: tInteger),
 
     (name: 'criticalcpupriority';
-     location: @criticalcpupriority;
+     booleanlocation: @criticalcpupriority;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2406,7 +2322,7 @@ const
      _type: tBoolean),
 
     (name: 'zonesize';
-     location: @zonesize;
+     integerlocation: @zonesize;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 32;
@@ -2414,7 +2330,6 @@ const
      _type: tInteger),
 
     (name: 'Paths';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2422,7 +2337,7 @@ const
      _type: tGroup),
 
     (name: 'searchdoomwaddir';
-     location: @searchdoomwaddir;
+     booleanlocation: @searchdoomwaddir;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2430,7 +2345,7 @@ const
      _type: tBoolean),
 
     (name: 'searchdoomwadpath';
-     location: @searchdoomwadpath;
+     booleanlocation: @searchdoomwadpath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2438,7 +2353,7 @@ const
      _type: tBoolean),
 
     (name: 'searchsteampaths';
-     location: @searchsteampaths;
+     booleanlocation: @searchsteampaths;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2446,7 +2361,7 @@ const
      _type: tBoolean),
 
     (name: 'additionalwadpaths';
-     location: @additionalwadpaths;
+     stringlocation: @additionalwadpaths;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2454,7 +2369,6 @@ const
      _type: tString),
 
     (name: 'Autoload';
-     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2462,7 +2376,7 @@ const
      _type: tGroup),
 
     (name: 'wads_autoload';
-     location: @wads_autoload;
+     stringlocation: @wads_autoload;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2470,13 +2384,14 @@ const
      _type: tString),
 
     (name: 'paks_autoload';
-     location: @paks_autoload;
+     stringlocation: @paks_autoload;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
      defaultbvalue: false;
      _type: tString)
   );
+{$TYPEDADDRESS OFF}
 
 implementation
 

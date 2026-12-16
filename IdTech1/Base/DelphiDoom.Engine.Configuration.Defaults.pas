@@ -96,6 +96,7 @@ uses
   m_base,
   m_defs,
   m_misc,
+  DelphiDoom.Engine.Configuration.Defs.Types,
   i_system,
   DelphiDoom.Configuration.Types,
   DelphiDoom.Console.MaskMatcher;

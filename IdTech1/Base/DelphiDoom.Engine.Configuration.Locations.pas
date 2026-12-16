@@ -13,6 +13,7 @@ unit DelphiDoom.Engine.Configuration.Locations;
 interface
 
 uses
+  DelphiDoom.Engine.Configuration.Defs.Types,
   DelphiDoom.Engine.Configuration.Locations.Intf,
   DelphiDoom.Engine.Configuration.Locations.Types;
 
@@ -25,7 +26,11 @@ type
   TEngineConfigurationLocations = class sealed(TInterfacedObject, IEngineConfigurationLocations)
   strict private
     FLocations: TArray<TEngineConfigurationLocation>;
-    procedure Add(const AName: string; ALocation: Pointer);
+    procedure AddLocation(const AName: string; ALocation: Pointer; AKind: ttype_t);
+    // the type of the field of the renderer gives the kind of the row (issue #273)
+    procedure Add(const AName: string; ALocation: PInteger); overload;
+    procedure Add(const AName: string; ALocation: PBoolean); overload;
+    procedure Add(const AName: string; ALocation: PString); overload;
   public
     /// <summary>Builds the rows from the variables of the two renderers</summary>
     /// <param name="ASoftware">The variables of the rows of the software renderer</param>
@@ -107,7 +112,22 @@ begin
   Add('force_numwallrenderingthreads_32bit', ASoftware.ForceWallRenderingThreads32Bit);
 end;
 
-procedure TEngineConfigurationLocations.Add(const AName: string; ALocation: Pointer);
+procedure TEngineConfigurationLocations.Add(const AName: string; ALocation: PInteger);
+begin
+  AddLocation(AName, ALocation, tInteger);
+end;
+
+procedure TEngineConfigurationLocations.Add(const AName: string; ALocation: PBoolean);
+begin
+  AddLocation(AName, ALocation, tBoolean);
+end;
+
+procedure TEngineConfigurationLocations.Add(const AName: string; ALocation: PString);
+begin
+  AddLocation(AName, ALocation, tString);
+end;
+
+procedure TEngineConfigurationLocations.AddLocation(const AName: string; ALocation: Pointer; AKind: ttype_t);
 var
   LLocation: TEngineConfigurationLocation;
 begin
@@ -115,6 +135,7 @@ begin
     raise EEngineConfigurationException.CreateFmt(SLocationIsNil, [AName]);
   LLocation.Name := AName;
   LLocation.Location := ALocation;
+  LLocation.Kind := AKind;
   FLocations := FLocations + [LLocation];
 end;
 

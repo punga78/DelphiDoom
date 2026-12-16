@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the common units (DUnitX)                          }
 {                                                                              }
@@ -27,6 +27,7 @@ uses
   DelphiDoom.Engine.Startup.TurboScale in '..\IdTech1\Base\DelphiDoom.Engine.Startup.TurboScale.pas',
   DelphiDoom.Engine.Startup.DemoFileName in '..\IdTech1\Base\DelphiDoom.Engine.Startup.DemoFileName.pas',
   DelphiDoom.Engine.Startup.ZoneSize in '..\IdTech1\Base\DelphiDoom.Engine.Startup.ZoneSize.pas',
+  DelphiDoom.Engine.Configuration.Defs.Types in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Defs.Types.pas',
   DelphiDoom.Engine.Configuration.Locations.Types in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Types.pas',
   DelphiDoom.Engine.Configuration.Locations.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Intf.pas',
   DelphiDoom.Engine.Configuration.Locations in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.pas',

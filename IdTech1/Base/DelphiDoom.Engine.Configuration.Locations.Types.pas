@@ -13,7 +13,8 @@ unit DelphiDoom.Engine.Configuration.Locations.Types;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DelphiDoom.Engine.Configuration.Defs.Types;
 
 type
   /// <summary>The variable of one row of the table of the options that has none in m_defs</summary>
@@ -22,6 +23,8 @@ type
     Name: string;
     /// <summary>The variable that the row reads and writes, of the type that the row declares</summary>
     Location: Pointer;
+    /// <summary>The kind of the variable, from the type of the field that gave it (issue #273)</summary>
+    Kind: ttype_t;
   end;
 
   /// <summary>
