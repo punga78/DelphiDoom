@@ -960,7 +960,7 @@ begin
       begin
         // SECRET SECTOR
         player.secretcount := player.secretcount + 1;
-        player._message := ShortString(MSGSECRETSECTOR);
+        player._message := ShortString(THereticTexts.MSGSECRETSECTOR);
         sector.special := 0;
       end;
 

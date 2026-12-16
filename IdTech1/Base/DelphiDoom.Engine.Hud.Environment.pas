@@ -208,6 +208,8 @@ begin
   // the texts of Doom are in TDoomTexts (issue #278); the other games still have the variables
 {$IF DEFINED(DOOM)}
   Result := TDoomTexts.HUSTR_MSGU;
+{$ELSEIF DEFINED(HERETIC)}
+  Result := THereticTexts.HUSTR_MSGU;
 {$ELSE}
   Result := HUSTR_MSGU;
 {$IFEND}
@@ -223,6 +225,15 @@ begin
     4: Result := TDoomTexts.HUSTR_TALKTOSELF4;
   else
     Result := TDoomTexts.HUSTR_TALKTOSELF5;
+  end;
+{$ELSEIF DEFINED(HERETIC)}
+  case ALevel of
+    1: Result := THereticTexts.HUSTR_TALKTOSELF1;
+    2: Result := THereticTexts.HUSTR_TALKTOSELF2;
+    3: Result := THereticTexts.HUSTR_TALKTOSELF3;
+    4: Result := THereticTexts.HUSTR_TALKTOSELF4;
+  else
+    Result := THereticTexts.HUSTR_TALKTOSELF5;
   end;
 {$ELSE}
   case ALevel of

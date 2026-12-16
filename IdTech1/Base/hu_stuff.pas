@@ -942,6 +942,16 @@ initialization
   destination_keys[1] := TDoomTexts.HUSTR_KEYINDIGO;
   destination_keys[2] := TDoomTexts.HUSTR_KEYBROWN;
   destination_keys[3] := TDoomTexts.HUSTR_KEYRED;
+{$ELSEIF DEFINED(HERETIC)}
+  player_names[0] := THereticTexts.HUSTR_PLRGREEN;
+  player_names[1] := THereticTexts.HUSTR_PLRINDIGO;
+  player_names[2] := THereticTexts.HUSTR_PLRBROWN;
+  player_names[3] := THereticTexts.HUSTR_PLRRED;
+
+  destination_keys[0] := THereticTexts.HUSTR_KEYGREEN;
+  destination_keys[1] := THereticTexts.HUSTR_KEYINDIGO;
+  destination_keys[2] := THereticTexts.HUSTR_KEYBROWN;
+  destination_keys[3] := THereticTexts.HUSTR_KEYRED;
 {$ELSE}
   player_names[0] := HUSTR_PLRGREEN;
   player_names[1] := HUSTR_PLRINDIGO;

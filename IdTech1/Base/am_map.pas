@@ -821,6 +821,11 @@ begin
             TAutomapRoutines.plr._message := TDoomTexts.AMSTR_FOLLOWON
           else
             TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_FOLLOWOFF);
+{$ELSEIF DEFINED(HERETIC)}
+          if am_navigator.FollowPlayer then
+            TAutomapRoutines.plr._message := THereticTexts.AMSTR_FOLLOWON
+          else
+            TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_FOLLOWOFF);
 {$ELSE}
           if am_navigator.FollowPlayer then
             TAutomapRoutines.plr._message := AMSTR_FOLLOWON
@@ -836,6 +841,11 @@ begin
             TAutomapRoutines.plr._message := TDoomTexts.AMSTR_GRIDON
           else
             TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_GRIDOFF);
+{$ELSEIF DEFINED(HERETIC)}
+          if automapgrid then
+            TAutomapRoutines.plr._message := THereticTexts.AMSTR_GRIDON
+          else
+            TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_GRIDOFF);
 {$ELSE}
           if automapgrid then
             TAutomapRoutines.plr._message := AMSTR_GRIDON
@@ -851,6 +861,11 @@ begin
             TAutomapRoutines.plr._message := TDoomTexts.AMSTR_ROTATEON
           else
             TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_ROTATEOFF);
+{$ELSEIF DEFINED(HERETIC)}
+          if allowautomaprotate then
+            TAutomapRoutines.plr._message := THereticTexts.AMSTR_ROTATEON
+          else
+            TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_ROTATEOFF);
 {$ELSE}
           if allowautomaprotate then
             TAutomapRoutines.plr._message := AMSTR_ROTATEON
@@ -870,6 +885,8 @@ begin
         begin
 {$IF DEFINED(DOOM)}
           sprintf(LMessage, '%s %d', [TDoomTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+{$ELSEIF DEFINED(HERETIC)}
+          sprintf(LMessage, '%s %d', [THereticTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$ELSE}
           sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$IFEND}
@@ -881,6 +898,8 @@ begin
           TAutomapRoutines.AM_clearMarks;
 {$IF DEFINED(DOOM)}
           TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_MARKSCLEARED);
+{$ELSEIF DEFINED(HERETIC)}
+          TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_MARKSCLEARED);
 {$ELSE}
           TAutomapRoutines.plr._message := ShortString(AMSTR_MARKSCLEARED);
 {$IFEND}
