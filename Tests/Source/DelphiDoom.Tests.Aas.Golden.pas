@@ -8,8 +8,6 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.Golden;
 
-{$I DelphiDoom.Tests.inc}
-
 {$Q-}
 {$R-}
 

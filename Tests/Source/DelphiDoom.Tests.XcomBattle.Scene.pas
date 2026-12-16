@@ -54,6 +54,7 @@ type
     FMadeRules: TObjectList<TXcomRuleItem>;
     FOffsets: TXcomModOffsets;
   public
+    /// <summary>Frees the ruleset and the data of the game that the scenes share.</summary>
     class destructor Destroy;
     /// <summary>nil when the data of TFTD are not on this machine</summary>
     class function TryCreate(const AScenario: string): TXcomBattleScene; overload; static;

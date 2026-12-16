@@ -69,6 +69,7 @@ uses
   DelphiDoom.Tests.Aas.Move.Scenario;
 
 const
+  SMapFailed = 'Map ';
   SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
   SRouteGoldensMissing = 'DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata';
 
@@ -267,7 +268,7 @@ begin
       Compare(LName + '.aas', OpenArenaMap(LName), TPath.GetFileName(LFile), 0, True);
     except
       on E: EZeroDivide do
-        raise Exception.Create('Map ' + LName + ': ' + E.Message);
+        raise Exception.Create(SMapFailed + LName + ': ' + E.Message);
     end;
     Inc(LCount);
   end;
