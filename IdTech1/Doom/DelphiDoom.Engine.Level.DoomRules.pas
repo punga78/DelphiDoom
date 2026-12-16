@@ -130,7 +130,7 @@ end;
 procedure TDoomLevelRules.Trace(const AStep: string);
 begin
   if FGame.IsDeveloperMode then
-    printf('  %s'#13#10, [AStep]);
+    TDelphiRoutines.printf('  %s'#13#10, [AStep]);
 end;
 
 procedure TDoomLevelRules.InitializeData;
@@ -157,10 +157,10 @@ end;
 
 procedure TDoomLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
 begin
-  printf(#13#10'-------------'#13#10);
-  printf('Loading %s'#13#10, [ALumpName]);
+  TDelphiRoutines.printf(#13#10'-------------'#13#10);
+  TDelphiRoutines.printf('Loading %s'#13#10, [ALumpName]);
   if spawnrandommonsters then
-    printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
+    TDelphiRoutines.printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
 end;
 
 procedure TDoomLevelRules.ResetStatistics;
