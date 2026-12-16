@@ -6,9 +6,9 @@
 {  of idInteraction::CreateInteraction, AddActiveInteraction,                  }
 {  CullInteractionByViewFrustum, CalcInteractionScissorRectangle and           }
 {  R_PotentiallyInsideInfiniteShadow (Interaction.cpp) of the Doom 3 GPL       }
-{  Source Code, deciding on the light and shadow surfaces without making       }
-{  their triangles. Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media   }
-{  company. This unit is derived from the Doom 3 GPL source code and is        }
+{  Source Code, with the light and shadow triangles of the surfaces that have  }
+{  them. Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.     }
+{  This unit is derived from the Doom 3 GPL source code and is                 }
 {  therefore available under the GNU General Public License, version 3 or (at  }
 {  your option) any later version, with the additional terms of the Doom 3     }
 {  Source Code License (Reference\doom3\COPYING.txt: preservation of legal     }
@@ -26,19 +26,21 @@ uses
   DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaRefs,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.DynamicModels,
-  DelphiDoom.D3Render.FrustumAreas, DelphiDoom.D3Render.FrontendView, DelphiDoom.D3Render.ViewLight;
+  DelphiDoom.D3Render.FrustumAreas, DelphiDoom.D3Render.FrontendView, DelphiDoom.D3Render.ViewLight,
+  DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.ShadowVolumeBuilder;
 
 type
   /// <summary>
   ///   Makes the interactions a view needs and decides, for every visible interaction, which surfaces the light
   ///   draws and which cast a shadow, linking them in the lists of the view light.
-  ///   <para>No triangle is made: a light surface stands for the surface when it receives lighting (the original
-  ///   keeps only the triangles that face the light and are inside it, and drops a surface left with none), a
-  ///   shadow for a surface that casts shadows and has silhouette edges (the original drops a volume with no
-  ///   triangle). The shadows of the large models (the static path) are not culled by their bounds. Cvars at
+  ///   <para>With the triangles of the surface (ID3RenderModelGeometry) the light surface is R_CreateLightTris and
+  ///   the shadow R_CreateShadowVolume: the turbo volume of the kind given (the vertex program one by default) or,
+  ///   for the models wider than 3000 units, the clipped static volume; a surface left without light triangles or
+  ///   volume is dropped. Without triangles the light surface stands for the whole surface and the shadow for a
+  ///   surface that casts shadows and has silhouette edges (the decision of the second slice). Cvars at
   ///   their defaults: r_useInteractionTable 1, r_useInteractionCulling 1, r_useInteractionScissors 2,
   ///   r_useShadowCulling 1, r_useOptimizedShadows 1, r_skipSuppress 0; noDynamicInteractions, skins and the
-  ///   global shader override are not ported. Nothing is owned.</para>
+  ///   global shader override are not ported. It owns the work buffers of the static volumes.</para>
   /// </summary>
   TD3InteractionBuilder = class
   strict private
@@ -47,6 +49,11 @@ type
     FMaterials: ID3RenderMaterials;
     FDynamicModels: TD3DynamicModels;
     FFrustumAreas: TD3FrustumAreaFlood;
+    FTurboKind: TD3TurboShadowKind;
+    FShadowVolumes: TD3ShadowVolumeBuilder;
+    class function IncludeBackFaces(const AInteraction: TD3Interaction;
+      const AMaterial: ID3RenderMaterial): Boolean; static;
+    procedure CreateSurfaceShadow(const AInteraction: TD3Interaction; const AIndex: Integer);
     procedure CreateInteraction(const AView: TD3FrontendView; const AInteraction: TD3Interaction;
       const AModel: ID3RenderModel);
     function CullInteractionByViewFrustum(const AView: TD3FrontendView; const AInteraction: TD3Interaction): Boolean;
@@ -59,7 +66,10 @@ type
     /// <summary>Over the references, the interactions, the materials and the dynamic models of the world</summary>
     constructor Create(const ARefs: TD3AreaReferences; const AInteractions: TD3InteractionTable;
       const AMaterials: ID3RenderMaterials; const ADynamicModels: TD3DynamicModels;
-      const AFrustumAreas: TD3FrustumAreaFlood);
+      const AFrustumAreas: TD3FrustumAreaFlood;
+      const ATurboKind: TD3TurboShadowKind = TD3TurboShadowKind.VertexProgram);
+    /// <summary>Frees the work buffers of the static shadows</summary>
+    destructor Destroy; override;
     /// <summary>
     ///   CreateLightDefInteractions: an interaction for every entity in the areas of the light that is in view or
     ///   may cast a shadow in view; the entities that touch the light get a view entity (for the shadows)
@@ -74,9 +84,10 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Box,
   DelphiDoom.Geometry.Frustum,
-  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf,
+  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.TriSurface.Intf,
+  DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.ViewEntity, DelphiDoom.D3Render.Transform,
-  DelphiDoom.D3Render.LightScissor;
+  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.LightTrisBuilder, DelphiDoom.D3Render.TurboShadowBuilder;
 
 const
   // really large models, like outside terrain meshes, use the more exactly culled static shadow path
@@ -86,7 +97,7 @@ const
 
 constructor TD3InteractionBuilder.Create(const ARefs: TD3AreaReferences; const AInteractions: TD3InteractionTable;
   const AMaterials: ID3RenderMaterials; const ADynamicModels: TD3DynamicModels;
-  const AFrustumAreas: TD3FrustumAreaFlood);
+  const AFrustumAreas: TD3FrustumAreaFlood; const ATurboKind: TD3TurboShadowKind);
 begin
   inherited Create;
   FRefs := ARefs;
@@ -94,6 +105,56 @@ begin
   FMaterials := AMaterials;
   FDynamicModels := ADynamicModels;
   FFrustumAreas := AFrustumAreas;
+  FTurboKind := ATurboKind;
+  FShadowVolumes := TD3ShadowVolumeBuilder.Create;
+end;
+
+destructor TD3InteractionBuilder.Destroy;
+begin
+  FShadowVolumes.Free;
+  inherited Destroy;
+end;
+
+class function TD3InteractionBuilder.IncludeBackFaces(const AInteraction: TD3Interaction;
+  const AMaterial: ID3RenderMaterial): Boolean;
+begin
+  // it is debatable if non-shadowing lights should light back faces. we aren't at the moment (r_lightAllBackFaces 0;
+  // the entity flag noSelfShadow is not ported)
+  Result := AInteraction.Light.LightShader.Info.LightEffectsBackSides or
+    AMaterial.Info.ReceivesLightingOnBackSides or AInteraction.Entity.Parms.NoShadow;
+end;
+
+procedure TD3InteractionBuilder.CreateSurfaceShadow(const AInteraction: TD3Interaction; const AIndex: Integer);
+var
+  LTri: ID3TriSurface;
+  LEntity: TD3RenderEntityLocal;
+  LMade: Boolean;
+begin
+  LTri := AInteraction.Surfaces[AIndex].Ambient;
+  LEntity := AInteraction.Entity;
+  // R_CreateShadowVolume: r_shadows 1; the dynamic path uses the turbo shadows (r_useTurboShadow 1)
+  if (Length(LTri.SilEdges) = 0) or (LTri.NumIndexes = 0) or (LTri.NumVerts = 0) then
+    LMade := False
+  else if AInteraction.Surfaces[AIndex].StaticShadow then
+    LMade := FShadowVolumes.CreateShadowVolume(LEntity.ModelMatrix, LTri, AInteraction.Light,
+      AInteraction.Surfaces[AIndex].CullInfo, AInteraction.Surfaces[AIndex].ShadowVolume)
+  else
+    LMade := TD3TurboShadowBuilder.CreateVolume(FTurboKind, LEntity.ModelMatrix, LTri, AInteraction.Light,
+      AInteraction.Surfaces[AIndex].CullInfo, AInteraction.Surfaces[AIndex].ShadowVolume);
+  AInteraction.Surfaces[AIndex].HasShadow := LMade;
+  if not LMade then
+    Exit;
+  // if any surface is a shadow-casting perforated or translucent surface, or the base surface is suppressed in the
+  // view (world weapon shadows) we can't use the external shadow optimizations because we can see through some of
+  // the faces
+  if (AInteraction.Surfaces[AIndex].Material.Info.Coverage <> TD3MaterialCoverage.Opaque) or
+    (LEntity.Parms.SuppressSurfaceInViewId <> 0) then
+  begin
+    AInteraction.Surfaces[AIndex].ShadowVolume.NumShadowIndexesNoCaps :=
+      Length(AInteraction.Surfaces[AIndex].ShadowVolume.Indexes);
+    AInteraction.Surfaces[AIndex].ShadowVolume.NumShadowIndexesNoFrontCaps :=
+      Length(AInteraction.Surfaces[AIndex].ShadowVolume.Indexes);
+  end;
 end;
 
 class function TD3InteractionBuilder.LightBox(const ALight: TD3RenderLightLocal): TGeoBounds;
@@ -173,6 +234,9 @@ var
   LInfo: TD3MaterialInfo;
   LEntity: TD3RenderEntityLocal;
   LLight: TD3RenderLightLocal;
+  LGeometry: ID3RenderModelGeometry;
+  LTri: ID3TriSurface;
+  LHasSilEdges: Boolean;
 begin
   LEntity := AInteraction.Entity;
   LLight := AInteraction.Light;
@@ -198,6 +262,8 @@ begin
   else
     AInteraction.NumSurfaces := 0;
   SetLength(AInteraction.Surfaces, AInteraction.NumSurfaces);
+  if not Supports(AModel, ID3RenderModelGeometry, LGeometry) then
+    LGeometry := nil;
 
   LGenerated := False;
   // check each surface in the model
@@ -216,6 +282,9 @@ begin
     // save the ambient surface so we can reject light interactions when it isn't in view
     AInteraction.Surfaces[LIndex].HasAmbient := True;
     AInteraction.Surfaces[LIndex].Bounds := LSurface.Bounds;
+    if Assigned(LGeometry) then
+      AInteraction.Surfaces[LIndex].Ambient := LGeometry.SurfaceGeometry(LIndex);
+    LTri := AInteraction.Surfaces[LIndex].Ambient;
 
     // "invisible ink" lights and shaders
     if LInfo.Spectrum <> LLight.LightShader.Info.Spectrum then
@@ -224,26 +293,42 @@ begin
     // generate a lighted surface and add it
     if LInfo.ReceivesLighting then
     begin
-      if AView.SurfaceDrawn(AModel, LIndex) then
-        AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.CreatedLightTris
-      else
+      if not AView.SurfaceDrawn(AModel, LIndex) then
         // this will be calculated when the ambient surface is actually in view
-        AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.DeferredLightTris;
+        AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.DeferredLightTris
+      else if not Assigned(LTri) then
+        AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.CreatedLightTris
+      else if TD3LightTrisBuilder.CreateLightTris(LEntity.ModelMatrix, LTri, LLight,
+        IncludeBackFaces(AInteraction, LMaterial), AInteraction.Surfaces[LIndex].CullInfo,
+        AInteraction.Surfaces[LIndex].LightTriangles) then
+        AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.CreatedLightTris;
       LGenerated := True;
     end;
 
     // if the interaction has shadows and this surface casts a shadow
-    if AInteraction.HasShadows and LInfo.SurfaceCastsShadow and LSurface.HasSilEdges then
+    if Assigned(LTri) then
+      LHasSilEdges := Length(LTri.SilEdges) > 0
+    else
+      LHasSilEdges := LSurface.HasSilEdges;
+    if AInteraction.HasShadows and LInfo.SurfaceCastsShadow and LHasSilEdges then
     begin
       // if the light has an optimized shadow volume, don't create shadows for any models that are part of the
       // base areas
       if not Assigned(LLight.Parms.PrelightModel) or not AModel.IsStaticWorldModel then
       begin
-        AInteraction.Surfaces[LIndex].HasShadow := True;
         AInteraction.Surfaces[LIndex].StaticShadow := LStaticShadow;
+        if Assigned(LTri) then
+          // this is the only place during gameplay that a shadow volume is made
+          CreateSurfaceShadow(AInteraction, LIndex)
+        else
+          AInteraction.Surfaces[LIndex].HasShadow := True;
         LGenerated := True;
       end;
     end;
+
+    // free the cull information when it's no longer needed
+    if AInteraction.Surfaces[LIndex].LightTris <> TD3LightTrisState.DeferredLightTris then
+      AInteraction.Surfaces[LIndex].CullInfo.Clear;
   end;
 
   // if none of the surfaces generated anything, don't even bother checking
@@ -416,6 +501,7 @@ var
   LDrawSurf: TD3DrawSurf;
   LInfo: TD3MaterialInfo;
   LFrustum: TArray<TGeoPlane>;
+  LLightBounds: TGeoBounds;
 begin
   LEntity := AInteraction.Entity;
   LLight := AInteraction.Light;
@@ -481,13 +567,26 @@ begin
       // needed the shadow
       if LSurface.LightTris = TD3LightTrisState.DeferredLightTris then
       begin
-        LSurface.LightTris := TD3LightTrisState.CreatedLightTris;
-        AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.CreatedLightTris;
+        if not Assigned(LSurface.Ambient) then
+          AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.CreatedLightTris
+        else if TD3LightTrisBuilder.CreateLightTris(LEntity.ModelMatrix, LSurface.Ambient, LLight,
+          IncludeBackFaces(AInteraction, LSurface.Material), AInteraction.Surfaces[LIndex].CullInfo,
+          AInteraction.Surfaces[LIndex].LightTriangles) then
+          AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.CreatedLightTris
+        else
+          AInteraction.Surfaces[LIndex].LightTris := TD3LightTrisState.NoLightTris;
+        AInteraction.Surfaces[LIndex].CullInfo.Clear;
+        LSurface := AInteraction.Surfaces[LIndex];
       end;
 
+      // the light triangles may be cropped somewhat more than the surface
+      if Assigned(LSurface.Ambient) then
+        LLightBounds := LSurface.LightTriangles.Bounds
+      else
+        LLightBounds := LSurface.Bounds;
       // try to cull before adding
       if (LSurface.LightTris = TD3LightTrisState.CreatedLightTris) and
-        not TD3Transform.CullLocalBox(LSurface.Bounds, LViewEntity.ModelMatrix, LFrustum, 5) then
+        not TD3Transform.CullLocalBox(LLightBounds, LViewEntity.ModelMatrix, LFrustum, 5) then
       begin
         LInfo := LSurface.Material.Info;
         LDrawSurf := Default(TD3DrawSurf);
@@ -495,6 +594,12 @@ begin
         LDrawSurf.SurfaceIndex := LIndex;
         LDrawSurf.MaterialName := LInfo.Name;
         LDrawSurf.ScissorRect := LLightScissor;
+        if Assigned(LSurface.Ambient) then
+        begin
+          LDrawSurf.HasGeometry := True;
+          LDrawSurf.Ambient := LSurface.Ambient;
+          LDrawSurf.LightTris := LSurface.LightTriangles;
+        end;
         // there will only be localSurfaces if the light casts shadows and there are surfaces with NOSELFSHADOW
         if LInfo.Coverage = TD3MaterialCoverage.Translucent then
           LViewLight.TranslucentInteractions.Add(LDrawSurf)
@@ -516,12 +621,23 @@ begin
         (LEntity.Parms.SuppressShadowInLightId = LLight.Parms.LightId) then
         Continue;
 
-      // the dynamic shadows that use the turboshadow code have no valid bounds (the perspective projection
-      // extends them to infinity); the bounds of the static ones are not made here, so they are not culled
+      // cull static shadows that have a non-empty bounds (r_useShadowCulling 1); dynamic shadows that use the
+      // turboshadow code will not have valid bounds, because the perspective projection extends them to infinity,
+      // and the volumes made by R_CreateShadowVolume have cleared bounds too
+      if Assigned(LSurface.Ambient) and not LSurface.ShadowVolume.Bounds.IsCleared and
+        TD3Transform.CullLocalBox(LSurface.ShadowVolume.Bounds, LViewEntity.ModelMatrix, LFrustum, 5) then
+        Continue;
+
       LDrawSurf := Default(TD3DrawSurf);
       LDrawSurf.EntityHandle := LEntity.Index;
       LDrawSurf.SurfaceIndex := LIndex;
       LDrawSurf.ScissorRect := LShadowScissor;
+      if Assigned(LSurface.Ambient) then
+      begin
+        LDrawSurf.HasGeometry := True;
+        LDrawSurf.Ambient := LSurface.Ambient;
+        LDrawSurf.ShadowVolume := LSurface.ShadowVolume;
+      end;
       // see if we can avoid using the shadow volume caps
       LDrawSurf.ViewInsideShadow := PotentiallyInsideInfiniteShadow(AView, LSurface.Bounds, LLocalView,
         LLocalLight);

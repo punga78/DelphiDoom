@@ -2,9 +2,10 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 render world - model matrices and box culling           }
 {                                                                              }
-{  Port of R_AxisToModelMatrix, R_LocalPointToGlobal, R_RadiusCullLocalBox,    }
-{  R_CornerCullLocalBox and R_CullLocalBox (tr_main.cpp) of the Doom 3 GPL     }
-{  Source Code. Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media       }
+{  Port of R_AxisToModelMatrix, R_LocalPointToGlobal, R_GlobalPlaneToLocal,    }
+{  R_RadiusCullLocalBox, R_CornerCullLocalBox and R_CullLocalBox (tr_main.cpp) }
+{  of the Doom 3 GPL Source Code. Copyright (C) 1999-2011 id Software LLC, a   }
+{  ZeniMax Media                                                               }
 {  company. This unit is derived from the Doom 3 GPL source code and is        }
 {  therefore available under the GNU General Public License, version 3 or (at  }
 {  your option) any later version, with the additional terms of the Doom 3     }
@@ -36,6 +37,8 @@ type
     class function LocalPointToGlobal(const AMatrix: TD3Matrix4; const APoint: TGeoVec3): TGeoVec3; static;
     /// <summary>R_GlobalPointToLocal: a point of the world in the space of the model (no skew, no scale)</summary>
     class function GlobalPointToLocal(const AMatrix: TD3Matrix4; const APoint: TGeoVec3): TGeoVec3; static;
+    /// <summary>R_GlobalPlaneToLocal: a plane of the world in the space of the model (no skew, no scale)</summary>
+    class function GlobalPlaneToLocal(const AMatrix: TD3Matrix4; const APlane: TGeoPlane): TGeoPlane; static;
     /// <summary>The eight corners of the bounds in world space, in the order of R_CreateEntityRefs</summary>
     class procedure BoxCorners(const ABounds: TGeoBounds; const AMatrix: TD3Matrix4;
       out ACorners: array of TGeoVec3); static;
@@ -94,6 +97,14 @@ begin
   Result.X := LTemp.X * AMatrix[0] + LTemp.Y * AMatrix[1] + LTemp.Z * AMatrix[2];
   Result.Y := LTemp.X * AMatrix[4] + LTemp.Y * AMatrix[5] + LTemp.Z * AMatrix[6];
   Result.Z := LTemp.X * AMatrix[8] + LTemp.Y * AMatrix[9] + LTemp.Z * AMatrix[10];
+end;
+
+class function TD3Transform.GlobalPlaneToLocal(const AMatrix: TD3Matrix4; const APlane: TGeoPlane): TGeoPlane;
+begin
+  Result.A := APlane.A * AMatrix[0] + APlane.B * AMatrix[1] + APlane.C * AMatrix[2];
+  Result.B := APlane.A * AMatrix[4] + APlane.B * AMatrix[5] + APlane.C * AMatrix[6];
+  Result.C := APlane.A * AMatrix[8] + APlane.B * AMatrix[9] + APlane.C * AMatrix[10];
+  Result.D := APlane.D + AMatrix[12] * APlane.A + AMatrix[13] * APlane.B + AMatrix[14] * APlane.C;
 end;
 
 class procedure TD3Transform.BoxCorners(const ABounds: TGeoBounds; const AMatrix: TD3Matrix4;

@@ -1,6 +1,6 @@
 # IdTech4\D3Render — note per Claude
 
-Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, prima e seconda fetta). Descrizione, classi, differenze dal C++ e
+Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, prima, seconda e terza fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
 mover), creato da `TD3GameComposition`.
 
@@ -54,10 +54,39 @@ mover), creato da `TD3GameComposition`.
   `AddsLight` valuta i registri al tempo della vista. `TD3RenderFactory` usa `Decl`, non `Framework\Formati\Models`: i modelli
   MD5 si fanno con `TD3RenderModelFactory` (chi usa solo il mondo, come `D3Game`, non ne ha bisogno).
 
+## Geometria (terza fetta, #255)
+
+- **Due modi, scelti dai dati**: una superficie con i triangoli (`ID3RenderModelGeometry.SurfaceGeometry` non nil) ha
+  la superficie di luce di `R_CreateLightTris` e il volume di `R_CreateShadowVolume`, e resta fuori dalle liste quando
+  non ne ha; una superficie senza (finti dei test, `TD3SurfaceModel`, MD5 posati) resta alla decisione della seconda
+  fetta. I 73 test di prima non cambiano.
+- **La pulizia e' una strategia** (`ID3SurfaceCleanup`): il mondo e `TD3RenderFactory` non usano `Framework\Models`
+  (`Tests.D3Game` non ha quel percorso); `TD3RenderModelFactory.CreateSurfaceCleanup` la da' e
+  `TD3RenderFactory.CreateWorld(..., Cleanup)` la passa ai modelli del `.proc`, che puliscono una superficie alla
+  prima richiesta. Senza strategia: niente geometria. Il `-headless` di `Doom3` passa da `D3Game` e non la usa.
+- **Il facing e' condiviso**: `TD3Interaction.TSurface.CullInfo` resta finche' la superficie di luce e' differita; il
+  volume turbo (con `r_useShadowProjectedCull` 1) segna come "rivolte" le facce fuori dalla luce e la superficie di
+  luce fatta dopo le vede cosi', come nell'originale. Il golden `DEFERRED`/`LIGHTAFTER` lo prova.
+- **Volume turbo predefinito** = quello del vertex program (`TD3TurboShadowKind.VertexProgram`, il gioco vero con
+  ARB2): nessun vertice proprio, indici sui vertici della superficie raddoppiati (2i con W 1, 2i+1 proiettato); i
+  tappi usano `indexes`, i bordi `silEdges`. La variante CPU (`R_CreateTurboShadowVolume`) usa `silIndexes` e ha i suoi
+  vertici. Il percorso statico (modelli larghi oltre 3000) e' `TD3ShadowVolumeBuilder` (buffer suoi, posseduti dal
+  costruttore delle interazioni) con i frustum di `R_MakeShadowFrustums`, calcolati da `TD3RenderLightLocal.Derive`.
+- **Limiti delle ombre**: vuoti anche nell'originale per tutti i volumi del frontend (solo il prelight li ha); la
+  vecchia nota che diceva il contrario era sbagliata.
+- **Parita'**: `Tools\Verifica\255\Build-Harness-Shadow.ps1` (codice vero tagliato al momento, idlib della ricetta
+  108, cartelle `%TEMP%\dd255shadow*`) rifa' i golden di `Tests\Data\D3Render\shadow`; zero differenze a Win32 e
+  Win64 (float entro 4 ULP). I dati non devono avere punti entro 0.1 dai piani della luce (x87 contro SSE); tutte le
+  righe `EDGE` e tutte le quad di silhouette dei volumi si confrontano come insiemi (`qsort` non stabile nel C++);
+  `R_DuplicateMirroredVertexes` non e' coperto dal harness (scenari senza polarita' miste).
+- **`noSelfShadow` dell'entita'** non e' nei parametri: `includeBackFaces` usa `LightEffectsBackSides` della luce,
+  `ReceivesLightingOnBackSides` del materiale (nuovi campi di `TD3MaterialInfo`) e `noShadow`.
+
 ## Cosa resta (fase 8)
 
-- **Frontend, geometria**: superfici di luce (`R_CreateLightTris` con facing e cull bits), volumi d'ombra
-  (`R_CreateShadowVolume`, turboshadow, `R_CreateShadowCache`, limiti delle ombre statiche), `R_DeformDrawSurf`,
+- **Frontend, geometria**: MD5 posati con i triangoli (`TMd5SurfaceBuilder` + deform info: `silIndexes`, `silEdges`),
+  `ShouldCreateBackSides` (superfici rovesciate di `FinishSurfaces`), `r_usePreciseTriangleInteractions`, ottimizzatore
+  di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
   registri delle superfici (`R_AddDrawSurf`), `R_ClippedLightScissorRectangle` per le luci non puntiformi, profondita'
   dei rettangoli. Poi: luci proiettate (`R_SetLightProject`, `R_SetLightFrustum`, `R_PolytopeSurface`), luci di
   nebbia e `PortalIsFoggedOut`, `FlowLightThroughPortals`, skin e `customShader`, decalcomanie e overlay, gui sulle

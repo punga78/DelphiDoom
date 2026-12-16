@@ -21,8 +21,10 @@ unit DelphiDoom.D3Render.ProcAreaModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Model, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
+  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
+  DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
+  DelphiDoom.D3Render.SurfaceCleanup.Intf;
 
 type
   /// <summary>
@@ -30,18 +32,24 @@ type
   ///   (cleared for a model with no vertices), whether a surface has the material of the portal sky (the name is
   ///   compared with the case, as <c>idStr ==</c>) and, for the frontend, its surfaces in the order of the file
   ///   (material, bounds of the vertices, indexes; every surface with indexes has silhouette edges, as the cleanup
-  ///   of the static surfaces builds them). Everything is taken when it is made: the model of the file is not kept
+  ///   of the static surfaces builds them). With a cleanup the surfaces also have their triangles, cleaned the first
+  ///   time they are asked (FinishSurfaces; the back sides of ShouldCreateBackSides are not made). The model of the
+  ///   file is not kept: only its vertex and index arrays
   /// </summary>
-  TD3ProcAreaModel = class(TInterfacedObject, ID3RenderModel, ID3RenderModelSurfaces)
+  TD3ProcAreaModel = class(TInterfacedObject, ID3RenderModel, ID3RenderModelSurfaces, ID3RenderModelGeometry)
   strict private
     FName: AnsiString;
     FBounds: TGeoBounds;
     FNeedsPortalSky: Boolean;
     FIsArea: Boolean;
     FSurfaces: TArray<TD3ModelSurface>;
+    FCleanup: ID3SurfaceCleanup;
+    FVertices: TArray<TArray<TProcVertex>>;
+    FIndexes: TArray<TArray<Integer>>;
+    FGeometries: TArray<ID3TriSurface>;
   public
-    /// <summary>The model of the file; <c>AIsArea</c> for the models _areaN</summary>
-    constructor Create(const AModel: TProcModel; const AIsArea: Boolean);
+    /// <summary>The model of the file; <c>AIsArea</c> for the models _areaN; <c>ACleanup</c> may be nil</summary>
+    constructor Create(const AModel: TProcModel; const AIsArea: Boolean; const ACleanup: ID3SurfaceCleanup = nil);
     /// <summary>The name of the model</summary>
     function Name: AnsiString;
     /// <summary>The bounds of the vertices</summary>
@@ -54,6 +62,8 @@ type
     function NumSurfaces: Integer;
     /// <summary>A surface of the file</summary>
     function Surface(const AIndex: Integer): TD3ModelSurface;
+    /// <summary>The cleaned triangles of a surface, nil without a cleanup</summary>
+    function SurfaceGeometry(const AIndex: Integer): ID3TriSurface;
   end;
 
 implementation
@@ -63,7 +73,8 @@ uses
 
 { TD3ProcAreaModel }
 
-constructor TD3ProcAreaModel.Create(const AModel: TProcModel; const AIsArea: Boolean);
+constructor TD3ProcAreaModel.Create(const AModel: TProcModel; const AIsArea: Boolean;
+  const ACleanup: ID3SurfaceCleanup);
 var
   LSurface: TProcSurface;
   LIndex, LCount: Integer;
@@ -71,8 +82,15 @@ begin
   inherited Create;
   FName := AModel.Name;
   FIsArea := AIsArea;
+  FCleanup := ACleanup;
   FBounds.Clear;
   SetLength(FSurfaces, AModel.Surfaces.Count);
+  if Assigned(FCleanup) then
+  begin
+    SetLength(FVertices, AModel.Surfaces.Count);
+    SetLength(FIndexes, AModel.Surfaces.Count);
+    SetLength(FGeometries, AModel.Surfaces.Count);
+  end;
   LCount := 0;
   for LSurface in AModel.Surfaces do
   begin
@@ -86,6 +104,11 @@ begin
     begin
       FBounds.AddPoint(LSurface.Vertices[LIndex].Position);
       FSurfaces[LCount].Bounds.AddPoint(LSurface.Vertices[LIndex].Position);
+    end;
+    if Assigned(FCleanup) then
+    begin
+      FVertices[LCount] := LSurface.Vertices;
+      FIndexes[LCount] := LSurface.Indexes;
     end;
     Inc(LCount);
   end;
@@ -119,6 +142,27 @@ end;
 function TD3ProcAreaModel.Surface(const AIndex: Integer): TD3ModelSurface;
 begin
   Result := FSurfaces[AIndex];
+end;
+
+function TD3ProcAreaModel.SurfaceGeometry(const AIndex: Integer): ID3TriSurface;
+var
+  LVerts: TArray<TD3SourceVertex>;
+  LIndex: Integer;
+begin
+  if not Assigned(FCleanup) then
+    Exit(nil);
+  if not Assigned(FGeometries[AIndex]) then
+  begin
+    SetLength(LVerts, Length(FVertices[AIndex]));
+    for LIndex := 0 to High(LVerts) do
+    begin
+      LVerts[LIndex].Xyz := FVertices[AIndex][LIndex].Position;
+      LVerts[LIndex].S := FVertices[AIndex][LIndex].S;
+      LVerts[LIndex].T := FVertices[AIndex][LIndex].T;
+    end;
+    FGeometries[AIndex] := FCleanup.Cleanup(LVerts, FIndexes[AIndex]);
+  end;
+  Result := FGeometries[AIndex];
 end;
 
 end.

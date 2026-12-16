@@ -1,6 +1,6 @@
-# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
+﻿# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
 
-Prima e seconda fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
+Prima, seconda e terza fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
 gioco e al futuro renderer, **senza disegnare nulla**. Legge il `.proc` di una mappa (con i lettori di
 `IdTech4\MapFile`), costruisce l'albero delle aree, i portali e il loro stato, tiene le definizioni di entita' e luci
 con le aree in cui stanno e dice quali aree, entita' e luci vede una vista attraverso i portali aperti.
@@ -24,6 +24,16 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 Supports(LWorld, ID3RenderScenes, LScenes);
 LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza backend
 // LScena.DrawSurfs: superfici ambiente ordinate per sort; LScena.ViewLights[i]: liste di luce e d'ombra
+```
+
+Terza fetta (geometria, sempre senza OpenGL): con la pulizia delle superfici del `.proc` (strategia iniettata: il mondo
+non usa `Framework\Formati\Models`) ogni superficie di luce porta i suoi triangoli e ogni ombra il suo volume.
+
+```pascal
+LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMaterials(Decls),
+  TD3RenderModelFactory.CreateSurfaceCleanup(Log));
+// LScena.ViewLights[i].GlobalInteractions[j]: Ambient (vertici), LightTris (indici e limiti)
+// LScena.ViewLights[i].GlobalShadows[j]: ShadowVolume (vertici o i doppi di Ambient, indici, NoCaps, cap bits)
 ```
 
 ## Contratti (interfacce piccole, un solo oggetto dietro)
@@ -68,6 +78,14 @@ LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza 
 | `LightScissor` | `R_ScreenRectFromViewFrustumBounds`, `R_CalcLightScissorRectangle` (luci puntiformi) |
 | `DrawSurfSorter` | `R_SortDrawSurfs` (stabile) |
 | `DeclMaterial`, `DeclMaterials`, `FixedMaterial`, `DefaultMaterials` | i materiali di `IdTech4\Decl` per il frontend, un materiale con flag dati, tutti opachi senza dichiarazioni |
+| `Geometry.Types`, `TriSurface.Intf`, `ModelGeometry.Intf`, `ShadowModel.Intf`, `SurfaceCleanup.Intf` | `silEdge_t`, `shadowCache_t`, `srfCullInfo_t`, `shadowFrustum_t`, le superfici di luce e i volumi d'ombra come record; i triangoli di una superficie (`srfTriangles_t` ridotto), il modello che li ha, il volume `_prelight_`, la strategia di pulizia (terza fetta) |
+| `TriSurface` | `R_BoundTriSurf`, `R_DeriveFacePlanes` (`DeriveTriPlanes` con `RSqrt` approssimato), piani fatti alla prima richiesta |
+| `ModelsSurfaceCleanup` | `R_CleanupTriangles` per la parte che cambia i triangoli (`R_CreateSilIndexes`, `R_RemoveDegenerateTriangles`, `R_IdentifySilEdges`, `R_DuplicateMirroredVertexes`) con le classi di `Framework\Formati\Models`; la dà `TD3RenderModelFactory.CreateSurfaceCleanup` |
+| `InteractionCull` | `R_CalcInteractionFacing`, `R_CalcInteractionCullBits` |
+| `LightTrisBuilder` | `R_CreateLightTris` (senza `r_usePreciseTriangleInteractions`, 0 di default) |
+| `TurboShadowBuilder` | `R_CreateVertexProgramTurboShadowVolume` (predefinito) e `R_CreateTurboShadowVolume` con `CreateShadowCache` |
+| `ShadowFrustumBuilder` | `R_MakeShadowFrustums` (luci puntiformi, proiezione esatta) |
+| `ShadowVolumeBuilder` | `R_CreateShadowVolume` del percorso statico (senza ottimizzatore di dmap): `R_CreateShadowVolumeInFrustum`, `R_CalcPointCull`, `R_ClipTriangleToLight`, `R_ChopWinding` con i bordi, `R_ClipLineToLight`, `R_AddSilEdges`, `R_AddClipSilEdges`, `R_ProjectPointsToFarPlane`, `R_LightProjectionMatrix`, `PointsOrdered` |
 | `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti), un modello di superfici, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
 
 ## Differenze dal C++ (volute o dichiarate)
@@ -89,11 +107,14 @@ LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza 
   quello che la luce aveva, altrimenti `lights/defaultPointLight`/`defaultProjectedLight`; senza dichiarazioni
   (`CreateWorld` senza materiali) ogni materiale e' opaco, illuminato e fa ombra. Non portati: luci di nebbia
   (`PortalIsFoggedOut` e' sempre falso), `FlowLightThroughPortals`, `r_lightSourceRadius`.
-- **Frontend (decisioni, non geometria)**: una superficie di luce sta per la superficie intera quando riceve luce
-  (l'originale tiene solo i triangoli rivolti alla luce e dentro di essa, `R_CreateLightTris`, e scarta una
-  superficie che resta vuota); un'ombra sta per una superficie che fa ombra e ha silhouette (l'originale scarta un
-  volume senza triangoli); i limiti della superficie di luce sono quelli della superficie. Le ombre statiche dei
-  modelli larghi oltre 3000 unita' non sono tagliate dai loro limiti (l'originale li ha dopo `R_CreateShadowVolume`).
+- **Frontend senza geometria** (mondo creato senza pulizia delle superfici, o modello senza
+  `ID3RenderModelGeometry`, come i finti dei test e gli MD5 posati): una superficie di luce sta per la superficie
+  intera quando riceve luce e un'ombra per una superficie che fa ombra e ha silhouette, con i limiti della superficie
+  (la decisione della seconda fetta). **Con la geometria** (terza fetta) sono quelle dell'originale: la superficie di
+  luce di `R_CreateLightTris` (senza triangoli resta fuori, i suoi limiti tagliano), il volume di
+  `R_CreateShadowVolume` (senza volume resta fuori). Le ombre dei modelli larghi oltre 3000 unita' (percorso statico)
+  hanno limiti vuoti **anche nell'originale** (`newTri->bounds.Clear()`): la frase della seconda fetta che diceva il
+  contrario era sbagliata, e nessuna ombra creata dal frontend viene tagliata dai suoi limiti (solo il prelight).
   Il rettangolo dell'interazione usa `FloodFrustumAreas` (`r_useInteractionScissors` 2). Profondita' dei rettangoli
   (`r_useDepthBoundsTest`), registri delle superfici, deform, gui, `R_GlobalShaderOverride`, gruppi di tempo, xray,
   sotto-viste e cache dei vertici non ci sono. Ogni `RenderScene` e' un fotogramma nuovo (`tr.frameCount`).
@@ -113,7 +134,32 @@ LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza 
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (73 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (83 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+
+- **Geometria, parita' col C++ vero** (terza fetta, `DelphiDoom.Tests.D3Render.ShadowParity`, 9 test):
+  `Tools\Verifica\255\Build-Harness-Shadow.ps1` taglia dal sorgente al momento della costruzione (mai copiati nel
+  repository) i tipi di `Model.h`/`Interaction.h`/`tr_local.h`, le funzioni di `tr_main.cpp`, `tr_trisurf.cpp`
+  (`R_CreateSilIndexes`, `R_RemoveDegenerateTriangles`, `R_IdentifySilEdges`, `R_DeriveFacePlanes`,
+  `R_BoundTriSurf`), di `Interaction.cpp` (facing, cull bits, `R_CreateLightTris`) e i file interi
+  `tr_stencilshadow.cpp` e `tr_turboshadow.cpp`, li compila con bcc32c (x87) sopra la idlib vera della ricetta di
+  `Tools\Verifica\108` e li esegue su 8 scenari scritti per i test (`Tests\Data\D3Render\shadow\scenarios`: cubo
+  dentro la luce, a meta', illuminato sul retro, stanza con la luce dentro, cubo girato con il centro della luce
+  fuori dal box, due cubi di cui uno fuori, quadrato aperto con un triangolo degenere verso la luce e di spalle).
+  Golden in `...\shadow\golden`: frustum d'ombra, pulizia, facing, cull bits, superficie di luce, volume turbo VP e
+  CPU, volume statico, superficie di luce differita dopo l'ombra. **Zero differenze a Win32 e Win64**: indici, byte e
+  conteggi uguali, float entro 4 ULP. Si confrontano come insiemi (righe ordinate prima del confronto) **tutte** le
+  righe `EDGE` e **tutte** le quad di silhouette di ogni volume (i primi `noCaps` indici, sei per bordo): il `qsort`
+  dell'originale non tiene in ordine i bordi con gli stessi due piani (bcc32c e MSVC differiscono) e
+  `Framework\Formati\Models` tiene l'ordine di definizione; l'ordine dei bordi a piani diversi e' provato a parte dal golden
+  `SilEdgeParity` di `Framework\Formati\Models`. **Non coperto**: `R_DuplicateMirroredVertexes` (la pulizia del harness non lo
+  fa, `TD3ModelsSurfaceCleanup` si'; gli 8 scenari non hanno polarita' delle texture miste, quindi qui non agisce: il
+  passo da solo e' provato dal golden del deform di `Framework\Formati\Models`, non insieme alla geometria di luci e ombre).
+  Piu' un test di chiusura: il volume CPU del cubo e' chiuso.
+- **Geometria su mars_city1 vero**: un secondo mondo con `TD3RenderModelFactory.CreateSurfaceCleanup`, nelle 8
+  direzioni: 1203 superfici di luce (1999 senza geometria) con 50661 dei 153246 indici delle loro superfici, 90
+  ombre (273 senza geometria): 18 volumi turbo, tutti chiusi per posizione, 0 statici, 72 prelight con il volume del
+  file; 945 interazioni come senza geometria; 1 modello d'area su 56 e' largo oltre 3000 unita' (percorso statico),
+  ma non fa ombre nelle viste provate. Uscita uguale a Win32 e a Win64. Invarianti, non un oracolo.
 
 - **Parita' col C++**: i piani dei due lati di ogni portale e le liste dei portali per area, bit per bit, contro
   `Tests\Data\MapFile\proc_parse.golden.txt` (uscita dei veri `ParseInterAreaPortals`/`SetupAreaRefs` con

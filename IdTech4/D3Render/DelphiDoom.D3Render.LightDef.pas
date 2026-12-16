@@ -22,7 +22,8 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Material.Intf;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Material.Intf,
+  DelphiDoom.D3Render.Geometry.Types;
 
 type
   /// <summary>
@@ -50,6 +51,7 @@ type
     FViewCount: Integer;
     FLightShader: ID3RenderMaterial;
     FLightHasMoved: Boolean;
+    FShadowFrustums: TArray<TD3ShadowFrustum>;
     procedure FreeWindings;
     function GetCorner(AIndex: Integer): TGeoVec3;
     function GetFrustumPlane(AIndex: Integer): TGeoPlane;
@@ -81,6 +83,8 @@ type
     property FrustumPlanes[AIndex: Integer]: TGeoPlane read GetFrustumPlane;
     /// <summary>A face of the box, 0..5, on the plane of the same index (owned)</summary>
     property FrustumWindings[AIndex: Integer]: TGeoWinding read GetFrustumWinding;
+    /// <summary>The frustums the shadows are projected in (R_MakeShadowFrustums), none for a projected light</summary>
+    property ShadowFrustums: TArray<TD3ShadowFrustum> read FShadowFrustums;
     /// <summary>The areas of the references (owned; the world keeps it in step with the areas)</summary>
     property Areas: TList<Integer> read FAreas;
     /// <summary>The view count of the last view that has it, -1 once a view dropped it (viewCount)</summary>
@@ -100,7 +104,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Render.Transform;
+  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.ShadowFrustumBuilder;
 
 const
   // the corners of each face (bit 0 is x, bit 1 y, bit 2 z), the face of plane 2k is the minus side of axis k
@@ -199,6 +203,8 @@ begin
   end
   else
     FGlobalLightOrigin := FParms.Origin + FParms.LightCenter * FParms.Axis;
+
+  FShadowFrustums := TD3ShadowFrustumBuilder.Make(FParms, FGlobalLightOrigin);
 
   FreeWindings;
   FHasVolume := FParms.PointLight;
