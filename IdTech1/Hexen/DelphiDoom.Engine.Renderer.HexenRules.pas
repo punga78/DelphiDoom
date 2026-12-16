@@ -69,7 +69,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [truefalseStrings[useclassicfuzzeffect]]);
+    TDelphiRoutines.printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [truefalseStrings[useclassicfuzzeffect]]);
     exit;
   end;
 

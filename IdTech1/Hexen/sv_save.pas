@@ -2303,14 +2303,14 @@ var
 begin
   for LI := 1 to MAX_MAPS do
   begin
-    sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
+    TDelphiRoutines.sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
     LFileName := TArgvRoutines.M_SaveFileName(LFileName);
     TDelphiRoutines.fdelete(LFileName);
   end;
-  sprintf(LFileName, _SAVEGAMENAME, [SAVEPATH, ASlot]);
+  TDelphiRoutines.sprintf(LFileName, _SAVEGAMENAME, [SAVEPATH, ASlot]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   TDelphiRoutines.fdelete(LFileName);
-  sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, ASlot]);
+  TDelphiRoutines.sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, ASlot]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   TDelphiRoutines.fdelete(LFileName);
 end;
@@ -2330,28 +2330,28 @@ var
 begin
   for LI := 1 to MAX_MAPS do
   begin
-    sprintf(LSourceName, _SAVEGAMEMAP, [SAVEPATH, ASourceSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
+    TDelphiRoutines.sprintf(LSourceName, _SAVEGAMEMAP, [SAVEPATH, ASourceSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
     LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
     if TDelphiRoutines.fexists(LSourceName) then
     begin
-      sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
+      TDelphiRoutines.sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
       LDestName := TArgvRoutines.M_SaveFileName(LDestName);
       TDelphiRoutines.CopyFile(LSourceName, LDestName);
     end;
   end;
-  sprintf(LSourceName, _SAVEGAMENAME, [SAVEPATH, ASourceSlot]);
+  TDelphiRoutines.sprintf(LSourceName, _SAVEGAMENAME, [SAVEPATH, ASourceSlot]);
   LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
   if TDelphiRoutines.fexists(LSourceName) then
   begin
-    sprintf(LDestName, _SAVEGAMENAME, [SAVEPATH, ADestSlot]);
+    TDelphiRoutines.sprintf(LDestName, _SAVEGAMENAME, [SAVEPATH, ADestSlot]);
     LDestName := TArgvRoutines.M_SaveFileName(LDestName);
     TDelphiRoutines.CopyFile(LSourceName, LDestName);
   end;
-  sprintf(LSourceName, _SAVEGLOBALSNAME, [SAVEPATH, ASourceSlot]);
+  TDelphiRoutines.sprintf(LSourceName, _SAVEGLOBALSNAME, [SAVEPATH, ASourceSlot]);
   LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
   if TDelphiRoutines.fexists(LSourceName) then
   begin
-    sprintf(LDestName, _SAVEGLOBALSNAME, [SAVEPATH, ADestSlot]);
+    TDelphiRoutines.sprintf(LDestName, _SAVEGLOBALSNAME, [SAVEPATH, ADestSlot]);
     LDestName := TArgvRoutines.M_SaveFileName(LDestName);
     TDelphiRoutines.CopyFile(LSourceName, LDestName);
   end;
@@ -2369,7 +2369,7 @@ begin
   THexenSaveData.SavingPlayers := ASavePlayers;
 
   // Open the output file
-  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
+  TDelphiRoutines.sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   OpenStreamOut(LFileName);
 
@@ -2410,7 +2410,7 @@ var
   LAcsstore_buffer: TAcsStore;
 begin
   // Open the output file
-  sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, BASE_SLOT]);
+  TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, BASE_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   THexenSaveRoutines.OpenStreamOut(LFileName);
 
@@ -2447,7 +2447,7 @@ begin
   // Save out the current map
   THexenSaveRoutines.SV_SaveMap(true); // true := save player info
 
-  sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
+  TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   worldvars.SaveToFile(LFileName);
 
@@ -2471,7 +2471,7 @@ begin
   // Load a base level
   TGameRoutines.G_InitNew(TGameSession.GameSkill, TGameSession.GameEpisode, TGameSession.GameMap);
 
-  sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
+  TDelphiRoutines.sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   if TDelphiRoutines.fexists(LFileName) then
     worldvars.LoadFromFile(LFileName);
@@ -2480,7 +2480,7 @@ begin
   RemoveAllThinkers;
 
   // Create the name
-  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
+  TDelphiRoutines.sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
 
   // Load the file
@@ -2534,7 +2534,7 @@ begin
   end;
 
   // Create the name
-  sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, BASE_SLOT]);
+  TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, BASE_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
 
   // Load the file
@@ -2690,7 +2690,7 @@ begin
   THexenSaveData.TargetPlayerAddrs := nil;
 
   TGameSession.GameMap := AMap;
-  sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
+  TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   if (TGameSession.DeathMatch = 0) and TDelphiRoutines.fexists(LFileName) then
   begin // Unarchive map
@@ -2700,7 +2700,7 @@ begin
   begin // New map
     TGameRoutines.G_InitNew(TGameSession.GameSkill, TGameSession.GameEpisode, TGameSession.GameMap);
 
-    sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
+    TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
     LFileName := TArgvRoutines.M_SaveFileName(LFileName);
     if TDelphiRoutines.fexists(LFileName) then
       worldvars.LoadFromFile(LFileName);
@@ -2836,7 +2836,7 @@ class function THexenSaveRoutines.SV_RebornSlotAvailable: boolean;
 var
   LFileName: string;
 begin
-  sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, REBORN_SLOT]);
+  TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, REBORN_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   result := TDelphiRoutines.fexists(LFileName);
 end;
@@ -2858,7 +2858,7 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.SV_GetSaveGameName(const ASlot: integer): string;
 begin
-  sprintf(result, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, ASlot]);
+  TDelphiRoutines.sprintf(result, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, ASlot]);
   result := TArgvRoutines.M_SaveFileName(result);
 end;
 

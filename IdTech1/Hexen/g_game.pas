@@ -1741,7 +1741,7 @@ var
 begin
   if not TGameSession.UserGame or (TGameSession.GameState <> GS_LEVEL) then
   begin
-    printf('You can''t save if you aren''t playing!'#13#10);
+    TDelphiRoutines.printf('You can''t save if you aren''t playing!'#13#10);
     exit;
   end;
 
@@ -1749,7 +1749,7 @@ begin
 
   if (LSlot < 0) or (LSlot >= Ord(load_end)) then
   begin
-    printf('Invalid savegame slot (%s)'#13#10, [ASlotName]);
+    TDelphiRoutines.printf('Invalid savegame slot (%s)'#13#10, [ASlotName]);
     exit;
   end;
 
@@ -1797,7 +1797,7 @@ var
 begin
   if (AParm1 = '') or (AParm2 <> '') then
   begin
-    printf('Please specify the level to play'#13#10);
+    TDelphiRoutines.printf('Please specify the level to play'#13#10);
     exit;
   end;
 
