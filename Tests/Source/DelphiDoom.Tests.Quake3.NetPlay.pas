@@ -34,6 +34,8 @@ type
     function CreateProgram(const AArguments: array of string; const AOutput: TStringBuilder;
       AHost: Byte): TQ3DedicatedServer;
     procedure CreateBoth;
+    procedure CreatePure(const APure: string);
+    procedure MakeOtherCgame;
     procedure Step(AFrames: Integer);
     procedure StepUntilPlaying;
   public
@@ -63,12 +65,20 @@ type
     procedure LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;
     [Test]
     procedure GlobalserversDovrebbeAvvisareSenzaMandareNulla;
+    [Test]
+    procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
+    [Test]
+    procedure UnServerPuroDovrebbeRifiutareUnClientConUnCgameDiUnAltroPak;
+    [Test]
+    procedure UnServerNonPuroNonDovrebbeVerificareIPakDelClient;
+    [Test]
+    procedure VdrDovrebbeFarRimandareLoStatoEIlClientDovrebbeRimandareCp;
   end;
 
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
+  System.IOUtils, System.Zip, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DummyClient,
   DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip;
@@ -122,6 +132,34 @@ begin
     begin
       AOutput.Append(AText);
     end, nil, nil, nil, FNetwork.Machine(AHost));
+end;
+
+// a pak with a cgame of its own in the home folder of the client (host 2): it is searched first
+procedure TTestQ3NetPlay.MakeOtherCgame;
+var
+  LFolder: string;
+  LZip: TZipFile;
+begin
+  LFolder := TPath.Combine(FHome, '2\baseoa');
+  TDirectory.CreateDirectory(LFolder);
+  LZip := TZipFile.Create;
+  try
+    LZip.Open(TPath.Combine(LFolder, 'zzz-other.pk3'), zmWrite);
+    LZip.Add(TEncoding.ASCII.GetBytes('another cgame'), 'vm/cgame.qvm');
+    LZip.Close;
+  finally
+    LZip.Free;
+  end;
+end;
+
+procedure TTestQ3NetPlay.CreatePure(const APure: string);
+var
+  LFolder: string;
+begin
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'sv_pure', APure, '+set',
+    'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
 end;
 
 procedure TTestQ3NetPlay.CreateBoth;
@@ -303,6 +341,55 @@ begin
   Step(40);
   Assert.Contains(FClientOutput.ToString, 'Server uses protocol version 71');
   Assert.AreNotEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase));
+end;
+
+procedure TTestQ3NetPlay.UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
+begin
+  CreatePure('1');
+  StepUntilPlaying;
+  Step(20);
+  Assert.AreEqual('1', string(FServer.Parts.Server.CVarString('sv_pure')));
+  Assert.AreNotEqual('', string(FServer.Parts.Server.CVarString('sv_paks')));
+  Assert.Contains(string(FServer.Parts.Server.CVarString('sv_pakNames')), 'pak0');
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+end;
+
+procedure TTestQ3NetPlay.UnServerPuroDovrebbeRifiutareUnClientConUnCgameDiUnAltroPak;
+begin
+  MakeOtherCgame;
+  CreatePure('1');
+  Step(60);
+  Assert.Contains(FServerOutput.ToString, 'Unpure client detected. Invalid .PK3 files referenced!');
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] < TQ3ServerClientPhase.Connected, FServerOutput.ToString);
+  Assert.IsFalse(FClient.Parts.Remote.IsActive, FClientOutput.ToString);
+end;
+
+procedure TTestQ3NetPlay.UnServerNonPuroNonDovrebbeVerificareIPakDelClient;
+begin
+  MakeOtherCgame;
+  CreatePure('0');
+  StepUntilPlaying;
+  Step(20);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+end;
+
+procedure TTestQ3NetPlay.VdrDovrebbeFarRimandareLoStatoEIlClientDovrebbeRimandareCp;
+var
+  LGamestates: Integer;
+begin
+  CreatePure('1');
+  StepUntilPlaying;
+  Step(20);
+  LGamestates := FClient.Parts.Dummy.State.GamestateCount;
+  // CL_ResetPureClientAtServer: the server forgets that the client is pure and sends the gamestate again
+  FClient.Parts.Dummy.State.AddReliableCommand('vdr');
+  Step(80);
+  Assert.IsTrue(FClient.Parts.Dummy.State.GamestateCount > LGamestates, 'gamestate: ' + FClientOutput.ToString);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+  Assert.DoesNotContain(FServerOutput.ToString, 'Cannot validate');
 end;
 
 procedure TTestQ3NetPlay.LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;

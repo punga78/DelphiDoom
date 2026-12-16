@@ -23,7 +23,7 @@ uses
   DelphiDoom.Net.Q3.EntityStateCodec, DelphiDoom.Net.Q3.PlayerStateCodec, DelphiDoom.Net.Q3.ServerMessageParser,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
   DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ClientDemo.Intf,
-  DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf;
+  DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Q3Host.Pak.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -89,6 +89,9 @@ type
       FSinceLastPacket: Integer;
       FRecorder: IQ3ClientDemoRecorder;
       FDemo: IQ3ClientDemoPlayback;
+      FPaks: IQ3PakChecksums;
+      FPakGamestate: Integer;
+    procedure SendPureChecksums;
     procedure SetRecorder(const ARecorder: IQ3ClientDemoRecorder);
     function CommandTime(AMilliseconds: Integer): Integer;
     function CreateLocalLink(const AServer: TQ3Server): IQ3ServerLink;
@@ -145,6 +148,12 @@ type
     ///   its gamestate
     /// </summary>
     function PlayDemo(const ADemo: IQ3ClientDemoPlayback): Boolean;
+    /// <summary>
+    ///   The checksums of the paks: with them the client tells every server it joins what it loaded (CL_SendPureChecksums,
+    ///   after each gamestate). nil (the default): no "cp" is sent. A client with no screen has no cgame and no ui that
+    ///   load their qvm: the two files are marked as read from the paks that hold them, as the C does when they load
+    /// </summary>
+    property Paks: IQ3PakChecksums read FPaks write FPaks;
     /// <summary>The demo being played; nil on a server</summary>
     property Demo: IQ3ClientDemoPlayback read FDemo;
     /// <summary>CL_SetCGameTime found the time of the snapshots going back (the ERR_DROP of the C)</summary>
@@ -177,7 +186,7 @@ implementation
 
 uses
   DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Types,
-  DelphiDoom.Q3Host.ClientMessageSink,
+  DelphiDoom.Q3Host.ClientMessageSink, DelphiDoom.Q3Host.PureClientCommand, DelphiDoom.Net.Q3.InfoString,
   DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ServerLink.Local;
 
 { TQ3DummyClient }
@@ -312,6 +321,7 @@ begin
   FLastSnapshot := -1;
   FDeltaPitch := 0;
   FDeltaGamestate := 0;
+  FPakGamestate := 0;
   FTimeWentBack := False;
   FWaitingAnswer := 0;
   FSilent := 0;
@@ -431,6 +441,20 @@ begin
   end;
 end;
 
+// CL_DownloadsComplete: FS_ConditionalRestart with the feed of the gamestate, the cgame and the ui load (and so
+// reference their paks), then CL_SendPureChecksums with the serverId of the systeminfo
+procedure TQ3DummyClient.SendPureChecksums;
+var
+  LServerId: Integer;
+begin
+  FPakGamestate := FState.GamestateCount;
+  FPaks.ChecksumFeed := FState.ChecksumFeed;
+  FPaks.Touch('vm/cgame.qvm');
+  FPaks.Touch('vm/ui.qvm');
+  LServerId := StrToIntDef(string(TQ3InfoString.ValueForKey(FState.ConfigString(1), 'sv_serverid')), 0);
+  FState.AddReliableCommand(TQ3PureClientCommand.Checksums(FPaks, LServerId));
+end;
+
 procedure TQ3DummyClient.SendFrame(AMilliseconds: Integer);
 begin
   if Assigned(FDemo) then
@@ -503,6 +527,8 @@ begin
     Exit;
   if FNetwork.Poll > 0 then
     FSilent := 0;
+  if Assigned(FPaks) and (FState.GamestateCount <> FPakGamestate) and (FState.ConfigString(1) <> '') then
+    SendPureChecksums;
   if (FPhase = TQ3DummyClientPhase.Loading) and (FState.ConfigString(1) <> '') then
     FPhase := TQ3DummyClientPhase.Playing;
   if FPhase = TQ3DummyClientPhase.Playing then

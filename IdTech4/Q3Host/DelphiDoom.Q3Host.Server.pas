@@ -31,7 +31,8 @@ uses
   DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
-  DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory;
+  DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
+  DelphiDoom.Q3Host.Pak.Intf;
 
 type
   /// <summary>
@@ -72,6 +73,13 @@ type
     ///   ping is 0
     /// </summary>
     CalcPings: Boolean;
+    /// <summary>
+    ///   The checksums of the paks (FS_LoadedPak*, FS_ReferencedPak*, FS_FileIsInPAK): with it the server serves
+    ///   sv_paks and the referenced paks, and with sv_pure 1 a client has to prove with "cp" that it loaded the same
+    ///   paks (SV_VerifyPaks_f). nil: no pure server, "cp" and "vdr" do nothing. The sv_pure variable starts at 0, not
+    ///   at 1 as in the C: "+set sv_pure 1" turns the check on
+    /// </summary>
+    Paks: IQ3PakChecksums;
   end;
 
   /// <summary>
@@ -79,9 +87,9 @@ type
   ///   clients connect, enter the world and play (the messages of the client come in through
   ///   ExecuteClientMessage), builds and sends the snapshots, and drops the clients. The messages leave through
   ///   IQ3ServerOutput, so the same server runs in a loop with a client in memory or behind a netchan.
-  ///   Differences from the C: no master servers, heartbeats, rcon, downloads, pure servers (sv_pure stays 0, the
-  ///   cp and vdr commands do nothing), no authorize server (every challenge is accepted), no ping calculation
-  ///   (ps.ping stays 0), clients with no gamestate yet (CS_CONNECTED) get no snapshot, a client that is dropped
+  ///   Differences from the C: no master servers, heartbeats, rcon, downloads, pure servers without
+  ///   TQ3ServerSettings.Paks (sv_pure stays 0, the cp and vdr commands do nothing), no authorize server (every
+  ///   challenge is accepted), no ping calculation (ps.ping stays 0), clients with no gamestate yet (CS_CONNECTED) get no snapshot, a client that is dropped
   ///   gets its disconnect command in a message with the commands only, and only loopback addresses are LAN
   ///   addresses for the rate
   /// </summary>
@@ -117,6 +125,10 @@ type
         TimeoutCount: Integer;
         Pings: TQ3PingHistory;
         Ping: Integer;
+        /// <summary>cl->pureAuthentic: the last "cp" proved the client loaded the paks of the server</summary>
+        PureAuthentic: Boolean;
+        /// <summary>cl->gotCP: a "cp" came, good or bad</summary>
+        GotPureChecksums: Boolean;
       end;
       TChallenge = record
         Address: TQ3NetAddress;
@@ -162,6 +174,7 @@ type
       FServerId: Integer;
       FRestartedServerId: Integer;
       FChecksumFeed: Integer;
+      FChecksumFeedServerId: Integer;
       FMapName: AnsiString;
       FPrintIntf: IQ3HostConsole;
     function MaxClients: Integer;
@@ -180,6 +193,10 @@ type
     procedure SyncBots;
     procedure UserinfoChanged(AClient: Integer);
     procedure ExecuteClientCommand(AClient: Integer; const AText: AnsiString; AClientOK: Boolean);
+    function IsPure: Boolean;
+    procedure VerifyPaks(AClient: Integer);
+    procedure ResetPureClient(AClient: Integer);
+    procedure PublishPaks;
     function ClientCommand(AClient: Integer; AMessage: TQ3Message): Boolean;
     procedure UserMove(AClient: Integer; AMessage: TQ3Message; ADelta: Boolean);
     procedure ClientThink(AClient: Integer; const ACommand: TQ3UserCmd);
@@ -290,7 +307,7 @@ uses
   System.Classes, System.Math, DelphiDoom.Console.Q3.CVar, DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Factory,
   DelphiDoom.Net.Q3.InfoString, DelphiDoom.Net.Q3.UserCmdCodec, DelphiDoom.Net.Q3.HashKey, DelphiDoom.IdLib.Hashing.Md4,
   DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Factory, DelphiDoom.Q3Host.GameFiles,
-  DelphiDoom.Q3Host.MapLoader, DelphiDoom.Q3Host.Bot.Files;
+  DelphiDoom.Q3Host.MapLoader, DelphiDoom.Q3Host.Bot.Files, DelphiDoom.Q3Host.PureVerifier;
 
 resourcestring
   SNoGame = 'The server has no game';
@@ -732,7 +749,14 @@ begin
     FState.SetConfigstring(LIndex, '');
   // a new checksum feed
   FChecksumFeed := FSettings.Time.Milliseconds * 31 + 7;
+  if Assigned(FSettings.Paks) then
+  begin
+    // FS_Restart( sv.checksumFeed ): the paks are opened with the new feed and nothing is referenced
+    FSettings.Paks.ClearReferences(0);
+    FSettings.Paks.ChecksumFeed := FChecksumFeed;
+  end;
   FServerId := FSettings.Time.Milliseconds;
+  FChecksumFeedServerId := FServerId;
   FRestartedServerId := FServerId;
   FTimeResidual := 0;
   FRestartTime := 0;
@@ -789,11 +813,7 @@ begin
   BotFrame(FTime);
   Inc(FTime, 100);
   FSnaps.SetTime(FTime);
-  // pure servers are not supported: the paks the server sends are empty
-  SetCVar('sv_paks', '');
-  SetCVar('sv_pakNames', '');
-  SetCVar('sv_referencedPaks', '');
-  SetCVar('sv_referencedPakNames', '');
+  PublishPaks;
   // save systeminfo and serverinfo strings
   FState.SetConfigstring(CS_SYSTEMINFO, FSettings.Console.CVars.InfoStringBig(Q3_CVAR_SYSTEMINFO));
   FSettings.Console.CVars.ModifiedFlags := FSettings.Console.CVars.ModifiedFlags and not Q3_CVAR_SYSTEMINFO;
@@ -1199,9 +1219,21 @@ begin
   end
   else if LName = 'disconnect' then
     DropClient(AClient, 'disconnected')
-  else if (LName = 'cp') or (LName = 'vdr') or (LName = 'download') or (LName = 'nextdl') or (LName = 'stopdl') or
-    (LName = 'donedl') then
-    // pure servers and downloads are not served
+  else if LName = 'cp' then
+  begin
+    // SV_VerifyPaks_f; without the checksums of the paks the server is not a pure one
+    if Assigned(FSettings.Paks) then
+      VerifyPaks(AClient);
+    Exit;
+  end
+  else if LName = 'vdr' then
+  begin
+    // SV_ResetPureClient_f
+    ResetPureClient(AClient);
+    Exit;
+  end
+  else if (LName = 'download') or (LName = 'nextdl') or (LName = 'stopdl') or (LName = 'donedl') then
+    // downloads are not served
     Exit
   else
     LProcessed := False;
@@ -1216,6 +1248,101 @@ begin
   end
   else if not LProcessed then
     Print(AnsiString('client text ignored for ' + string(FClients[AClient].Name) + ': ' + string(LName) + #10));
+end;
+
+// sv_pure->integer != 0 on a server that knows the checksums of its paks
+function TQ3Server.IsPure: Boolean;
+begin
+  Result := Assigned(FSettings.Paks) and (IntegerCVar('sv_pure') <> 0);
+end;
+
+// SV_VerifyPaks_f: if we are pure, the client is dropped when it did not load the cgame and the ui the server has, or
+// a pak the server has not
+procedure TQ3Server.VerifyPaks(AClient: Integer);
+var
+  LArguments: TArray<AnsiString>;
+  LExpected: TQ3PureExpectation;
+  LIndex, LChecksum: Integer;
+begin
+  if not IsPure then
+    Exit;
+  // the tokenizer is the one of the whole console: the tokens are copied before anything else is tokenized
+  SetLength(LArguments, FSettings.Console.Arguments.Count);
+  for LIndex := 0 to High(LArguments) do
+    LArguments[LIndex] := FSettings.Console.Arguments.Argv(LIndex);
+  LExpected := Default(TQ3PureExpectation);
+  // we run the game, so determine which cgame and ui the client "should" be running
+  LExpected.GameFilesFound := FSettings.Paks.FileIsInPak('vm/cgame.qvm', LChecksum);
+  LExpected.CgameChecksum := LChecksum;
+  if LExpected.GameFilesFound then
+  begin
+    LExpected.GameFilesFound := FSettings.Paks.FileIsInPak('vm/ui.qvm', LChecksum);
+    LExpected.UiChecksum := LChecksum;
+  end;
+  LExpected.ServerChecksums := FSettings.Paks.LoadedPureChecksums;
+  LExpected.ChecksumFeed := FChecksumFeed;
+  LExpected.FeedServerId := FChecksumFeedServerId;
+  case TQ3PureVerifier.Verify(LArguments, LExpected) of
+    TQ3PureVerdict.Outdated:
+      Exit;
+    TQ3PureVerdict.Authentic:
+      begin
+        FClients[AClient].GotPureChecksums := True;
+        FClients[AClient].PureAuthentic := True;
+      end;
+  else
+    FClients[AClient].GotPureChecksums := True;
+    FClients[AClient].PureAuthentic := False;
+    FClients[AClient].NextSnapshotTime := -1;
+    // the client gets one last snapshot, so it sees why it goes
+    if FSnaps.Phase(AClient) < TQ3ServerClientPhase.Active then
+      FSnaps.ClientBegin(AClient);
+    SendClientSnapshot(AClient);
+    DropClient(AClient, 'Unpure client detected. Invalid .PK3 files referenced!');
+  end;
+end;
+
+// SV_ResetPureClient_f
+procedure TQ3Server.ResetPureClient(AClient: Integer);
+begin
+  FClients[AClient].PureAuthentic := False;
+  FClients[AClient].GotPureChecksums := False;
+end;
+
+// the end of SV_SpawnServer: what the clients are told about the paks
+procedure TQ3Server.PublishPaks;
+var
+  LText: AnsiString;
+begin
+  if not Assigned(FSettings.Paks) then
+  begin
+    // without the checksums the paks the server sends are empty
+    SetCVar('sv_paks', '');
+    SetCVar('sv_pakNames', '');
+    SetCVar('sv_referencedPaks', '');
+    SetCVar('sv_referencedPakNames', '');
+    Exit;
+  end;
+  if IntegerCVar('sv_pure') <> 0 then
+  begin
+    // the server sends these to the clients so they will only load pk3s also loaded at the server
+    LText := FSettings.Paks.LoadedChecksums;
+    SetCVar('sv_paks', LText);
+    if LText = '' then
+      Print('WARNING: sv_pure set but no PK3 files loaded'#10);
+    SetCVar('sv_pakNames', FSettings.Paks.LoadedNames);
+    // a dedicated pure server touches the cgame, as it could be in a seperate pk3 file
+    if not FSettings.ClientRunning then
+      FSettings.Paks.Touch('vm/cgame.qvm');
+  end
+  else
+  begin
+    SetCVar('sv_paks', '');
+    SetCVar('sv_pakNames', '');
+  end;
+  // the server sends these to the clients so they can figure out which pk3s should be auto-downloaded
+  SetCVar('sv_referencedPaks', FSettings.Paks.ReferencedChecksums);
+  SetCVar('sv_referencedPakNames', FSettings.Paks.ReferencedNames);
 end;
 
 // SV_ClientCommand
@@ -1286,9 +1413,23 @@ begin
   end;
   // save time for ping calculation
   FClients[AClient].Pings.MessageAcknowledged(FClients[AClient].MessageAcknowledge, FTime);
+  // catch the no-cp-yet situation before SV_ClientEnterWorld: if the client is active, it is time to send a new
+  // gamestate; if not, these are remaining usermove commands that are ignored
+  if IsPure and not FClients[AClient].PureAuthentic and not FClients[AClient].GotPureChecksums then
+  begin
+    if FSnaps.Phase(AClient) = TQ3ServerClientPhase.Active then
+      SendClientGameState(AClient);
+    Exit;
+  end;
   // if this is the first usercmd we have received this gamestate, put the client into the world
   if FSnaps.Phase(AClient) = TQ3ServerClientPhase.Primed then
     ClientEnterWorld(AClient, LCommands[0]);
+  // a bad cp command was sent, drop the client
+  if IsPure and not FClients[AClient].PureAuthentic then
+  begin
+    DropClient(AClient, 'Cannot validate pure client!');
+    Exit;
+  end;
   if FSnaps.Phase(AClient) <> TQ3ServerClientPhase.Active then
   begin
     FSnaps.Acknowledge(AClient, FClients[AClient].MessageAcknowledge, FClients[AClient].ReliableAcknowledge, False);

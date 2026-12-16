@@ -28,13 +28,14 @@ type
   ///   as the file system compares them and the hash table of the original, in which the entry added
   ///   last comes first. The checksum is the one of LoadZipFile.
   /// </summary>
-  TGamePack = class(TInterfacedObject, IGamePack)
+  TGamePack = class(TInterfacedObject, IGamePack, IGamePackHeaderCrcs)
   strict private
     FArchive: IZipArchive;
     FLength: Int64;
     FNames: TArray<string>;
     FBuckets: array of TArray<Integer>;
     FChecksum: Cardinal;
+    FHeaderCrcs: TArray<Cardinal>;
     FIsAddon: Boolean;
     FReferenced: Boolean;
     FHasAddonInfo: Boolean;
@@ -56,6 +57,8 @@ type
     function FindEntry(const ARelativePath: string): Integer;
     function EntrySize(AIndex: Integer): Int64;
     function ReadEntry(AIndex: Integer): TBytes;
+    /// <summary>IGamePackHeaderCrcs: the CRC-32 of the entries that are not empty, in the order of the ZIP</summary>
+    function HeaderCrcs: TArray<Cardinal>;
   end;
 
 implementation
@@ -95,6 +98,8 @@ begin
   FIsAddon := FindEntry(GAMEFS_ADDON_CONFIG) >= 0;
   if FIsAddon then
     ReadAddonConfig;
+  SetLength(LCrcs, LCount);
+  FHeaderCrcs := Copy(LCrcs);
   if LCount > 0 then
     FChecksum := TIdMd4.BlockChecksum(LCrcs[0], 4 * LCount)
   else
@@ -112,6 +117,11 @@ end;
 function TGamePack.GetEntryCount: Integer;
 begin
   Result := Length(FNames);
+end;
+
+function TGamePack.HeaderCrcs: TArray<Cardinal>;
+begin
+  Result := Copy(FHeaderCrcs);
 end;
 
 function TGamePack.GetChecksum: Cardinal;
