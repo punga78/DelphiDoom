@@ -287,3 +287,44 @@ eseguiti** in questo passo (li esegue l'utente dopo il merge).
 
 Limiti noti della fetta 1: le cose non hanno `mbf21bits` (sezione 1.9), suoni e musiche non ci sono
 (fetta 3), i proprietari degli stati non si scrivono (il motore li ricava).
+
+## 6. Fetta 2: comando del motore (fatta nel codice, da eseguire)
+
+Due opzioni della riga di comando, **inerti se non passate**, nello stile di `-statehash`:
+
+- `-exporttables <file>` scrive le tabelle del gioco (sprite, stati, cose) nel formato `DDTABLES` (UTF-8 senza
+  BOM) e fa terminare il programma con codice 0; la riga di conferma dice i conteggi e quanti stati hanno un'azione
+  senza nome (`HasAction` con `ActionName` vuoto: un gestore che il registro non conosce).
+- `-checktables <file>` legge un file `DDTABLES` e lo confronta campo per campo con le tabelle in memoria
+  (`TExportDataComparer`); alla prima differenza il motore finisce con un errore fatale che la descrive (tabella,
+  indice, campo, atteso e trovato); un file mancante o non valido e' una differenza; anche uno stato con azione senza
+  nome e' una differenza. Se uguali, codice 0. Si possono dare insieme (prima si scrive, poi si confronta).
+
+Le opzioni si leggono **una sola volta, al primo `Info_Init`** (dentro `Info_InitExportCommands`, che e' gia'
+chiamata una volta sola da `info.pas` dei giochi), quindi prima di qualsiasi patch DEHACKED/ACTORDEF: le tabelle sono
+quelle incorporate piu' gli stati e le cose base-extra. Da usare **senza `-nothinkers`** (senza i thinker le azioni
+sono nil) e senza patch. Il nome del file arriva da `ICommandLine` (maiuscolo: su Windows non cambia nulla).
+
+Codice:
+
+- libreria `IdTech1\TableExport`: `DelphiDoom.TableExport.DataTool.Intf` (`IExportDataFiles` il disco,
+  `IExportDataTool`), `DelphiDoom.TableExport.DataTool` (`TExportDataTool`: scrive, legge, confronta; i problemi del
+  file sono una differenza, non un'eccezione), `TTableExportFactory.CreateDataTool`;
+- motore `IdTech1\Base`: `DelphiDoom.Engine.TableExport.DataFiles` (disco con `TFile`),
+  `...DataOptions.Intf` (`IEngineTableDataOptions`) e `...DataOptions` (`TEngineTableDataOptions`: legge le
+  opzioni, termina con `I_Destroy(0)` o `I_Error`); `ComposeTableExport` le assembla e le da' a
+  `TInfoExportRoutines.Info_ConfigureDataOptions` (nessun nuovo globale tranne il campo della facciata
+  `info_export`, come `pascal_writer`). Le 14 `.dpr` dei giochi elencano le unit nuove (le `.dpr` le elencano a mano);
+- strumento `Tools\Verifica\272\Confronta-Tabelle.ps1`: per ogni gioco scrive le tabelle con l'eseguibile, le
+  confronta byte per byte col riferimento `Tests\Data\InfoTables\<Gioco>.ddtables` e lancia `-checktables` sul
+  riferimento; `-Registra` rifa i riferimenti (solo con un eseguibile del codice di partenza). **I riferimenti non
+  ci sono ancora**: li registra chi integra, con l'eseguibile di `master` prima di toccare le tabelle.
+- test: `DelphiDoom.Tests.TableExport.DataTool` (7 test con un disco finto: scrittura, confronto, differenza, file
+  mancante, file non valido, azione senza nome, dipendenza nil). `TEngineTableDataOptions` legge i globali del
+  motore (`I_Destroy`, `I_Error`) e non ha test DUnitX, come `TEngineExportSettings`.
+
+**Non fatto (fetta 2 completa)**: (1) `mbf21bits` delle cose nel modello (il confronto non lo vede: 13 cose di Doom
+non zero); (2) il giro nome -> gestore (`IActionRegistry`) -> nome per ogni stato: oggi si controlla solo che
+l'azione abbia un nome; (3) suoni e musiche (`sounddata`, fetta 3); (4) il confronto con le tabelle incorporate
+`pDO_*` quando `mobjinfo`/`states` sono gia' cambiati (qui si leggono le tabelle correnti al primo `Info_Init`);
+(5) nessuna esecuzione: il comando non e' stato avviato, i riferimenti non sono registrati.

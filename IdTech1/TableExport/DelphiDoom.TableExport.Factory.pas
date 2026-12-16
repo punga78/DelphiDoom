@@ -8,33 +8,45 @@
 {******************************************************************************}
 unit DelphiDoom.TableExport.Factory;
 
+{$I DelphiDoom.TableExport.inc}
+
 interface
 
 uses
-  DelphiDoom.TableExport.Types, DelphiDoom.TableExport.Intf, DelphiDoom.TableExport.Profile;
+  DelphiDoom.TableExport.Types, DelphiDoom.TableExport.Intf, DelphiDoom.TableExport.Profile,
+  DelphiDoom.TableExport.DataFiles.Intf, DelphiDoom.TableExport.DataTool.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the TableExport contracts</summary>
   TTableExportFactory = class
   public
+    /// <summary>The writer of the patch (DEH)</summary>
     class function CreateDehWriter(AGame: TExportGame; const AThings: IExportThingSource;
       const AStates: IExportStateSource; const AWeapons: IExportWeaponSource;
       const ASettings: IExportSettingsSource; const AFlags: IExportFlagNames;
       const ALookups: IExportLookups): IExportDehWriter; static;
+    /// <summary>The writer of the CSV tables</summary>
     class function CreateCsvWriter(const AStates: IExportStateSource;
       const AEnums: IExportEnumNames): IExportCsvWriter; static;
+    /// <summary>The writer of the ACTORDEF text</summary>
     class function CreateActorDefWriter(const AThings: IExportThingSource;
       const AStates: IExportStateSource; const AEnums: IExportEnumNames; const AFlags: IExportFlagNames;
       const ALookups: IExportLookups): IExportActorDefWriter; static;
+    /// <summary>The writer of the WEAPONDEF text</summary>
     class function CreateWeaponDefWriter(AGame: TExportGame; const AWeapons: IExportWeaponSource;
       const AStates: IExportStateSource; const AEnums: IExportEnumNames;
       const AFlags: IExportFlagNames): IExportWeaponDefWriter; static;
+    /// <summary>The writer of the owners of the states</summary>
     class function CreateStateOwnersWriter(const AStates: IExportStateSource;
       const ALookups: IExportLookups): IExportStateOwnersWriter; static;
+    /// <summary>The writer of the Pascal source of the tables</summary>
     /// <param name="ABuiltInThings">The table before any patch; nil to use AThings</param>
     class function CreatePascalWriter(AGame: TExportGame; const AThings, ABuiltInThings: IExportThingSource;
       const AStates: IExportStateSource; const AEnums: IExportEnumNames; const AFlags: IExportFlagNames;
       const ALookups: IExportLookups): IExportPascalWriter; static;
+    /// <summary>The tool that writes the tables as a DDTABLES file and checks them against one (issue #272)</summary>
+    class function CreateDataTool(const AThings: IExportThingSource; const AStates: IExportStateSource;
+      const AFiles: IExportDataFiles): IExportDataTool; static;
   end;
 
 implementation
@@ -42,7 +54,8 @@ implementation
 uses
   DelphiDoom.TableExport.Profiles, DelphiDoom.TableExport.DehWriter, DelphiDoom.TableExport.CsvWriter,
   DelphiDoom.TableExport.ActorDefWriter, DelphiDoom.TableExport.WeaponDefWriter,
-  DelphiDoom.TableExport.StateOwnersWriter, DelphiDoom.TableExport.PascalWriter;
+  DelphiDoom.TableExport.StateOwnersWriter, DelphiDoom.TableExport.PascalWriter,
+  DelphiDoom.TableExport.DataTool;
 
 { TTableExportFactory }
 
@@ -87,6 +100,12 @@ class function TTableExportFactory.CreatePascalWriter(AGame: TExportGame; const 
 begin
   Result := TExportPascalWriter.Create(TExportProfiles.ForGame(AGame), AThings, ABuiltInThings, AStates,
     AEnums, AFlags, ALookups);
+end;
+
+class function TTableExportFactory.CreateDataTool(const AThings: IExportThingSource;
+  const AStates: IExportStateSource; const AFiles: IExportDataFiles): IExportDataTool;
+begin
+  Result := TExportDataTool.Create(AThings, AStates, AFiles);
 end;
 
 end.

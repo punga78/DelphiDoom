@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.TableExport.Fakes;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.TableExport.Types, DelphiDoom.TableExport.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.TableExport.Types, DelphiDoom.TableExport.Intf,
+  DelphiDoom.TableExport.DataFiles.Intf;
 
 type
   TFakeThings = class(TInterfacedObject, IExportThingSource)
@@ -41,6 +42,21 @@ type
     function SpriteName(AIndex: Integer): string;
     /// <summary>Adds a state with a sprite and a next state</summary>
     procedure AddState(const ASprite: string; AFrame, ATics, ANext: Integer; const AAction: string = '');
+  end;
+
+  /// <summary>The disk in memory</summary>
+  TFakeDataFiles = class(TInterfacedObject, IExportDataFiles)
+  public
+    Files: TDictionary<string, string>;
+    /// <summary>An empty disk</summary>
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>True if the file was written</summary>
+    function Exists(const AFileName: string): Boolean;
+    /// <summary>The text of a file</summary>
+    function ReadText(const AFileName: string): string;
+    /// <summary>Keeps the text of a file</summary>
+    procedure WriteText(const AFileName, AText: string);
   end;
 
   TFakeWeapons = class(TInterfacedObject, IExportWeaponSource)
@@ -197,6 +213,35 @@ begin
     LState.ActionName := AAction;
   end;
   Items.Add(LState);
+end;
+
+{ TFakeDataFiles }
+
+constructor TFakeDataFiles.Create;
+begin
+  inherited Create;
+  Files := TDictionary<string, string>.Create;
+end;
+
+destructor TFakeDataFiles.Destroy;
+begin
+  Files.Free;
+  inherited Destroy;
+end;
+
+function TFakeDataFiles.Exists(const AFileName: string): Boolean;
+begin
+  Result := Files.ContainsKey(AFileName);
+end;
+
+function TFakeDataFiles.ReadText(const AFileName: string): string;
+begin
+  Result := Files[AFileName];
+end;
+
+procedure TFakeDataFiles.WriteText(const AFileName, AText: string);
+begin
+  Files.AddOrSetValue(AFileName, AText);
 end;
 
 { TFakeWeapons }

@@ -448,6 +448,9 @@ uses
   DelphiDoom.TableExport.Saver.Intf,
   DelphiDoom.TableExport.Saver,
   DelphiDoom.Engine.TableExport.Output,
+  DelphiDoom.TableExport.DataTool.Intf,
+  DelphiDoom.Engine.TableExport.DataFiles,
+  DelphiDoom.Engine.TableExport.DataOptions,
   DelphiDoom.Info.Intf,
   DelphiDoom.Engine.ActorDef.ParamRandom,
   DelphiDoom.Engine.Info.Intf,
@@ -1739,7 +1742,7 @@ begin
       ALog));
 end;
 
-procedure ComposeTableExport(const ACommandLine: ICommandLine);
+procedure ComposeTableExport(const ACommandLine: ICommandLine; const AShutdown: IEngineShutdown);
 var
   LGame: TExportGame;
   LThings: IExportThingSource;
@@ -1768,6 +1771,14 @@ begin
   TInfoExportRoutines.Info_ConfigureExport(
     TTableExportFactory.CreatePascalWriter(LGame, LThings, TEngineExportThings.Create(True), LStates,
       LNames, LNames, LNames), LSaver);
+  TInfoExportRoutines.Info_ConfigureDataOptions(
+    TEngineTableDataOptions.Create(ACommandLine,
+      TTableExportFactory.CreateDataTool(LThings, LStates, TEngineExportDataFiles.Create),
+      TEngineExportOutput.Create, AShutdown,
+      procedure(ACode: Integer)
+      begin
+        TSystemRoutines.I_Destroy(ACode);
+      end));
 end;
 
 procedure ComposeIwad;
@@ -2027,7 +2038,7 @@ begin
   ComposeHud;
   ComposeActorDef(LLog, LPreprocessor, LRegistry, LLumps);
   ComposeInfoTables;
-  ComposeTableExport(LCommandLine);
+  ComposeTableExport(LCommandLine, LShutdown);
   TAcsScriptRoutines.P_ConfigureAcs(TAcsFactory.CreateCompiler(TEngineAcsSourceProvider.Create, LLog),
     TAcsFactory.CreateMachine(TEngineAcsHost.Create(LRandom, LZone), LLog));
   LEndScreenTick := ComposeEndoom(LLumps, LZone, LLog, LShutdown, LScreens);
