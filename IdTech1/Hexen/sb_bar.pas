@@ -283,10 +283,10 @@ begin
       if TStatusBarData.CPlayer.mo <> nil then
         TStatusBarData.CPlayer.mo.health := TStatusBarData.CPlayer.health;
 
-      TStatusBarData.CPlayer._message := ShortString(TXT_CHEATGODON);
+      TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATGODON);
     end
     else
-      TStatusBarData.CPlayer._message := ShortString(TXT_CHEATGODOFF);
+      TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATGODOFF);
   end
   else
   begin
@@ -308,7 +308,7 @@ begin
   if TStatusBarData.CPlayer.mo.health >= 0 then
   begin
     TInteractionRoutines.P_DamageMobj(TStatusBarData.CPlayer.mo, nil, TStatusBarData.CPlayer.mo, 10000);
-    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATIDDQD, true);
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_CHEATIDDQD, true);
   end;
 end;
 
@@ -324,9 +324,9 @@ begin
 
   TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_LOWGRAVITY;
   if TStatusBarData.CPlayer.cheats and CF_LOWGRAVITY <> 0 then
-    TStatusBarData.CPlayer._message := STSTR_LGON
+    TStatusBarData.CPlayer._message := THexenTexts.STSTR_LGON
   else
-    TStatusBarData.CPlayer._message := ShortString(STSTR_LGOFF);
+    TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_LGOFF);
 end;
 
 //==============================================================================
@@ -350,7 +350,7 @@ begin
   for i := 0 to Ord(NUMMANA) - 1 do
     TStatusBarData.CPlayer.mana[i] := MAX_MANA;
 
-  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATWEAPONS);
+  TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATWEAPONS);
 end;
 
 //==============================================================================
@@ -376,7 +376,7 @@ begin
 
   TStatusBarData.CPlayer.keys := 2047;
 
-  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATWEAPONS);
+  TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATWEAPONS);
 end;
 
 //==============================================================================
@@ -390,7 +390,7 @@ begin
     exit;
 
   TStatusBarData.CPlayer.keys := 2047;
-  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATKEYS);
+  TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATKEYS);
 end;
 
 //==============================================================================
@@ -419,9 +419,9 @@ begin
   TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_NOCLIP;
 
   if TStatusBarData.CPlayer.cheats and CF_NOCLIP <> 0 then
-    TStatusBarData.CPlayer._message := STSTR_NCON
+    TStatusBarData.CPlayer._message := THexenTexts.STSTR_NCON
   else
-    TStatusBarData.CPlayer._message := ShortString(STSTR_NCOFF);
+    TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_NCOFF);
 end;
 
 //==============================================================================
@@ -437,7 +437,7 @@ begin
     exit;
 
   count := THexenMonsterActions.P_Massacre;
-  TStatusBarData.CPlayer._message := ShortString(TDelphiRoutines.itoa(count) + ' ' + TXT_CHEATMASSACRE);
+  TStatusBarData.CPlayer._message := ShortString(TDelphiRoutines.itoa(count) + ' ' + THexenTexts.TXT_CHEATMASSACRE);
 end;
 
 //==============================================================================
@@ -454,7 +454,7 @@ begin
   if TStatusBarData.CPlayer.mo <> nil then
     TStatusBarData.CPlayer.mo.health := TStatusBarData.CPlayer.health;
 
-  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATHEALTH, false);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_CHEATHEALTH, false);
 end;
 
 //==============================================================================
@@ -471,7 +471,7 @@ begin
     TUserRoutines.P_UndoPlayerMorph(TStatusBarData.CPlayer)
   else
      TInterRoutines.P_MorphPlayer(TStatusBarData.CPlayer);
-  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATPIG, true);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_CHEATPIG, true);
 end;
 
 //==============================================================================
@@ -528,9 +528,9 @@ class procedure TStatusBarLocalRoutines.SB_CmdCheatSoundFunc;
 begin
   TStatusBarRoutines.DebugSound := not TStatusBarRoutines.DebugSound;
   if TStatusBarRoutines.DebugSound then
-    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATSOUNDON, true)
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_CHEATSOUNDON, true)
   else
-    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATSOUNDOFF, true);
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_CHEATSOUNDOFF, true);
 end;
 
 //==============================================================================
@@ -571,13 +571,13 @@ begin
     begin
       for i := Ord(arti_none) + 1 to arti_firstpuzzitem - 1 do
         SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
-      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIALL);
+      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_ARTIALL);
     end
     else if TDelphiRoutines.strlower(art) = 'puzzle' then
     begin
       for i := arti_firstpuzzitem to Ord(NUMARTIFACTS) - 1 do
         SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
-      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIALLPUZZLE);
+      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_ARTIALLPUZZLE);
     end
     else
     begin
@@ -2073,7 +2073,7 @@ begin
       // 'mus' cheat for changing music
       else if check_cheat(@cheat_mus, Chr(ev.data1)) then
       begin
-        TStatusBarData.CPlayer._message := ShortString(STSTR_MUS);
+        TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_MUS);
         TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
 
         musnum := Ord(mus_map01) + (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') - 1;
@@ -2081,7 +2081,7 @@ begin
         if (musnum > 0) and (musnum < nummusic) then
           TSoundRoutines.S_ChangeMusic(musnum, true)
         else
-          TStatusBarData.CPlayer._message := ShortString(STSTR_NOMUS);
+          TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_NOMUS);
       end
       // Simplified, accepting "kitty", "noclip" and "idspispopd".
       // no clipping mode cheat
@@ -2112,14 +2112,14 @@ begin
     begin
       TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
 
-      TStatusBarData.CPlayer._message := ShortString(STSTR_WLEV);
+      TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_WLEV);
 
       map := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
       // So be it.
       if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
       begin
-        TStatusBarData.CPlayer._message := ShortString(STSTR_CLEV);
+        TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_CLEV);
         TGameRoutines.G_DeferedInitNewUntranslated(TGameSession.GameSkill, map);
       end;
     end;

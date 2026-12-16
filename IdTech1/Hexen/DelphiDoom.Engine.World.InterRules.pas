@@ -1073,7 +1073,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_ITEMHEALTH, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_ITEMHEALTH, false);
       end;
 
     Ord(SPR_ARM1):
@@ -1082,7 +1082,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_ARMOR1, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_ARMOR1, false);
       end;
 
     Ord(SPR_ARM2):
@@ -1091,7 +1091,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_ARMOR2, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_ARMOR2, false);
       end;
 
     Ord(SPR_ARM3):
@@ -1100,7 +1100,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_ARMOR3, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_ARMOR3, false);
       end;
 
     Ord(SPR_ARM4):
@@ -1109,7 +1109,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_ARMOR4, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_ARMOR4, false);
       end;
 
     // Keys
@@ -1352,7 +1352,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_MANA_1, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_MANA_1, false);
       end;
 
     Ord(SPR_MAN2):
@@ -1361,7 +1361,7 @@ begin
         begin
           exit;
         end;
-        TInterRoutines.P_SetMessage(player, TXT_MANA_2, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_MANA_2, false);
       end;
 
     Ord(SPR_MAN3): // Double Mana Dodecahedron
@@ -1377,45 +1377,45 @@ begin
         begin
           TInterRoutines.P_GiveMana(player, MANA_2, 20);
         end;
-        TInterRoutines.P_SetMessage(player, TXT_MANA_BOTH, false);
+        TInterRoutines.P_SetMessage(player, THexenTexts.TXT_MANA_BOTH, false);
       end;
 
     // 2nd and 3rd Mage Weapons
     Ord(SPR_WMCS): // Frost Shards
       begin
-        TInterRoutines.P_TryPickupWeapon(player, PCLASS_MAGE, WP_SECOND, special, TXT_WEAPON_M2);
+        TInterRoutines.P_TryPickupWeapon(player, PCLASS_MAGE, WP_SECOND, special, THexenTexts.TXT_WEAPON_M2);
         exit;
       end;
 
     Ord(SPR_WMLG): // Arc of Death
       begin
-        TInterRoutines.P_TryPickupWeapon(player, PCLASS_MAGE, WP_THIRD, special, TXT_WEAPON_M3);
+        TInterRoutines.P_TryPickupWeapon(player, PCLASS_MAGE, WP_THIRD, special, THexenTexts.TXT_WEAPON_M3);
         exit;
       end;
 
     // 2nd and 3rd Fighter Weapons
     Ord(SPR_WFAX): // Timon's Axe
       begin
-        TInterRoutines.P_TryPickupWeapon(player, PCLASS_FIGHTER, WP_SECOND, special, TXT_WEAPON_F2);
+        TInterRoutines.P_TryPickupWeapon(player, PCLASS_FIGHTER, WP_SECOND, special, THexenTexts.TXT_WEAPON_F2);
         exit;
       end;
 
     Ord(SPR_WFHM): // Hammer of Retribution
       begin
-        TInterRoutines.P_TryPickupWeapon(player, PCLASS_FIGHTER, WP_THIRD, special, TXT_WEAPON_F3);
+        TInterRoutines.P_TryPickupWeapon(player, PCLASS_FIGHTER, WP_THIRD, special, THexenTexts.TXT_WEAPON_F3);
         exit;
       end;
 
     // 2nd and 3rd Cleric Weapons
     Ord(SPR_WCSS): // Serpent Staff
       begin
-        TInterRoutines.P_TryPickupWeapon(player, PCLASS_CLERIC, WP_SECOND, special, TXT_WEAPON_C2);
+        TInterRoutines.P_TryPickupWeapon(player, PCLASS_CLERIC, WP_SECOND, special, THexenTexts.TXT_WEAPON_C2);
         exit;
       end;
 
     Ord(SPR_WCFM): // Firestorm
       begin
-        TInterRoutines.P_TryPickupWeapon(player, PCLASS_CLERIC, WP_THIRD, special, TXT_WEAPON_C3);
+        TInterRoutines.P_TryPickupWeapon(player, PCLASS_CLERIC, WP_THIRD, special, THexenTexts.TXT_WEAPON_C3);
         exit;
       end;
 

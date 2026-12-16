@@ -672,7 +672,7 @@ begin
           begin
             if TMapInfoRoutines.P_GetMapCluster(args[0]) = 0 then
             begin
-              TInterRoutines.P_SetMessage(mo.player, GACCESSDENIEDDEMO);
+              TInterRoutines.P_SetMessage(mo.player, THexenTexts.GACCESSDENIEDDEMO);
               result := false;
             end
             else
@@ -949,7 +949,7 @@ begin
     9: // SecretArea
       begin
         inc(player.secretcount);
-        player._message := ShortString(MSGSECRETSECTOR);
+        player._message := ShortString(THexenTexts.MSGSECRETSECTOR);
         sector.special := 0;
       end;
 

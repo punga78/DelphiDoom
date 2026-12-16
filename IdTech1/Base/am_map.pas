@@ -831,6 +831,11 @@ begin
             TAutomapRoutines.plr._message := THereticTexts.AMSTR_FOLLOWON
           else
             TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_FOLLOWOFF);
+{$ELSEIF DEFINED(HEXEN)}
+          if am_navigator.FollowPlayer then
+            TAutomapRoutines.plr._message := THexenTexts.AMSTR_FOLLOWON
+          else
+            TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_FOLLOWOFF);
 {$ELSE}
           if am_navigator.FollowPlayer then
             TAutomapRoutines.plr._message := AMSTR_FOLLOWON
@@ -856,6 +861,11 @@ begin
             TAutomapRoutines.plr._message := THereticTexts.AMSTR_GRIDON
           else
             TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_GRIDOFF);
+{$ELSEIF DEFINED(HEXEN)}
+          if automapgrid then
+            TAutomapRoutines.plr._message := THexenTexts.AMSTR_GRIDON
+          else
+            TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_GRIDOFF);
 {$ELSE}
           if automapgrid then
             TAutomapRoutines.plr._message := AMSTR_GRIDON
@@ -881,6 +891,11 @@ begin
             TAutomapRoutines.plr._message := THereticTexts.AMSTR_ROTATEON
           else
             TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_ROTATEOFF);
+{$ELSEIF DEFINED(HEXEN)}
+          if allowautomaprotate then
+            TAutomapRoutines.plr._message := THexenTexts.AMSTR_ROTATEON
+          else
+            TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_ROTATEOFF);
 {$ELSE}
           if allowautomaprotate then
             TAutomapRoutines.plr._message := AMSTR_ROTATEON
@@ -904,6 +919,8 @@ begin
           TDelphiRoutines.sprintf(LMessage, '%s %d', [TStrifeTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$ELSEIF DEFINED(HERETIC)}
           TDelphiRoutines.sprintf(LMessage, '%s %d', [THereticTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+{$ELSEIF DEFINED(HEXEN)}
+          TDelphiRoutines.sprintf(LMessage, '%s %d', [THexenTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$ELSE}
           TDelphiRoutines.sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$IFEND}
@@ -919,6 +936,8 @@ begin
           TAutomapRoutines.plr._message := ShortString(TStrifeTexts.AMSTR_MARKSCLEARED);
 {$ELSEIF DEFINED(HERETIC)}
           TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_MARKSCLEARED);
+{$ELSEIF DEFINED(HEXEN)}
+          TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_MARKSCLEARED);
 {$ELSE}
           TAutomapRoutines.plr._message := ShortString(AMSTR_MARKSCLEARED);
 {$IFEND}

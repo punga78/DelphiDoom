@@ -21,7 +21,13 @@ uses
   DUnitX.Loggers.Xml.NUnit,
   DUnitX.TestFramework,
   DelphiDoom.Tests.Rules.PlayerArtifacts in 'Source\DelphiDoom.Tests.Rules.PlayerArtifacts.pas',
-  DelphiDoom.Tests.Hexen.PlayerReborn in 'Source\DelphiDoom.Tests.Hexen.PlayerReborn.pas';
+  DelphiDoom.Tests.Hexen.PlayerReborn in 'Source\DelphiDoom.Tests.Hexen.PlayerReborn.pas',
+  DelphiDoom.Dehacked.Types in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Types.pas',
+  DelphiDoom.Dehacked.Strings in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Strings.pas',
+  DelphiDoom.Dehacked.Text in '..\IdTech1\Dehacked\DelphiDoom.Dehacked.Text.pas',
+  xn_strings in '..\IdTech1\Hexen\xn_strings.pas',
+  DelphiDoom.Tests.Dehacked.HexenTextsLegacy in 'Source\DelphiDoom.Tests.Dehacked.HexenTextsLegacy.pas',
+  DelphiDoom.Tests.Dehacked.HexenTexts in 'Source\DelphiDoom.Tests.Dehacked.HexenTexts.pas';
 var
   Runner: ITestRunner;
   Results: IRunResults;

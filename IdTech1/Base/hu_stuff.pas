@@ -952,6 +952,16 @@ initialization
   destination_keys[1] := THereticTexts.HUSTR_KEYINDIGO;
   destination_keys[2] := THereticTexts.HUSTR_KEYBROWN;
   destination_keys[3] := THereticTexts.HUSTR_KEYRED;
+{$ELSEIF DEFINED(HEXEN)}
+  player_names[0] := THexenTexts.HUSTR_PLRGREEN;
+  player_names[1] := THexenTexts.HUSTR_PLRINDIGO;
+  player_names[2] := THexenTexts.HUSTR_PLRBROWN;
+  player_names[3] := THexenTexts.HUSTR_PLRRED;
+
+  destination_keys[0] := THexenTexts.HUSTR_KEYGREEN;
+  destination_keys[1] := THexenTexts.HUSTR_KEYINDIGO;
+  destination_keys[2] := THexenTexts.HUSTR_KEYBROWN;
+  destination_keys[3] := THexenTexts.HUSTR_KEYRED;
 {$ELSE}
   player_names[0] := HUSTR_PLRGREEN;
   player_names[1] := HUSTR_PLRINDIGO;
