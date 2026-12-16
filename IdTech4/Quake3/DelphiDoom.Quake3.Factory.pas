@@ -111,7 +111,7 @@ uses
   DelphiDoom.Q3Host.ClientKeys, DelphiDoom.Q3Host.GameFiles, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.MapLoader, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.ServerNetwork, DelphiDoom.Q3Host.PakChecksums,
-  DelphiDoom.Q3Host.PakReferencingFiles,
+  DelphiDoom.Q3Host.PakReferencingFiles, DelphiDoom.Q3Host.PureClientPaks, DelphiDoom.Wad.Fs.Search.Intf,
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
@@ -145,6 +145,7 @@ uses
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
+  SNoSearchControl = 'The file system cannot limit its search list (IGameSearchControl)';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
   SHomeInData = 'Quake3Server: fs_homepath is in the data of the game: writing in %s';
   SProtocolNotSupported = 'Quake3Server: com_protocol %d is not supported (68, 70 or 71): the protocol is 68';
@@ -989,6 +990,8 @@ var
   LDiskFiles: IGameFileSystem;
   LInspector: IGameFileSystemInspector;
   LPaks: TQ3PakChecksums;
+  LPure: TQ3PureClientPaks;
+  LControl: IGameSearchControl;
   LSettings: TQ3ServerSettings;
   LLines: TArray<AnsiString>;
   LLine: AnsiString;
@@ -1105,6 +1108,13 @@ begin
         Result := 1 + Random(MaxInt - 1);
       end);
     LServer.Parts.Paks := LPaks;
+    // a pure server limits the search list to its paks (FS_PureServerSetLoadedPaks); the file system does not own the rule
+    if not Supports(LDiskFiles, IGameSearchControl, LControl) then
+      raise EQ3ProgramException.Create(SNoSearchControl);
+    LPure := TQ3PureClientPaks.Create(LControl, LPaks);
+    LServer.Parts.PureClient := LPure;
+    LControl.SetFilter(LPure);
+    LPaks.Filter := LPure;
     LServer.Parts.Files := TQ3ReferencingFileSystem.Create(LDiskFiles, LServer.Parts.Paks);
     // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never the data
     LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LDiskFiles, LFsSettings);
@@ -1140,6 +1150,7 @@ begin
     LSettings.Sources := LServer.Parts.Sources;
     LSettings.Protocol := ProtocolOf(LServer.Parts.Console.CVars, LOutput).Version;
     LPaks.DemoExtension := '.dm_' + IntToStr(LSettings.Protocol);
+    LPure.DemoExtension := LPaks.DemoExtension;
     LSettings.Paks := LServer.Parts.Paks;
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
@@ -1227,6 +1238,7 @@ begin
       LServer.Parts.Dummy.Protocol := LSettings.Protocol;
       // CL_SendPureChecksums after every gamestate
       LServer.Parts.Dummy.Paks := LServer.Parts.Paks;
+      LServer.Parts.Dummy.PureClient := LServer.Parts.PureClient;
       // Com_Init: the configuration files, after the client is there (a line that is no command asks for its phase)
       // and before cgame registers its variables
       if AOptions.GlWindow then

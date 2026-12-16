@@ -292,7 +292,7 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 - **Rete**: vedi "Rete" e "Il protocollo".
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); durante il caricamento Esc esce.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0).
+- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0; il client invece e' puro con un server `sv_pure 1`: cerca solo nei pk3 di `sv_paks`).
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

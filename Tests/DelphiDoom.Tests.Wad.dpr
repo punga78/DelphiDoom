@@ -51,6 +51,7 @@ uses
   DelphiDoom.IdLib.Text.Lexer in '..\Framework\Matematica\IdLib\Text\DelphiDoom.IdLib.Text.Lexer.pas',
   DelphiDoom.Wad.Fs.Types in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Types.pas',
   DelphiDoom.Wad.Fs.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Intf.pas',
+  DelphiDoom.Wad.Fs.Search.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Search.Intf.pas',
   DelphiDoom.Wad.Fs.Write.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Write.Intf.pas',
   DelphiDoom.Wad.Fs.ModList.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.ModList.Intf.pas',
   DelphiDoom.Wad.Fs.PureServer.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.PureServer.Intf.pas',
@@ -101,6 +102,7 @@ uses
   DelphiDoom.Tests.Wad.GameFileSystem in 'Source\DelphiDoom.Tests.Wad.GameFileSystem.pas',
   DelphiDoom.Tests.Wad.MemoryWriteDisk in 'Source\DelphiDoom.Tests.Wad.MemoryWriteDisk.pas',
   DelphiDoom.Tests.Wad.GameFileWriter in 'Source\DelphiDoom.Tests.Wad.GameFileWriter.pas',
+  DelphiDoom.Tests.Wad.SearchControl in 'Source\DelphiDoom.Tests.Wad.SearchControl.pas',
   DelphiDoom.Tests.Wad.PureServer in 'Source\DelphiDoom.Tests.Wad.PureServer.pas',
   DelphiDoom.Tests.Wad.ModLister in 'Source\DelphiDoom.Tests.Wad.ModLister.pas',
   DelphiDoom.Tests.Wad.AddonParser in 'Source\DelphiDoom.Tests.Wad.AddonParser.pas';

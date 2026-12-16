@@ -20,7 +20,8 @@ unit DelphiDoom.Q3Host.PakChecksums;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Q3Host.Pak.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf,
+  DelphiDoom.Q3Host.Pak.Intf;
 
 type
   /// <summary>
@@ -39,6 +40,7 @@ type
       FInspector: IGameFileSystemInspector;
       FBaseGame: string;
       FDemoExtension: string;
+      FFilter: IGameSearchFilter;
       FRandom: TFunc<Integer>;
       FFeed: Integer;
       FFakeChecksum: Integer;
@@ -65,6 +67,11 @@ type
     destructor Destroy; override;
     /// <summary>The extension of the demos of the protocol that runs (known after the paks): a demo is no data</summary>
     property DemoExtension: string read FDemoExtension write FDemoExtension;
+    /// <summary>
+    ///   The rule of a pure client (nil: none): a pak that it leaves out is not asked for a file (FS_PakIsPure in
+    ///   FS_FileIsInPAK and in the references)
+    /// </summary>
+    property Filter: IGameSearchFilter read FFilter write FFilter;
     /// <summary>IQ3PakChecksums.SetChecksumFeed: a feed that is new forgets the references</summary>
     procedure SetChecksumFeed(AFeed: Integer);
     /// <summary>IQ3PakChecksums.ClearReferences</summary>
@@ -92,7 +99,7 @@ type
 implementation
 
 uses
-  System.StrUtils, DelphiDoom.IdLib.Hashing.Md4, DelphiDoom.IdLib.Hashing.Types;
+  System.StrUtils, DelphiDoom.Q3Host.PureClientPaks, DelphiDoom.IdLib.Hashing.Md4, DelphiDoom.IdLib.Hashing.Types;
 
 constructor TQ3PakChecksums.Create(const AInspector: IGameFileSystemInspector; const ABaseGame, ADemoExtension: string;
   const ARandom: TFunc<Integer>);
@@ -188,8 +195,7 @@ end;
 // the files of a folder that a pure client may read
 function TQ3PakChecksums.IsConfigurationFile(const AName: AnsiString): Boolean;
 begin
-  Result := EndsWith(AName, '.cfg') or EndsWith(AName, '.menu') or EndsWith(AName, '.game') or
-    ((FDemoExtension <> '') and EndsWith(AName, AnsiString(FDemoExtension))) or EndsWith(AName, '.dat');
+  Result := TQ3PureClientPaks.IsConfigurationFile(string(AName), FDemoExtension);
 end;
 
 function TQ3PakChecksums.FindPack(const AName: AnsiString): IGamePack;
@@ -201,7 +207,7 @@ begin
   if (Pos(AnsiString('..'), AName) > 0) or (Pos(AnsiString('::'), AName) > 0) then
     Exit;
   for LPack in FInspector.Packs do
-    if LPack.FindEntry(string(AName)) >= 0 then
+    if (not Assigned(FFilter) or FFilter.AllowsPack(LPack)) and (LPack.FindEntry(string(AName)) >= 0) then
       Exit(LPack);
 end;
 

@@ -23,7 +23,8 @@ uses
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
-  DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf;
+  DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
+  DelphiDoom.Q3Host.PureClient.Intf;
 
 type
   /// <summary>
@@ -37,6 +38,11 @@ type
     Files: IGameFileSystem;
     /// <summary>The checksums of the paks (the server and the client of the process share them); nil without pure paks</summary>
     Paks: IQ3PakChecksums;
+    /// <summary>
+    ///   What the client keeps of a pure server (the paks it may read from); it is also the rule of the search list of
+    ///   <c>Files</c>, which does not own it: it goes before the file system and the checksums
+    /// </summary>
+    PureClient: IQ3PureClient;
     /// <summary>The writer of qagame, cgame, ui and of q3config.cfg: below fs_homepath and the game folder</summary>
     Writer: IGameFileWriter;
     /// <summary>With -glwindow: the mods of the menu Mods ("$modlist")</summary>
@@ -234,6 +240,7 @@ begin
   // the writer asks the file system for the game folder: it goes first
   Parts.Writer := nil;
   Parts.ModList := nil;
+  Parts.PureClient := nil;
   Parts.Paks := nil;
   Parts.Files := nil;
   Parts.Console.Free;

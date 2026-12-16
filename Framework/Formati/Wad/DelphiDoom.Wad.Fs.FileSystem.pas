@@ -23,7 +23,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Wad.Fs.Types,
-  DelphiDoom.Wad.Fs.Intf;
+  DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf;
 
 type
   /// <summary>
@@ -37,7 +37,7 @@ type
   ///   checksum, and the paks they depend on, stay in the search list. Not ported: fs_copyfiles, the restart
   ///   in pure mode (restartChecksums), binary.conf, the journal, the keys, FindDLL and the download of paks.
   /// </summary>
-  TGameFileSystem = class(TInterfacedObject, IGameFileSystem, IGameFileSystemInspector)
+  TGameFileSystem = class(TInterfacedObject, IGameFileSystem, IGameFileSystemInspector, IGameSearchControl)
   strict private
     type
       TSearchEntry = record
@@ -51,6 +51,9 @@ type
     FLoader: IGamePackLoader;
     FSettings: TGameFsSettings;
     FSearch: TList<TSearchEntry>;
+    FStartupOrder: TList<TSearchEntry>;
+    // not owned: whoever sets it keeps it alive (the filter usually refers back to this file system)
+    [weak] FFilter: IGameSearchFilter;
     FAddons: TList<IGamePack>;
     FInitialized: Boolean;
     FGameFolder: string;
@@ -65,6 +68,8 @@ type
       ASeen: TDictionary<string, Integer>; const AGameDir: string): Integer;
     class function AddUnique(const AName: string; AList: TList<string>; ASeen: TDictionary<string, Integer>): Integer; static;
     function FindInPack(const APack: IGamePack; const ARelativePath: string): IGameFile;
+    function PackAllowed(const APack: IGamePack): Boolean;
+    function DirectoriesListed: Boolean;
   public
     constructor Create(const ADisk: IGameDisk; const ALoader: IGamePackLoader; const ASettings: TGameFsSettings);
     destructor Destroy; override;
@@ -87,6 +92,10 @@ type
     function GameFolder: string;
     function Packs: TArray<IGamePack>;
     function AddonPacks: TArray<IGamePack>;
+    /// <summary>IGameSearchControl.SetFilter</summary>
+    procedure SetFilter(const AFilter: IGameSearchFilter);
+    /// <summary>IGameSearchControl.ReorderPacks</summary>
+    function ReorderPacks(const AChecksums: TArray<Integer>): Boolean;
   end;
 
 implementation
@@ -109,10 +118,12 @@ begin
   FSettings := ASettings;
   FSearch := TList<TSearchEntry>.Create;
   FAddons := TList<IGamePack>.Create;
+  FStartupOrder := TList<TSearchEntry>.Create;
 end;
 
 destructor TGameFileSystem.Destroy;
 begin
+  FStartupOrder.Free;
   FAddons.Free;
   FSearch.Free;
   inherited Destroy;
@@ -254,12 +265,15 @@ begin
     and not TGameFsPaths.SameIgnoringCase(FSettings.Game, FSettings.GameBase) then
     SetupGameDirectories(FSettings.Game);
   FilterAddons;
+  FStartupOrder.Clear;
+  FStartupOrder.AddRange(FSearch);
   FInitialized := True;
 end;
 
 procedure TGameFileSystem.Shutdown;
 begin
   FSearch.Clear;
+  FStartupOrder.Clear;
   FAddons.Clear;
   FGameFolder := '';
   FInitialized := False;
@@ -286,6 +300,16 @@ begin
     Result := TGameFile.CreateFromPack(ARelativePath, APack, LIndex);
 end;
 
+function TGameFileSystem.PackAllowed(const APack: IGamePack): Boolean;
+begin
+  Result := not Assigned(FFilter) or FFilter.AllowsPack(APack);
+end;
+
+function TGameFileSystem.DirectoriesListed: Boolean;
+begin
+  Result := not Assigned(FFilter) or not FFilter.IsRestricted;
+end;
+
 function TGameFileSystem.OpenFileRead(const ARelativePath: string; AFlags: TGameSearchFlags;
   const AGameDir: string): IGameFile;
 var
@@ -309,13 +333,16 @@ begin
         Continue;
       if (AGameDir <> '') and (LEntry.GameDir <> AGameDir) then
         Continue;
+      // a pure client reads only some files of a folder
+      if Assigned(FFilter) and not FFilter.AllowsDirectoryFile(LPath) then
+        Continue;
       LNetPath := TGameFsPaths.BuildOSPath(LEntry.Path, LEntry.GameDir, LPath);
       LStream := FDisk.OpenRead(LNetPath);
       if not Assigned(LStream) then
         Continue;
       Exit(TGameFile.CreateFromDirectory(LPath, LNetPath, LStream, FDisk.FileTimestamp(LNetPath)));
     end
-    else if TGameSearchFlag.SearchPaks in AFlags then
+    else if (TGameSearchFlag.SearchPaks in AFlags) and PackAllowed(LEntry.Pack) then
     begin
       Result := FindInPack(LEntry.Pack, LPath);
       if Assigned(Result) then
@@ -373,7 +400,7 @@ begin
   if not TGameFsPaths.CleanRelativePath(ARelativePath, LPath) then
     Exit;
   for LEntry in FSearch do
-    if Assigned(LEntry.Pack) and (LEntry.Pack.FindEntry(LPath) >= 0) then
+    if Assigned(LEntry.Pack) and PackAllowed(LEntry.Pack) and (LEntry.Pack.FindEntry(LPath) >= 0) then
       Exit(True);
 end;
 
@@ -413,6 +440,9 @@ begin
     begin
       if (AGameDir <> '') and (LEntry.GameDir <> AGameDir) then
         Continue;
+      // a pure client does not look for files in the folders
+      if not DirectoriesListed then
+        Continue;
       LNetPath := TGameFsPaths.BuildOSPath(LEntry.Path, LEntry.GameDir, ARelativePath);
       for LExtension in AExtensions do
         for LFile in FDisk.ListFiles(LNetPath, LExtension) do
@@ -421,7 +451,7 @@ begin
           else
             AddUnique(LFile, AList, ASeen);
     end
-    else
+    else if PackAllowed(LEntry.Pack) then
     begin
       LPack := LEntry.Pack;
       for LIndex := 0 to LPack.EntryCount - 1 do
@@ -609,6 +639,33 @@ function TGameFileSystem.AddonPacks: TArray<IGamePack>;
 begin
   EnsureInitialized;
   Result := FAddons.ToArray;
+end;
+
+procedure TGameFileSystem.SetFilter(const AFilter: IGameSearchFilter);
+begin
+  FFilter := AFilter;
+end;
+
+function TGameFileSystem.ReorderPacks(const AChecksums: TArray<Integer>): Boolean;
+var
+  LChecksum: Integer;
+  LInsert, LScan: Integer;
+begin
+  EnsureInitialized;
+  Result := False;
+  // back to the order of the start, then each pak of the server is brought to the front, in its order
+  FSearch.Clear;
+  FSearch.AddRange(FStartupOrder);
+  LInsert := 0;
+  for LChecksum in AChecksums do
+    for LScan := LInsert to FSearch.Count - 1 do
+      if Assigned(FSearch[LScan].Pack) and (Integer(FSearch[LScan].Pack.Checksum) = LChecksum) then
+      begin
+        Result := True;
+        FSearch.Move(LScan, LInsert);
+        Inc(LInsert);
+        Break;
+      end;
 end;
 
 end.
