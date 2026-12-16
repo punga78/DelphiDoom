@@ -32,7 +32,8 @@ interface
 
 uses
   DelphiDoom.TableExport.Intf,
-  DelphiDoom.TableExport.Saver.Intf;
+  DelphiDoom.TableExport.Saver.Intf,
+  DelphiDoom.Engine.TableExport.DataOptions.Intf;
 
 type
   /// <summary>
@@ -71,6 +72,11 @@ type
     /// </summary>
     class procedure Info_ConfigureExport(const AWriter: IExportPascalWriter; const ASaver: ITableExportSaver); static;
     /// <summary>
+    ///   Gives the options -exporttables and -checktables (ComposeEngine); they run once, when the
+    ///   info tables start
+    /// </summary>
+    class procedure Info_ConfigureDataOptions(const AOptions: IEngineTableDataOptions); static;
+    /// <summary>
     ///   The Pascal source of the things in the range
     /// </summary>
     class function Info_GetMobjinfoPascal(const AStart: integer = 0; const AFinish: integer = -1): string; static;
@@ -100,6 +106,17 @@ uses
 var
   pascal_writer: IExportPascalWriter;
   pascal_saver: ITableExportSaver;
+  data_options: IEngineTableDataOptions;
+
+//==============================================================================
+//
+// Info_ConfigureDataOptions
+//
+//==============================================================================
+class procedure TInfoExportRoutines.Info_ConfigureDataOptions(const AOptions: IEngineTableDataOptions);
+begin
+  data_options := AOptions;
+end;
 
 //==============================================================================
 //
@@ -237,6 +254,10 @@ begin
   TConsoleCommandRoutines.C_AddCmd('ExportInfoPascalConstBI, InfoExportPascalConstBI, SaveInfoPascalConstBI, InfoSavePascalConstBI', @CmdExportInfoPascalConstBI);
 
   TInfoExportData.export_commands_registered := true;
+
+  // Once, at the first start of the info tables: before any patch, so they are the built in ones
+  if Assigned(data_options) then
+    data_options.Run;
 end;
 
 end.

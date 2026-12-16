@@ -1,0 +1,117 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: engine - the options that write and check the tables            }
+{  Copyright (C) 2004-2022 by Jim Valavanis (original DelphiDoom)              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Engine.TableExport.DataOptions;
+
+{$I Doom32.inc}
+
+interface
+
+uses
+  System.SysUtils,
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.Engine.Shutdown.Intf,
+  DelphiDoom.Engine.TableExport.DataOptions.Intf,
+  DelphiDoom.TableExport.DataTool.Intf,
+  DelphiDoom.TableExport.Saver.Intf;
+
+type
+  /// <summary>
+  ///   -exporttables file writes the tables of the game as a DDTABLES file, -checktables file
+  ///   compares them with one (issue #272). Inert if neither is on the command line; with one of
+  ///   them the program ends after the work: a difference is a fatal error. The options are read
+  ///   the first time the info tables start, before any patch is applied, so the tables are the
+  ///   built in ones: run without -deh, -file with patches or -nothinkers (without thinkers the
+  ///   actions are not set)
+  /// </summary>
+  TEngineTableDataOptions = class(TInterfacedObject, IEngineTableDataOptions)
+  strict private
+    FCommandLine: ICommandLine;
+    FTool: IExportDataTool;
+    FOutput: ITableExportOutput;
+    FShutdown: IEngineShutdown;
+    FExit: TProc<Integer>;
+    function FileOf(const AOption: string): string;
+  public
+    /// <summary>The options of a command line, with the tool that works on the tables</summary>
+    /// <param name="AExit">Ends the program with the exit code (I_Destroy)</param>
+    /// <exception cref="EArgumentNilException">A parameter is nil</exception>
+    constructor Create(const ACommandLine: ICommandLine; const ATool: IExportDataTool;
+      const AOutput: ITableExportOutput; const AShutdown: IEngineShutdown; const AExit: TProc<Integer>);
+    /// <summary>Does what the command line asks (nothing without the options)</summary>
+    procedure Run;
+  end;
+
+implementation
+
+const
+  SOptionExport = '-exporttables';
+  SOptionCheck = '-checktables';
+  SMissingFile = 'The option %s needs a file name after it';
+  SCheckFailed = 'The tables are not the ones of %s'#13#10'%s';
+  SCheckPassed = 'The tables are the ones of %s';
+
+{ TEngineTableDataOptions }
+
+constructor TEngineTableDataOptions.Create(const ACommandLine: ICommandLine; const ATool: IExportDataTool;
+  const AOutput: ITableExportOutput; const AShutdown: IEngineShutdown; const AExit: TProc<Integer>);
+begin
+  inherited Create;
+  if not Assigned(ACommandLine) then
+    raise EArgumentNilException.Create('ACommandLine');
+  if not Assigned(ATool) then
+    raise EArgumentNilException.Create('ATool');
+  if not Assigned(AOutput) then
+    raise EArgumentNilException.Create('AOutput');
+  if not Assigned(AShutdown) then
+    raise EArgumentNilException.Create('AShutdown');
+  if not Assigned(AExit) then
+    raise EArgumentNilException.Create('AExit');
+  FCommandLine := ACommandLine;
+  FTool := ATool;
+  FOutput := AOutput;
+  FShutdown := AShutdown;
+  FExit := AExit;
+end;
+
+function TEngineTableDataOptions.FileOf(const AOption: string): string;
+var
+  LValues: TArray<string>;
+begin
+  Result := '';
+  if not FCommandLine.Has(AOption) then
+    Exit;
+  LValues := FCommandLine.ValuesAfter(AOption);
+  if Length(LValues) = 0 then
+    FShutdown.Fail(Format(SMissingFile, [AOption]))
+  else
+    Result := LValues[0];
+end;
+
+procedure TEngineTableDataOptions.Run;
+var
+  LExportFile: string;
+  LCheckFile: string;
+  LDifference: string;
+begin
+  LExportFile := FileOf(SOptionExport);
+  LCheckFile := FileOf(SOptionCheck);
+  if (LExportFile = '') and (LCheckFile = '') then
+    Exit;
+  if LExportFile <> '' then
+    FOutput.Print(FTool.SaveTables(LExportFile) + #13#10);
+  if LCheckFile <> '' then
+  begin
+    if not FTool.CheckTables(LCheckFile, LDifference) then
+      FShutdown.Fail(Format(SCheckFailed, [LCheckFile, LDifference]));
+    FOutput.Print(Format(SCheckPassed, [LCheckFile]) + #13#10);
+  end;
+  FExit(0);
+end;
+
+end.
