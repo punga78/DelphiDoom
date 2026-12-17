@@ -40,7 +40,9 @@ type
   ///   the pixels of the sprites under it. Every pixel depends only on the placements that cover it, in order.
   ///   When the owner says where the camera put the picture (SetOrigin) and the camera moved, the tints of the frame
   ///   before are moved with it and a placement is compared with the one of the frame before at the same place of the
-  ///   map: only the bands the camera uncovered and what really changed are worked out again
+  ///   map: only the bands the camera uncovered and what really changed are worked out again. A pixel is painted only
+  ///   from the last sprite that hides what is under it (no sprite of the pack seen through it, or all the pixels of
+  ///   its picture there opaque): the sprites under it would be painted and covered
   /// </summary>
   TXcomHdSpritePainter = class
   strict private
@@ -102,6 +104,12 @@ type
       FCurrentOfLast: TArray<Integer>;
       /// <summary>The placements of the last frame by sprite and place (open addressing)</summary>
       FSlots: TArray<Integer>;
+      /// <summary>
+      ///   For every pixel to work out again: the last placement that covers it while the placements are walked the
+      ///   first time, and the lowest one whose colors can still be seen (the ones under it are covered whole)
+      /// </summary>
+      FChain: TArray<Integer>;
+      FStart: TArray<Integer>;
     class procedure CopyRect(ASurface: TXcomSurface; const APlacement: TPlacement; var ATarget: TBytes); static;
     class procedure ShiftBlock(ABase: PByte; AElementSize, AWidth, AHeight, AShiftX, AShiftY: Integer;
       AFill: Byte); static;
@@ -116,6 +124,7 @@ type
     procedure RenumberOwners;
     function FindDirty(ASurface: TXcomSurface; AShiftX, AShiftY: Integer): Boolean;
     procedure ClearDirty;
+    procedure FindStart(AIndex: Integer);
     procedure Paint(AIndex: Integer);
     procedure KeepSeen(ASurface: TXcomSurface);
   public
@@ -545,9 +554,72 @@ begin
       if FOwners[LY * FWidth + LX] <> NO_OWNER then
         Dec(FSeenCount);
       FOwners[LY * FWidth + LX] := NO_OWNER;
+      FChain[LY * FWidth + LX] := NO_OWNER;
+      FStart[LY * FWidth + LX] := 0;
       for LSubY := 0 to FScale - 1 do
         FillChar(FTints[(LY * FScale + LSubY) * LTintWidth + LX * FScale], FScale * SizeOf(Cardinal), 0);
     end;
+end;
+
+procedure TXcomHdSpritePainter.FindStart(AIndex: Integer);
+var
+  LPlacement: PPlacement;
+  LOther: PPlacement;
+  LX: Integer;
+  LY: Integer;
+  LTop: Integer;
+  LBottom: Integer;
+  LRowLeft: Integer;
+  LRowRight: Integer;
+  LCell: Integer;
+  LWidth: Integer;
+  LOwner: Integer;
+  LBefore: Byte;
+  LUnderHd: Boolean;
+  LCellsWide: Integer;
+  LSprite: TBytes;
+  LOpaque: TBytes;
+begin
+  // the same walk as Paint without the colors: a placement covers whole what is under it where it does not show it
+  // through (nothing of the pack under it, rule 3) or where the pixels of its picture are all opaque; Paint starts
+  // from the last one that does
+  LPlacement := @FPlacements[AIndex];
+  LTop := LPlacement.Top;
+  if LTop < FDirtyTop then
+    LTop := FDirtyTop;
+  LBottom := LPlacement.Bottom;
+  if LBottom > FDirtyBottom then
+    LBottom := FDirtyBottom;
+  LWidth := LPlacement.Right - LPlacement.Left;
+  LCellsWide := LPlacement.Image.Width div FScale;
+  LSprite := LPlacement.Sprite.Pixels;
+  LOpaque := LPlacement.Image.OpaqueCells;
+  for LY := LTop to LBottom - 1 do
+  begin
+    LRowLeft := LPlacement.Left;
+    if LRowLeft < FRowLeft[LY] then
+      LRowLeft := FRowLeft[LY];
+    LRowRight := LPlacement.Right;
+    if LRowRight > FRowRight[LY] then
+      LRowRight := FRowRight[LY];
+    for LX := LRowLeft to LRowRight - 1 do
+    begin
+      LCell := LY * FWidth + LX;
+      if (FDirty[LCell] = 0) or (LSprite[(LY - LPlacement.Y) * LPlacement.Sprite.Width + LX - LPlacement.X] = 0) then
+        Continue;
+      LBefore := LPlacement.Before[(LY - LPlacement.Top) * LWidth + LX - LPlacement.Left];
+      LOwner := FChain[LCell];
+      LUnderHd := False;
+      if LOwner <> NO_OWNER then
+      begin
+        LOther := @FPlacements[LOwner];
+        LUnderHd := LOther.After[(LY - LOther.Top) * (LOther.Right - LOther.Left) + LX - LOther.Left] = LBefore;
+      end;
+      if (not LUnderHd) or (LOpaque[(LY - LPlacement.Y) * LCellsWide + LX - LPlacement.X] <> 0) then
+        FStart[LCell] := AIndex;
+      FChain[LCell] := AIndex;
+    end;
+  end;
 end;
 
 procedure TXcomHdSpritePainter.Paint(AIndex: Integer);
@@ -603,7 +675,8 @@ begin
     for LX := LRowLeft to LRowRight - 1 do
     begin
       LCell := LY * FWidth + LX;
-      if FDirty[LCell] = 0 then
+      // a pixel that a placement drawn later covers whole is not worked out (FindStart)
+      if (FDirty[LCell] = 0) or (AIndex < FStart[LCell]) then
         Continue;
       // (1) only where the sprite of the game has a pixel
       LSource := LSprite[(LY - LPlacement.Y) * LPlacement.Sprite.Width + LX - LPlacement.X];
@@ -720,6 +793,8 @@ begin
   begin
     SetLength(FTints, FWidth * FScale * FHeight * FScale);
     SetLength(FOwners, FWidth * FHeight);
+    SetLength(FChain, FWidth * FHeight);
+    SetLength(FStart, FWidth * FHeight);
     SetLength(FDirty, FWidth * FHeight);
     SetLength(FRowLeft, FHeight);
     SetLength(FRowRight, FHeight);
@@ -752,6 +827,11 @@ begin
     end;
   end;
   ClearDirty;
+  // two walks of the placements: the first finds where every pixel starts to be seen, the second paints from there
+  for LIndex := 0 to FCount - 1 do
+    if (FPlacements[LIndex].Right > FDirtyLeft) and (FPlacements[LIndex].Left < FDirtyRight)
+      and (FPlacements[LIndex].Bottom > FDirtyTop) and (FPlacements[LIndex].Top < FDirtyBottom) then
+      FindStart(LIndex);
   for LIndex := 0 to FCount - 1 do
     if (FPlacements[LIndex].Right > FDirtyLeft) and (FPlacements[LIndex].Left < FDirtyRight)
       and (FPlacements[LIndex].Bottom > FDirtyTop) and (FPlacements[LIndex].Top < FDirtyBottom) then
