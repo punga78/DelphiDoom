@@ -199,14 +199,14 @@ end;
 const
   MAXSIMPLEDIALOGMENUITEMS = 32;
 
-var
-  simpledialogmenuitems: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of menuitem_t;
-  simpledialogmenus: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of menu_t;
-  simpledialoglumps: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of string;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TSimpleDialogData = class sealed
   public
+    class var
+      simpledialogmenuitems: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of menuitem_t;
+      simpledialogmenus: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of menu_t;
+      simpledialoglumps: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of string;
     class var
       numsimpledialogs: Integer;
       currentsimpledialog: Integer;
@@ -223,7 +223,7 @@ begin
   if TSimpleDialogData.currentsimpledialog = TSimpleDialogData.numsimpledialogs then
     TMenuRoutines.menuactive := False
   else
-    TMenuRoutines.M_SetupNextMenu(@simpledialogmenus[TSimpleDialogData.currentsimpledialog]);
+    TMenuRoutines.M_SetupNextMenu(@TSimpleDialogData.simpledialogmenus[TSimpleDialogData.currentsimpledialog]);
 end;
 
 //==============================================================================
@@ -236,7 +236,7 @@ var
   LMessage: string;
 begin
   TVideoRoutines.V_DrawPatchTransparent(20, 10, SCN_FG, TWadRoutines.W_CacheLumpName('M_DIALOG', PU_STATIC), true);
-  LMessage := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(simpledialoglumps[TSimpleDialogData.currentsimpledialog]));
+  LMessage := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(TSimpleDialogData.simpledialoglumps[TSimpleDialogData.currentsimpledialog]));
   TMenuRoutines.M_WriteText(39, 17, LMessage);
 end;
 
@@ -268,7 +268,7 @@ begin
   TSimpleDialogData.currentsimpledialog := 0;
 
   // Generate the menu sequence
-  LMenuItem := @simpledialogmenuitems[0];
+  LMenuItem := @TSimpleDialogData.simpledialogmenuitems[0];
   for LIndex := 0 to LCount - 1 do
   begin
     LMenuItem.status := 1;
@@ -279,19 +279,19 @@ begin
     LMenuItem.alphaKey := ' ';
     Inc(LMenuItem);
 
-    simpledialoglumps[LIndex] := AActor.state.params.StrVal[LIndex];
+    TSimpleDialogData.simpledialoglumps[LIndex] := AActor.state.params.StrVal[LIndex];
 
-    simpledialogmenus[LIndex].numitems := 1;
-    simpledialogmenus[LIndex].prevMenu := nil;
-    simpledialogmenus[LIndex].leftMenu := nil;
-    simpledialogmenus[LIndex].rightMenu := nil;
-    simpledialogmenus[LIndex].menuitems := Pmenuitem_tArray(@simpledialogmenuitems[LIndex]);
-    simpledialogmenus[LIndex].drawproc := @M_SimpleDialogDrawer;  // draw routine
-    simpledialogmenus[LIndex].x := 0;
-    simpledialogmenus[LIndex].y := 0;
-    simpledialogmenus[LIndex].lastOn := 0;
-    simpledialogmenus[LIndex].itemheight := 10;
-    simpledialogmenus[LIndex].runonselect := true;
+    TSimpleDialogData.simpledialogmenus[LIndex].numitems := 1;
+    TSimpleDialogData.simpledialogmenus[LIndex].prevMenu := nil;
+    TSimpleDialogData.simpledialogmenus[LIndex].leftMenu := nil;
+    TSimpleDialogData.simpledialogmenus[LIndex].rightMenu := nil;
+    TSimpleDialogData.simpledialogmenus[LIndex].menuitems := Pmenuitem_tArray(@TSimpleDialogData.simpledialogmenuitems[LIndex]);
+    TSimpleDialogData.simpledialogmenus[LIndex].drawproc := @M_SimpleDialogDrawer;  // draw routine
+    TSimpleDialogData.simpledialogmenus[LIndex].x := 0;
+    TSimpleDialogData.simpledialogmenus[LIndex].y := 0;
+    TSimpleDialogData.simpledialogmenus[LIndex].lastOn := 0;
+    TSimpleDialogData.simpledialogmenus[LIndex].itemheight := 10;
+    TSimpleDialogData.simpledialogmenus[LIndex].runonselect := true;
   end;
 
   TMenuRoutines.M_StartControlPanel;
@@ -305,7 +305,7 @@ begin
   LSoundId := Ord(SFX_DOOR_LIGHT_CLOSE);
 {$ENDIF}
   TSoundRoutines.S_StartSound(nil, LSoundId);
-  TMenuRoutines.currentMenu := @simpledialogmenus[0];
+  TMenuRoutines.currentMenu := @TSimpleDialogData.simpledialogmenus[0];
 end;
 
 end.

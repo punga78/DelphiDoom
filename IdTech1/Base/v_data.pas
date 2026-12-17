@@ -80,21 +80,6 @@ type
     depth: byte;
   end;
 
-{$IFDEF OPENGL}
-var
-{$IFDEF STRIFE}
-  GLDRAWWIDTH: integer;
-  GLDRAWHEIGHT: integer;
-  GLDRAWTEXWIDTH: integer;
-  GLDRAWTEXHEIGHT: integer;
-{$ELSE}
-  GLDRAWWIDTH: integer = 1024;
-  GLDRAWHEIGHT: integer = 768;
-  GLDRAWTEXWIDTH: integer = 1024;
-  GLDRAWTEXHEIGHT: integer = 1024;
-{$ENDIF}
-{$ENDIF}
-
 const
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   FIXED_DIMENTIONS: array[SCN_320x200..SCN_TMP] of screendimention_t = (
@@ -162,7 +147,25 @@ type
   /// </summary>
   TVideoDataRoutines = class sealed // stile-ok: S05 the routines of the historic unit, next to its historic record
   public
+{$IFDEF OPENGL}
+{$IFNDEF STRIFE}
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      GLDRAWWIDTH: integer = 1024;
+      GLDRAWHEIGHT: integer = 768;
+      GLDRAWTEXWIDTH: integer = 1024;
+      GLDRAWTEXHEIGHT: integer = 1024;
+{$ENDIF}
+{$ENDIF}
     class var
+{$IFDEF OPENGL}
+{$IFDEF STRIFE}
+      GLDRAWWIDTH: integer;
+      GLDRAWHEIGHT: integer;
+      GLDRAWTEXWIDTH: integer;
+      GLDRAWTEXHEIGHT: integer;
+{$ENDIF}
+{$ENDIF}
       screen32: PLongWordArray;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
       screendimentions: array[SCN_FG..SCN_TMP] of screendimention_t;

@@ -359,6 +359,19 @@ type
   TWadData = class sealed
   public
     class var
+      // The engine stream of each source of the directory (nil for a reloadable file)
+      wad_handles: array of TDStream;
+      reloadname: string;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+
+      wad_services: IEngineWadServices = nil;
+      wad_converter: IEngineWadConverter = nil;
+      wad_aliases: IEngineLumpAliases = nil;
+      wad_directory: IWadDirectory = nil;
+      wad_finder: IWadFinder = nil;
+      wad_reader: ILumpReader = nil;
+    class var
       lumpinfo: Plumpinfo_tArray; // a view of wad_directory, written only by W_SyncLumpInfo
       lumpcache: PPointerArray;
       numlumps: integer;
@@ -369,17 +382,6 @@ type
       rtllist: TDStringList; // JVAL: Runtime wads
       pendingwadsfrompak: TDStringList;
   end;
-
-var
-
-  wad_services: IEngineWadServices = nil;
-  wad_converter: IEngineWadConverter = nil;
-  wad_aliases: IEngineLumpAliases = nil;
-  wad_directory: IWadDirectory = nil;
-  wad_finder: IWadFinder = nil;
-  wad_reader: ILumpReader = nil;
-  // The engine stream of each source of the directory (nil for a reloadable file)
-  wad_handles: array of TDStream;
 
 // Location of each lump on disk.
 
@@ -497,7 +499,7 @@ var
   count: integer;
   lump_p: Plumpinfo_t;
 begin
-  count := wad_directory.Count;
+  count := TWadData.wad_directory.Count;
   if count <> TWadData.lumpinfoalloc then
   begin
     TDelphiRoutines.realloc(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t), count * SizeOf(lumpinfo_t));
@@ -510,16 +512,16 @@ begin
   for i := 0 to count - 1 do
   begin
     lump_p := @TWadData.lumpinfo[i];
-    lump_p.handle := wad_handles[wad_directory.LumpSourceIndex(i)];
-    lump_p.position := wad_directory.LumpOffset(i);
-    lump_p.size := wad_directory.LumpSize(i);
-    lump_p.flags := wad_directory.LumpFlags(i);
-    lump_p.name := TWadRoutines.stringtochar8(wad_directory.LumpName(i));
+    lump_p.handle := TWadData.wad_handles[TWadData.wad_directory.LumpSourceIndex(i)];
+    lump_p.position := TWadData.wad_directory.LumpOffset(i);
+    lump_p.size := TWadData.wad_directory.LumpSize(i);
+    lump_p.flags := TWadData.wad_directory.LumpFlags(i);
+    lump_p.name := TWadRoutines.stringtochar8(TWadData.wad_directory.LumpName(i));
   end;
 
   TWadData.numlumps := count;
-  if Assigned(wad_aliases) then
-    wad_aliases.Reset;
+  if Assigned(TWadData.wad_aliases) then
+    TWadData.wad_aliases.Reset;
 end;
 
 //==============================================================================
@@ -531,7 +533,7 @@ end;
 //==============================================================================
 class function TWadLocalRoutines.W_CreateWadSource(const aname: string; handle: TDStream; const singlelump: boolean): IWadSource;
 begin
-  result := wad_services.OpenStream(aname, handle, singlelump);
+  result := TWadData.wad_services.OpenStream(aname, handle, singlelump);
 end;
 
 //==============================================================================
@@ -551,8 +553,6 @@ end;
 // If filename starts with a tilde, the file is handled
 //  specially to allow map reloads.
 // But: the reload feature is a fragile hack...
-var
-  reloadname: string;
 
 //==============================================================================
 //
@@ -574,13 +574,13 @@ begin
   // handle reload indicator.
   if filename[1] = '~' then
   begin
-    reloadname := Copy(filename, 2, Length(filename) - 1);
+    TWadData.reloadname := Copy(filename, 2, Length(filename) - 1);
     Delete(filename, 1, 1);
     TWadData.reloadlump := TWadData.numlumps;
-    TWadData.reloadsource := wad_directory.SourceCount;
+    TWadData.reloadsource := TWadData.wad_directory.SourceCount;
   end
   else
-    reloadname := '';
+    TWadData.reloadname := '';
 
   if not TDelphiRoutines.fexists(filename) then
   begin
@@ -589,9 +589,9 @@ begin
     exit;
   end;
 
-  if Assigned(wad_converter) and
+  if Assigned(TWadData.wad_converter) and
     ((TDelphiRoutines.strupper(TDelphiRoutines.fext(filename)) = '.DAT') or (TDelphiRoutines.strupper(TDelphiRoutines.fext(filename)) = '.JCL')) and
-    wad_converter.TryConvert(filename, converted) then
+    TWadData.wad_converter.TryConvert(filename, converted) then
   begin
     // the data of the game are not a WAD: the translated lumps are one, in memory
     memory := TDMemoryStream.Create;
@@ -600,9 +600,9 @@ begin
     result := memory;
     source := W_CreateWadSource(filename, memory, false);
     TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(source.Count = 1, '', 's') + ' translated)'#13#10, [filename, source.Count]);
-    wad_directory.AddSource(source);
-    SetLength(wad_handles, wad_directory.SourceCount);
-    wad_handles[High(wad_handles)] := memory;
+    TWadData.wad_directory.AddSource(source);
+    SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
+    TWadData.wad_handles[High(TWadData.wad_handles)] := memory;
     W_SyncLumpInfo;
     exit;
   end;
@@ -655,19 +655,19 @@ begin
     TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(source.Count = 1, '', 's') + ')'#13#10, [filename, source.Count]);
   end;
 
-  if reloadname <> '' then
+  if TWadData.reloadname <> '' then
     // the file is not kept open: it is opened again whenever a lump is read
-    source := wad_services.MakeReloadable(filename, source);
+    source := TWadData.wad_services.MakeReloadable(filename, source);
 
-  wad_directory.AddSource(source);
-  SetLength(wad_handles, wad_directory.SourceCount);
-  if reloadname <> '' then
+  TWadData.wad_directory.AddSource(source);
+  SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
+  if TWadData.reloadname <> '' then
   begin
-    wad_handles[High(wad_handles)] := nil;
+    TWadData.wad_handles[High(TWadData.wad_handles)] := nil;
     handle.Free;
   end
   else
-    wad_handles[High(wad_handles)] := handle;
+    TWadData.wad_handles[High(TWadData.wad_handles)] := handle;
 
   W_SyncLumpInfo;
 end;
@@ -686,35 +686,35 @@ var
   handle: TCachedFile;
   source: IWadSource;
 begin
-  if reloadname = '' then
+  if TWadData.reloadname = '' then
     exit;
 
-  if not TDelphiRoutines.fexists(reloadname) then
-    I_Error('W_Reload(): File %s does not exist'#13#10, [reloadname]);
+  if not TDelphiRoutines.fexists(TWadData.reloadname) then
+    I_Error('W_Reload(): File %s does not exist'#13#10, [TWadData.reloadname]);
 
   handle := nil;
   try
-    handle := TCachedFile.Create(reloadname, fOpenReadOnly);
+    handle := TCachedFile.Create(TWadData.reloadname, fOpenReadOnly);
   except
     handle.Free;
-    I_Error('W_Reload(): couldn''t open %s', [reloadname]);
+    I_Error('W_Reload(): couldn''t open %s', [TWadData.reloadname]);
   end;
 
   handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
   try
-    source := TWadLocalRoutines.W_CreateWadSource(reloadname, handle, false);
+    source := TWadLocalRoutines.W_CreateWadSource(TWadData.reloadname, handle, false);
     lumpcount := source.Count;
-    if lumpcount <> wad_directory.Sources[TWadData.reloadsource].Count then
+    if lumpcount <> TWadData.wad_directory.Sources[TWadData.reloadsource].Count then
       I_Error('W_Reload(): File %s has %d lumps, it had %d'#13#10,
-        [reloadname, lumpcount, wad_directory.Sources[TWadData.reloadsource].Count]);
+        [TWadData.reloadname, lumpcount, TWadData.wad_directory.Sources[TWadData.reloadsource].Count]);
 
     // Flush the lumps that change
     for i := TWadData.reloadlump to TWadData.reloadlump + lumpcount - 1 do
       if TWadData.lumpcache[i] <> nil then
         TZoneRoutines.Z_Free(TWadData.lumpcache[i]);
 
-    wad_directory.ReplaceSource(TWadData.reloadsource, wad_services.MakeReloadable(reloadname, source));
+    TWadData.wad_directory.ReplaceSource(TWadData.reloadsource, TWadData.wad_services.MakeReloadable(TWadData.reloadname, source));
   except
     on E: EWadException do
       I_Error('W_Reload(): %s'#13#10, [E.Message]);
@@ -842,8 +842,8 @@ begin
     // The same file again: the lumps keep their numbers
     start := rtlinf.startlump;
     finish := start + lumpcount - 1;
-    wad_directory.ReplaceSource(rtlinf.sourceindex, source);
-    wad_handles[rtlinf.sourceindex] := handle;
+    TWadData.wad_directory.ReplaceSource(rtlinf.sourceindex, source);
+    TWadData.wad_handles[rtlinf.sourceindex] := handle;
   end
   else
   begin
@@ -865,10 +865,10 @@ begin
 
     rtlinf.startlump := start;
     rtlinf.numlumps := lumpcount;
-    rtlinf.sourceindex := wad_directory.SourceCount;
-    wad_directory.AddSource(source);
-    SetLength(wad_handles, wad_directory.SourceCount);
-    wad_handles[High(wad_handles)] := handle;
+    rtlinf.sourceindex := TWadData.wad_directory.SourceCount;
+    TWadData.wad_directory.AddSource(source);
+    SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
+    TWadData.wad_handles[High(TWadData.wad_handles)] := handle;
   end;
   if rtlinf.stream <> nil then
     rtlinf.stream.Free;
@@ -901,7 +901,7 @@ end;
 //==============================================================================
 class procedure TWadRoutines.W_Configure(const AServices: IEngineWadServices);
 begin
-  wad_services := AServices;
+  TWadData.wad_services := AServices;
 end;
 
 //==============================================================================
@@ -911,7 +911,7 @@ end;
 //==============================================================================
 class procedure TWadRoutines.W_ConfigureConverter(const AConverter: IEngineWadConverter);
 begin
-  wad_converter := AConverter;
+  TWadData.wad_converter := AConverter;
 end;
 
 //==============================================================================
@@ -921,7 +921,7 @@ end;
 //==============================================================================
 class procedure TWadRoutines.W_ConfigureAliases(const AAliases: IEngineLumpAliases);
 begin
-  wad_aliases := AAliases;
+  TWadData.wad_aliases := AAliases;
 end;
 
 //==============================================================================
@@ -948,12 +948,12 @@ begin
   if TWadData.rtllist <> nil then
     TWadData.rtllist := TDStringList.Create;
 
-  if wad_services = nil then
+  if not Assigned(TWadData.wad_services) then
     I_Error('W_InitMultipleFiles(): the WAD services were not configured (W_Configure)');
-  wad_directory := wad_services.CreateDirectory;
-  wad_finder := wad_services.CreateFinder(wad_directory);
-  wad_reader := wad_services.CreateReader(wad_directory);
-  SetLength(wad_handles, 0);
+  TWadData.wad_directory := TWadData.wad_services.CreateDirectory;
+  TWadData.wad_finder := TWadData.wad_services.CreateFinder(TWadData.wad_directory);
+  TWadData.wad_reader := TWadData.wad_services.CreateReader(TWadData.wad_directory);
+  SetLength(TWadData.wad_handles, 0);
 
   // open all the files, load headers, and count lumps
   TWadData.numlumps := 0;
@@ -1002,10 +1002,10 @@ begin
   TDelphiRoutines.memfree(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer));
   TDelphiRoutines.memfree(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t));
   TWadData.lumpinfoalloc := 0;
-  wad_reader := nil;
-  wad_finder := nil;
-  wad_directory := nil;
-  SetLength(wad_handles, 0);
+  TWadData.wad_reader := nil;
+  TWadData.wad_finder := nil;
+  TWadData.wad_directory := nil;
+  SetLength(TWadData.wad_handles, 0);
   if TWadData.rtllist <> nil then
   begin
     for i := 0 to TWadData.rtllist.Count - 1 do
@@ -1036,10 +1036,10 @@ var
 begin
   lname := name;
   // a game can call a lump with another name (Radix: the name of the picture in RADIX.DAT)
-  if Assigned(wad_aliases) and (Length(lname) > 8) then
+  if Assigned(TWadData.wad_aliases) and (Length(lname) > 8) then
   begin
-    if wad_aliases.TryResolve(name, lname) then
-      result := wad_finder.CheckNumForName(lname, flags)
+    if TWadData.wad_aliases.TryResolve(name, lname) then
+      result := TWadData.wad_finder.CheckNumForName(lname, flags)
     else
       result := -1;
     exit;
@@ -1052,10 +1052,10 @@ begin
   end;
 
   // the last lump with the name takes precedence (case insensitive)
-  result := wad_finder.CheckNumForName(lname, flags);
-  if (result = -1) and Assigned(wad_aliases) then
-    if wad_aliases.TryResolve(name, lname) then
-      result := wad_finder.CheckNumForName(lname, flags);
+  result := TWadData.wad_finder.CheckNumForName(lname, flags);
+  if (result = -1) and Assigned(TWadData.wad_aliases) then
+    if TWadData.wad_aliases.TryResolve(name, lname) then
+      result := TWadData.wad_finder.CheckNumForName(lname, flags);
 end;
 
 //==============================================================================
@@ -1074,7 +1074,7 @@ begin
     SetLength(lname, 8);
   end;
 
-  result := wad_finder.CheckFirstNumForName(lname);
+  result := TWadData.wad_finder.CheckFirstNumForName(lname);
 end;
 
 //==============================================================================
@@ -1093,7 +1093,7 @@ begin
     SetLength(lname, 8);
   end;
 
-  result := wad_finder.CheckNumForNameInRange(lname, first, last);
+  result := TWadData.wad_finder.CheckNumForNameInRange(lname, first, last);
 end;
 
 //==============================================================================
@@ -1192,7 +1192,7 @@ begin
 
   // straight from the source of the lump into dest: the library checks that the lump is in the file
   try
-    wad_reader.ReadLumpInto(lump, dest);
+    TWadData.wad_reader.ReadLumpInto(lump, dest);
   except
     on E: EWadException do
       I_Error('W_ReadLump(): lump %d: %s', [lump, E.Message]);

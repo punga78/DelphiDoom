@@ -224,7 +224,7 @@ begin
     begin
       if (LY < TRendererDraw.viewwindowy) or (LY >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset), GLDRAWWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset), TVideoDataRoutines.GLDRAWWIDTH) // erase entire line
 {$ELSE}
         TRendererDraw.R_VideoErase(LOffset, SCREENWIDTH) // erase entire line
 {$ENDIF}

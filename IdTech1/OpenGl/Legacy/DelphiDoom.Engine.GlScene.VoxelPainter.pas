@@ -145,7 +145,7 @@ begin
     LSpinAngle := LVoxelItem.placedspin;
   if LSpinAngle <> 0 then
   begin
-    if not isgamesuspended then
+    if not TTickState.isgamesuspended then
       LSpinAngle := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * LSpinAngle) * (ANGLE_MAX / 360))
     else
       LSpinAngle := Round((TTickState.LevelTime / TICRATE * LSpinAngle) * (ANGLE_MAX / 360));

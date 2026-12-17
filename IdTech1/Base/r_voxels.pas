@@ -1298,7 +1298,7 @@ begin
       spinang := voxelinf.placedspin;
     if spinang <> 0 then
     begin
-      if not isgamesuspended then
+      if not TTickState.isgamesuspended then
 {$IFDEF CPUX86}
         spinang := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * spinang) * (ANGLE_MAX / 360))
 {$ELSE}

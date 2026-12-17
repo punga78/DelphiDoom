@@ -337,9 +337,9 @@ begin
     Exit;
   end;
 
-  isgamefreezed := not isgamefreezed;
+  TTickState.isgamefreezed := not TTickState.isgamefreezed;
 
-  if isgamefreezed then
+  if TTickState.isgamefreezed then
     TDelphiRoutines.printf('Game is freezed'#13#10)
   else
     TDelphiRoutines.printf('Game is not freezed'#13#10);

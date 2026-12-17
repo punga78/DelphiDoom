@@ -78,9 +78,17 @@ uses
   r_plane,
   v_video;
 
-var
-  // given by the composition root
-  v_console_ref: IEngineConsole = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TDisplayModeData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      v_console_ref: IEngineConsole = nil;
+  end;
 
 //==============================================================================
 //
@@ -89,7 +97,7 @@ var
 //==============================================================================
 class procedure TDisplayModeRoutines.V_ConfigureConsole(const AConsole: IEngineConsole);
 begin
-  v_console_ref := AConsole;
+  TDisplayModeData.v_console_ref := AConsole;
 end;
 
 //==============================================================================
@@ -99,9 +107,9 @@ end;
 //==============================================================================
 class function TDisplayModeRoutines.V_Console: IEngineConsole;
 begin
-  if not Assigned(v_console_ref) then
+  if not Assigned(TDisplayModeData.v_console_ref) then
     I_Error('V_ConfigureConsole() was not called: the console is missing');
-  result := v_console_ref;
+  result := TDisplayModeData.v_console_ref;
 end;
 
 

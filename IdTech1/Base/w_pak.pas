@@ -157,11 +157,6 @@ uses
   i_system,
   DelphiDoom.Wad.Pak.Names;
 
-var
-  // the PAK file system of the engine, given by the composition root (PAK_Configure)
-  pakfilesystem: IPakFileSystem = nil;
-  pakcontainers: IPakContainers = nil;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -169,6 +164,11 @@ type
   /// </summary>
   TPakLocalRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // the PAK file system of the engine, given by the composition root (PAK_Configure)
+      pakfilesystem: IPakFileSystem = nil;
+      pakcontainers: IPakContainers = nil;
     class function PAK_Files: IPakFileSystem; static;
     class function PAK_Containers: IPakContainers; static;
     class function PAK_DirectoryArray(const alist: TDStringList): TArray<string>; static;
@@ -266,8 +266,8 @@ end;
 //==============================================================================
 class procedure TPakRoutines.PAK_Configure(const AFiles: IPakFileSystem; const AContainers: IPakContainers);
 begin
-  pakfilesystem := AFiles;
-  pakcontainers := AContainers;
+  TPakLocalRoutines.pakfilesystem := AFiles;
+  TPakLocalRoutines.pakcontainers := AContainers;
 end;
 
 //==============================================================================

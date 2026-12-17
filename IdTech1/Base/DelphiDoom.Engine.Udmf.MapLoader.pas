@@ -187,7 +187,7 @@ end;
 procedure TEngineUdmfMapLoader.ClearExtraData;
 begin
   TUdmfState.hasudmfdata := False;
-  udmfnamespace := '';
+  TUdmfState.udmfnamespace := '';
   TUdmfState.udmflinetranslate := False;
   TUdmfState.udmfthings := nil;
   TUdmfState.numudmfthings := 0;
@@ -234,8 +234,8 @@ begin
   if AMapLump + ML_NSPACE < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_NSPACE, MLN_NSPACE) then
     begin
-      udmfnamespace := FLumps.TextOf(AMapLump + ML_NSPACE);
-      TUdmfState.udmflinetranslate := TUdmfNamespaces.TranslatesLines(udmfnamespace, _GAME);
+      TUdmfState.udmfnamespace := FLumps.TextOf(AMapLump + ML_NSPACE);
+      TUdmfState.udmflinetranslate := TUdmfNamespaces.TranslatesLines(TUdmfState.udmfnamespace, _GAME);
     end;
   TUdmfState.hasudmfdata := (TUdmfState.numudmfthings <> 0) and (TUdmfState.numudmfsectors <> 0) and (TUdmfState.numudmfvertexes <> 0) and
     (TUdmfState.numudmflinedefs <> 0) and (TUdmfState.numudmfsidedefs <> 0);
@@ -345,8 +345,8 @@ begin
   LConverted := FConverter.Convert(FLumps.TextOf(LTextLump));
   StoreExtraRecords(LConverted);
   SaveToVanilla(LConverted, AMapName, LWadFileName, LBehaviorLump, LScriptLump);
-  udmfnamespace := LConverted.Namespace;
-  TUdmfState.udmflinetranslate := TUdmfNamespaces.TranslatesLines(udmfnamespace, _GAME);
+  TUdmfState.udmfnamespace := LConverted.Namespace;
+  TUdmfState.udmflinetranslate := TUdmfNamespaces.TranslatesLines(TUdmfState.udmfnamespace, _GAME);
 
   FLumps.RuntimeLoadFile(LWadFileName);
 
