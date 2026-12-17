@@ -45,18 +45,19 @@ uses
   p_mobj_h,
   p_pspr_h;
 
-var
-  // gameplay options of Rad-X (g_gameplay.pas)
-  g_vanillalevel1neutroncannon: boolean = false;
-  g_vanillalevel1plasmaspreader: boolean = false;
-  g_fastweaponrefire: boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixWeaponsRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // gameplay options of Rad-X (g_gameplay.pas)
+      g_vanillalevel1neutroncannon: boolean = false;
+      g_vanillalevel1plasmaspreader: boolean = false;
+      g_fastweaponrefire: boolean = false;
   strict private
     class function RX_Sign(const AX: integer): integer; static;
     class function RX_CheckNextRefire(const AP: Pplayer_t): boolean; static;
@@ -259,7 +260,7 @@ begin
   else
     LAmmo := APlayer.ammo[LAmmotype];
 
-  if TRadixWeaponRules.CanFire(Ord(APlayer.readyweapon), LAmmotype, LAmmo, LRp.energy, GRAVITYWAVEENERGY) then
+  if TRadixWeaponRules.CanFire(Ord(APlayer.readyweapon), LAmmotype, LAmmo, LRp.energy, TRadixPlayerStateRoutines.GRAVITYWAVEENERGY) then
   begin
     result := true;
     exit;
@@ -508,8 +509,24 @@ end;
 //
 // A_FireRadixPlasma
 //
-var
-  radixplasma_id: integer = -1;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixWeaponsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radixplasma_id: integer = -1;
+      radixepcshell_id: integer = -1;
+      radixplasmaspreadleft_id: integer = -1;
+      radixplasmaspreadright_id: integer = -1;
+      radixseekingmissile_id: integer = -1;
+      radixnuke_id: integer = -1;
+      radixphasetorpedo_id: integer = -1;
+      radixgravitywave_id: integer = -1;
+      radixaldslaser_id: integer = -1;
+    class var
+      pbplayer: Pplayer_t;
+  end;
 
 //==============================================================================
 //
@@ -532,20 +549,18 @@ begin
 
   RX_WeaponFlash(APlayer);
 
-  if radixplasma_id < 0 then
-    radixplasma_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMA');
+  if TRadixWeaponsData.radixplasma_id < 0 then
+    TRadixWeaponsData.radixplasma_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMA');
 
   LVolley := TRadixWeaponRules.NeutronVolley(LRp.neutroncannonlevel, LRp.energy,
     LRp.weaponflags and PWF_NEURONCANNON <> 0,
     g_vanillalevel1neutroncannon and not TGameSession.DemoPlayback and not TGameSession.DemoRecording);
-  RX_FireVolley(APlayer, LVolley, PWF_NEURONCANNON, radixplasma_id, radixplasma_id, radixplasma_id);
+  RX_FireVolley(APlayer, LVolley, PWF_NEURONCANNON, TRadixWeaponsData.radixplasma_id, TRadixWeaponsData.radixplasma_id, TRadixWeaponsData.radixplasma_id);
 end;
 
 //
 // P_EPCFire
 //
-var
-  radixepcshell_id: integer = -1;
 
 //==============================================================================
 //
@@ -571,8 +586,8 @@ begin
 
   RX_WeaponFlash(APlayer);
 
-  if radixepcshell_id < 0 then
-    radixepcshell_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXEPCSHELL');
+  if TRadixWeaponsData.radixepcshell_id < 0 then
+    TRadixWeaponsData.radixepcshell_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXEPCSHELL');
 
   LAccuracy := TRadixWeaponRules.EpcAccuracy(ATbl);
   for LIndex := 0 to LActualammo - 1 do
@@ -595,7 +610,7 @@ begin
     end;
 
     LShot := TRadixWeaponRules.EpcShot(ATbl, LIndex);
-    RX_SpawnPlayerMissileOffsZ(APlayer.mo, radixepcshell_id, LShot.Offset + LDoffs, LShot.Z + LDz);
+    RX_SpawnPlayerMissileOffsZ(APlayer.mo, TRadixWeaponsData.radixepcshell_id, LShot.Offset + LDoffs, LShot.Z + LDz);
   end;
 end;
 
@@ -654,9 +669,6 @@ end;
 //
 // A_FireRadixPlasmaSpread
 //
-var
-  radixplasmaspreadleft_id: integer = -1;
-  radixplasmaspreadright_id: integer = -1;
 
 //==============================================================================
 //
@@ -679,24 +691,22 @@ begin
 
   RX_WeaponFlash(APlayer);
 
-  if radixplasmaspreadleft_id < 0 then
-    radixplasmaspreadleft_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMASPREADLEFT');
+  if TRadixWeaponsData.radixplasmaspreadleft_id < 0 then
+    TRadixWeaponsData.radixplasmaspreadleft_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMASPREADLEFT');
 
-  if radixplasmaspreadright_id < 0 then
-    radixplasmaspreadright_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMASPREADRIGHT');
+  if TRadixWeaponsData.radixplasmaspreadright_id < 0 then
+    TRadixWeaponsData.radixplasmaspreadright_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMASPREADRIGHT');
 
   LVolley := TRadixWeaponRules.SpreaderVolley(LRp.neutronspreaderlevel, LRp.energy,
     LRp.weaponflags and PWF_NEURONSPREADER <> 0,
     g_vanillalevel1plasmaspreader and not TGameSession.DemoPlayback and not TGameSession.DemoRecording);
-  RX_FireVolley(APlayer, LVolley, PWF_NEURONSPREADER, radixplasmaspreadleft_id,
-    radixplasmaspreadleft_id, radixplasmaspreadright_id);
+  RX_FireVolley(APlayer, LVolley, PWF_NEURONSPREADER, TRadixWeaponsData.radixplasmaspreadleft_id,
+    TRadixWeaponsData.radixplasmaspreadleft_id, TRadixWeaponsData.radixplasmaspreadright_id);
 end;
 
 //
 // A_FireRadixTorpedos
 //
-var
-  radixseekingmissile_id: integer = -1;
 
 //==============================================================================
 //
@@ -716,8 +726,8 @@ begin
 
   RX_WeaponFlash(APlayer);
 
-  if radixseekingmissile_id < 0 then
-    radixseekingmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXSEEKINGMISSILE');
+  if TRadixWeaponsData.radixseekingmissile_id < 0 then
+    TRadixWeaponsData.radixseekingmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXSEEKINGMISSILE');
 
   LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
@@ -728,7 +738,7 @@ begin
   dec(APlayer.ammo[LAmmoid]);
 
   RX_SpawnPlayerMissileOffsZ(
-    APlayer.mo, radixseekingmissile_id,
+    APlayer.mo, TRadixWeaponsData.radixseekingmissile_id,
       -32 * FRACUNIT, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET
   );
 
@@ -737,7 +747,7 @@ begin
   dec(APlayer.ammo[LAmmoid]);
 
   RX_SpawnPlayerMissileOffsZ(
-    APlayer.mo, radixseekingmissile_id,
+    APlayer.mo, TRadixWeaponsData.radixseekingmissile_id,
       32 * FRACUNIT, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET
   );
 end;
@@ -778,8 +788,6 @@ end;
 //
 // A_FireRadixNuke
 //
-var
-  radixnuke_id: integer = -1;
 
 //==============================================================================
 //
@@ -793,17 +801,15 @@ begin
 
   RX_WeaponFlash(APlayer);
 
-  if radixnuke_id < 0 then
-    radixnuke_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXNUKE');
+  if TRadixWeaponsData.radixnuke_id < 0 then
+    TRadixWeaponsData.radixnuke_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXNUKE');
 
-  RX_FireAlternating(APlayer, radixnuke_id, PWF_NUKE, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
+  RX_FireAlternating(APlayer, TRadixWeaponsData.radixnuke_id, PWF_NUKE, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
 
 //
 // A_FireRadixPhaseTorpedo
 //
-var
-  radixphasetorpedo_id: integer = -1;
 
 //==============================================================================
 //
@@ -817,10 +823,10 @@ begin
 
   RX_WeaponFlash(APlayer);
 
-  if radixphasetorpedo_id < 0 then
-    radixphasetorpedo_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
+  if TRadixWeaponsData.radixphasetorpedo_id < 0 then
+    TRadixWeaponsData.radixphasetorpedo_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
 
-  RX_FireAlternating(APlayer, radixphasetorpedo_id, PWF_PHASETORPEDO,
+  RX_FireAlternating(APlayer, TRadixWeaponsData.radixphasetorpedo_id, PWF_PHASETORPEDO,
     8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
 
@@ -836,7 +842,7 @@ var
   LMv: fixed_t;
   LAng: angle_t;
 begin
-  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, TRadixWeaponsData.radixphasetorpedo_id);
   LMo.flags3_ex := AActor.flags3_ex;
   TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
   LMo.target := AActor.target;
@@ -867,9 +873,9 @@ begin
 
   TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
 
-  if radixphasetorpedo_id < 0 then
-    radixphasetorpedo_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
-  if radixphasetorpedo_id < 0 then
+  if TRadixWeaponsData.radixphasetorpedo_id < 0 then
+    TRadixWeaponsData.radixphasetorpedo_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
+  if TRadixWeaponsData.radixphasetorpedo_id < 0 then
     exit;
 
   RX_SplitTorpedo(AActor, -1);
@@ -881,8 +887,6 @@ end;
 //
 // A_FireRadixGravityWave
 //
-var
-  radixgravitywave_id: integer = -1;
 
 //==============================================================================
 //
@@ -906,14 +910,14 @@ begin
   if RX_CheckNextRefire(APlayer) then
   begin
 
-    if (LRp.gravitywave > 0) and (LRp.energy >= GRAVITYWAVEENERGY) then
+    if (LRp.gravitywave > 0) and (LRp.energy >= TRadixPlayerStateRoutines.GRAVITYWAVEENERGY) then
     begin
-      if radixgravitywave_id < 0 then
-        radixgravitywave_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXGRAVITYWAVE');
+      if TRadixWeaponsData.radixgravitywave_id < 0 then
+        TRadixWeaponsData.radixgravitywave_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXGRAVITYWAVE');
 
       dec(LRp.gravitywave);
-      LRp.energy := LRp.energy - GRAVITYWAVEENERGY;
-      RX_SpawnPlayerMissileOffsZ(APlayer.mo, radixgravitywave_id, 0, 0 + TRadixWeaponRules.WEAPON_Z_OFFSET);
+      LRp.energy := LRp.energy - TRadixPlayerStateRoutines.GRAVITYWAVEENERGY;
+      RX_SpawnPlayerMissileOffsZ(APlayer.mo, TRadixWeaponsData.radixgravitywave_id, 0, 0 + TRadixWeaponRules.WEAPON_Z_OFFSET);
     end;
   end;
 
@@ -930,8 +934,6 @@ end;
 //
 // A_FireALDS
 //
-var
-  radixaldslaser_id: integer = -1;
 
 //==============================================================================
 //
@@ -940,26 +942,18 @@ var
 //==============================================================================
 class procedure TRadixWeaponsRoutines.A_FireALDS(const APlayer: Pplayer_t);
 begin
-  if radixaldslaser_id < 0 then
-    radixaldslaser_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ALDSLASER');
+  if TRadixWeaponsData.radixaldslaser_id < 0 then
+    TRadixWeaponsData.radixaldslaser_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ALDSLASER');
 
   if APlayer.extralight = 0 then
     APlayer.extralight := 1;
 
-  RX_SpawnPlayerMissileOffsZ(APlayer.mo, radixaldslaser_id, 0, TRadixWeaponRules.WEAPON_Z_OFFSET);
+  RX_SpawnPlayerMissileOffsZ(APlayer.mo, TRadixWeaponsData.radixaldslaser_id, 0, TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
 
 //
 // Plasma bomb fire
 //
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TRadixWeaponsData = class sealed
-  public
-    class var
-      pbplayer: Pplayer_t;
-  end;
-
 //==============================================================================
 //
 // PIT_Plasmabomb

@@ -45,15 +45,16 @@ interface
 uses
   r_defs;
 
-var
-  showbriefingscreen: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixBriefingRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      showbriefingscreen: boolean = true;
   private
     class procedure RB_PointToRadix(const APl: Pline_t; const AX, AY: integer; var ARx, ARy: integer); static;
     class function RB_RadixYToMapX(const AX: integer): integer; static;
@@ -173,14 +174,14 @@ begin
   if not Assigned(LSec) then
     LSec := APl.backsector;
   LSecid := TRadixMapExtraRoutines.RX_SectorIndex(LSec);
-  if (LSecid < 0) or (LSecid >= Length(radixsectorinfo)) then
+  if (LSecid < 0) or (LSecid >= Length(TRadixMapExtraRoutines.radixsectorinfo)) then
   begin
     ARx := AX div FRACUNIT;
     ARy := AY div FRACUNIT;
     exit;
   end;
-  ARx := radixsectorinfo[LSecid].XMul * (AX div FRACUNIT - radixsectorinfo[LSecid].XAdd);
-  ARy := radixsectorinfo[LSecid].YMul * (AY div FRACUNIT - radixsectorinfo[LSecid].YAdd);
+  ARx := TRadixMapExtraRoutines.radixsectorinfo[LSecid].XMul * (AX div FRACUNIT - TRadixMapExtraRoutines.radixsectorinfo[LSecid].XAdd);
+  ARy := TRadixMapExtraRoutines.radixsectorinfo[LSecid].YMul * (AY div FRACUNIT - TRadixMapExtraRoutines.radixsectorinfo[LSecid].YAdd);
 end;
 
 //==============================================================================
@@ -213,8 +214,8 @@ begin
   result := true;
   if APl.flags and RADIX_ML_AUTOMAPIGNORE <> 0 then
     exit;
-  if ALineid < Length(radixwallinfo) then
-    if radixwallinfo[ALineid].Flags and RWF_LINEBRIEFINGIGNORE <> 0 then
+  if ALineid < Length(TRadixMapExtraRoutines.radixwallinfo) then
+    if TRadixMapExtraRoutines.radixwallinfo[ALineid].Flags and RWF_LINEBRIEFINGIGNORE <> 0 then
       exit;
   if (not Assigned(APl.frontsector)) and (not Assigned(APl.backsector)) then
     exit;
@@ -234,8 +235,8 @@ begin
   if not Assigned(ASec) then
     exit;
   LSecid := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
-  if (LSecid >= 0) and (LSecid < Length(radixsectorinfo)) then
-    result := radixsectorinfo[LSecid].Flags and RSF_HIDDEN <> 0;
+  if (LSecid >= 0) and (LSecid < Length(TRadixMapExtraRoutines.radixsectorinfo)) then
+    result := TRadixMapExtraRoutines.radixsectorinfo[LSecid].Flags and RSF_HIDDEN <> 0;
 end;
 
 //==============================================================================
@@ -521,7 +522,7 @@ begin
     exit;
 
   try
-    LCommands := TRadixBriefingScript.Parse(TWadRoutines.W_TextLumpNum(LLump), string(pilotname));
+    LCommands := TRadixBriefingScript.Parse(TWadRoutines.W_TextLumpNum(LLump), string(TRadixScoreRoutines.pilotname));
   except
     on e: ERadixException do
     begin

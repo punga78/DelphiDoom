@@ -172,13 +172,15 @@ uses
 const
   SOUND_DURATION_UNKNOWN = -2;
 
-var
-  radix_levellumpreader: IRadixLevelLumpReader = nil;
-  radixsoundnames: TArray<string>;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TRadixLogicData = class sealed
   public
+    class var
+      radixsoundnames: TArray<string>;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radix_levellumpreader: IRadixLevelLumpReader = nil;
     class var
       radixsounddurations: array[0..TRadixMessages.SOUND_COUNT - 1] of integer;
   end;
@@ -190,7 +192,7 @@ type
 //==============================================================================
 class procedure TRadixLogicRoutines.RX_ConfigureLevelLogic(const AReader: IRadixLevelLumpReader);
 begin
-  radix_levellumpreader := AReader;
+  TRadixLogicData.radix_levellumpreader := AReader;
 end;
 
 //==============================================================================
@@ -221,10 +223,10 @@ end;
 class function TRadixLogicRoutines.RX_ReadThingExtras(const ALastdoomlump: integer): TArray<TRadixDoomThingExtra>;
 begin
   result := nil;
-  if not Assigned(radix_levellumpreader) then
+  if not Assigned(TRadixLogicData.radix_levellumpreader) then
     I_Error('RX_ReadThingExtras(): RX_ConfigureLevelLogic was not called');
   try
-    result := radix_levellumpreader.ReadThingExtras(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RTHINGS, 'RTHINGS'));
+    result := TRadixLogicData.radix_levellumpreader.ReadThingExtras(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RTHINGS, 'RTHINGS'));
   except
     on e: ERadixException do
       I_Warning('RX_ReadThingExtras(): %s'#13#10, [e.Message]);
@@ -269,10 +271,10 @@ end;
 //==============================================================================
 class function TRadixLogicRoutines.RX_SoundName(const ARadix_snd: integer): string;
 begin
-  if Length(radixsoundnames) = 0 then
-    radixsoundnames := TRadixSoundPart.SoundNames;
-  if (ARadix_snd >= 0) and (ARadix_snd < Length(radixsoundnames)) then
-    result := TRadixMessages.SOUND_PREFIX + radixsoundnames[ARadix_snd]
+  if Length(TRadixLogicData.radixsoundnames) = 0 then
+    TRadixLogicData.radixsoundnames := TRadixSoundPart.SoundNames;
+  if (ARadix_snd >= 0) and (ARadix_snd < Length(TRadixLogicData.radixsoundnames)) then
+    result := TRadixMessages.SOUND_PREFIX + TRadixLogicData.radixsoundnames[ARadix_snd]
   else
     result := '';
 end;
@@ -457,9 +459,9 @@ begin
     LLl := LWalls[LIndex];
     if not TRadixWallsRoutines.RX_ValidLine(LLl) then
       continue;
-    radixwallinfo[LLl].Flags := radixwallinfo[LLl].Flags or RWF_MISSILEWALL;
-    if radixwallinfo[LLl].HitPoints <= 0 then
-      radixwallinfo[LLl].HitPoints := RADIX_MISSILE_WALL_HIT_POINTS;
+    TRadixMapExtraRoutines.radixwallinfo[LLl].Flags := TRadixMapExtraRoutines.radixwallinfo[LLl].Flags or RWF_MISSILEWALL;
+    if TRadixMapExtraRoutines.radixwallinfo[LLl].HitPoints <= 0 then
+      TRadixMapExtraRoutines.radixwallinfo[LLl].HitPoints := RADIX_MISSILE_WALL_HIT_POINTS;
   end;
 end;
 
@@ -499,20 +501,20 @@ var
   LTriggers: TArray<TRadixLevelTrigger>;
   LIndex: integer;
 begin
-  if not Assigned(radix_levellumpreader) then
+  if not Assigned(TRadixLogicData.radix_levellumpreader) then
     I_Error('RX_LoadLevelLogic(): RX_ConfigureLevelLogic was not called');
 
   try
-    LGrid := radix_levellumpreader.ReadGrid(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RGRID, 'RGRID'));
-    LMappoints := radix_levellumpreader.ReadMapPoints(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RMAPGRID, 'RMAPGRID'));
-    LActions := radix_levellumpreader.ReadActions(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RACTION, 'RACTION'));
-    LTriggers := radix_levellumpreader.ReadTriggers(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RTRIGGER, 'RTRIGGER'));
+    LGrid := TRadixLogicData.radix_levellumpreader.ReadGrid(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RGRID, 'RGRID'));
+    LMappoints := TRadixLogicData.radix_levellumpreader.ReadMapPoints(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RMAPGRID, 'RMAPGRID'));
+    LActions := TRadixLogicData.radix_levellumpreader.ReadActions(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RACTION, 'RACTION'));
+    LTriggers := TRadixLogicData.radix_levellumpreader.ReadTriggers(RX_LumpBytes(ALastdoomlump + RADIX_LUMP_RTRIGGER, 'RTRIGGER'));
   except
     on e: ERadixException do
     begin
       // a level without triggers and actions
       I_Warning('RX_LoadLevelLogic(): %s'#13#10, [e.Message]);
-      LGrid := radix_levellumpreader.ReadGrid(nil);
+      LGrid := TRadixLogicData.radix_levellumpreader.ReadGrid(nil);
       LMappoints := nil;
       LActions := nil;
       LTriggers := nil;

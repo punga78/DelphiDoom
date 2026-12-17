@@ -101,17 +101,17 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TRadixPilotsoundData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      snd_engine_id: integer = -2;
+      snd_engineafter_id: integer = -2;
+      snd_siren_id: integer = -2;
     class var
       engineorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
       sirenorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
       messageorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
       enginetics: array[0..MAXPLAYERS - 1] of integer;
   end;
-
-var
-  snd_engine_id: integer = -2;
-  snd_engineafter_id: integer = -2;
-  snd_siren_id: integer = -2;
 
 //==============================================================================
 //
@@ -140,11 +140,11 @@ end;
 //==============================================================================
 class procedure TRadixPilotSoundRoutines.RX_PilotSoundIds;
 begin
-  if snd_engine_id <> -2 then
+  if TRadixPilotsoundData.snd_engine_id <> -2 then
     exit;
-  snd_engine_id := RX_PilotSoundIndex(SND_ENGINE);
-  snd_engineafter_id := RX_PilotSoundIndex(SND_ENGINEAFTER);
-  snd_siren_id := RX_PilotSoundIndex(SND_SIREN);
+  TRadixPilotsoundData.snd_engine_id := RX_PilotSoundIndex(SND_ENGINE);
+  TRadixPilotsoundData.snd_engineafter_id := RX_PilotSoundIndex(SND_ENGINEAFTER);
+  TRadixPilotsoundData.snd_siren_id := RX_PilotSoundIndex(SND_SIREN);
 end;
 
 //==============================================================================
@@ -176,9 +176,9 @@ begin
   if TRadixPilotsoundData.enginetics[APnum] <= 0 then
   begin
     if (ARp.radixpowers[Ord(rpu_maneuverjets)] > 0) or ARp.afterburner then
-      LSndid := snd_engineafter_id
+      LSndid := TRadixPilotsoundData.snd_engineafter_id
     else
-      LSndid := snd_engine_id;
+      LSndid := TRadixPilotsoundData.snd_engine_id;
 
     if LSndid >= 0 then
       TSoundRoutines.S_StartSound(@TRadixPilotsoundData.engineorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
@@ -248,9 +248,9 @@ begin
     exit;
 
   RX_PilotSoundIds;
-  if snd_siren_id < 0 then
+  if TRadixPilotsoundData.snd_siren_id < 0 then
     exit;
-  LDuration := TRadixLogicRoutines.RX_SoundDuration(snd_siren_id);
+  LDuration := TRadixLogicRoutines.RX_SoundDuration(TRadixPilotsoundData.snd_siren_id);
   if LDuration < 0 then
     LDuration := UNKNOWNDURATIONTICS;
   if TTickState.LevelTime mod (LDuration + 1) <> 0 then
@@ -261,7 +261,7 @@ begin
     TRadixPilotsoundData.sirenorigins[APnum].x := AP.mo.x;
     TRadixPilotsoundData.sirenorigins[APnum].y := AP.mo.y;
     TRadixPilotsoundData.sirenorigins[APnum].z := AP.mo.z;
-    TSoundRoutines.S_StartSound(@TRadixPilotsoundData.sirenorigins[APnum], TRadixLogicRoutines.RX_SoundName(snd_siren_id));
+    TSoundRoutines.S_StartSound(@TRadixPilotsoundData.sirenorigins[APnum], TRadixLogicRoutines.RX_SoundName(TRadixPilotsoundData.snd_siren_id));
   end;
 end;
 

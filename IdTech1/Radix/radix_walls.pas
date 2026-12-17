@@ -110,7 +110,7 @@ const
 //==============================================================================
 class function TRadixWallsRoutines.RX_ValidLine(const ALineid: integer): boolean;
 begin
-  result := (ALineid >= 0) and (ALineid < TSetupBaseRoutines.numlines) and (ALineid < Length(radixwallinfo));
+  result := (ALineid >= 0) and (ALineid < TSetupBaseRoutines.numlines) and (ALineid < Length(TRadixMapExtraRoutines.radixwallinfo));
 end;
 
 //==============================================================================
@@ -121,7 +121,7 @@ end;
 class function TRadixWallsRoutines.RX_LineHitPoints(const ALineid: integer): integer;
 begin
   if RX_ValidLine(ALineid) then
-    result := radixwallinfo[ALineid].HitPoints
+    result := TRadixMapExtraRoutines.radixwallinfo[ALineid].HitPoints
   else
     result := 0;
 end;
@@ -136,9 +136,9 @@ begin
   result := false;
   if not RX_ValidLine(ALineid) then
     exit;
-  if radixwallinfo[ALineid].Flags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
+  if TRadixMapExtraRoutines.radixwallinfo[ALineid].Flags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
     exit;
-  result := radixwallinfo[ALineid].HitPoints > 0;
+  result := TRadixMapExtraRoutines.radixwallinfo[ALineid].HitPoints > 0;
 end;
 
 //==============================================================================
@@ -246,24 +246,24 @@ begin
   if not RX_ValidLine(ALineid) then
     exit;
 
-  LFlags := radixwallinfo[ALineid].Flags;
+  LFlags := TRadixMapExtraRoutines.radixwallinfo[ALineid].Flags;
   if LFlags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
     exit;
 
-  radixwallinfo[ALineid].HitPoints := radixwallinfo[ALineid].HitPoints -
+  TRadixMapExtraRoutines.radixwallinfo[ALineid].HitPoints := TRadixMapExtraRoutines.radixwallinfo[ALineid].HitPoints -
     TRadixActionRules.WallDamage(ADamage, TEngineRandomRoutines.P_Random);
 
-  if radixwallinfo[ALineid].HitPoints <= 0 then
+  if TRadixMapExtraRoutines.radixwallinfo[ALineid].HitPoints <= 0 then
   begin
     if LFlags and RWF_ACTIVATETRIGGER <> 0 then
     begin
       LFlags := LFlags and not RWF_ACTIVATETRIGGER;
-      TRadixLogicRoutines.RX_ActivateAndRunTrigger(radixwallinfo[ALineid].Trigger);
+      TRadixLogicRoutines.RX_ActivateAndRunTrigger(TRadixMapExtraRoutines.radixwallinfo[ALineid].Trigger);
     end;
 
     RX_LineExplosion(@TSetupBaseRoutines.lines[ALineid], LEF_DELAY);
 
-    radixwallinfo[ALineid].Flags := LFlags and not (RWF_MISSILEWALL or RWF_SHOOTABLE);
+    TRadixMapExtraRoutines.radixwallinfo[ALineid].Flags := LFlags and not (RWF_MISSILEWALL or RWF_SHOOTABLE);
   end;
 end;
 

@@ -22,12 +22,6 @@ uses
   DelphiDoom.Radix.Intf,
   DelphiDoom.Radix.MapInfo.Types;
 
-var
-  // What RMAP says of every sector and line of the level (numsectors and numlines entries,
-  // the values of a sector or wall that RMAP does not name for the others)
-  radixsectorinfo: array of TRadixSectorInfo;
-  radixwallinfo: array of TRadixWallInfo;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -35,6 +29,11 @@ type
   /// </summary>
   TRadixMapExtraRoutines = class sealed
   public
+    class var
+      // What RMAP says of every sector and line of the level (numsectors and numlines entries,
+      // the values of a sector or wall that RMAP does not name for the others)
+      radixsectorinfo: array of TRadixSectorInfo;
+      radixwallinfo: array of TRadixWallInfo;
     class var
       // True for the level with two halves (E3M2): a point of RADIX.DAT past the split goes to
       // the second half of the Doom map (level_position_hack of Rad-X)
@@ -99,8 +98,16 @@ uses
   DelphiDoom.Radix.SlopePlanes,
   DelphiDoom.Radix.Action.Rules;
 
-var
-  radix_mapinforeader: IRadixMapInfoReader = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRadixMapExtraData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radix_mapinforeader: IRadixMapInfoReader = nil;
+  end;
 
 //==============================================================================
 //
@@ -165,7 +172,7 @@ end;
 //==============================================================================
 class procedure TRadixMapExtraRoutines.RX_ConfigureMapInfo(const AReader: IRadixMapInfoReader);
 begin
-  radix_mapinforeader := AReader;
+  TRadixMapExtraData.radix_mapinforeader := AReader;
 end;
 
 //==============================================================================
@@ -232,7 +239,7 @@ var
   LId: integer;
   LSec: Psector_t;
 begin
-  if not Assigned(radix_mapinforeader) then
+  if not Assigned(TRadixMapExtraData.radix_mapinforeader) then
     I_Error('RX_LoadRadixMapInfo(): RX_ConfigureMapInfo was not called');
 
   SetLength(radixsectorinfo, TSetupBaseRoutines.numsectors);
@@ -248,7 +255,7 @@ begin
     exit;
 
   try
-    LInfo := radix_mapinforeader.Read(TWadRoutines.W_TextLumpNum(ALumpnum));
+    LInfo := TRadixMapExtraData.radix_mapinforeader.Read(TWadRoutines.W_TextLumpNum(ALumpnum));
   except
     on e: ERadixException do
     begin

@@ -151,7 +151,7 @@ var
   LIndex: integer;
 begin
   TRadixPlayerStateRoutines.RX_ResetPlayerState(AP);
-  AP.armorpoints := PLAYERSPAWNARMOR;
+  AP.armorpoints := TRadixPlayerStateRoutines.PLAYERSPAWNARMOR;
   AP.armortype := AP.armorpoints div 100;
   // the neutron cannons are the first weapon (the slot of the fist of Doom) and need no ammo
   for LIndex := 0 to Ord(NUMWEAPONS) - 1 do

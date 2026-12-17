@@ -143,15 +143,17 @@ const
   S_ENHANCEDEPC = 'Enchanced EPC aquired';
   S_SUPEREPC = 'Super EPC aquired';
 
-var
-  radix_actors: IRadixActorTable = nil;
-  // the Radix part of each mobjinfo; hasinfo tells the ones that have one
-  radixmobjinfo: array of TRadixActorInfo;
-  radixmobjhasinfo: array of boolean;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TRadixPickupsData = class sealed
   public
+    class var
+      // the Radix part of each mobjinfo; hasinfo tells the ones that have one
+      radixmobjinfo: array of TRadixActorInfo;
+      radixmobjhasinfo: array of boolean;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radix_actors: IRadixActorTable = nil;
     class var
       altdamageoption: boolean;
       pickuptoucher: Pmobj_t;
@@ -165,7 +167,7 @@ type
 //==============================================================================
 class procedure TRadixPickupsRoutines.RX_ConfigureActors(const ATable: IRadixActorTable);
 begin
-  radix_actors := ATable;
+  TRadixPickupsData.radix_actors := ATable;
 end;
 
 //==============================================================================
@@ -179,7 +181,7 @@ var
   LThruspecies: boolean;
   LPatrol: integer;
 begin
-  if not Assigned(radix_actors) then
+  if not Assigned(TRadixPickupsData.radix_actors) then
     I_Error('RX_InitActors(): RX_ConfigureActors() was not called');
 
   // On, as in Rad-X, now that the damage to the craft is the scale of P_DamageMobj of Rad-X (the
@@ -187,28 +189,28 @@ begin
   LThruspecies := TArgvRoutines.M_CheckParm(THRUSPECIES_OPTION) = 0;
   TRadixPickupsData.altdamageoption := TArgvRoutines.M_CheckParm(ALTDAMAGE_OPTION) > 0;
 
-  SetLength(radixmobjinfo, nummobjtypes);
-  SetLength(radixmobjhasinfo, nummobjtypes);
+  SetLength(TRadixPickupsData.radixmobjinfo, nummobjtypes);
+  SetLength(TRadixPickupsData.radixmobjhasinfo, nummobjtypes);
   for LIndex := 0 to nummobjtypes - 1 do
   begin
-    radixmobjhasinfo[LIndex] := radix_actors.TryGet(TInfoCommonRoutines.Info_GetMobjName(LIndex), radixmobjinfo[LIndex]);
+    TRadixPickupsData.radixmobjhasinfo[LIndex] := TRadixPickupsData.radix_actors.TryGet(TInfoCommonRoutines.Info_GetMobjName(LIndex), TRadixPickupsData.radixmobjinfo[LIndex]);
     // a thing that only a patch describes (the fields of Rad-X of a Thing block with a number)
-    if not radixmobjhasinfo[LIndex] then
-      radixmobjhasinfo[LIndex] := radix_actors.TryGetByNumber(LIndex, radixmobjinfo[LIndex]);
-    if radixmobjhasinfo[LIndex] then
+    if not TRadixPickupsData.radixmobjhasinfo[LIndex] then
+      TRadixPickupsData.radixmobjhasinfo[LIndex] := TRadixPickupsData.radix_actors.TryGetByNumber(LIndex, TRadixPickupsData.radixmobjinfo[LIndex]);
+    if TRadixPickupsData.radixmobjhasinfo[LIndex] then
     begin
-      if TRadixActorFlag.CustomPickup in radixmobjinfo[LIndex].Flags then
+      if TRadixActorFlag.CustomPickup in TRadixPickupsData.radixmobjinfo[LIndex].Flags then
         mobjinfo[LIndex].flags := mobjinfo[LIndex].flags and not MF_SPECIAL;
       // MF3_EX_DONTBLOCKSPECIES of Rad-X is the "thru species" flag that the engine has now
       // (PIT_CheckThing): things of the same kind, or with the same ancestor, do not block each
       // other. Rad-X let any two things with the flag through (TRadixContactRules.PassesSpecies)
-      if LThruspecies and (TRadixActorFlag.DontBlockSpecies in radixmobjinfo[LIndex].Flags) then
+      if LThruspecies and (TRadixActorFlag.DontBlockSpecies in TRadixPickupsData.radixmobjinfo[LIndex].Flags) then
         mobjinfo[LIndex].flags3_ex := mobjinfo[LIndex].flags3_ex or MF3_EX_THRUSPECIES;
       // MF3_EX_LIMITPATROLRANGE / PatrolRange of Rad-X (P_LookForPlayers): a limit on the distance
       // of the pilot an enemy can pick is what "max target range" of the engine already is, so
       // P_LookForPlayers needs no change (TRadixContactRules.MaxTargetRange)
-      LPatrol := TRadixContactRules.MaxTargetRange(TRadixActorFlag.LimitPatrolRange in radixmobjinfo[LIndex].Flags,
-        radixmobjinfo[LIndex].PatrolRange);
+      LPatrol := TRadixContactRules.MaxTargetRange(TRadixActorFlag.LimitPatrolRange in TRadixPickupsData.radixmobjinfo[LIndex].Flags,
+        TRadixPickupsData.radixmobjinfo[LIndex].PatrolRange);
       if LPatrol > 0 then
         mobjinfo[LIndex].maxtargetrange := LPatrol;
     end;
@@ -223,10 +225,10 @@ end;
 class function TRadixPickupsRoutines.RX_ActorTouchDamage(const AMobjtype: integer): integer;
 begin
   result := 0;
-  if (AMobjtype < 0) or (AMobjtype >= Length(radixmobjhasinfo)) then
+  if (AMobjtype < 0) or (AMobjtype >= Length(TRadixPickupsData.radixmobjhasinfo)) then
     exit;
-  if radixmobjhasinfo[AMobjtype] then
-    result := radixmobjinfo[AMobjtype].TouchDamage;
+  if TRadixPickupsData.radixmobjhasinfo[AMobjtype] then
+    result := TRadixPickupsData.radixmobjinfo[AMobjtype].TouchDamage;
 end;
 
 //==============================================================================
@@ -239,11 +241,11 @@ begin
   result := ATh.info.damage;
   if not TRadixPickupsData.altdamageoption then
     exit;
-  if (ATh._type < 0) or (ATh._type >= Length(radixmobjhasinfo)) then
+  if (ATh._type < 0) or (ATh._type >= Length(TRadixPickupsData.radixmobjhasinfo)) then
     exit;
-  if radixmobjhasinfo[ATh._type] then
-    result := TRadixDamageRules.ThingDamage(ATh.info.damage, radixmobjinfo[ATh._type].AltDamage,
-      TRadixActorFlag.UseAltDamage in radixmobjinfo[ATh._type].Flags, true,
+  if TRadixPickupsData.radixmobjhasinfo[ATh._type] then
+    result := TRadixDamageRules.ThingDamage(ATh.info.damage, TRadixPickupsData.radixmobjinfo[ATh._type].AltDamage,
+      TRadixActorFlag.UseAltDamage in TRadixPickupsData.radixmobjinfo[ATh._type].Flags, true,
       TGameSession.DemoPlayback or TGameSession.DemoRecording);
 end;
 
@@ -256,12 +258,12 @@ class procedure TRadixPickupsRoutines.RX_ActorSkyFlight(const AMobjtype: integer
 begin
   AThrusky := false;
   APreventthrusky := false;
-  if (AMobjtype < 0) or (AMobjtype >= Length(radixmobjhasinfo)) then
+  if (AMobjtype < 0) or (AMobjtype >= Length(TRadixPickupsData.radixmobjhasinfo)) then
     exit;
-  if radixmobjhasinfo[AMobjtype] then
+  if TRadixPickupsData.radixmobjhasinfo[AMobjtype] then
   begin
-    AThrusky := TRadixActorFlag.ThruSky in radixmobjinfo[AMobjtype].Flags;
-    APreventthrusky := TRadixActorFlag.PreventThruSky in radixmobjinfo[AMobjtype].Flags;
+    AThrusky := TRadixActorFlag.ThruSky in TRadixPickupsData.radixmobjinfo[AMobjtype].Flags;
+    APreventthrusky := TRadixActorFlag.PreventThruSky in TRadixPickupsData.radixmobjinfo[AMobjtype].Flags;
   end;
 end;
 
@@ -273,10 +275,10 @@ end;
 class function TRadixPickupsRoutines.RX_ActorCanDamageWalls(const AMobjtype: integer): boolean;
 begin
   result := false;
-  if (AMobjtype < 0) or (AMobjtype >= Length(radixmobjhasinfo)) then
+  if (AMobjtype < 0) or (AMobjtype >= Length(TRadixPickupsData.radixmobjhasinfo)) then
     exit;
-  if radixmobjhasinfo[AMobjtype] then
-    result := TRadixActorFlag.CanDamageWalls in radixmobjinfo[AMobjtype].Flags;
+  if TRadixPickupsData.radixmobjhasinfo[AMobjtype] then
+    result := TRadixActorFlag.CanDamageWalls in TRadixPickupsData.radixmobjinfo[AMobjtype].Flags;
 end;
 
 //==============================================================================
@@ -350,8 +352,8 @@ end;
 class function TRadixPickupsRoutines.RX_PilotLimits: TRadixPilotLimits;
 begin
   result := TRadixPilotLimits.Default;
-  result.SpawnShield := PLAYERSPAWNSHIELD;
-  result.SpawnEnergy := PLAYERSPAWNENERGY;
+  result.SpawnShield := TRadixPlayerStateRoutines.PLAYERSPAWNSHIELD;
+  result.SpawnEnergy := TRadixPlayerStateRoutines.PLAYERSPAWNENERGY;
 end;
 
 //==============================================================================
@@ -366,11 +368,11 @@ var
   LDelta: fixed_t;
 begin
   result := true;
-  if (AThing._type < 0) or (AThing._type >= Length(radixmobjhasinfo)) then
+  if (AThing._type < 0) or (AThing._type >= Length(TRadixPickupsData.radixmobjhasinfo)) then
     exit;
-  if not radixmobjhasinfo[AThing._type] then
+  if not TRadixPickupsData.radixmobjhasinfo[AThing._type] then
     exit;
-  if not (TRadixActorFlag.CustomPickup in radixmobjinfo[AThing._type].Flags) then
+  if not (TRadixActorFlag.CustomPickup in TRadixPickupsData.radixmobjinfo[AThing._type].Flags) then
     exit;
 
   LBlockdist := AThing.radius + TRadixPickupsData.pickuptoucher.radius;
@@ -423,7 +425,7 @@ begin
   if not Assigned(LSpecial) then
     exit;
 
-  LInfo := radixmobjinfo[LSpecial._type];
+  LInfo := TRadixPickupsData.radixmobjinfo[LSpecial._type];
   RX_ReadInventory(AP, ARp, LInv);
   LRes := TRadixPilotRules.Pickup(LInfo, mobjinfo[LSpecial._type].doomednum, TGameSession.GameEpisode,
     TGameSession.GameSkill = sk_nightmare, RX_PilotLimits, LInv);

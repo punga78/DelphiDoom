@@ -78,12 +78,6 @@ const
 
   NUMRADIXWEAPONS = 9;
 
-var
-  PLAYERSPAWNARMOR: integer = 100;
-  PLAYERSPAWNSHIELD: integer = 100;
-  PLAYERSPAWNENERGY: integer = 100;
-  GRAVITYWAVEENERGY: integer = 30;
-
 type
   radixplayer_t = record  // stile-ok: S06 historic name of the record
     energy: integer;                // Radix energy
@@ -118,6 +112,12 @@ type
   // stile-ok: S05 the class of the routines beside the historic records of the unit
   TRadixPlayerStateRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      PLAYERSPAWNARMOR: integer = 100;
+      PLAYERSPAWNSHIELD: integer = 100;
+      PLAYERSPAWNENERGY: integer = 100;
+      GRAVITYWAVEENERGY: integer = 30;
     class var
       radixplayers: array[0..MAXPLAYERS - 1] of radixplayer_t;
   public

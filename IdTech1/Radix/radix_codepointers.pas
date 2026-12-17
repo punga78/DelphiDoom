@@ -52,16 +52,17 @@ const
   S_PARAM_IDLEEXPLODESPEED = 'RADIXIDLEEXPLODESPEED';
   S_PARAM_NOSPAWNCHILDREN = 'RADIXNOSPAWNCHILDREN';
 
-var
-  // gameplay option of Rad-X (g_gameplay.pas)
-  g_bigbarrelexplosion: boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixCodePointersRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // gameplay option of Rad-X (g_gameplay.pas)
+      g_bigbarrelexplosion: boolean = false;
   strict private
     class function P_PtInMap(const AX, AY, AZ: fixed_t; const AStep: fixed_t): boolean; static;
     class function PIT_CheckVerticalSight(AThing: Pmobj_t): boolean; static;
@@ -176,8 +177,19 @@ uses
   radix_playerstate,
   radix_weapons;
 
-var
-  m_ambient: integer = -1;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixCodepointersData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      m_ambient: integer = -1;
+      radixbigexposion_id: integer = -1;
+    class var
+      vsthing: Pmobj_t;
+      vsz1, vsz2: fixed_t;
+      vsradius: fixed_t;
+  end;
 
 const
   STR_AMBIENTSOUND = 'AMBIENTSOUND';
@@ -189,21 +201,18 @@ const
 //==============================================================================
 class function TRadixCodePointersRoutines.RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
 begin
-  if m_ambient = -1 then
-    m_ambient := TInfoCommonRoutines.Info_GetMobjNumForName(STR_AMBIENTSOUND);
+  if TRadixCodepointersData.m_ambient = -1 then
+    TRadixCodepointersData.m_ambient := TInfoCommonRoutines.Info_GetMobjNumForName(STR_AMBIENTSOUND);
 
-  if m_ambient = -1 then
+  if TRadixCodepointersData.m_ambient = -1 then
   begin
     result := nil;
     exit;
   end;
 
-  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, ONFLOATZ, m_ambient);
+  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, ONFLOATZ, TRadixCodepointersData.m_ambient);
   TSoundRoutines.S_StartSound(result, ASndname);
 end;
-
-var
-  radixbigexposion_id: integer = -1;
 
 //==============================================================================
 //
@@ -212,16 +221,16 @@ var
 //==============================================================================
 class function TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
 begin
-  if radixbigexposion_id < 0 then
-    radixbigexposion_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXBIGEXPLOSION');
+  if TRadixCodepointersData.radixbigexposion_id < 0 then
+    TRadixCodepointersData.radixbigexposion_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXBIGEXPLOSION');
 
-  if radixbigexposion_id < 0 then
+  if TRadixCodepointersData.radixbigexposion_id < 0 then
   begin
     result := nil;
     exit;
   end;
 
-  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, radixbigexposion_id);
+  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, TRadixCodepointersData.radixbigexposion_id);
 end;
 
 //==============================================================================
@@ -271,10 +280,10 @@ begin
   if LSnd = '' then
     exit;
 
-  if m_ambient = -1 then
-    m_ambient := TInfoCommonRoutines.Info_GetMobjNumForName(STR_AMBIENTSOUND);
-  if m_ambient <> -1 then
-    TMobjBaseRoutines.P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, ONFLOATZ, m_ambient);
+  if TRadixCodepointersData.m_ambient = -1 then
+    TRadixCodepointersData.m_ambient := TInfoCommonRoutines.Info_GetMobjNumForName(STR_AMBIENTSOUND);
+  if TRadixCodepointersData.m_ambient <> -1 then
+    TMobjBaseRoutines.P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, ONFLOATZ, TRadixCodepointersData.m_ambient);
   TSoundRoutines.S_StartSound(nil, LSnd);
 end;
 
@@ -300,16 +309,6 @@ begin
   if not result then
     result := (AZ + AStep > LS.sector.floorheight) and (AZ - AStep < LS.sector.ceilingheight);
 end;
-
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TRadixCodepointersData = class sealed
-  public
-    class var
-      vsthing: Pmobj_t;
-      vsz1, vsz2: fixed_t;
-      vsradius: fixed_t;
-  end;
 
 const
   VSRADIUSSTEP = 32;

@@ -70,14 +70,14 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TSpeedStatelogData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      statelog_lasttic: integer = -1;
     class var
       statelog_checked: boolean;
       statelog_open: boolean;
       statelog_file: TextFile;
   end;
-
-var
-  statelog_lasttic: integer = -1;
 
 //==============================================================================
 //
@@ -114,9 +114,9 @@ begin
     SH_StateLogOpen;
   if not TSpeedStatelogData.statelog_open then
     exit;
-  if (TTickState.LevelTime mod LOG_PERIOD <> 0) or (TTickState.LevelTime = statelog_lasttic) then
+  if (TTickState.LevelTime mod LOG_PERIOD <> 0) or (TTickState.LevelTime = TSpeedStatelogData.statelog_lasttic) then
     exit;
-  statelog_lasttic := TTickState.LevelTime;
+  TSpeedStatelogData.statelog_lasttic := TTickState.LevelTime;
 
   LLine := Format('tic %d', [TTickState.LevelTime]);
   for LIndex := 0 to AController.Count - 1 do
