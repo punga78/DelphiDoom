@@ -767,7 +767,7 @@ var
         6: TInterRoutines.p_maxarmor := ent.Number;
         7: TInterRoutines.p_greenarmorclass := ent.Number;
         8: TInterRoutines.p_bluearmorclass := ent.Number;
-        9: p_initialbullets := ent.Number;
+        9: TGameSession.p_initialbullets := ent.Number;
        10: TDoomWeaponActions.p_bfgcells := ent.Number;
        11: TStatusBarRoutines.p_idfaarmor := ent.Number;
        12: TStatusBarRoutines.p_idfaarmorclass := ent.Number;

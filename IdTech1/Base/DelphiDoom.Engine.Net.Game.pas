@@ -248,7 +248,7 @@ begin
     LInfo.Flags := LInfo.Flags or 4;
 {$ENDIF}
 {$IFDEF DOOM}
-  if majorbossdeathendsdoom1level then
+  if TGameSession.majorbossdeathendsdoom1level then
     LInfo.Flags := LInfo.Flags or 8;
 {$ENDIF}
 
@@ -273,7 +273,7 @@ begin
     allowterrainsplashes := LInfo.Flags and 4 <> 0;
 {$ENDIF}
 {$IFDEF DOOM}
-    majorbossdeathendsdoom1level := LInfo.Flags and 8 <> 0;
+    TGameSession.majorbossdeathendsdoom1level := LInfo.Flags and 8 <> 0;
 {$ENDIF}
   end;
 

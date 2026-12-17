@@ -1090,7 +1090,7 @@ const
      _type: tBoolean),
 
     (name: 'majorbossdeathendsdoom1level';
-     booleanlocation: @majorbossdeathendsdoom1level;
+     booleanlocation: @TGameSession.majorbossdeathendsdoom1level;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1114,7 +1114,7 @@ const
      _type: tBoolean),
 
     (name: 'dogs';
-     integerlocation: @dogs;
+     integerlocation: @TGameSession.dogs;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1122,7 +1122,7 @@ const
      _type: tInteger),
 
     (name: 'dog_jumping';
-     integerlocation: @dog_jumping;
+     integerlocation: @TGameSession.dog_jumping;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1130,7 +1130,7 @@ const
      _type: tInteger),
 
     (name: 'allowvanillademos';
-     booleanlocation: @allowvanillademos;
+     booleanlocation: @TGameSession.allowvanillademos;
      setable: DFS_ALWAYS;
 {$ELSEIF DEFINED(STRIFE)}
      defaultsvalue: '';

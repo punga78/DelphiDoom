@@ -2472,10 +2472,10 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeDogs(choice: integer);
 begin
-  dogs := TDelphiRoutines.GetIntegerInRange(dogs, 0, MAXPLAYERS - 1);
-  inc(dogs);
-  if dogs >= MAXPLAYERS then
-    dogs := 0;
+  TGameSession.dogs := TDelphiRoutines.GetIntegerInRange(TGameSession.dogs, 0, MAXPLAYERS - 1);
+  inc(TGameSession.dogs);
+  if TGameSession.dogs >= MAXPLAYERS then
+    TGameSession.dogs := 0;
 end;
 
 //==============================================================================
@@ -2490,9 +2490,9 @@ begin
   M_DrawMenuPatch(108, 15, 'M_OPTTTL');
   M_DrawMenuPatch(20, 48, 'MENU_COM');
 
-  dogs := TDelphiRoutines.GetIntegerInRange(dogs, 0, MAXPLAYERS - 1);
+  TGameSession.dogs := TDelphiRoutines.GetIntegerInRange(TGameSession.dogs, 0, MAXPLAYERS - 1);
   ppos := TMenuRoutines.M_WriteText(TMenuData.CompatibilityDef.x, TMenuData.CompatibilityDef.y + TMenuData.CompatibilityDef.itemheight * Ord(cmp_dogs), 'Dogs (Marine Best Friend): ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(dogs));
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(TGameSession.dogs));
 end;
 
 const
@@ -7368,7 +7368,7 @@ begin
   pmi.name := '!Boss death ends Doom1 level';
   pmi.cmd := 'majorbossdeathendsdoom1level';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @majorbossdeathendsdoom1level;
+  pmi.pBoolVal := @TGameSession.majorbossdeathendsdoom1level;
   pmi.alphaKey := 'd';
 
   inc(pmi);

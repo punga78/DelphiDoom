@@ -128,7 +128,7 @@ begin
     6: Result := TInterRoutines.p_maxarmor;
     7: Result := TInterRoutines.p_greenarmorclass;
     8: Result := TInterRoutines.p_bluearmorclass;
-    9: Result := p_initialbullets;
+    9: Result := TGameSession.p_initialbullets;
     10: Result := TDoomWeaponActions.p_bfgcells;
     11: Result := TStatusBarRoutines.p_idfaarmor;
     12: Result := TStatusBarRoutines.p_idfaarmorclass;

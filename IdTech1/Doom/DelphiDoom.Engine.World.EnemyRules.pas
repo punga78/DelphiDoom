@@ -2326,7 +2326,7 @@ begin
                  exit;
           else  // JVAL 21/9/2007 Fixed bug that ended E4M2 after cyberdeamon death
             begin
-              if not majorbossdeathendsdoom1level then
+              if not TGameSession.majorbossdeathendsdoom1level then
                 exit;
             end;
           end;
