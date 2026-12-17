@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit d_items;
+
+{$I Doom32.inc}
 
 interface
 
@@ -61,7 +61,7 @@ const
 
 type
   { Weapon info: sprite frames, ammunition use. }
-  weaponinfo_t = record
+  weaponinfo_t = record // stile-ok: S06 nome storico del motore
     ammo: ammotype_t;
     upstate: integer;
     downstate: integer;
@@ -90,6 +90,7 @@ type
 
 type
   /// <summary>Global state of the unit (issue #279)</summary>
+  // stile-ok: S05 weaponinfo_t (tipo della tabella) e TItemsState (la tabella) stanno nella unit storica: issue #279
   TItemsState = class sealed
   public
     // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
