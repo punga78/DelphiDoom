@@ -17,7 +17,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.ZLib, DelphiDoom.Tests.Shared.Files,
   DelphiDoom.Yaml.Types, DelphiDoom.Yaml.Intf, DelphiDoom.Yaml.Factory, DelphiDoom.XcomMod.Ruleset,
-  DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.MapBlock, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.ModOffsets, DelphiDoom.XcomMod.Types,
+  DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.MapBlock, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.ModOffsets, DelphiDoom.XcomMod.Types, DelphiDoom.XcomMod.ModFiles.Intf,
   System.Generics.Collections, DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.RulesetRules,
   DelphiDoom.XcomBattle.Context, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomBattle.SaveLink, DelphiDoom.XcomBattle.TileEngine, DelphiDoom.XcomBattle.Pathfinding,
@@ -65,6 +65,8 @@ type
     destructor Destroy; override;
     /// <summary>The ruleset of TFTD</summary>
     class function Ruleset: TXcomRuleset; static;
+    /// <summary>The files of the mods of TFTD (the sprites of the battlescape are read from them); nil without the data</summary>
+    class function ModFiles: IXcomModFiles; static;
     /// <summary>The saved battle.</summary>
     property Battle: TXcomSavedBattleGame read FBattle;
     /// <summary>The tile engine.</summary>
@@ -160,6 +162,15 @@ begin
   SetLength(FVoxels, Length(LBytes) div 2);
   for LIndex := 0 to High(FVoxels) do
     FVoxels[LIndex] := Word(LBytes[LIndex * 2]) or (Word(LBytes[LIndex * 2 + 1]) shl 8);
+end;
+
+class function TXcomBattleScene.ModFiles: IXcomModFiles;
+begin
+  Look;
+  if Assigned(FRuleset) then
+    Result := FData.CreateFiles
+  else
+    Result := nil;
 end;
 
 class function TXcomBattleScene.Ruleset: TXcomRuleset;

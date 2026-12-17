@@ -29,13 +29,13 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DovrebbeMostrareLaFinestraDelGeoscapeConIColoriSemplici;
+    procedure LaFinestraDelGeoscapeSenzaInterfacciaDovrebbeEssereInCima;
     [Test]
-    procedure DovrebbeMostrareLaFinestraDellaBattagliaConLeSueRisorse;
+    procedure LaFinestraDellaBattagliaDovrebbeEssereInCimaConLeSueRisorse;
     [Test]
     procedure DovrebbePrendereIColoriDallInterfacciaDelleFinestreDErrore;
     [Test]
-    procedure DovrebbeUsareIlCarattereSmallSeRichiesto;
+    procedure IlCarattereSmallNonDovrebbeChiudereLaFinestra;
     [Test]
     procedure IlPulsanteOkChiudeLaFinestra;
     [Test]
@@ -75,14 +75,14 @@ begin
   FWorld.Click(Round((LButton.X + 5) * FWorld.Game.Screen.XScale), Round((LButton.Y + 5) * FWorld.Game.Screen.YScale));
 end;
 
-procedure TTestXcomErrorMessageState.DovrebbeMostrareLaFinestraDelGeoscapeConIColoriSemplici;
+procedure TTestXcomErrorMessageState.LaFinestraDelGeoscapeSenzaInterfacciaDovrebbeEssereInCima;
 begin
   FWorld.Game.PushState(TXcomErrorMessageState.ForOrigin(FWorld.Game, ooGeoscape, 'Disk full', nil));
   FWorld.Wait(400);
   Assert.IsTrue(FWorld.Game.TopState is TXcomErrorMessageState);
 end;
 
-procedure TTestXcomErrorMessageState.DovrebbeMostrareLaFinestraDellaBattagliaConLeSueRisorse;
+procedure TTestXcomErrorMessageState.LaFinestraDellaBattagliaDovrebbeEssereInCimaConLeSueRisorse;
 begin
   FWorld.Game.PushState(TXcomErrorMessageState.ForOrigin(FWorld.Game, ooBattlescape, 'Disk full', nil));
   FWorld.Wait(400);
@@ -108,7 +108,7 @@ begin
   Assert.AreEqual('5 5 5 ', LColors);
 end;
 
-procedure TTestXcomErrorMessageState.DovrebbeUsareIlCarattereSmallSeRichiesto;
+procedure TTestXcomErrorMessageState.IlCarattereSmallNonDovrebbeChiudereLaFinestra;
 var
   LState: TXcomErrorMessageState;
 begin
