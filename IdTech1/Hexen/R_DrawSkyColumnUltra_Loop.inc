@@ -17,5 +17,5 @@
       destl^ := r + g shl 8 + b;
     end;
 
-    destl := PLongWord(NativeInt(destl) + swidth);
+    destl := PCardinal(NativeInt(destl) + swidth);
     inc(frac, fracstep);

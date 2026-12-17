@@ -55,7 +55,7 @@ function Old_ScanTransparency(buffer: POldByteArray; bufsize: integer): boolean;
 implementation
 
 type
-  PLongWord = ^LongWord;
+  PCardinal = ^LongWord;
   PLongWordArray = ^TLongWordArray;
   TLongWordArray = array[0..MaxInt div 8] of LongWord;
   Pcolumn_t = ^column_t;
@@ -108,17 +108,17 @@ end;
 procedure Old_SetTexturePalette(var pal: array of byte);
 var
   playpal: POldByteArray;
-  pl, pp: PLongWord;
+  pl, pp: PCardinal;
   i: integer;
 begin
   playpal := old_playpal;
-  pl := PLongWord(playpal);
-  pp := PLongWord(@pal[0]);
+  pl := PCardinal(playpal);
+  pp := PCardinal(@pal[0]);
   for i := 0 to 255 do
   begin
     pp^ := pl^ or $FF000000;
-    pp := PLongWord(NativeInt(pp) + 4);
-    pl := PLongWord(NativeInt(pl) + 3);
+    pp := PCardinal(NativeInt(pp) + 4);
+    pl := PCardinal(NativeInt(pl) + 3);
   end;
   PLongWordArray(@pal[0])[old_transparent_pal_index] := 0;
 end;
@@ -330,7 +330,7 @@ var
     begin
       newp := newp * 4;
       srcp := srcp * 4;
-      PLongWord(@newbuf[newp])^ := PLongWord(@srcbuf[srcp])^;
+      PCardinal(@newbuf[newp])^ := PCardinal(@srcbuf[srcp])^;
     end
     else if bytepp = 3 then
     begin
@@ -482,7 +482,7 @@ end;
 
 function Old_ScanTransparency(buffer: POldByteArray; bufsize: integer): boolean;
 var
-  pl: PLongWord;
+  pl: PCardinal;
   spot: integer;
   i: integer;
 begin

@@ -314,7 +314,7 @@ begin
 end;
 
 // The loop of V_CopyRectTransparent32 before TVideoRectCopy, with its skip of four zero pixels
-procedure OldTransparent32(const ASource: PByte; const ADest: PLongWord; const APalette: PLongWord;
+procedure OldTransparent32(const ASource: PByte; const ADest: PCardinal; const APalette: PCardinal;
   const ASourcePitch, ADestPitch, ASourceX, ADestX, ADestY, ADestW, ADestH, AFracY, AFracYStep, AFracXStep: Integer);
 type
   TBytes0 = array[0..MaxInt div 2 - 1] of Byte;
@@ -325,7 +325,7 @@ var
   src: PBytes0;
   dest: PLongs0;
   destw, destw1, row, col, fracx, fracy, fracxstep4: Integer;
-  psrcl: PLongWord;
+  psrcl: PCardinal;
   srcb: Byte;
 begin
   destw1 := ADestW and $3;

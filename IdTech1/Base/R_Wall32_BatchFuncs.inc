@@ -13,7 +13,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2, frac3, frac4, frac5, frac6, frac7, frac8: fixed_t;
   fracstep1, fracstep2, fracstep3, fracstep4, fracstep5, fracstep6, fracstep7, fracstep8: fixed_t;
   spot: integer;
@@ -312,7 +312,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2, frac3, frac4, frac5, frac6, frac7: fixed_t;
   fracstep1, fracstep2, fracstep3, fracstep4, fracstep5, fracstep6, fracstep7: fixed_t;
   spot: integer;
@@ -590,7 +590,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2, frac3, frac4, frac5, frac6: fixed_t;
   fracstep1, fracstep2, fracstep3, fracstep4, fracstep5, fracstep6: fixed_t;
   spot: integer;
@@ -848,7 +848,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2, frac3, frac4, frac5: fixed_t;
   fracstep1, fracstep2, fracstep3, fracstep4, fracstep5: fixed_t;
   spot: integer;
@@ -1086,7 +1086,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2, frac3, frac4: fixed_t;
   fracstep1, fracstep2, fracstep3, fracstep4: fixed_t;
   spot: integer;
@@ -1304,7 +1304,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2, frac3: fixed_t;
   fracstep1, fracstep2, fracstep3: fixed_t;
   spot: integer;
@@ -1509,7 +1509,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1, frac2: fixed_t;
   fracstep1, fracstep2: fixed_t;
   spot: integer;
@@ -1683,7 +1683,7 @@ class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_TC(const AWalls: Pbatc
 var
   w: Pwallrenderinfo32_t;
   ypos: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac1: fixed_t;
   fracstep1: fixed_t;
   spot: integer;

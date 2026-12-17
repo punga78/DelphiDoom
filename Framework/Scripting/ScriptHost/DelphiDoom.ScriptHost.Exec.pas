@@ -116,7 +116,7 @@ begin
     Exit;
   end;
 
-  if PLongWord(@pcode[1])^ <> SCRIPT_COMPILED_ID then
+  if PCardinal(@pcode[1])^ <> SCRIPT_COMPILED_ID then
   begin
     RegisterRTLUnit('SYSTEM');
     Result := inherited LoadData(pcode);
@@ -129,14 +129,14 @@ begin
     Exit;
   end;
 
-  ver := PLongWord(@pcode[5])^;
+  ver := PCardinal(@pcode[5])^;
   if ver <> SCRIPT_COMPILED_VERSION then
   begin
     Result := False;
     Exit;
   end;
 
-  x := PLongWord(@pcode[9])^;
+  x := PCardinal(@pcode[9])^;
   if len < 12 + x then
   begin
     Result := False;

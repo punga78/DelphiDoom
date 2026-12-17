@@ -7,5 +7,5 @@
       LBack := LDest^;
       {$I R_ColorFuzzAverage.inc}
 
-      LDest := PLongWord(NativeInt(LDest) + LPitch);
+      LDest := PCardinal(NativeInt(LDest) + LPitch);
       inc(LFrac, LFracStep);

@@ -45,7 +45,7 @@ type
     /// <summary>curpos; can be nil when IsConsolePlayer is False</summary>
     InventoryCursor: PInteger;
     /// <summary>viewangleoffset; can be nil when IsConsolePlayer is False</summary>
-    ViewAngleOffset: PLongWord;
+    ViewAngleOffset: PCardinal;
   end;
 
   /// <summary>

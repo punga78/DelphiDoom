@@ -37,14 +37,14 @@ type
     ///   ATranslation may be nil
     /// </summary>
     class procedure DrawColumns32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-      const AWidth: Integer; const ADestinationTop: PLongWord; const AStride: Integer;
+      const AWidth: Integer; const ADestinationTop: PCardinal; const AStride: Integer;
       const APalette: PVideoLongWordRow; const ATranslation: PVideoByteRow); static;
     /// <summary>
     ///   Draws the patch on ADestinationWidth columns of the screen, stretched (steps 16.16);
     ///   the first row of a post is Round(top delta * AScreenHeight / 200); ATranslation may be nil
     /// </summary>
     class procedure DrawColumnsStretched32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-      const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PLongWord;
+      const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PCardinal;
       const AStride, AScreenHeight: Integer; const APalette: PVideoLongWordRow;
       const ATranslation: PVideoByteRow); static;
     /// <summary>
@@ -53,24 +53,24 @@ type
     ///   number mod AIndexCount is AIndex are drawn (AIndexCount 1: all of them)
     /// </summary>
     class procedure DrawColumnsTransparent32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-      const AWidth: Integer; const ADestinationTop: PLongWord; const AStride: Integer;
+      const AWidth: Integer; const ADestinationTop: PCardinal; const AStride: Integer;
       const APalette: PVideoLongWordRow; const AIndex, AIndexCount: Integer); static;
     /// <summary>As DrawColumnsTransparent32 with the alpha of the screen pixel set to $80 (OpenGL)</summary>
     class procedure DrawColumnsTransparentAlpha32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-      const AWidth: Integer; const ADestinationTop: PLongWord; const AStride: Integer;
+      const AWidth: Integer; const ADestinationTop: PCardinal; const AStride: Integer;
       const APalette: PVideoLongWordRow); static;
     /// <summary>
     ///   Stretched, with the mean of DrawColumnsTransparent32; the first row of a post is
     ///   top delta * AScreenHeight div 200
     /// </summary>
     class procedure DrawColumnsStretchedTransparent32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-      const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PLongWord;
+      const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PCardinal;
       const AStride, AScreenHeight: Integer; const APalette: PVideoLongWordRow;
       const AIndex, AIndexCount: Integer); static;
     /// <summary>As DrawColumnsStretchedTransparent32 with the alpha of the screen pixel set to $80 (OpenGL)</summary>
     class procedure DrawColumnsStretchedTransparentAlpha32(const APatch: PByte;
       const AColumnOffsets: PVideoIntegerRow; const ADestinationWidth, AStepX, AStepY: Integer;
-      const ADestinationTop: PLongWord; const AStride, AScreenHeight: Integer;
+      const ADestinationTop: PCardinal; const AStride, AScreenHeight: Integer;
       const APalette: PVideoLongWordRow); static;
   end;
 
@@ -100,14 +100,14 @@ end;
 { TVideoPatchPainter32 }
 
 class procedure TVideoPatchPainter32.DrawColumns32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-  const AWidth: Integer; const ADestinationTop: PLongWord; const AStride: Integer;
+  const AWidth: Integer; const ADestinationTop: PCardinal; const AStride: Integer;
   const APalette: PVideoLongWordRow; const ATranslation: PVideoByteRow);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
   LDestinationTop: PVideoLongWordRow;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
   LDelta: Integer;
   LPreviousDelta: Integer;
@@ -167,14 +167,14 @@ end;
 
 class procedure TVideoPatchPainter32.DrawColumnsStretched32(const APatch: PByte;
   const AColumnOffsets: PVideoIntegerRow; const ADestinationWidth, AStepX, AStepY: Integer;
-  const ADestinationTop: PLongWord; const AStride, AScreenHeight: Integer;
+  const ADestinationTop: PCardinal; const AStride, AScreenHeight: Integer;
   const APalette: PVideoLongWordRow; const ATranslation: PVideoByteRow);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
   LDestinationTop: PVideoLongWordRow;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
   LValue: Cardinal;
   LFractionX: Integer;
@@ -291,14 +291,14 @@ begin
 end;
 
 class procedure TVideoPatchPainter32.DrawColumnsTransparent32(const APatch: PByte;
-  const AColumnOffsets: PVideoIntegerRow; const AWidth: Integer; const ADestinationTop: PLongWord;
+  const AColumnOffsets: PVideoIntegerRow; const AWidth: Integer; const ADestinationTop: PCardinal;
   const AStride: Integer; const APalette: PVideoLongWordRow; const AIndex, AIndexCount: Integer);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
   LDestinationTop: PVideoLongWordRow;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
   LDelta: Integer;
   LPreviousDelta: Integer;
@@ -348,14 +348,14 @@ begin
 end;
 
 class procedure TVideoPatchPainter32.DrawColumnsTransparentAlpha32(const APatch: PByte;
-  const AColumnOffsets: PVideoIntegerRow; const AWidth: Integer; const ADestinationTop: PLongWord;
+  const AColumnOffsets: PVideoIntegerRow; const AWidth: Integer; const ADestinationTop: PCardinal;
   const AStride: Integer; const APalette: PVideoLongWordRow);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
   LDestinationTop: PVideoLongWordRow;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LAlpha: PByte;
   LSource: PByte;
   LDelta: Integer;
@@ -405,14 +405,14 @@ end;
 
 class procedure TVideoPatchPainter32.DrawColumnsStretchedTransparent32(const APatch: PByte;
   const AColumnOffsets: PVideoIntegerRow; const ADestinationWidth, AStepX, AStepY: Integer;
-  const ADestinationTop: PLongWord; const AStride, AScreenHeight: Integer; const APalette: PVideoLongWordRow;
+  const ADestinationTop: PCardinal; const AStride, AScreenHeight: Integer; const APalette: PVideoLongWordRow;
   const AIndex, AIndexCount: Integer);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
   LDestinationTop: PVideoLongWordRow;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
   LValue: Cardinal;
   LFractionX: Integer;
@@ -480,13 +480,13 @@ end;
 
 class procedure TVideoPatchPainter32.DrawColumnsStretchedTransparentAlpha32(const APatch: PByte;
   const AColumnOffsets: PVideoIntegerRow; const ADestinationWidth, AStepX, AStepY: Integer;
-  const ADestinationTop: PLongWord; const AStride, AScreenHeight: Integer; const APalette: PVideoLongWordRow);
+  const ADestinationTop: PCardinal; const AStride, AScreenHeight: Integer; const APalette: PVideoLongWordRow);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
   LDestinationTop: PVideoLongWordRow;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LAlpha: PByte;
   LSource: PByte;
   LValue: Cardinal;
