@@ -211,10 +211,23 @@ uses
   i_system,
   DelphiDoom.ScriptHost.Factory;
 
-var
-  // given by the composition root
-  ps_variables_files: IScriptVariablesFiles = nil;
-  ps_variables_failure: IScriptVariablesFailure = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPsiGlobalsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      ps_variables_files: IScriptVariablesFiles = nil;
+      ps_variables_failure: IScriptVariablesFailure = nil;
+    class var
+      RTL_MapVarS: TMapStrings;
+      RTL_WorldVarS: TWorldStrings;
+      RTL_MapVarI: TMapIntegers;
+      RTL_WorldVarI: TWorldIntegers;
+      RTL_MapVarF: TMapFloats;
+      RTL_WorldVarF: TWorldFloats;
+  end;
 
 //==============================================================================
 //
@@ -224,8 +237,8 @@ var
 class procedure TScriptGlobalImports.PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
   const AFailure: IScriptVariablesFailure);
 begin
-  ps_variables_files := AFiles;
-  ps_variables_failure := AFailure;
+  TPsiGlobalsData.ps_variables_files := AFiles;
+  TPsiGlobalsData.ps_variables_failure := AFailure;
 end;
 
 //==============================================================================
@@ -235,9 +248,9 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_NewVariables: IScriptVariables;
 begin
-  if (not Assigned(ps_variables_files)) or (not Assigned(ps_variables_failure)) then
+  if (not Assigned(TPsiGlobalsData.ps_variables_files)) or (not Assigned(TPsiGlobalsData.ps_variables_failure)) then
     I_Error('PS_ConfigureVariables() was not called: the variables of the scripts are missing');
-  Result := TScriptHostFactory.CreateVariables(ps_variables_files, ps_variables_failure);
+  Result := TScriptHostFactory.CreateVariables(TPsiGlobalsData.ps_variables_files, TPsiGlobalsData.ps_variables_failure);
 end;
 
 //==============================================================================
@@ -477,19 +490,6 @@ class procedure TScriptGlobalImports.CmdSetMapVar(const AFirst, ASecond: string)
 begin
   CmdSetVar(AFirst, ASecond, mapvars, 'map');
 end;
-
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TPsiGlobalsData = class sealed
-  public
-    class var
-      RTL_MapVarS: TMapStrings;
-      RTL_WorldVarS: TWorldStrings;
-      RTL_MapVarI: TMapIntegers;
-      RTL_WorldVarI: TWorldIntegers;
-      RTL_MapVarF: TMapFloats;
-      RTL_WorldVarF: TWorldFloats;
-  end;
 
 //==============================================================================
 //
