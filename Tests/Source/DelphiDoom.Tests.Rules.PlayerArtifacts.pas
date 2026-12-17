@@ -93,8 +93,8 @@ begin
   FillChar(TGameSession.Players, SizeOf(TGameSession.Players), 0);
   TGameSession.ConsolePlayer := 0;
   TGameSession.GameSkill := sk_medium;
-  inv_ptr := 0;
-  curpos := 0;
+  TStatusBarRoutines.inv_ptr := 0;
+  TStatusBarRoutines.curpos := 0;
 end;
 
 procedure TTestRulesPlayerArtifacts.FillInventory(const ATypes: array of Integer; const ACounts: array of Integer);
@@ -131,11 +131,11 @@ procedure TTestRulesPlayerArtifacts.DovrebbeSpostareIlCursoreIndietroPerIlGiocat
 begin
   TGameSession.Players[0].inventorySlotNum := 4;
   TGameSession.Players[0].inventory[2]._type := 5;
-  inv_ptr := 3;
-  curpos := 3;
+  TStatusBarRoutines.inv_ptr := 3;
+  TStatusBarRoutines.curpos := 3;
   TPlayerArtifactRoutines.P_PlayerNextArtifact(@TGameSession.Players[0]);
-  Assert.AreEqual(2, inv_ptr);
-  Assert.AreEqual(2, curpos);
+  Assert.AreEqual(2, TStatusBarRoutines.inv_ptr);
+  Assert.AreEqual(2, TStatusBarRoutines.curpos);
   Assert.AreEqual<Integer>(5, Ord(TGameSession.Players[0].readyArtifact));
 end;
 
@@ -143,11 +143,11 @@ procedure TTestRulesPlayerArtifacts.DovrebbeTornareAllUltimoSlotDopoIlPrimo;
 begin
   TGameSession.Players[0].inventorySlotNum := 4;
   TGameSession.Players[0].inventory[3]._type := 7;
-  inv_ptr := 0;
-  curpos := 0;
+  TStatusBarRoutines.inv_ptr := 0;
+  TStatusBarRoutines.curpos := 0;
   TPlayerArtifactRoutines.P_PlayerNextArtifact(@TGameSession.Players[0]);
-  Assert.AreEqual(3, inv_ptr);
-  Assert.AreEqual(3, curpos);
+  Assert.AreEqual(3, TStatusBarRoutines.inv_ptr);
+  Assert.AreEqual(3, TStatusBarRoutines.curpos);
   Assert.AreEqual<Integer>(7, Ord(TGameSession.Players[0].readyArtifact));
 end;
 
@@ -155,22 +155,22 @@ procedure TTestRulesPlayerArtifacts.DovrebbeFermareLaPosizioneDelCursoreASeiNelG
 begin
   // with more than 7 slots the cursor of the bar stays at the sixth position, the pointer goes on
   TGameSession.Players[0].inventorySlotNum := 9;
-  inv_ptr := 0;
-  curpos := 0;
+  TStatusBarRoutines.inv_ptr := 0;
+  TStatusBarRoutines.curpos := 0;
   TPlayerArtifactRoutines.P_PlayerNextArtifact(@TGameSession.Players[0]);
-  Assert.AreEqual(8, inv_ptr);
-  Assert.AreEqual(6, curpos);
+  Assert.AreEqual(8, TStatusBarRoutines.inv_ptr);
+  Assert.AreEqual(6, TStatusBarRoutines.curpos);
 end;
 
 procedure TTestRulesPlayerArtifacts.DovrebbeNonMuovereIlCursoreDiUnGiocatoreDiversoDallaConsole;
 begin
   FPlayer.inventorySlotNum := 4;
   FPlayer.readyArtifact := artitype_t(1);
-  inv_ptr := 3;
-  curpos := 3;
+  TStatusBarRoutines.inv_ptr := 3;
+  TStatusBarRoutines.curpos := 3;
   TPlayerArtifactRoutines.P_PlayerNextArtifact(@FPlayer);
-  Assert.AreEqual(3, inv_ptr);
-  Assert.AreEqual(3, curpos);
+  Assert.AreEqual(3, TStatusBarRoutines.inv_ptr);
+  Assert.AreEqual(3, TStatusBarRoutines.curpos);
   Assert.AreEqual<Integer>(1, Ord(FPlayer.readyArtifact));
 end;
 
@@ -216,12 +216,12 @@ begin
   LConsole.inventory[2].count := 1;
   LConsole.inventorySlotNum := 3;
   LConsole.artifactCount := 3;
-  inv_ptr := 1;
-  curpos := 1;
+  TStatusBarRoutines.inv_ptr := 1;
+  TStatusBarRoutines.curpos := 1;
   TPlayerArtifactRoutines.P_PlayerRemoveArtifact(LConsole, 1);
   // the cursor goes back by one and shows the artifact that is now in that position
-  Assert.AreEqual(0, inv_ptr);
-  Assert.AreEqual(0, curpos);
+  Assert.AreEqual(0, TStatusBarRoutines.inv_ptr);
+  Assert.AreEqual(0, TStatusBarRoutines.curpos);
   Assert.AreEqual<Integer>(1, Ord(LConsole.readyArtifact));
 end;
 
@@ -236,11 +236,11 @@ begin
   LConsole.inventory[1].count := 1;
   LConsole.inventorySlotNum := 2;
   LConsole.artifactCount := 2;
-  inv_ptr := 0;
-  curpos := 0;
+  TStatusBarRoutines.inv_ptr := 0;
+  TStatusBarRoutines.curpos := 0;
   TPlayerArtifactRoutines.P_PlayerRemoveArtifact(LConsole, 0);
-  Assert.AreEqual(0, inv_ptr);
-  Assert.AreEqual(0, curpos);
+  Assert.AreEqual(0, TStatusBarRoutines.inv_ptr);
+  Assert.AreEqual(0, TStatusBarRoutines.curpos);
   Assert.AreEqual<Integer>(2, Ord(LConsole.readyArtifact));
 end;
 
