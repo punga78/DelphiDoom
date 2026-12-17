@@ -48,7 +48,7 @@ $PS Tools/Verifica/266/Prova-ScriptF02.ps1 -Exe "$(cygpath -w "$PWD/bin/Win32/Re
 echo "script Doom: $($PS Tools/Verifica/266/Prova-ScriptF02.ps1 -Compare prima,dopo 2>&1 | tr '\n' ' ')"
 
 $PS Tools/Verifica/40/Prova-Salvataggi.ps1 -Picks 1 -AllLoads -RefExe "Doom=$R\\Doom\\Doom32.exe;Heretic=$R\\Heretic\\Heretic32.exe;Hexen=$R\\Hexen\\Hexen32.exe;Strife=$R\\Strife\\Strife32.exe" > "$T/${N}_save.txt" 2>&1
-echo "salvataggi=$? $(grep -E '^(Doom|Heretic|Hexen|Strife)' "$T/${N}_save.txt" | tr -s ' ' | tr '\n' ' ')"
+echo "salvataggi=$? $(grep -E '^(Doom|Heretic|Hexen|Strife) +:' "$T/${N}_save.txt" | tr -s ' ' | tr '\n' ' ')"
 
 for p in Win32 Win64; do
   rm -rf "$T/q3h"; mkdir -p "$T/q3h"
