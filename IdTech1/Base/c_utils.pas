@@ -52,8 +52,16 @@ implementation
 uses
   i_system;
 
-var
-  utility_commands: IConsoleCommandGroup = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TConsoleUtilityData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      utility_commands: IConsoleCommandGroup = nil;
+  end;
 
 //==============================================================================
 //
@@ -62,7 +70,7 @@ var
 //==============================================================================
 class procedure TConsoleUtilityRoutines.C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
 begin
-  utility_commands := AGroup;
+  TConsoleUtilityData.utility_commands := AGroup;
 end;
 
 //==============================================================================
@@ -72,9 +80,9 @@ end;
 //==============================================================================
 class procedure TConsoleUtilityRoutines.C_RegisterUtilityCommands;
 begin
-  if not Assigned(utility_commands) then
+  if not Assigned(TConsoleUtilityData.utility_commands) then
     I_Error('C_RegisterUtilityCommands(): The utility commands are not configured (ComposeEngine was not called)');
-  utility_commands.Register;
+  TConsoleUtilityData.utility_commands.Register;
 end;
 
 end.

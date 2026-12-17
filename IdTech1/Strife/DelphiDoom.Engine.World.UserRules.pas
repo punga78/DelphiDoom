@@ -201,7 +201,7 @@ begin
     // JVAL: fix this
     if player.numinventory < NUMINVENTORY then
     begin
-      player.inventory[player.numinventory]._type := nummobjtypes;
+      player.inventory[player.numinventory]._type := TInfoRoutines.nummobjtypes;
       player.inventory[player.numinventory].sprite := -1;
       player.inventory[player.numinventory].amount := 0;
     end;
@@ -213,7 +213,7 @@ begin
         dec(player.inventorycursor);
   end;
 
-  result := string(mobjinfo[_type].name2);
+  result := string(TInfoRoutines.mobjinfo[_type].name2);
 end;
 
 //==============================================================================
@@ -264,7 +264,7 @@ begin
       end;
     end;
 
-    if _type >= nummobjtypes then
+    if _type >= TInfoRoutines.nummobjtypes then
       exit;
 
     angle := player.mo.angle;
@@ -281,7 +281,7 @@ begin
       angle := 1474;
 
     mo := player.mo;
-    dist := mobjinfo[_type].radius + mo.info.radius + (4 * FRACUNIT);
+    dist := TInfoRoutines.mobjinfo[_type].radius + mo.info.radius + (4 * FRACUNIT);
 
     x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
     y := mo.y + TEngineFixedRoutines.FixedMul(finesine[angle], dist);
@@ -342,7 +342,7 @@ begin
     angle := 1474;
 
   mo := player.mo;
-  dist := mobjinfo[Ord(MT_BEACON)].radius + mo.info.radius + (4 * FRACUNIT);
+  dist := TInfoRoutines.mobjinfo[Ord(MT_BEACON)].radius + mo.info.radius + (4 * FRACUNIT);
 
   x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
   y := mo.y + TEngineFixedRoutines.FixedMul(finesine[angle], dist);
@@ -637,7 +637,7 @@ begin
   end;
 
   if ((cmd.forwardmove <> 0) or (cmd.sidemove <> 0)) and
-     (player.mo.state = @states[Ord(S_PLAY_00)]) then
+     (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_00)]) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_01);
 end;
 
@@ -738,13 +738,13 @@ begin
     // villsa [STRIFE] select poison bow
     if newweapon = wp_elecbow then
       if player.weaponowned[Ord(wp_poisonbow)] and (player.readyweapon = wp_elecbow) then
-        if player.ammo[Ord(weaponinfo[Ord(wp_poisonbow)].ammo)] > 0 then
+        if player.ammo[Ord(TItemsState.weaponinfo[Ord(wp_poisonbow)].ammo)] > 0 then
           newweapon := wp_poisonbow;
 
     // villsa [STRIFE] select wp grenade launcher
     if newweapon = wp_hegrenade then
       if player.weaponowned[Ord(wp_wpgrenade)] and (player.readyweapon = wp_hegrenade) then
-        if player.ammo[Ord(weaponinfo[Ord(wp_wpgrenade)].ammo)] > 0 then
+        if player.ammo[Ord(TItemsState.weaponinfo[Ord(wp_wpgrenade)].ammo)] > 0 then
           newweapon := wp_wpgrenade;
 
     // villsa [STRIFE] select torpedo
@@ -752,15 +752,15 @@ begin
       if player.weaponowned[Ord(wp_torpedo)] and (player.readyweapon = wp_mauler) then
         // haleyjd 20140924: bug fix - using wrong enum value am_cell
         // caused this to check the missile launcher for rocket ammo
-        if player.ammo[Ord(weaponinfo[Ord(wp_torpedo)].ammo)] >= 30 then
+        if player.ammo[Ord(TItemsState.weaponinfo[Ord(wp_torpedo)].ammo)] >= 30 then
           newweapon := wp_torpedo;
 
     if player.weaponowned[Ord(newweapon)] and (newweapon <> player.readyweapon) then
     begin
       // villsa [STRIFE] check weapon if in demo mode or not
-      if weaponinfo[Ord(newweapon)].availabledemo or not TMainRoutines.isdemoversion then
+      if TItemsState.weaponinfo[Ord(newweapon)].availabledemo or not TMainRoutines.isdemoversion then
       begin
-        if player.ammo[Ord(weaponinfo[Ord(newweapon)].ammo)] > 0 then
+        if player.ammo[Ord(TItemsState.weaponinfo[Ord(newweapon)].ammo)] > 0 then
           player.pendingweapon := newweapon
         else
         begin

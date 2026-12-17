@@ -73,22 +73,29 @@ const
   SPreprocessorMissing = 'TEngineActorDefLumps: the preprocessor is nil';
   SCommandsMissing = 'TEngineActorDefLumps: the registry of the commands is nil';
 
-var
-  // PAK_StringIterator takes a plain procedure: what it gives is kept here until it returns
-  GCollectedTexts: TArray<string>;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TEngineActorDefLumpsData = class sealed
+  public
+    class var
+      // PAK_StringIterator takes a plain procedure: what it gives is kept here until it returns
+      GCollectedTexts: TArray<string>;
+  end;
 
 class procedure TEngineActorDefLumps.CollectText(const AText: string);
 begin
-  SetLength(GCollectedTexts, Length(GCollectedTexts) + 1);
-  GCollectedTexts[High(GCollectedTexts)] := AText;
+  SetLength(TEngineActorDefLumpsData.GCollectedTexts, Length(TEngineActorDefLumpsData.GCollectedTexts) + 1);
+  TEngineActorDefLumpsData.GCollectedTexts[High(TEngineActorDefLumpsData.GCollectedTexts)] := AText;
 end;
 
 class function TEngineActorDefLumps.PakTexts(const AFileName: string): TArray<string>;
 begin
-  GCollectedTexts := nil;
+  TEngineActorDefLumpsData.GCollectedTexts := nil;
   TPakRoutines.PAK_StringIterator(AFileName, @CollectText);
-  Result := GCollectedTexts;
-  GCollectedTexts := nil;
+  Result := TEngineActorDefLumpsData.GCollectedTexts;
+  TEngineActorDefLumpsData.GCollectedTexts := nil;
 end;
 
 { TEngineActorDefLumps }

@@ -83,6 +83,9 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TRadixStatelogData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      statelog_last: string = '';
     class var
       endlevel_tic: integer;
       endlevel_next: integer;
@@ -92,9 +95,6 @@ type
       statelog_sources: array[0..MAXSOURCES - 1] of radixstatelogsource_t;
       statelog_numsources: integer;
   end;
-
-var
-  statelog_last: string = '';
 
 //==============================================================================
 //
@@ -169,9 +169,9 @@ begin
      LP.killcount]);
   for LIndex := 0 to TRadixStatelogData.statelog_numsources - 1 do
     LS := LS + ' ' + TRadixStatelogData.statelog_sources[LIndex]();
-  if LS = statelog_last then
+  if LS = TRadixStatelogData.statelog_last then
     exit;
-  statelog_last := LS;
+  TRadixStatelogData.statelog_last := LS;
   writeln(TRadixStatelogData.statelog_file, Format('tic=%d x=%d y=%d %s', [TTickState.LevelTime, LP.mo.x div FRACUNIT, LP.mo.y div FRACUNIT, LS]));
   // a game that is closed from outside must leave what it wrote so far
   Flush(TRadixStatelogData.statelog_file);

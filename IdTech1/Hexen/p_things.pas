@@ -212,7 +212,7 @@ begin
   LSearcher := -1;
   LTid := AArgs[0];
   LMobjType := TranslateThingType[AArgs[1]];
-  if TGameSession.NoMonsters and (mobjinfo[Ord(LMobjType)].flags and MF_COUNTKILL <> 0) then
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(LMobjType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
@@ -262,7 +262,7 @@ begin
   LSearcher := -1;
   LTid := AArgs[0];
   LMobjType := TranslateThingType[AArgs[1]];
-  if TGameSession.NoMonsters and (mobjinfo[Ord(LMobjType)].flags and MF_COUNTKILL <> 0) then
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(LMobjType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
@@ -270,7 +270,7 @@ begin
   LAngle := AArgs[2] * $1000000;
   while P_FindMobjFromTID(LTid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
-    if (mobjinfo[Ord(LMobjType)].flags2 and MF2_FLOATBOB <> 0) or (mobjinfo[Ord(LMobjType)].flags_ex and MF_EX_FLOATBOB <> 0) then
+    if (TInfoRoutines.mobjinfo[Ord(LMobjType)].flags2 and MF2_FLOATBOB <> 0) or (TInfoRoutines.mobjinfo[Ord(LMobjType)].flags_ex and MF_EX_FLOATBOB <> 0) then
       LZ := LMobj.z - LMobj.floorz
     else
       LZ := LMobj.z;

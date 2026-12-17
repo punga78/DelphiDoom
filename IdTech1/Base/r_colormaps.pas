@@ -112,10 +112,18 @@ uses
   w_wad,
   z_zone;
 
-var
-  colormap_preparer: IColormapPreparer = nil;
-  default_palette: IEngineDefaultPalette = nil;
-  light_tables: ILightTableCalculator = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRendererColormapsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      colormap_preparer: IColormapPreparer = nil;
+      default_palette: IEngineDefaultPalette = nil;
+      light_tables: ILightTableCalculator = nil;
+  end;
 
 //==============================================================================
 //
@@ -125,9 +133,9 @@ var
 class procedure TRendererColormaps.R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
   const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
 begin
-  colormap_preparer := APreparer;
-  default_palette := APalette;
-  light_tables := ALightTables;
+  TRendererColormapsData.colormap_preparer := APreparer;
+  TRendererColormapsData.default_palette := APalette;
+  TRendererColormapsData.light_tables := ALightTables;
 end;
 
 //==============================================================================
@@ -147,7 +155,7 @@ var
   LRowColors: TArray<Cardinal>;
   LMaps: integer;
 begin
-  if not Assigned(colormap_preparer) or not Assigned(default_palette) or not Assigned(light_tables) then
+  if not Assigned(TRendererColormapsData.colormap_preparer) or not Assigned(TRendererColormapsData.default_palette) or not Assigned(TRendererColormapsData.light_tables) then
     I_Error('R_InitCustomColormaps(): the colormap services are not configured (ComposeEngine was not called)');
 
   SetLength(LNames, TWadRoutines.W_NumLumps);
@@ -163,7 +171,7 @@ begin
     // JVAL: Read default palette
     SetLength(LColors, 256);
     for LEntry := 0 to 255 do
-      LColors[LEntry] := default_palette.Colors^[LEntry];
+      LColors[LEntry] := TRendererColormapsData.default_palette.Colors^[LEntry];
 
     TRendererColormapsState.customcolormaps := TDelphiRoutines.mallocz(TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
     for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
@@ -173,8 +181,8 @@ begin
       TWadRoutines.W_ReadLump(LLumps[LIndex], @LBytes[0]);
       // the colors 0 are the nearest to black, a colormap of less than the
       // number of colormaps of the game gets the last one repeated
-      LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
-      LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
+      LBytes := TRendererColormapsData.colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+      LBytes := TRendererColormapsData.colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
       TRendererColormapsState.customcolormaps[LIndex].colormap := TZoneRoutines.Z_Malloc(Length(LBytes), PU_STATIC, nil);
       TDelphiRoutines.memcpy(TRendererColormapsState.customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
       TRendererColormapsState.customcolormaps[LIndex].lump := LLumps[LIndex];
@@ -182,7 +190,7 @@ begin
       TRendererColormapsState.customcolormaps[LIndex].nummaps := LMaps;
 
       // JVAL: Create default colormap palette
-      LRowColors := colormap_preparer.RowColors(LBytes, 0, LColors);
+      LRowColors := TRendererColormapsData.colormap_preparer.RowColors(LBytes, 0, LColors);
       for LEntry := 0 to 255 do
         TRendererColormapsState.customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
 {$IFDEF OPENGL}
@@ -244,7 +252,7 @@ var
   LStep: integer;
   LRows: TArray<Integer>;
 begin
-  LRows := light_tables.ZLight(TLightTableConfig.Default);
+  LRows := TRendererColormapsData.light_tables.ZLight(TLightTableConfig.Default);
   for LLevel := 0 to LIGHTLEVELS - 1 do
     for LStep := 0 to MAXLIGHTZ - 1 do
       AColormap.zlight[LLevel][LStep] :=
@@ -263,7 +271,7 @@ var
   LStep: integer;
   LRows: TArray<Integer>;
 begin
-  LRows := light_tables.ScaleLight(TLightTableConfig.Default, AViewWidth, TGameDefState.SCREENWIDTH);
+  LRows := TRendererColormapsData.light_tables.ScaleLight(TLightTableConfig.Default, AViewWidth, TGameDefState.SCREENWIDTH);
   for LLevel := 0 to LIGHTLEVELS - 1 do
     for LStep := 0 to MAXLIGHTSCALE - 1 do
       AColormap.scalelight[LLevel][LStep] :=

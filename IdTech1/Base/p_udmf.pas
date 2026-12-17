@@ -208,12 +208,12 @@ type
   extraside_tArray = array[0..$FFFF] of extraside_t;
   Pextraside_tArray = ^extraside_tArray;
 
-var
-  udmfnamespace: string;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TUdmfState = class sealed
   public
+    class var
+      udmfnamespace: string;
     class var
       udmfthings: Pextrathing_tArray;
       numudmfthings: integer;

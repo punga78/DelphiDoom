@@ -65,30 +65,6 @@ const
 {$ENDIF}
 
 // wipegamestate can be set to -1 to force a wipe on the next draw
-var
-  wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-
-  defaultskill: integer = 2;
-
-  basedefault: string;          // default file
-
-var
-  autoloadgwafiles: boolean = true;
-  searchdoomwaddir: boolean = true;
-  searchdoomwadpath: boolean = true;
-  searchsteampaths: boolean = true;
-  additionalwadpaths: string = '';
-
-var
-  wads_autoload: string = '';
-  paks_autoload: string = '';
-
-var
-  showmessageboxonmodified: boolean = false;
-{$IFNDEF OPENGL}
-  showfullhdlogo: boolean = false;
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
@@ -340,6 +316,25 @@ type
     //
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
+  public
+    class var
+      basedefault: string;          // default file
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
+      defaultskill: integer = 2;
+      autoloadgwafiles: boolean = true;
+      searchdoomwaddir: boolean = true;
+      searchdoomwadpath: boolean = true;
+      searchsteampaths: boolean = true;
+      additionalwadpaths: string = '';
+      wads_autoload: string = '';
+      paks_autoload: string = '';
+      showmessageboxonmodified: boolean = false;
+{$IFNDEF OPENGL}
+      showfullhdlogo: boolean = false;
+{$ENDIF}
   end;
 
 implementation
@@ -882,7 +877,7 @@ begin
 
 {$IFNDEF OPENGL}
   // save the current screen if about to wipe
-  if (Ord(TGameSession.GameState) <> wipegamestate) and ((TGameSession.GameState = GS_DEMOSCREEN) or (wipegamestate = Ord(GS_DEMOSCREEN))) then
+  if (Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate) and ((TGameSession.GameState = GS_DEMOSCREEN) or (TMainRoutines.wipegamestate = Ord(GS_DEMOSCREEN))) then
   begin
     LWipe := true;
     TWipeRoutines.wipe_StartScreen;
@@ -948,7 +943,7 @@ begin
   // see if the border needs to be updated to the screen
     if TAutomapRoutines.amstate <> am_only then
     begin
-      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> TGameDefState.SCREENWIDTH then
       begin
         if TStatusBarRoutines.sbiconsactive or TMenuRoutines.menuactive or TMainLocalRoutines.menuactivestate or not TMainLocalRoutines.viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           TMainLocalRoutines.borderdrawcount := 3;
@@ -966,7 +961,7 @@ begin
   TMainLocalRoutines.viewactivestate := TGameSession.viewactive;
   TMainLocalRoutines.inhelpscreensstate := TMenuRoutines.inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
-  wipegamestate := Ord(TGameSession.GameState);
+  TMainRoutines.wipegamestate := Ord(TGameSession.GameState);
 
   // draw pause pic
   if TGameSession.Paused then
@@ -974,7 +969,7 @@ begin
     if TAutomapRoutines.amstate = am_only then
       LY := 4
     else
-      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div TGameDefState.SCREENHEIGHT + 4;
     TVideoRoutines.V_DrawPatch(160, LY, SCN_FG,
       'PAUSED', true);
   end;
@@ -1185,9 +1180,9 @@ var
 begin
   TVideoRoutines.V_PageDrawer(TMainLocalData.pagename);
 {$IFNDEF OPENGL}
-  if showfullhdlogo then
+  if TMainRoutines.showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
-      if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
+      if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
       begin
         if TMainLocalData.fullhdpatch = -2 then
           TMainLocalData.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
@@ -1441,7 +1436,7 @@ begin
   begin
     // Deathkings of the Dark Citadel does not tell the game mode: Hexen is added before it
     if ident.Mode <> igmUnchanged then
-      gamemode := indetermined;
+      TGameStatState.gamemode := indetermined;
     for i := 0 to High(ident.Files) do
     begin
       if i = High(ident.Files) then
@@ -1454,13 +1449,13 @@ begin
   if not ident.Found then
   begin
     TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     exit;
   end;
 
   case ident.Mode of
-    igmShareware: gamemode := shareware;
-    igmIndetermined: gamemode := indetermined; // Will check if register or extended wad later
+    igmShareware: TGameStatState.gamemode := shareware;
+    igmIndetermined: TGameStatState.gamemode := indetermined; // Will check if register or extended wad later
   end;
   TMainRoutines.D_AddFile(ident.Files[0]);
 end;
@@ -1575,7 +1570,7 @@ begin
 
   // JVAL
   // If a shareware game do not allow external files
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('You cannot use external files with the shareware version. Register!'#13#10);
     exit;
@@ -1750,11 +1745,11 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := true;
+    TGameDefState.zaxisshift := true;
 
   p := TArgvRoutines.M_CheckParm('-nozaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := false;
+    TGameDefState.zaxisshift := false;
 
   TMainLocalRoutines.D_RendererStartup.ReadRendererParameters;
 
@@ -1802,39 +1797,39 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-mouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := true;
+    TGameSession.usemouse := true;
 
   p := TArgvRoutines.M_CheckParm('-nomouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := false;
+    TGameSession.usemouse := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := true;
+    TGameSession.invertmouselook := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := false;
+    TGameSession.invertmouselook := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := true;
+    TGameSession.invertmouseturn := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := false;
+    TGameSession.invertmouseturn := false;
 
   p := TArgvRoutines.M_CheckParm('-nojoystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := false;
+    TGameSession.usejoystick := false;
 
   p := TArgvRoutines.M_CheckParm('-joystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := true;
+    TGameSession.usejoystick := true;
 
-  D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
+  D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
-  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(SCREENWIDTH, SCREENHEIGHT);
+  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TMainRoutines.singletics := TArgvRoutines.M_CheckParm('-singletics') > 0;
   TMainRoutines.noartiskip := TArgvRoutines.M_CheckParm('-noartiskip') > 0;
@@ -1889,13 +1884,13 @@ begin
     if TWadRoutines.W_CheckNumForName('MAP' + TDelphiRoutines.itoa(i)) <> -1 then
       inc(numwadmaps);
 
-  if gamemode = indetermined then
+  if TGameStatState.gamemode = indetermined then
   begin
     // JVAL: OK, let's guess, official demo had 4 maps
     if numwadmaps > 6 then
-      gamemode := registered
+      TGameStatState.gamemode := registered
     else
-      gamemode := shareware;
+      TGameStatState.gamemode := shareware;
   end;
 end;
 
@@ -1908,7 +1903,7 @@ class procedure TMainLocalRoutines.D_FillGameDefines;
 begin
   D_GameDefines.Add('hexen');
   if TMainRoutines.hexdd_pack then D_GameDefines.Add('hexdd');
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     D_GameDefines.Add('shareware')
   else
     D_GameDefines.Add('registered');
@@ -1926,10 +1921,10 @@ begin
   if TArgvRoutines.M_CheckParmCDROM then
   begin
     TDelphiRoutines.printf(THexenTexts.D_CDROM);
-    basedefault := CD_WORKDIR + 'Hexen32.ini';
+    TMainRoutines.basedefault := CD_WORKDIR + 'Hexen32.ini';
   end
   else
-    basedefault := 'Hexen32.ini';
+    TMainRoutines.basedefault := 'Hexen32.ini';
 end;
 
 //==============================================================================
@@ -2030,7 +2025,7 @@ begin
   else if TArgvRoutines.M_CheckParm('-deathmatch') > 0 then
     TGameSession.DeathMatch := 1;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     TDelphiRoutines.printf(
            '                           ' +
            'Hexen Shareware Startup v%d.%.*d' +
@@ -2130,7 +2125,7 @@ begin
   end;
 
   // get skill / episode / map from parms
-  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
+  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(TMainRoutines.defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
   startepisode := 1;
   startmap := 1;
   autostart := false;
@@ -2153,8 +2148,8 @@ begin
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
     TDelphiRoutines.printf('Austin Virtual Gaming: Levels will end after 20 minutes'#13#10);
 
-  TMainLocalRoutines.D_WadsAutoLoad(wads_autoload);
-  TMainLocalRoutines.D_PaksAutoload(paks_autoload);
+  TMainLocalRoutines.D_WadsAutoLoad(TMainRoutines.wads_autoload);
+  TMainLocalRoutines.D_PaksAutoload(TMainRoutines.paks_autoload);
 
   TStartupConsoleRoutines.SUC_Progress(20);
 
@@ -2393,12 +2388,12 @@ begin
   // Allow modified games if -devparm is specified, for debuging reasons
   if TGameStatState.modifiedgame and not devparm then
   begin
-    if gamemode = shareware then
+    if TGameStatState.gamemode = shareware then
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!');
 
   // If additonal PWAD files are used, print modified banner
     TDelphiRoutines.printf(THexenTexts.MSG_MODIFIEDGAME);
-    if showmessageboxonmodified then
+    if TMainRoutines.showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
@@ -2415,12 +2410,12 @@ begin
     TDelphiRoutines.printf(THexenTexts.MSG_HEXDD);
     TStartupConsoleRoutines.SUC_SetGameMode('Hexen: Death Kings of the Dark Citadel');
   end
-  else if gamemode = registered then
+  else if TGameStatState.gamemode = registered then
     TStartupConsoleRoutines.SUC_SetGameMode('Registered Hexen')
   else
     TStartupConsoleRoutines.SUC_SetGameMode('Shareware Hexen');
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware:
       TDelphiRoutines.printf(sharewaremsg);
     registered:

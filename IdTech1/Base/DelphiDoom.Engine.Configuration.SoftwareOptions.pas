@@ -58,8 +58,8 @@ begin
   Result.ScreenWidth := @TGameDefState.SCREENWIDTH;
   Result.ScreenHeight := @TGameDefState.SCREENHEIGHT;
   Result.FullScreen := @TGameDefState.soft_fullscreen;
-  Result.WindowXPos := @i_mainwindow.windowxpos;
-  Result.WindowYPos := @i_mainwindow.windowypos;
+  Result.WindowXPos := @i_mainwindow.TGameWindowRoutines.windowxpos;
+  Result.WindowYPos := @i_mainwindow.TGameWindowRoutines.windowypos;
   Result.FixStallHack := @i_video.fixstallhack;
   Result.UseFake3d := @r_fake3d.usefake3d;
   Result.OptimizedThingsRendering := @r_batchcolumn.optimizedthingsrendering;
@@ -70,13 +70,13 @@ begin
   Result.LightmapOnEmitters := @r_softlights.r_lightmaponemitters;
   Result.LightmapColorIntensity := @r_softlights.lightmapcolorintensity;
   Result.LightWidthFactor := @r_softlights.lightwidthfactor;
-  Result.BlitMultiplier := @i_video.r_blitmultiplier;
+  Result.BlitMultiplier := @i_video.TVideoOutputRoutines.r_blitmultiplier;
   Result.PreciseSlopeDrawing := @r_slopes.preciseslopedrawing;
-  Result.DrawVoxels := @r_voxels.r_drawvoxels;
+  Result.DrawVoxels := @r_voxels.TRendererVoxels.r_drawvoxels;
   Result.VoxelLightmapAccuracy := @r_voxels.r_voxellightmapaccuracy;
   Result.ShowFullHdLogo := @TMainRoutines.showfullhdlogo;
-  Result.ForceWallRenderingThreads8Bit := @r_wall8.force_numwallrenderingthreads_8bit;
-  Result.ForceWallRenderingThreads32Bit := @r_wall32.force_numwallrenderingthreads_32bit;
+  Result.ForceWallRenderingThreads8Bit := @r_wall8.TRendererWall8.force_numwallrenderingthreads_8bit;
+  Result.ForceWallRenderingThreads32Bit := @r_wall32.TRendererWall32.force_numwallrenderingthreads_32bit;
 end;
 
 class function TEngineSoftwareOptions.SharedLocations: TEngineSharedOptionLocations;
@@ -84,7 +84,7 @@ begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @r_segs.r_fakecontrast;
-  Result.GenerateSpritesFromVoxels := @r_voxels.r_generatespritesfromvoxels;
+  Result.GenerateSpritesFromVoxels := @r_voxels.TRendererVoxels.r_generatespritesfromvoxels;
 end;
 
 class procedure TEngineSoftwareOptions.AfterLoad;

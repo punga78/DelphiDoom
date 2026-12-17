@@ -166,71 +166,72 @@ type
     ///   deathmatch, one player, no -respawn, -fast or -nomonsters, the console player is the first
     /// </summary>
     class procedure ResetForNewGame; static;
+  public
+    class var
+      //
+      // controls (have defaults)
+      //
+      key_right: integer;
+      key_left: integer;
+      key_up: integer;
+      key_down: integer;
+      // JVAL Look Up and Down
+      key_lookup: integer;
+      key_lookdown: integer;
+      key_lookcenter: integer;
+      // JVAL Look Left and Right
+      key_lookright: integer;
+      key_lookleft: integer;
+      key_strafeleft: integer;
+      key_straferight: integer;
+      key_fire: integer;
+      key_use: integer;
+      key_strafe: integer;
+      key_speed: integer;
+      // JVAL Jump
+      key_jump: integer;
+      // JVAL: 20211101 - Crouch
+      key_crouch: integer;
+      usemouse: boolean;
+      invertmouseturn: boolean;
+      invertmouselook: boolean;
+      mousebfire: integer;
+      mousebstrafe: integer;
+      mousebforward: integer;
+      usejoystick: boolean;
+      joybfire: integer;
+      joybstrafe: integer;
+      joybuse: integer;
+      joybspeed: integer;
+      joybjump: integer;
+      joybcrouch: integer;  // JVAL: 20211101 - Crouch
+      joyblleft: integer;
+      joyblright: integer;
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+{$WRITEABLECONST ON}
+    const
+      // JVAL 20191207 Key bindings for weapon change
+      key_weapon0: integer = Ord('1');
+      key_weapon1: integer = Ord('2');
+      key_weapon2: integer = Ord('3');
+      key_weapon3: integer = Ord('4');
+      key_weapon4: integer = Ord('5');
+      key_weapon5: integer = Ord('6');
+      key_weapon6: integer = Ord('7');
+      key_weapon7: integer = Ord('8');
+      autorunmode: integer = 2;
+      keepcheatsinplayerreborn: boolean = false;
+      allowplayerjumps: boolean = true;
+      allowplayercrouch: boolean = true;
+{$WRITEABLECONST OFF}
+  public
+    class var
+      forwardmove: array[0..1] of shortint;
+      sidemove: array[0..1] of shortint;
+      angleturn: array[0..2] of smallint;
+      showdemoplaybackprogress: boolean;
   end;
-var
-//
-// controls (have defaults)
-//
-  key_right: integer;
-  key_left: integer;
-
-  key_up: integer;
-  key_down: integer;
-
-// JVAL Look Up and Down
-  key_lookup: integer;
-  key_lookdown: integer;
-  key_lookcenter: integer;
-// JVAL Look Left and Right
-  key_lookright: integer;
-  key_lookleft: integer;
-
-  key_strafeleft: integer;
-  key_straferight: integer;
-  key_fire: integer;
-  key_use: integer;
-  key_strafe: integer;
-  key_speed: integer;
-
-// JVAL Jump
-  key_jump: integer;
-// JVAL: 20211101 - Crouch
-  key_crouch: integer;
-
-// JVAL 20191207 Key bindings for weapon change
-  key_weapon0: integer = Ord('1');
-  key_weapon1: integer = Ord('2');
-  key_weapon2: integer = Ord('3');
-  key_weapon3: integer = Ord('4');
-  key_weapon4: integer = Ord('5');
-  key_weapon5: integer = Ord('6');
-  key_weapon6: integer = Ord('7');
-  key_weapon7: integer = Ord('8');
-
-  usemouse: boolean;
-  invertmouseturn: boolean;
-  invertmouselook: boolean;
-  mousebfire: integer;
-  mousebstrafe: integer;
-  mousebforward: integer;
-
-  usejoystick: boolean;
-  joybfire: integer;
-  joybstrafe: integer;
-  joybuse: integer;
-  joybspeed: integer;
-  joybjump: integer;
-  joybcrouch: integer;  // JVAL: 20211101 - Crouch
-  joyblleft: integer;
-  joyblright: integer;
-
-  showdemoplaybackprogress: boolean;
-
-var
-  forwardmove: array[0..1] of shortint;
-  sidemove: array[0..1] of shortint;
-  angleturn: array[0..2] of smallint;
-
 type
 //
 // LOAD GAME MENU
@@ -246,12 +247,6 @@ type
     load8,
     load_end
   );
-
-var
-  autorunmode: integer = 2;
-  keepcheatsinplayerreborn: boolean = false;
-  allowplayerjumps: boolean = true;
-  allowplayercrouch: boolean = true;
 
 const
   SAVEGAMESIZE = $1000000; // Originally $2C000
@@ -747,7 +742,7 @@ const
 //==============================================================================
 class function TGameRoutines.MAXPLMOVE: fixed_t;
 begin
-  result := forwardmove[1];
+  result := TGameSession.forwardmove[1];
 end;
 
 const
@@ -814,17 +809,17 @@ begin
   if TGameSession.gamekeydown[TGameSession.key_usehealth] then
     ACommand.buttons2 := ACommand.buttons2 or BT2_HEALTH;
 
-  LStrafe := TGameSession.gamekeydown[key_strafe] or
-            (usemouse and TGameSession.mousebuttons[mousebstrafe]) or
-            (usejoystick and TGameSession.joybuttons[joybstrafe]);
+  LStrafe := TGameSession.gamekeydown[TGameSession.key_strafe] or
+            (TGameSession.usemouse and TGameSession.mousebuttons[TGameSession.mousebstrafe]) or
+            (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joybstrafe]);
 
   if LPlayer.health <= 15 then
     LSpeed := 0
   else
   begin
-    LSpeed := TDelphiRoutines.intval(TGameSession.gamekeydown[key_speed] or TGameSession.joybuttons[joybspeed]);
-    if autorunmode = 0 then
-    else if autorunmode = 1 then
+    LSpeed := TDelphiRoutines.intval(TGameSession.gamekeydown[TGameSession.key_speed] or TGameSession.joybuttons[TGameSession.joybspeed]);
+    if TGameSession.autorunmode = 0 then
+    else if TGameSession.autorunmode = 1 then
       LSpeed := 1 - LSpeed
     else if TGameRoutines.G_InputPoller.IsCapsLockOn then
       LSpeed := 1 - LSpeed;
@@ -839,8 +834,8 @@ begin
   // use two stage accelerative turning
   // on the keyboard and joystick
   if (TGameSessionData.joyxmove <> 0) or
-     (TGameSession.gamekeydown[key_right]) or
-     (TGameSession.gamekeydown[key_left]) then
+     (TGameSession.gamekeydown[TGameSession.key_right]) or
+     (TGameSession.gamekeydown[TGameSession.key_left]) then
     TGameSessionData.turnheld := TGameSessionData.turnheld + TNetLoopState.ticdup
   else
     TGameSessionData.turnheld := 0;
@@ -850,7 +845,7 @@ begin
   else
     LTurnSpeed := LSpeed;
 
-  if TGameSession.gamekeydown[key_lookdown] or TGameSession.gamekeydown[key_lookup] then
+  if TGameSession.gamekeydown[TGameSession.key_lookdown] or TGameSession.gamekeydown[TGameSession.key_lookup] then
     TGameSessionData.lookheld := TGameSessionData.lookheld + TNetLoopState.ticdup
   else
     TGameSessionData.lookheld := 0;
@@ -860,8 +855,8 @@ begin
   else
     LLookSpeed := 2;
 
-  if TGameSession.gamekeydown[key_lookleft] or TGameSession.gamekeydown[key_lookright] or
-    (usejoystick and (TGameSession.joybuttons[joyblleft] or TGameSession.joybuttons[joyblright])) then
+  if TGameSession.gamekeydown[TGameSession.key_lookleft] or TGameSession.gamekeydown[TGameSession.key_lookright] or
+    (TGameSession.usejoystick and (TGameSession.joybuttons[TGameSession.joyblleft] or TGameSession.joybuttons[TGameSession.joyblright])) then
     TGameSessionData.lookheld2 := TGameSessionData.lookheld2 + TNetLoopState.ticdup
   else
     TGameSessionData.lookheld2 := 0;
@@ -874,80 +869,80 @@ begin
   // let movement keys cancel each other out
   if LStrafe then
   begin
-    if TGameSession.gamekeydown[key_right] then
-      LSide := LSide + sidemove[LSpeed];
-    if TGameSession.gamekeydown[key_left] then
-      LSide := LSide - sidemove[LSpeed];
+    if TGameSession.gamekeydown[TGameSession.key_right] then
+      LSide := LSide + TGameSession.sidemove[LSpeed];
+    if TGameSession.gamekeydown[TGameSession.key_left] then
+      LSide := LSide - TGameSession.sidemove[LSpeed];
     if TGameSessionData.joyxmove > 0 then
-      LSide := LSide + sidemove[LSpeed];
+      LSide := LSide + TGameSession.sidemove[LSpeed];
     if TGameSessionData.joyxmove < 0 then
-      LSide := LSide - sidemove[LSpeed];
+      LSide := LSide - TGameSession.sidemove[LSpeed];
   end
   else
   begin
-    if TGameSession.gamekeydown[key_right] then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
-    if TGameSession.gamekeydown[key_left] then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+    if TGameSession.gamekeydown[TGameSession.key_right] then
+      ACommand.angleturn := ACommand.angleturn - TGameSession.angleturn[LTurnSpeed];
+    if TGameSession.gamekeydown[TGameSession.key_left] then
+      ACommand.angleturn := ACommand.angleturn + TGameSession.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove > 0 then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameSession.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove < 0 then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameSession.angleturn[LTurnSpeed];
   end;
 
-  if TGameSession.gamekeydown[key_up] then
-    L_forward := L_forward + forwardmove[LSpeed];
+  if TGameSession.gamekeydown[TGameSession.key_up] then
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
-  if TGameSession.gamekeydown[key_down] then
-    L_forward := L_forward - forwardmove[LSpeed];
+  if TGameSession.gamekeydown[TGameSession.key_down] then
+    L_forward := L_forward - TGameSession.forwardmove[LSpeed];
 
   // JVAL Look up/down/center keys
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
-    if TGameSession.gamekeydown[key_lookup] then
+    if TGameSession.gamekeydown[TGameSession.key_lookup] then
       LLookupdown := LLookSpeed;
 
-    if TGameSession.gamekeydown[key_lookdown] then
+    if TGameSession.gamekeydown[TGameSession.key_lookdown] then
       LLookupdown := -LLookSpeed;
 
-    if TGameSession.gamekeydown[key_lookcenter] then
+    if TGameSession.gamekeydown[TGameSession.key_lookcenter] then
       LLookupdown := TOCENTER;
 
     LLook16 := 256 * LLookupdown; // JVAL Smooth Look Up/Down
   end;
 
   // JVAL Look right/left/forward keys
-  if TGameSession.gamekeydown[key_lookleft] or (usejoystick and TGameSession.joybuttons[joyblleft]) then
+  if TGameSession.gamekeydown[TGameSession.key_lookleft] or (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joyblleft]) then
     LLookleftright := LLspeed2;
 
-  if TGameSession.gamekeydown[key_lookright] or (usejoystick and TGameSession.joybuttons[joyblright]) then
+  if TGameSession.gamekeydown[TGameSession.key_lookright] or (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joyblright]) then
     LLookleftright := -LLspeed2;
 
   if TGameSessionData.joyymove < 0 then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   if TGameSessionData.joyymove > 0 then
-    L_forward := L_forward - forwardmove[LSpeed];
+    L_forward := L_forward - TGameSession.forwardmove[LSpeed];
 
-  if TGameSession.gamekeydown[key_straferight] then
-    LSide := LSide + sidemove[LSpeed];
+  if TGameSession.gamekeydown[TGameSession.key_straferight] then
+    LSide := LSide + TGameSession.sidemove[LSpeed];
 
-  if TGameSession.gamekeydown[key_strafeleft] then
-    LSide := LSide - sidemove[LSpeed];
+  if TGameSession.gamekeydown[TGameSession.key_strafeleft] then
+    LSide := LSide - TGameSession.sidemove[LSpeed];
 
   // buttons
   ACommand.chatchar := Ord(THudRoutines.HU_dequeueChatChar);
 
-  if TGameSession.gamekeydown[key_fire] or
-     (usemouse and TGameSession.mousebuttons[mousebfire]) or
-     (usejoystick and TGameSession.joybuttons[joybfire]) then
+  if TGameSession.gamekeydown[TGameSession.key_fire] or
+     (TGameSession.usemouse and TGameSession.mousebuttons[TGameSession.mousebfire]) or
+     (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joybfire]) then
     ACommand.buttons := ACommand.buttons or BT_ATTACK;
 
   if G_PlayingEngineVersion >= VERSION207 then
     if TGameSession.Players[TGameSession.ConsolePlayer].nextfire > TTickState.LevelTime then
       ACommand.buttons := ACommand.buttons and not BT_ATTACK;
 
-  if TGameSession.gamekeydown[key_use] or (usejoystick and TGameSession.joybuttons[joybuse]) then
+  if TGameSession.gamekeydown[TGameSession.key_use] or (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joybuse]) then
   begin
     ACommand.buttons := ACommand.buttons or BT_USE;
   // clear double clicks if hit use button
@@ -964,13 +959,13 @@ begin
     end;
 
   // mouse
-  if (usemouse and TGameSession.mousebuttons[mousebforward]) then
-    L_forward := L_forward + forwardmove[LSpeed];
+  if (TGameSession.usemouse and TGameSession.mousebuttons[TGameSession.mousebforward]) then
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   // forward double click
-  if usemouse and (TGameSession.mousebuttons[mousebforward] <> TGameSessionData.dclickstate) and (TGameSessionData.dclicktime > 1) then
+  if TGameSession.usemouse and (TGameSession.mousebuttons[TGameSession.mousebforward] <> TGameSessionData.dclickstate) and (TGameSessionData.dclicktime > 1) then
   begin
-    TGameSessionData.dclickstate := TGameSession.mousebuttons[mousebforward];
+    TGameSessionData.dclickstate := TGameSession.mousebuttons[TGameSession.mousebforward];
     if TGameSessionData.dclickstate then
       inc(TGameSessionData.dclicks);
     if TGameSessionData.dclicks = 2 then
@@ -992,8 +987,8 @@ begin
   end;
 
   // strafe double click
-  LBstrafe := (usemouse and TGameSession.mousebuttons[mousebstrafe]) or
-             (usejoystick and TGameSession.joybuttons[joybstrafe]);
+  LBstrafe := (TGameSession.usemouse and TGameSession.mousebuttons[TGameSession.mousebstrafe]) or
+             (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joybstrafe]);
   if (LBstrafe <> TGameSessionData.dclickstate2) and (TGameSessionData.dclicktime2 > 1) then
   begin
     TGameSessionData.dclickstate2 := LBstrafe;
@@ -1018,7 +1013,7 @@ begin
   end;
 
   // JVAL: invert mouse
-  if invertmouseturn then
+  if TGameSession.invertmouseturn then
     LImousex := -TGameSessionData.mousex
   else
     LImousex := TGameSessionData.mousex;
@@ -1028,12 +1023,12 @@ begin
   else
     ACommand.angleturn := ACommand.angleturn + LImousex * $8;
 
-  if invertmouselook then
+  if TGameSession.invertmouselook then
     LImousey := -TGameSessionData.mousey
   else
     LImousey := TGameSessionData.mousey;
 
-  if usemouse then
+  if TGameSession.usemouse then
   begin
     LLookupdown := LLookupdown + LImousey div 16;
     if LImousey < 0 then
@@ -1085,7 +1080,7 @@ begin
 
   if TGameSession.Players[TGameSession.ConsolePlayer].playerstate = PST_LIVE then
   begin
-    if zaxisshift then
+    if TGameDefState.zaxisshift then
     begin
       if LLookupdown < 0 then
         LLookupdown := LLookupdown + 16;
@@ -1101,7 +1096,7 @@ begin
     ACommand.lookleftright:= LLookleftright;
     // JVAL
     // allowplayerjumps variable controls if we accept input for jumping
-    if allowplayerjumps and (TGameSession.gamekeydown[key_jump] or (usejoystick and TGameSession.joybuttons[joybjump])) then
+    if TGameSession.allowplayerjumps and (TGameSession.gamekeydown[TGameSession.key_jump] or (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joybjump])) then
     begin
       if TGameSession.Players[TGameSession.ConsolePlayer].oldjump <> 0 then
         LCmd_jump := 1
@@ -1115,7 +1110,7 @@ begin
     // allowplayercrouch variable controls if we accept input for crouching
     if LCmd_jump = 0 then
     begin
-      if allowplayercrouch and (TGameSession.gamekeydown[key_crouch] or (usejoystick and TGameSession.joybuttons[joybcrouch])) then
+      if TGameSession.allowplayercrouch and (TGameSession.gamekeydown[TGameSession.key_crouch] or (TGameSession.usejoystick and TGameSession.joybuttons[TGameSession.joybcrouch])) then
       begin
         if TGameSession.Players[TGameSession.ConsolePlayer].oldcrouch <> 0 then
           LCmd_crouch := 2
@@ -1210,8 +1205,8 @@ begin
   if TRendererSky.skytexture2 < 0 then
     TRendererSky.skytexture2 := TRendererSky.skytexture;
 
-  if wipegamestate = Ord(GS_LEVEL) then
-    wipegamestate := -1;  // force a wipe
+  if TMainRoutines.wipegamestate = Ord(GS_LEVEL) then
+    TMainRoutines.wipegamestate := -1;  // force a wipe
 
   TGameSession.GameState := GS_LEVEL;
 
@@ -1367,13 +1362,13 @@ begin
 
     ev_mouse:
       begin
-        if usemouse then
+        if TGameSession.usemouse then
         begin
           TGameSession.mousebuttons[0] := AEvent.data1 and 1 <> 0;
           TGameSession.mousebuttons[1] := AEvent.data1 and 2 <> 0;
           TGameSession.mousebuttons[2] := AEvent.data1 and 4 <> 0;
-          TGameSessionData.mousex := TGameSessionData.mousex + TInputEventScaling.MouseMotion(AEvent.data2, mouseSensitivity, mouseSensitivityX);
-          TGameSessionData.mousey := TGameSessionData.mousey + TInputEventScaling.MouseMotion(AEvent.data3, mouseSensitivity, mouseSensitivityY);
+          TGameSessionData.mousex := TGameSessionData.mousex + TInputEventScaling.MouseMotion(AEvent.data2, TMenuRoutines.mouseSensitivity, TMenuRoutines.mouseSensitivityX);
+          TGameSessionData.mousey := TGameSessionData.mousey + TInputEventScaling.MouseMotion(AEvent.data3, TMenuRoutines.mouseSensitivity, TMenuRoutines.mouseSensitivityY);
         end
         else
         begin
@@ -1389,7 +1384,7 @@ begin
 
     ev_joystick:
       begin
-        if usejoystick then
+        if TGameSession.usejoystick then
         begin
           TInputEventScaling.JoystickButtons(AEvent.data1, @TGameSession.joybuttons[0], NUMJOYBUTTONS);
           TGameSessionData.joyxmove := AEvent.data2;
@@ -1574,11 +1569,11 @@ var
   LSettings: TStrifePlayerRebornSettings;
   LIndex: integer;
 begin
-  LSettings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
-  LSettings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  LSettings.KeepCheats := TGameSession.keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
+  LSettings.SpawnHealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
-  LSettings.EmptySlotType := nummobjtypes;
+  LSettings.EmptySlotType := TInfoRoutines.nummobjtypes;
   LSettings.DefaultObjective := TDehMainRoutines.DEH_GetString('Find help');
   LSettings.MissionObjective := @TDialogRoutines.mission_objective;
 
@@ -1987,7 +1982,7 @@ begin
 
   TSaveGameSessionBlock.Read(System.PByte(TSaveGameRoutines.save_p), False, LSkill, LEpisode, LMap, TGameSession.PlayerInGame);
   TGameSession.GameSkill := skill_t(LSkill);
-  defaultskill := LSkill;
+  TMainRoutines.defaultskill := LSkill;
   TGameSession.GameMap := LMap;
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + TSaveGameSessionBlock.BlockSize(MAXPLAYERS, False));
 
@@ -2343,15 +2338,15 @@ begin
   LSpeedChange := TSkillSpeed.Change(TGameSession.FastParm, ASkill = sk_nightmare, TGameSession.GameSkill = sk_nightmare);
   if LSpeedChange = sscFast then
   begin
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].fastspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].fastspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].fastspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].fastspeed;
   end
   else if LSpeedChange = sscNormal then
   begin
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].normalspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].normalspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].normalspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].normalspeed;
   end;
 
   // [STRIFE] Strife skill level mobjinfo/states tweaking
@@ -2361,26 +2356,26 @@ begin
 
     // Acolytes walk, attack, and feel pain slower
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Reavers attack slower
     for LIndex := Ord(S_ROB1_10) to Ord(S_ROB1_15) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Turrets attack slower
     for LIndex := Ord(S_TURT_02) to Ord(S_TURT_03) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics* 2;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics* 2;
 
     // Crusaders attack and feel pain slower
     for LIndex := Ord(S_ROB2_09) to Ord(S_ROB2_19) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Stalkers think, walk, and attack slower
     for LIndex := Ord(S_SPID_03) to Ord(S_SPID_10) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // The Bishop's homing missiles are slower
-    mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed div 2;
+    TInfoRoutines.mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed div 2;
   end
   else
   begin
@@ -2388,26 +2383,26 @@ begin
 
     // Acolytes
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Reavers
     for LIndex := Ord(S_ROB1_10) to Ord(S_ROB1_15) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Turrets
     for LIndex := Ord(S_TURT_02) to Ord(S_TURT_03) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Crusaders
     for LIndex := Ord(S_ROB2_09) to Ord(S_ROB2_19) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Stalkers
     for LIndex := Ord(S_SPID_03) to Ord(S_SPID_10) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // The Bishop's homing missiles
-     mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed;
+     TInfoRoutines.mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed;
   end;
 
   if TGameSession.FastParm or (ASkill = sk_nightmare) then
@@ -2417,10 +2412,10 @@ begin
     // Acolytes walk, attack, and feel pain twice as fast
     // (This makes just getting out of the first room almost impossible)
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics div 2;
+      TInfoRoutines.states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics div 2;
 
     // Bishop's homing missiles get FASTER
-    mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed * 2;
+    TInfoRoutines.mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed * 2;
   end;
 
   // force players to be initialized upon first level load
@@ -2962,7 +2957,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_Quit;
 begin
-  if displayendscreen then
+  if TGameDefState.displayendscreen then
   begin
     TGameSession.GameState := GS_ENDOOM;
     TSoundRoutines.S_PauseSound; // Stop music in ENDOOM screen
@@ -3045,27 +3040,27 @@ initialization
 
   TGameSession.OldGameState := -1;
   TGameSession.GameSkill := sk_medium;
-  forwardmove[0] := $19;
-  forwardmove[1] := $32;
-  sidemove[0] := $18;
-  sidemove[1] := $28;
-  angleturn[0] := 640;
-  angleturn[1] := 1280;
-  angleturn[2] := 320;
+  TGameSession.forwardmove[0] := $19;
+  TGameSession.forwardmove[1] := $32;
+  TGameSession.sidemove[0] := $18;
+  TGameSession.sidemove[1] := $28;
+  TGameSession.angleturn[0] := 640;
+  TGameSession.angleturn[1] := 1280;
+  TGameSession.angleturn[2] := 320;
 
   TGameSession.mousebuttons := PBooleanArray(@TGameSessionData.mousearray[0]);
   TGameSession.joybuttons := PBooleanArray(@TGameSessionData.joyarray[0]);
 
   TGameSession.Precache := true;
 
-  TGameSession.KEY_WEAPONS[0] := @key_weapon0;
-  TGameSession.KEY_WEAPONS[1] := @key_weapon1;
-  TGameSession.KEY_WEAPONS[2] := @key_weapon2;
-  TGameSession.KEY_WEAPONS[3] := @key_weapon3;
-  TGameSession.KEY_WEAPONS[4] := @key_weapon4;
-  TGameSession.KEY_WEAPONS[5] := @key_weapon5;
-  TGameSession.KEY_WEAPONS[6] := @key_weapon6;
-  TGameSession.KEY_WEAPONS[7] := @key_weapon7;
+  TGameSession.KEY_WEAPONS[0] := @TGameSession.key_weapon0;
+  TGameSession.KEY_WEAPONS[1] := @TGameSession.key_weapon1;
+  TGameSession.KEY_WEAPONS[2] := @TGameSession.key_weapon2;
+  TGameSession.KEY_WEAPONS[3] := @TGameSession.key_weapon3;
+  TGameSession.KEY_WEAPONS[4] := @TGameSession.key_weapon4;
+  TGameSession.KEY_WEAPONS[5] := @TGameSession.key_weapon5;
+  TGameSession.KEY_WEAPONS[6] := @TGameSession.key_weapon6;
+  TGameSession.KEY_WEAPONS[7] := @TGameSession.key_weapon7;
   TGameSession.KEY_WEAPONS[8] := @TGameSession.key_weapon8;
   TGameSession.KEY_WEAPONS[9] := @TGameSession.key_weapon9;
 

@@ -139,16 +139,16 @@ var
 {$ENDIF}
 begin
 {$IFDEF OPENGL}
-  WIPESCREENWIDTH := fade_glsize(SCREENWIDTH);
-  WIPESCREENHEIGHT := fade_glsize(SCREENHEIGHT);
+  WIPESCREENWIDTH := fade_glsize(TGameDefState.SCREENWIDTH);
+  WIPESCREENHEIGHT := fade_glsize(TGameDefState.SCREENHEIGHT);
   if w_screen32 = nil then
     w_screen32 := TDelphiRoutines.malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(Cardinal));
   // copy start screen to main screen
-  for i := 0 to SCREENWIDTH - 1 do
-    for r := 0 to SCREENHEIGHT - 1 do
-      w_screen32[r * WIPESCREENWIDTH + i] := TFadeData.fade_scr_start[r * SCREENWIDTH + i];
+  for i := 0 to TGameDefState.SCREENWIDTH - 1 do
+    for r := 0 to TGameDefState.SCREENHEIGHT - 1 do
+      w_screen32[r * WIPESCREENWIDTH + i] := TFadeData.fade_scr_start[r * TGameDefState.SCREENWIDTH + i];
 {$ELSE}
-  TWorkerRoutines.MT_memcpy(TVideoDataRoutines.screen32, TFadeData.fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TWorkerRoutines.MT_memcpy(TVideoDataRoutines.screen32, TFadeData.fade_scr_start, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 {$ENDIF}
   TFadeData.fade := FRACUNIT;
 end;
@@ -194,20 +194,20 @@ begin
     TFadeData.fade := 0;
 
 {$IFDEF OPENGL}
-  for i := 0 to SCREENWIDTH - 1 do
-    for j := 0 to SCREENHEIGHT - 1 do
-      w_screen32[j * WIPESCREENWIDTH  + i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[j * SCREENWIDTH + i], TFadeData.fade_scr_start[j * SCREENWIDTH + i], TFadeData.fade) or $FF000000;
+  for i := 0 to TGameDefState.SCREENWIDTH - 1 do
+    for j := 0 to TGameDefState.SCREENHEIGHT - 1 do
+      w_screen32[j * WIPESCREENWIDTH  + i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[j * TGameDefState.SCREENWIDTH + i], TFadeData.fade_scr_start[j * TGameDefState.SCREENWIDTH + i], TFadeData.fade) or $FF000000;
 {$ELSE}
   if usemultithread then
   begin
     r1.start := 0;
-    r1.finish := SCREENWIDTH * SCREENHEIGHT div 4 - 1;
+    r1.finish := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 4 - 1;
     r2.start := r1.finish + 1;
-    r2.finish := SCREENWIDTH * SCREENHEIGHT div 2 - 1;
+    r2.finish := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2 - 1;
     r3.start := r2.finish + 1;
-    r3.finish := 3 * (SCREENWIDTH * SCREENHEIGHT div 4) - 1;
+    r3.finish := 3 * (TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 4) - 1;
     r4.start := r3.finish + 1;
-    r4.finish := SCREENWIDTH * SCREENHEIGHT - 1;
+    r4.finish := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1;
     TWorkerRoutines.MT_Execute(
       @fade_doFade_thr, @r1,
       @fade_doFade_thr, @r2,
@@ -216,7 +216,7 @@ begin
     );
   end
   else
-    for i := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
+    for i := 0 to TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1 do
       TVideoDataRoutines.screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
 {$ENDIF}
   if TFadeData.fade > 0 then
@@ -230,8 +230,8 @@ end;
 //==============================================================================
 class procedure TFadeLocalRoutines.fade_exitFade;
 begin
-  TDelphiRoutines.memfree(pointer(TFadeData.fade_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
-  TDelphiRoutines.memfree(pointer(TFadeData.fade_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TDelphiRoutines.memfree(pointer(TFadeData.fade_scr_start), TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
+  TDelphiRoutines.memfree(pointer(TFadeData.fade_scr_end), TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 end;
 
 {$IFDEF OPENGL}
@@ -255,7 +255,7 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_StartScreen;
 begin
-  TFadeData.fade_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TFadeData.fade_scr_start := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TFadeData.fade_scr_start);
 {$ELSE}
@@ -273,7 +273,7 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_EndScreen;
 begin
-  TFadeData.fade_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TFadeData.fade_scr_end := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TFadeData.fade_scr_end);
 {$ELSE}

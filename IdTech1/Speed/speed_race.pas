@@ -146,13 +146,20 @@ const
   GROUND_LUMP_FORMAT = 'FMAP%.2d';
   RECORDS_FILE = 'SPEED.REC';
 
-var
-  race_log: ILog = nil;
-  race_random: IGameRandom = nil;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TSpeedRaceData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      race_log: ILog = nil;
+      race_random: IGameRandom = nil;
+      race_events: IRacingRaceEvents = nil;
+      race_effects: IRacingEffects = nil;
+      race_settings: IRacingRaceSettings = nil;
+      race_scores: IRacingScoreTable = nil;
+      // -speedcrash tic: the tic of the level at which the thinker writes through a nil pointer, -1 for never
+      race_crashtic: integer = -1;
     class var
       // the objects and the services of the race of this level
       race_controller: TRacingRaceController;
@@ -163,14 +170,6 @@ type
       race_ground_map: System.PByte;
       race_crashpointer: pointer;
   end;
-
-var
-  race_events: IRacingRaceEvents = nil;
-  race_effects: IRacingEffects = nil;
-  race_settings: IRacingRaceSettings = nil;
-  race_scores: IRacingScoreTable = nil;
-  // -speedcrash tic: the tic of the level at which the thinker writes through a nil pointer, -1 for never
-  race_crashtic: integer = -1;
 
 procedure SH_StartLevel(const APath: TArray<TRacingPathThing>);
 begin
@@ -184,8 +183,8 @@ end;
 //==============================================================================
 class procedure TSpeedRaceRoutines.SH_ConfigureRace(const ALog: ILog; const ARandom: IGameRandom);
 begin
-  race_log := ALog;
-  race_random := ARandom;
+  TSpeedRaceData.race_log := ALog;
+  TSpeedRaceData.race_random := ARandom;
 end;
 
 //==============================================================================
@@ -205,7 +204,7 @@ end;
 //==============================================================================
 class function TSpeedRaceRoutines.SH_RaceSettings: IRacingRaceState;
 begin
-  Result := race_settings;
+  Result := TSpeedRaceData.race_settings;
 end;
 
 //==============================================================================
@@ -215,7 +214,7 @@ end;
 //==============================================================================
 class function TSpeedRaceRoutines.SH_Random: IGameRandom;
 begin
-  Result := race_random;
+  Result := TSpeedRaceData.race_random;
 end;
 
 //==============================================================================
@@ -230,7 +229,7 @@ var
   LBytes: TBytes;
   LFileName: string;
 begin
-  race_scores := TRacingFactory.CreateScoreTable;
+  TSpeedRaceData.race_scores := TRacingFactory.CreateScoreTable;
   LFileName := TArgvRoutines.M_SaveFileName(RECORDS_FILE);
   if not FileExists(LFileName) then
     exit;
@@ -242,8 +241,8 @@ begin
   finally
     LStream.Free;
   end;
-  if not race_scores.LoadFromBytes(LBytes) then
-    race_log.Warning(Format('Speed Haste: %s has the wrong size, the records are cleared'#13#10, [LFileName]));
+  if not TSpeedRaceData.race_scores.LoadFromBytes(LBytes) then
+    TSpeedRaceData.race_log.Warning(Format('Speed Haste: %s has the wrong size, the records are cleared'#13#10, [LFileName]));
 end;
 
 //==============================================================================
@@ -253,9 +252,9 @@ end;
 //==============================================================================
 class function TSpeedRaceRoutines.SH_ScoreTable: IRacingScoreTable;
 begin
-  if not Assigned(race_scores) then
+  if not Assigned(TSpeedRaceData.race_scores) then
     SH_LoadRecords;
-  Result := race_scores;
+  Result := TSpeedRaceData.race_scores;
 end;
 
 //==============================================================================
@@ -268,9 +267,9 @@ var
   LStream: TFileStream;
   LBytes: TBytes;
 begin
-  if not Assigned(race_scores) then
+  if not Assigned(TSpeedRaceData.race_scores) then
     exit;
-  LBytes := race_scores.SaveToBytes;
+  LBytes := TSpeedRaceData.race_scores.SaveToBytes;
   LStream := TFileStream.Create(TArgvRoutines.M_SaveFileName(RECORDS_FILE), fmCreate);
   try
     LStream.WriteBuffer(LBytes[0], Length(LBytes));
@@ -297,11 +296,11 @@ end;
 class procedure TSpeedRaceRoutines.SH_EndLevel;
 begin
   FreeAndNil(TSpeedRaceData.race_controller);
-  race_events := nil;
+  TSpeedRaceData.race_events := nil;
   TSpeedRaceData.race_events_object := nil;
-  race_effects := nil;
+  TSpeedRaceData.race_effects := nil;
   TSpeedRaceData.race_effects_object := nil;
-  race_settings := nil;
+  TSpeedRaceData.race_settings := nil;
   TSpeedRaceData.race_ground_map := nil;
   TDelphiRoutines.ZeroMemory(@TSpeedRaceData.race_cars, SizeOf(TSpeedRaceData.race_cars));
 end;
@@ -375,7 +374,7 @@ begin
     exit;
 
   // a test of the report of the exceptions of the loop (-speedcrash tic): a real access violation
-  if (race_crashtic >= 0) and (TTickState.LevelTime = race_crashtic) then
+  if (TSpeedRaceData.race_crashtic >= 0) and (TTickState.LevelTime = TSpeedRaceData.race_crashtic) then
     PInteger(TSpeedRaceData.race_crashpointer)^ := 1;
 
   for LIndex := 0 to TSpeedRaceData.race_controller.Count - 1 do
@@ -462,8 +461,8 @@ end;
 //==============================================================================
 class procedure TSpeedRaceRoutines.SH_RaceLog(const AText: string);
 begin
-  if Assigned(race_log) then
-    race_log.Info(AText + #13#10);
+  if Assigned(TSpeedRaceData.race_log) then
+    TSpeedRaceData.race_log.Info(AText + #13#10);
 end;
 
 //==============================================================================
@@ -563,25 +562,25 @@ var
   LPlayer: Pplayer_t;
 begin
   SH_EndLevel;
-  if (Length(APath) = 0) or not Assigned(race_random) or not Assigned(race_log) then
+  if (Length(APath) = 0) or not Assigned(TSpeedRaceData.race_random) or not Assigned(TSpeedRaceData.race_log) then
     exit;
 
-  race_crashtic := SH_ParmInt('-speedcrash', -1);
-  race_settings := TRacingFactory.CreateRaceState;
-  race_settings.SetNumLaps(SH_ParmInt(LAPS_OPTION, speed_laps));
-  if (TArgvRoutines.M_CheckParm(MANUAL_OPTION) > 0) or (speed_transmission = 1) then
-    race_settings.SetTransmissionType(RACING_TRANSMISSION_MANUAL)
+  TSpeedRaceData.race_crashtic := SH_ParmInt('-speedcrash', -1);
+  TSpeedRaceData.race_settings := TRacingFactory.CreateRaceState;
+  TSpeedRaceData.race_settings.SetNumLaps(SH_ParmInt(LAPS_OPTION, TSpeedControlsRoutines.speed_laps));
+  if (TArgvRoutines.M_CheckParm(MANUAL_OPTION) > 0) or (TSpeedControlsRoutines.speed_transmission = 1) then
+    TSpeedRaceData.race_settings.SetTransmissionType(RACING_TRANSMISSION_MANUAL)
   else
-    race_settings.SetTransmissionType(RACING_TRANSMISSION_AUTOMATIC);
-  race_settings.SetCarType(TRacingCarType.Any);
+    TSpeedRaceData.race_settings.SetTransmissionType(RACING_TRANSMISSION_AUTOMATIC);
+  TSpeedRaceData.race_settings.SetCarType(TRacingCarType.Any);
   if TArgvRoutines.M_CheckParm(PRACTICE_OPTION) > 0 then
-    race_settings.SetGameType(TRacingGameType.Practice)
+    TSpeedRaceData.race_settings.SetGameType(TRacingGameType.Practice)
   else
-    race_settings.SetGameType(TRacingGameType(speed_gametype));
-  race_settings.SetSkill(SH_ToRacingSkill);
-  race_settings.SetEpisode(TGameSession.GameEpisode);
-  race_settings.SetMap(TGameSession.GameMap);
-  race_settings.SetStatus(TRacingStatus.Waiting);
+    TSpeedRaceData.race_settings.SetGameType(TRacingGameType(TSpeedControlsRoutines.speed_gametype));
+  TSpeedRaceData.race_settings.SetSkill(SH_ToRacingSkill);
+  TSpeedRaceData.race_settings.SetEpisode(TGameSession.GameEpisode);
+  TSpeedRaceData.race_settings.SetMap(TGameSession.GameMap);
+  TSpeedRaceData.race_settings.SetStatus(TRacingStatus.Waiting);
 
   SetLength(LPoints, Length(APath));
   for LIndex := 0 to High(APath) do
@@ -595,11 +594,11 @@ begin
 
   LGeometry := TEngineSpeedGeometry.Create;
   TSpeedRaceData.race_effects_object := TEngineSpeedEffects.Create(SH_FindCarMobj);
-  race_effects := TSpeedRaceData.race_effects_object;
-  TSpeedRaceData.race_events_object := TEngineSpeedRaceEvents.Create(race_log, SH_FindCarMobj);
-  race_events := TSpeedRaceData.race_events_object;
+  TSpeedRaceData.race_effects := TSpeedRaceData.race_effects_object;
+  TSpeedRaceData.race_events_object := TEngineSpeedRaceEvents.Create(TSpeedRaceData.race_log, SH_FindCarMobj);
+  TSpeedRaceData.race_events := TSpeedRaceData.race_events_object;
 
-  LGround := TRacingFactory.CreateGround(race_random);
+  LGround := TRacingFactory.CreateGround(TSpeedRaceData.race_random);
   LLump := TWadRoutines.W_CheckNumForName(Format(GROUND_LUMP_FORMAT, [TGameSession.GameMap - 1]));
   if LLump >= 0 then
   begin
@@ -607,21 +606,21 @@ begin
     LGround.SetMap(TSpeedRaceData.race_ground_map, TWadRoutines.W_LumpLength(LLump));
   end
   else
-    race_log.Warning('Speed Haste: the level has no map of the ground: the cars drive on asphalt'#13#10);
+    TSpeedRaceData.race_log.Warning('Speed Haste: the level has no map of the ground: the cars drive on asphalt'#13#10);
 
-  LTrack := TRacingFactory.CreateTrack(race_settings, LGeometry);
+  LTrack := TRacingFactory.CreateTrack(TSpeedRaceData.race_settings, LGeometry);
   LTrack.Load(LPoints);
-  LPhysics := TRacingFactory.CreatePhysics(race_settings, LGround, LGeometry,
-    TRacingFactory.CreateParticles(LGround, race_settings, race_effects),
-    TRacingFactory.CreateCarSounds(race_effects), LTrack);
-  LAiDriver := TRacingFactory.CreateAiDriver(race_settings, LTrack, LGeometry);
+  LPhysics := TRacingFactory.CreatePhysics(TSpeedRaceData.race_settings, LGround, LGeometry,
+    TRacingFactory.CreateParticles(LGround, TSpeedRaceData.race_settings, TSpeedRaceData.race_effects),
+    TRacingFactory.CreateCarSounds(TSpeedRaceData.race_effects), LTrack);
+  LAiDriver := TRacingFactory.CreateAiDriver(TSpeedRaceData.race_settings, LTrack, LGeometry);
   LRelay := TRacingPlayerEventRelay.Create;
   LRelayRef := LRelay;
-  if not Assigned(race_scores) then
+  if not Assigned(TSpeedRaceData.race_scores) then
     SH_LoadRecords;
-  TSpeedRaceData.race_controller := TRacingRaceController.Create(race_settings, LTrack, LPhysics, LAiDriver,
-    TRacingFactory.CreatePlayerDriver(race_settings, LTrack, LAiDriver, LRelayRef), LRelay,
-    race_events, race_scores, 'PILOT');
+  TSpeedRaceData.race_controller := TRacingRaceController.Create(TSpeedRaceData.race_settings, LTrack, LPhysics, LAiDriver,
+    TRacingFactory.CreatePlayerDriver(TSpeedRaceData.race_settings, LTrack, LAiDriver, LRelayRef), LRelay,
+    TSpeedRaceData.race_events, TSpeedRaceData.race_scores, 'PILOT');
 
   // the places of the grid: the objects that the actors of the map made for the things 241
   LAiCount := 0;
@@ -641,10 +640,10 @@ begin
   end;
 
   LPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
-  LPlayerCar := SH_ParmInt(CAR_OPTION, speed_car);
+  LPlayerCar := SH_ParmInt(CAR_OPTION, TSpeedControlsRoutines.speed_car);
   if (LPlayerCar < 0) or (LPlayerCar >= RACING_CAR_COUNT) then
     LPlayerCar := DEFAULT_PLAYER_CAR;
-  LCarIds := TRacingFactory.CreateGridAssigner(race_random).Assign(LAiCount, TRacingCarType.Any, [LPlayerCar]);
+  LCarIds := TRacingFactory.CreateGridAssigner(TSpeedRaceData.race_random).Assign(LAiCount, TRacingCarType.Any, [LPlayerCar]);
 
   LCount := 0;
   if TGameSession.PlayerInGame[TGameSession.ConsolePlayer] and Assigned(LPlayer.mo) then
@@ -668,8 +667,8 @@ begin
 
   TSpeedStateLogRoutines.SH_StateLogPath(APath);
   SH_AddRaceThinker;
-  race_log.Info(Format('Speed Haste: %d cars on the grid, %d laps, car of the player %d (%s)'#13#10,
-    [LCount, race_settings.NumLaps, LPlayerCar, RACING_CAR_DATA[LPlayerCar].Name]));
+  TSpeedRaceData.race_log.Info(Format('Speed Haste: %d cars on the grid, %d laps, car of the player %d (%s)'#13#10,
+    [LCount, TSpeedRaceData.race_settings.NumLaps, LPlayerCar, RACING_CAR_DATA[LPlayerCar].Name]));
 end;
 
 end.

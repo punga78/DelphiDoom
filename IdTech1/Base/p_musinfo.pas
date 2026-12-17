@@ -87,8 +87,15 @@ const
 const
   MUSINFOTICS = 30;
 
-var
-  musinfo_catalog: IMusInfoCatalog;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TMusInfoData = class sealed
+  public
+    class var
+      musinfo_catalog: IMusInfoCatalog;
+  end;
 
 //==============================================================================
 //
@@ -97,9 +104,9 @@ var
 //==============================================================================
 class function TMusInfoRoutines.P_FindMusinfoMusic(const AId: integer; const AMapname: string): integer;
 begin
-  if not Assigned(musinfo_catalog) then
+  if not Assigned(TMusInfoData.musinfo_catalog) then
     I_Error('P_FindMusinfoMusic(): MUSINFO is not configured (ComposeEngine was not called)');
-  result := musinfo_catalog.Find(AId, AMapname);
+  result := TMusInfoData.musinfo_catalog.Find(AId, AMapname);
 end;
 
 //==============================================================================
@@ -190,7 +197,7 @@ end;
 //==============================================================================
 procedure P_ConfigureMusInfo(const ACatalog: IMusInfoCatalog);
 begin
-  musinfo_catalog := ACatalog;
+  TMusInfoData.musinfo_catalog := ACatalog;
 end;
 
 end.

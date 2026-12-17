@@ -127,9 +127,17 @@ uses
   c_cmds,
   i_system;
 
-var
-  // given by the composition root (Z_ConfigureZone)
-  zone_allocator: IZoneAllocator = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TZoneData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (Z_ConfigureZone)
+      zone_allocator: IZoneAllocator = nil;
+  end;
 
 //==============================================================================
 //
@@ -148,7 +156,7 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_ConfigureZone(const AAllocator: IZoneAllocator);
 begin
-  zone_allocator := AAllocator;
+  TZoneData.zone_allocator := AAllocator;
 end;
 
 //==============================================================================
@@ -160,9 +168,9 @@ class procedure TZoneRoutines.Z_CmdZoneMem;
 var
   LStatistics: TZoneStatistics;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  LStatistics := zone_allocator.Statistics;
+  LStatistics := TZoneData.zone_allocator.Statistics;
   TDelphiRoutines.printf('%6d      blocks allocated in the zone.'#13#10, [LStatistics.BlockCount]);
   TDelphiRoutines.printf('%6d KB memory taken by the zone, headers included.'#13#10, [LStatistics.TotalBytes div 1024]);
   TDelphiRoutines.printf('%6d KB zone memory used for static memory allocation.'#13#10,
@@ -223,7 +231,7 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_Init;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
 
   TConsoleCommandRoutines.C_AddCmd('mem', @TZoneRoutines.Z_CmdMem);
@@ -239,7 +247,7 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_ShutDown;
 begin
-  zone_allocator := nil;
+  TZoneData.zone_allocator := nil;
 end;
 
 //==============================================================================
@@ -249,10 +257,10 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_Free(APointer: pointer);
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   try
-    zone_allocator.FreeBlock(APointer);
+    TZoneData.zone_allocator.FreeBlock(APointer);
   except
     on E: EZoneException do
       I_Error('Z_Free(): %s', [E.Message]);
@@ -266,10 +274,10 @@ end;
 //==============================================================================
 class function TZoneRoutines.Z_Size(APointer: pointer): integer;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   try
-    Result := zone_allocator.BlockSize(APointer);
+    Result := TZoneData.zone_allocator.BlockSize(APointer);
   except
     on E: EZoneException do
     begin
@@ -287,9 +295,9 @@ end;
 //==============================================================================
 class function TZoneRoutines.Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  Result := zone_allocator.Allocate(ASize, ATag, System.PPointer(AUser));
+  Result := TZoneData.zone_allocator.Allocate(ASize, ATag, System.PPointer(AUser));
 end;
 
 //==============================================================================
@@ -299,9 +307,9 @@ end;
 //==============================================================================
 class function TZoneRoutines.Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  Result := zone_allocator.Allocate(ASize, ATag, System.PPointer(AUser));
+  Result := TZoneData.zone_allocator.Allocate(ASize, ATag, System.PPointer(AUser));
 end;
 
 //==============================================================================
@@ -312,10 +320,10 @@ end;
 class function TZoneRoutines.Z_Realloc(APointer: pointer; ASize: integer; ATag: integer;
   AUser: pointer): pointer;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   try
-    Result := zone_allocator.Reallocate(APointer, ASize, ATag, System.PPointer(AUser));
+    Result := TZoneData.zone_allocator.Reallocate(APointer, ASize, ATag, System.PPointer(AUser));
   except
     on E: EZoneException do
     begin
@@ -332,9 +340,9 @@ end;
 //==============================================================================
 class function TZoneRoutines.Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  zone_allocator.FreeTags(ALowTag, AHighTag);
+  TZoneData.zone_allocator.FreeTags(ALowTag, AHighTag);
   Result := True;
 end;
 
@@ -345,9 +353,9 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer);
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  zone_allocator.MoveUsers(AOldStart, AByteCount, ANewStart);
+  TZoneData.zone_allocator.MoveUsers(AOldStart, AByteCount, ANewStart);
 end;
 
 //==============================================================================
@@ -360,9 +368,9 @@ var
   LLines: TArray<string>;
   LIndex: integer;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  LLines := zone_allocator.Describe(ALowTag, AHighTag);
+  LLines := TZoneData.zone_allocator.Describe(ALowTag, AHighTag);
   for LIndex := 0 to Length(LLines) - 1 do
     TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
 end;
@@ -377,9 +385,9 @@ var
   LLines: TArray<string>;
   LIndex: integer;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
-  LLines := zone_allocator.Describe(Low(integer), High(integer));
+  LLines := TZoneData.zone_allocator.Describe(Low(integer), High(integer));
   for LIndex := 0 to Length(LLines) - 1 do
     TDelphiRoutines.fprintf(AFile, '%s'#13#10, [LLines[LIndex]]);
 end;
@@ -415,10 +423,10 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_CheckMemory;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   try
-    zone_allocator.CheckUsers;
+    TZoneData.zone_allocator.CheckUsers;
   except
     on E: EZoneException do
       I_Error('Z_CheckMemory(): %s', [E.Message]);
@@ -432,10 +440,10 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_CheckHeap;
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   try
-    zone_allocator.CheckHeap;
+    TZoneData.zone_allocator.CheckHeap;
   except
     on E: EZoneException do
       I_Error('Z_CheckHeap(): %s', [E.Message]);
@@ -449,10 +457,10 @@ end;
 //==============================================================================
 class procedure TZoneRoutines.Z_ChangeTag(APointer: pointer; ATag: integer);
 begin
-  if not Assigned(zone_allocator) then
+  if not Assigned(TZoneData.zone_allocator) then
     Z_NotConfigured;
   try
-    zone_allocator.ChangeTag(APointer, ATag);
+    TZoneData.zone_allocator.ChangeTag(APointer, ATag);
   except
     on E: EZoneException do
       I_Error('Z_ChangeTag(): %s', [E.Message]);

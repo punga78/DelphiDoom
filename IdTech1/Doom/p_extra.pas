@@ -574,8 +574,8 @@ begin
     if mobj_no <= 0 then
       exit;
 
-    if mobjinfo[mobj_no].speed < 256 then
-      mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
+    if TInfoRoutines.mobjinfo[mobj_no].speed < 256 then
+      TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
     missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
 
@@ -1002,7 +1002,7 @@ begin
   an := angle shr ANGLETOFINESHIFT;
 
   prestep := 4 * FRACUNIT +
-             3 * (actor.info.radius + mobjinfo[typ].radius) div 2;
+             3 * (actor.info.radius + TInfoRoutines.mobjinfo[typ].radius) div 2;
 
   x := actor.x + TEngineFixedRoutines.FixedMul(prestep, finecosine[an]);
   y := actor.y + TEngineFixedRoutines.FixedMul(prestep, finesine[an]);

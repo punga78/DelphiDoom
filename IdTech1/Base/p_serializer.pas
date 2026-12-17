@@ -121,8 +121,18 @@ uses
   DelphiDoom.Engine.Serializer.Stream,
   i_system;
 
-var
-  serializerfactory: ISerializerFactory = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TSerializerData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      serializerfactory: ISerializerFactory = nil;
+      saverecords: IDiskLayouts = nil;
+      saverecordwriter: IDiskRecordWriter = nil;
+  end;
 
 const
   SERIALIZERKINDS: array[serializetype_t] of TSerializerFieldKind = (
@@ -149,12 +159,8 @@ const
 //==============================================================================
 class procedure TSerializer.P_ConfigureSerializer(const AFactory: ISerializerFactory);
 begin
-  serializerfactory := AFactory;
+  TSerializerData.serializerfactory := AFactory;
 end;
-
-var
-  saverecords: IDiskLayouts = nil;
-  saverecordwriter: IDiskRecordWriter = nil;
 
 //==============================================================================
 //
@@ -163,8 +169,8 @@ var
 //==============================================================================
 class procedure TSerializer.P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter);
 begin
-  saverecords := ALayouts;
-  saverecordwriter := AWriter;
+  TSerializerData.saverecords := ALayouts;
+  TSerializerData.saverecordwriter := AWriter;
 end;
 
 //==============================================================================
@@ -174,9 +180,9 @@ end;
 //==============================================================================
 class function TSerializer.P_SaveRecords: IDiskLayouts;
 begin
-  if not Assigned(saverecords) then
+  if not Assigned(TSerializerData.saverecords) then
     I_Error('P_SaveRecords(): the layouts of the saved records were not configured (P_ConfigureSaveRecords)');
-  result := saverecords;
+  result := TSerializerData.saverecords;
 end;
 
 //==============================================================================
@@ -260,9 +266,9 @@ end;
 //==============================================================================
 class function TSerializer.P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
 begin
-  if not Assigned(saverecordwriter) then
+  if not Assigned(TSerializerData.saverecordwriter) then
     I_Error('P_ReserveRecord(): the layouts of the saved records were not configured (P_ConfigureSaveRecords)');
-  result := saverecordwriter.Reserve(TSerializer.P_RecordLayout(ATyp), ASrc, ABuf);
+  result := TSerializerData.saverecordwriter.Reserve(TSerializer.P_RecordLayout(ATyp), ASrc, ABuf);
 end;
 
 //==============================================================================
@@ -272,8 +278,8 @@ end;
 //==============================================================================
 class procedure TSerializer.P_CommitRecords;
 begin
-  if Assigned(saverecordwriter) then
-    saverecordwriter.Commit;
+  if Assigned(TSerializerData.saverecordwriter) then
+    TSerializerData.saverecordwriter.Commit;
 end;
 
 //==============================================================================
@@ -326,9 +332,9 @@ end;
 //==============================================================================
 constructor TSerializer.Create;
 begin
-  if not Assigned(serializerfactory) then
+  if not Assigned(TSerializerData.serializerfactory) then
     I_Error('TSerializer.Create(): the serializer is not configured (ComposeEngine has not run)');
-  FSerializer := serializerfactory.CreateSerializer;
+  FSerializer := TSerializerData.serializerfactory.CreateSerializer;
   inherited Create;
 end;
 

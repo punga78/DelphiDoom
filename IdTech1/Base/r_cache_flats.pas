@@ -144,10 +144,6 @@ uses
   z_zone,
   DelphiDoom.Imaging.Types;
 
-var
-  span_grower: IImagingSpanGrower = nil;
-  flat_texturefiles: IEngineTextureFiles = nil;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -155,6 +151,10 @@ type
   /// </summary>
   TRendererCacheFlatsLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      span_grower: IImagingSpanGrower = nil;
+      flat_texturefiles: IEngineTextureFiles = nil;
     class var
       ds32cache: ds32cacheinfo_tPArray;
   public
@@ -168,7 +168,7 @@ type
 //==============================================================================
 class procedure TRendererCacheFlats.R_ConfigureFlatCache(const AGrower: IImagingSpanGrower);
 begin
-  span_grower := AGrower;
+  TRendererCacheFlatsLocal.span_grower := AGrower;
 end;
 
 //==============================================================================
@@ -178,7 +178,7 @@ end;
 //==============================================================================
 class procedure TRendererCacheFlats.R_ConfigureFlatTextures(const AFiles: IEngineTextureFiles);
 begin
-  flat_texturefiles := AFiles;
+  TRendererCacheFlatsLocal.flat_texturefiles := AFiles;
 end;
 
 //==============================================================================
@@ -274,9 +274,9 @@ begin
     if useexternaltextures and (t = nil) then
     begin
       flatname := TWadRoutines.W_GetNameForNum(lump);
-      t := flat_texturefiles.LoadTexture(flatname);
+      t := TRendererCacheFlatsLocal.flat_texturefiles.LoadTexture(flatname);
       if t = nil then // JVAL: This allow to use Doomsday resource pack
-        t := flat_texturefiles.LoadTexture('flat-' + flatname);
+        t := TRendererCacheFlatsLocal.flat_texturefiles.LoadTexture('flat-' + flatname);
       if t = nil then
         TRendererData.flats[TRendererData.flats[flat].translation].flat32 := pointer($1) // Mark as missing
       else

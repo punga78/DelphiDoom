@@ -115,7 +115,7 @@ end;
 procedure OldFinish;
 begin
   OldSet2DMode;
-  if not gl_no_glfinish_hack then
+  if not TGlDefsState.gl_no_glfinish_hack then
     glFinish;
   glFlush;
   GL_SwapBuffers;
@@ -138,14 +138,14 @@ begin
   TFakeGlLog.Viewport[3] := 600;
   TGameDefState.SCREENWIDTH := 640;
   TGameDefState.SCREENHEIGHT := 400;
-  gl_no_glfinish_hack := True;
+  TGlDefsState.gl_no_glfinish_hack := True;
   SwapBuffersHook := LogSwap;
 end;
 
 procedure TTestOpenGlGl2dMode.TearDown;
 begin
   SwapBuffersHook := nil;
-  gl_no_glfinish_hack := True;
+  TGlDefsState.gl_no_glfinish_hack := True;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
 end;
@@ -261,12 +261,12 @@ end;
 
 procedure TTestOpenGlGl2dMode.DovrebbeFareIlFinishSoloSeLOpzioneLoChiede;
 begin
-  gl_no_glfinish_hack := True;
+  TGlDefsState.gl_no_glfinish_hack := True;
   TFakeGlLog.Clear;
   TEngineGl2dMode.Finish;
   Assert.AreEqual<Integer>(-1, TFakeGlLog.Lines.IndexOf('glFinish'));
   Assert.IsTrue(TFakeGlLog.Lines.IndexOf('glFlush') >= 0);
-  gl_no_glfinish_hack := False;
+  TGlDefsState.gl_no_glfinish_hack := False;
   TFakeGlLog.Clear;
   TEngineGl2dMode.Finish;
   Assert.IsTrue(TFakeGlLog.Lines.IndexOf('glFinish') >= 0);
@@ -280,7 +280,7 @@ var
 begin
   for LHack := 0 to 1 do
   begin
-    gl_no_glfinish_hack := LHack = 1;
+    TGlDefsState.gl_no_glfinish_hack := LHack = 1;
     TFakeGlLog.Clear;
     OldFinish;
     LOld := LinesCopy;

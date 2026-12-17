@@ -68,9 +68,16 @@ implementation
 uses
   i_system;
 
-var
-  cmd_registry: ICommandRegistry;
-  cmd_interpreter: IConsoleInterpreter;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TConsoleCommandData = class sealed
+  public
+    class var
+      cmd_registry: ICommandRegistry;
+      cmd_interpreter: IConsoleInterpreter;
+  end;
 
 //==============================================================================
 //
@@ -80,13 +87,13 @@ var
 class procedure TConsoleCommandRoutines.C_ConfigureCommands(const ARegistry: ICommandRegistry;
   const AInterpreter: IConsoleInterpreter);
 begin
-  cmd_registry := ARegistry;
-  cmd_interpreter := AInterpreter;
+  TConsoleCommandData.cmd_registry := ARegistry;
+  TConsoleCommandData.cmd_interpreter := AInterpreter;
 end;
 
 class procedure TConsoleCommandRoutines.C_CheckConfigured;
 begin
-  if not Assigned(cmd_registry) then
+  if not Assigned(TConsoleCommandData.cmd_registry) then
     I_Error('The console is not configured (ComposeEngine was not called)');
 end;
 
@@ -102,7 +109,7 @@ begin
   C_CheckConfigured;
 
   // The commands have always been called with both parameters, whatever their own declaration
-  cmd_registry.Add(AName,
+  TConsoleCommandData.cmd_registry.Add(AName,
     procedure(const AParm1, AParm2: string)
     begin
       AProc(AParm1, AParm2);
@@ -117,7 +124,7 @@ end;
 class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string): boolean;
 begin
   C_CheckConfigured;
-  Result := cmd_interpreter.Execute(AName);
+  Result := TConsoleCommandData.cmd_interpreter.Execute(AName);
 end;
 
 //==============================================================================
@@ -128,7 +135,7 @@ end;
 class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string; const AParm: string): boolean;
 begin
   C_CheckConfigured;
-  Result := cmd_interpreter.Execute(AName, AParm);
+  Result := TConsoleCommandData.cmd_interpreter.Execute(AName, AParm);
 end;
 
 //==============================================================================
@@ -139,7 +146,7 @@ end;
 class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean;
 begin
   C_CheckConfigured;
-  Result := cmd_interpreter.Execute(AName, AParm1, AParm2);
+  Result := TConsoleCommandData.cmd_interpreter.Execute(AName, AParm1, AParm2);
 end;
 
 const

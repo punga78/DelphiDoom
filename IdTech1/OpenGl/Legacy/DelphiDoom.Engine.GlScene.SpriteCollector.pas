@@ -174,7 +174,7 @@ begin
   if LMobj.flags_ex and MF_EX_TRANSPARENT <> 0 then // JVAL -> alpha here!!!!
   begin
     LSprite.flags := LSprite.flags or GLS_TRANSPARENT;
-    LSprite.alpha := tran_filter_pct / 100;
+    LSprite.alpha := TGlDefsState.tran_filter_pct / 100;
   end;
   if LMobj.renderstyle = mrs_translucent then
   begin

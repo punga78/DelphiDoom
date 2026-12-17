@@ -224,7 +224,7 @@ begin
     begin
       if (LY < TRendererDraw.viewwindowy) or (LY >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset), GLDRAWWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset), TVideoDataRoutines.GLDRAWWIDTH) // erase entire line
 {$ELSE}
         TRendererDraw.R_VideoErase(LOffset, TGameDefState.SCREENWIDTH) // erase entire line
 {$ENDIF}
@@ -452,7 +452,7 @@ begin
   if drawfps then
     DrawFramesPerSecond;
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
-  if TGameSession.DemoPlayback and showdemoplaybackprogress then
+  if TGameSession.DemoPlayback and TGameSession.showdemoplaybackprogress then
     DrawDemoProgress;
 
 {$ENDIF}

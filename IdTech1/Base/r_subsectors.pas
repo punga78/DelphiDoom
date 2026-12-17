@@ -93,17 +93,18 @@ type
   TRendererSubsectorsData = class sealed
   public
     class var
+      grid_builder: IRendererSubsectorGridBuilder;
+      grid_locator: IRendererSubsectorLocator;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      p_in_ss_size: integer = -1;
+    class var
       pointinsubsector: pointinsubsector_p;
       // JVAL: 20200106 - Variables made int64, prevent overflow on big maps (eg Lost Civilization - MAP04)
       p_in_ss_width: int64;
       p_in_ss_height: int64;
       p_in_ss_minx, p_in_ss_miny: int64;
   end;
-
-var
-  p_in_ss_size: integer = -1;
-  grid_builder: IRendererSubsectorGridBuilder;
-  grid_locator: IRendererSubsectorLocator;
 
 //==============================================================================
 //
@@ -117,7 +118,7 @@ var
   vertexy: TArray<Integer>;
   grid: TRendererSubsectorGrid;
 begin
-  if (grid_builder = nil) or (grid_locator = nil) then
+  if (not Assigned(TRendererSubsectorsData.grid_builder)) or (not Assigned(TRendererSubsectorsData.grid_locator)) then
     I_Error('R_PrecalcPointInSubSector(): R_ConfigureSubsectorGrid() was not called');
 
   TDelphiRoutines.printf('R_PrecalcPointInSubSector: Generating matrix.'#13#10);
@@ -131,7 +132,7 @@ begin
   end;
 
   try
-    grid := grid_builder.Build(vertexx, vertexy, grid_locator);
+    grid := TRendererSubsectorsData.grid_builder.Build(vertexx, vertexy, TRendererSubsectorsData.grid_locator);
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
@@ -143,12 +144,12 @@ begin
   TRendererSubsectorsData.p_in_ss_width := grid.Width;
   TRendererSubsectorsData.p_in_ss_height := grid.Height;
 
-  p_in_ss_size := TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height;
-  TRendererSubsectorsData.pointinsubsector := TZoneRoutines.Z_Malloc(p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(TRendererSubsectorsData.pointinsubsector, p_in_ss_size * SizeOf(Psubsector_t));
+  TRendererSubsectorsData.p_in_ss_size := TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height;
+  TRendererSubsectorsData.pointinsubsector := TZoneRoutines.Z_Malloc(TRendererSubsectorsData.p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TRendererSubsectorsData.pointinsubsector, TRendererSubsectorsData.p_in_ss_size * SizeOf(Psubsector_t));
 
   // the lookup of the renderer keeps pointers: it is read for every object
-  for i := 0 to p_in_ss_size - 1 do
+  for i := 0 to TRendererSubsectorsData.p_in_ss_size - 1 do
     if grid.Cells[i] >= 0 then
       TRendererSubsectorsData.pointinsubsector[i] := @TSetupBaseRoutines.subsectors[grid.Cells[i]];
 
@@ -166,8 +167,8 @@ end;
 class procedure TRendererSubsectors.R_ConfigureSubsectorGrid(const ABuilder: IRendererSubsectorGridBuilder;
   const ALocator: IRendererSubsectorLocator);
 begin
-  grid_builder := ABuilder;
-  grid_locator := ALocator;
+  TRendererSubsectorsData.grid_builder := ABuilder;
+  TRendererSubsectorsData.grid_locator := ALocator;
 end;
 //==============================================================================
 //
@@ -179,7 +180,7 @@ var
   idx: integer;
 begin
   idx := ((x - TRendererSubsectorsData.p_in_ss_minx) div POINTINSUBSECTORACCURACY) + TRendererSubsectorsData.p_in_ss_width * ((y - TRendererSubsectorsData.p_in_ss_miny) div POINTINSUBSECTORACCURACY);
-  if (idx < 0) or (idx >= p_in_ss_size) then
+  if (idx < 0) or (idx >= TRendererSubsectorsData.p_in_ss_size) then
   begin
     result := nil;
     exit;

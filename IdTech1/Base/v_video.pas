@@ -608,10 +608,24 @@ begin
   end;
 end;
 
-var
-  draw_textures: IEngineDrawTextures = nil;
-  page_drawer: IVideoPageDrawer = nil;
-  tile_screen: IVideoTileScreen = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TVideoData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      draw_textures: IEngineDrawTextures = nil;
+      page_drawer: IVideoPageDrawer = nil;
+      tile_screen: IVideoTileScreen = nil;
+      // given by the composition root (V_ConfigureRendererPalette)
+      renderer_palette: IEngineRendererPalette = nil;
+      flat_shrinker: IImagingFlatShrinker = nil;
+    class var
+      preservetables: TVideoPreserveTables;
+      widthintmultiplier: Integer;
+      heightintmultiplier: Integer;
+      vsize: integer;
+  end;
 
 //==============================================================================
 //
@@ -620,8 +634,8 @@ var
 //==============================================================================
 class procedure TVideoRoutines.V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
 begin
-  page_drawer := APageDrawer;
-  tile_screen := ATileScreen;
+  TVideoData.page_drawer := APageDrawer;
+  TVideoData.tile_screen := ATileScreen;
 end;
 
 //==============================================================================
@@ -631,12 +645,8 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
 begin
-  draw_textures := ADrawTextures;
+  TVideoData.draw_textures := ADrawTextures;
 end;
-
-var
-  // given by the composition root (V_ConfigureRendererPalette)
-  renderer_palette: IEngineRendererPalette = nil;
 
 //==============================================================================
 //
@@ -645,7 +655,7 @@ var
 //==============================================================================
 class procedure TVideoRoutines.V_ConfigureRendererPalette(const ARendererPalette: IEngineRendererPalette);
 begin
-  renderer_palette := ARendererPalette;
+  TVideoData.renderer_palette := ARendererPalette;
 end;
 
 //==============================================================================
@@ -657,9 +667,9 @@ class procedure TVideoRoutines.V_SetDisplayPalette(const APalette: PByteArray);
 begin
   // the global is read here and not through a function that returns the interface: the callers
   // (weapon actions of Hexen, status bars) get no hidden managed temporary
-  if not Assigned(renderer_palette) then
+  if not Assigned(TVideoData.renderer_palette) then
     I_Error('V_SetDisplayPalette(): the palette of the renderer is not configured (ComposeEngine was not called)');
-  renderer_palette.SetPalette(APalette);
+  TVideoData.renderer_palette.SetPalette(APalette);
 end;
 
 //==============================================================================
@@ -669,9 +679,9 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_SelectRendererPalette(const AIndex: Integer);
 begin
-  if not Assigned(renderer_palette) then
+  if not Assigned(TVideoData.renderer_palette) then
     I_Error('V_SelectRendererPalette(): the palette of the renderer is not configured (ComposeEngine was not called)');
-  renderer_palette.SelectPalette(AIndex);
+  TVideoData.renderer_palette.SelectPalette(AIndex);
 end;
 
 //==============================================================================
@@ -681,9 +691,9 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_InitDrawTextures;
 begin
-  if not Assigned(draw_textures) then
+  if not Assigned(TVideoData.draw_textures) then
     I_Error('V_InitDrawTextures(): the draw textures are not configured');
-  draw_textures.Initialize;
+  TVideoData.draw_textures.Initialize;
 end;
 
 //==============================================================================
@@ -693,11 +703,9 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_ShutDownDrawTextures;
 begin
-  if Assigned(draw_textures) then
-    draw_textures.ShutDown;
+  if Assigned(TVideoData.draw_textures) then
+    TVideoData.draw_textures.ShutDown;
 end;
-var
-  flat_shrinker: IImagingFlatShrinker = nil;
 
 //==============================================================================
 //
@@ -706,7 +714,7 @@ var
 //==============================================================================
 class procedure TVideoRoutines.V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker);
 begin
-  flat_shrinker := AShrinker;
+  TVideoData.flat_shrinker := AShrinker;
 end;
 
 //==============================================================================
@@ -722,7 +730,7 @@ var
   LShrunk: TArray<Byte>;
 begin
   result := false;
-  if not Assigned(flat_shrinker) then
+  if not Assigned(TVideoData.flat_shrinker) then
     I_Error('V_ShrinkFlatTo64x64(): the images are not configured (ComposeEngine was not called)');
 
   if ASz <= 0 then
@@ -730,7 +738,7 @@ begin
 
   SetLength(LFlat, ASz);
   Move(AFin^, LFlat[0], ASz);
-  if flat_shrinker.Shrink(LFlat, LShrunk) then
+  if TVideoData.flat_shrinker.Shrink(LFlat, LShrunk) then
   begin
     Move(LShrunk[0], AFout^, Length(LShrunk));
     result := true;
@@ -738,17 +746,6 @@ begin
 end;
 
 // x and y translation tables for stretcing
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TVideoData = class sealed
-  public
-    class var
-      preservetables: TVideoPreserveTables;
-      widthintmultiplier: Integer;
-      heightintmultiplier: Integer;
-      vsize: integer;
-  end;
-
 //==============================================================================
 //
 // V_NeedsPreserve
@@ -812,7 +809,7 @@ end;
 //==============================================================================
 class function TVideoRoutines.V_PreserveGLX(const AX: integer): integer;
 begin
-  result := Round(AX * GLDRAWWIDTH / TGameDefState.SCREENWIDTH);
+  result := Round(AX * TVideoDataRoutines.GLDRAWWIDTH / TGameDefState.SCREENWIDTH);
 end;
 
 //==============================================================================
@@ -822,7 +819,7 @@ end;
 //==============================================================================
 class function TVideoRoutines.V_PreserveGLY(const AY: integer): integer;
 begin
-  result := Round(AY * GLDRAWHEIGHT / TGameDefState.SCREENHEIGHT);
+  result := Round(AY * TVideoDataRoutines.GLDRAWHEIGHT / TGameDefState.SCREENHEIGHT);
 end;
 {$ENDIF}
 
@@ -3028,10 +3025,10 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_PageDrawer(const APagename: string);
 begin
-  if not Assigned(page_drawer) then
+  if not Assigned(TVideoData.page_drawer) then
     I_Error('V_PageDrawer(): the pages are not configured (ComposeEngine was not called)');
   // Strife stretches every page, Doom skips the patches that are already 426x200
-  page_drawer.Draw(APagename,
+  TVideoData.page_drawer.Draw(APagename,
 {$IFDEF DOOM}false
 {$ELSE}true
 {$ENDIF});
@@ -3052,7 +3049,7 @@ var
 {$ENDIF}
 begin
 {$IFDEF OPENGL}
-  if draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
+  if TVideoData.draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
   begin
     V_FullScreenStretch;
     exit;
@@ -3070,7 +3067,7 @@ begin
 
 {$ELSE}
   if (TRendererHires.videomode = vm32bit) and useexternaltextures then
-    if draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
+    if TVideoData.draw_textures.Draw(APagename, TVideoDataRoutines.screen32) then
     begin
       V_FullScreenStretch;
       exit;
@@ -3124,7 +3121,7 @@ begin
 {$IFDEF DOOM_OR_STRIFE}
   videopal[0] := videopal[0] and $FFFFFF;
 {$ENDIF}
-  recalctables32needed := true;
+  TRendererHires.recalctables32needed := true;
   TRendererDefsState.needsbackscreen := true; // force background redraw
 {$IFNDEF OPENGL}
 {$IFDEF DOOM_OR_STRIFE}
@@ -3153,13 +3150,13 @@ begin
   end;
 
   LP := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
-  LPalette := PByteArray(NativeInt(LP) + st_palette * 768);
+  LPalette := PByteArray(NativeInt(LP) + TStatusBarRoutines.st_palette * 768);
 
   TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(TRendererColormapsState.customcolormap.colormap),
     System.PByte(@TVideoRoutines.gammatable[usegamma]), PCardinal(@TVideoRoutines.cvideopal[0]), SCREEN_PALETTE_OPAQUE);
 
   TVideoRoutines.cvideopal[0] := TVideoRoutines.cvideopal[0] and $FFFFFF;
-  recalctables32needed := true;
+  TRendererHires.recalctables32needed := true;
 
   TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
@@ -3206,10 +3203,10 @@ begin
   TVideoRoutines.V_InitDefaultPalette;
 {$IFDEF OPENGL}
   LGlsize := TVideoScreenLayout.GlDrawSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
-  GLDRAWWIDTH := LGlsize.Width;
-  GLDRAWHEIGHT := LGlsize.Height;
-  GLDRAWTEXWIDTH := LGlsize.TextureWidth;
-  GLDRAWTEXHEIGHT := LGlsize.TextureHeight;
+  TVideoDataRoutines.GLDRAWWIDTH := LGlsize.Width;
+  TVideoDataRoutines.GLDRAWHEIGHT := LGlsize.Height;
+  TVideoDataRoutines.GLDRAWTEXWIDTH := LGlsize.TextureWidth;
+  TVideoDataRoutines.GLDRAWTEXHEIGHT := LGlsize.TextureHeight;
 {$ENDIF}
 {$IFDEF DOOM_OR_STRIFE}
   for LI := SCN_FG to SCN_ST do
@@ -3218,11 +3215,11 @@ begin
 {$ENDIF}
   begin
     TVideoDataRoutines.screendimentions[LI].width := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].width,
-{$IFDEF OPENGL}GLDRAWWIDTH
+{$IFDEF OPENGL}TVideoDataRoutines.GLDRAWWIDTH
 {$ELSE}TGameDefState.SCREENWIDTH
 {$ENDIF});
     TVideoDataRoutines.screendimentions[LI].height := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].height,
-{$IFDEF OPENGL}GLDRAWHEIGHT
+{$IFDEF OPENGL}TVideoDataRoutines.GLDRAWHEIGHT
 {$ELSE}TGameDefState.SCREENHEIGHT
 {$ENDIF});
   end;
@@ -3309,9 +3306,9 @@ end;
 //==============================================================================
 class function TVideoRoutines.V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
 begin
-  if not Assigned(tile_screen) then
+  if not Assigned(TVideoData.tile_screen) then
     I_Error('V_TileScreen8(): the pages are not configured (ComposeEngine was not called)');
-  result := tile_screen.Fill(ALumpname, ADstscn);
+  result := TVideoData.tile_screen.Fill(ALumpname, ADstscn);
 end;
 
 //==============================================================================

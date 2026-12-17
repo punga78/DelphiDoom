@@ -235,12 +235,6 @@ procedure gld_ConfigureSectorPreprocessor(const APreprocessor: IGlSectorPreproce
 //==============================================================================
 procedure gld_ConfigureDynamicLights(const ACache: IDynLightRenderCache);
 
-var
-  extra_red: float = 0.0;
-  extra_green: float = 0.0;
-  extra_blue: float = 0.0;
-  extra_alpha: float = 0.0;
-
 //==============================================================================
 //
 // gld_DrawLine
@@ -254,6 +248,12 @@ type
   /// </summary>
   TGlRenderRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      extra_red: float = 0.0;
+      extra_green: float = 0.0;
+      extra_blue: float = 0.0;
+      extra_alpha: float = 0.0;
     class var
       // the vertexes and texture coordinates of the flats, and the list of the loops of all the sectors:
       // filled when the level is loaded, read by the painters of the scene
@@ -379,13 +379,18 @@ uses
   w_wad,
   z_zone;
 
-var
-  // given by the composition root (gld_ConfigureDynamicLights)
-  gl_dynlights: IDynLightRenderCache = nil;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TGlRenderData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (gld_ConfigureDynamicLights)
+      gl_dynlights: IDynLightRenderCache = nil;
+      // the carver of the flats (IdTech1\GlLevel), given by the composition root (gld_ConfigureFlatCarver)
+      gld_flatcarver: IGlFlatCarver = nil;
+      // the checks on the sectors (IdTech1\GlLevel), given by the composition root (gld_ConfigureSectorPreprocessor)
+      gld_sectorpreprocessor: IGlSectorPreprocessor = nil;
     class var
       // given by the composition root (gld_ConfigureInitializer)
       gld_initializer: TEngineGlInitializer;
@@ -423,7 +428,7 @@ type
 //==============================================================================
 procedure gld_ConfigureDynamicLights(const ACache: IDynLightRenderCache);
 begin
-  gl_dynlights := ACache;
+  TGlRenderData.gl_dynlights := ACache;
 end;
 
 {*
@@ -653,7 +658,7 @@ class procedure TGlRenderRoutines.gld_Init(AWidth, AHeight: integer);
 begin
   if not Assigned(TGlRenderData.gld_initializer) then
     I_Error('gld_Init(): the initializer is not configured (ComposeEngine was not called)');
-  TGlRenderData.gld_initializer.Initialize(AWidth, AHeight, gl_dynlights);
+  TGlRenderData.gld_initializer.Initialize(AWidth, AHeight, TGlRenderData.gl_dynlights);
 end;
 
 //==============================================================================
@@ -781,12 +786,6 @@ end;
  * originaly from JHexen. I have redone it.
  *}
 
-var
-  // the carver of the flats (IdTech1\GlLevel), given by the composition root (gld_ConfigureFlatCarver)
-  gld_flatcarver: IGlFlatCarver = nil;
-  // the checks on the sectors (IdTech1\GlLevel), given by the composition root (gld_ConfigureSectorPreprocessor)
-  gld_sectorpreprocessor: IGlSectorPreprocessor = nil;
-
 //==============================================================================
 //
 // gld_ConfigureFlatCarver
@@ -794,7 +793,7 @@ var
 //==============================================================================
 procedure gld_ConfigureFlatCarver(const ACarver: IGlFlatCarver);
 begin
-  gld_flatcarver := ACarver;
+  TGlRenderData.gld_flatcarver := ACarver;
 end;
 
 //==============================================================================
@@ -804,7 +803,7 @@ end;
 //==============================================================================
 procedure gld_ConfigureSectorPreprocessor(const APreprocessor: IGlSectorPreprocessor);
 begin
-  gld_sectorpreprocessor := APreprocessor;
+  TGlRenderData.gld_sectorpreprocessor := APreprocessor;
 end;
 
 //==============================================================================
@@ -1123,7 +1122,7 @@ begin
   if not Assigned(TGlRenderData.gld_levelpreprocessor) then
     I_Error('gld_PreprocessLevel(): the level preprocessor is not configured (ComposeEngine was not called)');
 
-  TGlRenderData.gld_levelpreprocessor.Preprocess(gld_flatcarver, gld_sectorpreprocessor);
+  TGlRenderData.gld_levelpreprocessor.Preprocess(TGlRenderData.gld_flatcarver, TGlRenderData.gld_sectorpreprocessor);
 end;
 
 //==============================================================================
@@ -1143,7 +1142,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.R_ShutDownOpenGL;
 begin
-  TEngineGlShutdown.ShutDown(gl_dynlights);
+  TEngineGlShutdown.ShutDown(TGlRenderData.gl_dynlights);
 end;
 initialization
 

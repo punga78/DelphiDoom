@@ -120,8 +120,15 @@ implementation
 uses
   i_system;
 
-var
-  game_random: IGameRandom;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TEngineRandomData = class sealed
+  public
+    class var
+      game_random: IGameRandom;
+  end;
 
 //==============================================================================
 //
@@ -130,84 +137,84 @@ var
 //==============================================================================
 procedure M_ConfigureRandom(const ARandom: IGameRandom);
 begin
-  game_random := ARandom;
+  TEngineRandomData.game_random := ARandom;
 end;
 
 
 class function TEngineRandomRoutines.M_Random: integer;
 begin
-  result := game_random.NextMenu;
+  result := TEngineRandomData.game_random.NextMenu;
 end;
 
 class function TEngineRandomRoutines.P_Random: integer;
 begin
-  result := game_random.NextPlay;
+  result := TEngineRandomData.game_random.NextPlay;
 end;
 
 class function TEngineRandomRoutines.N_Random: integer;
 begin
-  result := game_random.NextNonCompatible;
+  result := TEngineRandomData.game_random.NextNonCompatible;
 end;
 
 class function TEngineRandomRoutines.I_Random: integer;
 begin
-  result := game_random.NextUnpredictable;
+  result := TEngineRandomData.game_random.NextUnpredictable;
 end;
 
 class function TEngineRandomRoutines.Sys_Random: integer;
 begin
-  result := game_random.NextSystem;
+  result := TEngineRandomData.game_random.NextSystem;
 end;
 
 class function TEngineRandomRoutines.C_Random(var AIndex: integer): integer;
 begin
-  result := game_random.NextWithIndex(AIndex);
+  result := TEngineRandomData.game_random.NextWithIndex(AIndex);
 end;
 
 class function TEngineRandomRoutines.P_RandomFromSeed(const ASeed: integer): integer;
 begin
-  result := game_random.FromSeed(ASeed);
+  result := TEngineRandomData.game_random.FromSeed(ASeed);
 end;
 
 class procedure TEngineRandomRoutines.M_ClearRandom;
 begin
-  game_random.Clear;
+  TEngineRandomData.game_random.Clear;
 end;
 
 class procedure TEngineRandomRoutines.P_SaveRandom;
 begin
-  game_random.SavePlayIndex;
+  TEngineRandomData.game_random.SavePlayIndex;
 end;
 
 class procedure TEngineRandomRoutines.P_RestoreRandom;
 begin
-  if not game_random.RestorePlayIndex then
+  if not TEngineRandomData.game_random.RestorePlayIndex then
     I_DevError('P_RestoreRandom(): Stack is empty!'#13#10);
 end;
 
 class function TEngineRandomRoutines.P_RandomHitscanAngle(ASpread: fixed_t): integer;
 begin
-  result := game_random.HitscanAngle(ASpread);
+  result := TEngineRandomData.game_random.HitscanAngle(ASpread);
 end;
 
 class function TEngineRandomRoutines.P_RandomHitscanSlope(ASpread: fixed_t): integer;
 begin
-  result := game_random.HitscanSlope(ASpread);
+  result := TEngineRandomData.game_random.HitscanSlope(ASpread);
 end;
 
 class function TEngineRandomRoutines.M_GetMenuRandomIndex: integer;
 begin
-  result := game_random.MenuIndex;
+  result := TEngineRandomData.game_random.MenuIndex;
 end;
 
 class function TEngineRandomRoutines.M_GetSystemRandomSeed: integer;
 begin
-  result := game_random.SystemSeed;
+  result := TEngineRandomData.game_random.SystemSeed;
 end;
 
 class procedure TEngineRandomRoutines.M_SetSystemRandomSeed(const ASeed: integer);
 begin
-  game_random.SystemSeed := ASeed;
+  TEngineRandomData.game_random.SystemSeed := ASeed;
 end;
 
 end.

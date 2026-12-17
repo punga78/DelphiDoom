@@ -50,23 +50,33 @@ uses
   radix_intermission, radix_controls, radix_saveg, radix_menu, radix_finale, radix_wipe, m_menu, f_finale, f_wipe, g_game,
   DelphiDoom.Radix.Editions;
 
-var
-  // The one table of the Radix part of the actors: ComposeActorDef asks for it first (the parser of
-  // ACTORDEF fills it), ComposeRadix then gives it to the parser of DEHACKED. Only this part of the
-  // composition root sees it
-  radix_actor_properties: IActorDefExtraProperties = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TEngineRadixCompositionData = class sealed
+  public
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      // The one table of the Radix part of the actors: ComposeActorDef asks for it first (the parser of
+      // ACTORDEF fills it), ComposeRadix then gives it to the parser of DEHACKED. Only this part of the
+      // composition root sees it
+      radix_actor_properties: IActorDefExtraProperties = nil;
+{$WRITEABLECONST OFF}
+  end;
 
 function ComposeRadixActorProperties(const ALog: ILog): IActorDefExtraProperties;
 var
   LProperties: TRadixActorProperties;
 begin
-  if not Assigned(radix_actor_properties) then
+  if not Assigned(TEngineRadixCompositionData.radix_actor_properties) then
   begin
     LProperties := TRadixActorProperties.Create(ALog);
-    radix_actor_properties := LProperties;
+    TEngineRadixCompositionData.radix_actor_properties := LProperties;
     TRadixPickupsRoutines.RX_ConfigureActors(LProperties);
   end;
-  Result := radix_actor_properties;
+  Result := TEngineRadixCompositionData.radix_actor_properties;
 end;
 
 const

@@ -82,7 +82,7 @@ var
 begin
   LMobj := AStruct;
   // Default values
-  LInfo := @mobjinfo[LMobj._type];
+  LInfo := @TInfoRoutines.mobjinfo[LMobj._type];
   LMobj.info := LInfo;
   LMobj.painchance := LInfo.painchance;
   LMobj.spriteDX := LInfo.spriteDX;

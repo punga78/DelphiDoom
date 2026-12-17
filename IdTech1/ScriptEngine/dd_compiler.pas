@@ -707,11 +707,18 @@ end;
 const
   STUB_SCRIPT_ALL = 'uses all; begin end.';
 
-var
-  cconsts: string;
-  cvars: string;
-  ctypes: string;
-  cclasses: string;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TScriptCompilerData = class sealed
+  public
+    class var
+      cconsts: string;
+      cvars: string;
+      ctypes: string;
+      cclasses: string;
+  end;
 
 //==============================================================================
 //
@@ -727,18 +734,18 @@ var
   LBaseType: string;
 begin
   Result := PS_ScriptOnUses(ASender, AName);
-  cconsts := '';
-  cvars := '';
-  ctypes := '';
+  TScriptCompilerData.cconsts := '';
+  TScriptCompilerData.cvars := '';
+  TScriptCompilerData.ctypes := '';
   for LIndex := 0 to ASender.GetConstCount - 1 do
   begin
     LConstant := ASender.GetConst(LIndex);
-    cconsts := cconsts + string(LConstant.OrgName) + '=' + IfRVariantStringValue(LConstant.Value) + #13#10;
+    TScriptCompilerData.cconsts := TScriptCompilerData.cconsts + string(LConstant.OrgName) + '=' + IfRVariantStringValue(LConstant.Value) + #13#10;
   end;
   for LIndex := 0 to ASender.GetVarCount - 1 do
   begin
     LVariable := ASender.GetVar(LIndex);
-    cvars := cvars + string(LVariable.OrgName) + '=' + string(LVariable.aType.OriginalName) + #13#10;
+    TScriptCompilerData.cvars := TScriptCompilerData.cvars + string(LVariable.OrgName) + '=' + string(LVariable.aType.OriginalName) + #13#10;
   end;
   for LIndex := 0 to ASender.GetTypeCount - 1 do
   begin
@@ -751,7 +758,7 @@ begin
       LBaseType := IfBaseTypeToString(LType.BaseType);
       if LBaseType = '' then
         LBaseType := 'type #' + string(IntToStr(LType.BaseType));
-      ctypes := ctypes + string(LType.OriginalName) + '=' + LBaseType + #13#10;
+      TScriptCompilerData.ctypes := TScriptCompilerData.ctypes + string(LType.OriginalName) + '=' + LBaseType + #13#10;
     end;
   end;
 end;
@@ -773,15 +780,15 @@ var
   LHead, LTail, LKind, LParameter: string;
 begin
   Result := PS_ScriptOnUses(ASender, AName);
-  cclasses := '';
+  TScriptCompilerData.cclasses := '';
   for LClassIndex := 0 to ASender.Classes.Count - 1 do
   begin
     LClass := ASender.Classes[LClassIndex];
     LParent := LClass.ClassInheritsFrom;
     if Assigned(LParent) then
-      cclasses := cclasses + string(LClass.RTLClassName) + '=Inherits from ' + string(LParent.RTLClassName) + ';'
+      TScriptCompilerData.cclasses := TScriptCompilerData.cclasses + string(LClass.RTLClassName) + '=Inherits from ' + string(LParent.RTLClassName) + ';'
     else
-      cclasses := cclasses + string(LClass.RTLClassName) + '=Inherits from TObject;';
+      TScriptCompilerData.cclasses := TScriptCompilerData.cclasses + string(LClass.RTLClassName) + '=Inherits from TObject;';
     while Assigned(LClass) do
     begin
       for LMember := LClass.Count - 1 downto 0 do
@@ -812,13 +819,13 @@ begin
           begin
             if LText[Length(LText)] <> ';' then
               LText := LText + ';';
-            cclasses := cclasses + '|' + LText;
+            TScriptCompilerData.cclasses := TScriptCompilerData.cclasses + '|' + LText;
           end;
         end;
       end;
       LClass := LClass.ClassInheritsFrom;
     end;
-    cclasses := cclasses + #13#10;
+    TScriptCompilerData.cclasses := TScriptCompilerData.cclasses + #13#10;
   end;
 end;
 
@@ -833,7 +840,7 @@ begin
     LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
-        DD_CopyStringToPChar(cconsts, AOutput, AOutputSize);
+        DD_CopyStringToPChar(TScriptCompilerData.cconsts, AOutput, AOutputSize);
     finally
       LCompiler.Free;
     end;
@@ -869,7 +876,7 @@ begin
     LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
-        DD_CopyStringToPChar(cvars, AOutput, AOutputSize);
+        DD_CopyStringToPChar(TScriptCompilerData.cvars, AOutput, AOutputSize);
     finally
       LCompiler.Free;
     end;
@@ -905,7 +912,7 @@ begin
     LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
-        DD_CopyStringToPChar(ctypes, AOutput, AOutputSize);
+        DD_CopyStringToPChar(TScriptCompilerData.ctypes, AOutput, AOutputSize);
     finally
       LCompiler.Free;
     end;
@@ -941,7 +948,7 @@ begin
     LCompiler.OnUses := PS_ScriptOnUsesExClasses;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
-        DD_CopyStringToPChar(cclasses, AOutput, AOutputSize);
+        DD_CopyStringToPChar(TScriptCompilerData.cclasses, AOutput, AOutputSize);
     finally
       LCompiler.Free;
     end;

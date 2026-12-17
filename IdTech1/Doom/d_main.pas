@@ -66,30 +66,6 @@ const
 {$ENDIF}
 
 // wipegamestate can be set to -1 to force a wipe on the next draw
-var
-  wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-
-  defaultskill: integer = 2;
-
-  basedefault: string;          // default file
-
-var
-  autoloadgwafiles: boolean = true;
-  searchdoomwaddir: boolean = true;
-  searchdoomwadpath: boolean = true;
-  searchsteampaths: boolean = true;
-  additionalwadpaths: string = '';
-
-var
-  wads_autoload: string = '';
-  paks_autoload: string = '';
-
-var
-  showmessageboxonmodified: boolean = false;
-{$IFNDEF OPENGL}
-  showfullhdlogo: boolean = false;
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
@@ -359,6 +335,25 @@ type
     //
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
+  public
+    class var
+      basedefault: string;          // default file
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
+      defaultskill: integer = 2;
+      autoloadgwafiles: boolean = true;
+      searchdoomwaddir: boolean = true;
+      searchdoomwadpath: boolean = true;
+      searchsteampaths: boolean = true;
+      additionalwadpaths: string = '';
+      wads_autoload: string = '';
+      paks_autoload: string = '';
+      showmessageboxonmodified: boolean = false;
+{$IFNDEF OPENGL}
+      showfullhdlogo: boolean = false;
+{$ENDIF}
   end;
 
 implementation
@@ -977,7 +972,7 @@ begin
 
 {$IFNDEF OPENGL}
   // save the current screen if about to wipe
-  if Ord(TGameSession.GameState) <> wipegamestate then
+  if Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate then
   begin
     LWipe := true;
     TWipeRoutines.wipe_StartScreen;
@@ -999,11 +994,11 @@ begin
             TAutomapRoutines.AM_Drawer;
           if
 {$IFNDEF OPENGL}LWipe or
-{$ENDIF}((TRendererDraw.viewheight <> SCREENHEIGHT) and TMainLocalRoutines.viewfullscreen) then
+{$ENDIF}((TRendererDraw.viewheight <> TGameDefState.SCREENHEIGHT) and TMainLocalRoutines.viewfullscreen) then
             LRedrawsbar := true;
           if TMainLocalRoutines.inhelpscreensstate and not TMenuRoutines.inhelpscreens then
             LRedrawsbar := true; // just put away the help screen
-          TMainLocalRoutines.viewfullscreen := TRendererDraw.viewheight = SCREENHEIGHT;
+          TMainLocalRoutines.viewfullscreen := TRendererDraw.viewheight = TGameDefState.SCREENHEIGHT;
           if TMainLocalRoutines.viewfullscreen then
             TStatusBarRoutines.ST_Drawer(stdo_no, LRedrawsbar)
           else
@@ -1054,7 +1049,7 @@ begin
   // see if the border needs to be updated to the screen
     if TAutomapRoutines.amstate <> am_only then
     begin
-      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> TGameDefState.SCREENWIDTH then
       begin
         if TMenuRoutines.menuactive or TMainLocalRoutines.menuactivestate or not TMainLocalRoutines.viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           TMainLocalRoutines.borderdrawcount := 3;
@@ -1078,7 +1073,7 @@ begin
   TMainLocalRoutines.inhelpscreensstate := TMenuRoutines.inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
 {$IFNDEF OPENGL}
-  wipegamestate := Ord(TGameSession.GameState);
+  TMainRoutines.wipegamestate := Ord(TGameSession.GameState);
 {$ENDIF}
 
   // draw pause pic
@@ -1087,7 +1082,7 @@ begin
     if TAutomapRoutines.amstate = am_only then
       LY := 4
     else
-      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div TGameDefState.SCREENHEIGHT + 4;
     TVideoRoutines.V_DrawPatch((320 - 68) div 2, LY, SCN_FG,
       'M_PAUSE', true);
   end;
@@ -1297,9 +1292,9 @@ var
 begin
   TVideoRoutines.V_PageDrawer(TMainLocalRoutines.pagename);
 {$IFNDEF OPENGL}
-  if showfullhdlogo then
+  if TMainRoutines.showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
-      if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
+      if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
       begin
         if TMainLocalRoutines.fullhdpatch = -2 then
           TMainLocalRoutines.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
@@ -1932,11 +1927,11 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := true;
+    TGameDefState.zaxisshift := true;
 
   p := TArgvRoutines.M_CheckParm('-nozaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := false;
+    TGameDefState.zaxisshift := false;
 
   TMainLocalRoutines.D_RendererStartup.ReadRendererParameters;
 
@@ -1992,39 +1987,39 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-mouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := true;
+    TGameSession.usemouse := true;
 
   p := TArgvRoutines.M_CheckParm('-nomouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := false;
+    TGameSession.usemouse := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := true;
+    TGameSession.invertmouselook := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := false;
+    TGameSession.invertmouselook := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := true;
+    TGameSession.invertmouseturn := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := false;
+    TGameSession.invertmouseturn := false;
 
   p := TArgvRoutines.M_CheckParm('-nojoystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := false;
+    TGameSession.usejoystick := false;
 
   p := TArgvRoutines.M_CheckParm('-joystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := true;
+    TGameSession.usejoystick := true;
 
-  D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
+  D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
-  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(SCREENWIDTH, SCREENHEIGHT);
+  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TMainRoutines.singletics := TArgvRoutines.M_CheckParm('-singletics') > 0;
 
@@ -2261,19 +2256,19 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
-  basedefault :=
+  TMainRoutines.basedefault :=
 {$IFDEF FPC}'Doom32f.ini'
 {$ELSE}'Doom32.ini'
 {$ENDIF};
   if (TArgvRoutines.M_CheckParm('-shdev') > 0) or (TArgvRoutines.M_CheckParm('-regdev') > 0) or (TArgvRoutines.M_CheckParm('-comdev') > 0)then
-    basedefault := DEVDATA +
+    TMainRoutines.basedefault := DEVDATA +
 {$IFDEF FPC}'Doom32f.ini'
 {$ELSE}'Doom32.ini'
 {$ENDIF};
   if TArgvRoutines.M_CheckParmCDROM then
   begin
     TDelphiRoutines.printf(TDoomTexts.D_CDROM);
-    basedefault := CD_WORKDIR +
+    TMainRoutines.basedefault := CD_WORKDIR +
 {$IFDEF FPC}'Doom32f.ini'
 {$ELSE}'Doom32.ini'
 {$ENDIF};
@@ -2524,7 +2519,7 @@ begin
   end;
 
   // get skill / episode / map from parms
-  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
+  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(TMainRoutines.defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
   startepisode := 1;
   startmap := 1;
   autostart := false;
@@ -2555,8 +2550,8 @@ begin
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
     TDelphiRoutines.printf('Austin Virtual Gaming: Levels will end after 20 minutes'#13#10);
 
-  TMainLocalRoutines.D_WadsAutoLoad(wads_autoload);
-  TMainLocalRoutines.D_PaksAutoload(paks_autoload);
+  TMainLocalRoutines.D_WadsAutoLoad(TMainRoutines.wads_autoload);
+  TMainLocalRoutines.D_PaksAutoload(TMainRoutines.paks_autoload);
 
   TStartupConsoleRoutines.SUC_Progress(20);
 
@@ -2878,7 +2873,7 @@ begin
 
   // If additonal PWAD files are used, print modified banner
     TDelphiRoutines.printf(TDoomTexts.MSG_MODIFIEDGAME);
-    if showmessageboxonmodified then
+    if TMainRoutines.showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(

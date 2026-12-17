@@ -61,11 +61,11 @@ end;
 procedure TStrifeRendererRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
 {$IFDEF OPENGL}
-  AFullViewHeight := trunc(ST_Y * SCREENHEIGHT / 200);
-  ABlockBase := trunc(ST_Y * SCREENHEIGHT / 2000);
+  AFullViewHeight := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200);
+  ABlockBase := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 2000);
   ABlockDivisor := 1;
 {$ELSE}
-  AFullViewHeight := SCREENHEIGHT - TVideoRoutines.V_PreserveY(ST_HEIGHT);
+  AFullViewHeight := TGameDefState.SCREENHEIGHT - TVideoRoutines.V_PreserveY(ST_HEIGHT);
   ABlockBase := TVideoRoutines.V_PreserveY(ST_Y);
   ABlockDivisor := 10;
 {$ENDIF}

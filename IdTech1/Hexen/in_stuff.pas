@@ -465,7 +465,7 @@ begin
     end;
 
     w := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontABaseLump + Ord(c) - 33, PU_CACHE);
-    if cx + w.width > SCREENWIDTH then
+    if cx + w.width > TGameDefState.SCREENWIDTH then
       break;
     TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, w, false);
     cx := cx + w.width;

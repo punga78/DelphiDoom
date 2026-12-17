@@ -95,8 +95,8 @@ end;
 procedure TDoomRendererRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
 {$IFDEF OPENGL}
-  AFullViewHeight := trunc(ST_Y * SCREENHEIGHT / 200);
-  ABlockBase := trunc(ST_Y * SCREENHEIGHT / 2000);
+  AFullViewHeight := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 200);
+  ABlockBase := trunc(ST_Y * TGameDefState.SCREENHEIGHT / 2000);
   ABlockDivisor := 1;
 {$ELSE}
   AFullViewHeight := TVideoRoutines.V_PreserveY(ST_Y);

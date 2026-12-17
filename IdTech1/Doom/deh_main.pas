@@ -824,7 +824,7 @@ begin
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat15, 'BGFLAT15');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat31, 'BGFLAT31');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgcastcall, 'BGCASTCALL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @EndLumpName, 'END_TEXT_LUMP');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.EndLumpName, 'END_TEXT_LUMP');
   for i := 0 to 9 do
   begin
     TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));

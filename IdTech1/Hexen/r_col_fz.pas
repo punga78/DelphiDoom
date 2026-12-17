@@ -157,7 +157,7 @@ begin
     if fuzzpos = FUZZTABLE then
       fuzzpos := 0;
 
-    LDest := @LDest[SCREENWIDTH];
+    LDest := @LDest[TGameDefState.SCREENWIDTH];
 
   end;
 end;
@@ -206,7 +206,7 @@ begin
     if fuzzpos = FUZZTABLE then
       fuzzpos := 0;
 
-    LDest := @LDest[SCREENWIDTH];
+    LDest := @LDest[TGameDefState.SCREENWIDTH];
 
   end;
 end;
@@ -247,7 +247,7 @@ begin
     LDest[0] := TRendererDraw.tinttable[LDest[0] +
       (TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LFrac shr FRACBITS) and 127]] shl 8)];
 
-    LDest := @LDest[SCREENWIDTH];
+    LDest := @LDest[TGameDefState.SCREENWIDTH];
     inc(LFrac, LFracStep);
   end;
 end;
@@ -310,7 +310,7 @@ var
   LIndex: integer;
 begin
   for LIndex := 0 to FUZZTABLE - 1 do
-    sfuzzoffset[LIndex] := fuzzoffset[LIndex] * SCREENWIDTH;
+    sfuzzoffset[LIndex] := fuzzoffset[LIndex] * TGameDefState.SCREENWIDTH;
 end;
 
 end.

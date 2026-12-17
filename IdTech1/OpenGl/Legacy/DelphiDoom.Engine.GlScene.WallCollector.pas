@@ -368,7 +368,7 @@ var
 begin
   LWall.glseg := @FSegs[ASeg.iSegID];
 
-  if gl_fakecontrast and (ASeg.sidedef.flags and SDF_NOFAKECONTRAST = 0) then
+  if TGlDefsState.gl_fakecontrast and (ASeg.sidedef.flags and SDF_NOFAKECONTRAST = 0) then
   begin
     if ASeg.linedef.dx = 0 then
       LRelativeLight := 16 // 8
@@ -485,7 +485,7 @@ begin
 {$ENDIF}
   LWall.glseg := @FSegs[ASeg.iSegID];
 
-  if gl_fakecontrast and (ASeg.sidedef.flags and SDF_NOFAKECONTRAST = 0) then
+  if TGlDefsState.gl_fakecontrast and (ASeg.sidedef.flags and SDF_NOFAKECONTRAST = 0) then
   begin
     if ASeg.linedef.dx = 0 then
       LRelativeLight := 16 // 8

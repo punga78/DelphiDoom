@@ -43,7 +43,6 @@ uses
 
 var
   gl_uselightmaps: boolean = true;
-  canuselightmaps: boolean = true;
 
 type
   /// <summary>
@@ -51,6 +50,10 @@ type
   ///   no virtual call and no interface
   /// </summary>
   TGlLightmapRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      canuselightmaps: boolean = true;
   strict private
     class procedure Vox_ExportLightmap(const AFname: string); static;
   public

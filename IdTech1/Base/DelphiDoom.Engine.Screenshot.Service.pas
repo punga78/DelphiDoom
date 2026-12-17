@@ -148,7 +148,7 @@ begin
   SetLength(LBuffer, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * 4);
   FDisplay.ReadScreen32(Pointer(LBuffer));
   LSaved := FWriter.Save(LTarget, Pointer(LBuffer), TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
-    FDisplay.IsScreenBottomUp, mirrorjpgsshot);
+    FDisplay.IsScreenBottomUp, TMiscState.mirrorjpgsshot);
 
   if not ASilent then
   begin

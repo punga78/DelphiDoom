@@ -237,7 +237,7 @@ var
   LIndex: integer;
 begin
   LCheck := TDelphiRoutines.strupper(AName);
-  for LIndex := 0 to numsfx - 1 do
+  for LIndex := 0 to TSoundDataState.numsfx - 1 do
   begin
     if LCheck = TDelphiRoutines.strupper(S_sfx[LIndex].tagName) then
     begin

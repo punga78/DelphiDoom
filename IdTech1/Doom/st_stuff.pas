@@ -54,10 +54,6 @@ const
 type
   stdrawoptions_t = (stdo_no, stdo_small, stdo_full);
 
-var
-  // read by v_video in a line that Strife compiles too: it stays here until Strife has the same class (issue #281)
-  st_palette: integer;
-
 type
   st_replacement_t = procedure;
 
@@ -157,8 +153,11 @@ type
     //
     //==============================================================================
     class procedure ST_OverlayDrawer; static;
+  public
+    class var
+      // read by v_video in a line that Strife compiles too: Strife has the same class and name (issue #281)
+      st_palette: integer;
   end;
-
 
 implementation
 
@@ -703,9 +702,9 @@ begin
     if TStatusBarData.plyr.cheats and CF_GODMODE <> 0 then
     begin
       if TStatusBarData.plyr.mo <> nil then
-        TStatusBarData.plyr.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+        TStatusBarData.plyr.mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
-      TStatusBarData.plyr.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+      TStatusBarData.plyr.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
       TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_DQDON);
     end
     else
@@ -1394,10 +1393,10 @@ begin
     exit;
 
   // must redirect the pointer if the ready weapon has changed.
-  if weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
+  if TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
     TStatusBarData.w_ready.num := @TStatusLibRoutines.largeammo
   else
-    TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
+    TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
 
   TStatusBarData.w_ready.data := Ord(TStatusBarData.plyr.readyweapon);
 
@@ -1514,9 +1513,9 @@ begin
     if (palette >= STARTREDPALS) and (palette < STARTREDPALS + NUMREDPALS) then
       palette := RADIATIONPAL;
 
-  if (palette <> st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
+  if (palette <> TStatusBarRoutines.st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
   begin
-    st_palette := palette;
+    TStatusBarRoutines.st_palette := palette;
     TStatusBarRoutines.st_gamma := usegamma;
     TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
@@ -1604,7 +1603,7 @@ var
   ammo: integer;
 begin
   TStatusLibRoutines.STlib_updatePercent(@TStatusBarData.w_health2, true, true);
-  ammo := Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo);
+  ammo := Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo);
   if ammo <> Ord(am_noammo) then
   begin
     TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ammo2[ammo], true);
@@ -1699,7 +1698,7 @@ begin
   TStatusBarLocalRoutines.ST_DoPaletteStuff;
   if dopt <> stdo_small then
   begin
-    if TNetLoopState.firstinterpolation or (TMenuRoutines.menuactive and (shademenubackground >= 1)) then
+    if TNetLoopState.firstinterpolation or (TMenuRoutines.menuactive and (TMenuRoutines.shademenubackground >= 1)) then
     begin
       TStatusBarLocalRoutines.ST_Refresh(TStatusBarData.st_firsttime);
       // If just after ST_Start(), refresh all
@@ -1866,7 +1865,7 @@ begin
   TStatusBarData.st_cursoron := false;
 
   TStatusBarData.st_faceindex := 0;
-  st_palette := -1;
+  TStatusBarRoutines.st_palette := -1;
 
   TStatusBarData.st_oldhealth := -1;
 
@@ -1895,7 +1894,7 @@ begin
     ST_AMMOX,
     ST_AMMOY,
     @TStatusBarData.tallnum,
-    @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)],
+    @TStatusBarData.plyr.ammo[Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)],
     @st_statusbaron,
     ST_AMMOWIDTH);
 
@@ -2203,7 +2202,7 @@ begin
   TStatusBarData.lastattackdown := -1;
   TStatusBarData.priority := 0;
 
-  st_palette := 0;
+  TStatusBarRoutines.st_palette := 0;
 
   TStatusBarData.st_stopped := true;
 ////////////////////////////////////////////////////////////////////////////////

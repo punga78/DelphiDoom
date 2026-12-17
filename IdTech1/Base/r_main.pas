@@ -148,9 +148,6 @@ var
 // Blocky mode, has default, 0 = high, 1 = normal
   screenblocks: integer;  // has default
 
-var
-  monitor_relative_aspect: Double = 1.0;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -158,6 +155,9 @@ type
   /// </summary>
   TRendererMain = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      monitor_relative_aspect: Double = 1.0;
     class var
 {$IFNDEF OPENGL}
       basebatchcolfunc: PProcedure;
@@ -708,10 +708,6 @@ uses
 {$ENDIF}
   z_zone;
 
-var
-  // given by the composition root
-  r_netgame_ref: IEngineNetGame = nil;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -719,6 +715,23 @@ type
   /// </summary>
   TRendererMainLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      r_netgame_ref: IEngineNetGame = nil;
+      oldfocallength: fixed_t = -1;
+      texture_mapping: IRendererTextureMappingBuilder = nil;
+      view_tables: IRendererViewTables = nil;
+      light_tables: ILightTableCalculator = nil;
+      menu_thumbnails: IImagingThumbnailBuilder = nil;
+      setblocks: integer = -1;
+      olddetail: integer = -1;
+      // given by the composition root (R_ConfigureDynamicLights)
+      main_dynlights: IDynLightRenderCache = nil;
+      oldlookdir16: integer = MAXINT;
+      task_clearplanes: integer = -1;
+      task_8bitlights: integer = -1;
+      task_maskedstuff: integer = -1;
     class var
       // just for profiling purposes
       framecount: integer;
@@ -764,7 +777,7 @@ type
 //==============================================================================
 class procedure TRendererMain.R_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  r_netgame_ref := ANetGame;
+  TRendererMainLocal.r_netgame_ref := ANetGame;
 end;
 
 //==============================================================================
@@ -1217,13 +1230,13 @@ begin
       if AX > AY then
       begin
         // octant 0
-        result := tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG90 - 1 - TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end
@@ -1234,13 +1247,13 @@ begin
       if AX > AY then
       begin
         // octant 8
-        result := -tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := -TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG270 + TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end;
@@ -1255,13 +1268,13 @@ begin
       if AX > AY then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := ANG180 - 1 - TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG90 + TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end
@@ -1272,13 +1285,13 @@ begin
       if AX > AY then
       begin
         // octant 4
-        result := ANG180 + tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := ANG180 + TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG270 - 1 - TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end;
@@ -1445,9 +1458,9 @@ begin
   end;
 
 {$IFDEF FPC}
-  LAngle := TDelphiRoutines._SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
+  LAngle := TDelphiRoutines._SHRW(TEngineTableRoutines.tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
 {$ELSE}
-  LAngle := tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
+  LAngle := TEngineTableRoutines.tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
 {$ENDIF}
 
   result := TEngineFixedRoutines.FixedDiv(LDx, finecosine[LAngle]);
@@ -1507,13 +1520,8 @@ begin              {
   end;              }
 
   finecosine := Pfixed_tArray(@finesine[FINEANGLES div 4]);
-  fixedcosine := Pfixed_tArray(@fixedsine[FIXEDANGLES div 4]);
+  TEngineTableRoutines.fixedcosine := Pfixed_tArray(@TEngineTableRoutines.fixedsine[FIXEDANGLES div 4]);
 end;
-
-var
-  oldfocallength: fixed_t = -1;
-  texture_mapping: IRendererTextureMappingBuilder = nil;
-  view_tables: IRendererViewTables = nil;
 
 //==============================================================================
 //
@@ -1523,7 +1531,7 @@ var
 //==============================================================================
 class procedure TRendererMain.R_ConfigureViewTables(const ATables: IRendererViewTables);
 begin
-  view_tables := ATables;
+  TRendererMainLocal.view_tables := ATables;
 end;
 
 //==============================================================================
@@ -1534,7 +1542,7 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_ConfigureTextureMapping(const ABuilder: IRendererTextureMappingBuilder);
 begin
-  texture_mapping := ABuilder;
+  TRendererMainLocal.texture_mapping := ABuilder;
 end;
 
 //==============================================================================
@@ -1557,16 +1565,16 @@ begin
   // Calc focallength
 
 // JVAL: Widescreen support
-  if monitor_relative_aspect = 1.0 then
+  if TRendererMain.monitor_relative_aspect = 1.0 then
     TRendererMain.fov := ANG90 shr ANGLETOFINESHIFT
   else
 {$IFDEF CPUX86}
-    TRendererMain.fov := round(arctan(monitor_relative_aspect) * FINEANGLES / D_PI);
+    TRendererMain.fov := round(arctan(TRendererMain.monitor_relative_aspect) * FINEANGLES / D_PI);
 {$ELSE}
     // issue #40: the arc tangent, the product and the quotient have the 64 bits of mantissa of the 32 bit FPU
-    TRendererMain.fov := TRendererX87.FieldOfView(monitor_relative_aspect, FINEANGLES);
+    TRendererMain.fov := TRendererX87.FieldOfView(TRendererMain.monitor_relative_aspect, FINEANGLES);
 {$ENDIF}
-  LFocallength := TEngineFixedRoutines.FixedDiv(TRendererMain.centerxfrac, finetangent[FINEANGLES div 4 + TRendererMain.fov div 2]);
+  LFocallength := TEngineFixedRoutines.FixedDiv(TRendererMain.centerxfrac, TEngineTableRoutines.finetangent[FINEANGLES div 4 + TRendererMain.fov div 2]);
 
   if LFocallength = oldfocallength then
     exit;
@@ -1577,7 +1585,7 @@ begin
 
   SetLength(LTangents, FINEANGLES div 2);
   for LIndex := 0 to FINEANGLES div 2 - 1 do
-    LTangents[LIndex] := finetangent[LIndex];
+    LTangents[LIndex] := TEngineTableRoutines.finetangent[LIndex];
 
   // The tables are built by TRendererTextureMappingBuilder; here they are copied to the
   //  arrays that the renderer reads.
@@ -1595,9 +1603,6 @@ begin
   TRendererMain.clipangle := LTables.ClipAngle;
 end;
 
-var
-  light_tables: ILightTableCalculator = nil;
-
 //==============================================================================
 //
 // R_ConfigureLightTables
@@ -1606,11 +1611,8 @@ var
 //==============================================================================
 class procedure TRendererMain.R_ConfigureLightTables(const ACalculator: ILightTableCalculator);
 begin
-  light_tables := ACalculator;
+  TRendererMainLocal.light_tables := ACalculator;
 end;
-
-var
-  menu_thumbnails: IImagingThumbnailBuilder = nil;
 
 //==============================================================================
 //
@@ -1621,7 +1623,7 @@ var
 //==============================================================================
 class procedure TRendererMain.R_ConfigureMenuThumbnail(const ABuilder: IImagingThumbnailBuilder);
 begin
-  menu_thumbnails := ABuilder;
+  TRendererMainLocal.menu_thumbnails := ABuilder;
 end;
 
 //==============================================================================
@@ -1725,9 +1727,6 @@ end;
 //  because it might be in the middle of a refresh.
 // The change will take effect next refresh.
 //
-var
-  setblocks: integer = -1;
-  olddetail: integer = -1;
 
 //==============================================================================
 //
@@ -1748,15 +1747,15 @@ begin
         detailLevel := DL_MEDIUM;
     end;
 
-  if (setblocks <> screenblocks) or (setdetail <> detailLevel) then
+  if (TRendererMainLocal.setblocks <> screenblocks) or (TRendererHires.setdetail <> detailLevel) then
   begin
-    if setdetail <> detailLevel then
+    if TRendererHires.setdetail <> detailLevel then
     begin
-      recalctables32needed := true;
+      TRendererHires.recalctables32needed := true;
     end;
     setsizeneeded := true;
-    setblocks := screenblocks;
-    setdetail := detailLevel;
+    TRendererMainLocal.setblocks := screenblocks;
+    TRendererHires.setdetail := detailLevel;
   end;
 end;
 
@@ -1769,7 +1768,7 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_SetPalette64;
 begin
-  if setdetail in [DL_LOWEST, DL_LOW, DL_MEDIUM] then
+  if TRendererHires.setdetail in [DL_LOWEST, DL_LOW, DL_MEDIUM] then
     TVideoOutputRoutines.I_SetPalette64;
 end;
 
@@ -1780,7 +1779,7 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_SetRenderingFunctions;
 begin
-  TEngineRendererFunctionTable.Apply(setdetail);
+  TEngineRendererFunctionTable.Apply(TRendererHires.setdetail);
 end;
 {$ENDIF}
 
@@ -1811,14 +1810,14 @@ var
 begin
   setsizeneeded := false;
 
-  if not Assigned(view_tables) then
+  if not Assigned(TRendererMainLocal.view_tables) then
     I_Error('R_ExecuteSetViewSize(): R_ConfigureViewTables() was not called');
 
   // The status bar of each game says how high the view is: the numbers are given to
   // TRendererViewTables, that does the arithmetic
   LRules := TRendererData.R_GameRules;
   LRules.ViewHeights(LFullviewheight, LBlockbase, LBlockdivisor);
-  LDimensions := view_tables.Dimensions(setblocks, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LFullviewheight,
+  LDimensions := TRendererMainLocal.view_tables.Dimensions(TRendererMainLocal.setblocks, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LFullviewheight,
     LBlockbase, LBlockdivisor);
   TRendererDraw.scaledviewwidth := LDimensions.ScaledViewWidth;
   TRendererDraw.viewheight := LDimensions.ViewHeight;
@@ -1849,9 +1848,9 @@ begin
 {$ENDIF}
   projectiony := (((TGameDefState.SCREENHEIGHT * centerx * 320) div 200) div TGameDefState.SCREENWIDTH * FRACUNIT); // JVAL for correct aspect
 
-  if olddetail <> setdetail then
+  if TRendererMainLocal.olddetail <> TRendererHires.setdetail then
   begin
-    olddetail := setdetail;
+    TRendererMainLocal.olddetail := TRendererHires.setdetail;
 {$IFDEF OPENGL}
     TRendererHires.videomode := vm32bit;
 {$ELSE}
@@ -1890,7 +1889,7 @@ begin
 
 {$IFNDEF OPENGL}
   // planes: the tables are made by TRendererViewTables
-  LSlopes := view_tables.Slopes(projectiony, centeryfrac, TRendererDraw.viewheight);
+  LSlopes := TRendererMainLocal.view_tables.Slopes(projectiony, centeryfrac, TRendererDraw.viewheight);
   for LIndex := 0 to TRendererDraw.viewheight - 1 do
   begin
     TRendererPlane.yslope[LIndex] := LSlopes.YSlope[LIndex]; // JVAL for correct aspect
@@ -1899,15 +1898,15 @@ begin
 
   SetLength(LColumncosines, TRendererDraw.viewwidth);
   for LIndex := 0 to TRendererDraw.viewwidth - 1 do
-    LColumncosines[LIndex] := fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
-  LDistscales := view_tables.DistanceScales(LColumncosines);
+    LColumncosines[LIndex] := TEngineTableRoutines.fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
+  LDistscales := TRendererMainLocal.view_tables.DistanceScales(LColumncosines);
   for LIndex := 0 to TRendererDraw.viewwidth - 1 do
     TRendererPlane.distscale[LIndex] := LDistscales[LIndex];
 {$ENDIF}
 
   // Calculate the light levels to use
   //  for each level / scale combination.
-  LScalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, TRendererDraw.viewwidth, TGameDefState.SCREENWIDTH);
+  LScalelightindex := TRendererMainLocal.light_tables.ScaleLight(TLightTableConfig.Default, TRendererDraw.viewwidth, TGameDefState.SCREENWIDTH);
   LScaletable := Pscalelight_t(LRules.BaseScaleLight);
   LBasemap := LRules.BaseColormaps;
   for LIndex := 0 to LIGHTLEVELS - 1 do
@@ -1920,9 +1919,9 @@ begin
     end;
   end;
 
-  if setdetail >= DL_NORMAL then
+  if TRendererHires.setdetail >= DL_NORMAL then
   begin
-    LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, TRendererDraw.viewwidth, TGameDefState.SCREENWIDTH,
+    LHighlightscale := TRendererMainLocal.view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, TRendererDraw.viewwidth, TGameDefState.SCREENWIDTH,
       TRendererData.R_RendererProfile.DoomLightLevelColumns);
     for LIndex := 0 to LIGHTLEVELS - 1 do
       for LColumn := 0 to HLL_MAXLIGHTSCALE - 1 do
@@ -2069,9 +2068,6 @@ begin
 end;
 
 {$IFNDEF OPENGL}
-var
-  // given by the composition root (R_ConfigureDynamicLights)
-  main_dynlights: IDynLightRenderCache = nil;
 
 //==============================================================================
 //
@@ -2080,7 +2076,7 @@ var
 //==============================================================================
 class procedure TRendererMain.R_ConfigureDynamicLights(const ACache: IDynLightRenderCache);
 begin
-  main_dynlights := ACache;
+  TRendererMainLocal.main_dynlights := ACache;
 end;
 {$ENDIF}
 
@@ -2145,9 +2141,9 @@ begin
   TDelphiRoutines.printf('R_InitZBuffer'#13#10); // JVAL: version 205
   TRendererZBuffer.R_InitZBuffer;
   TDelphiRoutines.printf('R_InitDynamicLights'#13#10);
-  if not Assigned(main_dynlights) then
+  if not Assigned(TRendererMainLocal.main_dynlights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
-  if main_dynlights.Load(gldefs_as_lightdef) then
+  if TRendererMainLocal.main_dynlights.Load(gldefs_as_lightdef) then
     TRendererDynLights.lightdeflumppresent := true;
 {$ENDIF}
 
@@ -2227,8 +2223,8 @@ begin
   TDelphiRoutines.printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
   TRendererZBuffer.R_ShutDownZBuffer;
   TDelphiRoutines.printf(#13#10 + 'R_DynamicLightsDone');
-  if Assigned(main_dynlights) then
-    main_dynlights.Clear;
+  if Assigned(TRendererMainLocal.main_dynlights) then
+    TRendererMainLocal.main_dynlights.Clear;
   TRendererDynLights.R_FreeDynamicLightItems;
 {$ENDIF}
 {$IFDEF OPENGL}
@@ -2376,19 +2372,19 @@ begin
 //******************************
 
   LVangle := TRendererMain.viewangle div FRACUNIT;
-  TRendererMain.viewsin := fixedsine[LVangle];
-  TRendererMain.viewcos := fixedcosine[LVangle];
+  TRendererMain.viewsin := TEngineTableRoutines.fixedsine[LVangle];
+  TRendererMain.viewcos := TEngineTableRoutines.fixedcosine[LVangle];
 {$IFNDEF OPENGL}
 {$IFDEF CPUX86}
   TRendererMain.dviewsin := Sin(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);
   TRendererMain.dviewcos := Cos(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);
 // JVAL: Widescreen support
-  TRendererMain.planerelativeaspect := 320 / 200 * TGameDefState.SCREENHEIGHT / TGameDefState.SCREENWIDTH * monitor_relative_aspect;
+  TRendererMain.planerelativeaspect := 320 / 200 * TGameDefState.SCREENHEIGHT / TGameDefState.SCREENWIDTH * TRendererMain.monitor_relative_aspect;
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
   TRendererMain.dviewsin := TRendererX87.ViewSine(TRendererMain.viewangle);
   TRendererMain.dviewcos := TRendererX87.ViewCosine(TRendererMain.viewangle);
-  TRendererMain.planerelativeaspect := TRendererX87.PlaneRelativeAspect(TGameDefState.SCREENHEIGHT, TGameDefState.SCREENWIDTH, monitor_relative_aspect);
+  TRendererMain.planerelativeaspect := TRendererX87.PlaneRelativeAspect(TGameDefState.SCREENHEIGHT, TGameDefState.SCREENWIDTH, TRendererMain.monitor_relative_aspect);
 {$ENDIF}
 {$ENDIF}
 
@@ -2433,7 +2429,7 @@ end;
 //==============================================================================
 class function TRendererMain.R_FullStOn: boolean;
 begin
-  result := setblocks = 11;
+  result := TRendererMainLocal.setblocks = 11;
 end;
 
 //==============================================================================
@@ -2444,7 +2440,7 @@ end;
 //==============================================================================
 class function TRendererMain.R_StOff: boolean;
 begin
-  result := setblocks = 12;
+  result := TRendererMainLocal.setblocks = 12;
 end;
 
 //==============================================================================
@@ -2506,8 +2502,6 @@ end;
 //
 
 {$IFNDEF OPENGL}
-var
-  oldlookdir16: integer = MAXINT;
 
 //==============================================================================
 //
@@ -2524,11 +2518,6 @@ begin
   TRendererMain.viewplayer := APlayer;
   TRendererMain.R_ExecuteSetViewSize;
 end;
-
-var
-  task_clearplanes: integer = -1;
-  task_8bitlights: integer = -1;
-  task_maskedstuff: integer = -1;
 
 class procedure TRendererMainLocal.R_MaskedStuffMT;
 begin
@@ -2789,8 +2778,8 @@ begin
   Inc(rendervalidcount);
 
 {$IFNDEF OPENGL}
-  TWorkerRoutines.MT_WaitTask(task_clearplanes);
-  zbufferactive := r_uselightmaps;
+  TWorkerRoutines.MT_WaitTask(TRendererMainLocal.task_clearplanes);
+  TRendererZBuffer.zbufferactive := r_uselightmaps;
   TRendererSegs2.R_SetDrawSegFunctions;  // version 205
   if usemultithread then
   begin
@@ -2803,7 +2792,7 @@ begin
 {$ENDIF}
     TRendererMainLocal.R_DoRenderPlayerView_SingleThread(APlayer);
 {$IFNDEF OPENGL}
-  if zbufferactive then
+  if TRendererZBuffer.zbufferactive then
     TRendererZBuffer.R_StopZBuffer;
 {$ENDIF}
   if TScreenshotMenuState.mn_makescreenshot then

@@ -155,19 +155,20 @@ type
   TRadixPhysicsData = class sealed
   public
     class var
+      idlemissiles: idlemissile_tArray;
+      previdlemissiles: idlemissile_tArray;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      id_hitsmoke1: integer = -2;
+      id_hitsmoke2: integer = -2;
+      snd_scrape_id: integer = -2;
+      snd_planehit_id: integer = -2;
+    class var
       pilotimpacts: array[0..MAXPLAYERS - 1] of pilotimpact_t;
       impactorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
       numidlemissiles: integer;
       numprevidlemissiles: integer;
   end;
-
-var
-  id_hitsmoke1: integer = -2;
-  id_hitsmoke2: integer = -2;
-  snd_scrape_id: integer = -2;
-  snd_planehit_id: integer = -2;
-  idlemissiles: idlemissile_tArray;
-  previdlemissiles: idlemissile_tArray;
 
 //==============================================================================
 //
@@ -194,16 +195,16 @@ var
   LSndid: integer;
   LDuration: integer;
 begin
-  if snd_scrape_id = -2 then
+  if TRadixPhysicsData.snd_scrape_id = -2 then
   begin
-    snd_scrape_id := TRadixPilotSoundRoutines.RX_PilotSoundIndex(SND_SCRAPE);
-    snd_planehit_id := TRadixPilotSoundRoutines.RX_PilotSoundIndex(SND_PLANEHIT);
+    TRadixPhysicsData.snd_scrape_id := TRadixPilotSoundRoutines.RX_PilotSoundIndex(SND_SCRAPE);
+    TRadixPhysicsData.snd_planehit_id := TRadixPilotSoundRoutines.RX_PilotSoundIndex(SND_PLANEHIT);
   end;
 
   if AImpact.Sound = TRadixImpactSound.PlaneHit then
-    LSndid := snd_planehit_id
+    LSndid := TRadixPhysicsData.snd_planehit_id
   else
-    LSndid := snd_scrape_id;
+    LSndid := TRadixPhysicsData.snd_scrape_id;
 
   if (AImpact.Sound <> TRadixImpactSound.None) and (LSndid >= 0) then
   begin
@@ -229,10 +230,10 @@ end;
 //==============================================================================
 class procedure TRadixPhysicsRoutines.RX_InitSmokeIds;
 begin
-  if id_hitsmoke1 = -2 then
+  if TRadixPhysicsData.id_hitsmoke1 = -2 then
   begin
-    id_hitsmoke1 := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE1');
-    id_hitsmoke2 := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE2');
+    TRadixPhysicsData.id_hitsmoke1 := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE1');
+    TRadixPhysicsData.id_hitsmoke2 := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE2');
   end;
 end;
 
@@ -256,7 +257,7 @@ var
   LRnd: integer;
 begin
   RX_InitSmokeIds;
-  if (id_hitsmoke1 < 0) or (id_hitsmoke2 < 0) or (ANum_hit_smokes <= 0) then
+  if (TRadixPhysicsData.id_hitsmoke1 < 0) or (TRadixPhysicsData.id_hitsmoke2 < 0) or (ANum_hit_smokes <= 0) then
     exit;
 
   LAn := APmo.angle;
@@ -284,9 +285,9 @@ begin
         LMomz := -FRACUNIT div 2 - LRnd * 64;
       end;
       if TEngineRandomRoutines.Sys_Random < 128 then
-        LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, id_hitsmoke1)
+        LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, TRadixPhysicsData.id_hitsmoke1)
       else
-        LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, id_hitsmoke2);
+        LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, TRadixPhysicsData.id_hitsmoke2);
       LRnd := TEngineRandomRoutines.Sys_Random;
       LDist := LRnd * 64;
       LMo.momx := AVelx + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn1 shr ANGLETOFINESHIFT]);
@@ -334,8 +335,8 @@ var
   LSecid: integer;
 begin
   LSecid := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
-  result := (LSecid >= 0) and (LSecid < Length(radixsectorinfo)) and
-    (radixsectorinfo[LSecid].Flags and RSF_RADIXSECTOR <> 0);
+  result := (LSecid >= 0) and (LSecid < Length(TRadixMapExtraRoutines.radixsectorinfo)) and
+    (TRadixMapExtraRoutines.radixsectorinfo[LSecid].Flags and RSF_RADIXSECTOR <> 0);
 end;
 
 //==============================================================================
@@ -431,20 +432,20 @@ begin
         LIdlespeed := TMobjParamRoutines.P_GetMobjCustomParamValue(LMo, S_PARAM_IDLEEXPLODESPEED);
         if LIdlespeed > 0 then
         begin
-          if TRadixPhysicsData.numidlemissiles >= Length(idlemissiles) then
-            SetLength(idlemissiles, TRadixPhysicsData.numidlemissiles + 64);
-          idlemissiles[TRadixPhysicsData.numidlemissiles].key := LMo.key;
-          idlemissiles[TRadixPhysicsData.numidlemissiles].x := LMo.x;
-          idlemissiles[TRadixPhysicsData.numidlemissiles].y := LMo.y;
-          idlemissiles[TRadixPhysicsData.numidlemissiles].z := LMo.z;
+          if TRadixPhysicsData.numidlemissiles >= Length(TRadixPhysicsData.idlemissiles) then
+            SetLength(TRadixPhysicsData.idlemissiles, TRadixPhysicsData.numidlemissiles + 64);
+          TRadixPhysicsData.idlemissiles[TRadixPhysicsData.numidlemissiles].key := LMo.key;
+          TRadixPhysicsData.idlemissiles[TRadixPhysicsData.numidlemissiles].x := LMo.x;
+          TRadixPhysicsData.idlemissiles[TRadixPhysicsData.numidlemissiles].y := LMo.y;
+          TRadixPhysicsData.idlemissiles[TRadixPhysicsData.numidlemissiles].z := LMo.z;
           inc(TRadixPhysicsData.numidlemissiles);
 
           for LIndex := 0 to TRadixPhysicsData.numprevidlemissiles - 1 do
-            if previdlemissiles[LIndex].key = LMo.key then
+            if TRadixPhysicsData.previdlemissiles[LIndex].key = LMo.key then
             begin
               LVelocity := TRadixMovementRules.ApproximateDistance(
-                TRadixMovementRules.ApproximateDistance(LMo.x - previdlemissiles[LIndex].x, LMo.y - previdlemissiles[LIndex].y),
-                LMo.z - previdlemissiles[LIndex].z);
+                TRadixMovementRules.ApproximateDistance(LMo.x - TRadixPhysicsData.previdlemissiles[LIndex].x, LMo.y - TRadixPhysicsData.previdlemissiles[LIndex].y),
+                LMo.z - TRadixPhysicsData.previdlemissiles[LIndex].z);
               case TRadixMovementRules.IdleAction(LVelocity, LIdlespeed, LMo.info.speed) of
                 TRadixIdleAction.Explode:
                   begin
@@ -469,9 +470,9 @@ begin
     LThink := LThink.next;
   end;
 
-  LTmp := previdlemissiles;
-  previdlemissiles := idlemissiles;
-  idlemissiles := LTmp;
+  LTmp := TRadixPhysicsData.previdlemissiles;
+  TRadixPhysicsData.previdlemissiles := TRadixPhysicsData.idlemissiles;
+  TRadixPhysicsData.idlemissiles := LTmp;
   TRadixPhysicsData.numprevidlemissiles := TRadixPhysicsData.numidlemissiles;
   TRadixPhysicsData.numidlemissiles := 0;
 end;
@@ -526,14 +527,14 @@ begin
   if LImpact.Smokes <= 0 then
     exit;
   RX_InitSmokeIds;
-  if (id_hitsmoke1 < 0) or (id_hitsmoke2 < 0) then
+  if (TRadixPhysicsData.id_hitsmoke1 < 0) or (TRadixPhysicsData.id_hitsmoke2 < 0) then
     exit;
 
   LKind := TEngineRandomRoutines.Sys_Random;
   if LKind < 128 then
-    LSmokeid := id_hitsmoke1
+    LSmokeid := TRadixPhysicsData.id_hitsmoke1
   else
-    LSmokeid := id_hitsmoke2;
+    LSmokeid := TRadixPhysicsData.id_hitsmoke2;
   LHeightrnd := TEngineRandomRoutines.Sys_Random;
   LMo := TMobjBaseRoutines.P_SpawnMobj(LPmo.x div 2 + ATryx div 2, LPmo.y div 2 + ATryy div 2,
     LPmo.z + (LPmo.height div 256 * LHeightrnd), LSmokeid);

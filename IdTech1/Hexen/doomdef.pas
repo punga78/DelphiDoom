@@ -90,24 +90,6 @@ const
   MINWIDTH = 160;
   MINHEIGHT = 100;
 
-var
-// Rendering Engine Screen Dimentions
-  SCREENWIDTH: integer;
-  SCREENHEIGHT: integer;
-
-  // full screen of the software renderer (FULLSCREEN_SHARED, FULLSCREEN_EXCLUSIVE, FULLSCREEN_OFF) and of the
-  // OpenGL renderer: two variables, the rows soft_fullscreen and gl_fullscreen of the file (issue #252). The
-  // initial values are the ones the program had before (the variable of the other renderer was a reserve of
-  // the table of the options): a fatal error before the file is read writes them in the file
-{$IFDEF OPENGL}
-  soft_fullscreen: integer = 1;
-  gl_fullscreen: boolean = false;
-{$ELSE}
-  soft_fullscreen: integer = 0;
-  gl_fullscreen: boolean = true;
-{$ENDIF}
-  zaxisshift: boolean = true;
-
 const
 // The maximum number of players, multiplayer/networking.
   MAXPLAYERS = 8;
@@ -425,6 +407,26 @@ type
     const
       // Typed constant the game writes (DeHackEd): the same data as the old variable with a value (issue #277)
       MAX_MANA: integer = 200;
+  public
+    class var
+      // Rendering Engine Screen Dimentions
+      SCREENWIDTH: integer;
+      SCREENHEIGHT: integer;
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      // full screen of the software renderer (FULLSCREEN_SHARED, FULLSCREEN_EXCLUSIVE, FULLSCREEN_OFF) and of the
+      // OpenGL renderer: two variables, the rows soft_fullscreen and gl_fullscreen of the file (issue #252). The
+      // initial values are the ones the program had before (the variable of the other renderer was a reserve of
+      // the table of the options): a fatal error before the file is read writes them in the file
+{$IFDEF OPENGL}
+      soft_fullscreen: integer = 1;
+      gl_fullscreen: boolean = false;
+{$ELSE}
+      soft_fullscreen: integer = 0;
+      gl_fullscreen: boolean = true;
+{$ENDIF}
+      zaxisshift: boolean = true;
   end;
 
 implementation

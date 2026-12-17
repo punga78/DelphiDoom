@@ -67,10 +67,6 @@ var
   snd_VoiceVolume: integer = 15;
 
 {$ENDIF}
-// following is set
-//  by the defaults code in M_misc:
-// number of channels available
-  numChannels: integer;
 
 const
   MIN_NUMCHANNELS = 8;
@@ -127,7 +123,6 @@ var
   preferemp3namesingamedirectory: boolean;
   useexternalwav: boolean;
   preferewavnamesingamedirectory: boolean;
-  miditempo: integer = 160;
 
 type
   /// <summary>
@@ -136,6 +131,14 @@ type
   /// </summary>
   TSoundRoutines = class sealed
   public
+    class var
+    // following is set
+    //  by the defaults code in M_misc:
+    // number of channels available
+      numChannels: integer;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      miditempo: integer = 160;
     class var
 {$IFDEF STRIFE}
       disable_voices: boolean;
@@ -477,14 +480,22 @@ uses
   tables,
   doomstat;
 
-var
-  // given by the composition root (S_ConfigureExternalMusic)
-  sound_externalmusic: IExternalMusicCache = nil;
-  // given by the composition root (S_ConfigureSound, S_ConfigureMusic)
-  sound_sfxfactory: TSfxPlayerFactory = nil;
-  sound_music: IMusicPlayer = nil;
-  // made by S_InitSoundDevice
-  sound_sfx: ISfxPlayer = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TSoundServicesData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (S_ConfigureExternalMusic)
+      sound_externalmusic: IExternalMusicCache = nil;
+      // given by the composition root (S_ConfigureSound, S_ConfigureMusic)
+      sound_sfxfactory: TSfxPlayerFactory = nil;
+      sound_music: IMusicPlayer = nil;
+      // made by S_InitSoundDevice
+      sound_sfx: ISfxPlayer = nil;
+  end;
 
 type
   /// <summary>
@@ -519,7 +530,7 @@ type
 //==============================================================================
 class procedure TSoundRoutines.S_ConfigureSound(const AFactory: TSfxPlayerFactory);
 begin
-  sound_sfxfactory := AFactory;
+  TSoundServicesData.sound_sfxfactory := AFactory;
 end;
 
 //==============================================================================
@@ -529,7 +540,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ConfigureMusic(const APlayer: IMusicPlayer);
 begin
-  sound_music := APlayer;
+  TSoundServicesData.sound_music := APlayer;
 end;
 
 //==============================================================================
@@ -541,11 +552,11 @@ class procedure TSoundRoutines.S_InitSoundDevice;
 var
   i: integer;
 begin
-  if not Assigned(sound_sfxfactory) then
+  if not Assigned(TSoundServicesData.sound_sfxfactory) then
     I_Error('I_InitSound(): the sound was not configured');
 
   try
-    sound_sfx := sound_sfxfactory(TArgvRoutines.M_CheckParm('-nosound') = 0);
+    TSoundServicesData.sound_sfx := TSoundServicesData.sound_sfxfactory(TArgvRoutines.M_CheckParm('-nosound') = 0);
   except
     on E: EAudioDeviceException do
       I_Error('%s', [E.Message]);
@@ -562,11 +573,11 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ShutDownSoundDevice;
 begin
-  if sound_sfx <> nil then
+  if Assigned(TSoundServicesData.sound_sfx) then
   begin
-    sound_sfx.Shutdown;
+    TSoundServicesData.sound_sfx.Shutdown;
     // the cache of the samples goes with the player
-    sound_sfx := nil;
+    TSoundServicesData.sound_sfx := nil;
   end;
 
   S_ShutDownSound;
@@ -579,9 +590,9 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_InitMusicDevice;
 begin
-  if sound_music = nil then
+  if not Assigned(TSoundServicesData.sound_music) then
     I_Error('I_InitMusic(): the music was not configured');
-  sound_music.Initialize;
+  TSoundServicesData.sound_music.Initialize;
 end;
 
 //==============================================================================
@@ -591,8 +602,8 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ShutDownMusicDevice;
 begin
-  if sound_music <> nil then
-    sound_music.Shutdown;
+  if Assigned(TSoundServicesData.sound_music) then
+    TSoundServicesData.sound_music.Shutdown;
 end;
 
 //==============================================================================
@@ -602,8 +613,8 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ProcessMusic;
 begin
-  if sound_music <> nil then
-    sound_music.Process;
+  if Assigned(TSoundServicesData.sound_music) then
+    TSoundServicesData.sound_music.Process;
 end;
 
 //==============================================================================
@@ -615,8 +626,8 @@ end;
 //==============================================================================
 class function TSoundLocalRoutines.S_RegisterSong(data: pointer; size: integer): integer;
 begin
-  if sound_music <> nil then
-    result := sound_music.Register(data, size)
+  if Assigned(TSoundServicesData.sound_music) then
+    result := TSoundServicesData.sound_music.Register(data, size)
   else
     result := 0;
 end;
@@ -661,11 +672,11 @@ class function TSoundLocalRoutines.S_StartSfx(id: integer; vol: integer; sep: in
   priority: integer): integer;
 begin
   result := 0;
-  if sound_sfx = nil then
+  if not Assigned(TSoundServicesData.sound_sfx) then
     exit;
 
   try
-    result := sound_sfx.Start(id, vol, sep);
+    result := TSoundServicesData.sound_sfx.Start(id, vol, sep);
   except
     on E: ESfxStartException do
     begin
@@ -684,7 +695,7 @@ end;
 //==============================================================================
 class function TSoundLocalRoutines.S_SfxIsPlaying(handle: integer): boolean;
 begin
-  result := (sound_sfx <> nil) and sound_sfx.IsPlaying(handle);
+  result := (Assigned(TSoundServicesData.sound_sfx)) and TSoundServicesData.sound_sfx.IsPlaying(handle);
 end;
 
 //==============================================================================
@@ -707,8 +718,8 @@ begin
         TZoneRoutines.Z_Free(S_sfx[i].data);
         S_sfx[i].data := nil;
       end;
-    if sound_sfx <> nil then
-      sound_sfx.ForgetSounds;
+    if Assigned(TSoundServicesData.sound_sfx) then
+      TSoundServicesData.sound_sfx.ForgetSounds;
   end;
 end;
 
@@ -719,7 +730,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ConfigureExternalMusic(const ACache: IExternalMusicCache);
 begin
-  sound_externalmusic := ACache;
+  TSoundServicesData.sound_externalmusic := ACache;
 end;
 
 //==============================================================================
@@ -729,9 +740,9 @@ end;
 //==============================================================================
 class function TSoundLocalRoutines.S_ExternalMusicCache: IExternalMusicCache;
 begin
-  if sound_externalmusic = nil then
+  if not Assigned(TSoundServicesData.sound_externalmusic) then
     I_Error('S_ConfigureExternalMusic() was not called: the external music cannot be loaded');
-  result := sound_externalmusic;
+  result := TSoundServicesData.sound_externalmusic;
 end;
 
 //==============================================================================
@@ -905,16 +916,16 @@ var
 begin
   if parm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: miditempo = %d'#13#10, [miditempo]);
+    TDelphiRoutines.printf('Current setting: miditempo = %d'#13#10, [TSoundRoutines.miditempo]);
     exit;
   end;
 
   newt := TDelphiRoutines.atoi(parm1);
   if (newt > 0) and (newt < 256) then
   begin
-    if newt <> miditempo then
+    if newt <> TSoundRoutines.miditempo then
     begin
-      miditempo := newt;
+      TSoundRoutines.miditempo := newt;
       if TSoundData.mus_playing <> nil then
         S_DoChangeMusic(TSoundData.mus_playing, TSoundData.looping_playing);
     end;
@@ -1043,8 +1054,8 @@ end;
 class procedure TSoundRoutines.S_ShutDownSound;
 begin
   TSoundsRoutines.S_FreeRandomSoundLists;
-  if sound_externalmusic <> nil then
-    sound_externalmusic.Clear;
+  if Assigned(TSoundServicesData.sound_externalmusic) then
+    TSoundServicesData.sound_externalmusic.Clear;
 end;
 
 //==============================================================================
@@ -1475,8 +1486,8 @@ class procedure TSoundRoutines.S_PauseSound;
 begin
   if (TSoundData.mus_playing <> nil) and not TSoundData.mus_paused then
   begin
-    if sound_music <> nil then
-      sound_music.Pause(TSoundData.mus_playing.handle);
+    if Assigned(TSoundServicesData.sound_music) then
+      TSoundServicesData.sound_music.Pause(TSoundData.mus_playing.handle);
     TSoundData.mus_paused := true;
   end;
 end;
@@ -1490,8 +1501,8 @@ class procedure TSoundRoutines.S_ResumeSound;
 begin
   if (TSoundData.mus_playing <> nil) and TSoundData.mus_paused then
   begin
-    if sound_music <> nil then
-      sound_music.Resume(TSoundData.mus_playing.handle);
+    if Assigned(TSoundServicesData.sound_music) then
+      TSoundServicesData.sound_music.Resume(TSoundData.mus_playing.handle);
     TSoundData.mus_paused := false;
   end;
 end;
@@ -1569,7 +1580,7 @@ begin
             TSoundLocalRoutines.S_StopChannel(cnum);
           end
           else
-            sound_sfx.UpdateParams(c.handle, volume, sep);
+            TSoundServicesData.sound_sfx.UpdateParams(c.handle, volume, sep);
         end
       end
       else
@@ -1595,8 +1606,8 @@ begin
     volume := 8;
   end;
 
-  if sound_music <> nil then
-    sound_music.SetVolume(volume);
+  if Assigned(TSoundServicesData.sound_music) then
+    TSoundServicesData.sound_music.SetVolume(volume);
   snd_MusicVolume := volume;
 end;
 
@@ -1780,8 +1791,8 @@ begin
   end;
 
   // play it
-  if sound_music <> nil then
-    sound_music.Play(music.handle, looping);
+  if Assigned(TSoundServicesData.sound_music) then
+    TSoundServicesData.sound_music.Play(music.handle, looping);
 
   TSoundData.mus_playing := music;
   TSoundData.looping_playing := looping;
@@ -1822,11 +1833,11 @@ begin
   if TSoundData.mus_playing <> nil then
   begin
     if TSoundData.mus_paused then
-      if sound_music <> nil then
-        sound_music.Resume(TSoundData.mus_playing.handle);
+      if Assigned(TSoundServicesData.sound_music) then
+        TSoundServicesData.sound_music.Resume(TSoundData.mus_playing.handle);
 
-    if sound_music <> nil then
-      sound_music.Unregister(TSoundData.mus_playing.handle);
+    if Assigned(TSoundServicesData.sound_music) then
+      TSoundServicesData.sound_music.Unregister(TSoundData.mus_playing.handle);
     if TSoundData.mus_playing.mp3stream <> nil then
     begin
       FreeAndNil(TSoundData.mus_playing.mp3stream);
@@ -1857,12 +1868,12 @@ begin
     // stop the sound playing
     if S_SfxIsPlaying(c.handle) then
     begin
-      sound_sfx.Stop(c.handle);
+      TSoundServicesData.sound_sfx.Stop(c.handle);
     end;
 
     // check to see
     //  if other channels are playing the sound
-    for i := 0 to numChannels - 1 do
+    for i := 0 to TSoundRoutines.numChannels - 1 do
     begin
       if (cnum <> i) and
          (c.sfxinfo = TSoundData.channels[i].sfxinfo) then
@@ -1937,7 +1948,7 @@ var
 begin
   // The choice is TSfxChannelPicker of Framework\Audio: a free channel, the one
   // of the same origin, or one that matters less
-  choice := TSfxChannelPicker.Pick(PSfxChannelSlot(TSoundData.channels), numChannels, origin,
+  choice := TSfxChannelPicker.Pick(PSfxChannelSlot(TSoundData.channels), TSoundRoutines.numChannels, origin,
     TGameSession.Players[TGameSession.ConsolePlayer].mo, sfxinfo.priority, @S_ChannelPriority);
 
   if choice.Channel < 0 then

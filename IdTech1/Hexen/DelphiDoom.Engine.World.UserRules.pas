@@ -325,8 +325,8 @@ begin
       TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
       TRendererHires.R_SetPalette(0);
 
-      inv_ptr := 0;
-      curpos := 0;
+      TStatusBarRoutines.inv_ptr := 0;
+      TStatusBarRoutines.curpos := 0;
       TUserRulesData.newtorch := 0;
       TUserRulesData.newtorchdelta := 0;
     end;
@@ -1733,7 +1733,7 @@ begin
 
   if (cmd.forwardmove <> 0) or (cmd.sidemove <> 0) then
   begin
-    if player.mo.state = @states[Ord(PStateNormal[Ord(player._class)])] then
+    if player.mo.state = @TInfoRoutines.states[Ord(PStateNormal[Ord(player._class)])] then
       TMobjBaseRoutines.P_SetMobjState(player.mo, PStateRun[Ord(player._class)]);
   end;
 end;

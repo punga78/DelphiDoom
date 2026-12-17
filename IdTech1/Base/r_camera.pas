@@ -104,8 +104,8 @@ begin
   if chasecamera then
   begin
     LC_an := (TRendererMain.viewangle + ANG180) shr FRACBITS;
-    LDx := chasecamera_viewxy * fixedcosine[LC_an];
-    LDy := chasecamera_viewxy * fixedsine[LC_an];
+    LDx := chasecamera_viewxy * TEngineTableRoutines.fixedcosine[LC_an];
+    LDy := chasecamera_viewxy * TEngineTableRoutines.fixedsine[LC_an];
 
     LLoops := 0;
     repeat
@@ -188,8 +188,8 @@ begin
   // issue #40: distf is a Single stored after a quotient computed in 64 bits of mantissa
   LDist := TRendererX87.TeleportDistance(APlayer.teleporttics, TELEPORTZOOM);
 {$ENDIF}
-  TRendererMain.viewx := TRendererMain.viewx - TEngineFixedRoutines.FixedMul(LDist, fixedcosine[LAn]);
-  TRendererMain.viewy := TRendererMain.viewy - TEngineFixedRoutines.FixedMul(LDist, fixedsine[LAn]);
+  TRendererMain.viewx := TRendererMain.viewx - TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.fixedcosine[LAn]);
+  TRendererMain.viewy := TRendererMain.viewy - TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.fixedsine[LAn]);
 end;
 
 end.

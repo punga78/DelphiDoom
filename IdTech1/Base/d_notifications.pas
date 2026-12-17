@@ -75,8 +75,16 @@ implementation
 uses
   i_system;
 
-var
-  deferrednotifications: IDeferredNotifications = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TDNotificationsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      deferrednotifications: IDeferredNotifications = nil;
+  end;
 
 //==============================================================================
 //
@@ -85,7 +93,7 @@ var
 //==============================================================================
 procedure D_ConfigureNotifications(const ANotifications: IDeferredNotifications);
 begin
-  deferrednotifications := ANotifications;
+  TDNotificationsData.deferrednotifications := ANotifications;
 end;
 
 //==============================================================================
@@ -95,7 +103,7 @@ end;
 //==============================================================================
 procedure D_CheckNotifications;
 begin
-  if deferrednotifications = nil then
+  if not Assigned(TDNotificationsData.deferrednotifications) then
     I_Error('The notifications are not configured (ComposeEngine was not called)');
 end;
 
@@ -107,7 +115,7 @@ end;
 procedure D_NotifyVideoModeChange(const newwidth, newheight: integer);
 begin
   D_CheckNotifications;
-  deferrednotifications.NotifyVideoModeChange(newwidth, newheight);
+  TDNotificationsData.deferrednotifications.NotifyVideoModeChange(newwidth, newheight);
 end;
 
 {$IFDEF OPENGL}
@@ -120,7 +128,7 @@ end;
 procedure D_NotifyGLDisplayMode;
 begin
   D_CheckNotifications;
-  deferrednotifications.NotifyGLDisplayMode;
+  TDNotificationsData.deferrednotifications.NotifyGLDisplayMode;
 end;
 {$ENDIF}
 
@@ -132,7 +140,7 @@ end;
 procedure D_RunNotifications;
 begin
   D_CheckNotifications;
-  deferrednotifications.Run;
+  TDNotificationsData.deferrednotifications.Run;
 end;
 
 end.

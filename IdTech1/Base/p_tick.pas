@@ -56,18 +56,20 @@ type
   /// </summary>
   TTickState = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      isgamesuspended: boolean = true;
+      isgamefreezed: boolean = false;
     /// <summary>Both the head and tail of the thinker list</summary>
     class var ThinkerCap: thinker_t;
     /// <summary>The tics since the level started</summary>
     class var LevelTime: integer;
   end;
 
-var
 {$IFDEF HEXEN}
+var
   TimerGame: integer;
 {$ENDIF}
-  isgamesuspended: boolean = true;
-  isgamefreezed: boolean = false;
 
 type
   /// <summary>
@@ -178,13 +180,14 @@ uses
   ps_main,  // JVAL: Script Events
   z_zone;
 
-var
-  // given by the composition root
-  p_tickerconsole_ref: IEngineConsole = nil;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TTickerData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      p_tickerconsole_ref: IEngineConsole = nil;
     class var
       p_world_ref: TEngineWorld;
   end;
@@ -206,7 +209,7 @@ type
 //==============================================================================
 class procedure TTickRoutines.P_ConfigureTickerConsole(const AConsole: IEngineConsole);
 begin
-  p_tickerconsole_ref := AConsole;
+  TTickerData.p_tickerconsole_ref := AConsole;
 end;
 
 //==============================================================================
@@ -216,9 +219,9 @@ end;
 //==============================================================================
 class function TTickLocalRoutines.P_TickerConsole: IEngineConsole;
 begin
-  if p_tickerconsole_ref = nil then
+  if not Assigned(TTickerData.p_tickerconsole_ref) then
     I_Error('P_ConfigureTickerConsole() was not called: the console is missing');
-  result := p_tickerconsole_ref;
+  result := TTickerData.p_tickerconsole_ref;
 end;
 
 //==============================================================================
@@ -229,8 +232,8 @@ end;
 class function TTickRoutines.P_WorldTime: TEngineWorldTime;
 begin
   result.LevelTime := @TTickState.LevelTime;
-  result.IsFrozen := @isgamefreezed;
-  result.IsSuspended := @isgamesuspended;
+  result.IsFrozen := @TTickState.isgamefreezed;
+  result.IsSuspended := @TTickState.isgamesuspended;
 {$IFDEF HEXEN}
   result.TimerGame := @TimerGame;
 {$ELSE}
@@ -329,7 +332,7 @@ class procedure TTickRoutines.P_Ticker;
 var
   i: integer;
 begin
-  isgamesuspended := true;
+  TTickState.isgamesuspended := true;
   // run the tic
   if TGameSession.Paused then
     exit;
@@ -342,7 +345,7 @@ begin
   if not TGameSession.DemoPlayback and not TGameSession.DemoRecording and TTickLocalRoutines.P_TickerConsole.IsActive and not TGameSession.NetGame and (TTickState.LevelTime <> 0) then
     exit;
 
-  isgamesuspended := false;
+  TTickState.isgamesuspended := false;
 
   // JVAL: Script Events
   if TTickState.LevelTime = 0 then
@@ -367,10 +370,10 @@ begin
 
 {$ENDIF}
   if TGameSession.DemoPlayback or TGameSession.DemoRecording then
-    isgamefreezed := false;
+    TTickState.isgamefreezed := false;
 
   P_World.RunThinkers;
-  if not isgamefreezed then
+  if not TTickState.isgamefreezed then
   begin
     TSpecRoutines.P_UpdateSpecials;
     P_AnimateSurfaces;

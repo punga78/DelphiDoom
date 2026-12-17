@@ -65,9 +65,6 @@ uses
 //==============================================================================
 
 var
-  maxvisplane: integer = -1;
-
-var
 {$IF DEFINED(HERETIC)}
   aprox_black: byte = 254;
   aprox_red: byte = 160;
@@ -95,6 +92,9 @@ type
   /// </summary>
   TRendererData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      maxvisplane: integer = -1;
     class var
       // for global animation
       texturetranslation: PIntegerArray;
@@ -299,37 +299,31 @@ type
   TRendererDataState = class sealed
   public
     class var
+      texturedefs_loader: ITextureDefsLoader;
+      fl_text: string;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      voxel_sprites: IEngineVoxelSprites = nil;
+      color_matcher: IColorMatcher = nil;
+      colormap_preparer: IColormapPreparer = nil;
+      default_palette: IEngineDefaultPalette = nil;
+      texturedefs_teaserloader: ITextureDefsLoader = nil;
+      flatinfo_parser: ITextureDefsFlatInfoParser = nil;
+      flatinfo_catalog: ITextureDefsFlatCatalog = nil;
+      flatinfo_pakfiles: IPakFileSystem = nil;
+      composite_painter: IImagingColumnPainter = nil;
+      composite_rebuilder: IImagingColumnRebuilder = nil;
+      texture_lookup: IRendererTextureLookup = nil;
+      lump_ranges: IRendererLumpRanges = nil;
+      sprite_table_builder: IRendererSpriteTableBuilder = nil;
+      precache_planner: IRendererPrecachePlanner = nil;
+      game_rules: IRendererGameRules = nil;
+      // the last index found for a name of a flat or of a texture (one table for both, as the
+      // old global hash of m_hash): every answer is checked against flats[] or textures[]
+      name_hash: IStringHashTable = nil;
+    class var
       renderer_profile: TRendererProfile;
   end;
-
-var
-  voxel_sprites: IEngineVoxelSprites = nil;
-  color_matcher: IColorMatcher = nil;
-  colormap_preparer: IColormapPreparer = nil;
-  default_palette: IEngineDefaultPalette = nil;
-  texturedefs_loader: ITextureDefsLoader;
-  texturedefs_teaserloader: ITextureDefsLoader = nil;
-  flatinfo_parser: ITextureDefsFlatInfoParser = nil;
-  flatinfo_catalog: ITextureDefsFlatCatalog = nil;
-  flatinfo_pakfiles: IPakFileSystem = nil;
-  composite_painter: IImagingColumnPainter = nil;
-  composite_rebuilder: IImagingColumnRebuilder = nil;
-  texture_lookup: IRendererTextureLookup = nil;
-  lump_ranges: IRendererLumpRanges = nil;
-  sprite_table_builder: IRendererSpriteTableBuilder = nil;
-  precache_planner: IRendererPrecachePlanner = nil;
-  game_rules: IRendererGameRules = nil;
-  // the last index found for a name of a flat or of a texture (one table for both, as the
-  // old global hash of m_hash): every answer is checked against flats[] or textures[]
-  name_hash: IStringHashTable = nil;
-
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-{$ENDIF}
-{$IF DEFINED(HERETIC)}
-{$ELSEIF DEFINED(HEXEN)}
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-{$ENDIF}
 
 //==============================================================================
 //
@@ -339,7 +333,7 @@ var
 //==============================================================================
 class procedure TRendererData.R_ConfigureNameHash(const ATable: IStringHashTable);
 begin
-  name_hash := ATable;
+  TRendererDataState.name_hash := ATable;
 end;
 
 //==============================================================================
@@ -350,7 +344,7 @@ end;
 //==============================================================================
 class procedure TRendererData.R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup);
 begin
-  texture_lookup := ALookup;
+  TRendererDataState.texture_lookup := ALookup;
 end;
 
 //==============================================================================
@@ -363,8 +357,8 @@ end;
 class procedure TRendererData.R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges;
   const ASpriteTable: IRendererSpriteTableBuilder);
 begin
-  lump_ranges := ARanges;
-  sprite_table_builder := ASpriteTable;
+  TRendererDataState.lump_ranges := ARanges;
+  TRendererDataState.sprite_table_builder := ASpriteTable;
 end;
 
 //==============================================================================
@@ -376,7 +370,7 @@ end;
 class procedure TRendererData.R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner;
   const AProfile: TRendererProfile);
 begin
-  precache_planner := APlanner;
+  TRendererDataState.precache_planner := APlanner;
   TRendererDataState.renderer_profile := AProfile;
 end;
 
@@ -387,7 +381,7 @@ end;
 //==============================================================================
 class function TRendererData.R_RendererProfile: TRendererProfile;
 begin
-  if not Assigned(precache_planner) then
+  if not Assigned(TRendererDataState.precache_planner) then
     I_Error('R_RendererProfile(): R_ConfigurePrecache() was not called');
   Result := TRendererDataState.renderer_profile;
 end;
@@ -399,7 +393,7 @@ end;
 //==============================================================================
 class procedure TRendererData.R_ConfigureGameRules(const ARules: IRendererGameRules);
 begin
-  game_rules := ARules;
+  TRendererDataState.game_rules := ARules;
 end;
 
 //==============================================================================
@@ -409,9 +403,9 @@ end;
 //==============================================================================
 class function TRendererData.R_GameRules: IRendererGameRules;
 begin
-  if not Assigned(game_rules) then
+  if not Assigned(TRendererDataState.game_rules) then
     I_Error('R_GameRules(): R_ConfigureGameRules() was not called');
-  Result := game_rules;
+  Result := TRendererDataState.game_rules;
 end;
 
 //==============================================================================
@@ -421,9 +415,9 @@ end;
 //==============================================================================
 class function TRendererData.R_NameHash: IStringHashTable;
 begin
-  if not Assigned(name_hash) then
+  if not Assigned(TRendererDataState.name_hash) then
     I_Error('R_NameHash(): R_ConfigureNameHash() was not called');
-  result := name_hash;
+  result := TRendererDataState.name_hash;
 end;
 
 //==============================================================================
@@ -436,9 +430,9 @@ end;
 class procedure TRendererData.R_ConfigureColormaps(const AMatcher: IColorMatcher; const APreparer: IColormapPreparer;
   const APalette: IEngineDefaultPalette);
 begin
-  color_matcher := AMatcher;
-  colormap_preparer := APreparer;
-  default_palette := APalette;
+  TRendererDataState.color_matcher := AMatcher;
+  TRendererDataState.colormap_preparer := APreparer;
+  TRendererDataState.default_palette := APalette;
 end;
 
 //==============================================================================
@@ -451,8 +445,8 @@ end;
 class procedure TRendererData.R_ConfigureComposite(const APainter: IImagingColumnPainter;
   const ARebuilder: IImagingColumnRebuilder);
 begin
-  composite_painter := APainter;
-  composite_rebuilder := ARebuilder;
+  TRendererDataState.composite_painter := APainter;
+  TRendererDataState.composite_rebuilder := ARebuilder;
 end;
 
 {$IFNDEF OPENGL}
@@ -492,7 +486,7 @@ var
   LMarks: TArray<Byte>;
   LSkipNonPatches: Boolean;
 begin
-  if (not Assigned(composite_painter)) or (not Assigned(composite_rebuilder)) then
+  if (not Assigned(TRendererDataState.composite_painter)) or (not Assigned(TRendererDataState.composite_rebuilder)) then
     I_Error('R_GenerateComposite(): the composite builders are not configured (ComposeEngine was not called)');
 
   LSkipNonPatches := R_RendererProfile.CompositeSkipsNonPatches;
@@ -543,7 +537,7 @@ begin
       begin
         // Column does not have multiple patches?
         if LCollump[LX1] < 0 then
-          composite_painter.Paint(LPatchbytes, LCofs[LX1], LComposite, LColofs[LX1], LPatch.originy,
+          TRendererDataState.composite_painter.Paint(LPatchbytes, LCofs[LX1], LComposite, LColofs[LX1], LPatch.originy,
             LTextureHeight, LMarks, LX1 * LTextureHeight);
         inc(LX1);
       end;
@@ -553,7 +547,7 @@ begin
     if LTexture.patchcount > 1 then
       for LIndex := 0 to LTextureWidth - 1 do
         if LCollump[LIndex] < 0 then // process only multipatched columns
-          composite_rebuilder.Rebuild(LComposite, LColofs[LIndex] - 3, LMarks, LIndex * LTextureHeight, LTextureHeight);
+          TRendererDataState.composite_rebuilder.Rebuild(LComposite, LColofs[LIndex] - 3, LMarks, LIndex * LTextureHeight, LTextureHeight);
   except
     on E: EImagingException do
       I_Error('R_GenerateComposite(): %s (texture %s, %dx%d, %d patches)', [E.Message, TWadRoutines.char8tostring(LTexture.name), LTextureWidth, LTextureHeight, LTexture.patchcount]);
@@ -601,7 +595,7 @@ var
   LLookupofs: TArray<Integer>;
   LIndex: integer;
 begin
-  if not Assigned(texture_lookup) then
+  if not Assigned(TRendererDataState.texture_lookup) then
     I_Error('R_GenerateLookup(): the texture lookup is not configured (ComposeEngine was not called)');
 
   LTexture := textures[ATextureNumber];
@@ -640,7 +634,7 @@ begin
   //  that are covered by more than one patch.
   // Fill in the lump / offset, so columns
   //  with only a single patch are all done.
-  texturecompositesize[ATextureNumber] := texture_lookup.Build(LInfo, LLookuplump, LLookupofs);
+  texturecompositesize[ATextureNumber] := TRendererDataState.texture_lookup.Build(LInfo, LLookuplump, LLookupofs);
 
   for LIndex := 0 to LTexture.width - 1 do
   begin
@@ -958,8 +952,8 @@ end;
 //==============================================================================
 class procedure TRendererData.R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader);
 begin
-  texturedefs_loader := ALoader;
-  texturedefs_teaserloader := ATeaserLoader;
+  TRendererDataState.texturedefs_loader := ALoader;
+  TRendererDataState.texturedefs_teaserloader := ATeaserLoader;
 end;
 
 // The terrain of the flats is the compiled list of IdTech1\Definitions (TTerrainTables, without
@@ -1010,7 +1004,7 @@ end;
 //==============================================================================
 class procedure TRendererData.R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites);
 begin
-  voxel_sprites := ASprites;
+  TRendererDataState.voxel_sprites := ASprites;
 end;
 
 //==============================================================================
@@ -1023,16 +1017,13 @@ end;
 class procedure TRendererData.R_ConfigureFlatInfo(const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog;
   const APakFiles: IPakFileSystem);
 begin
-  flatinfo_parser := AParser;
-  flatinfo_catalog := ACatalog;
-  flatinfo_pakfiles := APakFiles;
+  TRendererDataState.flatinfo_parser := AParser;
+  TRendererDataState.flatinfo_catalog := ACatalog;
+  TRendererDataState.flatinfo_pakfiles := APakFiles;
 end;
 
 const
   FLATINFOLUMPNAME = 'FLATINFO';
-
-var
-  fl_text: string;
 
 //==============================================================================
 //
@@ -1041,10 +1032,10 @@ var
 //==============================================================================
 class procedure TRendererData.R_RetrieveFlatInfo(const AText: string);
 begin
-  if fl_text = '' then
-    fl_text := AText
+  if TRendererDataState.fl_text = '' then
+    TRendererDataState.fl_text := AText
   else
-    fl_text := fl_text + #13#10 + AText;
+    TRendererDataState.fl_text := TRendererDataState.fl_text + #13#10 + AText;
 end;
 
 //==============================================================================
@@ -1060,23 +1051,23 @@ var
   LSizes: TArray<TTextureDefsFlatSize>;
   LText: string;
 begin
-  if not Assigned(flatinfo_parser) then
+  if not Assigned(TRendererDataState.flatinfo_parser) then
     I_Error('R_ParseFlatInfoLumps(): FLATINFO is not configured (ComposeEngine was not called)');
 
-  fl_text := '';
+  TRendererDataState.fl_text := '';
   for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
     if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)) = FLATINFOLUMPNAME then
       R_RetrieveFlatInfo(TWadRoutines.W_TextLumpNum(LIndex));
 
-  for LText in flatinfo_pakfiles.Texts(FLATINFOLUMPNAME) do
+  for LText in TRendererDataState.flatinfo_pakfiles.Texts(FLATINFOLUMPNAME) do
     R_RetrieveFlatInfo(LText);
-  for LText in flatinfo_pakfiles.Texts(FLATINFOLUMPNAME + '.txt') do
+  for LText in TRendererDataState.flatinfo_pakfiles.Texts(FLATINFOLUMPNAME + '.txt') do
     R_RetrieveFlatInfo(LText);
 
-  LSizes := flatinfo_parser.Parse(fl_text, flatinfo_catalog);
+  LSizes := TRendererDataState.flatinfo_parser.Parse(TRendererDataState.fl_text, TRendererDataState.flatinfo_catalog);
   for LIndex := 0 to Length(LSizes) - 1 do
     flats[LSizes[LIndex].FlatIndex].size := LSizes[LIndex].SizeCode;
-  fl_text := '';
+  TRendererDataState.fl_text := '';
 end;
 
 //==============================================================================
@@ -1090,10 +1081,10 @@ var
   LFlat: Pflat_t;
   LRange: TRendererLumpRange;
 begin
-  if not Assigned(lump_ranges) then
+  if not Assigned(TRendererDataState.lump_ranges) then
     I_Error('R_InitFlats(): R_ConfigureLumpRanges() was not called');
   try
-    LRange := lump_ranges.FlatRange;
+    LRange := TRendererDataState.lump_ranges.FlatRange;
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
@@ -1133,15 +1124,15 @@ var
   LRange: TRendererLumpRange;
   LTable: TRendererSpriteTable;
 begin
-  if not Assigned(voxel_sprites) then
+  if not Assigned(TRendererDataState.voxel_sprites) then
     I_Error('R_InitSpriteLumps(): the voxel sprites are not configured (call ComposeEngine first)');
-  voxel_sprites.Generate;
+  TRendererDataState.voxel_sprites.Generate;
 
-  if (not Assigned(lump_ranges)) or (not Assigned(sprite_table_builder)) then
+  if (not Assigned(TRendererDataState.lump_ranges)) or (not Assigned(TRendererDataState.sprite_table_builder)) then
     I_Error('R_InitSpriteLumps(): R_ConfigureLumpRanges() was not called');
 
   try
-    LRange := lump_ranges.SpriteRange;
+    LRange := TRendererDataState.lump_ranges.SpriteRange;
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
@@ -1156,7 +1147,7 @@ begin
   spritetopoffset := TDelphiRoutines.malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
   spritepresent := TDelphiRoutines.malloc(TRendererDefsState.numspritelumps * SizeOf(boolean));
 
-  LTable := sprite_table_builder.Build(LRange);
+  LTable := TRendererDataState.sprite_table_builder.Build(LRange);
   for LIndex := 0 to TRendererDefsState.numspritelumps - 1 do
   begin
     spritewidth[LIndex] := LTable.Width[LIndex];
@@ -1276,16 +1267,16 @@ var
   LFogdata: TFogMapData;
   LRules: IRendererGameRules;
 begin
-  if (not Assigned(color_matcher)) or (not Assigned(colormap_preparer)) or (not Assigned(default_palette)) then
+  if (not Assigned(TRendererDataState.color_matcher)) or (not Assigned(TRendererDataState.colormap_preparer)) or (not Assigned(TRendererDataState.default_palette)) then
     I_Error('R_InitColormaps(): the colormap services are not configured (ComposeEngine was not called)');
 
-  Move(default_palette.Colors^, LCpal, SizeOf(LCpal));
+  Move(TRendererDataState.default_palette.Colors^, LCpal, SizeOf(LCpal));
   SetLength(LColors, 256);
   for LIndex := 0 to 255 do
     LColors[LIndex] := LCpal[LIndex];
 
-  aprox_black := color_matcher.FindApproximateIndex(LColors, $0, 1, 255);
-  aprox_red := color_matcher.FindApproximateIndex(LColors, $FF0000, 1, 255);
+  aprox_black := TRendererDataState.color_matcher.FindApproximateIndex(LColors, $0, 1, 255);
+  aprox_red := TRendererDataState.color_matcher.FindApproximateIndex(LColors, $FF0000, 1, 255);
 
   // Load in the light tables,
   //  256 byte align tables.
@@ -1296,10 +1287,10 @@ begin
   SetLength(LColormapbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LColormapbytes[0]);
   // where the colormap is 0 the color is the nearest to black
-  LColormapbytes := colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
+  LColormapbytes := TRendererDataState.colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
   LRules.StoreBaseColormaps(@LColormapbytes[0], LLength);
   colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(Cardinal), PU_STATIC, nil);
-  LRules.BuildInverseColormap(colormap_preparer, LColormapbytes, LColors);
+  LRules.BuildInverseColormap(TRendererDataState.colormap_preparer, LColormapbytes, LColors);
 
   // JVAL: Mars fog sectors
   LLump := LRules.FindFogMapLump;
@@ -1308,7 +1299,7 @@ begin
   fog_colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(Cardinal), PU_STATIC, nil);
   SetLength(LFogbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
-  LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
+  LFogdata := TRendererDataState.colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
   TDelphiRoutines.memcpy(fog_colormaps, @LFogdata.Indexes[0], LLength);
   for LIndex := 0 to LLength - 1 do
     fog_colormaps32[LIndex] := LFogdata.Colors[LIndex]; // JVAL: Mars fog sectors
@@ -1334,7 +1325,7 @@ begin
   LLength := TWadRoutines.W_LumpLength(LLump);
   SetLength(LBytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LBytes[0]);
-  LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+  LBytes := TRendererDataState.colormap_preparer.ReplaceZeros(LBytes, aprox_black);
   TDelphiRoutines.memcpy(colormaps, @LBytes[0], LLength);
   TVideoRoutines.v_translation := colormaps;
 {$IFNDEF OPENGL}
@@ -1359,7 +1350,7 @@ end;
 class procedure TRendererData.R_InitData;
 begin
   TRendererHires.R_InitHiRes;
-  R_InitTextures(R_GameRules.SelectTextureLoader(texturedefs_loader, texturedefs_teaserloader));
+  R_InitTextures(R_GameRules.SelectTextureLoader(TRendererDataState.texturedefs_loader, TRendererDataState.texturedefs_teaserloader));
   R_InitFlats;
   R_InitSpriteLumps;
   R_InitColormaps;
@@ -1620,7 +1611,7 @@ var
 begin
   TDelphiRoutines.printf('R_PrecacheLevel()'#13#10);
 
-  if not Assigned(precache_planner) then
+  if not Assigned(TRendererDataState.precache_planner) then
     I_Error('R_PrecacheLevel(): R_ConfigurePrecache() was not called');
 
   // What the level uses is decided by TRendererPrecachePlanner; here the numbers are collected.
@@ -1673,7 +1664,7 @@ begin
     LThinker := LThinker.next;
   end;
 
-  LPlan := precache_planner.Plan(LPlaninput);
+  LPlan := TRendererDataState.precache_planner.Plan(LPlaninput);
 
   // Precache flats.
   LFlatmemory := 0;
@@ -1763,8 +1754,8 @@ begin
   maxvisplane := -1;
 {$IFNDEF OPENGL}
   TRendererFixedColumns.R_InitFixedColumn;
-  maxvisplane3d := -1;  // JVAL: 3d Floors
-  maxvisslope := -1;  // JVAL: Slopes
+  TRenderer3dFloors.maxvisplane3d := -1;  // JVAL: 3d Floors
+  TRendererSlopes.maxvisslope := -1;  // JVAL: Slopes
 {$ENDIF}
   TRendererBsp.max_ds_p := -1;
   TRendererThings.maxvissprite := -1;

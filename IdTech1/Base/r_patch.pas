@@ -88,13 +88,13 @@ type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
   TRendererFixedColumnsData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      fix_col_enabled: boolean = true;
+      fixed_builder: IImagingFixedColumnBuilder = nil;
     class var
       fixedcolumns: array[0..FIXEDCOLUMNSIZE - 1] of Pfixedcolumnitem_t;
   end;
-
-var
-  fix_col_enabled: boolean = true;
-  fixed_builder: IImagingFixedColumnBuilder = nil;
 
 //==============================================================================
 //
@@ -103,7 +103,7 @@ var
 //==============================================================================
 class procedure TRendererFixedColumns.R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder);
 begin
-  fixed_builder := ABuilder;
+  TRendererFixedColumnsData.fixed_builder := ABuilder;
 end;
 
 //==============================================================================
@@ -148,7 +148,7 @@ var
     SetLength(LSource, LH1);
     TDelphiRoutines.memcpy(@LSource[0], ASrc, LH1);
     try
-      LRepeated := fixed_builder.Repeat128(LSource, 0, LH1);
+      LRepeated := TRendererFixedColumnsData.fixed_builder.Repeat128(LSource, 0, LH1);
     except
       on E: EImagingException do
         I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
@@ -172,7 +172,7 @@ var
     SetLength(LColumn, LSize);
     TDelphiRoutines.memcpy(@LColumn[0], LPosts, LSize);
     try
-      LFixed := fixed_builder.FromPosts(LColumn, 0, LH2);
+      LFixed := TRendererFixedColumnsData.fixed_builder.FromPosts(LColumn, 0, LH2);
     except
       on E: EImagingException do
         I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
@@ -183,7 +183,7 @@ var
   end;
 
 begin
-  if not fix_col_enabled then
+  if not TRendererFixedColumnsData.fix_col_enabled then
   begin
     result := ASrc;
     exit;
@@ -265,7 +265,7 @@ end;
 //==============================================================================
 class procedure TRendererFixedColumns.R_EnableFixedColumn;
 begin
-  fix_col_enabled := true;
+  TRendererFixedColumnsData.fix_col_enabled := true;
 end;
 
 //==============================================================================
@@ -275,7 +275,7 @@ end;
 //==============================================================================
 class procedure TRendererFixedColumns.R_DisableFixedColumn;
 begin
-  fix_col_enabled := false;
+  TRendererFixedColumnsData.fix_col_enabled := false;
 end;
 
 end.

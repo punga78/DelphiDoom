@@ -45,10 +45,6 @@ const
   RXCMD_AFTERBURNER = CMD_GAMEKEY1_MASK;
   RXCMD_PLASMABOMB = CMD_GAMEKEY2_MASK;
 
-var
-  key_plasmabomb: integer = Ord('b');
-  key_afterburner: integer = 47;
-
 //==============================================================================
 //
 // RX_TiccmdKeys
@@ -65,6 +61,10 @@ type
   /// </summary>
   TRadixControlsRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      key_plasmabomb: integer = Ord('b');
+      key_afterburner: integer = 47;
     /// <summary>
     ///   The extension of G_BuildTiccmd (G_ConfigureTiccmdExtension): the keys of the
     ///   afterburner and of the plasma bomb in the ticcmd of the console player
@@ -113,10 +113,10 @@ initialization
   // game is composed, so the rows are registered here
   // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
 {$TYPEDADDRESS ON}
-  TEngineConfigurationTable.RegisterExtraKey('key_flyup', @key_jump, 101);
-  TEngineConfigurationTable.RegisterExtraKey('key_flydown', @key_crouch, 113);
-  TEngineConfigurationTable.RegisterExtraKey('key_plasmabomb', @key_plasmabomb, Ord('b'));
-  TEngineConfigurationTable.RegisterExtraKey('key_afterburner', @key_afterburner, 47);
+  TEngineConfigurationTable.RegisterExtraKey('key_flyup', @TGameSession.key_jump, 101);
+  TEngineConfigurationTable.RegisterExtraKey('key_flydown', @TGameSession.key_crouch, 113);
+  TEngineConfigurationTable.RegisterExtraKey('key_plasmabomb', @TRadixControlsRoutines.key_plasmabomb, Ord('b'));
+  TEngineConfigurationTable.RegisterExtraKey('key_afterburner', @TRadixControlsRoutines.key_afterburner, 47);
 {$TYPEDADDRESS OFF}
 
 end.

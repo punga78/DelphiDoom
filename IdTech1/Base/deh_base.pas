@@ -306,9 +306,26 @@ uses
   DelphiDoom.Dehacked.Text,
   DelphiDoom.Dehacked.TokenName;
 
-var
-  // given by ComposeEngine (DEH_ConfigureActions)
-  dehactions: IActionRegistry = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TDehBaseData = class sealed
+  public
+    class var
+      GDehWriter: IExportDehWriter;
+      GCsvWriter: IExportCsvWriter;
+      GActorDefWriter: IExportActorDefWriter;
+      GWeaponDefWriter: IExportWeaponDefWriter;
+      GOwnersWriter: IExportStateOwnersWriter;
+      GSaver: ITableExportSaver;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by ComposeEngine (DEH_ConfigureActions)
+      dehactions: IActionRegistry = nil;
+      // given by ComposeEngine (DEH_ConfigureApplier)
+      dehapplier: IEngineDehackedApplier = nil;
+  end;
 
 procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string);
 begin
@@ -329,9 +346,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_ActionRegistry: IActionRegistry;
 begin
-  if not Assigned(dehactions) then
+  if not Assigned(TDehBaseData.dehactions) then
     I_Error('DEH_ActionRegistry(): the registry of the actions is not configured');
-  Result := dehactions;
+  Result := TDehBaseData.dehactions;
 end;
 
 //==============================================================================
@@ -341,12 +358,8 @@ end;
 //==============================================================================
 class procedure TDehBaseRoutines.DEH_ConfigureActions(const ARegistry: IActionRegistry);
 begin
-  dehactions := ARegistry;
+  TDehBaseData.dehactions := ARegistry;
 end;
-
-var
-  // given by ComposeEngine (DEH_ConfigureApplier)
-  dehapplier: IEngineDehackedApplier = nil;
 
 //==============================================================================
 //
@@ -355,16 +368,8 @@ var
 //==============================================================================
 class procedure TDehBaseRoutines.DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier);
 begin
-  dehapplier := AApplier;
+  TDehBaseData.dehapplier := AApplier;
 end;
-
-var
-  GDehWriter: IExportDehWriter;
-  GCsvWriter: IExportCsvWriter;
-  GActorDefWriter: IExportActorDefWriter;
-  GWeaponDefWriter: IExportWeaponDefWriter;
-  GOwnersWriter: IExportStateOwnersWriter;
-  GSaver: ITableExportSaver;
 
 //==============================================================================
 //
@@ -375,12 +380,12 @@ class procedure TDehBaseRoutines.DEH_ConfigureExport(const ADeh: IExportDehWrite
   const AActorDef: IExportActorDefWriter; const AWeaponDef: IExportWeaponDefWriter;
   const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver);
 begin
-  GSaver := ASaver;
-  GDehWriter := ADeh;
-  GCsvWriter := ACsv;
-  GActorDefWriter := AActorDef;
-  GWeaponDefWriter := AWeaponDef;
-  GOwnersWriter := AOwners;
+  TDehBaseData.GSaver := ASaver;
+  TDehBaseData.GDehWriter := ADeh;
+  TDehBaseData.GCsvWriter := ACsv;
+  TDehBaseData.GActorDefWriter := AActorDef;
+  TDehBaseData.GWeaponDefWriter := AWeaponDef;
+  TDehBaseData.GOwnersWriter := AOwners;
 end;
 
 //==============================================================================
@@ -418,9 +423,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_Saver: ITableExportSaver;
 begin
-  if not Assigned(GSaver) then
+  if not Assigned(TDehBaseData.GSaver) then
     I_Error('DEH_Saver(): the export is not configured (ComposeEngine was not called)');
-  result := GSaver;
+  result := TDehBaseData.GSaver;
 end;
 
 //==============================================================================
@@ -499,9 +504,9 @@ end;
 //==============================================================================
 class procedure TDehBaseRoutines.DEH_ApplyList(const ALines: TDStringList);
 begin
-  if not Assigned(dehapplier) then
+  if not Assigned(TDehBaseData.dehapplier) then
     I_Error('DEH_Parse(): the DEHACKED parser is not configured (ComposeEngine was not called)');
-  dehapplier.Apply(ListToLines(ALines));
+  TDehBaseData.dehapplier.Apply(ListToLines(ALines));
 end;
 
 //==============================================================================
@@ -511,10 +516,10 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_CurrentSettings: TDStringList;
 begin
-  if not Assigned(GDehWriter) then
+  if not Assigned(TDehBaseData.GDehWriter) then
     I_Error('DEH_CurrentSettings(): the export is not configured (ComposeEngine was not called)');
   TDehMainRoutines.DEH_Init;
-  result := LinesToList(GDehWriter.Write);
+  result := LinesToList(TDehBaseData.GDehWriter.Write);
 end;
 
 //==============================================================================
@@ -524,9 +529,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_ActorDeclaration(const AIndex: integer): string;
 begin
-  if not Assigned(GActorDefWriter) then
+  if not Assigned(TDehBaseData.GActorDefWriter) then
     I_Error('DEH_ActorDeclaration(): the export is not configured (ComposeEngine was not called)');
-  result := GActorDefWriter.Write(AIndex);
+  result := TDehBaseData.GActorDefWriter.Write(AIndex);
 end;
 
 //==============================================================================
@@ -726,9 +731,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_CurrentActordef: string;
 begin
-  if not Assigned(GActorDefWriter) then
+  if not Assigned(TDehBaseData.GActorDefWriter) then
     I_Error('DEH_CurrentActordef(): the export is not configured (ComposeEngine was not called)');
-  result := GActorDefWriter.WriteAll;
+  result := TDehBaseData.GActorDefWriter.WriteAll;
 end;
 
 //==============================================================================
@@ -769,9 +774,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_CurrentWeapondef: string;
 begin
-  if not Assigned(GWeaponDefWriter) then
+  if not Assigned(TDehBaseData.GWeaponDefWriter) then
     I_Error('DEH_CurrentWeapondef(): the export is not configured (ComposeEngine was not called)');
-  result := GWeaponDefWriter.WriteAll;
+  result := TDehBaseData.GWeaponDefWriter.WriteAll;
 end;
 
 //==============================================================================
@@ -812,9 +817,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_CurrentStateOwners: string;
 begin
-  if not Assigned(GOwnersWriter) then
+  if not Assigned(TDehBaseData.GOwnersWriter) then
     I_Error('DEH_CurrentStateOwners(): the export is not configured (ComposeEngine was not called)');
-  result := GOwnersWriter.Write;
+  result := TDehBaseData.GOwnersWriter.Write;
 end;
 
 //==============================================================================
@@ -873,7 +878,7 @@ begin
   TDehMainRoutines.DEH_Init;
   LSettings := DEH_CurrentSettings;
   try
-    result := LinesToList(GCsvWriter.MobjInfo(ListToLines(LSettings)));
+    result := LinesToList(TDehBaseData.GCsvWriter.MobjInfo(ListToLines(LSettings)));
   finally
     LSettings.Free;
   end;
@@ -902,7 +907,7 @@ begin
   TDehMainRoutines.DEH_Init;
   LSettings := DEH_CurrentSettings;
   try
-    result := LinesToList(GCsvWriter.States(ListToLines(LSettings)));
+    result := LinesToList(TDehBaseData.GCsvWriter.States(ListToLines(LSettings)));
   finally
     LSettings.Free;
   end;
@@ -926,9 +931,9 @@ end;
 //==============================================================================
 class function TDehBaseRoutines.DEH_SpritesCSV: TDStringList;
 begin
-  if not Assigned(GCsvWriter) then
+  if not Assigned(TDehBaseData.GCsvWriter) then
     I_Error('DEH_SpritesCSV(): the export is not configured (ComposeEngine was not called)');
-  result := LinesToList(GCsvWriter.Sprites);
+  result := LinesToList(TDehBaseData.GCsvWriter.Sprites);
 end;
 
 //==============================================================================

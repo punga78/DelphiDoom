@@ -53,23 +53,6 @@ uses
 // MENUS
 //
 
-var
-//
-// defaulted values
-//
-  mouseSensitivity: integer;  // has default
-  mouseSensitivityX: integer;
-  mouseSensitivityY: integer;
-
-// Show messages has default, 0 = off, 1 = on
-  showMessages: integer;
-
-  shademenubackground: integer;
-
-  keepsavegamename: boolean;
-
-  menubackgroundflat: string = 'F_TILE02';
-
 const
   DEFMENUBACKGROUNDFLAT = 'F_TILE02';
 
@@ -331,8 +314,23 @@ type
     //
     //==============================================================================
     class procedure M_ConfigureFiles(const AFiles: IEngineFiles); static;
+  public
+    class var
+      //
+      // defaulted values
+      //
+      mouseSensitivity: integer;  // has default
+      mouseSensitivityX: integer;
+      mouseSensitivityY: integer;
+      // Show messages has default, 0 = off, 1 = on
+      showMessages: integer;
+      shademenubackground: integer;
+      keepsavegamename: boolean;
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      menubackgroundflat: string = 'F_TILE02';
   end;
-
 
 implementation
 
@@ -724,7 +722,6 @@ begin
     I_Error('M_ConfigureDisplayModes() was not called: the display modes are missing');
   result := menu_displaymodes;
 end;
-
 
 const
   SAVESTRINGSIZE = 24;
@@ -1628,24 +1625,24 @@ type
 
 const
   KeyBindingsInfo: array [0..Ord(kb_end) - 1] of bindinginfo_t = (
-    (text: 'Move forward'; pkey: @key_up),
-    (text: 'Move backward'; pkey: @key_down),
-    (text: 'Turn left'; pkey: @key_left),
-    (text: 'Turn right'; pkey: @key_right),
-    (text: 'Strafe left'; pkey: @key_strafeleft),
-    (text: 'Strafe right'; pkey: @key_straferight),
-    (text: 'Jump'; pkey: @key_jump),
-    (text: 'Crouch'; pkey: @key_crouch),  // JVAL: 20211101 - Crouch
-    (text: 'Fire'; pkey: @key_fire),
-    (text: 'Use'; pkey: @key_use),
-    (text: 'Strafe'; pkey: @key_strafe),
-    (text: 'Run'; pkey: @key_speed),
+    (text: 'Move forward'; pkey: @TGameSession.key_up),
+    (text: 'Move backward'; pkey: @TGameSession.key_down),
+    (text: 'Turn left'; pkey: @TGameSession.key_left),
+    (text: 'Turn right'; pkey: @TGameSession.key_right),
+    (text: 'Strafe left'; pkey: @TGameSession.key_strafeleft),
+    (text: 'Strafe right'; pkey: @TGameSession.key_straferight),
+    (text: 'Jump'; pkey: @TGameSession.key_jump),
+    (text: 'Crouch'; pkey: @TGameSession.key_crouch),  // JVAL: 20211101 - Crouch
+    (text: 'Fire'; pkey: @TGameSession.key_fire),
+    (text: 'Use'; pkey: @TGameSession.key_use),
+    (text: 'Strafe'; pkey: @TGameSession.key_strafe),
+    (text: 'Run'; pkey: @TGameSession.key_speed),
 
-    (text: 'Look up'; pkey: @key_lookup),
-    (text: 'Look down'; pkey: @key_lookdown),
-    (text: 'Look center'; pkey: @key_lookcenter),
-    (text: 'Look left'; pkey: @key_lookleft),
-    (text: 'Look right'; pkey: @key_lookright),
+    (text: 'Look up'; pkey: @TGameSession.key_lookup),
+    (text: 'Look down'; pkey: @TGameSession.key_lookdown),
+    (text: 'Look center'; pkey: @TGameSession.key_lookcenter),
+    (text: 'Look left'; pkey: @TGameSession.key_lookleft),
+    (text: 'Look right'; pkey: @TGameSession.key_lookright),
 
     (text: 'Use health'; pkey: @TGameSession.key_usehealth),
     (text: 'Mission objectives'; pkey: @TGameSession.key_mission),
@@ -1657,14 +1654,14 @@ const
     (text: 'Inventory scroll down'; pkey: @TGameSession.key_invright),
     (text: 'Query inventory'; pkey: @TGameSession.key_invquery),
 
-    (text: 'Punch Dagger'; pkey: @key_weapon0),
-    (text: 'Crossbow'; pkey: @key_weapon1),
-    (text: 'Assault Gun'; pkey: @key_weapon2),
-    (text: 'Mini-Missile Launcher'; pkey: @key_weapon3),
-    (text: 'Flamethrower'; pkey: @key_weapon4),
-    (text: 'Grenade Launcher'; pkey: @key_weapon5),
-    (text: 'Mauler'; pkey: @key_weapon6),
-    (text: 'The Sigil'; pkey: @key_weapon7),
+    (text: 'Punch Dagger'; pkey: @TGameSession.key_weapon0),
+    (text: 'Crossbow'; pkey: @TGameSession.key_weapon1),
+    (text: 'Assault Gun'; pkey: @TGameSession.key_weapon2),
+    (text: 'Mini-Missile Launcher'; pkey: @TGameSession.key_weapon3),
+    (text: 'Flamethrower'; pkey: @TGameSession.key_weapon4),
+    (text: 'Grenade Launcher'; pkey: @TGameSession.key_weapon5),
+    (text: 'Mauler'; pkey: @TGameSession.key_weapon6),
+    (text: 'The Sigil'; pkey: @TGameSession.key_weapon7),
     (text: 'Crossbow (2)'; pkey: @TGameSession.key_weapon8),
     (text: 'Grenade launcher (2)'; pkey: @TGameSession.key_weapon9),
 
@@ -2251,7 +2248,7 @@ begin
   TMenuLocalRoutines.quickSaveSlot := choice;
   saveOldString := savegamestrings[choice];
   // JVAL 21/4/2017
-  if keepsavegamename then
+  if TMenuRoutines.keepsavegamename then
   begin
     s := '';
     for i := 1 to Length(savegamestrings[choice]) do
@@ -2495,23 +2492,23 @@ class procedure TMenuRoutines.M_SetKeyboardMoveMode(const mode: integer);
 begin
   if mode = 0 then
   begin
-    key_up := 173;
-    key_down := 175;
-    key_strafeleft := 44;
-    key_straferight := 46;
-    key_right := KEY_RIGHTARROW;
-    key_left := KEY_LEFTARROW;
-    key_jump := Ord('a');
-    key_crouch := Ord('s');
-    key_fire := KEY_RCTRL;
-    key_use := Ord(' ');
-    key_strafe := KEY_RALT;
-    key_speed := KEY_RSHIFT;
-    key_lookup := KEY_PAGEUP;
-    key_lookdown := KEY_PAGEDOWN;
-    key_lookcenter := Ord('*');
-    key_lookright := Ord(']');
-    key_lookleft := Ord('[');
+    TGameSession.key_up := 173;
+    TGameSession.key_down := 175;
+    TGameSession.key_strafeleft := 44;
+    TGameSession.key_straferight := 46;
+    TGameSession.key_right := KEY_RIGHTARROW;
+    TGameSession.key_left := KEY_LEFTARROW;
+    TGameSession.key_jump := Ord('a');
+    TGameSession.key_crouch := Ord('s');
+    TGameSession.key_fire := KEY_RCTRL;
+    TGameSession.key_use := Ord(' ');
+    TGameSession.key_strafe := KEY_RALT;
+    TGameSession.key_speed := KEY_RSHIFT;
+    TGameSession.key_lookup := KEY_PAGEUP;
+    TGameSession.key_lookdown := KEY_PAGEDOWN;
+    TGameSession.key_lookcenter := Ord('*');
+    TGameSession.key_lookright := Ord(']');
+    TGameSession.key_lookleft := Ord('[');
     TGameSession.key_invuse := KEY_ENTER;
     TGameSession.key_invdrop := KEY_BACKSPACE;
     TGameSession.key_usehealth := Ord('h');
@@ -2533,23 +2530,23 @@ begin
   end
   else if mode = 1 then
   begin
-    key_up := 119;
-    key_down := 115;
-    key_strafeleft := 97;
-    key_straferight := 100;
-    key_right := KEY_RIGHTARROW;
-    key_left := KEY_LEFTARROW;
-    key_jump := Ord('e');
-    key_crouch := Ord('r');
-    key_fire := KEY_RCTRL;
-    key_use := Ord(' ');
-    key_strafe := KEY_RALT;
-    key_speed := KEY_RSHIFT;
-    key_lookup := KEY_PAGEUP;
-    key_lookdown := KEY_PAGEDOWN;
-    key_lookcenter := Ord('*');
-    key_lookright := Ord(']');
-    key_lookleft := Ord('[');
+    TGameSession.key_up := 119;
+    TGameSession.key_down := 115;
+    TGameSession.key_strafeleft := 97;
+    TGameSession.key_straferight := 100;
+    TGameSession.key_right := KEY_RIGHTARROW;
+    TGameSession.key_left := KEY_LEFTARROW;
+    TGameSession.key_jump := Ord('e');
+    TGameSession.key_crouch := Ord('r');
+    TGameSession.key_fire := KEY_RCTRL;
+    TGameSession.key_use := Ord(' ');
+    TGameSession.key_strafe := KEY_RALT;
+    TGameSession.key_speed := KEY_RSHIFT;
+    TGameSession.key_lookup := KEY_PAGEUP;
+    TGameSession.key_lookdown := KEY_PAGEDOWN;
+    TGameSession.key_lookcenter := Ord('*');
+    TGameSession.key_lookright := Ord(']');
+    TGameSession.key_lookleft := Ord('[');
     TGameSession.key_invuse := KEY_ENTER;
     TGameSession.key_invdrop := KEY_BACKSPACE;
     TGameSession.key_usehealth := Ord('h');
@@ -2571,23 +2568,23 @@ begin
   end
   else if mode = 2 then
   begin
-    key_up := 101;
-    key_down := 100;
-    key_strafeleft := 115;
-    key_straferight := 102;
-    key_right := KEY_RIGHTARROW;
-    key_left := KEY_LEFTARROW;
-    key_jump := Ord('r');
-    key_crouch := Ord('t');
-    key_fire := KEY_RCTRL;
-    key_use := Ord(' ');
-    key_strafe := KEY_RALT;
-    key_speed := KEY_RSHIFT;
-    key_lookup := KEY_PAGEUP;
-    key_lookdown := KEY_PAGEDOWN;
-    key_lookcenter := Ord('*');
-    key_lookright := Ord(']');
-    key_lookleft := Ord('[');
+    TGameSession.key_up := 101;
+    TGameSession.key_down := 100;
+    TGameSession.key_strafeleft := 115;
+    TGameSession.key_straferight := 102;
+    TGameSession.key_right := KEY_RIGHTARROW;
+    TGameSession.key_left := KEY_LEFTARROW;
+    TGameSession.key_jump := Ord('r');
+    TGameSession.key_crouch := Ord('t');
+    TGameSession.key_fire := KEY_RCTRL;
+    TGameSession.key_use := Ord(' ');
+    TGameSession.key_strafe := KEY_RALT;
+    TGameSession.key_speed := KEY_RSHIFT;
+    TGameSession.key_lookup := KEY_PAGEUP;
+    TGameSession.key_lookdown := KEY_PAGEDOWN;
+    TGameSession.key_lookcenter := Ord('*');
+    TGameSession.key_lookright := Ord(']');
+    TGameSession.key_lookleft := Ord('[');
     TGameSession.key_invuse := KEY_ENTER;
     TGameSession.key_invdrop := KEY_BACKSPACE;
     TGameSession.key_usehealth := Ord('h');
@@ -2616,23 +2613,23 @@ end;
 //==============================================================================
 class function TMenuLocalRoutines.M_GetKeyboardMoveMode: integer;
 begin
-  if (key_up = 173) and
-     (key_down = 175) and
-     (key_strafeleft = 44) and
-     (key_straferight = 46) and
-     (key_right = KEY_RIGHTARROW) and
-     (key_left = KEY_LEFTARROW) and
-     (key_jump = Ord('a')) and
-     (key_crouch = Ord('s')) and // JVAL: 20211101 - Crouch
-     (key_fire = KEY_RCTRL) and
-     (key_use = Ord(' ')) and
-     (key_strafe = KEY_RALT) and
-     (key_speed = KEY_RSHIFT) and
-     (key_lookup = KEY_PAGEUP) and
-     (key_lookdown = KEY_PAGEDOWN) and
-     (key_lookcenter = Ord('*')) and
-     (key_lookright = Ord(']')) and
-     (key_lookleft = Ord('[')) and
+  if (TGameSession.key_up = 173) and
+     (TGameSession.key_down = 175) and
+     (TGameSession.key_strafeleft = 44) and
+     (TGameSession.key_straferight = 46) and
+     (TGameSession.key_right = KEY_RIGHTARROW) and
+     (TGameSession.key_left = KEY_LEFTARROW) and
+     (TGameSession.key_jump = Ord('a')) and
+     (TGameSession.key_crouch = Ord('s')) and // JVAL: 20211101 - Crouch
+     (TGameSession.key_fire = KEY_RCTRL) and
+     (TGameSession.key_use = Ord(' ')) and
+     (TGameSession.key_strafe = KEY_RALT) and
+     (TGameSession.key_speed = KEY_RSHIFT) and
+     (TGameSession.key_lookup = KEY_PAGEUP) and
+     (TGameSession.key_lookdown = KEY_PAGEDOWN) and
+     (TGameSession.key_lookcenter = Ord('*')) and
+     (TGameSession.key_lookright = Ord(']')) and
+     (TGameSession.key_lookleft = Ord('[')) and
      (TGameSession.key_invuse = KEY_ENTER) and
      (TGameSession.key_invdrop = KEY_BACKSPACE) and
      (TGameSession.key_usehealth = Ord('h')) and
@@ -2656,23 +2653,23 @@ begin
     exit;
   end;
 
-  if (key_up = 119) and
-     (key_down = 115) and
-     (key_strafeleft = 97) and
-     (key_straferight = 100) and
-     (key_right = KEY_RIGHTARROW) and
-     (key_left = KEY_LEFTARROW) and
-     (key_jump = Ord('e')) and
-     (key_crouch = Ord('r')) and // JVAL: 20211101 - Crouch
-     (key_fire = KEY_RCTRL) and
-     (key_use = Ord(' ')) and
-     (key_strafe = KEY_RALT) and
-     (key_speed = KEY_RSHIFT) and
-     (key_lookup = KEY_PAGEUP) and
-     (key_lookdown = KEY_PAGEDOWN) and
-     (key_lookcenter = Ord('*')) and
-     (key_lookright = Ord(']')) and
-     (key_lookleft = Ord('[')) and
+  if (TGameSession.key_up = 119) and
+     (TGameSession.key_down = 115) and
+     (TGameSession.key_strafeleft = 97) and
+     (TGameSession.key_straferight = 100) and
+     (TGameSession.key_right = KEY_RIGHTARROW) and
+     (TGameSession.key_left = KEY_LEFTARROW) and
+     (TGameSession.key_jump = Ord('e')) and
+     (TGameSession.key_crouch = Ord('r')) and // JVAL: 20211101 - Crouch
+     (TGameSession.key_fire = KEY_RCTRL) and
+     (TGameSession.key_use = Ord(' ')) and
+     (TGameSession.key_strafe = KEY_RALT) and
+     (TGameSession.key_speed = KEY_RSHIFT) and
+     (TGameSession.key_lookup = KEY_PAGEUP) and
+     (TGameSession.key_lookdown = KEY_PAGEDOWN) and
+     (TGameSession.key_lookcenter = Ord('*')) and
+     (TGameSession.key_lookright = Ord(']')) and
+     (TGameSession.key_lookleft = Ord('[')) and
      (TGameSession.key_invuse = KEY_ENTER) and
      (TGameSession.key_invdrop = KEY_BACKSPACE) and
      (TGameSession.key_usehealth = Ord('h')) and
@@ -2696,23 +2693,23 @@ begin
     exit;
   end;
 
-  if (key_up = 101) and
-     (key_down = 100) and
-     (key_strafeleft = 115) and
-     (key_straferight = 102) and
-     (key_right = KEY_RIGHTARROW) and
-     (key_left = KEY_LEFTARROW) and
-     (key_jump = Ord('r')) and
-     (key_crouch = Ord('t')) and // JVAL: 20211101 - Crouch
-     (key_fire = KEY_RCTRL) and
-     (key_use = Ord(' ')) and
-     (key_strafe = KEY_RALT) and
-     (key_speed = KEY_RSHIFT) and
-     (key_lookup = KEY_PAGEUP) and
-     (key_lookdown = KEY_PAGEDOWN) and
-     (key_lookcenter = Ord('*')) and
-     (key_lookright = Ord(']')) and
-     (key_lookleft = Ord('[')) and
+  if (TGameSession.key_up = 101) and
+     (TGameSession.key_down = 100) and
+     (TGameSession.key_strafeleft = 115) and
+     (TGameSession.key_straferight = 102) and
+     (TGameSession.key_right = KEY_RIGHTARROW) and
+     (TGameSession.key_left = KEY_LEFTARROW) and
+     (TGameSession.key_jump = Ord('r')) and
+     (TGameSession.key_crouch = Ord('t')) and // JVAL: 20211101 - Crouch
+     (TGameSession.key_fire = KEY_RCTRL) and
+     (TGameSession.key_use = Ord(' ')) and
+     (TGameSession.key_strafe = KEY_RALT) and
+     (TGameSession.key_speed = KEY_RSHIFT) and
+     (TGameSession.key_lookup = KEY_PAGEUP) and
+     (TGameSession.key_lookdown = KEY_PAGEDOWN) and
+     (TGameSession.key_lookcenter = Ord('*')) and
+     (TGameSession.key_lookright = Ord(']')) and
+     (TGameSession.key_lookleft = Ord('[')) and
      (TGameSession.key_invuse = KEY_ENTER) and
      (TGameSession.key_invdrop = KEY_BACKSPACE) and
      (TGameSession.key_usehealth = Ord('h')) and
@@ -2839,9 +2836,9 @@ var
 begin
   M_WriteCenterText3('Controls', 15);
 
-  autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
+  TGameSession.autorunmode := TDelphiRoutines.GetIntegerInRange(TGameSession.autorunmode, 0, 2);
   ppos := TMenuRoutines.M_WriteText(TMenuData.ControlsDef.x, TMenuData.ControlsDef.y + TMenuData.ControlsDef.itemheight * Ord(ctrl_autorun), 'Always run: ');
-  M_WriteWhiteText(ppos.x, ppos.y, mautorunstrings[autorunmode]);
+  M_WriteWhiteText(ppos.x, ppos.y, mautorunstrings[TGameSession.autorunmode]);
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.ControlsDef.x, TMenuData.ControlsDef.y + TMenuData.ControlsDef.itemheight * Ord(ctrl_keyboardmovemode),
       'Keyboard movement: ');
@@ -2921,10 +2918,10 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsAutorun(choice: integer);
 begin
-  autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
-  inc(autorunmode);
-  if autorunmode = 3 then
-    autorunmode := 0;
+  TGameSession.autorunmode := TDelphiRoutines.GetIntegerInRange(TGameSession.autorunmode, 0, 2);
+  inc(TGameSession.autorunmode);
+  if TGameSession.autorunmode = 3 then
+    TGameSession.autorunmode := 0;
 end;
 
 //==============================================================================
@@ -2986,7 +2983,7 @@ class procedure TMenuLocalRoutines.M_SetVideoMode(choice: integer);
 var
   idx: integer;
 begin
-  idx := M_DisplayModes.NearestIndex(SCREENWIDTH, SCREENHEIGHT);
+  idx := M_DisplayModes.NearestIndex(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   if idx >= 0 then
     TMenuLocalRoutines.mdisplaymode_idx := idx;
   TMenuData.OptionsDisplayVideoModeDef.lastOn := 0;
@@ -3331,7 +3328,7 @@ begin
   else
     map := 2;
 
-  defaultskill := Ord(sk_nightmare);
+  TMainRoutines.defaultskill := Ord(sk_nightmare);
 
   TGameRoutines.G_DeferedInitNew(sk_nightmare, map); // JVAL nightmare become sk_nightmare
   TMenuRoutines.M_ClearMenus;
@@ -3357,7 +3354,7 @@ begin
   else
     map := 2;
 
-  defaultskill := choice;
+  TMainRoutines.defaultskill := choice;
 
   TGameRoutines.G_DeferedInitNew(skill_t(choice), map);
   TMenuRoutines.M_ClearMenus;
@@ -3387,14 +3384,14 @@ var
 begin
   TVideoRoutines.V_DrawPatch(108, 15, SCN_TMP, 'M_OPTION', false);
 
-  TDelphiRoutines.sprintf(stmp, 'Messages: %s', [TMenuData.msgstatus[showMessages]]);
+  TDelphiRoutines.sprintf(stmp, 'Messages: %s', [TMenuData.msgstatus[TMenuRoutines.showMessages]]);
   TMenuRoutines.M_WriteText3(TMenuData.OptionsGeneralDef.x, TMenuData.OptionsGeneralDef.y + TMenuData.OptionsGeneralDef.itemheight * Ord(messages), stmp);
 
   M_DrawThermo(
     TMenuData.OptionsGeneralDef.x, TMenuData.OptionsGeneralDef.y + TMenuData.OptionsGeneralDef.itemheight * (Ord(scrnsize) + 1), 9, TMenuLocalRoutines.m_screensize);
 
   M_DrawThermo(
-    TMenuData.OptionsGeneralDef.x, TMenuData.OptionsGeneralDef.y + TMenuData.OptionsGeneralDef.itemheight * (Ord(mousesens) + 1), 20, mouseSensitivity);
+    TMenuData.OptionsGeneralDef.x, TMenuData.OptionsGeneralDef.y + TMenuData.OptionsGeneralDef.itemheight * (Ord(mousesens) + 1), 20, TMenuRoutines.mouseSensitivity);
 end;
 
 //==============================================================================
@@ -3406,13 +3403,13 @@ class procedure TMenuLocalRoutines.M_DrawSensitivity;
 begin
   M_WriteCenterText3('Mouse Sensitivity', 15);
   M_DrawThermo(
-    TMenuData.SensitivityDef.x, TMenuData.SensitivityDef.y + TMenuData.SensitivityDef.itemheight * (Ord(sens_mousesensitivity) + 1), 20, mouseSensitivity);
+    TMenuData.SensitivityDef.x, TMenuData.SensitivityDef.y + TMenuData.SensitivityDef.itemheight * (Ord(sens_mousesensitivity) + 1), 20, TMenuRoutines.mouseSensitivity);
 
   M_DrawThermo(
-    TMenuData.SensitivityDef.x, TMenuData.SensitivityDef.y + TMenuData.SensitivityDef.itemheight * (Ord(sens_mousesensitivityx) + 1), 11, mouseSensitivityX);
+    TMenuData.SensitivityDef.x, TMenuData.SensitivityDef.y + TMenuData.SensitivityDef.itemheight * (Ord(sens_mousesensitivityx) + 1), 11, TMenuRoutines.mouseSensitivityX);
 
   M_DrawThermo(
-    TMenuData.SensitivityDef.x, TMenuData.SensitivityDef.y + TMenuData.SensitivityDef.itemheight * (Ord(sens_mousesensitivityy) + 1), 11, mouseSensitivityY);
+    TMenuData.SensitivityDef.x, TMenuData.SensitivityDef.y + TMenuData.SensitivityDef.itemheight * (Ord(sens_mousesensitivityy) + 1), 11, TMenuRoutines.mouseSensitivityY);
 end;
 
 //==============================================================================
@@ -3438,7 +3435,7 @@ begin
   M_DrawDisplayOptions;
 
   LPosition := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayDetailDef.x, TMenuData.OptionsDisplayDetailDef.y + TMenuData.OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT,
+  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
     TMenuLocalRoutines.M_RendererMenu.ColorDepthText(TMenuData.colordepths[False], TMenuData.colordepths[True])]);
   M_WriteWhiteText(LPosition.x, LPosition.y, LText);
 end;
@@ -3452,7 +3449,6 @@ class procedure TMenuLocalRoutines.M_ChangeFullScreen(AChoice: integer);
 begin
   TMenuLocalRoutines.M_RendererMenu.ToggleFullScreen;
 end;
-
 
 //==============================================================================
 //
@@ -3481,7 +3477,7 @@ begin
   M_DrawThermo(
     TMenuData.OptionsDisplayVideoModeDef.x, TMenuData.OptionsDisplayVideoModeDef.y + TMenuData.OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
 
-  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = SCREENHEIGHT) then
+  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = TGameDefState.SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = TGameDefState.SCREENHEIGHT) then
     LText := 'No change'
   else
     TDelphiRoutines.sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
@@ -3495,7 +3491,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_SwitchShadeMode(choice: integer);
 begin
-  shademenubackground := (shademenubackground + 1) mod 3;
+  TMenuRoutines.shademenubackground := (TMenuRoutines.shademenubackground + 1) mod 3;
 end;
 
 const
@@ -3514,7 +3510,7 @@ begin
   M_DrawDisplayOptions;
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayAppearanceDef.x, TMenuData.OptionsDisplayAppearanceDef.y + TMenuData.OptionsDisplayAppearanceDef.itemheight * Ord(od_shademenubackground), 'Menu background: ');
-  M_WriteWhiteText(ppos.x, ppos.y, menubackrounds[shademenubackground mod 3]);
+  M_WriteWhiteText(ppos.x, ppos.y, menubackrounds[TMenuRoutines.shademenubackground mod 3]);
 end;
 
 //==============================================================================
@@ -3925,9 +3921,9 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeMessages(choice: integer);
 begin
-  showMessages := 1 - showMessages;
+  TMenuRoutines.showMessages := 1 - TMenuRoutines.showMessages;
 
-  if showMessages = 0 then
+  if TMenuRoutines.showMessages = 0 then
     TGameSession.Players[TGameSession.ConsolePlayer]._message := TStrifeTexts.MSGOFF
   else
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.MSGON);
@@ -4097,11 +4093,11 @@ class procedure TMenuLocalRoutines.M_ChangeSensitivity(choice: integer);
 begin
   case choice of
     0:
-      if mouseSensitivity > 0 then
-        dec(mouseSensitivity);
+      if TMenuRoutines.mouseSensitivity > 0 then
+        dec(TMenuRoutines.mouseSensitivity);
     1:
-      if mouseSensitivity < 19 then
-        inc(mouseSensitivity);
+      if TMenuRoutines.mouseSensitivity < 19 then
+        inc(TMenuRoutines.mouseSensitivity);
   end;
 end;
 
@@ -4114,11 +4110,11 @@ class procedure TMenuLocalRoutines.M_ChangeSensitivityX(choice: integer);
 begin
   case choice of
     0:
-      if mouseSensitivityX > 0 then
-        dec(mouseSensitivityX);
+      if TMenuRoutines.mouseSensitivityX > 0 then
+        dec(TMenuRoutines.mouseSensitivityX);
     1:
-      if mouseSensitivityX < 10 then
-        inc(mouseSensitivityX);
+      if TMenuRoutines.mouseSensitivityX < 10 then
+        inc(TMenuRoutines.mouseSensitivityX);
   end;
 end;
 
@@ -4131,11 +4127,11 @@ class procedure TMenuLocalRoutines.M_ChangeSensitivityY(choice: integer);
 begin
   case choice of
     0:
-      if mouseSensitivityY > 0 then
-        dec(mouseSensitivityY);
+      if TMenuRoutines.mouseSensitivityY > 0 then
+        dec(TMenuRoutines.mouseSensitivityY);
     1:
-      if mouseSensitivityY < 10 then
-        inc(mouseSensitivityY);
+      if TMenuRoutines.mouseSensitivityY < 10 then
+        inc(TMenuRoutines.mouseSensitivityY);
   end;
 end;
 
@@ -4855,8 +4851,8 @@ begin
   half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
   TVideoRoutines.V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
-  half := SCREENWIDTH * SCREENHEIGHT div 2;
-  TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
+  half := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2;
+  TVideoRoutines.V_ShadeScreen(SCN_FG, half, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - half);
 {$ENDIF}
   result := 0;
 end;
@@ -4868,8 +4864,8 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_MenuShader;
 begin
-  shademenubackground := shademenubackground mod 3;
-  if not TMainRoutines.wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not TMenuRoutines.currentMenu.texturebk)) then
+  TMenuRoutines.shademenubackground := TMenuRoutines.shademenubackground mod 3;
+  if not TMainRoutines.wipedisplay and ((TMenuRoutines.shademenubackground = 1) or ((TMenuRoutines.shademenubackground > 1) and not TMenuRoutines.currentMenu.texturebk)) then
   begin
     if usemultithread then
     begin
@@ -4878,7 +4874,7 @@ begin
 {$IFDEF OPENGL}
       TVideoRoutines.V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
-      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
+      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2);
 {$ENDIF}
       // Wait for extra thread to terminate.
       TMenuLocalRoutines.threadmenushader.Wait;
@@ -5061,9 +5057,9 @@ begin
   if not TMenuRoutines.menuactive then
     exit;
 
-  if (shademenubackground = 2) and TMenuRoutines.currentMenu.texturebk then
+  if (TMenuRoutines.shademenubackground = 2) and TMenuRoutines.currentMenu.texturebk then
   begin
-    TMenuLocalRoutines.M_DrawFlatBackground(menubackgroundflat);
+    TMenuLocalRoutines.M_DrawFlatBackground(TMenuRoutines.menubackgroundflat);
     TMenuLocalRoutines.M_FinishUpdate(200, false);
   end;
 
@@ -5588,7 +5584,7 @@ begin
   TMenuData.NewDef.drawproc := @TMenuLocalRoutines.M_DrawNewGame;  // draw routine
   TMenuData.NewDef.x := 48;
   TMenuData.NewDef.y := 63; // x,y of menu
-  TMenuData.NewDef.lastOn := defaultskill;  // lastOn - haleyjd [STRIFE]: default to skill 1
+  TMenuData.NewDef.lastOn := TMainRoutines.defaultskill;  // lastOn - haleyjd [STRIFE]: default to skill 1
   TMenuData.NewDef.itemheight := LINEHEIGHT;
   TMenuData.NewDef.texturebk := false;
 
@@ -5993,7 +5989,7 @@ begin
   pmi.name := '!Display ENDTEXT screen';
   pmi.cmd := 'displayendscreen';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @displayendscreen;
+  pmi.pBoolVal := @TGameDefState.displayendscreen;
   pmi.alphaKey := 'e';
 
   inc(pmi);
@@ -6187,7 +6183,7 @@ begin
   pmi.name := '!Look Up/Down';
   pmi.cmd := 'zaxisshift';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @zaxisshift;
+  pmi.pBoolVal := @TGameDefState.zaxisshift;
   pmi.alphaKey := 'z';
 
   inc(pmi);
@@ -6604,7 +6600,7 @@ begin
   pmi.name := '!Automatically load GWA files';
   pmi.cmd := 'autoloadgwafiles';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @autoloadgwafiles;
+  pmi.pBoolVal := @TMainRoutines.autoloadgwafiles;
   pmi.alphaKey := 'g';
 
   inc(pmi);
@@ -7050,7 +7046,7 @@ begin
   pmi.name := '!Allow player jumps';
   pmi.cmd := 'allowplayerjumps';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowplayerjumps;
+  pmi.pBoolVal := @TGameSession.allowplayerjumps;
   pmi.alphaKey := 'j';
 
   inc(pmi);
@@ -7058,7 +7054,7 @@ begin
   pmi.name := '!Allow player crouching';
   pmi.cmd := 'allowplayercrouch';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowplayercrouch;
+  pmi.pBoolVal := @TGameSession.allowplayercrouch;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -7066,7 +7062,7 @@ begin
   pmi.name := '!Keep cheats when reborn';
   pmi.cmd := 'keepcheatsinplayerreborn';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @keepcheatsinplayerreborn;
+  pmi.pBoolVal := @TGameSession.keepcheatsinplayerreborn;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -7114,7 +7110,7 @@ begin
   pmi.name := '!Use mouse';
   pmi.cmd := 'use_mouse';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usemouse;
+  pmi.pBoolVal := @TGameSession.usemouse;
   pmi.alphaKey := 'm';
 
   inc(pmi);
@@ -7122,7 +7118,7 @@ begin
   pmi.name := '!Invert mouse up/down look';
   pmi.cmd := 'invertmouselook';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @invertmouselook;
+  pmi.pBoolVal := @TGameSession.invertmouselook;
   pmi.alphaKey := 'i';
 
   inc(pmi);
@@ -7130,7 +7126,7 @@ begin
   pmi.name := '!Invert mouse turn left/right';
   pmi.cmd := 'invertmouseturn';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @invertmouseturn;
+  pmi.pBoolVal := @TGameSession.invertmouseturn;
   pmi.alphaKey := 'i';
 
   inc(pmi);
@@ -7146,7 +7142,7 @@ begin
   pmi.name := '!Use joystick';
   pmi.cmd := 'use_joystick';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usejoystick;
+  pmi.pBoolVal := @TGameSession.usejoystick;
   pmi.alphaKey := 'j';
 
   inc(pmi);
@@ -7616,4 +7612,3 @@ begin
 end;
 
 end.
-

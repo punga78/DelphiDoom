@@ -38,10 +38,6 @@ uses
   p_mobj_h,
   r_defs;
 
-var
-  radix_drawcrosshair: boolean = true;
-  radix_drawkeybar: boolean = true;
-
 type
   speedindicatorcolumn_t = packed array[0..6] of byte;
   Pspeedindicatorcolumn_t = ^speedindicatorcolumn_t;
@@ -52,6 +48,11 @@ type
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixHudRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radix_drawcrosshair: boolean = true;
+      radix_drawkeybar: boolean = true;
   strict private
     class function RX_HudPatch(const AName: string): Ppatch_t; static;
     class procedure RX_HudPutPixel(const AX, AY: integer; const AColor: byte); static;
@@ -442,8 +443,8 @@ begin
   RX_HudPutPixel(AX, AY, TRadixHudData.hud_blue);
 
   LAn := (ANG90 - LMo.angle) div FRACUNIT;
-  LAsin := fixedsine[LAn];
-  LAcos := fixedcosine[LAn];
+  LAsin := TEngineTableRoutines.fixedsine[LAn];
+  LAcos := TEngineTableRoutines.fixedcosine[LAn];
   _draw_list(TRadixHudData.radar_friendlist, TRadixHudData.hud_lightblue);
   _draw_list(TRadixHudData.radar_list, TRadixHudData.hud_yellow);
 end;
@@ -492,7 +493,7 @@ begin
     TVideoRoutines.V_DrawPatch(300, 62, SCN_HUD, TRadixHudData.PowerUpIcons[2], false);
 
   // Ultra shields icon
-  if TRadixHudData.hud_player.health > PLAYERSPAWNSHIELD then
+  if TRadixHudData.hud_player.health > TRadixPlayerStateRoutines.PLAYERSPAWNSHIELD then
     TVideoRoutines.V_DrawPatch(300, 82, SCN_HUD, TRadixHudData.PowerUpIcons[3], false);
 
   // ALDS icon
@@ -666,7 +667,7 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 8, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 19, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 19, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
-  case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
+  case Ord(TItemsState.weaponinfo[RX_HudReadyWeapon].ammo) of
     0: TVideoRoutines.V_DrawPatch(75, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[0], false);
     1: TVideoRoutines.V_DrawPatch(124, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[1], false);
     2: TVideoRoutines.V_DrawPatch(75, SB_Y + 19, SCN_HUD, TRadixHudData.statammo[2], false);
@@ -750,7 +751,7 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallText(74, 174, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(31, 185, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(74, 185, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
-  case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
+  case Ord(TItemsState.weaponinfo[RX_HudReadyWeapon].ammo) of
     0: RX_HudDrawPatchStencil(10, 174, TRadixHudData.statammo[0]);
     1: RX_HudDrawPatchStencil(53, 174, TRadixHudData.statammo[1]);
     2: RX_HudDrawPatchStencil(10, 185, TRadixHudData.statammo[2]);

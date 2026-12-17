@@ -2553,9 +2553,17 @@ uses
   sounds,
   m_rnd;
 
-var
-  // given by the composition root
-  p_console_ref: IEngineConsole = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TCommonData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      p_console_ref: IEngineConsole = nil;
+  end;
 
 //==============================================================================
 //
@@ -2564,7 +2572,7 @@ var
 //==============================================================================
 procedure P_ConfigureConsole(const AConsole: IEngineConsole);
 begin
-  p_console_ref := AConsole;
+  TCommonData.p_console_ref := AConsole;
 end;
 
 //==============================================================================
@@ -2574,9 +2582,9 @@ end;
 //==============================================================================
 function P_Console: IEngineConsole;
 begin
-  if p_console_ref = nil then
+  if not Assigned(TCommonData.p_console_ref) then
     I_Error('P_ConfigureConsole() was not called: the console is missing');
-  result := p_console_ref;
+  result := TCommonData.p_console_ref;
 end;
 
 
@@ -12231,7 +12239,7 @@ begin
 
   // don't do dumb things, kids
 {$IFDEF DOOM_OR_STRIFE}
-  winf := @weaponinfo[Ord(player.readyweapon)];
+  winf := @TItemsState.weaponinfo[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
     exit;
@@ -12320,7 +12328,7 @@ begin
     exit;
 
 {$IFDEF DOOM_OR_STRIFE}
-  winf := @weaponinfo[Ord(player.readyweapon)];
+  winf := @TItemsState.weaponinfo[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
     exit;

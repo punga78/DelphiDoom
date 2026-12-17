@@ -39,16 +39,17 @@ interface
 uses
   m_menu;
 
-var
-  // the course that the menu has chosen (the map of the episode 1)
-  speed_course: integer = 1;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
   ///   The old names stay in the interface as one line delegates
   /// </summary>
   TSpeedMenuRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // the course that the menu has chosen (the map of the episode 1)
+      speed_course: integer = 1;
   strict private
     class function SH_MenuStep(const AValue, AChoice, AMinimum, AMaximum: integer): integer; static;
     class procedure SH_MenuCourse(AChoice: integer); static;
@@ -140,10 +141,19 @@ const
     (patch: 'MENU_ADV'; text: 'Advanced')
   );
 
-var
-  speedmenu: array[0..NUM_ITEMS - 1] of menuitem_t;
-  speedskill: integer = Ord(sk_medium);
-  menus: menuset_t;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TSpeedMenuData = class sealed
+  public
+    class var
+      speedmenu: array[0..NUM_ITEMS - 1] of menuitem_t;
+      menus: menuset_t;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      speedskill: integer = Ord(sk_medium);
+  end;
 
 //==============================================================================
 //
@@ -197,39 +207,39 @@ end;
 
 class procedure TSpeedMenuRoutines.SH_MenuCar(AChoice: integer);
 begin
-  speed_car := SH_MenuStep(speed_car, AChoice, 0, RACING_CAR_COUNT - 1);
+  TSpeedControlsRoutines.speed_car := SH_MenuStep(TSpeedControlsRoutines.speed_car, AChoice, 0, RACING_CAR_COUNT - 1);
 end;
 
 class procedure TSpeedMenuRoutines.SH_MenuLaps(AChoice: integer);
 begin
-  speed_laps := SH_MenuStep(speed_laps, AChoice, RACING_MIN_LAPS, RACING_MAX_LAPS);
+  TSpeedControlsRoutines.speed_laps := SH_MenuStep(TSpeedControlsRoutines.speed_laps, AChoice, RACING_MIN_LAPS, RACING_MAX_LAPS);
 end;
 
 class procedure TSpeedMenuRoutines.SH_MenuTransmission(AChoice: integer);
 begin
-  speed_transmission := 1 - speed_transmission;
+  TSpeedControlsRoutines.speed_transmission := 1 - TSpeedControlsRoutines.speed_transmission;
 end;
 
 class procedure TSpeedMenuRoutines.SH_MenuGameType(AChoice: integer);
 begin
-  speed_gametype := SH_MenuStep(speed_gametype, AChoice, SH_GAME_CHAMPIONSHIP, SH_GAME_PRACTICE);
+  TSpeedControlsRoutines.speed_gametype := SH_MenuStep(TSpeedControlsRoutines.speed_gametype, AChoice, SH_GAME_CHAMPIONSHIP, SH_GAME_PRACTICE);
 end;
 
 class procedure TSpeedMenuRoutines.SH_MenuSkill(AChoice: integer);
 begin
-  speedskill := SH_MenuStep(speedskill, AChoice, Ord(sk_baby), Ord(sk_nightmare));
+  TSpeedMenuData.speedskill := SH_MenuStep(TSpeedMenuData.speedskill, AChoice, Ord(sk_baby), Ord(sk_nightmare));
 end;
 
 class procedure TSpeedMenuRoutines.SH_MenuStart(AChoice: integer);
 var
   LCourse: integer;
 begin
-  defaultskill := speedskill;
+  TMainRoutines.defaultskill := TSpeedMenuData.speedskill;
   LCourse := speed_course;
   // a championship begins with the first course
-  if speed_gametype = SH_GAME_CHAMPIONSHIP then
+  if TSpeedControlsRoutines.speed_gametype = SH_GAME_CHAMPIONSHIP then
     LCourse := 1;
-  TGameRoutines.G_DeferedInitNew(skill_t(speedskill), 1, LCourse);
+  TGameRoutines.G_DeferedInitNew(skill_t(TSpeedMenuData.speedskill), 1, LCourse);
   TMenuRoutines.menuactive := false;
 end;
 
@@ -243,19 +253,19 @@ class function TSpeedMenuRoutines.SH_MenuValue(const AItem: integer): string;
 begin
   case AItem of
     ITEM_COURSE:
-      if speed_gametype = SH_GAME_CHAMPIONSHIP then
+      if TSpeedControlsRoutines.speed_gametype = SH_GAME_CHAMPIONSHIP then
         Result := 'all'
       else
         Result := Format('E1M%d', [speed_course]);
-    ITEM_CAR: Result := RACING_CAR_DATA[speed_car].Name;
-    ITEM_LAPS: Result := IntToStr(speed_laps);
+    ITEM_CAR: Result := RACING_CAR_DATA[TSpeedControlsRoutines.speed_car].Name;
+    ITEM_LAPS: Result := IntToStr(TSpeedControlsRoutines.speed_laps);
     ITEM_TRANSMISSION:
-      if speed_transmission = 1 then
+      if TSpeedControlsRoutines.speed_transmission = 1 then
         Result := 'manual'
       else
         Result := 'automatic';
-    ITEM_GAMETYPE: Result := GAME_NAMES[speed_gametype];
-    ITEM_SKILL: Result := SKILL_NAMES[speedskill];
+    ITEM_GAMETYPE: Result := GAME_NAMES[TSpeedControlsRoutines.speed_gametype];
+    ITEM_SKILL: Result := SKILL_NAMES[TSpeedMenuData.speedskill];
   else
     Result := '';
   end;
@@ -295,7 +305,7 @@ begin
     LFont := SPEED_FONT_A
   else
     LFont := SPEED_FONT_B;
-  Result := AMenu = menus.newgame;
+  Result := AMenu = TSpeedMenuData.menus.newgame;
   if not Result then
   begin
     // an item of the menus of Doom whose picture is not in the data: its words
@@ -321,8 +331,8 @@ end;
 //==============================================================================
 class function TSpeedMenuRoutines.SH_MenuCursor(const AMenu: Pmenu_t; const AItem: integer): boolean;
 begin
-  Result := (AMenu = menus.newgame) or (TWadRoutines.W_CheckNumForName('M_SKULL1') < 0);
-  if Result and (AMenu <> menus.newgame) then
+  Result := (AMenu = TSpeedMenuData.menus.newgame) or (TWadRoutines.W_CheckNumForName('M_SKULL1') < 0);
+  if Result and (AMenu <> TSpeedMenuData.menus.newgame) then
     TSpeedTextRoutines.SH_DrawText(AMenu.x - 14, AMenu.y + AItem * AMenu.itemheight, '>', SPEED_FONT_A, SCN_TMP);
 end;
 
@@ -358,7 +368,7 @@ var
   LIndex: integer;
   LRoutines: array[0..NUM_ITEMS - 1] of PmessageRoutine;
 begin
-  menus := ASet;
+  TSpeedMenuData.menus := ASet;
   LRoutines[ITEM_COURSE] := @SH_MenuCourse;
   LRoutines[ITEM_CAR] := @SH_MenuCar;
   LRoutines[ITEM_LAPS] := @SH_MenuLaps;
@@ -369,24 +379,24 @@ begin
   for LIndex := 0 to NUM_ITEMS - 1 do
   begin
     if LIndex = ITEM_START then
-      speedmenu[LIndex].status := 1
+      TSpeedMenuData.speedmenu[LIndex].status := 1
     else
-      speedmenu[LIndex].status := 2;
-    speedmenu[LIndex].name := LABELS[LIndex];
-    speedmenu[LIndex].cmd := '';
-    speedmenu[LIndex].routine := LRoutines[LIndex];
-    speedmenu[LIndex].pBoolVal := nil;
-    speedmenu[LIndex].alphaKey := #0;
-    speedmenu[LIndex].alttext := '';
+      TSpeedMenuData.speedmenu[LIndex].status := 2;
+    TSpeedMenuData.speedmenu[LIndex].name := LABELS[LIndex];
+    TSpeedMenuData.speedmenu[LIndex].cmd := '';
+    TSpeedMenuData.speedmenu[LIndex].routine := LRoutines[LIndex];
+    TSpeedMenuData.speedmenu[LIndex].pBoolVal := nil;
+    TSpeedMenuData.speedmenu[LIndex].alphaKey := #0;
+    TSpeedMenuData.speedmenu[LIndex].alttext := '';
   end;
-  menus.newgame.menuitems := Pmenuitem_tArray(@speedmenu);
-  menus.newgame.numitems := NUM_ITEMS;
-  menus.newgame.x := MENU_X;
-  menus.newgame.y := MENU_Y;
-  menus.newgame.itemheight := ITEM_HEIGHT;
-  menus.newgame.lastOn := ITEM_START;
-  menus.episode.numitems := 0;
-  speedskill := Ord(sk_medium);
+  TSpeedMenuData.menus.newgame.menuitems := Pmenuitem_tArray(@TSpeedMenuData.speedmenu);
+  TSpeedMenuData.menus.newgame.numitems := NUM_ITEMS;
+  TSpeedMenuData.menus.newgame.x := MENU_X;
+  TSpeedMenuData.menus.newgame.y := MENU_Y;
+  TSpeedMenuData.menus.newgame.itemheight := ITEM_HEIGHT;
+  TSpeedMenuData.menus.newgame.lastOn := ITEM_START;
+  TSpeedMenuData.menus.episode.numitems := 0;
+  TSpeedMenuData.speedskill := Ord(sk_medium);
   if speed_course < 1 then
     speed_course := 1;
 end;

@@ -327,9 +327,9 @@ begin
   else
   begin
     case TGameSession.PlayerClass[TPlayerArtifactRoutines.P_GetPlayerNum(player)] of
-      PCLASS_FIGHTER: result := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
-      PCLASS_CLERIC:  result := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
-      PCLASS_MAGE:    result := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
+      PCLASS_FIGHTER: result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
+      PCLASS_CLERIC:  result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
+      PCLASS_MAGE:    result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
     else
       result := TInterGameRules.p_maxmorphhealth;
     end;
@@ -966,12 +966,12 @@ begin
   begin
     player.readyArtifact := arti;
   end
-  else if (player = @TGameSession.Players[TGameSession.ConsolePlayer]) and slidePointer and (i <= inv_ptr) then
+  else if (player = @TGameSession.Players[TGameSession.ConsolePlayer]) and slidePointer and (i <= TStatusBarRoutines.inv_ptr) then
   begin
-    inc(inv_ptr);
-    inc(curpos);
-    if curpos > 6 then
-      curpos := 6;
+    inc(TStatusBarRoutines.inv_ptr);
+    inc(TStatusBarRoutines.curpos);
+    if TStatusBarRoutines.curpos > 6 then
+      TStatusBarRoutines.curpos := 6;
   end;
   inc(player.artifactCount);
   result := true;
@@ -2266,7 +2266,7 @@ begin
 
       target.target := source;
       target.threshold := BASETHRESHOLD;
-      if (target.state = @states[target.info.spawnstate]) and (target.info.seestate <> Ord(S_NULL)) then
+      if (target.state = @TInfoRoutines.states[target.info.spawnstate]) and (target.info.seestate <> Ord(S_NULL)) then
         TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
   end;
@@ -2388,7 +2388,7 @@ end;
 //==============================================================================
 class procedure TInterRoutines.P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false);
 begin
-  if (player.ultimateMessage or (showMessages = 0)) and not ultmsg then
+  if (player.ultimateMessage or (TMenuRoutines.showMessages = 0)) and not ultmsg then
     exit;
 
   player.messageTics := MESSAGETICS;
@@ -2406,7 +2406,7 @@ end;
 //==============================================================================
 class procedure TInterRoutines.P_SetYellowMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false);
 begin
-  if (player.ultimateMessage or (showMessages = 0)) and not ultmsg then
+  if (player.ultimateMessage or (TMenuRoutines.showMessages = 0)) and not ultmsg then
     exit;
 
   player.messageTics := MESSAGETICS;

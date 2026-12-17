@@ -84,11 +84,11 @@ var
   LInfo: Pmobjinfo_t;
 begin
   LMobj := AStruct;
-  if not TDelphiRoutines.IsIntegerInRange(LMobj._type, 0, nummobjtypes - 1) then
+  if not TDelphiRoutines.IsIntegerInRange(LMobj._type, 0, TInfoRoutines.nummobjtypes - 1) then
     exit;
 
   // Default values
-  LInfo := @mobjinfo[LMobj._type];
+  LInfo := @TInfoRoutines.mobjinfo[LMobj._type];
   LMobj.info := LInfo;
   LMobj.painchance := LInfo.painchance;
   LMobj.spriteDX := LInfo.spriteDX;

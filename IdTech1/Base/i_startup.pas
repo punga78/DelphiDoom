@@ -118,6 +118,9 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TStartupData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      suc_enabled: boolean = true;
     class var
       StartUpConsoleForm: TStartUpConsoleForm;
       startupformactive: boolean;
@@ -125,9 +128,6 @@ type
       gamemodeset: boolean;
       suc_progress2parm: integer;
   end;
-
-var
-  suc_enabled: boolean = true;
 
 //==============================================================================
 //
@@ -178,7 +178,7 @@ begin
   SetLength(LClean, LCount);
   TIoRoutines.I_IOprintf(LClean);
 
-  if suc_enabled then
+  if TStartupData.suc_enabled then
   begin
     TStartupData.StartUpConsoleForm.Memo1.Lines.BeginUpdate;
 
@@ -292,7 +292,7 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_Enable;
 begin
-  suc_enabled := true;
+  TStartupData.suc_enabled := true;
 end;
 
 //==============================================================================
@@ -302,7 +302,7 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_Disable;
 begin
-  suc_enabled := false;
+  TStartupData.suc_enabled := false;
 end;
 
 //==============================================================================

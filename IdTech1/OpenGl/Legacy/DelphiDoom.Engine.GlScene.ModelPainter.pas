@@ -225,7 +225,7 @@ begin
 
   if LModelItem.model.modeltype in [mt_ddmodel, mt_dmx] then
   begin
-    if isgamesuspended then
+    if TTickState.isgamesuspended then
     begin
       LModelItem.model.DrawSimple(LModelItem.model.lastdrawframe);
     end
@@ -236,7 +236,7 @@ begin
         1.0 - (ASprite.mo.tics - TRendererInterpolation.ticfrac / FRACUNIT) / ASprite.mo.state.tics);
     end;
   end
-  else if gl_smoothmodelmovement and not isgamesuspended and
+  else if gl_smoothmodelmovement and not TTickState.isgamesuspended and
     ((ASprite.aproxdist < MODELINTERPOLATERANGE) or (LModelItem.model.modeltype = mt_dll)) then
   begin
     LNextFrame := FindNextFrame(ASprite.mo, LInfo.modelidx);

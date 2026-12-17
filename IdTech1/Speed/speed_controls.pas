@@ -48,15 +48,6 @@ const
   SH_GAME_SINGLERACE = 1;
   SH_GAME_PRACTICE = 2;
 
-var
-  key_gearup: integer = Ord('a');
-  key_geardown: integer = Ord('z');
-  // the options of the race (-car, -laps, -manual and -practice on the command line win over them)
-  speed_car: integer = 1;
-  speed_laps: integer = 2;
-  speed_transmission: integer = 0; // 0 automatic, 1 manual
-  speed_gametype: integer = SH_GAME_SINGLERACE;
-
 //==============================================================================
 //
 // SH_TiccmdKeys
@@ -73,6 +64,15 @@ type
   /// </summary>
   TSpeedControlsRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      key_gearup: integer = Ord('a');
+      key_geardown: integer = Ord('z');
+      // the options of the race (-car, -laps, -manual and -practice on the command line win over them)
+      speed_car: integer = 1;
+      speed_laps: integer = 2;
+      speed_transmission: integer = 0; // 0 automatic, 1 manual
+      speed_gametype: integer = SH_GAME_SINGLERACE;
     /// <summary>Puts the gear keys of the console player in the ticcmd</summary>
     class procedure SH_TiccmdKeys(ACommand: Pticcmd_t); static;
   end;
@@ -106,12 +106,12 @@ initialization
   // the table of the options is built before the game is composed, so the rows are registered here
   // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
 {$TYPEDADDRESS ON}
-  TEngineConfigurationTable.RegisterExtraKey('key_gearup', @key_gearup, Ord('a'));
-  TEngineConfigurationTable.RegisterExtraKey('key_geardown', @key_geardown, Ord('z'));
-  TEngineConfigurationTable.RegisterExtraKey('speed_car', @speed_car, 1);
-  TEngineConfigurationTable.RegisterExtraKey('speed_laps', @speed_laps, 2);
-  TEngineConfigurationTable.RegisterExtraKey('speed_transmission', @speed_transmission, 0);
-  TEngineConfigurationTable.RegisterExtraKey('speed_gametype', @speed_gametype, SH_GAME_SINGLERACE);
+  TEngineConfigurationTable.RegisterExtraKey('key_gearup', @TSpeedControlsRoutines.key_gearup, Ord('a'));
+  TEngineConfigurationTable.RegisterExtraKey('key_geardown', @TSpeedControlsRoutines.key_geardown, Ord('z'));
+  TEngineConfigurationTable.RegisterExtraKey('speed_car', @TSpeedControlsRoutines.speed_car, 1);
+  TEngineConfigurationTable.RegisterExtraKey('speed_laps', @TSpeedControlsRoutines.speed_laps, 2);
+  TEngineConfigurationTable.RegisterExtraKey('speed_transmission', @TSpeedControlsRoutines.speed_transmission, 0);
+  TEngineConfigurationTable.RegisterExtraKey('speed_gametype', @TSpeedControlsRoutines.speed_gametype, SH_GAME_SINGLERACE);
 {$TYPEDADDRESS OFF}
 
 end.

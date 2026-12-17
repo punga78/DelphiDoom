@@ -982,7 +982,7 @@ begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
-    if actor.state <> @states[actor.info.spawnstate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
@@ -1619,7 +1619,7 @@ begin
     exit;
   end;
 
-  maxdist := thing.info.radius + mobjinfo[Ord(MT_VILE)].radius;
+  maxdist := thing.info.radius + TInfoRoutines.mobjinfo[Ord(MT_VILE)].radius;
 
   if (abs(thing.x - TEnemyRulesData.viletryx) > maxdist) or
      (abs(thing.y - TEnemyRulesData.viletryy) > maxdist) then
@@ -2069,7 +2069,7 @@ begin
 {$ENDIF}
 
   prestep := 4 * FRACUNIT +
-             3 * (actor.info.radius + mobjinfo[Ord(MT_SKULL)].radius) div 2;
+             3 * (actor.info.radius + TInfoRoutines.mobjinfo[Ord(MT_SKULL)].radius) div 2;
 
   x := actor.x + TEngineFixedRoutines.FixedMul(prestep, finecosine[an]);
   y := actor.y + TEngineFixedRoutines.FixedMul(prestep, finesine[an]);
@@ -2918,7 +2918,7 @@ begin
   begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit; // got a new target
-    if actor.state <> @states[actor.info.spawnstate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
       TMobjBaseRoutines.P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
@@ -2930,7 +2930,7 @@ begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
-    if actor.state <> @states[actor.info.spawnstate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
       TMobjBaseRoutines.P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
@@ -2946,7 +2946,7 @@ begin
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TMobjSoundRoutines.A_MeleeSound(actor, actor);
-    if actor.state <> @states[actor.info.meleestate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.meleestate] then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -2961,7 +2961,7 @@ begin
       nomissile := true;
     if not nomissile then
     begin
-      if actor.state <> @states[actor.info.missilestate] then
+      if actor.state <> @TInfoRoutines.states[actor.info.missilestate] then
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
       actor.flags := actor.flags or MF_JUSTATTACKED;
       exit;
@@ -3051,7 +3051,7 @@ end;
 //==============================================================================
 class function TEnemyGameRules.FleesMeleeWeapon(player: Pplayer_t): boolean;
 begin
-  result := weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
+  result := TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
 end;
 
 end.

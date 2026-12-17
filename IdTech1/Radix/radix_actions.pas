@@ -373,7 +373,7 @@ begin
     exit;
 
   // JVAL: 20200307 - Set interpolate flag
-  radixwallinfo[LParms.wall_number].Flags := radixwallinfo[LParms.wall_number].Flags or RWF_FORCEINTERPOLATE;
+  TRadixMapExtraRoutines.radixwallinfo[LParms.wall_number].Flags := TRadixMapExtraRoutines.radixwallinfo[LParms.wall_number].Flags or RWF_FORCEINTERPOLATE;
 
   case LParms.direction of
     0:  // Only 0 in radix.dat v2 remix (right)
@@ -1631,10 +1631,18 @@ const
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite types = 21, 24, 25, 30: the walls that fire missiles
-var
-  wallmissile_id: integer = -1;
-  radixenemymissile_id: integer = -1;
-  radixenemyseekermissile_id: integer = -1;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRadixActionsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      wallmissile_id: integer = -1;
+      radixenemymissile_id: integer = -1;
+      radixenemyseekermissile_id: integer = -1;
+  end;
 
 //==============================================================================
 //
@@ -1661,17 +1669,17 @@ class procedure TRadixActionsRoutines.RA_InitMissileWall(const AParms: radixmiss
 var
   LTarget: Pmobj_t;
 begin
-  if wallmissile_id < 0 then
-    wallmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_MISSILEWALL');
+  if TRadixActionsData.wallmissile_id < 0 then
+    TRadixActionsData.wallmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_MISSILEWALL');
   AParms.mobjid := 0;
-  if wallmissile_id >= 0 then
+  if TRadixActionsData.wallmissile_id >= 0 then
   begin
     LTarget :=
       TMobjBaseRoutines.P_SpawnMobj(
         ALi.v1.x div 2 + ALi.v2.x div 2,
         ALi.v1.y div 2 + ALi.v2.y div 2,
         ALi.frontsector.ceilingheight div 2 + ALi.frontsector.floorheight div 2,
-        wallmissile_id
+        TRadixActionsData.wallmissile_id
       );
     AParms.mobjid := LTarget.key;
   end;
@@ -1701,15 +1709,15 @@ var
 begin
   if ASeeker then
   begin
-    if radixenemyseekermissile_id < 0 then
-      radixenemyseekermissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
-    LMissile_id := radixenemyseekermissile_id;
+    if TRadixActionsData.radixenemyseekermissile_id < 0 then
+      TRadixActionsData.radixenemyseekermissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
+    LMissile_id := TRadixActionsData.radixenemyseekermissile_id;
   end
   else
   begin
-    if radixenemymissile_id < 0 then
-      radixenemymissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYMISSILE');
-    LMissile_id := radixenemymissile_id;
+    if TRadixActionsData.radixenemymissile_id < 0 then
+      TRadixActionsData.radixenemymissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYMISSILE');
+    LMissile_id := TRadixActionsData.radixenemymissile_id;
   end;
   if LMissile_id < 0 then
     exit; // the actors of Radix are not loaded
@@ -2468,7 +2476,7 @@ begin
           LDist := abs(LZ - LMo.z);
           if LDist > LMaxdist then
             LMaxdist := LDist;
-          LDamage := TRadixActionRules.ExplosionDamage(LParms.hit_points_at_center, PLAYERSPAWNSHIELD,
+          LDamage := TRadixActionRules.ExplosionDamage(LParms.hit_points_at_center, TRadixPlayerStateRoutines.PLAYERSPAWNSHIELD,
             LMax_radius, LMaxdist div FRACUNIT);
           if LDamage > 0 then
             TInteractionRoutines.P_DamageMobj(LMo, nil, nil, LDamage);

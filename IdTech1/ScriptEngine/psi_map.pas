@@ -267,9 +267,17 @@ implementation
 uses
   i_system;
 
-var
-  // given by the composition root
-  ps_sectorspecials_ref: IScriptSectorSpecialFunctions = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TScriptMapData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      ps_sectorspecials_ref: IScriptSectorSpecialFunctions = nil;
+  end;
 
 //==============================================================================
 //
@@ -278,7 +286,7 @@ var
 //==============================================================================
 class procedure TScriptMapImports.PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
 begin
-  ps_sectorspecials_ref := AFunctions;
+  TScriptMapData.ps_sectorspecials_ref := AFunctions;
 end;
 
 //==============================================================================
@@ -288,9 +296,9 @@ end;
 //==============================================================================
 class function TScriptMapImports.PS_SectorSpecials: IScriptSectorSpecialFunctions;
 begin
-  if not Assigned(ps_sectorspecials_ref) then
+  if not Assigned(TScriptMapData.ps_sectorspecials_ref) then
     I_Error('PS_ConfigureSectorSpecials() was not called: the specials of the sectors are missing');
-  result := ps_sectorspecials_ref;
+  result := TScriptMapData.ps_sectorspecials_ref;
 end;
 
 //==============================================================================

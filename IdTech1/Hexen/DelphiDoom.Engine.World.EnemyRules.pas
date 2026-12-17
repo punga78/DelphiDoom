@@ -1671,7 +1671,7 @@ begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
-    if actor.state <> @states[actor.info.spawnstate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;

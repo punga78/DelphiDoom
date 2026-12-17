@@ -148,8 +148,16 @@ uses
   {$MESSAGE ERROR 'radix_saveg: the messages of the saved game are not the ones of the game'}
 {$IFEND}
 
-var
-  radix_random: IGameRandom = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRadixSaveGameData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radix_random: IGameRandom = nil;
+  end;
 
 const
   SStateOfAnotherLevel = 'the state is of the level %d of the episode %d, the saved game of %d of %d';
@@ -183,7 +191,7 @@ end;
 //==============================================================================
 class procedure TRadixSaveGameRoutines.RX_ConfigureSaveGame(const ARandom: IGameRandom);
 begin
-  radix_random := ARandom;
+  TRadixSaveGameData.radix_random := ARandom;
 end;
 
 //==============================================================================
@@ -193,9 +201,9 @@ end;
 //==============================================================================
 class function TRadixSaveGameRoutines.RX_Random: IGameRandom;
 begin
-  if not Assigned(radix_random) then
+  if not Assigned(TRadixSaveGameData.radix_random) then
     I_Error('RX_ConfigureSaveGame() was not called: the random numbers are missing');
-  result := radix_random;
+  result := TRadixSaveGameData.radix_random;
 end;
 
 //==============================================================================
@@ -288,12 +296,12 @@ begin
   if Length(result.LastTriggers) <> MAXPLAYERS then
     SetLength(result.LastTriggers, MAXPLAYERS);
 
-  SetLength(result.Walls, Length(radixwallinfo));
-  for LIndex := 0 to Length(radixwallinfo) - 1 do
+  SetLength(result.Walls, Length(TRadixMapExtraRoutines.radixwallinfo));
+  for LIndex := 0 to Length(TRadixMapExtraRoutines.radixwallinfo) - 1 do
   begin
-    result.Walls[LIndex].Flags := radixwallinfo[LIndex].Flags;
-    result.Walls[LIndex].HitPoints := radixwallinfo[LIndex].HitPoints;
-    result.Walls[LIndex].Trigger := radixwallinfo[LIndex].Trigger;
+    result.Walls[LIndex].Flags := TRadixMapExtraRoutines.radixwallinfo[LIndex].Flags;
+    result.Walls[LIndex].HitPoints := TRadixMapExtraRoutines.radixwallinfo[LIndex].HitPoints;
+    result.Walls[LIndex].Trigger := TRadixMapExtraRoutines.radixwallinfo[LIndex].Trigger;
   end;
 
   // the shots that were in flight are no more kept (the walls are damaged where a missile
@@ -316,9 +324,9 @@ begin
   if (AState.Episode <> TGameSession.GameEpisode) or (AState.Map <> TGameSession.GameMap) then
     raise ERadixException.CreateFmt(SStateOfAnotherLevel,
       [AState.Map, AState.Episode, TGameSession.GameMap, TGameSession.GameEpisode]);
-  if (Length(AState.Players) <> MAXPLAYERS) or (Length(AState.Walls) <> Length(radixwallinfo)) then
+  if (Length(AState.Players) <> MAXPLAYERS) or (Length(AState.Walls) <> Length(TRadixMapExtraRoutines.radixwallinfo)) then
     raise ERadixException.CreateFmt(SStateSizes,
-      [Length(AState.Players), Length(AState.Walls), MAXPLAYERS, Length(radixwallinfo)]);
+      [Length(AState.Players), Length(AState.Walls), MAXPLAYERS, Length(TRadixMapExtraRoutines.radixwallinfo)]);
 
   // the only part that can refuse comes first
   if Assigned(TRadixLogicRoutines.radixlogic) then
@@ -383,11 +391,11 @@ begin
     LLp.planetranspo_tics := AState.LevelPlayers[LIndex].TranspoTics;
   end;
 
-  for LIndex := 0 to Length(radixwallinfo) - 1 do
+  for LIndex := 0 to Length(TRadixMapExtraRoutines.radixwallinfo) - 1 do
   begin
-    radixwallinfo[LIndex].Flags := AState.Walls[LIndex].Flags;
-    radixwallinfo[LIndex].HitPoints := AState.Walls[LIndex].HitPoints;
-    radixwallinfo[LIndex].Trigger := AState.Walls[LIndex].Trigger;
+    TRadixMapExtraRoutines.radixwallinfo[LIndex].Flags := AState.Walls[LIndex].Flags;
+    TRadixMapExtraRoutines.radixwallinfo[LIndex].HitPoints := AState.Walls[LIndex].HitPoints;
+    TRadixMapExtraRoutines.radixwallinfo[LIndex].Trigger := AState.Walls[LIndex].Trigger;
   end;
 end;
 

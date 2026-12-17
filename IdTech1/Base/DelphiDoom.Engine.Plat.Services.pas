@@ -48,9 +48,16 @@ implementation
 uses
   i_system;
 
-var
-  plat_machine: IPlatMachine;
-  plat_udmf_machine: IUdmfPlatMachine;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TPlatServicesData = class sealed
+  public
+    class var
+      plat_machine: IPlatMachine;
+      plat_udmf_machine: IUdmfPlatMachine;
+  end;
 
 //==============================================================================
 //
@@ -59,8 +66,8 @@ var
 //==============================================================================
 procedure P_ConfigurePlats(const AMachine: IPlatMachine; const AUdmfMachine: IUdmfPlatMachine);
 begin
-  plat_machine := AMachine;
-  plat_udmf_machine := AUdmfMachine;
+  TPlatServicesData.plat_machine := AMachine;
+  TPlatServicesData.plat_udmf_machine := AUdmfMachine;
 end;
 
 //==============================================================================
@@ -70,9 +77,9 @@ end;
 //==============================================================================
 function PlatMachine: IPlatMachine;
 begin
-  if plat_machine = nil then
+  if not Assigned(TPlatServicesData.plat_machine) then
     I_Error('P_ConfigurePlats(): the machine of the platforms was not given');
-  result := plat_machine;
+  result := TPlatServicesData.plat_machine;
 end;
 
 //==============================================================================
@@ -82,9 +89,9 @@ end;
 //==============================================================================
 function UdmfPlatMachine: IUdmfPlatMachine;
 begin
-  if plat_udmf_machine = nil then
+  if not Assigned(TPlatServicesData.plat_udmf_machine) then
     I_Error('P_ConfigurePlats(): the machine of the scripted platforms was not given');
-  result := plat_udmf_machine;
+  result := TPlatServicesData.plat_udmf_machine;
 end;
 
 end.

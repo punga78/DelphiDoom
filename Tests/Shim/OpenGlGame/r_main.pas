@@ -18,12 +18,16 @@ uses
 var
   screenblocks: integer = 10;
   zaxisshift: boolean = true;
-  monitor_relative_aspect: Double = 1.0;
 
 type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
   TRendererMain = class sealed
   public
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      monitor_relative_aspect: Double = 1.0;
+{$WRITEABLECONST OFF}
     class var
       viewplayer: Pplayer_t;
       centery: integer;

@@ -38,13 +38,20 @@ unit c_con;
 
 interface
 
-var
-  // the colormap that darkens the background of the console (option consolecolormap)
-  ConsoleColormap: integer;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TConsoleOptionState = class sealed
+  public
+    class var
+      // the colormap that darkens the background of the console (option consolecolormap)
+      ConsoleColormap: integer;
+      // the text of the console goes to the file stdout too (option mirror_stdout)
+      mirror_stdout: boolean;
+  end;
 
 var
-  // the text of the console goes to the file stdout too (option mirror_stdout)
-  mirror_stdout: boolean;
   // the autoexec file, from -autoexec or DEFAUTOEXEC
   autoexecfile: string;
 

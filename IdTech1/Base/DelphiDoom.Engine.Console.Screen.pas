@@ -301,10 +301,10 @@ begin
   if (AColormap = '') or (LColormap < 0) or (LColormap >= NUMCOLORMAPS) then
   begin
     TDelphiRoutines.printf('Please specify a parameter in range [0..%d]'#13#10, [NUMCOLORMAPS - 1]);
-    TDelphiRoutines.printf('Current console colormap: %d'#13#10, [ConsoleColormap]);
+    TDelphiRoutines.printf('Current console colormap: %d'#13#10, [TConsoleOptionState.ConsoleColormap]);
   end
   else
-    ConsoleColormap := LColormap;
+    TConsoleOptionState.ConsoleColormap := LColormap;
 end;
 
 procedure TEngineConsoleScreen.Clear;
@@ -337,9 +337,9 @@ begin
     Exit;
   end;
 
-  isgamefreezed := not isgamefreezed;
+  TTickState.isgamefreezed := not TTickState.isgamefreezed;
 
-  if isgamefreezed then
+  if TTickState.isgamefreezed then
     TDelphiRoutines.printf('Game is freezed'#13#10)
   else
     TDelphiRoutines.printf('Game is not freezed'#13#10);
@@ -590,7 +590,7 @@ var
   LIndex: Integer;
   LChar: Char;
 begin
-  if mirror_stdout then
+  if TConsoleOptionState.mirror_stdout then
     TDelphiRoutines.fprintf(TIoRoutines.stdout, AText);
 
   if not FInitialized then
@@ -782,7 +782,7 @@ begin
 {$ENDIF}
 
   // A little bit darker background...
-  TRendererMain.R_ApplyColormap(0, 320 * 200, SCN_TMP, ConsoleColormap);
+  TRendererMain.R_ApplyColormap(0, 320 * 200, SCN_TMP, TConsoleOptionState.ConsoleColormap);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_CON, true);
 end;

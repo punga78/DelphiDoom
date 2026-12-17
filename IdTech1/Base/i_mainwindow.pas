@@ -36,10 +36,6 @@ interface
 uses
   Windows;
 
-var
-  windowxpos: integer = 0;
-  windowypos: integer = 0;
-
 const
   WINDOW_STYLE_FS = (WS_OVERLAPPED);
   WINDOW_STYLE_W = (WS_POPUPWINDOW or WS_TABSTOP or WS_VISIBLE or WS_SYSMENU or WS_CAPTION);
@@ -51,6 +47,10 @@ type
   /// </summary>
   TGameWindowRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      windowxpos: integer = 0;
+      windowypos: integer = 0;
     class var
       hMainWnd: HWND;
   public

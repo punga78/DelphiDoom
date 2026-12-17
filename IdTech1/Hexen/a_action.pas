@@ -460,7 +460,7 @@ begin
   if actor.args[0] <> 0 then
   begin // Spawn an item
     if not TGameSession.NoMonsters or
-       (mobjinfo[Ord(TranslateThingType[actor.args[0]])].flags and MF_COUNTKILL = 0) then
+       (TInfoRoutines.mobjinfo[Ord(TranslateThingType[actor.args[0]])].flags and MF_COUNTKILL = 0) then
     begin // Only spawn monsters if not -nomonsters
       TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(TranslateThingType[actor.args[0]]));
     end;
@@ -502,7 +502,7 @@ begin
       check := pmo.angle - rp <= ANG45;
     if check and TSightRoutines.P_CheckSight(actor, pmo) then
     begin // Previous state (pottery bit waiting state)
-      st := (NativeInt(actor.state) - NativeInt(@states[0])) div SizeOf(state_t);
+      st := (NativeInt(actor.state) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t);
       dec(st);
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(st));
     end
@@ -527,7 +527,7 @@ begin
         check := pmo.angle - rp <= ANG45;
       if check and TSightRoutines.P_CheckSight(actor, pmo) then
       begin // Previous state (pottery bit waiting state)
-        st := (NativeInt(actor.state) - NativeInt(@states[0])) div SizeOf(state_t);
+        st := (NativeInt(actor.state) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t);
         dec(st);
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(st));
         exit;
@@ -1079,7 +1079,7 @@ class procedure THexenActions.A_CheckThrowBomb(actor: Pmobj_t);
 begin
   if (abs(actor.momx) < 3 * FRACUNIT div 2) and (abs(actor.momy) < 3 * FRACUNIT div 2) and
      (actor.momz < 2 * FRACUNIT) and
-     (actor.state = @states[Ord(S_THROWINGBOMB6)]) then
+     (actor.state = @TInfoRoutines.states[Ord(S_THROWINGBOMB6)]) then
   begin
     TMobjBaseRoutines.P_SetMobjState(actor, S_THROWINGBOMB7);
     actor.z := actor.floorz;
@@ -1430,7 +1430,7 @@ begin
 
   if actor.args[0] <> 0 then
   begin // Spawn an item
-    if not TGameSession.NoMonsters or (mobjinfo[Ord(TranslateThingType[actor.args[0]])].flags and MF_COUNTKILL = 0) then
+    if not TGameSession.NoMonsters or (TInfoRoutines.mobjinfo[Ord(TranslateThingType[actor.args[0]])].flags and MF_COUNTKILL = 0) then
     begin // Only spawn monsters if not -nomonsters
       TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(TranslateThingType[actor.args[0]]));
     end;

@@ -192,9 +192,6 @@ uses
   udmf_telept,
   udmf_things;
 
-var
-  lineSpecials: ISpecialRegistry;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -202,6 +199,8 @@ type
   /// </summary>
   TUdmfSpecLocalRoutines = class sealed
   public
+    class var
+      lineSpecials: ISpecialRegistry;
     class function EVH_SectorSoundChange(args: PByteArray): boolean; static;
     class function CheckedLockedDoor(mo: Pmobj_t; lock: byte): boolean; static;
     class procedure P_LocalEarthQuakeEx(const actor: Pmobj_t; const tics: integer; const intensity: fixed_t; const maxtdist, maxddist: fixed_t); static;
@@ -2042,14 +2041,14 @@ class function TUdmfSpecRoutines.P_ExecuteLineSpecial(special: integer; args: PB
 var
   context: TSpecialContext;
 begin
-  if lineSpecials = nil then
+  if not Assigned(TUdmfSpecLocalRoutines.lineSpecials) then
     I_Error('P_ExecuteLineSpecial(): the specials were not configured (P_ConfigureLineSpecials)');
   context.Special := special;
   context.Args := System.PByte(args);
   context.Line := line;
   context.Side := side;
   context.Actor := mo;
-  result := lineSpecials.Execute(context);
+  result := TUdmfSpecLocalRoutines.lineSpecials.Execute(context);
 end;
 
 //==============================================================================
@@ -2060,7 +2059,7 @@ end;
 class procedure TUdmfSpecRoutines.P_ConfigureLineSpecials(const ARegistry: ISpecialRegistry);
 begin
   TUdmfSpecLocalRoutines.P_RegisterLineSpecials(ARegistry);
-  lineSpecials := ARegistry;
+  TUdmfSpecLocalRoutines.lineSpecials := ARegistry;
 end;
 
 //==============================================================================

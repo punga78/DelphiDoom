@@ -555,7 +555,7 @@ begin
       break;
     end;
 
-    state := @states[Ord(stnum)];
+    state := @TInfoRoutines.states[Ord(stnum)];
     psp.state := state;
     psp.tics := state.tics; // could be 0
 
@@ -751,8 +751,8 @@ var
   angle: angle_t;
 begin
   // Change player from attack state
-  if (NativeUInt(player.mo.state) >= NativeUInt(@states[Ord(PStateAttack[Ord(player._class)])])) and
-     (NativeUInt(player.mo.state) <= NativeUInt(@states[Ord(PStateAttackEnd[Ord(player._class)])])) then
+  if (NativeUInt(player.mo.state) >= NativeUInt(@TInfoRoutines.states[Ord(PStateAttack[Ord(player._class)])])) and
+     (NativeUInt(player.mo.state) <= NativeUInt(@TInfoRoutines.states[Ord(PStateAttackEnd[Ord(player._class)])])) then
   begin
     TMobjBaseRoutines.P_SetMobjState(player.mo, PStateNormal[Ord(player._class)]);
   end;
@@ -1223,8 +1223,8 @@ begin
   mo := Pmobj_t(actor.special2);
   if mo <> nil then
   begin
-    if (NativeUInt(mo.state) >= NativeUInt(@states[mo.info.deathstate])) or
-       (mo.state = @states[Ord(S_FREETARGMOBJ)]) then
+    if (NativeUInt(mo.state) >= NativeUInt(@TInfoRoutines.states[mo.info.deathstate])) or
+       (mo.state = @TInfoRoutines.states[Ord(S_FREETARGMOBJ)]) then
     begin
       TMobjBaseRoutines.P_ExplodeMissile(actor);
     end
@@ -1333,7 +1333,7 @@ var
 begin
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
-    pl := STARTSCOURGEPAL + (NativeInt(psp.state) - NativeInt(@states[Ord(S_MSTAFFATK_2)])) div SizeOf(state_t);
+    pl := STARTSCOURGEPAL + (NativeInt(psp.state) - NativeInt(@TInfoRoutines.states[Ord(S_MSTAFFATK_2)])) div SizeOf(state_t);
     TRendererHires.R_SetPalette(pl);
     if pl = STARTSCOURGEPAL + 3 then
     begin // reset back to original playpal
@@ -1994,7 +1994,7 @@ var
 begin
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
-    pl := STARTHOLYPAL + (NativeInt(psp.state) - NativeInt(@states[Ord(S_CHOLYATK_6)])) div SizeOf(state_t);
+    pl := STARTHOLYPAL + (NativeInt(psp.state) - NativeInt(@TInfoRoutines.states[Ord(S_CHOLYATK_6)])) div SizeOf(state_t);
     if pl = STARTHOLYPAL + 3 then
     begin // reset back to original playpal
       pl := 0;
@@ -2226,7 +2226,7 @@ begin
 
   if parent <> nil then
   begin
-    if NativeUInt(parent.state) >= NativeUInt(@states[parent.info.deathstate]) then
+    if NativeUInt(parent.state) >= NativeUInt(@TInfoRoutines.states[parent.info.deathstate]) then
     begin // Ghost removed, so remove all tail parts
       P_CHolyTailRemove(actor);
       exit;

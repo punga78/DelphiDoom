@@ -147,7 +147,7 @@ begin
     dest[0] := TRendererDraw.xlatab[(dest[0] shl 8) +
       TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]];
 
-    dest := @dest[SCREENWIDTH];
+    dest := @dest[TGameDefState.SCREENWIDTH];
     inc(frac, fracstep);
   end;
 end;
@@ -180,7 +180,7 @@ begin
     dest[0] := TRendererDraw.xlatab[dest[0] +
       (TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]] shl 8)];
 
-    dest := @dest[SCREENWIDTH];
+    dest := @dest[TGameDefState.SCREENWIDTH];
     inc(frac, fracstep);
   end;
 end;
@@ -213,7 +213,7 @@ begin
     dest[0] := TRendererDraw.xlatab[(dest[0] shl 8) +
       TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]]];
 
-    dest := @dest[SCREENWIDTH];
+    dest := @dest[TGameDefState.SCREENWIDTH];
     inc(frac, fracstep);
   end;
 end;

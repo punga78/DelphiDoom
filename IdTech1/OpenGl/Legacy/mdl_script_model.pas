@@ -91,8 +91,15 @@ uses
   DelphiDoom.Models.Types,
   mdl_script;
 
-var
-  currentcommandstream: IModelCommandStream;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TModelScriptModelData = class sealed
+  public
+    class var
+      currentcommandstream: IModelCommandStream;
+  end;
 
 //==============================================================================
 //
@@ -103,12 +110,12 @@ var
 //==============================================================================
 class function TModelScriptModelRoutines.MDL_AppendFromScript(const AStream: IModelCommandStream; const AScript: string): boolean;
 begin
-  currentcommandstream := AStream;
+  TModelScriptModelData.currentcommandstream := AStream;
   try
     Result := TModelScriptRoutines.MDL_ExecuteScript(AScript);
     AStream.IdentifyFrames;
   finally
-    currentcommandstream := nil;
+    TModelScriptModelData.currentcommandstream := nil;
   end;
 end;
 
@@ -119,7 +126,7 @@ end;
 //==============================================================================
 class function TModelScriptModelRoutines.MDLS_HasStream(const AProcname: string): boolean;
 begin
-  Result := Assigned(currentcommandstream);
+  Result := Assigned(TModelScriptModelData.currentcommandstream);
   if not Result then
     TDelphiRoutines.printf('%s(): No model loader available'#13#10, [AProcname]);
 end;
@@ -134,7 +141,7 @@ class procedure TModelScriptModelRoutines.MDLS_glBegin(const AMode: GLenum);
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glBegin') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_BEGIN, AMode);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_BEGIN, AMode);
 end;
 
 //==============================================================================
@@ -146,7 +153,7 @@ class procedure TModelScriptModelRoutines.MDLS_glEnd;
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glEnd') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_END);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_END);
 end;
 
 //==============================================================================
@@ -158,7 +165,7 @@ class procedure TModelScriptModelRoutines.MDLS_glTexCoord2f(const AString, AText
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glTexCoord2f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_TEXCOORD2F, AString, ATexture);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_TEXCOORD2F, AString, ATexture);
 end;
 
 //==============================================================================
@@ -170,7 +177,7 @@ class procedure TModelScriptModelRoutines.MDLS_glVertex3f(const AX, AY, AZ: GLfl
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glVertex3f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_VERTEX3F, AX, AY, AZ);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_VERTEX3F, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -182,7 +189,7 @@ class procedure TModelScriptModelRoutines.MDLS_glColor3f(const AR, AG, AB: GLflo
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glColor3f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_COLOR3F, AR, AG, AB);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_COLOR3F, AR, AG, AB);
 end;
 
 //==============================================================================
@@ -194,7 +201,7 @@ class procedure TModelScriptModelRoutines.MDLS_glColor4f(const AR, AG, AB, AA: G
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glColor4f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_COLOR4F, AR, AG, AB, AA);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_COLOR4F, AR, AG, AB, AA);
 end;
 
 //==============================================================================
@@ -206,7 +213,7 @@ class procedure TModelScriptModelRoutines.MDLS_glNormal3f(const ANx, ANy, ANz: G
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glNormal3f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_NORMAL3F, ANx, ANy, ANz);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_NORMAL3F, ANx, ANy, ANz);
 end;
 
 //==============================================================================
@@ -218,7 +225,7 @@ class procedure TModelScriptModelRoutines.MDLS_glMatrixMode(const AMode: Cardina
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glMatrixMode') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_MATRIXMODE, AMode);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_MATRIXMODE, AMode);
 end;
 
 //==============================================================================
@@ -230,7 +237,7 @@ class procedure TModelScriptModelRoutines.MDLS_glPushMatrix;
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glPushMatrix') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_PUSHMATRIX);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_PUSHMATRIX);
 end;
 
 //==============================================================================
@@ -242,7 +249,7 @@ class procedure TModelScriptModelRoutines.MDLS_glPopMatrix;
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glPopMatrix') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_POPMATRIX);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_POPMATRIX);
 end;
 
 //==============================================================================
@@ -254,7 +261,7 @@ class procedure TModelScriptModelRoutines.MDLS_glTranslatef(const AX, AY, AZ: GL
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glTranslatef') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_TRANSLATEF, AX, AY, AZ);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_TRANSLATEF, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -266,7 +273,7 @@ class procedure TModelScriptModelRoutines.MDLS_glRotatef(const AA, AX, AY, AZ: G
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glRotatef') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_ROTATEF, AA, AX, AY, AZ);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_ROTATEF, AA, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -278,7 +285,7 @@ class procedure TModelScriptModelRoutines.MDLS_glLoadIdentity;
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glLoadIdentity') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_LOADIDENTITY);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_LOADIDENTITY);
 end;
 
 //==============================================================================
@@ -290,7 +297,7 @@ class procedure TModelScriptModelRoutines.MDLS_glScalef(const AX, AY, AZ: GLfloa
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glScalef') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_SCALEF, AX, AY, AZ);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_SCALEF, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -302,8 +309,8 @@ class procedure TModelScriptModelRoutines.MDLS_SetFrame(const AFrm: integer);
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_SetFrame') then
     Exit;
-  currentcommandstream.CurrentFrame := AFrm;
-  currentcommandstream.AddCommand(MODEL_CMD_SETFRAME, AFrm);
+  TModelScriptModelData.currentcommandstream.CurrentFrame := AFrm;
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_SETFRAME, AFrm);
 end;
 
 //==============================================================================
@@ -315,7 +322,7 @@ class procedure TModelScriptModelRoutines.MDLS_CallFrame(const AFrm: integer);
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_CallFrame') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_CALLFRAME, AFrm);
+  TModelScriptModelData.currentcommandstream.AddCommand(MODEL_CMD_CALLFRAME, AFrm);
 end;
 
 end.

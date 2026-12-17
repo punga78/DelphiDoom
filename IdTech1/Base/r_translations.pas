@@ -81,14 +81,14 @@ type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
   TRendererTranslationsData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      translation_names: ITranslationNames = nil;
+      translation_pakfiles: IPakFileSystem = nil;
     class var
       // the table of each slot of translation_names: the first ones are the color regions
       translation_tables: TList;
   end;
-
-var
-  translation_names: ITranslationNames = nil;
-  translation_pakfiles: IPakFileSystem = nil;
 
 //==============================================================================
 //
@@ -97,8 +97,8 @@ var
 //==============================================================================
 class procedure TRendererTranslations.R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem);
 begin
-  translation_names := ANames;
-  translation_pakfiles := APakFiles;
+  TRendererTranslationsData.translation_names := ANames;
+  TRendererTranslationsData.translation_pakfiles := APakFiles;
 end;
 
 //==============================================================================
@@ -110,7 +110,7 @@ class procedure TRendererTranslations.R_InitTranslations;
 var
   LI: integer;
 begin
-  if not Assigned(translation_names) then
+  if not Assigned(TRendererTranslationsData.translation_names) then
     I_Error('R_InitTranslations(): the translation names are not configured (ComposeEngine was not called)');
 
   TRendererTranslationsData.translation_tables := TList.Create;
@@ -147,7 +147,7 @@ var
   var
     LStrm: TDStream;
   begin
-    LStrm := translation_pakfiles.Open(APk3name, TPakLookupMode.Short, nil, '');
+    LStrm := TRendererTranslationsData.translation_pakfiles.Open(APk3name, TPakLookupMode.Short, nil, '');
     LStrm.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
     Result := (LStrm.IOResult = 0) and (LStrm.Size = SizeOf(translationtable_t));
     if Result then
@@ -199,7 +199,7 @@ var
   end;
 
 begin
-  LSlot := translation_names.FindSlot(AName, LKey);
+  LSlot := TRendererTranslationsData.translation_names.FindSlot(AName, LKey);
   if LSlot >= 0 then
   begin
     Result := Ptranslationtable_t(TRendererTranslationsData.translation_tables[LSlot]);
@@ -207,7 +207,7 @@ begin
   end;
 
   LNewtrans := nil;
-  LCandidates := translation_names.LumpCandidates(AName);
+  LCandidates := TRendererTranslationsData.translation_names.LumpCandidates(AName);
   LFound := _try_load(true);
   if not LFound then
     _try_load(false);
@@ -215,7 +215,7 @@ begin
   Result := LNewtrans;
   if Assigned(Result) then
   begin
-    LSlot := translation_names.AddSlot(LKey);
+    LSlot := TRendererTranslationsData.translation_names.AddSlot(LKey);
     while TRendererTranslationsData.translation_tables.Count <= LSlot do
       TRendererTranslationsData.translation_tables.Add(nil);
     TRendererTranslationsData.translation_tables[LSlot] := Result;

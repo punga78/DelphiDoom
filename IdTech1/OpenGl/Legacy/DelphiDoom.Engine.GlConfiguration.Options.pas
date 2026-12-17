@@ -55,18 +55,18 @@ begin
   Result.ScreenWidth := @TGameDefState.SCREENWIDTH;
   Result.ScreenHeight := @TGameDefState.SCREENHEIGHT;
   Result.FullScreen := @TGameDefState.gl_fullscreen;
-  Result.WindowXPos := @i_mainwindow.windowxpos;
-  Result.WindowYPos := @i_mainwindow.windowypos;
-  Result.TransparentFilterPercent := @gl_defs.tran_filter_pct;
+  Result.WindowXPos := @i_mainwindow.TGameWindowRoutines.windowxpos;
+  Result.WindowYPos := @i_mainwindow.TGameWindowRoutines.windowypos;
+  Result.TransparentFilterPercent := @gl_defs.TGlDefsState.tran_filter_pct;
   Result.UseFog := @gl_defs.use_fog;
   Result.FogDensity := @gl_defs.fog_density;
   Result.UseWhiteFog := @gl_defs.use_white_fog;
-  Result.NearClip := @gl_defs.gl_nearclip;
+  Result.NearClip := @gl_defs.TGlDefsState.gl_nearclip;
   Result.TextureFilter := @gl_defs.gl_tex_filter_string;
   Result.TextureFilterAnisotropic := @gl_defs.gl_texture_filter_anisotropic;
   Result.RenderWireframe := @gl_defs.gl_renderwireframe;
-  Result.NoGlFinishHack := @gl_defs.gl_no_glfinish_hack;
-  Result.OldRippleEffect := @gl_defs.gl_old_ripple_effect;
+  Result.NoGlFinishHack := @gl_defs.TGlDefsState.gl_no_glfinish_hack;
+  Result.OldRippleEffect := @gl_defs.TGlDefsState.gl_old_ripple_effect;
   Result.DrawSky := @gl_defs.gl_drawsky;
   Result.StencilSky := @gl_defs.gl_stencilsky;
   Result.DrawModels := @gl_models.gl_drawmodels;
@@ -85,7 +85,7 @@ class function TEngineGlOptions.SharedLocations: TEngineSharedOptionLocations;
 begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineSharedOptionLocations);
-  Result.FakeContrast := @gl_defs.gl_fakecontrast;
+  Result.FakeContrast := @gl_defs.TGlDefsState.gl_fakecontrast;
   Result.GenerateSpritesFromVoxels := @gl_voxels.gl_generatespritesfromvoxels;
 end;
 
