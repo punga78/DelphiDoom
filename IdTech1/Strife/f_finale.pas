@@ -358,7 +358,7 @@ begin
   TGameSession.GameState := GS_FINALE;
   TGameSession.viewactive := false;
   TAutomapRoutines.amstate := am_inactive;
-  wipegamestate := -1;
+  TMainRoutines.wipegamestate := -1;
 
   TFinaleData.slideshow_panel := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Panel0Lump));
 
@@ -619,7 +619,7 @@ begin
       begin
         TFinaleData.finalecount := 0;
         TFinaleData.finalestage := F_STAGE_ARTSCREEN;
-        wipegamestate := -1;
+        TMainRoutines.wipegamestate := -1;
         TSoundRoutines.S_StartMusic(Ord(mus_fast));
         // haleyjd 20130301: The ONLY glitch fixed in 1.31 of Strife
         // *would* be something this insignificant, of course!
@@ -640,7 +640,7 @@ begin
         TFinaleData.finalecount := 0;
         TFinaleData.finalestage := F_STAGE_ARTSCREEN;
         if TMenuRoutines.menuactive then
-          wipegamestate := -1;
+          TMainRoutines.wipegamestate := -1;
         TSoundRoutines.S_StartMusic(Ord(mus_fast));
         TFinaleData.slideshow_state := SLIDE_CHOCO; // remain here.
       end;
@@ -703,7 +703,7 @@ class procedure TFinaleLocalRoutines.F_StartCast;
 begin
   if TFinaleData.finalestage = F_STAGE_CAST then
     exit;
-  wipegamestate := -1;    // force a screen wipe
+  TMainRoutines.wipegamestate := -1;    // force a screen wipe
   TGameSession.GameAction := ga_nothing;
   TGameSession.viewactive := false;
   TAutomapRoutines.amstate := am_inactive;

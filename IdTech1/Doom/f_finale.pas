@@ -437,7 +437,7 @@ begin
     begin
       TFinaleData.finalecount := 0;
       TFinaleData.finalestage := 1;
-      wipegamestate := -1;  // force a wipe
+      TMainRoutines.wipegamestate := -1;  // force a wipe
       if TGameSession.GameMapInfo.endpic = '$BUNNY' then
         TSoundRoutines.S_StartMusic(Ord(mus_bunny))
       else if TGameSession.GameMapInfo.endpic = '!' then
@@ -503,7 +503,7 @@ begin
     begin
       TFinaleData.finalecount := 0;
       TFinaleData.finalestage := 1;
-      wipegamestate := -1;    // force a wipe
+      TMainRoutines.wipegamestate := -1;    // force a wipe
       if TGameSession.GameEpisode = 3 then
         TSoundRoutines.S_StartMusic(Ord(mus_bunny));
     end;
@@ -592,7 +592,7 @@ class procedure TFinaleLocalRoutines.F_StartCast;
 begin
   if TFinaleData.finalestage = 2 then
     exit;
-  wipegamestate := -1;    // force a screen wipe
+  TMainRoutines.wipegamestate := -1;    // force a screen wipe
   TFinaleData.castnum := 0;
   TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
   TFinaleData.casttics := TFinaleData.caststate.tics;

@@ -555,7 +555,7 @@ begin
   TRadixBriefingData.briefingactive := true;
   // the ticker and the drawer of this state are the ones of Radix (radix_intermission)
   TGameSession.GameState := GS_INTERMISSION;
-  wipegamestate := -1; // force a wipe
+  TMainRoutines.wipegamestate := -1; // force a wipe
 end;
 
 //==============================================================================
@@ -579,7 +579,7 @@ begin
     exit;
   TRadixBriefingData.briefingactive := false;
   FreeAndNil(TRadixBriefingData.briefing);
-  wipegamestate := -1;
+  TMainRoutines.wipegamestate := -1;
   TGameSession.GameState := GS_LEVEL;
 end;
 

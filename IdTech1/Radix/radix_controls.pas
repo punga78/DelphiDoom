@@ -113,8 +113,8 @@ initialization
   // game is composed, so the rows are registered here
   // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
 {$TYPEDADDRESS ON}
-  TEngineConfigurationTable.RegisterExtraKey('key_flyup', @key_jump, 101);
-  TEngineConfigurationTable.RegisterExtraKey('key_flydown', @key_crouch, 113);
+  TEngineConfigurationTable.RegisterExtraKey('key_flyup', @TGameSession.key_jump, 101);
+  TEngineConfigurationTable.RegisterExtraKey('key_flydown', @TGameSession.key_crouch, 113);
   TEngineConfigurationTable.RegisterExtraKey('key_plasmabomb', @TRadixControlsRoutines.key_plasmabomb, Ord('b'));
   TEngineConfigurationTable.RegisterExtraKey('key_afterburner', @TRadixControlsRoutines.key_afterburner, 47);
 {$TYPEDADDRESS OFF}

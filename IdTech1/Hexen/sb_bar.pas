@@ -42,11 +42,6 @@ const
 
 // Public Data
 
-var
-
-  curpos: integer;
-  inv_ptr: integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
@@ -101,8 +96,11 @@ type
     //
     //==============================================================================
     class procedure SB_PaletteFlash(forceChange: boolean); static;
+  public
+    class var
+      curpos: integer;
+      inv_ptr: integer;
   end;
-
 
 implementation
 
@@ -1641,9 +1639,9 @@ begin
     if Ord(TStatusBarData.CPlayer.readyArtifact) > 0 then
     begin
       SB_DrawPatch(143, 163, TWadRoutines.W_CacheLumpName(patcharti[Ord(TStatusBarData.CPlayer.readyArtifact)], PU_CACHE));
-      if TStatusBarData.CPlayer.inventory[inv_ptr].count > 1 then
+      if TStatusBarData.CPlayer.inventory[TStatusBarRoutines.inv_ptr].count > 1 then
       begin
-        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[inv_ptr].count, 162, 184);
+        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[TStatusBarRoutines.inv_ptr].count, 162, 184);
       end;
     end;
   end;
@@ -1775,7 +1773,7 @@ var
   i: integer;
   x: integer;
 begin
-  x := inv_ptr - curpos;
+  x := TStatusBarRoutines.inv_ptr - TStatusBarRoutines.curpos;
   SB_DrawPatch(38, 162, TStatusBarData.PatchINVBAR);
   for i := 0 to 6 do
   begin
@@ -1788,7 +1786,7 @@ begin
       end;
     end;
   end;
-  SB_DrawPatch(50 + curpos * 31, 163, TStatusBarData.PatchSELECTBOX);
+  SB_DrawPatch(50 + TStatusBarRoutines.curpos * 31, 163, TStatusBarData.PatchSELECTBOX);
   if x <> 0 then
   begin
     if TTickState.LevelTime and 4 = 0 then
@@ -1888,15 +1886,15 @@ begin
 //      V_DrawFuzzPatch(286, 170, 'ARTIBOX');
       SB_DrawPatch(286, 170, 'ARTIBOX');
       SB_DrawPatch(284, 169, patcharti[Ord(TStatusBarData.CPlayer.readyArtifact)]);
-      if TStatusBarData.CPlayer.inventory[inv_ptr].count > 1 then
+      if TStatusBarData.CPlayer.inventory[TStatusBarRoutines.inv_ptr].count > 1 then
       begin
-        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[inv_ptr].count, 302, 192);
+        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[TStatusBarRoutines.inv_ptr].count, 302, 192);
       end;
     end;
   end
   else
   begin
-    x := inv_ptr - curpos;
+    x := TStatusBarRoutines.inv_ptr - TStatusBarRoutines.curpos;
     for i := 0 to 6 do
     begin
 //      V_DrawFuzzPatch(50 + i * 31, 168, 'ARTIBOX');
@@ -1910,7 +1908,7 @@ begin
         end;
       end;
     end;
-    SB_DrawPatch(50 + curpos * 31, 167, TStatusBarData.PatchSELECTBOX);
+    SB_DrawPatch(50 + TStatusBarRoutines.curpos * 31, 167, TStatusBarData.PatchSELECTBOX);
     if x <> 0 then
     begin
       if TTickState.LevelTime and 4 = 0 then

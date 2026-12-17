@@ -234,7 +234,7 @@ class procedure TSpeedMenuRoutines.SH_MenuStart(AChoice: integer);
 var
   LCourse: integer;
 begin
-  defaultskill := TSpeedMenuData.speedskill;
+  TMainRoutines.defaultskill := TSpeedMenuData.speedskill;
   LCourse := speed_course;
   // a championship begins with the first course
   if TSpeedControlsRoutines.speed_gametype = SH_GAME_CHAMPIONSHIP then

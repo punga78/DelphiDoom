@@ -73,30 +73,6 @@ const
 {$ENDIF}
 
 // wipegamestate can be set to -1 to force a wipe on the next draw
-var
-  wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-
-  defaultskill: integer = 1;
-
-  basedefault: string;          // default file
-
-var
-  autoloadgwafiles: boolean = true;
-  searchdoomwaddir: boolean = true;
-  searchdoomwadpath: boolean = true;
-  searchsteampaths: boolean = true;
-  additionalwadpaths: string = '';
-
-var
-  wads_autoload: string = '';
-  paks_autoload: string = '';
-
-var
-  showmessageboxonmodified: boolean = false;
-{$IFNDEF OPENGL}
-  showfullhdlogo: boolean = false;
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
@@ -375,6 +351,25 @@ type
     //
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
+  public
+    class var
+      basedefault: string;          // default file
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
+      defaultskill: integer = 1;
+      autoloadgwafiles: boolean = true;
+      searchdoomwaddir: boolean = true;
+      searchdoomwadpath: boolean = true;
+      searchsteampaths: boolean = true;
+      additionalwadpaths: string = '';
+      wads_autoload: string = '';
+      paks_autoload: string = '';
+      showmessageboxonmodified: boolean = false;
+{$IFNDEF OPENGL}
+      showfullhdlogo: boolean = false;
+{$ENDIF}
   end;
 
 implementation
@@ -978,7 +973,7 @@ begin
 
 {$IFNDEF OPENGL}
   // save the current screen if about to wipe
-  if Ord(TGameSession.GameState) <> wipegamestate then
+  if Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate then
   begin
     LWipe := true;
     TFadeRoutines.fade_StartScreen;
@@ -1076,7 +1071,7 @@ begin
   TMainLocalRoutines.viewactivestate := TGameSession.viewactive;
   TMainLocalRoutines.inhelpscreensstate := TMenuRoutines.inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
-  wipegamestate := Ord(TGameSession.GameState);
+  TMainRoutines.wipegamestate := Ord(TGameSession.GameState);
 
   // draw pause pic
   if TGameSession.Paused then
@@ -1298,7 +1293,7 @@ var
 begin
   TVideoRoutines.V_PageDrawer(TMainLocalRoutines.pagename);
 {$IFNDEF OPENGL}
-  if showfullhdlogo then
+  if TMainRoutines.showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
       if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
       begin
@@ -1383,14 +1378,14 @@ begin
         TGameSession.GameState := GS_DEMOSCREEN;
         TMainLocalRoutines.pagename := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Panel0Lump));
         TSoundRoutines.S_StartSound(nil, Ord(sfx_rb2act));
-        wipegamestate := -1;
+        TMainRoutines.wipegamestate := -1;
       end;
     0: // Rogue logo
       begin
         TMainLocalRoutines.pagetic := 4 * TICRATE;
         TGameSession.GameState := GS_DEMOSCREEN;
         TMainLocalRoutines.pagename := TDehMainRoutines.DEH_GetString('RGELOGO');
-        wipegamestate := -1;
+        TMainRoutines.wipegamestate := -1;
       end;
     1:
       begin
@@ -1440,7 +1435,7 @@ begin
         TMainLocalRoutines.pagetic := 9 * TICRATE;
         TGameSession.GameState := GS_DEMOSCREEN;
         TMainLocalRoutines.pagename := TDehMainRoutines.DEH_GetString('TITLEPIC');
-        wipegamestate := -1;
+        TMainRoutines.wipegamestate := -1;
       end;
     8: // demo
       begin
@@ -1453,14 +1448,14 @@ begin
         TMainLocalRoutines.pagetic := 6 * TICRATE;
         TGameSession.GameState := GS_DEMOSCREEN;
         TMainLocalRoutines.pagename := TDehMainRoutines.DEH_GetString('vellogo');
-        wipegamestate := -1;
+        TMainRoutines.wipegamestate := -1;
       end;
     10: // credits
       begin
         TGameSession.GameState := GS_DEMOSCREEN;
         TMainLocalRoutines.pagetic := 12 * TICRATE;
         TMainLocalRoutines.pagename := TDehMainRoutines.DEH_GetString('CREDIT');
-        wipegamestate := -1;
+        TMainRoutines.wipegamestate := -1;
       end;
   end;
 
@@ -2011,35 +2006,35 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-mouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := true;
+    TGameSession.usemouse := true;
 
   p := TArgvRoutines.M_CheckParm('-nomouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := false;
+    TGameSession.usemouse := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := true;
+    TGameSession.invertmouselook := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := false;
+    TGameSession.invertmouselook := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := true;
+    TGameSession.invertmouseturn := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := false;
+    TGameSession.invertmouseturn := false;
 
   p := TArgvRoutines.M_CheckParm('-nojoystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := false;
+    TGameSession.usejoystick := false;
 
   p := TArgvRoutines.M_CheckParm('-joystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := true;
+    TGameSession.usejoystick := true;
 
   D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
@@ -2156,13 +2151,13 @@ begin
   if TArgvRoutines.M_CheckParmCDROM then
   begin
     TDelphiRoutines.printf(TStrifeTexts.D_CDROM);
-    basedefault := CD_WORKDIR +
+    TMainRoutines.basedefault := CD_WORKDIR +
 {$IFDEF FPC}'Strife32f.ini'
 {$ELSE}'Strife32.ini'
 {$ENDIF};
   end
   else
-    basedefault :=
+    TMainRoutines.basedefault :=
 {$IFDEF FPC}'Strife32f.ini'
 {$ELSE}'Strife32.ini'
 {$ENDIF};
@@ -2359,7 +2354,7 @@ begin
   end;
 
   // get skill / episode / map from parms
-  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
+  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(TMainRoutines.defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
   startepisode := 1;
   startmap := 1;
   autostart := false;
@@ -2385,8 +2380,8 @@ begin
   if TSoundRoutines.disable_voices or (TArgvRoutines.M_CheckParm('-novoice') <> 0) then
     TDialogRoutines.dialogshowtext := TSoundRoutines.disable_voices;
 
-  TMainLocalRoutines.D_WadsAutoLoad(wads_autoload);
-  TMainLocalRoutines.D_PaksAutoload(paks_autoload);
+  TMainLocalRoutines.D_WadsAutoLoad(TMainRoutines.wads_autoload);
+  TMainLocalRoutines.D_PaksAutoload(TMainRoutines.paks_autoload);
 
   TStartupConsoleRoutines.SUC_Progress(20);
 
@@ -2655,7 +2650,7 @@ begin
 
   // If additonal PWAD files are used, print modified banner
     TDelphiRoutines.printf(TStrifeTexts.MSG_MODIFIEDGAME);
-    if showmessageboxonmodified then
+    if TMainRoutines.showmessageboxonmodified then
     begin
       oldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(

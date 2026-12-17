@@ -797,12 +797,12 @@ begin
 
     // JVAL: Prevent cheat code ate movement
     ignoreateit :=
-      (ev.data1 = key_up) or
-      (ev.data1 = key_down) or
-      (ev.data1 = key_strafeleft) or
-      (ev.data1 = key_straferight) or
-      (ev.data1 = key_left) or
-      (ev.data1 = key_right);
+      (ev.data1 = TGameSession.key_up) or
+      (ev.data1 = TGameSession.key_down) or
+      (ev.data1 = TGameSession.key_strafeleft) or
+      (ev.data1 = TGameSession.key_straferight) or
+      (ev.data1 = TGameSession.key_left) or
+      (ev.data1 = TGameSession.key_right);
 
     // keydown events
     if ev.data1 = TGameSession.key_invquery then // inventory query

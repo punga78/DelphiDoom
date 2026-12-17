@@ -325,8 +325,8 @@ begin
       TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
       TRendererHires.R_SetPalette(0);
 
-      inv_ptr := 0;
-      curpos := 0;
+      TStatusBarRoutines.inv_ptr := 0;
+      TStatusBarRoutines.curpos := 0;
       TUserRulesData.newtorch := 0;
       TUserRulesData.newtorchdelta := 0;
     end;

@@ -2582,7 +2582,7 @@ begin
   TGameSession.GameEpisode := 1;
   TGameSession.GameMap := THexenSaveRoutines.GET_BYTE;
   TGameSession.GameSkill := skill_t(THexenSaveRoutines.GET_BYTE);
-  defaultskill := Ord(TGameSession.GameSkill);
+  TMainRoutines.defaultskill := Ord(TGameSession.GameSkill);
 
   // Read global script info
   TDelphiRoutines.memcpy(@LWorldvars_buffer, THexenSaveData.saveptr, SizeOf(LWorldvars_buffer));
@@ -2610,15 +2610,15 @@ begin
   TZoneRoutines.Z_Free(THexenSaveData.TargetPlayerAddrs);
 
   // Restore player structs
-  inv_ptr := 0;
-  curpos := 0;
+  TStatusBarRoutines.inv_ptr := 0;
+  TStatusBarRoutines.curpos := 0;
   for LI := 0 to MAXPLAYERS - 1 do
   begin
     LMobj := TGameSession.Players[LI].mo;
     TGameSession.Players[LI] := LPlayerBackup[LI];
     TGameSession.Players[LI].mo := LMobj;
     if LI = TGameSession.ConsolePlayer then
-      TGameSession.Players[LI].readyArtifact := artitype_t(TGameSession.Players[LI].inventory[inv_ptr]._type);
+      TGameSession.Players[LI].readyArtifact := artitype_t(TGameSession.Players[LI].inventory[TStatusBarRoutines.inv_ptr]._type);
   end;
 end;
 
@@ -2689,8 +2689,8 @@ begin
     LPlayerBackup[LI] := TGameSession.Players[LI];
 
   // Save some globals that get trashed during the load
-  LInventoryPtr := inv_ptr;
-  LCurrentInvPos := curpos;
+  LInventoryPtr := TStatusBarRoutines.inv_ptr;
+  LCurrentInvPos := TStatusBarRoutines.curpos;
 
   // Only SV_LoadMap uses TargetPlayerAddrs, so it's niled here
   // for the following check (player mobj redirection)
@@ -2808,8 +2808,8 @@ begin
   end;
 
   // Restore trashed globals
-  inv_ptr := LInventoryPtr;
-  curpos := LCurrentInvPos;
+  TStatusBarRoutines.inv_ptr := LInventoryPtr;
+  TStatusBarRoutines.curpos := LCurrentInvPos;
 
   // Launch waiting scripts
   if TGameSession.DeathMatch = 0 then

@@ -1699,7 +1699,7 @@ begin
   TStatusBarLocalRoutines.ST_DoPaletteStuff;
   if dopt <> stdo_small then
   begin
-    if TNetLoopState.firstinterpolation or (TMenuRoutines.menuactive and (shademenubackground >= 1)) then
+    if TNetLoopState.firstinterpolation or (TMenuRoutines.menuactive and (TMenuRoutines.shademenubackground >= 1)) then
     begin
       TStatusBarLocalRoutines.ST_Refresh(TStatusBarData.st_firsttime);
       // If just after ST_Start(), refresh all
