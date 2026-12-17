@@ -733,24 +733,24 @@ begin
   end
   else if (ev._type = ev_keyup) then
   begin
-    if (ev.data1 <> key_invpop) and
-       (ev.data1 <> key_mission) and
-       (ev.data1 <> key_invkey) then
+    if (ev.data1 <> TGameSession.key_invpop) and
+       (ev.data1 <> TGameSession.key_mission) and
+       (ev.data1 <> TGameSession.key_invkey) then
     begin
       result := false;
       exit;
     end;
 
     // villsa [STRIFE]
-    if ev.data1 = key_invpop then
+    if ev.data1 = TGameSession.key_invpop then
       TStatusBarData.st_showinvpop := false
     else
     begin
-      if ev.data1 = key_mission then
+      if ev.data1 = TGameSession.key_mission then
         TStatusBarData.st_showobjective := false
       else
       begin
-        if ev.data1 = key_invkey then
+        if ev.data1 = TGameSession.key_invkey then
         begin
           TStatusBarData.st_showkeys := false;
           st_keystate := false;
@@ -805,7 +805,7 @@ begin
       (ev.data1 = key_right);
 
     // keydown events
-    if ev.data1 = key_invquery then // inventory query
+    if ev.data1 = TGameSession.key_invquery then // inventory query
     begin
       inv := @TStatusBarData.plyr.inventory[TStatusBarData.plyr.inventorycursor];
       if inv.amount > 0 then
@@ -813,9 +813,9 @@ begin
     end;
 
     // villsa [STRIFE]
-    if (ev.data1 = key_invpop) or (ev.data1 = key_invkey) or (ev.data1 = key_mission) then
+    if (ev.data1 = TGameSession.key_invpop) or (ev.data1 = TGameSession.key_invkey) or (ev.data1 = TGameSession.key_mission) then
     begin
-      if ev.data1 = key_invkey then
+      if ev.data1 = TGameSession.key_invkey then
       begin
         TStatusBarData.st_showobjective := false;
         TStatusBarData.st_showinvpop := false;
@@ -844,9 +844,9 @@ begin
       end
       else
       begin
-        if (ev.data1 <> key_mission) or TGameSession.NetGame then
+        if (ev.data1 <> TGameSession.key_mission) or TGameSession.NetGame then
         begin
-          if ev.data1 = key_invpop then
+          if ev.data1 = TGameSession.key_invpop then
           begin
             TStatusBarLocalRoutines.st_keypage := -1;
             TStatusBarData.st_popupdisplaytics := 0;
@@ -861,7 +861,7 @@ begin
           TStatusBarData.st_showinvpop := TGameSession.NetGame;
           TStatusBarLocalRoutines.st_keypage := -1;
 
-          TStatusBarData.st_popupdisplaytics := ev.data2 xor key_mission;
+          TStatusBarData.st_popupdisplaytics := ev.data2 xor TGameSession.key_mission;
 
           TStatusBarData.st_showobjective := true;
         end
@@ -878,27 +878,27 @@ begin
       end;
     end;
 
-    if ev.data1 = key_invleft then // inventory move left
+    if ev.data1 = TGameSession.key_invleft then // inventory move left
     begin
       if TStatusBarData.plyr.inventorycursor > 0 then
         dec(TStatusBarData.plyr.inventorycursor);
       result := true;
       exit;
     end
-    else if ev.data1 = key_invright then
+    else if ev.data1 = TGameSession.key_invright then
     begin
       if TStatusBarData.plyr.inventorycursor < TStatusBarData.plyr.numinventory - 1 then
         inc(TStatusBarData.plyr.inventorycursor);
       result := true;
       exit;
     end
-    else if ev.data1 = key_invhome then
+    else if ev.data1 = TGameSession.key_invhome then
     begin
       TStatusBarData.plyr.inventorycursor := 0;
       result := true;
       exit;
     end
-    else if ev.data1 = key_invend then
+    else if ev.data1 = TGameSession.key_invend then
     begin
       if TStatusBarData.plyr.numinventory > 0 then
         TStatusBarData.plyr.inventorycursor := TStatusBarData.plyr.numinventory - 1

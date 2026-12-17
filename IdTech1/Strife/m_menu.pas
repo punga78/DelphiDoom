@@ -1647,15 +1647,15 @@ const
     (text: 'Look left'; pkey: @key_lookleft),
     (text: 'Look right'; pkey: @key_lookright),
 
-    (text: 'Use health'; pkey: @key_usehealth),
-    (text: 'Mission objectives'; pkey: @key_mission),
-    (text: 'Weapon/ammo stats'; pkey: @key_invpop),
-    (text: 'Toggle keys list'; pkey: @key_invkey),
-    (text: 'First inventory item'; pkey: @key_invhome),
-    (text: 'Last inventory item'; pkey: @key_invend),
-    (text: 'Inventory scroll up'; pkey: @key_invleft),
-    (text: 'Inventory scroll down'; pkey: @key_invright),
-    (text: 'Query inventory'; pkey: @key_invquery),
+    (text: 'Use health'; pkey: @TGameSession.key_usehealth),
+    (text: 'Mission objectives'; pkey: @TGameSession.key_mission),
+    (text: 'Weapon/ammo stats'; pkey: @TGameSession.key_invpop),
+    (text: 'Toggle keys list'; pkey: @TGameSession.key_invkey),
+    (text: 'First inventory item'; pkey: @TGameSession.key_invhome),
+    (text: 'Last inventory item'; pkey: @TGameSession.key_invend),
+    (text: 'Inventory scroll up'; pkey: @TGameSession.key_invleft),
+    (text: 'Inventory scroll down'; pkey: @TGameSession.key_invright),
+    (text: 'Query inventory'; pkey: @TGameSession.key_invquery),
 
     (text: 'Punch Dagger'; pkey: @key_weapon0),
     (text: 'Crossbow'; pkey: @key_weapon1),
@@ -1665,8 +1665,8 @@ const
     (text: 'Grenade Launcher'; pkey: @key_weapon5),
     (text: 'Mauler'; pkey: @key_weapon6),
     (text: 'The Sigil'; pkey: @key_weapon7),
-    (text: 'Crossbow (2)'; pkey: @key_weapon8),
-    (text: 'Grenade launcher (2)'; pkey: @key_weapon9),
+    (text: 'Crossbow (2)'; pkey: @TGameSession.key_weapon8),
+    (text: 'Grenade launcher (2)'; pkey: @TGameSession.key_weapon9),
 
     (text: 'Automap max zoom'; pkey: @AM_GOBIGKEY),
     (text: 'Automap follow on/off'; pkey: @AM_FOLLOWKEY),
@@ -2512,17 +2512,17 @@ begin
     key_lookcenter := Ord('*');
     key_lookright := Ord(']');
     key_lookleft := Ord('[');
-    key_invuse := KEY_ENTER;
-    key_invdrop := KEY_BACKSPACE;
-    key_usehealth := Ord('h');
-    key_mission := Ord('w');
-    key_invpop := Ord('z');
-    key_invkey := Ord('k');
-    key_invhome := KEY_HOME;
-    key_invend := KEY_END;
-    key_invleft := KEY_INS;
-    key_invright := KEY_DELETE;
-    key_invquery := Ord('q');
+    TGameSession.key_invuse := KEY_ENTER;
+    TGameSession.key_invdrop := KEY_BACKSPACE;
+    TGameSession.key_usehealth := Ord('h');
+    TGameSession.key_mission := Ord('w');
+    TGameSession.key_invpop := Ord('z');
+    TGameSession.key_invkey := Ord('k');
+    TGameSession.key_invhome := KEY_HOME;
+    TGameSession.key_invend := KEY_END;
+    TGameSession.key_invleft := KEY_INS;
+    TGameSession.key_invright := KEY_DELETE;
+    TGameSession.key_invquery := Ord('q');
     AM_GOBIGKEY := Ord('o');
     AM_FOLLOWKEY := Ord('f');
     AM_GRIDKEY := Ord('g');
@@ -2550,17 +2550,17 @@ begin
     key_lookcenter := Ord('*');
     key_lookright := Ord(']');
     key_lookleft := Ord('[');
-    key_invuse := KEY_ENTER;
-    key_invdrop := KEY_BACKSPACE;
-    key_usehealth := Ord('h');
-    key_mission := Ord('m');
-    key_invpop := Ord('z');
-    key_invkey := Ord('k');
-    key_invhome := KEY_HOME;
-    key_invend := KEY_END;
-    key_invleft := KEY_INS;
-    key_invright := KEY_DELETE;
-    key_invquery := Ord('q');
+    TGameSession.key_invuse := KEY_ENTER;
+    TGameSession.key_invdrop := KEY_BACKSPACE;
+    TGameSession.key_usehealth := Ord('h');
+    TGameSession.key_mission := Ord('m');
+    TGameSession.key_invpop := Ord('z');
+    TGameSession.key_invkey := Ord('k');
+    TGameSession.key_invhome := KEY_HOME;
+    TGameSession.key_invend := KEY_END;
+    TGameSession.key_invleft := KEY_INS;
+    TGameSession.key_invright := KEY_DELETE;
+    TGameSession.key_invquery := Ord('q');
     AM_GOBIGKEY := Ord('o');
     AM_FOLLOWKEY := Ord('f');
     AM_GRIDKEY := Ord('g');
@@ -2588,17 +2588,17 @@ begin
     key_lookcenter := Ord('*');
     key_lookright := Ord(']');
     key_lookleft := Ord('[');
-    key_invuse := KEY_ENTER;
-    key_invdrop := KEY_BACKSPACE;
-    key_usehealth := Ord('h');
-    key_mission := Ord('w');
-    key_invpop := Ord('z');
-    key_invkey := Ord('k');
-    key_invhome := KEY_HOME;
-    key_invend := KEY_END;
-    key_invleft := KEY_INS;
-    key_invright := KEY_DELETE;
-    key_invquery := Ord('q');
+    TGameSession.key_invuse := KEY_ENTER;
+    TGameSession.key_invdrop := KEY_BACKSPACE;
+    TGameSession.key_usehealth := Ord('h');
+    TGameSession.key_mission := Ord('w');
+    TGameSession.key_invpop := Ord('z');
+    TGameSession.key_invkey := Ord('k');
+    TGameSession.key_invhome := KEY_HOME;
+    TGameSession.key_invend := KEY_END;
+    TGameSession.key_invleft := KEY_INS;
+    TGameSession.key_invright := KEY_DELETE;
+    TGameSession.key_invquery := Ord('q');
     AM_GOBIGKEY := Ord('o');
     AM_FOLLOWKEY := Ord('l');
     AM_GRIDKEY := Ord('g');
@@ -2633,17 +2633,17 @@ begin
      (key_lookcenter = Ord('*')) and
      (key_lookright = Ord(']')) and
      (key_lookleft = Ord('[')) and
-     (key_invuse = KEY_ENTER) and
-     (key_invdrop = KEY_BACKSPACE) and
-     (key_usehealth = Ord('h')) and
-     (key_mission = Ord('w')) and
-     (key_invpop = Ord('z')) and
-     (key_invkey = Ord('k')) and
-     (key_invhome = KEY_HOME) and
-     (key_invend = KEY_END) and
-     (key_invleft = KEY_INS) and
-     (key_invright = KEY_DELETE) and
-     (key_invquery = Ord('q')) and
+     (TGameSession.key_invuse = KEY_ENTER) and
+     (TGameSession.key_invdrop = KEY_BACKSPACE) and
+     (TGameSession.key_usehealth = Ord('h')) and
+     (TGameSession.key_mission = Ord('w')) and
+     (TGameSession.key_invpop = Ord('z')) and
+     (TGameSession.key_invkey = Ord('k')) and
+     (TGameSession.key_invhome = KEY_HOME) and
+     (TGameSession.key_invend = KEY_END) and
+     (TGameSession.key_invleft = KEY_INS) and
+     (TGameSession.key_invright = KEY_DELETE) and
+     (TGameSession.key_invquery = Ord('q')) and
      (AM_GOBIGKEY = Ord('o')) and
      (AM_FOLLOWKEY = Ord('f')) and
      (AM_GRIDKEY = Ord('g')) and
@@ -2673,17 +2673,17 @@ begin
      (key_lookcenter = Ord('*')) and
      (key_lookright = Ord(']')) and
      (key_lookleft = Ord('[')) and
-     (key_invuse = KEY_ENTER) and
-     (key_invdrop = KEY_BACKSPACE) and
-     (key_usehealth = Ord('h')) and
-     (key_mission = Ord('m')) and
-     (key_invpop = Ord('z')) and
-     (key_invkey = Ord('k')) and
-     (key_invhome = KEY_HOME) and
-     (key_invend = KEY_END) and
-     (key_invleft = KEY_INS) and
-     (key_invright = KEY_DELETE) and
-     (key_invquery = Ord('q')) and
+     (TGameSession.key_invuse = KEY_ENTER) and
+     (TGameSession.key_invdrop = KEY_BACKSPACE) and
+     (TGameSession.key_usehealth = Ord('h')) and
+     (TGameSession.key_mission = Ord('m')) and
+     (TGameSession.key_invpop = Ord('z')) and
+     (TGameSession.key_invkey = Ord('k')) and
+     (TGameSession.key_invhome = KEY_HOME) and
+     (TGameSession.key_invend = KEY_END) and
+     (TGameSession.key_invleft = KEY_INS) and
+     (TGameSession.key_invright = KEY_DELETE) and
+     (TGameSession.key_invquery = Ord('q')) and
      (AM_GOBIGKEY = Ord('o')) and
      (AM_FOLLOWKEY = Ord('f')) and
      (AM_GRIDKEY = Ord('g')) and
@@ -2713,17 +2713,17 @@ begin
      (key_lookcenter = Ord('*')) and
      (key_lookright = Ord(']')) and
      (key_lookleft = Ord('[')) and
-     (key_invuse = KEY_ENTER) and
-     (key_invdrop = KEY_BACKSPACE) and
-     (key_usehealth = Ord('h')) and
-     (key_mission = Ord('w')) and
-     (key_invpop = Ord('z')) and
-     (key_invkey = Ord('k')) and
-     (key_invhome = KEY_HOME) and
-     (key_invend = KEY_END) and
-     (key_invleft = KEY_INS) and
-     (key_invright = KEY_DELETE) and
-     (key_invquery = Ord('q')) and
+     (TGameSession.key_invuse = KEY_ENTER) and
+     (TGameSession.key_invdrop = KEY_BACKSPACE) and
+     (TGameSession.key_usehealth = Ord('h')) and
+     (TGameSession.key_mission = Ord('w')) and
+     (TGameSession.key_invpop = Ord('z')) and
+     (TGameSession.key_invkey = Ord('k')) and
+     (TGameSession.key_invhome = KEY_HOME) and
+     (TGameSession.key_invend = KEY_END) and
+     (TGameSession.key_invleft = KEY_INS) and
+     (TGameSession.key_invright = KEY_DELETE) and
+     (TGameSession.key_invquery = Ord('q')) and
      (AM_GOBIGKEY = Ord('o')) and
      (AM_FOLLOWKEY = Ord('l')) and
      (AM_GRIDKEY = Ord('g')) and

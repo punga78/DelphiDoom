@@ -1615,7 +1615,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon8';
-     integerlocation: @key_weapon8;
+     integerlocation: @TGameSession.key_weapon8;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('9');
@@ -1623,7 +1623,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon9';
-     integerlocation: @key_weapon9;
+     integerlocation: @TGameSession.key_weapon9;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('0');
@@ -1649,7 +1649,7 @@ const
 
      // JVAL Inventory
     (name: 'key_invuse';
-     integerlocation: @key_invuse;
+     integerlocation: @TGameSession.key_invuse;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1657,7 +1657,7 @@ const
      _type: tInteger),
 
     (name: 'key_invdrop';
-     integerlocation: @key_invdrop;
+     integerlocation: @TGameSession.key_invdrop;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_BACKSPACE;
@@ -1665,7 +1665,7 @@ const
      _type: tInteger),
 
     (name: 'key_usehealth';
-     integerlocation: @key_usehealth;
+     integerlocation: @TGameSession.key_usehealth;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('h');
@@ -1673,7 +1673,7 @@ const
      _type: tInteger),
 
     (name: 'key_mission';       // 1
-     integerlocation: @key_mission;
+     integerlocation: @TGameSession.key_mission;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('w');
@@ -1681,7 +1681,7 @@ const
      _type: tInteger),
 
     (name: 'key_invpop';       // 2
-     integerlocation: @key_invpop;
+     integerlocation: @TGameSession.key_invpop;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('z');
@@ -1689,7 +1689,7 @@ const
      _type: tInteger),
 
     (name: 'key_invkey';       // 3
-     integerlocation: @key_invkey;
+     integerlocation: @TGameSession.key_invkey;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('k');
@@ -1697,7 +1697,7 @@ const
      _type: tInteger),
 
     (name: 'key_invhome';       // 4
-     integerlocation: @key_invhome;
+     integerlocation: @TGameSession.key_invhome;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_HOME;
@@ -1705,7 +1705,7 @@ const
      _type: tInteger),
 
     (name: 'key_invend';       // 5
-     integerlocation: @key_invend;
+     integerlocation: @TGameSession.key_invend;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_END;
@@ -1713,7 +1713,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';       // 6
-     integerlocation: @key_invleft;
+     integerlocation: @TGameSession.key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_INS;//Ord('h');
@@ -1721,7 +1721,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';       // 7
-     integerlocation: @key_invright;
+     integerlocation: @TGameSession.key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_DELETE;//Ord('h');
@@ -1729,7 +1729,7 @@ const
      _type: tInteger),
 
     (name: 'key_invquery';       // 8
-     integerlocation: @key_invquery;
+     integerlocation: @TGameSession.key_invquery;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('q');

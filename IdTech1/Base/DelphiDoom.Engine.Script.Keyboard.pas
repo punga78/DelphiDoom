@@ -93,19 +93,19 @@ begin
   FKeys[skUseArtifact] := @key_useartifact;
 {$ENDIF}
 {$IFDEF STRIFE}
-  FKeys[skInvLeft] := @key_invleft;
-  FKeys[skInvRight] := @key_invright;
-  FKeys[skWeapon8] := @key_weapon8;
-  FKeys[skWeapon9] := @key_weapon9;
-  FKeys[skUseHealth] := @key_usehealth;
-  FKeys[skInvQuery] := @key_invquery;
-  FKeys[skMission] := @key_mission;
-  FKeys[skInvPop] := @key_invpop;
-  FKeys[skInvKey] := @key_invkey;
-  FKeys[skInvHome] := @key_invhome;
-  FKeys[skInvEnd] := @key_invend;
-  FKeys[skInvUse] := @key_invuse;
-  FKeys[skInvDrop] := @key_invdrop;
+  FKeys[skInvLeft] := @TGameSession.key_invleft;
+  FKeys[skInvRight] := @TGameSession.key_invright;
+  FKeys[skWeapon8] := @TGameSession.key_weapon8;
+  FKeys[skWeapon9] := @TGameSession.key_weapon9;
+  FKeys[skUseHealth] := @TGameSession.key_usehealth;
+  FKeys[skInvQuery] := @TGameSession.key_invquery;
+  FKeys[skMission] := @TGameSession.key_mission;
+  FKeys[skInvPop] := @TGameSession.key_invpop;
+  FKeys[skInvKey] := @TGameSession.key_invkey;
+  FKeys[skInvHome] := @TGameSession.key_invhome;
+  FKeys[skInvEnd] := @TGameSession.key_invend;
+  FKeys[skInvUse] := @TGameSession.key_invuse;
+  FKeys[skInvDrop] := @TGameSession.key_invdrop;
 {$ENDIF}
   FKeys[skMouseFire] := @mousebfire;
   FKeys[skMouseStrafe] := @mousebstrafe;
