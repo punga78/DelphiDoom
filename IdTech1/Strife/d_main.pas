@@ -2589,8 +2589,8 @@ begin
   TStartupConsoleRoutines.SUC_Progress(50);
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
-    if startmsg[i] <> '' then
-      TDelphiRoutines.printf('%s'#13#10, [startmsg[i]]);
+    if TStringsState.startmsg[i] <> '' then
+      TDelphiRoutines.printf('%s'#13#10, [TStringsState.startmsg[i]]);
 
   TStartupConsoleRoutines.SUC_Progress(51);
 
