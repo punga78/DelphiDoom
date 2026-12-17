@@ -15,7 +15,7 @@ uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Xcom.Types, DelphiDoom.XcomSurface.Surface,
   DelphiDoom.XcomSurface.Shade, DelphiDoom.XcomSurface.Hd.Intf, DelphiDoom.XcomSurface.HdImage,
   DelphiDoom.XcomSurface.HdCatalog, DelphiDoom.XcomSurface.HdSpriteIndex, DelphiDoom.XcomSurface.HdSpritePainter,
-  DelphiDoom.Tests.XcomSurface.HdFakes;
+  DelphiDoom.Tests.XcomSurface.HdFakes, DelphiDoom.Tests.XcomSurface.HdPainterReference;
 
 type
   [TestFixture]
@@ -64,6 +64,10 @@ type
     procedure SenzaSpriteDelPacchettoNonDovrebbeEsserciNulla;
     [Test]
     procedure UnPittoreCheViveDovrebbeDareIColoriDiUnoNuovoAOgniFotogramma;
+    [Test]
+    procedure UnPittoreCheSegueLaCameraDovrebbeDareIColoriDiUnoNuovo;
+    [Test]
+    procedure LaCameraFermaConGliStessiSpriteNonDovrebbeCambiareVersione;
   end;
 
 implementation
@@ -300,7 +304,7 @@ procedure TTestXcomHdSpritePainter.UnPittoreCheViveDovrebbeDareIColoriDiUnoNuovo
 const
   FRAMES = 60;
 var
-  LFresh: TXcomHdSpritePainter;
+  LFresh: TXcomHdReferencePainter;
   LImages: array[0..1] of TXcomHdImage;
   LDot: TXcomSurface;
   LState: Cardinal;
@@ -320,7 +324,7 @@ var
     Result := LState;
   end;
 
-  function Draw(APainter: TXcomHdSpritePainter; ASeed: Cardinal): Boolean;
+  function Draw(APainter: TXcomHdSpritePainter; AReference: TXcomHdReferencePainter; ASeed: Cardinal): Boolean;
   var
     LStep: Integer;
     LX: Integer;
@@ -330,6 +334,7 @@ var
     LState := ASeed;
     FSurface.Clear(BACKGROUND);
     APainter.BeginFrame(SURFACE_WIDTH, SURFACE_HEIGHT, SCALE, FPalette);
+    AReference.BeginFrame(SURFACE_WIDTH, SURFACE_HEIGHT, SCALE, FPalette);
     for LStep := 0 to 5 do
     begin
       LX := Integer(NextRandom mod 10) - 1;
@@ -344,15 +349,18 @@ var
       else
       begin
         APainter.BeginSprite(LImages[LKind mod 2], FSprite, FSurface, LX, LY, LKind = 2);
+        AReference.BeginSprite(LImages[LKind mod 2], FSprite, FSurface, LX, LY, LKind = 2);
         TXcomSurfaceShader.Blit(FSprite, FSurface, LX, LY, Integer(NextRandom mod 6), LKind = 2);
         APainter.EndSprite(FSurface);
+        AReference.EndSprite(FSurface);
       end;
     end;
     Result := APainter.EndFrame(FSurface);
   end;
 
 begin
-  // the painter that lives works out again only what changed; a new one works out everything
+  // the painter that lives works out again only what changed; the painter as it was before it followed the
+  // camera, new at every frame, works out everything
   LImages[0] := Image(RED, SCALE);
   LImages[1] := Image(HALF_BLUE, SCALE);
   LDot := TXcomSurface.Create(1, 1);
@@ -360,11 +368,11 @@ begin
     for LFrame := 0 to FRAMES - 1 do
     begin
       // a story that often repeats the frame before, sometimes not
-      LSeen := Draw(FPainter, Cardinal(LFrame div 3) * 7919 + 1);
-      LLiving := Copy(FPainter.Tints);
-      LFresh := TXcomHdSpritePainter.Create(FIndex);
+      LFresh := TXcomHdReferencePainter.Create(FIndex);
       try
-        LFreshSeen := Draw(LFresh, Cardinal(LFrame div 3) * 7919 + 1);
+        LSeen := Draw(FPainter, LFresh, Cardinal(LFrame div 3) * 7919 + 1);
+        LLiving := Copy(FPainter.Tints);
+        LFreshSeen := LFresh.EndFrame(FSurface);
         LNew := Copy(LFresh.Tints);
       finally
         LFresh.Free;
@@ -380,6 +388,191 @@ begin
   finally
     LDot.Free;
   end;
+end;
+
+procedure TTestXcomHdSpritePainter.UnPittoreCheSegueLaCameraDovrebbeDareIColoriDiUnoNuovo;
+const
+  FRAMES = 160;
+  WIDTH = 24;
+  HEIGHT = 12;
+  STEPS = 40;
+var
+  LSurface: TXcomSurface;
+  LFresh: TXcomHdReferencePainter;
+  LImages: array[0..3] of TXcomHdImage;
+  LPixels: TArray<Cardinal>;
+  LDot: TXcomSurface;
+  LState: Cardinal;
+  LStory: Cardinal;
+  LFrame: Integer;
+  LIndex: Integer;
+  LOriginX: Integer;
+  LOriginY: Integer;
+  LHintX: Integer;
+  LHintY: Integer;
+  LLiving: TArray<Cardinal>;
+  LNew: TArray<Cardinal>;
+  LSeen: Boolean;
+  LFreshSeen: Boolean;
+
+  function NextRandom: Cardinal;
+  begin
+    LState := LState xor (LState shl 13);
+    LState := LState xor (LState shr 17);
+    LState := LState xor (LState shl 5);
+    Result := LState;
+  end;
+
+  function Draw(APainter: TXcomHdSpritePainter; AReference: TXcomHdReferencePainter; AFrame: Integer): Boolean;
+  var
+    LStep: Integer;
+    LX: Integer;
+    LY: Integer;
+    LKind: Cardinal;
+    LShade: Integer;
+    LColor: Byte;
+  begin
+    // the same world for ten frames, seen from where the camera is; now and then a sprite of the world is not drawn
+    LState := Cardinal(AFrame div 10) * 7919 + 3;
+    LSurface.Clear(BACKGROUND);
+    APainter.BeginFrame(WIDTH, HEIGHT, SCALE, FPalette);
+    AReference.BeginFrame(WIDTH, HEIGHT, SCALE, FPalette);
+    APainter.SetOrigin(LHintX, LHintY);
+    for LStep := 0 to STEPS - 1 do
+    begin
+      LX := Integer(NextRandom mod (WIDTH + 8)) - 4 + LOriginX;
+      LY := Integer(NextRandom mod (HEIGHT + 6)) - 3 + LOriginY;
+      LKind := NextRandom mod 6;
+      LShade := Integer(NextRandom mod 6);
+      LColor := Byte(30 + NextRandom mod 4);
+      if (AFrame mod 3 = 0) and (LStep = AFrame mod STEPS) then
+        Continue;
+      if LKind = 5 then
+      begin
+        // a sprite without a picture in the pack
+        LDot.SetPixel(0, 0, LColor);
+        TXcomSurfaceShader.Blit(LDot, LSurface, LX, LY, 0);
+      end
+      else
+      begin
+        APainter.BeginSprite(LImages[LKind mod 4], FSprite, LSurface, LX, LY, LKind = 4);
+        AReference.BeginSprite(LImages[LKind mod 4], FSprite, LSurface, LX, LY, LKind = 4);
+        TXcomSurfaceShader.Blit(FSprite, LSurface, LX, LY, LShade, LKind = 4);
+        APainter.EndSprite(LSurface);
+        AReference.EndSprite(LSurface);
+      end;
+    end;
+    // a cursor that the camera does not move
+    if AFrame mod 4 = 1 then
+    begin
+      LDot.SetPixel(0, 0, 50);
+      TXcomSurfaceShader.Blit(LDot, LSurface, AFrame mod WIDTH, AFrame mod HEIGHT, 0);
+    end;
+    Result := APainter.EndFrame(LSurface);
+  end;
+
+begin
+  // the camera moves a little at most frames and far now and then; the hint of the origin is wrong at some
+  // frames: the painter that follows it must still give what the painter as it was before it followed the camera
+  // works out from nothing
+  LImages[0] := Image(RED, SCALE);
+  LImages[1] := Image(HALF_BLUE, SCALE);
+  SetLength(LPixels, 2 * SCALE * 2 * SCALE);
+  for LIndex := 0 to High(LPixels) do
+    LPixels[LIndex] := Cardinal(LIndex * 40 + 20) shl 24 or Cardinal(LIndex * $0B1D2F);
+  LImages[2] := TXcomHdImage.Create(2 * SCALE, 2 * SCALE, SCALE, LPixels);
+  FImages := FImages + [LImages[2]];
+  // opaque cells and cells that show what is under them in the same picture (a new array: the picture before keeps
+  // its own)
+  LPixels := nil;
+  SetLength(LPixels, 2 * SCALE * 2 * SCALE);
+  for LIndex := 0 to High(LPixels) do
+    if ((LIndex mod (2 * SCALE)) div SCALE + (LIndex div (2 * SCALE)) div SCALE) mod 2 = 0 then
+      LPixels[LIndex] := $FF20C040 + Cardinal(LIndex)
+    else if LIndex mod 3 = 0 then
+      LPixels[LIndex] := $00FFFFFF
+    else
+      LPixels[LIndex] := $60A01080;
+  LImages[3] := TXcomHdImage.Create(2 * SCALE, 2 * SCALE, SCALE, LPixels);
+  FImages := FImages + [LImages[3]];
+  LSurface := TXcomSurface.Create(WIDTH, HEIGHT);
+  LDot := TXcomSurface.Create(1, 1);
+  try
+    LOriginX := 0;
+    LOriginY := 0;
+    LStory := 12345;
+    for LFrame := 0 to FRAMES - 1 do
+    begin
+      LState := LStory;
+      case NextRandom mod 8 of
+        0:
+          ;
+        1:
+          begin
+            LOriginX := LOriginX + Integer(NextRandom mod 61) - 30;
+            LOriginY := LOriginY + Integer(NextRandom mod 31) - 15;
+          end;
+      else
+        LOriginX := LOriginX + Integer(NextRandom mod 7) - 3;
+        LOriginY := LOriginY + Integer(NextRandom mod 5) - 2;
+      end;
+      LHintX := LOriginX;
+      LHintY := LOriginY;
+      if LFrame mod 9 = 4 then
+        LHintX := LHintX + 1;
+      LStory := LState;
+      LFresh := TXcomHdReferencePainter.Create(FIndex);
+      try
+        LSeen := Draw(FPainter, LFresh, LFrame);
+        LLiving := Copy(FPainter.Tints);
+        LFreshSeen := LFresh.EndFrame(LSurface);
+        LNew := Copy(LFresh.Tints);
+      finally
+        LFresh.Free;
+      end;
+      Assert.AreEqual(LFreshSeen, LSeen, Format('visibile al fotogramma %d', [LFrame]));
+      if not LFreshSeen then
+        Continue;
+      Assert.AreEqual(Length(LNew), Length(LLiving), Format('misura al fotogramma %d', [LFrame]));
+      for LIndex := 0 to High(LNew) do
+        Assert.AreEqual(LNew[LIndex], LLiving[LIndex], Format('fotogramma %d pixel %d', [LFrame, LIndex]));
+    end;
+  finally
+    LDot.Free;
+    LSurface.Free;
+  end;
+end;
+
+procedure TTestXcomHdSpritePainter.LaCameraFermaConGliStessiSpriteNonDovrebbeCambiareVersione;
+var
+  LImage: TXcomHdImage;
+  LVersion: Integer;
+begin
+  LImage := Image(RED, SCALE);
+  FPainter.SetOrigin(5, 3);
+  Blit(LImage, FSprite, 1, 1, 0);
+  Blit(LImage, FSprite, 4, 2, 0);
+  FPainter.EndFrame(FSurface);
+  LVersion := FPainter.Version;
+  // the camera moves by one: the tints move with it
+  FSurface.Clear(BACKGROUND);
+  FPainter.BeginFrame(SURFACE_WIDTH, SURFACE_HEIGHT, SCALE, FPalette);
+  FPainter.SetOrigin(6, 3);
+  Blit(LImage, FSprite, 2, 1, 0);
+  Blit(LImage, FSprite, 5, 2, 0);
+  Assert.IsTrue(FPainter.EndFrame(FSurface));
+  Assert.AreNotEqual(LVersion, FPainter.Version);
+  Assert.AreEqual(Cardinal(0), TintAt(1, 1, 0, 0));
+  Assert.AreEqual(Cardinal(RED), TintAt(2, 1, 0, 0));
+  Assert.AreEqual(Cardinal(RED), TintAt(6, 3, 1, 1));
+  // and stays: the same frame again does not change the version
+  LVersion := FPainter.Version;
+  FSurface.Clear(BACKGROUND);
+  FPainter.BeginFrame(SURFACE_WIDTH, SURFACE_HEIGHT, SCALE, FPalette);
+  Blit(LImage, FSprite, 2, 1, 0);
+  Blit(LImage, FSprite, 5, 2, 0);
+  Assert.IsTrue(FPainter.EndFrame(FSurface));
+  Assert.AreEqual(LVersion, FPainter.Version);
 end;
 
 end.

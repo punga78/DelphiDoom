@@ -31,6 +31,8 @@ type
       FScale: Integer;
       FPixels: TArray<Cardinal>;
       FId: Integer;
+      FOpaqueCells: TBytes;
+    procedure FindOpaqueCells;
   public
     /// <summary>A picture of AWidth x AHeight pixels (APixels holds them all, it is kept, not copied)</summary>
     constructor Create(AWidth, AHeight, AScale: Integer; const APixels: TArray<Cardinal>);
@@ -44,6 +46,11 @@ type
     property Pixels: TArray<Cardinal> read FPixels;
     /// <summary>Different for every picture made in this run</summary>
     property Id: Integer read FId;
+    /// <summary>
+    ///   One byte for every pixel of the sprite (Width div Scale by Height div Scale, rows from the top): 1 when the
+    ///   Scale x Scale pixels of the picture that take its place are all opaque (alpha 255), 0 otherwise
+    /// </summary>
+    property OpaqueCells: TBytes read FOpaqueCells;
   end;
 
 implementation
@@ -62,6 +69,33 @@ begin
   FPixels := APixels;
   Inc(FNextId);
   FId := FNextId;
+  FindOpaqueCells;
+end;
+
+procedure TXcomHdImage.FindOpaqueCells;
+var
+  LCellsWide: Integer;
+  LCellsHigh: Integer;
+  LCellX: Integer;
+  LCellY: Integer;
+  LX: Integer;
+  LY: Integer;
+  LOpaque: Boolean;
+begin
+  // a partial cell at the right or at the bottom (a size that is not a multiple of the scale) stays 0
+  LCellsWide := FWidth div FScale;
+  LCellsHigh := FHeight div FScale;
+  SetLength(FOpaqueCells, LCellsWide * LCellsHigh);
+  for LCellY := 0 to LCellsHigh - 1 do
+    for LCellX := 0 to LCellsWide - 1 do
+    begin
+      LOpaque := True;
+      for LY := LCellY * FScale to LCellY * FScale + FScale - 1 do
+        for LX := LCellX * FScale to LCellX * FScale + FScale - 1 do
+          if FPixels[LY * FWidth + LX] shr 24 <> $FF then
+            LOpaque := False;
+      FOpaqueCells[LCellY * LCellsWide + LCellX] := Ord(LOpaque);
+    end;
 end;
 
 end.
