@@ -88,14 +88,7 @@ uses
   g_game,
   hu_stuff,
   m_menu,
-  DelphiDoom.Engine.GameTexts.Types,
-{$IF DEFINED(HERETIC)}
-  h_strings
-{$ELSEIF DEFINED(HEXEN)}
-  xn_strings
-{$ELSE}
-  d_englsh
-{$ENDIF}
+  DelphiDoom.Engine.GameTexts.Types
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
   ,
   s_sound,
