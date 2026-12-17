@@ -147,7 +147,7 @@ begin
     if fuzzpos = FUZZTABLE then
       fuzzpos := 0;
 
-    LDest := @LDest[SCREENWIDTH];
+    LDest := @LDest[TGameDefState.SCREENWIDTH];
 
   end;
 end;
@@ -196,7 +196,7 @@ begin
     if fuzzpos = FUZZTABLE then
       fuzzpos := 0;
 
-    LDest := @LDest[SCREENWIDTH];
+    LDest := @LDest[TGameDefState.SCREENWIDTH];
 
   end;
 end;
@@ -253,7 +253,7 @@ var
   LIndex: integer;
 begin
   for LIndex := 0 to FUZZTABLE - 1 do
-    sfuzzoffset[LIndex] := fuzzoffset[LIndex] * SCREENWIDTH;
+    sfuzzoffset[LIndex] := fuzzoffset[LIndex] * TGameDefState.SCREENWIDTH;
 end;
 
 end.

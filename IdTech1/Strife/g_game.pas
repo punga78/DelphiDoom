@@ -902,7 +902,7 @@ begin
     L_forward := L_forward - forwardmove[LSpeed];
 
   // JVAL Look up/down/center keys
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
     if TGameSession.gamekeydown[key_lookup] then
       LLookupdown := LLookSpeed;
@@ -1085,7 +1085,7 @@ begin
 
   if TGameSession.Players[TGameSession.ConsolePlayer].playerstate = PST_LIVE then
   begin
-    if zaxisshift then
+    if TGameDefState.zaxisshift then
     begin
       if LLookupdown < 0 then
         LLookupdown := LLookupdown + 16;
@@ -2962,7 +2962,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_Quit;
 begin
-  if displayendscreen then
+  if TGameDefState.displayendscreen then
   begin
     TGameSession.GameState := GS_ENDOOM;
     TSoundRoutines.S_PauseSound; // Stop music in ENDOOM screen

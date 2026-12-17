@@ -948,7 +948,7 @@ begin
   // see if the border needs to be updated to the screen
     if TAutomapRoutines.amstate <> am_only then
     begin
-      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> TGameDefState.SCREENWIDTH then
       begin
         if TStatusBarRoutines.sbiconsactive or TMenuRoutines.menuactive or TMainLocalRoutines.menuactivestate or not TMainLocalRoutines.viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           TMainLocalRoutines.borderdrawcount := 3;
@@ -974,7 +974,7 @@ begin
     if TAutomapRoutines.amstate = am_only then
       LY := 4
     else
-      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div TGameDefState.SCREENHEIGHT + 4;
     TVideoRoutines.V_DrawPatch(160, LY, SCN_FG,
       'PAUSED', true);
   end;
@@ -1187,7 +1187,7 @@ begin
 {$IFNDEF OPENGL}
   if showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
-      if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
+      if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
       begin
         if TMainLocalData.fullhdpatch = -2 then
           TMainLocalData.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
@@ -1750,11 +1750,11 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := true;
+    TGameDefState.zaxisshift := true;
 
   p := TArgvRoutines.M_CheckParm('-nozaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := false;
+    TGameDefState.zaxisshift := false;
 
   TMainLocalRoutines.D_RendererStartup.ReadRendererParameters;
 
@@ -1832,9 +1832,9 @@ begin
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usejoystick := true;
 
-  D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
+  D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
-  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(SCREENWIDTH, SCREENHEIGHT);
+  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TMainRoutines.singletics := TArgvRoutines.M_CheckParm('-singletics') > 0;
   TMainRoutines.noartiskip := TArgvRoutines.M_CheckParm('-noartiskip') > 0;

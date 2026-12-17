@@ -870,7 +870,7 @@ begin
       if TStatusBarData.st_showkeys or TStatusBarData.st_showobjective or TStatusBarData.st_showinvpop then
       begin
         TStatusBarData.st_displaypopup := true;
-        if TRendererDraw.viewheight = SCREENHEIGHT then
+        if TRendererDraw.viewheight = TGameDefState.SCREENHEIGHT then
         begin
           TMenuRoutines.M_SizeDisplay(0);
           TStatusBarData.st_dosizedisplay := true;

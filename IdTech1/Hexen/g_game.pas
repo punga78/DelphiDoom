@@ -712,7 +712,7 @@ begin
     L_forward := L_forward - TGameRoutines.forwardmove[LPclass, LSpeed];
 
   // JVAL Look up/down/center keys
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
     if TGameSession.gamekeydown[key_lookup] then
       LLook := LLookSpeed;
@@ -906,7 +906,7 @@ begin
 
   if TGameSession.Players[TGameSession.ConsolePlayer].playerstate = PST_LIVE then
   begin
-    if zaxisshift then
+    if TGameDefState.zaxisshift then
     begin
       if LLook < 0 then
         LLook := LLook + 16;

@@ -2125,7 +2125,7 @@ begin
       an := an - $8000000;
       slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
-      if zaxisshift and (TMapAim.LineTarget = nil) then
+      if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := source.angle;
         slope := (Pplayer_t(source.player).lookdir * FRACUNIT) div 173;
@@ -2155,7 +2155,7 @@ begin
   else
   begin
   // Also z axis shift calculation
-    if zaxisshift then
+    if TGameDefState.zaxisshift then
       z := source.z + 4 * 8 * FRACUNIT + (Pplayer_t(source.player).lookdir * FRACUNIT) div 173
     else
       z := source.z + 4 * 8 * FRACUNIT;
@@ -2219,7 +2219,7 @@ begin
     begin
       an := an - $8000000;
       slope := TMapBaseRoutines.P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
-      if zaxisshift and (TMapAim.LineTarget = nil) then
+      if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := angle;
         slope := (Pplayer_t(source.player).lookdir * FRACUNIT) div 173;
@@ -2228,7 +2228,7 @@ begin
   end;
   x := source.x;
   y := source.y;
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
     z := source.z + 4 * 8 * FRACUNIT + (Pplayer_t(source.player).lookdir * FRACUNIT) div 173
   else
     z := source.z + 4 * 8 * FRACUNIT;
@@ -2279,14 +2279,14 @@ begin
     begin
       an := an - $8000000;
       slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
-      if zaxisshift and (TMapAim.LineTarget = nil) then
+      if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := angle;
         slope := (Pplayer_t(source.player).lookdir * FRACUNIT) div 173;
       end
     end;
   end;
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
     z := source.z + 4 * 8 * FRACUNIT + (Pplayer_t(source.player).lookdir * FRACUNIT) div 173
   else
     z := source.z + 4 * 8 * FRACUNIT;

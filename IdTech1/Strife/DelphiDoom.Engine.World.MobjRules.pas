@@ -1111,7 +1111,7 @@ end;
 
 class procedure TMobjGameRules.AimWithoutTarget(source: Pmobj_t; var an: angle_t; var slope: fixed_t);
 begin
-  if zaxisshift and (TMapAim.LineTarget = nil) then
+  if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
   begin
     an := source.angle;
     slope := (Pplayer_t(source.player).lookdir * FRACUNIT) div 173;

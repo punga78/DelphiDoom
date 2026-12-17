@@ -3006,7 +3006,7 @@ class procedure TMenuLocalRoutines.M_SetVideoMode(choice: integer);
 var
   idx: integer;
 begin
-  idx := M_DisplayModes.NearestIndex(SCREENWIDTH, SCREENHEIGHT);
+  idx := M_DisplayModes.NearestIndex(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   if idx >= 0 then
     TMenuLocalRoutines.mdisplaymode_idx := idx;
   TMenuData.OptionsDisplayVideoModeDef.lastOn := 0;
@@ -3549,7 +3549,7 @@ begin
   M_DrawDisplayOptions;
 
   LPosition := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayDetailDef.x, TMenuData.OptionsDisplayDetailDef.y + TMenuData.OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT,
+  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
     TMenuLocalRoutines.M_RendererMenu.ColorDepthText(TMenuLocalRoutines.colordepths[False], TMenuLocalRoutines.colordepths[True])]);
   TMenuRoutines.M_WriteWhiteText(LPosition.x, LPosition.y, LText);
 end;
@@ -3592,7 +3592,7 @@ begin
   M_DrawThermo(
     TMenuData.OptionsDisplayVideoModeDef.x, TMenuData.OptionsDisplayVideoModeDef.y + TMenuData.OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
 
-  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = SCREENHEIGHT) then
+  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = TGameDefState.SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = TGameDefState.SCREENHEIGHT) then
     LText := 'No change'
   else
     TDelphiRoutines.sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
@@ -5038,8 +5038,8 @@ begin
   half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
   TVideoRoutines.V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
-  half := SCREENWIDTH * SCREENHEIGHT div 2;
-  TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
+  half := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2;
+  TVideoRoutines.V_ShadeScreen(SCN_FG, half, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - half);
 {$ENDIF}
   result := 0;
 end;
@@ -5061,7 +5061,7 @@ begin
 {$IFDEF OPENGL}
       TVideoRoutines.V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
-      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
+      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 2);
 {$ENDIF}
       // Wait for extra thread to terminate.
       TMenuLocalRoutines.threadmenushader.Wait;
@@ -6261,7 +6261,7 @@ begin
   pmi.name := '!Display ENDOOM screen';
   pmi.cmd := 'displayendscreen';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @displayendscreen;
+  pmi.pBoolVal := @TGameDefState.displayendscreen;
   pmi.alphaKey := 'e';
 
   inc(pmi);
@@ -6503,7 +6503,7 @@ begin
   pmi.name := '!Look Up/Down';
   pmi.cmd := 'zaxisshift';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @zaxisshift;
+  pmi.pBoolVal := @TGameDefState.zaxisshift;
   pmi.alphaKey := 'z';
 
   inc(pmi);

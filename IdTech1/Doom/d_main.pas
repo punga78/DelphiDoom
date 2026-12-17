@@ -999,11 +999,11 @@ begin
             TAutomapRoutines.AM_Drawer;
           if
 {$IFNDEF OPENGL}LWipe or
-{$ENDIF}((TRendererDraw.viewheight <> SCREENHEIGHT) and TMainLocalRoutines.viewfullscreen) then
+{$ENDIF}((TRendererDraw.viewheight <> TGameDefState.SCREENHEIGHT) and TMainLocalRoutines.viewfullscreen) then
             LRedrawsbar := true;
           if TMainLocalRoutines.inhelpscreensstate and not TMenuRoutines.inhelpscreens then
             LRedrawsbar := true; // just put away the help screen
-          TMainLocalRoutines.viewfullscreen := TRendererDraw.viewheight = SCREENHEIGHT;
+          TMainLocalRoutines.viewfullscreen := TRendererDraw.viewheight = TGameDefState.SCREENHEIGHT;
           if TMainLocalRoutines.viewfullscreen then
             TStatusBarRoutines.ST_Drawer(stdo_no, LRedrawsbar)
           else
@@ -1054,7 +1054,7 @@ begin
   // see if the border needs to be updated to the screen
     if TAutomapRoutines.amstate <> am_only then
     begin
-      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> TGameDefState.SCREENWIDTH then
       begin
         if TMenuRoutines.menuactive or TMainLocalRoutines.menuactivestate or not TMainLocalRoutines.viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           TMainLocalRoutines.borderdrawcount := 3;
@@ -1087,7 +1087,7 @@ begin
     if TAutomapRoutines.amstate = am_only then
       LY := 4
     else
-      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div TGameDefState.SCREENHEIGHT + 4;
     TVideoRoutines.V_DrawPatch((320 - 68) div 2, LY, SCN_FG,
       'M_PAUSE', true);
   end;
@@ -1299,7 +1299,7 @@ begin
 {$IFNDEF OPENGL}
   if showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
-      if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
+      if (TGameDefState.SCREENWIDTH = 1920) and (TGameDefState.SCREENHEIGHT = 1080) then
       begin
         if TMainLocalRoutines.fullhdpatch = -2 then
           TMainLocalRoutines.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
@@ -1932,11 +1932,11 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := true;
+    TGameDefState.zaxisshift := true;
 
   p := TArgvRoutines.M_CheckParm('-nozaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    zaxisshift := false;
+    TGameDefState.zaxisshift := false;
 
   TMainLocalRoutines.D_RendererStartup.ReadRendererParameters;
 
@@ -2022,9 +2022,9 @@ begin
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usejoystick := true;
 
-  D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
+  D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
-  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(SCREENWIDTH, SCREENHEIGHT);
+  TMainLocalRoutines.D_RendererStartup.ApplyScreenSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TMainRoutines.singletics := TArgvRoutines.M_CheckParm('-singletics') > 0;
 

@@ -988,7 +988,7 @@ begin
   begin
     if ver < VERSION204 then
     begin
-      if zaxisshift and (TMapAim.LineTarget = nil) then
+      if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := source.angle;
         slope := (Pplayer_t(source.player).lookdir * FRACUNIT) div 173;
