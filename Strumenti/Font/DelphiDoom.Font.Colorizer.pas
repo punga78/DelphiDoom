@@ -66,7 +66,7 @@ uses
 { TFontColorizer }
 
 class function TFontColorizer.GrayLevel(ARed, AGreen, ABlue: Byte): Byte;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 var
   LGray: Extended;
   LLevel: Integer;
@@ -83,7 +83,7 @@ begin
     TSoftExtended.FromInt64(AGreen) * TSoftExtended.FromRatio(587, 1000) +
     TSoftExtended.FromInt64(ABlue) * TSoftExtended.FromRatio(114, 1000);
   LLevel := LGray.Truncate;
-{$IFEND}
+{$ENDIF}
   if LLevel > FULL_LEVEL then
     LLevel := FULL_LEVEL;
   Result := Byte(LLevel);

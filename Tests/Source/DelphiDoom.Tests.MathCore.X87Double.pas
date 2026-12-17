@@ -157,24 +157,24 @@ var
   LAngle: Cardinal;
   LFactor: TSoftExtended;
   LArgument, LSine, LCosine: TSoftExtended;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNativeArgument, LNativeSine, LNativeCosine: Extended;
   LNativeDouble: Double;
   LLastBit: Integer;
   LDoubles: Integer;
   LMantissa: UInt64;
   LExponent: Word;
-{$IFEND}
+{$ENDIF}
 begin
   // 2 * 3.141592657 / 2^32: the factor from an angle of 32 bits to radians of the renderer
   LFactor := TSoftExtended.FromMantissa(UInt64($C90FDAA5CACCB9CF), -93);
   LFingerprint := TFingerprint.Create;
   try
     LSeed := 12345;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
     LLastBit := 0;
     LDoubles := 0;
-{$IFEND}
+{$ENDIF}
     for LIndex := 0 to COUNT - 1 do
     begin
       LSeed := LSeed * 1664525 + 1013904223;
@@ -191,7 +191,7 @@ begin
       LFingerprint.AddInt64(Int64(LCosine.Mantissa));
       LFingerprint.AddInteger(LCosine.BinaryExponent);
       LFingerprint.AddBoolean(LCosine.IsNegative);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNativeArgument := LAngle * Extended(2 * 3.141592657 / $100000000);
       LNativeSine := Sin(LNativeArgument);
       LNativeCosine := Cos(LNativeArgument);
@@ -220,14 +220,14 @@ begin
       LNativeDouble := LNativeCosine;
       if not SameBits(LNativeDouble, LCosine.ToDouble) then
         Inc(LDoubles);
-{$IFEND}
+{$ENDIF}
     end;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
     // measured on the processor of the golden files: 2.8% of the results with the last bit different, one
     // Double in a hundred thousand
     Assert.IsTrue(LLastBit < 2 * COUNT div 20, Format('%d results with a different last bit', [LLastBit]));
     Assert.IsTrue(LDoubles < 2 * COUNT div 5000, Format('%d different Doubles', [LDoubles]));
-{$IFEND}
+{$ENDIF}
     FGolden.Check('x87.sincos', LFingerprint.ToHex);
   finally
     LFingerprint.Free;
@@ -242,9 +242,9 @@ var
   LA, LB: Double;
   LSoft: TSoftExtended;
   LSingle: Single;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Single;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $A5A5A5A55A5A5A5A;
   LFingerprint := TFingerprint.Create;
@@ -260,13 +260,13 @@ begin
       if LIndex mod 5 = 0 then
         LSoft := TSoftExtended.FromDouble(LA);
       LSingle := LSoft.ToSingle;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       if LIndex mod 5 = 0 then
         LNative := LA
       else
         LNative := Extended(LA) * Extended(LB);
       Assert.AreEqual(PCardinal(@LNative)^, PCardinal(@LSingle)^, Format('case %d: %.17g %.17g', [LIndex, LA, LB]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddSingle(LSingle);
     end;
     FGolden.Check('x87.single', LFingerprint.ToHex);
@@ -281,9 +281,9 @@ var
   LFingerprint: TFingerprint;
   LIndex: Integer;
   LA, LB, LFast, LExact: Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Double;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $0123456789ABCDEF;
   LFingerprint := TFingerprint.Create;
@@ -306,10 +306,10 @@ begin
       LFast := TX87Double.Add(LA, LB);
       LExact := TX87Double.AddExact(LA, LB);
       Assert.IsTrue(SameBits(LFast, LExact), Format('sum %d: %.17g + %.17g', [LIndex, LA, LB]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := Extended(LA) + Extended(LB);
       Assert.IsTrue(SameBits(LNative, LExact), Format('sum %d against the FPU: %.17g + %.17g', [LIndex, LA, LB]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LExact);
     end;
     FGolden.Check('x87.add', LFingerprint.ToHex);
@@ -326,9 +326,9 @@ var
   LA, LB, LUnit, LFast, LExact: Double;
   LDifferent: Integer;
   LPlain: Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Double;
-{$IFEND}
+{$ENDIF}
 begin
   // the second addend is half a unit of the last place of the first one, less or plus a few 4096ths: the
   // sum rounded once (53 bits) and rounded twice (64 and then 53) are different numbers in many of these
@@ -351,20 +351,20 @@ begin
       LFast := TX87Double.Add(LA, LB);
       LExact := TX87Double.AddExact(LA, LB);
       Assert.IsTrue(SameBits(LFast, LExact), Format('sum %d: %.17g + %.17g', [LIndex, LA, LB]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := Extended(LA) + Extended(LB);
       Assert.IsTrue(SameBits(LNative, LExact), Format('sum %d against the FPU: %.17g + %.17g', [LIndex, LA, LB]));
 {$ELSE}
       LPlain := LA + LB;
       if not SameBits(LPlain, LExact) then
         Inc(LDifferent);
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LExact);
     end;
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
     // the test is not empty: here the plain sum of the 64 bit code is often not the one of the FPU
     Assert.IsTrue(LDifferent > 1000, Format('only %d sums differ from the plain one', [LDifferent]));
-{$IFEND}
+{$ENDIF}
     FGolden.Check('x87.add.middle', LFingerprint.ToHex);
   finally
     LFingerprint.Free;
@@ -379,9 +379,9 @@ var
   LBase, LStep: Double;
   LCount: Integer;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $1111222233334444;
   LFingerprint := TFingerprint.Create;
@@ -400,11 +400,11 @@ begin
       LFast := TX87Double.TruncMulAdd(LBase, LCount, LStep);
       LExact := TX87Double.TruncMulAddExact(LBase, LCount, LStep);
       Assert.AreEqual(LExact, LFast, Format('case %d: %.17g + %d * %.17g', [LIndex, LBase, LCount, LStep]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := Trunc(LBase + LCount * LStep);
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %.17g + %d * %.17g',
         [LIndex, LBase, LCount, LStep]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.truncmuladd', LFingerprint.ToHex);
@@ -421,9 +421,9 @@ var
   LValue: Double;
   LUnit: Integer;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $5555666677778888;
   LFingerprint := TFingerprint.Create;
@@ -448,13 +448,13 @@ begin
         LExact := TX87Double.TruncOffsetDivideExact(LValue, LUnit, -1, LUnit);
       end;
       Assert.AreEqual(LExact, LFast, Format('case %d: %.17g, unit %d', [LIndex, LValue, LUnit]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       if Odd(LIndex) then
         LNative := Trunc((LValue + (LUnit - 1)) / LUnit)
       else
         LNative := Trunc((LValue + LUnit - 1) / LUnit);
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %.17g, unit %d', [LIndex, LValue, LUnit]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.truncoffsetdivide', LFingerprint.ToHex);
@@ -471,9 +471,9 @@ var
   LA, LB: Double;
   LWidth: Integer;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $9999AAAABBBBCCCC;
   LFingerprint := TFingerprint.Create;
@@ -491,17 +491,17 @@ begin
               LA := Nudge(Ratio(LRandom.NextInteger(100000) + 0.5, LWidth, 320), LIndex mod 5 - 2);
             LFast := TX87Double.RoundMulDivide(LA, 320, LWidth);
             LExact := TX87Double.RoundMulDivideExact(LA, 320, LWidth, 1);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
             LNative := Round(LA * 320 / LWidth);
-{$IFEND}
+{$ENDIF}
           end;
         1:
           begin
             LFast := TX87Double.RoundMulDivide(LA, 320, 32, LWidth);
             LExact := TX87Double.RoundMulDivideExact(LA, 320, 32, LWidth);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
             LNative := Round(LA * 320 / 32 / LWidth);
-{$IFEND}
+{$ENDIF}
           end;
         2:
           begin
@@ -510,9 +510,9 @@ begin
               LA := Nudge(Ratio(8589934592.0, 1, 2 * (1000 + Integer(LRandom.Next mod 1000000)) + 1), LIndex mod 5 - 2);
             LFast := TX87Double.RoundQuotient(4294967296.0, LA);
             LExact := TX87Double.RoundQuotientExact(4294967296.0, LA);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
             LNative := Round($100000000 / LA);
-{$IFEND}
+{$ENDIF}
           end;
       else
         begin
@@ -523,15 +523,15 @@ begin
           end;
           LFast := TX87Double.RoundProduct(LA, LB);
           LExact := TX87Double.RoundProductExact(LA, LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
           LNative := Round(LA * LB);
-{$IFEND}
+{$ENDIF}
         end;
       end;
       Assert.AreEqual(LExact, LFast, Format('case %d: %.17g %.17g %d', [LIndex, LA, LB, LWidth]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %.17g %.17g %d', [LIndex, LA, LB, LWidth]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.round', LFingerprint.ToHex);
@@ -575,10 +575,10 @@ begin
       LSoft := Integer(((TSoftExtended.FromInt64(FRACUNIT) / TSoftExtended.FromInt64(LValue)) *
         TSoftExtended.FromInt64(FRACUNIT)).Truncate);
       Assert.AreEqual(LSoft, LResult, Format('reciprocal of %d', [LValue]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(Integer(Trunc((FRACUNIT / LValue) * FRACUNIT)), LResult,
         Format('reciprocal of %d against the FPU', [LValue]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LResult);
     end;
     FGolden.Check('x87.fixedreciprocal', LFingerprint.ToHex);
@@ -596,9 +596,9 @@ var
   LIndex: Integer;
   LA, LB: Integer;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $7777000011112222;
   LFingerprint := TFingerprint.Create;
@@ -615,9 +615,9 @@ begin
           LA := Integer(Int64(8589934592) * LB div (2 * (4 * LB + Integer(LRandom.Next mod 100000)) + 1));
         LFast := TX87Double.RoundScaledInverse(FRACUNIT, LA, LB);
         LExact := TX87Double.RoundScaledInverseExact(FRACUNIT, LA, LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Round(FRACUNIT / (LA / LB) * FRACUNIT));
-{$IFEND}
+{$ENDIF}
       end
       else
       begin
@@ -632,14 +632,14 @@ begin
         end;
         LFast := TX87Double.TruncReciprocalProduct(FRACUNIT, LA, LB);
         LExact := TX87Double.TruncReciprocalProductExact(FRACUNIT, LA, LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Trunc((FRACUNIT / LA) * (FRACUNIT / LB) * FRACUNIT));
-{$IFEND}
+{$ENDIF}
       end;
       Assert.AreEqual(LExact, LFast, Format('case %d: %d %d', [LIndex, LA, LB]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %d %d', [LIndex, LA, LB]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.depth', LFingerprint.ToHex);
@@ -658,9 +658,9 @@ var
   LScale: Integer;
   LWidth: Single;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   // R_DrawVisLight: Trunc(xiscale * LIGHTTEXTURESIZE / w) and Trunc(scale * w / LIGHTTEXTURESIZE), w a Single
   LRandom.State := $3333444455556666;
@@ -679,22 +679,22 @@ begin
       begin
         LFast := TX87Double.TruncQuotient(LScale * LIGHTTEXTURESIZE, LWidth);
         LExact := TX87Double.TruncQuotientExact(LScale * LIGHTTEXTURESIZE, LWidth);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Trunc(LScale * LIGHTTEXTURESIZE / LWidth));
-{$IFEND}
+{$ENDIF}
       end
       else
       begin
         LFast := TX87Double.TruncMulDivide(LWidth, LScale, LIGHTTEXTURESIZE);
         LExact := TX87Double.TruncMulDivideExact(LWidth, LScale, LIGHTTEXTURESIZE);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Trunc(LScale * LWidth / LIGHTTEXTURESIZE));
-{$IFEND}
+{$ENDIF}
       end;
       Assert.AreEqual(LExact, LFast, Format('case %d: %d %.9g', [LIndex, LScale, LWidth]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %d %.9g', [LIndex, LScale, LWidth]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.lights', LFingerprint.ToHex);
@@ -711,9 +711,9 @@ var
   LA, LB: Integer;
   LSine, LCosine: Single;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   // the view point turned by the angle of a flat: Round(dx * cosine - dy * sine), sine and cosine Singles
   LRandom.State := $ABCDEF0102030405;
@@ -735,10 +735,10 @@ begin
       LFast := TX87Double.RoundCrossProducts(LA, LCosine, LB, -LSine);
       LExact := TX87Double.RoundCrossProductsExact(LA, LCosine, LB, -LSine);
       Assert.AreEqual(LExact, LFast, Format('case %d: %d %d', [LIndex, LA, LB]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := Integer(Round(LA * LCosine - LB * LSine));
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %d %d', [LIndex, LA, LB]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.cross', LFingerprint.ToHex);
@@ -754,9 +754,9 @@ var
   LIndex: Integer;
   LValue: Double;
   LRoot: TSoftExtended;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Extended;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $1357924680ACE135;
   LFingerprint := TFingerprint.Create;
@@ -772,12 +772,12 @@ begin
           LValue := 1 + LRandom.Next mod 1000000;
       end;
       LRoot := TSoftExtended.Sqrt(TSoftExtended.FromDouble(LValue));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := Sqrt(Extended(LValue));
       Assert.IsTrue((PUInt64(@LNative)^ = LRoot.Mantissa) and
         (Integer(PWord(PByte(@LNative) + 8)^ and $7FFF) = LRoot.BinaryExponent + 63 + 16383),
         Format('root of %.17g', [LValue]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInt64(Int64(LRoot.Mantissa));
       LFingerprint.AddInteger(LRoot.BinaryExponent);
     end;
@@ -801,9 +801,9 @@ var
   LIndex: Integer;
   LDeltaX, LDeltaY, LViewX, LViewY, LInverse: Double;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   // R_DistToSeg and R_CalcSegOffset: Round((dy * dx1 - dx * dy1) * inv_length), 16.16 coordinates in Doubles
   LRandom.State := $2468ACE013579BDF;
@@ -831,22 +831,22 @@ begin
       begin
         LFast := TX87Double.RoundScaledCross(LDeltaY, LViewX, -LDeltaX, LViewY, LInverse);
         LExact := TX87Double.RoundScaledCrossExact(LDeltaY, LViewX, -LDeltaX, LViewY, LInverse);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Round((LDeltaY * LViewX - LDeltaX * LViewY) * LInverse));
-{$IFEND}
+{$ENDIF}
       end
       else
       begin
         LFast := TX87Double.RoundScaledCross(LDeltaX, LViewX, LDeltaY, LViewY, LInverse);
         LExact := TX87Double.RoundScaledCrossExact(LDeltaX, LViewX, LDeltaY, LViewY, LInverse);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Round((LDeltaX * LViewX + LDeltaY * LViewY) * LInverse));
-{$IFEND}
+{$ENDIF}
       end;
       Assert.AreEqual(LExact, LFast, Format('case %d', [LIndex]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
     end;
     FGolden.Check('x87.segdistance', LFingerprint.ToHex);
@@ -866,10 +866,10 @@ var
   LWidth, LHeight: Integer;
   LAspect, LQuotient: Double;
   LFast, LExact: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Integer;
   LNativeQuotient: Double;
-{$IFEND}
+{$ENDIF}
 begin
   // projection := Round(centerx / aspect * FRACUNIT) and pspritescale := Round((centerx / aspect * FRACUNIT) / 160)
   LRandom.State := $0102030405060708;
@@ -891,25 +891,25 @@ begin
       begin
         LFast := TX87Double.RoundScaledQuotient(LCenter, LAspect, FRACUNIT);
         LExact := TX87Double.RoundScaledQuotientExact(LCenter, LAspect, FRACUNIT, 1);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Round(LCenter / LAspect * FRACUNIT));
-{$IFEND}
+{$ENDIF}
       end
       else
       begin
         LFast := TX87Double.RoundScaledQuotient(LCenter, LAspect, FRACUNIT, 160);
         LExact := TX87Double.RoundScaledQuotientExact(LCenter, LAspect, FRACUNIT, 160);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
         LNative := Integer(Round((LCenter / LAspect * FRACUNIT) / 160));
-{$IFEND}
+{$ENDIF}
       end;
       LQuotient := TX87Double.Divide(LCenter, LAspect);
       Assert.AreEqual(LExact, LFast, Format('case %d: %d %.17g', [LIndex, LCenter, LAspect]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(LNative, LExact, Format('case %d against the FPU: %d %.17g', [LIndex, LCenter, LAspect]));
       LNativeQuotient := LCenter / LAspect;
       Assert.IsTrue(SameBits(LNativeQuotient, LQuotient), Format('quotient of case %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LExact);
       LFingerprint.AddDouble(LQuotient);
     end;
@@ -928,11 +928,11 @@ begin
   Assert.AreEqual(0, TX87Double.TruncReciprocalProductExact(65536, 65536, 0));
   Assert.AreEqual(0, TX87Double.TruncQuotientExact(1000, 0));
   Assert.AreEqual(0, TX87Double.TruncMulDivideExact(2.5, 1000, 0));
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
   Assert.AreEqual(0, TX87Double.RoundScaledInverse(65536, 0, 100));
   Assert.AreEqual(0, TX87Double.TruncReciprocalProduct(65536, 0, 65536));
   Assert.AreEqual(0, TX87Double.TruncQuotient(1000, 0));
-{$IFEND}
+{$ENDIF}
   // one is the only divisor that gives 2^32: the low 32 bits are 0 here too
   Assert.AreEqual(0, TX87Double.TruncFixedReciprocal(1));
   Assert.AreEqual(Integer($80000000), TX87Double.TruncFixedReciprocal(2));
@@ -946,9 +946,9 @@ var
   LIndex: Integer;
   LA, LB, LC, LResult: Double;
   LCount: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Double;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $DDDDEEEEFFFF0001;
   LFingerprint := TFingerprint.Create;
@@ -963,28 +963,28 @@ begin
         0:
           begin
             LResult := TX87Double.Multiply(LA, LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
             LNative := Extended(LA) * Extended(LB);
-{$IFEND}
+{$ENDIF}
           end;
         1:
           begin
             LResult := TX87Double.SubtractProduct(LC, LA, LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
             LNative := Extended(LC) - Extended(LA) * Extended(LB);
-{$IFEND}
+{$ENDIF}
           end;
       else
         begin
           LResult := TX87Double.DifferenceQuotient(LA, LB, LCount);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
           LNative := (Extended(LA) - Extended(LB)) / LCount;
-{$IFEND}
+{$ENDIF}
         end;
       end;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.IsTrue(SameBits(LNative, LResult), Format('case %d: %.17g %.17g %.17g %d', [LIndex, LA, LB, LC, LCount]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LResult);
     end;
     FGolden.Check('x87.cold', LFingerprint.ToHex);

@@ -110,7 +110,7 @@ uses
 // to a Double when it is passed. At 64 bit Extended is a Double, which gives an angle one ULP away (and the sine of
 // 30 degrees is no longer 0.5): the same operations are done in software
 function RotationAngle(ADegrees: Integer): Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := ADegrees / 360 * (2 * Pi);
 end;
@@ -122,7 +122,7 @@ begin
   LTwoPi := TSoftExtended.FromMantissa($C90FDAA22168C235, -62) * TSoftExtended.FromInt64(2);
   Result := (TSoftExtended.FromInt64(ADegrees) / TSoftExtended.FromInt64(360) * LTwoPi).ToDouble;
 end;
-{$IFEND}
+{$ENDIF}
 
 { TTestVoxelEditorParity }
 

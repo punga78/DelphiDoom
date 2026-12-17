@@ -130,7 +130,7 @@ end;
 // values are compared one by one with the ones that the 32 bit run wrote (scale.doubles.golden.txt, hex of the bits)
 // and may be at most 1E-12 apart in relative terms, which is far under the effect of a wrong formula
 procedure TTestImagingWallScale.CheckDoubles(const ADoubles: TBytes);
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
 var
   LExpected: TStringList;
   LIndex: Integer;
@@ -178,7 +178,7 @@ begin
   end;
   TImagingGolden.Check('scale.golden.txt', 'scale_doubles', TImagingSamples.Hex(TImagingSamples.Hash(ADoubles)));
 end;
-{$IFEND}
+{$ENDIF}
 
 procedure TTestImagingWallScale.TestFixedScaleIsTheQuotientOfProjectionAndDistance;
 begin

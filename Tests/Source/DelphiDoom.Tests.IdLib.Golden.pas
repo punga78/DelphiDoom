@@ -227,7 +227,7 @@ var
   LDistance: UInt64;
 begin
   Result := False;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Exit;
 {$ELSE}
   if Length(AExpected) <> Length(AActual) then
@@ -252,7 +252,7 @@ begin
   else
     LDistance := LRight - LLeft;
   Result := LDistance <= MAX_DOUBLE_ULPS;
-{$IFEND}
+{$ENDIF}
 end;
 
 { TIdLibSampler }

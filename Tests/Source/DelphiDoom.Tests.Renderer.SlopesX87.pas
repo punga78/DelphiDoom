@@ -97,7 +97,7 @@ begin
   Result := PCardinal(@A)^ = PCardinal(@B)^;
 end;
 
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 // R_SlopesCalcSSPoint of r_slopes.pas, as it is for the 32 bit renderer
 procedure NativeProjectPoint(const wx, wy, wz, viewx, viewy, viewz, projection, projectiony, centerx, centery: Integer;
   const dviewsin, dviewcos: Double; var x, y, z: Double);
@@ -133,7 +133,7 @@ begin
   x := x1;
   y := y1;
 end;
-{$IFEND}
+{$ENDIF}
 
 { TTestRendererSlopesX87 }
 
@@ -144,9 +144,9 @@ var
   LIndex: Integer;
   LViewX, LViewY, LViewZ, LWorldX, LWorldY, LWorldZ: Integer;
   LSine, LCosine, LX, LY, LZ: Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNativeX, LNativeY, LNativeZ: Double;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := 4001;
   LFingerprint := TFingerprint.Create;
@@ -163,12 +163,12 @@ begin
       LCosine := TRendererX87.ViewCosine(LRandom.Next);
       TRendererSlopesX87.ProjectPoint(LWorldX, LWorldY, LWorldZ, LViewX, LViewY, LViewZ, 320 * FRACUNIT,
         400 * FRACUNIT + LIndex, 320, 240, LSine, LCosine, LX, LY, LZ);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       NativeProjectPoint(LWorldX, LWorldY, LWorldZ, LViewX, LViewY, LViewZ, 320 * FRACUNIT, 400 * FRACUNIT + LIndex,
         320, 240, LSine, LCosine, LNativeX, LNativeY, LNativeZ);
       Assert.IsTrue(SameBits(LNativeX, LX) and SameBits(LNativeY, LY) and SameBits(LNativeZ, LZ),
         Format('case %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LX);
       LFingerprint.AddDouble(LY);
       LFingerprint.AddDouble(LZ);
@@ -186,9 +186,9 @@ var
   LIndex: Integer;
   LNumerator, LDenominator, LProjection: Integer;
   LScreenY, LResult: Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Double;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := 4002;
   LFingerprint := TFingerprint.Create;
@@ -200,10 +200,10 @@ begin
       LProjection := 300 * FRACUNIT + LRandom.NextInteger(12);
       LScreenY := LRandom.NextDouble(1024);
       LResult := TRendererSlopesX87.WorldDepth(LNumerator, LDenominator, LScreenY, LProjection);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := LNumerator / (LDenominator + LScreenY * FRACUNIT) * LProjection;
       Assert.IsTrue(SameBits(LNative, LResult), Format('case %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LResult);
     end;
     Assert.AreEqual('BB189ED7371598D2/60000', LFingerprint.ToHex);
@@ -219,9 +219,9 @@ var
   LIndex: Integer;
   LA, LB, LC, LD, LStep, LStart: Double;
   LRow: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Double;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := 4003;
   LFingerprint := TFingerprint.Create;
@@ -235,12 +235,12 @@ begin
       LRow := Integer(LRandom.Next mod 480);
       LStep := TRendererSlopesX87.EdgeStep(LA, LB, LC, LD);
       LStart := TRendererSlopesX87.EdgeStart(LA, LStep, LRow, LC);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := (LA - LB) / (LC - LD);
       Assert.IsTrue(SameBits(LNative, LStep), Format('step %d', [LIndex]));
       LNative := LA + LStep * (LRow - LC);
       Assert.IsTrue(SameBits(LNative, LStart), Format('start %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LStep);
       LFingerprint.AddDouble(LStart);
     end;
@@ -257,10 +257,10 @@ var
   LIndex: Integer;
   LTPos, LZ1, LZ2, LWorld1, LWorld2, LTheta, LComplement: Double;
   LRounded: Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNativeTheta, LNativeComplement: Double;
   LNativeRounded: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := 4004;
   LFingerprint := TFingerprint.Create;
@@ -275,14 +275,14 @@ begin
       LTheta := TRendererSlopesX87.Theta(LTPos, LZ1, LZ2);
       LComplement := TRendererSlopesX87.ThetaComplement(LTheta);
       LRounded := TRendererSlopesX87.RoundInterpolated(LComplement, LTheta, LWorld1, LWorld2);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNativeTheta := (1.0 / LTPos - 1.0 / LZ1) / (1.0 / LZ2 - 1.0 / LZ1);
       Assert.IsTrue(SameBits(LNativeTheta, LTheta), Format('theta %d', [LIndex]));
       LNativeComplement := 1.0 - LTheta;
       Assert.IsTrue(SameBits(LNativeComplement, LComplement), Format('complement %d', [LIndex]));
       LNativeRounded := Round(LComplement * LWorld1 + LTheta * LWorld2);
       Assert.AreEqual(LNativeRounded, LRounded, Format('rounded %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LTheta);
       LFingerprint.AddDouble(LComplement);
       LFingerprint.AddInteger(LRounded);
@@ -301,10 +301,10 @@ var
   LOrigin, LScale, LHeight, LScaleStep, LHeight1, LDifference, LEdge, LStep: Double;
   LCount, LColumn, LRounded: Integer;
   LLineStep: Single;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Double;
   LNativeRounded: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := 4005;
   LFingerprint := TFingerprint.Create;
@@ -323,14 +323,14 @@ begin
       LEdge := TRendererSlopesX87.WallEdge(LOrigin, LScale, LHeight);
       LStep := TRendererSlopesX87.WallEdgeStep(LScaleStep, LHeight1, LScale, LDifference, LCount);
       LRounded := TRendererSlopesX87.RoundColumnStep(LColumn, LLineStep);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := LOrigin - LScale * LHeight;
       Assert.IsTrue(SameBits(LNative, LEdge), Format('edge %d', [LIndex]));
       LNative := -LScaleStep * LHeight1 + LScale * LDifference / LCount;
       Assert.IsTrue(SameBits(LNative, LStep), Format('step %d', [LIndex]));
       LNativeRounded := Round(LColumn * LLineStep);
       Assert.AreEqual(LNativeRounded, LRounded, Format('column %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddDouble(LEdge);
       LFingerprint.AddDouble(LStep);
       LFingerprint.AddInteger(LRounded);
@@ -347,9 +347,9 @@ var
   LFingerprint: TFingerprint;
   LIndex: Integer;
   LValue, LInverse: Single;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Single;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := 4006;
   LFingerprint := TFingerprint.Create;
@@ -360,10 +360,10 @@ begin
       if LValue = 0 then
         LValue := 1;
       LInverse := TRendererSlopesX87.SingleReciprocal(LValue);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := 1.0 / LValue;
       Assert.IsTrue(SameBitsSingle(LNative, LInverse), Format('case %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddSingle(LInverse);
     end;
     Assert.AreEqual('75A3A6D97C2A8775/60000', LFingerprint.ToHex);
@@ -395,7 +395,7 @@ begin
       LRoundedSine := TRendererX87.RoundAngleProduct(LAngle, LDistance, False);
       LTruncatedCosine := TRendererX87.TruncAngleProduct(LAngle, LDistance, True);
       LTruncatedSine := TRendererX87.TruncAngleProduct(LAngle, LDistance, False);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       // the sine of the processor is not correctly rounded: the integers may differ only when the product is
       // within a few units of the last place of an integer, which is as rare as it is for the Doubles
       Assert.IsTrue(Abs(Round(Cos(LAngle * ANGLE_T_TO_RAD) * LDistance) - LRoundedCosine) <= 1,
@@ -406,7 +406,7 @@ begin
         Format('cosine (trunc) %d', [LIndex]));
       Assert.IsTrue(Abs(Trunc(Sin(LAngle * ANGLE_T_TO_RAD) * LDistance) - LTruncatedSine) <= 1,
         Format('sine (trunc) %d', [LIndex]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInteger(LRoundedCosine);
       LFingerprint.AddInteger(LRoundedSine);
       LFingerprint.AddInteger(LTruncatedCosine);
