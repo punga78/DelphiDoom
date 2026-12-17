@@ -247,7 +247,7 @@ begin
   // Sort the dynamic lights
   FLightSorter.Sort;
 
-  gl_uselightmaps := gl_uselightmaps and canuselightmaps;
+  gl_uselightmaps := gl_uselightmaps and TGlLightmapRoutines.canuselightmaps;
 
   if gl_uselightmaps then
     TGlLightmapRoutines.gld_ActivateLightmap;

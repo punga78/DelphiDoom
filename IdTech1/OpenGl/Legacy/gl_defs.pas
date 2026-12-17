@@ -78,12 +78,10 @@ const
   CR_DEFAULT = CR_LIMIT;
 
 var
-  tran_filter_pct: integer = 66;
   use_fog: boolean = false;
   fog_density: integer = 100; // 200
   use_white_fog: boolean = true;
   white_fog_density: integer = 200;
-  gl_nearclip: integer = 5;
   gl_tex_filter_string: string;
   gl_drawsky: boolean = true;
   gl_stencilsky: boolean = true;
@@ -92,10 +90,6 @@ var
   gl_linear_hud: boolean = true;
   gl_add_all_lines: boolean = false;
   gl_renderwireframe: Boolean = false;
-  // Hack to avoid Intel HD4000 problem with Win10
-  // https://communities.intel.com/thread/117626
-  gl_no_glfinish_hack: Boolean = true;
-  gl_old_ripple_effect: Boolean = False;
 
 type
   lp3DFXFUNC = procedure(i1, i2, i3, i4, i5: integer; const p: pointer);
@@ -124,11 +118,6 @@ const
     'GL_NEAREST_MIPMAP_LINEAR',
     'GL_LINEAR_MIPMAP_LINEAR'
   );
-
-var
-  gl_tex_format_string: string;
-  gl_tex_format: integer = GL_RGBA8;
-  gl_fakecontrast: boolean;
 
 type
   tex_format_lookup_t = record
@@ -167,6 +156,18 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TGlDefsState = class sealed
   public
+    class var
+      gl_tex_format_string: string;
+      gl_fakecontrast: boolean;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      tran_filter_pct: integer = 66;
+      gl_nearclip: integer = 5;
+      // Hack to avoid Intel HD4000 problem with Win10
+      // https://communities.intel.com/thread/117626
+      gl_no_glfinish_hack: Boolean = true;
+      gl_old_ripple_effect: Boolean = False;
+      gl_tex_format: integer = GL_RGBA8;
     class var
       gl_tex_filter: integer;
       gl_mipmap_filter: integer;

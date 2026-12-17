@@ -118,7 +118,7 @@ begin
     end;
     if TGlTextureRoutines.use_mipmapping then
     begin
-      gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+      gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                         TGlLightsData.lighttexture.buffer_width, TGlLightsData.lighttexture.buffer_height,
                         GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -130,7 +130,7 @@ begin
     end
     else
     begin
-      glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+      glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                    TGlLightsData.lighttexture.buffer_width, TGlLightsData.lighttexture.buffer_height,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);

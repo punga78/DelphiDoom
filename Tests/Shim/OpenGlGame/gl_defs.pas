@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: test shim of gl_defs for the per-game OpenGL scene tests         }
 {                                                                              }
@@ -51,12 +51,9 @@ var
   fog_density: integer = 100;
   use_white_fog: boolean = true;
   white_fog_density: integer = 200;
-  tran_filter_pct: integer = 66;
 
   gl_screensync: boolean = true;
-  gl_nearclip: integer = 5;
   gl_renderwireframe: Boolean = false;
-  gl_no_glfinish_hack: Boolean = true;
   gl_texture_filter_anisotropic: boolean = false;
 
 type
@@ -66,6 +63,16 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TGlDefsState = class sealed
   public
+    class var
+      gl_tex_format_string: string;
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      tran_filter_pct: integer = 66;
+      gl_nearclip: integer = 5;
+      gl_no_glfinish_hack: Boolean = true;
+      gl_tex_format: integer = GL_RGBA8;
+{$WRITEABLECONST OFF}
     class var
       camera: gld_camera_t;
       gl_use_paletted_texture: integer;
@@ -95,10 +102,6 @@ const
     'GL_NEAREST_MIPMAP_LINEAR',
     'GL_LINEAR_MIPMAP_LINEAR'
   );
-
-var
-  gl_tex_format_string: string;
-  gl_tex_format: integer = GL_RGBA8;
 
 type
   tex_format_lookup_t = record

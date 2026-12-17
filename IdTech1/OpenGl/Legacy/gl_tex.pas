@@ -41,11 +41,6 @@ uses
   w_wad,
   z_zone;
 
-var
-
-  last_cm: integer = -1;
-  last_ripple: integer = -1;
-
 //==============================================================================
 //
 // gld_ConfigureTextureFiles
@@ -73,6 +68,11 @@ type
   /// </summary>
   TGlTextureRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+
+      last_cm: integer = -1;
+      last_ripple: integer = -1;
     class var
       // TEXTURES
       gld_GLTextures: PGLTexturePArray;
@@ -175,9 +175,17 @@ uses
   DelphiDoom.GlTexture.Transparency,
   w_sprite;
 
-var
-  // the external textures, given by the composition root (gld_ConfigureTextureFiles)
-  gld_texturefiles: IEngineTextureFiles = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TGlTextureData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // the external textures, given by the composition root (gld_ConfigureTextureFiles)
+      gld_texturefiles: IEngineTextureFiles = nil;
+  end;
 
 //==============================================================================
 //
@@ -186,7 +194,7 @@ var
 //==============================================================================
 procedure gld_ConfigureTextureFiles(const AFiles: IEngineTextureFiles);
 begin
-  gld_texturefiles := AFiles;
+  TGlTextureData.gld_texturefiles := AFiles;
 end;
 
 //==============================================================================
@@ -461,7 +469,7 @@ var
   LTwidth: integer;
   LTheight: integer;
 begin
-  LT := gld_texturefiles.LoadTexture(ATexname);
+  LT := TGlTextureData.gld_texturefiles.LoadTexture(ATexname);
   if not Assigned(LT) then
   begin
     result := 0;
@@ -490,7 +498,7 @@ begin
 
   if TGlTextureRoutines.use_mipmapping then
   begin
-    gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+    gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                       LTwidth, LTheight,
                       GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
@@ -502,7 +510,7 @@ begin
   end
   else
   begin
-    glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+    glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                  LTwidth, LTheight,
                  0, GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
@@ -550,7 +558,7 @@ begin
 
   if TGlTextureRoutines.use_mipmapping then
   begin
-    gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+    gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                       LTwidth, LTheight,
                       GL_RGBA, GL_UNSIGNED_BYTE, ATexture.GetImage);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
@@ -562,7 +570,7 @@ begin
   end
   else
   begin
-    glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+    glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                  LTwidth, LTheight,
                  0, GL_RGBA, GL_UNSIGNED_BYTE, ATexture.GetImage);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
@@ -601,7 +609,7 @@ begin
     exit;
   end;
 
-  LT := gld_texturefiles.LoadTexture(ATexname);
+  LT := TGlTextureData.gld_texturefiles.LoadTexture(ATexname);
   if not Assigned(LT) then
   begin
     result := false;
@@ -690,7 +698,7 @@ begin
   begin
     if AGltexture.mipmap and TGlTextureRoutines.use_mipmapping then
     begin
-      gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+      gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                         LGltexture_buffer_width, LGltexture_buffer_height,
                         GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -702,7 +710,7 @@ begin
     end
     else
     begin
-      glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+      glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                    LGltexture_buffer_width, LGltexture_buffer_height,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -729,7 +737,7 @@ begin
 
     if AGltexture.mipmap and TGlTextureRoutines.use_mipmapping then
     begin
-      gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+      gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                         LGltexture_buffer_width, LGltexture_buffer_height,
                         GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -741,7 +749,7 @@ begin
     end
     else
     begin
-      glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+      glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                    LGltexture_buffer_width, LGltexture_buffer_height,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -896,7 +904,7 @@ begin
   glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[Ord(CR_DEFAULT)]);
   if AGltexture.mipmap and TGlTextureRoutines.use_mipmapping then
   begin
-    gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+    gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                       AGltexture.buffer_width, AGltexture.buffer_height,
                       GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -916,7 +924,7 @@ begin
                    0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, LBuffer);
     end
     else
-      glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+      glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                    AGltexture.buffer_width, AGltexture.buffer_height,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -1058,7 +1066,7 @@ begin
                  0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, LBuffer);
   end
   else
-    glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+    glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                  AGltexture.buffer_width, AGltexture.buffer_height,
                  0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
@@ -1213,7 +1221,7 @@ begin
 
   if AGltexture.mipmap and TGlTextureRoutines.use_mipmapping then
   begin
-    gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
+    gluBuild2DMipmaps(GL_TEXTURE_2D, TGlDefsState.gl_tex_format,
                       AGltexture.buffer_width, AGltexture.buffer_height,
                       GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -1233,7 +1241,7 @@ begin
                    0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, LBuffer);
     end
     else
-      glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+      glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                    AGltexture.buffer_width, AGltexture.buffer_height,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);

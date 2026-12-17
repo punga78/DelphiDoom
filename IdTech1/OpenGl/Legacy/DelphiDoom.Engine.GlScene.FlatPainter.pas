@@ -173,7 +173,7 @@ begin
 
   if AFlat.whitefog then TEngineGlSceneFog.StartWhite;  // JVAL: Mars fog sectors
 
-  if AFlat.ripple and not gl_old_ripple_effect then
+  if AFlat.ripple and not TGlDefsState.gl_old_ripple_effect then
     TGlTextureRoutines.gld_BindFlat(AFlat.gltexture, TTickState.LevelTime and 31)
   else
     TGlTextureRoutines.gld_BindFlat(AFlat.gltexture, -1);
@@ -222,7 +222,7 @@ begin
       0.0);
   end;
 
-  if AFlat.ripple and gl_old_ripple_effect then
+  if AFlat.ripple and TGlDefsState.gl_old_ripple_effect then
   begin
     MakeRippleMatrix;
     glMatrixMode(GL_TEXTURE);
@@ -294,7 +294,7 @@ begin
       end;
     end;
   end;
-  if AFlat.ripple and gl_old_ripple_effect then
+  if AFlat.ripple and TGlDefsState.gl_old_ripple_effect then
   begin
     glPopMatrix;
     glMatrixMode(GL_MODELVIEW);

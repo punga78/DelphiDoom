@@ -211,7 +211,7 @@ begin
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity;
 
-  InfinitePerspective(64.0, 320.0 / 200.0 * monitor_relative_aspect, gl_nearclip / 100.0);
+  InfinitePerspective(64.0, 320.0 / 200.0 * monitor_relative_aspect, TGlDefsState.gl_nearclip / 100.0);
 
   if zaxisshift then
     FPitch := -TGameSession.Players[TGameSession.displayplayer].lookdir16 / 32 // JVAL Smooth Look Up/Down
@@ -284,7 +284,7 @@ begin
     glColor4f(1.0, 1.0, 1.0, 1.0);
     glBindTexture(GL_TEXTURE_2D, 0);
     TGlTextureRoutines.last_gltexture := nil;
-    last_cm := -1;
+    TGlTextureRoutines.last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
       glVertex2f(0.0, SCREENHEIGHT);
@@ -297,7 +297,7 @@ begin
     glColor4f(0.3, 0.3, 0.3, 0.3);
     glBindTexture(GL_TEXTURE_2D, 0);
     TGlTextureRoutines.last_gltexture := nil;
-    last_cm := -1;
+    TGlTextureRoutines.last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
       glVertex2f(0.0, SCREENHEIGHT);
@@ -313,32 +313,32 @@ begin
 {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
   begin
-    extra_red := extra_red + TRendererColormapsState.customcolormap.fog_r;
-    if extra_red > 1.0 then
-      extra_red := 1.0;
-    extra_green := extra_green + TRendererColormapsState.customcolormap.fog_g;
-    if extra_green > 1.0 then
-      extra_green := 1.0;
-    extra_blue := extra_blue + TRendererColormapsState.customcolormap.fog_b;
-    if extra_blue > 1.0 then
-      extra_blue := 1.0;
-    extra_alpha := extra_alpha + 0.8;
-    if extra_alpha > 1.0 then
-      extra_alpha := 1.0;
+    TGlRenderRoutines.extra_red := TGlRenderRoutines.extra_red + TRendererColormapsState.customcolormap.fog_r;
+    if TGlRenderRoutines.extra_red > 1.0 then
+      TGlRenderRoutines.extra_red := 1.0;
+    TGlRenderRoutines.extra_green := TGlRenderRoutines.extra_green + TRendererColormapsState.customcolormap.fog_g;
+    if TGlRenderRoutines.extra_green > 1.0 then
+      TGlRenderRoutines.extra_green := 1.0;
+    TGlRenderRoutines.extra_blue := TGlRenderRoutines.extra_blue + TRendererColormapsState.customcolormap.fog_b;
+    if TGlRenderRoutines.extra_blue > 1.0 then
+      TGlRenderRoutines.extra_blue := 1.0;
+    TGlRenderRoutines.extra_alpha := TGlRenderRoutines.extra_alpha + 0.8;
+    if TGlRenderRoutines.extra_alpha > 1.0 then
+      TGlRenderRoutines.extra_alpha := 1.0;
   end;
 {$ENDIF}
 
-  if extra_alpha > 0.0 then
+  if TGlRenderRoutines.extra_alpha > 0.0 then
   begin
     glDepthMask(False);
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_ALPHA_TEST);
     glBlendFunc(GL_ONE, GL_ONE);
 
-    glColor4f(extra_red * 0.25, extra_green * 0.25, extra_blue * 0.25, extra_alpha);
+    glColor4f(TGlRenderRoutines.extra_red * 0.25, TGlRenderRoutines.extra_green * 0.25, TGlRenderRoutines.extra_blue * 0.25, TGlRenderRoutines.extra_alpha);
     glBindTexture(GL_TEXTURE_2D, 0);
     TGlTextureRoutines.last_gltexture := nil;
-    last_cm := -1;
+    TGlTextureRoutines.last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
       glVertex2f(0.0, SCREENHEIGHT);

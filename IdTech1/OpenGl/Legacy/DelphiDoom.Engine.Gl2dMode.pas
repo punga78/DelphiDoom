@@ -100,7 +100,7 @@ begin
   // JVAL:
   //  Hack to avoid Intel HD4000 problem with Win10
   //  https://communities.intel.com/thread/117626
-  if not gl_no_glfinish_hack then
+  if not TGlDefsState.gl_no_glfinish_hack then
     glFinish;
   glFlush;
   TGlMainRoutines.GL_SwapBuffers;

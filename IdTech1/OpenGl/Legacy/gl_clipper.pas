@@ -72,8 +72,16 @@ uses
   i_system,
   r_main;
 
-var
-  clipper_service: IGlAngleClipper = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TGlClipperData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      clipper_service: IGlAngleClipper = nil;
+  end;
 
 //==============================================================================
 //
@@ -82,7 +90,7 @@ var
 //==============================================================================
 procedure GL_ConfigureClipper(const AClipper: IGlAngleClipper);
 begin
-  clipper_service := AClipper;
+  TGlClipperData.clipper_service := AClipper;
 end;
 
 //==============================================================================
@@ -92,7 +100,7 @@ end;
 //==============================================================================
 class function TGlClipperRoutines.gld_clipper_SafeCheckRange(const AStartAngle, AEndAngle: angle_t): boolean;
 begin
-  result := clipper_service.SafeCheckRange(AStartAngle, AEndAngle);
+  result := TGlClipperData.clipper_service.SafeCheckRange(AStartAngle, AEndAngle);
 end;
 
 //==============================================================================
@@ -102,7 +110,7 @@ end;
 //==============================================================================
 class procedure TGlClipperRoutines.gld_clipper_SafeAddClipRange(const AStartAngle, AEndAngle: angle_t);
 begin
-  clipper_service.SafeAddRange(AStartAngle, AEndAngle);
+  TGlClipperData.clipper_service.SafeAddRange(AStartAngle, AEndAngle);
 end;
 
 //==============================================================================
@@ -114,13 +122,13 @@ class procedure TGlClipperRoutines.gld_ClipperAddViewRange;
 var
   LA1: angle_t;
 begin
-  if not Assigned(clipper_service) then
+  if not Assigned(TGlClipperData.clipper_service) then
     I_Error('gld_ClipperAddViewRange(): the clipper is not configured (call ComposeEngine first)');
 
   // JVAL Smooth Look Up/Down: lookdir16 is in 1/32 of a degree
   LA1 := TGlViewAngle.FrustumAngle(TRendererMain.viewplayer.lookdir16, monitor_relative_aspect);
-  clipper_service.Clear;
-  clipper_service.SafeAddRange(TRendererMain.viewangle + LA1, TRendererMain.viewangle - LA1);
+  TGlClipperData.clipper_service.Clear;
+  TGlClipperData.clipper_service.SafeAddRange(TRendererMain.viewangle + LA1, TRendererMain.viewangle - LA1);
 end;
 
 //==============================================================================
@@ -130,8 +138,8 @@ end;
 //==============================================================================
 class procedure TGlClipperRoutines.gld_ClipperDone;
 begin
-  if Assigned(clipper_service) then
-    clipper_service.Release;
+  if Assigned(TGlClipperData.clipper_service) then
+    TGlClipperData.clipper_service.Release;
 end;
 
 end.

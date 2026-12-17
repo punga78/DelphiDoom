@@ -83,10 +83,18 @@ uses
   i_system,
   DelphiDoom.GlAutomap.Types;
 
-var
-  // given by the composition root (gld_ConfigureAutomap)
-  gld_automaplist: IGlAutomapDisplayList = nil;
-  gld_automappainter: IGlAutomapPainter = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TGlAutomapData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (gld_ConfigureAutomap)
+      gld_automaplist: IGlAutomapDisplayList = nil;
+      gld_automappainter: IGlAutomapPainter = nil;
+  end;
 
 //==============================================================================
 //
@@ -95,8 +103,8 @@ var
 //==============================================================================
 procedure gld_ConfigureAutomap(const AList: IGlAutomapDisplayList; const APainter: IGlAutomapPainter);
 begin
-  gld_automaplist := AList;
-  gld_automappainter := APainter;
+  TGlAutomapData.gld_automaplist := AList;
+  TGlAutomapData.gld_automappainter := APainter;
 end;
 
 //==============================================================================
@@ -107,9 +115,9 @@ end;
 class procedure TGlAutomapRoutines.gld_InitAutomap;
 begin
   // checked here, once, and not at every line of the map
-  if (not Assigned(gld_automaplist)) or (not Assigned(gld_automappainter)) then
+  if (not Assigned(TGlAutomapData.gld_automaplist)) or (not Assigned(TGlAutomapData.gld_automappainter)) then
     I_Error('gld_InitAutomap(): the automap is not configured (ComposeEngine was not called)');
-  gld_automaplist.Clear;
+  TGlAutomapData.gld_automaplist.Clear;
 end;
 
 //==============================================================================
@@ -119,8 +127,8 @@ end;
 //==============================================================================
 class procedure TGlAutomapRoutines.gld_ShutDownAutomap;
 begin
-  if Assigned(gld_automaplist) then
-    gld_automaplist.Release;
+  if Assigned(TGlAutomapData.gld_automaplist) then
+    TGlAutomapData.gld_automaplist.Release;
 end;
 
 //==============================================================================
@@ -130,7 +138,7 @@ end;
 //==============================================================================
 class procedure TGlAutomapRoutines.gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: Cardinal);
 begin
-  gld_automaplist.AddBackground(AFw, AFh, ACc);
+  TGlAutomapData.gld_automaplist.AddBackground(AFw, AFh, ACc);
 end;
 
 //==============================================================================
@@ -140,7 +148,7 @@ end;
 //==============================================================================
 class procedure TGlAutomapRoutines.gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: Cardinal);
 begin
-  gld_automaplist.AddLine(AX1, AY1, AX2, AY2, ACc);
+  TGlAutomapData.gld_automaplist.AddLine(AX1, AY1, AX2, AY2, ACc);
 end;
 
 //==============================================================================
@@ -150,7 +158,7 @@ end;
 //==============================================================================
 class procedure TGlAutomapRoutines.gld_AddAutomapPatch(const AX, AY: integer; const ALump: integer);
 begin
-  gld_automaplist.AddPatch(AX, AY, ALump);
+  TGlAutomapData.gld_automaplist.AddPatch(AX, AY, ALump);
 end;
 
 class procedure TGlAutomapRoutines.gld_AddAutomapTriangle(
@@ -175,7 +183,7 @@ begin
   LFloor.AngleX := ASec.flooranglex;
   LFloor.AngleY := ASec.floorangley;
 
-  gld_automaplist.AddTriangle(
+  TGlAutomapData.gld_automaplist.AddTriangle(
     AX1, AY1, AU1, AV1,
     AX2, AY2, AU2, AV2,
     AX3, AY3, AU3, AV3,
@@ -189,8 +197,8 @@ end;
 //==============================================================================
 class procedure TGlAutomapRoutines.gld_DrawAutomap;
 begin
-  gld_automappainter.Paint(gld_automaplist.First, gld_automaplist.Count);
-  gld_automaplist.Clear;
+  TGlAutomapData.gld_automappainter.Paint(TGlAutomapData.gld_automaplist.First, TGlAutomapData.gld_automaplist.Count);
+  TGlAutomapData.gld_automaplist.Clear;
 end;
 
 end.

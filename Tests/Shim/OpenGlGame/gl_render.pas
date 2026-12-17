@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: test shim of gl_render for the per-game OpenGL scene tests      }
 {                                                                              }
@@ -15,12 +15,6 @@ interface
 uses
   d_delphi;
 
-var
-  extra_red: float = 0.0;
-  extra_green: float = 0.0;
-  extra_blue: float = 0.0;
-  extra_alpha: float = 0.0;
-
 procedure gld_SetPalette(APalette: integer);
 procedure gld_DrawBackgroundFrame;
 
@@ -33,6 +27,14 @@ type
   /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
   TGlRenderRoutines = class sealed
   public
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      extra_red: float = 0.0;
+      extra_green: float = 0.0;
+      extra_blue: float = 0.0;
+      extra_alpha: float = 0.0;
+{$WRITEABLECONST OFF}
     /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_SetPalette(APalette: integer); static;
     /// <summary>Calls the shim routine of the same name</summary>

@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: test shim of gl_tex for the per-game OpenGL scene tests          }
 {                                                                              }
@@ -20,7 +20,6 @@ uses
 var
   /// <summary>The filter gld_GetCurrTexFiltering gives</summary>
   ShimTexFilter: gl_filter_t = FLT_LINEAR;
-  last_cm: integer = -1;
 
 /// <summary>The texture gld_RegisterPatch and gld_RegisterFlat give (nil: the lump has no texture)</summary>
   ShimTexture: PGLTexture = nil;
@@ -37,6 +36,11 @@ type
   /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
   TGlTextureRoutines = class sealed
   public
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      last_cm: integer = -1;
+{$WRITEABLECONST OFF}
     class var
       gld_max_texturesize: integer;
       gld_max_texturesize3d: integer;
