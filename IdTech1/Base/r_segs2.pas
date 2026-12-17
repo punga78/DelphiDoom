@@ -196,6 +196,9 @@ type
   /// </summary>
   TRendererSegs2Local = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      level_precalc: IRendererLevelPrecalc = nil;
     class var
       // Split drawseg list to speed up vissprite drawing
       // Left screen drawsegs
@@ -4339,7 +4342,7 @@ begin
     begin
       if optimizedcolumnrendering then
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z_TW;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z_TW;
@@ -4380,7 +4383,7 @@ begin
       end
       else
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z_TW;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z_TW;
@@ -4424,7 +4427,7 @@ begin
     begin
       if optimizedcolumnrendering then
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z_TW;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z_TW;
@@ -4465,7 +4468,7 @@ begin
       end
       else
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z_TW;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z_TW;
@@ -4512,7 +4515,7 @@ begin
     begin
       if optimizedcolumnrendering then
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_3dFloors_Vis_Z;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop32Optimized_dbl_Vis_Z;
@@ -4553,7 +4556,7 @@ begin
       end
       else
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop32_dbl_3dFloors_Vis_Z;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop32_dbl_Vis_Z;
@@ -4597,7 +4600,7 @@ begin
     begin
       if optimizedcolumnrendering then
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_3dFloors_Vis_Z;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop8Optimized_dbl_Vis_Z;
@@ -4638,7 +4641,7 @@ begin
       end
       else
       begin
-        if zbufferactive then
+        if TRendererZBuffer.zbufferactive then
         begin
           f_RenderSegLoop_dbl_3dFloors_Vis := TRendererSegs2Local.R_RenderSegLoop8_dbl_3dFloors_Vis_Z;
           f_RenderSegLoop_dbl_Vis := TRendererSegs2Local.R_RenderSegLoop8_dbl_Vis_Z;
@@ -4681,9 +4684,6 @@ begin
   end;
 end;
 
-var
-  level_precalc: IRendererLevelPrecalc = nil;
-
 //==============================================================================
 //
 // R_ConfigureLevelPrecalc
@@ -4692,7 +4692,7 @@ var
 //==============================================================================
 class procedure TRendererSegs2.R_ConfigureLevelPrecalc(const APrecalc: IRendererLevelPrecalc);
 begin
-  level_precalc := APrecalc;
+  TRendererSegs2Local.level_precalc := APrecalc;
 end;
 
 //==============================================================================

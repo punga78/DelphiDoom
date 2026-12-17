@@ -96,14 +96,14 @@ type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
   TRendererPrecalcData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      precalc_tables: IPrecalcTables = nil;
     class var
       precalc32_r: array[0..255] of PIntegerArray;
       precalc32_g: array[0..255] of PIntegerArray;
       precalc32_b: array[0..255] of PIntegerArray;
   end;
-
-var
-  precalc_tables: IPrecalcTables = nil;
 
 //==============================================================================
 //
@@ -112,7 +112,7 @@ var
 //==============================================================================
 class procedure TRendererPrecalc.R_ConfigurePrecalc(const ATables: IPrecalcTables);
 begin
-  precalc_tables := ATables;
+  TRendererPrecalcData.precalc_tables := ATables;
 end;
 
 //==============================================================================
@@ -147,33 +147,33 @@ var
   LByteavg, LRavg, LGavg, LBavg: TArray<Cardinal>;
   LAddclamp: TArray<Byte>;
 begin
-  if not Assigned(precalc_tables) then
+  if not Assigned(TRendererPrecalcData.precalc_tables) then
     I_Error('R_InitPrecalc(): the precalculated tables are not configured (ComposeEngine was not called)');
 
-  CopyRows(precalc_tables.Multiply(0), TRendererPrecalcData.precalc32_r);
-  CopyRows(precalc_tables.Multiply(1), TRendererPrecalcData.precalc32_g);
-  CopyRows(precalc_tables.Multiply(2), TRendererPrecalcData.precalc32_b);
-  CopyRows(precalc_tables.Fog(0), precalc_fog_r);
-  CopyRows(precalc_tables.Fog(1), precalc_fog_g);
-  CopyRows(precalc_tables.Fog(2), precalc_fog_b);
+  CopyRows(TRendererPrecalcData.precalc_tables.Multiply(0), TRendererPrecalcData.precalc32_r);
+  CopyRows(TRendererPrecalcData.precalc_tables.Multiply(1), TRendererPrecalcData.precalc32_g);
+  CopyRows(TRendererPrecalcData.precalc_tables.Multiply(2), TRendererPrecalcData.precalc32_b);
+  CopyRows(TRendererPrecalcData.precalc_tables.Fog(0), precalc_fog_r);
+  CopyRows(TRendererPrecalcData.precalc_tables.Fog(1), precalc_fog_g);
+  CopyRows(TRendererPrecalcData.precalc_tables.Fog(2), precalc_fog_b);
 
-  LLongs := precalc_tables.ByteToLong;
-  LWords := precalc_tables.ByteToWord;
+  LLongs := TRendererPrecalcData.precalc_tables.ByteToLong;
+  LWords := TRendererPrecalcData.precalc_tables.ByteToWord;
   for LI := 0 to 255 do
   begin
     precal8_tolong[LI] := LLongs[LI];
     precal8_toword[LI] := LWords[LI];
   end;
 
-  LInverse := precalc_tables.InverseColor;
+  LInverse := TRendererPrecalcData.precalc_tables.InverseColor;
   for LI := 0 to 767 do
     precal32_ic[LI] := LInverse[LI];
 
-  LByteavg := precalc_tables.Average(0);
-  LRavg := precalc_tables.Average(1);
-  LGavg := precalc_tables.Average(2);
-  LBavg := precalc_tables.Average(3);
-  LAddclamp := precalc_tables.AddClamp;
+  LByteavg := TRendererPrecalcData.precalc_tables.Average(0);
+  LRavg := TRendererPrecalcData.precalc_tables.Average(1);
+  LGavg := TRendererPrecalcData.precalc_tables.Average(2);
+  LBavg := TRendererPrecalcData.precalc_tables.Average(3);
+  LAddclamp := TRendererPrecalcData.precalc_tables.AddClamp;
   for LI := 0 to 511 do
   begin
     average_byte[LI] := LByteavg[LI];

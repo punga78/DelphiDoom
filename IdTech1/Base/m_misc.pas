@@ -45,10 +45,20 @@ interface
 // MISC
 //
 
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TMiscState = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // write a JPEG file next to the TGA or PNG one
+      mirrorjpgsshot: Boolean = True;
+  end;
+
 var
   screenshotformat: string = 'PNG';
-  // write a JPEG file next to the TGA or PNG one
-  mirrorjpgsshot: Boolean = True;
 
 var
   yesnoStrings: array[boolean] of string = ('NO', 'YES');

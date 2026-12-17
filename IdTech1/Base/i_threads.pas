@@ -63,9 +63,6 @@ type
     function IsIdle: Boolean;
   end;
 
-var
-  dotestactivethreads: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -73,6 +70,9 @@ type
   /// </summary>
   TThreadRoutines = class sealed // stile-ok: S05 classe delle routine accanto a TDThread
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      dotestactivethreads: boolean = true;
     /// <summary>Gives the factory of worker threads (composition root)</summary>
     class procedure I_ConfigureThreads(const AFactory: IWorkerThreadFactory); static;
 
@@ -92,8 +92,16 @@ uses
   Windows,
   i_system;
 
-var
-  threadfactory: IWorkerThreadFactory = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TThreadData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      threadfactory: IWorkerThreadFactory = nil;
+  end;
 
 //==============================================================================
 //
@@ -102,7 +110,7 @@ var
 //==============================================================================
 class procedure TThreadRoutines.I_ConfigureThreads(const AFactory: IWorkerThreadFactory);
 begin
-  threadfactory := AFactory;
+  TThreadData.threadfactory := AFactory;
 end;
 
 //==============================================================================
@@ -113,10 +121,10 @@ end;
 constructor TDThread.Create(const AFunc: threadfunc_t = nil);
 begin
   inherited Create;
-  if not Assigned(threadfactory) then
+  if not Assigned(TThreadData.threadfactory) then
     I_Error('TDThread.Create(): Threads are not configured');
   FFunc := AFunc;
-  FWorker := threadfactory.CreateWorker;
+  FWorker := TThreadData.threadfactory.CreateWorker;
 end;
 
 //==============================================================================

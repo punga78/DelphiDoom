@@ -47,20 +47,21 @@ uses
   d_delphi,
   m_menu;
 
-var
-  // the gameplay options as the numbers of the configuration file (0 or 1)
-  radix_cfg_vanillal1neutroncannon: integer = 0;
-  radix_cfg_vanillal1plasmaspreader: integer = 0;
-  radix_cfg_fastweaponrefire: integer = 0;
-  radix_cfg_bigbarrelexplosion: integer = 0;
-  radix_cfg_showbriefingscreen: integer = 1;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixMenuRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // the gameplay options as the numbers of the configuration file (0 or 1)
+      radix_cfg_vanillal1neutroncannon: integer = 0;
+      radix_cfg_vanillal1plasmaspreader: integer = 0;
+      radix_cfg_fastweaponrefire: integer = 0;
+      radix_cfg_bigbarrelexplosion: integer = 0;
+      radix_cfg_showbriefingscreen: integer = 1;
   strict private
     class procedure RX_MenuHorzLine(const AX1, AX2, AY: integer; const AColor: byte); static;
     class procedure RX_MenuVertLine(const AX, AY1, AY2: integer; const AColor: byte); static;
@@ -205,33 +206,31 @@ const
     (patch: 'M_SFXVOL'; text: 'Sfx Volume')
   );
 
-var
-  rxmenus: menuset_t;
-
-  rxmainmenu: array[0..MAXMAINITEMS - 1] of menuitem_t;
-  rxoptionsmenu: array[0..MAXOPTIONSITEMS - 1] of menuitem_t;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TRadixMenuData = class sealed
   public
+    class var
+      rxmenus: menuset_t;
+
+      rxmainmenu: array[0..MAXMAINITEMS - 1] of menuitem_t;
+      rxoptionsmenu: array[0..MAXOPTIONSITEMS - 1] of menuitem_t;
+
+      PilotNameMenu: array[0..0] of menuitem_t;
+      PilotNameDef: menu_t;
+      TopTenMenu: array[0..0] of menuitem_t;
+      TopTenDef: menu_t;
+      GameplayMenu: array[0..4] of menuitem_t;
+      GameplayDef: menu_t;
+
+      // the name before the edit
+      pilotOldString: AnsiString;
     class var
       // the routine of "New Game" of the engine: it runs after the name of the pilot
       rxnewgameroutine: PmessageRoutine;
       // the name of the pilot is being typed
       pilotStringEnter: boolean;
   end;
-
-var
-
-  PilotNameMenu: array[0..0] of menuitem_t;
-  PilotNameDef: menu_t;
-  TopTenMenu: array[0..0] of menuitem_t;
-  TopTenDef: menu_t;
-  GameplayMenu: array[0..4] of menuitem_t;
-  GameplayDef: menu_t;
-
-  // the name before the edit
-  pilotOldString: AnsiString;
 
 //==============================================================================
 //
@@ -398,8 +397,8 @@ end;
 //==============================================================================
 class function TRadixMenuRoutines.RX_MenuIsPictureMenu(const AMenu: Pmenu_t): boolean;
 begin
-  result := (AMenu = rxmenus.newgame) or (AMenu = rxmenus.episode) or (AMenu = @PilotNameDef) or
-    (AMenu = @TopTenDef) or (AMenu = rxmenus.load) or (AMenu = rxmenus.save);
+  result := (AMenu = TRadixMenuData.rxmenus.newgame) or (AMenu = TRadixMenuData.rxmenus.episode) or (AMenu = @TRadixMenuData.PilotNameDef) or
+    (AMenu = @TRadixMenuData.TopTenDef) or (AMenu = TRadixMenuData.rxmenus.load) or (AMenu = TRadixMenuData.rxmenus.save);
 end;
 
 //==============================================================================
@@ -430,7 +429,7 @@ begin
   if AMenu.menuitems[AIdx].alttext <> '' then
     LStr := string(AMenu.menuitems[AIdx].alttext);
 
-  if AMenu = rxmenus.main then
+  if AMenu = TRadixMenuData.rxmenus.main then
   begin
     // the main menu of Rad-X: the items in the middle of the screen
     if ASelected then
@@ -548,9 +547,9 @@ var
   LDesc: string;
 begin
   if AInfo.saving then
-    LMenu := rxmenus.save
+    LMenu := TRadixMenuData.rxmenus.save
   else
-    LMenu := rxmenus.load;
+    LMenu := TRadixMenuData.rxmenus.load;
 
   RX_MenuDrawPicture(0, 0, 'SaveLoadScreen');
   if AInfo.saving then
@@ -590,8 +589,8 @@ class procedure TRadixMenuRoutines.RX_MenuKeyboardMode(const AMode: integer);
 begin
   if AMode in [0, 1, 2] then
   begin
-    key_afterburner := 47;
-    key_plasmabomb := Ord('b');
+    TRadixControlsRoutines.key_afterburner := 47;
+    TRadixControlsRoutines.key_plasmabomb := Ord('b');
   end;
 end;
 
@@ -646,8 +645,8 @@ begin
   end;
 
   TRadixMenuData.pilotStringEnter := true;
-  pilotOldString := pilotname;
-  TMenuRoutines.M_SetupNextMenu(@PilotNameDef);
+  TRadixMenuData.pilotOldString := TRadixScoreRoutines.pilotname;
+  TMenuRoutines.M_SetupNextMenu(@TRadixMenuData.PilotNameDef);
 end;
 
 //==============================================================================
@@ -663,15 +662,15 @@ var
   LName: string;
 begin
   RX_MenuDrawPicture(0, 0, 'SelectEpisode');
-  RX_MenuDrawPicture(PilotNameDef.x, PilotNameDef.y, 'PlayerNameBox');
+  RX_MenuDrawPicture(TRadixMenuData.PilotNameDef.x, TRadixMenuData.PilotNameDef.y, 'PlayerNameBox');
 
-  LName := string(pilotname);
-  TRadixMenuFontRoutines.M_WriteSmallText(PilotNameDef.x + XPILOT, PilotNameDef.y + YPILOT, LName, SCN_TMP);
+  LName := string(TRadixScoreRoutines.pilotname);
+  TRadixMenuFontRoutines.M_WriteSmallText(TRadixMenuData.PilotNameDef.x + XPILOT, TRadixMenuData.PilotNameDef.y + YPILOT, LName, SCN_TMP);
 
   if TRadixMenuData.pilotStringEnter then
     if Length(LName) < PILOTNAMESIZE then
       if (TGameSession.GameTic div 18) mod 2 = 0 then
-        TRadixMenuFontRoutines.M_WriteSmallText(PilotNameDef.x + XPILOT + TRadixMenuFontRoutines.M_SmallStringWidth(LName), PilotNameDef.y + YPILOT, '_', SCN_TMP);
+        TRadixMenuFontRoutines.M_WriteSmallText(TRadixMenuData.PilotNameDef.x + XPILOT + TRadixMenuFontRoutines.M_SmallStringWidth(LName), TRadixMenuData.PilotNameDef.y + YPILOT, '_', SCN_TMP);
 end;
 
 //==============================================================================
@@ -687,7 +686,7 @@ begin
   result := false;
   if not TRadixMenuData.pilotStringEnter then
     exit;
-  if TMenuRoutines.currentMenu <> @PilotNameDef then
+  if TMenuRoutines.currentMenu <> @TRadixMenuData.PilotNameDef then
   begin
     // the menu was left another way (a console command): the edit is over
     TRadixMenuData.pilotStringEnter := false;
@@ -697,11 +696,11 @@ begin
   result := true;
   case ACh of
     KEY_BACKSPACE:
-      if Length(pilotname) > 0 then
-        SetLength(pilotname, Length(pilotname) - 1);
+      if Length(TRadixScoreRoutines.pilotname) > 0 then
+        SetLength(TRadixScoreRoutines.pilotname, Length(TRadixScoreRoutines.pilotname) - 1);
     KEY_ESCAPE:
       begin
-        pilotname := pilotOldString;
+        TRadixScoreRoutines.pilotname := TRadixMenuData.pilotOldString;
         RX_MenuPilotNameDone(0);
       end;
     KEY_ENTER:
@@ -710,8 +709,8 @@ begin
     begin
       LC := Ord(TDelphiRoutines.toupper(Chr(ACh and $FF)));
       if (LC = 32) or ((LC - Ord(HU_FONTSTART) >= 0) and (LC - Ord(HU_FONTSTART) < HU_FONTSIZE)) then
-        if (LC >= 32) and (LC <= 127) and (Length(pilotname) < PILOTNAMESIZE - 1) then
-          pilotname := pilotname + AnsiChar(LC and $FF);
+        if (LC >= 32) and (LC <= 127) and (Length(TRadixScoreRoutines.pilotname) < PILOTNAMESIZE - 1) then
+          TRadixScoreRoutines.pilotname := TRadixScoreRoutines.pilotname + AnsiChar(LC and $FF);
     end;
   end;
 end;
@@ -725,7 +724,7 @@ end;
 class function TRadixMenuRoutines.RX_MenuTopTen(AChoice: integer): pointer;
 begin
   result := nil;
-  TMenuRoutines.M_SetupNextMenu(@TopTenDef);
+  TMenuRoutines.M_SetupNextMenu(@TRadixMenuData.TopTenDef);
 end;
 
 //==============================================================================
@@ -736,7 +735,7 @@ end;
 class function TRadixMenuRoutines.RX_MenuTopTenExit(AChoice: integer): pointer;
 begin
   result := nil;
-  TMenuRoutines.M_SetupNextMenu(rxmenus.main);
+  TMenuRoutines.M_SetupNextMenu(TRadixMenuData.rxmenus.main);
 end;
 
 //==============================================================================
@@ -813,7 +812,7 @@ end;
 class function TRadixMenuRoutines.RX_MenuGameplay(AChoice: integer): pointer;
 begin
   result := nil;
-  TMenuRoutines.M_SetupNextMenu(@GameplayDef);
+  TMenuRoutines.M_SetupNextMenu(@TRadixMenuData.GameplayDef);
 end;
 
 //==============================================================================
@@ -835,11 +834,11 @@ end;
 //==============================================================================
 class procedure TRadixMenuRoutines.RX_MenuApplyGameplay;
 begin
-  g_vanillalevel1neutroncannon := radix_cfg_vanillal1neutroncannon <> 0;
-  g_vanillalevel1plasmaspreader := radix_cfg_vanillal1plasmaspreader <> 0;
-  g_fastweaponrefire := radix_cfg_fastweaponrefire <> 0;
-  g_bigbarrelexplosion := radix_cfg_bigbarrelexplosion <> 0;
-  showbriefingscreen := radix_cfg_showbriefingscreen <> 0;
+  TRadixWeaponsRoutines.g_vanillalevel1neutroncannon := radix_cfg_vanillal1neutroncannon <> 0;
+  TRadixWeaponsRoutines.g_vanillalevel1plasmaspreader := radix_cfg_vanillal1plasmaspreader <> 0;
+  TRadixWeaponsRoutines.g_fastweaponrefire := radix_cfg_fastweaponrefire <> 0;
+  TRadixCodePointersRoutines.g_bigbarrelexplosion := radix_cfg_bigbarrelexplosion <> 0;
+  TRadixBriefingRoutines.showbriefingscreen := radix_cfg_showbriefingscreen <> 0;
 end;
 
 //==============================================================================
@@ -853,17 +852,17 @@ var
   LPb: PBoolean;
 begin
   result := nil;
-  if (AChoice < 0) or (AChoice >= GameplayDef.numitems) then
+  if (AChoice < 0) or (AChoice >= TRadixMenuData.GameplayDef.numitems) then
     exit;
-  LPb := GameplayMenu[AChoice].pBoolVal;
+  LPb := TRadixMenuData.GameplayMenu[AChoice].pBoolVal;
   if not Assigned(LPb) then
     exit;
   LPb^ := not LPb^;
-  radix_cfg_vanillal1neutroncannon := Ord(g_vanillalevel1neutroncannon);
-  radix_cfg_vanillal1plasmaspreader := Ord(g_vanillalevel1plasmaspreader);
-  radix_cfg_fastweaponrefire := Ord(g_fastweaponrefire);
-  radix_cfg_bigbarrelexplosion := Ord(g_bigbarrelexplosion);
-  radix_cfg_showbriefingscreen := Ord(showbriefingscreen);
+  radix_cfg_vanillal1neutroncannon := Ord(TRadixWeaponsRoutines.g_vanillalevel1neutroncannon);
+  radix_cfg_vanillal1plasmaspreader := Ord(TRadixWeaponsRoutines.g_vanillalevel1plasmaspreader);
+  radix_cfg_fastweaponrefire := Ord(TRadixWeaponsRoutines.g_fastweaponrefire);
+  radix_cfg_bigbarrelexplosion := Ord(TRadixCodePointersRoutines.g_bigbarrelexplosion);
+  radix_cfg_showbriefingscreen := Ord(TRadixBriefingRoutines.showbriefingscreen);
 end;
 
 //==============================================================================
@@ -916,7 +915,7 @@ class procedure TRadixMenuRoutines.RX_MenuInit(const AMenus: menuset_t);
 var
   LIndex, LN: integer;
 begin
-  rxmenus := AMenus;
+  TRadixMenuData.rxmenus := AMenus;
 
   TRadixScoreRoutines.RX_LoadScoreTable;
   RX_MenuApplyGameplay;
@@ -933,12 +932,12 @@ begin
   if LN > MAXMAINITEMS - 1 then
     LN := MAXMAINITEMS - 1;
   for LIndex := 0 to LN - 2 do
-    rxmainmenu[LIndex] := AMenus.main.menuitems[LIndex];
-  RX_MenuSetItem(@rxmainmenu[LN - 1], 'Top Ten', @RX_MenuTopTen, nil, 't');
-  rxmainmenu[LN] := AMenus.main.menuitems[LN - 1];
-  TRadixMenuData.rxnewgameroutine := rxmainmenu[0].routine;
-  rxmainmenu[0].routine := @RX_MenuNewGame;
-  AMenus.main.menuitems := Pmenuitem_tArray(@rxmainmenu);
+    TRadixMenuData.rxmainmenu[LIndex] := AMenus.main.menuitems[LIndex];
+  RX_MenuSetItem(@TRadixMenuData.rxmainmenu[LN - 1], 'Top Ten', @RX_MenuTopTen, nil, 't');
+  TRadixMenuData.rxmainmenu[LN] := AMenus.main.menuitems[LN - 1];
+  TRadixMenuData.rxnewgameroutine := TRadixMenuData.rxmainmenu[0].routine;
+  TRadixMenuData.rxmainmenu[0].routine := @RX_MenuNewGame;
+  AMenus.main.menuitems := Pmenuitem_tArray(@TRadixMenuData.rxmainmenu);
   AMenus.main.numitems := LN + 1;
   AMenus.main.y := DEF_MENU_ITEMS_START_Y;
   AMenus.main.itemheight := MAINLINEHEIGHT;
@@ -948,9 +947,9 @@ begin
   if LN > MAXOPTIONSITEMS - 1 then
     LN := MAXOPTIONSITEMS - 1;
   for LIndex := 0 to LN - 1 do
-    rxoptionsmenu[LIndex] := AMenus.options.menuitems[LIndex];
-  RX_MenuSetItem(@rxoptionsmenu[LN], 'Gameplay', @RX_MenuGameplay, nil, 'p');
-  AMenus.options.menuitems := Pmenuitem_tArray(@rxoptionsmenu);
+    TRadixMenuData.rxoptionsmenu[LIndex] := AMenus.options.menuitems[LIndex];
+  RX_MenuSetItem(@TRadixMenuData.rxoptionsmenu[LN], 'Gameplay', @RX_MenuGameplay, nil, 'p');
+  AMenus.options.menuitems := Pmenuitem_tArray(@TRadixMenuData.rxoptionsmenu);
   AMenus.options.numitems := LN + 1;
   // seven items of 16 lines: higher, clear of the cockpit
   AMenus.options.y := OPTIONS_START_Y;
@@ -963,23 +962,23 @@ begin
   AMenus.save.y := 10;
   AMenus.save.itemheight := SAVELOADLINEHEIGHT;
 
-  RX_MenuSetItem(@PilotNameMenu[0], 'Pilot name', @RX_MenuPilotNameDone, nil, 'p');
-  RX_MenuSetDef(@PilotNameDef, 1, AMenus.main, Pmenuitem_tArray(@PilotNameMenu), @RX_MenuDrawPilotName,
+  RX_MenuSetItem(@TRadixMenuData.PilotNameMenu[0], 'Pilot name', @RX_MenuPilotNameDone, nil, 'p');
+  RX_MenuSetDef(@TRadixMenuData.PilotNameDef, 1, AMenus.main, Pmenuitem_tArray(@TRadixMenuData.PilotNameMenu), @RX_MenuDrawPilotName,
     108, 80, 16, false);
 
-  RX_MenuSetItem(@TopTenMenu[0], 'Top Ten', @RX_MenuTopTenExit, nil, 't');
-  RX_MenuSetDef(@TopTenDef, 1, AMenus.main, Pmenuitem_tArray(@TopTenMenu), @RX_MenuDrawTopTen,
+  RX_MenuSetItem(@TRadixMenuData.TopTenMenu[0], 'Top Ten', @RX_MenuTopTenExit, nil, 't');
+  RX_MenuSetDef(@TRadixMenuData.TopTenDef, 1, AMenus.main, Pmenuitem_tArray(@TRadixMenuData.TopTenMenu), @RX_MenuDrawTopTen,
     DEF_MENU_ITEMS_START_X, DEF_MENU_ITEMS_START_Y, 16, true);
 
-  RX_MenuSetItem(@GameplayMenu[0], '!Neutron cannon L1 vanilla fire', @RX_MenuToggleGameplay,
-    @g_vanillalevel1neutroncannon, 'n');
-  RX_MenuSetItem(@GameplayMenu[1], '!Plasma spreader L1 vanilla fire', @RX_MenuToggleGameplay,
-    @g_vanillalevel1plasmaspreader, 'p');
-  RX_MenuSetItem(@GameplayMenu[2], '!Fast weapon refire', @RX_MenuToggleGameplay, @g_fastweaponrefire, 'f');
-  RX_MenuSetItem(@GameplayMenu[3], '!Big barrel death explosion', @RX_MenuToggleGameplay,
-    @g_bigbarrelexplosion, 'b');
-  RX_MenuSetItem(@GameplayMenu[4], '!Show briefing screen', @RX_MenuToggleGameplay, @showbriefingscreen, 's');
-  RX_MenuSetDef(@GameplayDef, 5, AMenus.options, Pmenuitem_tArray(@GameplayMenu), @RX_MenuDrawGameplay,
+  RX_MenuSetItem(@TRadixMenuData.GameplayMenu[0], '!Neutron cannon L1 vanilla fire', @RX_MenuToggleGameplay,
+    @TRadixWeaponsRoutines.g_vanillalevel1neutroncannon, 'n');
+  RX_MenuSetItem(@TRadixMenuData.GameplayMenu[1], '!Plasma spreader L1 vanilla fire', @RX_MenuToggleGameplay,
+    @TRadixWeaponsRoutines.g_vanillalevel1plasmaspreader, 'p');
+  RX_MenuSetItem(@TRadixMenuData.GameplayMenu[2], '!Fast weapon refire', @RX_MenuToggleGameplay, @TRadixWeaponsRoutines.g_fastweaponrefire, 'f');
+  RX_MenuSetItem(@TRadixMenuData.GameplayMenu[3], '!Big barrel death explosion', @RX_MenuToggleGameplay,
+    @TRadixCodePointersRoutines.g_bigbarrelexplosion, 'b');
+  RX_MenuSetItem(@TRadixMenuData.GameplayMenu[4], '!Show briefing screen', @RX_MenuToggleGameplay, @TRadixBriefingRoutines.showbriefingscreen, 's');
+  RX_MenuSetDef(@TRadixMenuData.GameplayDef, 5, AMenus.options, Pmenuitem_tArray(@TRadixMenuData.GameplayMenu), @RX_MenuDrawGameplay,
     DEF_MENU_ITEMS_START_X, 68, SMALLLINEHEIGHT, true);
 end;
 
@@ -1005,20 +1004,20 @@ begin
   result.helppages := 2;
   result.numbindings := 2;
   result.bindings[0].text := 'Afterburner';
-  result.bindings[0].pkey := @key_afterburner;
+  result.bindings[0].pkey := @TRadixControlsRoutines.key_afterburner;
   result.bindings[1].text := 'Plasma Bomb';
-  result.bindings[1].pkey := @key_plasmabomb;
+  result.bindings[1].pkey := @TRadixControlsRoutines.key_plasmabomb;
 end;
 
 initialization
   // the names of m_defs of Rad-X (its rows were booleans: 0 or 1 here)
   // typed addresses (issue #273): RegisterExtraKey takes the address of an integer
 {$TYPEDADDRESS ON}
-  TEngineConfigurationTable.RegisterExtraKey('g_vanillalevel1neutroncannon', @radix_cfg_vanillal1neutroncannon, 0);
-  TEngineConfigurationTable.RegisterExtraKey('g_vanillalevel1plasmaspreader', @radix_cfg_vanillal1plasmaspreader, 0);
-  TEngineConfigurationTable.RegisterExtraKey('g_fastweaponrefire', @radix_cfg_fastweaponrefire, 0);
-  TEngineConfigurationTable.RegisterExtraKey('g_bigbarrelexplosion', @radix_cfg_bigbarrelexplosion, 0);
-  TEngineConfigurationTable.RegisterExtraKey('showbriefingscreen', @radix_cfg_showbriefingscreen, 1);
+  TEngineConfigurationTable.RegisterExtraKey('g_vanillalevel1neutroncannon', @TRadixMenuRoutines.radix_cfg_vanillal1neutroncannon, 0);
+  TEngineConfigurationTable.RegisterExtraKey('g_vanillalevel1plasmaspreader', @TRadixMenuRoutines.radix_cfg_vanillal1plasmaspreader, 0);
+  TEngineConfigurationTable.RegisterExtraKey('g_fastweaponrefire', @TRadixMenuRoutines.radix_cfg_fastweaponrefire, 0);
+  TEngineConfigurationTable.RegisterExtraKey('g_bigbarrelexplosion', @TRadixMenuRoutines.radix_cfg_bigbarrelexplosion, 0);
+  TEngineConfigurationTable.RegisterExtraKey('showbriefingscreen', @TRadixMenuRoutines.radix_cfg_showbriefingscreen, 1);
 {$TYPEDADDRESS OFF}
 
 end.

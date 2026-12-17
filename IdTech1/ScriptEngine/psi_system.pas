@@ -135,9 +135,17 @@ implementation
 uses
   i_system;
 
-var
-  // given by the composition root
-  ps_system_ref: IScriptSystemFunctions = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TScriptSystemData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      ps_system_ref: IScriptSystemFunctions = nil;
+  end;
 
 //==============================================================================
 //
@@ -146,7 +154,7 @@ var
 //==============================================================================
 class procedure TScriptSystemImports.PS_ConfigureSystem(const AFunctions: IScriptSystemFunctions);
 begin
-  ps_system_ref := AFunctions;
+  TScriptSystemData.ps_system_ref := AFunctions;
 end;
 
 //==============================================================================
@@ -156,9 +164,9 @@ end;
 //==============================================================================
 class function TScriptSystemImports.PS_System: IScriptSystemFunctions;
 begin
-  if not Assigned(ps_system_ref) then
+  if not Assigned(TScriptSystemData.ps_system_ref) then
     I_Error('PS_ConfigureSystem() was not called: the functions of the unit SYSTEM are missing');
-  result := ps_system_ref;
+  result := TScriptSystemData.ps_system_ref;
 end;
 
 //==============================================================================

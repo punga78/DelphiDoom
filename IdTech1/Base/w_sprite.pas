@@ -89,8 +89,17 @@ uses
   w_wad,
   z_zone;
 
-var
-  sprite_texturefiles: IEngineTextureFiles = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TSpriteTextureData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      sprite_texturefiles: IEngineTextureFiles = nil;
+      sprite_patchbuilder: IImagingColorPatchBuilder = nil;
+  end;
 
 const
   MAXSPRITETRANSLATIONS = 16;
@@ -153,7 +162,7 @@ type
 //==============================================================================
 procedure W_ConfigureSpriteTextures(const AFiles: IEngineTextureFiles);
 begin
-  sprite_texturefiles := AFiles;
+  TSpriteTextureData.sprite_texturefiles := AFiles;
 end;
 
 //==============================================================================
@@ -218,9 +227,6 @@ begin
   TSpriteTextureRoutinesLocal.spritecache.Free;
 end;
 
-var
-  sprite_patchbuilder: IImagingColorPatchBuilder = nil;
-
 //==============================================================================
 //
 // W_ConfigureSpritePatches
@@ -228,7 +234,7 @@ var
 //==============================================================================
 procedure W_ConfigureSpritePatches(const ABuilder: IImagingColorPatchBuilder);
 begin
-  sprite_patchbuilder := ABuilder;
+  TSpriteTextureData.sprite_patchbuilder := ABuilder;
 end;
 
 //==============================================================================
@@ -247,7 +253,7 @@ var
   LW, LH: integer;
   LX, LY: integer;
 begin
-  if not Assigned(sprite_patchbuilder) then
+  if not Assigned(TSpriteTextureData.sprite_patchbuilder) then
     I_Error('W_TextureAsPatch(): the sprite patch builder is not configured');
 
   ATex.SetDefaultAlphaChannel;
@@ -268,7 +274,7 @@ begin
   TDelphiRoutines.memcpy(@LPalette[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(Cardinal));
 
   try
-    LPatch := sprite_patchbuilder.Build(LColors, LW, LH, ATex.LeftOffset, ATex.TopOffset, LPalette,
+    LPatch := TSpriteTextureData.sprite_patchbuilder.Build(LColors, LW, LH, ATex.LeftOffset, ATex.TopOffset, LPalette,
       IMAGING_SPRITE_POST_LENGTH);
   except
     on E: EImagingException do
@@ -335,11 +341,11 @@ begin
 
   LStrm.Seek(0, sFromBeginning);
 
-  if (not Assigned(sprite_texturefiles)) or not sprite_texturefiles.IsTextureExtension(LExt) then
+  if (not Assigned(TSpriteTextureData.sprite_texturefiles)) or not TSpriteTextureData.sprite_texturefiles.IsTextureExtension(LExt) then
     I_Error('W_CacheSpriteNum(): Internal Error - texture manager is null');
 
   LTex := new(PTexture, Create);
-  if sprite_texturefiles.Decode(LStrm, LExt, LTex) then
+  if TSpriteTextureData.sprite_texturefiles.Decode(LStrm, LExt, LTex) then
     result := W_TextureAsPatch(LTex, ATag, @TSpriteTextureRoutinesLocal.spritecache.Items[ALump])
   else
     result := nil;

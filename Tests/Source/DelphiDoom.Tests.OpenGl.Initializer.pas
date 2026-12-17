@@ -141,16 +141,16 @@ begin
       TDelphiRoutines.printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
 
-  canuselightmaps := ext_list.IndexOf('GL_ARB_MULTITEXTURE') > -1;
-  if not canuselightmaps then
+  TGlLightmapRoutines.canuselightmaps := ext_list.IndexOf('GL_ARB_MULTITEXTURE') > -1;
+  if not TGlLightmapRoutines.canuselightmaps then
   begin
     I_Warning('gld_InitExtensions(): GL_ARB_MULTITEXTURE extension not supported, lightmap will be disabled'#13#10);
     gl_uselightmaps := false;
   end
   else
   begin
-    canuselightmaps := ext_list.IndexOf('GL_EXT_TEXTURE3D') > -1;
-    if not canuselightmaps then
+    TGlLightmapRoutines.canuselightmaps := ext_list.IndexOf('GL_EXT_TEXTURE3D') > -1;
+    if not TGlLightmapRoutines.canuselightmaps then
     begin
       I_Warning('gld_InitExtensions(): GL_EXT_TEXTURE3D extension not supported, lightmap will be disabled'#13#10);
       gl_uselightmaps := false;
@@ -278,8 +278,8 @@ begin
   glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize3d);
   TDelphiRoutines.printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
 
-  if canuselightmaps then
-    canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
+  if TGlLightmapRoutines.canuselightmaps then
+    TGlLightmapRoutines.canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
                        (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEY) and
                        (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEZ);
 
@@ -314,13 +314,13 @@ begin
   gld_SetCurrTexFiltering(gld_GetCurrTexFiltering);
 
 // Texture format
-  gl_tex_format := DEF_TEX_FORMAT;
-  gl_tex_format_string := strupper(gl_tex_format_string);
+  TGlDefsState.gl_tex_format := DEF_TEX_FORMAT;
+  TGlDefsState.gl_tex_format_string := strupper(TGlDefsState.gl_tex_format_string);
   tf_id := -1;
   for i := 0 to NUM_GL_TEX_FORMATS - 1 do
-    if gl_tex_format_string = gl_tex_formats[i].desc then
+    if TGlDefsState.gl_tex_format_string = gl_tex_formats[i].desc then
     begin
-      gl_tex_format := gl_tex_formats[i].tex_format;
+      TGlDefsState.gl_tex_format := gl_tex_formats[i].tex_format;
       tf_id := i;
       break;
     end;
@@ -328,7 +328,7 @@ begin
   if tf_id < 0 then
     TDelphiRoutines.printf('Using default texture format.'#13#10)
   else
-    TDelphiRoutines.printf('Using texture format %s.'#13#10, [gl_tex_format_string]);
+    TDelphiRoutines.printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
 
   if gl_screensync then
     OldVSync(vsmSync)
@@ -407,18 +407,18 @@ begin
   TGlDefsState.gl_use_paletted_texture := ACase.UsePaletted;
   TGlDefsState.gl_use_shared_texture_palette := ACase.UseSharedPalette;
   TMainRoutines.devparm := ACase.DeveloperMode;
-  gl_tex_format_string := ACase.TextureFormat;
+  TGlDefsState.gl_tex_format_string := ACase.TextureFormat;
   gl_screensync := ACase.ScreenSync;
   gl_texture_filter_anisotropic := False;
   TGlDefsState.gl_paletted_texture := False;
   TGlDefsState.gl_shared_texture_palette := False;
   TGlDefsState.gld_ColorTableEXT := nil;
-  canuselightmaps := True;
+  TGlLightmapRoutines.canuselightmaps := True;
   gl_uselightmaps := True;
   TRendererDynLights.lightdeflumppresent := False;
   TGlTextureRoutines.gld_max_texturesize := 0;
   TGlTextureRoutines.gld_max_texturesize3d := 0;
-  gl_tex_format := GL_RGBA8;
+  TGlDefsState.gl_tex_format := GL_RGBA8;
   ShimTexFilter := FLT_LINEAR_MIPMAP_NEAREST;
   if ACase.GammaLump then
   begin
@@ -439,8 +439,8 @@ begin
   Result := Format('aniso=%s pal=%s shared=%s colortable=%s lightmaps=%s/%s max=%d/%d format=%d "%s" lightdef=%s',
     [BoolToStr(gl_texture_filter_anisotropic, True), BoolToStr(TGlDefsState.gl_paletted_texture, True),
      BoolToStr(TGlDefsState.gl_shared_texture_palette, True), BoolToStr(Assigned(TGlDefsState.gld_ColorTableEXT), True),
-     BoolToStr(canuselightmaps, True), BoolToStr(gl_uselightmaps, True), TGlTextureRoutines.gld_max_texturesize,
-     TGlTextureRoutines.gld_max_texturesize3d, gl_tex_format, gl_tex_format_string, BoolToStr(TRendererDynLights.lightdeflumppresent, True)]);
+     BoolToStr(TGlLightmapRoutines.canuselightmaps, True), BoolToStr(gl_uselightmaps, True), TGlTextureRoutines.gld_max_texturesize,
+     TGlTextureRoutines.gld_max_texturesize3d, TGlDefsState.gl_tex_format, TGlDefsState.gl_tex_format_string, BoolToStr(TRendererDynLights.lightdeflumppresent, True)]);
 end;
 
 function TTestOpenGlInitializer.RunOld(const ACase: TInitializerCase): string;

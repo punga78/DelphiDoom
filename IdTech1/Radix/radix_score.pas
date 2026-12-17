@@ -49,16 +49,17 @@ const
   SCOREPOSITIONTEXT: array[1..RADIX_SCORE_COUNT] of string = (
     '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th');
 
-var
-  // 8 bit text: it goes in the file of the scores
-  pilotname: AnsiString = '';
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixScoreRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // 8 bit text: it goes in the file of the scores
+      pilotname: AnsiString = '';
   strict private
     class procedure RX_WriteFile(const AFname: string; const ABytes: TBytes); static;
 

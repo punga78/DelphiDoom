@@ -200,8 +200,16 @@ begin
   MDLS_Writeln(MDLS_Format(AFmt, AArgs));
 end;
 
-var
-  bpmsg: string = '';
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TModelScriptFunctionData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      bpmsg: string = '';
+  end;
 
 //==============================================================================
 // MDLS_BreakPoint
@@ -211,7 +219,7 @@ var
 //==============================================================================
 class procedure TModelScriptFunctionRoutines.MDLS_BreakPoint(const AMsg: string);
 begin
-  bpmsg := AMsg;
+  TModelScriptFunctionData.bpmsg := AMsg;
 end;
 
 //==============================================================================

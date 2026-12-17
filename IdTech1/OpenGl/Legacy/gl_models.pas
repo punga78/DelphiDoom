@@ -197,10 +197,17 @@ uses
   w_pak,
   w_wad;
 
-var
-  modeldef_preprocessor: IScriptTextPreprocessor;
-  modeldef_parser: IModelDefinitionParser;
-  modeldef_sink: IModelDefinitionSink;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TGlModelData = class sealed
+  public
+    class var
+      modeldef_preprocessor: IScriptTextPreprocessor;
+      modeldef_parser: IModelDefinitionParser;
+      modeldef_sink: IModelDefinitionSink;
+  end;
 
 const
   MODELDEFLUMPNAME = 'MODELDEF';
@@ -214,9 +221,9 @@ const
 procedure gld_ConfigureModelDefinitions(const APreprocessor: IScriptTextPreprocessor;
   const AParser: IModelDefinitionParser; const ASink: IModelDefinitionSink);
 begin
-  modeldef_preprocessor := APreprocessor;
-  modeldef_parser := AParser;
-  modeldef_sink := ASink;
+  TGlModelData.modeldef_preprocessor := APreprocessor;
+  TGlModelData.modeldef_parser := AParser;
+  TGlModelData.modeldef_sink := ASink;
 end;
 
 //==============================================================================
@@ -327,9 +334,9 @@ var
   LSlist: TDStringList;
   LI: integer;
 begin
-  if (not Assigned(modeldef_preprocessor)) or (not Assigned(modeldef_parser)) or (not Assigned(modeldef_sink)) then
+  if (not Assigned(TGlModelData.modeldef_preprocessor)) or (not Assigned(TGlModelData.modeldef_parser)) or (not Assigned(TGlModelData.modeldef_sink)) then
     I_Error('SC_ParseModelDefinition(): the parser is not configured (ComposeEngine was not called)');
-  LText := modeldef_preprocessor.Preprocess(AIn_text, false);
+  LText := TGlModelData.modeldef_preprocessor.Preprocess(AIn_text, false);
 
   if TMainRoutines.devparm then
   begin
@@ -348,7 +355,7 @@ begin
     TDelphiRoutines.printf('--------'#13#10);
   end;
 
-  modeldef_parser.Parse(LText, modeldef_sink);
+  TGlModelData.modeldef_parser.Parse(LText, TGlModelData.modeldef_sink);
 end;
 
 //==============================================================================

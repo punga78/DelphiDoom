@@ -54,9 +54,17 @@ implementation
 uses
   i_system;
 
-var
-  // given by the composition root
-  lump_commands: IConsoleCommandGroup = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TWadUtilsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      lump_commands: IConsoleCommandGroup = nil;
+  end;
 
 //==============================================================================
 //
@@ -65,7 +73,7 @@ var
 //==============================================================================
 procedure W_ConfigureLumpCommands(const AGroup: IConsoleCommandGroup);
 begin
-  lump_commands := AGroup;
+  TWadUtilsData.lump_commands := AGroup;
 end;
 
 //==============================================================================
@@ -75,9 +83,9 @@ end;
 //==============================================================================
 procedure W_RegisterUtilityCommands;
 begin
-  if lump_commands = nil then
+  if not Assigned(TWadUtilsData.lump_commands) then
     I_Error('W_RegisterUtilityCommands(): The lump commands are not configured (ComposeEngine was not called)');
-  lump_commands.Register;
+  TWadUtilsData.lump_commands.Register;
 end;
 
 end.

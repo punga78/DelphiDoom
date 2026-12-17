@@ -109,7 +109,6 @@ procedure I_DevWarning(const AError: string); overload;
 
 var
   zonesize: integer;
-  InBackground: boolean = true;
 
 type
   process_t = function(p: pointer): Integer; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
@@ -134,7 +133,6 @@ var
   usemmx: boolean = true;
   usemultithread: boolean;
   criticalcpupriority: boolean;
-  win_vista_or_newer: boolean = true;
 
 type
   /// <summary>
@@ -143,6 +141,10 @@ type
   /// </summary>
   TSystemRoutines = class sealed // stile-ok: S05 process_t e osplatform_t sono alias
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      InBackground: boolean = true;
+      win_vista_or_newer: boolean = true;
     class var
       mb_used: integer;
       in_i_error: boolean;
@@ -321,45 +323,35 @@ uses
   d_main,
   m_base;
 
-var
-  // given by the composition root; they can be missing when an error stops the start
-  // before ComposeEngine is done: I_Destroy then skips them, as the old code did
-  i_netgame_ref: IEngineNetGame = nil;
-  i_defaults_ref: IEngineDefaults = nil;
-  // the shutdown and the handler of the fatal errors (IdTech1\EngineSystem)
-  system_shutdown: IShutdownSequence = nil;
-  system_fatalerror: IFatalErrorHandler = nil;
-
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TSystemData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root; they can be missing when an error stops the start
+      // before ComposeEngine is done: I_Destroy then skips them, as the old code did
+      i_netgame_ref: IEngineNetGame = nil;
+      i_defaults_ref: IEngineDefaults = nil;
+      // the shutdown and the handler of the fatal errors (IdTech1\EngineSystem)
+      system_shutdown: IShutdownSequence = nil;
+      system_fatalerror: IFatalErrorHandler = nil;
+      // given by the composition root (I_ConfigureInput)
+      system_input: IInputPoller = nil;
+      // given by the composition root (I_ConfigureClock)
+      engine_clock: IClock = nil;
+      // given by the composition root (I_ConfigureVideo)
+      engine_video: IVideoServices = nil;
+      // given by the composition root (I_ConfigureLog)
+      engine_log: ILog = nil;
+      // given by the composition root (I_ConfigurePlatform)
+      engine_platform: IPlatformServices = nil;
     class var
       finished: boolean;
       emptycmd: ticcmd_t;
       emptycmd202: ticcmd_t202;
       numcpus: Integer;
   end;
-
-var
-  // given by the composition root (I_ConfigureInput)
-  system_input: IInputPoller = nil;
-
-var
-  // given by the composition root (I_ConfigureClock)
-  engine_clock: IClock = nil;
-
-var
-  // given by the composition root (I_ConfigureVideo)
-  engine_video: IVideoServices = nil;
-
-var
-  // given by the composition root (I_ConfigureLog)
-  engine_log: ILog = nil;
-
-var
-  // given by the composition root (I_ConfigurePlatform)
-  engine_platform: IPlatformServices = nil;
 
 type
   shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
@@ -412,7 +404,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  i_netgame_ref := ANetGame;
+  TSystemData.i_netgame_ref := ANetGame;
 end;
 
 //==============================================================================
@@ -422,7 +414,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureDefaults(const ADefaults: IEngineDefaults);
 begin
-  i_defaults_ref := ADefaults;
+  TSystemData.i_defaults_ref := ADefaults;
 end;
 
 //==============================================================================
@@ -432,7 +424,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureShutdown(const ASequence: IShutdownSequence);
 begin
-  system_shutdown := ASequence;
+  TSystemData.system_shutdown := ASequence;
 end;
 
 //==============================================================================
@@ -442,7 +434,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureFatalError(const AHandler: IFatalErrorHandler);
 begin
-  system_fatalerror := AHandler;
+  TSystemData.system_fatalerror := AHandler;
 end;
 
 //==============================================================================
@@ -452,7 +444,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_GameFinished: boolean;
 begin
-  Result := TSystemData.finished or (Assigned(system_shutdown) and system_shutdown.IsFinished);
+  Result := TSystemData.finished or (Assigned(TSystemData.system_shutdown) and TSystemData.system_shutdown.IsFinished);
 end;
 
 //==============================================================================
@@ -462,7 +454,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureInput(const APoller: IInputPoller);
 begin
-  system_input := APoller;
+  TSystemData.system_input := APoller;
 end;
 
 //==============================================================================
@@ -475,8 +467,8 @@ begin
   I_ProcessWindows;
   TSoundRoutines.S_ProcessMusic;
   // the poller reads nothing before I_Init
-  if Assigned(system_input) then
-    system_input.Process;
+  if Assigned(TSystemData.system_input) then
+    TSystemData.system_input.Process;
 end;
 
 //==============================================================================
@@ -487,8 +479,8 @@ end;
 class procedure TSystemRoutines.I_StartTic;
 begin
   if not InBackground then              // JVAL ?
-    if Assigned(system_input) then      // JVAL ?
-      system_input.Process;
+    if Assigned(TSystemData.system_input) then      // JVAL ?
+      TSystemData.system_input.Process;
 end;
 
 //==============================================================================
@@ -508,7 +500,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureClock(const AClock: IClock);
 begin
-  engine_clock := AClock;
+  TSystemData.engine_clock := AClock;
 end;
 
 //==============================================================================
@@ -518,7 +510,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureVideo(const AServices: IVideoServices);
 begin
-  engine_video := AServices;
+  TSystemData.engine_video := AServices;
 end;
 
 //==============================================================================
@@ -528,7 +520,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_VideoServices: IVideoServices;
 begin
-  Result := engine_video;
+  Result := TSystemData.engine_video;
 end;
 
 //==============================================================================
@@ -538,7 +530,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_GetSysTime: extended;
 begin
-  Result := engine_clock.Seconds;
+  Result := TSystemData.engine_clock.Seconds;
 end;
 
 //==============================================================================
@@ -549,7 +541,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_GetTime: integer;
 begin
-  Result := engine_clock.Steps(TICRATE);
+  Result := TSystemData.engine_clock.Steps(TICRATE);
 end;
 
 //==============================================================================
@@ -559,7 +551,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_GetFracTime: integer;
 begin
-  Result := engine_clock.ScaledSteps(TICRATE, FRACUNIT);
+  Result := TSystemData.engine_clock.ScaledSteps(TICRATE, FRACUNIT);
 end;
 
 //==============================================================================
@@ -606,10 +598,10 @@ begin
   TDelphiRoutines.printf('I_InitMusic: Initializing music.'#13#10);
   TSoundRoutines.S_InitMusicDevice;
   TDelphiRoutines.printf('I_InitInput: Initializing Input Devices.'#13#10);
-  if not Assigned(system_input) then
+  if not Assigned(TSystemData.system_input) then
     I_Error('I_InitInput(): the input was not configured');
   try
-    system_input.Initialize;
+    TSystemData.system_input.Initialize;
   except
     on E: EInputDeviceException do
       I_Error('%s', [E.Message]);
@@ -648,8 +640,8 @@ begin
   // the sequence of IdTech1\EngineSystem writes what it does and ends the process; without it (an error
   // before ComposeEngine) there is nothing to shut down
   TSystemData.finished := true;
-  if Assigned(system_shutdown) then
-    system_shutdown.Run(ACode);
+  if Assigned(TSystemData.system_shutdown) then
+    TSystemData.system_shutdown.Run(ACode);
   Halt(ACode);
 end;
 
@@ -673,7 +665,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigureLog(const ALog: ILog);
 begin
-  engine_log := ALog;
+  TSystemData.engine_log := ALog;
 end;
 
 //==============================================================================
@@ -693,8 +685,8 @@ begin
 
   // the order of the steps is TFatalErrorHandler of IdTech1\EngineSystem; without it (an error before
   // ComposeEngine) the message goes to the output and the game stops
-  if Assigned(system_fatalerror) then
-    system_fatalerror.Handle(LMessage)
+  if Assigned(TSystemData.system_fatalerror) then
+    TSystemData.system_fatalerror.Handle(LMessage)
   else
   begin
     TSystemRoutines.in_i_error := true;
@@ -756,8 +748,8 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_Warning(const AWarning: string);
 begin
-  if Assigned(engine_log) then
-    engine_log.Warning(AWarning)
+  if Assigned(TSystemData.engine_log) then
+    TSystemData.engine_log.Warning(AWarning)
   else
     TDelphiRoutines.printf('I_Warning: ' + AWarning);
 end;
@@ -811,7 +803,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_WaitVBL(const ACount: integer);
 begin
-  engine_clock.Wait(ACount);
+  TSystemData.engine_clock.Wait(ACount);
 end;
 
 //==============================================================================
@@ -831,7 +823,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_ConfigurePlatform(const AServices: IPlatformServices);
 begin
-  engine_platform := AServices;
+  TSystemData.engine_platform := AServices;
 end;
 
 //==============================================================================
@@ -841,9 +833,9 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_PlatformServices: IPlatformServices;
 begin
-  if not Assigned(engine_platform) then
+  if not Assigned(TSystemData.engine_platform) then
     I_Error('The services of the platform were not configured (I_ConfigurePlatform)');
-  Result := engine_platform;
+  Result := TSystemData.engine_platform;
 end;
 
 //==============================================================================
@@ -956,7 +948,7 @@ var
   LIndex: integer;
 begin
   LProfile := TMachineProfileBuilder.Detect(I_PlatformServices.Cpu,
-    (not Assigned(i_defaults_ref)) or i_defaults_ref.ConfigNotFound, usemultithread);
+    (not Assigned(TSystemData.i_defaults_ref)) or TSystemData.i_defaults_ref.ConfigNotFound, usemultithread);
   if LProfile.HasMmx then
     TDelphiRoutines.mmxMachine := 1
   else

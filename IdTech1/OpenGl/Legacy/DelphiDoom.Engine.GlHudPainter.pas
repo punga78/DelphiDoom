@@ -255,7 +255,7 @@ begin
     if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
        (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
     begin
-      TGlRenderRoutines.gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
+      TGlRenderRoutines.gld_StaticLightAlpha(light, TGlDefsState.tran_filter_pct / 100.0);
       restoreblend := true;
     end
     else

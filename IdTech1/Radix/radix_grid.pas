@@ -80,12 +80,12 @@ var
   LId: integer;
 begin
   LId := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
-  if (LId >= 0) and (LId < Length(radixsectorinfo)) then
+  if (LId >= 0) and (LId < Length(TRadixMapExtraRoutines.radixsectorinfo)) then
   begin
-    result.XMul := radixsectorinfo[LId].XMul;
-    result.XAdd := radixsectorinfo[LId].XAdd;
-    result.YMul := radixsectorinfo[LId].YMul;
-    result.YAdd := radixsectorinfo[LId].YAdd;
+    result.XMul := TRadixMapExtraRoutines.radixsectorinfo[LId].XMul;
+    result.XAdd := TRadixMapExtraRoutines.radixsectorinfo[LId].XAdd;
+    result.YMul := TRadixMapExtraRoutines.radixsectorinfo[LId].YMul;
+    result.YAdd := TRadixMapExtraRoutines.radixsectorinfo[LId].YAdd;
   end
   else
   begin

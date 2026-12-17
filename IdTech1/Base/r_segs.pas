@@ -44,11 +44,6 @@ uses
 //
 // regular wall
 //
-var
-  HEIGHTBITS: integer = 12;
-  HEIGHTUNIT: integer = 1 shl 12;
-  WORLDBITS: integer = 4;
-  WORLDUNIT: integer = 1 shl 4;
 
 
 var
@@ -61,6 +56,12 @@ type
   /// </summary>
   TRendererSegs = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      HEIGHTBITS: integer = 12;
+      HEIGHTUNIT: integer = 1 shl 12;
+      WORLDBITS: integer = 4;
+      WORLDUNIT: integer = 1 shl 4;
     class var
       solidcol: packed array[0..MAXWIDTH - 1] of Byte;
       // angle to line origin
@@ -178,6 +179,12 @@ type
   drawsegbuffer_t = array[0..DRAWSEGBUFFERSIZE - 1] of drawseg_t;
   Pdrawsegbuffer_t = ^drawsegbuffer_t;
 
+  // the limits of R_WiggleFix (moved here: scale_values of TRendererSegsLocal uses it)
+  wiggle_t = record
+    clamp: integer;
+    heightbits: integer;
+  end;
+
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -185,6 +192,23 @@ type
   /// </summary>
   TRendererSegsLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      scale_values: array[0..8] of wiggle_t = (
+        (clamp: 2048 * FRACUNIT; heightbits: 12),
+        (clamp: 1024 * FRACUNIT; heightbits: 12),
+        (clamp: 1024 * FRACUNIT; heightbits: 11),
+        (clamp:  512 * FRACUNIT; heightbits: 11),
+        (clamp:  512 * FRACUNIT; heightbits: 10),
+        (clamp:  256 * FRACUNIT; heightbits: 10),
+        (clamp:  256 * FRACUNIT; heightbits:  9),
+        (clamp:  128 * FRACUNIT; heightbits:  9),
+        (clamp:   64 * FRACUNIT; heightbits:  9)
+      );
+      rndsmap: integer = -1;
+{$IFNDEF STRIFE}
+      rndsepi: integer = -1;
+{$ENDIF}
     class var
       lastheight: integer;
       // JVAL: Drawseg buffers
@@ -233,25 +257,6 @@ type
 //   a performance penalty.
 //
 
-type
-  wiggle_t = record
-    clamp: integer;
-    heightbits: integer;
-  end;
-
-var
-  scale_values: array[0..8] of wiggle_t = (
-    (clamp: 2048 * FRACUNIT; heightbits: 12),
-    (clamp: 1024 * FRACUNIT; heightbits: 12),
-    (clamp: 1024 * FRACUNIT; heightbits: 11),
-    (clamp:  512 * FRACUNIT; heightbits: 11),
-    (clamp:  512 * FRACUNIT; heightbits: 10),
-    (clamp:  256 * FRACUNIT; heightbits: 10),
-    (clamp:  256 * FRACUNIT; heightbits:  9),
-    (clamp:  128 * FRACUNIT; heightbits:  9),
-    (clamp:   64 * FRACUNIT; heightbits:  9)
-  );
-
 //==============================================================================
 //
 // R_WiggleFix
@@ -290,8 +295,8 @@ begin
     end;
 
     // fine-tune renderer for this wall
-    max_rwscale := scale_values[TRendererBsp.frontsector.scaleindex].clamp;
-    HEIGHTBITS := scale_values[TRendererBsp.frontsector.scaleindex].heightbits;
+    TRendererScales.max_rwscale := TRendererSegsLocal.scale_values[TRendererBsp.frontsector.scaleindex].clamp;
+    HEIGHTBITS := TRendererSegsLocal.scale_values[TRendererBsp.frontsector.scaleindex].heightbits;
     HEIGHTUNIT := 1 shl HEIGHTBITS;
     WORLDBITS := 16 - HEIGHTBITS;
     WORLDUNIT := 1 shl WORLDBITS;
@@ -559,12 +564,6 @@ begin
   TRendererFixedColumns.R_EnableFixedColumn;
 end;
 
-var
-  rndsmap: integer = -1;
-{$IFNDEF STRIFE}
-  rndsepi: integer = -1;
-{$ENDIF}
-
 //==============================================================================
 //
 // R_NewDrawSeg
@@ -577,13 +576,13 @@ begin
   // don't overflow and crash
   if TRendererBsp.ds_p = MAXDRAWSEGS then
   begin
-    if (rndsmap <> TGameSession.GameMap)
-{$IFNDEF STRIFE}or (rndsepi <> TGameSession.GameEpisode)
+    if (TRendererSegsLocal.rndsmap <> TGameSession.GameMap)
+{$IFNDEF STRIFE}or (TRendererSegsLocal.rndsepi <> TGameSession.GameEpisode)
 {$ENDIF} then
       I_Warning('R_NewDrawSeg(): ds_p = MAXDRAWSEGS'#13#10);
-    rndsmap := TGameSession.GameMap;
+    TRendererSegsLocal.rndsmap := TGameSession.GameMap;
 {$IFNDEF STRIFE}
-    rndsepi := TGameSession.GameEpisode;
+    TRendererSegsLocal.rndsepi := TGameSession.GameEpisode;
 {$ENDIF}
     result := nil;
     exit;
@@ -1049,30 +1048,30 @@ begin
   end;
 
   // calculate incremental stepping values for texture edges
-  worldtop_dbl := TRendererSegs.worldtop / WORLDUNIT;
-  worldbottom_dbl := TRendererSegs.worldbottom / WORLDUNIT;
-  TRendererSegs.worldtop := TRendererSegs.worldtop div WORLDUNIT;
+  worldtop_dbl := TRendererSegs.worldtop / TRendererSegs.WORLDUNIT;
+  worldbottom_dbl := TRendererSegs.worldbottom / TRendererSegs.WORLDUNIT;
+  TRendererSegs.worldtop := TRendererSegs.worldtop div TRendererSegs.WORLDUNIT;
 //  worldtop := worldtop shr WORLDBITS;
-  TRendererSegs.worldbottom := TRendererSegs.worldbottom div WORLDUNIT;
+  TRendererSegs.worldbottom := TRendererSegs.worldbottom div TRendererSegs.WORLDUNIT;
 //  worldbottom := worldbottom shr WORLDBITS;
 
 {$IFDEF CPUX86}
   TRendererSegs2.topstep_dbl := - TRendererSegs2.rw_scalestep_dbl / FRACUNIT * worldtop_dbl;
 
-  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - worldtop_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
+  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - worldtop_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
 
   TRendererSegs2.bottomstep_dbl := - TRendererSegs2.rw_scalestep_dbl / FRACUNIT * worldbottom_dbl;
 
-  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - worldbottom_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
+  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - worldbottom_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
 {$ELSE}
   // issue #40: the same Doubles as the 32 bit FPU (the divisions by a power of two are exact)
   TRendererSegs2.topstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, worldtop_dbl);
 
-  TRendererSegs2.topfrac_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, worldtop_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
+  TRendererSegs2.topfrac_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, worldtop_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
 
   TRendererSegs2.bottomstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, worldbottom_dbl);
 
-  TRendererSegs2.bottomfrac_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, worldbottom_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
+  TRendererSegs2.bottomfrac_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, worldbottom_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
 {$ENDIF}
 
   TRendererSegs.topstep := round(TRendererSegs2.topstep_dbl);
@@ -1082,37 +1081,37 @@ begin
 
   if TRendererBsp.backsector <> nil then
   begin
-    TRendererSegs2.worldhigh_dbl := TRendererSegs.worldhigh / WORLDUNIT;
-    TRendererSegs2.worldlow_dbl := TRendererSegs.worldlow / WORLDUNIT;
-    TRendererSegs.worldhigh := TRendererSegs.worldhigh div WORLDUNIT;
+    TRendererSegs2.worldhigh_dbl := TRendererSegs.worldhigh / TRendererSegs.WORLDUNIT;
+    TRendererSegs2.worldlow_dbl := TRendererSegs.worldlow / TRendererSegs.WORLDUNIT;
+    TRendererSegs.worldhigh := TRendererSegs.worldhigh div TRendererSegs.WORLDUNIT;
 //    worldhigh := worldhigh shr WORLDBITS;
-    TRendererSegs.worldlow := TRendererSegs.worldlow div WORLDUNIT;
+    TRendererSegs.worldlow := TRendererSegs.worldlow div TRendererSegs.WORLDUNIT;
 //    worldlow := worldlow shr WORLDBITS;
 
     if TRendererSegs2.worldhigh_dbl < worldtop_dbl then
     begin
-      TRendererSegs.pixhigh := (TRendererMain.centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(TRendererSegs.worldhigh, TRendererSegs.rw_scale);
+      TRendererSegs.pixhigh := (TRendererMain.centeryfrac div TRendererSegs.WORLDUNIT) - TEngineFixedRoutines.FixedMul(TRendererSegs.worldhigh, TRendererSegs.rw_scale);
 //      pixhigh := (centeryfrac shr WORLDBITS) - FixedMul(worldhigh, rw_scale);
       TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, TRendererSegs.worldhigh);
 {$IFDEF CPUX86}
-      TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - TRendererSegs2.worldhigh_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
+      TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - TRendererSegs2.worldhigh_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
       TRendererSegs2.pixhighstep_dbl := -TRendererSegs2.rw_scalestep_dbl / FRACUNIT * TRendererSegs2.worldhigh_dbl;
 {$ELSE}
-      TRendererSegs2.pixhigh_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.worldhigh_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
+      TRendererSegs2.pixhigh_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.worldhigh_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
       TRendererSegs2.pixhighstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, TRendererSegs2.worldhigh_dbl);
 {$ENDIF}
     end;
 
     if TRendererSegs2.worldlow_dbl > worldbottom_dbl then
     begin
-      TRendererSegs.pixlow := (TRendererMain.centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(TRendererSegs.worldlow, TRendererSegs.rw_scale);
+      TRendererSegs.pixlow := (TRendererMain.centeryfrac div TRendererSegs.WORLDUNIT) - TEngineFixedRoutines.FixedMul(TRendererSegs.worldlow, TRendererSegs.rw_scale);
 //      pixlow := (centeryfrac shr WORLDBITS) - FixedMul(worldlow, rw_scale);
       TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, TRendererSegs.worldlow);
 {$IFDEF CPUX86}
-      TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - TRendererSegs2.worldlow_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
+      TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - TRendererSegs2.worldlow_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
       TRendererSegs2.pixlowstep_dbl := -TRendererSegs2.rw_scalestep_dbl / FRACUNIT * TRendererSegs2.worldlow_dbl;
 {$ELSE}
-      TRendererSegs2.pixlow_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.worldlow_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
+      TRendererSegs2.pixlow_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.worldlow_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
       TRendererSegs2.pixlowstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, TRendererSegs2.worldlow_dbl);
 {$ENDIF}
     end;

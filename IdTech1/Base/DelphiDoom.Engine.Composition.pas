@@ -1847,7 +1847,7 @@ begin
 {$IFDEF OPENGL}
       Result := gl_generatespritesfromvoxels;
 {$ELSE}
-      Result := r_generatespritesfromvoxels;
+      Result := TRendererVoxels.r_generatespritesfromvoxels;
 {$ENDIF}
     end, APakFiles, ASaveFileNames, ALumps, ATempFiles));
   // the builder makes the model of each new voxel for the renderer of this program, with the loader

@@ -107,16 +107,24 @@ uses
   d_delphi,
   i_system;
 
-var
-  // given by the composition root (M_ConfigureArgv)
-  argv_startup: ICommandLineStartup = nil;
-  // answers the questions and remembers what was asked; M_InitArgv attaches the command line to it
-  argv_queried: IQueriedCommandLine = nil;
-  argv_savenames: ISaveFileNames = nil;
-  // finds the folder of the data (M_ConfigureDataFolder); nil: the folder of the executable
-  argv_datafolder: IDataFolderLocator = nil;
-  // what M_InitArgv built: myargv/myargc are a copy of it for the code that reads them
-  commandline: ICommandLine = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TArgvData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (M_ConfigureArgv)
+      argv_startup: ICommandLineStartup = nil;
+      // answers the questions and remembers what was asked; M_InitArgv attaches the command line to it
+      argv_queried: IQueriedCommandLine = nil;
+      argv_savenames: ISaveFileNames = nil;
+      // finds the folder of the data (M_ConfigureDataFolder); nil: the folder of the executable
+      argv_datafolder: IDataFolderLocator = nil;
+      // what M_InitArgv built: myargv/myargc are a copy of it for the code that reads them
+      commandline: ICommandLine = nil;
+  end;
 
 //==============================================================================
 //
@@ -125,8 +133,8 @@ var
 //==============================================================================
 class function TArgvRoutines.M_CheckParm(const ACheck: string): integer;
 begin
-  if Assigned(argv_queried) then
-    Result := argv_queried.IndexOf(ACheck)
+  if Assigned(TArgvData.argv_queried) then
+    Result := TArgvData.argv_queried.IndexOf(ACheck)
   else
     Result := 0;
 end;
@@ -138,9 +146,9 @@ end;
 //==============================================================================
 class function TArgvRoutines.M_CheckParmCDROM: boolean;
 begin
-  if not Assigned(argv_savenames) then
+  if not Assigned(TArgvData.argv_savenames) then
     I_Error('M_CheckParmCDROM(): the command line was not configured (M_ConfigureArgv)');
-  Result := argv_savenames.IsCdRomMode;
+  Result := TArgvData.argv_savenames.IsCdRomMode;
 end;
 
 //==============================================================================
@@ -151,9 +159,9 @@ end;
 class procedure TArgvRoutines.M_ConfigureArgv(const AStartup: ICommandLineStartup;
   const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames);
 begin
-  argv_startup := AStartup;
-  argv_queried := ACommandLine;
-  argv_savenames := ASaveFileNames;
+  TArgvData.argv_startup := AStartup;
+  TArgvData.argv_queried := ACommandLine;
+  TArgvData.argv_savenames := ASaveFileNames;
 end;
 
 //==============================================================================
@@ -163,7 +171,7 @@ end;
 //==============================================================================
 class procedure TArgvRoutines.M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
 begin
-  argv_datafolder := ALocator;
+  TArgvData.argv_datafolder := ALocator;
 end;
 
 //==============================================================================
@@ -178,7 +186,7 @@ var
   LIndex: integer;
   LRequested: string;
 begin
-  if not Assigned(argv_datafolder) then
+  if not Assigned(TArgvData.argv_datafolder) then
   begin
     ChDir(ExtractFilePath(ParamStr(0)));
     Exit;
@@ -194,7 +202,7 @@ begin
     end;
 
   try
-    ChDir(argv_datafolder.Locate(ExtractFilePath(ParamStr(0)), LRequested));
+    ChDir(TArgvData.argv_datafolder.Locate(ExtractFilePath(ParamStr(0)), LRequested));
   except
     on E: Exception do
       I_Error('M_InitArgv(): %s', [E.Message]);
@@ -211,19 +219,19 @@ var
   LIndex: integer;
   LCommandText: string;
 begin
-  if (not Assigned(argv_startup)) or (not Assigned(argv_queried)) then
+  if (not Assigned(TArgvData.argv_startup)) or (not Assigned(TArgvData.argv_queried)) then
     I_Error('M_InitArgv(): the command line was not configured (M_ConfigureArgv)');
 
   M_EnterDataFolder;
 
   // the process, then the default file of the program (TCommandLineStartup)
-  commandline := argv_startup.Collect;
-  argv_queried.Attach(commandline);
+  TArgvData.commandline := TArgvData.argv_startup.Collect;
+  TArgvData.argv_queried.Attach(TArgvData.commandline);
 
   // myargv/myargc: the copy that the older code reads
-  TArgvRoutines.myargc := commandline.Count;
+  TArgvRoutines.myargc := TArgvData.commandline.Count;
   for LIndex := 0 to TArgvRoutines.myargc - 1 do
-    myargv[LIndex] := commandline[LIndex];
+    myargv[LIndex] := TArgvData.commandline[LIndex];
   for LIndex := TArgvRoutines.myargc to MAXARGS do
     myargv[LIndex] := '';
 
@@ -240,9 +248,9 @@ end;
 //==============================================================================
 class function TArgvRoutines.M_SaveFileName(const AFileName: string): string;
 begin
-  if not Assigned(argv_savenames) then
+  if not Assigned(TArgvData.argv_savenames) then
     I_Error('M_SaveFileName(): the command line was not configured (M_ConfigureArgv)');
-  Result := argv_savenames.ResolveName(AFileName);
+  Result := TArgvData.argv_savenames.ResolveName(AFileName);
 end;
 
 {$IFDEF DEBUG}
@@ -253,9 +261,9 @@ var
   LList: TDStringList;
   LIndex: integer;
 begin
-  if not Assigned(argv_queried) then
+  if not Assigned(TArgvData.argv_queried) then
     Exit;
-  LNames := argv_queried.QueriedNames;
+  LNames := TArgvData.argv_queried.QueriedNames;
   LList := TDStringList.Create;
   try
     for LIndex := 0 to High(LNames) do

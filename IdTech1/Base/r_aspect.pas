@@ -79,9 +79,17 @@ uses
   c_cmds,
   r_main;
 
-var
-  relative_aspect: Double = 1.0;
-  monitor_aspect: IRendererMonitorAspect = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRendererAspectData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      relative_aspect: Double = 1.0;
+      monitor_aspect: IRendererMonitorAspect = nil;
+  end;
 
 //==============================================================================
 //
@@ -90,7 +98,7 @@ var
 //==============================================================================
 class procedure TRendererAspect.R_ConfigureAspect(const AMonitor: IRendererMonitorAspect);
 begin
-  monitor_aspect := AMonitor;
+  TRendererAspectData.monitor_aspect := AMonitor;
 end;
 
 //==============================================================================
@@ -204,26 +212,26 @@ var
   LMonitor: TRendererMonitorSize;
   LMaxwidth, LMaxheight: integer;
 begin
-  if not Assigned(monitor_aspect) then
+  if not Assigned(TRendererAspectData.monitor_aspect) then
     I_Error('R_InitAspect(): R_ConfigureAspect() was not called');
 
   // The biggest mode of the monitor is chosen by TRendererMonitorAspect
-  LMonitor := monitor_aspect.Measure;
+  LMonitor := TRendererAspectData.monitor_aspect.Measure;
   LMaxwidth := LMonitor.Width;
   LMaxheight := LMonitor.Height;
 
   if LMaxheight > 0 then
   begin
 {$IFDEF CPUX86}
-    relative_aspect := LMaxwidth / LMaxheight / (4 / 3);
+    TRendererAspectData.relative_aspect := LMaxwidth / LMaxheight / (4 / 3);
 {$ELSE}
     // the same number as the 32 bit FPU (issue #40): every size of the view comes from it
-    relative_aspect := TRendererX87.MonitorAspect(LMaxwidth, LMaxheight);
+    TRendererAspectData.relative_aspect := TRendererX87.MonitorAspect(LMaxwidth, LMaxheight);
 {$ENDIF}
-    if relative_aspect < 1.0 then
-      relative_aspect := 1.0
-    else if relative_aspect > 2.0 then
-      relative_aspect := 2.0;
+    if TRendererAspectData.relative_aspect < 1.0 then
+      TRendererAspectData.relative_aspect := 1.0
+    else if TRendererAspectData.relative_aspect > 2.0 then
+      TRendererAspectData.relative_aspect := 2.0;
   end;
   TConsoleCommandRoutines.C_AddCmd('widescreen,widescreensupport', @R_CmdWideScreen);
   TConsoleCommandRoutines.C_AddCmd('excludewidescreenplayersprites', @R_CmdExcludeWideScreenPlayerSprites);
@@ -243,7 +251,7 @@ begin
   begin
     LAsp := R_ForcedAspect;
     if LAsp < 1.0 then
-      result := relative_aspect
+      result := TRendererAspectData.relative_aspect
     else
 {$IFDEF CPUX86}
       result := LAsp / (4 / 3);

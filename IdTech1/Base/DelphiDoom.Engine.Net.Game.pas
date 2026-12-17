@@ -253,7 +253,7 @@ begin
 {$ENDIF}
 
   LInfo := TNetFactory.CreateStartArbiter(FSync as INetPacketPort, FServices,
-    net_numnodes, TGameSession.ConsolePlayer).Arbitrate(LInfo);
+    TNetOptionRoutines.net_numnodes, TGameSession.ConsolePlayer).Arbitrate(LInfo);
 
   if TGameSession.ConsolePlayer <> 0 then
   begin
@@ -291,7 +291,7 @@ begin
 
   TGameSession.ConsolePlayer := TNetOptionRoutines.net_consoleplayer;
   TGameSession.displayplayer := TNetOptionRoutines.net_consoleplayer;
-  TNetLoopState.ticdup := net_ticdup;
+  TNetLoopState.ticdup := TNetOptionRoutines.net_ticdup;
 
   FServices := TEngineNetServices.Create(FClock, FShutdown);
   FServicesReference := FServices;
@@ -299,9 +299,9 @@ begin
   try
     LTransport := nil;
     if TGameSession.NetGame then
-      LTransport := TNetFactory.CreateWinsockTransport(net_port, net_peers);
+      LTransport := TNetFactory.CreateWinsockTransport(TNetOptionRoutines.net_port, TNetOptionRoutines.net_peers);
 
-    LSettings := TNetSyncSettings.Make(net_numnodes, MAXPLAYERS, TGameSession.ConsolePlayer);
+    LSettings := TNetSyncSettings.Make(TNetOptionRoutines.net_numnodes, MAXPLAYERS, TGameSession.ConsolePlayer);
     LSettings.TicDup := TNetLoopState.ticdup;
     LSettings.ExtraTics := TNetOptionRoutines.net_extratics;
     LSettings.TicRate := TICRATE;
@@ -329,11 +329,11 @@ begin
 {$IFNDEF STRIFE}, TMainRoutines.startepisode
 {$ENDIF}]);
 
-  for LIndex := 0 to net_numnodes - 1 do
+  for LIndex := 0 to TNetOptionRoutines.net_numnodes - 1 do
     TGameSession.PlayerInGame[LIndex] := true;
 
   TDelphiRoutines.printf(' player %d of %d (%d nodes)'#13#10,
-    [TGameSession.ConsolePlayer + 1, net_numnodes, net_numnodes]);
+    [TGameSession.ConsolePlayer + 1, TNetOptionRoutines.net_numnodes, TNetOptionRoutines.net_numnodes]);
 end;
 
 procedure TEngineNetGame.Shutdown;

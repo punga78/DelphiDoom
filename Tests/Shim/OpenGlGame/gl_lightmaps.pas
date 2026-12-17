@@ -15,7 +15,6 @@ interface
 
 var
   gl_uselightmaps: boolean = true;
-  canuselightmaps: boolean = true;
 
 procedure gld_InitLightmap;
 
@@ -23,6 +22,11 @@ type
   /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
   TGlLightmapRoutines = class sealed
   public
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      canuselightmaps: boolean = true;
+{$WRITEABLECONST OFF}
     /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_InitLightmap; static;
   end;

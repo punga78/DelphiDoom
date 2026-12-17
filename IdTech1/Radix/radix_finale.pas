@@ -93,15 +93,16 @@ type
   TRadixFinaleData = class sealed
   public
     class var
+      finaletext: string;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      starseed: Cardinal = 20200502;
+    class var
       finalecount: integer;
       starsinitialized: boolean;
       starinfo: array[0..NUMSTARS - 1] of starinfo_t;
       starcolors: array[0..NUMSTARCOLORS - 1] of byte;
   end;
-
-var
-  finaletext: string;
-  starseed: Cardinal = 20200502;
 
 //==============================================================================
 //
@@ -112,8 +113,8 @@ var
 class function TRadixFinaleRoutines.RX_StarRandom(const ARange: integer): integer;
 begin
   {$Q-}{$R-}
-  starseed := starseed * 1664525 + 1013904223;
-  result := integer((starseed shr 8) mod Cardinal(ARange));
+  TRadixFinaleData.starseed := TRadixFinaleData.starseed * 1664525 + 1013904223;
+  result := integer((TRadixFinaleData.starseed shr 8) mod Cardinal(ARange));
 end;
 
 //==============================================================================
@@ -131,9 +132,9 @@ begin
   TDelphiRoutines.sprintf(LLumpname, 'EndEpisode%dText', [TGameSession.GameEpisode]);
   LLump := TWadRoutines.W_CheckNumForName(LLumpname);
   if LLump >= 0 then
-    finaletext := TWadRoutines.W_TextLumpNum(LLump)
+    TRadixFinaleData.finaletext := TWadRoutines.W_TextLumpNum(LLump)
   else
-    finaletext := 'The End';
+    TRadixFinaleData.finaletext := 'The End';
   TRadixFinaleData.finalecount := 0;
 end;
 
@@ -291,7 +292,7 @@ begin
   // draw some of the text onto the screen
   LCx := 4;
   LCy := 4;
-  LLen := Length(finaletext);
+  LLen := Length(TRadixFinaleData.finaletext);
   LCount := (TRadixFinaleData.finalecount - 10) div TEXTSPEED;
   if LCount < 0 then
     LCount := 0
@@ -299,7 +300,7 @@ begin
     LCount := LLen;
   for LIndex := 1 to LCount do
   begin
-    LC := finaletext[LIndex];
+    LC := TRadixFinaleData.finaletext[LIndex];
     if LC = #13 then
       continue;
     if LC = #10 then

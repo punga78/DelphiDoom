@@ -159,10 +159,18 @@ uses
 const
   ACS_MAGIC = $534341;
 
-var
-  // given by the composition root (P_ConfigureAcs)
-  acs_compiler: IAcsCompiler = nil;
-  acs_vm: IAcsMachine = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TAcsScriptData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (P_ConfigureAcs)
+      acs_compiler: IAcsCompiler = nil;
+      acs_vm: IAcsMachine = nil;
+  end;
 
 //==============================================================================
 //
@@ -171,9 +179,9 @@ var
 //==============================================================================
 class function TAcsScriptRoutines.ACS_Machine: IAcsMachine;
 begin
-  if not Assigned(acs_vm) then
+  if not Assigned(TAcsScriptData.acs_vm) then
     I_Error('P_ACS: the ACS machine was not configured');
-  Result := acs_vm;
+  Result := TAcsScriptData.acs_vm;
 end;
 
 //==============================================================================
@@ -221,8 +229,8 @@ class procedure TAcsScriptRoutines.P_ConfigureAcs(const ACompiler: IAcsCompiler;
 begin
   if not ACS_LayoutIsValid then
     I_Error('P_ConfigureAcs(): acs_t does not have the layout of TAcsScript');
-  acs_compiler := ACompiler;
-  acs_vm := AMachine;
+  TAcsScriptData.acs_compiler := ACompiler;
+  TAcsScriptData.acs_vm := AMachine;
 end;
 
 //==============================================================================
@@ -249,7 +257,7 @@ var
   LCode: System.TArray<Byte>;
   LIndex: integer;
 begin
-  if not Assigned(acs_compiler) then
+  if not Assigned(TAcsScriptData.acs_compiler) then
     I_Error('P_CompileACSScript(): the ACS compiler was not configured');
 
   LText := TWadRoutines.W_TextLumpNum(ALump);
@@ -258,7 +266,7 @@ begin
     LSource[LIndex - 1] := Byte(Ord(LText[LIndex]));
 
   try
-    LCode := acs_compiler.Compile(TDelphiRoutines.itoa(ALump) + '.acs', LSource);
+    LCode := TAcsScriptData.acs_compiler.Compile(TDelphiRoutines.itoa(ALump) + '.acs', LSource);
   except
     on E: EAcsCompileException do
       I_Error('%s', [E.Message]);
@@ -487,8 +495,8 @@ end;
 //==============================================================================
 class procedure TAcsScriptRoutines.P_ACSShutDown;
 begin
-  if Assigned(acs_vm) then
-    acs_vm.Unload;
+  if Assigned(TAcsScriptData.acs_vm) then
+    TAcsScriptData.acs_vm.Unload;
 end;
 
 procedure TH_InterpretACS(AScript: Pacs_t);

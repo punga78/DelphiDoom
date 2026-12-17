@@ -99,13 +99,14 @@ begin
   end;
 end;
 
-var
-  brsnd: integer = -1;
-  brsnd2: integer = -1;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TPlayerExtrasData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      brsnd: integer = -1;
+      brsnd2: integer = -1;
     class var
       rnd_breath: Integer;
   end;
@@ -134,15 +135,15 @@ begin
   begin
     if AP.hardbreathtics > 0 then
     begin
-      if brsnd2 < 0 then
-        brsnd2 := TSoundsRoutines.S_GetSoundNumForName('player/breath2');
-      LSndidx := brsnd2;
+      if TPlayerExtrasData.brsnd2 < 0 then
+        TPlayerExtrasData.brsnd2 := TSoundsRoutines.S_GetSoundNumForName('player/breath2');
+      LSndidx := TPlayerExtrasData.brsnd2;
     end
     else
     begin
-      if brsnd < 0 then
-        brsnd := TSoundsRoutines.S_GetSoundNumForName('player/breath');
-      LSndidx := brsnd;
+      if TPlayerExtrasData.brsnd < 0 then
+        TPlayerExtrasData.brsnd := TSoundsRoutines.S_GetSoundNumForName('player/breath');
+      LSndidx := TPlayerExtrasData.brsnd;
     end;
     if LSndidx > 0 then
       TSoundRoutines.S_StartSound(AP.mo, LSndidx);

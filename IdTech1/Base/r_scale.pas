@@ -35,9 +35,6 @@ uses
   tables;
 
 var
-  max_rwscale: integer = 64 * FRACUNIT;
-
-var
   precisescalefromglobalangle: Boolean = true;
 
 type
@@ -47,6 +44,9 @@ type
   /// </summary>
   TRendererScales = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      max_rwscale: integer = 64 * FRACUNIT;
     //==============================================================================
     //
     // R_ScaleFromGlobalAngle
@@ -100,8 +100,8 @@ begin
   LAnglea := ANG90 + (AVisangle - TRendererMain.viewangle);
   LAngleb := ANG90 + (AVisangle - TRendererSegs.rw_normalangle);
 
-  LNum := TEngineFixedRoutines.FixedMul(TRendererMain.projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
-  LDen := TEngineFixedRoutines.FixedMul(TRendererSegs.rw_distance, fixedsine[LAnglea shr FRACBITS]);
+  LNum := TEngineFixedRoutines.FixedMul(TRendererMain.projectiony, TEngineTableRoutines.fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := TEngineFixedRoutines.FixedMul(TRendererSegs.rw_distance, TEngineTableRoutines.fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
@@ -146,8 +146,8 @@ begin
   LAnglea := ANG90 + (AVisangle - TRendererMain.viewangle);
   LAngleb := ANG90 + (AVisangle - TRendererSegs.rw_normalangle);
 
-  LNum := TEngineFixedRoutines.FixedMul(TRendererMain.projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
-  LDen := TEngineFixedRoutines.FixedMul(TRendererSegs.rw_distance, fixedsine[LAnglea shr FRACBITS]);
+  LNum := TEngineFixedRoutines.FixedMul(TRendererMain.projectiony, TEngineTableRoutines.fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := TEngineFixedRoutines.FixedMul(TRendererSegs.rw_distance, TEngineTableRoutines.fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16

@@ -89,9 +89,17 @@ implementation
 uses
   i_system;
 
-var
-  // given by the composition root (I_ConfigureLegacyMidi)
-  legacy_player: ILegacyMidiPlayer = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TLegacyMidiData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (I_ConfigureLegacyMidi)
+      legacy_player: ILegacyMidiPlayer = nil;
+  end;
 
 //==============================================================================
 //
@@ -100,7 +108,7 @@ var
 //==============================================================================
 class procedure TLegacyMidiRoutines.I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
 begin
-  legacy_player := APlayer;
+  TLegacyMidiData.legacy_player := APlayer;
 end;
 
 //==============================================================================
@@ -110,9 +118,9 @@ end;
 //==============================================================================
 class function TLegacyMidiRoutines.RequireLegacyPlayer: ILegacyMidiPlayer;
 begin
-  if not Assigned(legacy_player) then
+  if not Assigned(TLegacyMidiData.legacy_player) then
     I_Error('The legacy MIDI player was not configured (ComposeEngine)');
-  Result := legacy_player;
+  Result := TLegacyMidiData.legacy_player;
 end;
 
 //==============================================================================

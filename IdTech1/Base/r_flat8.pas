@@ -57,9 +57,6 @@ type
   flatrenderinfo8_tArray = array[0..$FFF] of flatrenderinfo8_t;
   Pflatrenderinfo8_tArray = ^flatrenderinfo8_tArray;
 
-var
-  force_numflatrenderingthreads_8bit: integer = 0;
-
 //==============================================================================
 //
 // R_DrawSpanLowMT
@@ -102,6 +99,10 @@ type
   ///   The cache of the 8 bit spans and its worker threads as static methods (issue #266)
   /// </summary>
   TRendererFlats8 = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      force_numflatrenderingthreads_8bit: integer = 0;
   strict private
     class procedure R_GrowFlatsCache8; static;
     class function _flat_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall; static;

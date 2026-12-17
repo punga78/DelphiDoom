@@ -172,8 +172,16 @@ begin
   Result := nil;
 end;
 
-var
-  mobjkeycnt: Cardinal = 1;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TMobjListData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      mobjkeycnt: Cardinal = 1;
+  end;
 
 //==============================================================================
 //
@@ -182,15 +190,15 @@ var
 //==============================================================================
 class function TMobjList.P_GenGlobalMobjKey: Cardinal;
 begin
-  Result := mobjkeycnt;
+  Result := TMobjListData.mobjkeycnt;
   if (Result < 1) or (Result >= MAXKEY) then
   begin
-    mobjkeycnt := 1;
+    TMobjListData.mobjkeycnt := 1;
     Result := 1;
   end;
-  inc(mobjkeycnt);
-  if mobjkeycnt >= MAXKEY then
-    mobjkeycnt := 1;
+  inc(TMobjListData.mobjkeycnt);
+  if TMobjListData.mobjkeycnt >= MAXKEY then
+    TMobjListData.mobjkeycnt := 1;
 end;
 
 //==============================================================================
@@ -201,12 +209,12 @@ end;
 class procedure TMobjList.P_NotifyMobjKey(const AMobj: Pmobj_t);
 begin
   if Assigned(AMobj) then
-    if mobjkeycnt <= AMobj.key then
+    if TMobjListData.mobjkeycnt <= AMobj.key then
     begin
       if AMobj.key >= MAXKEY then
         AMobj.key := P_GenGlobalMobjKey
       else
-        mobjkeycnt := AMobj.key + 1;
+        TMobjListData.mobjkeycnt := AMobj.key + 1;
     end;
 end;
 

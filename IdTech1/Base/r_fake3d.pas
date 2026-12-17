@@ -124,6 +124,11 @@ type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
   TRendererFake3DData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      fake3d_angles: IRendererFake3DAngles = nil;
+      oldviewwidth: integer = -1;
+      oldviewheight: integer = -1;
     class var
       f3dinfobuffer: f3dinfobuffer_t;
       FAKE3D_ANGLE_COSINES: array[MIN_3DINFOBUFFERSIZE..MAX_3DINFOBUFFERSIZE] of double;
@@ -134,9 +139,6 @@ type
       buffer1: array[0..MAXWIDTH - 1] of Cardinal;
       buffer2: array[0..MAXWIDTH - 1] of Cardinal;
   end;
-
-var
-  fake3d_angles: IRendererFake3DAngles = nil;
 
 //==============================================================================
 //
@@ -419,10 +421,6 @@ begin
   fake3dbottomclip := LF3d.bottomclip;
 end;
 
-var
-  oldviewwidth: integer = -1;
-  oldviewheight: integer = -1;
-
 //
 // JVAL
 // Setup lookup table
@@ -450,19 +448,19 @@ var
   LI: integer;
 begin
   if (TRendererFake3DData.oldfake3dlookdir = AP.lookdir16) and
-     (oldviewwidth = TRendererDraw.viewwidth) and
-     (oldviewheight = TRendererDraw.viewheight) then
+     (TRendererFake3DData.oldviewwidth = TRendererDraw.viewwidth) and
+     (TRendererFake3DData.oldviewheight = TRendererDraw.viewheight) then
      exit;
 
-  if (oldviewwidth <> TRendererDraw.viewwidth) or
-     (oldviewheight <> TRendererDraw.viewheight) then
+  if (TRendererFake3DData.oldviewwidth <> TRendererDraw.viewwidth) or
+     (TRendererFake3DData.oldviewheight <> TRendererDraw.viewheight) then
     for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
       if Assigned(TRendererFake3DData.f3dinfobuffer[LI]) then
         TRendererFake3DData.f3dinfobuffer[LI].computed := false;
 
   TRendererFake3DData.oldfake3dlookdir := AP.lookdir16;
-  oldviewwidth := TRendererDraw.viewwidth;
-  oldviewheight := TRendererDraw.viewheight;
+  TRendererFake3DData.oldviewwidth := TRendererDraw.viewwidth;
+  TRendererFake3DData.oldviewheight := TRendererDraw.viewheight;
   TRendererFake3DData.fake3dlookdir := TRendererFake3DData.oldfake3dlookdir;
 
   fake3dspanpresent := nil;
@@ -750,7 +748,7 @@ end;
 //==============================================================================
 class procedure TRendererFake3D.R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
 begin
-  fake3d_angles := AAngles;
+  TRendererFake3DData.fake3d_angles := AAngles;
 end;
 
 //==============================================================================
@@ -763,10 +761,10 @@ var
   LI: integer;
   LCosines: TArray<Double>;
 begin
-  if not Assigned(fake3d_angles) then
+  if not Assigned(TRendererFake3DData.fake3d_angles) then
     I_Error('R_InitFake3D(): R_ConfigureFake3D() was not called');
   // The table is made by TRendererFake3DAngles
-  LCosines := fake3d_angles.Cosines(MIN_3DINFOBUFFERSIZE, MAX_3DINFOBUFFERSIZE);
+  LCosines := TRendererFake3DData.fake3d_angles.Cosines(MIN_3DINFOBUFFERSIZE, MAX_3DINFOBUFFERSIZE);
   for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
     TRendererFake3DData.FAKE3D_ANGLE_COSINES[LI] := LCosines[LI - MIN_3DINFOBUFFERSIZE];
   for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do

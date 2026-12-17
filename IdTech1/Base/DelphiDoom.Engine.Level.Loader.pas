@@ -201,7 +201,7 @@ procedure TLevelLoader.ResetLevel;
 begin
   FRules.ResetStatistics;
 
-  isgamefreezed := False;
+  TTickState.isgamefreezed := False;
 
   if not TGameSession.PreparingDemoPlayback then
     FRandom.SystemSeed := FRandom.NextUnpredictable;

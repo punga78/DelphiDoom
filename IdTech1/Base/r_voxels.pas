@@ -43,10 +43,7 @@ uses
   DelphiDoom.Engine.Palette.Intf;
 
 var
-  r_drawvoxels: boolean = true;
   r_voxellightmapaccuracy: Integer = 1;
-  // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture)
-  r_generatespritesfromvoxels: boolean = true;
 
 const
   MAXVOXELSIZE = 256;
@@ -76,6 +73,11 @@ type
   /// </summary>
   TRendererVoxels = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      r_drawvoxels: boolean = true;
+      // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture)
+      r_generatespritesfromvoxels: boolean = true;
     //==============================================================================
     //
     // R_ConfigureVoxelPalette
@@ -194,10 +196,6 @@ type
 const
   MAXMIP = 3;
 
-var
-  // given by the composition root (R_ConfigureVoxelPalette)
-  voxel_palette: IEngineDefaultPalette = nil;
-
 type
   mt_struct1_t = record
     voxelbuffer: voxelbuffer_p;
@@ -222,6 +220,10 @@ type
   /// </summary>
   TRendererVoxelsLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (R_ConfigureVoxelPalette)
+      voxel_palette: IEngineDefaultPalette = nil;
     class var
       vx_membuffer: PByteArray;
       vx_simpleclip: boolean;
@@ -253,7 +255,7 @@ type
 //==============================================================================
 class procedure TRendererVoxels.R_ConfigureVoxelPalette(const APalette: IEngineDefaultPalette);
 begin
-  voxel_palette := APalette;
+  TRendererVoxelsLocal.voxel_palette := APalette;
 end;
 
 //==============================================================================
@@ -1298,7 +1300,7 @@ begin
       spinang := voxelinf.placedspin;
     if spinang <> 0 then
     begin
-      if not isgamesuspended then
+      if not TTickState.isgamesuspended then
 {$IFDEF CPUX86}
         spinang := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * spinang) * (ANGLE_MAX / 360))
 {$ELSE}

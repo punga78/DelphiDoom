@@ -103,9 +103,17 @@ uses
   sc_params,
   DelphiDoom.ScriptHost.Factory;
 
-var
-  ps_overlay_canvas: IOverlayCanvas = nil;
-  ps_overlay_functions: IScriptFunctionSection = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TScriptOverlayData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      ps_overlay_canvas: IOverlayCanvas = nil;
+      ps_overlay_functions: IScriptFunctionSection = nil;
+  end;
 
 //==============================================================================
 //
@@ -114,8 +122,8 @@ var
 //==============================================================================
 class procedure TScriptOverlayImports.PS_ConfigureOverlay(const ACanvas: IOverlayCanvas);
 begin
-  ps_overlay_canvas := ACanvas;
-  ps_overlay_functions := TScriptHostFactory.CreateOverlayFunctions(
+  TScriptOverlayData.ps_overlay_canvas := ACanvas;
+  TScriptOverlayData.ps_overlay_functions := TScriptHostFactory.CreateOverlayFunctions(
     function: TOverlayDrawer
     begin
       Result := TScriptOverlayImports.overlay;
@@ -129,9 +137,9 @@ end;
 //==============================================================================
 class function TScriptOverlayImports.PS_OverlayFunctions: IScriptFunctionSection;
 begin
-  if not Assigned(ps_overlay_functions) then
+  if not Assigned(TScriptOverlayData.ps_overlay_functions) then
     I_Error('PS_OverlayFunctions(): the overlay is not configured (PS_ConfigureOverlay)');
-  Result := ps_overlay_functions;
+  Result := TScriptOverlayData.ps_overlay_functions;
 end;
 
 //==============================================================================
@@ -141,9 +149,9 @@ end;
 //==============================================================================
 class function TScriptOverlayImports.PS_CreateOverlayDrawer: TOverlayDrawer;
 begin
-  if not Assigned(ps_overlay_canvas) then
+  if not Assigned(TScriptOverlayData.ps_overlay_canvas) then
     I_Error('PS_CreateOverlayDrawer(): the overlay is not configured (PS_ConfigureOverlay)');
-  Result := TScriptHostFactory.CreateOverlayDrawer(ps_overlay_canvas);
+  Result := TScriptHostFactory.CreateOverlayDrawer(TScriptOverlayData.ps_overlay_canvas);
 end;
 
 //==============================================================================

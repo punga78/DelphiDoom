@@ -124,17 +124,17 @@ type
   /// <summary>Global state of the unit (issue #266, wave 10)</summary>
   TWipeData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      melt_wipe: IImagingMeltWipe = nil;
+      // given by the composition root (wipe_ConfigureRenderer)
+      renderer_wipe: IEngineRendererWipe = nil;
     class var
       wipe_scr_start: PLongWordArray;
       wipe_scr_end: PLongWordArray;
       wiping: boolean;
       wipe_custom: wipe_custom_t;
   end;
-
-var
-  melt_wipe: IImagingMeltWipe = nil;
-  // given by the composition root (wipe_ConfigureRenderer)
-  renderer_wipe: IEngineRendererWipe = nil;
 
 //==============================================================================
 //
@@ -143,7 +143,7 @@ var
 //==============================================================================
 class procedure TWipeRoutines.wipe_Configure(const AMelt: IImagingMeltWipe);
 begin
-  melt_wipe := AMelt;
+  TWipeData.melt_wipe := AMelt;
 end;
 
 //==============================================================================
@@ -153,7 +153,7 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_ConfigureRenderer(const ARenderer: IEngineRendererWipe);
 begin
-  renderer_wipe := ARenderer;
+  TWipeData.renderer_wipe := ARenderer;
 end;
 
 //==============================================================================
@@ -163,7 +163,7 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_CheckRenderer;
 begin
-  if not Assigned(renderer_wipe) then
+  if not Assigned(TWipeData.renderer_wipe) then
     I_Error('wipe_CheckRenderer(): wipe_ConfigureRenderer() has not been called');
 end;
 
@@ -174,11 +174,11 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_initMelt;
 begin
-  if not Assigned(melt_wipe) then
+  if not Assigned(TWipeData.melt_wipe) then
     I_Error('wipe_initMelt(): wipe_Configure() has not been called');
   wipe_CheckRenderer;
 
-  renderer_wipe.StartMelt(melt_wipe, TWipeData.wipe_scr_start, TWipeData.wipe_scr_end);
+  TWipeData.renderer_wipe.StartMelt(TWipeData.melt_wipe, TWipeData.wipe_scr_start, TWipeData.wipe_scr_end);
 end;
 
 //==============================================================================
@@ -215,7 +215,7 @@ class procedure TWipeRoutines.wipe_StartScreen;
 begin
   wipe_CheckRenderer;
   TWipeData.wipe_scr_start := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
-  renderer_wipe.ReadScreen(TWipeData.wipe_scr_start);
+  TWipeData.renderer_wipe.ReadScreen(TWipeData.wipe_scr_start);
 end;
 
 //==============================================================================
@@ -227,7 +227,7 @@ class procedure TWipeRoutines.wipe_EndScreen;
 begin
   wipe_CheckRenderer;
   TWipeData.wipe_scr_end := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
-  renderer_wipe.ReadScreen(TWipeData.wipe_scr_end);
+  TWipeData.renderer_wipe.ReadScreen(TWipeData.wipe_scr_end);
 end;
 
 //==============================================================================
@@ -251,7 +251,7 @@ var
   LFirst: boolean;
 begin
   wipe_CheckRenderer;
-  if Assigned(TWipeData.wipe_custom) and renderer_wipe.RunsCustomWipe then
+  if Assigned(TWipeData.wipe_custom) and TWipeData.renderer_wipe.RunsCustomWipe then
   begin
     LFirst := not TWipeData.wiping;
     TWipeData.wiping := true;
@@ -273,7 +273,7 @@ begin
   end;
 
   // do a piece of wipe-in
-  if melt_wipe.Advance(ATicks) then
+  if TWipeData.melt_wipe.Advance(ATicks) then
   begin
     // final stuff
     TWipeData.wiping := false;

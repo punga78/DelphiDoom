@@ -103,10 +103,17 @@ uses
   info_h,
   m_argv;
 
-var
-  pascal_writer: IExportPascalWriter;
-  pascal_saver: ITableExportSaver;
-  data_options: IEngineTableDataOptions;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TInfoExportData = class sealed
+  public
+    class var
+      pascal_writer: IExportPascalWriter;
+      pascal_saver: ITableExportSaver;
+      data_options: IEngineTableDataOptions;
+    class var
+      export_commands_registered: boolean;
+  end;
 
 //==============================================================================
 //
@@ -115,7 +122,7 @@ var
 //==============================================================================
 class procedure TInfoExportRoutines.Info_ConfigureDataOptions(const AOptions: IEngineTableDataOptions);
 begin
-  data_options := AOptions;
+  TInfoExportData.data_options := AOptions;
 end;
 
 //==============================================================================
@@ -125,8 +132,8 @@ end;
 //==============================================================================
 class procedure TInfoExportRoutines.Info_ConfigureExport(const AWriter: IExportPascalWriter; const ASaver: ITableExportSaver);
 begin
-  pascal_writer := AWriter;
-  pascal_saver := ASaver;
+  TInfoExportData.pascal_writer := AWriter;
+  TInfoExportData.pascal_saver := ASaver;
 end;
 
 //==============================================================================
@@ -136,9 +143,9 @@ end;
 //==============================================================================
 class function TInfoExportRoutines.Info_PascalWriter: IExportPascalWriter;
 begin
-  if not Assigned(pascal_writer) then
+  if not Assigned(TInfoExportData.pascal_writer) then
     I_Error('Info_PascalWriter(): the export is not configured (ComposeEngine was not called)');
-  result := pascal_writer;
+  result := TInfoExportData.pascal_writer;
 end;
 
 //==============================================================================
@@ -178,9 +185,9 @@ end;
 //==============================================================================
 class procedure TInfoExportRoutines.Info_SavePascal(const AFileName: string; const AContent: string);
 begin
-  if not Assigned(pascal_saver) then
+  if not Assigned(TInfoExportData.pascal_saver) then
     I_Error('Info_SavePascal(): the export is not configured (ComposeEngine was not called)');
-  pascal_saver.SaveText(AFileName, '.txt', 'Please specify the filename to save info export'#13#10,
+  TInfoExportData.pascal_saver.SaveText(AFileName, '.txt', 'Please specify the filename to save info export'#13#10,
     'Info settings saved to %s'#13#10,
     function: string
     begin
@@ -229,14 +236,6 @@ begin
   Info_SavePascal(AFileName, TInfoExportRoutines.Info_GetMobjinfoPascalConst(0, Ord(DO_NUMMOBJTYPES) - 1));
 end;
 
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TInfoExportData = class sealed
-  public
-    class var
-      export_commands_registered: boolean;
-  end;
-
 //==============================================================================
 //
 // Info_InitExportCommands
@@ -256,8 +255,8 @@ begin
   TInfoExportData.export_commands_registered := true;
 
   // Once, at the first start of the info tables: before any patch, so they are the built in ones
-  if Assigned(data_options) then
-    data_options.Run;
+  if Assigned(TInfoExportData.data_options) then
+    TInfoExportData.data_options.Run;
 end;
 
 end.

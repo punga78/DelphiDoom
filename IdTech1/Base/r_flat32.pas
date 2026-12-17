@@ -58,9 +58,6 @@ type
   flatrenderinfo32_tArray = array[0..$FFF] of flatrenderinfo32_t;
   Pflatrenderinfo32_tArray = ^flatrenderinfo32_tArray;
 
-var
-  force_numflatrenderingthreads_32bit: integer = 0;
-
 //==============================================================================
 //
 // R_DrawSpanNormalMT
@@ -89,6 +86,10 @@ type
   ///   The cache of the 32 bit spans and its worker threads as static methods (issue #266)
   /// </summary>
   TRendererFlats32 = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      force_numflatrenderingthreads_32bit: integer = 0;
   strict private
     class procedure R_GrowFlatsCache32; static;
     class function _flat_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;

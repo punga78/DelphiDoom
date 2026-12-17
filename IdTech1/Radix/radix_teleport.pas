@@ -47,8 +47,16 @@ uses
 const
   TELEPORTDENSITY = 1000;
 
-var
-  radixteleportforcefield_id: integer = -1;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRadixTeleportData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radixteleportforcefield_id: integer = -1;
+  end;
 
 //==============================================================================
 //
@@ -63,10 +71,10 @@ var
   LDist: integer;
   LRnd: integer;
 begin
-  if radixteleportforcefield_id < 0 then
-    radixteleportforcefield_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_TELEPORTFORCEFIELD');
+  if TRadixTeleportData.radixteleportforcefield_id < 0 then
+    TRadixTeleportData.radixteleportforcefield_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_TELEPORTFORCEFIELD');
 
-  if radixteleportforcefield_id >= 0 then
+  if TRadixTeleportData.radixteleportforcefield_id >= 0 then
     for LIndex := 0 to TELEPORTDENSITY - 1 do
     begin
       // one random number for each statement: the order must not depend on the compiler
@@ -75,7 +83,7 @@ begin
       LRnd := TEngineRandomRoutines.P_Random;
       LTt := TMobjBaseRoutines.P_SpawnMobj(AMo.x + LDist * finecosine[LAn],
                         AMo.y + LDist * finesine[LAn],
-                        AMo.z + (LRnd - 128) * FRACUNIT, radixteleportforcefield_id);
+                        AMo.z + (LRnd - 128) * FRACUNIT, TRadixTeleportData.radixteleportforcefield_id);
       LRnd := TEngineRandomRoutines.Sys_Random;
       LTt.momx := finecosine[LAn] * (256 + LRnd) div 256;
       LRnd := TEngineRandomRoutines.Sys_Random;

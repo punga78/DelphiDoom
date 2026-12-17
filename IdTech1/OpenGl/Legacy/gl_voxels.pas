@@ -727,7 +727,7 @@ begin
   glGenTextures(1, @TGlVoxelsData.voxeltexture);
   glBindTexture(GL_TEXTURE_2D, TGlVoxelsData.voxeltexture);
 
-  glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
+  glTexImage2D(GL_TEXTURE_2D, 0, TGlDefsState.gl_tex_format,
                512, 512,
                0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);

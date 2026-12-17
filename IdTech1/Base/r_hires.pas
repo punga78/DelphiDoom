@@ -46,7 +46,6 @@ type
 var
   detailLevel: integer;
   extremeflatfiltering: boolean;
-  setdetail: integer = -1;
   allowlowdetails: boolean = true;
   allowhidetails: boolean = true;
   optimizedcolumnrendering: Boolean = true;
@@ -100,9 +99,6 @@ type
   hiresmodtable_t = array[0..255, 0..255] of Cardinal;
   Phiresmodtable_t = ^hiresmodtable_t;
 
-var
-  recalctables32needed: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -110,6 +106,10 @@ type
   /// </summary>
   TRendererHires = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      setdetail: integer = -1;
+      recalctables32needed: boolean = true;
     class var
       videomode: videomode_t;
       hirestable: hirestable_t;

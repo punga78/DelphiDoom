@@ -42,9 +42,6 @@ uses
 const
   MAXVISPLANES3D = $10000;
 
-var
-  maxvisplane3d: Integer = -1;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -52,6 +49,9 @@ type
   /// </summary>
   TRenderer3dFloors = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      maxvisplane3d: Integer = -1;
     class var
       hasExtraFloors: Boolean;
       viewsubsector: Psubsector_t;
@@ -1256,7 +1256,7 @@ begin
     exit;
   end;
 
-  if TRenderer3dFloors.lastvisplane3d > maxvisplane3d then
+  if TRenderer3dFloors.lastvisplane3d > TRenderer3dFloors.maxvisplane3d then
   begin
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis :=
       TZoneRoutines.Z_Malloc(SizeOf(visplane_t), PU_LEVEL, nil);
@@ -1269,7 +1269,7 @@ begin
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].realbottom :=
       TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
 
-    maxvisplane3d := TRenderer3dFloors.lastvisplane3d;
+    TRenderer3dFloors.maxvisplane3d := TRenderer3dFloors.lastvisplane3d;
   end;
 
   result := @TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d];

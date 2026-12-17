@@ -40,10 +40,6 @@ uses
   Windows,
   DelphiDoom.Video.WindowMessages.Intf;
 
-var
-  NATIVEWIDTH: integer;
-  NATIVEHEIGHT: integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -52,6 +48,9 @@ type
   /// </summary>
   TEntryPointRoutines = class sealed
   public
+    class var
+      NATIVEWIDTH: integer;
+      NATIVEHEIGHT: integer;
     /// <summary>Gives what the window does with its messages (composition root)</summary>
     class procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages); static;
 
@@ -75,9 +74,17 @@ uses
 const
   SMissingWindowMessages = 'I_ConfigureWindowMessages() was not called: the window messages are missing';
 
-var
-  // given by the composition root (I_ConfigureWindowMessages)
-  window_messages: IVideoWindowMessages = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TEntryPointData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (I_ConfigureWindowMessages)
+      window_messages: IVideoWindowMessages = nil;
+  end;
 
 //==============================================================================
 //
@@ -86,7 +93,7 @@ var
 //==============================================================================
 class procedure TEntryPointRoutines.I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 begin
-  window_messages := AMessages;
+  TEntryPointData.window_messages := AMessages;
 end;
 
 //==============================================================================
@@ -98,8 +105,8 @@ function WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
   ALParam: LPARAM): LRESULT; stdcall; export;
 begin
   // no handler only after the finalization of the units: the window behaves like any other
-  if Assigned(window_messages) then
-    if window_messages.Handle(AWindow, AMessage, AWParam, TGameDefState.soft_fullscreen = FULLSCREEN_EXCLUSIVE, Result) then
+  if Assigned(TEntryPointData.window_messages) then
+    if TEntryPointData.window_messages.Handle(AWindow, AMessage, AWParam, TGameDefState.soft_fullscreen = FULLSCREEN_EXCLUSIVE, Result) then
       Exit;
 
   Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
@@ -116,7 +123,7 @@ var
   LExStyle: integer;
   LCaption: string;
 begin
-  if not Assigned(window_messages) then
+  if not Assigned(TEntryPointData.window_messages) then
     I_Error(SMissingWindowMessages);
 
   TSystemRoutines.I_SetDPIAwareness;
@@ -149,7 +156,7 @@ begin
     LWindowClass.lpszClassName,
     PChar(LCaption),
     WINDOW_STYLE_FS,
-    windowxpos, windowypos, 0, 0,
+    TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, 0, 0,
     0,
     0,
     HInstance,

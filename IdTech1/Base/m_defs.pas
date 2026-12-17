@@ -980,7 +980,7 @@ const
      _type: tBoolean),
 
     (name: 'usepk3textures';
-     booleanlocation: @usepk3textures;
+     booleanlocation: @TRendererPk3Textures.usepk3textures;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1975,7 +1975,7 @@ const
      _type: tGroup),
 
     (name: 'snd_channels';
-     integerlocation: @numChannels;
+     integerlocation: @TSoundRoutines.numChannels;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 32;
@@ -2011,7 +2011,7 @@ const
      _type: tInteger),
 
     (name: 'miditempo';
-     integerlocation: @miditempo;
+     integerlocation: @TSoundRoutines.miditempo;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 160;
@@ -2019,7 +2019,7 @@ const
      _type: tInteger),
 
     (name: 'snd_uselegacymidiplayer';
-     integerlocation: @snd_uselegacymidiplayer;
+     integerlocation: @TMidiRoutines.snd_uselegacymidiplayer;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -2075,7 +2075,7 @@ const
      _type: tGroup),
 
     (name: 'console_colormap';
-     integerlocation: @ConsoleColormap;
+     integerlocation: @TConsoleOptionState.ConsoleColormap;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: NUMCOLORMAPS div 2;
@@ -2083,7 +2083,7 @@ const
      _type: tInteger),
 
     (name: 'mirror_stdout';
-     booleanlocation: @mirror_stdout;
+     booleanlocation: @TConsoleOptionState.mirror_stdout;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2091,7 +2091,7 @@ const
      _type: tBoolean),
 
     (name: 'mirrorjpgsshot';
-     booleanlocation: @mirrorjpgsshot;
+     booleanlocation: @TMiscState.mirrorjpgsshot;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2292,7 +2292,7 @@ const
      _type: tBoolean),
 
     (name: 'dotestactivethreads';
-     booleanlocation: @dotestactivethreads;
+     booleanlocation: @TThreadRoutines.dotestactivethreads;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;

@@ -119,6 +119,11 @@ type
   /// <summary>Global state of the unit (issue #266, wave 10)</summary>
   TAutomapTexturedData = class sealed
   public
+{$IFNDEF OPENGL}
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      numdssthreads: integer = 1;
+{$ENDIF}
     class var
 {$IFNDEF OPENGL}
       drawsegfunc: drawsegfunc_t;
@@ -624,8 +629,8 @@ begin
   begin
     fangx := sec.flooranglex div FRACTOMAPUNIT;
     fangy := sec.floorangley div FRACTOMAPUNIT;
-    fangsin := fixedsine[(ANGLE_MAX - fang) shr FRACBITS];
-    fangcos := fixedcosine[(ANGLE_MAX - fang) shr FRACBITS];
+    fangsin := TEngineTableRoutines.fixedsine[(ANGLE_MAX - fang) shr FRACBITS];
+    fangcos := TEngineTableRoutines.fixedcosine[(ANGLE_MAX - fang) shr FRACBITS];
   end;
 
   data := TWadRoutines.W_CacheLumpNum(lump, PU_LEVEL);
@@ -867,11 +872,6 @@ begin
   result := 0;
 end;
 
-{$IFNDEF OPENGL}
-var
-  numdssthreads: integer = 1;
-{$ENDIF}
-
 //==============================================================================
 //
 // AM_drawSubSectors
@@ -892,8 +892,8 @@ begin
   TAutomapTexturedData.pla2 := ANG90 - TAutomapRoutines.plr.mo.angle;
   TAutomapTexturedData.plx := TAutomapRoutines.plr.mo.x div FRACTOMAPUNIT;
   TAutomapTexturedData.ply := TAutomapRoutines.plr.mo.y div FRACTOMAPUNIT;
-  TAutomapTexturedData.amsin := fixedsine[TAutomapTexturedData.pla shr FRACBITS];
-  TAutomapTexturedData.amcos := fixedcosine[TAutomapTexturedData.pla shr FRACBITS];
+  TAutomapTexturedData.amsin := TEngineTableRoutines.fixedsine[TAutomapTexturedData.pla shr FRACBITS];
+  TAutomapTexturedData.amcos := TEngineTableRoutines.fixedcosine[TAutomapTexturedData.pla shr FRACBITS];
 
   TAutomapTexturedData.f_mx := TAutomapRoutines.f_h;
   if TAutomapRoutines.amstate = am_overlay then
@@ -907,30 +907,30 @@ begin
     for i := 0 to TSetupBaseRoutines.numsectors - 1 do
       TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(TSetupBaseRoutines.sectors[i].floorpic), PU_LEVEL);
 
-    numdssthreads := TSystemRoutines.I_GetNumCPUs;
-    if numdssthreads > MAXDSSTHREADS then
-      numdssthreads := MAXDSSTHREADS
-    else if numdssthreads < 2 then
-      numdssthreads := 2;
+    TAutomapTexturedData.numdssthreads := TSystemRoutines.I_GetNumCPUs;
+    if TAutomapTexturedData.numdssthreads > MAXDSSTHREADS then
+      TAutomapTexturedData.numdssthreads := MAXDSSTHREADS
+    else if TAutomapTexturedData.numdssthreads < 2 then
+      TAutomapTexturedData.numdssthreads := 2;
 
     l := 1;
     h := 0;
-    for i := 0 to numdssthreads - 1 do
+    for i := 0 to TAutomapTexturedData.numdssthreads - 1 do
     begin
       parms[i].minx := l;
       parms[i].window := AWindow;
-      if i = numdssthreads - 1 then
+      if i = TAutomapTexturedData.numdssthreads - 1 then
         parms[i].maxx := TAutomapRoutines.f_w - 1
       else
       begin
-        h := h + TAutomapRoutines.f_w div numdssthreads;
+        h := h + TAutomapRoutines.f_w div TAutomapTexturedData.numdssthreads;
         parms[i].maxx := h;
         l := h;
         TAutomapTexturedData.dssthreads[i].Activate(@parms[i]);
       end;
     end;
-    TAutomapTexturedLocal.AM_dodrawSubSectors(@parms[numdssthreads - 1]);
-    for i := 0 to numdssthreads - 2 do
+    TAutomapTexturedLocal.AM_dodrawSubSectors(@parms[TAutomapTexturedData.numdssthreads - 1]);
+    for i := 0 to TAutomapTexturedData.numdssthreads - 2 do
       TAutomapTexturedData.dssthreads[i].Wait;
   end
   else

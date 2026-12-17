@@ -51,8 +51,16 @@ implementation
 uses
   i_system;
 
-var
-  radix_edition: IEngineRadixEdition = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRadixVersionData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      radix_edition: IEngineRadixEdition = nil;
+  end;
 
 //==============================================================================
 //
@@ -61,7 +69,7 @@ var
 //==============================================================================
 class procedure TRadixVersionRoutines.RX_ConfigureVersion(const AEdition: IEngineRadixEdition);
 begin
-  radix_edition := AEdition;
+  TRadixVersionData.radix_edition := AEdition;
 end;
 
 //==============================================================================
@@ -71,9 +79,9 @@ end;
 //==============================================================================
 class function TRadixVersionRoutines.RX_RadixVersion: TRadixEdition;
 begin
-  if not Assigned(radix_edition) then
+  if not Assigned(TRadixVersionData.radix_edition) then
     I_Error('RX_RadixVersion(): RX_ConfigureVersion was not called');
-  result := radix_edition.Edition;
+  result := TRadixVersionData.radix_edition.Edition;
 end;
 
 //==============================================================================

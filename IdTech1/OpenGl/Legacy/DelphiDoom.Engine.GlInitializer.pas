@@ -122,16 +122,16 @@ begin
       TDelphiRoutines.printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
 
-  canuselightmaps := AExtensions.IndexOf('GL_ARB_MULTITEXTURE') > -1;
-  if not canuselightmaps then
+  TGlLightmapRoutines.canuselightmaps := AExtensions.IndexOf('GL_ARB_MULTITEXTURE') > -1;
+  if not TGlLightmapRoutines.canuselightmaps then
   begin
     I_Warning('gld_InitExtensions(): GL_ARB_MULTITEXTURE extension not supported, lightmap will be disabled'#13#10);
     gl_uselightmaps := false;
   end
   else
   begin
-    canuselightmaps := AExtensions.IndexOf('GL_EXT_TEXTURE3D') > -1;
-    if not canuselightmaps then
+    TGlLightmapRoutines.canuselightmaps := AExtensions.IndexOf('GL_EXT_TEXTURE3D') > -1;
+    if not TGlLightmapRoutines.canuselightmaps then
     begin
       I_Warning('gld_InitExtensions(): GL_EXT_TEXTURE3D extension not supported, lightmap will be disabled'#13#10);
       gl_uselightmaps := false;
@@ -226,8 +226,8 @@ begin
   glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize3d);
   TDelphiRoutines.printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
 
-  if canuselightmaps then
-    canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
+  if TGlLightmapRoutines.canuselightmaps then
+    TGlLightmapRoutines.canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
                        (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEY) and
                        (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEZ);
 
@@ -262,13 +262,13 @@ begin
   TGlTextureRoutines.gld_SetCurrTexFiltering(TGlTextureRoutines.gld_GetCurrTexFiltering);
 
 // Texture format
-  gl_tex_format := DEF_TEX_FORMAT;
-  gl_tex_format_string := TDelphiRoutines.strupper(gl_tex_format_string);
+  TGlDefsState.gl_tex_format := DEF_TEX_FORMAT;
+  TGlDefsState.gl_tex_format_string := TDelphiRoutines.strupper(TGlDefsState.gl_tex_format_string);
   tf_id := -1;
   for i := 0 to NUM_GL_TEX_FORMATS - 1 do
-    if gl_tex_format_string = gl_tex_formats[i].desc then
+    if TGlDefsState.gl_tex_format_string = gl_tex_formats[i].desc then
     begin
-      gl_tex_format := gl_tex_formats[i].tex_format;
+      TGlDefsState.gl_tex_format := gl_tex_formats[i].tex_format;
       tf_id := i;
       break;
     end;
@@ -276,7 +276,7 @@ begin
   if tf_id < 0 then
     TDelphiRoutines.printf('Using default texture format.'#13#10)
   else
-    TDelphiRoutines.printf('Using texture format %s.'#13#10, [gl_tex_format_string]);
+    TDelphiRoutines.printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
 
   FVSync.Start;
 

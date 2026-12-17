@@ -144,9 +144,17 @@ uses
   ps_defs,
   ps_utils;
 
-var
-  // given by the composition root
-  ps_state_log: ILog = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPsMainData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      ps_state_log: ILog = nil;
+    class var
+      ps_manager_ref: TScriptManager;
+  end;
 
 //==============================================================================
 //
@@ -155,7 +163,7 @@ var
 //==============================================================================
 class procedure TScriptMainRoutines.PS_ConfigureStateServices(const ALog: ILog);
 begin
-  ps_state_log := ALog;
+  TPsMainData.ps_state_log := ALog;
 end;
 
 //==============================================================================
@@ -165,9 +173,9 @@ end;
 //==============================================================================
 class function TScriptMainRoutines.PS_StateLog: ILog;
 begin
-  if not Assigned(ps_state_log) then
+  if not Assigned(TPsMainData.ps_state_log) then
     I_Error('PS_ConfigureStateServices() was not called: the log of the script events is missing');
-  Result := ps_state_log;
+  Result := TPsMainData.ps_state_log;
 end;
 
 //==============================================================================
@@ -200,14 +208,6 @@ function ScriptOnExportCheck(
 begin
   Result := TScriptMainRoutines.ScriptOnExportCheck(ASender, AProc, AProcDecl);
 end;
-
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TPsMainData = class sealed
-  public
-    class var
-      ps_manager_ref: TScriptManager;
-  end;
 
 //==============================================================================
 //

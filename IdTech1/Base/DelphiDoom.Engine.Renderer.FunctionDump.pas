@@ -1347,7 +1347,7 @@ var
   LLine: string;
   LValue: Pointer;
 begin
-  LSavedDetail := setdetail;
+  LSavedDetail := TRendererHires.setdetail;
   LSavedVideoMode := TRendererHires.videomode;
   for LSlot := 0 to SlotCount - 1 do
     LSaved[LSlot] := SlotAddress(LSlot)^;
@@ -1366,7 +1366,7 @@ begin
           FlagAddress(LFlag)^ := ((LCombination shr LFlag) and 1) <> 0;
         for LSlot := 0 to SlotCount - 1 do
           SlotAddress(LSlot)^ := nil;
-        setdetail := DetailOfIndex(LDetail);
+        TRendererHires.setdetail := DetailOfIndex(LDetail);
         TRendererMain.R_SetRenderingFunctions;
         LLine := Format('d=%d c=%d videomode=%s', [LDetail, LCombination, VideoModeName(LDetail)]);
         for LSlot := 0 to SlotCount - 1 do
@@ -1391,7 +1391,7 @@ begin
       SlotAddress(LSlot)^ := LSaved[LSlot];
     for LFlag := 0 to FlagCount - 1 do
       FlagAddress(LFlag)^ := LSavedFlags[LFlag];
-    setdetail := LSavedDetail;
+    TRendererHires.setdetail := LSavedDetail;
     TRendererHires.videomode := LSavedVideoMode;
   end;
 end;

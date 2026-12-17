@@ -544,16 +544,29 @@ uses
   w_wad,
   DelphiDoom.ScriptHost.Types;
 
-var
-  // given by the composition root
-  ps_vertices_ref: IScriptVertices = nil;
-  ps_sides_ref: IScriptSides = nil;
-  ps_lines_ref: IScriptLines = nil;
-  ps_sectors_ref: IScriptSectors = nil;
-  ps_mobjinfo_ref: IScriptMobjInfo = nil;
-  ps_players_ref: IScriptPlayers = nil;
-  ps_actors_ref: IScriptActors = nil;
-  ps_actorcontext_ref: IEngineScriptActorContext = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPsiGameData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      ps_vertices_ref: IScriptVertices = nil;
+      ps_sides_ref: IScriptSides = nil;
+      ps_lines_ref: IScriptLines = nil;
+      ps_sectors_ref: IScriptSectors = nil;
+      ps_mobjinfo_ref: IScriptMobjInfo = nil;
+      ps_players_ref: IScriptPlayers = nil;
+      ps_actors_ref: IScriptActors = nil;
+      ps_actorcontext_ref: IEngineScriptActorContext = nil;
+    class var
+      rtlactors: TRTLActors;
+      rtlvertexes: TRTLVertexes;
+      rtlsides: TRTLSides;
+      rtllines: TRTLLines;
+      rtlsectors: TRTLSectors;
+      rtlmobjinfo: TRTLMobjInfo;
+  end;
 
 //==============================================================================
 //
@@ -563,8 +576,8 @@ var
 class procedure TScriptGameImports.PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
   const APlayers: IScriptPlayers);
 begin
-  ps_mobjinfo_ref := AMobjInfo;
-  ps_players_ref := APlayers;
+  TPsiGameData.ps_mobjinfo_ref := AMobjInfo;
+  TPsiGameData.ps_players_ref := APlayers;
 end;
 
 //==============================================================================
@@ -574,9 +587,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_MobjInfo: IScriptMobjInfo;
 begin
-  if not Assigned(ps_mobjinfo_ref) then
+  if not Assigned(TPsiGameData.ps_mobjinfo_ref) then
     I_Error('PS_ConfigureMobjFunctions() was not called: the mobjinfo functions are missing');
-  Result := ps_mobjinfo_ref;
+  Result := TPsiGameData.ps_mobjinfo_ref;
 end;
 
 //==============================================================================
@@ -586,9 +599,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_Players: IScriptPlayers;
 begin
-  if not Assigned(ps_players_ref) then
+  if not Assigned(TPsiGameData.ps_players_ref) then
     I_Error('PS_ConfigureMobjFunctions() was not called: the player functions are missing');
-  Result := ps_players_ref;
+  Result := TPsiGameData.ps_players_ref;
 end;
 
 //==============================================================================
@@ -600,10 +613,10 @@ class procedure TScriptGameImports.PS_ConfigureWorldFunctions(const AVertices: I
   const ASides: IScriptSides; const ALines: IScriptLines;
   const ASectors: IScriptSectors);
 begin
-  ps_vertices_ref := AVertices;
-  ps_sides_ref := ASides;
-  ps_lines_ref := ALines;
-  ps_sectors_ref := ASectors;
+  TPsiGameData.ps_vertices_ref := AVertices;
+  TPsiGameData.ps_sides_ref := ASides;
+  TPsiGameData.ps_lines_ref := ALines;
+  TPsiGameData.ps_sectors_ref := ASectors;
 end;
 
 //==============================================================================
@@ -613,9 +626,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_Sectors: IScriptSectors;
 begin
-  if not Assigned(ps_sectors_ref) then
+  if not Assigned(TPsiGameData.ps_sectors_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the sector functions are missing');
-  Result := ps_sectors_ref;
+  Result := TPsiGameData.ps_sectors_ref;
 end;
 
 //==============================================================================
@@ -625,9 +638,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_Vertices: IScriptVertices;
 begin
-  if not Assigned(ps_vertices_ref) then
+  if not Assigned(TPsiGameData.ps_vertices_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the vertex functions are missing');
-  Result := ps_vertices_ref;
+  Result := TPsiGameData.ps_vertices_ref;
 end;
 
 //==============================================================================
@@ -637,9 +650,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_Sides: IScriptSides;
 begin
-  if not Assigned(ps_sides_ref) then
+  if not Assigned(TPsiGameData.ps_sides_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the side functions are missing');
-  Result := ps_sides_ref;
+  Result := TPsiGameData.ps_sides_ref;
 end;
 
 //==============================================================================
@@ -649,9 +662,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_Lines: IScriptLines;
 begin
-  if not Assigned(ps_lines_ref) then
+  if not Assigned(TPsiGameData.ps_lines_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the line functions are missing');
-  Result := ps_lines_ref;
+  Result := TPsiGameData.ps_lines_ref;
 end;
 
 //==============================================================================
@@ -662,8 +675,8 @@ end;
 class procedure TScriptGameImports.PS_ConfigureActorFunctions(const AActors: IScriptActors;
   const AContext: IEngineScriptActorContext);
 begin
-  ps_actors_ref := AActors;
-  ps_actorcontext_ref := AContext;
+  TPsiGameData.ps_actors_ref := AActors;
+  TPsiGameData.ps_actorcontext_ref := AContext;
 end;
 
 //==============================================================================
@@ -673,9 +686,9 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_Actors: IScriptActors;
 begin
-  if not Assigned(ps_actors_ref) then
+  if not Assigned(TPsiGameData.ps_actors_ref) then
     I_Error('PS_ConfigureActorFunctions() was not called: the actor functions are missing');
-  Result := ps_actors_ref;
+  Result := TPsiGameData.ps_actors_ref;
 end;
 
 //==============================================================================
@@ -685,23 +698,10 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_ActorContext: IEngineScriptActorContext;
 begin
-  if not Assigned(ps_actorcontext_ref) then
+  if not Assigned(TPsiGameData.ps_actorcontext_ref) then
     I_Error('PS_ConfigureActorFunctions() was not called: the actor context is missing');
-  Result := ps_actorcontext_ref;
+  Result := TPsiGameData.ps_actorcontext_ref;
 end;
-
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TPsiGameData = class sealed
-  public
-    class var
-      rtlactors: TRTLActors;
-      rtlvertexes: TRTLVertexes;
-      rtlsides: TRTLSides;
-      rtllines: TRTLLines;
-      rtlsectors: TRTLSectors;
-      rtlmobjinfo: TRTLMobjInfo;
-  end;
 
 // ---------------------------- ACTORS -----------------------------------------
 

@@ -62,19 +62,30 @@ uses
   DelphiDoom.EngineSystem.CrashReportWriter64, DelphiDoom.EngineSystem.WindowsCrashMemory64;
 {$ENDIF}
 
-var
-  // made by Install: the filter must not allocate when it runs
-  GSink: ICrashFileSink = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TWindowsCrashLoggerData = class sealed
+  public
+    class var
+      GPath: array[0..MAX_PATH] of AnsiChar;
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      // made by Install: the filter must not allocate when it runs
+      GSink: ICrashFileSink = nil;
 {$IFDEF CPUX86}
-  GWriter: TCrashReportWriter = nil;
+      GWriter: TCrashReportWriter = nil;
 {$ELSE}
-  GWriter: TCrashReportWriter64 = nil;
-  GMemory: ICrashMemory64 = nil;
+      GWriter: TCrashReportWriter64 = nil;
+      GMemory: ICrashMemory64 = nil;
 {$ENDIF}
-  GPath: array[0..MAX_PATH] of AnsiChar;
-  GPathReady: Boolean = False;
-  GCrashing: Integer = 0;
-  GPrevious: TFNTopLevelExceptionFilter = nil;
+      GPathReady: Boolean = False;
+      GCrashing: Integer = 0;
+      GPrevious: TFNTopLevelExceptionFilter = nil;
+{$WRITEABLECONST OFF}
+  end;
 
 {$IFNDEF CPUX86}
 type
@@ -113,9 +124,9 @@ begin
     LEntry := RtlLookupFunctionEntry(LContext.Rip, LUnwindBase, nil);
     if not Assigned(LEntry) then
     begin
-      if not GMemory.IsReadable(LContext.Rsp, 8) then
+      if not TWindowsCrashLoggerData.GMemory.IsReadable(LContext.Rsp, 8) then
         Break;
-      LContext.Rip := GMemory.ReadQWord(LContext.Rsp);
+      LContext.Rip := TWindowsCrashLoggerData.GMemory.ReadQWord(LContext.Rsp);
       Inc(LContext.Rsp, 8);
     end
     else
@@ -137,7 +148,7 @@ end;
 function CrashFilter(AInfo: PCrashExceptionInfo): Integer; stdcall;
 begin
   Result := CRASH_EXECUTE_HANDLER;
-  if InterlockedExchange(GCrashing, 1) = 0 then
+  if InterlockedExchange(TWindowsCrashLoggerData.GCrashing, 1) = 0 then
     TWindowsCrashLogger.Report(AInfo);
 end;
 
@@ -149,36 +160,36 @@ var
   LLength: Integer;
   LLastSlash: Integer;
 begin
-  if not Assigned(GWriter) then
+  if not Assigned(TWindowsCrashLoggerData.GWriter) then
   begin
-    GSink := TFileCrashSink.Create;
+    TWindowsCrashLoggerData.GSink := TFileCrashSink.Create;
 {$IFDEF CPUX86}
-    GWriter := TCrashReportWriter.Create(GSink, TWindowsCrashMemory.Create);
+    TWindowsCrashLoggerData.GWriter := TCrashReportWriter.Create(TWindowsCrashLoggerData.GSink, TWindowsCrashMemory.Create);
 {$ELSE}
-    GMemory := TWindowsCrashMemory64.Create;
-    GWriter := TCrashReportWriter64.Create(GSink, GMemory);
+    TWindowsCrashLoggerData.GMemory := TWindowsCrashMemory64.Create;
+    TWindowsCrashLoggerData.GWriter := TCrashReportWriter64.Create(TWindowsCrashLoggerData.GSink, TWindowsCrashLoggerData.GMemory);
 {$ENDIF}
   end;
 
-  GPathReady := False;
+  TWindowsCrashLoggerData.GPathReady := False;
   if AFileName <> '' then
   begin
     LName := AnsiString(AFileName);
     if Length(LName) > MAX_PATH then
       SetLength(LName, MAX_PATH);
-    Move(Pointer(LName)^, GPath[0], Length(LName));
-    GPath[Length(LName)] := #0;
-    GPathReady := True;
+    Move(Pointer(LName)^, TWindowsCrashLoggerData.GPath[0], Length(LName));
+    TWindowsCrashLoggerData.GPath[Length(LName)] := #0;
+    TWindowsCrashLoggerData.GPathReady := True;
   end
   else
   begin
     // the folder of the executable: everything up to the last backslash, then crash.txt
-    LLength := GetModuleFileNameA(0, GPath, MAX_PATH);
+    LLength := GetModuleFileNameA(0, TWindowsCrashLoggerData.GPath, MAX_PATH);
     LLastSlash := -1;
     while LLength > 0 do
     begin
       Dec(LLength);
-      if GPath[LLength] = '\' then
+      if TWindowsCrashLoggerData.GPath[LLength] = '\' then
       begin
         LLastSlash := LLength;
         Break;
@@ -186,13 +197,13 @@ begin
     end;
     if LLastSlash >= 0 then
     begin
-      lstrcpyA(@GPath[LLastSlash + 1], 'crash.txt');
-      GPathReady := True;
+      lstrcpyA(@TWindowsCrashLoggerData.GPath[LLastSlash + 1], 'crash.txt');
+      TWindowsCrashLoggerData.GPathReady := True;
     end;
   end;
 
-  if not Assigned(GPrevious) then
-    GPrevious := SetUnhandledExceptionFilter(@CrashFilter);
+  if not Assigned(TWindowsCrashLoggerData.GPrevious) then
+    TWindowsCrashLoggerData.GPrevious := SetUnhandledExceptionFilter(@CrashFilter);
 end;
 
 class function TWindowsCrashLogger.Report(AInfo: PCrashExceptionInfo): Boolean;
@@ -208,10 +219,10 @@ var
   LRecord: PExceptionRecord;
 begin
   Result := False;
-  if not (Assigned(GWriter) and GPathReady) then
+  if not (Assigned(TWindowsCrashLoggerData.GWriter) and TWindowsCrashLoggerData.GPathReady) then
     Exit;
 
-  LFile := CreateFileA(@GPath[0], GENERIC_WRITE, 0, nil, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+  LFile := CreateFileA(@TWindowsCrashLoggerData.GPath[0], GENERIC_WRITE, 0, nil, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
   if LFile = INVALID_HANDLE_VALUE then
     Exit;
 
@@ -271,20 +282,20 @@ begin
   CollectFrames(LContext, LSnapshot);
 {$ENDIF}
 
-  GSink.SetTarget(LFile);
-  GWriter.Write(LSnapshot);
+  TWindowsCrashLoggerData.GSink.SetTarget(LFile);
+  TWindowsCrashLoggerData.GWriter.Write(LSnapshot);
   CloseHandle(LFile);
   Result := True;
 end;
 
 class procedure TWindowsCrashLogger.Uninstall;
 begin
-  if Assigned(GPrevious) then
+  if Assigned(TWindowsCrashLoggerData.GPrevious) then
   begin
-    SetUnhandledExceptionFilter(GPrevious);
-    GPrevious := nil;
+    SetUnhandledExceptionFilter(TWindowsCrashLoggerData.GPrevious);
+    TWindowsCrashLoggerData.GPrevious := nil;
   end;
-  GCrashing := 0;
+  TWindowsCrashLoggerData.GCrashing := 0;
 end;
 
 end.

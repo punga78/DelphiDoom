@@ -272,7 +272,7 @@ begin
     if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
        (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
     begin
-      gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
+      gld_StaticLightAlpha(light, TGlDefsState.tran_filter_pct / 100.0);
       restoreblend := true;
     end
     else
@@ -325,7 +325,7 @@ begin
   TRendererDraw.viewheight := 0;
   TRendererMain.centery := 0;
   TRendererData.firstspritelump := 1000;
-  tran_filter_pct := 66;
+  TGlDefsState.tran_filter_pct := 66;
   ShimTexture := @GTexture;
   UseTexture(False);
 end;
@@ -555,7 +555,7 @@ begin
     LSprite.texturemid := Random(400 * FRACUNIT) - 100 * FRACUNIT;
     LWeapon := Random(100);
     LLight := Random(512) - 128;
-    tran_filter_pct := Random(101);
+    TGlDefsState.tran_filter_pct := Random(101);
     GMobj.flags := 0;
     if Random(4) = 0 then
       GMobj.flags := MF_SHADOW;

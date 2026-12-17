@@ -105,12 +105,20 @@ uses
   tables,
   w_pak;
 
-var
-  // given by the composition root
-  ps_services_ref: IScriptHostServices = nil;
-  ps_gameinfo_ref: IScriptFunctionSection = nil;
-  ps_textures_ref: IScriptFunctionSection = nil;
-  ps_keys_ref: IScriptFunctionSection = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TScriptImportData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      ps_services_ref: IScriptHostServices = nil;
+      ps_gameinfo_ref: IScriptFunctionSection = nil;
+      ps_textures_ref: IScriptFunctionSection = nil;
+      ps_keys_ref: IScriptFunctionSection = nil;
+  end;
 
 //==============================================================================
 //
@@ -120,9 +128,9 @@ var
 class procedure TScriptImportRoutines.PS_ConfigureGameFunctions(
   const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
 begin
-  ps_gameinfo_ref := AGameInfo;
-  ps_textures_ref := ATextures;
-  ps_keys_ref := AKeys;
+  TScriptImportData.ps_gameinfo_ref := AGameInfo;
+  TScriptImportData.ps_textures_ref := ATextures;
+  TScriptImportData.ps_keys_ref := AKeys;
 end;
 
 //==============================================================================
@@ -132,7 +140,7 @@ end;
 //==============================================================================
 class procedure TScriptImportRoutines.PS_ConfigureHostServices(const AServices: IScriptHostServices);
 begin
-  ps_services_ref := AServices;
+  TScriptImportData.ps_services_ref := AServices;
   if Assigned(AServices) then
   begin
     // the order of the registration of the compiler: the variables, then the game
@@ -149,9 +157,9 @@ end;
 //==============================================================================
 class function TScriptImportRoutines.PS_HostServices: IScriptHostServices;
 begin
-  if not Assigned(ps_services_ref) then
+  if not Assigned(TScriptImportData.ps_services_ref) then
     I_Error('PS_ConfigureHostServices() was not called: the services of the scripts are missing');
-  Result := ps_services_ref;
+  Result := TScriptImportData.ps_services_ref;
 end;
 
 //==============================================================================
@@ -172,7 +180,7 @@ end;
 //==============================================================================
 class procedure TScriptImportRoutines.PS_DescribeGameFunctions(const ATable: IScriptFunctionTable);
 begin
-  if (not Assigned(ps_gameinfo_ref)) or (not Assigned(ps_textures_ref)) or (not Assigned(ps_keys_ref)) then
+  if (not Assigned(TScriptImportData.ps_gameinfo_ref)) or (not Assigned(TScriptImportData.ps_textures_ref)) or (not Assigned(TScriptImportData.ps_keys_ref)) then
     I_Error('PS_ConfigureGameFunctions() was not called: the functions of the game are missing');
   // --------------------------- Actors ----------------------------------------
   TScriptGameImports.PS_Actors.Describe(ATable);
@@ -188,7 +196,7 @@ begin
 // --------------------------- PLAYERS -----------------------------------------
   TScriptGameImports.PS_Players.Describe(ATable);
 // -------------------------- TEXTURES -----------------------------------------
-  ps_textures_ref.Describe(ATable);
+  TScriptImportData.ps_textures_ref.Describe(ATable);
 // ----------------------------- MOBJS -----------------------------------------
   TScriptGameImports.PS_MobjInfo.Describe(ATable);
 // ------------------------------ GAME -----------------------------------------
@@ -204,9 +212,9 @@ begin
 {$IFDEF STRIFE}
   ATable.Add('procedure G_ExitLevel(dest: integer);', @TGameRoutines.G_ExitLevel);
 {$ENDIF}
-  ps_gameinfo_ref.Describe(ATable);
+  TScriptImportData.ps_gameinfo_ref.Describe(ATable);
 // ------------------ KEYBOARD CONTROL -----------------------------------------
-  ps_keys_ref.Describe(ATable);
+  TScriptImportData.ps_keys_ref.Describe(ATable);
 // ------------------------------- MAP -----------------------------------------
   ATable.Add('function R_PointToAngle(x: fixed_t; y: fixed_t): angle_t;', @TRendererMain.R_PointToAngle);
   ATable.Add('function R_PointToAngle2(const x1: fixed_t; const y1: fixed_t; const x2: fixed_t; const y2: fixed_t): angle_t;', @TRendererMain.R_PointToAngle2);
@@ -326,10 +334,10 @@ end;
 class procedure TScriptImportRoutines.PS_ShutDownProcLists;
 begin
   // PS_GAME and PS_OVERLAY are the ones that PS_InitProcLists added
-  if Assigned(ps_services_ref) then
+  if Assigned(TScriptImportData.ps_services_ref) then
   begin
-    ps_services_ref.Registry.RemoveGroup('PS_GAME');
-    ps_services_ref.Registry.RemoveGroup('PS_OVERLAY');
+    TScriptImportData.ps_services_ref.Registry.RemoveGroup('PS_GAME');
+    TScriptImportData.ps_services_ref.Registry.RemoveGroup('PS_OVERLAY');
   end;
 end;
 

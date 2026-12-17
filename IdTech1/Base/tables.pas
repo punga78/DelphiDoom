@@ -113,26 +113,11 @@ var
 // Re-use data, is just PI/2 pahse shift.
   finecosine: Pfixed_tArray;
 
-// Effective size is 4096.
-  finetangent: Pfixed_tArray = @FINE_TANGENT_TABLE;
-
-// Effective size is 2049;
-// The +1 size is to handle the case when x==y
-//  without additional checking.
-  tantoangle: Pangle_tArray = @TAN_TO_ANGLE_TABLE;
-
 const
   tantoangle_ex: Pangle_tArray = @TAN_TO_ANGLE_EX_TABLE;
 
 const
   FIXEDANGLES = FRACUNIT;
-
-var
-// round($FFFF * sin((0.5 + i) / $10000 * 2 * pi))
-  fixedsine: Pfixed_tArray = @FIXED_SINE_TABLE;
-
-  // Re-use data, is just PI/2 pahse shift.
-  fixedcosine: Pfixed_tArray;
 
 type
   /// <summary>
@@ -140,6 +125,23 @@ type
   ///   no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TEngineTableRoutines = class sealed
+  public
+    class var
+
+      // Re-use data, is just PI/2 pahse shift.
+      fixedcosine: Pfixed_tArray;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+
+    // Effective size is 4096.
+      finetangent: Pfixed_tArray = @FINE_TANGENT_TABLE;
+
+    // Effective size is 2049;
+    // The +1 size is to handle the case when x==y
+    //  without additional checking.
+      tantoangle: Pangle_tArray = @TAN_TO_ANGLE_TABLE;
+    // round($FFFF * sin((0.5 + i) / $10000 * 2 * pi))
+      fixedsine: Pfixed_tArray = @FIXED_SINE_TABLE;
   strict private
     /// <summary>
     ///   The slope of a binary angle, clamped

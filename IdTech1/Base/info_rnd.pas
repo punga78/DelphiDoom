@@ -78,8 +78,16 @@ implementation
 uses
   i_system;
 
-var
-  random_service: IEngineInfoRandom = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TInfoRandomData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      random_service: IEngineInfoRandom = nil;
+  end;
 
 //==============================================================================
 //
@@ -88,7 +96,7 @@ var
 //==============================================================================
 class procedure TInfoRandomRoutines.Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
 begin
-  random_service := ARandom;
+  TInfoRandomData.random_service := ARandom;
 end;
 
 //==============================================================================
@@ -98,9 +106,9 @@ end;
 //==============================================================================
 class function TInfoRandomRoutines.Info_Random: IEngineInfoRandom;
 begin
-  if not Assigned(random_service) then
+  if not Assigned(TInfoRandomData.random_service) then
     I_Error('Info_Random(): the random monsters are not configured (ComposeEngine was not called)');
-  result := random_service;
+  result := TInfoRandomData.random_service;
 end;
 
 //==============================================================================
@@ -130,8 +138,8 @@ end;
 //==============================================================================
 class procedure TInfoRandomRoutines.Info_ShutDownRandom;
 begin
-  if Assigned(random_service) then
-    random_service.ShutDown;
+  if Assigned(TInfoRandomData.random_service) then
+    TInfoRandomData.random_service.ShutDown;
 end;
 
 //==============================================================================

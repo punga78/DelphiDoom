@@ -65,11 +65,6 @@ const
 
   MAXDRAWSEGS = $10000;
 
-{$IFDEF DOOM}
-var
-  needsstatusbarback: boolean = true;
-{$ENDIF}
-
 const
   NUMCOLORMAPS = 32;
 
@@ -961,6 +956,11 @@ type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
   TRendererDefsState = class sealed
   public
+{$IFDEF DOOM}
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      needsstatusbarback: boolean = true;
+{$ENDIF}
     class var
       needsbackscreen: boolean;
       numspritelumps: integer;

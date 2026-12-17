@@ -78,12 +78,6 @@ var
   // named apart from the variable of i_video (issue #252)
   soft_fixstallhack: boolean = true;
 
-var
-  // the size of the desktop when the program starts; named apart from NATIVEWIDTH and NATIVEHEIGHT of i_main
-  // (issue #252)
-  GLNATIVEWIDTH: integer;
-  GLNATIVEHEIGHT: integer;
-
 //==============================================================================
 //
 // GL_ConfigureConsole
@@ -100,6 +94,12 @@ type
   ///   same name, so that the two renderers can be linked in one program (issue #252)
   /// </summary>
   TGlMainRoutines = class sealed
+  public
+    class var
+      // the size of the desktop when the program starts; named apart from NATIVEWIDTH and NATIVEHEIGHT of i_main
+      // (issue #252)
+      GLNATIVEWIDTH: integer;
+      GLNATIVEHEIGHT: integer;
   strict private
     class function GL_Console: IEngineConsole; static;
     class procedure I_EnableAltTab; static;
@@ -178,82 +178,21 @@ uses
   v_data,
   v_video;
 
-var
-  // given by the composition root
-  gl_console_ref: IEngineConsole = nil;
-
-const
-  ERROR_OFFSET = 20;
-  SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
-
-
-//==============================================================================
-//
-// GL_ConfigureConsole
-//
-//==============================================================================
-procedure GL_ConfigureConsole(const AConsole: IEngineConsole);
-begin
-  gl_console_ref := AConsole;
-end;
-
-//==============================================================================
-//
-// GL_Console
-//
-//==============================================================================
-class function TGlMainRoutines.GL_Console: IEngineConsole;
-begin
-  if not Assigned(gl_console_ref) then
-    I_Error('GL_ConfigureConsole() was not called: the console is missing');
-  result := gl_console_ref;
-end;
-
-
-var
-  // given by the composition root (GL_ConfigureWindowMessages, GL_ConfigureDisplayModes, GL_ConfigureEndoom)
-  gl_windowmessages: IVideoWindowMessages = nil;
-  gl_displaymodes: IDisplayModeCatalog = nil;
-{$IFNDEF HEXEN}
-  gl_endoom: IEngineEndoomScreen = nil;
-{$ENDIF}
-
-//==============================================================================
-//
-// GL_ConfigureWindowMessages
-//
-//==============================================================================
-procedure GL_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
-begin
-  gl_windowmessages := AMessages;
-end;
-
-//==============================================================================
-//
-// GL_ConfigureDisplayModes
-//
-//==============================================================================
-procedure GL_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
-begin
-  gl_displaymodes := ACatalog;
-end;
-
-{$IFNDEF HEXEN}
-//==============================================================================
-//
-// GL_ConfigureEndoom
-//
-//==============================================================================
-procedure GL_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
-begin
-  gl_endoom := AScreen;
-end;
-{$ENDIF}
-
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TGlMainData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root
+      gl_console_ref: IEngineConsole = nil;
+      // given by the composition root (GL_ConfigureWindowMessages, GL_ConfigureDisplayModes, GL_ConfigureEndoom)
+      gl_windowmessages: IVideoWindowMessages = nil;
+      gl_displaymodes: IDisplayModeCatalog = nil;
+{$IFNDEF HEXEN}
+      gl_endoom: IEngineEndoomScreen = nil;
+{$ENDIF}
+      oldfullscreen: integer = -1;
     class var
       s_alttab_disabled: boolean;
       screen: PLongWordArray;
@@ -270,6 +209,66 @@ type
       wipe: boolean;
   end;
 
+const
+  ERROR_OFFSET = 20;
+  SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
+
+
+//==============================================================================
+//
+// GL_ConfigureConsole
+//
+//==============================================================================
+procedure GL_ConfigureConsole(const AConsole: IEngineConsole);
+begin
+  TGlMainData.gl_console_ref := AConsole;
+end;
+
+//==============================================================================
+//
+// GL_Console
+//
+//==============================================================================
+class function TGlMainRoutines.GL_Console: IEngineConsole;
+begin
+  if not Assigned(TGlMainData.gl_console_ref) then
+    I_Error('GL_ConfigureConsole() was not called: the console is missing');
+  result := TGlMainData.gl_console_ref;
+end;
+
+
+//==============================================================================
+//
+// GL_ConfigureWindowMessages
+//
+//==============================================================================
+procedure GL_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
+begin
+  TGlMainData.gl_windowmessages := AMessages;
+end;
+
+//==============================================================================
+//
+// GL_ConfigureDisplayModes
+//
+//==============================================================================
+procedure GL_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
+begin
+  TGlMainData.gl_displaymodes := ACatalog;
+end;
+
+{$IFNDEF HEXEN}
+//==============================================================================
+//
+// GL_ConfigureEndoom
+//
+//==============================================================================
+procedure GL_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
+begin
+  TGlMainData.gl_endoom := AScreen;
+end;
+{$ENDIF}
+
 //==============================================================================
 //
 // I_RestoreWindowPos
@@ -282,9 +281,9 @@ begin
   if not TGameDefState.gl_fullscreen then
   begin
     SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Integer(WINDOW_STYLE_W));
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.SCREENWIDTH + LDeltaWidth,
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, TGameDefState.SCREENWIDTH + LDeltaWidth,
       TGameDefState.SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
@@ -352,8 +351,8 @@ begin
   if Assigned(TGlMainData.gl_context) then
     TGlMainData.gl_context.Close;
   TGlMainRoutines.I_EnableAltTab;
-  if Assigned(gl_displaymodes) then
-    gl_displaymodes.Clear;
+  if Assigned(TGlMainData.gl_displaymodes) then
+    TGlMainData.gl_displaymodes.Clear;
   TDelphiRoutines.memfree(TGlMainData.oscreen, TGlMainData.allocscreensize);
 end;
 
@@ -382,9 +381,6 @@ begin
 //    printf('I_StartUpdate(): fuck!');
 end;
 
-var
-  oldfullscreen: integer = -1;
-
 //==============================================================================
 //
 // I_FinishUpdate
@@ -400,14 +396,14 @@ begin
   if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
-  if TDelphiRoutines.intval(TGameDefState.gl_fullscreen) <> oldfullscreen then
+  if TDelphiRoutines.intval(TGameDefState.gl_fullscreen) <> TGlMainData.oldfullscreen then
   begin
     D_NotifyGLDisplayMode;
-    oldfullscreen := TDelphiRoutines.intval(TGameDefState.gl_fullscreen);
+    TGlMainData.oldfullscreen := TDelphiRoutines.intval(TGameDefState.gl_fullscreen);
   end;
 
   if not TGameDefState.gl_fullscreen then
-    TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
+    TGameWindowRoutines.I_GetWindowPosition(TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos);
 
 {$IFNDEF HEXEN}
   if (TGameSession.GameState = GS_ENDOOM) or TGlMainData.enterendoom then
@@ -483,8 +479,8 @@ class function TGlMainRoutines.WindowProc(AWindow: HWND; AMessage: UINT; AWParam
   ALParam: LPARAM): LRESULT; stdcall; export;
 begin
   // no handler only after the finalization of the units: the window behaves like any other
-  if Assigned(gl_windowmessages) then
-    if gl_windowmessages.Handle(AWindow, AMessage, AWParam, TGameDefState.gl_fullscreen, Result) then
+  if Assigned(TGlMainData.gl_windowmessages) then
+    if TGlMainData.gl_windowmessages.Handle(AWindow, AMessage, AWParam, TGameDefState.gl_fullscreen, Result) then
       Exit;
 
   Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
@@ -502,11 +498,11 @@ class procedure TGlMainRoutines.GL_InitGraphics;
 begin
   TDelphiRoutines.printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
 
-  if not Assigned(gl_windowmessages) then
+  if not Assigned(TGlMainData.gl_windowmessages) then
     I_Error(SMissingWindowMessages);
-  if not Assigned(gl_displaymodes) then
+  if not Assigned(TGlMainData.gl_displaymodes) then
     I_Error('GL_ConfigureDisplayModes() was not called: the display modes are missing');
-  gl_displaymodes.Refresh(MAXWIDTH, MAXHEIGHT);
+  TGlMainData.gl_displaymodes.Refresh(MAXWIDTH, MAXHEIGHT);
 
   if not Assigned(TGlMainData.gl_context) then
     TGlMainData.gl_context := TEngineGlContext.Create;
@@ -514,7 +510,7 @@ begin
 
   if not Assigned(TGlMainData.gl_frameender) then
     TGlMainData.gl_frameender := TEngineGlFrameEnder.Create(TGlMainRoutines.GL_Console
-{$IFNDEF HEXEN}, gl_endoom
+{$IFNDEF HEXEN}, TGlMainData.gl_endoom
 {$ENDIF});
 
   // Ensure the OpenGL window is resized properly
