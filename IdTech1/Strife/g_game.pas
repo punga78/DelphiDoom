@@ -225,16 +225,13 @@ type
       allowplayerjumps: boolean = true;
       allowplayercrouch: boolean = true;
 {$WRITEABLECONST OFF}
+  public
+    class var
+      forwardmove: array[0..1] of shortint;
+      sidemove: array[0..1] of shortint;
+      angleturn: array[0..2] of smallint;
+      showdemoplaybackprogress: boolean;
   end;
-var
-
-  showdemoplaybackprogress: boolean;
-
-var
-  forwardmove: array[0..1] of shortint;
-  sidemove: array[0..1] of shortint;
-  angleturn: array[0..2] of smallint;
-
 type
 //
 // LOAD GAME MENU
@@ -745,7 +742,7 @@ const
 //==============================================================================
 class function TGameRoutines.MAXPLMOVE: fixed_t;
 begin
-  result := forwardmove[1];
+  result := TGameSession.forwardmove[1];
 end;
 
 const
@@ -873,31 +870,31 @@ begin
   if LStrafe then
   begin
     if TGameSession.gamekeydown[TGameSession.key_right] then
-      LSide := LSide + sidemove[LSpeed];
+      LSide := LSide + TGameSession.sidemove[LSpeed];
     if TGameSession.gamekeydown[TGameSession.key_left] then
-      LSide := LSide - sidemove[LSpeed];
+      LSide := LSide - TGameSession.sidemove[LSpeed];
     if TGameSessionData.joyxmove > 0 then
-      LSide := LSide + sidemove[LSpeed];
+      LSide := LSide + TGameSession.sidemove[LSpeed];
     if TGameSessionData.joyxmove < 0 then
-      LSide := LSide - sidemove[LSpeed];
+      LSide := LSide - TGameSession.sidemove[LSpeed];
   end
   else
   begin
     if TGameSession.gamekeydown[TGameSession.key_right] then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameSession.angleturn[LTurnSpeed];
     if TGameSession.gamekeydown[TGameSession.key_left] then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameSession.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove > 0 then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameSession.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove < 0 then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameSession.angleturn[LTurnSpeed];
   end;
 
   if TGameSession.gamekeydown[TGameSession.key_up] then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   if TGameSession.gamekeydown[TGameSession.key_down] then
-    L_forward := L_forward - forwardmove[LSpeed];
+    L_forward := L_forward - TGameSession.forwardmove[LSpeed];
 
   // JVAL Look up/down/center keys
   if TGameDefState.zaxisshift then
@@ -922,16 +919,16 @@ begin
     LLookleftright := -LLspeed2;
 
   if TGameSessionData.joyymove < 0 then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   if TGameSessionData.joyymove > 0 then
-    L_forward := L_forward - forwardmove[LSpeed];
+    L_forward := L_forward - TGameSession.forwardmove[LSpeed];
 
   if TGameSession.gamekeydown[TGameSession.key_straferight] then
-    LSide := LSide + sidemove[LSpeed];
+    LSide := LSide + TGameSession.sidemove[LSpeed];
 
   if TGameSession.gamekeydown[TGameSession.key_strafeleft] then
-    LSide := LSide - sidemove[LSpeed];
+    LSide := LSide - TGameSession.sidemove[LSpeed];
 
   // buttons
   ACommand.chatchar := Ord(THudRoutines.HU_dequeueChatChar);
@@ -963,7 +960,7 @@ begin
 
   // mouse
   if (TGameSession.usemouse and TGameSession.mousebuttons[TGameSession.mousebforward]) then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   // forward double click
   if TGameSession.usemouse and (TGameSession.mousebuttons[TGameSession.mousebforward] <> TGameSessionData.dclickstate) and (TGameSessionData.dclicktime > 1) then
@@ -3043,13 +3040,13 @@ initialization
 
   TGameSession.OldGameState := -1;
   TGameSession.GameSkill := sk_medium;
-  forwardmove[0] := $19;
-  forwardmove[1] := $32;
-  sidemove[0] := $18;
-  sidemove[1] := $28;
-  angleturn[0] := 640;
-  angleturn[1] := 1280;
-  angleturn[2] := 320;
+  TGameSession.forwardmove[0] := $19;
+  TGameSession.forwardmove[1] := $32;
+  TGameSession.sidemove[0] := $18;
+  TGameSession.sidemove[1] := $28;
+  TGameSession.angleturn[0] := 640;
+  TGameSession.angleturn[1] := 1280;
+  TGameSession.angleturn[2] := 320;
 
   TGameSession.mousebuttons := PBooleanArray(@TGameSessionData.mousearray[0]);
   TGameSession.joybuttons := PBooleanArray(@TGameSessionData.joyarray[0]);

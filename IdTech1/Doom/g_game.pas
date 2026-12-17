@@ -230,13 +230,11 @@ type
       keepcheatsinplayerreborn: boolean = false;
       allowplayerjumps: boolean = true;
       allowplayercrouch: boolean = true;
+  public
+    class var
+      showdemoplaybackprogress: boolean;
+      // https://www.doomworld.com/forum/topic/95719-a_tracer-and-gametic/?do=findComment&comment=1788516
   end;
-var
-
-  showdemoplaybackprogress: boolean;
-
-  // https://www.doomworld.com/forum/topic/95719-a_tracer-and-gametic/?do=findComment&comment=1788516
-
 type
 //
 // LOAD GAME MENU

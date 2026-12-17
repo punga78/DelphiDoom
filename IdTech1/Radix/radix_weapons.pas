@@ -225,7 +225,7 @@ begin
   if APlayer.pendingweapon = wp_nochange then
     APlayer.pendingweapon := APlayer.readyweapon;
 
-  LNewstate := statenum_t(weaponinfo[Ord(APlayer.pendingweapon)].upstate);
+  LNewstate := statenum_t(TItemsState.weaponinfo[Ord(APlayer.pendingweapon)].upstate);
 
   APlayer.pendingweapon := wp_nochange;
   APlayer.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
@@ -251,7 +251,7 @@ var
 begin
   LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
-  LAmmotype := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  LAmmotype := Ord(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmotype < 0) or (LAmmotype >= Ord(NUMAMMO)) then
   begin
     LAmmotype := TRadixWeaponRules.NO_AMMO;
@@ -275,7 +275,7 @@ begin
     TRadixWeaponRules.NextWeapon(LOwned, LAmmos, LRp.neutroncannonlevel, TGameStatState.gamemode = shareware));
 
   // Now set appropriate weapon overlay.
-  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].downstate));
 
   result := false;
 end;
@@ -291,7 +291,7 @@ var
 begin
   // The weapon has been raised all the way,
   //  so change to the ready state.
-  LNewstate := statenum_t(weaponinfo[Ord(APlayer.readyweapon)].readystate);
+  LNewstate := statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].readystate);
 
   TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
@@ -456,7 +456,7 @@ end;
 class procedure TRadixWeaponsRoutines.RX_WeaponFlash(const APlayer: Pplayer_t);
 begin
   TPspriteRoutines.P_SetPsprite(APlayer,
-    Ord(ps_flash), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
+    Ord(ps_flash), statenum_t(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
 end;
 
 //==============================================================================
@@ -576,7 +576,7 @@ var
   LDoffs, LDz: fixed_t;
   LShot: TRadixShot;
 begin
-  LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  LAmmoid := Ord(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
     exit; // GAMEDEF gave no ammo to the weapon
 
@@ -729,7 +729,7 @@ begin
   if TRadixWeaponsData.radixseekingmissile_id < 0 then
     TRadixWeaponsData.radixseekingmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXSEEKINGMISSILE');
 
-  LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  LAmmoid := Ord(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
     exit;
 
@@ -764,7 +764,7 @@ var
   LRp: Pradixplayer_t;
   LAmmoid: integer;
 begin
-  LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  LAmmoid := Ord(TItemsState.weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
     exit;
 

@@ -667,7 +667,7 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 8, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 19, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 19, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
-  case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
+  case Ord(TItemsState.weaponinfo[RX_HudReadyWeapon].ammo) of
     0: TVideoRoutines.V_DrawPatch(75, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[0], false);
     1: TVideoRoutines.V_DrawPatch(124, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[1], false);
     2: TVideoRoutines.V_DrawPatch(75, SB_Y + 19, SCN_HUD, TRadixHudData.statammo[2], false);
@@ -751,7 +751,7 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallText(74, 174, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(31, 185, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(74, 185, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
-  case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
+  case Ord(TItemsState.weaponinfo[RX_HudReadyWeapon].ammo) of
     0: RX_HudDrawPatchStencil(10, 174, TRadixHudData.statammo[0]);
     1: RX_HudDrawPatchStencil(53, 174, TRadixHudData.statammo[1]);
     2: RX_HudDrawPatchStencil(10, 185, TRadixHudData.statammo[2]);

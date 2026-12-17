@@ -2306,10 +2306,10 @@ begin
       scale := TStartupTurboScale.DefaultScale;
     TDelphiRoutines.printf(' turbo scale: %d'#13#10, [scale]);
     // 22/3/2012
-    forwardmove[0] := forwardmove[0] * scale div 100;
-    forwardmove[1] := forwardmove[1] * scale div 100;
-    sidemove[0] := sidemove[0] * scale div 100;
-    sidemove[1] := sidemove[1] * scale div 100;
+    TGameSession.forwardmove[0] := TGameSession.forwardmove[0] * scale div 100;
+    TGameSession.forwardmove[1] := TGameSession.forwardmove[1] * scale div 100;
+    TGameSession.sidemove[0] := TGameSession.sidemove[0] * scale div 100;
+    TGameSession.sidemove[1] := TGameSession.sidemove[1] * scale div 100;
   end;
 
   TStartupConsoleRoutines.SUC_Progress(7);

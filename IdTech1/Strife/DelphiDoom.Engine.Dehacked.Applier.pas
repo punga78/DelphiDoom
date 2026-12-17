@@ -649,21 +649,21 @@ var
                weapon_val := TDehBaseRoutines.DEH_AmmoType(ent.Text);
              if weapon_val < 0 then
                I_Warning('DEH_Parse(): After %s keyword found invalid ammo %s (Weapon number = %d)'#13#10, [ent.FieldName, ent.Text, weapon_no]);
-             weaponinfo[weapon_no].ammo := ammotype_t(weapon_val);
+             TItemsState.weaponinfo[weapon_no].ammo := ammotype_t(weapon_val);
            end;
-        1: weaponinfo[weapon_no].upstate := StateValue(ent);
-        2: weaponinfo[weapon_no].downstate := StateValue(ent);
-        3: weaponinfo[weapon_no].readystate := StateValue(ent);
-        4: weaponinfo[weapon_no].atkstate := StateValue(ent);
-        6: weaponinfo[weapon_no].holdatkstate := StateValue(ent);
-        5: weaponinfo[weapon_no].flashstate := StateValue(ent);
+        1: TItemsState.weaponinfo[weapon_no].upstate := StateValue(ent);
+        2: TItemsState.weaponinfo[weapon_no].downstate := StateValue(ent);
+        3: TItemsState.weaponinfo[weapon_no].readystate := StateValue(ent);
+        4: TItemsState.weaponinfo[weapon_no].atkstate := StateValue(ent);
+        6: TItemsState.weaponinfo[weapon_no].holdatkstate := StateValue(ent);
+        5: TItemsState.weaponinfo[weapon_no].flashstate := StateValue(ent);
         7:
         begin
-             weaponinfo[weapon_no].ammopershot := ent.Number;  // MBF21
-             weaponinfo[weapon_no].intflags := weaponinfo[weapon_no].intflags or WIF_ENABLEAPS;
+             TItemsState.weaponinfo[weapon_no].ammopershot := ent.Number;  // MBF21
+             TItemsState.weaponinfo[weapon_no].intflags := TItemsState.weaponinfo[weapon_no].intflags or WIF_ENABLEAPS;
            end;
         8: if ent.HasFlags then // MBF21
-             weaponinfo[weapon_no].mbf21bits := ent.Flags;
+             TItemsState.weaponinfo[weapon_no].mbf21bits := ent.Flags;
       end;
     end;
   end;

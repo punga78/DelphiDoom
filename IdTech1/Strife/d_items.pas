@@ -96,165 +96,171 @@ type
 //   flashstate, muzzle flash
 //
 
-var
-  weaponinfo: array[0..Ord(NUMWEAPONS) - 1] of weaponinfo_t = (
-  (
-    // fist
-    ammo: am_noammo;
-    upstate: Ord(S_PNCH_03);
-    downstate: Ord(S_PNCH_02);
-    readystate: Ord(S_PNCH_01);
-    atkstate: Ord(S_PNCH_04);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: true;
-    ammopershot: 0;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // electric bow
-    ammo: am_elecbolts;
-    upstate: Ord(S_XBOW_02);
-    downstate: Ord(S_XBOW_01);
-    readystate: Ord(S_XBOW_00);
-    atkstate: Ord(S_XBOW_03);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: true;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // rifle
-    ammo: am_bullets;
-    upstate: Ord(S_RIFG_02);
-    downstate: Ord(S_RIFG_01);
-    readystate: Ord(S_RIFG_00);
-    atkstate: Ord(S_RIFF_00);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: true;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // missile launcher
-    ammo: am_missiles;
-    upstate: Ord(S_MMIS_02);
-    downstate: Ord(S_MMIS_01);
-    readystate: Ord(S_MMIS_00);
-    atkstate: Ord(S_MMIS_03);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: false;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // grenade launcher
-    ammo: am_hegrenades;
-    upstate: Ord(S_GREN_02);
-    downstate: Ord(S_GREN_01);
-    readystate: Ord(S_GREN_00);
-    atkstate: Ord(S_GREN_03);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_GREF_00);
-    availabledemo: false;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // flame thrower
-    ammo: am_cell;
-    upstate: Ord(S_FLMT_03);
-    downstate: Ord(S_FLMT_02);
-    readystate: Ord(S_FLMT_00);
-    atkstate: Ord(S_FLMF_00);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: true;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // mauler
-    ammo: am_cell;
-    upstate: Ord(S_BLST_05);
-    downstate: Ord(S_BLST_04);
-    readystate: Ord(S_BLST_00);
-    atkstate: Ord(S_BLSF_00);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: false;
-    ammopershot: 20;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // sigil
-    ammo: am_noammo;
-    upstate: Ord(S_SIGH_06);
-    downstate: Ord(S_SIGH_05);
-    readystate: Ord(S_SIGH_00);
-    atkstate: Ord(S_SIGH_07);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_SIGF_00);
-    availabledemo: false;
-    ammopershot: 0;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // poison bow
-    ammo: am_poisonbolts;
-    upstate: Ord(S_XBOW_15);
-    downstate: Ord(S_XBOW_14);
-    readystate: Ord(S_XBOW_13);
-    atkstate: Ord(S_XBOW_16);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: true;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // wp grenade launcher
-    ammo: am_wpgrenades;
-    upstate: Ord(S_GREN_10);
-    downstate: Ord(S_GREN_09);
-    readystate: Ord(S_GREN_08);
-    atkstate: Ord(S_GREN_11);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_GREF_03);
-    availabledemo: false;
-    ammopershot: 1;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  ),
-  (
-    // torpedo
-    ammo: am_cell;
-    upstate: Ord(S_BLST_18);
-    downstate: Ord(S_BLST_17);
-    readystate: Ord(S_BLST_13);
-    atkstate: Ord(S_BLST_19);
-    holdatkstate: Ord(S_NULL);
-    flashstate: Ord(S_NULL);
-    availabledemo: false;
-    ammopershot: 30;
-    intflags: 0;
-    mbf21bits: WPF_NOFLAG;
-  )
-  );
+type
+  /// <summary>Global state of the unit (issue #279)</summary>
+  TItemsState = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      weaponinfo: array[0..Ord(NUMWEAPONS) - 1] of weaponinfo_t = (
+      (
+        // fist
+        ammo: am_noammo;
+        upstate: Ord(S_PNCH_03);
+        downstate: Ord(S_PNCH_02);
+        readystate: Ord(S_PNCH_01);
+        atkstate: Ord(S_PNCH_04);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: true;
+        ammopershot: 0;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // electric bow
+        ammo: am_elecbolts;
+        upstate: Ord(S_XBOW_02);
+        downstate: Ord(S_XBOW_01);
+        readystate: Ord(S_XBOW_00);
+        atkstate: Ord(S_XBOW_03);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: true;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // rifle
+        ammo: am_bullets;
+        upstate: Ord(S_RIFG_02);
+        downstate: Ord(S_RIFG_01);
+        readystate: Ord(S_RIFG_00);
+        atkstate: Ord(S_RIFF_00);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: true;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // missile launcher
+        ammo: am_missiles;
+        upstate: Ord(S_MMIS_02);
+        downstate: Ord(S_MMIS_01);
+        readystate: Ord(S_MMIS_00);
+        atkstate: Ord(S_MMIS_03);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: false;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // grenade launcher
+        ammo: am_hegrenades;
+        upstate: Ord(S_GREN_02);
+        downstate: Ord(S_GREN_01);
+        readystate: Ord(S_GREN_00);
+        atkstate: Ord(S_GREN_03);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_GREF_00);
+        availabledemo: false;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // flame thrower
+        ammo: am_cell;
+        upstate: Ord(S_FLMT_03);
+        downstate: Ord(S_FLMT_02);
+        readystate: Ord(S_FLMT_00);
+        atkstate: Ord(S_FLMF_00);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: true;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // mauler
+        ammo: am_cell;
+        upstate: Ord(S_BLST_05);
+        downstate: Ord(S_BLST_04);
+        readystate: Ord(S_BLST_00);
+        atkstate: Ord(S_BLSF_00);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: false;
+        ammopershot: 20;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // sigil
+        ammo: am_noammo;
+        upstate: Ord(S_SIGH_06);
+        downstate: Ord(S_SIGH_05);
+        readystate: Ord(S_SIGH_00);
+        atkstate: Ord(S_SIGH_07);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_SIGF_00);
+        availabledemo: false;
+        ammopershot: 0;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // poison bow
+        ammo: am_poisonbolts;
+        upstate: Ord(S_XBOW_15);
+        downstate: Ord(S_XBOW_14);
+        readystate: Ord(S_XBOW_13);
+        atkstate: Ord(S_XBOW_16);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: true;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // wp grenade launcher
+        ammo: am_wpgrenades;
+        upstate: Ord(S_GREN_10);
+        downstate: Ord(S_GREN_09);
+        readystate: Ord(S_GREN_08);
+        atkstate: Ord(S_GREN_11);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_GREF_03);
+        availabledemo: false;
+        ammopershot: 1;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      ),
+      (
+        // torpedo
+        ammo: am_cell;
+        upstate: Ord(S_BLST_18);
+        downstate: Ord(S_BLST_17);
+        readystate: Ord(S_BLST_13);
+        atkstate: Ord(S_BLST_19);
+        holdatkstate: Ord(S_NULL);
+        flashstate: Ord(S_NULL);
+        availabledemo: false;
+        ammopershot: 30;
+        intflags: 0;
+        mbf21bits: WPF_NOFLAG;
+      )
+      );
+  end;
 
 implementation
 
 end.
-

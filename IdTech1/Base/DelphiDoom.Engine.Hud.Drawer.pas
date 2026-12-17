@@ -452,7 +452,7 @@ begin
   if drawfps then
     DrawFramesPerSecond;
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
-  if TGameSession.DemoPlayback and showdemoplaybackprogress then
+  if TGameSession.DemoPlayback and TGameSession.showdemoplaybackprogress then
     DrawDemoProgress;
 
 {$ENDIF}

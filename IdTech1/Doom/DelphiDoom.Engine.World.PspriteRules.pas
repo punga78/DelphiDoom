@@ -338,8 +338,8 @@ begin
 
     if (checkweapon <> wp_nochange) and (player.weaponowned[Ord(checkweapon)] <> 0) then
     begin
-      ammotype := weaponinfo[Ord(checkweapon)].ammo;
-      if (ammotype = am_noammo) or (player.ammo[Ord(ammotype)] >= weaponinfo[Ord(checkweapon)].ammopershot) then
+      ammotype := TItemsState.weaponinfo[Ord(checkweapon)].ammo;
+      if (ammotype = am_noammo) or (player.ammo[Ord(ammotype)] >= TItemsState.weaponinfo[Ord(checkweapon)].ammopershot) then
       begin
         newweapon := checkweapon;
         break;
@@ -371,7 +371,7 @@ begin
     if player.pendingweapon = wp_nochange then
       player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player);
 
-  newstate := statenum_t(weaponinfo[Ord(player.pendingweapon)].upstate);
+  newstate := statenum_t(TItemsState.weaponinfo[Ord(player.pendingweapon)].upstate);
 
   player.pendingweapon := wp_nochange;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
@@ -391,11 +391,11 @@ var
   ammo: ammotype_t;
   count: integer;
 begin
-  ammo := weaponinfo[Ord(player.readyweapon)].ammo;
+  ammo := TItemsState.weaponinfo[Ord(player.readyweapon)].ammo;
 
   // Minimal amount for one shot varies.
-  if weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
-    count := weaponinfo[Ord(player.readyweapon)].ammopershot
+  if TItemsState.weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
+    count := TItemsState.weaponinfo[Ord(player.readyweapon)].ammopershot
   else if player.readyweapon = wp_bfg then
     count := TDoomWeaponActions.p_bfgcells
   else if player.readyweapon = wp_supershotgun then
@@ -451,7 +451,7 @@ begin
   end;
 
   // Now set appropriate weapon overlay.
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -475,7 +475,7 @@ var
   amount: integer;
   ammotype: ammotype_t;
 begin
-  ammotype := weaponinfo[Ord(player.readyweapon)].ammo;
+  ammotype := TItemsState.weaponinfo[Ord(player.readyweapon)].ammo;
   if TGameRoutines.G_PlayingEngineVersion < VERSION207 then
   begin
     if Ord(ammotype) < Ord(NUMAMMO) then
@@ -486,8 +486,8 @@ begin
   if ammotype = am_noammo then
     exit; // [XA] hmm... I guess vanilla/boom will go out of bounds then?
 
-  if weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
-    amount := weaponinfo[Ord(player.readyweapon)].ammopershot
+  if TItemsState.weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
+    amount := TItemsState.weaponinfo[Ord(player.readyweapon)].ammopershot
   else
     amount := vanilla_amount;
 
@@ -509,12 +509,12 @@ begin
   if P_CheckAmmo(player) then
   begin
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK1);
-    if (player.refire > 0) and (weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
-      newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
+    if (player.refire > 0) and (TItemsState.weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
+      newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
-      newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
+      newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].atkstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
-    if weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_SILENT = 0 then
+    if TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_SILENT = 0 then
       TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
   end;
 end;
@@ -548,7 +548,7 @@ begin
   begin
     // change weapon
     //  (pending weapon should allready be validated)
-    newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
+    newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
@@ -557,7 +557,7 @@ begin
   //  the missile launcher and bfg do not auto fire
   if player.cmd.buttons and BT_ATTACK <> 0 then
   begin
-    if not player.attackdown or (weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_NOAUTOFIRE = 0) then
+    if not player.attackdown or (TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_NOAUTOFIRE = 0) then
     begin
       player.attackdown := true;
       TWeaponBaseActions.P_FireWeapon(player);
@@ -606,7 +606,7 @@ end;
 class procedure TWeaponLocalActions.A_FireSomething(player: Pplayer_t; adder: integer);
 begin
   TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash),
-    statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + adder));
+    statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].flashstate + adder));
 
   // killough 3/27/98: prevent recoil in no-clipping mode
   if player.mo.flags and MF_NOCLIP = 0 then
@@ -759,7 +759,7 @@ begin
   TWeaponLocalActions.A_FireSomething(player, TEngineRandomRoutines.P_Random and 1);
 
   TPspriteRoutines.P_SetPsprite(player,
-    Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
+    Ord(ps_flash), statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
 
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_PLASMA));
 end;
@@ -863,7 +863,7 @@ class procedure TDoomWeaponActions.A_FireCGun(player: Pplayer_t; psp: Ppspdef_t)
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_pistol));
 
-  if player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] = 0 then
+  if player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)] = 0 then
     exit;
 
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
@@ -967,7 +967,7 @@ end;
 //==============================================================================
 class function TPspriteGameRules.DropWeaponState(const player: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
+  result := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate);
 end;
 
 //==============================================================================
@@ -977,7 +977,7 @@ end;
 //==============================================================================
 class function TPspriteGameRules.RaisedState(const player: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(weaponinfo[Ord(player.readyweapon)].readystate);
+  result := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].readystate);
 end;
 
 //==============================================================================

@@ -154,16 +154,16 @@ class function TInterLocalRoutines.P_GiveAmmoAutoSwitch(player: Pplayer_t; ammo:
 var
   i: integer;
 begin
-  if (weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_AUTOSWITCHFROM <> 0) and
-    (weaponinfo[Ord(player.readyweapon)].ammo <> ammo) then
+  if (TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_AUTOSWITCHFROM <> 0) and
+    (TItemsState.weaponinfo[Ord(player.readyweapon)].ammo <> ammo) then
   begin
     for i := Ord(NUMWEAPONS) - 1 downto Ord(player.readyweapon) + 1 do
     begin
       if (player.weaponowned[i] <> 0) and
-         (weaponinfo[i].mbf21bits and WPF_NOAUTOSWITCHTO = 0) and
-         (weaponinfo[i].ammo = ammo) and
-         (weaponinfo[i].ammopershot > oldammo) and
-         (weaponinfo[i].ammopershot <= player.ammo[Ord(ammo)]) then
+         (TItemsState.weaponinfo[i].mbf21bits and WPF_NOAUTOSWITCHTO = 0) and
+         (TItemsState.weaponinfo[i].ammo = ammo) and
+         (TItemsState.weaponinfo[i].ammopershot > oldammo) and
+         (TItemsState.weaponinfo[i].ammopershot <= player.ammo[Ord(ammo)]) then
       begin
         player.pendingweapon := weapontype_t(i);
         break;
@@ -288,7 +288,7 @@ var
   gaveweapon: boolean;
   ammo: ammotype_t;
 begin
-  ammo := weaponinfo[Ord(weapon)].ammo;
+  ammo := TItemsState.weaponinfo[Ord(weapon)].ammo;
   if TGameSession.NetGame and (TGameSession.DeathMatch <> 2) and not dropped then
   begin
   // leave placed weapons forever on net games

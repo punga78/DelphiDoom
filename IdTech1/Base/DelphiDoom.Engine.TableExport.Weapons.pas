@@ -67,7 +67,7 @@ begin
   Result := Default(TExportWeapon);
   Result.WeaponNo := AIndex mod Ord(NUMWEAPONS);
 {$IFDEF DOOM_OR_STRIFE}
-  LInfo := @weaponinfo[Result.WeaponNo];
+  LInfo := @TItemsState.weaponinfo[Result.WeaponNo];
   Result.Numbers[wfAmmo] := Ord(LInfo.ammo);
   Result.Numbers[wfAmmoPerShot] := LInfo.ammopershot;
 {$ENDIF}

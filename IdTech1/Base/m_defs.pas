@@ -373,7 +373,7 @@ const
      _type: tBoolean),
 
     (name: 'showdemoplaybackprogress';
-     booleanlocation: @showdemoplaybackprogress;
+     booleanlocation: @TGameSession.showdemoplaybackprogress;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;

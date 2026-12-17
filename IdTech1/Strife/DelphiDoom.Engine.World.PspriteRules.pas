@@ -282,7 +282,7 @@ begin
   if player.pendingweapon = wp_flame then
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_flidl));  // villsa [STRIFE] flame sounds
 
-  newstate := statenum_t(weaponinfo[Ord(player.pendingweapon)].upstate);
+  newstate := statenum_t(TItemsState.weaponinfo[Ord(player.pendingweapon)].upstate);
 
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
@@ -314,11 +314,11 @@ var
   ammo: ammotype_t;
   count: integer;
 begin
-  ammo := weaponinfo[Ord(player.readyweapon)].ammo;
+  ammo := TItemsState.weaponinfo[Ord(player.readyweapon)].ammo;
 
   // Minimal amount for one shot varies.
-  if weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
-    count := weaponinfo[Ord(player.readyweapon)].ammopershot
+  if TItemsState.weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
+    count := TItemsState.weaponinfo[Ord(player.readyweapon)].ammopershot
   else if player.readyweapon = wp_torpedo then
     count := 30
   else if player.readyweapon = wp_mauler then
@@ -371,7 +371,7 @@ begin
     player.pendingweapon := wp_fist;
 
   // Now set appropriate weapon overlay.
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -390,10 +390,10 @@ begin
   if P_CheckAmmo(player) then
   begin
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_05); // 292
-    if (player.refire > 0) and (weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
-      newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
+    if (player.refire > 0) and (TItemsState.weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
+      newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
-      newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
+      newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].atkstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     // villsa [STRIFE] exclude these weapons from causing noise
     if (Ord(player.readyweapon) > Ord(wp_elecbow)) and (player.readyweapon <> wp_poisonbow) then
@@ -432,7 +432,7 @@ begin
   begin
     // change weapon
     //  (pending weapon should allready be validated)
-    newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
+    newstate := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
@@ -481,7 +481,7 @@ end;
 class procedure TStrifeWeaponActions.A_GunFlash(player: Pplayer_t; psp: Ppspdef_t);
 begin
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].flashstate));
 end;
 
 //
@@ -549,7 +549,7 @@ var
   mo: Pmobj_t;
 begin
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
-  dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
+  dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)]);
   player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SFIREBALL));
@@ -572,7 +572,7 @@ begin
   an := player.mo.angle;
   player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19 - (player.accuracy * 5) div 100);
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
-  dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
+  dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_MINIMISSLE));
   player.mo.angle := an;
 end;
@@ -588,8 +588,8 @@ class procedure TStrifeWeaponActions.A_FireMauler2(player: Pplayer_t; pspr: Ppsp
 begin
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   TInteractionRoutines.P_DamageMobj(player.mo, player.mo, nil, 20);
-  player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] :=
-    player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] - 30;
+  player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)] :=
+    player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)] - 30;
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_TORPEDO));
   TPlayerThinkRoutines.P_Thrust(player, player.mo.angle + ANG180, 512000);
 end;
@@ -620,11 +620,11 @@ begin
     I_Warning('A_FireGrenade(): A_FireGrenade used on wrong weapon!'#13#10);
   end;
 
-  dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
+  dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)]);
 
   // set flash frame
-  st1 := @TInfoRoutines.states[(NativeInt(pspr.state) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t) + weaponinfo[Ord(player.readyweapon)].flashstate];
-  st2 := @TInfoRoutines.states[weaponinfo[Ord(player.readyweapon)].atkstate];
+  st1 := @TInfoRoutines.states[(NativeInt(pspr.state) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t) + TItemsState.weaponinfo[Ord(player.readyweapon)].flashstate];
+  st2 := @TInfoRoutines.states[TItemsState.weaponinfo[Ord(player.readyweapon)].atkstate];
   TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t((NativeInt(st1) - NativeInt(st2)) div SizeOf(state_t)));
 
   player.mo.z := player.mo.z + 32 * FRACUNIT; // ugh
@@ -642,7 +642,7 @@ begin
   mo.y := mo.y + TEngineFixedRoutines.FixedMul(finesine[an], radius + (4 * FRACUNIT));
 
   // shoot grenade from left or right side?
-  if @TInfoRoutines.states[weaponinfo[Ord(player.readyweapon)].atkstate] = pspr.state then
+  if @TInfoRoutines.states[TItemsState.weaponinfo[Ord(player.readyweapon)].atkstate] = pspr.state then
     an := (player.mo.angle - ANG90) div ANGLETOFINEUNIT
   else
     an := (player.mo.angle + ANG90) div ANGLETOFINEUNIT;
@@ -667,7 +667,7 @@ begin
   an := player.mo.angle;
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
   player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
-  dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
+  dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_ELECARROW));
   player.mo.angle := an;
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_xbow));
@@ -686,7 +686,7 @@ begin
   an := player.mo.angle;
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
   player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
-  dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
+  dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_POISARROW));
   player.mo.angle := an;
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_xbow));
@@ -740,10 +740,10 @@ class procedure TStrifeWeaponActions.A_FireRifle(player: Pplayer_t; pspr: Ppspde
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_rifle));
 
-  if player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] > 0 then
+  if player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)] > 0 then
   begin
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06); // 293
-    dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
+    dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)]);
     TCommonAttackActions.P_BulletSlope(player.mo);
     if TMapAim.LineTarget <> nil then
       player.mo.target := TMapAim.LineTarget;
@@ -765,9 +765,9 @@ var
   damage: integer;
 begin
   // haleyjd 09/18/10: Corrected ammo check to use >=
-  if player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] >= 20 then
+  if player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)] >= 20 then
   begin
-    dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)], 20);
+    dec(player.ammo[Ord(TItemsState.weaponinfo[Ord(player.readyweapon)].ammo)], 20);
     TCommonAttackActions.P_BulletSlope(player.mo);
     if TMapAim.LineTarget <> nil then
       player.mo.target := TMapAim.LineTarget;
@@ -1024,7 +1024,7 @@ end;
 //==============================================================================
 class function TPspriteGameRules.DropWeaponState(const player: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
+  result := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].downstate);
 end;
 
 //==============================================================================
@@ -1034,7 +1034,7 @@ end;
 //==============================================================================
 class function TPspriteGameRules.RaisedState(const player: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(weaponinfo[Ord(player.readyweapon)].readystate);
+  result := statenum_t(TItemsState.weaponinfo[Ord(player.readyweapon)].readystate);
 end;
 
 //==============================================================================

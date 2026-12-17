@@ -295,7 +295,7 @@ begin
       player.pendingweapon := weapon;
   end;
 
-  ammo := weaponinfo[Ord(weapon)].ammo;
+  ammo := TItemsState.weaponinfo[Ord(weapon)].ammo;
   if TGameSession.NetGame and (TGameSession.DeathMatch <> 2) and not dropped then
   begin
   // leave placed weapons forever on net games

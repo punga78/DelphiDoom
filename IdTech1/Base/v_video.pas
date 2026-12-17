@@ -3150,7 +3150,7 @@ begin
   end;
 
   LP := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
-  LPalette := PByteArray(NativeInt(LP) + st_palette * 768);
+  LPalette := PByteArray(NativeInt(LP) + TStatusBarRoutines.st_palette * 768);
 
   TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(TRendererColormapsState.customcolormap.colormap),
     System.PByte(@TVideoRoutines.gammatable[usegamma]), PCardinal(@TVideoRoutines.cvideopal[0]), SCREEN_PALETTE_OPAQUE);

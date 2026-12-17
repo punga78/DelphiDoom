@@ -56,9 +56,6 @@ const
 type
   stdrawoptions_t = (stdo_no, stdo_small, stdo_full);
 
-var
-  st_palette: integer = -1;
-
 // States for status bar code.
 type
   st_stateenum_t = (
@@ -137,8 +134,14 @@ type
     //
     //==============================================================================
     class function ST_DrawExternal: boolean; static;
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+{$WRITEABLECONST ON}
+    const
+      st_palette: integer = -1;
+{$WRITEABLECONST OFF}
   end;
-
 
 implementation
 
@@ -542,7 +545,7 @@ begin
   TStatusBarData.plyr.armortype := 2;
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
-    if not TMainRoutines.isdemoversion or weaponinfo[i].availabledemo then
+    if not TMainRoutines.isdemoversion or TItemsState.weaponinfo[i].availabledemo then
       TStatusBarData.plyr.weaponowned[i] := true;
 
   // Takes away the Sigil, even if you already had it...
@@ -1122,10 +1125,10 @@ end;
 class procedure TStatusBarRoutines.ST_Ticker;
 begin
   // must redirect the pointer if the ready weapon has changed.
-  if weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
+  if TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
     TStatusBarData.w_ready.num := @TStatusLibRoutines.largeammo
   else
-    TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
+    TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
 
   TStatusBarData.w_ready.data := Ord(TStatusBarData.plyr.readyweapon);
 
@@ -1203,9 +1206,9 @@ begin
   else
     palette := 0;
 
-  if (palette <> st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
+  if (palette <> TStatusBarRoutines.st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
   begin
-    st_palette := palette;
+    TStatusBarRoutines.st_palette := palette;
     TStatusBarRoutines.st_gamma := usegamma; 
     TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
@@ -1297,7 +1300,7 @@ begin
     TRendererDraw.R_VideoBlanc(SCN_ST, 320 * 194, 320 * 6);
 
     ST_drawNumFontY2(15, 194, SCN_ST, TStatusBarData.plyr.health);
-    ammo := weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo;
+    ammo := TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo;
     if ammo <> am_noammo then
       ST_drawNumFontY2(310, 194, SCN_ST, TStatusBarData.plyr.ammo[Ord(ammo)]);
   end;
@@ -1383,8 +1386,8 @@ begin
       TVideoRoutines.V_DrawPatch(253, 175, SCN_ST, TStatusBarData.invsigil[TStatusBarData.plyr.sigiltype], false);
 
     // haleyjd 20100919: Draw ammo
-    if Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo) < Ord(NUMAMMO) then
-      TVideoRoutines.V_DrawPatch(290, 180, SCN_ST, TStatusBarData.invammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)], false);
+    if Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo) < Ord(NUMAMMO) then
+      TVideoRoutines.V_DrawPatch(290, 180, SCN_ST, TStatusBarData.invammo[Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)], false);
 
     // haleyjd 20100919: Draw armor
     if TStatusBarData.plyr.armortype > 0 then
@@ -1894,7 +1897,7 @@ begin
 
   TStatusBarData.st_gamestate := st_firstpersonstate;
   TStatusBarData.st_statusbarmode := stdo_full;
-  st_palette := -1;
+  TStatusBarRoutines.st_palette := -1;
 
   TStatusLibRoutines.STlib_init;
 end;
@@ -1913,7 +1916,7 @@ begin
                 ST_AMMOX,
                 ST_AMMOY,
                 @invfontg,
-                @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)],
+                @TStatusBarData.plyr.ammo[Ord(TItemsState.weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)],
                 ST_AMMOWIDTH);
 
   // the last weapon type
@@ -2026,7 +2029,7 @@ begin
   TStatusBarLocalRoutines.cheat_powerup[7].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpup_seq);
   TStatusBarLocalRoutines.cheat_powerup[7].p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  st_palette := 0;
+  TStatusBarRoutines.st_palette := 0;
 
   TStatusBarData.st_stopped := true;
 ////////////////////////////////////////////////////////////////////////////////
@@ -2044,4 +2047,3 @@ begin
 end;
 
 end.
-

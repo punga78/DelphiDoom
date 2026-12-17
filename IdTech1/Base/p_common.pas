@@ -12239,7 +12239,7 @@ begin
 
   // don't do dumb things, kids
 {$IFDEF DOOM_OR_STRIFE}
-  winf := @weaponinfo[Ord(player.readyweapon)];
+  winf := @TItemsState.weaponinfo[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
     exit;
@@ -12328,7 +12328,7 @@ begin
     exit;
 
 {$IFDEF DOOM_OR_STRIFE}
-  winf := @weaponinfo[Ord(player.readyweapon)];
+  winf := @TItemsState.weaponinfo[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
     exit;

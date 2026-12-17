@@ -4188,7 +4188,7 @@ end;
 //==============================================================================
 class function TEnemyGameRules.FleesMeleeWeapon(player: Pplayer_t): boolean;
 begin
-  result := weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
+  result := TItemsState.weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_FLEEMELEE <> 0;
 end;
 
 end.

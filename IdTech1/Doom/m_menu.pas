@@ -6265,7 +6265,7 @@ begin
   pmi.name := '!Display demo playback progress';
   pmi.cmd := 'showdemoplaybackprogress';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @showdemoplaybackprogress;
+  pmi.pBoolVal := @TGameSession.showdemoplaybackprogress;
   pmi.alphaKey := 'p';
 
   inc(pmi);
