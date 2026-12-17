@@ -166,6 +166,132 @@ type
     class var
       slideFrames: array[0..MAXSLIDEDOORS - 1] of slideframe_t;
   public
+{$WRITEABLECONST ON}
+    const
+      //
+      // villsa [STRIFE]
+      //
+      // Sliding door name information
+      //
+      slideFrameNames: array[0..MAXSLIDEDOORS - 1] of slidename_t = (
+        // SIGLDR
+       (
+        frame1: 'SIGLDR01';  // frame1
+        frame2: 'SIGLDR02';  // frame2
+        frame3: 'SIGLDR03';  // frame3
+        frame4: 'SIGLDR04';  // frame4
+        frame5: 'SIGLDR05';  // frame5
+        frame6: 'SIGLDR06';  // frame6
+        frame7: 'SIGLDR07';  // frame7
+        frame8: 'SIGLDR08';  // frame8
+       ),
+
+        // DORSTN
+       (
+        frame1: 'DORSTN01';  // frame1
+        frame2: 'DORSTN02';  // frame2
+        frame3: 'DORSTN03';  // frame3
+        frame4: 'DORSTN04';  // frame4
+        frame5: 'DORSTN05';  // frame5
+        frame6: 'DORSTN06';  // frame6
+        frame7: 'DORSTN07';  // frame7
+        frame8: 'DORSTN08';  // frame8
+       ),
+
+        // DORQTR
+       (
+        frame1: 'DORQTR01';  // frame1
+        frame2: 'DORQTR02';  // frame2
+        frame3: 'DORQTR03';  // frame3
+        frame4: 'DORQTR04';  // frame4
+        frame5: 'DORQTR05';  // frame5
+        frame6: 'DORQTR06';  // frame6
+        frame7: 'DORQTR07';  // frame7
+        frame8: 'DORQTR08';  // frame8
+       ),
+
+        // DORCRG
+       (
+        frame1: 'DORCRG01';  // frame1
+        frame2: 'DORCRG02';  // frame2
+        frame3: 'DORCRG03';  // frame3
+        frame4: 'DORCRG04';  // frame4
+        frame5: 'DORCRG05';  // frame5
+        frame6: 'DORCRG06';  // frame6
+        frame7: 'DORCRG07';  // frame7
+        frame8: 'DORCRG08';  // frame8
+       ),
+
+        // DORCHN
+       (
+        frame1: 'DORCHN01';  // frame1
+        frame2: 'DORCHN02';  // frame2
+        frame3: 'DORCHN03';  // frame3
+        frame4: 'DORCHN04';  // frame4
+        frame5: 'DORCHN05';  // frame5
+        frame6: 'DORCHN06';  // frame6
+        frame7: 'DORCHN07';  // frame7
+        frame8: 'DORCHN08';  // frame8
+       ),
+
+        // DORIRS
+       (
+        frame1: 'DORIRS01';  // frame1
+        frame2: 'DORIRS02';  // frame2
+        frame3: 'DORIRS03';  // frame3
+        frame4: 'DORIRS04';  // frame4
+        frame5: 'DORIRS05';  // frame5
+        frame6: 'DORIRS06';  // frame6
+        frame7: 'DORIRS07';  // frame7
+        frame8: 'DORIRS08';  // frame8
+       ),
+
+        // DORALN
+       (
+        frame1: 'DORALN01';  // frame1
+        frame2: 'DORALN02';  // frame2
+        frame3: 'DORALN03';  // frame3
+        frame4: 'DORALN04';  // frame4
+        frame5: 'DORALN05';  // frame5
+        frame6: 'DORALN06';  // frame6
+        frame7: 'DORALN07';  // frame7
+        frame8: 'DORALN08';  // frame8
+       ),
+
+       (
+        frame1: '';  // frame1
+        frame2: '';  // frame2
+        frame3: '';  // frame3
+        frame4: '';  // frame4
+        frame5: '';  // frame5
+        frame6: '';  // frame6
+        frame7: '';  // frame7
+        frame8: '';  // frame8
+       )
+
+      );
+
+      //
+      // villsa [STRIFE]
+      //
+      // Sliding door open sounds
+      //
+      slideOpenSounds: array[0..MAXSLIDEDOORS - 1] of sfxenum_t = (
+        sfx_drlmto, sfx_drston, sfx_airlck, sfx_drsmto,
+        sfx_drchno, sfx_airlck, sfx_airlck, sfx_None
+      );
+
+      //
+      // villsa [STRIFE]
+      //
+      // Sliding door close sounds
+      //
+      slideCloseSounds: array[0..MAXSLIDEDOORS - 1] of sfxenum_t = (
+        sfx_drlmtc, sfx_drston, sfx_airlck, sfx_drsmtc,
+        sfx_drchnc, sfx_airlck, sfx_airlck, sfx_None
+      );
+{$WRITEABLECONST OFF}
+  public
     class procedure P_SoundNumForDoor(door: Pvldoor_t); static;
     class function P_FindSlidingDoorType(line: Pline_t): integer; static;
   end;
@@ -881,131 +1007,6 @@ end;
 // villsa [STRIFE] resurrected sliding doors
 //
 
-//
-// villsa [STRIFE]
-//
-// Sliding door name information
-//
-var
-  slideFrameNames: array[0..MAXSLIDEDOORS - 1] of slidename_t = (
-    // SIGLDR
-   (
-    frame1: 'SIGLDR01';  // frame1
-    frame2: 'SIGLDR02';  // frame2
-    frame3: 'SIGLDR03';  // frame3
-    frame4: 'SIGLDR04';  // frame4
-    frame5: 'SIGLDR05';  // frame5
-    frame6: 'SIGLDR06';  // frame6
-    frame7: 'SIGLDR07';  // frame7
-    frame8: 'SIGLDR08';  // frame8
-   ),
-
-    // DORSTN
-   (
-    frame1: 'DORSTN01';  // frame1
-    frame2: 'DORSTN02';  // frame2
-    frame3: 'DORSTN03';  // frame3
-    frame4: 'DORSTN04';  // frame4
-    frame5: 'DORSTN05';  // frame5
-    frame6: 'DORSTN06';  // frame6
-    frame7: 'DORSTN07';  // frame7
-    frame8: 'DORSTN08';  // frame8
-   ),
-
-    // DORQTR
-   (
-    frame1: 'DORQTR01';  // frame1
-    frame2: 'DORQTR02';  // frame2
-    frame3: 'DORQTR03';  // frame3
-    frame4: 'DORQTR04';  // frame4
-    frame5: 'DORQTR05';  // frame5
-    frame6: 'DORQTR06';  // frame6
-    frame7: 'DORQTR07';  // frame7
-    frame8: 'DORQTR08';  // frame8
-   ),
-
-    // DORCRG
-   (
-    frame1: 'DORCRG01';  // frame1
-    frame2: 'DORCRG02';  // frame2
-    frame3: 'DORCRG03';  // frame3
-    frame4: 'DORCRG04';  // frame4
-    frame5: 'DORCRG05';  // frame5
-    frame6: 'DORCRG06';  // frame6
-    frame7: 'DORCRG07';  // frame7
-    frame8: 'DORCRG08';  // frame8
-   ),
-
-    // DORCHN
-   (
-    frame1: 'DORCHN01';  // frame1
-    frame2: 'DORCHN02';  // frame2
-    frame3: 'DORCHN03';  // frame3
-    frame4: 'DORCHN04';  // frame4
-    frame5: 'DORCHN05';  // frame5
-    frame6: 'DORCHN06';  // frame6
-    frame7: 'DORCHN07';  // frame7
-    frame8: 'DORCHN08';  // frame8
-   ),
-
-    // DORIRS
-   (
-    frame1: 'DORIRS01';  // frame1
-    frame2: 'DORIRS02';  // frame2
-    frame3: 'DORIRS03';  // frame3
-    frame4: 'DORIRS04';  // frame4
-    frame5: 'DORIRS05';  // frame5
-    frame6: 'DORIRS06';  // frame6
-    frame7: 'DORIRS07';  // frame7
-    frame8: 'DORIRS08';  // frame8
-   ),
-
-    // DORALN
-   (
-    frame1: 'DORALN01';  // frame1
-    frame2: 'DORALN02';  // frame2
-    frame3: 'DORALN03';  // frame3
-    frame4: 'DORALN04';  // frame4
-    frame5: 'DORALN05';  // frame5
-    frame6: 'DORALN06';  // frame6
-    frame7: 'DORALN07';  // frame7
-    frame8: 'DORALN08';  // frame8
-   ),
-
-   (
-    frame1: '';  // frame1
-    frame2: '';  // frame2
-    frame3: '';  // frame3
-    frame4: '';  // frame4
-    frame5: '';  // frame5
-    frame6: '';  // frame6
-    frame7: '';  // frame7
-    frame8: '';  // frame8
-   )
-
-  );
-
-//
-// villsa [STRIFE]
-//
-// Sliding door open sounds
-//
-var
-  slideOpenSounds: array[0..MAXSLIDEDOORS - 1] of sfxenum_t = (
-    sfx_drlmto, sfx_drston, sfx_airlck, sfx_drsmto,
-    sfx_drchno, sfx_airlck, sfx_airlck, sfx_None
-  );
-
-//
-// villsa [STRIFE]
-//
-// Sliding door close sounds
-//
-var
-  slideCloseSounds: array[0..MAXSLIDEDOORS - 1] of sfxenum_t = (
-    sfx_drlmtc, sfx_drston, sfx_airlck, sfx_drsmtc,
-    sfx_drchnc, sfx_airlck, sfx_airlck, sfx_None
-  );
 
 //==============================================================================
 //
@@ -1024,7 +1025,7 @@ begin
 
   for i := 0 to MAXSLIDEDOORS - 1 do
   begin
-    TDoorLocalRoutines.slideFrames[i].frames[0] := TRendererData.R_CheckTextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame1));
+    TDoorLocalRoutines.slideFrames[i].frames[0] := TRendererData.R_CheckTextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame1));
     if TDoorLocalRoutines.slideFrames[i].frames[0] = -1 then
     begin
       TDoorLocalRoutines.slideFrames[i].frames[1] := -1;
@@ -1037,13 +1038,13 @@ begin
     end
     else
     begin
-      TDoorLocalRoutines.slideFrames[i].frames[1] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
-      TDoorLocalRoutines.slideFrames[i].frames[2] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
-      TDoorLocalRoutines.slideFrames[i].frames[3] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
-      TDoorLocalRoutines.slideFrames[i].frames[4] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
-      TDoorLocalRoutines.slideFrames[i].frames[5] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
-      TDoorLocalRoutines.slideFrames[i].frames[6] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
-      TDoorLocalRoutines.slideFrames[i].frames[7] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
+      TDoorLocalRoutines.slideFrames[i].frames[1] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame2));
+      TDoorLocalRoutines.slideFrames[i].frames[2] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame3));
+      TDoorLocalRoutines.slideFrames[i].frames[3] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame4));
+      TDoorLocalRoutines.slideFrames[i].frames[4] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame5));
+      TDoorLocalRoutines.slideFrames[i].frames[5] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame6));
+      TDoorLocalRoutines.slideFrames[i].frames[6] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame7));
+      TDoorLocalRoutines.slideFrames[i].frames[7] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(TDoorLocalRoutines.slideFrameNames[i].frame8));
     end;
   end;
 end;
@@ -1165,7 +1166,7 @@ begin
               door.line2.flags := door.line2.flags or ML_BLOCKING;
 
               // play close sound
-              TSoundRoutines.S_StartSound(@sec.soundorg, Ord(slideCloseSounds[door.whichDoorIndex]));
+              TSoundRoutines.S_StartSound(@sec.soundorg, Ord(TDoorLocalRoutines.slideCloseSounds[door.whichDoorIndex]));
 
               door.status := sd_closing;
               door.timer := SWAITTICS;
@@ -1347,7 +1348,7 @@ begin
             1);
 
     // villsa [STRIFE] play open sound
-    TSoundRoutines.S_StartSound(@door.frontsector.soundorg, Ord(slideOpenSounds[door.whichDoorIndex]));
+    TSoundRoutines.S_StartSound(@door.frontsector.soundorg, Ord(TDoorLocalRoutines.slideOpenSounds[door.whichDoorIndex]));
   end;
 end;
 

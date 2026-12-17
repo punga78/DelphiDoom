@@ -40,25 +40,24 @@ unit m_saves;
 
 interface
 
-//
-// File Paths
-//
-// Strife maintains multiple file paths related to savegames.
-//
-var
-  savepath: string;     // The actual path of the selected saveslot
-  savepathtemp: string; // The path of the temporary saveslot (strfsav6.ssg)
-  loadpath: string;     // Path used while loading the game
-
-var
-  character_name: string; // Name of "character" for saveslot
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TSaveSlotRoutines = class sealed
+  public
+    class var
+      //
+      // File Paths
+      //
+      // Strife maintains multiple file paths related to savegames.
+      //
+      savepath: string;     // The actual path of the selected saveslot
+      savepathtemp: string; // The path of the temporary saveslot (strfsav6.ssg)
+      loadpath: string;     // Path used while loading the game
+
+      character_name: string; // Name of "character" for saveslot
   public
     //==============================================================================
     //
@@ -403,7 +402,7 @@ begin
   // haleyjd 20110210: use M_SafeFilePath, not sprintf
   destpath := M_SafeFilePath(path, 'mis_obj');
   l := TDStringList.Create;
-  l.Text := mission_objective;
+  l.Text := TDialogRoutines.mission_objective;
   l.SaveToFile(destpath);
   l.Free;
 end;
@@ -446,7 +445,7 @@ begin
   l.LoadFromFile(srcpath);
   if l.Count = 0 then
     I_Warning('M_ReadMisObj(): Can not load mission objective'#13#10);
-  mission_objective := l.Text;
+  TDialogRoutines.mission_objective := l.Text;
   l.Free;
 end;
 

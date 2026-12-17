@@ -2407,9 +2407,19 @@ type
 
   Pmobjinfo_t = ^mobjinfo_t;
 
-var
-  MT_MAPSPOT: integer = -2;
-  MT_MAPSPOTGRAVITY: integer = -2;
+type
+  /// <summary>
+  ///   The state of this unit (issue #279): the thing types that the engine finds by name after the ACTORDEF lumps
+  ///   (TInfoRoutines.Info_ResolveActordefActors); -2 until then
+  /// </summary>
+  TInfoHeaderState = class sealed
+  public
+{$WRITEABLECONST ON}
+    const
+      MT_MAPSPOT: integer = -2;
+      MT_MAPSPOTGRAVITY: integer = -2;
+{$WRITEABLECONST OFF}
+  end;
 
 implementation
 

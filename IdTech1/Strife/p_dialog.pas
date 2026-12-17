@@ -43,20 +43,6 @@ uses
   d_player,
   info_h;
 
-//
-// Globals
-//
-
-// This can be toggled at runtime to determine if the full dialog messages
-// are subtitled on screen or not. Defaults to off.
-var
-  dialogshowtext: boolean = true;
-
-// The global mission objective buffer. This gets written to and read from file,
-// and is set by dialogs and line actions.
-var
-  mission_objective: string;
-
 const
   MAXINVENTORYSLOTS = 30;
 
@@ -128,6 +114,18 @@ type
   ///   and no interface. The old names stay in the interface as delegates
   /// </summary>
   TDialogRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  public
+    class var
+      // The global mission objective buffer. This gets written to and read from file,
+      // and is set by dialogs and line actions.
+      mission_objective: string;
+  public
+{$WRITEABLECONST ON}
+    const
+      // This can be toggled at runtime to determine if the full dialog messages
+      // are subtitled on screen or not. Defaults to off.
+      dialogshowtext: boolean = true;
+{$WRITEABLECONST OFF}
   strict private
     /// <summary>Translates an item or speaker number of the old teaser scripts</summary>
     class function P_IdFromXlat(const AId: integer): integer; static;
@@ -624,6 +622,45 @@ const
   OLD_MAPDIALOG_SIZE = 1488;  // JVAL: size of the old demo dialog structure
   DLG_DIVIDER = 563952;
 
+//=============================================================================
+//
+// Dialog State Sets (the type is in the interface)
+//
+
+const
+  NUMDIALOGSTATESETS = 5;
+
+//=============================================================================
+//
+// Random Messages
+//
+// Rogue hard-coded these so they wouldn't have to repeat them several times
+// in the SCRIPT00 lump, apparently.
+//
+
+const
+  MAXRNDMESSAGES = 10;
+  NUMRNDMESSAGES = 5;
+
+type
+  rndmessage_t = record // stile-ok: S05, S06 record storico del motore
+    type_name: string;
+    messages: array[0..MAXRNDMESSAGES - 1] of string;
+  end;
+  rndmessage_p = ^rndmessage_t;
+
+//=============================================================================
+//
+// Dialog Menu Structure
+//
+// The Strife dialog system is actually just a serious abuse of the DOOM menu
+// engine. Hence why it doesn't work in multiplayer games or during demo
+// recording.
+//
+
+const
+  NUMDIALOGMENUITEMS = 6;
+
 //
 // Static Globals
 //
@@ -656,248 +693,200 @@ type
       currentdialog: mapdialog_p;
       // Current dialog talker state
       dialogtalkerstates: dialogstateset_p;
+      // Lump number of the dialog background picture, if any.
       dialogbgpiclumpnum: integer;
+      // Text at the end of the choices
+      dialoglastmsgbuffer: string;
+      // Item to display to player when picked up or recieved
+      pickupstring: string;
+      dialogmenuitems: array[0..NUMDIALOGMENUITEMS - 1] of menuitem_t;
+      dialogmenu: menu_t;
+      // Name of current speaking character.
+      dialogname: string;
+      // Current dialog text.
+      dialogtext: string;
+  public
+{$WRITEABLECONST ON}
+    const
+      // Health based on gameskill given by the front's medic
+      healthamounts: array[Ord(sk_baby)..Ord(sk_nightmare)] of integer = ( -100 , -75, -50, -50, -100 );
+
+      dialogstatesets: array[0..NUMDIALOGSTATESETS - 1] of dialogstateset_t = (
+        ( _type: MT_PLAYER;       greet: S_NULL;    yes: S_NULL;    no: S_NULL    ),
+        ( _type: MT_SHOPKEEPER_W; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
+        ( _type: MT_SHOPKEEPER_B; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
+        ( _type: MT_SHOPKEEPER_A; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
+        ( _type: MT_SHOPKEEPER_M; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 )
+      );
+
+      rndMessages: array[0..NUMRNDMESSAGES - 1] of rndmessage_t = (
+        // Peasants
+        (
+            type_name: 'PEASANT';
+            messages: (
+                'PLEASE DON''T HURT ME.',
+
+                'IF YOU''RE LOOKING TO HURT ME, I''M '#13#10 +
+                'NOT REALLY WORTH THE EFFORT.',
+
+                'I DON''T KNOW ANYTHING.',
+
+                'GO AWAY OR I''LL CALL THE GUARDS!',
+
+                'I WISH SOMETIMES THAT ALL THESE '#13#10 +
+                'REBELS WOULD JUST LEARN THEIR '#13#10 +
+                'PLACE AND STOP THIS NONSENSE.',
+
+                'JUST LEAVE ME ALONE, OK?',
+
+                'I''M NOT SURE, BUT SOMETIMES I THINK '#13#10 +
+                'THAT I KNOW SOME OF THE ACOLYTES.',
+
+                'THE ORDER''S GOT EVERYTHING AROUND HERE PRETTY WELL LOCKED UP TIGHT.',
+
+                'THERE''S NO WAY THAT THIS IS JUST A '#13#10 +
+                'SECURITY FORCE.',
+
+                'I''VE HEARD THAT THE ORDER IS REALLY '#13#10 +
+                'NERVOUS ABOUT THE FRONT''S '#13#10 +
+                'ACTIONS AROUND HERE.'
+            )
+        ),
+        // Rebel
+        (
+            type_name: 'REBEL';
+            messages: (
+                'THERE''S NO WAY THE ORDER WILL '#13#10 +
+                'STAND AGAINST US.',
+
+                'WE''RE ALMOST READY TO STRIKE. '#13#10 +
+                'MACIL''S PLANS ARE FALLING IN PLACE.',
+
+                'WE''RE ALL BEHIND YOU, DON''T WORRY.',
+
+                'DON''T GET TOO CLOSE TO ANY OF THOSE BIG ROBOTS. THEY''LL MELT YOU DOWN '#13#10 +
+                'FOR SCRAP!',
+
+                'THE DAY OF OUR GLORY WILL SOON '#13#10 +
+                'COME, AND THOSE WHO OPPOSE US WILL '#13#10 +
+                'BE CRUSHED!',
+
+                'DON''T GET TOO COMFORTABLE. WE''VE '#13#10 +
+                'STILL GOT OUR WORK CUT OUT FOR US.',
+
+                'MACIL SAYS THAT YOU''RE THE NEW '#13#10 +
+                'HOPE. BEAR THAT IN MIND.',
+
+                'ONCE WE''VE TAKEN THESE CHARLATANS DOWN, WE''LL BE ABLE TO REBUILD THIS ' +
+                'WORLD AS IT SHOULD BE.',
+
+                'REMEMBER THAT YOU AREN''T FIGHTING '#13#10 +
+                'JUST FOR YOURSELF, BUT FOR '#13#10 +
+                'EVERYONE HERE AND OUTSIDE.',
+
+                'AS LONG AS ONE OF US STILL STANDS, '#13#10 +
+                'WE WILL WIN.'
+            )
+        ),
+        // Acolyte
+        (
+            type_name: 'AGUARD';
+            messages: (
+                'MOVE ALONG,  PEASANT.',
+
+                'FOLLOW THE TRUE FAITH, ONLY THEN '#13#10 +
+                'WILL YOU BEGIN TO UNDERSTAND.',
+
+                'ONLY THROUGH DEATH CAN ONE BE '#13#10 +
+                'TRULY REBORN.',
+
+                'I''M NOT INTERESTED IN YOUR USELESS '#13#10 +
+                'DRIVEL.',
+
+                'IF I HAD WANTED TO TALK TO YOU I '#13#10 +
+                'WOULD HAVE TOLD YOU SO.',
+
+                'GO AND ANNOY SOMEONE ELSE!',
+
+                'KEEP MOVING!',
+
+                'IF THE ALARM GOES OFF, JUST STAY OUT OF OUR WAY!',
+
+                'THE ORDER WILL CLEANSE THE WORLD '#13#10 +
+                'AND USHER IT INTO THE NEW ERA.',
+
+                'PROBLEM?  NO, I THOUGHT NOT.'
+            )
+        ),
+        // Beggar
+        (
+            type_name: 'BEGGAR';
+            messages: (
+                'ALMS FOR THE POOR?',
+
+                'WHAT ARE YOU LOOKING AT, SURFACER?',
+
+                'YOU WOULDN''T HAVE ANY EXTRA FOOD, WOULD YOU?',
+
+                'YOU  SURFACE PEOPLE WILL NEVER '#13#10 +
+                '                                                                 ' +
+                '                                      UNDERSTAND US.',
+
+                'HA, THE GUARDS CAN''T FIND US.  THOSE '#13#10 +
+                'IDIOTS DON''T EVEN KNOW WE EXIST.',
+
+                'ONE DAY EVERYONE BUT THOSE WHO SERVE THE ORDER WILL BE FORCED TO ' +
+                '  JOIN US.',
+
+                'STARE NOW,  BUT YOU KNOW THAT THIS WILL BE YOUR OWN FACE ONE DAY.',
+
+                // Note: 'NOTHING THING' is an authentic typo
+                'THERE''S NOTHING THING MORE '#13#10 +
+                'ANNOYING THAN A SURFACER WITH AN ATTITUDE!',
+
+                'THE ORDER WILL MAKE SHORT WORK OF YOUR PATHETIC FRONT.',
+
+                'WATCH YOURSELF SURFACER. WE KNOW OUR ENEMIES!'
+            )
+        ),
+        // Templar
+        (
+            type_name: 'PGUARD';
+            messages: (
+                'WE ARE THE HANDS OF FATE. TO EARN '#13#10 +
+                'OUR WRATH IS TO FIND OBLIVION!',
+
+                'THE ORDER WILL CLEANSE THE WORLD '#13#10 +
+                'OF THE WEAK AND CORRUPT!',
+
+                'OBEY THE WILL OF THE MASTERS!',
+
+                'LONG LIFE TO THE BROTHERS OF THE '#13#10 +
+                'ORDER!',
+
+                'FREE WILL IS AN ILLUSION THAT BINDS '#13#10 +
+                'THE WEAK MINDED.',
+
+                'POWER IS THE PATH TO GLORY. TO '#13#10 +
+                'FOLLOW THE ORDER IS TO WALK THAT '#13#10 +
+                'PATH!',
+
+                'TAKE YOUR PLACE AMONG THE '#13#10 +
+                'RIGHTEOUS, JOIN US!',
+
+                'THE ORDER PROTECTS ITS OWN.',
+
+                'ACOLYTES?  THEY HAVE YET TO SEE THE FULL GLORY OF THE ORDER.',
+
+                'IF THERE IS ANY HONOR INSIDE THAT '#13#10 +
+                'PATHETIC SHELL OF A BODY, '#13#10 +
+                'YOU''LL ENTER INTO THE ARMS OF THE '#13#10 +
+                'ORDER.'
+            )
+        )
+      );
+{$WRITEABLECONST OFF}
   end;
-
-var
-
-// Text at the end of the choices
-  dialoglastmsgbuffer: string;
-
-// Item to display to player when picked up or recieved
-  pickupstring: string;
-
-// Health based on gameskill given by the front's medic
-  healthamounts: array[Ord(sk_baby)..Ord(sk_nightmare)] of integer = ( -100 , -75, -50, -50, -100 );
-
-//=============================================================================
-//
-// Dialog State Sets (the type is in the interface)
-//
-
-const
-  NUMDIALOGSTATESETS = 5;
-
-var
-  dialogstatesets: array[0..NUMDIALOGSTATESETS - 1] of dialogstateset_t = (
-    ( _type: MT_PLAYER;       greet: S_NULL;    yes: S_NULL;    no: S_NULL    ),
-    ( _type: MT_SHOPKEEPER_W; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
-    ( _type: MT_SHOPKEEPER_B; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
-    ( _type: MT_SHOPKEEPER_A; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
-    ( _type: MT_SHOPKEEPER_M; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 )
-  );
-
-//=============================================================================
-//
-// Random Messages
-//
-// Rogue hard-coded these so they wouldn't have to repeat them several times
-// in the SCRIPT00 lump, apparently.
-//
-
-const
-  MAXRNDMESSAGES = 10;
-  NUMRNDMESSAGES = 5;
-
-type
-  rndmessage_t = record // stile-ok: S05, S06 record storico del motore
-    type_name: string;
-    messages: array[0..MAXRNDMESSAGES - 1] of string;
-  end;
-  rndmessage_p = ^rndmessage_t;
-
-var
-  rndMessages: array[0..NUMRNDMESSAGES - 1] of rndmessage_t = (
-    // Peasants
-    (
-        type_name: 'PEASANT';
-        messages: (
-            'PLEASE DON''T HURT ME.',
-
-            'IF YOU''RE LOOKING TO HURT ME, I''M '#13#10 +
-            'NOT REALLY WORTH THE EFFORT.',
-
-            'I DON''T KNOW ANYTHING.',
-
-            'GO AWAY OR I''LL CALL THE GUARDS!',
-
-            'I WISH SOMETIMES THAT ALL THESE '#13#10 +
-            'REBELS WOULD JUST LEARN THEIR '#13#10 +
-            'PLACE AND STOP THIS NONSENSE.',
-
-            'JUST LEAVE ME ALONE, OK?',
-
-            'I''M NOT SURE, BUT SOMETIMES I THINK '#13#10 +
-            'THAT I KNOW SOME OF THE ACOLYTES.',
-
-            'THE ORDER''S GOT EVERYTHING AROUND HERE PRETTY WELL LOCKED UP TIGHT.',
-
-            'THERE''S NO WAY THAT THIS IS JUST A '#13#10 +
-            'SECURITY FORCE.',
-
-            'I''VE HEARD THAT THE ORDER IS REALLY '#13#10 +
-            'NERVOUS ABOUT THE FRONT''S '#13#10 +
-            'ACTIONS AROUND HERE.'
-        )
-    ),
-    // Rebel
-    (
-        type_name: 'REBEL';
-        messages: (
-            'THERE''S NO WAY THE ORDER WILL '#13#10 +
-            'STAND AGAINST US.',
-
-            'WE''RE ALMOST READY TO STRIKE. '#13#10 +
-            'MACIL''S PLANS ARE FALLING IN PLACE.',
-
-            'WE''RE ALL BEHIND YOU, DON''T WORRY.',
-
-            'DON''T GET TOO CLOSE TO ANY OF THOSE BIG ROBOTS. THEY''LL MELT YOU DOWN '#13#10 +
-            'FOR SCRAP!',
-
-            'THE DAY OF OUR GLORY WILL SOON '#13#10 +
-            'COME, AND THOSE WHO OPPOSE US WILL '#13#10 +
-            'BE CRUSHED!',
-
-            'DON''T GET TOO COMFORTABLE. WE''VE '#13#10 +
-            'STILL GOT OUR WORK CUT OUT FOR US.',
-
-            'MACIL SAYS THAT YOU''RE THE NEW '#13#10 +
-            'HOPE. BEAR THAT IN MIND.',
-
-            'ONCE WE''VE TAKEN THESE CHARLATANS DOWN, WE''LL BE ABLE TO REBUILD THIS ' +
-            'WORLD AS IT SHOULD BE.',
-
-            'REMEMBER THAT YOU AREN''T FIGHTING '#13#10 +
-            'JUST FOR YOURSELF, BUT FOR '#13#10 +
-            'EVERYONE HERE AND OUTSIDE.',
-
-            'AS LONG AS ONE OF US STILL STANDS, '#13#10 +
-            'WE WILL WIN.'
-        )
-    ),
-    // Acolyte
-    (
-        type_name: 'AGUARD';
-        messages: (
-            'MOVE ALONG,  PEASANT.',
-
-            'FOLLOW THE TRUE FAITH, ONLY THEN '#13#10 +
-            'WILL YOU BEGIN TO UNDERSTAND.',
-
-            'ONLY THROUGH DEATH CAN ONE BE '#13#10 +
-            'TRULY REBORN.',
-
-            'I''M NOT INTERESTED IN YOUR USELESS '#13#10 +
-            'DRIVEL.',
-
-            'IF I HAD WANTED TO TALK TO YOU I '#13#10 +
-            'WOULD HAVE TOLD YOU SO.',
-
-            'GO AND ANNOY SOMEONE ELSE!',
-
-            'KEEP MOVING!',
-
-            'IF THE ALARM GOES OFF, JUST STAY OUT OF OUR WAY!',
-
-            'THE ORDER WILL CLEANSE THE WORLD '#13#10 +
-            'AND USHER IT INTO THE NEW ERA.',
-
-            'PROBLEM?  NO, I THOUGHT NOT.'
-        )
-    ),
-    // Beggar
-    (
-        type_name: 'BEGGAR';
-        messages: (
-            'ALMS FOR THE POOR?',
-
-            'WHAT ARE YOU LOOKING AT, SURFACER?',
-
-            'YOU WOULDN''T HAVE ANY EXTRA FOOD, WOULD YOU?',
-
-            'YOU  SURFACE PEOPLE WILL NEVER '#13#10 +
-            '                                                                 ' +
-            '                                      UNDERSTAND US.',
-
-            'HA, THE GUARDS CAN''T FIND US.  THOSE '#13#10 +
-            'IDIOTS DON''T EVEN KNOW WE EXIST.',
-
-            'ONE DAY EVERYONE BUT THOSE WHO SERVE THE ORDER WILL BE FORCED TO ' +
-            '  JOIN US.',
-
-            'STARE NOW,  BUT YOU KNOW THAT THIS WILL BE YOUR OWN FACE ONE DAY.',
-
-            // Note: 'NOTHING THING' is an authentic typo
-            'THERE''S NOTHING THING MORE '#13#10 +
-            'ANNOYING THAN A SURFACER WITH AN ATTITUDE!',
-
-            'THE ORDER WILL MAKE SHORT WORK OF YOUR PATHETIC FRONT.',
-
-            'WATCH YOURSELF SURFACER. WE KNOW OUR ENEMIES!'
-        )
-    ),
-    // Templar
-    (
-        type_name: 'PGUARD';
-        messages: (
-            'WE ARE THE HANDS OF FATE. TO EARN '#13#10 +
-            'OUR WRATH IS TO FIND OBLIVION!',
-
-            'THE ORDER WILL CLEANSE THE WORLD '#13#10 +
-            'OF THE WEAK AND CORRUPT!',
-
-            'OBEY THE WILL OF THE MASTERS!',
-
-            'LONG LIFE TO THE BROTHERS OF THE '#13#10 +
-            'ORDER!',
-
-            'FREE WILL IS AN ILLUSION THAT BINDS '#13#10 +
-            'THE WEAK MINDED.',
-
-            'POWER IS THE PATH TO GLORY. TO '#13#10 +
-            'FOLLOW THE ORDER IS TO WALK THAT '#13#10 +
-            'PATH!',
-
-            'TAKE YOUR PLACE AMONG THE '#13#10 +
-            'RIGHTEOUS, JOIN US!',
-
-            'THE ORDER PROTECTS ITS OWN.',
-
-            'ACOLYTES?  THEY HAVE YET TO SEE THE FULL GLORY OF THE ORDER.',
-
-            'IF THERE IS ANY HONOR INSIDE THAT '#13#10 +
-            'PATHETIC SHELL OF A BODY, '#13#10 +
-            'YOU''LL ENTER INTO THE ARMS OF THE '#13#10 +
-            'ORDER.'
-        )
-    )
-  );
-
-//=============================================================================
-//
-// Dialog Menu Structure
-//
-// The Strife dialog system is actually just a serious abuse of the DOOM menu
-// engine. Hence why it doesn't work in multiplayer games or during demo
-// recording.
-//
-
-const
-  NUMDIALOGMENUITEMS = 6;
-
-var
-  dialogmenuitems: array[0..NUMDIALOGMENUITEMS - 1] of menuitem_t;
-  dialogmenu: menu_t;
-
-// Lump number of the dialog background picture, if any.
-var
-
-// Name of current speaking character.
-  dialogname: string;
-
-// Current dialog text.
-  dialogtext: string;
 
 //=============================================================================
 //
@@ -1122,14 +1111,14 @@ var
 begin
   // look for a match by type
   for LIndex := 0 to NUMDIALOGSTATESETS - 1 do
-    if AType = dialogstatesets[LIndex]._type then
+    if AType = TDialogData.dialogstatesets[LIndex]._type then
     begin
-      Result := @dialogstatesets[LIndex];
+      Result := @TDialogData.dialogstatesets[LIndex];
       exit;
     end;
 
   // return the default 0 record if no match.
-  Result := @dialogstatesets[0];
+  Result := @TDialogData.dialogstatesets[0];
 end;
 
 //==============================================================================
@@ -1155,10 +1144,10 @@ begin
       // look for a match in rndMessages for the string starting
       // 7 chars after "RANDOM_"
       for LIndex := 0 to numrndmessages - 1 do
-        if Pos(LNameLocation, rndMessages[LIndex].type_name) = 1 then
+        if Pos(LNameLocation, TDialogData.rndMessages[LIndex].type_name) = 1 then
         begin
           // found a match, so return a random message
-          Result := TDehMainRoutines.DEH_GetString(rndMessages[LIndex].messages[TEngineRandomRoutines.M_Random mod MAXRNDMESSAGES]);
+          Result := TDehMainRoutines.DEH_GetString(TDialogData.rndMessages[LIndex].messages[TEngineRandomRoutines.M_Random mod MAXRNDMESSAGES]);
           exit;
         end;
     end;
@@ -1282,8 +1271,8 @@ begin
   begin
     if mobjinfo[Ord(AType)].name2 <> '' then
     begin
-      pickupstring := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(AType)].name2);
-      APlayer._message := ShortString(pickupstring);
+      TDialogData.pickupstring := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(AType)].name2);
+      APlayer._message := ShortString(TDialogData.pickupstring);
     end;
     APlayer.questflags := APlayer.questflags or TDelphiRoutines._SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
 
@@ -1576,7 +1565,7 @@ begin
 
           MT_TOKEN_HEALTH: // Health token - from the Front's doctor
             begin
-              if not TInteractionRoutines.P_GiveBody(APlayer, healthamounts[Ord(TGameSession.GameSkill)]) then
+              if not TInteractionRoutines.P_GiveBody(APlayer, TDialogData.healthamounts[Ord(TGameSession.GameSkill)]) then
               begin
                 Result := false;
                 exit;
@@ -1750,7 +1739,7 @@ begin
   LMessage := '';
 
   if AChoice = -1 then
-    AChoice := dialogmenu.numitems - 1;
+    AChoice := TDialogData.dialogmenu.numitems - 1;
 
   LCurrentChoice := @TDialogData.currentdialog.choices[AChoice];
 
@@ -1764,7 +1753,7 @@ begin
       break;
     end;
 
-  if (AChoice <> dialogmenu.numitems - 1) and LCanDoChoice then
+  if (AChoice <> TDialogData.dialogmenu.numitems - 1) and LCanDoChoice then
   begin
     LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
     if Ord(TDialogData.dialogtalkerstates.yes) <> 0 then
@@ -1794,14 +1783,14 @@ begin
       TMobjBaseRoutines.P_SetMobjState(TDialogData.dialogtalker, TDialogData.dialogtalkerstates.no);
   end;
 
-  if AChoice <> dialogmenu.numitems - 1 then
+  if AChoice <> TDialogData.dialogmenu.numitems - 1 then
   begin
     LObjective := LCurrentChoice.objective;
     if LObjective <> 0 then
       mission_objective := TWadRoutines.W_TextLumpName('LOG' + TDelphiRoutines.itoa(LObjective));
     // haleyjd 20130301: v1.31 hack: if first char of message is a period,
     // clear the player's message. Is this actually used anywhere?
-    if gameversion = exe_strife_1_31 then
+    if TGameStatState.gameversion = exe_strife_1_31 then
       if LMessage <> '' then
         if LMessage[1] = '.' then
           LMessage := '';
@@ -1854,7 +1843,7 @@ begin
   // talking to is now engaged in battle.
   if ((LAngle > ANG45) and (LAngle < (ANG270 + ANG45))) or
      ((TDialogData.dialogtalker.flags and MF_NODIALOG) <> 0) then
-    P_DialogDoChoice(dialogmenu.numitems - 1);
+    P_DialogDoChoice(TDialogData.dialogmenu.numitems - 1);
 
   TDialogData.dialogtalker.reactiontime := 2;
 
@@ -1874,14 +1863,14 @@ begin
     end;
 
     // draw character name
-    TMenuRoutines.M_WriteText(12, 18, dialogname);
+    TMenuRoutines.M_WriteText(12, 18, TDialogData.dialogname);
     LY := 28;
 
     // show text (optional for dialogs with voices)
     if dialogshowtext or (TDialogData.currentdialog.voice[0] = #0) then
-      LY := TMenuRoutines.M_WriteText(20, 28, dialogtext).y;
+      LY := TMenuRoutines.M_WriteText(20, 28, TDialogData.dialogtext).y;
 
-    LHeight := 20 * dialogmenu.numitems;
+    LHeight := 20 * TDialogData.dialogmenu.numitems;
 
     LFinalY := 175 - LHeight;     // preferred height
     if LY > LFinalY then
@@ -1890,11 +1879,11 @@ begin
     // draw divider
     TMenuRoutines.M_WriteText(42, LFinalY - 6, TDehMainRoutines.DEH_GetString('______________________________'));
 
-    dialogmenu.y := LFinalY + 6;
+    TDialogData.dialogmenu.y := LFinalY + 6;
     LY := 0;
 
     // draw the menu items
-    for LIndex := 0 to dialogmenu.numitems - 2 do
+    for LIndex := 0 to TDialogData.dialogmenu.numitems - 2 do
     begin
       LChoiceText := TDelphiRoutines.itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(TDialogData.currentdialog.choices[LIndex].txt, SizeOf(TDialogData.currentdialog.choices[LIndex].txt));
 
@@ -1902,12 +1891,12 @@ begin
       if TDialogData.currentdialog.choices[LIndex].needamounts[0] > 0 then
         LChoiceText := LChoiceText + ' for ' + TDelphiRoutines.itoa(TDialogData.currentdialog.choices[LIndex].needamounts[0]);
 
-      TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, LChoiceText);
+      TMenuRoutines.M_WriteText(TDialogData.dialogmenu.x, TDialogData.dialogmenu.y + 3 + LY, LChoiceText);
       LY := LY + 19;
     end;
 
     // draw the final item for dismissing the dialog
-    TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, dialoglastmsgbuffer);
+    TMenuRoutines.M_WriteText(TDialogData.dialogmenu.x, TDialogData.dialogmenu.y + 3 + LY, TDialogData.dialoglastmsgbuffer);
   end;
   TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 end;
@@ -2016,7 +2005,7 @@ begin
 
   LText := TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.txt), SizeOf(TDialogData.currentdialog.txt));
   LText := P_DialogGetMsg(LText);
-  dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, LText, false);
+  TDialogData.dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, LText, false);
 
   // get states
   TDialogData.dialogtalkerstates := P_DialogGetStates(mobjtype_t(TMapAim.LineTarget._type));
@@ -2026,15 +2015,15 @@ begin
     TMobjBaseRoutines.P_SetMobjState(TDialogData.dialogtalker, TDialogData.dialogtalkerstates.greet);
 
   // get talker's name
-  dialogname := TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.name), SizeOf(TDialogData.currentdialog.name));
+  TDialogData.dialogname := TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.name), SizeOf(TDialogData.currentdialog.name));
 
-  if dialogname = '' then
+  if TDialogData.dialogname = '' then
   begin
     // use a fallback:
     if mobjinfo[TMapAim.LineTarget._type].name2 <> '' then
-      dialogname := mobjinfo[TMapAim.LineTarget._type].name2 // mobjtype name
+      TDialogData.dialogname := mobjinfo[TMapAim.LineTarget._type].name2 // mobjtype name
     else
-      dialogname := TDehMainRoutines.DEH_GetString('Person'); // default name - like Joe in Doom 3 :P
+      TDialogData.dialogname := TDehMainRoutines.DEH_GetString('Person'); // default name - like Joe in Doom 3 :P
   end;
 
   // setup number of choices to choose from
@@ -2047,7 +2036,7 @@ begin
   end;
 
   // set number of choices to menu
-  dialogmenu.numitems := LIndex + 1;
+  TDialogData.dialogmenu.numitems := LIndex + 1;
 
   LRandom := TEngineRandomRoutines.M_Random mod 3;
 
@@ -2056,10 +2045,10 @@ begin
   TMenuRoutines.menupause := false;
   TMenuRoutines.menuindialog := true;
   TMenuRoutines.menupausetime := TGameSession.GameTic + 17;
-  TMenuRoutines.currentMenu := @dialogmenu;
+  TMenuRoutines.currentMenu := @TDialogData.dialogmenu;
 
-  if LIndex >= dialogmenu.lastOn then
-    TMenuRoutines.itemOn := dialogmenu.lastOn
+  if LIndex >= TDialogData.dialogmenu.lastOn then
+    TMenuRoutines.itemOn := TDialogData.dialogmenu.lastOn
   else
     TMenuRoutines.itemOn := 0;
 
@@ -2080,7 +2069,7 @@ begin
   else
     LByeText := TDehMainRoutines.DEH_GetString('See you later!');
 
-  TDelphiRoutines.sprintf(dialoglastmsgbuffer, '%d) %s', [LIndex + 1, LByeText]);
+  TDelphiRoutines.sprintf(TDialogData.dialoglastmsgbuffer, '%d) %s', [LIndex + 1, LByeText]);
 end;
 
 //==============================================================================
@@ -2093,7 +2082,7 @@ var
   LIndex: integer;
   LMenuItem: Pmenuitem_t;
 begin
-  LMenuItem := @dialogmenuitems[0];
+  LMenuItem := @TDialogData.dialogmenuitems[0];
   for LIndex := 0 to NUMDIALOGMENUITEMS - 1 do
   begin
     LMenuItem.status := 1;
@@ -2105,14 +2094,14 @@ begin
     inc(LMenuItem);
   end;
 
-  dialogmenu.numitems := NUMDIALOGMENUITEMS;
-  dialogmenu.prevMenu := nil;
-  dialogmenu.menuitems := Pmenuitem_tArray(@dialogmenuitems);
-  dialogmenu.drawproc := @P_DialogDrawer;  // draw routine
-  dialogmenu.x := 42;
-  dialogmenu.y := 75;
-  dialogmenu.lastOn := 0;
-  dialogmenu.itemheight := 19; // LINEHEIGHT;
+  TDialogData.dialogmenu.numitems := NUMDIALOGMENUITEMS;
+  TDialogData.dialogmenu.prevMenu := nil;
+  TDialogData.dialogmenu.menuitems := Pmenuitem_tArray(@TDialogData.dialogmenuitems);
+  TDialogData.dialogmenu.drawproc := @P_DialogDrawer;  // draw routine
+  TDialogData.dialogmenu.x := 42;
+  TDialogData.dialogmenu.y := 75;
+  TDialogData.dialogmenu.lastOn := 0;
+  TDialogData.dialogmenu.itemheight := 19; // LINEHEIGHT;
 end;
 
 end.

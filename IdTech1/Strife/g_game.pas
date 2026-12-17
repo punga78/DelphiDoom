@@ -143,6 +143,24 @@ type
     class var GameMap: integer;
     /// <summary>Skill of the game in progress</summary>
     class var GameSkill: skill_t;
+    // Inventory keys and the keys of the weapons 8 and 9 (Strife only: m_defs takes their addresses)
+    class var key_invleft: integer; //  KEY_INS;
+    class var key_invright: integer; // KEY_DEL;
+    class var key_usehealth: integer; // 'h'
+    class var key_invquery: integer;  // 'q';
+    class var key_mission: integer;   // 'w';
+    class var key_invpop: integer;    // 'z';
+    class var key_invkey: integer;    // 'k';
+    class var key_invhome: integer;   // KEY_HOME;
+    class var key_invend: integer;    // KEY_END;
+    class var key_invuse: integer;    // KEY_ENTER;
+    class var key_invdrop: integer;   // KEY_BACKSPACE;
+{$WRITEABLECONST ON}
+    const
+      key_weapon8: integer = Ord('9');
+      key_weapon9: integer = Ord('0');
+{$WRITEABLECONST OFF}
+  public
     /// <summary>
     ///   The state a new game or the end of a demo starts from: no demo of a net game, no net game, no
     ///   deathmatch, one player, no -respawn, -fast or -nomonsters, the console player is the first
@@ -174,9 +192,6 @@ var
   key_strafe: integer;
   key_speed: integer;
 
-  key_invleft: integer; //  KEY_INS;
-  key_invright: integer; // KEY_DEL;
-
 // JVAL Jump
   key_jump: integer;
 // JVAL: 20211101 - Crouch
@@ -191,19 +206,6 @@ var
   key_weapon5: integer = Ord('6');
   key_weapon6: integer = Ord('7');
   key_weapon7: integer = Ord('8');
-  key_weapon8: integer = Ord('9');
-  key_weapon9: integer = Ord('0');
-
-// Inventory
-  key_usehealth: integer; // 'h'
-  key_invquery: integer;  // 'q';
-  key_mission: integer;   // 'w';
-  key_invpop: integer;    // 'z';
-  key_invkey: integer;    // 'k';
-  key_invhome: integer;   // KEY_HOME;
-  key_invend: integer;    // KEY_END;
-  key_invuse: integer;    // KEY_ENTER;
-  key_invdrop: integer;   // KEY_BACKSPACE;
 
   usemouse: boolean;
   invertmouseturn: boolean;
@@ -466,12 +468,6 @@ uses
   r_main,
   r_intrpl;
 
-var
-  // given by the composition root
-  g_netgame_ref: IEngineNetGame = nil;
-  g_screenshot_ref: IEngineScreenshot = nil;
-  g_files_ref: IEngineFiles = nil;
-
 type
   // stile-ok: S06 nome storico
   weapon_order_item_t = record
@@ -481,6 +477,79 @@ type
 
 const
   WEAPONORDERSIZE = 11;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameSessionData = class sealed
+  public
+    class var
+      sendcmdsave: boolean;      // send a save event next tic (console)
+      starttime: integer;        // for comparative timing purposes
+      demobuffer: PByteArray;
+      demo_p: PByteArray;
+      demoend: PByte;
+      savebuffer: PByteArray;
+      turnheld: integer;
+      lookheld: integer;  // JVAL Look UP and DOWN
+      lookheld2: integer; // JVAL Look RIGHT and LEFT
+      mousearray: array[0..2] of boolean;
+      // mouse values are used once
+      mousex: integer;
+      mousey: integer;
+      dclicktime: integer;
+      dclickstate: boolean;
+      dclicks: integer;
+      dclicktime2: integer;
+      dclickstate2: boolean;
+      dclicks2: integer;
+      // joystick values are repeated
+      joyxmove: integer;
+      joyymove: integer;
+      joyarray: array[0..NUMJOYBUTTONS - 1] of boolean;
+      savegameslot: integer;
+      destmap: integer;   // current destination map when exiting
+      riftdest: integer;  // destination spot for player
+      riftangle: angle_t; // player angle saved during exit
+      d_skill: skill_t;
+      d_map: integer;
+      compatibility_done: boolean;
+      demoversion: byte;
+      externaldemo: boolean;
+      demotickstart: pointer;
+      // given by the composition root
+      g_netgame_ref: IEngineNetGame;
+      g_screenshot_ref: IEngineScreenshot;
+      g_files_ref: IEngineFiles;
+      // given by the composition root (G_ConfigureInput)
+      game_input: IInputPoller;
+      // given by the composition root (G_ConfigureEndoom)
+      game_endoom: IEngineEndoomScreen;
+      // given by the composition root (G_ConfigureLevel)
+      game_levelloader: ILevelLoader;
+      demoname: string;
+      savedescription: string;
+      savename: string;
+      defdemoname: string;
+  public
+{$WRITEABLECONST ON}
+    const
+      // Used for prev/next weapon keys.
+      // STRIFE-TODO: Check this table makes sense.
+      weapon_order_table: array[0..WEAPONORDERSIZE - 1] of weapon_order_item_t = (
+        (weapon: wp_fist       ; weapon_num: wp_fist),
+        (weapon: wp_poisonbow  ; weapon_num: wp_elecbow),
+        (weapon: wp_elecbow    ; weapon_num: wp_elecbow),
+        (weapon: wp_rifle      ; weapon_num: wp_rifle),
+        (weapon: wp_missile    ; weapon_num: wp_missile),
+        (weapon: wp_wpgrenade  ; weapon_num: wp_hegrenade),
+        (weapon: wp_hegrenade  ; weapon_num: wp_hegrenade),
+        (weapon: wp_flame      ; weapon_num: wp_flame),
+        (weapon: wp_torpedo    ; weapon_num: wp_mauler),
+        (weapon: wp_mauler     ; weapon_num: wp_mauler),
+        (weapon: wp_sigil      ; weapon_num: wp_sigil)
+      );
+{$WRITEABLECONST OFF}
+  end;
 
 function G_CheckDemoStatus: boolean;
 begin
@@ -499,7 +568,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  g_netgame_ref := ANetGame;
+  TGameSessionData.g_netgame_ref := ANetGame;
 end;
 
 //==============================================================================
@@ -509,9 +578,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_NetGame: IEngineNetGame;
 begin
-  if not Assigned(g_netgame_ref) then
+  if not Assigned(TGameSessionData.g_netgame_ref) then
     I_Error('G_ConfigureNetGame() was not called: the network is missing');
-  result := g_netgame_ref;
+  result := TGameSessionData.g_netgame_ref;
 end;
 
 //==============================================================================
@@ -521,7 +590,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
 begin
-  g_screenshot_ref := AScreenshot;
+  TGameSessionData.g_screenshot_ref := AScreenshot;
 end;
 
 //==============================================================================
@@ -531,9 +600,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_Screenshots: IEngineScreenshot;
 begin
-  if not Assigned(g_screenshot_ref) then
+  if not Assigned(TGameSessionData.g_screenshot_ref) then
     I_Error('G_ConfigureScreenshot() was not called: the screenshots are missing');
-  result := g_screenshot_ref;
+  result := TGameSessionData.g_screenshot_ref;
 end;
 
 //==============================================================================
@@ -543,7 +612,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureFiles(const AFiles: IEngineFiles);
 begin
-  g_files_ref := AFiles;
+  TGameSessionData.g_files_ref := AFiles;
 end;
 
 //==============================================================================
@@ -553,14 +622,10 @@ end;
 //==============================================================================
 class function TGameRoutines.G_Files: IEngineFiles;
 begin
-  if not Assigned(g_files_ref) then
+  if not Assigned(TGameSessionData.g_files_ref) then
     I_Error('G_ConfigureFiles() was not called: the files are missing');
-  result := g_files_ref;
+  result := TGameSessionData.g_files_ref;
 end;
-
-var
-  // given by the composition root (G_ConfigureInput)
-  game_input: IInputPoller = nil;
 
 //==============================================================================
 //
@@ -569,7 +634,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureInput(const APoller: IInputPoller);
 begin
-  game_input := APoller;
+  TGameSessionData.game_input := APoller;
 end;
 
 //==============================================================================
@@ -579,14 +644,10 @@ end;
 //==============================================================================
 class function TGameRoutines.G_InputPoller: IInputPoller;
 begin
-  if not Assigned(game_input) then
+  if not Assigned(TGameSessionData.game_input) then
     I_Error('G_ConfigureInput() was not called: the input is missing');
-  result := game_input;
+  result := TGameSessionData.game_input;
 end;
-
-var
-  // given by the composition root (G_ConfigureEndoom)
-  game_endoom: IEngineEndoomScreen = nil;
 
 //==============================================================================
 //
@@ -595,7 +656,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
 begin
-  game_endoom := AScreen;
+  TGameSessionData.game_endoom := AScreen;
 end;
 
 //==============================================================================
@@ -605,28 +666,10 @@ end;
 //==============================================================================
 class function TGameRoutines.G_EndoomScreen: IEngineEndoomScreen;
 begin
-  if not Assigned(game_endoom) then
+  if not Assigned(TGameSessionData.game_endoom) then
     I_Error('G_ConfigureEndoom() was not called: the end screen is missing');
-  result := game_endoom;
+  result := TGameSessionData.game_endoom;
 end;
-
-// Used for prev/next weapon keys.
-// STRIFE-TODO: Check this table makes sense.
-
-var
-  weapon_order_table: array[0..WEAPONORDERSIZE - 1] of weapon_order_item_t = (
-    (weapon: wp_fist       ; weapon_num: wp_fist),
-    (weapon: wp_poisonbow  ; weapon_num: wp_elecbow),
-    (weapon: wp_elecbow    ; weapon_num: wp_elecbow),
-    (weapon: wp_rifle      ; weapon_num: wp_rifle),
-    (weapon: wp_missile    ; weapon_num: wp_missile),
-    (weapon: wp_wpgrenade  ; weapon_num: wp_hegrenade),
-    (weapon: wp_hegrenade  ; weapon_num: wp_hegrenade),
-    (weapon: wp_flame      ; weapon_num: wp_flame),
-    (weapon: wp_torpedo    ; weapon_num: wp_mauler),
-    (weapon: wp_mauler     ; weapon_num: wp_mauler),
-    (weapon: wp_sigil      ; weapon_num: wp_sigil)
-  );
 
 //==============================================================================
 //
@@ -694,49 +737,6 @@ begin
   TGameSession.CompatibilityMode := TGameSession.OldCompatibilityMode;
 end;
 
-type
-  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
-  TGameSessionData = class sealed
-  public
-    class var
-      sendcmdsave: boolean;      // send a save event next tic (console)
-      starttime: integer;        // for comparative timing purposes
-      demobuffer: PByteArray;
-      demo_p: PByteArray;
-      demoend: PByte;
-      savebuffer: PByteArray;
-      turnheld: integer;
-      lookheld: integer;  // JVAL Look UP and DOWN
-      lookheld2: integer; // JVAL Look RIGHT and LEFT
-      mousearray: array[0..2] of boolean;
-      // mouse values are used once
-      mousex: integer;
-      mousey: integer;
-      dclicktime: integer;
-      dclickstate: boolean;
-      dclicks: integer;
-      dclicktime2: integer;
-      dclickstate2: boolean;
-      dclicks2: integer;
-      // joystick values are repeated
-      joyxmove: integer;
-      joyymove: integer;
-      joyarray: array[0..NUMJOYBUTTONS - 1] of boolean;
-      savegameslot: integer;
-      destmap: integer;   // current destination map when exiting
-      riftdest: integer;  // destination spot for player
-      riftangle: angle_t; // player angle saved during exit
-      d_skill: skill_t;
-      d_map: integer;
-      compatibility_done: boolean;
-      demoversion: byte;
-      externaldemo: boolean;
-      demotickstart: pointer;
-  end;
-
-var
-  demoname: string;
-
 const
   TURBOTHRESHOLD = $32;
 
@@ -749,9 +749,6 @@ class function TGameRoutines.MAXPLMOVE: fixed_t;
 begin
   result := forwardmove[1];
 end;
-
-var
-  savedescription: string;
 
 const
   SLOWTURNTICS = 6;
@@ -793,7 +790,7 @@ begin
   LPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
 
   // villsa [STRIFE] inventory use key
-  if TGameSession.gamekeydown[key_invuse] then
+  if TGameSession.gamekeydown[TGameSession.key_invuse] then
   begin
     if LPlayer.numinventory > 0 then
     begin
@@ -803,7 +800,7 @@ begin
   end;
 
   // villsa [STRIFE] inventory drop key
-  if TGameSession.gamekeydown[key_invdrop] then
+  if TGameSession.gamekeydown[TGameSession.key_invdrop] then
   begin
     LPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
     if LPlayer.numinventory > 0 then
@@ -814,7 +811,7 @@ begin
   end;
 
   // villsa [STRIFE] use medkit
-  if TGameSession.gamekeydown[key_usehealth] then
+  if TGameSession.gamekeydown[TGameSession.key_usehealth] then
     ACommand.buttons2 := ACommand.buttons2 or BT2_HEALTH;
 
   LStrafe := TGameSession.gamekeydown[key_strafe] or
@@ -1157,10 +1154,6 @@ begin
 
 end;
 
-var
-  // given by the composition root (G_ConfigureLevel)
-  game_levelloader: ILevelLoader = nil;
-
 //==============================================================================
 //
 // G_ConfigureLevel
@@ -1168,7 +1161,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureLevel(const ALoader: ILevelLoader);
 begin
-  game_levelloader := ALoader;
+  TGameSessionData.game_levelloader := ALoader;
 end;
 
 //==============================================================================
@@ -1178,9 +1171,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_LevelLoader: ILevelLoader;
 begin
-  if not Assigned(game_levelloader) then
+  if not Assigned(TGameSessionData.game_levelloader) then
     I_Error('G_ConfigureLevel() was not called: the loading of the levels is missing');
-  result := game_levelloader;
+  result := TGameSessionData.game_levelloader;
 end;
 
 //==============================================================================
@@ -1454,10 +1447,10 @@ begin
       ga_savegame:
         begin
           TSaveSlotRoutines.M_SaveMoveMapToHere;
-          TSaveSlotRoutines.M_SaveMisObj(savepath);
-          TSaveSlotRoutines.M_SaveWorldVars(savepath);
-          TSaveSlotRoutines.M_SaveSaveScreenShot(savepath);
-          TGameRoutines.G_DoSaveGame(savepath);
+          TSaveSlotRoutines.M_SaveMisObj(TSaveSlotRoutines.savepath);
+          TSaveSlotRoutines.M_SaveWorldVars(TSaveSlotRoutines.savepath);
+          TSaveSlotRoutines.M_SaveSaveScreenShot(TSaveSlotRoutines.savepath);
+          TGameRoutines.G_DoSaveGame(TSaveSlotRoutines.savepath);
         end;
       ga_playdemo:
         TGameRoutines.G_DoPlayDemo;
@@ -1537,8 +1530,8 @@ begin
             end;
           BTS_SAVEGAME:
             begin
-              if savedescription = '' then
-                savedescription := 'NET GAME';
+              if TGameSessionData.savedescription = '' then
+                TGameSessionData.savedescription := 'NET GAME';
               TGameSessionData.savegameslot :=
                 TDelphiRoutines._SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
               TGameSession.GameAction := ga_savegame;
@@ -1587,7 +1580,7 @@ begin
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
   LSettings.EmptySlotType := nummobjtypes;
   LSettings.DefaultObjective := TDehMainRoutines.DEH_GetString('Find help');
-  LSettings.MissionObjective := @mission_objective;
+  LSettings.MissionObjective := @TDialogRoutines.mission_objective;
 
   LReborn := TStrifePlayerReborn.Create(LSettings);
   try
@@ -1612,7 +1605,7 @@ begin
   LMapbuf := TDelphiRoutines.itoa(AMap);
 
   // haleyjd: free if already set, and use M_SafeFilePath
-  loadpath := TSaveSlotRoutines.M_SafeFilePath(savepathtemp, LMapbuf);
+  TSaveSlotRoutines.loadpath := TSaveSlotRoutines.M_SafeFilePath(TSaveSlotRoutines.savepathtemp, LMapbuf);
 end;
 
 //==============================================================================
@@ -1769,7 +1762,7 @@ begin
 
   // [STRIFE] HUB SAVE
   if TGameSession.DeathMatch = 0 then
-    G_DoSaveGame(savepathtemp);
+    G_DoSaveGame(TSaveSlotRoutines.savepathtemp);
 
   TGameSession.GameAction := ga_worlddone;
   TGameSession.viewactive := false;
@@ -1857,9 +1850,9 @@ begin
 
     // [STRIFE] HUB SAVE
     G_RiftPlayer();
-    G_DoSaveGame(savepathtemp);
-    TSaveSlotRoutines.M_SaveMisObj(savepathtemp);
-    TSaveSlotRoutines.M_SaveWorldVars(savepathtemp);
+    G_DoSaveGame(TSaveSlotRoutines.savepathtemp);
+    TSaveSlotRoutines.M_SaveMisObj(TSaveSlotRoutines.savepathtemp);
+    TSaveSlotRoutines.M_SaveWorldVars(TSaveSlotRoutines.savepathtemp);
   end;
 
   TGameSession.GameAction := ga_nothing;
@@ -1899,9 +1892,6 @@ end;
 // G_InitFromSavegame
 // Can be called by the startup code or the menu task.
 //
-var
-  savename: string;
-
 //==============================================================================
 //
 // G_LoadGame
@@ -1909,7 +1899,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_LoadGame(const AName: string);
 begin
-  savename := AName;
+  TGameSessionData.savename := AName;
   TGameSession.GameAction := ga_loadgame;
 end;
 
@@ -1975,7 +1965,7 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
 
-  if not TDelphiRoutines.fexists(loadpath) then
+  if not TDelphiRoutines.fexists(TSaveSlotRoutines.loadpath) then
   begin
     TGameRoutines.G_DoLoadLevel;
     exit;
@@ -1984,7 +1974,7 @@ begin
   TSaveGameRoutines.savegameversion := VERSION; // Assume current version
   TSaveGameRoutines.savegameversionhack := 0;
 
-  LLen := TGameRoutines.G_Files.ReadFile(loadpath, pointer(TGameSessionData.savebuffer));
+  LLen := TGameRoutines.G_Files.ReadFile(TSaveSlotRoutines.loadpath, pointer(TGameSessionData.savebuffer));
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TGameSessionData.savebuffer) + SAVESTRINGSIZE);
 
   if not TGameRoutines.G_ReadSaveVersion(System.PByte(TSaveGameRoutines.save_p), LLen) then
@@ -2061,22 +2051,22 @@ begin
   TGameSessionData.savegameslot := ASlot;
 
   // haleyjd: as above.
-  savepath := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(TGameSessionData.savegameslot, ''));
+  TSaveSlotRoutines.savepath := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(TGameSessionData.savegameslot, ''));
 
   // haleyjd: memset full character_name for safety
-  character_name := ACharname;
+  TSaveSlotRoutines.character_name := ACharname;
 
   // haleyjd: use M_SafeFilePath
-  LTmpname := TSaveSlotRoutines.M_SafeFilePath(savepathtemp, 'name');
+  LTmpname := TSaveSlotRoutines.M_SafeFilePath(TSaveSlotRoutines.savepathtemp, 'name');
 
-  for LIndex := 1 to length(character_name) do
+  for LIndex := 1 to length(TSaveSlotRoutines.character_name) do
   begin
     if LIndex > 32 then
       break;
-    LBuf[LIndex - 1] := AnsiChar(character_name[LIndex]);
+    LBuf[LIndex - 1] := AnsiChar(TSaveSlotRoutines.character_name[LIndex]);
   end;
 
-  for LIndex := length(character_name) to 31 do
+  for LIndex := length(TSaveSlotRoutines.character_name) to 31 do
     LBuf[LIndex] := #0;
 
   // Write the "name" file under the directory
@@ -2112,7 +2102,7 @@ begin
   LGamemapbytes[3] := 0;
   G_Files.WriteFile(LCurrent_path, @LGamemapbytes, 4);
 
-  LDescription := savedescription;
+  LDescription := TGameSessionData.savedescription;
 
   LMaxsize := SAVEGAMESIZE + TScriptMainRoutines.PS_MapScriptSaveSize;
   repeat
@@ -2191,10 +2181,10 @@ begin
 
   TZoneRoutines.Z_Free(TGameSessionData.savebuffer);
   TGameSession.GameAction := ga_nothing;
-  savedescription := '';
+  TGameSessionData.savedescription := '';
 
   // [STRIFE]: custom message logic
-  if APath <> savepath then
+  if APath <> TSaveSlotRoutines.savepath then
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.GGSAVED);
 
   // draw the pattern into the back screen
@@ -2236,11 +2226,11 @@ begin
 
   if ASlotName <> '' then
   begin
-    savename := ASlotName;
+    TGameSessionData.savename := ASlotName;
     if ADescription <> '' then
-      savedescription := ADescription
+      TGameSessionData.savedescription := ADescription
     else
-      savedescription := savename;
+      TGameSessionData.savedescription := TGameSessionData.savename;
     TGameSessionData.sendcmdsave := true;
   end
   else
@@ -2331,7 +2321,7 @@ begin
   if ASkill > sk_nightmare then
     ASkill := sk_nightmare;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     LEdition := ngeShareware
   else
     LEdition := ngeRegistered;
@@ -2371,26 +2361,26 @@ begin
 
     // Acolytes walk, attack, and feel pain slower
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Reavers attack slower
     for LIndex := Ord(S_ROB1_10) to Ord(S_ROB1_15) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Turrets attack slower
     for LIndex := Ord(S_TURT_02) to Ord(S_TURT_03) do
-      states[LIndex].tics := originalstates[LIndex].tics* 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics* 2;
 
     // Crusaders attack and feel pain slower
     for LIndex := Ord(S_ROB2_09) to Ord(S_ROB2_19) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Stalkers think, walk, and attack slower
     for LIndex := Ord(S_SPID_03) to Ord(S_SPID_10) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // The Bishop's homing missiles are slower
-    mobjinfo[Ord(MT_SEEKMISSILE)].speed := originalmobjinfo[Ord(MT_SEEKMISSILE)].speed div 2;
+    mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed div 2;
   end
   else
   begin
@@ -2398,26 +2388,26 @@ begin
 
     // Acolytes
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Reavers
     for LIndex := Ord(S_ROB1_10) to Ord(S_ROB1_15) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Turrets
     for LIndex := Ord(S_TURT_02) to Ord(S_TURT_03) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Crusaders
     for LIndex := Ord(S_ROB2_09) to Ord(S_ROB2_19) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Stalkers
     for LIndex := Ord(S_SPID_03) to Ord(S_SPID_10) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // The Bishop's homing missiles
-     mobjinfo[Ord(MT_SEEKMISSILE)].speed := originalmobjinfo[Ord(MT_SEEKMISSILE)].speed;
+     mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed;
   end;
 
   if TGameSession.FastParm or (ASkill = sk_nightmare) then
@@ -2427,10 +2417,10 @@ begin
     // Acolytes walk, attack, and feel pain twice as fast
     // (This makes just getting out of the first room almost impossible)
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := originalstates[LIndex].tics div 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics div 2;
 
     // Bishop's homing missiles get FASTER
-    mobjinfo[Ord(MT_SEEKMISSILE)].speed := originalmobjinfo[Ord(MT_SEEKMISSILE)].speed * 2;
+    mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed * 2;
   end;
 
   // force players to be initialized upon first level load
@@ -2598,9 +2588,9 @@ var
   LMaxsize: integer;
 begin
   TGameSession.UserGame := false;
-  demoname := AName;
-  if TDelphiRoutines.CharPos('.', demoname) = 0 then
-    demoname := demoname + '.lmp';
+  TGameSessionData.demoname := AName;
+  if TDelphiRoutines.CharPos('.', TGameSessionData.demoname) = 0 then
+    TGameSessionData.demoname := TGameSessionData.demoname + '.lmp';
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
@@ -2657,9 +2647,6 @@ end;
 //
 // G_PlayDemo
 //
-var
-  defdemoname: string;
-
 //==============================================================================
 //
 // G_DoPlayExternalDemo
@@ -2676,9 +2663,9 @@ begin
   if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameSessionData.externaldemo := true;
-    defdemoname := LDmname;
+    TGameSessionData.defdemoname := LDmname;
     TGameSession.GameAction := ga_playdemo;
-    TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
+    TDelphiRoutines.printf('Playing demo %s'#13#10, [TGameSessionData.defdemoname]);
     result := true;
     exit;
   end;
@@ -2710,12 +2697,12 @@ begin
   if ((Length(LDmname) <= 8) and (LPdot = 0)) or ((LPdot < 9) and (LPdot <> 0)) then
   begin
     TWadRoutines.ExtractFileBase8(LDmname, LDefdemoname8);
-    defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
-    if TWadRoutines.W_CheckNumForName(defdemoname) >= 0 then
+    TGameSessionData.defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
+    if TWadRoutines.W_CheckNumForName(TGameSessionData.defdemoname) >= 0 then
     begin
       TGameSessionData.externaldemo := false;
       TGameSession.GameAction := ga_playdemo;
-      TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
+      TDelphiRoutines.printf('Playing demo %s'#13#10, [TGameSessionData.defdemoname]);
       result := true;
       exit;
     end;
@@ -2742,7 +2729,7 @@ begin
     end;
   end;
 
-  I_Warning('G_DeferedPlayDemo(): Can not find demo %s.'#13#10, [defdemoname]);
+  I_Warning('G_DeferedPlayDemo(): Can not find demo %s.'#13#10, [TGameSessionData.defdemoname]);
   result := false;
 end;
 
@@ -2776,10 +2763,10 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
   if TGameSessionData.externaldemo then
-    LLen := G_Files.ReadFile(defdemoname, pointer(TGameSessionData.demobuffer))
+    LLen := G_Files.ReadFile(TGameSessionData.defdemoname, pointer(TGameSessionData.demobuffer))
   else
   begin
-    LLump := TWadRoutines.W_GetNumForName(defdemoname);
+    LLump := TWadRoutines.W_GetNumForName(TGameSessionData.defdemoname);
     TGameSessionData.demobuffer := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     LLen := TWadRoutines.W_LumpLength(LLump);
   end;
@@ -2880,7 +2867,7 @@ begin
   TGameSession.TimingDemo := true;
   TMainRoutines.singletics := true;
 
-  defdemoname := AName;
+  TGameSessionData.defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;
 end;
 
@@ -2936,10 +2923,10 @@ begin
     TGameSessionData.demo_p[0] := DEMOMARKER;
     TGameSessionData.demo_p := @TGameSessionData.demo_p[1];
 
-    TGameRoutines.G_Files.WriteFile(demoname, TGameSessionData.demobuffer, TDelphiRoutines.pDiff(TGameSessionData.demo_p, TGameSessionData.demobuffer, SizeOf(byte)));
+    TGameRoutines.G_Files.WriteFile(TGameSessionData.demoname, TGameSessionData.demobuffer, TDelphiRoutines.pDiff(TGameSessionData.demo_p, TGameSessionData.demobuffer, SizeOf(byte)));
     TZoneRoutines.Z_Free(TGameSessionData.demobuffer);
     TGameSession.DemoRecording := false;
-    I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
+    I_Error('G_CheckDemoStatus(): Demo %s recorded', [TGameSessionData.demoname]);
   end;
 
   result := false;
@@ -3079,7 +3066,7 @@ initialization
   TGameSession.KEY_WEAPONS[5] := @key_weapon5;
   TGameSession.KEY_WEAPONS[6] := @key_weapon6;
   TGameSession.KEY_WEAPONS[7] := @key_weapon7;
-  TGameSession.KEY_WEAPONS[8] := @key_weapon8;
-  TGameSession.KEY_WEAPONS[9] := @key_weapon9;
+  TGameSession.KEY_WEAPONS[8] := @TGameSession.key_weapon8;
+  TGameSession.KEY_WEAPONS[9] := @TGameSession.key_weapon9;
 
 end.

@@ -59,6 +59,9 @@ type
       savegameversion: integer;
       savegameversionhack: integer;
   strict private
+    class var
+      // given by the composition root (P_ConfigureFiles)
+      FFiles: IEngineFiles;
     class function P_Files: IEngineFiles; static;
     class procedure PADSAVEP; static;
     class procedure P_UnArchiveWorld206; static;
@@ -161,10 +164,6 @@ uses
   w_wad,
   z_zone;
 
-var
-  // given by the composition root
-  p_files_ref: IEngineFiles = nil;
-
 type
   thinkerclass_t = (tc_end, tc_mobj);
 
@@ -265,7 +264,7 @@ end;
 //==============================================================================
 class procedure TSaveGameRoutines.P_ConfigureFiles(const AFiles: IEngineFiles);
 begin
-  p_files_ref := AFiles;
+  FFiles := AFiles;
 end;
 
 //==============================================================================
@@ -275,9 +274,9 @@ end;
 //==============================================================================
 class function TSaveGameRoutines.P_Files: IEngineFiles;
 begin
-  if not Assigned(p_files_ref) then
+  if not Assigned(FFiles) then
     I_Error('P_ConfigureFiles() was not called: the files are missing');
-  result := p_files_ref;
+  result := FFiles;
 end;
 
 //==============================================================================

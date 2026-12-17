@@ -58,7 +58,6 @@ type
 
 var
   st_palette: integer = -1;
-  st_gamma: integer = -1;
 
 // States for status bar code.
 type
@@ -84,6 +83,11 @@ type
     class var
       // lump number for PLAYPAL
       lu_palette: integer;
+  public
+{$WRITEABLECONST ON}
+    const
+      st_gamma: integer = -1;
+{$WRITEABLECONST OFF}
   public
     //==============================================================================
     // ST_Responder
@@ -280,29 +284,6 @@ type
       st_stopped: boolean;
   end;
 
-var
-
-// villsa [STRIFE] TODO - identify variables
-  st_keypage: integer = -1;
-
-// names for ammo patches
-  invammonames: array[00..Ord(NUMAMMO) - 1] of string = (
-    'I_BLIT',
-    'I_XQRL',
-    'I_PQRL',
-    'I_BRY1',
-    'I_ROKT',
-    'I_GRN1',
-    'I_GRN2'
-  );
-
-// haleyjd 20100901: [STRIFE] Replaced tallnum, shortnum w/inv fonts
-// 0-9, green numbers
-  invfontg: array[0..9] of Ppatch_t;
-
-// 0-9, yellow numbers
-  invfonty: array[0..9] of Ppatch_t;
-
 const
 // Massive bunches of cheat shit
 //  to keep it from being easy to figure them out.
@@ -365,22 +346,6 @@ const
     Chr(38), Chr(246), Chr(46), Chr(234), Chr($ff)  // dots
   );
 
-var
-// Now what?
-  cheat_mus: cheatseq_t;
-  cheat_god: cheatseq_t;
-  cheat_ammo: cheatseq_t;
-  cheat_noclip: cheatseq_t;
-  cheat_clev: cheatseq_t;
-  cheat_mypos: cheatseq_t;
-  cheat_scoot: cheatseq_t;
-  cheat_nuke: cheatseq_t;
-  cheat_keys: cheatseq_t;
-  cheat_stealth: cheatseq_t;
-  cheat_midas: cheatseq_t;
-  cheat_lego: cheatseq_t;
-  cheat_dots: cheatseq_t;
-
 const
 // haleyjd 20110224: enumeration for access to powerup cheats
   ST_PUMPUP_B = 0;
@@ -403,15 +368,52 @@ const
   cheat_pumpupt_seq: array[0..7] of AnsiChar = (Chr(42), Chr(174), Chr(182), Chr(42), Chr(174), Chr(42), Chr(46), Chr($ff) );// pumpupt
   cheat_pumpup_seq:  array[0..6] of AnsiChar = (Chr(42), Chr(174), Chr(182), Chr(42), Chr(174), Chr(42), Chr($ff) );// pumpup
 
-var
-  cheat_powerup: array[0..NUM_ST_PUMPUP - 1] of cheatseq_t;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
   ///   (issue #185, wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TStatusBarLocalRoutines = class sealed
+  public
+    class var
+      // haleyjd 20100901: [STRIFE] Replaced tallnum, shortnum w/inv fonts
+      // 0-9, green numbers
+      invfontg: array[0..9] of Ppatch_t;
+
+      // 0-9, yellow numbers
+      invfonty: array[0..9] of Ppatch_t;
+      // Now what?
+      cheat_mus: cheatseq_t;
+      cheat_god: cheatseq_t;
+      cheat_ammo: cheatseq_t;
+      cheat_noclip: cheatseq_t;
+      cheat_clev: cheatseq_t;
+      cheat_mypos: cheatseq_t;
+      cheat_scoot: cheatseq_t;
+      cheat_nuke: cheatseq_t;
+      cheat_keys: cheatseq_t;
+      cheat_stealth: cheatseq_t;
+      cheat_midas: cheatseq_t;
+      cheat_lego: cheatseq_t;
+      cheat_dots: cheatseq_t;
+      cheat_powerup: array[0..NUM_ST_PUMPUP - 1] of cheatseq_t;
+  public
+{$WRITEABLECONST ON}
+    const
+      // villsa [STRIFE] TODO - identify variables
+      st_keypage: integer = -1;
+
+      // names for ammo patches
+      invammonames: array[00..Ord(NUMAMMO) - 1] of string = (
+        'I_BLIT',
+        'I_XQRL',
+        'I_PQRL',
+        'I_BRY1',
+        'I_ROKT',
+        'I_GRN1',
+        'I_GRN2'
+      );
+{$WRITEABLECONST OFF}
   public
     class function ST_CmdCheckPlayerStatus: boolean; static;
     class procedure ST_CmdGod; static;
@@ -731,24 +733,24 @@ begin
   end
   else if (ev._type = ev_keyup) then
   begin
-    if (ev.data1 <> key_invpop) and
-       (ev.data1 <> key_mission) and
-       (ev.data1 <> key_invkey) then
+    if (ev.data1 <> TGameSession.key_invpop) and
+       (ev.data1 <> TGameSession.key_mission) and
+       (ev.data1 <> TGameSession.key_invkey) then
     begin
       result := false;
       exit;
     end;
 
     // villsa [STRIFE]
-    if ev.data1 = key_invpop then
+    if ev.data1 = TGameSession.key_invpop then
       TStatusBarData.st_showinvpop := false
     else
     begin
-      if ev.data1 = key_mission then
+      if ev.data1 = TGameSession.key_mission then
         TStatusBarData.st_showobjective := false
       else
       begin
-        if ev.data1 = key_invkey then
+        if ev.data1 = TGameSession.key_invkey then
         begin
           TStatusBarData.st_showkeys := false;
           st_keystate := false;
@@ -803,7 +805,7 @@ begin
       (ev.data1 = key_right);
 
     // keydown events
-    if ev.data1 = key_invquery then // inventory query
+    if ev.data1 = TGameSession.key_invquery then // inventory query
     begin
       inv := @TStatusBarData.plyr.inventory[TStatusBarData.plyr.inventorycursor];
       if inv.amount > 0 then
@@ -811,9 +813,9 @@ begin
     end;
 
     // villsa [STRIFE]
-    if (ev.data1 = key_invpop) or (ev.data1 = key_invkey) or (ev.data1 = key_mission) then
+    if (ev.data1 = TGameSession.key_invpop) or (ev.data1 = TGameSession.key_invkey) or (ev.data1 = TGameSession.key_mission) then
     begin
-      if ev.data1 = key_invkey then
+      if ev.data1 = TGameSession.key_invkey then
       begin
         TStatusBarData.st_showobjective := false;
         TStatusBarData.st_showinvpop := false;
@@ -821,13 +823,13 @@ begin
         if not st_keystate then
         begin
           st_keystate := true;
-          inc(st_keypage);
-          if st_keypage > 2 then
+          inc(TStatusBarLocalRoutines.st_keypage);
+          if TStatusBarLocalRoutines.st_keypage > 2 then
           begin
             TStatusBarData.st_popupdisplaytics := 0;
             TStatusBarData.st_showkeys := false;
             TStatusBarData.st_displaypopup := false;
-            st_keypage := -1;
+            TStatusBarLocalRoutines.st_keypage := -1;
             result := true;
             exit;
           end;
@@ -842,11 +844,11 @@ begin
       end
       else
       begin
-        if (ev.data1 <> key_mission) or TGameSession.NetGame then
+        if (ev.data1 <> TGameSession.key_mission) or TGameSession.NetGame then
         begin
-          if ev.data1 = key_invpop then
+          if ev.data1 = TGameSession.key_invpop then
           begin
-            st_keypage := -1;
+            TStatusBarLocalRoutines.st_keypage := -1;
             TStatusBarData.st_popupdisplaytics := 0;
             TStatusBarData.st_showkeys := false;
             TStatusBarData.st_showobjective := false;
@@ -857,9 +859,9 @@ begin
         begin
           TStatusBarData.st_showkeys := TGameSession.NetGame;
           TStatusBarData.st_showinvpop := TGameSession.NetGame;
-          st_keypage := -1;
+          TStatusBarLocalRoutines.st_keypage := -1;
 
-          TStatusBarData.st_popupdisplaytics := ev.data2 xor key_mission;
+          TStatusBarData.st_popupdisplaytics := ev.data2 xor TGameSession.key_mission;
 
           TStatusBarData.st_showobjective := true;
         end
@@ -876,27 +878,27 @@ begin
       end;
     end;
 
-    if ev.data1 = key_invleft then // inventory move left
+    if ev.data1 = TGameSession.key_invleft then // inventory move left
     begin
       if TStatusBarData.plyr.inventorycursor > 0 then
         dec(TStatusBarData.plyr.inventorycursor);
       result := true;
       exit;
     end
-    else if ev.data1 = key_invright then
+    else if ev.data1 = TGameSession.key_invright then
     begin
       if TStatusBarData.plyr.inventorycursor < TStatusBarData.plyr.numinventory - 1 then
         inc(TStatusBarData.plyr.inventorycursor);
       result := true;
       exit;
     end
-    else if ev.data1 = key_invhome then
+    else if ev.data1 = TGameSession.key_invhome then
     begin
       TStatusBarData.plyr.inventorycursor := 0;
       result := true;
       exit;
     end
-    else if ev.data1 = key_invend then
+    else if ev.data1 = TGameSession.key_invend then
     begin
       if TStatusBarData.plyr.numinventory > 0 then
         TStatusBarData.plyr.inventorycursor := TStatusBarData.plyr.numinventory - 1
@@ -911,7 +913,7 @@ begin
       // b. - enabled for more debug fun.
       // if (gameskill != sk_nightmare) {
 
-      if check_cheat(@cheat_dots, Chr(ev.data1)) then
+      if check_cheat(@TStatusBarLocalRoutines.cheat_dots, Chr(ev.data1)) then
       begin
         TMainRoutines.devparm := not TMainRoutines.devparm;
         if TMainRoutines.devparm then
@@ -920,26 +922,26 @@ begin
           TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('devparm OFF'));
       end
       // 'omnipotent' cheat for toggleable god mode
-      else if check_cheat(@cheat_god, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_god, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdGod;
       end
       // [STRIFE]: "BOOMSTIX" cheat for all normal weapons
-      else if check_cheat(@cheat_ammo, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_ammo, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDFA;
       end
       // villsa [STRIFE]: "JIMMY" cheat for all keys
-      else if check_cheat(@cheat_keys, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_keys, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDKEYS;
       end
       // Noclip cheat - "ELVIS" (hah-hah :P )
-      else if check_cheat(@cheat_noclip, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_noclip, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDNoClip;
       end
-      else if check_cheat(@cheat_stealth, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_stealth, Chr(ev.data1)) then
       begin
         // villsa [STRIFE]: "GRIPPER" cheat; nothing to do with stealth...
         TStatusBarData.plyr.cheats := TStatusBarData.plyr.cheats xor CF_NOMOMENTUM;
@@ -954,10 +956,10 @@ begin
         TStatusBarLocalRoutines.ST_CmdIDDT;
       end
       // 'mus' cheat for changing music
-      else if check_cheat(@cheat_mus, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_mus, Chr(ev.data1)) then
       begin
         TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_MUS);
-        TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
+        TEngineCheatRoutines.cht_GetParam(@TStatusBarLocalRoutines.cheat_mus, buf);
 
         musnum := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
@@ -966,7 +968,7 @@ begin
         else
           TSoundRoutines.S_ChangeMusic(musnum, true);
       end
-      else if check_cheat(@cheat_stealth, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_stealth, Chr(ev.data1)) then
       begin
         // villsa [STRIFE]: "GRIPPER" cheat; nothing to do with stealth...
         TStatusBarData.plyr.cheats := TStatusBarData.plyr.cheats xor CF_NOMOMENTUM;
@@ -979,7 +981,7 @@ begin
       // [STRIFE]: Handle berserk, invisibility, and envirosuit
       for i := 0 to ST_PUMPUP_B + 2 do
       begin
-        if check_cheat(@cheat_powerup[i], Chr(ev.data1)) then
+        if check_cheat(@TStatusBarLocalRoutines.cheat_powerup[i], Chr(ev.data1)) then
         begin
           if TStatusBarData.plyr.powers[i] <> 0 then
             TStatusBarData.plyr.powers[i] := TDelphiRoutines.intval(i <> 1)
@@ -989,7 +991,7 @@ begin
         end;
       end;
 
-      if check_cheat(@cheat_powerup[ST_PUMPUP_H], Chr(ev.data1)) then
+      if check_cheat(@TStatusBarLocalRoutines.cheat_powerup[ST_PUMPUP_H], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPH gives medical inventory items
         TDialogRoutines.P_GiveItemToPlayer(TStatusBarData.plyr, Ord(SPR_STMP), MT_INV_MED1);
@@ -997,7 +999,7 @@ begin
         TDialogRoutines.P_GiveItemToPlayer(TStatusBarData.plyr, Ord(SPR_FULL), MT_INV_MED3);
         TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
-      else if check_cheat(@cheat_powerup[ST_PUMPUP_P], Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_powerup[ST_PUMPUP_P], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPP gives backpack
         if not TStatusBarData.plyr.backpack then
@@ -1011,21 +1013,21 @@ begin
           TInterRoutines.P_GiveAmmo(TStatusBarData.plyr, ammotype_t(i), 1);
         TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
-      else if check_cheat(@cheat_powerup[ST_PUMPUP_S], Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_powerup[ST_PUMPUP_S], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPS gives stamina and accuracy upgrades
         TDialogRoutines.P_GiveItemToPlayer(TStatusBarData.plyr, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
         TDialogRoutines.P_GiveItemToPlayer(TStatusBarData.plyr, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
         TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
-      else if check_cheat(@cheat_powerup[ST_PUMPUP_T], Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_powerup[ST_PUMPUP_T], Chr(ev.data1)) then
       begin
         // [STRIFE] PUMPUPT gives targeter
         TInterRoutines.P_GivePower(TStatusBarData.plyr, Ord(pw_targeter));
         TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
       // [STRIFE]: PUMPUP
-      else if check_cheat(@cheat_powerup[ST_PUMPUP], Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_powerup[ST_PUMPUP], Chr(ev.data1)) then
       begin
         // 'behold' power-up menu
         TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_BEHOLD);
@@ -1033,14 +1035,14 @@ begin
         exit;
       end
       // 'mypos' for player position
-      else if check_cheat(@cheat_mypos, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_mypos, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDMyPos;
       end
       // 'rift' change-level cheat
-      else if check_cheat(@cheat_clev, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_clev, Chr(ev.data1)) then
       begin
-        TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
+        TEngineCheatRoutines.cht_GetParam(@TStatusBarLocalRoutines.cheat_clev, buf);
         if length(buf) >= 2 then
         begin
           TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_WLEV);
@@ -1054,9 +1056,9 @@ begin
           end;
         end;
       end
-      else if check_cheat(@cheat_scoot, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_scoot, Chr(ev.data1)) then
       begin
-        TEngineCheatRoutines.cht_GetParam(@cheat_scoot, buf);
+        TEngineCheatRoutines.cht_GetParam(@TStatusBarLocalRoutines.cheat_scoot, buf);
         if length(buf) >= 1 then
         begin
           spot := Ord(buf[1]) - Ord('0');
@@ -1071,7 +1073,7 @@ begin
         end;
       end
       // villsa [STRIFE]
-      else if check_cheat(@cheat_nuke, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_nuke, Chr(ev.data1)) then
       begin
         TMainRoutines.stonecold := TMainRoutines.stonecold xor true;
         TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('Kill ''em.  Kill ''em All'));
@@ -1079,14 +1081,14 @@ begin
         exit;
       end
       // villsa [STRIFE]
-      else if check_cheat(@cheat_midas, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarLocalRoutines.cheat_midas, Chr(ev.data1)) then
       begin
         TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('YOU GOT THE MIDAS TOUCH, BABY'));
         TDialogRoutines.P_GiveItemToPlayer(TStatusBarData.plyr, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
       end
       // villsa [STRIFE]
       // haleyjd 20110224: No sigil in demo version
-      else if not TMainRoutines.isdemoversion and check_cheat(@cheat_lego, Chr(ev.data1)) then
+      else if not TMainRoutines.isdemoversion and check_cheat(@TStatusBarLocalRoutines.cheat_lego, Chr(ev.data1)) then
       begin
         TStatusBarData.plyr.st_update := true;
         if TStatusBarData.plyr.weaponowned[Ord(wp_sigil)] then
@@ -1121,7 +1123,7 @@ class procedure TStatusBarRoutines.ST_Ticker;
 begin
   // must redirect the pointer if the ready weapon has changed.
   if weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
-    TStatusBarData.w_ready.num := @largeammo
+    TStatusBarData.w_ready.num := @TStatusLibRoutines.largeammo
   else
     TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
 
@@ -1140,7 +1142,7 @@ begin
     begin
       TStatusBarData.st_displaypopup := false;
       TStatusBarData.st_showkeys := false;
-      st_keypage := -1;
+      TStatusBarLocalRoutines.st_keypage := -1;
 
       if TStatusBarData.st_dosizedisplay then
         TMenuRoutines.M_SizeDisplay(1);  // mondo hack?
@@ -1201,10 +1203,10 @@ begin
   else
     palette := 0;
 
-  if (palette <> st_palette) or (usegamma <> st_gamma) then
+  if (palette <> st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
   begin
     st_palette := palette;
-    st_gamma := usegamma; 
+    TStatusBarRoutines.st_gamma := usegamma; 
     TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
@@ -1743,8 +1745,8 @@ begin
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
-    mission_objective := TMenuRoutines.M_DialogDimMsg(24, 74, mission_objective, true);
-    HUlib_drawYellowText(24, 74, mission_objective,
+    TDialogRoutines.mission_objective := TMenuRoutines.M_DialogDimMsg(24, 74, TDialogRoutines.mission_objective, true);
+    HUlib_drawYellowText(24, 74, TDialogRoutines.mission_objective,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});
@@ -1980,49 +1982,49 @@ class procedure TStatusBarRoutines.ST_Init;
 begin
 ////////////////////////////////////////////////////////////////////////////////
 // Now what?
-  cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
-  cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_god.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_god_seq);
-  cheat_god.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
-  cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
-  cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
-  cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
-  cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_scoot.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_scoot_seq);
-  cheat_scoot.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_nuke.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_nuke_seq);
-  cheat_nuke.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_keys.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_keys_seq);
-  cheat_keys.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_stealth.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_stealth_seq);
-  cheat_stealth.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_midas.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_midas_seq);
-  cheat_midas.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_lego.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_lego_seq);
-  cheat_lego.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_dots.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_dots_seq);
-  cheat_dots.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
+  TStatusBarLocalRoutines.cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_god.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_god_seq);
+  TStatusBarLocalRoutines.cheat_god.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
+  TStatusBarLocalRoutines.cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
+  TStatusBarLocalRoutines.cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
+  TStatusBarLocalRoutines.cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
+  TStatusBarLocalRoutines.cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_scoot.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_scoot_seq);
+  TStatusBarLocalRoutines.cheat_scoot.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_nuke.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_nuke_seq);
+  TStatusBarLocalRoutines.cheat_nuke.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_keys.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_keys_seq);
+  TStatusBarLocalRoutines.cheat_keys.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_stealth.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_stealth_seq);
+  TStatusBarLocalRoutines.cheat_stealth.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_midas.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_midas_seq);
+  TStatusBarLocalRoutines.cheat_midas.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_lego.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_lego_seq);
+  TStatusBarLocalRoutines.cheat_lego.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_dots.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_dots_seq);
+  TStatusBarLocalRoutines.cheat_dots.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupb_seq);
-  cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupi_seq);
-  cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupm_seq);
-  cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpuph_seq);
-  cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupp_seq);
-  cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpups_seq);
-  cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupt_seq);
-  cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[7].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpup_seq);
-  cheat_powerup[7].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupb_seq);
+  TStatusBarLocalRoutines.cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupi_seq);
+  TStatusBarLocalRoutines.cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupm_seq);
+  TStatusBarLocalRoutines.cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpuph_seq);
+  TStatusBarLocalRoutines.cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupp_seq);
+  TStatusBarLocalRoutines.cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpups_seq);
+  TStatusBarLocalRoutines.cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupt_seq);
+  TStatusBarLocalRoutines.cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarLocalRoutines.cheat_powerup[7].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpup_seq);
+  TStatusBarLocalRoutines.cheat_powerup[7].p := TEngineCheatRoutines.get_cheatseq_string(0);
 
   st_palette := 0;
 

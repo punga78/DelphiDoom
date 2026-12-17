@@ -95,6 +95,7 @@ begin
 {$IFDEF STRIFE}
   FKeys[skInvLeft] := @TGameSession.key_invleft;
   FKeys[skInvRight] := @TGameSession.key_invright;
+<<<<<<< HEAD
   FKeys[skWeapon8] := @key_weapon8;
   FKeys[skWeapon9] := @key_weapon9;
   FKeys[skUseHealth] := @key_usehealth;
@@ -106,6 +107,19 @@ begin
   FKeys[skInvEnd] := @key_invend;
   FKeys[skInvUse] := @key_invuse;
   FKeys[skInvDrop] := @key_invdrop;
+=======
+  FKeys[skWeapon8] := @TGameSession.key_weapon8;
+  FKeys[skWeapon9] := @TGameSession.key_weapon9;
+  FKeys[skUseHealth] := @TGameSession.key_usehealth;
+  FKeys[skInvQuery] := @TGameSession.key_invquery;
+  FKeys[skMission] := @TGameSession.key_mission;
+  FKeys[skInvPop] := @TGameSession.key_invpop;
+  FKeys[skInvKey] := @TGameSession.key_invkey;
+  FKeys[skInvHome] := @TGameSession.key_invhome;
+  FKeys[skInvEnd] := @TGameSession.key_invend;
+  FKeys[skInvUse] := @TGameSession.key_invuse;
+  FKeys[skInvDrop] := @TGameSession.key_invdrop;
+>>>>>>> worktree-agent-a83eda64439831011
 {$ENDIF}
   FKeys[skMouseFire] := @TGameSession.mousebfire;
   FKeys[skMouseStrafe] := @TGameSession.mousebstrafe;

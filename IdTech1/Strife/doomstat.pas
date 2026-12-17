@@ -42,11 +42,6 @@ interface
 uses
   doomdef;
 
-var
-// Game Mode - identify IWAD as shareware, retail etc.
-  gamemode: GameMode_t = indetermined;
-  gameversion: GameVersion_t = exe_strife_1_31;
-
 type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameStatState = class sealed
@@ -58,6 +53,13 @@ type
       modifiedgame: boolean;
       externalpakspresent: boolean;
       externaldehspresent: boolean;
+  public
+{$WRITEABLECONST ON}
+    const
+      // Game Mode - identify IWAD as shareware, retail etc.
+      gamemode: GameMode_t = indetermined;
+      gameversion: GameVersion_t = exe_strife_1_31;
+{$WRITEABLECONST OFF}
   end;
 
 implementation
