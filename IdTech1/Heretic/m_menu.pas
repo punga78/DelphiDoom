@@ -1648,38 +1648,38 @@ type
 
 const
   KeyBindingsInfo: array [0..Ord(kb_end) - 1] of bindinginfo_t = (
-    (text: 'Move forward'; pkey: @key_up),
-    (text: 'Move backward'; pkey: @key_down),
-    (text: 'Turn left'; pkey: @key_left),
-    (text: 'Turn right'; pkey: @key_right),
-    (text: 'Strafe left'; pkey: @key_strafeleft),
-    (text: 'Strafe right'; pkey: @key_straferight),
-    (text: 'Jump'; pkey: @key_jump),
-    (text: 'Crouch'; pkey: @key_crouch),  // JVAL: 20211101 - Crouch
-    (text: 'Fire'; pkey: @key_fire),
-    (text: 'Use'; pkey: @key_use),
-    (text: 'Strafe'; pkey: @key_strafe),
-    (text: 'Run'; pkey: @key_speed),
+    (text: 'Move forward'; pkey: @TGameSession.key_up),
+    (text: 'Move backward'; pkey: @TGameSession.key_down),
+    (text: 'Turn left'; pkey: @TGameSession.key_left),
+    (text: 'Turn right'; pkey: @TGameSession.key_right),
+    (text: 'Strafe left'; pkey: @TGameSession.key_strafeleft),
+    (text: 'Strafe right'; pkey: @TGameSession.key_straferight),
+    (text: 'Jump'; pkey: @TGameSession.key_jump),
+    (text: 'Crouch'; pkey: @TGameSession.key_crouch),  // JVAL: 20211101 - Crouch
+    (text: 'Fire'; pkey: @TGameSession.key_fire),
+    (text: 'Use'; pkey: @TGameSession.key_use),
+    (text: 'Strafe'; pkey: @TGameSession.key_strafe),
+    (text: 'Run'; pkey: @TGameSession.key_speed),
 
-    (text: 'Look up'; pkey: @key_lookup),
-    (text: 'Look down'; pkey: @key_lookdown),
-    (text: 'Look center'; pkey: @key_lookcenter),
-    (text: 'Look left'; pkey: @key_lookleft),
-    (text: 'Look right'; pkey: @key_lookright),
-    (text: 'Fly Up'; pkey: @key_flyup),
-    (text: 'Fly Down'; pkey: @key_flydown),
-    (text: 'Fly Center'; pkey: @key_flycenter),
-    (text: 'Inventory left page'; pkey: @key_invleft),
-    (text: 'Inventory right page'; pkey: @key_invright),
+    (text: 'Look up'; pkey: @TGameSession.key_lookup),
+    (text: 'Look down'; pkey: @TGameSession.key_lookdown),
+    (text: 'Look center'; pkey: @TGameSession.key_lookcenter),
+    (text: 'Look left'; pkey: @TGameSession.key_lookleft),
+    (text: 'Look right'; pkey: @TGameSession.key_lookright),
+    (text: 'Fly Up'; pkey: @TGameSession.key_flyup),
+    (text: 'Fly Down'; pkey: @TGameSession.key_flydown),
+    (text: 'Fly Center'; pkey: @TGameSession.key_flycenter),
+    (text: 'Inventory left page'; pkey: @TGameSession.key_invleft),
+    (text: 'Inventory right page'; pkey: @TGameSession.key_invright),
 
-    (text: 'Staff'; pkey: @key_weapon0),
-    (text: 'Elven Wand'; pkey: @key_weapon1),
-    (text: 'Ethereal Crossbow'; pkey: @key_weapon2),
-    (text: 'Dragon Claw'; pkey: @key_weapon3),
-    (text: 'Hellstaff'; pkey: @key_weapon4),
-    (text: 'Phoenix Rod'; pkey: @key_weapon5),
-    (text: 'Firemace'; pkey: @key_weapon6),
-    (text: 'Gauntlets of the Necromancer'; pkey: @key_weapon7),
+    (text: 'Staff'; pkey: @TGameSession.key_weapon0),
+    (text: 'Elven Wand'; pkey: @TGameSession.key_weapon1),
+    (text: 'Ethereal Crossbow'; pkey: @TGameSession.key_weapon2),
+    (text: 'Dragon Claw'; pkey: @TGameSession.key_weapon3),
+    (text: 'Hellstaff'; pkey: @TGameSession.key_weapon4),
+    (text: 'Phoenix Rod'; pkey: @TGameSession.key_weapon5),
+    (text: 'Firemace'; pkey: @TGameSession.key_weapon6),
+    (text: 'Gauntlets of the Necromancer'; pkey: @TGameSession.key_weapon7),
 
     (text: 'Automap max zoom'; pkey: @AM_GOBIGKEY),
     (text: 'Automap follow on/off'; pkey: @AM_FOLLOWKEY),
@@ -2333,37 +2333,37 @@ end;
 //==============================================================================
 class function TMenuLocalRoutines.M_GetKeyboardMode: integer;
 begin
-  if (key_right = 174) and
-     (key_left = 172) and
-     (key_up = 173) and
-     (key_down = 175) and
-     (key_strafeleft = 44) and
-     (key_straferight = 46) and
-     (key_jump = 97) and
-     (key_crouch = 122) and // JVAL: 20211101 - Crouch
-     (key_fire = 157) and
-     (key_use = 32) and
-     (key_strafe = 184) and
-     (key_speed = 182) and
-     (key_lookup = 197) and
-     (key_lookdown = 202) and
-     (key_lookcenter = 199) and
-     (key_lookright = 42) and
-     (key_lookleft = 47) and
-     (key_lookforward = 13) and
-     (key_flyup = 198) and
-     (key_flydown = 200) and
-     (key_flycenter = 201) and
-     (key_invleft = Ord('[')) and
-     (key_invright = Ord(']')) and
-     (key_weapon0 = Ord('1')) and
-     (key_weapon1 = Ord('2')) and
-     (key_weapon2 = Ord('3')) and
-     (key_weapon3 = Ord('4')) and
-     (key_weapon4 = Ord('5')) and
-     (key_weapon5 = Ord('6')) and
-     (key_weapon6 = Ord('7')) and
-     (key_weapon7 = Ord('8')) and
+  if (TGameSession.key_right = 174) and
+     (TGameSession.key_left = 172) and
+     (TGameSession.key_up = 173) and
+     (TGameSession.key_down = 175) and
+     (TGameSession.key_strafeleft = 44) and
+     (TGameSession.key_straferight = 46) and
+     (TGameSession.key_jump = 97) and
+     (TGameSession.key_crouch = 122) and // JVAL: 20211101 - Crouch
+     (TGameSession.key_fire = 157) and
+     (TGameSession.key_use = 32) and
+     (TGameSession.key_strafe = 184) and
+     (TGameSession.key_speed = 182) and
+     (TGameSession.key_lookup = 197) and
+     (TGameSession.key_lookdown = 202) and
+     (TGameSession.key_lookcenter = 199) and
+     (TGameSession.key_lookright = 42) and
+     (TGameSession.key_lookleft = 47) and
+     (TGameSession.key_lookforward = 13) and
+     (TGameSession.key_flyup = 198) and
+     (TGameSession.key_flydown = 200) and
+     (TGameSession.key_flycenter = 201) and
+     (TGameSession.key_invleft = Ord('[')) and
+     (TGameSession.key_invright = Ord(']')) and
+     (TGameSession.key_weapon0 = Ord('1')) and
+     (TGameSession.key_weapon1 = Ord('2')) and
+     (TGameSession.key_weapon2 = Ord('3')) and
+     (TGameSession.key_weapon3 = Ord('4')) and
+     (TGameSession.key_weapon4 = Ord('5')) and
+     (TGameSession.key_weapon5 = Ord('6')) and
+     (TGameSession.key_weapon6 = Ord('7')) and
+     (TGameSession.key_weapon7 = Ord('8')) and
      (AM_GOBIGKEY = Ord('o')) and
      (AM_FOLLOWKEY = Ord('f')) and
      (AM_GRIDKEY = Ord('g')) and
@@ -2376,37 +2376,37 @@ begin
     exit;
   end;
 
-  if (key_right = 174) and
-     (key_left = 172) and
-     (key_up = 119) and
-     (key_down = 115) and
-     (key_strafeleft = 97) and
-     (key_straferight = 100) and
-     (key_jump = 101) and
-     (key_crouch = 113) and // JVAL: 20211101 - Crouch
-     (key_fire = 157) and
-     (key_use = 32) and
-     (key_strafe = 184) and
-     (key_speed = 182) and
-     (key_lookup = 197) and
-     (key_lookdown = 202) and
-     (key_lookcenter = 199) and
-     (key_lookright = 42) and
-     (key_lookleft = 47) and
-     (key_lookforward = 13) and
-     (key_flyup = 198) and
-     (key_flydown = 200) and
-     (key_flycenter = 201) and
-     (key_invleft = Ord('[')) and
-     (key_invright = Ord(']')) and
-     (key_weapon0 = Ord('1')) and
-     (key_weapon1 = Ord('2')) and
-     (key_weapon2 = Ord('3')) and
-     (key_weapon3 = Ord('4')) and
-     (key_weapon4 = Ord('5')) and
-     (key_weapon5 = Ord('6')) and
-     (key_weapon6 = Ord('7')) and
-     (key_weapon7 = Ord('8')) and
+  if (TGameSession.key_right = 174) and
+     (TGameSession.key_left = 172) and
+     (TGameSession.key_up = 119) and
+     (TGameSession.key_down = 115) and
+     (TGameSession.key_strafeleft = 97) and
+     (TGameSession.key_straferight = 100) and
+     (TGameSession.key_jump = 101) and
+     (TGameSession.key_crouch = 113) and // JVAL: 20211101 - Crouch
+     (TGameSession.key_fire = 157) and
+     (TGameSession.key_use = 32) and
+     (TGameSession.key_strafe = 184) and
+     (TGameSession.key_speed = 182) and
+     (TGameSession.key_lookup = 197) and
+     (TGameSession.key_lookdown = 202) and
+     (TGameSession.key_lookcenter = 199) and
+     (TGameSession.key_lookright = 42) and
+     (TGameSession.key_lookleft = 47) and
+     (TGameSession.key_lookforward = 13) and
+     (TGameSession.key_flyup = 198) and
+     (TGameSession.key_flydown = 200) and
+     (TGameSession.key_flycenter = 201) and
+     (TGameSession.key_invleft = Ord('[')) and
+     (TGameSession.key_invright = Ord(']')) and
+     (TGameSession.key_weapon0 = Ord('1')) and
+     (TGameSession.key_weapon1 = Ord('2')) and
+     (TGameSession.key_weapon2 = Ord('3')) and
+     (TGameSession.key_weapon3 = Ord('4')) and
+     (TGameSession.key_weapon4 = Ord('5')) and
+     (TGameSession.key_weapon5 = Ord('6')) and
+     (TGameSession.key_weapon6 = Ord('7')) and
+     (TGameSession.key_weapon7 = Ord('8')) and
      (AM_GOBIGKEY = Ord('o')) and
      (AM_FOLLOWKEY = Ord('f')) and
      (AM_GRIDKEY = Ord('g')) and
@@ -2419,37 +2419,37 @@ begin
     exit;
   end;
 
-  if (key_right = 174) and
-     (key_left = 172) and
-     (key_up = 101) and
-     (key_down = 100) and
-     (key_strafeleft = 115) and
-     (key_straferight = 102) and
-     (key_jump = 97) and
-     (key_crouch = 122) and // JVAL: 20211101 - Crouch
-     (key_fire = 157) and
-     (key_use = 32) and
-     (key_strafe = 184) and
-     (key_speed = 182) and
-     (key_lookup = 197) and
-     (key_lookdown = 202) and
-     (key_lookcenter = 199) and
-     (key_lookright = 42) and
-     (key_lookleft = 47) and
-     (key_lookforward = 13) and
-     (key_flyup = 198) and
-     (key_flydown = 200) and
-     (key_flycenter = 201) and
-     (key_invleft = Ord('[')) and
-     (key_invright = Ord(']')) and
-     (key_weapon0 = Ord('1')) and
-     (key_weapon1 = Ord('2')) and
-     (key_weapon2 = Ord('3')) and
-     (key_weapon3 = Ord('4')) and
-     (key_weapon4 = Ord('5')) and
-     (key_weapon5 = Ord('6')) and
-     (key_weapon6 = Ord('7')) and
-     (key_weapon7 = Ord('8')) and
+  if (TGameSession.key_right = 174) and
+     (TGameSession.key_left = 172) and
+     (TGameSession.key_up = 101) and
+     (TGameSession.key_down = 100) and
+     (TGameSession.key_strafeleft = 115) and
+     (TGameSession.key_straferight = 102) and
+     (TGameSession.key_jump = 97) and
+     (TGameSession.key_crouch = 122) and // JVAL: 20211101 - Crouch
+     (TGameSession.key_fire = 157) and
+     (TGameSession.key_use = 32) and
+     (TGameSession.key_strafe = 184) and
+     (TGameSession.key_speed = 182) and
+     (TGameSession.key_lookup = 197) and
+     (TGameSession.key_lookdown = 202) and
+     (TGameSession.key_lookcenter = 199) and
+     (TGameSession.key_lookright = 42) and
+     (TGameSession.key_lookleft = 47) and
+     (TGameSession.key_lookforward = 13) and
+     (TGameSession.key_flyup = 198) and
+     (TGameSession.key_flydown = 200) and
+     (TGameSession.key_flycenter = 201) and
+     (TGameSession.key_invleft = Ord('[')) and
+     (TGameSession.key_invright = Ord(']')) and
+     (TGameSession.key_weapon0 = Ord('1')) and
+     (TGameSession.key_weapon1 = Ord('2')) and
+     (TGameSession.key_weapon2 = Ord('3')) and
+     (TGameSession.key_weapon3 = Ord('4')) and
+     (TGameSession.key_weapon4 = Ord('5')) and
+     (TGameSession.key_weapon5 = Ord('6')) and
+     (TGameSession.key_weapon6 = Ord('7')) and
+     (TGameSession.key_weapon7 = Ord('8')) and
      (AM_GOBIGKEY = Ord('o')) and
      (AM_FOLLOWKEY = Ord('l')) and
      (AM_GRIDKEY = Ord('g')) and
@@ -2565,9 +2565,9 @@ var
 begin
   M_WriteCenterText2('Controls', 15);
 
-  autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
+  TGameSession.autorunmode := TDelphiRoutines.GetIntegerInRange(TGameSession.autorunmode, 0, 2);
   ppos := M_WriteText4(TMenuData.ControlsDef.x, TMenuData.ControlsDef.y + TMenuData.ControlsDef.itemheight * Ord(ctrl_autorun), 'Always run: ');
-  M_WriteWhiteText4(ppos.x, ppos.y, mautorunstrings[autorunmode]);
+  M_WriteWhiteText4(ppos.x, ppos.y, mautorunstrings[TGameSession.autorunmode]);
 
   ppos := M_WriteText4(TMenuData.ControlsDef.x, TMenuData.ControlsDef.y + TMenuData.ControlsDef.itemheight * Ord(ctrl_keyboardmode), 'Keyboard preset: ');
   M_WriteWhiteText4(ppos.x, ppos.y, mkeyboardmodes[M_GetKeyboardMode]);
@@ -2646,10 +2646,10 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsAutorun(choice: integer);
 begin
-  autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
-  inc(autorunmode);
-  if autorunmode = 3 then
-    autorunmode := 0;
+  TGameSession.autorunmode := TDelphiRoutines.GetIntegerInRange(TGameSession.autorunmode, 0, 2);
+  inc(TGameSession.autorunmode);
+  if TGameSession.autorunmode = 3 then
+    TGameSession.autorunmode := 0;
 end;
 
 //==============================================================================
@@ -6910,7 +6910,7 @@ begin
   pmi.name := '!Allow player jumps';
   pmi.cmd := 'allowplayerjumps';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowplayerjumps;
+  pmi.pBoolVal := @TGameSession.allowplayerjumps;
   pmi.alphaKey := 'j';
 
   inc(pmi);
@@ -6918,7 +6918,7 @@ begin
   pmi.name := '!Allow player crouching';
   pmi.cmd := 'allowplayercrouch';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowplayercrouch;
+  pmi.pBoolVal := @TGameSession.allowplayercrouch;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -6926,7 +6926,7 @@ begin
   pmi.name := '!Keep cheats when reborn';
   pmi.cmd := 'keepcheatsinplayerreborn';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @keepcheatsinplayerreborn;
+  pmi.pBoolVal := @TGameSession.keepcheatsinplayerreborn;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -6974,7 +6974,7 @@ begin
   pmi.name := '!Use mouse';
   pmi.cmd := 'use_mouse';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usemouse;
+  pmi.pBoolVal := @TGameSession.usemouse;
   pmi.alphaKey := 'm';
 
   inc(pmi);
@@ -6982,7 +6982,7 @@ begin
   pmi.name := '!Invert mouse up/down look';
   pmi.cmd := 'invertmouselook';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @invertmouselook;
+  pmi.pBoolVal := @TGameSession.invertmouselook;
   pmi.alphaKey := 'i';
 
   inc(pmi);
@@ -6990,7 +6990,7 @@ begin
   pmi.name := '!Invert mouse turn left/right';
   pmi.cmd := 'invertmouseturn';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @invertmouseturn;
+  pmi.pBoolVal := @TGameSession.invertmouseturn;
   pmi.alphaKey := 'i';
 
   inc(pmi);
@@ -7006,7 +7006,7 @@ begin
   pmi.name := '!Use joystick';
   pmi.cmd := 'use_joystick';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usejoystick;
+  pmi.pBoolVal := @TGameSession.usejoystick;
   pmi.alphaKey := 'j';
 
   inc(pmi);

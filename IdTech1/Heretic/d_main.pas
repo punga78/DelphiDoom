@@ -1896,35 +1896,35 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-mouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := true;
+    TGameSession.usemouse := true;
 
   p := TArgvRoutines.M_CheckParm('-nomouse');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usemouse := false;
+    TGameSession.usemouse := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := true;
+    TGameSession.invertmouselook := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouselook');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouselook := false;
+    TGameSession.invertmouselook := false;
 
   p := TArgvRoutines.M_CheckParm('-invertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := true;
+    TGameSession.invertmouseturn := true;
 
   p := TArgvRoutines.M_CheckParm('-noinvertmouseturn');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    invertmouseturn := false;
+    TGameSession.invertmouseturn := false;
 
   p := TArgvRoutines.M_CheckParm('-nojoystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := false;
+    TGameSession.usejoystick := false;
 
   p := TArgvRoutines.M_CheckParm('-joystick');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    usejoystick := true;
+    TGameSession.usejoystick := true;
 
   D_ScreenSize.Resolve(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
@@ -2164,10 +2164,10 @@ begin
     else
       scale := TStartupTurboScale.DefaultScale;
     TDelphiRoutines.printf(' turbo scale: %d'#13#10, [scale]);
-    forwardmove[0] := forwardmove[0] * scale div 100;
-    forwardmove[1] := forwardmove[1] * scale div 100;
-    sidemove[0] := sidemove[0] * scale div 100;
-    sidemove[1] := sidemove[1] * scale div 100;
+    TGameSession.forwardmove[0] := TGameSession.forwardmove[0] * scale div 100;
+    TGameSession.forwardmove[1] := TGameSession.forwardmove[1] * scale div 100;
+    TGameSession.sidemove[0] := TGameSession.sidemove[0] * scale div 100;
+    TGameSession.sidemove[1] := TGameSession.sidemove[1] * scale div 100;
   end;
 
   TStartupConsoleRoutines.SUC_Progress(7);
