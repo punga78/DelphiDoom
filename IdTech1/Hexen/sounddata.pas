@@ -2900,11 +2900,17 @@ const
     (tagname: '')
   );
 
-var
-  numsfx: integer = Ord(DO_NUMSFX);
-  nummusic: integer = Ord(DO_NUMMUSIC);
+type
+  /// <summary>Global state of the unit (issue #279)</summary>
+  TSoundDataState = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      numsfx: integer = Ord(DO_NUMSFX);
+      nummusic: integer = Ord(DO_NUMMUSIC);
+  end;
 
 implementation
 
 end.
-

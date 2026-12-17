@@ -44,12 +44,12 @@ uses
 
 function TEngineSfxTable.GetCount: Integer;
 begin
-  Result := numsfx;
+  Result := TSoundDataState.numsfx;
 end;
 
 procedure TEngineSfxTable.SetCount(AValue: Integer);
 begin
-  numsfx := AValue;
+  TSoundDataState.numsfx := AValue;
 end;
 
 function TEngineSfxTable.Capacity: Integer;
@@ -76,7 +76,7 @@ function TEngineSfxTable.FindByName(const AUpperName: string): Integer;
 var
   LIndex: Integer;
 begin
-  for LIndex := 1 to numsfx - 1 do
+  for LIndex := 1 to TSoundDataState.numsfx - 1 do
     if TSoundNames.SfxMatchesTagged(S_sfx[LIndex].tagname, S_sfx[LIndex].name, AUpperName) then
     begin
       Result := LIndex;
@@ -89,7 +89,7 @@ function TEngineSfxTable.FindEmptySlot(AFirst: Integer): Integer;
 var
   LIndex: Integer;
 begin
-  for LIndex := AFirst to numsfx - 1 do
+  for LIndex := AFirst to TSoundDataState.numsfx - 1 do
     if S_sfx[LIndex].name = '' then
     begin
       Result := LIndex;

@@ -498,7 +498,7 @@ var
 
     if not foundtext then
     begin
-      for j := 1 to nummusic - 1 do // First music is dummy
+      for j := 1 to TSoundDataState.nummusic - 1 do // First music is dummy
       begin
         stmp := TDelphiRoutines.strupper(S_music[j].name);
         if stmp = token1 then
@@ -580,10 +580,10 @@ var
     else
     begin
       sound_no := section.Reference.Number;
-      if (sound_no < 0) or (sound_no >= numsfx) then
+      if (sound_no < 0) or (sound_no >= TSoundDataState.numsfx) then
       begin
         I_Warning('DEH_Parse(): Wrong sound number = %s'#13#10, [stmp]);
-        if sound_no >= numsfx then
+        if sound_no >= TSoundDataState.numsfx then
           I_Warning('DEH_Parse(): New sounds can only specified in things definition!'#13#10);
         exit;
       end;
@@ -820,11 +820,11 @@ var
       token1 := ent.Key;
       token2 := ent.Text;
       music_idx := ent.Number;
-      if (music_idx >= 1) and (music_idx < nummusic) then
+      if (music_idx >= 1) and (music_idx < TSoundDataState.nummusic) then
         S_music[music_idx].name := token2
       else
       begin
-        for j := 1 to nummusic - 1 do // First music is dummy
+        for j := 1 to TSoundDataState.nummusic - 1 do // First music is dummy
         begin
           stmp := TDelphiRoutines.strupper(S_music[j].name);
           if stmp = token1 then
@@ -859,11 +859,11 @@ var
       token1 := ent.Key;
       token2 := ent.Text;
       sound_no := ent.Number;
-      if (sound_no >= 1) and (sound_no < numsfx) then
+      if (sound_no >= 1) and (sound_no < TSoundDataState.numsfx) then
         S_sfx[sound_no].name := token2
       else
       begin
-        for j := 1 to numsfx - 1 do // First sfx is dummy
+        for j := 1 to TSoundDataState.numsfx - 1 do // First sfx is dummy
         begin
           stmp := TDelphiRoutines.strupper(S_sfx[j].name);
           if stmp = token1 then
