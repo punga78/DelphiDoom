@@ -46,9 +46,16 @@ implementation
 uses
   i_system;
 
-var
-  teleport_fog_spawner: ITeleportFogSpawner;
-  teleport_random: IGameRandom;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TTeleportServicesData = class sealed
+  public
+    class var
+      teleport_fog_spawner: ITeleportFogSpawner;
+      teleport_random: IGameRandom;
+  end;
 
 //==============================================================================
 //
@@ -57,8 +64,8 @@ var
 //==============================================================================
 procedure P_ConfigureTeleport(const AFogSpawner: ITeleportFogSpawner; const ARandom: IGameRandom);
 begin
-  teleport_fog_spawner := AFogSpawner;
-  teleport_random := ARandom;
+  TTeleportServicesData.teleport_fog_spawner := AFogSpawner;
+  TTeleportServicesData.teleport_random := ARandom;
 end;
 
 //==============================================================================
@@ -68,9 +75,9 @@ end;
 //==============================================================================
 function TeleportFogSpawner: ITeleportFogSpawner;
 begin
-  if teleport_fog_spawner = nil then
+  if not Assigned(TTeleportServicesData.teleport_fog_spawner) then
     I_Error('P_ConfigureTeleport(): the fog spawner was not given');
-  result := teleport_fog_spawner;
+  result := TTeleportServicesData.teleport_fog_spawner;
 end;
 
 //==============================================================================
@@ -80,9 +87,9 @@ end;
 //==============================================================================
 function TeleportRandom: IGameRandom;
 begin
-  if teleport_random = nil then
+  if not Assigned(TTeleportServicesData.teleport_random) then
     I_Error('P_ConfigureTeleport(): the random of the game was not given');
-  result := teleport_random;
+  result := TTeleportServicesData.teleport_random;
 end;
 
 end.

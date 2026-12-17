@@ -71,7 +71,7 @@ end;
 
 procedure TEngineVideoWindowHost.SetInBackground(const AInBackground: Boolean);
 begin
-  InBackground := AInBackground;
+  TSystemRoutines.InBackground := AInBackground;
   FPoller.Synchronize(not AInBackground);
 end;
 

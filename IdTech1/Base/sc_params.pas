@@ -138,9 +138,17 @@ uses
   DelphiDoom.Engine.ActorDef.MissingEvaluator,
   DelphiDoom.Engine.ActorDef.ParamRandom;
 
-var
-  // N_Random for RANDOM and FRANDOM; made when the first list needs it
-  paramrandom: IActorDefParamRandom = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TCustomParamListData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // N_Random for RANDOM and FRANDOM; made when the first list needs it
+      paramrandom: IActorDefParamRandom = nil;
+  end;
 
 //==============================================================================
 //
@@ -149,9 +157,9 @@ var
 //==============================================================================
 class function TCustomParamList.GetParamRandom: IActorDefParamRandom;
 begin
-  if not Assigned(paramrandom) then
-    paramrandom := TEngineParamRandom.Create;
-  result := paramrandom;
+  if not Assigned(TCustomParamListData.paramrandom) then
+    TCustomParamListData.paramrandom := TEngineParamRandom.Create;
+  result := TCustomParamListData.paramrandom;
 end;
 
 //==============================================================================

@@ -55,8 +55,8 @@ begin
   Result.ScreenWidth := @doomdef.SCREENWIDTH;
   Result.ScreenHeight := @doomdef.SCREENHEIGHT;
   Result.FullScreen := @doomdef.gl_fullscreen;
-  Result.WindowXPos := @i_mainwindow.windowxpos;
-  Result.WindowYPos := @i_mainwindow.windowypos;
+  Result.WindowXPos := @i_mainwindow.TGameWindowRoutines.windowxpos;
+  Result.WindowYPos := @i_mainwindow.TGameWindowRoutines.windowypos;
   Result.TransparentFilterPercent := @gl_defs.TGlDefsState.tran_filter_pct;
   Result.UseFog := @gl_defs.use_fog;
   Result.FogDensity := @gl_defs.fog_density;

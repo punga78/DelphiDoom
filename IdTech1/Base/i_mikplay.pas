@@ -79,9 +79,17 @@ implementation
 uses
   i_system;
 
-var
-  // given by the composition root (I_ConfigureMik)
-  mik_player: IModuleMusicPlayer = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TMikData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (I_ConfigureMik)
+      mik_player: IModuleMusicPlayer = nil;
+  end;
 
 //==============================================================================
 //
@@ -90,7 +98,7 @@ var
 //==============================================================================
 class procedure TMikRoutines.I_ConfigureMik(const APlayer: IModuleMusicPlayer);
 begin
-  mik_player := APlayer;
+  TMikData.mik_player := APlayer;
 end;
 
 //==============================================================================
@@ -100,9 +108,9 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_InitMik;
 begin
-  if not Assigned(mik_player) then
+  if not Assigned(TMikData.mik_player) then
     I_Error('I_InitMik(): the tracker music was not configured (ComposeEngine)');
-  mik_player.Initialize;
+  TMikData.mik_player.Initialize;
 end;
 
 //==============================================================================
@@ -112,8 +120,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_ShutDownMik;
 begin
-  if Assigned(mik_player) then
-    mik_player.ShutDown;
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.ShutDown;
 end;
 
 //==============================================================================
@@ -123,8 +131,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_PlayMik(const AData: pointer; const ASize: integer);
 begin
-  if Assigned(mik_player) then
-    mik_player.Play(AData, ASize);
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.Play(AData, ASize);
 end;
 
 //==============================================================================
@@ -134,8 +142,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_PauseMik;
 begin
-  if Assigned(mik_player) then
-    mik_player.Pause;
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.Pause;
 end;
 
 //==============================================================================
@@ -145,8 +153,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_ResumeMik;
 begin
-  if Assigned(mik_player) then
-    mik_player.Resume;
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.Resume;
 end;
 
 //==============================================================================
@@ -156,8 +164,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_StopMik;
 begin
-  if Assigned(mik_player) then
-    mik_player.Stop;
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.Stop;
 end;
 
 //==============================================================================
@@ -167,8 +175,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_SetMusicVolumeMik(AVolume: integer);
 begin
-  if Assigned(mik_player) then
-    mik_player.SetVolume(AVolume);
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.SetVolume(AVolume);
 end;
 
 //==============================================================================
@@ -178,8 +186,8 @@ end;
 //==============================================================================
 class procedure TMikRoutines.I_ProcessMik;
 begin
-  if Assigned(mik_player) then
-    mik_player.Process;
+  if Assigned(TMikData.mik_player) then
+    TMikData.mik_player.Process;
 end;
 
 end.

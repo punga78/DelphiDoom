@@ -274,16 +274,16 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TWorkerUtilityData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      poolfactory: IWorkerPoolFactory = nil;
+      threadmessages: IWorkerMessages = nil;
+      threadmemory: IWorkerMemoryOps = nil;
     class var
       mt_jobs: TWorkerJobRunner;
       mt_memory: TWorkerMemoryRunner;
       mt_tasks: TWorkerTaskScheduler;
   end;
-
-var
-  poolfactory: IWorkerPoolFactory = nil;
-  threadmessages: IWorkerMessages = nil;
-  threadmemory: IWorkerMemoryOps = nil;
 
 //==============================================================================
 //
@@ -293,9 +293,9 @@ var
 class procedure TWorkerRoutines.MT_ConfigureThreads(const AFactory: IWorkerPoolFactory;
   const AMessages: IWorkerMessages; const AMemory: IWorkerMemoryOps);
 begin
-  poolfactory := AFactory;
-  threadmessages := AMessages;
-  threadmemory := AMemory;
+  TWorkerUtilityData.poolfactory := AFactory;
+  TWorkerUtilityData.threadmessages := AMessages;
+  TWorkerUtilityData.threadmemory := AMemory;
 end;
 
 //==============================================================================
@@ -379,7 +379,7 @@ var
   LExecThreads: IWorkerPool;
   LTaskThreads: IWorkerPool;
 begin
-  if not Assigned(poolfactory) then
+  if not Assigned(TWorkerUtilityData.poolfactory) then
     I_Error('MT_Init(): Threads are not configured');
   LCpuCount := TSystemRoutines.I_GetNumCPUs;
   LGeneralThreadCount := LCpuCount;
@@ -387,11 +387,11 @@ begin
     LGeneralThreadCount := 2;
   if LGeneralThreadCount > MAXGPTHREADS then
     LGeneralThreadCount := MAXGPTHREADS;
-  LGeneralThreads := poolfactory.CreatePool(LGeneralThreadCount);
-  LExecThreads := poolfactory.CreatePool(NUMEXECTHREADS);
-  LTaskThreads := poolfactory.CreatePool(NUMTASKTHREADS);
-  TWorkerUtilityData.mt_memory := TThreadingFactory.CreateMemoryRunner(LGeneralThreads, threadmemory);
-  TWorkerUtilityData.mt_jobs := TThreadingFactory.CreateJobRunner(LExecThreads, threadmessages, LCpuCount);
+  LGeneralThreads := TWorkerUtilityData.poolfactory.CreatePool(LGeneralThreadCount);
+  LExecThreads := TWorkerUtilityData.poolfactory.CreatePool(NUMEXECTHREADS);
+  LTaskThreads := TWorkerUtilityData.poolfactory.CreatePool(NUMTASKTHREADS);
+  TWorkerUtilityData.mt_memory := TThreadingFactory.CreateMemoryRunner(LGeneralThreads, TWorkerUtilityData.threadmemory);
+  TWorkerUtilityData.mt_jobs := TThreadingFactory.CreateJobRunner(LExecThreads, TWorkerUtilityData.threadmessages, LCpuCount);
   TWorkerUtilityData.mt_tasks := TThreadingFactory.CreateTaskScheduler(LTaskThreads);
 end;
 

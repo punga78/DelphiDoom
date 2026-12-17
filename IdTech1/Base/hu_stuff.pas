@@ -401,11 +401,6 @@ uses
 // globals that other units own: the fonts and their loading, the tables of names that the
 // Dehacked patches change, chat_on and message_dontfuckwithme (the menu writes them), the
 // geometry of the widgets (it reads the fonts and the screen) and the routines that call.
-var
-  GHeadsUp: IHeadsUp = nil;
-  GScreen: IHudScreen = nil;
-  GRenderer: IEngineRendererHud = nil;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -413,6 +408,11 @@ type
   /// </summary>
   THudLocalRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      GHeadsUp: IHeadsUp = nil;
+      GScreen: IHudScreen = nil;
+      GRenderer: IEngineRendererHud = nil;
     class procedure HU_CheckConfigured; static;
     class procedure HU_CmdFPS; static;
     class procedure HU_CmdPlayerMessage(const parm1, parm2: string); static;
@@ -426,6 +426,7 @@ type
     class function HU_INPUTX: integer; static;
     class function HU_INPUTY: integer; static;
   end;
+
 //==============================================================================
 //
 // HU_Configure
@@ -434,9 +435,9 @@ type
 class procedure THudRoutines.HU_Configure(const AHeadsUp: IHeadsUp; const AScreen: IHudScreen;
   const ARenderer: IEngineRendererHud);
 begin
-  GHeadsUp := AHeadsUp;
-  GScreen := AScreen;
-  GRenderer := ARenderer;
+  THudLocalRoutines.GHeadsUp := AHeadsUp;
+  THudLocalRoutines.GScreen := AScreen;
+  THudLocalRoutines.GRenderer := ARenderer;
 end;
 
 //==============================================================================
@@ -458,7 +459,7 @@ end;
 class procedure THudRoutines.HU_DoFPSStuff;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  GHeadsUp.RecordFrameTime(TSystemRoutines.I_GetFracTime);
+  THudLocalRoutines.GHeadsUp.RecordFrameTime(TSystemRoutines.I_GetFracTime);
 end;
 
 //==============================================================================
@@ -469,7 +470,7 @@ end;
 class function THudRoutines.HU_FPS: integer;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  result := GHeadsUp.FramesPerSecond;
+  result := THudLocalRoutines.GHeadsUp.FramesPerSecond;
 end;
 
 //==============================================================================
@@ -645,8 +646,8 @@ begin
   THudLocalRoutines.HU_CheckConfigured;
 
   // the keyboard map of the language and the history of the frame times
-  GHeadsUp.Initialize;
-  shifttable := GHeadsUp.GetShiftTable;
+  THudLocalRoutines.GHeadsUp.Initialize;
+  shifttable := THudLocalRoutines.GHeadsUp.GetShiftTable;
   for i := 0 to 127 do
     THudRoutines.shiftxform[i] := shifttable[i];
 
@@ -757,7 +758,7 @@ begin
 
 
   // the widths of the glyphs and the crosshairs
-  GScreen.Initialize;
+  THudLocalRoutines.GScreen.Initialize;
 
   TConsoleCommandRoutines.C_AddCmd('fps', @THudLocalRoutines.HU_CmdFPS);
   TConsoleCommandRoutines.C_AddCmd('playermessage', @THudLocalRoutines.HU_CmdPlayerMessage);
@@ -811,13 +812,13 @@ begin
   params.LineHeight := THudRoutines.hu_font[0].height + 1;
   params.StartChar := Ord(HU_FONTSTART);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.TitleX := GRenderer.ScaleTitleX(HU_TITLEX);
+  params.TitleX := THudLocalRoutines.GRenderer.ScaleTitleX(HU_TITLEX);
 {$ELSE}
   params.TitleX := HU_TITLEX;
 {$ENDIF}
   params.TitleY := THudLocalRoutines.HU_TITLEY;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.LevelTimeX := GRenderer.ScaleTitleX(HU_LEVELTIMEX);
+  params.LevelTimeX := THudLocalRoutines.GRenderer.ScaleTitleX(HU_LEVELTIMEX);
 {$ELSE}
   params.LevelTimeX := HU_LEVELTIMEX;
 {$ENDIF}
@@ -825,7 +826,7 @@ begin
   params.InputX := THudLocalRoutines.HU_INPUTX;
   params.InputY := THudLocalRoutines.HU_INPUTY;
   params.Title := s;
-  GHeadsUp.Start(params);
+  THudLocalRoutines.GHeadsUp.Start(params);
 {$IFDEF STRIFE}
 
   // haleyjd 09/18/10: [STRIFE] nickname weirdness.
@@ -847,7 +848,7 @@ end;
 class function THudRoutines.HU_Height: integer;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  result := GScreen.Height;
+  result := THudLocalRoutines.GScreen.Height;
 end;
 {$ENDIF}
 {$IFDEF STRIFE}
@@ -860,7 +861,7 @@ end;
 class procedure THudRoutines.HU_DrawYellowText(x, y: integer; const txt: string; const scn: integer);
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  GScreen.DrawYellowText(x, y, txt, scn);
+  THudLocalRoutines.GScreen.DrawYellowText(x, y, txt, scn);
 end;
 {$ENDIF}
 
@@ -872,7 +873,7 @@ end;
 class procedure THudRoutines.HU_Drawer;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  GScreen.Draw;
+  THudLocalRoutines.GScreen.Draw;
 end;
 
 //==============================================================================
@@ -883,7 +884,7 @@ end;
 class procedure THudRoutines.HU_Erase;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  GScreen.Erase;
+  THudLocalRoutines.GScreen.Erase;
 end;
 
 //==============================================================================
@@ -894,7 +895,7 @@ end;
 class procedure THudRoutines.HU_Ticker;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  GHeadsUp.Ticker;
+  THudLocalRoutines.GHeadsUp.Ticker;
 end;
 
 //==============================================================================
@@ -905,7 +906,7 @@ end;
 class function THudRoutines.HU_dequeueChatChar: char;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  result := GHeadsUp.DequeueChatChar;
+  result := THudLocalRoutines.GHeadsUp.DequeueChatChar;
 end;
 
 //==============================================================================
@@ -916,7 +917,7 @@ end;
 class function THudRoutines.HU_Responder(ev: Pevent_t): boolean;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  result := GHeadsUp.Responder(ev.data1, ev._type = ev_keydown);
+  result := THudLocalRoutines.GHeadsUp.Responder(ev.data1, ev._type = ev_keydown);
 end;
 
 initialization

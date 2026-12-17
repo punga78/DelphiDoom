@@ -253,7 +253,7 @@ var
   LMus: TBytes;
 begin
   Result := False;
-  if snd_uselegacymidiplayer <> 2 then
+  if TMidiRoutines.snd_uselegacymidiplayer <> 2 then
     Exit;
   if not TMusConverter.IsMidiFile(AData, ASize) then
     Exit;
@@ -274,7 +274,7 @@ end;
 function TMusMusicBackend.TryConvert(AData: Pointer; ASize: Integer; ASong: PMusSong): Boolean;
 begin
   try
-    Result := TMusConverter.TryConvert(AData, ASize, miditempo, nil, ASong.Events);
+    Result := TMusConverter.TryConvert(AData, ASize, TSoundRoutines.miditempo, nil, ASong.Events);
   except
     on E: EMusConversionException do
     begin
@@ -398,7 +398,7 @@ begin
   if (FCurrent <> nil) and (AVolume = 0) and FStarted then
     StopSong(FCurrent);
 
-  if win_vista_or_newer and (FCurrent <> nil) then
+  if TSystemRoutines.win_vista_or_newer and (FCurrent <> nil) then
   begin
     vol100 := TMidiVolume.PercentOfLevel(AVolume);
 

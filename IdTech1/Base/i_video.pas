@@ -44,7 +44,6 @@ uses
 
 var
   fixstallhack: boolean = true;
-  r_blitmultiplier: integer = 1;
 
 type
   /// <summary>
@@ -52,6 +51,10 @@ type
   ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
   /// </summary>
   TVideoOutputRoutines = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      r_blitmultiplier: integer = 1;
   strict private
     class function I_DisplayModes: IDisplayModeCatalog; static;
     class function I_ModeChanger: IVideoModeChanger; static;
@@ -98,12 +101,27 @@ uses
   DelphiDoom.Video.Types,
   DelphiDoom.Engine.Video.ModeHost;
 
-var
-  // given by the composition root (I_ConfigureDisplayModes)
-  video_displaymodes: IDisplayModeCatalog = nil;
-  // given by the composition root (I_ConfigureVideoOutput)
-  video_presenter: IEngineFramePresenter = nil;
-  video_resolution: IEngineDisplayResolution = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TVideoOutputData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (I_ConfigureDisplayModes)
+      video_displaymodes: IDisplayModeCatalog = nil;
+      // given by the composition root (I_ConfigureVideoOutput)
+      video_presenter: IEngineFramePresenter = nil;
+      video_resolution: IEngineDisplayResolution = nil;
+      // the sequences of the full screen modes (DelphiDoom.Video.ModeChanger): made at the first use, they need the
+      // display modes and the resolution given by the composition root
+      video_modechanger: IVideoModeChanger = nil;
+    class var
+      graphics_started: boolean;
+      screen: PLongWordArray;
+      oscreen: pointer;
+      allocscreensize: integer;
+      curpal64: array[0..$FFFF] of Int64;
+  end;
 
 type
   finishupdate8param_t = record // stile-ok: S06 historic record name
@@ -119,8 +137,8 @@ type
 class procedure TVideoOutputRoutines.I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
   const AResolution: IEngineDisplayResolution);
 begin
-  video_presenter := APresenter;
-  video_resolution := AResolution;
+  TVideoOutputData.video_presenter := APresenter;
+  TVideoOutputData.video_resolution := AResolution;
 end;
 
 //==============================================================================
@@ -130,7 +148,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 begin
-  video_displaymodes := ACatalog;
+  TVideoOutputData.video_displaymodes := ACatalog;
 end;
 
 //==============================================================================
@@ -140,27 +158,10 @@ end;
 //==============================================================================
 class function TVideoOutputRoutines.I_DisplayModes: IDisplayModeCatalog;
 begin
-  if not Assigned(video_displaymodes) then
+  if not Assigned(TVideoOutputData.video_displaymodes) then
     I_Error('I_ConfigureDisplayModes() was not called: the display modes are missing');
-  result := video_displaymodes;
+  result := TVideoOutputData.video_displaymodes;
 end;
-
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TVideoOutputData = class sealed
-  public
-    class var
-      graphics_started: boolean;
-      screen: PLongWordArray;
-      oscreen: pointer;
-      allocscreensize: integer;
-      curpal64: array[0..$FFFF] of Int64;
-  end;
-
-var
-  // the sequences of the full screen modes (DelphiDoom.Video.ModeChanger): made at the first use, they need the
-  // display modes and the resolution given by the composition root
-  video_modechanger: IVideoModeChanger = nil;
 
 //==============================================================================
 //
@@ -169,18 +170,18 @@ var
 //==============================================================================
 class function TVideoOutputRoutines.I_ModeChanger: IVideoModeChanger;
 begin
-  if not Assigned(video_modechanger) then
+  if not Assigned(TVideoOutputData.video_modechanger) then
   begin
-    if not Assigned(video_resolution) then
+    if not Assigned(TVideoOutputData.video_resolution) then
       I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
-    video_modechanger := TVideoFactory.CreateModeChanger(
-      TEngineVideoModeHost.Create(I_DisplayModes, video_resolution,
+    TVideoOutputData.video_modechanger := TVideoFactory.CreateModeChanger(
+      TEngineVideoModeHost.Create(I_DisplayModes, TVideoOutputData.video_resolution,
         function: Boolean
         begin
           Result := fixstallhack;
         end));
   end;
-  Result := video_modechanger;
+  Result := TVideoOutputData.video_modechanger;
 end;
 
 //==============================================================================
@@ -191,11 +192,11 @@ end;
 class procedure TVideoOutputRoutines.I_ShutDownGraphics;
 begin
   // the screen goes back to the resolution of the desktop
-  if Assigned(video_modechanger) then
-    video_modechanger.Release;
+  if Assigned(TVideoOutputData.video_modechanger) then
+    TVideoOutputData.video_modechanger.Release;
   TVideoOutputData.graphics_started := false;
-  if Assigned(video_displaymodes) then
-    video_displaymodes.Clear;
+  if Assigned(TVideoOutputData.video_displaymodes) then
+    TVideoOutputData.video_displaymodes.Clear;
   TDelphiRoutines.memfree(TVideoOutputData.oscreen, TVideoOutputData.allocscreensize);
 end;
 
@@ -347,7 +348,7 @@ var
 begin
   I_BlitBuffer;
 
-  if not Assigned(video_presenter) then
+  if not Assigned(TVideoOutputData.video_presenter) then
     I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
 
   r_blitmultiplier := TDelphiRoutines.GetIntegerInRange(r_blitmultiplier, 1, 4);
@@ -360,9 +361,9 @@ begin
 
   // the position of the window is saved in the configuration
   if soft_fullscreen = FULLSCREEN_OFF then
-    TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
+    TGameWindowRoutines.I_GetWindowPosition(TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos);
 
-  video_presenter.Present(TVideoDataRoutines.screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
+  TVideoOutputData.video_presenter.Present(TVideoDataRoutines.screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
 end;
 
 //==============================================================================
@@ -392,7 +393,7 @@ begin
   if TVideoOutputData.graphics_started then
     exit;
 
-  if not Assigned(video_presenter) or not Assigned(video_resolution) then
+  if not Assigned(TVideoOutputData.video_presenter) or not Assigned(TVideoOutputData.video_resolution) then
     I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
 
   ShowWindow(TGameWindowRoutines.hMainWnd, SW_SHOW);

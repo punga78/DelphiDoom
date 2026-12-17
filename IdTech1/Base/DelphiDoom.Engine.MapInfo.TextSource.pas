@@ -43,14 +43,21 @@ uses
   System.SysUtils,
   w_pak;
 
-var
-  // PAK_StringIterator takes a plain procedure: what it gives is kept here until it returns
-  GCollectedTexts: TArray<string>;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TEngineMapInfoTextSourceData = class sealed
+  public
+    class var
+      // PAK_StringIterator takes a plain procedure: what it gives is kept here until it returns
+      GCollectedTexts: TArray<string>;
+  end;
 
 class procedure TEngineMapInfoTextSource.CollectText(const AText: string);
 begin
-  SetLength(GCollectedTexts, Length(GCollectedTexts) + 1);
-  GCollectedTexts[High(GCollectedTexts)] := AText;
+  SetLength(TEngineMapInfoTextSourceData.GCollectedTexts, Length(TEngineMapInfoTextSourceData.GCollectedTexts) + 1);
+  TEngineMapInfoTextSourceData.GCollectedTexts[High(TEngineMapInfoTextSourceData.GCollectedTexts)] := AText;
 end;
 
 const
@@ -93,10 +100,10 @@ end;
 
 function TEngineMapInfoTextSource.PakTexts(const AFileName: string): TArray<string>;
 begin
-  GCollectedTexts := nil;
+  TEngineMapInfoTextSourceData.GCollectedTexts := nil;
   TPakRoutines.PAK_StringIterator(AFileName, @CollectText);
-  Result := GCollectedTexts;
-  GCollectedTexts := nil;
+  Result := TEngineMapInfoTextSourceData.GCollectedTexts;
+  TEngineMapInfoTextSourceData.GCollectedTexts := nil;
 end;
 
 function TEngineMapInfoTextSource.Filter(const AText: string): string;

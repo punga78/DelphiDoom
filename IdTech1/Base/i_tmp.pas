@@ -69,9 +69,17 @@ implementation
 uses
   i_system;
 
-var
-  // given by the composition root (I_ConfigureTempFiles)
-  engine_tempfiles: ITempFiles = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TTempFileData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (I_ConfigureTempFiles)
+      engine_tempfiles: ITempFiles = nil;
+  end;
 
 //==============================================================================
 //
@@ -80,7 +88,7 @@ var
 //==============================================================================
 class procedure TTempFileRoutines.I_ConfigureTempFiles(const ATempFiles: ITempFiles);
 begin
-  engine_tempfiles := ATempFiles;
+  TTempFileData.engine_tempfiles := ATempFiles;
 end;
 
 //==============================================================================
@@ -90,8 +98,8 @@ end;
 //==============================================================================
 class procedure TTempFileRoutines.I_ShutDownTempFiles;
 begin
-  if Assigned(engine_tempfiles) then
-    engine_tempfiles.DeleteAll;
+  if Assigned(TTempFileData.engine_tempfiles) then
+    TTempFileData.engine_tempfiles.DeleteAll;
 end;
 
 //==============================================================================
@@ -101,9 +109,9 @@ end;
 //==============================================================================
 class function TTempFileRoutines.I_NewTempFile(const AName: string): string;
 begin
-  if not Assigned(engine_tempfiles) then
+  if not Assigned(TTempFileData.engine_tempfiles) then
     I_Error('I_NewTempFile(): the temporary files were not configured');
-  Result := engine_tempfiles.NewTempFile(AName);
+  Result := TTempFileData.engine_tempfiles.NewTempFile(AName);
 end;
 
 //==============================================================================
@@ -113,9 +121,9 @@ end;
 //==============================================================================
 class procedure TTempFileRoutines.I_DeclareTempFile(const AName: string);
 begin
-  if not Assigned(engine_tempfiles) then
+  if not Assigned(TTempFileData.engine_tempfiles) then
     I_Error('I_DeclareTempFile(): the temporary files were not configured');
-  engine_tempfiles.Declare(AName);
+  TTempFileData.engine_tempfiles.Declare(AName);
 end;
 
 end.

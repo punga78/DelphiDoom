@@ -41,12 +41,6 @@ uses
   DelphiDoom.Net.Types,
   DelphiDoom.EngineSystem.Intf;
 
-var
-  net_numnodes: integer = 1;
-  net_ticdup: integer = 1;
-  net_port: integer = 5000 + $1d;
-  net_peers: TArray<TNetNodeAddress>;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -54,6 +48,13 @@ type
   /// </summary>
   TNetOptionRoutines = class sealed
   public
+    class var
+      net_peers: TArray<TNetNodeAddress>;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      net_numnodes: integer = 1;
+      net_ticdup: integer = 1;
+      net_port: integer = 5000 + $1d;
     class var
       // What the command line says: this node is node 0 and the hosts are the other nodes
       net_consoleplayer: integer;
@@ -75,9 +76,17 @@ uses
   tables,
   DelphiDoom.EngineSystem.Types;
 
-var
-  // given by the composition root (I_ConfigureNetOptions)
-  net_reader: INetCommandLineReader = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TNetOptionData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (I_ConfigureNetOptions)
+      net_reader: INetCommandLineReader = nil;
+  end;
 
 //==============================================================================
 //
@@ -86,7 +95,7 @@ var
 //==============================================================================
 class procedure TNetOptionRoutines.I_ConfigureNetOptions(const AReader: INetCommandLineReader);
 begin
-  net_reader := AReader;
+  TNetOptionData.net_reader := AReader;
 end;
 
 //==============================================================================
@@ -98,10 +107,10 @@ class procedure TNetOptionRoutines.I_InitNetwork;
 var
   LOptions: TNetCommandLineOptions;
 begin
-  if not Assigned(net_reader) then
+  if not Assigned(TNetOptionData.net_reader) then
     I_Error('I_InitNetwork(): the network options were not configured (ComposeEngine)');
 
-  LOptions := net_reader.Read(net_port);
+  LOptions := TNetOptionData.net_reader.Read(net_port);
 
   net_ticdup := LOptions.TicDup;
   TNetOptionRoutines.net_extratics := LOptions.ExtraTics;

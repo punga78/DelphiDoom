@@ -50,16 +50,15 @@ implementation
 uses
   i_system;
 
-var
-  door_classic_runner: IDoorRunner;
-  door_classic_spawner: IDoorSpawner;
-  door_udmf_runner: IDoorRunner;
-  door_udmf_spawner: IDoorSpawner;
-
 type
   /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
   TDoorServicesLocalRoutines = class sealed
   public
+    class var
+      door_classic_runner: IDoorRunner;
+      door_classic_spawner: IDoorSpawner;
+      door_udmf_runner: IDoorRunner;
+      door_udmf_spawner: IDoorSpawner;
     class procedure DoorsNotConfigured; static;
   end;
 
@@ -82,10 +81,10 @@ procedure P_ConfigureDoors(const AClassicRunner: IDoorRunner;
   const AClassicSpawner: IDoorSpawner; const AUdmfRunner: IDoorRunner;
   const AUdmfSpawner: IDoorSpawner);
 begin
-  door_classic_runner := AClassicRunner;
-  door_classic_spawner := AClassicSpawner;
-  door_udmf_runner := AUdmfRunner;
-  door_udmf_spawner := AUdmfSpawner;
+  TDoorServicesLocalRoutines.door_classic_runner := AClassicRunner;
+  TDoorServicesLocalRoutines.door_classic_spawner := AClassicSpawner;
+  TDoorServicesLocalRoutines.door_udmf_runner := AUdmfRunner;
+  TDoorServicesLocalRoutines.door_udmf_spawner := AUdmfSpawner;
 end;
 
 //==============================================================================
@@ -96,9 +95,9 @@ end;
 function DoorRunner(AUdmf: boolean): IDoorRunner;
 begin
   if AUdmf then
-    result := door_udmf_runner
+    result := TDoorServicesLocalRoutines.door_udmf_runner
   else
-    result := door_classic_runner;
+    result := TDoorServicesLocalRoutines.door_classic_runner;
   if result = nil then
     TDoorServicesLocalRoutines.DoorsNotConfigured;
 end;
@@ -111,9 +110,9 @@ end;
 function DoorSpawner(AUdmf: boolean): IDoorSpawner;
 begin
   if AUdmf then
-    result := door_udmf_spawner
+    result := TDoorServicesLocalRoutines.door_udmf_spawner
   else
-    result := door_classic_spawner;
+    result := TDoorServicesLocalRoutines.door_classic_spawner;
   if result = nil then
     TDoorServicesLocalRoutines.DoorsNotConfigured;
 end;

@@ -91,11 +91,19 @@ uses
   w_wad,
   DelphiDoom.Audio.SfxRandomGroup;
 
-var
-  // given by the composition root (S_ConfigureSoundNumbers)
-  sound_numbers: ISfxNumberResolver = nil;
-  // given by the composition root (S_ConfigureMusicNumbers)
-  music_numbers: IMusicNumberResolver = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TSoundsData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (S_ConfigureSoundNumbers)
+      sound_numbers: ISfxNumberResolver = nil;
+      // given by the composition root (S_ConfigureMusicNumbers)
+      music_numbers: IMusicNumberResolver = nil;
+  end;
 
 //==============================================================================
 //
@@ -104,7 +112,7 @@ var
 //==============================================================================
 class procedure TSoundsRoutines.S_ConfigureSoundNumbers(const AResolver: ISfxNumberResolver);
 begin
-  sound_numbers := AResolver;
+  TSoundsData.sound_numbers := AResolver;
 end;
 
 //==============================================================================
@@ -114,7 +122,7 @@ end;
 //==============================================================================
 class procedure TSoundsRoutines.S_ConfigureMusicNumbers(const AResolver: IMusicNumberResolver);
 begin
-  music_numbers := AResolver;
+  TSoundsData.music_numbers := AResolver;
 end;
 
 //==============================================================================
@@ -124,9 +132,9 @@ end;
 //==============================================================================
 class function TSoundsRoutines.S_GetSoundNumForName(const ASfxName: string): integer;
 begin
-  if not Assigned(sound_numbers) then
+  if not Assigned(TSoundsData.sound_numbers) then
     I_Error('S_GetSoundNumForName(): the sound numbers are not configured (ComposeEngine was not called)');
-  result := sound_numbers.NumberForName(ASfxName);
+  result := TSoundsData.sound_numbers.NumberForName(ASfxName);
 end;
 
 //==============================================================================
@@ -136,10 +144,10 @@ end;
 //==============================================================================
 class function TSoundsRoutines.S_GetSoundNameForNum(const ASfxNumber: integer): string;
 begin
-  if not Assigned(sound_numbers) then
+  if not Assigned(TSoundsData.sound_numbers) then
     I_Error('S_GetSoundNameForNum(): the sound numbers are not configured (ComposeEngine was not called)');
   // JVAL: strupper -> for safety
-  result := sound_numbers.NameForNumber(ASfxNumber);
+  result := TSoundsData.sound_numbers.NameForNumber(ASfxNumber);
 end;
 
 //==============================================================================
@@ -257,9 +265,9 @@ end;
 //==============================================================================
 class function TSoundsRoutines.S_GetMusicNumForName(const AMusicName: string): integer;
 begin
-  if not Assigned(music_numbers) then
+  if not Assigned(TSoundsData.music_numbers) then
     I_Error('S_GetMusicNumForName(): the music numbers are not configured (ComposeEngine was not called)');
-  result := music_numbers.NumberForName(AMusicName);
+  result := TSoundsData.music_numbers.NumberForName(AMusicName);
 end;
 
 end.

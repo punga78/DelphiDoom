@@ -106,13 +106,13 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TStateNamesData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by ComposeEngine (SC_ConfigureStateNames)
+      statenames_service: IEngineStateNames = nil;
     class var
       default_states_added: boolean;
   end;
-
-var
-  // given by ComposeEngine (SC_ConfigureStateNames)
-  statenames_service: IEngineStateNames = nil;
 
 //==============================================================================
 //
@@ -121,7 +121,7 @@ var
 //==============================================================================
 class procedure TStateNamesRoutines.SC_ConfigureStateNames(const AResolver: IEngineStateNames);
 begin
-  statenames_service := AResolver;
+  TStateNamesData.statenames_service := AResolver;
 end;
 
 //==============================================================================
@@ -131,9 +131,9 @@ end;
 //==============================================================================
 class function TStateNamesRoutines.StateNamesResolver: IEngineStateNames;
 begin
-  if not Assigned(statenames_service) then
+  if not Assigned(TStateNamesData.statenames_service) then
     I_Error('P_GetStateFromName(): the names of the states are not configured (ComposeEngine was not called)');
-  result := statenames_service;
+  result := TStateNamesData.statenames_service;
 end;
 
 //==============================================================================

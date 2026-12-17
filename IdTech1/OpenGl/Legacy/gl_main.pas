@@ -281,9 +281,9 @@ begin
   if not gl_fullscreen then
   begin
     SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Integer(WINDOW_STYLE_W));
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, SCREENWIDTH + LDeltaWidth,
       SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
@@ -403,7 +403,7 @@ begin
   end;
 
   if not gl_fullscreen then
-    TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
+    TGameWindowRoutines.I_GetWindowPosition(TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos);
 
 {$IFNDEF HEXEN}
   if (TGameSession.GameState = GS_ENDOOM) or TGlMainData.enterendoom then

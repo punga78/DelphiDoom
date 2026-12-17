@@ -135,39 +135,22 @@ const
   NUMPLYRLINES = 7;
 {$ENDIF}
 
-var
-  player_arrow: array[0..NUMPLYRLINES - 1] of mline_t;
-
 const
   NUMCHEATPLYRLINES = 16;
-
-var
-  cheat_player_arrow: array[0..NUMCHEATPLYRLINES - 1] of mline_t;
 
 const
   NUMTRIANGLEGUYLINES = 3;
 
-var
-  triangle_guy: array[0..NUMTRIANGLEGUYLINES - 1] of mline_t;
-
 const
   NUMTHINTRIANGLEGUYLINES = 3;
-
-var
-  thintriangle_guy: array[0..NUMTHINTRIANGLEGUYLINES - 1] of mline_t;
 
 const
   NUMTTRACEPLAYERLINES = 3;
 
-var
-  traceplayer_guy: array[0..NUMTTRACEPLAYERLINES - 1] of mline_t;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
 
 const
   NUMKEYSQUARELINES = 8;
-
-var
-  keysquare: array[0..NUMKEYSQUARELINES - 1] of mline_t;
 {$ENDIF}
 
 type
@@ -176,8 +159,6 @@ type
 var
   automapgrid: boolean = false;
   automaptraceplayer: integer = 0;
-
-  leveljuststarted: integer = 1;   // kluge until AM_LevelInit() is called
 
 // The window on the map (where it is, the scale, the limits of the level, the pan and the zoom)
 // and the marks are in IdTech1\Automap: see AM_Configure().
@@ -192,8 +173,6 @@ const
 var
   cheat_amap: cheatseq_t;
 
-  stopped: boolean = true;
-
 var
   allowautomapoverlay: boolean;
   allowautomaprotate: boolean;
@@ -206,6 +185,21 @@ type
   /// </summary>
   TAutomapRoutines = class sealed
   public
+    class var
+      player_arrow: array[0..NUMPLYRLINES - 1] of mline_t;
+      cheat_player_arrow: array[0..NUMCHEATPLYRLINES - 1] of mline_t;
+      triangle_guy: array[0..NUMTRIANGLEGUYLINES - 1] of mline_t;
+      thintriangle_guy: array[0..NUMTHINTRIANGLEGUYLINES - 1] of mline_t;
+      traceplayer_guy: array[0..NUMTTRACEPLAYERLINES - 1] of mline_t;
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+      keysquare: array[0..NUMKEYSQUARELINES - 1] of mline_t;
+{$ENDIF}
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+
+      leveljuststarted: integer = 1;   // kluge until AM_LevelInit() is called
+
+      stopped: boolean = true;
     class var
       am_cheating: integer;
       amstate: automapstate_t; //boolean;
@@ -326,15 +320,33 @@ uses
 const
 // player radius
   PLAYERRADIUS = AUTOMAP_PLAYERRADIUS;
-
-var
-  // The window on the map and the marks (IdTech1\Automap), given by AM_Configure()
-  am_view: IAutomapView = nil;
-  am_navigator: IAutomapNavigator = nil;
-  am_marks: IAutomapMarks = nil;
-
-const
   NUMLITELEVELS = 8;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TAutomapData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // The window on the map and the marks (IdTech1\Automap), given by AM_Configure()
+      am_view: IAutomapView = nil;
+      am_navigator: IAutomapNavigator = nil;
+      am_marks: IAutomapMarks = nil;
+      lastlevel: integer = -1;
+{$IFNDEF STRIFE}
+      lastepisode: integer = -1;
+{$ENDIF}
+      lastscreenwidth: integer = -1;
+      lastscreenheight: integer = -1;
+      litelevels: array[0..NUMLITELEVELS - 1] of integer = (0, 4, 7, 10, 12, 14, 15, 15);
+    class var
+      st_notify_AM_initVariables: event_t;
+      st_notify_AM_Stop: event_t;
+      bigstate: boolean;
+      nexttic: integer;
+      litelevelscnt: integer;
+      fl: fline_t;
+  end;
 
 
 //==============================================================================
@@ -357,9 +369,9 @@ end;
 class procedure TAutomapRoutines.AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator;
   const AMarks: IAutomapMarks);
 begin
-  am_view := AView;
-  am_navigator := ANavigator;
-  am_marks := AMarks;
+  TAutomapData.am_view := AView;
+  TAutomapData.am_navigator := ANavigator;
+  TAutomapData.am_marks := AMarks;
 end;
 
 //==============================================================================
@@ -369,7 +381,7 @@ end;
 //==============================================================================
 class procedure TAutomapRoutines.AM_CheckConfigured;
 begin
-  if not (Assigned(am_view) and Assigned(am_navigator) and Assigned(am_marks)) then
+  if not (Assigned(TAutomapData.am_view) and Assigned(TAutomapData.am_navigator) and Assigned(TAutomapData.am_marks)) then
     I_Error('AM_CheckConfigured(): the automap was not configured (see ComposeEngine)');
 end;
 
@@ -405,7 +417,7 @@ end;
 //==============================================================================
 class procedure TAutomapRoutines.AM_findMinMaxBoundaries;
 begin
-  am_navigator.FitToVertices(PAutomapPoint(@TSetupBaseRoutines.vertexes[0]), TSetupBaseRoutines.numvertexes, SizeOf(vertex_t));
+  TAutomapData.am_navigator.FitToVertices(PAutomapPoint(@TSetupBaseRoutines.vertexes[0]), TSetupBaseRoutines.numvertexes, SizeOf(vertex_t));
 end;
 
 //==============================================================================
@@ -418,26 +430,13 @@ class procedure TAutomapRoutines.AM_addMark;
 var
   LWindow: TAutomapWindow;
 begin
-  LWindow := am_view.Window;
-  am_marks.Add(LWindow.MapX + LWindow.MapWidth div 2, LWindow.MapY + LWindow.MapHeight div 2);
+  LWindow := TAutomapData.am_view.Window;
+  TAutomapData.am_marks.Add(LWindow.MapX + LWindow.MapWidth div 2, LWindow.MapY + LWindow.MapHeight div 2);
 end;
 
 //
 //
 //
-type
-  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
-  TAutomapData = class sealed
-  public
-    class var
-      st_notify_AM_initVariables: event_t;
-      st_notify_AM_Stop: event_t;
-      bigstate: boolean;
-      nexttic: integer;
-      litelevelscnt: integer;
-      fl: fline_t;
-  end;
-
 //==============================================================================
 //
 // AM_initVariables
@@ -488,7 +487,7 @@ begin
   end;
 
   // no pan, no zoom, the window on the player; the place and scale are kept for recovery
-  am_navigator.StartWindow(LHasplayer, LPlayerx, LPlayery);
+  TAutomapData.am_navigator.StartWindow(LHasplayer, LPlayerx, LPlayery);
 
   // inform the status bar of the change
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -585,7 +584,7 @@ end;
 //==============================================================================
 class procedure TAutomapRoutines.AM_clearMarks;
 begin
-  am_marks.Clear;
+  TAutomapData.am_marks.Clear;
 end;
 
 //==============================================================================
@@ -610,12 +609,12 @@ begin
   TAutomapRoutines.f_h := SB_Y * SCREENHEIGHT div 200;
 {$ENDIF}
 
-  am_view.SetFrame(TAutomapRoutines.f_x, TAutomapRoutines.f_y, TAutomapRoutines.f_w, TAutomapRoutines.f_h);
+  TAutomapData.am_view.SetFrame(TAutomapRoutines.f_x, TAutomapRoutines.f_y, TAutomapRoutines.f_w, TAutomapRoutines.f_h);
 
   AM_clearMarks;
 
   AM_findMinMaxBoundaries;
-  am_navigator.InitializeScale;
+  TAutomapData.am_navigator.InitializeScale;
 end;
 
 //
@@ -644,13 +643,6 @@ end;
 //
 //
 //
-var
-  lastlevel: integer = -1;
-{$IFNDEF STRIFE}
-  lastepisode: integer = -1;
-{$ENDIF}
-  lastscreenwidth: integer = -1;
-  lastscreenheight: integer = -1;
 
 //==============================================================================
 //
@@ -666,19 +658,19 @@ begin
   stopped := false;
 
 {$IFDEF STRIFE}
-  if (lastlevel <> TGameSession.GameMap) or
+  if (TAutomapData.lastlevel <> TGameSession.GameMap) or
 {$ELSE}
-  if (lastlevel <> TGameSession.GameMap) or (lastepisode <> TGameSession.GameEpisode) or
+  if (TAutomapData.lastlevel <> TGameSession.GameMap) or (TAutomapData.lastepisode <> TGameSession.GameEpisode) or
 {$ENDIF}
-     (lastscreenwidth <> SCREENWIDTH) or (lastscreenheight <> SCREENHEIGHT) then
+     (TAutomapData.lastscreenwidth <> SCREENWIDTH) or (TAutomapData.lastscreenheight <> SCREENHEIGHT) then
   begin
     TAutomapRoutines.AM_LevelInit;
-    lastlevel := TGameSession.GameMap;
+    TAutomapData.lastlevel := TGameSession.GameMap;
 {$IFNDEF STRIFE}
-    lastepisode := TGameSession.GameEpisode;
+    TAutomapData.lastepisode := TGameSession.GameEpisode;
 {$ENDIF}
-    lastscreenwidth := SCREENWIDTH;
-    lastscreenheight := SCREENHEIGHT;
+    TAutomapData.lastscreenwidth := SCREENWIDTH;
+    TAutomapData.lastscreenheight := SCREENHEIGHT;
   end;
   TAutomapRoutines.AM_initVariables;
   TAutomapRoutines.AM_loadPics;
@@ -692,7 +684,7 @@ end;
 //==============================================================================
 class procedure TAutomapRoutines.AM_minOutWindowScale;
 begin
-  am_navigator.MinOutWindowScale;
+  TAutomapData.am_navigator.MinOutWindowScale;
 end;
 
 //
@@ -760,36 +752,36 @@ begin
     case TAutomapKeys.Classify(LBindings, AEv.data1) of
       akcPanRight:
         begin
-          if not am_navigator.FollowPlayer then
-            am_navigator.PanX := am_view.FrameToMap(F_PANINC)
+          if not TAutomapData.am_navigator.FollowPlayer then
+            TAutomapData.am_navigator.PanX := TAutomapData.am_view.FrameToMap(F_PANINC)
           else
             result := false;
         end;
       akcPanLeft:
         begin
-          if not am_navigator.FollowPlayer then
-            am_navigator.PanX := -am_view.FrameToMap(F_PANINC)
+          if not TAutomapData.am_navigator.FollowPlayer then
+            TAutomapData.am_navigator.PanX := -TAutomapData.am_view.FrameToMap(F_PANINC)
           else
             result := false;
         end;
       akcPanUp:
         begin
-          if not am_navigator.FollowPlayer then
-            am_navigator.PanY := am_view.FrameToMap(F_PANINC)
+          if not TAutomapData.am_navigator.FollowPlayer then
+            TAutomapData.am_navigator.PanY := TAutomapData.am_view.FrameToMap(F_PANINC)
           else
             result := false;
         end;
       akcPanDown:
         begin
-          if not am_navigator.FollowPlayer then
-            am_navigator.PanY := -am_view.FrameToMap(F_PANINC)
+          if not TAutomapData.am_navigator.FollowPlayer then
+            TAutomapData.am_navigator.PanY := -TAutomapData.am_view.FrameToMap(F_PANINC)
           else
             result := false;
         end;
       akcZoomOut:
-        am_navigator.SetZoom(AUTOMAP_ZOOM_OUT, AUTOMAP_ZOOM_IN);
+        TAutomapData.am_navigator.SetZoom(AUTOMAP_ZOOM_OUT, AUTOMAP_ZOOM_IN);
       akcZoomIn:
-        am_navigator.SetZoom(AUTOMAP_ZOOM_IN, AUTOMAP_ZOOM_OUT);
+        TAutomapData.am_navigator.SetZoom(AUTOMAP_ZOOM_IN, AUTOMAP_ZOOM_OUT);
       akcToggle:
         begin
           TAutomapRoutines.amstate := automapstate_t((Ord(TAutomapRoutines.amstate) + 1) mod Ord(AM_NUMSTATES));
@@ -806,17 +798,17 @@ begin
           TAutomapData.bigstate := not TAutomapData.bigstate;
           if TAutomapData.bigstate then
           begin
-            am_navigator.SaveScaleAndLocation;
+            TAutomapData.am_navigator.SaveScaleAndLocation;
             TAutomapRoutines.AM_minOutWindowScale;
           end
           else
-            am_navigator.RestoreScaleAndLocation(TAutomapRoutines.AM_PlayerX, TAutomapRoutines.AM_PlayerY);
+            TAutomapData.am_navigator.RestoreScaleAndLocation(TAutomapRoutines.AM_PlayerX, TAutomapRoutines.AM_PlayerY);
         end;
       akcFollow:
         begin
-          am_navigator.FollowPlayer := not am_navigator.FollowPlayer;
-          am_navigator.ForgetPlayerLocation;
-          if am_navigator.FollowPlayer then
+          TAutomapData.am_navigator.FollowPlayer := not TAutomapData.am_navigator.FollowPlayer;
+          TAutomapData.am_navigator.ForgetPlayerLocation;
+          if TAutomapData.am_navigator.FollowPlayer then
             TAutomapRoutines.plr._message := TGameTexts.AMSTR_FOLLOWON
           else
             TAutomapRoutines.plr._message := ShortString(TGameTexts.AMSTR_FOLLOWOFF);
@@ -847,7 +839,7 @@ begin
         end;
       akcMark:
         begin
-          TDelphiRoutines.sprintf(LMessage, '%s %d', [TGameTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+          TDelphiRoutines.sprintf(LMessage, '%s %d', [TGameTexts.AMSTR_MARKEDSPOT, TAutomapData.am_marks.NextIndex]);
           TAutomapRoutines.plr._message := ShortString(LMessage);
           TAutomapRoutines.AM_addMark;
         end;
@@ -868,18 +860,18 @@ begin
       akcPanRight,
       akcPanLeft:
         begin
-          if not am_navigator.FollowPlayer then
-            am_navigator.PanX := 0;
+          if not TAutomapData.am_navigator.FollowPlayer then
+            TAutomapData.am_navigator.PanX := 0;
         end;
       akcPanUp,
       akcPanDown:
         begin
-          if not am_navigator.FollowPlayer then
-            am_navigator.PanY := 0;
+          if not TAutomapData.am_navigator.FollowPlayer then
+            TAutomapData.am_navigator.PanY := 0;
         end;
       akcZoomOut,
       akcZoomIn:
-        am_navigator.SetZoom(FRACUNIT, FRACUNIT);
+        TAutomapData.am_navigator.SetZoom(FRACUNIT, FRACUNIT);
     end;
   end;
 
@@ -887,8 +879,6 @@ end;
 //
 //
 //
-var
-  litelevels: array[0..NUMLITELEVELS - 1] of integer = (0, 4, 7, 10, 12, 14, 15, 15);
 
 //==============================================================================
 //
@@ -904,7 +894,7 @@ begin
 
   // follow the player, change the zoom and the location of the window
   TAutomapRoutines.AM_CheckConfigured;
-  am_navigator.Tick(TAutomapRoutines.AM_PlayerX, TAutomapRoutines.AM_PlayerY);
+  TAutomapData.am_navigator.Tick(TAutomapRoutines.AM_PlayerX, TAutomapRoutines.AM_PlayerY);
 
     // Update light level
     // AM_updateLightLev();
@@ -997,7 +987,7 @@ end;
 //==============================================================================
 class function TAutomapRoutines.AM_clipMline(AMl: Pmline_t; AFl: Pfline_t): boolean;
 begin
-  result := am_view.ClipLine(AMl^, AFl^);
+  result := TAutomapData.am_view.ClipLine(AMl^, AFl^);
 end;
 //==============================================================================
 // AM_drawFline
@@ -1080,7 +1070,7 @@ var
   LRx, LRy: fixed_t;
   LWindow: TAutomapWindow;
 begin
-  LWindow := am_view.Window;
+  LWindow := TAutomapData.am_view.Window;
   LDw := LWindow.MapWidth;
   LDh := LWindow.MapHeight;
 
@@ -1442,18 +1432,18 @@ var
 begin
   for LI := 0 to AM_NUMMARKPOINTS - 1 do
   begin
-    if am_marks.IsUsed(LI) then
+    if TAutomapData.am_marks.IsUsed(LI) then
     begin
       LW := 5; // because something's wrong with the wad, i guess
       LH := 6; // because something's wrong with the wad, i guess
-      LFx := am_marks.Point(LI).X;
-      LFy := am_marks.Point(LI).Y;
+      LFx := TAutomapData.am_marks.Point(LI).X;
+      LFy := TAutomapData.am_marks.Point(LI).Y;
 
       if allowautomaprotate then
         TAutomapRotation.Rotate(LFx, LFy, ANG90 - TAutomapRoutines.plr.mo.angle, TAutomapRoutines.plr.mo.x div FRACTOMAPUNIT, TAutomapRoutines.plr.mo.y div FRACTOMAPUNIT);
 
-      LFx := am_view.MapToFrameX(LFx);
-      LFy := am_view.MapToFrameY(LFy);
+      LFx := TAutomapData.am_view.MapToFrameX(LFx);
+      LFy := TAutomapData.am_view.MapToFrameY(LFy);
 
       if (LFx >= TAutomapRoutines.f_x) and (LFx <= TAutomapRoutines.f_w - LW) and (LFy >= TAutomapRoutines.f_y) and (LFy <= TAutomapRoutines.f_h - LH) then
 {$IFDEF OPENGL}
@@ -1493,8 +1483,8 @@ begin
   if TAutomapRoutines.amstate = am_inactive then
     exit;
 
-  if am_navigator.FollowPlayer then
-    am_navigator.CenterOnPlayer(TAutomapRoutines.plr.mo.x, TAutomapRoutines.plr.mo.y);
+  if TAutomapData.am_navigator.FollowPlayer then
+    TAutomapData.am_navigator.CenterOnPlayer(TAutomapRoutines.plr.mo.x, TAutomapRoutines.plr.mo.y);
 
   if TAutomapRoutines.amstate = am_only then
   begin
@@ -1506,7 +1496,7 @@ begin
     if texturedautomap then
     begin
       TAutomapTextured.AM_setSubSectorDrawFuncs;
-      TAutomapTextured.AM_drawSubSectors(am_view.Window);
+      TAutomapTextured.AM_drawSubSectors(TAutomapData.am_view.Window);
     end;
   end;
   if automapgrid then

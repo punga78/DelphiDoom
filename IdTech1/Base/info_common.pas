@@ -219,11 +219,20 @@ uses
   info,
   DelphiDoom.Info.SpriteNames;
 
-var
-  // given by ComposeEngine (Info_ConfigureThings, Info_ConfigureStates, Info_ConfigureGroups)
-  things_service: IEngineInfoThings = nil;
-  states_service: IEngineInfoStates = nil;
-  groups_service: IEngineInfoGroups = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TInfoCommonData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by ComposeEngine (Info_ConfigureThings, Info_ConfigureStates, Info_ConfigureGroups)
+      things_service: IEngineInfoThings = nil;
+      states_service: IEngineInfoStates = nil;
+      groups_service: IEngineInfoGroups = nil;
+    class var
+      save_actions: array[0..Ord(DO_NUMSTATES) - 1] of actionf_t;
+      actions_saved: boolean;
+  end;
 
 //==============================================================================
 //
@@ -232,7 +241,7 @@ var
 //==============================================================================
 class procedure TInfoCommonRoutines.Info_ConfigureThings(const AThings: IEngineInfoThings);
 begin
-  things_service := AThings;
+  TInfoCommonData.things_service := AThings;
 end;
 
 //==============================================================================
@@ -242,7 +251,7 @@ end;
 //==============================================================================
 class procedure TInfoCommonRoutines.Info_ConfigureStates(const AStates: IEngineInfoStates);
 begin
-  states_service := AStates;
+  TInfoCommonData.states_service := AStates;
 end;
 
 //==============================================================================
@@ -252,7 +261,7 @@ end;
 //==============================================================================
 class procedure TInfoCommonRoutines.Info_ConfigureGroups(const AGroups: IEngineInfoGroups);
 begin
-  groups_service := AGroups;
+  TInfoCommonData.groups_service := AGroups;
 end;
 
 //==============================================================================
@@ -262,9 +271,9 @@ end;
 //==============================================================================
 class function TInfoCommonRoutines.Info_Things: IEngineInfoThings;
 begin
-  if not Assigned(things_service) then
+  if not Assigned(TInfoCommonData.things_service) then
     I_Error('Info_Things(): the info tables are not configured (ComposeEngine was not called)');
-  result := things_service;
+  result := TInfoCommonData.things_service;
 end;
 
 //==============================================================================
@@ -274,9 +283,9 @@ end;
 //==============================================================================
 class function TInfoCommonRoutines.Info_States: IEngineInfoStates;
 begin
-  if not Assigned(states_service) then
+  if not Assigned(TInfoCommonData.states_service) then
     I_Error('Info_States(): the info tables are not configured (ComposeEngine was not called)');
-  result := states_service;
+  result := TInfoCommonData.states_service;
 end;
 
 //==============================================================================
@@ -286,9 +295,9 @@ end;
 //==============================================================================
 class function TInfoCommonRoutines.Info_Groups: IEngineInfoGroups;
 begin
-  if not Assigned(groups_service) then
+  if not Assigned(TInfoCommonData.groups_service) then
     I_Error('Info_Groups(): the info tables are not configured (ComposeEngine was not called)');
-  result := groups_service;
+  result := TInfoCommonData.groups_service;
 end;
 
 //==============================================================================
@@ -308,8 +317,8 @@ end;
 //==============================================================================
 class procedure TInfoCommonRoutines.Info_ShutDownDnLookUp;
 begin
-  if Assigned(things_service) then
-    things_service.ShutDown;
+  if Assigned(TInfoCommonData.things_service) then
+    TInfoCommonData.things_service.ShutDown;
 end;
 
 //==============================================================================
@@ -670,15 +679,6 @@ begin
 
   result := AMobjType^ >= 0;
 end;
-
-type
-  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TInfoCommonData = class sealed
-  public
-    class var
-      save_actions: array[0..Ord(DO_NUMSTATES) - 1] of actionf_t;
-      actions_saved: boolean;
-  end;
 
 //==============================================================================
 //

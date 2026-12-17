@@ -88,12 +88,12 @@ uses
   i_system,
   DelphiDoom.Thinkers.Plane.Mover;
 
-var
-  plane_host: IPlaneSectorHost;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TPlaneServicesData = class sealed
   public
+    class var
+      plane_host: IPlaneSectorHost;
     class var
       ceiling_profile: TCeilingProfile;
       ceiling_configured: boolean;
@@ -108,7 +108,7 @@ type
 //==============================================================================
 procedure P_ConfigurePlanes(const AHost: IPlaneSectorHost);
 begin
-  plane_host := AHost;
+  TPlaneServicesData.plane_host := AHost;
 end;
 
 //==============================================================================
@@ -118,9 +118,9 @@ end;
 //==============================================================================
 function PlaneHost: IPlaneSectorHost;
 begin
-  if plane_host = nil then
+  if not Assigned(TPlaneServicesData.plane_host) then
     I_Error('P_ConfigurePlanes(): the services of the moving planes were not given');
-  result := plane_host;
+  result := TPlaneServicesData.plane_host;
 end;
 
 //==============================================================================

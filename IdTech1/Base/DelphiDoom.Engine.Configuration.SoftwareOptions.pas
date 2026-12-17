@@ -58,8 +58,8 @@ begin
   Result.ScreenWidth := @doomdef.SCREENWIDTH;
   Result.ScreenHeight := @doomdef.SCREENHEIGHT;
   Result.FullScreen := @doomdef.soft_fullscreen;
-  Result.WindowXPos := @i_mainwindow.windowxpos;
-  Result.WindowYPos := @i_mainwindow.windowypos;
+  Result.WindowXPos := @i_mainwindow.TGameWindowRoutines.windowxpos;
+  Result.WindowYPos := @i_mainwindow.TGameWindowRoutines.windowypos;
   Result.FixStallHack := @i_video.fixstallhack;
   Result.UseFake3d := @r_fake3d.usefake3d;
   Result.OptimizedThingsRendering := @r_batchcolumn.optimizedthingsrendering;
@@ -70,7 +70,7 @@ begin
   Result.LightmapOnEmitters := @r_softlights.r_lightmaponemitters;
   Result.LightmapColorIntensity := @r_softlights.lightmapcolorintensity;
   Result.LightWidthFactor := @r_softlights.lightwidthfactor;
-  Result.BlitMultiplier := @i_video.r_blitmultiplier;
+  Result.BlitMultiplier := @i_video.TVideoOutputRoutines.r_blitmultiplier;
   Result.PreciseSlopeDrawing := @r_slopes.preciseslopedrawing;
   Result.DrawVoxels := @r_voxels.r_drawvoxels;
   Result.VoxelLightmapAccuracy := @r_voxels.r_voxellightmapaccuracy;

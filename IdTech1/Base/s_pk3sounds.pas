@@ -67,13 +67,13 @@ type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TPk3SoundsData = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (S_ConfigurePK3Sounds)
+      s_tempfiles: ITempFiles = nil;
     class var
       s_names: TPk3SoundNames;
   end;
-
-var
-  // given by the composition root (S_ConfigurePK3Sounds)
-  s_tempfiles: ITempFiles = nil;
 
 const
   DSSTUBLUMP: array[0..149] of Byte = (
@@ -96,7 +96,7 @@ const
 //==============================================================================
 class procedure TPk3SoundRoutines.S_ConfigurePK3Sounds(const ATempFiles: ITempFiles);
 begin
-  s_tempfiles := ATempFiles;
+  TPk3SoundsData.s_tempfiles := ATempFiles;
 end;
 
 //==============================================================================
@@ -122,7 +122,7 @@ var
   LStream: TDMemoryStream;
   LLumpNames: TArray<string>;
 begin
-  if not Assigned(s_tempfiles) then
+  if not Assigned(TPk3SoundsData.s_tempfiles) then
     I_Error('W_InitPK3Sounds(): the temporary files were not configured');
 
   TPk3SoundsData.s_names := TPk3SoundNames.Create(
@@ -158,7 +158,7 @@ begin
 
     TWadRoutines.W_RuntimeLoad(LWadFileName, F_ORIGIN_WAD);
 
-    s_tempfiles.Declare(LWadFileName);
+    TPk3SoundsData.s_tempfiles.Declare(LWadFileName);
   end;
 
   TPk3SoundsData.s_names.Free;

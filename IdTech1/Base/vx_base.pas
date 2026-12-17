@@ -141,10 +141,18 @@ uses
   w_wad,
   w_pak;
 
-var
-  vx_definitionparser: IVoxelDefinitionParser = nil;
-  vx_definitionsink: IVoxelDefinitionSink = nil;
-  vx_preprocessor: IScriptTextPreprocessor = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TVoxelData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      vx_definitionparser: IVoxelDefinitionParser = nil;
+      vx_definitionsink: IVoxelDefinitionSink = nil;
+      vx_preprocessor: IScriptTextPreprocessor = nil;
+  end;
 
 const
   SPRITEFRAMECHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]';
@@ -274,10 +282,10 @@ begin
     TDelphiRoutines.printf('--------'#13#10);
   end;
 
-  if not Assigned(vx_definitionparser) or not Assigned(vx_definitionsink) then
+  if not Assigned(TVoxelData.vx_definitionparser) or not Assigned(TVoxelData.vx_definitionsink) then
     I_Error('SC_ParseVoxelDefinition(): The VOXELDEF parser is not configured');
 
-  vx_definitionparser.Parse(AInText, vx_definitionsink);
+  TVoxelData.vx_definitionparser.Parse(AInText, TVoxelData.vx_definitionsink);
 end;
 
 //==============================================================================
@@ -288,9 +296,9 @@ end;
 class procedure TVoxelRoutines.VX_ConfigureVoxels(const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink;
   const APreprocessor: IScriptTextPreprocessor);
 begin
-  vx_definitionparser := AParser;
-  vx_definitionsink := ASink;
-  vx_preprocessor := APreprocessor;
+  TVoxelData.vx_definitionparser := AParser;
+  TVoxelData.vx_definitionsink := ASink;
+  TVoxelData.vx_preprocessor := APreprocessor;
 end;
 
 //==============================================================================
@@ -300,9 +308,9 @@ end;
 //==============================================================================
 class procedure TVoxelRoutines.SC_ParseVoxelDefinition(const AInText: string);
 begin
-  if not Assigned(vx_preprocessor) then
+  if not Assigned(TVoxelData.vx_preprocessor) then
     I_Error('SC_ParseVoxelDefinition(): the preprocessor of VOXELDEF is not configured (ComposeEngine was not called)');
-  SC_DoParseVoxelDefinition(vx_preprocessor.Preprocess(AInText, false));
+  SC_DoParseVoxelDefinition(TVoxelData.vx_preprocessor.Preprocess(AInText, false));
 end;
 
 //==============================================================================

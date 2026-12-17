@@ -127,8 +127,8 @@ var
 begin
   if AMode = FULLSCREEN_SHARED then
   begin
-    TGameDefState.WINDOWWIDTH := NATIVEWIDTH;
-    TGameDefState.WINDOWHEIGHT := NATIVEHEIGHT;
+    TGameDefState.WINDOWWIDTH := TEntryPointRoutines.NATIVEWIDTH;
+    TGameDefState.WINDOWHEIGHT := TEntryPointRoutines.NATIVEHEIGHT;
     Exit;
   end;
 
@@ -156,9 +156,9 @@ begin
   if AMode = FULLSCREEN_OFF then
   begin
     SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Integer(WINDOW_STYLE_W));
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH + LDeltaWidth,
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, TGameWindowRoutines.windowxpos, TGameWindowRoutines.windowypos, TGameDefState.WINDOWWIDTH + LDeltaWidth,
       TGameDefState.WINDOWHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else

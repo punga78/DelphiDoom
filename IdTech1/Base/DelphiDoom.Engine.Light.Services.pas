@@ -62,19 +62,17 @@ implementation
 uses
   i_system;
 
-var
-  light_random: IGameRandom;
-  light_flicker_rules: ILightFlickerRules;
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TLightServicesData = class sealed
   public
     class var
+      light_random: IGameRandom;
+      light_flicker_rules: ILightFlickerRules;
+      light_phase_spawner: ILightPhaseSpawner;
+    class var
       light_sequence_profile: TLightSequenceProfile;
   end;
-
-var
-  light_phase_spawner: ILightPhaseSpawner;
 
 type
   /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
@@ -101,10 +99,10 @@ end;
 procedure P_ConfigureLights(const ARandom: IGameRandom; const AFlickerRules: ILightFlickerRules;
   const AProfile: TLightSequenceProfile; const APhaseSpawner: ILightPhaseSpawner);
 begin
-  light_random := ARandom;
-  light_flicker_rules := AFlickerRules;
+  TLightServicesData.light_random := ARandom;
+  TLightServicesData.light_flicker_rules := AFlickerRules;
   TLightServicesData.light_sequence_profile := AProfile;
-  light_phase_spawner := APhaseSpawner;
+  TLightServicesData.light_phase_spawner := APhaseSpawner;
 end;
 
 //==============================================================================
@@ -114,9 +112,9 @@ end;
 //==============================================================================
 function LightRandom: IGameRandom;
 begin
-  if light_random = nil then
+  if not Assigned(TLightServicesData.light_random) then
     TLightServicesLocalRoutines.LightsNotConfigured;
-  result := light_random;
+  result := TLightServicesData.light_random;
 end;
 
 //==============================================================================
@@ -126,9 +124,9 @@ end;
 //==============================================================================
 function LightFlickerRules: ILightFlickerRules;
 begin
-  if light_flicker_rules = nil then
+  if not Assigned(TLightServicesData.light_flicker_rules) then
     TLightServicesLocalRoutines.LightsNotConfigured;
-  result := light_flicker_rules;
+  result := TLightServicesData.light_flicker_rules;
 end;
 
 //==============================================================================
@@ -138,7 +136,7 @@ end;
 //==============================================================================
 function LightSequenceProfile: TLightSequenceProfile;
 begin
-  if light_phase_spawner = nil then
+  if not Assigned(TLightServicesData.light_phase_spawner) then
     TLightServicesLocalRoutines.LightsNotConfigured;
   result := TLightServicesData.light_sequence_profile;
 end;
@@ -150,9 +148,9 @@ end;
 //==============================================================================
 function LightPhaseSpawner: ILightPhaseSpawner;
 begin
-  if light_phase_spawner = nil then
+  if not Assigned(TLightServicesData.light_phase_spawner) then
     TLightServicesLocalRoutines.LightsNotConfigured;
-  result := light_phase_spawner;
+  result := TLightServicesData.light_phase_spawner;
 end;
 
 end.
