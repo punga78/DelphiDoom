@@ -108,12 +108,25 @@ type
     procedure UnOggettoLanciatoDovrebbeEssereDisegnatoLungoLaTraiettoria;
     [Test]
     procedure ConLaCameraFluidaLaMappaDovrebbeSeguireIlColpo;
+    [Test]
+    procedure LaVistaDellaMappaDovrebbeGestireIWaypointDellaMappa;
+    [Test]
+    procedure LaVistaDellaMappaDovrebbeInoltrareLaFineDellaBattagliaAllAltraVista;
+    [Test]
+    procedure UnEsplosioneGrandeDovrebbeEssereVistaDalGiocatore;
+    [Test]
+    procedure PiuWaypointSuUnaTegolaDovrebberoAndareACapo;
+    [Test]
+    procedure UnaTegolaSenzaParticelleNonDovrebbeAvereLaLista;
+    [Test]
+    procedure RipristinareLaCameraFluidaDovrebbeTogliereLaFollowCamera;
   end;
 
 implementation
 
 uses
-  DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomBattle.Projectile;
+  DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomBattle.View.Intf,
+  DelphiDoom.XcomBattlescape.MapView;
 
 const
   MESSAGE_COLOR = 5;
@@ -342,6 +355,83 @@ begin
   Ready;
   // the camera is far from where the shot starts: it must jump to it
   FMap.Camera.JumpXY(400, 0);
+  Assert.IsTrue(Fly(BA_SNAPSHOT, True) > 0);
+end;
+
+procedure TTestXcomMapDraw.LaVistaDellaMappaDovrebbeGestireIWaypointDellaMappa;
+var
+  LView: IXcomBattleView;
+begin
+  Ready;
+  LView := TXcomBattleMapView.Create(FMap, FScene.View);
+  LView.AddWaypoint(FSoldier.Position);
+  LView.AddWaypoint(TXcomPosition.Make(1, 1, 0));
+  Assert.AreEqual(2, FMap.Waypoints.Count);
+  LView.RemoveLastWaypoint;
+  Assert.AreEqual(1, FMap.Waypoints.Count);
+  Assert.AreEqual(FSoldier.Position.X, FMap.Waypoints[0].X);
+  LView.ClearWaypoints;
+  LView.RemoveLastWaypoint;
+  Assert.AreEqual(0, FMap.Waypoints.Count);
+end;
+
+procedure TTestXcomMapDraw.LaVistaDellaMappaDovrebbeInoltrareLaFineDellaBattagliaAllAltraVista;
+var
+  LView: IXcomBattleView;
+begin
+  Ready;
+  LView := TXcomBattleMapView.Create(FMap, FScene.View);
+  Assert.IsFalse(FScene.View.Finished);
+  LView.FinishBattle(True, 3);
+  Assert.IsTrue(FScene.View.Finished);
+  Assert.IsTrue(FScene.View.Aborted);
+  Assert.AreEqual(3, FScene.View.InExitArea);
+  // the info of a unit goes to the other view too, and does not touch the map
+  LView.ShowUnitInfo(FSoldier);
+end;
+
+procedure TTestXcomMapDraw.UnEsplosioneGrandeDovrebbeEssereVistaDalGiocatore;
+begin
+  Ready;
+  Assert.IsFalse(FMap.ExplosionInFov);
+  FMap.AddExplosion(TXcomPosition.Make(FSoldier.Position.X * 16 + 8, FSoldier.Position.Y * 16 + 8,
+    FSoldier.Position.Z * 24 + 8), 0, 0, True, False);
+  FMap.UpdateFieldOfView;
+  Assert.IsTrue(FMap.ExplosionInFov);
+  Assert.IsTrue(DrawAgain);
+end;
+
+procedure TTestXcomMapDraw.PiuWaypointSuUnaTegolaDovrebberoAndareACapo;
+var
+  LBase: Integer;
+  LIndex: Integer;
+begin
+  Ready;
+  PutNumberSource;
+  DrawAgain;
+  LBase := Count('waypoint');
+  FMap.NumberedWaypoints := True;
+  for LIndex := 1 to 12 do
+    FMap.Waypoints.Add(FSoldier.Position);
+  DrawAgain;
+  // the box of the first one and a number each; from the tenth the numbers are wider and the row of numbers changes
+  Assert.AreEqual(LBase + 1 + 12, Count('waypoint'));
+  Assert.AreEqual(12, FNumbers.Count);
+end;
+
+procedure TTestXcomMapDraw.UnaTegolaSenzaParticelleNonDovrebbeAvereLaLista;
+begin
+  Ready;
+  Assert.IsNull(FMap.ParticlesOf(SoldierTile));
+end;
+
+procedure TTestXcomMapDraw.RipristinareLaCameraFluidaDovrebbeTogliereLaFollowCamera;
+begin
+  Ready;
+  FMap.SmoothCamera := True;
+  // the shot engages the smooth follow of the camera; a reset puts it back, and a second shot does not break
+  Assert.IsTrue(Fly(BA_SNAPSHOT, True) > 0);
+  FMap.ResetCameraSmoothing;
   Assert.IsTrue(Fly(BA_SNAPSHOT, True) > 0);
 end;
 

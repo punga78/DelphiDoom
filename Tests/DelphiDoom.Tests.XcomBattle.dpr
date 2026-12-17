@@ -51,6 +51,7 @@ uses
   DelphiDoom.Tests.XcomBattlescape.Camera in 'Source\DelphiDoom.Tests.XcomBattlescape.Camera.pas',
   DelphiDoom.Tests.XcomBattlescape.ModSprites in 'Source\DelphiDoom.Tests.XcomBattlescape.ModSprites.pas',
   DelphiDoom.Tests.XcomBattlescape.MapDraw in 'Source\DelphiDoom.Tests.XcomBattlescape.MapDraw.pas',
+  DelphiDoom.Tests.XcomBattlescape.LightGeometry in 'Source\DelphiDoom.Tests.XcomBattlescape.LightGeometry.pas',
   DelphiDoom.Tests.XcomBattlescape.TileLight in 'Source\DelphiDoom.Tests.XcomBattlescape.TileLight.pas',
   DelphiDoom.Tests.XcomBattlescape.LightPainter in 'Source\DelphiDoom.Tests.XcomBattlescape.LightPainter.pas',
   DelphiDoom.Tests.XcomBattlescape.LightReference in 'Source\DelphiDoom.Tests.XcomBattlescape.LightReference.pas',
