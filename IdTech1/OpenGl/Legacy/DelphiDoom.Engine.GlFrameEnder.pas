@@ -221,14 +221,14 @@ begin
   glAlphaFunc(GL_NOTEQUAL, 0);
 
   glBegin(GL_QUADS);
-    glTexCoord2f(0.0, SCREENHEIGHT / WIPESCREENHEIGHT);
+    glTexCoord2f(0.0, TGameDefState.SCREENHEIGHT / WIPESCREENHEIGHT);
     glVertex2f(0, 0);
-    glTexCoord2f(SCREENWIDTH / WIPESCREENWIDTH, SCREENHEIGHT / WIPESCREENHEIGHT);
-    glVertex2f(SCREENWIDTH, 0);
-    glTexCoord2f(SCREENWIDTH / WIPESCREENWIDTH, 0.0);
-    glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+    glTexCoord2f(TGameDefState.SCREENWIDTH / WIPESCREENWIDTH, TGameDefState.SCREENHEIGHT / WIPESCREENHEIGHT);
+    glVertex2f(TGameDefState.SCREENWIDTH, 0);
+    glTexCoord2f(TGameDefState.SCREENWIDTH / WIPESCREENWIDTH, 0.0);
+    glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glTexCoord2f(0.0, 0.0);
-    glVertex2f(0, SCREENHEIGHT);
+    glVertex2f(0, TGameDefState.SCREENHEIGHT);
   glEnd;
 
 // Blend overlay (Menu & Console) over the wipe
@@ -245,11 +245,11 @@ begin
     glTexCoord2f(0.0, GLDRAWHEIGHT / GLDRAWTEXHEIGHT);
     glVertex2f(0, 0);
     glTexCoord2f(GLDRAWWIDTH / GLDRAWTEXWIDTH, GLDRAWHEIGHT / GLDRAWTEXHEIGHT);
-    glVertex2f(SCREENWIDTH, 0);
+    glVertex2f(TGameDefState.SCREENWIDTH, 0);
     glTexCoord2f(GLDRAWWIDTH / GLDRAWTEXWIDTH, 0.0);
-    glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+    glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glTexCoord2f(0.0, 0.0);
-    glVertex2f(0, SCREENHEIGHT);
+    glVertex2f(0, TGameDefState.SCREENHEIGHT);
   glEnd;
 
   glDisable(GL_BLEND);
@@ -294,11 +294,11 @@ begin
     glTexCoord2f(0.0, 200 / ENDOOM_TEXTURE_HEIGHT);
     glVertex2f(0, 0);
     glTexCoord2f(640 / ENDOOM_TEXTURE_WIDTH, 200 / ENDOOM_TEXTURE_HEIGHT);
-    glVertex2f(SCREENWIDTH, 0);
+    glVertex2f(TGameDefState.SCREENWIDTH, 0);
     glTexCoord2f(640 / ENDOOM_TEXTURE_WIDTH, 0.0);
-    glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+    glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glTexCoord2f(0.0, 0.0);
-    glVertex2f(0, SCREENHEIGHT);
+    glVertex2f(0, TGameDefState.SCREENHEIGHT);
   glEnd;
 
   glDisable(GL_BLEND);
@@ -390,11 +390,11 @@ begin
     glTexCoord2f(0.0, GLDRAWHEIGHT / GLDRAWTEXHEIGHT);
     glVertex2f(0, 0);
     glTexCoord2f(GLDRAWWIDTH / GLDRAWTEXWIDTH, GLDRAWHEIGHT / GLDRAWTEXHEIGHT);
-    glVertex2f(SCREENWIDTH, 0);
+    glVertex2f(TGameDefState.SCREENWIDTH, 0);
     glTexCoord2f(GLDRAWWIDTH / GLDRAWTEXWIDTH, 0.0);
-    glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+    glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glTexCoord2f(0.0, 0.0);
-    glVertex2f(0, SCREENHEIGHT);
+    glVertex2f(0, TGameDefState.SCREENHEIGHT);
   glEnd;
 
   glDisable(GL_BLEND);

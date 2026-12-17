@@ -11,9 +11,14 @@ unit sb_bar;
 
 interface
 
-var
-  curpos: integer;
-  inv_ptr: integer;
+type
+  /// <summary>The two cursor variables of the inventory bar, as the class var of the real unit</summary>
+  TStatusBarRoutines = class sealed
+  public
+    class var
+      curpos: integer;
+      inv_ptr: integer;
+  end;
 
 implementation
 

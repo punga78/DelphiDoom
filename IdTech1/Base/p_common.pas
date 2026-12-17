@@ -2625,7 +2625,7 @@ begin
       an := an - $8000000;
       TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
       if mo.player <> nil then
-        if zaxisshift and (TMapAim.LineTarget = nil) then
+        if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
           TCommonAttackActions.bulletslope := (Pplayer_t(mo.player).lookdir * FRACUNIT) div 173;
     end;
   end;
@@ -3156,7 +3156,7 @@ begin
     if N.Count > 0 then
     begin
       offset := N.Numbers[TEngineRandomRoutines.N_Random mod N.Count];
-      if @states[offset] <> actor.state then
+      if @TInfoRoutines.states[offset] <> actor.state then
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
     end;
     N.Free;
@@ -3180,7 +3180,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3202,7 +3202,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3224,7 +3224,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3249,7 +3249,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3274,7 +3274,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3299,7 +3299,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3324,7 +3324,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3349,7 +3349,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3374,7 +3374,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3399,7 +3399,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3424,7 +3424,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3449,7 +3449,7 @@ begin
   if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3472,7 +3472,7 @@ begin
   if mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3492,7 +3492,7 @@ begin
   if mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3512,7 +3512,7 @@ begin
   if mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3532,7 +3532,7 @@ begin
   if mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3552,7 +3552,7 @@ begin
   if mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3572,7 +3572,7 @@ begin
   if mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3592,7 +3592,7 @@ begin
   if mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3612,7 +3612,7 @@ begin
   if mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3632,7 +3632,7 @@ begin
   if mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3652,7 +3652,7 @@ begin
   if Worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3672,7 +3672,7 @@ begin
   if Worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3692,7 +3692,7 @@ begin
   if Worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3712,7 +3712,7 @@ begin
   if Worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3732,7 +3732,7 @@ begin
   if Worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3752,7 +3752,7 @@ begin
   if Worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3772,7 +3772,7 @@ begin
   if Worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3792,7 +3792,7 @@ begin
   if Worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -3812,7 +3812,7 @@ begin
   if Worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -5011,7 +5011,7 @@ begin
     if N.Count > 0 then
     begin
       offset := N.Numbers[TEngineRandomRoutines.N_Random mod N.Count];
-      if @states[offset] <> actor.state then
+      if @TInfoRoutines.states[offset] <> actor.state then
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
     end;
     N.Free;
@@ -5051,8 +5051,8 @@ begin
   if missiletype < 0 then
     exit;
 
-  if mobjinfo[missiletype].speed < 2048 then
-    mobjinfo[missiletype].speed := mobjinfo[missiletype].speed * FRACUNIT;  // JVAL fix me!!!
+  if TInfoRoutines.mobjinfo[missiletype].speed < 2048 then
+    TInfoRoutines.mobjinfo[missiletype].speed := TInfoRoutines.mobjinfo[missiletype].speed * FRACUNIT;  // JVAL fix me!!!
   if (actor.target <> nil) or (aimmode = 2) then
   begin
     ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
@@ -5215,8 +5215,8 @@ begin
     exit;
   end;
 
-  if mobjinfo[mobj_no].speed < 2048 then
-    mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
+  if TInfoRoutines.mobjinfo[mobj_no].speed < 2048 then
+    TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
   spawnheight := 0;
   spawnoffs := 0;
   angle := 0;
@@ -5292,7 +5292,7 @@ begin
     exit;
   end;
 
-  distance := actor.state.params.FixedVal[1] + actor.radius + mobjinfo[mobj_no].radius;
+  distance := actor.state.params.FixedVal[1] + actor.radius + TInfoRoutines.mobjinfo[mobj_no].radius;
 
   zheight := actor.state.params.FixedVal[2];
   ang := ANG1 * actor.state.params.IntVal[3];
@@ -5902,8 +5902,8 @@ begin
     exit;
   end;
 
-  if mobjinfo[mobj_no].speed < 256 then
-    mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
+  if TInfoRoutines.mobjinfo[mobj_no].speed < 256 then
+    TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
   missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
 
@@ -6037,7 +6037,7 @@ begin
   if TMapUtilRoutines.P_AproxDistance(actor.x - target.x, actor.y - target.y) < dist then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -6059,7 +6059,7 @@ begin
   if actor.health < actor.state.params.IntVal[0] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7178,7 +7178,7 @@ begin
     if offset = actor.info.deathstate then
       TExtraRoutines.A_Gravity(actor); // JVAL SOS
 
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7198,7 +7198,7 @@ begin
   if actor.z >= actor.ceilingz then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7228,7 +7228,7 @@ begin
   if not TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7248,7 +7248,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7280,7 +7280,7 @@ begin
   if TMapUtilRoutines.P_AproxDistance(actor.x - actor.tracer.x, actor.y - actor.tracer.y) < dist then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7367,7 +7367,7 @@ begin
           exit;
 
   offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
-  if @states[offset] <> actor.state then
+  if @TInfoRoutines.states[offset] <> actor.state then
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
@@ -7417,7 +7417,7 @@ begin
           exit;
 
   offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-  if @states[offset] <> actor.state then
+  if @TInfoRoutines.states[offset] <> actor.state then
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
@@ -7461,7 +7461,7 @@ begin
       end;
 
   offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-  if @states[offset] <> actor.state then
+  if @TInfoRoutines.states[offset] <> actor.state then
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
@@ -7527,7 +7527,7 @@ begin
           offset := Ord(S_NULL);
       end;
     end;
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -7837,7 +7837,7 @@ begin
     exit;
 
   offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-  if @states[offset] <> actor.state then
+  if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
@@ -8220,7 +8220,7 @@ class procedure TCommonStateParamActions.P_SetMobjRelativeState(const mo: Pmobj_
 var
   cur: integer;
 begin
-  cur := (NativeInt(mo.state) - NativeInt(states)) div SizeOf(state_t);
+  cur := (NativeInt(mo.state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t);
   TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(cur + offset));
 end;
 
@@ -8896,7 +8896,7 @@ begin
   end
   else if mx = 1 then
     mx :=
-{$IFDEF DOOM}p_soulspherehealth
+{$IFDEF DOOM}TInterRoutines.p_soulspherehealth
 {$ELSE}100
 {$ENDIF};
 
@@ -9079,7 +9079,7 @@ begin
   if (actor.target = nil) or (actor.target.health <= 0) or not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
-    if @states[offset] <> actor.state then
+    if @TInfoRoutines.states[offset] <> actor.state then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
@@ -10471,7 +10471,7 @@ begin
 
   if not TDehBaseRoutines.DEH_ActionEntry(state.action, deh_action) then
   begin
-    I_Warning('P_CheckStateArgs(): Unregistered function found in state "%d"'#13#10, [(NativeInt(state) - NativeInt(states)) div SizeOf(state_t)]);
+    I_Warning('P_CheckStateArgs(): Unregistered function found in state "%d"'#13#10, [(NativeInt(state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
     state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_ERROR;
     result := false;
     exit;
@@ -10490,14 +10490,14 @@ begin
     begin
       if state.params.Count >= deh_argcount then
       begin
-        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. more than %d parameters in state "%d"'#13#10, [state.params.Count, deh_argcount, (NativeInt(state) - NativeInt(states)) div SizeOf(state_t)]);
+        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. more than %d parameters in state "%d"'#13#10, [state.params.Count, deh_argcount, (NativeInt(state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
         state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_ERROR;
         result := false;
         exit;
       end
       else
       begin
-        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. less than %d parameters in state "%d"'#13#10, [state.params.Count, deh_argcount, (NativeInt(state) - NativeInt(states)) div SizeOf(state_t)]);
+        I_Warning('P_CheckStateArgs(): Action has %d parameters, i.e. less than %d parameters in state "%d"'#13#10, [state.params.Count, deh_argcount, (NativeInt(state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t)]);
         state.flags_ex := state.flags_ex or MF_EX_STATE_ARGS_ERROR;
         result := true;
         exit;
@@ -12243,9 +12243,9 @@ begin
 {$ENDIF}
 {$IFDEF HERETIC}
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    winf := @wpnlev2info[Ord(player.readyweapon)]
+    winf := @TPspriteHState.wpnlev2info[Ord(player.readyweapon)]
   else
-    winf := @wpnlev1info[Ord(player.readyweapon)];
+    winf := @TPspriteHState.wpnlev1info[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
     exit;
@@ -12253,9 +12253,9 @@ begin
   if amount <= 0 then
   begin
     if (player.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
-      amount := WeaponAmmoUsePL2[Ord(player.readyweapon)]
+      amount := TPspriteGameRules.WeaponAmmoUsePL2[Ord(player.readyweapon)]
     else
-      amount := WeaponAmmoUsePL1[Ord(player.readyweapon)];
+      amount := TPspriteGameRules.WeaponAmmoUsePL1[Ord(player.readyweapon)];
   end;
 {$ENDIF}
 {$IFDEF HEXEN}
@@ -12330,9 +12330,9 @@ begin
 {$ENDIF}
 {$IFDEF HERETIC}
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    winf := @wpnlev2info[Ord(player.readyweapon)]
+    winf := @TPspriteHState.wpnlev2info[Ord(player.readyweapon)]
   else
-    winf := @wpnlev1info[Ord(player.readyweapon)];
+    winf := @TPspriteHState.wpnlev1info[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
     exit;
@@ -12340,9 +12340,9 @@ begin
   if amount <= 0 then
   begin
     if (player.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
-      amount := WeaponAmmoUsePL2[Ord(player.readyweapon)]
+      amount := TPspriteGameRules.WeaponAmmoUsePL2[Ord(player.readyweapon)]
     else
-      amount := WeaponAmmoUsePL1[Ord(player.readyweapon)];
+      amount := TPspriteGameRules.WeaponAmmoUsePL1[Ord(player.readyweapon)];
   end;
 {$ENDIF}
 {$IFDEF HEXEN}

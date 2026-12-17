@@ -553,16 +553,16 @@ begin
   if AParm = '' then
   begin
     TDelphiRoutines.printf('Current setting: fullscreen = ');
-    if gl_fullscreen then
+    if TGameDefState.gl_fullscreen then
       TDelphiRoutines.printf('true.'#13#10)
     else
       TDelphiRoutines.printf('false.'#13#10);
     exit;
   end;
 
-  LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, gl_fullscreen);
+  LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, TGameDefState.gl_fullscreen);
 
-  if LFullScreen <> gl_fullscreen then
+  if LFullScreen <> TGameDefState.gl_fullscreen then
     TGlMainRoutines.GL_ChangeFullScreen(LFullScreen);
   R_CmdFullScreen;
 end;
@@ -574,10 +574,10 @@ begin
   if AParm = '' then
   begin
     TDelphiRoutines.printf('Current setting: fullscreen = ');
-    if soft_fullscreen = FULLSCREEN_OFF then
+    if TGameDefState.soft_fullscreen = FULLSCREEN_OFF then
       TDelphiRoutines.printf('false.'#13#10)
     else
-      TDelphiRoutines.printf('true(' + TDelphiRoutines.decide(soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
+      TDelphiRoutines.printf('true(' + TDelphiRoutines.decide(TGameDefState.soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
     exit;
   end;
 
@@ -589,7 +589,7 @@ begin
   else
     LFullScreen := FULLSCREEN_OFF;
 
-  if LFullScreen <> soft_fullscreen then
+  if LFullScreen <> TGameDefState.soft_fullscreen then
     TVideoOutputRoutines.I_ChangeFullScreen(LFullScreen);
   TRendererHires.R_CmdFullScreen;
 end;

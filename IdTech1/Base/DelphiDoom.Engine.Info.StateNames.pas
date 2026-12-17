@@ -79,7 +79,7 @@ end;
 
 function TEngineStateNames.InfoOf(const AActor: Pmobj_t): TInfoMobj;
 begin
-  Result := FTables.Get((NativeInt(AActor.info) - NativeInt(@mobjinfo[0])) div SizeOf(mobjinfo_t));
+  Result := FTables.Get((NativeInt(AActor.info) - NativeInt(@TInfoRoutines.mobjinfo[0])) div SizeOf(mobjinfo_t));
 end;
 
 function TEngineStateNames.StateFromName(const AActor: Pmobj_t; const AText: string): Integer;
@@ -90,7 +90,7 @@ end;
 function TEngineStateNames.StateFromNameWithOffset(const AActor: Pmobj_t; const AText: string): Integer;
 begin
   Result := FNames.StateFromNameWithOffset(InfoOf(AActor),
-    (NativeInt(AActor.state) - NativeInt(states)) div SizeOf(state_t), AText);
+    (NativeInt(AActor.state) - NativeInt(TInfoRoutines.states)) div SizeOf(state_t), AText);
 end;
 
 end.

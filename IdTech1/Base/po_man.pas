@@ -1723,7 +1723,7 @@ begin
 {$ENDIF}) or
            (TPolyobjRoutines.polyobjs[index].seqType >=
 {$IFDEF HEXEN}Ord(SEQTYPE_NUMSEQ)
-{$ELSE}numsfx
+{$ELSE}TSoundDataState.numsfx
 {$ENDIF}) then
 {$IFNDEF HEXEN}
           if TSetupBaseRoutines.segs[i].linedef.frontsector.seqType > 0 then

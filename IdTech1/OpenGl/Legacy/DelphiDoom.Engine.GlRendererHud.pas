@@ -95,9 +95,9 @@ end;
 
 function TEngineGlRendererHud.PlaceDemoProgress(const AProgress: fixed_t; out AX, AY, ALength: Integer): Boolean;
 begin
-  AX := TRendererDraw.viewwindowx * 320 div SCREENWIDTH;
-  AY := (TRendererDraw.viewwindowy + TRendererDraw.viewheight) * 200 div SCREENHEIGHT;
-  ALength := Round(AProgress * TRendererDraw.viewwidth / SCREENWIDTH * 320 / FRACUNIT);
+  AX := TRendererDraw.viewwindowx * 320 div TGameDefState.SCREENWIDTH;
+  AY := (TRendererDraw.viewwindowy + TRendererDraw.viewheight) * 200 div TGameDefState.SCREENHEIGHT;
+  ALength := Round(AProgress * TRendererDraw.viewwidth / TGameDefState.SCREENWIDTH * 320 / FRACUNIT);
   Result := True;
 end;
 

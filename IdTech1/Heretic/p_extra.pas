@@ -467,8 +467,8 @@ begin
     if mobj_no <= 0 then
       exit;
 
-    if mobjinfo[mobj_no].speed < 256 then
-      mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
+    if TInfoRoutines.mobjinfo[mobj_no].speed < 256 then
+      TInfoRoutines.mobjinfo[mobj_no].speed := TInfoRoutines.mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
     actor.z := actor.z;
     missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);

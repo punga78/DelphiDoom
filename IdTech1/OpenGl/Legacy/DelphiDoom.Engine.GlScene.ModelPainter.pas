@@ -92,7 +92,7 @@ begin
     Result := -1;
     Exit;
   end;
-  LState := @states[LStateNumber];
+  LState := @TInfoRoutines.states[LStateNumber];
   if LState.models = nil then
   begin
     I_DevWarning('gld_FindNextModelFrame(): Missing model information on state %s'#13#10,

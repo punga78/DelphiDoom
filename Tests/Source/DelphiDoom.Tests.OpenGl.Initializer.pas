@@ -263,7 +263,7 @@ begin
 
   gld_InitPalettedTextures;
 
-  glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
+  glViewport(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
 {$IFDEF DEBUG}
   glClearColor(0.0, 0.5, 0.5, 1.0);
@@ -361,8 +361,8 @@ begin
   TFakeGlLog.Version := '4.5.0 Fake';
   TFakeGlLog.MaxTextureSize := 4096;
   TFakeGlLog.MaxTexture3DSize := 512;
-  SCREENWIDTH := 800;
-  SCREENHEIGHT := 600;
+  TGameDefState.SCREENWIDTH := 800;
+  TGameDefState.SCREENHEIGHT := 600;
   fog_density := 150;
   WGL_EXT_swap_control := False;
 end;
@@ -452,7 +452,7 @@ begin
   GOldVSyncWarning := False;
   GOldCache := TFakeLightCache.Create;
   TFakeLightCache(GOldCache as TObject).LoadResult := ACase.LightsFound;
-  OldInit(SCREENWIDTH, SCREENHEIGHT);
+  OldInit(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   Result := TFakeGlLog.Lines.Text + Summary;
   GOldCache := nil;
 end;
@@ -467,7 +467,7 @@ begin
   TFakeLightCache(LCache as TObject).LoadResult := ACase.LightsFound;
   LInitializer := TEngineGlInitializer.Create(TEngineGlVSync.Create, @FLightTable);
   try
-    LInitializer.Initialize(SCREENWIDTH, SCREENHEIGHT, LCache);
+    LInitializer.Initialize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LCache);
   finally
     LInitializer.Free;
   end;

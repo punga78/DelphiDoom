@@ -2588,9 +2588,14 @@ const
     (name: '')
   );
 
-var
-  numsfx: integer = Ord(DO_NUMSFX);
-  nummusic: integer = Ord(DO_NUMMUSIC);
+type
+  /// <summary>Global state of the unit (issue #279)</summary>
+  TSoundDataState = class sealed
+  public
+    const
+      numsfx: integer = Ord(DO_NUMSFX);
+      nummusic: integer = Ord(DO_NUMMUSIC);
+  end;
 
 implementation
 

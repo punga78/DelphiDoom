@@ -616,7 +616,7 @@ begin
   TUserGameRules.MoveByCommand(APlayer, LCmd, LCmd_jump, LCmd_crouch);
 
 // JVAL Look UP and DOWN
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
   begin
     if TGameRoutines.G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
     begin

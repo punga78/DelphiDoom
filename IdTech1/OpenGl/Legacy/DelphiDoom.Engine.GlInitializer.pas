@@ -211,7 +211,7 @@ begin
 
   TGlTextureRoutines.gld_InitPalettedTextures;
 
-  glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
+  glViewport(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
 {$IFDEF DEBUG}
   glClearColor(0.0, 0.5, 0.5, 1.0);

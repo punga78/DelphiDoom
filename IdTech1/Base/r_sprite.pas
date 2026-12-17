@@ -358,7 +358,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -413,7 +413,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -474,7 +474,7 @@ begin
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   fraclimit2 := frac + (count - 16) * fracstep;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   dc_local := p.dc_source;
 
   // Inner loop that does the actual texture mapping,
@@ -591,7 +591,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -646,7 +646,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -704,7 +704,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -951,7 +951,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -1006,7 +1006,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -1064,7 +1064,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -1199,7 +1199,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -1254,7 +1254,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   for i := 0 to count - 1 do
   begin
@@ -1312,7 +1312,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -1475,7 +1475,7 @@ begin
 
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * {p.}TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * {p.}TRendererColumnDrawers.dc_iscale;
-  swidth := SCREENWIDTH - p.num_batch_columns;
+  swidth := TGameDefState.SCREENWIDTH - p.num_batch_columns;
 
   for i := 0 to count - 1 do
   begin
@@ -1571,7 +1571,7 @@ begin
 {$IFNDEF NO_INLINE_LOOPS}
   fraclimit2 := frac + (count - 16) * fracstep;
 {$ENDIF}  
-  swidth := SCREENWIDTH - p.num_batch_columns;
+  swidth := TGameDefState.SCREENWIDTH - p.num_batch_columns;
   dc_local := p.dc_source;
 
   if p.num_batch_columns >= 4 then
@@ -2369,7 +2369,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH - p.num_batch_columns;
+  swidth := TGameDefState.SCREENWIDTH - p.num_batch_columns;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2427,7 +2427,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH - p.num_batch_columns;
+  swidth := TGameDefState.SCREENWIDTH - p.num_batch_columns;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2485,7 +2485,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH - p.num_batch_columns;
+  swidth := TGameDefState.SCREENWIDTH - p.num_batch_columns;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2719,7 +2719,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
-  swidth := SCREENWIDTH - p.num_batch_columns;
+  swidth := TGameDefState.SCREENWIDTH - p.num_batch_columns;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.

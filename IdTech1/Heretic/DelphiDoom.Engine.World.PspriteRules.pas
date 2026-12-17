@@ -47,31 +47,6 @@ const
   USE_MACE_AMMO_1 = 1;
   USE_MACE_AMMO_2 = 5;
 
-var
-  WeaponAmmoUsePL1: array[0..Ord(NUMWEAPONS) - 1] of integer = (
-    0,          // staff
-    USE_GWND_AMMO_1,  // gold wand
-    USE_CBOW_AMMO_1,  // crossbow
-    USE_BLSR_AMMO_1,  // blaster
-    USE_SKRD_AMMO_1,  // skull rod
-    USE_PHRD_AMMO_1,  // phoenix rod
-    USE_MACE_AMMO_1,  // mace
-    0,          // gauntlets
-    0          // beak
-  );
-
-  WeaponAmmoUsePL2: array[0..Ord(NUMWEAPONS) - 1] of integer = (
-    0,          // staff
-    USE_GWND_AMMO_2,  // gold wand
-    USE_CBOW_AMMO_2,  // crossbow
-    USE_BLSR_AMMO_2,  // blaster
-    USE_SKRD_AMMO_2,  // skull rod
-    USE_PHRD_AMMO_2,  // phoenix rod
-    USE_MACE_AMMO_2,  // mace
-    0,          // gauntlets
-    0          // beak
-  );
-
 type
   /// <summary>
   ///   What Heretic does in the weapon sprite code of p_pspr (issue #185, step 2f-3). The routines that
@@ -81,6 +56,31 @@ type
   ///   Class of static methods, chosen by the project: no virtual call, no interface
   /// </remarks>
   TPspriteGameRules = class sealed
+  public
+    const
+      WeaponAmmoUsePL1: array[0..Ord(NUMWEAPONS) - 1] of integer = (
+        0,          // staff
+        USE_GWND_AMMO_1,  // gold wand
+        USE_CBOW_AMMO_1,  // crossbow
+        USE_BLSR_AMMO_1,  // blaster
+        USE_SKRD_AMMO_1,  // skull rod
+        USE_PHRD_AMMO_1,  // phoenix rod
+        USE_MACE_AMMO_1,  // mace
+        0,          // gauntlets
+        0          // beak
+      );
+
+      WeaponAmmoUsePL2: array[0..Ord(NUMWEAPONS) - 1] of integer = (
+        0,          // staff
+        USE_GWND_AMMO_2,  // gold wand
+        USE_CBOW_AMMO_2,  // crossbow
+        USE_BLSR_AMMO_2,  // blaster
+        USE_SKRD_AMMO_2,  // skull rod
+        USE_PHRD_AMMO_2,  // phoenix rod
+        USE_MACE_AMMO_2,  // mace
+        0,          // gauntlets
+        0          // beak
+      );
   public
     /// <summary>What comes after the weapon sprites moved (Strife: the targeter)</summary>
     class procedure AfterMovePsprites(const player: Pplayer_t); static;
@@ -601,9 +601,9 @@ begin
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gntact));
 
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    newstate := statenum_t(wpnlev2info[Ord(player.pendingweapon)].upstate)
+    newstate := statenum_t(TPspriteHState.wpnlev2info[Ord(player.pendingweapon)].upstate)
   else
-    newstate := statenum_t(wpnlev1info[Ord(player.pendingweapon)].upstate);
+    newstate := statenum_t(TPspriteHState.wpnlev1info[Ord(player.pendingweapon)].upstate);
 
   player.pendingweapon := wp_nochange;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
@@ -624,12 +624,12 @@ var
   count: integer;
   ammouse: PIntegerArray;
 begin
-  ammo := wpnlev1info[Ord(player.readyweapon)].ammo;
+  ammo := TPspriteHState.wpnlev1info[Ord(player.readyweapon)].ammo;
 
   if (player.powers[Ord(pw_weaponlevel2)] <> 0) and (TGameSession.DeathMatch = 0) then
-    ammoUse := @WeaponAmmoUsePL2
+    ammoUse := @TPspriteGameRules.WeaponAmmoUsePL2
   else
-    ammoUse := @WeaponAmmoUsePL1;
+    ammoUse := @TPspriteGameRules.WeaponAmmoUsePL1;
 
   count := ammoUse[Ord(player.readyweapon)];
   if (ammo = am_noammo) or (player.ammo[Ord(ammo)] >= count) then
@@ -680,9 +680,9 @@ begin
   until player.pendingweapon <> wp_nochange;
 
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate))
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TPspriteHState.wpnlev2info[Ord(player.readyweapon)].downstate))
   else
-    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon),  statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate));
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon),  statenum_t(TPspriteHState.wpnlev1info[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -701,9 +701,9 @@ begin
   begin
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
     if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-      weaponinfo := @wpnlev2info
+      weaponinfo := @TPspriteHState.wpnlev2info
     else
-      weaponinfo := @wpnlev1info;
+      weaponinfo := @TPspriteHState.wpnlev1info;
     if player.refire <> 0 then
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
@@ -731,13 +731,13 @@ var
   angle: integer;
 begin
   // get out of attack state
-  if (player.mo.state = @states[Ord(S_PLAY_ATK1)]) or
-     (player.mo.state = @states[Ord(S_PLAY_ATK2)]) then
+  if (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK1)]) or
+     (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK2)]) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
 
   // Check for staff PL2 active sound
   if (player.readyweapon = wp_staff) and
-     (psp.state = @states[Ord(S_STAFFREADY2_1)]) then
+     (psp.state = @TInfoRoutines.states[Ord(S_STAFFREADY2_1)]) then
     if TEngineRandomRoutines.P_Random < 128 then
       TSoundRoutines.S_StartSound(player.mo, Ord(sfx_stfcrk));
 
@@ -748,9 +748,9 @@ begin
     // change weapon
     //  (pending weapon should allready be validated)
     if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-      newstate := statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate)
+      newstate := statenum_t(TPspriteHState.wpnlev2info[Ord(player.readyweapon)].downstate)
     else
-      newstate := statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate);
+      newstate := statenum_t(TPspriteHState.wpnlev1info[Ord(player.readyweapon)].downstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
@@ -787,7 +787,7 @@ end;
 class procedure THereticWeaponActions.A_BeakRaise(player: Pplayer_t; psp: Ppspdef_t);
 begin
   psp.sy := WEAPONTOP;
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(player.readyweapon)].readystate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TPspriteHState.wpnlev1info[Ord(player.readyweapon)].readystate));
 end;
 
 //****************************************************************************
@@ -1009,7 +1009,7 @@ begin
     player.ammo[Ord(am_goldwand)] := player.ammo[Ord(am_goldwand)] - USE_GWND_AMMO_2;
   TMobjRoutines.PuffType := MT_GOLDWANDPUFF2;
   TCommonAttackActions.P_BulletSlope(mo);
-  momz := TEngineFixedRoutines.FixedMul(mobjinfo[Ord(MT_GOLDWANDFX2)].speed, TCommonAttackActions.bulletslope);
+  momz := TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_GOLDWANDFX2)].speed, TCommonAttackActions.bulletslope);
   TMobjRoutines.P_SpawnMissileAngle(mo, Ord(MT_GOLDWANDFX2), mo.angle - (ANG45 div 8), momz);
   TMobjRoutines.P_SpawnMissileAngle(mo, Ord(MT_GOLDWANDFX2), mo.angle + (ANG45 div 8), momz);
   angle := mo.angle - (ANG45 div 8);
@@ -1830,7 +1830,7 @@ begin
   end
   else
   begin
-    if player.mo.state = @states[Ord(S_CHICPLAY_ATK1)] then  // Take out of attack state
+    if player.mo.state = @TInfoRoutines.states[Ord(S_CHICPLAY_ATK1)] then  // Take out of attack state
       TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY);
     player.attackdown := false;
   end;
@@ -1866,7 +1866,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.readyweapon := weapon;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(weapon)].upstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TPspriteHState.wpnlev1info[Ord(weapon)].upstate));
 end;
 
 //==============================================================================
@@ -1886,9 +1886,9 @@ end;
 class function TPspriteGameRules.DropWeaponState(const player: Pplayer_t): statenum_t;
 begin
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    result := statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate)
+    result := statenum_t(TPspriteHState.wpnlev2info[Ord(player.readyweapon)].downstate)
   else
-    result := statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate);
+    result := statenum_t(TPspriteHState.wpnlev1info[Ord(player.readyweapon)].downstate);
 end;
 
 //==============================================================================
@@ -1899,9 +1899,9 @@ end;
 class function TPspriteGameRules.RaisedState(const player: Pplayer_t): statenum_t;
 begin
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    result := statenum_t(wpnlev2info[Ord(player.readyweapon)].readystate)
+    result := statenum_t(TPspriteHState.wpnlev2info[Ord(player.readyweapon)].readystate)
   else
-    result := statenum_t(wpnlev1info[Ord(player.readyweapon)].readystate);
+    result := statenum_t(TPspriteHState.wpnlev1info[Ord(player.readyweapon)].readystate);
 end;
 
 //==============================================================================

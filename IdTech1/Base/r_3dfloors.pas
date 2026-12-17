@@ -387,16 +387,16 @@ begin
         if not forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
           TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
         end;
-        index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -657,9 +657,9 @@ begin
         if not forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -667,7 +667,7 @@ begin
           TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
           TRenderer3dFloors.dc_lightlevel2 := TRendererMain.scalelightlevels[TRenderer3dFloors.dc_llindex2, index];
         end;
-        index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -919,16 +919,16 @@ begin
         if not forcecolormaps then
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
           TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
         end;
-        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -1094,9 +1094,9 @@ begin
         if not forcecolormaps then
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -1104,7 +1104,7 @@ begin
           TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
           TRenderer3dFloors.dc_lightlevel2 := TRendererMain.scalelightlevels[TRenderer3dFloors.dc_llindex2, index];
         end;
-        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -1261,13 +1261,13 @@ begin
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis :=
       TZoneRoutines.Z_Malloc(SizeOf(visplane_t), PU_LEVEL, nil);
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis.top := Pvisindex_tArray(
-      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis.bottom := Pvisindex_tArray(
-      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].realtop :=
-      TZoneRoutines.Z_Malloc((SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].realbottom :=
-      TZoneRoutines.Z_Malloc((SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
 
     maxvisplane3d := TRenderer3dFloors.lastvisplane3d;
   end;
@@ -1435,10 +1435,10 @@ begin
   end;
 
   vis := plane.vis;
-  TDelphiRoutines.memset(@vis.top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-  TDelphiRoutines.memset(@vis.bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-  TDelphiRoutines.memsetsi(plane.realtop, 32767, SCREENWIDTH);
-  TDelphiRoutines.memsetsi(plane.realbottom, -32768, SCREENWIDTH);
+  TDelphiRoutines.memset(@vis.top[-1], iVISEND, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
+  TDelphiRoutines.memset(@vis.bottom[-1], 0, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
+  TDelphiRoutines.memsetsi(plane.realtop, 32767, TGameDefState.SCREENWIDTH);
+  TDelphiRoutines.memsetsi(plane.realbottom, -32768, TGameDefState.SCREENWIDTH);
 
   vis.height := h;
   vis.picnum := pic;
@@ -1449,7 +1449,7 @@ begin
   else
   // We are in lower floor, get light level from control sector
     vis.lightlevel := mid.lightlevel;
-  vis.minx := SCREENWIDTH;
+  vis.minx := TGameDefState.SCREENWIDTH;
   vis.maxx := -1;
 {$IFDEF DOOM_OR_STRIFE}
   if virtualfloor then

@@ -44,12 +44,12 @@ uses
 
 function TEngineSerializerResolver.StateIndex(const AState: Pointer): Cardinal;
 begin
-  Result := Cardinal((NativeInt(AState) - NativeInt(@states[0])) div SizeOf(state_t));
+  Result := Cardinal((NativeInt(AState) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t));
 end;
 
 function TEngineSerializerResolver.StateAt(AIndex: Cardinal): Pointer;
 begin
-  Result := @states[AIndex];
+  Result := @TInfoRoutines.states[AIndex];
 end;
 
 function TEngineSerializerResolver.MobjKey(const AMobj: Pointer): Cardinal;

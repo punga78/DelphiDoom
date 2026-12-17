@@ -367,7 +367,7 @@ type
 class procedure TMobjLocalRoutines.P_FloorBounceMissile(mo: Pmobj_t);
 begin
   mo.momz := -mo.momz;
-  TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mobjinfo[mo._type].deathstate));
+  TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(TInfoRoutines.mobjinfo[mo._type].deathstate));
 end;
 
 //==============================================================================
@@ -894,7 +894,7 @@ end;
 
 class function TMobjGameRules.SkipsMonster(const i: integer): boolean;
 begin
-  result := mobjinfo[i].flags and MF_COUNTKILL <> 0;
+  result := TInfoRoutines.mobjinfo[i].flags and MF_COUNTKILL <> 0;
 end;
 
 class function TMobjGameRules.KeepsMapThingOff(const i: integer; mthing: Pmapthing_t): boolean;
@@ -914,13 +914,13 @@ begin
     Ord(MT_ARTITELEPORT),
     Ord(MT_ITEMSHIELD2):
       begin
-        if gamemode = shareware then // Don't place on map in shareware version
+        if TGameStatState.gamemode = shareware then // Don't place on map in shareware version
           result := True;
       end;
 
     Ord(MT_WMACE):
       begin
-        if gamemode <> shareware then // Put in the mace spot list
+        if TGameStatState.gamemode <> shareware then // Put in the mace spot list
           THereticWeaponActions.P_AddMaceSpot(mthing);
         result := True;
       end;
@@ -1162,7 +1162,7 @@ begin
       an := an - $8000000;
       slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
-      if zaxisshift and (TMapAim.LineTarget = nil) then
+      if TGameDefState.zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := source.angle;
         slope := (Pplayer_t(source.player).lookdir * FRACUNIT) div 173;
@@ -1174,7 +1174,7 @@ begin
   x := source.x;
   y := source.y;
   // Also z axis shift calculation
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
     z := source.z + 4 * 8 * FRACUNIT + (Pplayer_t(source.player).lookdir * FRACUNIT) div 173
   else
     z := source.z + 4 * 8 * FRACUNIT;
@@ -1372,7 +1372,7 @@ end;
 
 class function TMobjGameRules.DeathState(mo: Pmobj_t): statenum_t;
 begin
-  result := statenum_t(mobjinfo[Ord(mo._type)].deathstate);
+  result := statenum_t(TInfoRoutines.mobjinfo[Ord(mo._type)].deathstate);
 end;
 
 class procedure TMobjGameRules.RandomizeExplosionTics(mo: Pmobj_t);
@@ -1423,11 +1423,11 @@ end;
 
 class function TMobjGameRules.SpawnHeightOfType(const i: integer): fixed_t;
 begin
-  if mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
+  if TInfoRoutines.mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
     result := ONCEILINGZ
-  else if mobjinfo[i].flags_ex and MF_EX_SPAWNFLOAT <> 0 then
+  else if TInfoRoutines.mobjinfo[i].flags_ex and MF_EX_SPAWNFLOAT <> 0 then
     result := ONFLOATZ
-  else if mobjinfo[i].flags2 and MF2_SPAWNFLOAT <> 0 then
+  else if TInfoRoutines.mobjinfo[i].flags2 and MF2_SPAWNFLOAT <> 0 then
     result := ONFLOATZ
   else
     result := ONFLOORZ;
@@ -1494,7 +1494,7 @@ end;
 
 class function TMobjGameRules.SummonerRadius: fixed_t;
 begin
-  result := mobjinfo[Ord(MT_PLAYER)].radius;
+  result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].radius;
 end;
 
 class procedure TMobjGameRules.CreateTIDList;
@@ -1640,12 +1640,12 @@ begin
   begin
     if player.chickenTics <> 0 then
     begin
-      if (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_CHICPLAY_RUN1)) < 4) then
+      if (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @TInfoRoutines.states[0], SizeOf(TInfoRoutines.states[0]))) - Ord(S_CHICPLAY_RUN1)) < 4) then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY);
     end
     else
     begin
-      if (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
+      if (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @TInfoRoutines.states[0], SizeOf(TInfoRoutines.states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
     end;
   end;

@@ -111,12 +111,12 @@ end;
 
 function TEngineVideoModeHost.GetScreenWidth: Integer;
 begin
-  Result := SCREENWIDTH;
+  Result := TGameDefState.SCREENWIDTH;
 end;
 
 function TEngineVideoModeHost.GetScreenHeight: Integer;
 begin
-  Result := SCREENHEIGHT;
+  Result := TGameDefState.SCREENHEIGHT;
 end;
 
 // The window of a mode: the exact or nearest mode of the catalog, else the screen
@@ -132,7 +132,7 @@ begin
     Exit;
   end;
 
-  if FModes.FindWindowSize(SCREENWIDTH, SCREENHEIGHT, LWidth, LHeight) then
+  if FModes.FindWindowSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LWidth, LHeight) then
   begin
     TGameDefState.WINDOWWIDTH := LWidth;
     TGameDefState.WINDOWHEIGHT := LHeight;
@@ -222,7 +222,7 @@ end;
 // like: a screen of 1024 pixels is made 2 narrower (see IMemoryStallHack)
 function TEngineVideoModeHost.ApplyMemoryStallHack: Boolean;
 begin
-  Result := TSystemRoutines.I_VideoServices.StallHack.Apply(SCREENWIDTH, FFixStallHack());
+  Result := TSystemRoutines.I_VideoServices.StallHack.Apply(TGameDefState.SCREENWIDTH, FFixStallHack());
 end;
 
 procedure TEngineVideoModeHost.ReinitializeScreens;

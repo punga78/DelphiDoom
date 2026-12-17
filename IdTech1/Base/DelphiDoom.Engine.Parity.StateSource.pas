@@ -150,10 +150,10 @@ end;
 
 function TEngineParityStateSource.StateIndex(AState: Pstate_t): Integer;
 begin
-  if (AState = nil) or (states = nil) then
+  if (AState = nil) or (TInfoRoutines.states = nil) then
     Result := -1
   else
-    Result := Integer((NativeUInt(AState) - NativeUInt(states)) div SizeOf(state_t));
+    Result := Integer((NativeUInt(AState) - NativeUInt(TInfoRoutines.states)) div SizeOf(state_t));
 end;
 
 function TEngineParityStateSource.MobjIndex(AMobj: Pmobj_t): Integer;

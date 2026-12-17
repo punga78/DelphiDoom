@@ -176,7 +176,7 @@ end;
 
 function TEngineHudEnvironment.AreMessagesShown: Boolean;
 begin
-  Result := showMessages <> 0;
+  Result := TMenuRoutines.showMessages <> 0;
 end;
 
 function TEngineHudEnvironment.DestinationKeyCode(const AIndex: Integer): Integer;
@@ -224,7 +224,7 @@ end;
 procedure TEngineHudEnvironment.PlayChatSound;
 begin
 {$IF DEFINED(DOOM)}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     TSoundRoutines.S_StartSound(nil, Ord(sfx_radio))
   else
     TSoundRoutines.S_StartSound(nil, Ord(sfx_tink));

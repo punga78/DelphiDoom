@@ -551,7 +551,7 @@ begin
       I_Error('%s', [E.Message]);
   end;
 
-  for i := 0 to numsfx - 1 do
+  for i := 0 to TSoundDataState.numsfx - 1 do
     S_sfx[i].data := nil;
 end;
 
@@ -701,7 +701,7 @@ begin
   if newu <> useexternalwav then
   begin
     useexternalwav := newu;
-    for i := 0 to numsfx - 1 do
+    for i := 0 to TSoundDataState.numsfx - 1 do
       if S_sfx[i].data <> nil then
       begin
         TZoneRoutines.Z_Free(S_sfx[i].data);
@@ -1000,7 +1000,7 @@ begin
   TSoundData.mus_paused := false;
 
   // Note that sounds have not been cached (yet).
-  for i := 1 to numsfx - 1 do
+  for i := 1 to TSoundDataState.numsfx - 1 do
   begin
     S_sfx[i].lumpnum := -1;
     S_sfx[i].usefulness := -1;
@@ -1030,7 +1030,7 @@ begin
       S_sfx[i].priority := 127;
       S_sfx[i].lumpnum := -1;
     end;
-    numsfx := 700;
+    TSoundDataState.numsfx := 700;
   end;
 end;
 
@@ -1074,7 +1074,7 @@ begin
 {$ELSEIF DEFINED(STRIFE)}
   result := TDefaultMusic.Strife(mapinfomusic, map);
 {$ELSE}
-  result := TDefaultMusic.Doom(mapinfomusic, gamemode = commercial, episode, map, Ord(mus_e1m1), Ord(mus_runnin),
+  result := TDefaultMusic.Doom(mapinfomusic, TGameStatState.gamemode = commercial, episode, map, Ord(mus_e1m1), Ord(mus_runnin),
     [Ord(mus_e3m4), Ord(mus_e3m2), Ord(mus_e3m3), Ord(mus_e1m5), Ord(mus_e2m7),
      Ord(mus_e2m4), Ord(mus_e2m6), Ord(mus_e2m5), Ord(mus_e1m9)]);
 {$ENDIF}end;
@@ -1128,7 +1128,7 @@ begin
   origin := Pmobj_t(origin_p);
 
   // check for bogus sound #
-  if (sfx_id < 1) or (sfx_id > numsfx) then
+  if (sfx_id < 1) or (sfx_id > TSoundDataState.numsfx) then
   begin
     I_DevWarning('S_StartSoundAtVolume(): Bad sfx #: %d'#13#10, [sfx_id]);
     exit;
@@ -1297,7 +1297,7 @@ begin
   origin := Pmobj_t(origin_p);
 
   // check for bogus sound #
-  if (sfx_id < 1) or (sfx_id > numsfx) then
+  if (sfx_id < 1) or (sfx_id > TSoundDataState.numsfx) then
   begin
     I_DevWarning('S_StartVoiceAtVolume(): Bad sfx #: %d'#13#10, [sfx_id]);
     exit;
@@ -1395,7 +1395,7 @@ begin
     exit;
 
   id := TSoundsRoutines.S_GetSoundNumForName(sndname);
-  if (id < 0) or (id > numsfx) then
+  if (id < 0) or (id > TSoundDataState.numsfx) then
     exit;
 
   if TWadRoutines.W_CheckNumForName(S_sfx[id].name) < 0 then
@@ -1797,7 +1797,7 @@ var
   music: Pmusicinfo_t;
 begin
   if (musicnum <= Ord(mus_None)) or
-     (musicnum >= nummusic) then
+     (musicnum >= TSoundDataState.nummusic) then
     I_Error('S_ChangeMusic(): Bad music number %d', [musicnum]);
 
   music := @S_music[musicnum];
@@ -2086,7 +2086,7 @@ var
 begin
   TDelphiRoutines.printf('S_PrecacheSounds()'#13#10);
 
-  hitlist := TDelphiRoutines.mallocz(numsfx * SizeOf(boolean));
+  hitlist := TDelphiRoutines.mallocz(TSoundDataState.numsfx * SizeOf(boolean));
 
   th := TTickState.ThinkerCap.next;
   while (th <> nil) and (th <> @TTickState.ThinkerCap) do
@@ -2109,7 +2109,7 @@ begin
   end;
 
   sndmem := 0;
-  for i := 1 to numsfx - 1 do
+  for i := 1 to TSoundDataState.numsfx - 1 do
     if hitlist[i] then
     begin
       S_sfx[i].lumpnum := TSoundLocalRoutines.S_GetSfxLumpNum(@S_sfx[i]);
@@ -2121,7 +2121,7 @@ begin
     end;
   TDelphiRoutines.printf('%6d KB memory usage for sound cache'#13#10, [sndmem div 1024]);
 
-  TDelphiRoutines.memfree(pointer(hitlist), numsfx * SizeOf(boolean));
+  TDelphiRoutines.memfree(pointer(hitlist), TSoundDataState.numsfx * SizeOf(boolean));
 end;
 
 end.

@@ -52,9 +52,9 @@ class function TEngineGlOptions.Locations: TEngineGlOptionLocations;
 begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineGlOptionLocations);
-  Result.ScreenWidth := @doomdef.SCREENWIDTH;
-  Result.ScreenHeight := @doomdef.SCREENHEIGHT;
-  Result.FullScreen := @doomdef.gl_fullscreen;
+  Result.ScreenWidth := @TGameDefState.SCREENWIDTH;
+  Result.ScreenHeight := @TGameDefState.SCREENHEIGHT;
+  Result.FullScreen := @TGameDefState.gl_fullscreen;
   Result.WindowXPos := @i_mainwindow.windowxpos;
   Result.WindowYPos := @i_mainwindow.windowypos;
   Result.TransparentFilterPercent := @gl_defs.tran_filter_pct;

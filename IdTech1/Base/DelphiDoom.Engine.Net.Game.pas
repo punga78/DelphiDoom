@@ -239,7 +239,7 @@ begin
   LInfo.MapByte := TNetSetupInfo.PackMap(TMainRoutines.startepisode, TMainRoutines.startmap);
 {$ENDIF}
   LInfo.Flags := 0;
-  if allowplayerjumps then
+  if TGameSession.allowplayerjumps then
     LInfo.Flags := LInfo.Flags or 1;
   if spawnrandommonsters then
     LInfo.Flags := LInfo.Flags or 2;
@@ -267,7 +267,7 @@ begin
     TMainRoutines.startmap := TNetSetupInfo.UnpackMap(LInfo.MapByte);
     TMainRoutines.startepisode := TNetSetupInfo.UnpackEpisode(LInfo.MapByte);
 {$ENDIF}
-    allowplayerjumps := LInfo.Flags and 1 <> 0;
+    TGameSession.allowplayerjumps := LInfo.Flags and 1 <> 0;
     spawnrandommonsters := LInfo.Flags and 2 <> 0;
 {$IFDEF DOOM_OR_STRIFE}
     allowterrainsplashes := LInfo.Flags and 4 <> 0;
@@ -465,7 +465,7 @@ begin
     end;
 
     // Update display, next frame, with current state.
-    if not TRendererInterpolation.didinterpolations or (Ord(TGameSession.GameState) <> wipegamestate) then
+    if not TRendererInterpolation.didinterpolations or (Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate) then
     begin
       TNetLoopState.firstinterpolation := true;
       TMainRoutines.D_Display;

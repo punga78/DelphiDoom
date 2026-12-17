@@ -103,8 +103,8 @@ begin
   glLoadIdentity;
   glOrtho(
     0,
-    SCREENWIDTH,
-    SCREENHEIGHT,
+    TGameDefState.SCREENWIDTH,
+    TGameDefState.SCREENHEIGHT,
     0,
     -1.0,
     1.0
@@ -136,8 +136,8 @@ begin
   TFakeGlLog.Viewport[1] := 0;
   TFakeGlLog.Viewport[2] := 800;
   TFakeGlLog.Viewport[3] := 600;
-  SCREENWIDTH := 640;
-  SCREENHEIGHT := 400;
+  TGameDefState.SCREENWIDTH := 640;
+  TGameDefState.SCREENHEIGHT := 400;
   gl_no_glfinish_hack := True;
   SwapBuffersHook := LogSwap;
 end;
@@ -237,8 +237,8 @@ begin
   for LWidth := 0 to High(WIDTHS) do
     for LHeight := 0 to High(HEIGHTS) do
     begin
-      SCREENWIDTH := WIDTHS[LWidth];
-      SCREENHEIGHT := HEIGHTS[LHeight];
+      TGameDefState.SCREENWIDTH := WIDTHS[LWidth];
+      TGameDefState.SCREENHEIGHT := HEIGHTS[LHeight];
       TFakeGlLog.Clear;
       OldSet2DMode;
       LOld := LinesCopy;

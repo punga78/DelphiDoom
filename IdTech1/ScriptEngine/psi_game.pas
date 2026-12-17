@@ -3323,13 +3323,13 @@ class function TScriptGameImports.PS_GetMobjInfoFlag(const AMobjType: Integer; c
 var
   LFlagResult: TFlagResult;
 begin
-  if (AMobjType < 0) or (AMobjType >= nummobjtypes) then
+  if (AMobjType < 0) or (AMobjType >= TInfoRoutines.nummobjtypes) then
   begin
     Result := False;
     Exit;
   end;
 
-  LFlagResult := _info_flag_result(@mobjinfo[AMobjType], AFlag);
+  LFlagResult := _info_flag_result(@TInfoRoutines.mobjinfo[AMobjType], AFlag);
   if not Assigned(LFlagResult.flags) then
   begin
     Result := False;
@@ -3348,7 +3348,7 @@ end;
 //==============================================================================
 function TRTLMobjInfo.GetItem(id: Integer): TRTLMobjInfoItem;
 begin
-  if (id >= 0) and (id < nummobjtypes) then
+  if (id >= 0) and (id < TInfoRoutines.nummobjtypes) then
     Result := TRTLMobjInfoItem(id + 1)
   else
     Result := TRTLMobjInfoItem(MOBJTYPE_INVALID);
@@ -3372,7 +3372,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLMobjInfoCount_R(Self: TRTLMobjInfo; var AValue: Integer);
 begin
-  AValue := nummobjtypes;
+  AValue := TInfoRoutines.nummobjtypes;
 end;
 
 //==============================================================================

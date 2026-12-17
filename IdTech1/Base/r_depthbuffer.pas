@@ -411,7 +411,7 @@ begin
 
   destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   db_distance := depth;
   l := db_distance;
   start_y := old_yl;
@@ -489,7 +489,7 @@ begin
   old_n := TRendererBatchColumnDrawers.num_batch_columns;
   TRendererBatchColumnDrawers.num_batch_columns := 1; // Ouch!
 
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   db_distance := depth;
   l := db_distance;
 
@@ -573,7 +573,7 @@ begin
 
   destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   db_distance := depth;
   l := db_distance;
   start_y := old_yl;
@@ -650,7 +650,7 @@ begin
   old_n := TRendererBatchColumnDrawers.num_batch_columns;
   TRendererBatchColumnDrawers.num_batch_columns := 1; // Ouch!
 
-  swidth := SCREENWIDTH;
+  swidth := TGameDefState.SCREENWIDTH;
   db_distance := depth;
   l := db_distance;
 
@@ -710,7 +710,7 @@ end;
 //==============================================================================
 class function TRendererDepthBufferLocal._cleardb_thread_worker(parms: Pdbclear_t): integer; stdcall;
 begin
-  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * TRendererDraw.viewheight * SizeOf(Cardinal));
+  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], TGameDefState.SCREENWIDTH * TRendererDraw.viewheight * SizeOf(Cardinal));
   dbspan_y_min := MAXHEIGHT + 1;
   dbspan_y_max := -1;
   result := 0;
@@ -725,11 +725,11 @@ class procedure TRendererDepthBuffer.R_InitDepthBuffer;
 var
   i: integer;
 begin
-  TRendererDepthBufferLocal.dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(Cardinal) + $10000) and not (4095);
+  TRendererDepthBufferLocal.dbsize := (TGameDefState.SCREENWIDTH * (TGameDefState.SCREENHEIGHT + 20) * SizeOf(Cardinal) + $10000) and not (4095);
   for i := 0 to NUMDEPTHBUFFERS - 1 do
   begin
     TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(TRendererDepthBufferLocal.dbsize, $10000, TRendererDepthBufferLocal.depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
-    TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+    TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(Cardinal));
   end;
   TRendererDepthBufferLocal.dbspan_y_min := MAXHEIGHT + 1;
   TRendererDepthBufferLocal.dbspan_y_max := -1;
@@ -791,15 +791,15 @@ begin
   else
     @spandepthbufferproc := @R_DrawSpanToDepthBuffer;
   if (lastviewwindowy <> TRendererDraw.viewwindowy) or (lastviewheight <> TRendererDraw.viewheight) or
-     (lastscreenwidth <> SCREENWIDTH) or (lastscreenheight <> SCREENHEIGHT) then
+     (lastscreenwidth <> TGameDefState.SCREENWIDTH) or (lastscreenheight <> TGameDefState.SCREENHEIGHT) then
   begin
     lastviewwindowy := TRendererDraw.viewwindowy;
     lastviewheight := TRendererDraw.viewheight;
-    lastscreenwidth := SCREENWIDTH;
-    lastscreenheight := SCREENHEIGHT;
+    lastscreenwidth := TGameDefState.SCREENWIDTH;
+    lastscreenheight := TGameDefState.SCREENHEIGHT;
     for n := 0 to NUMDEPTHBUFFERS - 1 do
       for i := 0 to TRendererDraw.viewheight - 1 do
-        TRendererDepthBufferLocal.ylookupdb[n][i] := PLongWordArray(@TRendererDepthBufferLocal.depthbuffer[n][(i) * SCREENWIDTH]);
+        TRendererDepthBufferLocal.ylookupdb[n][i] := PLongWordArray(@TRendererDepthBufferLocal.depthbuffer[n][(i) * TGameDefState.SCREENWIDTH]);
         // Draw depth buffer to screen
         // ylookupdb[n][i] := PLongWordArray(@screen32[(i + viewwindowy) * SCREENWIDTH]);
   end;

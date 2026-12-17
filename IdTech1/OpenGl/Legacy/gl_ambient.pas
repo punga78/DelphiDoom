@@ -79,8 +79,8 @@ type
 //==============================================================================
 class procedure TGlAmbientRoutines.gld_InitAmbient;
 begin
-  TGlAmbientData.xstep := SCREENWIDTH / (AMBIENTPRECISION - 1);
-  TGlAmbientData.ystep := SCREENHEIGHT / (AMBIENTPRECISION - 1);
+  TGlAmbientData.xstep := TGameDefState.SCREENWIDTH / (AMBIENTPRECISION - 1);
+  TGlAmbientData.ystep := TGameDefState.SCREENHEIGHT / (AMBIENTPRECISION - 1);
   TGlAmbientData.ambient_tex := new(PTexture, Create);
   TGlAmbientData.ambient_tex.ScaleTo(AMBIENTPRECISION, AMBIENTPRECISION);
   TGlAmbientData.ambient_tex.ConvertTo32bit;

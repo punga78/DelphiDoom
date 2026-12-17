@@ -166,11 +166,11 @@ begin
 
   LFracRowStep := LTexture.GetHeight * FRACUNIT div
 {$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG)
-{$ELSE}SCREENHEIGHT
+{$ELSE}TGameDefState.SCREENHEIGHT
 {$ENDIF};
   LFracColumnStep := LWidth * FRACUNIT div
 {$IFDEF OPENGL}TVideoRoutines.V_GetScreenWidth(SCN_FG)
-{$ELSE}SCREENWIDTH
+{$ELSE}TGameDefState.SCREENWIDTH
 {$ENDIF};
 
   if (TRendererHires.pal_color = 0) and (usegamma = 0) then
@@ -187,7 +187,7 @@ begin
   LFracRow := 0;
   for LRowIndex := 0 to
 {$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG)
-{$ELSE}SCREENHEIGHT
+{$ELSE}TGameDefState.SCREENHEIGHT
 {$ENDIF} - 1 do
   begin
     LFracColumn := 0;
@@ -207,7 +207,7 @@ begin
 
     for LColumn := 0 to
 {$IFDEF OPENGL}TVideoRoutines.V_GetScreenWidth(SCN_FG)
-{$ELSE}SCREENWIDTH
+{$ELSE}TGameDefState.SCREENWIDTH
 {$ENDIF} - 1 do
     begin
       LTarget^ := LSource[LFracColumn shr FRACBITS]

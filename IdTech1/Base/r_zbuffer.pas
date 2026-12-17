@@ -681,25 +681,25 @@ var
   grey: PByteArray;
   depthsize, greysize: integer;
 begin
-  depthsize := SCREENWIDTH * SCREENHEIGHT * 4;
-  greysize := SCREENWIDTH * SCREENHEIGHT;
+  depthsize := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * 4;
+  greysize := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT;
   depths := TDelphiRoutines.malloc(depthsize);
   grey := TDelphiRoutines.malloc(greysize);
 
   maxz := 0;
-  for x := 0 to SCREENWIDTH - 1 do
-    for y := 0 to SCREENHEIGHT - 1 do
+  for x := 0 to TGameDefState.SCREENWIDTH - 1 do
+    for y := 0 to TGameDefState.SCREENHEIGHT - 1 do
     begin
       z := TRendererZBuffer.R_ZBufferAt(x, y).depth;
       if z > maxz then
         maxz := z;
-      depths[y * SCREENWIDTH + x] := z;
+      depths[y * TGameDefState.SCREENWIDTH + x] := z;
     end;
 
   for x := 0 to greysize - 1 do
     grey[x] := Byte(Trunc(Sqrt(depths[x] / (maxz + 1)) * 255));
 
-  TPngFileWriter.SaveGray(export_zbuffer_path, grey, SCREENWIDTH, SCREENHEIGHT);
+  TPngFileWriter.SaveGray(export_zbuffer_path, grey, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TDelphiRoutines.memfree(pointer(depths), depthsize);
   TDelphiRoutines.memfree(pointer(grey), greysize);

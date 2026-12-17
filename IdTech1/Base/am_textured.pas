@@ -898,7 +898,7 @@ begin
   TAutomapTexturedData.f_mx := TAutomapRoutines.f_h;
   if TAutomapRoutines.amstate = am_overlay then
     if screenblocks >= 10 then
-      TAutomapTexturedData.f_mx := SCREENWIDTH;
+      TAutomapTexturedData.f_mx := TGameDefState.SCREENWIDTH;
 
 {$IFNDEF OPENGL}
   if usemultithread then

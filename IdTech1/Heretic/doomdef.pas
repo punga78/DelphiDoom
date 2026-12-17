@@ -92,24 +92,6 @@ const
   MINWIDTH = 160;
   MINHEIGHT = 100;
 
-var
-// Rendering Engine Screen Dimentions
-  SCREENWIDTH: integer;
-  SCREENHEIGHT: integer;
-
-  // full screen of the software renderer (FULLSCREEN_SHARED, FULLSCREEN_EXCLUSIVE, FULLSCREEN_OFF) and of the
-  // OpenGL renderer: two variables, the rows soft_fullscreen and gl_fullscreen of the file (issue #252). The
-  // initial values are the ones the program had before (the variable of the other renderer was a reserve of
-  // the table of the options): a fatal error before the file is read writes them in the file
-{$IFDEF OPENGL}
-  soft_fullscreen: integer = 1;
-  gl_fullscreen: boolean = false;
-{$ELSE}
-  soft_fullscreen: integer = 0;
-  gl_fullscreen: boolean = true;
-{$ENDIF}
-  zaxisshift: boolean = true;
-
 const
 // The maximum number of players, multiplayer/networking.
   MAXPLAYERS = 4;
@@ -129,11 +111,6 @@ type
     GS_DEMOSCREEN,
     GS_ENDOOM
   );
-
-var
-  // the end screen (ENDTEXT): the lump that is shown (DEHACKED can change it) and whether it is shown
-  EndLumpName: string = 'ENDTEXT';
-  displayendscreen: boolean;
 
 const
 //
@@ -374,7 +351,26 @@ type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameDefState = class sealed
   public
+    const
+      // full screen of the software renderer (FULLSCREEN_SHARED, FULLSCREEN_EXCLUSIVE, FULLSCREEN_OFF) and of the
+      // OpenGL renderer: two variables, the rows soft_fullscreen and gl_fullscreen of the file (issue #252). The
+      // initial values are the ones the program had before (the variable of the other renderer was a reserve of
+      // the table of the options): a fatal error before the file is read writes them in the file
+{$IFDEF OPENGL}
+      soft_fullscreen: integer = 1;
+      gl_fullscreen: boolean = false;
+{$ELSE}
+      soft_fullscreen: integer = 0;
+      gl_fullscreen: boolean = true;
+{$ENDIF}
+      zaxisshift: boolean = true;
+      // the end screen (ENDTEXT): the lump that is shown (DEHACKED can change it) and whether it is shown
+      EndLumpName: string = 'ENDTEXT';
     class var
+      // Rendering Engine Screen Dimentions
+      SCREENWIDTH: integer;
+      SCREENHEIGHT: integer;
+      displayendscreen: boolean;
       // Window Screen Dimentions
       WINDOWWIDTH: integer;
       WINDOWHEIGHT: integer;

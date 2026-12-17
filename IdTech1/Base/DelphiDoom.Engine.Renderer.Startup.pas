@@ -54,13 +54,13 @@ var
 begin
   LParameter := TArgvRoutines.M_CheckParm('-fullscreen');
   if (LParameter <> 0) and (LParameter <= TArgvRoutines.myargc - 1) then
-    soft_fullscreen := FULLSCREEN_SHARED;
+    TGameDefState.soft_fullscreen := FULLSCREEN_SHARED;
 
   LParameter := TArgvRoutines.M_CheckParm('-nofullscreen');
   if LParameter = 0 then
     LParameter := TArgvRoutines.M_CheckParm('-windowed');
   if (LParameter <> 0) and (LParameter <= TArgvRoutines.myargc - 1) then
-    soft_fullscreen := FULLSCREEN_OFF;
+    TGameDefState.soft_fullscreen := FULLSCREEN_OFF;
 end;
 
 procedure TEngineRendererStartup.ReadRendererParameters;

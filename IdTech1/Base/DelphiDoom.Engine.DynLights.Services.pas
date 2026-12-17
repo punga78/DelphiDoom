@@ -109,17 +109,17 @@ end;
 
 function TEngineDynLightServices.StateCount: Integer;
 begin
-  Result := numstates;
+  Result := TInfoRoutines.numstates;
 end;
 
 function TEngineDynLightServices.SpriteOf(AState: Integer): Integer;
 begin
-  Result := states[AState].sprite;
+  Result := TInfoRoutines.states[AState].sprite;
 end;
 
 function TEngineDynLightServices.FrameOf(AState: Integer): Integer;
 begin
-  Result := states[AState].frame and FF_FRAMEMASK;
+  Result := TInfoRoutines.states[AState].frame and FF_FRAMEMASK;
 end;
 
 function TEngineDynLightServices.StatesOfObject(AObject: Integer): TArray<Integer>;
@@ -142,26 +142,26 @@ end;
 
 function TEngineDynLightServices.HasLights(AState: Integer): Boolean;
 begin
-  Result := states[AState].dlights <> nil;
+  Result := TInfoRoutines.states[AState].dlights <> nil;
 end;
 
 procedure TEngineDynLightServices.CreateLights(AState: Integer);
 begin
-  states[AState].dlights := T2DNumberList.Create;
+  TInfoRoutines.states[AState].dlights := T2DNumberList.Create;
 end;
 
 procedure TEngineDynLightServices.RemoveLightsOfObject(AState, AObject: Integer);
 var
   LIndex: Integer;
 begin
-  for LIndex := states[AState].dlights.Count - 1 downto 0 do
-    if states[AState].dlights[LIndex].num1 = AObject then
-      states[AState].dlights.Delete(LIndex);
+  for LIndex := TInfoRoutines.states[AState].dlights.Count - 1 downto 0 do
+    if TInfoRoutines.states[AState].dlights[LIndex].num1 = AObject then
+      TInfoRoutines.states[AState].dlights.Delete(LIndex);
 end;
 
 procedure TEngineDynLightServices.AddLight(AState, AObject, ALight: Integer);
 begin
-  states[AState].dlights.Add(AObject, ALight);
+  TInfoRoutines.states[AState].dlights.Add(AObject, ALight);
 end;
 
 function TEngineDynLightServices.WadLumpTexts(const AName: string): TArray<string>;

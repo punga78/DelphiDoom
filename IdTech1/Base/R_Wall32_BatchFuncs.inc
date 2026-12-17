@@ -68,20 +68,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -365,20 +365,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -641,20 +641,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -897,20 +897,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -1133,20 +1133,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -1356,20 +1356,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -1548,20 +1548,20 @@ begin
 
   if max_yl < 0 then
     max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
+  else if max_yl >= TGameDefState.SCREENHEIGHT then
+    max_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yl < 0 then
     min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
+  else if min_yl >= TGameDefState.SCREENHEIGHT then
+    min_yl := TGameDefState.SCREENHEIGHT - 1;
   if min_yh < 0 then
     min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
+  else if min_yh >= TGameDefState.SCREENHEIGHT then
+    min_yh := TGameDefState.SCREENHEIGHT - 1;
   if max_yh < 0 then
     max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  else if max_yh >= TGameDefState.SCREENHEIGHT then
+    max_yh := TGameDefState.SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
   destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
@@ -1700,12 +1700,12 @@ var
   xx: integer;
 begin
   w := @AWalls.walls[0];
-  if w.dc_yh >= SCREENHEIGHT then
-    w.dc_yh := SCREENHEIGHT - 1
+  if w.dc_yh >= TGameDefState.SCREENHEIGHT then
+    w.dc_yh := TGameDefState.SCREENHEIGHT - 1
   else if w.dc_yh < 0 then
     w.dc_yh := 0;
-  if w.dc_yl >= SCREENHEIGHT then
-    w.dc_yl := SCREENHEIGHT - 1
+  if w.dc_yl >= TGameDefState.SCREENHEIGHT then
+    w.dc_yl := TGameDefState.SCREENHEIGHT - 1
   else if w.dc_yl < 0 then
     w.dc_yl := 0;
 

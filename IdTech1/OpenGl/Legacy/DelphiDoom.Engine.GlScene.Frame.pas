@@ -175,13 +175,13 @@ begin
   FVSync.Update;
 
   if screenblocks > 10 then
-    height := SCREENHEIGHT
+    height := TGameDefState.SCREENHEIGHT
   else if screenblocks = 10 then
-    height := SCREENHEIGHT
+    height := TGameDefState.SCREENHEIGHT
   else
-    height := (screenblocks * SCREENHEIGHT div 10) and not 7;
+    height := (screenblocks * TGameDefState.SCREENHEIGHT div 10) and not 7;
 
-  glViewport(TRendererDraw.viewwindowx, SCREENHEIGHT - (height + TRendererDraw.viewwindowy - ((height - TRendererDraw.viewheight) div 2)), TRendererDraw.viewwidth, height);
+  glViewport(TRendererDraw.viewwindowx, TGameDefState.SCREENHEIGHT - (height + TRendererDraw.viewwindowy - ((height - TRendererDraw.viewheight) div 2)), TRendererDraw.viewwidth, height);
   if screenblocks > 10 then
   begin
     glDisable(GL_SCISSOR_TEST);
@@ -189,7 +189,7 @@ begin
   end
   else
   begin
-    glScissor(TRendererDraw.viewwindowx, SCREENHEIGHT - (TRendererDraw.viewheight + TRendererDraw.viewwindowy), TRendererDraw.viewwidth, TRendererDraw.viewheight);
+    glScissor(TRendererDraw.viewwindowx, TGameDefState.SCREENHEIGHT - (TRendererDraw.viewheight + TRendererDraw.viewwindowy), TRendererDraw.viewwidth, TRendererDraw.viewheight);
     glEnable(GL_SCISSOR_TEST);
     FScissorOn := true;
   end;
@@ -213,7 +213,7 @@ begin
 
   InfinitePerspective(64.0, 320.0 / 200.0 * monitor_relative_aspect, gl_nearclip / 100.0);
 
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
     FPitch := -TGameSession.Players[TGameSession.displayplayer].lookdir16 / 32 // JVAL Smooth Look Up/Down
   else
     FPitch := 0;
@@ -263,7 +263,7 @@ begin
 
   glDisable(GL_POLYGON_SMOOTH);
 
-  glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
+  glViewport(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   TEngineGl2dMode.SetMode;
 
  // gld_AmbientExecute;
@@ -287,9 +287,9 @@ begin
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
-      glVertex2f(0.0, SCREENHEIGHT);
-      glVertex2f(SCREENWIDTH, 0.0);
-      glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+      glVertex2f(0.0, TGameDefState.SCREENHEIGHT);
+      glVertex2f(TGameDefState.SCREENWIDTH, 0.0);
+      glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glEnd;
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -300,9 +300,9 @@ begin
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
-      glVertex2f(0.0, SCREENHEIGHT);
-      glVertex2f(SCREENWIDTH, 0.0);
-      glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+      glVertex2f(0.0, TGameDefState.SCREENHEIGHT);
+      glVertex2f(TGameDefState.SCREENWIDTH, 0.0);
+      glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glEnd;
     glEnable(GL_ALPHA_TEST);
   end;
@@ -341,9 +341,9 @@ begin
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
-      glVertex2f(0.0, SCREENHEIGHT);
-      glVertex2f(SCREENWIDTH, 0.0);
-      glVertex2f(SCREENWIDTH, SCREENHEIGHT);
+      glVertex2f(0.0, TGameDefState.SCREENHEIGHT);
+      glVertex2f(TGameDefState.SCREENWIDTH, 0.0);
+      glVertex2f(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
     glEnd;
 
     glDepthMask(True);

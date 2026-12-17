@@ -680,7 +680,7 @@ begin
   lastopening := 0;
 
   //https://www.doomworld.com/vb/source-ports/85967-reasonable-static-limit-for-maxopenings/
-  openings := TZoneRoutines.Z_Realloc(openings, SCREENWIDTH * SCREENHEIGHT * SizeOf(smallint), PU_STATIC, nil);
+  openings := TZoneRoutines.Z_Realloc(openings, TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT * SizeOf(smallint), PU_STATIC, nil);
 
   // texture calculation
   TDelphiRoutines.ZeroMemory(@TRendererPlaneLocal.cachedheight, SizeOf(TRendererPlaneLocal.cachedheight));
@@ -727,12 +727,12 @@ begin
   begin
 {$IFNDEF OPENGL}
     TRendererPlane.visplanes[TRendererPlane.lastvisplane].top := Pvisindex_tArray(
-      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom := Pvisindex_tArray(
-      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     // Clear visplane
-    TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-    TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].top[-1], iVISEND, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom[-1], 0, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
 {$ENDIF}
     maxvisplane := TRendererPlane.lastvisplane;
   end;
@@ -1270,7 +1270,7 @@ var
   i: integer;
   pl: Pvisplane_t;
 begin
-  checkfake3dspanpresent := usefake3d and zaxisshift and (TRendererFake3D.fake3dspanpresent <> nil);
+  checkfake3dspanpresent := usefake3d and TGameDefState.zaxisshift and (TRendererFake3D.fake3dspanpresent <> nil);
   for i := 0 to lastvisplane - 1 do
   begin
     pl := @visplanes[i];
@@ -1332,7 +1332,7 @@ begin
 {$IFDEF HEXEN}
     TRendererColumnDrawers.dc_texturemid := TRendererSky.skytexturemid;
 {$ELSE}
-    if zaxisshift and (TRendererMain.viewangleoffset = 0) then
+    if TGameDefState.zaxisshift and (TRendererMain.viewangleoffset = 0) then
       TRendererColumnDrawers.dc_iscale := FRACUNIT * 93 div TRendererDraw.viewheight // JVAL adjust z axis shift also
     else
       TRendererColumnDrawers.dc_iscale := FRACUNIT * 200 div TRendererDraw.viewheight;
@@ -1835,8 +1835,8 @@ var
 begin
   for i := 0 to lastvisplane - 1 do
   begin
-    TDelphiRoutines.memset(@visplanes[i].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-    TDelphiRoutines.memset(@visplanes[i].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@visplanes[i].top[-1], iVISEND, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@visplanes[i].bottom[-1], 0, (2 + TGameDefState.SCREENWIDTH) * SizeOf(visindex_t));
 {$IFDEF DOOM}
 {$IFDEF DEBUG}
     TRendererDebug.R_DebugCheckVisPlane(@visplanes[i]);

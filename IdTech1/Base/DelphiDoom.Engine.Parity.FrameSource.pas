@@ -75,8 +75,8 @@ begin
     APixels := TVideoDataRoutines.screen32;
     ABytesPerPixel := 4;
   end;
-  ALayout.Width := SCREENWIDTH;
-  ALayout.Height := SCREENHEIGHT;
+  ALayout.Width := TGameDefState.SCREENWIDTH;
+  ALayout.Height := TGameDefState.SCREENHEIGHT;
   // the view as it is on the screen, always inside it
   ALayout.ViewX := TRendererDraw.viewwindowx;
   ALayout.ViewY := TRendererDraw.viewwindowy;
@@ -95,8 +95,8 @@ end;
 
 function TEngineParityFrameSource.ReadRgb(out AWidth, AHeight: Integer): Pointer;
 begin
-  AWidth := SCREENWIDTH;
-  AHeight := SCREENHEIGHT;
+  AWidth := TGameDefState.SCREENWIDTH;
+  AHeight := TGameDefState.SCREENHEIGHT;
   SetLength(FRgb, AWidth * AHeight);
   TVideoOutputRoutines.I_ReadScreen32(@FRgb[0]);
   Result := @FRgb[0];

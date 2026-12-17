@@ -70,19 +70,6 @@ const
     0     // beak
   );
 
-var
-  p_maxhealth: integer = 200;
-  p_maxchickenhealth: integer = 30;
-  p_soulspherehealth: integer = 100;
-  p_megaspherehealth: integer = 200;
-  p_medikithealth: integer = 25;
-  p_stimpackhealth: integer = 10;
-  p_bonushealth: integer = 1;
-  p_maxarmor: integer = 200;
-  p_greenarmorclass: integer = 1;
-  p_bluearmorclass: integer = 2;
-  p_maxartifacts: integer = 16;
-
 type
   /// <summary>
   ///   What Heretic does in the item and damage code of p_inter (issue #185, step 2f-2). The routines that
@@ -123,6 +110,19 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TInterRoutines = class sealed
+  public
+    const
+      p_maxhealth: integer = 200;
+      p_maxchickenhealth: integer = 30;
+      p_soulspherehealth: integer = 100;
+      p_megaspherehealth: integer = 200;
+      p_medikithealth: integer = 25;
+      p_stimpackhealth: integer = 10;
+      p_bonushealth: integer = 1;
+      p_maxarmor: integer = 200;
+      p_greenarmorclass: integer = 1;
+      p_bluearmorclass: integer = 2;
+      p_maxartifacts: integer = 16;
   public
     //==============================================================================
     //
@@ -279,7 +279,7 @@ var
   gaveweapon: boolean;
   ammo: ammotype_t;
 begin
-  ammo := wpnlev1info[Ord(weapon)].ammo;
+  ammo := TPspriteHState.wpnlev1info[Ord(weapon)].ammo;
   if TGameSession.NetGame and (TGameSession.DeathMatch <> 2) then
   begin
   // leave placed weapons forever on net games
@@ -449,7 +449,7 @@ begin
   end
   else
   begin
-    if player.inventory[i].count >= p_maxartifacts then
+    if player.inventory[i].count >= TInterRoutines.p_maxartifacts then
     begin // Player already has 16 of this item
       result := false;
       exit;
@@ -564,8 +564,8 @@ begin
   chicken.special1 := Ord(player.readyweapon);
   chicken.angle := angle;
   chicken.player := player;
-  player.health := p_maxchickenhealth;
-  chicken.health := p_maxchickenhealth;
+  player.health := TInterRoutines.p_maxchickenhealth;
+  chicken.health := TInterRoutines.p_maxchickenhealth;
   player.mo := chicken;
   player.armorpoints := 0;
   player.armortype := 0;
@@ -1536,7 +1536,7 @@ begin
     begin
       target.target := source;
       target.threshold := BASETHRESHOLD;
-      if (target.state = @states[target.info.spawnstate]) and
+      if (target.state = @TInfoRoutines.states[target.info.spawnstate]) and
          (target.info.seestate <> Ord(S_NULL)) then
         TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
@@ -1550,7 +1550,7 @@ end;
 //==============================================================================
 class procedure TInterRoutines.P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false);
 begin
-  if (TInterLocalRoutines.ultimatemsg or (showMessages = 0)) and not ultmsg then
+  if (TInterLocalRoutines.ultimatemsg or (TMenuRoutines.showMessages = 0)) and not ultmsg then
     exit;
 
   player._message := ShortString(msg);
@@ -1581,9 +1581,9 @@ end;
 class function TInterGameRules.MaxPlayerHealth(player: Pplayer_t): integer;
 begin
   if player.chickenTics <> 0 then
-    result := p_maxchickenhealth
+    result := TInterRoutines.p_maxchickenhealth
   else
-    result := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+    result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 end;
 
 //==============================================================================

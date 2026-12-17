@@ -279,18 +279,18 @@ class procedure TGlMainRoutines.I_RestoreWindowPos;
 var
   LDeltaWidth, LDeltaHeight: integer;
 begin
-  if not gl_fullscreen then
+  if not TGameDefState.gl_fullscreen then
   begin
     SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Integer(WINDOW_STYLE_W));
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
-      SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.SCREENWIDTH + LDeltaWidth,
+      TGameDefState.SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
   begin
     SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, WINDOW_STYLE_FS);
-    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_NOTOPMOST, 0, 0, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_NOTOPMOST, 0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, SWP_SHOWWINDOW);
   end;
 end;
 
@@ -366,7 +366,7 @@ class procedure TGlMainRoutines.I_StartUpdate;
 begin
   if not TGlMainData.wipe then
   begin
-    if Ord(TGameSession.GameState) <> wipegamestate then
+    if Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate then
 {$IFNDEF HEXEN}
       if TGameSession.GameState <> GS_ENDOOM then
 {$ENDIF}
@@ -375,7 +375,7 @@ begin
 {$IFDEF STRIFE}TFadeRoutines.fade_StartScreen
 {$ELSE}TWipeRoutines.wipe_StartScreen
 {$ENDIF};
-        wipegamestate := Ord(TGameSession.GameState);
+        TMainRoutines.wipegamestate := Ord(TGameSession.GameState);
       end;
   end;
 //  else
@@ -400,13 +400,13 @@ begin
   if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
-  if TDelphiRoutines.intval(gl_fullscreen) <> oldfullscreen then
+  if TDelphiRoutines.intval(TGameDefState.gl_fullscreen) <> oldfullscreen then
   begin
     D_NotifyGLDisplayMode;
-    oldfullscreen := TDelphiRoutines.intval(gl_fullscreen);
+    oldfullscreen := TDelphiRoutines.intval(TGameDefState.gl_fullscreen);
   end;
 
-  if not gl_fullscreen then
+  if not TGameDefState.gl_fullscreen then
     TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
 {$IFNDEF HEXEN}
@@ -484,7 +484,7 @@ class function TGlMainRoutines.WindowProc(AWindow: HWND; AMessage: UINT; AWParam
 begin
   // no handler only after the finalization of the units: the window behaves like any other
   if Assigned(gl_windowmessages) then
-    if gl_windowmessages.Handle(AWindow, AMessage, AWParam, gl_fullscreen, Result) then
+    if gl_windowmessages.Handle(AWindow, AMessage, AWParam, TGameDefState.gl_fullscreen, Result) then
       Exit;
 
   Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
@@ -521,7 +521,7 @@ begin
   TEngineGlContext.ResizeViewport;
   TEngineGlContext.InitState;
 
-  TGlRenderRoutines.gld_Init(SCREENWIDTH, SCREENHEIGHT);
+  TGlRenderRoutines.gld_Init(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   TGlMainData.allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(Cardinal) and not (4095);
   TGlMainData.screen := TDelphiRoutines.mallocA(TGlMainData.allocscreensize, $10000, TGlMainData.oscreen); // JVAL: Memory padding may increase performance until 4%
@@ -562,7 +562,7 @@ begin
   result := false;
 
   if not AForce then
-    if (SCREENWIDTH = ANewWidth) and (SCREENHEIGHT = ANewHeight) then
+    if (TGameDefState.SCREENWIDTH = ANewWidth) and (TGameDefState.SCREENHEIGHT = ANewHeight) then
       exit;
 
   LLimits.MinWidth := MINWIDTH;
@@ -571,23 +571,23 @@ begin
   LLimits.MaxHeight := MAXHEIGHT;
   TGlDisplayModeClamp.Clamp(ANewWidth, ANewHeight, LLimits, LWidth, LHeight);
 
-  if AForce or (SCREENWIDTH <> LWidth) or (SCREENHEIGHT <> LHeight) then
+  if AForce or (TGameDefState.SCREENWIDTH <> LWidth) or (TGameDefState.SCREENHEIGHT <> LHeight) then
   begin
     TWorkerRoutines.MT_WaitTasks;           // Wait for running tasks to stop
     TAutomapRoutines.AM_Stop;                // Stop the automap
 
-    SCREENWIDTH := LWidth;
-    SCREENHEIGHT := LHeight;
+    TGameDefState.SCREENWIDTH := LWidth;
+    TGameDefState.SCREENHEIGHT := LHeight;
 
     TVideoRoutines.V_ReInit;
     TGlMainData.gl_frameender.DeleteOverlayTexture;
     TGlMainData.gl_frameender.CreateOverlayTexture;
 
-    GL_ChangeFullScreen(gl_fullscreen);
+    GL_ChangeFullScreen(TGameDefState.gl_fullscreen);
 
     TEngineGlContext.ResizeViewport;
     TEngineGlContext.InitState;
-    glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
+    glViewport(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
     TAutomapRoutines.AM_Start;               // Start the automap
     TGlMainRoutines.GL_Console.AdjustScreenSize;
@@ -604,11 +604,11 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.GL_NotifyDisplayMode;
 begin
-  GL_ChangeFullScreen(gl_fullscreen);
+  GL_ChangeFullScreen(TGameDefState.gl_fullscreen);
 
   TEngineGlContext.ResizeViewport;
   TEngineGlContext.InitState;
-  glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
+  glViewport(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 end;
 
 //==============================================================================
@@ -618,7 +618,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.I_ReadScreen32(ADest: pointer);
 begin
-  glReadPixels(0, 0, SCREENWIDTH, SCREENHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, ADest);
+  glReadPixels(0, 0, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, ADest);
 end;
 
 //==============================================================================
@@ -632,11 +632,11 @@ var
   LPixel: Cardinal;
   LRow, LColumn: integer;
 begin
-  for LRow := 0 to SCREENHEIGHT div 2 do
+  for LRow := 0 to TGameDefState.SCREENHEIGHT div 2 do
   begin
-    LSource := @APixels[LRow * SCREENWIDTH];
-    LTarget := @APixels[(SCREENHEIGHT - LRow - 1) * SCREENWIDTH];
-    for LColumn := 0 to SCREENWIDTH - 1 do
+    LSource := @APixels[LRow * TGameDefState.SCREENWIDTH];
+    LTarget := @APixels[(TGameDefState.SCREENHEIGHT - LRow - 1) * TGameDefState.SCREENWIDTH];
+    for LColumn := 0 to TGameDefState.SCREENWIDTH - 1 do
     begin
       LPixel := LTarget[LColumn];
       LTarget[LColumn] := LSource[LColumn];

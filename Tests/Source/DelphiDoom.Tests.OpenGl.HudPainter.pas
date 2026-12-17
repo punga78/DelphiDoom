@@ -97,7 +97,7 @@ procedure OldDrawNumPatch(x, y: integer; lump: integer; cm: integer; flags: inte
   function SCALE_X(const xx: integer): float;
   begin
     if flags and VPT_STRETCH <> 0 then
-      result := xx * SCREENWIDTH / 320.0
+      result := xx * TGameDefState.SCREENWIDTH / 320.0
     else
       result := xx;
   end;
@@ -105,7 +105,7 @@ procedure OldDrawNumPatch(x, y: integer; lump: integer; cm: integer; flags: inte
   function SCALE_Y(const yy: integer): float;
   begin
     if flags and VPT_STRETCH <> 0 then
-      result := yy * SCREENHEIGHT / 200.0
+      result := yy * TGameDefState.SCREENHEIGHT / 200.0
     else
       result := yy;
   end;
@@ -192,9 +192,9 @@ begin
   fV2 := (200
 {$IFDEF DOOM} - sbar
 {$ENDIF}) / gltexture.realtexheight;
-  width := SCREENWIDTH;
-  height := SCREENHEIGHT
-{$IFDEF DOOM} - sbar * SCREENHEIGHT / 200
+  width := TGameDefState.SCREENWIDTH;
+  height := TGameDefState.SCREENHEIGHT
+{$IFDEF DOOM} - sbar * TGameDefState.SCREENHEIGHT / 200
 {$ENDIF};
 
   glBegin(GL_TRIANGLE_STRIP);
@@ -311,8 +311,8 @@ begin
   FFakeGl := TFakeGlLog.Create;
   FFakeGl.Install;
   d_delphi.EventLog := TFakeGlLog.Lines;
-  SCREENWIDTH := 800;
-  SCREENHEIGHT := 600;
+  TGameDefState.SCREENWIDTH := 800;
+  TGameDefState.SCREENHEIGHT := 600;
   FillChar(GTexture, SizeOf(GTexture), 0);
   FillChar(GMobj, SizeOf(GMobj), 0);
   FillChar(GPlayer, SizeOf(GPlayer), 0);
@@ -399,8 +399,8 @@ begin
   for LCase := 1 to 600 do
   begin
     UseTexture(True);
-    SCREENWIDTH := 320 + Random(1700);
-    SCREENHEIGHT := 200 + Random(900);
+    TGameDefState.SCREENWIDTH := 320 + Random(1700);
+    TGameDefState.SCREENHEIGHT := 200 + Random(900);
     LFlags := Random(16);
     LX := Random(400) - 40;
     LY := Random(300) - 40;
@@ -475,8 +475,8 @@ begin
   for LCase := 1 to 200 do
   begin
     UseTexture(True);
-    SCREENWIDTH := 320 + Random(1700);
-    SCREENHEIGHT := 200 + Random(900);
+    TGameDefState.SCREENWIDTH := 320 + Random(1700);
+    TGameDefState.SCREENHEIGHT := 200 + Random(900);
     statusbarstretch := Random(2) = 0;
     TFakeGlLog.Clear;
     OldDrawBackground('FLOOR' + IntToStr(LCase mod 7));

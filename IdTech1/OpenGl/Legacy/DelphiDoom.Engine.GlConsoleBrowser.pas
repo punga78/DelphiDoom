@@ -38,7 +38,7 @@ uses
 
 procedure TEngineGlConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
-  if gl_fullscreen then
+  if TGameDefState.gl_fullscreen then
     TGlMainRoutines.GL_ChangeFullScreen(False);
   TSystemRoutines.I_GoToWebPage(AAddress);
 end;

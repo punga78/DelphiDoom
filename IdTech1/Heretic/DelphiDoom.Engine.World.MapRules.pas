@@ -844,7 +844,7 @@ begin
     if thing.flags4_ex and MF4_EX_DONTGIB = 0 then
     begin
       if thing.info.crushstate > 0 then
-        if thing.state <> @states[thing.info.crushstate] then
+        if thing.state <> @TInfoRoutines.states[thing.info.crushstate] then
         begin
           TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(thing.info.crushstate));
           if thing.bloodcolor <> 0 then

@@ -245,14 +245,14 @@ begin
   if TRendererSlopes.lastvisslope > maxvisslope then
   begin
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft :=
-      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenright :=
-      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
 
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].ds_zleft :=
-      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].ds_zright :=
-      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((TGameDefState.SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
 
 {$IFDEF DEBUG}
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].id := TRendererSlopes.lastvisslope;
@@ -261,9 +261,9 @@ begin
     maxvisslope := TRendererSlopes.lastvisslope;
   end;
 
-  TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft, 32767, SCREENHEIGHT);
-  TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenright, -32768, SCREENHEIGHT);
-  TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].miny := SCREENHEIGHT;
+  TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft, 32767, TGameDefState.SCREENHEIGHT);
+  TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenright, -32768, TGameDefState.SCREENHEIGHT);
+  TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].miny := TGameDefState.SCREENHEIGHT;
   TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].maxy := -1;
 
   result := @TRendererSlopes.visslopes[TRendererSlopes.lastvisslope];

@@ -462,9 +462,9 @@ begin
 {$ENDIF}
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div TGameDefState.SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -474,7 +474,7 @@ begin
 {$IFDEF HEXEN}
         end;
 {$ENDIF}
-        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div TGameDefState.SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -505,12 +505,12 @@ begin
 {$IFDEF CPUX86}
       spryscale_dbl := TRendererThings.spryscale / FRACUNIT;
       t := TRendererMain.centery - texturemid_dbl * spryscale_dbl;
-      if (t + (TRendererData.textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
+      if (t + (TRendererData.textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > TGameDefState.SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ELSE}
       // issue #40: the same t as the 32 bit FPU, which holds the product of two 16.16 numbers and the
       // difference without rounding (64 bits of mantissa): here they are exact as integers of 64 bits
       t := (Int64(TRendererMain.centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * TRendererThings.spryscale) / 4294967296.0;
-      if (Round(t * 4294967296.0) + Int64(TRendererData.textureheight[texnum]) * TRendererThings.spryscale < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
+      if (Round(t * 4294967296.0) + Int64(TRendererData.textureheight[texnum]) * TRendererThings.spryscale < 0) or (t > TGameDefState.SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ENDIF}
       begin
         if ds.use_double then

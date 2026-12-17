@@ -270,7 +270,7 @@ begin
     TDelphiRoutines.printf(' default file: %s'#13#10, [FFileName]);
   end
   else
-    FFileName := basedefault;
+    FFileName := TMainRoutines.basedefault;
 
   LText := TDStringList.Create;
   try
@@ -298,8 +298,8 @@ begin
     TGameRoutines.G_SetKeyboardMode(1);
 {$ENDIF}
   FAfterLoad;
-  defaultskill := TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare));
-  TMainRoutines.startskill := skill_t(defaultskill);
+  TMainRoutines.defaultskill := TDelphiRoutines.GetIntegerInRange(TMainRoutines.defaultskill, Ord(sk_baby), Ord(sk_nightmare));
+  TMainRoutines.startskill := skill_t(TMainRoutines.defaultskill);
   TGameSession.GameSkill := TMainRoutines.startskill;
 end;
 

@@ -41,7 +41,7 @@ uses
 
 function TEngineExportStates.Count: Integer;
 begin
-  Result := numstates;
+  Result := TInfoRoutines.numstates;
 end;
 
 function TEngineExportStates.NameCount: Integer;
@@ -56,14 +56,14 @@ end;
 
 function TEngineExportStates.SpriteCount: Integer;
 begin
-  Result := numsprites;
+  Result := TInfoRoutines.numsprites;
 end;
 
 function TEngineExportStates.SpriteName(AIndex: Integer): string;
 var
   LBytes: PByteArray;
 begin
-  LBytes := PByteArray(@sprnames[AIndex]);
+  LBytes := PByteArray(@TInfoRoutines.sprnames[AIndex]);
   Result := Char(LBytes[0]) + Char(LBytes[1]) + Char(LBytes[2]) + Char(LBytes[3]);
 end;
 
@@ -71,11 +71,11 @@ function TEngineExportStates.Owners(AIndex: Integer): TArray<Integer>;
 var
   LIndex: Integer;
 begin
-  if states[AIndex].owners = nil then
+  if TInfoRoutines.states[AIndex].owners = nil then
     Exit(nil);
-  SetLength(Result, states[AIndex].owners.Count);
+  SetLength(Result, TInfoRoutines.states[AIndex].owners.Count);
   for LIndex := 0 to High(Result) do
-    Result[LIndex] := states[AIndex].owners.Numbers[LIndex];
+    Result[LIndex] := TInfoRoutines.states[AIndex].owners.Numbers[LIndex];
 end;
 
 function TEngineExportStates.Get(AIndex: Integer): TExportState;
@@ -83,7 +83,7 @@ var
   LState: Pstate_t;
 begin
   Result := Default(TExportState);
-  LState := @states[AIndex];
+  LState := @TInfoRoutines.states[AIndex];
   Result.Numbers[sfSprite] := LState.sprite;
   Result.Numbers[sfFrame] := LState.frame;
   Result.Numbers[sfTics] := LState.tics;
@@ -98,7 +98,7 @@ begin
   Result.HasParams := LState.params <> nil;
   if Result.HasParams then
     Result.Params := LState.params.Declaration;
-  if (LState.sprite >= 0) and (LState.sprite < numsprites) then
+  if (LState.sprite >= 0) and (LState.sprite < TInfoRoutines.numsprites) then
     Result.SpriteName := SpriteName(LState.sprite);
 end;
 

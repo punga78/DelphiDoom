@@ -44,7 +44,7 @@ end;
 
 function TEngineExportThings.Count: Integer;
 begin
-  Result := nummobjtypes;
+  Result := TInfoRoutines.nummobjtypes;
 end;
 
 function TEngineExportThings.Get(AIndex: Integer): TExportThing;
@@ -66,9 +66,9 @@ var
 begin
   Result := Default(TExportThing);
   if FBuiltIn then
-    LInfo := @pDO_mobjinfo[AIndex]
+    LInfo := @TInfoRoutines.pDO_mobjinfo[AIndex]
   else
-    LInfo := @mobjinfo[AIndex];
+    LInfo := @TInfoRoutines.mobjinfo[AIndex];
 
   Result.Texts[ttName] := TInfoCommonRoutines.Info_GetMobjName(LInfo);
 {$IFDEF STRIFE}

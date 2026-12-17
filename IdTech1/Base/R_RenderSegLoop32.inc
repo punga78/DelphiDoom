@@ -157,9 +157,9 @@ begin
       // calculate lighting
       {$IFDEF USEDOUBLE}
       {$IFDEF CPUX86}
-      index := TDelphiRoutines._SHR(Round(TRendererSegs2.rw_scale_dbl * 320 / SCREENWIDTH), LIGHTSCALESHIFT);
+      index := TDelphiRoutines._SHR(Round(TRendererSegs2.rw_scale_dbl * 320 / TGameDefState.SCREENWIDTH), LIGHTSCALESHIFT);
       {$ELSE}
-      index := TDelphiRoutines._SHR(TX87Double.RoundMulDivide(TRendererSegs2.rw_scale_dbl, 320, SCREENWIDTH), LIGHTSCALESHIFT);
+      index := TDelphiRoutines._SHR(TX87Double.RoundMulDivide(TRendererSegs2.rw_scale_dbl, 320, TGameDefState.SCREENWIDTH), LIGHTSCALESHIFT);
       {$ENDIF}
       {$ELSE}
       // Old code: index := _SHR(rw_scale * 320 div SCREENWIDTH, LIGHTSCALESHIFT);
@@ -185,12 +185,12 @@ begin
       begin
         {$IFDEF USEDOUBLE}
         {$IFDEF CPUX86}
-        index := Round(TRendererSegs2.rw_scale_dbl * 320 / (1 shl (HLL_LIGHTSCALESHIFT + 2)) / SCREENWIDTH);
+        index := Round(TRendererSegs2.rw_scale_dbl * 320 / (1 shl (HLL_LIGHTSCALESHIFT + 2)) / TGameDefState.SCREENWIDTH);
         {$ELSE}
-        index := TX87Double.RoundMulDivide(TRendererSegs2.rw_scale_dbl, 320, 1 shl (HLL_LIGHTSCALESHIFT + 2), SCREENWIDTH);
+        index := TX87Double.RoundMulDivide(TRendererSegs2.rw_scale_dbl, 320, 1 shl (HLL_LIGHTSCALESHIFT + 2), TGameDefState.SCREENWIDTH);
         {$ENDIF}
         {$ELSE}
-        index := TDelphiRoutines._SHR(TRendererSegs.rw_scale * 320, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(TRendererSegs.rw_scale * 320, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH;
         {$ENDIF}
         if index >= HLL_MAXLIGHTSCALE then
           index := HLL_MAXLIGHTSCALE - 1

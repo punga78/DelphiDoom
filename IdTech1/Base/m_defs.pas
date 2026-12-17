@@ -252,7 +252,7 @@ const
      _type: tBoolean),
 
     (name: 'zaxisshift';
-     booleanlocation: @zaxisshift;
+     booleanlocation: @TGameDefState.zaxisshift;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF DOOM}
@@ -322,7 +322,7 @@ const
      _type: tBoolean),
 
     (name: 'shademenubackground';
-     integerlocation: @shademenubackground;
+     integerlocation: @TMenuRoutines.shademenubackground;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -330,7 +330,7 @@ const
      _type: tInteger),
 
     (name: 'menubackgroundflat';
-     stringlocation: @menubackgroundflat;
+     stringlocation: @TMenuRoutines.menubackgroundflat;
      setable: DFS_ALWAYS;
      defaultsvalue: DEFMENUBACKGROUNDFLAT;
      defaultivalue: 0;
@@ -347,7 +347,7 @@ const
      _type: tBoolean),
 
     (name: 'displayendscreen';
-     booleanlocation: @displayendscreen;
+     booleanlocation: @TGameDefState.displayendscreen;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -365,7 +365,7 @@ const
      _type: tBoolean),
 
     (name: 'displayendscreen';
-     booleanlocation: @displayendscreen;
+     booleanlocation: @TGameDefState.displayendscreen;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -841,7 +841,7 @@ const
      _type: tBoolean),
 
     (name: 'autoloadgwafiles';
-     booleanlocation: @autoloadgwafiles;
+     booleanlocation: @TMainRoutines.autoloadgwafiles;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1056,7 +1056,7 @@ const
      _type: tBoolean),
 
     (name: 'keepcheatsinplayerreborn';
-     booleanlocation: @keepcheatsinplayerreborn;
+     booleanlocation: @TGameSession.keepcheatsinplayerreborn;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1064,7 +1064,7 @@ const
      _type: tBoolean),
 
     (name: 'allowplayerjumps';
-     booleanlocation: @allowplayerjumps;
+     booleanlocation: @TGameSession.allowplayerjumps;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1073,7 +1073,7 @@ const
 
      // JVAL: 20211101 - Crouch
     (name: 'allowplayercrouch';
-     booleanlocation: @allowplayercrouch;
+     booleanlocation: @TGameSession.allowplayercrouch;
      setable: DFS_SINGLEPLAYER;
 {$IF DEFINED(DOOM)}
      defaultsvalue: '';
@@ -1164,7 +1164,7 @@ const
      _type: tBoolean),
 
     (name: 'defaultskill';
-     integerlocation: @defaultskill;
+     integerlocation: @TMainRoutines.defaultskill;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1183,7 +1183,7 @@ const
      _type: tGroup),
 
     (name: 'showmessageboxonmodified';
-     booleanlocation: @showmessageboxonmodified;
+     booleanlocation: @TMainRoutines.showmessageboxonmodified;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1206,7 +1206,7 @@ const
      _type: tGroup),
 
     (name: 'autorunmode';
-     integerlocation: @autorunmode;
+     integerlocation: @TGameSession.autorunmode;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -1221,7 +1221,7 @@ const
      _type: tGroup),
 
     (name: 'key_right';
-     integerlocation: @key_right;
+     integerlocation: @TGameSession.key_right;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RIGHTARROW;
@@ -1229,7 +1229,7 @@ const
      _type: tInteger),
 
     (name: 'key_left';
-     integerlocation: @key_left;
+     integerlocation: @TGameSession.key_left;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_LEFTARROW;
@@ -1237,7 +1237,7 @@ const
      _type: tInteger),
 
     (name: 'key_up';
-     integerlocation: @key_up;
+     integerlocation: @TGameSession.key_up;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_UPARROW;
@@ -1245,7 +1245,7 @@ const
      _type: tInteger),
 
     (name: 'key_down';
-     integerlocation: @key_down;
+     integerlocation: @TGameSession.key_down;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_DOWNARROW;
@@ -1253,7 +1253,7 @@ const
      _type: tInteger),
 
     (name: 'key_strafeleft';
-     integerlocation: @key_strafeleft;
+     integerlocation: @TGameSession.key_strafeleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(',');
@@ -1261,7 +1261,7 @@ const
      _type: tInteger),
 
     (name: 'key_straferight';
-     integerlocation: @key_straferight;
+     integerlocation: @TGameSession.key_straferight;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('.');
@@ -1270,7 +1270,7 @@ const
 
      // JVAL Jump
     (name: 'key_jump';
-     integerlocation: @key_jump;
+     integerlocation: @TGameSession.key_jump;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('a');
@@ -1279,7 +1279,7 @@ const
 
      // JVAL: 20211101 - Crouch
     (name: 'key_crouch';
-     integerlocation: @key_crouch;
+     integerlocation: @TGameSession.key_crouch;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1291,7 +1291,7 @@ const
      _type: tInteger),
 
     (name: 'key_fire';
-     integerlocation: @key_fire;
+     integerlocation: @TGameSession.key_fire;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RCTRL;
@@ -1299,7 +1299,7 @@ const
      _type: tInteger),
 
     (name: 'key_use';
-     integerlocation: @key_use;
+     integerlocation: @TGameSession.key_use;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(' ');
@@ -1307,7 +1307,7 @@ const
      _type: tInteger),
 
     (name: 'key_strafe';
-     integerlocation: @key_strafe;
+     integerlocation: @TGameSession.key_strafe;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RALT;
@@ -1315,7 +1315,7 @@ const
      _type: tInteger),
 
     (name: 'key_speed';
-     integerlocation: @key_speed;
+     integerlocation: @TGameSession.key_speed;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_RSHIFT;
@@ -1324,7 +1324,7 @@ const
 
      // JVAL Look UP and DOWN using z-axis shift
     (name: 'key_lookup';
-     integerlocation: @key_lookup;
+     integerlocation: @TGameSession.key_lookup;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1336,7 +1336,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookdown';
-     integerlocation: @key_lookdown;
+     integerlocation: @TGameSession.key_lookdown;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1348,7 +1348,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookcenter';
-     integerlocation: @key_lookcenter;
+     integerlocation: @TGameSession.key_lookcenter;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IF DEFINED(HERETIC)}
@@ -1359,7 +1359,7 @@ const
 
      // Fly movement
     (name: 'key_flyup';
-     integerlocation: @key_flyup;
+     integerlocation: @TGameSession.key_flyup;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_PAGEUP;
@@ -1367,7 +1367,7 @@ const
      _type: tInteger),
 
     (name: 'key_flydown';
-     integerlocation: @key_flydown;
+     integerlocation: @TGameSession.key_flydown;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_HOME;
@@ -1375,7 +1375,7 @@ const
      _type: tInteger),
 
     (name: 'key_flycenter';
-     integerlocation: @key_flycenter;
+     integerlocation: @TGameSession.key_flycenter;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_END;
@@ -1384,7 +1384,7 @@ const
 
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     integerlocation: @key_lookright;
+     integerlocation: @TGameSession.key_lookright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('*');
@@ -1392,7 +1392,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     integerlocation: @key_lookleft;
+     integerlocation: @TGameSession.key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('/');
@@ -1400,7 +1400,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookforward';
-     integerlocation: @key_lookforward;
+     integerlocation: @TGameSession.key_lookforward;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1408,7 +1408,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';
-     integerlocation: @key_invleft;
+     integerlocation: @TGameSession.key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('[');
@@ -1416,7 +1416,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';
-     integerlocation: @key_invright;
+     integerlocation: @TGameSession.key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(']');
@@ -1424,7 +1424,7 @@ const
      _type: tInteger),
 
     (name: 'key_useartifact';
-     integerlocation: @key_useartifact;
+     integerlocation: @TGameSession.key_useartifact;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1448,7 +1448,7 @@ const
 
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     integerlocation: @key_lookright;
+     integerlocation: @TGameSession.key_lookright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_PAGEUP;
@@ -1456,7 +1456,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     integerlocation: @key_lookleft;
+     integerlocation: @TGameSession.key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_HOME;
@@ -1464,7 +1464,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookforward';
-     integerlocation: @key_lookforward;
+     integerlocation: @TGameSession.key_lookforward;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1473,7 +1473,7 @@ const
 
 {$ENDIF}
     (name: 'key_weapon0';
-     integerlocation: @key_weapon0;
+     integerlocation: @TGameSession.key_weapon0;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('1');
@@ -1481,7 +1481,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon1';
-     integerlocation: @key_weapon1;
+     integerlocation: @TGameSession.key_weapon1;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('2');
@@ -1489,7 +1489,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon2';
-     integerlocation: @key_weapon2;
+     integerlocation: @TGameSession.key_weapon2;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('3');
@@ -1497,7 +1497,7 @@ const
      _type: tInteger),
 
     (name: 'key_weapon3';
-     integerlocation: @key_weapon3;
+     integerlocation: @TGameSession.key_weapon3;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('4');
@@ -1507,10 +1507,10 @@ const
 {$IFDEF HEXEN}
      // Fly movement
     (name: 'key_flyup';
-     integerlocation: @key_flyup;
+     integerlocation: @TGameSession.key_flyup;
 {$ELSE}
     (name: 'key_weapon4';
-     integerlocation: @key_weapon4;
+     integerlocation: @TGameSession.key_weapon4;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1524,10 +1524,10 @@ const
 
 {$IFDEF HEXEN}
     (name: 'key_flydown';
-     integerlocation: @key_flydown;
+     integerlocation: @TGameSession.key_flydown;
 {$ELSE}
     (name: 'key_weapon5';
-     integerlocation: @key_weapon5;
+     integerlocation: @TGameSession.key_weapon5;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1541,10 +1541,10 @@ const
 
 {$IFDEF HEXEN}
     (name: 'key_flycenter';
-     integerlocation: @key_flycenter;
+     integerlocation: @TGameSession.key_flycenter;
 {$ELSE}
     (name: 'key_weapon6';
-     integerlocation: @key_weapon6;
+     integerlocation: @TGameSession.key_weapon6;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1559,10 +1559,10 @@ const
 {$IFDEF HEXEN}
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     integerlocation: @key_lookright;
+     integerlocation: @TGameSession.key_lookright;
 {$ELSE}
     (name: 'key_weapon7';
-     integerlocation: @key_weapon7;
+     integerlocation: @TGameSession.key_weapon7;
 {$ENDIF}
      setable: DFS_NEVER;
      defaultsvalue: '';
@@ -1572,7 +1572,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     integerlocation: @key_lookleft;
+     integerlocation: @TGameSession.key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('/');
@@ -1580,7 +1580,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookforward';
-     integerlocation: @key_lookforward;
+     integerlocation: @TGameSession.key_lookforward;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1589,7 +1589,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';
-     integerlocation: @key_invleft;
+     integerlocation: @TGameSession.key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('[');
@@ -1597,7 +1597,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';
-     integerlocation: @key_invright;
+     integerlocation: @TGameSession.key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(']');
@@ -1605,7 +1605,7 @@ const
      _type: tInteger),
 
     (name: 'key_useartifact';
-     integerlocation: @key_useartifact;
+     integerlocation: @TGameSession.key_useartifact;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_ENTER;
@@ -1632,7 +1632,7 @@ const
 
      // JVAL Look LEFT/RIGHT
     (name: 'key_lookright';
-     integerlocation: @key_lookright;
+     integerlocation: @TGameSession.key_lookright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord(']');
@@ -1640,7 +1640,7 @@ const
      _type: tInteger),
 
     (name: 'key_lookleft';
-     integerlocation: @key_lookleft;
+     integerlocation: @TGameSession.key_lookleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('[');
@@ -1713,7 +1713,7 @@ const
      _type: tInteger),
 
     (name: 'key_invleft';       // 6
-     integerlocation: @key_invleft;
+     integerlocation: @TGameSession.key_invleft;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_INS;//Ord('h');
@@ -1721,7 +1721,7 @@ const
      _type: tInteger),
 
     (name: 'key_invright';       // 7
-     integerlocation: @key_invright;
+     integerlocation: @TGameSession.key_invright;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: KEY_DELETE;//Ord('h');
@@ -1804,7 +1804,7 @@ const
      _type: tGroup),
 
     (name: 'use_mouse';
-     booleanlocation: @usemouse;
+     booleanlocation: @TGameSession.usemouse;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1822,7 +1822,7 @@ const
      _type: tBoolean),
 
     (name: 'mouse_sensitivity';
-     integerlocation: @mouseSensitivity;
+     integerlocation: @TMenuRoutines.mouseSensitivity;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1830,7 +1830,7 @@ const
      _type: tInteger),
 
     (name: 'mouse_sensitivityx';
-     integerlocation: @mouseSensitivityX;
+     integerlocation: @TMenuRoutines.mouseSensitivityX;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1838,7 +1838,7 @@ const
      _type: tInteger),
 
     (name: 'mouse_sensitivityy';
-     integerlocation: @mouseSensitivityY;
+     integerlocation: @TMenuRoutines.mouseSensitivityY;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1846,7 +1846,7 @@ const
      _type: tInteger),
 
     (name: 'invertmouselook';
-     booleanlocation: @invertmouselook;
+     booleanlocation: @TGameSession.invertmouselook;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1854,7 +1854,7 @@ const
      _type: tBoolean),
 
     (name: 'invertmouseturn';
-     booleanlocation: @invertmouseturn;
+     booleanlocation: @TGameSession.invertmouseturn;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1862,7 +1862,7 @@ const
      _type: tBoolean),
 
     (name: 'mouseb_fire';
-     integerlocation: @mousebfire;
+     integerlocation: @TGameSession.mousebfire;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1870,7 +1870,7 @@ const
      _type: tInteger),
 
     (name: 'mouseb_strafe';
-     integerlocation: @mousebstrafe;
+     integerlocation: @TGameSession.mousebstrafe;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1878,7 +1878,7 @@ const
      _type: tInteger),
 
     (name: 'mouseb_forward';
-     integerlocation: @mousebforward;
+     integerlocation: @TGameSession.mousebforward;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -1894,7 +1894,7 @@ const
      _type: tGroup),
 
     (name: 'use_joystick';
-     booleanlocation: @usejoystick;
+     booleanlocation: @TGameSession.usejoystick;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1902,7 +1902,7 @@ const
      _type: tBoolean),
 
     (name: 'joyb_fire';
-     integerlocation: @joybfire;
+     integerlocation: @TGameSession.joybfire;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1910,7 +1910,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_strafe';
-     integerlocation: @joybstrafe;
+     integerlocation: @TGameSession.joybstrafe;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1918,7 +1918,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_use';
-     integerlocation: @joybuse;
+     integerlocation: @TGameSession.joybuse;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 3;
@@ -1926,7 +1926,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_speed';
-     integerlocation: @joybspeed;
+     integerlocation: @TGameSession.joybspeed;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 2;
@@ -1934,7 +1934,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_jump';
-     integerlocation: @joybjump;
+     integerlocation: @TGameSession.joybjump;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 4;
@@ -1943,7 +1943,7 @@ const
 
      // JVAL: 20211101 - Crouch
     (name: 'joyb_crouch';
-     integerlocation: @joybcrouch;
+     integerlocation: @TGameSession.joybcrouch;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1951,7 +1951,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_lookleft';
-     integerlocation: @joyblleft;
+     integerlocation: @TGameSession.joyblleft;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 6;
@@ -1959,7 +1959,7 @@ const
      _type: tInteger),
 
     (name: 'joyb_lookright';
-     integerlocation: @joyblright;
+     integerlocation: @TGameSession.joyblright;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 7;
@@ -2107,7 +2107,7 @@ const
      _type: tString),
 
     (name: 'keepsavegamename';
-     booleanlocation: @keepsavegamename;
+     booleanlocation: @TMenuRoutines.keepsavegamename;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2116,7 +2116,7 @@ const
 
      // Messages
     (name: 'show_messages';
-     integerlocation: @showMessages;
+     integerlocation: @TMenuRoutines.showMessages;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2337,7 +2337,7 @@ const
      _type: tGroup),
 
     (name: 'searchdoomwaddir';
-     booleanlocation: @searchdoomwaddir;
+     booleanlocation: @TMainRoutines.searchdoomwaddir;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2345,7 +2345,7 @@ const
      _type: tBoolean),
 
     (name: 'searchdoomwadpath';
-     booleanlocation: @searchdoomwadpath;
+     booleanlocation: @TMainRoutines.searchdoomwadpath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2353,7 +2353,7 @@ const
      _type: tBoolean),
 
     (name: 'searchsteampaths';
-     booleanlocation: @searchsteampaths;
+     booleanlocation: @TMainRoutines.searchsteampaths;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2361,7 +2361,7 @@ const
      _type: tBoolean),
 
     (name: 'additionalwadpaths';
-     stringlocation: @additionalwadpaths;
+     stringlocation: @TMainRoutines.additionalwadpaths;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2376,7 +2376,7 @@ const
      _type: tGroup),
 
     (name: 'wads_autoload';
-     stringlocation: @wads_autoload;
+     stringlocation: @TMainRoutines.wads_autoload;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2384,7 +2384,7 @@ const
      _type: tString),
 
     (name: 'paks_autoload';
-     stringlocation: @paks_autoload;
+     stringlocation: @TMainRoutines.paks_autoload;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;

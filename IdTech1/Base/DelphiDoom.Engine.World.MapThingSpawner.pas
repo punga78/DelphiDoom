@@ -193,7 +193,7 @@ begin
   end;
 
   // don't spawn keycards and players in deathmatch
-  if (TGameSession.DeathMatch <> 0) and (mobjinfo[i].flags and MF_NOTDMATCH <> 0) then
+  if (TGameSession.DeathMatch <> 0) and (TInfoRoutines.mobjinfo[i].flags and MF_NOTDMATCH <> 0) then
     exit;
 
   // don't spawn any monsters if -nomonsters

@@ -41,19 +41,19 @@ uses
 
 { Called by main loop. }
 
-var
-  bgflatE1: string = 'FLOOR25';   // end of Heretic Episode 1
-  bgflatE2: string = 'FLATHUH1';  // end of Heretic Episode 2
-  bgflatE3: string = 'FLTWAWA2';  // end of Heretic Episode 3
-  bgflatE4: string = 'FLOOR28';   // end of Heretic Episode 4
-  bgflatE5: string = 'FLOOR08';   // end of Heretic Episode 5
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TFinaleRoutines = class sealed
+  public
+    const
+      bgflatE1: string = 'FLOOR25';   // end of Heretic Episode 1
+      bgflatE2: string = 'FLATHUH1';  // end of Heretic Episode 2
+      bgflatE3: string = 'FLTWAWA2';  // end of Heretic Episode 3
+      bgflatE4: string = 'FLOOR28';   // end of Heretic Episode 4
+      bgflatE5: string = 'FLOOR08';   // end of Heretic Episode 5
   public
     //==============================================================================
     //
@@ -120,7 +120,12 @@ type
   /// <summary>Global state of the unit (issue #266, wave 10)</summary>
   TFinaleData = class sealed
   public
+    const
+      underwaterpic: integer = -2;
+      underwaterpal: integer = -2;
     class var
+      finaletext: string;
+      finaleflat: string;
       // Stage of animation:
       //  0 = text, 1 = art screen, 2 = character cast
       finalestage: integer;
@@ -133,10 +138,6 @@ type
 const
   TEXTSPEED = 3;
   TEXTWAIT = 250;
-
-var
-  finaletext: string;
-  finaleflat: string;
 
 //==============================================================================
 //
@@ -158,34 +159,34 @@ begin
   case TGameSession.GameEpisode of
     1:
       begin
-        finaleflat := bgflatE1;
-        finaletext := THereticTexts.E1TEXT;
+        TFinaleData.finaleflat := TFinaleRoutines.bgflatE1;
+        TFinaleData.finaletext := THereticTexts.E1TEXT;
       end;
     2:
       begin
-        finaleflat := bgflatE2;
-        finaletext := THereticTexts.E2TEXT;
+        TFinaleData.finaleflat := TFinaleRoutines.bgflatE2;
+        TFinaleData.finaletext := THereticTexts.E2TEXT;
       end;
     3:
       begin
-        finaleflat := bgflatE3;
-        finaletext := THereticTexts.E3TEXT;
+        TFinaleData.finaleflat := TFinaleRoutines.bgflatE3;
+        TFinaleData.finaletext := THereticTexts.E3TEXT;
       end;
     4:
       begin
-        finaleflat := bgflatE4;
-        finaletext := THereticTexts.E4TEXT;
+        TFinaleData.finaleflat := TFinaleRoutines.bgflatE4;
+        TFinaleData.finaletext := THereticTexts.E4TEXT;
       end;
     5:
       begin
-        finaleflat := bgflatE5;
-        finaletext := THereticTexts.E5TEXT;
+        TFinaleData.finaleflat := TFinaleRoutines.bgflatE5;
+        TFinaleData.finaletext := THereticTexts.E5TEXT;
       end;
   else
     // Ouch.
-    finaletext := '';
-    finaleflat := '';
-    finaletext := 'The End';  // this is to avoid a crash on a missing text in the last map.
+    TFinaleData.finaletext := '';
+    TFinaleData.finaleflat := '';
+    TFinaleData.finaletext := 'The End';  // this is to avoid a crash on a missing text in the last map.
   end;
 
   TFinaleData.using_FMI := false;
@@ -193,15 +194,15 @@ begin
   if TGameSession.GameMapInfo <> nil then
   begin
     if (TGameSession.GameMapInfo.intertextsecret[0] <> #0) and TGameSession.SecretExit and (TGameSession.GameMapInfo.intertextsecret[0] <> '-') then // '-' means that any default intermission was cleared.
-      finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertextsecret)
+      TFinaleData.finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertextsecret)
     else if (TGameSession.GameMapInfo.intertext[0] <> #0) and  not TGameSession.SecretExit and (TGameSession.GameMapInfo.intertext[0] <> '-') then // '-' means that any default intermission was cleared.
-      finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertext);
+      TFinaleData.finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertext);
 
     if TGameSession.GameMapInfo.interbackdrop <> '' then
-      finaleflat := string(TGameSession.GameMapInfo.interbackdrop);
+      TFinaleData.finaleflat := string(TGameSession.GameMapInfo.interbackdrop);
 
-    if finaleflat = '' then
-      finaleflat := bgflatE1; // use a single fallback for all maps.
+    if TFinaleData.finaleflat = '' then
+      TFinaleData.finaleflat := TFinaleRoutines.bgflatE1; // use a single fallback for all maps.
 
     TFinaleData.using_FMI := true;
   end;
@@ -230,7 +231,7 @@ begin
     if TFinaleData.finalestage = 0 then
     begin
       TFinaleData.finalecount := TFinaleData.finalecount + 3 * TICRATE;
-      if TFinaleData.finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT then
+      if TFinaleData.finalecount > Length(TFinaleData.finaletext) * TEXTSPEED + TEXTWAIT then
       begin
         if TGameSession.GameMapInfo.endpic = '' then
           TGameSession.GameAction := ga_worlddone  // next level
@@ -286,7 +287,7 @@ begin
   begin
     TFinaleData.finalecount := 0;
     TFinaleData.finalestage := 1;
-    wipegamestate := -1;  // force a wipe
+    TMainRoutines.wipegamestate := -1;  // force a wipe
     if TGameSession.GameMapInfo.endpic = '!' then
       TFinaleData.using_FMI := false;
   end
@@ -304,7 +305,7 @@ begin
   // advance animation
   inc(TFinaleData.finalecount);
 
-  if (TFinaleData.finalestage = 0) and (TFinaleData.finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT) then
+  if (TFinaleData.finalestage = 0) and (TFinaleData.finalecount > Length(TFinaleData.finaletext) * TEXTSPEED + TEXTWAIT) then
   begin
     if TFinaleData.using_FMI then
       TFinaleLocalRoutines.FMI_Ticker
@@ -312,7 +313,7 @@ begin
     begin
       TFinaleData.finalecount := 0;
       TFinaleData.finalestage := 1;
-      wipegamestate := -1;    // force a wipe
+      TMainRoutines.wipegamestate := -1;    // force a wipe
     end;
   end;
 end;
@@ -336,7 +337,7 @@ var
   cy: integer;
 begin
   // erase the entire screen to a tiled background
-  bkok := TVideoRoutines.V_TileScreen8(finaleflat, SCN_TMP);
+  bkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
 
   if not bkok then
     TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
@@ -344,7 +345,7 @@ begin
   // draw some of the text onto the screen
   cx := 20;
   cy := 5;
-  ch := finaletext;
+  ch := TFinaleData.finaletext;
   len := Length(ch);
 
   count := (TFinaleData.finalecount - 10) div TEXTSPEED;
@@ -431,10 +432,6 @@ begin
   TVideoRoutines.V_FullScreenStretch;
 end;
 
-var
-  underwaterpic: integer = -2;
-  underwaterpal: integer = -2;
-
 //==============================================================================
 //
 // F_DrawUnderwaterPic
@@ -444,25 +441,25 @@ class procedure TFinaleLocalRoutines.F_DrawUnderwaterPic;
 var
   pal: PByteArray;
 begin
-  if underwaterpic = -2 then
+  if TFinaleData.underwaterpic = -2 then
   begin
-    underwaterpic := TWadRoutines.W_CheckNumForName('E2END');
-    underwaterpal := TWadRoutines.W_CheckNumForName('E2PAL');
-    if (underwaterpic = -1) or (underwaterpal = -1) then
+    TFinaleData.underwaterpic := TWadRoutines.W_CheckNumForName('E2END');
+    TFinaleData.underwaterpal := TWadRoutines.W_CheckNumForName('E2PAL');
+    if (TFinaleData.underwaterpic = -1) or (TFinaleData.underwaterpal = -1) then
     begin
-      underwaterpic := -1;
-      underwaterpal := -1;
+      TFinaleData.underwaterpic := -1;
+      TFinaleData.underwaterpal := -1;
     end;
   end;
 
-  if underwaterpic = -1 then
+  if TFinaleData.underwaterpic = -1 then
   begin
     TVideoRoutines.V_PageDrawer(pg_CREDIT);
   end
   else
   begin
-    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(underwaterpic, PU_CACHE), 320 * 200);
-    pal := TWadRoutines.W_CacheLumpNum(underwaterpal, PU_STATIC);
+    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.underwaterpic, PU_CACHE), 320 * 200);
+    pal := TWadRoutines.W_CacheLumpNum(TFinaleData.underwaterpal, PU_STATIC);
     TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
@@ -524,7 +521,7 @@ begin
   case TGameSession.GameEpisode of
     1:
       begin
-        if gamemode = shareware then
+        if TGameStatState.gamemode = shareware then
           TVideoRoutines.V_PageDrawer(pg_ORDER)
         else
           TVideoRoutines.V_PageDrawer(pg_CREDIT);

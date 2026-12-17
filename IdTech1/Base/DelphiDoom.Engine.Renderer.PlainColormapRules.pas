@@ -77,8 +77,8 @@ end;
 procedure TRendererPlainColormapRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
 begin
 {$IFDEF OPENGL}
-  AFullViewHeight := trunc(SB_Y * SCREENHEIGHT / 200);
-  ABlockBase := trunc(SB_Y * SCREENHEIGHT / 2000);
+  AFullViewHeight := trunc(SB_Y * TGameDefState.SCREENHEIGHT / 200);
+  ABlockBase := trunc(SB_Y * TGameDefState.SCREENHEIGHT / 2000);
   ABlockDivisor := 1;
 {$ELSE}
   AFullViewHeight := TVideoRoutines.V_PreserveY(SB_Y);

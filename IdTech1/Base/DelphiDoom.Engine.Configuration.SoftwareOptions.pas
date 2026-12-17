@@ -55,9 +55,9 @@ class function TEngineSoftwareOptions.Locations: TEngineSoftwareOptionLocations;
 begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineSoftwareOptionLocations);
-  Result.ScreenWidth := @doomdef.SCREENWIDTH;
-  Result.ScreenHeight := @doomdef.SCREENHEIGHT;
-  Result.FullScreen := @doomdef.soft_fullscreen;
+  Result.ScreenWidth := @TGameDefState.SCREENWIDTH;
+  Result.ScreenHeight := @TGameDefState.SCREENHEIGHT;
+  Result.FullScreen := @TGameDefState.soft_fullscreen;
   Result.WindowXPos := @i_mainwindow.windowxpos;
   Result.WindowYPos := @i_mainwindow.windowypos;
   Result.FixStallHack := @i_video.fixstallhack;
@@ -74,7 +74,7 @@ begin
   Result.PreciseSlopeDrawing := @r_slopes.preciseslopedrawing;
   Result.DrawVoxels := @r_voxels.r_drawvoxels;
   Result.VoxelLightmapAccuracy := @r_voxels.r_voxellightmapaccuracy;
-  Result.ShowFullHdLogo := @d_main.showfullhdlogo;
+  Result.ShowFullHdLogo := @TMainRoutines.showfullhdlogo;
   Result.ForceWallRenderingThreads8Bit := @r_wall8.force_numwallrenderingthreads_8bit;
   Result.ForceWallRenderingThreads32Bit := @r_wall32.force_numwallrenderingthreads_32bit;
 end;

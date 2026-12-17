@@ -601,13 +601,13 @@ begin
 
   TAutomapRoutines.f_x := 0;
   TAutomapRoutines.f_y := 0;
-  TAutomapRoutines.f_w := SCREENWIDTH;
+  TAutomapRoutines.f_w := TGameDefState.SCREENWIDTH;
 {$IF DEFINED(DOOM)}
-  TAutomapRoutines.f_h := ST_Y * SCREENHEIGHT div 200;
+  TAutomapRoutines.f_h := ST_Y * TGameDefState.SCREENHEIGHT div 200;
 {$ELSEIF DEFINED(STRIFE)}
-  TAutomapRoutines.f_h := ST_Y * SCREENHEIGHT div 200; //V_PreserveY(ST_Y);
+  TAutomapRoutines.f_h := ST_Y * TGameDefState.SCREENHEIGHT div 200; //V_PreserveY(ST_Y);
 {$ELSE}
-  TAutomapRoutines.f_h := SB_Y * SCREENHEIGHT div 200;
+  TAutomapRoutines.f_h := SB_Y * TGameDefState.SCREENHEIGHT div 200;
 {$ENDIF}
 
   am_view.SetFrame(TAutomapRoutines.f_x, TAutomapRoutines.f_y, TAutomapRoutines.f_w, TAutomapRoutines.f_h);
@@ -670,15 +670,15 @@ begin
 {$ELSE}
   if (lastlevel <> TGameSession.GameMap) or (lastepisode <> TGameSession.GameEpisode) or
 {$ENDIF}
-     (lastscreenwidth <> SCREENWIDTH) or (lastscreenheight <> SCREENHEIGHT) then
+     (lastscreenwidth <> TGameDefState.SCREENWIDTH) or (lastscreenheight <> TGameDefState.SCREENHEIGHT) then
   begin
     TAutomapRoutines.AM_LevelInit;
     lastlevel := TGameSession.GameMap;
 {$IFNDEF STRIFE}
     lastepisode := TGameSession.GameEpisode;
 {$ENDIF}
-    lastscreenwidth := SCREENWIDTH;
-    lastscreenheight := SCREENHEIGHT;
+    lastscreenwidth := TGameDefState.SCREENWIDTH;
+    lastscreenheight := TGameDefState.SCREENHEIGHT;
   end;
   TAutomapRoutines.AM_initVariables;
   TAutomapRoutines.AM_loadPics;
@@ -1459,7 +1459,7 @@ begin
 {$IFDEF OPENGL}
         TGlAutomapRoutines.gld_AddAutomapPatch(LFx, LFy, TAutomapRoutines.marknumsid[LI])
 {$ELSE}
-        TVideoRoutines.V_DrawPatchZoomed(LFx, LFy, SCN_FG, TAutomapRoutines.marknums[LI], false, FRACUNIT * SCREENHEIGHT div 200);
+        TVideoRoutines.V_DrawPatchZoomed(LFx, LFy, SCN_FG, TAutomapRoutines.marknums[LI], false, FRACUNIT * TGameDefState.SCREENHEIGHT div 200);
 {$ENDIF}
     end;
   end;

@@ -710,7 +710,7 @@ begin
   searcher := @TTickState.ThinkerCap;
   tid := args[0];
   moType := TranslateThingType[args[1]];
-  if TGameSession.NoMonsters and (mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
@@ -756,7 +756,7 @@ begin
   searcher := @TTickState.ThinkerCap;
   tid := args[0];
   moType := TranslateThingType[args[1]];
-  if TGameSession.NoMonsters and (mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
@@ -764,7 +764,7 @@ begin
   angle := args[2] * $1000000;
   while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
   begin
-    if mobjinfo[Ord(moType)].flags_ex and MF_EX_FLOATBOB <> 0 then
+    if TInfoRoutines.mobjinfo[Ord(moType)].flags_ex and MF_EX_FLOATBOB <> 0 then
       z := mobj.z - mobj.floorz
     else
       z := mobj.z;

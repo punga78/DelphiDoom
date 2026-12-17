@@ -54,47 +54,47 @@ begin
   if not Assigned(AContext) then
     raise EArgumentNilException.Create('AContext');
   FContext := AContext;
-  FKeys[skRight] := @key_right;
-  FKeys[skLeft] := @key_left;
-  FKeys[skUp] := @key_up;
-  FKeys[skDown] := @key_down;
-  FKeys[skLookUp] := @key_lookup;
-  FKeys[skLookDown] := @key_lookdown;
-  FKeys[skLookCenter] := @key_lookcenter;
-  FKeys[skLookRight] := @key_lookright;
-  FKeys[skLookLeft] := @key_lookleft;
+  FKeys[skRight] := @TGameSession.key_right;
+  FKeys[skLeft] := @TGameSession.key_left;
+  FKeys[skUp] := @TGameSession.key_up;
+  FKeys[skDown] := @TGameSession.key_down;
+  FKeys[skLookUp] := @TGameSession.key_lookup;
+  FKeys[skLookDown] := @TGameSession.key_lookdown;
+  FKeys[skLookCenter] := @TGameSession.key_lookcenter;
+  FKeys[skLookRight] := @TGameSession.key_lookright;
+  FKeys[skLookLeft] := @TGameSession.key_lookleft;
 {$IFNDEF STRIFE}
-  FKeys[skLookForward] := @key_lookforward;
+  FKeys[skLookForward] := @TGameSession.key_lookforward;
 {$ENDIF}
-  FKeys[skStrafeLeft] := @key_strafeleft;
-  FKeys[skStrafeRight] := @key_straferight;
-  FKeys[skFire] := @key_fire;
-  FKeys[skUse] := @key_use;
-  FKeys[skStrafe] := @key_strafe;
-  FKeys[skSpeed] := @key_speed;
-  FKeys[skJump] := @key_jump;
-  FKeys[skCrouch] := @key_crouch;
-  FKeys[skWeapon0] := @key_weapon0;
-  FKeys[skWeapon1] := @key_weapon1;
-  FKeys[skWeapon2] := @key_weapon2;
-  FKeys[skWeapon3] := @key_weapon3;
+  FKeys[skStrafeLeft] := @TGameSession.key_strafeleft;
+  FKeys[skStrafeRight] := @TGameSession.key_straferight;
+  FKeys[skFire] := @TGameSession.key_fire;
+  FKeys[skUse] := @TGameSession.key_use;
+  FKeys[skStrafe] := @TGameSession.key_strafe;
+  FKeys[skSpeed] := @TGameSession.key_speed;
+  FKeys[skJump] := @TGameSession.key_jump;
+  FKeys[skCrouch] := @TGameSession.key_crouch;
+  FKeys[skWeapon0] := @TGameSession.key_weapon0;
+  FKeys[skWeapon1] := @TGameSession.key_weapon1;
+  FKeys[skWeapon2] := @TGameSession.key_weapon2;
+  FKeys[skWeapon3] := @TGameSession.key_weapon3;
 {$IFNDEF HEXEN}
-  FKeys[skWeapon4] := @key_weapon4;
-  FKeys[skWeapon5] := @key_weapon5;
-  FKeys[skWeapon6] := @key_weapon6;
-  FKeys[skWeapon7] := @key_weapon7;
+  FKeys[skWeapon4] := @TGameSession.key_weapon4;
+  FKeys[skWeapon5] := @TGameSession.key_weapon5;
+  FKeys[skWeapon6] := @TGameSession.key_weapon6;
+  FKeys[skWeapon7] := @TGameSession.key_weapon7;
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
-  FKeys[skFlyUp] := @key_flyup;
-  FKeys[skFlyDown] := @key_flydown;
-  FKeys[skFlyCenter] := @key_flycenter;
-  FKeys[skInvLeft] := @key_invleft;
-  FKeys[skInvRight] := @key_invright;
-  FKeys[skUseArtifact] := @key_useartifact;
+  FKeys[skFlyUp] := @TGameSession.key_flyup;
+  FKeys[skFlyDown] := @TGameSession.key_flydown;
+  FKeys[skFlyCenter] := @TGameSession.key_flycenter;
+  FKeys[skInvLeft] := @TGameSession.key_invleft;
+  FKeys[skInvRight] := @TGameSession.key_invright;
+  FKeys[skUseArtifact] := @TGameSession.key_useartifact;
 {$ENDIF}
 {$IFDEF STRIFE}
-  FKeys[skInvLeft] := @key_invleft;
-  FKeys[skInvRight] := @key_invright;
+  FKeys[skInvLeft] := @TGameSession.key_invleft;
+  FKeys[skInvRight] := @TGameSession.key_invright;
   FKeys[skWeapon8] := @key_weapon8;
   FKeys[skWeapon9] := @key_weapon9;
   FKeys[skUseHealth] := @key_usehealth;
@@ -107,17 +107,17 @@ begin
   FKeys[skInvUse] := @key_invuse;
   FKeys[skInvDrop] := @key_invdrop;
 {$ENDIF}
-  FKeys[skMouseFire] := @mousebfire;
-  FKeys[skMouseStrafe] := @mousebstrafe;
-  FKeys[skMouseForward] := @mousebforward;
-  FKeys[skJoyFire] := @joybfire;
-  FKeys[skJoyStrafe] := @joybstrafe;
-  FKeys[skJoyUse] := @joybuse;
-  FKeys[skJoySpeed] := @joybspeed;
-  FKeys[skJoyJump] := @joybjump;
-  FKeys[skJoyCrouch] := @joybcrouch;
-  FKeys[skJoyLeft] := @joyblleft;
-  FKeys[skJoyRight] := @joyblright;
+  FKeys[skMouseFire] := @TGameSession.mousebfire;
+  FKeys[skMouseStrafe] := @TGameSession.mousebstrafe;
+  FKeys[skMouseForward] := @TGameSession.mousebforward;
+  FKeys[skJoyFire] := @TGameSession.joybfire;
+  FKeys[skJoyStrafe] := @TGameSession.joybstrafe;
+  FKeys[skJoyUse] := @TGameSession.joybuse;
+  FKeys[skJoySpeed] := @TGameSession.joybspeed;
+  FKeys[skJoyJump] := @TGameSession.joybjump;
+  FKeys[skJoyCrouch] := @TGameSession.joybcrouch;
+  FKeys[skJoyLeft] := @TGameSession.joyblleft;
+  FKeys[skJoyRight] := @TGameSession.joyblright;
 end;
 
 function TEngineScriptKeyboard.IsInputBlocked: Boolean;

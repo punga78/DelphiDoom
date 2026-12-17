@@ -124,7 +124,7 @@ begin
   LMusname := TDelphiRoutines.strtrim(TDelphiRoutines.strupper(TWadRoutines.char8tostring(LLinfo.musname)));
   if LMusname = '' then
     exit;
-  for LI := 0 to nummusic - 1 do
+  for LI := 0 to TSoundDataState.nummusic - 1 do
     if LMusname = TDelphiRoutines.strupper(S_music[LI].name) then
     begin
       TSoundRoutines.S_ChangeMusic(LI, true);

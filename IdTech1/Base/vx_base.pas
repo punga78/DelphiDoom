@@ -205,9 +205,9 @@ begin
 
   TDelphiRoutines.realloc(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t), (1 + TVoxelRoutines.numvoxelstates) * SizeOf(voxelstate_t));
   TVoxelRoutines.voxelstates[TVoxelRoutines.numvoxelstates] := AItem;
-  if not Assigned(states[AItem.state].voxels) then
-    states[AItem.state].voxels := TDNumberList.Create;
-  states[AItem.state].voxels.Add(TVoxelRoutines.numvoxelstates);
+  if not Assigned(TInfoRoutines.states[AItem.state].voxels) then
+    TInfoRoutines.states[AItem.state].voxels := TDNumberList.Create;
+  TInfoRoutines.states[AItem.state].voxels.Add(TVoxelRoutines.numvoxelstates);
   inc(TVoxelRoutines.numvoxelstates);
 end;
 
@@ -328,14 +328,14 @@ begin
   TPakRoutines.PAK_StringIterator(VOXELDEFLUMPNAME + '.txt', SC_ParseVoxelDefinition);
 
 {$IFNDEF OPENGL}
-  for LI := 0 to numstates - 1 do
+  for LI := 0 to TInfoRoutines.numstates - 1 do
   begin
     LRadius := 0;
-    if Assigned(states[LI].voxels) then
-      for LJ := 0 to states[LI].voxels.Count - 1 do
-        if TVoxelRoutines.voxelmanager.items[TVoxelRoutines.voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius > LRadius then
-          LRadius := TVoxelRoutines.voxelmanager.items[TVoxelRoutines.voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius;
-    states[LI].voxelradius := 2 * LRadius;
+    if Assigned(TInfoRoutines.states[LI].voxels) then
+      for LJ := 0 to TInfoRoutines.states[LI].voxels.Count - 1 do
+        if TVoxelRoutines.voxelmanager.items[TVoxelRoutines.voxelstates[TInfoRoutines.states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius > LRadius then
+          LRadius := TVoxelRoutines.voxelmanager.items[TVoxelRoutines.voxelstates[TInfoRoutines.states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius;
+    TInfoRoutines.states[LI].voxelradius := 2 * LRadius;
   end;
 {$ENDIF}
 end;
@@ -350,17 +350,17 @@ var
   LI: integer;
   LMapped: boolean;
 begin
-  for LI := 0 to nummobjtypes - 1 do
+  for LI := 0 to TInfoRoutines.nummobjtypes - 1 do
   begin
     LMapped := false;
-    if mobjinfo[LI].spawnstate > 0 then
-      if Assigned(states[mobjinfo[LI].spawnstate].voxels) then
-        if states[mobjinfo[LI].spawnstate].voxels.Count > 0 then
+    if TInfoRoutines.mobjinfo[LI].spawnstate > 0 then
+      if Assigned(TInfoRoutines.states[TInfoRoutines.mobjinfo[LI].spawnstate].voxels) then
+        if TInfoRoutines.states[TInfoRoutines.mobjinfo[LI].spawnstate].voxels.Count > 0 then
           LMapped := True;
     if LMapped then
-      TDelphiRoutines.printf('%s -> voxel mapped'#13#10, [mobjinfo[LI].name])
+      TDelphiRoutines.printf('%s -> voxel mapped'#13#10, [TInfoRoutines.mobjinfo[LI].name])
     else
-      TDelphiRoutines.printf('%s -> voxel unmapped'#13#10, [mobjinfo[LI].name]);
+      TDelphiRoutines.printf('%s -> voxel unmapped'#13#10, [TInfoRoutines.mobjinfo[LI].name]);
   end;
 end;
 

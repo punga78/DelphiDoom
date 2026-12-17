@@ -1,5 +1,5 @@
   destb := @((TRendererDraw.ylookupl[yl]^)[TRendererDraw.columnofs[x]]);
-  pitch := SCREENWIDTH * SizeOf(Cardinal);
+  pitch := TGameDefState.SCREENWIDTH * SizeOf(Cardinal);
   for y := yl to yh do
   begin
     db := cache[y];

@@ -396,7 +396,7 @@ begin
     1:
       begin
         LDest^ := LBdest;
-        inc(LDest, SCREENWIDTH);
+        inc(LDest, TGameDefState.SCREENWIDTH);
         LDest^ := LBdest;
         exit;
       end;
@@ -404,7 +404,7 @@ begin
       begin
         LWdest := TRendererPrecalc.precal8_toword[LBdest];
         PWord(LDest)^ := LWdest;
-        inc(LDest, SCREENWIDTH);
+        inc(LDest, TGameDefState.SCREENWIDTH);
         PWord(LDest)^ := LWdest;
         exit;
       end;
@@ -414,7 +414,7 @@ begin
         LDest^ := LBdest;
         inc(LDest);
         PWord(LDest)^ := LWdest;
-        inc(LDest, SCREENWIDTH - 1);
+        inc(LDest, TGameDefState.SCREENWIDTH - 1);
         LDest^ := LBdest;
         inc(LDest);
         PWord(LDest)^ := LWdest;
@@ -424,7 +424,7 @@ begin
       begin
         LLdest := TRendererPrecalc.precal8_tolong[LBdest];
         PLongWord(LDest)^ := LLdest;
-        inc(LDest, SCREENWIDTH);
+        inc(LDest, TGameDefState.SCREENWIDTH);
         PLongWord(LDest)^ := LLdest;
         exit;
       end;
@@ -432,7 +432,7 @@ begin
 
   LLdest := TRendererPrecalc.precal8_tolong[LBdest];
 
-  LSwidth := SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
+  LSwidth := TGameDefState.SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
 
   if TRendererBatchColumnDrawers.num_batch_columns > 4 then
   begin
@@ -560,7 +560,7 @@ begin
   case TRendererBatchColumnDrawers.num_batch_columns of
     1:
       begin
-        LSwidth := SCREENWIDTH;
+        LSwidth := TGameDefState.SCREENWIDTH;
         while LCount >= 4 do
         begin
           LDest^ := LBdest;
@@ -584,7 +584,7 @@ begin
       end;
     2:
       begin
-        LSwidth := SCREENWIDTH;
+        LSwidth := TGameDefState.SCREENWIDTH;
         LWdest := TRendererPrecalc.precal8_toword[LBdest];
         while LCount >= 4 do
         begin
@@ -608,7 +608,7 @@ begin
       end;
     3:
       begin
-        LSwidth := SCREENWIDTH - 1;
+        LSwidth := TGameDefState.SCREENWIDTH - 1;
         LWdest := TRendererPrecalc.precal8_toword[LBdest];
         while LCount >= 4 do
         begin
@@ -643,7 +643,7 @@ begin
     4:
       begin
         LLdest := TRendererPrecalc.precal8_tolong[LBdest];
-        LSwidth := SCREENWIDTH;
+        LSwidth := TGameDefState.SCREENWIDTH;
         while LCount >= 4 do
         begin
           PLongWord(LDest)^ := LLdest;
@@ -667,7 +667,7 @@ begin
   end;
 
   LLdest := TRendererPrecalc.precal8_tolong[LBdest];
-  LSwidth := SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
+  LSwidth := TGameDefState.SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
 
   if TRendererBatchColumnDrawers.num_batch_columns > 4 then
   begin

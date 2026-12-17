@@ -106,7 +106,7 @@ begin
     // Thus the "green" ramp of the player 0 sprite
     //  is mapped to gray, red, black/indigo.
     dest^ := TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
-    inc(dest, SCREENWIDTH);
+    inc(dest, TGameDefState.SCREENWIDTH);
 
     inc(frac, fracstep);
   end;

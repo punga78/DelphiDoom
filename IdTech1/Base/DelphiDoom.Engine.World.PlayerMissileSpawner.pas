@@ -86,7 +86,7 @@ begin
   x := source.x;
   y := source.y;
   // Also z axis shift calculation
-  if zaxisshift then
+  if TGameDefState.zaxisshift then
     z := source.z + 4 * 8 * FRACUNIT + (Pplayer_t(source.player).lookdir * FRACUNIT) div 173
   else
     z := source.z + 4 * 8 * FRACUNIT;

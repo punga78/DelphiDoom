@@ -705,7 +705,7 @@ begin
     function: string
     begin
       // DEHACKED can change it after the start (END_TEXT_LUMP)
-      Result := EndLumpName;
+      Result := TGameDefState.EndLumpName;
     end, ALumps, AZone, ALog, AShutdown, AScreens, LPresenter);
   TMainRoutines.D_ConfigureEndoom(LScreen);
   TGameRoutines.G_ConfigureEndoom(LScreen);

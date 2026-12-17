@@ -812,7 +812,7 @@ end;
 //==============================================================================
 class function TVideoRoutines.V_PreserveGLX(const AX: integer): integer;
 begin
-  result := Round(AX * GLDRAWWIDTH / SCREENWIDTH);
+  result := Round(AX * GLDRAWWIDTH / TGameDefState.SCREENWIDTH);
 end;
 
 //==============================================================================
@@ -822,7 +822,7 @@ end;
 //==============================================================================
 class function TVideoRoutines.V_PreserveGLY(const AY: integer): integer;
 begin
-  result := Round(AY * GLDRAWHEIGHT / SCREENHEIGHT);
+  result := Round(AY * GLDRAWHEIGHT / TGameDefState.SCREENHEIGHT);
 end;
 {$ENDIF}
 
@@ -2434,7 +2434,7 @@ begin
       TVideoPatchPainter32.DrawColumnsStretched32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
         FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, @TVideoDataRoutines.screen32[AY * LSwidth + AX], LSwidth,
 {$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG)
-{$ELSE}SCREENHEIGHT
+{$ELSE}TGameDefState.SCREENHEIGHT
 {$ENDIF}, PVideoLongWordRow(@videopal[0]),
         PVideoByteRow(TVideoRoutines.v_translation));
     end;
@@ -2623,7 +2623,7 @@ begin
 {$ELSE}
       TVideoPatchPainter32.DrawColumnsStretchedTransparent32(System.PByte(APatch),
         PVideoIntegerRow(@APatch.columnofs[0]), LPw, FRACUNIT * APatch.width div LPw,
-        FRACUNIT * APatch.height div LPh, @TVideoDataRoutines.screen32[AY * LSwidth + AX], LSwidth, SCREENHEIGHT,
+        FRACUNIT * APatch.height div LPh, @TVideoDataRoutines.screen32[AY * LSwidth + AX], LSwidth, TGameDefState.SCREENHEIGHT,
         PVideoLongWordRow(@videopal[0]), AIdx, ANumidxs);
 {$ENDIF}
     end;
@@ -3094,10 +3094,10 @@ begin
     TVideoData.preservetables := TVideoPreserveTables.Create;
   TVideoData.preservetables.Calculate(
 {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
-{$ELSE}SCREENWIDTH
+{$ELSE}TGameDefState.SCREENWIDTH
 {$ENDIF},
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
-{$ELSE}SCREENHEIGHT
+{$ELSE}TGameDefState.SCREENHEIGHT
 {$ENDIF});
   TVideoData.widthintmultiplier := TVideoData.preservetables.WidthMultiplier;
   TVideoData.heightintmultiplier := TVideoData.preservetables.HeightMultiplier;
@@ -3199,13 +3199,13 @@ var
   LGlsize: TVideoGlDrawSize;
 {$ENDIF}
 begin
-  TGameDefState.SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(Cardinal);
+  TGameDefState.SCREENWIDTH32PITCH := TGameDefState.SCREENWIDTH * SizeOf(Cardinal);
   LPal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   V_SetPalette(LPal);
   TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
   TVideoRoutines.V_InitDefaultPalette;
 {$IFDEF OPENGL}
-  LGlsize := TVideoScreenLayout.GlDrawSize(SCREENWIDTH, SCREENHEIGHT);
+  LGlsize := TVideoScreenLayout.GlDrawSize(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   GLDRAWWIDTH := LGlsize.Width;
   GLDRAWHEIGHT := LGlsize.Height;
   GLDRAWTEXWIDTH := LGlsize.TextureWidth;
@@ -3219,11 +3219,11 @@ begin
   begin
     TVideoDataRoutines.screendimentions[LI].width := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].width,
 {$IFDEF OPENGL}GLDRAWWIDTH
-{$ELSE}SCREENWIDTH
+{$ELSE}TGameDefState.SCREENWIDTH
 {$ENDIF});
     TVideoDataRoutines.screendimentions[LI].height := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].height,
 {$IFDEF OPENGL}GLDRAWHEIGHT
-{$ELSE}SCREENHEIGHT
+{$ELSE}TGameDefState.SCREENHEIGHT
 {$ENDIF});
   end;
   // stick these in low dos memory on PCs
@@ -3297,7 +3297,7 @@ begin
   for LI := LIl to LIh do
   begin
     result := result + TVideoScreenLayout.ByteSize(FIXED_DIMENTIONS[LI].width, FIXED_DIMENTIONS[LI].height,
-      FIXED_DIMENTIONS[LI].depth, SCREENWIDTH, SCREENHEIGHT);
+      FIXED_DIMENTIONS[LI].depth, TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   end;
 end;
 
@@ -3401,43 +3401,43 @@ begin
   if not intermissionstretch then
     exit;
 
-  LPct := TVideoStretch.WidePercentage(SCREENWIDTH, SCREENHEIGHT);
+  LPct := TVideoStretch.WidePercentage(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
   if (LPct <= 0) or (LPct >= 100) then
     exit;
 
-  LStart := (LPct div 2) * SCREENWIDTH div 100;
-  LStop := SCREENWIDTH - LStart;
+  LStart := (LPct div 2) * TGameDefState.SCREENWIDTH div 100;
+  LStop := TGameDefState.SCREENWIDTH - LStart;
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(Cardinal));
+    LBufl := TDelphiRoutines.mallocz(TGameDefState.SCREENWIDTH * SizeOf(Cardinal));
 
-    for LX := 0 to SCREENHEIGHT - 1 do
+    for LX := 0 to TGameDefState.SCREENHEIGHT - 1 do
     begin
-      LPl := @TVideoDataRoutines.screen32[LX * SCREENWIDTH];
-      TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
-      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(Cardinal));
+      LPl := @TVideoDataRoutines.screen32[LX * TGameDefState.SCREENWIDTH];
+      TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), TGameDefState.SCREENWIDTH, LStart, LStop);
+      TDelphiRoutines.memcpy(LPl, LBufl, TGameDefState.SCREENWIDTH * SizeOf(Cardinal));
     end;
 
-    TDelphiRoutines.memfree(pointer(LBufl), SCREENWIDTH * SizeOf(Cardinal));
+    TDelphiRoutines.memfree(pointer(LBufl), TGameDefState.SCREENWIDTH * SizeOf(Cardinal));
   end
   else
   begin
-    LBufb := TDelphiRoutines.malloc(SCREENWIDTH * SizeOf(byte));
+    LBufb := TDelphiRoutines.malloc(TGameDefState.SCREENWIDTH * SizeOf(byte));
 
     for LX := 0 to LStart - 1 do
       LBufb[LX] := aprox_black;
-    for LX := LStop + 1 to SCREENWIDTH - 1 do
+    for LX := LStop + 1 to TGameDefState.SCREENWIDTH - 1 do
       LBufb[LX] := aprox_black;
 
-    for LX := 0 to SCREENHEIGHT - 1 do
+    for LX := 0 to TGameDefState.SCREENHEIGHT - 1 do
     begin
-      LPb := @screens[SCN_FG][LX * SCREENWIDTH];
-      TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), SCREENWIDTH, LStart, LStop);
-      TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
+      LPb := @screens[SCN_FG][LX * TGameDefState.SCREENWIDTH];
+      TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), TGameDefState.SCREENWIDTH, LStart, LStop);
+      TDelphiRoutines.memcpy(LPb, LBufb, TGameDefState.SCREENWIDTH * SizeOf(byte));
     end;
 
-    TDelphiRoutines.memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
+    TDelphiRoutines.memfree(pointer(LBufb), TGameDefState.SCREENWIDTH * SizeOf(byte));
   end;
 end;
 {$ENDIF}
@@ -3481,7 +3481,7 @@ begin
 
   LBufl := TDelphiRoutines.mallocz(LW * SizeOf(Cardinal));
 
-  for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
+  for LX := V_PreserveY(ST_Y) to TGameDefState.SCREENHEIGHT - 1 do
   begin
     LPl := @TVideoDataRoutines.screen32[LX * LW];
     for LY := 0 to LStart - 1 do
@@ -3523,7 +3523,7 @@ begin
   if wide_stbar <> 320 then
     exit;
 
-  LPct := TVideoStretch.WidePercentage(SCREENWIDTH, SCREENHEIGHT);
+  LPct := TVideoStretch.WidePercentage(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);
 
   if (LPct <= 0) or (LPct >= 100) or (screenblocks > 10) then
   //   if not (amstate = am_only) then
@@ -3532,39 +3532,39 @@ begin
   TRendererDraw.R_FillBackStatusbar;
 
   LL := ((LPct div 2) * 320) div 100;
-  LStart := LL * SCREENWIDTH div 320;
-  LStop := SCREENWIDTH - LStart;
+  LStart := LL * TGameDefState.SCREENWIDTH div 320;
+  LStop := TGameDefState.SCREENWIDTH - LStart;
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(Cardinal));
+    LBufl := TDelphiRoutines.mallocz(TGameDefState.SCREENWIDTH * SizeOf(Cardinal));
 
-    for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
+    for LX := V_PreserveY(ST_Y) to TGameDefState.SCREENHEIGHT - 1 do
     begin
-      LPl := @TVideoDataRoutines.screen32[LX * SCREENWIDTH];
-      TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
-      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(Cardinal));
+      LPl := @TVideoDataRoutines.screen32[LX * TGameDefState.SCREENWIDTH];
+      TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), TGameDefState.SCREENWIDTH, LStart, LStop);
+      TDelphiRoutines.memcpy(LPl, LBufl, TGameDefState.SCREENWIDTH * SizeOf(Cardinal));
     end;
 
-    TDelphiRoutines.memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(Cardinal));
+    TDelphiRoutines.memfree(Pointer(LBufl), TGameDefState.SCREENWIDTH * SizeOf(Cardinal));
   end
   else
   begin
-    LBufb := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(byte));
+    LBufb := TDelphiRoutines.mallocz(TGameDefState.SCREENWIDTH * SizeOf(byte));
 
     for LX := 0 to LStart - 1 do
       LBufb[LX] := aprox_black;
-    for LX := LStop + 1 to SCREENWIDTH - 1 do
+    for LX := LStop + 1 to TGameDefState.SCREENWIDTH - 1 do
       LBufb[LX] := aprox_black;
 
-    for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
+    for LX := V_PreserveY(ST_Y) to TGameDefState.SCREENHEIGHT - 1 do
     begin
-      LPb := @screens[SCN_FG][LX * SCREENWIDTH];
-      TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), SCREENWIDTH, LStart, LStop);
-      TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
+      LPb := @screens[SCN_FG][LX * TGameDefState.SCREENWIDTH];
+      TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), TGameDefState.SCREENWIDTH, LStart, LStop);
+      TDelphiRoutines.memcpy(LPb, LBufb, TGameDefState.SCREENWIDTH * SizeOf(byte));
     end;
 
-    TDelphiRoutines.memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
+    TDelphiRoutines.memfree(Pointer(LBufb), TGameDefState.SCREENWIDTH * SizeOf(byte));
   end;
 
   if TAutomapRoutines.amstate <> am_only then

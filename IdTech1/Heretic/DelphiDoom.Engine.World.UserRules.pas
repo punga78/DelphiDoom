@@ -480,8 +480,8 @@ begin
   end;
   player.chickenTics := 0;
   player.powers[Ord(pw_weaponlevel2)] := 0;
-  player.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-  mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  player.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   player.mo := mo;
   angle := angle shr ANGLETOFINESHIFT;
   fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle], y + 20 * finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
@@ -631,12 +631,12 @@ begin
   begin
     if player.chickenTics <> 0 then
     begin
-      if player.mo.state = @states[Ord(S_CHICPLAY)] then
+      if player.mo.state = @TInfoRoutines.states[Ord(S_CHICPLAY)] then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY_RUN1);
     end
     else
     begin
-      if player.mo.state = @states[Ord(S_PLAY)] then
+      if player.mo.state = @TInfoRoutines.states[Ord(S_PLAY)] then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_RUN1);
     end;
   end;
@@ -841,8 +841,8 @@ begin
     if player.powers[Ord(pw_weaponlevel2)] = 0 then
     begin
       if((player.readyweapon = wp_phoenixrod) and
-         (player.psprites[ps_weapon].state <> @states[Ord(S_PHOENIXREADY)]) and
-         (player.psprites[ps_weapon].state <> @states[Ord(S_PHOENIXUP)])) then
+         (player.psprites[ps_weapon].state <> @TInfoRoutines.states[Ord(S_PHOENIXREADY)]) and
+         (player.psprites[ps_weapon].state <> @TInfoRoutines.states[Ord(S_PHOENIXUP)])) then
       begin
         TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_PHOENIXREADY);
         player.ammo[Ord(am_phoenixrod)] := player.ammo[Ord(am_phoenixrod)] - USE_PHRD_AMMO_2;

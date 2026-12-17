@@ -184,7 +184,7 @@ const
 class function TMobjBaseRoutines.P_SpawnMissileAngleZ(ASource: Pmobj_t; AZ: fixed_t; AType: integer; AAngle: angle_t;
   AMomz: fixed_t; ASpeed: fixed_t): Pmobj_t;
 begin
-  result := P_SpawnMissileAngleZSpeed(ASource, AZ, AType, AAngle, AMomz, mobjinfo[Ord(AType)].speed, nil);
+  result := P_SpawnMissileAngleZSpeed(ASource, AZ, AType, AAngle, AMomz, TInfoRoutines.mobjinfo[Ord(AType)].speed, nil);
 end;
 
 
@@ -244,7 +244,7 @@ begin
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForName(LTmp);
-  if (LMobjno > 0) and (LMobjno < nummobjtypes) then
+  if (LMobjno > 0) and (LMobjno < TInfoRoutines.nummobjtypes) then
   begin
     LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
     if Assigned(LMo) then
@@ -293,7 +293,7 @@ begin
   else
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForName(LParm);
 
-  if (LMobjno <= 0) or (LMobjno >= nummobjtypes) then
+  if (LMobjno <= 0) or (LMobjno >= TInfoRoutines.nummobjtypes) then
   begin
     TDelphiRoutines.printf('Unknown mobj %s'#13#10, [LParm]);
     exit;
@@ -304,7 +304,7 @@ begin
 
   LAngle := TGameSession.Players[TGameSession.ConsolePlayer].mo.angle;
   LAn := LAngle shr ANGLETOFINESHIFT;
-  LDist := TMobjGameRules.SummonerRadius + mobjinfo[LMobjno].radius + 32 * FRACUNIT;
+  LDist := TMobjGameRules.SummonerRadius + TInfoRoutines.mobjinfo[LMobjno].radius + 32 * FRACUNIT;
   LX := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn]);
   LY := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn]);
   LZ := TMobjGameRules.SpawnHeightOfType(LMobjno);
@@ -383,7 +383,7 @@ begin
     begin
       if AMobj.flags_ex and MF_EX_DONOTREMOVE = 0 then // JVAL Do not remove missile
       begin
-        AMobj.state := @states[Ord(S_NULL)];
+        AMobj.state := @TInfoRoutines.states[Ord(S_NULL)];
         P_RemoveMobj(AMobj);
       end;
       result := false;
@@ -392,7 +392,7 @@ begin
 
     TMobjGameRules.KeepPreviousState(AMobj);
 
-    LSt := @states[Ord(AState)];
+    LSt := @TInfoRoutines.states[Ord(AState)];
 
     AMobj.state := LSt;
     AMobj.tics := TCommonStateParamActions.P_TicsFromState(LSt);
@@ -449,13 +449,13 @@ var
 begin
   if AState = S_NULL then
   begin // Remove mobj
-    AMobj.state := @states[Ord(S_NULL)];
+    AMobj.state := @TInfoRoutines.states[Ord(S_NULL)];
     P_RemoveMobj(AMobj);
     result := false;
   end
   else
   begin
-    LSt := @states[Ord(AState)];
+    LSt := @TInfoRoutines.states[Ord(AState)];
     AMobj.state := LSt;
     AMobj.tics := TCommonStateParamActions.P_TicsFromState(LSt);
     AMobj.sprite := LSt.sprite;
@@ -779,7 +779,7 @@ begin
 
   LMobj.key := TMobjList.P_GenGlobalMobjKey;
 
-  LInfo := @mobjinfo[AType];
+  LInfo := @TInfoRoutines.mobjinfo[AType];
   LMobj._type := AType;
   LMobj.info := LInfo;
   LMobj.x := AX;
@@ -825,7 +825,7 @@ begin
   // Set the state, but do not use P_SetMobjState, because action
   // routines can't be called yet.  If the spawnstate has an action
   // routine, it will not be called.
-  LSt := @states[LInfo.spawnstate];
+  LSt := @TInfoRoutines.states[LInfo.spawnstate];
 
   LMobj.state := LSt;
   LMobj.tics := TCommonStateParamActions.P_TicsFromState(LSt);
@@ -1011,9 +1011,9 @@ begin
 
   // find which type to spawn
   LI := 0;
-  while LI < nummobjtypes do
+  while LI < TInfoRoutines.nummobjtypes do
   begin
-    if LMthing._type = mobjinfo[LI].doomednum then
+    if LMthing._type = TInfoRoutines.mobjinfo[LI].doomednum then
       break;
     inc(LI);
   end;
@@ -1134,7 +1134,7 @@ var
 begin
   TMobjGameRules.SaveRandom;
 
-  LFlags_ex := mobjinfo[Ord(AType)].flags_ex;
+  LFlags_ex := TInfoRoutines.mobjinfo[Ord(AType)].flags_ex;
 
   if LFlags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin

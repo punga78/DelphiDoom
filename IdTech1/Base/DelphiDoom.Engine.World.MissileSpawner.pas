@@ -118,7 +118,7 @@ begin
 
   TMobjGameRules.SaveRandom;
 
-  flags_ex := mobjinfo[Ord(_type)].flags_ex;
+  flags_ex := TInfoRoutines.mobjinfo[Ord(_type)].flags_ex;
 
   if flags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin

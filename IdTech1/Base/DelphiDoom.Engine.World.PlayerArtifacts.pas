@@ -50,23 +50,23 @@ class procedure TPlayerArtifactRoutines.P_PlayerNextArtifact(APlayer: Pplayer_t)
 begin
   if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
-    dec(inv_ptr);
-    if inv_ptr < 6 then
+    dec(TStatusBarRoutines.inv_ptr);
+    if TStatusBarRoutines.inv_ptr < 6 then
     begin
-      dec(curpos);
-      if curpos < 0 then
-        curpos := 0;
+      dec(TStatusBarRoutines.curpos);
+      if TStatusBarRoutines.curpos < 0 then
+        TStatusBarRoutines.curpos := 0;
     end;
-    if inv_ptr < 0 then
+    if TStatusBarRoutines.inv_ptr < 0 then
     begin
-      inv_ptr := APlayer.inventorySlotNum - 1;
-      if inv_ptr < 6 then
-        curpos := inv_ptr
+      TStatusBarRoutines.inv_ptr := APlayer.inventorySlotNum - 1;
+      if TStatusBarRoutines.inv_ptr < 6 then
+        TStatusBarRoutines.curpos := TStatusBarRoutines.inv_ptr
       else
-        curpos := 6;
+        TStatusBarRoutines.curpos := 6;
     end;
 
-    APlayer.readyArtifact := artitype_t(APlayer.inventory[inv_ptr]._type);
+    APlayer.readyArtifact := artitype_t(APlayer.inventory[TStatusBarRoutines.inv_ptr]._type);
   end;
 end;
 
@@ -112,18 +112,18 @@ begin
     dec(APlayer.inventorySlotNum);
     if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
     begin // Set position markers and get next readyArtifact
-      dec(inv_ptr);
-      if inv_ptr < 6 then
+      dec(TStatusBarRoutines.inv_ptr);
+      if TStatusBarRoutines.inv_ptr < 6 then
       begin
-        dec(curpos);
-        if curpos < 0 then
-          curpos := 0;
+        dec(TStatusBarRoutines.curpos);
+        if TStatusBarRoutines.curpos < 0 then
+          TStatusBarRoutines.curpos := 0;
       end;
-      if inv_ptr >= APlayer.inventorySlotNum then
-        inv_ptr := APlayer.inventorySlotNum - 1;
-      if inv_ptr < 0 then
-        inv_ptr := 0;
-      APlayer.readyArtifact := artitype_t(APlayer.inventory[inv_ptr]._type);
+      if TStatusBarRoutines.inv_ptr >= APlayer.inventorySlotNum then
+        TStatusBarRoutines.inv_ptr := APlayer.inventorySlotNum - 1;
+      if TStatusBarRoutines.inv_ptr < 0 then
+        TStatusBarRoutines.inv_ptr := 0;
+      APlayer.readyArtifact := artitype_t(APlayer.inventory[TStatusBarRoutines.inv_ptr]._type);
     end;
   end;
 end;
