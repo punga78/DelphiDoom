@@ -1436,7 +1436,7 @@ begin
   begin
     // Deathkings of the Dark Citadel does not tell the game mode: Hexen is added before it
     if ident.Mode <> igmUnchanged then
-      gamemode := indetermined;
+      TGameStatState.gamemode := indetermined;
     for i := 0 to High(ident.Files) do
     begin
       if i = High(ident.Files) then
@@ -1449,13 +1449,13 @@ begin
   if not ident.Found then
   begin
     TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     exit;
   end;
 
   case ident.Mode of
-    igmShareware: gamemode := shareware;
-    igmIndetermined: gamemode := indetermined; // Will check if register or extended wad later
+    igmShareware: TGameStatState.gamemode := shareware;
+    igmIndetermined: TGameStatState.gamemode := indetermined; // Will check if register or extended wad later
   end;
   TMainRoutines.D_AddFile(ident.Files[0]);
 end;
@@ -1570,7 +1570,7 @@ begin
 
   // JVAL
   // If a shareware game do not allow external files
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('You cannot use external files with the shareware version. Register!'#13#10);
     exit;
@@ -1884,13 +1884,13 @@ begin
     if TWadRoutines.W_CheckNumForName('MAP' + TDelphiRoutines.itoa(i)) <> -1 then
       inc(numwadmaps);
 
-  if gamemode = indetermined then
+  if TGameStatState.gamemode = indetermined then
   begin
     // JVAL: OK, let's guess, official demo had 4 maps
     if numwadmaps > 6 then
-      gamemode := registered
+      TGameStatState.gamemode := registered
     else
-      gamemode := shareware;
+      TGameStatState.gamemode := shareware;
   end;
 end;
 
@@ -1903,7 +1903,7 @@ class procedure TMainLocalRoutines.D_FillGameDefines;
 begin
   D_GameDefines.Add('hexen');
   if TMainRoutines.hexdd_pack then D_GameDefines.Add('hexdd');
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     D_GameDefines.Add('shareware')
   else
     D_GameDefines.Add('registered');
@@ -2025,7 +2025,7 @@ begin
   else if TArgvRoutines.M_CheckParm('-deathmatch') > 0 then
     TGameSession.DeathMatch := 1;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     TDelphiRoutines.printf(
            '                           ' +
            'Hexen Shareware Startup v%d.%.*d' +
@@ -2388,7 +2388,7 @@ begin
   // Allow modified games if -devparm is specified, for debuging reasons
   if TGameStatState.modifiedgame and not devparm then
   begin
-    if gamemode = shareware then
+    if TGameStatState.gamemode = shareware then
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!');
 
   // If additonal PWAD files are used, print modified banner
@@ -2410,12 +2410,12 @@ begin
     TDelphiRoutines.printf(THexenTexts.MSG_HEXDD);
     TStartupConsoleRoutines.SUC_SetGameMode('Hexen: Death Kings of the Dark Citadel');
   end
-  else if gamemode = registered then
+  else if TGameStatState.gamemode = registered then
     TStartupConsoleRoutines.SUC_SetGameMode('Registered Hexen')
   else
     TStartupConsoleRoutines.SUC_SetGameMode('Shareware Hexen');
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware:
       TDelphiRoutines.printf(sharewaremsg);
     registered:
