@@ -513,7 +513,7 @@ type
     class procedure M_DrawDisplayDetailOptions; static;
     class procedure M_ChangeFullScreen(AChoice: integer); static;
     class procedure M_DrawDisplaySetVideoMode; static;
-    class procedure M_SwitchShadeMode(choice: integer); static;
+    class procedure M_SwitchShadeMode(AChoice: integer); static;
     class procedure M_DrawDisplayAppearanceOptions; static;
     class procedure M_AutomapTraceSize(choice: integer); static;
     class procedure M_DrawDisplayAutomapOptions; static;
@@ -3342,7 +3342,7 @@ end;
 // M_SwitchShadeMode
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_SwitchShadeMode(choice: integer);
+class procedure TMenuLocalRoutines.M_SwitchShadeMode(AChoice: integer);
 begin
   TMenuRoutines.shademenubackground := (TMenuRoutines.shademenubackground + 1) mod 3;
 end;
