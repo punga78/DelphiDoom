@@ -1209,8 +1209,8 @@ begin
 
   TGameSessionData.levelstarttic := TGameSession.GameTic;        // for time calculation
 
-  if wipegamestate = Ord(GS_LEVEL) then
-    wipegamestate := -1;  // force a wipe
+  if TMainRoutines.wipegamestate = Ord(GS_LEVEL) then
+    TMainRoutines.wipegamestate := -1;  // force a wipe
 
   TGameSession.GameState := GS_LEVEL;
 
@@ -2116,7 +2116,7 @@ begin
 
   TSaveGameSessionBlock.Read(System.PByte(TSaveGameRoutines.save_p), True, LSkill, LEpisode, LMap, TGameSession.PlayerInGame);
   TGameSession.GameSkill := skill_t(LSkill);
-  defaultskill := LSkill;
+  TMainRoutines.defaultskill := LSkill;
   TGameSession.GameEpisode := LEpisode;
   TGameSession.GameMap := LMap;
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + TSaveGameSessionBlock.BlockSize(MAXPLAYERS, True));

@@ -287,7 +287,7 @@ begin
   begin
     TFinaleData.finalecount := 0;
     TFinaleData.finalestage := 1;
-    wipegamestate := -1;  // force a wipe
+    TMainRoutines.wipegamestate := -1;  // force a wipe
     if TGameSession.GameMapInfo.endpic = '!' then
       TFinaleData.using_FMI := false;
   end
@@ -313,7 +313,7 @@ begin
     begin
       TFinaleData.finalecount := 0;
       TFinaleData.finalestage := 1;
-      wipegamestate := -1;    // force a wipe
+      TMainRoutines.wipegamestate := -1;    // force a wipe
     end;
   end;
 end;

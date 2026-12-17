@@ -465,7 +465,7 @@ begin
     end;
 
     // Update display, next frame, with current state.
-    if not TRendererInterpolation.didinterpolations or (Ord(TGameSession.GameState) <> wipegamestate) then
+    if not TRendererInterpolation.didinterpolations or (Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate) then
     begin
       TNetLoopState.firstinterpolation := true;
       TMainRoutines.D_Display;

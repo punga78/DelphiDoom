@@ -841,7 +841,7 @@ const
      _type: tBoolean),
 
     (name: 'autoloadgwafiles';
-     booleanlocation: @autoloadgwafiles;
+     booleanlocation: @TMainRoutines.autoloadgwafiles;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1164,7 +1164,7 @@ const
      _type: tBoolean),
 
     (name: 'defaultskill';
-     integerlocation: @defaultskill;
+     integerlocation: @TMainRoutines.defaultskill;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -1183,7 +1183,7 @@ const
      _type: tGroup),
 
     (name: 'showmessageboxonmodified';
-     booleanlocation: @showmessageboxonmodified;
+     booleanlocation: @TMainRoutines.showmessageboxonmodified;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2337,7 +2337,7 @@ const
      _type: tGroup),
 
     (name: 'searchdoomwaddir';
-     booleanlocation: @searchdoomwaddir;
+     booleanlocation: @TMainRoutines.searchdoomwaddir;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2345,7 +2345,7 @@ const
      _type: tBoolean),
 
     (name: 'searchdoomwadpath';
-     booleanlocation: @searchdoomwadpath;
+     booleanlocation: @TMainRoutines.searchdoomwadpath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2353,7 +2353,7 @@ const
      _type: tBoolean),
 
     (name: 'searchsteampaths';
-     booleanlocation: @searchsteampaths;
+     booleanlocation: @TMainRoutines.searchsteampaths;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2361,7 +2361,7 @@ const
      _type: tBoolean),
 
     (name: 'additionalwadpaths';
-     stringlocation: @additionalwadpaths;
+     stringlocation: @TMainRoutines.additionalwadpaths;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2376,7 +2376,7 @@ const
      _type: tGroup),
 
     (name: 'wads_autoload';
-     stringlocation: @wads_autoload;
+     stringlocation: @TMainRoutines.wads_autoload;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2384,7 +2384,7 @@ const
      _type: tString),
 
     (name: 'paks_autoload';
-     stringlocation: @paks_autoload;
+     stringlocation: @TMainRoutines.paks_autoload;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;

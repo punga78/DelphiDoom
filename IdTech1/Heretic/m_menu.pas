@@ -3098,7 +3098,7 @@ begin
   if ch <> Ord('y') then
     exit;
 
-  defaultskill := Ord(sk_nightmare);
+  TMainRoutines.defaultskill := Ord(sk_nightmare);
 
   TGameRoutines.G_DeferedInitNew(sk_nightmare, TMenuLocalRoutines.epi + 1, 1); // JVAL nightmare become sk_nightmare
   M_ClearMenus;
@@ -3117,7 +3117,7 @@ begin
     exit;
   end;
 
-  defaultskill := choice;
+  TMainRoutines.defaultskill := choice;
 
   if not TMenuRoutines.EpiCustom then
     TGameRoutines.G_DeferedInitNew(skill_t(choice), TMenuLocalRoutines.epi + 1, 1)
@@ -6502,7 +6502,7 @@ begin
   pmi.name := '!Automatically load GWA files';
   pmi.cmd := 'autoloadgwafiles';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @autoloadgwafiles;
+  pmi.pBoolVal := @TMainRoutines.autoloadgwafiles;
   pmi.alphaKey := 'g';
 
   inc(pmi);

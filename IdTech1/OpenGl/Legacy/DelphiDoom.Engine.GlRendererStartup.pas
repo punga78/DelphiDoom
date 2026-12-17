@@ -110,7 +110,7 @@ begin
   // JVAL: If exists automatically loads GWA file
   // GL_xxxx lumps has lower priority from GWA files, that's for we
   // first add the *.GWA file.
-  if autoloadgwafiles then
+  if TMainRoutines.autoloadgwafiles then
   begin
     LExtension := TDelphiRoutines.strupper(TDelphiRoutines.fext(AWadFile));
     if LExtension = '.WAD' then

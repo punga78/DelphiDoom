@@ -37,22 +37,22 @@ uses
 
 function TEngineIwadOptions.GetSearchWadDirectory: Boolean;
 begin
-  Result := searchdoomwaddir;
+  Result := TMainRoutines.searchdoomwaddir;
 end;
 
 function TEngineIwadOptions.GetSearchWadPath: Boolean;
 begin
-  Result := searchdoomwadpath;
+  Result := TMainRoutines.searchdoomwadpath;
 end;
 
 function TEngineIwadOptions.GetSearchSteamPaths: Boolean;
 begin
-  Result := searchsteampaths;
+  Result := TMainRoutines.searchsteampaths;
 end;
 
 function TEngineIwadOptions.GetAdditionalPaths: string;
 begin
-  Result := additionalwadpaths;
+  Result := TMainRoutines.additionalwadpaths;
 end;
 
 end.

@@ -366,7 +366,7 @@ class procedure TGlMainRoutines.I_StartUpdate;
 begin
   if not TGlMainData.wipe then
   begin
-    if Ord(TGameSession.GameState) <> wipegamestate then
+    if Ord(TGameSession.GameState) <> TMainRoutines.wipegamestate then
 {$IFNDEF HEXEN}
       if TGameSession.GameState <> GS_ENDOOM then
 {$ENDIF}
@@ -375,7 +375,7 @@ begin
 {$IFDEF STRIFE}TFadeRoutines.fade_StartScreen
 {$ELSE}TWipeRoutines.wipe_StartScreen
 {$ENDIF};
-        wipegamestate := Ord(TGameSession.GameState);
+        TMainRoutines.wipegamestate := Ord(TGameSession.GameState);
       end;
   end;
 //  else
