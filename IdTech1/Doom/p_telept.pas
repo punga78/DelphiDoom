@@ -172,7 +172,7 @@ begin
         // Note that although chex.exe is based on Final Doom,
         // it does not have this quirk.
 
-        if (gameversion < exe_final) or (gameversion = exe_chex) or (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
+        if (TGameStatState.gameversion < exe_final) or (TGameStatState.gameversion = exe_chex) or (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
           thing.z := thing.floorz;  //fixme: not needed?
 
         // JVAL: 3d Floors

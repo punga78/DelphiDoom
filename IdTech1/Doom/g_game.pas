@@ -152,6 +152,21 @@ type
     class var GameSkill: skill_t;
     /// <summary>Episode of the level in progress</summary>
     class var GameEpisode: integer;
+  public
+    class var
+      forwardmove: array[0..1] of shortint;
+      sidemove: array[0..1] of shortint;
+      angleturn: array[0..2] of smallint;
+      dogs: integer;                // killough 7/19/98: Marine's best friend :)
+      dog_jumping: integer;  // killough 10/98
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      majorbossdeathendsdoom1level: boolean = false;
+      p_initialbullets: integer = 50;
+      allowvanillademos: boolean = true;
+  public
     /// <summary>
     ///   The state a new game or the end of a demo starts from: no demo of a net game, no net game, no
     ///   deathmatch, one player, no -respawn, -fast or -nomonsters, the console player is the first
@@ -219,11 +234,6 @@ var
 
   // https://www.doomworld.com/forum/topic/95719-a_tracer-and-gametic/?do=findComment&comment=1788516
 
-var
-  forwardmove: array[0..1] of shortint;
-  sidemove: array[0..1] of shortint;
-  angleturn: array[0..2] of smallint;
-
 type
 //
 // LOAD GAME MENU
@@ -245,15 +255,6 @@ var
   keepcheatsinplayerreborn: boolean = false;
   allowplayerjumps: boolean = true;
   allowplayercrouch: boolean = true;
-  majorbossdeathendsdoom1level: boolean = false;
-
-var
-  p_initialbullets: integer = 50;
-  allowvanillademos: boolean = true;
-
-var
-  dogs: integer;                // killough 7/19/98: Marine's best friend :)
-  dog_jumping: integer;  // killough 10/98
 
 const
   SAVEGAMESIZE = $1000000; // Originally $2C000
@@ -488,11 +489,64 @@ uses
   r_intrpl,
   tables;
 
-var
-  // given by the composition root
-  g_netgame_ref: IEngineNetGame = nil;
-  g_screenshot_ref: IEngineScreenshot = nil;
-  g_files_ref: IEngineFiles = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameSessionData = class sealed
+  public
+    class var
+      sendsave: boolean;         // send a save event next tic
+      sendcmdsave: boolean;      // send a save event next tic (console)
+      starttime: integer;        // for comparative timing purposes
+      demobuffer: PByteArray;
+      demo_p: PByteArray;
+      demoend: PByte;
+      olddemo: boolean;
+      savebuffer: PByteArray;
+      turnheld: integer;
+      lookheld: integer;  // JVAL Look UP and DOWN
+      lookheld2: integer; // JVAL Look RIGHT and LEFT
+      mousearray: array[0..2] of boolean;
+      // mouse values are used once
+      mousex: integer;
+      mousey: integer;
+      dclicktime: integer;
+      dclickstate: boolean;
+      dclicks: integer;
+      dclicktime2: integer;
+      dclickstate2: boolean;
+      dclicks2: integer;
+      // joystick values are repeated
+      joyxmove: integer;
+      joyymove: integer;
+      joyarray: array[0..NUMJOYBUTTONS - 1] of boolean;
+      savegameslot: integer;
+      // given by the composition root of a game with keys of its own (G_ConfigureTiccmdExtension)
+      game_ticcmdextension: ticcmdextension_t;
+      // given by the composition root of a game with a state of its own (G_ConfigureSaveGameExtension)
+      game_savegameextension: savegameextension_t;
+      game_loadgameextension: savegameextension_t;
+      d_skill: skill_t;
+      d_episode: integer;
+      d_map: integer;
+      compatibility_done: boolean;
+      demoversion: byte;
+      externaldemo: boolean;
+      demotickstart: pointer;
+      // given by the composition root
+      g_netgame_ref: IEngineNetGame;
+      g_screenshot_ref: IEngineScreenshot;
+      g_files_ref: IEngineFiles;
+      // given by the composition root (G_ConfigureInput)
+      game_input: IInputPoller;
+      // given by the composition root (G_ConfigureEndoom)
+      game_endoom: IEngineEndoomScreen;
+      demoname: string;
+      savedescription: string;
+      // given by the composition root (G_ConfigureLevel)
+      game_levelloader: ILevelLoader;
+      savename: string;
+      defdemoname: string;
+  end;
 
 function G_CheckDemoStatus: boolean;
 begin
@@ -511,7 +565,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  g_netgame_ref := ANetGame;
+  TGameSessionData.g_netgame_ref := ANetGame;
 end;
 
 //==============================================================================
@@ -521,9 +575,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_NetGame: IEngineNetGame;
 begin
-  if not Assigned(g_netgame_ref) then
+  if not Assigned(TGameSessionData.g_netgame_ref) then
     I_Error('G_ConfigureNetGame() was not called: the network is missing');
-  result := g_netgame_ref;
+  result := TGameSessionData.g_netgame_ref;
 end;
 
 //==============================================================================
@@ -533,7 +587,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
 begin
-  g_screenshot_ref := AScreenshot;
+  TGameSessionData.g_screenshot_ref := AScreenshot;
 end;
 
 //==============================================================================
@@ -543,9 +597,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_Screenshots: IEngineScreenshot;
 begin
-  if not Assigned(g_screenshot_ref) then
+  if not Assigned(TGameSessionData.g_screenshot_ref) then
     I_Error('G_ConfigureScreenshot() was not called: the screenshots are missing');
-  result := g_screenshot_ref;
+  result := TGameSessionData.g_screenshot_ref;
 end;
 
 //==============================================================================
@@ -555,7 +609,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureFiles(const AFiles: IEngineFiles);
 begin
-  g_files_ref := AFiles;
+  TGameSessionData.g_files_ref := AFiles;
 end;
 
 //==============================================================================
@@ -565,14 +619,10 @@ end;
 //==============================================================================
 class function TGameRoutines.G_Files: IEngineFiles;
 begin
-  if not Assigned(g_files_ref) then
+  if not Assigned(TGameSessionData.g_files_ref) then
     I_Error('G_ConfigureFiles() was not called: the files are missing');
-  result := g_files_ref;
+  result := TGameSessionData.g_files_ref;
 end;
-
-var
-  // given by the composition root (G_ConfigureInput)
-  game_input: IInputPoller = nil;
 
 //==============================================================================
 //
@@ -581,7 +631,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureInput(const APoller: IInputPoller);
 begin
-  game_input := APoller;
+  TGameSessionData.game_input := APoller;
 end;
 
 //==============================================================================
@@ -591,14 +641,10 @@ end;
 //==============================================================================
 class function TGameRoutines.G_InputPoller: IInputPoller;
 begin
-  if not Assigned(game_input) then
+  if not Assigned(TGameSessionData.game_input) then
     I_Error('G_ConfigureInput() was not called: the input is missing');
-  result := game_input;
+  result := TGameSessionData.game_input;
 end;
-
-var
-  // given by the composition root (G_ConfigureEndoom)
-  game_endoom: IEngineEndoomScreen = nil;
 
 //==============================================================================
 //
@@ -607,7 +653,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
 begin
-  game_endoom := AScreen;
+  TGameSessionData.game_endoom := AScreen;
 end;
 
 //==============================================================================
@@ -617,9 +663,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_EndoomScreen: IEngineEndoomScreen;
 begin
-  if not Assigned(game_endoom) then
+  if not Assigned(TGameSessionData.game_endoom) then
     I_Error('G_ConfigureEndoom() was not called: the end screen is missing');
-  result := game_endoom;
+  result := TGameSessionData.game_endoom;
 end;
 
 //==============================================================================
@@ -688,54 +734,6 @@ begin
   TGameSession.CompatibilityMode := TGameSession.OldCompatibilityMode;
 end;
 
-type
-  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
-  TGameSessionData = class sealed
-  public
-    class var
-      sendsave: boolean;         // send a save event next tic
-      sendcmdsave: boolean;      // send a save event next tic (console)
-      starttime: integer;        // for comparative timing purposes
-      demobuffer: PByteArray;
-      demo_p: PByteArray;
-      demoend: PByte;
-      olddemo: boolean;
-      savebuffer: PByteArray;
-      turnheld: integer;
-      lookheld: integer;  // JVAL Look UP and DOWN
-      lookheld2: integer; // JVAL Look RIGHT and LEFT
-      mousearray: array[0..2] of boolean;
-      // mouse values are used once
-      mousex: integer;
-      mousey: integer;
-      dclicktime: integer;
-      dclickstate: boolean;
-      dclicks: integer;
-      dclicktime2: integer;
-      dclickstate2: boolean;
-      dclicks2: integer;
-      // joystick values are repeated
-      joyxmove: integer;
-      joyymove: integer;
-      joyarray: array[0..NUMJOYBUTTONS - 1] of boolean;
-      savegameslot: integer;
-      // given by the composition root of a game with keys of its own (G_ConfigureTiccmdExtension)
-      game_ticcmdextension: ticcmdextension_t;
-      // given by the composition root of a game with a state of its own (G_ConfigureSaveGameExtension)
-      game_savegameextension: savegameextension_t;
-      game_loadgameextension: savegameextension_t;
-      d_skill: skill_t;
-      d_episode: integer;
-      d_map: integer;
-      compatibility_done: boolean;
-      demoversion: byte;
-      externaldemo: boolean;
-      demotickstart: pointer;
-  end;
-
-var
-  demoname: string;
-
 const
   TURBOTHRESHOLD = $32;
 
@@ -746,11 +744,8 @@ const
 //==============================================================================
 class function TGameRoutines.MAXPLMOVE: fixed_t;
 begin
-  result := forwardmove[1];
+  result := TGameSession.forwardmove[1];
 end;
-
-var
-  savedescription: string;
 
 const
   SLOWTURNTICS = 6;
@@ -864,31 +859,31 @@ begin
   if LStrafe then
   begin
     if TGameSession.gamekeydown[key_right] then
-      LSide := LSide + sidemove[LSpeed];
+      LSide := LSide + TGameSession.sidemove[LSpeed];
     if TGameSession.gamekeydown[key_left] then
-      LSide := LSide - sidemove[LSpeed];
+      LSide := LSide - TGameSession.sidemove[LSpeed];
     if TGameSessionData.joyxmove > 0 then
-      LSide := LSide + sidemove[LSpeed];
+      LSide := LSide + TGameSession.sidemove[LSpeed];
     if TGameSessionData.joyxmove < 0 then
-      LSide := LSide - sidemove[LSpeed];
+      LSide := LSide - TGameSession.sidemove[LSpeed];
   end
   else
   begin
     if TGameSession.gamekeydown[key_right] then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameSession.angleturn[LTurnSpeed];
     if TGameSession.gamekeydown[key_left] then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameSession.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove > 0 then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameSession.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove < 0 then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameSession.angleturn[LTurnSpeed];
   end;
 
   if TGameSession.gamekeydown[key_up] then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   if TGameSession.gamekeydown[key_down] then
-    L_forward := L_forward - forwardmove[LSpeed];
+    L_forward := L_forward - TGameSession.forwardmove[LSpeed];
 
   // JVAL Look up/down/center keys
   if zaxisshift then
@@ -916,16 +911,16 @@ begin
     LLook2 := TOFORWARD;
 
   if TGameSessionData.joyymove < 0 then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   if TGameSessionData.joyymove > 0 then
-    L_forward := L_forward - forwardmove[LSpeed];
+    L_forward := L_forward - TGameSession.forwardmove[LSpeed];
 
   if TGameSession.gamekeydown[key_straferight] then
-    LSide := LSide + sidemove[LSpeed];
+    LSide := LSide + TGameSession.sidemove[LSpeed];
 
   if TGameSession.gamekeydown[key_strafeleft] then
-    LSide := LSide - sidemove[LSpeed];
+    LSide := LSide - TGameSession.sidemove[LSpeed];
 
   // buttons
   ACommand.chatchar := Ord(THudRoutines.HU_dequeueChatChar);
@@ -957,7 +952,7 @@ begin
 
   // mouse
   if (usemouse and TGameSession.mousebuttons[mousebforward]) then
-    L_forward := L_forward + forwardmove[LSpeed];
+    L_forward := L_forward + TGameSession.forwardmove[LSpeed];
 
   // forward double click
   if usemouse and (TGameSession.mousebuttons[mousebforward] <> TGameSessionData.dclickstate) and (TGameSessionData.dclicktime > 1) then
@@ -1020,7 +1015,7 @@ begin
   else
     ACommand.angleturn := ACommand.angleturn + LImousex * $8;
 
-  if zaxisshift and not mousemove then
+  if zaxisshift and not TGameDefState.mousemove then
   begin
     if invertmouselook then
       LImousey := -TGameSessionData.mousey
@@ -1060,7 +1055,7 @@ begin
       end;
     end;
   end
-  else if mousemove and usemouse then
+  else if TGameDefState.mousemove and usemouse then
   begin
     L_forward := L_forward + TGameSessionData.mousey;
   end;
@@ -1157,10 +1152,6 @@ begin
 
 end;
 
-var
-  // given by the composition root (G_ConfigureLevel)
-  game_levelloader: ILevelLoader = nil;
-
 //==============================================================================
 //
 // G_ConfigureLevel
@@ -1168,7 +1159,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureLevel(const ALoader: ILevelLoader);
 begin
-  game_levelloader := ALoader;
+  TGameSessionData.game_levelloader := ALoader;
 end;
 
 //==============================================================================
@@ -1178,9 +1169,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_LevelLoader: ILevelLoader;
 begin
-  if not Assigned(game_levelloader) then
+  if not Assigned(TGameSessionData.game_levelloader) then
     I_Error('G_ConfigureLevel() was not called: the loading of the levels is missing');
-  result := game_levelloader;
+  result := TGameSessionData.game_levelloader;
 end;
 
 //==============================================================================
@@ -1209,7 +1200,7 @@ begin
   begin
     // DOOM determines the sky texture to be used
     // depending on the current episode, and the game version.
-    if (gamemode = commercial) or
+    if (TGameStatState.gamemode = commercial) or
        (TGameStatState.gamemission = pack_tnt) or
        (TGameStatState.gamemission = pack_plutonia) then
     begin
@@ -1561,8 +1552,8 @@ begin
             end;
           BTS_SAVEGAME:
             begin
-              if savedescription = '' then
-                savedescription := 'NET GAME';
+              if TGameSessionData.savedescription = '' then
+                TGameSessionData.savedescription := 'NET GAME';
               TGameSessionData.savegameslot :=
                 TDelphiRoutines._SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
               TGameSession.GameAction := ga_savegame;
@@ -1684,7 +1675,7 @@ var
 begin
   LSettings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
   LSettings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-  LSettings.InitialBullets := p_initialbullets;
+  LSettings.InitialBullets := TGameSession.p_initialbullets;
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
 
@@ -1763,7 +1754,7 @@ end;
 class procedure TGameRoutines.G_SecretExitLevel;
 begin
   // IF NO WOLF3D LEVELS, NO SECRET EXIT!
-  if (gamemode = commercial) and (TWadRoutines.W_CheckNumForName('map31') < 0) then
+  if (TGameStatState.gamemode = commercial) and (TWadRoutines.W_CheckNumForName('map31') < 0) then
     TGameSession.SecretExit := false
   else
     TGameSession.SecretExit := true;
@@ -1801,7 +1792,7 @@ begin
   else
     LExitcustom := lecNone;
   LRequest.Game := legDoom;
-  LRequest.IsCommercial := gamemode = commercial;
+  LRequest.IsCommercial := TGameStatState.gamemode = commercial;
   LRequest.IsBfgSecondEdition := TGameStatState.customgame = cg_bfg2;
   LRequest.Custom := LExitcustom;
   LRequest.SecretExit := TGameSession.SecretExit;
@@ -1855,7 +1846,7 @@ begin
 
   if LPlan.PartimeFromMapInfo then
     TGameSession.WmInfo.partime := LPlan.Partime
-  else if gamemode = commercial then
+  else if TGameStatState.gamemode = commercial then
     TGameSession.WmInfo.partime := TICRATE * TGameSession.cpars[TGameSession.GameMap - 1]
   else
     TGameSession.WmInfo.partime := TICRATE * TGameSession.pars[TGameSession.GameEpisode][TGameSession.GameMap];
@@ -1925,7 +1916,7 @@ begin
     // if nothing applied, use the defaults.
   end;
 
-  if (gamemode = commercial) and TLevelProgression.DoomCommercialFinale(TGameSession.SecretExit, TGameSession.GameMap) then
+  if (TGameStatState.gamemode = commercial) and TLevelProgression.DoomCommercialFinale(TGameSession.SecretExit, TGameSession.GameMap) then
     TFinaleRoutines.F_StartFinale;
 end;
 
@@ -1952,16 +1943,13 @@ end;
 //==============================================================================
 class function TGameRoutines.G_GetSaveName(const AName: string): string;
 begin
-  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME);
+  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME);
 end;
 
 //
 // G_InitFromSavegame
 // Can be called by the startup code or the menu task.
 //
-var
-  savename: string;
-
 //==============================================================================
 //
 // G_LoadGame
@@ -1969,7 +1957,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_LoadGame(const AName: string);
 begin
-  savename := AName;
+  TGameSessionData.savename := AName;
   TGameSession.GameAction := ga_loadgame;
 end;
 
@@ -2036,14 +2024,14 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
 
-  savename := TGameRoutines.G_GetSaveName(savename);
-  if not TDelphiRoutines.fexists(savename) then
+  TGameSessionData.savename := TGameRoutines.G_GetSaveName(TGameSessionData.savename);
+  if not TDelphiRoutines.fexists(TGameSessionData.savename) then
   begin
-    I_Warning('Can not open %s'#13#10, [savename]);
+    I_Warning('Can not open %s'#13#10, [TGameSessionData.savename]);
     exit;
   end;
 
-  LLen := TGameRoutines.G_Files.ReadFile(savename, pointer(TGameSessionData.savebuffer));
+  LLen := TGameRoutines.G_Files.ReadFile(TGameSessionData.savename, pointer(TGameSessionData.savebuffer));
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TGameSessionData.savebuffer) + SAVESTRINGSIZE);
 
   TSaveGameRoutines.savegameversion := VERSION; // Assume current version
@@ -2090,7 +2078,7 @@ begin
   TZoneRoutines.Z_Free(TGameSessionData.savebuffer);
 
   if Assigned(TGameSessionData.game_loadgameextension) then
-    TGameSessionData.game_loadgameextension(savename);
+    TGameSessionData.game_loadgameextension(TGameSessionData.savename);
 
   if TRendererMain.setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
@@ -2113,7 +2101,7 @@ end;
 class procedure TGameRoutines.G_SaveGame(ASlot: integer; const ADescription: string);
 begin
   TGameSessionData.savegameslot := ASlot;
-  savedescription := ADescription;
+  TGameSessionData.savedescription := ADescription;
   TGameSessionData.sendsave := true;
 end;
 
@@ -2131,7 +2119,7 @@ var
 begin
   AName := G_GetSaveName(AName);
 
-  LDescription := savedescription;
+  LDescription := TGameSessionData.savedescription;
 
   LMaxsize := SAVEGAMESIZE + TScriptMainRoutines.PS_MapScriptSaveSize;
   repeat
@@ -2213,7 +2201,7 @@ begin
   if Assigned(TGameSessionData.game_savegameextension) then
     TGameSessionData.game_savegameextension(AName);
   TGameSession.GameAction := ga_nothing;
-  savedescription := '';
+  TGameSessionData.savedescription := '';
 
   TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.GGSAVED);
 
@@ -2233,10 +2221,10 @@ var
   LName: string;
 begin
   if TGameSessionData.savegameslot = Ord(load_end) then
-    LName := savename
+    LName := TGameSessionData.savename
   else
   begin
-    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
+    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
   end;
 
   G_DoSaveGameInFile(LName);
@@ -2255,7 +2243,7 @@ end;
 class procedure TGameRoutines.G_SaveGameNow(ASlot: integer; const ADescription: string);
 begin
   TGameSessionData.savegameslot := ASlot;
-  savedescription := ADescription;
+  TGameSessionData.savedescription := ADescription;
   TGameSession.GameAction := ga_savegame;
 end;
 
@@ -2274,11 +2262,11 @@ begin
 
   if ASlotName <> '' then
   begin
-    savename := ASlotName;
+    TGameSessionData.savename := ASlotName;
     if ADescription <> '' then
-      savedescription := ADescription
+      TGameSessionData.savedescription := ADescription
     else
-      savedescription := savename;
+      TGameSessionData.savedescription := TGameSessionData.savename;
     TGameSessionData.sendcmdsave := true;
   end
   else
@@ -2319,7 +2307,7 @@ begin
     exit;
   end;
 
-  TMapName.FromArguments(gamemode = commercial, AParm1, AParm2, LEpsd, LMap);
+  TMapName.FromArguments(TGameStatState.gamemode = commercial, AParm1, AParm2, LEpsd, LMap);
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
@@ -2340,13 +2328,13 @@ class procedure TGameRoutines.G_CmdTestMap;
 var
   LEpsd, LMap: integer;
 begin
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('G_CmdTestMap(): Can not use this command with the shareware version.'#13#10);
     exit;
   end;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     LEpsd := 0;
     LMap := 99;
@@ -2409,7 +2397,7 @@ begin
   else
     LMapMissing := not TMenuRoutines.EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware: LEdition := ngeShareware;
     retail: LEdition := ngeRetail;
     commercial: LEdition := ngeCommercial;
@@ -2622,9 +2610,9 @@ var
   LMaxsize: integer;
 begin
   TGameSession.UserGame := false;
-  demoname := AName;
-  if TDelphiRoutines.CharPos('.', demoname) = 0 then
-    demoname := demoname + '.lmp';
+  TGameSessionData.demoname := AName;
+  if TDelphiRoutines.CharPos('.', TGameSessionData.demoname) = 0 then
+    TGameSessionData.demoname := TGameSessionData.demoname + '.lmp';
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
@@ -2671,8 +2659,8 @@ begin
   LHeader.SpawnRandomMonsters := spawnrandommonsters;
   LHeader.Seed := TEngineRandomRoutines.M_GetSystemRandomSeed;
   // JVAL: Version 205 - Dogs
-  LHeader.Dogs := dogs;
-  LHeader.DogJumping := dog_jumping;
+  LHeader.Dogs := TGameSession.dogs;
+  LHeader.DogJumping := TGameSession.dog_jumping;
   LHeader.ConsolePlayer := TGameSession.ConsolePlayer;
   for LIndex := 0 to MAXPLAYERS - 1 do
     LHeader.PlayersInGame[LIndex] := TGameSession.PlayerInGame[LIndex];
@@ -2685,9 +2673,6 @@ end;
 //
 // G_PlayDemo
 //
-var
-  defdemoname: string;
-
 //==============================================================================
 //
 // G_DoPlayExternalDemo
@@ -2704,9 +2689,9 @@ begin
   if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameSessionData.externaldemo := true;
-    defdemoname := LDmname;
+    TGameSessionData.defdemoname := LDmname;
     TGameSession.GameAction := ga_playdemo;
-    TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
+    TDelphiRoutines.printf('Playing demo %s'#13#10, [TGameSessionData.defdemoname]);
     result := true;
     exit;
   end;
@@ -2738,12 +2723,12 @@ begin
   if ((Length(LDmname) <= 8) and (LPdot = 0)) or ((LPdot < 9) and (LPdot <> 0)) then
   begin
     TWadRoutines.ExtractFileBase8(LDmname, LDefdemoname8);
-    defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
-    if TWadRoutines.W_CheckNumForName(defdemoname) >= 0 then
+    TGameSessionData.defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
+    if TWadRoutines.W_CheckNumForName(TGameSessionData.defdemoname) >= 0 then
     begin
       TGameSessionData.externaldemo := false;
       TGameSession.GameAction := ga_playdemo;
-      TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
+      TDelphiRoutines.printf('Playing demo %s'#13#10, [TGameSessionData.defdemoname]);
       result := true;
       exit;
     end;
@@ -2770,7 +2755,7 @@ begin
     end;
   end;
 
-  I_Warning('G_DeferedPlayDemo(): Can not find demo %s.'#13#10, [defdemoname]);
+  I_Warning('G_DeferedPlayDemo(): Can not find demo %s.'#13#10, [TGameSessionData.defdemoname]);
   result := false;
 end;
 
@@ -2804,10 +2789,10 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
   if TGameSessionData.externaldemo then
-    LLen := G_Files.ReadFile(defdemoname, pointer(TGameSessionData.demobuffer))
+    LLen := G_Files.ReadFile(TGameSessionData.defdemoname, pointer(TGameSessionData.demobuffer))
   else
   begin
-    LLump := TWadRoutines.W_GetNumForName(defdemoname);
+    LLump := TWadRoutines.W_GetNumForName(TGameSessionData.defdemoname);
     TGameSessionData.demobuffer := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     LLen := TWadRoutines.W_LumpLength(LLump);
   end;
@@ -2830,7 +2815,7 @@ begin
     TGameSessionData.olddemo := (TGameSessionData.demoversion <= 110) and (TGameSessionData.demoversion >= 109);
     if TGameSessionData.olddemo then
     begin
-      if allowvanillademos and not TGameSession.vanilla_demo_off then
+      if TGameSession.allowvanillademos and not TGameSession.vanilla_demo_off then
         I_Warning('G_DoPlayDemo(): Playing demo from partial compatible version = %d.%d'#13#10,
           [TGameSessionData.demo_p[0] div 100, TGameSessionData.demo_p[0] mod 100])
       else
@@ -2874,10 +2859,10 @@ begin
     TEngineRandomRoutines.M_SetSystemRandomSeed(LHeader.Seed);
 
   // JVAL: Version 205 - Dogs
-  LOlddogs := dogs;
-  LOlddog_jumping := dog_jumping;
-  dogs := LHeader.Dogs;
-  dog_jumping := LHeader.DogJumping;
+  LOlddogs := TGameSession.dogs;
+  LOlddog_jumping := TGameSession.dog_jumping;
+  TGameSession.dogs := LHeader.Dogs;
+  TGameSession.dog_jumping := LHeader.DogJumping;
 
   TGameSession.ConsolePlayer := LHeader.ConsolePlayer;
 
@@ -2896,8 +2881,8 @@ begin
   TGameRoutines.G_InitNew(LSkill, LEpisode, LMap);
   TGameSession.PreparingDemoPlayback := false;
   spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
-  dogs := LOlddogs;
-  dog_jumping := LOlddog_jumping;
+  TGameSession.dogs := LOlddogs;
+  TGameSession.dog_jumping := LOlddog_jumping;
   TGameSession.Precache := true;
   TGameSession.DemoStartTic := TGameSession.GameTic; // [crispy] fix revenant internal demo bug
   TGameSession.UserGame := false;
@@ -2933,7 +2918,7 @@ begin
   TGameSession.TimingDemo := true;
   TMainRoutines.singletics := true;
 
-  defdemoname := AName;
+  TGameSessionData.defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;
 end;
 
@@ -2989,10 +2974,10 @@ begin
     TGameSessionData.demo_p[0] := DEMOMARKER;
     TGameSessionData.demo_p := @TGameSessionData.demo_p[1];
 
-    TGameRoutines.G_Files.WriteFile(demoname, TGameSessionData.demobuffer, TDelphiRoutines.pDiff(TGameSessionData.demo_p, TGameSessionData.demobuffer, SizeOf(byte)));
+    TGameRoutines.G_Files.WriteFile(TGameSessionData.demoname, TGameSessionData.demobuffer, TDelphiRoutines.pDiff(TGameSessionData.demo_p, TGameSessionData.demobuffer, SizeOf(byte)));
     TZoneRoutines.Z_Free(TGameSessionData.demobuffer);
     TGameSession.DemoRecording := false;
-    I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
+    I_Error('G_CheckDemoStatus(): Demo %s recorded', [TGameSessionData.demoname]);
   end;
 
   result := false;
@@ -3059,7 +3044,7 @@ var
   LLumpname: string;
   LIndex: integer;
 begin
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     LLumpname := TMapName.NumberedName(AMap)
   else
     LLumpname := TMapName.EpisodeName(AEpisode, AMap);
@@ -3123,13 +3108,13 @@ end;
 initialization
 
   TGameSession.OldGameState := -1;
-  forwardmove[0] := $19;
-  forwardmove[1] := $32;
-  sidemove[0] := $18;
-  sidemove[1] := $28;
-  angleturn[0] := 640;
-  angleturn[1] := 1280;
-  angleturn[2] := 320;
+  TGameSession.forwardmove[0] := $19;
+  TGameSession.forwardmove[1] := $32;
+  TGameSession.sidemove[0] := $18;
+  TGameSession.sidemove[1] := $28;
+  TGameSession.angleturn[0] := 640;
+  TGameSession.angleturn[1] := 1280;
+  TGameSession.angleturn[2] := 320;
 
   TGameSession.mousebuttons := PBooleanArray(@TGameSessionData.mousearray[0]);
   TGameSession.joybuttons := PBooleanArray(@TGameSessionData.joyarray[0]);

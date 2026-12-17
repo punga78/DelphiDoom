@@ -232,15 +232,16 @@ type
     class procedure FootClipOnFloor(mobj: Pmobj_t; sec: Psector_t); static;
   end;
 
-var
-  spawnmask: Cardinal = $FFFFFFFF;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMobjRoutines = class sealed
+  public
+    // Typed constant made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old variable
+    const
+      spawnmask: Cardinal = $FFFFFFFF;
   public
     //==============================================================================
     //
@@ -469,7 +470,7 @@ begin
     //
     // So we need to check that this is either retail or commercial
     // (but not doom2)
-    correct_lost_soul_bounce := gameversion >= exe_ultimate;
+    correct_lost_soul_bounce := TGameStatState.gameversion >= exe_ultimate;
 
     if correct_lost_soul_bounce or (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
       if mo.flags and MF_SKULLFLY <> 0 then
@@ -750,7 +751,7 @@ end;
 
 class procedure TMobjGameRules.MapThingPrologue(mthing: Pmapthing_t);
 begin
-  mthing.options := mthing.options and spawnmask;
+  mthing.options := mthing.options and TMobjRoutines.spawnmask;
 end;
 
 class function TMobjGameRules.IgnoresMapThing(mthing: Pmapthing_t): boolean;
@@ -770,7 +771,7 @@ begin
   if mthing._type <= 4 then
   begin
     // save spots for respawning in network games
-    if not TGameSession.NetGame and (mthing._type > 1) and (mthing._type <= dogs + 1) then
+    if not TGameSession.NetGame and (mthing._type > 1) and (mthing._type <= TGameSession.dogs + 1) then
     begin
       // use secretcount to avoid multiple dogs in case of multiple starts
       TGameSession.Players[mthing._type - 1].secretcount := 1;
@@ -874,7 +875,7 @@ var
 begin
   z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_GREENBLOOD);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, TInfoHeaderState.MT_GREENBLOOD);
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 
@@ -901,7 +902,7 @@ var
 begin
   z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_BLUEBLOOD);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, TInfoHeaderState.MT_BLUEBLOOD);
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 

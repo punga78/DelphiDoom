@@ -25,9 +25,6 @@ uses
 // Data.
   sounddata;
 
-var
-  continueafterplayerdeath: boolean;
-
 type
   /// <summary>
   ///   What Doom does in the enemy code of p_enemy (issue #185, step 2f-4). The routines that
@@ -66,6 +63,9 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TDoomMonsterActions = class sealed
+  public
+    class var
+      continueafterplayerdeath: boolean;
   public
     //==============================================================================
     //
@@ -731,7 +731,7 @@ var
   dist: fixed_t;
   initial: boolean;
 begin
-  if continueafterplayerdeath then
+  if TDoomMonsterActions.continueafterplayerdeath then
     if not TGameSession.NetGame and (TGameSession.Players[0].health <= 0) then
     begin
       result := TFriendRoutines.P_LookForMonsters(actor);
@@ -2285,7 +2285,7 @@ begin
     exit;
   end;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     if TGameSession.GameMap <> 7 then
       exit;
@@ -2326,7 +2326,7 @@ begin
                  exit;
           else  // JVAL 21/9/2007 Fixed bug that ended E4M2 after cyberdeamon death
             begin
-              if not majorbossdeathendsdoom1level then
+              if not TGameSession.majorbossdeathendsdoom1level then
                 exit;
             end;
           end;
@@ -2369,7 +2369,7 @@ begin
   end;
 
   // victory!
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     if TGameSession.GameMap = 7 then
     begin
@@ -2834,7 +2834,7 @@ class procedure TDoomMonsterActions.A_PlayerScream(mo: Pmobj_t);
 var
   sound: integer;
 begin
-  if (gamemode = commercial) and (mo.health < -50) then
+  if (TGameStatState.gamemode = commercial) and (mo.health < -50) then
   begin
     // IF THE PLAYER DIES
     // LESS THAN -50% WITHOUT GIBBING

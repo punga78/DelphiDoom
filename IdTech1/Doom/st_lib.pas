@@ -130,18 +130,18 @@ type
   end;
   Pst_binicon_t = ^st_binicon_t;
 
-var
-  largeammo: integer = 1994; // means "n/a"
-
-var
-  wide_stbar: integer = 320;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TStatusLibRoutines = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      largeammo: integer = 1994; // means "n/a"
+      wide_stbar: integer = 320;
   public
     //==============================================================================
     // STlib_init
@@ -361,7 +361,7 @@ begin
     V_CopyRect(x, n.y - ST_Y, SCN_ST, w * numdigits, h, x, n.y, SCN_FG, true);}
 
   // if non-number, do not draw it
-  if num = largeammo then
+  if num = TStatusLibRoutines.largeammo then
     exit;
 
   x := n.x;
@@ -507,7 +507,7 @@ class procedure TStatusLibRoutines.ST_DrawPatch(const x, y: Integer; const p: Pp
 var
   x1: integer;
 begin
-  if wide_stbar = 426 then
+  if TStatusLibRoutines.wide_stbar = 426 then
   begin
     if TStatusBarRoutines.st_drawoptions = stdo_small then
     begin

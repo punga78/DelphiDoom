@@ -25270,10 +25270,10 @@ end;
 //==============================================================================
 class procedure TInfoRoutines.Info_ResolveActordefActors;
 begin
-  if not TInfoCommonRoutines.Info_ResolveMobjType('Green Blood', @MT_GREENBLOOD) then
-    MT_GREENBLOOD := Ord(MT_BLOOD);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('Blue Blood', @MT_BLUEBLOOD) then
-    MT_BLUEBLOOD := Ord(MT_BLOOD);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('Green Blood', @TInfoHeaderState.MT_GREENBLOOD) then
+    TInfoHeaderState.MT_GREENBLOOD := Ord(MT_BLOOD);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('Blue Blood', @TInfoHeaderState.MT_BLUEBLOOD) then
+    TInfoHeaderState.MT_BLUEBLOOD := Ord(MT_BLOOD);
   if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH 2', @MT_SPLASHBASE) then
     MT_SPLASHBASE := Ord(MT_NONE);
   if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH', @MT_SPLASH) then
@@ -25290,14 +25290,14 @@ begin
     MT_NUKAGESPLASH := Ord(MT_NONE);
   if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE CHUNK', @MT_NUKAGECHUNK) then
     MT_NUKAGECHUNK := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_GREENGIBS', @MT_GREENGIBS) then
-    MT_GREENGIBS := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_BLUEGIBS', @MT_BLUEGIBS) then
-    MT_BLUEGIBS := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
-    MT_MAPSPOT := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @MT_MAPSPOTGRAVITY) then
-    MT_MAPSPOTGRAVITY := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_GREENGIBS', @TInfoHeaderState.MT_GREENGIBS) then
+    TInfoHeaderState.MT_GREENGIBS := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_BLUEGIBS', @TInfoHeaderState.MT_BLUEGIBS) then
+    TInfoHeaderState.MT_BLUEGIBS := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOT', @TInfoHeaderState.MT_MAPSPOT) then
+    TInfoHeaderState.MT_MAPSPOT := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @TInfoHeaderState.MT_MAPSPOTGRAVITY) then
+    TInfoHeaderState.MT_MAPSPOTGRAVITY := Ord(MT_NONE);
 end;
 
 end.

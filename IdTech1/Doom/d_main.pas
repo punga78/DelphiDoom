@@ -441,20 +441,6 @@ uses
   w_pak,
   z_zone;
 
-var
-  // given by the composition root (D_ConfigureGameDefines)
-  main_gamedefines: IScriptGameDefines = nil;
-
-//==============================================================================
-//
-// D_ConfigureGameDefines
-//
-//==============================================================================
-class procedure TMainRoutines.D_ConfigureGameDefines(const ADefines: IScriptGameDefines);
-begin
-  main_gamedefines := ADefines;
-end;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -486,6 +472,46 @@ type
       demosequence: integer;
       pagetic: integer;
       wadfiles: TDStringList;
+      // given by the composition root (D_ConfigureGameDefines)
+      main_gamedefines: IScriptGameDefines;
+      // given by the composition root (D_ConfigureActorDef)
+      main_actordef: IEngineActorDefLumps;
+      // given by the composition root (D_ConfigureAutoLoad)
+      main_autoload: IAutoLoadReader;
+      // given by the composition root (D_ConfigureStartup)
+      main_responsefiles: IResponseFileExpander;
+      main_screensize: IScreenSizeResolver;
+      // given by the composition root (D_ConfigureMapInfo)
+      main_mapinfo: IEngineMapInfoRecords;
+      // given by the composition root (D_ConfigureConsole, D_ConfigureNetGame,
+      // D_ConfigureDefaults, D_ConfigureScreenshot)
+      main_console: IEngineConsole;
+      main_netgame: IEngineNetGame;
+      main_defaults: IEngineDefaults;
+      main_screenshot: IEngineScreenshot;
+      // given by the composition root (D_ConfigureEndoom)
+      main_endoom: IEngineEndoomScreen;
+      pagename: string;
+      // given by the composition root (D_ConfigureRendererStartup)
+      renderer_startup: IEngineRendererStartup;
+      // given by the composition root (D_ConfigureIwad)
+      iwad_locator: IIwadLocator;
+      iwad_identifier: IIwadIdentifier;
+      doomcwad: string; // Custom main WAD
+      // The engine this port runs on, given by the composition root (D_Configure)
+      idtech_engine: IIdTechEngine;
+      // given by the composition root (D_ConfigureLevel)
+      main_levelloader: ILevelLoader;
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      map01_lump: integer = -2;
+      lastshotnumber: integer = -1;
+      diskbusyend: integer = -1;
+{$IFNDEF OPENGL}
+      fullhdpatch: integer = -2;
+{$ENDIF}
   public
     class function D_GameDefines: IScriptGameDefines; static;
     class function D_ActorDef: IEngineActorDefLumps; static;
@@ -527,19 +553,25 @@ type
 
 //==============================================================================
 //
+// D_ConfigureGameDefines
+//
+//==============================================================================
+class procedure TMainRoutines.D_ConfigureGameDefines(const ADefines: IScriptGameDefines);
+begin
+  TMainLocalRoutines.main_gamedefines := ADefines;
+end;
+
+//==============================================================================
+//
 // D_GameDefines
 //
 //==============================================================================
 class function TMainLocalRoutines.D_GameDefines: IScriptGameDefines;
 begin
-  if main_gamedefines = nil then
+  if TMainLocalRoutines.main_gamedefines = nil then
     I_Error('D_ConfigureGameDefines() was not called: the defines of the game are missing');
-  result := main_gamedefines;
+  result := TMainLocalRoutines.main_gamedefines;
 end;
-
-var
-  // given by the composition root (D_ConfigureActorDef)
-  main_actordef: IEngineActorDefLumps = nil;
 
 //==============================================================================
 //
@@ -548,7 +580,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureActorDef(const ALumps: IEngineActorDefLumps);
 begin
-  main_actordef := ALumps;
+  TMainLocalRoutines.main_actordef := ALumps;
 end;
 
 //==============================================================================
@@ -558,14 +590,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_ActorDef: IEngineActorDefLumps;
 begin
-  if main_actordef = nil then
+  if TMainLocalRoutines.main_actordef = nil then
     I_Error('D_ConfigureActorDef() was not called: the ACTORDEF lumps cannot be read');
-  result := main_actordef;
+  result := TMainLocalRoutines.main_actordef;
 end;
-var
-  // given by the composition root (D_ConfigureAutoLoad)
-  main_autoload: IAutoLoadReader = nil;
-
 //==============================================================================
 //
 // D_ConfigureAutoLoad
@@ -573,7 +601,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureAutoLoad(const AReader: IAutoLoadReader);
 begin
-  main_autoload := AReader;
+  TMainLocalRoutines.main_autoload := AReader;
 end;
 
 //==============================================================================
@@ -583,15 +611,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_AutoLoad: IAutoLoadReader;
 begin
-  if main_autoload = nil then
+  if TMainLocalRoutines.main_autoload = nil then
     I_Error('D_ConfigureAutoLoad() was not called: the AUTOLOAD lumps cannot be read');
-  result := main_autoload;
+  result := TMainLocalRoutines.main_autoload;
 end;
-
-var
-  // given by the composition root (D_ConfigureStartup)
-  main_responsefiles: IResponseFileExpander = nil;
-  main_screensize: IScreenSizeResolver = nil;
 
 //==============================================================================
 //
@@ -601,13 +624,9 @@ var
 class procedure TMainRoutines.D_ConfigureStartup(const AResponseFiles: IResponseFileExpander;
   const AScreenSize: IScreenSizeResolver);
 begin
-  main_responsefiles := AResponseFiles;
-  main_screensize := AScreenSize;
+  TMainLocalRoutines.main_responsefiles := AResponseFiles;
+  TMainLocalRoutines.main_screensize := AScreenSize;
 end;
-
-var
-  // given by the composition root (D_ConfigureMapInfo)
-  main_mapinfo: IEngineMapInfoRecords = nil;
 
 //==============================================================================
 //
@@ -616,7 +635,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureMapInfo(const ARecords: IEngineMapInfoRecords);
 begin
-  main_mapinfo := ARecords;
+  TMainLocalRoutines.main_mapinfo := ARecords;
 end;
 
 //==============================================================================
@@ -626,9 +645,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_ResponseFiles: IResponseFileExpander;
 begin
-  if main_responsefiles = nil then
+  if TMainLocalRoutines.main_responsefiles = nil then
     I_Error('D_ConfigureStartup() was not called: the response files cannot be read');
-  result := main_responsefiles;
+  result := TMainLocalRoutines.main_responsefiles;
 end;
 
 //==============================================================================
@@ -638,9 +657,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_ScreenSize: IScreenSizeResolver;
 begin
-  if main_screensize = nil then
+  if TMainLocalRoutines.main_screensize = nil then
     I_Error('D_ConfigureStartup() was not called: the screen size cannot be read');
-  result := main_screensize;
+  result := TMainLocalRoutines.main_screensize;
 end;
 
 //==============================================================================
@@ -650,18 +669,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_MapInfo: IEngineMapInfoRecords;
 begin
-  if main_mapinfo = nil then
+  if TMainLocalRoutines.main_mapinfo = nil then
     I_Error('D_ConfigureMapInfo() was not called: UMAPINFO cannot be read');
-  result := main_mapinfo;
+  result := TMainLocalRoutines.main_mapinfo;
 end;
-
-var
-  // given by the composition root (D_ConfigureConsole, D_ConfigureNetGame,
-  // D_ConfigureDefaults, D_ConfigureScreenshot)
-  main_console: IEngineConsole = nil;
-  main_netgame: IEngineNetGame = nil;
-  main_defaults: IEngineDefaults = nil;
-  main_screenshot: IEngineScreenshot = nil;
 
 //==============================================================================
 //
@@ -670,7 +681,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureConsole(const AConsole: IEngineConsole);
 begin
-  main_console := AConsole;
+  TMainLocalRoutines.main_console := AConsole;
 end;
 
 //==============================================================================
@@ -680,9 +691,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_Console: IEngineConsole;
 begin
-  if main_console = nil then
+  if TMainLocalRoutines.main_console = nil then
     I_Error('D_ConfigureConsole() was not called: the console is missing');
-  result := main_console;
+  result := TMainLocalRoutines.main_console;
 end;
 
 //==============================================================================
@@ -692,7 +703,7 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  main_netgame := ANetGame;
+  TMainLocalRoutines.main_netgame := ANetGame;
 end;
 
 //==============================================================================
@@ -702,9 +713,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_NetGame: IEngineNetGame;
 begin
-  if main_netgame = nil then
+  if TMainLocalRoutines.main_netgame = nil then
     I_Error('D_ConfigureNetGame() was not called: the network is missing');
-  result := main_netgame;
+  result := TMainLocalRoutines.main_netgame;
 end;
 
 //==============================================================================
@@ -714,7 +725,7 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureDefaults(const ADefaults: IEngineDefaults);
 begin
-  main_defaults := ADefaults;
+  TMainLocalRoutines.main_defaults := ADefaults;
 end;
 
 //==============================================================================
@@ -724,9 +735,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_Defaults: IEngineDefaults;
 begin
-  if main_defaults = nil then
+  if TMainLocalRoutines.main_defaults = nil then
     I_Error('D_ConfigureDefaults() was not called: the defaults are missing');
-  result := main_defaults;
+  result := TMainLocalRoutines.main_defaults;
 end;
 
 //==============================================================================
@@ -736,7 +747,7 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
 begin
-  main_screenshot := AScreenshot;
+  TMainLocalRoutines.main_screenshot := AScreenshot;
 end;
 
 //==============================================================================
@@ -746,14 +757,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_Screenshot: IEngineScreenshot;
 begin
-  if main_screenshot = nil then
+  if TMainLocalRoutines.main_screenshot = nil then
     I_Error('D_ConfigureScreenshot() was not called: the screenshots are missing');
-  result := main_screenshot;
+  result := TMainLocalRoutines.main_screenshot;
 end;
-
-var
-  // given by the composition root (D_ConfigureEndoom)
-  main_endoom: IEngineEndoomScreen = nil;
 
 //==============================================================================
 //
@@ -762,7 +769,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
 begin
-  main_endoom := AScreen;
+  TMainLocalRoutines.main_endoom := AScreen;
 end;
 
 //==============================================================================
@@ -772,9 +779,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_EndoomScreen: IEngineEndoomScreen;
 begin
-  if main_endoom = nil then
+  if TMainLocalRoutines.main_endoom = nil then
     I_Error('D_ConfigureEndoom() was not called: the end screen is missing');
-  result := main_endoom;
+  result := TMainLocalRoutines.main_endoom;
 end;
 
 const
@@ -802,9 +809,6 @@ begin
   TEventQueueState.eventhead := TEventQueueState.eventhead and (MAXEVENTS - 1);
 end;
 
-var
-  map01_lump: integer = -2;
-
 //==============================================================================
 //
 // D_ProcessEvents
@@ -816,12 +820,12 @@ var
   ev: Pevent_t;
 begin
 // IF STORE DEMO, DO NOT ACCEPT INPUT
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
   // JVAL: Optimize checking for MAP01 lump
-    if map01_lump = -2 then
-      map01_lump := TWadRoutines.W_CheckNumForName('MAP01');
-    if map01_lump = -1 then
+    if TMainLocalRoutines.map01_lump = -2 then
+      TMainLocalRoutines.map01_lump := TWadRoutines.W_CheckNumForName('MAP01');
+    if TMainLocalRoutines.map01_lump = -1 then
       exit;
   end;
 
@@ -852,9 +856,6 @@ end;
 //  draw current display, possibly wiping it from the previous
 //
 
-var
-  lastshotnumber: integer = -1;
-
 //==============================================================================
 //
 // D_FinishUpdate
@@ -872,7 +873,7 @@ begin
   if autoscreenshot then
   begin
     shotnumber := TSystemRoutines.I_GetTime;
-    if shotnumber <> lastshotnumber then
+    if shotnumber <> TMainLocalRoutines.lastshotnumber then
     begin
       D_Screenshot.Take(TDelphiRoutines.IntToStrZfill(8, shotnumber), true);
       inc(shotnumber);
@@ -913,9 +914,6 @@ begin
   if player <> nil then
     TRendererMain.R_RenderPlayerView(player);
 end;
-
-var
-  diskbusyend: integer = -1;
 
 //==============================================================================
 //
@@ -1101,11 +1099,11 @@ begin
 
   if TSystemRoutines.isdiskbusy then
   begin
-    diskbusyend := LNowtime + 4; // Display busy disk for a little...
+    TMainLocalRoutines.diskbusyend := LNowtime + 4; // Display busy disk for a little...
     TSystemRoutines.isdiskbusy := false;
   end;
 
-  if diskbusyend > LNowtime then
+  if TMainLocalRoutines.diskbusyend > LNowtime then
   begin
     // JVAL: Overlay Drawer before menus
     TScriptOverlayImports.OVR_Drawer;
@@ -1119,7 +1117,7 @@ begin
     // Draw disk busy patch
     TRendererDraw.R_DrawDiskBusy; // Draw disk busy on top of console
   end
-  else if (diskbusyend <= LNowtime) and (diskbusyend <> -1) then
+  else if (TMainLocalRoutines.diskbusyend <= LNowtime) and (TMainLocalRoutines.diskbusyend <> -1) then
   begin
     if not LRedrawbkscn then
     begin
@@ -1133,7 +1131,7 @@ begin
 
     TMenuRoutines.M_Drawer;
     TMainLocalRoutines.D_Console.Draw;
-    diskbusyend := -1;
+    TMainLocalRoutines.diskbusyend := -1;
   end
   else
   begin
@@ -1269,9 +1267,6 @@ end;
 //
 //  DEMO LOOP
 //
-var
-  pagename: string;
-
 //==============================================================================
 //
 // D_PageTicker
@@ -1288,10 +1283,6 @@ end;
 //
 // D_PageDrawer
 //
-{$IFNDEF OPENGL}
-var
-  fullhdpatch: integer = -2;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -1304,17 +1295,17 @@ var
   pt: Ppatch_t;
 {$ENDIF}
 begin
-  TVideoRoutines.V_PageDrawer(pagename);
+  TVideoRoutines.V_PageDrawer(TMainLocalRoutines.pagename);
 {$IFNDEF OPENGL}
   if showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
       if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
       begin
-        if fullhdpatch = -2 then
-          fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
-        if fullhdpatch > 0 then
+        if TMainLocalRoutines.fullhdpatch = -2 then
+          TMainLocalRoutines.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
+        if TMainLocalRoutines.fullhdpatch > 0 then
         begin
-          pt := TWadRoutines.W_CacheLumpNum(fullhdpatch, PU_STATIC);
+          pt := TWadRoutines.W_CacheLumpNum(TMainLocalRoutines.fullhdpatch, PU_STATIC);
           TVideoRoutines.V_DrawPatch(120, 1020, SCN_FG, pt, false);
           TZoneRoutines.Z_ChangeTag(pt, PU_CACHE);
         end;
@@ -1349,7 +1340,7 @@ begin
   TGameSession.Paused := false;
   TGameSession.GameAction := ga_nothing;
 
-  if gamemode = retail then
+  if TGameStatState.gamemode = retail then
     TMainLocalRoutines.demosequence := (TMainLocalRoutines.demosequence + 1) mod 7
   else
     TMainLocalRoutines.demosequence := (TMainLocalRoutines.demosequence + 1) mod 6;
@@ -1357,13 +1348,13 @@ begin
   case TMainLocalRoutines.demosequence of
     0:
       begin
-        if gamemode = commercial then
+        if TGameStatState.gamemode = commercial then
           TMainLocalRoutines.pagetic := TICRATE * 11
         else
           TMainLocalRoutines.pagetic := (TICRATE * 170) div 35;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
-        if gamemode = commercial then
+        TMainLocalRoutines.pagename := TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
+        if TGameStatState.gamemode = commercial then
           TSoundRoutines.S_StartMusic(Ord(mus_dm2ttl))
         else
           TSoundRoutines.S_StartMusic(Ord(mus_intro));
@@ -1376,7 +1367,7 @@ begin
       begin
         TMainLocalRoutines.pagetic := (TICRATE * 200) div 35;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := pg_CREDIT;
+        TMainLocalRoutines.pagename := pg_CREDIT;
       end;
     3:
       begin
@@ -1385,19 +1376,19 @@ begin
     4:
       begin
         TGameSession.GameState := GS_DEMOSCREEN;
-        if gamemode = commercial then
+        if TGameStatState.gamemode = commercial then
         begin
           TMainLocalRoutines.pagetic := TICRATE * 11;
-          pagename := TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
+          TMainLocalRoutines.pagename := TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
           TSoundRoutines.S_StartMusic(Ord(mus_dm2ttl));
         end
         else
         begin
           TMainLocalRoutines.pagetic := (TICRATE * 200) div 35;
-          if gamemode = retail then
-            pagename := pg_CREDIT
+          if TGameStatState.gamemode = retail then
+            TMainLocalRoutines.pagename := pg_CREDIT
           else
-            pagename := pg_HELP2;
+            TMainLocalRoutines.pagename := pg_HELP2;
         end;
       end;
     5:
@@ -1413,7 +1404,7 @@ begin
 {$IFDEF RADIX}
   // Radix has one page, the title: it stands for the credits and the help page of Doom
   if TMainLocalRoutines.demosequence in [2, 4] then
-    pagename := pg_TITLE;
+    TMainLocalRoutines.pagename := pg_TITLE;
 {$ENDIF}
 end;
 
@@ -1429,10 +1420,6 @@ begin
   D_AdvanceDemo;
 end;
 
-var
-  // given by the composition root (D_ConfigureRendererStartup)
-  renderer_startup: IEngineRendererStartup = nil;
-
 //==============================================================================
 //
 // D_ConfigureRendererStartup
@@ -1440,7 +1427,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureRendererStartup(const AStartup: IEngineRendererStartup);
 begin
-  renderer_startup := AStartup;
+  TMainLocalRoutines.renderer_startup := AStartup;
 end;
 
 //==============================================================================
@@ -1450,9 +1437,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_RendererStartup: IEngineRendererStartup;
 begin
-  if not Assigned(renderer_startup) then
+  if not Assigned(TMainLocalRoutines.renderer_startup) then
     I_Error('D_RendererStartup(): the start of the renderer was not given (D_ConfigureRendererStartup)');
-  Result := renderer_startup;
+  Result := TMainLocalRoutines.renderer_startup;
 end;
 
 //==============================================================================
@@ -1514,11 +1501,6 @@ begin
     TPakRoutines.PAK_AddFile(names[i]);
 end;
 
-var
-  // given by the composition root (D_ConfigureIwad)
-  iwad_locator: IIwadLocator = nil;
-  iwad_identifier: IIwadIdentifier = nil;
-
 //==============================================================================
 //
 // D_ConfigureIwad
@@ -1526,8 +1508,8 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureIwad(const ALocator: IIwadLocator; const AIdentifier: IIwadIdentifier);
 begin
-  iwad_locator := ALocator;
-  iwad_identifier := AIdentifier;
+  TMainLocalRoutines.iwad_locator := ALocator;
+  TMainLocalRoutines.iwad_identifier := AIdentifier;
 end;
 
 //==============================================================================
@@ -1537,9 +1519,9 @@ end;
 //==============================================================================
 class function TMainRoutines.D_FileInDoomPath(const fn: string): string;
 begin
-  if iwad_locator = nil then
+  if TMainLocalRoutines.iwad_locator = nil then
     I_Error('D_FileInDoomPath(): the IWAD locator was not given (D_ConfigureIwad)');
-  result := iwad_locator.Locate(fn);
+  result := TMainLocalRoutines.iwad_locator.Locate(fn);
 end;
 
 const
@@ -1561,9 +1543,6 @@ begin
     I_Warning('D_AddSystemWAD(): System WAD %s not found.'#13#10, [SYSWAD]);
 end;
 
-var
-  doomcwad: string = ''; // Custom main WAD
-
 //==============================================================================
 //
 // IdentifyVersion
@@ -1578,7 +1557,7 @@ var
   ident: TIwadIdentification;
   p: integer;
 begin
-  if iwad_identifier = nil then
+  if TMainLocalRoutines.iwad_identifier = nil then
     I_Error('IdentifyVersion(): the IWAD identifier was not given (D_ConfigureIwad)');
 
   // the file that the player chose
@@ -1588,18 +1567,18 @@ begin
     p := TArgvRoutines.M_CheckParm('-iwad');
   if (p > 0) and (p < TArgvRoutines.myargc - 1) then
     customname := myargv[p + 1];
-  doomcwad := '';
-  if iwad_identifier.TryIdentifyCustom(customname, ident) then
+  TMainLocalRoutines.doomcwad := '';
+  if TMainLocalRoutines.iwad_identifier.TryIdentifyCustom(customname, ident) then
   begin
-    doomcwad := ident.CustomPath;
-    TDelphiRoutines.printf(' External main wad in use: %s'#13#10, [doomcwad]);
-    gamemode := indetermined;
-    TMainRoutines.D_AddFile(doomcwad);
+    TMainLocalRoutines.doomcwad := ident.CustomPath;
+    TDelphiRoutines.printf(' External main wad in use: %s'#13#10, [TMainLocalRoutines.doomcwad]);
+    TGameStatState.gamemode := indetermined;
+    TMainRoutines.D_AddFile(TMainLocalRoutines.doomcwad);
     exit;
   end;
   if TArgvRoutines.M_CheckParm('-shdev') > 0 then
   begin
-    gamemode := shareware;
+    TGameStatState.gamemode := shareware;
     TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom1.wad');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture1.lmp');
@@ -1609,7 +1588,7 @@ begin
 
   if TArgvRoutines.M_CheckParm('-regdev') > 0 then
   begin
-    gamemode := registered;
+    TGameStatState.gamemode := registered;
     TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom.wad');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture1.lmp');
@@ -1620,7 +1599,7 @@ begin
 
   if TArgvRoutines.M_CheckParm('-comdev') > 0 then
   begin
-    gamemode := commercial;
+    TGameStatState.gamemode := commercial;
     TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom2.wad');
 
@@ -1629,20 +1608,20 @@ begin
     exit;
   end;
 
-  ident := iwad_identifier.IdentifyKnown;
+  ident := TMainLocalRoutines.iwad_identifier.IdentifyKnown;
   if not ident.Found then
   begin
     TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     exit;
   end;
 
   case ident.Mode of
-    igmShareware: gamemode := shareware;
-    igmRegistered: gamemode := registered;
-    igmRetail: gamemode := retail;
-    igmCommercial: gamemode := commercial;
-    igmIndetermined: gamemode := indetermined; // Will check if retail or register mode later
+    igmShareware: TGameStatState.gamemode := shareware;
+    igmRegistered: TGameStatState.gamemode := registered;
+    igmRetail: TGameStatState.gamemode := retail;
+    igmCommercial: TGameStatState.gamemode := commercial;
+    igmIndetermined: TGameStatState.gamemode := indetermined; // Will check if retail or register mode later
   end;
   case ident.Mission of
     imsDoom: TGameStatState.gamemission := doom;
@@ -1701,10 +1680,6 @@ begin
 end;
 {$ENDIF}
 
-var
-  // The engine this port runs on, given by the composition root (D_Configure)
-  idtech_engine: IIdTechEngine = nil;
-
 //==============================================================================
 //
 // D_Configure
@@ -1712,7 +1687,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_Configure(const AEngine: IIdTechEngine);
 begin
-  idtech_engine := AEngine;
+  TMainLocalRoutines.idtech_engine := AEngine;
 end;
 
 //==============================================================================
@@ -1722,8 +1697,8 @@ end;
 //==============================================================================
 class function TMainRoutines.D_EngineVersion: integer;
 begin
-  if idtech_engine <> nil then
-    result := idtech_engine.Version.Number
+  if TMainLocalRoutines.idtech_engine <> nil then
+    result := TMainLocalRoutines.idtech_engine.Version.Number
   else
     result := VERSION;
 end;
@@ -1776,7 +1751,7 @@ begin
 
   // JVAL
   // If a shareware game do not allow external files
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('You cannot use external files with the shareware version. Register!'#13#10);
     exit;
@@ -2003,7 +1978,7 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-spawnmask');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
-    spawnmask := TDelphiRoutines.atoi(myargv[p + 1]);
+    TMobjRoutines.spawnmask := TDelphiRoutines.atoi(myargv[p + 1]);
 
   TGameSession.OldCompatibilityMode := TGameSession.CompatibilityMode;
 
@@ -2107,20 +2082,20 @@ begin
   // the lumps of Radix come from RADIX.DAT (IdTech1\Radix): RADIXINF says so. The edition (shareware
   // or registered) is told by the CRC of the file (radix_version); a file that the table does
   // not have is registered when it has the third episode, as Rad-X did
-  if (gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('RADIXINF') <> -1) then
+  if (TGameStatState.gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('RADIXINF') <> -1) then
   begin
     TGameStatState.gamemission := doom;
-    gamemode := TRadixVersionRoutines.RX_GameMode;
-    if gamemode <> indetermined then
+    TGameStatState.gamemode := TRadixVersionRoutines.RX_GameMode;
+    if TGameStatState.gamemode <> indetermined then
       TStartupConsoleRoutines.SUC_SetGameMode(TRadixVersionRoutines.RX_VersionString)
     else if TWadRoutines.W_CheckNumForName('e3m1') <> -1 then
     begin
-      gamemode := registered;
+      TGameStatState.gamemode := registered;
       TStartupConsoleRoutines.SUC_SetGameMode('Radix Registered');
     end
     else
     begin
-      gamemode := shareware;
+      TGameStatState.gamemode := shareware;
       TStartupConsoleRoutines.SUC_SetGameMode('Radix Shareware');
     end;
     TDelphiRoutines.printf('%s'#13#10, [TRadixVersionRoutines.RX_VersionString]);
@@ -2129,42 +2104,42 @@ begin
 {$IFDEF SPEED}
   // the lumps of Speed Haste come from SPEEDH.JCL (IdTech1\Speed): SPEEDINF says so. The edition
   // (shareware or registered) is told by the circuits: not done yet, the shareware rules are used
-  if (gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('SPEEDINF') <> -1) then
+  if (TGameStatState.gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('SPEEDINF') <> -1) then
   begin
     TGameStatState.gamemission := doom;
-    gamemode := shareware;
+    TGameStatState.gamemode := shareware;
     TStartupConsoleRoutines.SUC_SetGameMode('Speed Haste');
   end;
 {$ENDIF}
-  if gamemode = indetermined then
+  if TGameStatState.gamemode = indetermined then
   begin
     if TWadRoutines.W_CheckNumForName('e4m1') <> -1 then
     begin
       TGameStatState.gamemission := doom;
-      gamemode := retail;
+      TGameStatState.gamemode := retail;
       TStartupConsoleRoutines.SUC_SetGameMode('Ultimate Doom');
     end
     else if TWadRoutines.W_CheckNumForName('e3m1') <> -1 then
     begin
       TGameStatState.gamemission := doom;
-      gamemode := registered;
+      TGameStatState.gamemode := registered;
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Doom');
     end
     else if TWadRoutines.W_CheckNumForName('e1m1') <> -1 then
     begin
       TGameStatState.gamemission := doom;
-      gamemode := shareware;
+      TGameStatState.gamemode := shareware;
       TStartupConsoleRoutines.SUC_SetGameMode('Shareware Doom');
     end
     else if TWadRoutines.W_CheckNumForName('map01') <> -1 then
     begin
-      gamemode := commercial;
-      if Pos('TNT.WAD', TDelphiRoutines.strupper(doomcwad)) > 0 then
+      TGameStatState.gamemode := commercial;
+      if Pos('TNT.WAD', TDelphiRoutines.strupper(TMainLocalRoutines.doomcwad)) > 0 then
       begin
         TGameStatState.gamemission := pack_tnt;
         TStartupConsoleRoutines.SUC_SetGameMode('TNT Evilution');
       end
-      else if Pos('PLUTONIA.WAD', TDelphiRoutines.strupper(doomcwad)) > 0 then
+      else if Pos('PLUTONIA.WAD', TDelphiRoutines.strupper(TMainLocalRoutines.doomcwad)) > 0 then
       begin
         TGameStatState.gamemission := pack_plutonia;
         TStartupConsoleRoutines.SUC_SetGameMode('The Plutonia Experiment');
@@ -2193,13 +2168,13 @@ begin
        TStartupConsoleRoutines.SUC_SetGameMode('DOOM2: BFG Edition')
     else if TGameStatState.customgame = cg_hacx then
        TStartupConsoleRoutines.SUC_SetGameMode('HACX')
-    else if (TGameStatState.gamemission = doom) and (gamemode = retail) then
+    else if (TGameStatState.gamemission = doom) and (TGameStatState.gamemode = retail) then
       TStartupConsoleRoutines.SUC_SetGameMode('Ultimate Doom')
-    else if (TGameStatState.gamemission = doom) and (gamemode = registered) then
+    else if (TGameStatState.gamemission = doom) and (TGameStatState.gamemode = registered) then
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Doom')
-    else if (TGameStatState.gamemission = doom) and (gamemode = shareware) then
+    else if (TGameStatState.gamemission = doom) and (TGameStatState.gamemode = shareware) then
       TStartupConsoleRoutines.SUC_SetGameMode('Shareware Doom')
-    else if gamemode = commercial then
+    else if TGameStatState.gamemode = commercial then
     begin
       if TGameStatState.gamemission = pack_tnt then
         TStartupConsoleRoutines.SUC_SetGameMode('TNT Evilution')
@@ -2223,7 +2198,7 @@ class procedure TMainLocalRoutines.D_FillGameDefines;
 begin
   D_GameDefines.Add('doom');
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware:
       begin
         D_GameDefines.Add('shareware');
@@ -2305,10 +2280,6 @@ begin
   end;
 end;
 
-var
-  // given by the composition root (D_ConfigureLevel)
-  main_levelloader: ILevelLoader = nil;
-
 //==============================================================================
 //
 // D_ConfigureLevel
@@ -2316,7 +2287,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureLevel(const ALoader: ILevelLoader);
 begin
-  main_levelloader := ALoader;
+  TMainLocalRoutines.main_levelloader := ALoader;
 end;
 
 //==============================================================================
@@ -2326,9 +2297,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_LevelLoader: ILevelLoader;
 begin
-  if main_levelloader = nil then
+  if TMainLocalRoutines.main_levelloader = nil then
     I_Error('D_ConfigureLevel() was not called: the loading of the levels is missing');
-  result := main_levelloader;
+  result := TMainLocalRoutines.main_levelloader;
 end;
 
 //==============================================================================
@@ -2412,7 +2383,7 @@ begin
   else if TArgvRoutines.M_CheckParm('-deathmatch') > 0 then
     TGameSession.DeathMatch := 1;
 
-  case gamemode of
+  case TGameStatState.gamemode of
     retail:
       begin
         TDelphiRoutines.printf(
@@ -2466,10 +2437,10 @@ begin
       scale := TStartupTurboScale.DefaultScale;
     TDelphiRoutines.printf(' turbo scale: %d'#13#10, [scale]);
     // 22/3/2012
-    forwardmove[0] := forwardmove[0] * scale div 100;
-    forwardmove[1] := forwardmove[1] * scale div 100;
-    sidemove[0] := sidemove[0] * scale div 100;
-    sidemove[1] := sidemove[1] * scale div 100;
+    TGameSession.forwardmove[0] := TGameSession.forwardmove[0] * scale div 100;
+    TGameSession.forwardmove[1] := TGameSession.forwardmove[1] * scale div 100;
+    TGameSession.sidemove[0] := TGameSession.sidemove[0] * scale div 100;
+    TGameSession.sidemove[1] := TGameSession.sidemove[1] * scale div 100;
   end;
 
   TStartupConsoleRoutines.SUC_Progress(7);
@@ -2485,7 +2456,7 @@ begin
     myargv[p][5] := 'p';     // big hack, change to -warp
 
   // Map name handling.
-    case gamemode of
+    case TGameStatState.gamemode of
       shareware,
       retail,
       registered:
@@ -2789,8 +2760,8 @@ begin
   TStartupConsoleRoutines.SUC_Progress(50);
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
-    if startmsg[i] <> '' then
-      TDelphiRoutines.printf('%s'#13#10, [startmsg[i]]);
+    if TStringsState.startmsg[i] <> '' then
+      TDelphiRoutines.printf('%s'#13#10, [TStringsState.startmsg[i]]);
 
   TStartupConsoleRoutines.SUC_Progress(51);
 
@@ -2842,7 +2813,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-warp');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    if gamemode = commercial then
+    if TGameStatState.gamemode = commercial then
     begin
       startmap := TDelphiRoutines.atoi(myargv[p + 1]);
       autostart := true;
@@ -2866,7 +2837,7 @@ begin
   if TGameStatState.modifiedgame and not devparm then
   begin
     err_shown := false;
-    if gamemode = shareware then
+    if TGameStatState.gamemode = shareware then
     begin
       if not hackshareware then
         I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!');
@@ -2874,13 +2845,13 @@ begin
     end;
     // Check for fake IWAD with right name,
     // but w/o all the lumps of the registered version.
-    if not err_shown and (gamemode in [registered, retail]) then
+    if not err_shown and (TGameStatState.gamemode in [registered, retail]) then
     begin
       // These are the lumps that will be checked in IWAD,
       // if any one is not present, execution will be aborted.
       s_error := #13#10 + 'D_DoomMain(): This is not the registered version.';
       episodes := 3;
-      if gamemode = retail then
+      if TGameStatState.gamemode = retail then
         inc(episodes);
       for i := 2 to episodes do
         for j := 1 to 9 do
@@ -2922,7 +2893,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(65);
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware,
     indetermined:
       TDelphiRoutines.printf(TDoomTexts.MSG_SHAREWARE);
@@ -3086,7 +3057,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-loadgame');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    TDelphiRoutines.sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
+    TDelphiRoutines.sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
     TGameRoutines.G_LoadGame(filename);
   end;
 
@@ -3115,8 +3086,8 @@ begin
   TDelphiRoutines.printf('M_ShutDownMenus: Shut down menus.'#13#10);
   TMenuRoutines.M_ShutDownMenus;
   TDelphiRoutines.printf('C_ShutDown: Shut down console.'#13#10);
-  if Assigned(main_console) then
-    main_console.Shutdown;
+  if Assigned(TMainLocalRoutines.main_console) then
+    TMainLocalRoutines.main_console.Shutdown;
   TDelphiRoutines.printf('P_ShutDown: Shut down Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.ShutDown;
   TDelphiRoutines.printf('R_ShutDown: Shut down %s refresh daemon.', [TDelphiRoutines.strupper(_GAME)]);
@@ -3141,8 +3112,8 @@ begin
   TDelphiRoutines.printf('PAK_ShutDown: Shut down PAK/ZIP/PK3/PK4 file system.'#13#10);
   TPakRoutines.PAK_ShutDown;
   TDelphiRoutines.printf('E_ShutDown: Shut down ENDOOM screen.'#13#10);
-  if Assigned(main_endoom) then
-    main_endoom.Shutdown;
+  if Assigned(TMainLocalRoutines.main_endoom) then
+    TMainLocalRoutines.main_endoom.Shutdown;
   TDelphiRoutines.printf('U_FreeMapInfo: Free UMAPINFO data.'#13#10);
   TMainLocalRoutines.D_MapInfo.Release;
   TDelphiRoutines.printf('Z_ShutDown: Shut down zone memory allocation daemon.'#13#10);

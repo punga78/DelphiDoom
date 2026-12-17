@@ -230,104 +230,8 @@ type
   wianim_tArray = packed array[0..$FFFF] of wianim_t;
   Pwianim_tArray = ^wianim_tArray;
 
-var
-  lnodes: array[0..NUMEPISODES - 1, 0..NUMMAPS - 1] of point_t = (
-  // Episode 0 World Map
-    (
-    (x: 185; y: 164),  // location of level 0 (CJ)
-    (x: 148; y: 143),  // location of level 1 (CJ)
-    (x:  69; y: 122),  // location of level 2 (CJ)
-    (x: 209; y: 102),  // location of level 3 (CJ)
-    (x: 116; y:  89),  // location of level 4 (CJ)
-    (x: 166; y:  55),  // location of level 5 (CJ)
-    (x:  71; y:  56),  // location of level 6 (CJ)
-    (x: 135; y:  29),  // location of level 7 (CJ)
-    (x:  71; y:  24)   // location of level 8 (CJ)
-    ),
-
-  // Episode 1 World Map should go here
-    (
-    (x: 254; y:  25),  // location of level 0 (CJ)
-    (x:  97; y:  50),  // location of level 1 (CJ)
-    (x: 188; y:  64),  // location of level 2 (CJ)
-    (x: 128; y:  78),  // location of level 3 (CJ)
-    (x: 214; y:  92),  // location of level 4 (CJ)
-    (x: 133; y: 130),  // location of level 5 (CJ)
-    (x: 208; y: 136),  // location of level 6 (CJ)
-    (x: 148; y: 140),  // location of level 7 (CJ)
-    (x: 235; y: 158)   // location of level 8 (CJ)
-    ),
-
-  // Episode 2 World Map should go here
-    (
-    (x: 156; y: 168),  // location of level 0 (CJ)
-    (x:  48; y: 154),  // location of level 1 (CJ)
-    (x: 174; y:  95),  // location of level 2 (CJ)
-    (x: 265; y:  75),  // location of level 3 (CJ)
-    (x: 130; y:  48),  // location of level 4 (CJ)
-    (x: 279; y:  23),  // location of level 5 (CJ)
-    (x: 198; y:  48),  // location of level 6 (CJ)
-    (x: 140; y:  25),  // location of level 7 (CJ)
-    (x: 281; y: 136)   // location of level 8 (CJ)
-    ),
-  ////////////////////////////////////////////////
-    (
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0),
-    (x: 0; y: 0)
-    )
-  );
-
-//
-// Animation locations for episode 0 (1).
-// Using patches saves a lot of space,
-//  as they replace 320x200 full screen frames.
-//
-  epsd0animinfo: array[0..9] of wianim_t = (
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 224; y: 104)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 184; y: 160)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 112; y: 136)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  72; y: 112)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  88; y:  96)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  64; y:  48)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 192; y:  40)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 136; y:  16)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  80; y:  16)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  64; y:  24))
-  );
-
-  epsd1animinfo: array[0..8] of wianim_t = (
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 1),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 2),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 3),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 4),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 5),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 6),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 7),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 3; loc: (x: 192; y: 144); data1: 8),
-    (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 8)
-  );
-
-  epsd2animinfo: array[0..5] of wianim_t = (
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 104; y: 168)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  40; y: 136)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 160; y:  96)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 104; y:  80)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 120; y:  32)),
-    (_type: ANIM_ALWAYS; period: TICRATE div 4; nanims: 3; loc: (x:  40; y:   0))
-  );
-
 const
   NUMANIMS: array[0..NUMEPISODES - 1] of integer = (10, 9, 6, 0);
-
-var
-  anims: array[0..NUMEPISODES - 1] of Pwianim_tArray;
 
 //
 // GENERAL DATA
@@ -421,19 +325,110 @@ type
       ng_state: integer;
       sp_state: integer;
       wi_loaded: boolean;
+      // filled by the initialization of the unit
+      anims: array[0..NUMEPISODES - 1] of Pwianim_tArray;
+      //
+      //  GRAPHICS
+      //
+      wibackground: string;
+      exitpic, enterpic: string; // UMAPINFO
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      lnodes: array[0..NUMEPISODES - 1, 0..NUMMAPS - 1] of point_t = (
+      // Episode 0 World Map
+        (
+        (x: 185; y: 164),  // location of level 0 (CJ)
+        (x: 148; y: 143),  // location of level 1 (CJ)
+        (x:  69; y: 122),  // location of level 2 (CJ)
+        (x: 209; y: 102),  // location of level 3 (CJ)
+        (x: 116; y:  89),  // location of level 4 (CJ)
+        (x: 166; y:  55),  // location of level 5 (CJ)
+        (x:  71; y:  56),  // location of level 6 (CJ)
+        (x: 135; y:  29),  // location of level 7 (CJ)
+        (x:  71; y:  24)   // location of level 8 (CJ)
+        ),
+
+      // Episode 1 World Map should go here
+        (
+        (x: 254; y:  25),  // location of level 0 (CJ)
+        (x:  97; y:  50),  // location of level 1 (CJ)
+        (x: 188; y:  64),  // location of level 2 (CJ)
+        (x: 128; y:  78),  // location of level 3 (CJ)
+        (x: 214; y:  92),  // location of level 4 (CJ)
+        (x: 133; y: 130),  // location of level 5 (CJ)
+        (x: 208; y: 136),  // location of level 6 (CJ)
+        (x: 148; y: 140),  // location of level 7 (CJ)
+        (x: 235; y: 158)   // location of level 8 (CJ)
+        ),
+
+      // Episode 2 World Map should go here
+        (
+        (x: 156; y: 168),  // location of level 0 (CJ)
+        (x:  48; y: 154),  // location of level 1 (CJ)
+        (x: 174; y:  95),  // location of level 2 (CJ)
+        (x: 265; y:  75),  // location of level 3 (CJ)
+        (x: 130; y:  48),  // location of level 4 (CJ)
+        (x: 279; y:  23),  // location of level 5 (CJ)
+        (x: 198; y:  48),  // location of level 6 (CJ)
+        (x: 140; y:  25),  // location of level 7 (CJ)
+        (x: 281; y: 136)   // location of level 8 (CJ)
+        ),
+      ////////////////////////////////////////////////
+        (
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0),
+        (x: 0; y: 0)
+        )
+      );
+
+    //
+    // Animation locations for episode 0 (1).
+    // Using patches saves a lot of space,
+    //  as they replace 320x200 full screen frames.
+    //
+      epsd0animinfo: array[0..9] of wianim_t = (
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 224; y: 104)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 184; y: 160)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 112; y: 136)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  72; y: 112)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  88; y:  96)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  64; y:  48)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 192; y:  40)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 136; y:  16)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  80; y:  16)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  64; y:  24))
+      );
+
+      epsd1animinfo: array[0..8] of wianim_t = (
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 1),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 2),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 3),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 4),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 5),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 6),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 7),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 3; loc: (x: 192; y: 144); data1: 8),
+        (_type: ANIM_LEVEL; period: TICRATE div 3; nanims: 1; loc: (x: 128; y: 136); data1: 8)
+      );
+
+      epsd2animinfo: array[0..5] of wianim_t = (
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 104; y: 168)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x:  40; y: 136)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 160; y:  96)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 104; y:  80)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 3; nanims: 3; loc: (x: 120; y:  32)),
+        (_type: ANIM_ALWAYS; period: TICRATE div 4; nanims: 3; loc: (x:  40; y:   0))
+      );
+      wide_inter: integer = 320;
   end;
-
-var
-
-//
-//  GRAPHICS
-//
-
-  wibackground: string;
-
-  exitpic, enterpic: string; // UMAPINFO
-
-  wide_inter: integer = 320;
 
 type
   /// <summary>
@@ -485,7 +480,7 @@ type
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawPatch(const x, y: Integer; const p: Ppatch_t);
 begin
-  if wide_inter = 426 then
+  if TIntermissionData.wide_inter = 426 then
     TVideoRoutines.V_DrawPatch(x + (426 - 320) div 2, y, SCN_TMP426, p, false)
   else
     TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, p, false);
@@ -508,20 +503,20 @@ var
 begin
   if (TGameSession.GameMapInfo <> nil) or (TUMapInfoState.u_mapinfo.mapcount > 0) then
   begin
-    if (TIntermissionData.state <> StatCount) and (enterpic <> '') then
-      name := enterpic
-    else if exitpic <> '' then
-      name := exitpic
+    if (TIntermissionData.state <> StatCount) and (TIntermissionData.enterpic <> '') then
+      name := TIntermissionData.enterpic
+    else if TIntermissionData.exitpic <> '' then
+      name := TIntermissionData.exitpic
     // with UMAPINFO it is possible that wbs->epsd > 3
-    else if (gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
+    else if (TGameStatState.gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
       name := 'INTERPIC'
     else
       TDelphiRoutines.sprintf(name, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
   end
   else
-    name := wibackground;
+    name := TIntermissionData.wibackground;
 
-  if wide_inter = 426 then
+  if TIntermissionData.wide_inter = 426 then
     TVideoRoutines.V_DrawPatchFullScreenTMP426x200(name)
   else
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200(name);
@@ -629,8 +624,8 @@ begin
 
   i := 0;
   repeat
-    left := lnodes[TIntermissionData.wbs.epsd][n].x - c[i].leftoffset;
-    top := lnodes[TIntermissionData.wbs.epsd][n].y - c[i].topoffset;
+    left := TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].x - c[i].leftoffset;
+    top := TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].y - c[i].topoffset;
     right := left + c[i].width;
     bottom := top + c[i].height;
 
@@ -644,7 +639,7 @@ begin
   until not ((not fits) and (i <> 2));
 
   if fits and (i < 2) then
-    WI_DrawPatch(lnodes[TIntermissionData.wbs.epsd][n].x, lnodes[TIntermissionData.wbs.epsd][n].y, c[i])
+    WI_DrawPatch(TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].x, TIntermissionData.lnodes[TIntermissionData.wbs.epsd][n].y, c[i])
   else
     // DEBUG
     I_Warning('WI_DrawOnLnode(): Could not place patch on level %d'#13#10, [n + 1]);
@@ -660,13 +655,13 @@ var
   i: integer;
   a: Pwianim_t;
 begin
-  if exitpic <> '' then
+  if TIntermissionData.exitpic <> '' then
     exit;
 
-  if (enterpic <> '') and (TIntermissionData.entering <> nil) then
+  if (TIntermissionData.enterpic <> '') and (TIntermissionData.entering <> nil) then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     exit;
 
   if TIntermissionData.wbs.epsd > 2 then
@@ -674,7 +669,7 @@ begin
 
   for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @anims[TIntermissionData.wbs.epsd, i];
+    a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, i];
 
     // init variables
     a.ctr := -1;
@@ -699,13 +694,13 @@ var
   i: integer;
   a: Pwianim_t;
 begin
-  if exitpic <> '' then
+  if TIntermissionData.exitpic <> '' then
     exit;
 
-  if (enterpic <> '') and (TIntermissionData.state <> StatCount) then
+  if (TIntermissionData.enterpic <> '') and (TIntermissionData.state <> StatCount) then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     exit;
 
   if TIntermissionData.wbs.epsd > 2 then
@@ -713,7 +708,7 @@ begin
 
   for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @anims[TIntermissionData.wbs.epsd, i];
+    a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, i];
 
     if TIntermissionData.bcnt = a.nexttic then
     begin
@@ -763,13 +758,13 @@ var
   i: integer;
   a: Pwianim_t;
 begin
-  if exitpic <> '' then
+  if TIntermissionData.exitpic <> '' then
     exit;
 
-  if (enterpic <> '') and (TIntermissionData.state <> StatCount) then
+  if (TIntermissionData.enterpic <> '') and (TIntermissionData.state <> StatCount) then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     exit;
 
   if TIntermissionData.wbs.epsd > 2 then
@@ -777,7 +772,7 @@ begin
 
   for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @anims[TIntermissionData.wbs.epsd, i];
+    a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, i];
 
     if a.ctr >= 0 then
       WI_DrawPatch(a.loc.x, a.loc.y, a.p[a.ctr]);
@@ -1018,13 +1013,13 @@ begin
   WI_DrawAnimatedBack;
 
   // custom interpic.
-  if (exitpic <> '') or ((enterpic <> '') and (TIntermissionData.state <> StatCount)) then
+  if (TIntermissionData.exitpic <> '') or ((TIntermissionData.enterpic <> '') and (TIntermissionData.state <> StatCount)) then
   begin
     WI_drawEL;
     exit;
   end;
 
-  if gamemode <> commercial then
+  if TGameStatState.gamemode <> commercial then
   begin
     if TIntermissionData.wbs.epsd > 2 then
     begin
@@ -1051,7 +1046,7 @@ begin
   end;
 
   // draws which level you are entering..
-  if (gamemode <> commercial) or
+  if (TGameStatState.gamemode <> commercial) or
      (TIntermissionData.wbs.next <> 30) then
     WI_DrawEL;
 end;
@@ -1201,7 +1196,7 @@ begin
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_slop));
 
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
         WI_InitNoState
       else
         WI_InitShowNextLoc;
@@ -1472,7 +1467,7 @@ begin
     if TIntermissionData.acceleratestage <> 0 then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_sgcock));
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
         WI_InitNoState
       else
         WI_InitShowNextLoc;
@@ -1656,7 +1651,7 @@ begin
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_sgcock));
 
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
         WI_InitNoState
       else
         WI_InitShowNextLoc;
@@ -1765,7 +1760,7 @@ begin
   if TIntermissionData.bcnt = 1 then
   begin
     // intermission music
-    if gamemode = commercial then
+    if TGameStatState.gamemode = commercial then
       TSoundRoutines.S_ChangeMusic(Ord(mus_dm2int), true)
     else
       TSoundRoutines.S_ChangeMusic(Ord(mus_inter), true);
@@ -1812,20 +1807,20 @@ begin
   if TIntermissionData.wi_loaded then
     exit;
 
-  if gamemode = commercial then
-    wibackground := 'INTERPIC'
+  if TGameStatState.gamemode = commercial then
+    TIntermissionData.wibackground := 'INTERPIC'
   else
-    TDelphiRoutines.sprintf(wibackground, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
+    TDelphiRoutines.sprintf(TIntermissionData.wibackground, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
 
-  if gamemode = retail then
+  if TGameStatState.gamemode = retail then
     if TIntermissionData.wbs.epsd = 3 then
-      wibackground := 'INTERPIC';
+      TIntermissionData.wibackground := 'INTERPIC';
 
-  ptc := TWadRoutines.W_CacheLumpName(wibackground, PU_STATIC);
-  wide_inter := ptc.width;
+  ptc := TWadRoutines.W_CacheLumpName(TIntermissionData.wibackground, PU_STATIC);
+  TIntermissionData.wide_inter := ptc.width;
   TZoneRoutines.Z_ChangeTag(ptc, PU_CACHE);
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     TIntermissionData.NUMCMAPS := 32;
     TIntermissionData.lnamessize := TIntermissionData.NUMCMAPS; // JVAL: VERSION 204
@@ -1863,7 +1858,7 @@ begin
     begin
       for j := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
       begin
-        a := @anims[TIntermissionData.wbs.epsd, j];
+        a := @TIntermissionData.anims[TIntermissionData.wbs.epsd, j];
         for i := 0 to a.nanims - 1 do
         begin
           // MONDO HACK!
@@ -1876,7 +1871,7 @@ begin
           else
           begin
           // HACK ALERT!
-            a.p[i] := anims[1, 4].p[i];
+            a.p[i] := TIntermissionData.anims[1, 4].p[i];
           end;
         end;
       end;
@@ -1985,7 +1980,7 @@ begin
   for i := 0 to 9 do
     TZoneRoutines.Z_ChangeTag(TIntermissionData.num[i], PU_CACHE);
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     for i := 0 to TIntermissionData.NUMCMAPS - 1 do
       TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
@@ -2005,8 +2000,8 @@ begin
       for j := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
       begin
         if (TIntermissionData.wbs.epsd <> 1) or (j <> 8) then
-          for i := 0 to anims[TIntermissionData.wbs.epsd, j].nanims - 1 do
-            TZoneRoutines.Z_ChangeTag(anims[TIntermissionData.wbs.epsd, j].p[i], PU_CACHE);
+          for i := 0 to TIntermissionData.anims[TIntermissionData.wbs.epsd, j].nanims - 1 do
+            TZoneRoutines.Z_ChangeTag(TIntermissionData.anims[TIntermissionData.wbs.epsd, j].p[i], PU_CACHE);
       end;
     end;
   end;
@@ -2084,7 +2079,7 @@ begin
       end;
   end;
 
-  if wide_inter = 426 then
+  if TIntermissionData.wide_inter = 426 then
     TVideoRoutines.V_CopyRect(0, 0, SCN_TMP426, 426, 200, 0, 0, SCN_FG, true)
   else
   begin
@@ -2118,7 +2113,7 @@ begin
   if TIntermissionData.wbs.maxsecret = 0 then
     TIntermissionData.wbs.maxsecret := 1;
 
-  if gamemode <> retail then
+  if TGameStatState.gamemode <> retail then
     if TIntermissionData.wbs.epsd > 2 then
       TIntermissionData.wbs.epsd := TIntermissionData.wbs.epsd - 3;
 end;
@@ -2139,14 +2134,14 @@ begin
   TIntermissionLocalRoutines.WI_InitVariables(wbstartstruct);
 
   if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.exitpic <> '') then
-    exitpic := TIntermissionData.wbs.lastmapinfo.exitpic
+    TIntermissionData.exitpic := TIntermissionData.wbs.lastmapinfo.exitpic
   else
-    exitpic := '';
+    TIntermissionData.exitpic := '';
 
   if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.enterpic <> '') then
-    enterpic := TIntermissionData.wbs.nextmapinfo.enterpic
+    TIntermissionData.enterpic := TIntermissionData.wbs.nextmapinfo.enterpic
   else
-    enterpic := '';
+    TIntermissionData.enterpic := '';
 
   TIntermissionLocalRoutines.WI_LoadData;
 
@@ -2172,10 +2167,10 @@ begin
 end;
 
 initialization
-  anims[0] := @epsd0animinfo;
-  anims[1] := @epsd1animinfo;
-  anims[2] := @epsd2animinfo;
-  anims[3] := nil;
+  TIntermissionData.anims[0] := @TIntermissionData.epsd0animinfo;
+  TIntermissionData.anims[1] := @TIntermissionData.epsd1animinfo;
+  TIntermissionData.anims[2] := @TIntermissionData.epsd2animinfo;
+  TIntermissionData.anims[3] := nil;
 
 end.
 

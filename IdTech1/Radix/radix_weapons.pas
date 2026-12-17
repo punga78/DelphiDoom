@@ -271,7 +271,7 @@ begin
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     LAmmos[LIndex] := APlayer.ammo[LIndex];
   APlayer.pendingweapon := weapontype_t(
-    TRadixWeaponRules.NextWeapon(LOwned, LAmmos, LRp.neutroncannonlevel, gamemode = shareware));
+    TRadixWeaponRules.NextWeapon(LOwned, LAmmos, LRp.neutroncannonlevel, TGameStatState.gamemode = shareware));
 
   // Now set appropriate weapon overlay.
   TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));

@@ -3463,7 +3463,7 @@ begin
   if not statusbarstretch then
     exit;
 
-  if wide_stbar <> 320 then
+  if TStatusLibRoutines.wide_stbar <> 320 then
     exit;
 
   LW := V_GetScreenWidth(SCN_FG);
@@ -3520,7 +3520,7 @@ begin
   if not statusbarstretch then
     exit;
 
-  if wide_stbar <> 320 then
+  if TStatusLibRoutines.wide_stbar <> 320 then
     exit;
 
   LPct := TVideoStretch.WidePercentage(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT);

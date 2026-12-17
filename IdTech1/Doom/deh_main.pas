@@ -162,6 +162,8 @@ type
     class var
       deh_tokens_given: boolean;
       deh_initialized: boolean;
+      // given by the composition root (DEH_ConfigureTokens)
+      deh_tokens: TDehackedGameData;
   public
     class procedure DEH_AddString(deh_strings: Pdeh_strings_t; pstr: PString; const name: string); static;
     /// <summary>
@@ -211,10 +213,6 @@ begin
   end;
 end;
 
-var
-  // given by the composition root (DEH_ConfigureTokens)
-  deh_tokens: TDehackedGameData;
-
 //==============================================================================
 //
 // DEH_ConfigureTokens
@@ -222,7 +220,7 @@ var
 //==============================================================================
 class procedure TDehMainRoutines.DEH_ConfigureTokens(const AData: TDehackedGameData);
 begin
-  deh_tokens := AData;
+  TDehMainLocalRoutines.deh_tokens := AData;
   TDehMainLocalRoutines.deh_tokens_given := true;
 end;
 
@@ -254,45 +252,45 @@ begin
   TStateNamesRoutines.SC_FillStateNames;
 
   TDehMainRoutines.mobj_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_tokens, deh_tokens.ThingFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_tokens, TDehMainLocalRoutines.deh_tokens.ThingFields);
 
 
 
   TDehMainRoutines.mobj_flags := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags, deh_tokens.MobjFlags);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags, TDehMainLocalRoutines.deh_tokens.MobjFlags);
 
 
   TDehMainRoutines.mobj_flags_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_ex, deh_tokens.MobjFlagsEx);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_ex, TDehMainLocalRoutines.deh_tokens.MobjFlagsEx);
 
 
   TDehMainRoutines.mobj_flags2_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags2_ex, deh_tokens.MobjFlags2Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags2_ex, TDehMainLocalRoutines.deh_tokens.MobjFlags2Ex);
   // JVAL: VERSION 204
   // JVAL: VERSION 205
 
 
   TDehMainRoutines.mobj_flags3_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags3_ex, deh_tokens.MobjFlags3Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags3_ex, TDehMainLocalRoutines.deh_tokens.MobjFlags3Ex);
   // JVAL: VERSION 206
   // JVAL: VERSION 207
 
 
   TDehMainRoutines.mobj_flags4_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags4_ex, deh_tokens.MobjFlags4Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags4_ex, TDehMainLocalRoutines.deh_tokens.MobjFlags4Ex);
 
 
   TDehMainRoutines.mobj_flags5_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags5_ex, deh_tokens.MobjFlags5Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags5_ex, TDehMainLocalRoutines.deh_tokens.MobjFlags5Ex);
 
 
   TDehMainRoutines.mobj_flags6_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags6_ex, deh_tokens.MobjFlags6Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags6_ex, TDehMainLocalRoutines.deh_tokens.MobjFlags6Ex);
 
 
   // MBF21
   TDehMainRoutines.mobj_flags_mbf21 := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_mbf21, deh_tokens.MobjFlagsMbf21);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_mbf21, TDehMainLocalRoutines.deh_tokens.MobjFlagsMbf21);
 
 
   TDehMainRoutines.infighting_groups := TDTextList.Create;
@@ -307,13 +305,13 @@ begin
 
   // JVAL: 20200330 - State flags
   TDehMainRoutines.state_flags_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_ex, deh_tokens.StateFlagsEx);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_ex, TDehMainLocalRoutines.deh_tokens.StateFlagsEx);
 
   TDehMainRoutines.state_flags_mbf21 := TDTextList.Create; // MBF21
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_mbf21, deh_tokens.StateFlagsMbf21);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_mbf21, TDehMainLocalRoutines.deh_tokens.StateFlagsMbf21);
 
   TDehMainRoutines.state_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_tokens, deh_tokens.FrameFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_tokens, TDehMainLocalRoutines.deh_tokens.FrameFields);
 
   TDehBaseRoutines.DEH_AddNullAction;
 
@@ -788,23 +786,23 @@ begin
   for i := 9 to 31 do
     TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + TDelphiRoutines.itoa(i + 1));
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[0].name, 'CC_ZOMBIE');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[1].name, 'CC_SHOTGUN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[2].name, 'CC_HEAVY');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[3].name, 'CC_IMP');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[4].name, 'CC_DEMON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[5].name, 'CC_LOST');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[6].name, 'CC_CACO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[7].name, 'CC_HELL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[8].name, 'CC_BARON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[9].name, 'CC_ARACH');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[10].name, 'CC_PAIN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[11].name, 'CC_REVEN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[12].name, 'CC_MANCU');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[13].name, 'CC_ARCH');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[14].name, 'CC_SPIDER');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[15].name, 'CC_CYBER');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[16].name, 'CC_HERO');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[0].name, 'CC_ZOMBIE');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[1].name, 'CC_SHOTGUN');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[2].name, 'CC_HEAVY');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[3].name, 'CC_IMP');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[4].name, 'CC_DEMON');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[5].name, 'CC_LOST');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[6].name, 'CC_CACO');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[7].name, 'CC_HELL');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[8].name, 'CC_BARON');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[9].name, 'CC_ARACH');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[10].name, 'CC_PAIN');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[11].name, 'CC_REVEN');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[12].name, 'CC_MANCU');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[13].name, 'CC_ARCH');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[14].name, 'CC_SPIDER');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[15].name, 'CC_CYBER');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.castorder[16].name, 'CC_HERO');
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_CREDIT, 'PAGE_CREDIT');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP, 'PAGE_HELP');
@@ -815,17 +813,17 @@ begin
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_TITLE, 'PAGE_TITLE');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_DMENUPIC, 'PAGE_TITLE_BFG2');
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflatE1, 'BGFLATE1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflatE2, 'BGFLATE2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflatE3, 'BGFLATE3');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflatE4, 'BGFLATE4');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflat06, 'BGFLAT06');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflat11, 'BGFLAT11');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflat20, 'BGFLAT20');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflat30, 'BGFLAT30');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflat15, 'BGFLAT15');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgflat31, 'BGFLAT31');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgcastcall, 'BGCASTCALL');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflatE1, 'BGFLATE1');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflatE2, 'BGFLATE2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflatE3, 'BGFLATE3');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflatE4, 'BGFLATE4');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat06, 'BGFLAT06');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat11, 'BGFLAT11');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat20, 'BGFLAT20');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat30, 'BGFLAT30');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat15, 'BGFLAT15');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflat31, 'BGFLAT31');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgcastcall, 'BGCASTCALL');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @EndLumpName, 'END_TEXT_LUMP');
   for i := 0 to 9 do
   begin
@@ -836,21 +834,21 @@ begin
   TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.QuitMessage);
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @S_ERR_DIF_NET, 'S_ERR_DIF_NET');
 
   for i := 10 to NUM_QUITMESSAGES do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
   end;
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.HudMessages);
@@ -862,23 +860,23 @@ begin
 
   TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.GameMessages);
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SAVEGAMENAME, 'SAVEGAMENAME');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.SAVEGAMENAME, 'SAVEGAMENAME');
 {$TYPEDADDRESS OFF}
 
   TDehMainRoutines.ammo_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.ammo_tokens, deh_tokens.AmmoFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.ammo_tokens, TDehMainLocalRoutines.deh_tokens.AmmoFields);
 
 
   TDehMainRoutines.weapon_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_tokens, deh_tokens.WeaponFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_tokens, TDehMainLocalRoutines.deh_tokens.WeaponFields);
 
 
   // MBF21
   TDehMainRoutines.weapon_flags_mbf21 := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_flags_mbf21, deh_tokens.WeaponFlagsMbf21);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_flags_mbf21, TDehMainLocalRoutines.deh_tokens.WeaponFlagsMbf21);
 
   TDehMainRoutines.sound_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.sound_tokens, deh_tokens.SoundFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.sound_tokens, TDehMainLocalRoutines.deh_tokens.SoundFields);
 
 
   TDehMainRoutines.renderstyle_tokens := TDTextList.Create;
@@ -889,7 +887,7 @@ begin
   TDehMainRoutines.renderstyle_tokens.Add('SUBTRACT');
 
   TDehMainRoutines.misc_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, deh_tokens.MiscFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, TDehMainLocalRoutines.deh_tokens.MiscFields);
 
 
   TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @TDehBaseRoutines.DEH_ParseFile);

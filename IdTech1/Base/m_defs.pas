@@ -297,7 +297,7 @@ const
 {$IFDEF DOOM}
 
     (name: 'p_confcoloredblood';
-     booleanlocation: @p_confcoloredblood;
+     booleanlocation: @TMapRoutines.p_confcoloredblood;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1090,7 +1090,7 @@ const
      _type: tBoolean),
 
     (name: 'majorbossdeathendsdoom1level';
-     booleanlocation: @majorbossdeathendsdoom1level;
+     booleanlocation: @TGameSession.majorbossdeathendsdoom1level;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1106,7 +1106,7 @@ const
      _type: tBoolean),
 
     (name: 'continueafterplayerdeath';
-     booleanlocation: @continueafterplayerdeath;
+     booleanlocation: @TDoomMonsterActions.continueafterplayerdeath;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1114,7 +1114,7 @@ const
      _type: tBoolean),
 
     (name: 'dogs';
-     integerlocation: @dogs;
+     integerlocation: @TGameSession.dogs;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1122,7 +1122,7 @@ const
      _type: tInteger),
 
     (name: 'dog_jumping';
-     integerlocation: @dog_jumping;
+     integerlocation: @TGameSession.dog_jumping;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1130,7 +1130,7 @@ const
      _type: tInteger),
 
     (name: 'allowvanillademos';
-     booleanlocation: @allowvanillademos;
+     booleanlocation: @TGameSession.allowvanillademos;
      setable: DFS_ALWAYS;
 {$ELSEIF DEFINED(STRIFE)}
      defaultsvalue: '';
@@ -1813,7 +1813,7 @@ const
      _type: tBoolean),
 
     (name: 'mousemove';
-     booleanlocation: @mousemove;
+     booleanlocation: @TGameDefState.mousemove;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2125,7 +2125,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'vulgarquitmessages';
-     booleanlocation: @vulgarquitmessages;
+     booleanlocation: @TStringsState.vulgarquitmessages;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
