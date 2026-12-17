@@ -1201,7 +1201,7 @@ begin
       end;
     end;
 
-    if thing.state <> @states[st] then
+    if thing.state <> @TInfoRoutines.states[st] then
     begin
       TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(st));
       thing.height := 0;

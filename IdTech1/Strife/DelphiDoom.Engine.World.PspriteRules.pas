@@ -416,14 +416,14 @@ var
   angle: integer;
 begin
   // get out of attack state
-  if (player.mo.state = @states[Ord(S_PLAY_05)]) or     // 292
-     (player.mo.state = @states[Ord(S_PLAY_06)]) then   // 293
+  if (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_05)]) or     // 292
+     (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_06)]) then   // 293
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_00); // 287
 
   // villsa [STRIFE] check for wp_flame instead of chainsaw
   // haleyjd 09/06/10: fixed state (00 rather than 01)
   if (player.readyweapon = wp_flame) and
-     (psp.state = @states[Ord(S_FLMT_00)]) then // 62
+     (psp.state = @TInfoRoutines.states[Ord(S_FLMT_00)]) then // 62
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_flidl));
 
   // check for change
@@ -623,8 +623,8 @@ begin
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
 
   // set flash frame
-  st1 := @states[(NativeInt(pspr.state) - NativeInt(@states[0])) div SizeOf(state_t) + weaponinfo[Ord(player.readyweapon)].flashstate];
-  st2 := @states[weaponinfo[Ord(player.readyweapon)].atkstate];
+  st1 := @TInfoRoutines.states[(NativeInt(pspr.state) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t) + weaponinfo[Ord(player.readyweapon)].flashstate];
+  st2 := @TInfoRoutines.states[weaponinfo[Ord(player.readyweapon)].atkstate];
   TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t((NativeInt(st1) - NativeInt(st2)) div SizeOf(state_t)));
 
   player.mo.z := player.mo.z + 32 * FRACUNIT; // ugh
@@ -635,14 +635,14 @@ begin
   mo.momz := TEngineFixedRoutines.FixedMul((player.lookdir * FRACUNIT) div 160, mo.info.speed) + (8 * FRACUNIT);
   TSoundRoutines.S_StartSound(mo, mo.info.seesound);
 
-  radius := mobjinfo[_type].radius + player.mo.info.radius;
+  radius := TInfoRoutines.mobjinfo[_type].radius + player.mo.info.radius;
   an := player.mo.angle div ANGLETOFINEUNIT;
 
   mo.x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[an], radius + (4 * FRACUNIT));
   mo.y := mo.y + TEngineFixedRoutines.FixedMul(finesine[an], radius + (4 * FRACUNIT));
 
   // shoot grenade from left or right side?
-  if @states[weaponinfo[Ord(player.readyweapon)].atkstate] = pspr.state then
+  if @TInfoRoutines.states[weaponinfo[Ord(player.readyweapon)].atkstate] = pspr.state then
     an := (player.mo.angle - ANG90) div ANGLETOFINEUNIT
   else
     an := (player.mo.angle + ANG90) div ANGLETOFINEUNIT;

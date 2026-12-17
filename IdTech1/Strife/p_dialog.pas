@@ -1231,7 +1231,7 @@ begin
   end;
 
   // check amount of inventory item by using the mass from mobjinfo
-  Result := APlayer.inventory[LCurrentIndex].amount < mobjinfo[LItem].mass;
+  Result := APlayer.inventory[LCurrentIndex].amount < TInfoRoutines.mobjinfo[LItem].mass;
   if Result then
     inc(APlayer.inventory[LCurrentIndex].amount);
 end;
@@ -1255,8 +1255,8 @@ begin
   LSound := Ord(sfx_itemup); // haleyjd 09/21/10: different sounds for items
 
   // set quest if mf_givequest flag is set
-  if mobjinfo[Ord(AType)].flags and MF_GIVEQUEST <> 0 then
-    APlayer.questflags := APlayer.questflags or TDelphiRoutines._SHLW(1, mobjinfo[Ord(AType)].speed - 1);
+  if TInfoRoutines.mobjinfo[Ord(AType)].flags and MF_GIVEQUEST <> 0 then
+    APlayer.questflags := APlayer.questflags or TDelphiRoutines._SHLW(1, TInfoRoutines.mobjinfo[Ord(AType)].speed - 1);
 
   // check for keys
   if (AType >= MT_KEY_BASE) and (AType <= MT_NEWKEY5) then
@@ -1269,9 +1269,9 @@ begin
   // check for quest tokens
   if (AType >= MT_TOKEN_QUEST1) and (AType <= MT_TOKEN_QUEST31) then
   begin
-    if mobjinfo[Ord(AType)].name2 <> '' then
+    if TInfoRoutines.mobjinfo[Ord(AType)].name2 <> '' then
     begin
-      TDialogData.pickupstring := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(AType)].name2);
+      TDialogData.pickupstring := TDehMainRoutines.DEH_GetString(TInfoRoutines.mobjinfo[Ord(AType)].name2);
       APlayer._message := ShortString(TDialogData.pickupstring);
     end;
     APlayer.questflags := APlayer.questflags or TDelphiRoutines._SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
@@ -1698,7 +1698,7 @@ begin
       // JVAL: fix this
       if APlayer.numinventory < NUMINVENTORY then
       begin
-        APlayer.inventory[APlayer.numinventory]._type := nummobjtypes;
+        APlayer.inventory[APlayer.numinventory]._type := TInfoRoutines.nummobjtypes;
         APlayer.inventory[APlayer.numinventory].sprite := -1;
         APlayer.inventory[APlayer.numinventory].amount := 0;
       end;
@@ -1760,7 +1760,7 @@ begin
       TMobjBaseRoutines.P_SetMobjState(TDialogData.dialogtalker, TDialogData.dialogtalkerstates.yes);
 
     LItem := LCurrentChoice.giveitem;
-    if (LItem < 0) or P_GiveItemToPlayer(TDialogData.dialogplayer, states[mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
+    if (LItem < 0) or P_GiveItemToPlayer(TDialogData.dialogplayer, TInfoRoutines.states[TInfoRoutines.mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
     begin
       // if successful, take needed items
       // villsa 09/08/10: converted into for loop
@@ -2020,8 +2020,8 @@ begin
   if TDialogData.dialogname = '' then
   begin
     // use a fallback:
-    if mobjinfo[TMapAim.LineTarget._type].name2 <> '' then
-      TDialogData.dialogname := mobjinfo[TMapAim.LineTarget._type].name2 // mobjtype name
+    if TInfoRoutines.mobjinfo[TMapAim.LineTarget._type].name2 <> '' then
+      TDialogData.dialogname := TInfoRoutines.mobjinfo[TMapAim.LineTarget._type].name2 // mobjtype name
     else
       TDialogData.dialogname := TDehMainRoutines.DEH_GetString('Person'); // default name - like Joe in Doom 3 :P
   end;

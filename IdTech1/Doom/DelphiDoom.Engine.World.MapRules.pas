@@ -942,9 +942,9 @@ begin
         begin
           bt := TMapRoutines.P_BloodType(thing);
           if (bt = bt_green) and (TInfoHeaderState.MT_GREENGIBS <> Ord(MT_NONE)) then
-            st := mobjinfo[TInfoHeaderState.MT_GREENGIBS].spawnstate
+            st := TInfoRoutines.mobjinfo[TInfoHeaderState.MT_GREENGIBS].spawnstate
           else if (bt = bt_blue) and (TInfoHeaderState.MT_BLUEGIBS <> Ord(MT_NONE)) then
-            st := mobjinfo[TInfoHeaderState.MT_BLUEGIBS].spawnstate
+            st := TInfoRoutines.mobjinfo[TInfoHeaderState.MT_BLUEGIBS].spawnstate
           else
           begin
             st := Ord(S_GIBS);
@@ -952,7 +952,7 @@ begin
               TRendererTranslations.R_SetMobjBloodTranslation(thing, thing.bloodcolor);
           end;
         end;
-        if thing.state <> @states[st] then
+        if thing.state <> @TInfoRoutines.states[st] then
           TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(st));
       end;
       thing.flags4_ex := thing.flags4_ex or MF4_EX_DONTGIB;

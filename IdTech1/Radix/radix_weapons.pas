@@ -405,7 +405,7 @@ begin
 
   LAng := (ASource.angle - ANG90) shr ANGLETOFINESHIFT;
 
-  LOffs := ADoffs + RX_Sign(ADoffs) * mobjinfo[A_type].radius;
+  LOffs := ADoffs + RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius;
   LDx := TEngineFixedRoutines.FixedMul(LOffs, finecosine[LAng]);
   LDy := TEngineFixedRoutines.FixedMul(LOffs, finesine[LAng]);
 
@@ -423,8 +423,8 @@ begin
   if abs(LOldz - LNewz) > TRadixWeaponRules.MAX_WEAPON_Z_OFFSET then
     LNewz := LOldz + RX_Sign(LNewz - LOldz) * TRadixWeaponRules.MAX_WEAPON_Z_OFFSET;
 
-  LOffsx := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finecosine[LAng]);
-  LOffsy := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finesine[LAng]);
+  LOffsx := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius, finecosine[LAng]);
+  LOffsy := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius, finesine[LAng]);
 
   ASource.x := LNewx - LOffsx;
   ASource.y := LNewy - LOffsy;
@@ -434,11 +434,11 @@ begin
   LSfloor := T3dFloorRoutines.P_3dFloorHeight(LSec, ASource.x, ASource.y, LNewz);
   LSceiling := T3dFloorRoutines.P_3dCeilingHeight(LSec, ASource.x, ASource.y, LNewz);
 
-  if LNewz - mobjinfo[A_type].height < LSfloor then
-    LNewz := LNewz + mobjinfo[A_type].height;
+  if LNewz - TInfoRoutines.mobjinfo[A_type].height < LSfloor then
+    LNewz := LNewz + TInfoRoutines.mobjinfo[A_type].height;
 
-  if LNewz + mobjinfo[A_type].height > LSceiling then
-    LNewz := LNewz - mobjinfo[A_type].height;
+  if LNewz + TInfoRoutines.mobjinfo[A_type].height > LSceiling then
+    LNewz := LNewz - TInfoRoutines.mobjinfo[A_type].height;
 
   ASource.z := LNewz;
   RX_SpawnRadixPlayerMissile(ASource, A_type);

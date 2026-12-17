@@ -149,13 +149,13 @@ var
 
   procedure SetActionParams(const stnum: integer; const args: string);
   begin
-    if states[stnum].params <> nil then
+    if TInfoRoutines.states[stnum].params <> nil then
       begin
-        states[stnum].params.Free;
-        states[stnum].params := nil;
+        TInfoRoutines.states[stnum].params.Free;
+        TInfoRoutines.states[stnum].params := nil;
       end;
     if args <> '' then
-      states[stnum].params := TCustomParamList.Create(TScannerText.FixParenthesisLevel(args), FEvaluator);
+      TInfoRoutines.states[stnum].params := TCustomParamList.Create(TScannerText.FixParenthesisLevel(args), FEvaluator);
   end;
 
   function FindActionByName(const aname: string): integer;
@@ -182,7 +182,7 @@ var
     else
     begin
       mobj_no := section.Reference.Number;
-      if (mobj_no <= 0) or (mobj_no > nummobjtypes) then
+      if (mobj_no <= 0) or (mobj_no > TInfoRoutines.nummobjtypes) then
       begin
         I_Warning('DEH_Parse(): Wrong think number = %d'#13#10, [mobj_no]);
         exit;
@@ -203,52 +203,52 @@ var
         TDehMainRoutines.ismbf21 := true;
 
       case entry.Field of
-         0: mobjinfo[mobj_no].doomednum := mobj_val;
-         1: mobjinfo[mobj_no].spawnstate := StateValue(entry);
-         2: mobjinfo[mobj_no].spawnhealth := mobj_val;
-         3: mobjinfo[mobj_no].seestate := StateValue(entry);
-         4: mobjinfo[mobj_no].seesound := TSoundsRoutines.S_GetSoundNumForName(token2);
-         5: mobjinfo[mobj_no].reactiontime := mobj_val;
-         6: mobjinfo[mobj_no].attacksound := TSoundsRoutines.S_GetSoundNumForName(token2);
-         7: mobjinfo[mobj_no].painstate := StateValue(entry);
-         8: mobjinfo[mobj_no].painchance := mobj_val;
-         9: mobjinfo[mobj_no].painsound := TSoundsRoutines.S_GetSoundNumForName(token2);
-        10: mobjinfo[mobj_no].meleestate := StateValue(entry);
-        11: mobjinfo[mobj_no].missilestate := StateValue(entry);
-        12: mobjinfo[mobj_no].deathstate := StateValue(entry);
-        13: mobjinfo[mobj_no].xdeathstate := StateValue(entry);
-        14: mobjinfo[mobj_no].deathsound := TSoundsRoutines.S_GetSoundNumForName(token2);
-        15: mobjinfo[mobj_no].speed := mobj_val;
-        16: mobjinfo[mobj_no].radius := mobj_val;
-        17: mobjinfo[mobj_no].height := mobj_val;
-        18: mobjinfo[mobj_no].mass := mobj_val;
-        19: mobjinfo[mobj_no].damage := mobj_val;
-        20: mobjinfo[mobj_no].activesound := TSoundsRoutines.S_GetSoundNumForName(token2);
+         0: TInfoRoutines.mobjinfo[mobj_no].doomednum := mobj_val;
+         1: TInfoRoutines.mobjinfo[mobj_no].spawnstate := StateValue(entry);
+         2: TInfoRoutines.mobjinfo[mobj_no].spawnhealth := mobj_val;
+         3: TInfoRoutines.mobjinfo[mobj_no].seestate := StateValue(entry);
+         4: TInfoRoutines.mobjinfo[mobj_no].seesound := TSoundsRoutines.S_GetSoundNumForName(token2);
+         5: TInfoRoutines.mobjinfo[mobj_no].reactiontime := mobj_val;
+         6: TInfoRoutines.mobjinfo[mobj_no].attacksound := TSoundsRoutines.S_GetSoundNumForName(token2);
+         7: TInfoRoutines.mobjinfo[mobj_no].painstate := StateValue(entry);
+         8: TInfoRoutines.mobjinfo[mobj_no].painchance := mobj_val;
+         9: TInfoRoutines.mobjinfo[mobj_no].painsound := TSoundsRoutines.S_GetSoundNumForName(token2);
+        10: TInfoRoutines.mobjinfo[mobj_no].meleestate := StateValue(entry);
+        11: TInfoRoutines.mobjinfo[mobj_no].missilestate := StateValue(entry);
+        12: TInfoRoutines.mobjinfo[mobj_no].deathstate := StateValue(entry);
+        13: TInfoRoutines.mobjinfo[mobj_no].xdeathstate := StateValue(entry);
+        14: TInfoRoutines.mobjinfo[mobj_no].deathsound := TSoundsRoutines.S_GetSoundNumForName(token2);
+        15: TInfoRoutines.mobjinfo[mobj_no].speed := mobj_val;
+        16: TInfoRoutines.mobjinfo[mobj_no].radius := mobj_val;
+        17: TInfoRoutines.mobjinfo[mobj_no].height := mobj_val;
+        18: TInfoRoutines.mobjinfo[mobj_no].mass := mobj_val;
+        19: TInfoRoutines.mobjinfo[mobj_no].damage := mobj_val;
+        20: TInfoRoutines.mobjinfo[mobj_no].activesound := TSoundsRoutines.S_GetSoundNumForName(token2);
         21: if entry.HasFlags then
-              mobjinfo[mobj_no].flags := entry.Flags;
-        23: mobjinfo[mobj_no].raisestate := StateValue(entry);
+              TInfoRoutines.mobjinfo[mobj_no].flags := entry.Flags;
+        23: TInfoRoutines.mobjinfo[mobj_no].raisestate := StateValue(entry);
         24: if entry.HasFlags then
-              mobjinfo[mobj_no].flags_ex := entry.Flags;
-        25: mobjinfo[mobj_no].customsound1 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
-        26: mobjinfo[mobj_no].customsound2 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
-        27: mobjinfo[mobj_no].customsound3 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
-        28: mobjinfo[mobj_no].explosiondamage := mobj_val;
-        29: mobjinfo[mobj_no].explosionradius := mobj_val;
-        30: mobjinfo[mobj_no].meleedamage := mobj_val;
+              TInfoRoutines.mobjinfo[mobj_no].flags_ex := entry.Flags;
+        25: TInfoRoutines.mobjinfo[mobj_no].customsound1 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
+        26: TInfoRoutines.mobjinfo[mobj_no].customsound2 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
+        27: TInfoRoutines.mobjinfo[mobj_no].customsound3 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
+        28: TInfoRoutines.mobjinfo[mobj_no].explosiondamage := mobj_val;
+        29: TInfoRoutines.mobjinfo[mobj_no].explosionradius := mobj_val;
+        30: TInfoRoutines.mobjinfo[mobj_no].meleedamage := mobj_val;
         31:
         begin
-              mobjinfo[mobj_no].inheritsfrom := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
-              if mobjinfo[mobj_no].inheritsfrom = mobj_no then
-                mobjinfo[mobj_no].inheritsfrom := -1;
+              TInfoRoutines.mobjinfo[mobj_no].inheritsfrom := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
+              if TInfoRoutines.mobjinfo[mobj_no].inheritsfrom = mobj_no then
+                TInfoRoutines.mobjinfo[mobj_no].inheritsfrom := -1;
             end;
         32: TInfoCommonRoutines.Info_SetMobjName(mobj_no, token2);
-        33: mobjinfo[mobj_no].meleesound := TSoundsRoutines.S_GetSoundNumForName(token2);
+        33: TInfoRoutines.mobjinfo[mobj_no].meleesound := TSoundsRoutines.S_GetSoundNumForName(token2);
         34:
         begin
               if mobj_val >= 0 then
               begin
                 if mobj_val < Ord(NUMMOBJRENDERSTYLES) then
-                  mobjinfo[mobj_no].renderstyle := mobjrenderstyle_t(mobj_val)
+                  TInfoRoutines.mobjinfo[mobj_no].renderstyle := mobjrenderstyle_t(mobj_val)
                 else
                   I_Warning('DEH_Parse(): Wrong renderstyle = %s (Think number = %d).'#13#10, [token2, mobj_no]);
               end
@@ -256,40 +256,40 @@ var
               begin
                 mobj_val := Ord(TRendererRenderStyles.R_GetRenderstyleForName(token2));
                 if mobj_val >= 0 then
-                  mobjinfo[mobj_no].renderstyle := mobjrenderstyle_t(mobj_val)
+                  TInfoRoutines.mobjinfo[mobj_no].renderstyle := mobjrenderstyle_t(mobj_val)
                 else
                   I_Warning('DEH_Parse(): Wrong renderstyle = %s (Think number = %d).'#13#10, [token2, mobj_no])
               end;
             end;
-        35: mobjinfo[mobj_no].alpha := mobj_val;
-        36: mobjinfo[mobj_no].dropitem := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
-        37: mobjinfo[mobj_no].missiletype := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
-        38: mobjinfo[mobj_no].healstate := StateValue(entry);
+        35: TInfoRoutines.mobjinfo[mobj_no].alpha := mobj_val;
+        36: TInfoRoutines.mobjinfo[mobj_no].dropitem := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
+        37: TInfoRoutines.mobjinfo[mobj_no].missiletype := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
+        38: TInfoRoutines.mobjinfo[mobj_no].healstate := StateValue(entry);
         39: if entry.HasFlags then
-              mobjinfo[mobj_no].flags2_ex := entry.Flags;
-        40: mobjinfo[mobj_no].crashstate := StateValue(entry);
-        41: mobjinfo[mobj_no].interactstate := StateValue(entry);
-        42: mobjinfo[mobj_no].missileheight := mobj_val;
-        43: mobjinfo[mobj_no].vspeed := mobj_val;
-        44: mobjinfo[mobj_no].pushfactor := entry.Fixed;
-        45: mobjinfo[mobj_no].scale := entry.Fixed;
-        46: mobjinfo[mobj_no].gravity := entry.Fixed;
+              TInfoRoutines.mobjinfo[mobj_no].flags2_ex := entry.Flags;
+        40: TInfoRoutines.mobjinfo[mobj_no].crashstate := StateValue(entry);
+        41: TInfoRoutines.mobjinfo[mobj_no].interactstate := StateValue(entry);
+        42: TInfoRoutines.mobjinfo[mobj_no].missileheight := mobj_val;
+        43: TInfoRoutines.mobjinfo[mobj_no].vspeed := mobj_val;
+        44: TInfoRoutines.mobjinfo[mobj_no].pushfactor := entry.Fixed;
+        45: TInfoRoutines.mobjinfo[mobj_no].scale := entry.Fixed;
+        46: TInfoRoutines.mobjinfo[mobj_no].gravity := entry.Fixed;
         47: if entry.HasFlags then
-              mobjinfo[mobj_no].flags3_ex := entry.Flags;
+              TInfoRoutines.mobjinfo[mobj_no].flags3_ex := entry.Flags;
         48: if entry.HasFlags then
-              mobjinfo[mobj_no].flags4_ex := entry.Flags;
-        49: mobjinfo[mobj_no].minmissilechance := mobj_val;
-        50: mobjinfo[mobj_no].floatspeed := mobj_val;
-        51: mobjinfo[mobj_no].normalspeed := mobj_val;
-        52: mobjinfo[mobj_no].fastspeed := mobj_val;
-        53: mobjinfo[mobj_no].obituary := token2;
-        54: mobjinfo[mobj_no].hitobituary := token2;
+              TInfoRoutines.mobjinfo[mobj_no].flags4_ex := entry.Flags;
+        49: TInfoRoutines.mobjinfo[mobj_no].minmissilechance := mobj_val;
+        50: TInfoRoutines.mobjinfo[mobj_no].floatspeed := mobj_val;
+        51: TInfoRoutines.mobjinfo[mobj_no].normalspeed := mobj_val;
+        52: TInfoRoutines.mobjinfo[mobj_no].fastspeed := mobj_val;
+        53: TInfoRoutines.mobjinfo[mobj_no].obituary := token2;
+        54: TInfoRoutines.mobjinfo[mobj_no].hitobituary := token2;
         55:
         begin
               if mobj_val >= 0 then
               begin
                 if mobj_val < Ord(NUMGENDERS) then
-                  mobjinfo[mobj_no].gender := gender_t(mobj_val)
+                  TInfoRoutines.mobjinfo[mobj_no].gender := gender_t(mobj_val)
                 else
                   I_Warning('DEH_Parse(): Wrong gender = %s (Think number = %d).'#13#10, [token2, mobj_no]);
               end
@@ -297,61 +297,61 @@ var
               begin
                 mobj_val := Ord(TObituaryGenders.FindByName(token2));
                 if mobj_val >= 0 then
-                  mobjinfo[mobj_no].gender := gender_t(mobj_val)
+                  TInfoRoutines.mobjinfo[mobj_no].gender := gender_t(mobj_val)
                 else
                   I_Warning('DEH_Parse(): Wrong gender = %s (Think number = %d).'#13#10, [token2, mobj_no])
               end;
             end;
-        56: mobjinfo[mobj_no].meleerange := mobj_val;
-        57: mobjinfo[mobj_no].maxstepheight := entry.Fixed;
-        58: mobjinfo[mobj_no].maxdropoffheight := entry.Fixed;
-        59: mobjinfo[mobj_no].gibhealth := mobj_val;
-        60: mobjinfo[mobj_no].maxtargetrange := mobj_val;
-        61: mobjinfo[mobj_no].WeaveIndexXY := mobj_val;
-        62: mobjinfo[mobj_no].WeaveIndexZ := mobj_val;
-        63: mobjinfo[mobj_no].friction := entry.Fixed;
-        64: mobjinfo[mobj_no].spriteDX := entry.Fixed;
-        65: mobjinfo[mobj_no].spriteDY := entry.Fixed;
+        56: TInfoRoutines.mobjinfo[mobj_no].meleerange := mobj_val;
+        57: TInfoRoutines.mobjinfo[mobj_no].maxstepheight := entry.Fixed;
+        58: TInfoRoutines.mobjinfo[mobj_no].maxdropoffheight := entry.Fixed;
+        59: TInfoRoutines.mobjinfo[mobj_no].gibhealth := mobj_val;
+        60: TInfoRoutines.mobjinfo[mobj_no].maxtargetrange := mobj_val;
+        61: TInfoRoutines.mobjinfo[mobj_no].WeaveIndexXY := mobj_val;
+        62: TInfoRoutines.mobjinfo[mobj_no].WeaveIndexZ := mobj_val;
+        63: TInfoRoutines.mobjinfo[mobj_no].friction := entry.Fixed;
+        64: TInfoRoutines.mobjinfo[mobj_no].spriteDX := entry.Fixed;
+        65: TInfoRoutines.mobjinfo[mobj_no].spriteDY := entry.Fixed;
         66: if entry.HasFlags then
-              mobjinfo[mobj_no].flags5_ex := entry.Flags;
+              TInfoRoutines.mobjinfo[mobj_no].flags5_ex := entry.Flags;
         67: if entry.HasFlags then
-              mobjinfo[mobj_no].flags6_ex := entry.Flags;
+              TInfoRoutines.mobjinfo[mobj_no].flags6_ex := entry.Flags;
         68: if entry.HasFlags then // .mbf21flags
-              mobjinfo[mobj_no].mbf21bits := entry.Flags;
+              TInfoRoutines.mobjinfo[mobj_no].mbf21bits := entry.Flags;
         69:
         begin // .infighting_group (MBF21)
               group := TInfoCommonRoutines.Info_InfightingGroupToInt(token2);
               if group <> IG_INVALID then
-                mobjinfo[mobj_no].infighting_group := group;
+                TInfoRoutines.mobjinfo[mobj_no].infighting_group := group;
             end;
         70:
         begin // .projectile_group (MBF21)
               group := TInfoCommonRoutines.Info_ProjectileGroupToInt(token2);
               if group <> PG_INVALID then
-                mobjinfo[mobj_no].projectile_group := group;
+                TInfoRoutines.mobjinfo[mobj_no].projectile_group := group;
             end;
         71:
         begin // .splash_group (MBF21)
               group := TInfoCommonRoutines.Info_SplashGroupToInt(token2);
               if group <> SG_INVALID then
-                mobjinfo[mobj_no].splash_group := group;
+                TInfoRoutines.mobjinfo[mobj_no].splash_group := group;
             end;
-        72: mobjinfo[mobj_no].ripsound := TSoundsRoutines.S_GetSoundNumForName(token2); // .ripsound (MBF21)
-        73: mobjinfo[mobj_no].crushstate := StateValue(entry);
-        76: mobjinfo[mobj_no].bloodcolor := TTranslationBlood.IdForName(token2);
-        77: mobjinfo[mobj_no].translationname := TDelphiRoutines.strupper(token2);
-        79: mobjinfo[mobj_no].meleethreshold := mobj_val;
+        72: TInfoRoutines.mobjinfo[mobj_no].ripsound := TSoundsRoutines.S_GetSoundNumForName(token2); // .ripsound (MBF21)
+        73: TInfoRoutines.mobjinfo[mobj_no].crushstate := StateValue(entry);
+        76: TInfoRoutines.mobjinfo[mobj_no].bloodcolor := TTranslationBlood.IdForName(token2);
+        77: TInfoRoutines.mobjinfo[mobj_no].translationname := TDelphiRoutines.strupper(token2);
+        79: TInfoRoutines.mobjinfo[mobj_no].meleethreshold := mobj_val;
       end;
     end;
 
     if istransparent then
-      mobjinfo[mobj_no].flags_ex := mobjinfo[mobj_no].flags_ex or MF_EX_TRANSPARENT;
+      TInfoRoutines.mobjinfo[mobj_no].flags_ex := TInfoRoutines.mobjinfo[mobj_no].flags_ex or MF_EX_TRANSPARENT;
     if isfriend then
-      mobjinfo[mobj_no].flags2_ex := mobjinfo[mobj_no].flags2_ex or MF2_EX_FRIEND;
+      TInfoRoutines.mobjinfo[mobj_no].flags2_ex := TInfoRoutines.mobjinfo[mobj_no].flags2_ex or MF2_EX_FRIEND;
     if isbouncy then
-      mobjinfo[mobj_no].flags3_ex := mobjinfo[mobj_no].flags3_ex or MF3_EX_BOUNCE;
+      TInfoRoutines.mobjinfo[mobj_no].flags3_ex := TInfoRoutines.mobjinfo[mobj_no].flags3_ex or MF3_EX_BOUNCE;
 
-    TCommonGameDependentActions.P_ResolveMBF21Flags(@mobjinfo[mobj_no]);
+    TCommonGameDependentActions.P_ResolveMBF21Flags(@TInfoRoutines.mobjinfo[mobj_no]);
   end;
 
   procedure ApplyFrame;
@@ -378,7 +378,7 @@ var
         exit;
       end;
     end;
-    while numstates <= state_no do
+    while TInfoRoutines.numstates <= state_no do
       TInfoCommonRoutines.Info_GetNewState;
     TStateNamesRoutines.SC_FillStateNames;
 
@@ -386,31 +386,31 @@ var
     begin
       ent := section[fidx];
       case ent.Field of
-         0: states[state_no].sprite := TInfoCommonRoutines.Info_GetSpriteNumForName(ent.Text);
+         0: TInfoRoutines.states[state_no].sprite := TInfoCommonRoutines.Info_GetSpriteNumForName(ent.Text);
          1: if ent.Bright then
-              states[state_no].frame := FF_FULLBRIGHT + ent.Number
+              TInfoRoutines.states[state_no].frame := FF_FULLBRIGHT + ent.Number
             else
-              states[state_no].frame := ent.Number;
-         2: states[state_no].tics := ent.Number;
+              TInfoRoutines.states[state_no].frame := ent.Number;
+         2: TInfoRoutines.states[state_no].tics := ent.Number;
          3:
          begin
               if ent.StateRef.Kind = srOriginal then
-                states[state_no].nextstate := statenum_t(ent.StateRef.Number)
+                TInfoRoutines.states[state_no].nextstate := statenum_t(ent.StateRef.Number)
               else if ent.StateRef.Kind = srNew then
-                states[state_no].nextstate := statenum_t(deh_initialstates + ent.StateRef.Number)
+                TInfoRoutines.states[state_no].nextstate := statenum_t(deh_initialstates + ent.StateRef.Number)
               else if TStateNamesRoutines.statenames.IndexOfToken(ent.Text) >= 0 then
-                states[state_no].nextstate := statenum_t(TStateNamesRoutines.statenames.IndexOfToken(ent.Text))
+                TInfoRoutines.states[state_no].nextstate := statenum_t(TStateNamesRoutines.statenames.IndexOfToken(ent.Text))
               else if newstate then
-                states[state_no].nextstate := statenum_t(deh_initialstates + ent.Number)
+                TInfoRoutines.states[state_no].nextstate := statenum_t(deh_initialstates + ent.Number)
               else
-                states[state_no].nextstate := statenum_t(ent.Number);
+                TInfoRoutines.states[state_no].nextstate := statenum_t(ent.Number);
             end;
          4:
          begin
               if ent.Number >= 0 then
               begin
                 if ent.Number < TDehBaseRoutines.DEH_ActionCount then
-                  states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(ent.Number)
+                  TInfoRoutines.states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(ent.Number)
                 else
                   I_Warning('DEH_Parse(): Wrong action number = %d in state %d (Must be in [0..%d])'#13#10, [ent.Number, state_no, TDehBaseRoutines.DEH_ActionCount]);
               end
@@ -419,66 +419,66 @@ var
                 act := FindActionByName(ent.ActionName);
                 if act >= 0 then
                 begin
-                  states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(act);
+                  TInfoRoutines.states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(act);
                   SetActionParams(state_no, ent.ActionArguments);
                 end
                 else
                   I_Warning('DEH_Parse(): Unknown action function = "%s" in state %d'#13#10, [ent.ActionName, state_no]);
               end;
             end;
-         5: states[state_no].misc1 := ent.Number;
-         6: states[state_no].misc2 := ent.Number;
+         5: TInfoRoutines.states[state_no].misc1 := ent.Number;
+         6: TInfoRoutines.states[state_no].misc2 := ent.Number;
          7: if ent.HasFlags then
-              states[state_no].flags_ex := ent.Flags;
-         8: TInfoCommonRoutines.Info_AddStateOwner(@states[state_no], TInfoCommonRoutines.Info_GetMobjNumForName(ent.Text));
-         9: states[state_no].tics2 := ent.Number;
+              TInfoRoutines.states[state_no].flags_ex := ent.Flags;
+         8: TInfoCommonRoutines.Info_AddStateOwner(@TInfoRoutines.states[state_no], TInfoCommonRoutines.Info_GetMobjNumForName(ent.Text));
+         9: TInfoRoutines.states[state_no].tics2 := ent.Number;
         10:
         begin
-              states[state_no].args[0] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG1_DEFINED;
+              TInfoRoutines.states[state_no].args[0] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG1_DEFINED;
             end;
         11:
         begin
-              states[state_no].args[1] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG2_DEFINED;
+              TInfoRoutines.states[state_no].args[1] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG2_DEFINED;
             end;
         12:
         begin
-              states[state_no].args[2] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG3_DEFINED;
+              TInfoRoutines.states[state_no].args[2] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG3_DEFINED;
             end;
         13:
         begin
-              states[state_no].args[3] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG4_DEFINED;
+              TInfoRoutines.states[state_no].args[3] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG4_DEFINED;
             end;
         14:
         begin
-              states[state_no].args[4] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG5_DEFINED;
+              TInfoRoutines.states[state_no].args[4] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG5_DEFINED;
             end;
         15:
         begin
-              states[state_no].args[5] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG6_DEFINED;
+              TInfoRoutines.states[state_no].args[5] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG6_DEFINED;
             end;
         16:
         begin
-              states[state_no].args[6] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG7_DEFINED;
+              TInfoRoutines.states[state_no].args[6] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG7_DEFINED;
             end;
         17:
         begin
-              states[state_no].args[7] := ent.Number;  // MBF21
-              states[state_no].argsdefined := states[state_no].argsdefined or ARG8_DEFINED;
+              TInfoRoutines.states[state_no].args[7] := ent.Number;  // MBF21
+              TInfoRoutines.states[state_no].argsdefined := TInfoRoutines.states[state_no].argsdefined or ARG8_DEFINED;
             end;
         18: if ent.HasFlags then // MBF21
-              states[state_no].mbf21bits := ent.Flags;
+              TInfoRoutines.states[state_no].mbf21bits := ent.Flags;
       end;
     end;
 
     // MBF21
-    if states[state_no].mbf21bits <> 0 then
+    if TInfoRoutines.states[state_no].mbf21bits <> 0 then
       TDehMainRoutines.ismbf21 := true;
   end;
 
@@ -528,15 +528,15 @@ var
 
       if not foundtext and (len1 = 4) and (len2 = 4) then
       begin
-        for j := 0 to numsprites - 1 do
+        for j := 0 to TInfoRoutines.numsprites - 1 do
         begin
-          stmp := Chr(sprnames[j] and $FF) +
-                  Chr(sprnames[j] shr 8 and $FF) +
-                  Chr(sprnames[j] shr 16 and $FF) +
-                  Chr(sprnames[j] shr 24 and $FF);
+          stmp := Chr(TInfoRoutines.sprnames[j] and $FF) +
+                  Chr(TInfoRoutines.sprnames[j] shr 8 and $FF) +
+                  Chr(TInfoRoutines.sprnames[j] shr 16 and $FF) +
+                  Chr(TInfoRoutines.sprnames[j] shr 24 and $FF);
           if stmp = token1 then
           begin
-            sprnames[j] := Ord(TDelphiRoutines.toupper(token2[1])) +
+            TInfoRoutines.sprnames[j] := Ord(TDelphiRoutines.toupper(token2[1])) +
                            Ord(TDelphiRoutines.toupper(token2[2])) shl 8 +
                            Ord(TDelphiRoutines.toupper(token2[3])) shl 16 +
                            Ord(TDelphiRoutines.toupper(token2[4])) shl 24;
@@ -558,15 +558,15 @@ var
   begin
     frame_no := section.Reference.Number;
     value := section[0].Number;
-    if (value >= 0) and (value < numstates) then
+    if (value >= 0) and (value < TInfoRoutines.numstates) then
     begin
-      if (frame_no >= numstates) then
+      if (frame_no >= TInfoRoutines.numstates) then
         exit;
       // JVAL: 20201203 - Preserve initial actions
       if value < deh_initialstates then
-        states[frame_no].action.acp1 := code_ptrs[value].acp1
+        TInfoRoutines.states[frame_no].action.acp1 := code_ptrs[value].acp1
       else
-        states[frame_no].action.acp1 := states[value].action.acp1;
+        TInfoRoutines.states[frame_no].action.acp1 := TInfoRoutines.states[value].action.acp1;
     end
     else
       I_Warning('DEH_Parse(): Invalid state number "%s" while parsing CODEP FRAME'#13#10, [section[0].Text]);
@@ -692,13 +692,13 @@ var
         sprite_idx := sprite_val;
         token1 := string(DO_sprnames[sprite_idx]);
       end
-      else if (numsprites >= Ord(DO_NUMSPRITES)) and TDelphiRoutines.IsIntegerInRange(sprite_val, Ord(DO_NUMSPRITES), numsprites) then
+      else if (TInfoRoutines.numsprites >= Ord(DO_NUMSPRITES)) and TDelphiRoutines.IsIntegerInRange(sprite_val, Ord(DO_NUMSPRITES), TInfoRoutines.numsprites) then
       begin
         sprite_idx := sprite_val;
-        token1 := Chr(sprnames[sprite_idx] and $FF) +
-                  Chr(sprnames[sprite_idx] shr 8 and $FF) +
-                  Chr(sprnames[sprite_idx] shr 16 and $FF) +
-                  Chr(sprnames[sprite_idx] shr 24 and $FF);
+        token1 := Chr(TInfoRoutines.sprnames[sprite_idx] and $FF) +
+                  Chr(TInfoRoutines.sprnames[sprite_idx] shr 8 and $FF) +
+                  Chr(TInfoRoutines.sprnames[sprite_idx] shr 16 and $FF) +
+                  Chr(TInfoRoutines.sprnames[sprite_idx] shr 24 and $FF);
       end;
 
       if length(token1) <> 4 then
@@ -720,9 +720,9 @@ var
             break;
           end;
         if sprite_idx < 0 then
-          for j := Ord(DO_NUMSPRITES) to numsprites - 1 do
-            if Chr(sprnames[j] and $FF) + Chr(sprnames[j] shr 8 and $FF) +
-              Chr(sprnames[j] shr 16 and $FF) + Chr(sprnames[j] shr 24 and $FF) = token1 then
+          for j := Ord(DO_NUMSPRITES) to TInfoRoutines.numsprites - 1 do
+            if Chr(TInfoRoutines.sprnames[j] and $FF) + Chr(TInfoRoutines.sprnames[j] shr 8 and $FF) +
+              Chr(TInfoRoutines.sprnames[j] shr 16 and $FF) + Chr(TInfoRoutines.sprnames[j] shr 24 and $FF) = token1 then
             begin
               sprite_idx := j;
               break;
@@ -735,7 +735,7 @@ var
         Continue;
       end;
 
-      sprnames[sprite_idx] :=
+      TInfoRoutines.sprnames[sprite_idx] :=
         Ord(token2[1]) +
         Ord(token2[2]) shl 8 +
         Ord(token2[3]) shl 16 +
@@ -839,13 +839,13 @@ var
     begin
       ent := section[cidx];
       state_no := ent.Numbers[0];
-      if state_no >= numstates then
+      if state_no >= TInfoRoutines.numstates then
         continue;
 
       if ent.Number >= 0 then
       begin
         if ent.Number < TDehBaseRoutines.DEH_ActionCount then
-          states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(ent.Number);
+          TInfoRoutines.states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(ent.Number);
       end
       else
       begin
@@ -853,7 +853,7 @@ var
         if act < 0 then
           act := FindActionByName(ent.ActionName);
         if act >= 0 then
-          states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(act);
+          TInfoRoutines.states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(act);
         SetActionParams(state_no, ent.ActionArguments);
       end;
     end;
@@ -936,12 +936,12 @@ begin
   // DEH_Init does nothing after the first call
   TDehMainRoutines.DEH_Init;
 
-  deh_initialstates := numstates;
+  deh_initialstates := TInfoRoutines.numstates;
 
   // JVAL: 20201203 - Preserve initial actions
   code_ptrs := TDelphiRoutines.mallocz(deh_initialstates * SizeOf(actionf_t));
-  for i := 0 to numstates - 1 do
-    code_ptrs[i] := states[i].action;
+  for i := 0 to TInfoRoutines.numstates - 1 do
+    code_ptrs[i] := TInfoRoutines.states[i].action;
 
   for sectionindex := 0 to APatch.SectionCount - 1 do
   begin
@@ -965,18 +965,18 @@ begin
       dskSubmitNewStates:
         begin
           // JVAL: 20201203 - Preserve initial actions
-          TDelphiRoutines.realloc(pointer(code_ptrs), deh_initialstates * SizeOf(actionf_t), numstates * SizeOf(actionf_t));
-          for j := 0 to numstates - 1 do
-            code_ptrs[j] := states[j].action;
+          TDelphiRoutines.realloc(pointer(code_ptrs), deh_initialstates * SizeOf(actionf_t), TInfoRoutines.numstates * SizeOf(actionf_t));
+          for j := 0 to TInfoRoutines.numstates - 1 do
+            code_ptrs[j] := TInfoRoutines.states[j].action;
 
           // Resetting internal states counter
-          deh_initialstates := numstates;
+          deh_initialstates := TInfoRoutines.numstates;
         end;
     end;
   end;
 
   // JVAL: 20201203 - Preserve initial actions
-  TDelphiRoutines.memfree(pointer(code_ptrs), numstates * SizeOf(actionf_t));
+  TDelphiRoutines.memfree(pointer(code_ptrs), TInfoRoutines.numstates * SizeOf(actionf_t));
 end;
 
 end.

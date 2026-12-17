@@ -1339,11 +1339,11 @@ begin
       exit;
   end;
   // don't spawn keycards and players in deathmatch
-  if (TGameSession.DeathMatch <> 0) and (mobjinfo[i].flags and MF_NOTDMATCH <> 0) then
+  if (TGameSession.DeathMatch <> 0) and (TInfoRoutines.mobjinfo[i].flags and MF_NOTDMATCH <> 0) then
     exit;
 
   // don't spawn any monsters if -nomonsters
-  if TGameSession.NoMonsters and (mobjinfo[i].flags and MF_COUNTKILL <> 0) then
+  if TGameSession.NoMonsters and (TInfoRoutines.mobjinfo[i].flags and MF_COUNTKILL <> 0) then
     exit;
 
   // spawn it
@@ -1363,10 +1363,10 @@ begin
   if spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(i) then
     i := TInfoRandomRoutines.Info_SelectRandomMonster(i);
 
-  isfloatbob := (mobjinfo[i].flags2 and MF2_FLOATBOB <> 0) or (mobjinfo[i].flags_ex and MF_EX_FLOATBOB <> 0);
-  if mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
+  isfloatbob := (TInfoRoutines.mobjinfo[i].flags2 and MF2_FLOATBOB <> 0) or (TInfoRoutines.mobjinfo[i].flags_ex and MF_EX_FLOATBOB <> 0);
+  if TInfoRoutines.mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
     z := ONCEILINGZ
-  else if (mobjinfo[i].flags2 and MF2_SPAWNFLOAT <> 0) or (mobjinfo[i].flags_ex and MF_EX_SPAWNFLOAT <> 0) then
+  else if (TInfoRoutines.mobjinfo[i].flags2 and MF2_SPAWNFLOAT <> 0) or (TInfoRoutines.mobjinfo[i].flags_ex and MF_EX_SPAWNFLOAT <> 0) then
     z := FLOATRANDZ
   else if isfloatbob then
     z := mthing.height * FRACUNIT
@@ -1954,7 +1954,7 @@ begin
     exit;
   end;
 
-  flags_ex := mobjinfo[Ord(_type)].flags_ex;
+  flags_ex := TInfoRoutines.mobjinfo[Ord(_type)].flags_ex;
 
   if flags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
@@ -2367,7 +2367,7 @@ end;
 
 class function TMobjGameRules.DeathState(mo: Pmobj_t): statenum_t;
 begin
-  result := statenum_t(mobjinfo[Ord(mo._type)].deathstate);
+  result := statenum_t(TInfoRoutines.mobjinfo[Ord(mo._type)].deathstate);
 end;
 
 class procedure TMobjGameRules.RandomizeExplosionTics(mo: Pmobj_t);
@@ -2419,9 +2419,9 @@ end;
 
 class function TMobjGameRules.SpawnHeightOfType(const i: integer): fixed_t;
 begin
-  if mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
+  if TInfoRoutines.mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
     result := ONCEILINGZ
-  else if mobjinfo[i].flags2 and MF2_SPAWNFLOAT <> 0 then
+  else if TInfoRoutines.mobjinfo[i].flags2 and MF2_SPAWNFLOAT <> 0 then
     result := FLOATRANDZ
   else
     result := ONFLOORZ;
@@ -2765,7 +2765,7 @@ begin
   // If in a walking frame, stop moving
   if player <> nil then
   begin
-    if (NativeInt(player.mo.state) - NativeInt(@states[0])) div SizeOf(state_t) - Ord(PStateRun[Ord(player._class)]) < 4 then // JVAL SOS
+    if (NativeInt(player.mo.state) - NativeInt(@TInfoRoutines.states[0])) div SizeOf(state_t) - Ord(PStateRun[Ord(player._class)]) < 4 then // JVAL SOS
       TMobjBaseRoutines.P_SetMobjState(player.mo, statenum_t(PStateNormal[Ord(player._class)]));
   end;
 end;

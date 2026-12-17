@@ -703,9 +703,9 @@ begin
     if TStatusBarData.plyr.cheats and CF_GODMODE <> 0 then
     begin
       if TStatusBarData.plyr.mo <> nil then
-        TStatusBarData.plyr.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+        TStatusBarData.plyr.mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
-      TStatusBarData.plyr.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+      TStatusBarData.plyr.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
       TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_DQDON);
     end
     else

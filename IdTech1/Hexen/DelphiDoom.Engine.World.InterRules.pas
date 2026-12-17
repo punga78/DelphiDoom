@@ -327,9 +327,9 @@ begin
   else
   begin
     case TGameSession.PlayerClass[TPlayerArtifactRoutines.P_GetPlayerNum(player)] of
-      PCLASS_FIGHTER: result := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
-      PCLASS_CLERIC:  result := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
-      PCLASS_MAGE:    result := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
+      PCLASS_FIGHTER: result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
+      PCLASS_CLERIC:  result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
+      PCLASS_MAGE:    result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
     else
       result := TInterGameRules.p_maxmorphhealth;
     end;
@@ -2266,7 +2266,7 @@ begin
 
       target.target := source;
       target.threshold := BASETHRESHOLD;
-      if (target.state = @states[target.info.spawnstate]) and (target.info.seestate <> Ord(S_NULL)) then
+      if (target.state = @TInfoRoutines.states[target.info.spawnstate]) and (target.info.seestate <> Ord(S_NULL)) then
         TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
   end;

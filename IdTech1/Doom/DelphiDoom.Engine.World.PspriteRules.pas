@@ -534,12 +534,12 @@ var
   angle: integer;
 begin
   // get out of attack state
-  if (player.mo.state = @states[Ord(S_PLAY_ATK1)]) or
-     (player.mo.state = @states[Ord(S_PLAY_ATK2)]) then
+  if (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK1)]) or
+     (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_ATK2)]) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
 
   if (player.readyweapon = wp_chainsaw) and
-     (psp.state = @states[Ord(S_SAW)]) then
+     (psp.state = @TInfoRoutines.states[Ord(S_SAW)]) then
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_sawidl));
 
   // check for change
@@ -870,7 +870,7 @@ begin
 
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
 
-  TWeaponLocalActions.A_FireSomething(player, TDelphiRoutines.pDiff(psp.state, @states[Ord(S_CHAIN1)], SizeOf(state_t))); // phares
+  TWeaponLocalActions.A_FireSomething(player, TDelphiRoutines.pDiff(psp.state, @TInfoRoutines.states[Ord(S_CHAIN1)], SizeOf(state_t))); // phares
 
   TCommonAttackActions.P_BulletSlope(player.mo);
 

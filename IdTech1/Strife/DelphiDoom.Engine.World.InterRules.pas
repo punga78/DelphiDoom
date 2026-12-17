@@ -349,7 +349,7 @@ var
   healing: integer;
   mo: Pmobj_t;
 begin
-  maxhealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth + player.stamina;
+  maxhealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth + player.stamina;
 
   if num >= 0 then // haleyjd 20100923: fixed to give proper amount of health
   begin
@@ -385,7 +385,7 @@ begin
     //       restore at most half of your health.
     //       (100*50)/100 = 50
     //       (200*50)/100 = 100
-    healing := (-num * maxhealth) div mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+    healing := (-num * maxhealth) div TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
     // This is also the "threshold" of healing. You need less health than
     // the amount that will be restored in order to get any benefit.
@@ -1000,7 +1000,7 @@ begin
   end;
 
   // villsa [STRIFE] some modifications to setting states
-  if target.state <> @states[Ord(S_BURN_23)] then
+  if target.state <> @TInfoRoutines.states[Ord(S_BURN_23)] then
   begin
     if target.health = -6666 then
       TMobjBaseRoutines.P_SetMobjState(target, S_DISR_00)  // 373
@@ -1120,7 +1120,7 @@ begin
             TDialogRoutines.P_GiveVoiceObjective('VOC13', 'LOG13', 0);
 
             item := Ord(MT_COUPLING_BROKEN);
-            TGameSession.Players[0].questflags := TGameSession.Players[0].questflags or TDelphiRoutines._SHLW(1, mobjinfo[Ord(MT_COUPLING)].speed - 1);
+            TGameSession.Players[0].questflags := TGameSession.Players[0].questflags or TDelphiRoutines._SHLW(1, TInfoRoutines.mobjinfo[Ord(MT_COUPLING)].speed - 1);
           end;
 
         else
@@ -1199,7 +1199,7 @@ begin
   end;
 
   // villsa [STRIFE] toss out item
-  if (TGameSession.DeathMatch = 0) or (mobjinfo[item].flags and MF_NOTDMATCH = 0) then
+  if (TGameSession.DeathMatch = 0) or (TInfoRoutines.mobjinfo[item].flags and MF_NOTDMATCH = 0) then
   begin
     if target.flags4_ex and MF4_EX_ABSOLUTEDROPITEMPOS <> 0 then
       zpos := target.z
@@ -1457,7 +1457,7 @@ begin
       begin
         target.target := source;
         target.threshold := BASETHRESHOLD;
-        if (target.state = @states[target.info.spawnstate]) and
+        if (target.state = @TInfoRoutines.states[target.info.spawnstate]) and
            (target.info.seestate <> Ord(S_NULL)) then
           TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
       end;
@@ -1472,7 +1472,7 @@ end;
 //==============================================================================
 class function TInterGameRules.MaxPlayerHealth(player: Pplayer_t): integer;
 begin
-  result := mobjinfo[Ord(MT_PLAYER)].spawnhealth + player.stamina;
+  result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth + player.stamina;
 end;
 
 //==============================================================================

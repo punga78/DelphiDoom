@@ -712,7 +712,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.RestoreMobj(AMobj: Pmobj_t);
 begin
-  AMobj.state := @states[NativeInt(AMobj.state)];
+  AMobj.state := @TInfoRoutines.states[NativeInt(AMobj.state)];
   AMobj.validcount := 0;
   AMobj.lightvalidcount := 0;
   AMobj.rendervalidcount := 0;
@@ -723,7 +723,7 @@ begin
   end;
   TRendererTranslations.R_InitMobjTranslation(AMobj);
   TMapUtilRoutines.P_SetThingPosition(AMobj);
-  AMobj.info := @mobjinfo[AMobj._type];
+  AMobj.info := @TInfoRoutines.mobjinfo[AMobj._type];
   AMobj.floorz := T3dFloorRoutines.P_3dFloorHeight(AMobj);
   AMobj.ceilingz := T3dFloorRoutines.P_3dCeilingHeight(AMobj);
   SetMobjPtr(PNativeInt(@AMobj.target));
@@ -1016,7 +1016,7 @@ begin
     begin
       if Assigned(LTempPlayer.psprites[LJ].state) then
       begin
-        LTempPlayer.psprites[LJ].state := Pstate_t((NativeUInt(LTempPlayer.psprites[LJ].state) - NativeUInt(@states[0])) div SizeOf(state_t));
+        LTempPlayer.psprites[LJ].state := Pstate_t((NativeUInt(LTempPlayer.psprites[LJ].state) - NativeUInt(@TInfoRoutines.states[0])) div SizeOf(state_t));
       end;
     end;
     if Assigned(LTempPlayer.plinetarget) then
@@ -1125,7 +1125,7 @@ begin
     begin
       if Assigned(TGameSession.Players[LI].psprites[LJ].state) then
       begin
-        TGameSession.Players[LI].psprites[LJ].state := @states[NativeInt(TGameSession.Players[LI].psprites[LJ].state)];
+        TGameSession.Players[LI].psprites[LJ].state := @TInfoRoutines.states[NativeInt(TGameSession.Players[LI].psprites[LJ].state)];
       end;
     end;
   end;
@@ -1452,7 +1452,7 @@ var
   LCorpse: boolean;
 begin
   LCorpse := AMobj.flags and MF_CORPSE <> 0;
-  AMobj.state := Pstate_t((NativeUInt(AMobj.state) - NativeUInt(@states[0])) div SizeOf(state_t));
+  AMobj.state := Pstate_t((NativeUInt(AMobj.state) - NativeUInt(@TInfoRoutines.states[0])) div SizeOf(state_t));
   if Assigned(AMobj.player) then
   begin
     AMobj.player := pointer((NativeUInt(AMobj.player) - NativeUInt(@TGameSession.Players[0])) div SizeOf(player_t) + 1);
@@ -1639,7 +1639,7 @@ begin
       LMobj.flags4_ex := 0;
       LMobj.rendervalidcount := 0;
 
-      LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+      LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
       LMobj.WeaveIndexXY := 0;
       LMobj.WeaveIndexZ := 0;
       LMobj.master := nil;
@@ -1647,9 +1647,9 @@ begin
       LMobj.friction := ORIG_FRICTION;
 
       // version 207
-      LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
-      LMobj.spriteDX := mobjinfo[Ord(LMobj._type)].spriteDX;
-      LMobj.spriteDY := mobjinfo[Ord(LMobj._type)].spriteDY;
+      LMobj.painchance := TInfoRoutines.mobjinfo[Ord(LMobj._type)].painchance;
+      LMobj.spriteDX := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDX;
+      LMobj.spriteDY := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDY;
       LMobj.flags5_ex := 0;
       LMobj.flags6_ex := 0;
       LMobj.playerfollowtime := 0;
@@ -1657,12 +1657,12 @@ begin
       LMobj.tracex := 0;
       LMobj.tracey := 0;
       LMobj.tracez := 0;
-      LMobj.infighting_group := mobjinfo[Ord(LMobj._type)].infighting_group;
-      LMobj.projectile_group := mobjinfo[Ord(LMobj._type)].projectile_group;
-      LMobj.splash_group := mobjinfo[Ord(LMobj._type)].splash_group;
+      LMobj.infighting_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].infighting_group;
+      LMobj.projectile_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].projectile_group;
+      LMobj.splash_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].splash_group;
       LMobj.strafecount := 0;
-      LMobj.bloodcolor := mobjinfo[Ord(LMobj._type)].bloodcolor;
-      LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
+      LMobj.bloodcolor := TInfoRoutines.mobjinfo[Ord(LMobj._type)].bloodcolor;
+      LMobj.translationname := TInfoRoutines.mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
     else if THexenSaveData.LOADVERSION = VERSION141 then
@@ -1680,7 +1680,7 @@ begin
       LMobj.flags4_ex := 0;
       LMobj.rendervalidcount := 0;
 
-      LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+      LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
       LMobj.WeaveIndexXY := 0;
       LMobj.WeaveIndexZ := 0;
       LMobj.master := nil;
@@ -1688,9 +1688,9 @@ begin
       LMobj.friction := ORIG_FRICTION;
 
       // version 207
-      LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
-      LMobj.spriteDX := mobjinfo[Ord(LMobj._type)].spriteDX;
-      LMobj.spriteDY := mobjinfo[Ord(LMobj._type)].spriteDY;
+      LMobj.painchance := TInfoRoutines.mobjinfo[Ord(LMobj._type)].painchance;
+      LMobj.spriteDX := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDX;
+      LMobj.spriteDY := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDY;
       LMobj.flags5_ex := 0;
       LMobj.flags6_ex := 0;
       LMobj.playerfollowtime := 0;
@@ -1698,12 +1698,12 @@ begin
       LMobj.tracex := 0;
       LMobj.tracey := 0;
       LMobj.tracez := 0;
-      LMobj.infighting_group := mobjinfo[Ord(LMobj._type)].infighting_group;
-      LMobj.projectile_group := mobjinfo[Ord(LMobj._type)].projectile_group;
-      LMobj.splash_group := mobjinfo[Ord(LMobj._type)].splash_group;
+      LMobj.infighting_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].infighting_group;
+      LMobj.projectile_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].projectile_group;
+      LMobj.splash_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].splash_group;
       LMobj.strafecount := 0;
-      LMobj.bloodcolor := mobjinfo[Ord(LMobj._type)].bloodcolor;
-      LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
+      LMobj.bloodcolor := TInfoRoutines.mobjinfo[Ord(LMobj._type)].bloodcolor;
+      LMobj.translationname := TInfoRoutines.mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
     else if THexenSaveData.LOADVERSION <= VERSION204 then
@@ -1719,7 +1719,7 @@ begin
       LMobj.flags4_ex := 0;
       LMobj.rendervalidcount := 0;
 
-      LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+      LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
       LMobj.WeaveIndexXY := 0;
       LMobj.WeaveIndexZ := 0;
       LMobj.master := nil;
@@ -1727,9 +1727,9 @@ begin
       LMobj.friction := ORIG_FRICTION;
 
       // version 207
-      LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
-      LMobj.spriteDX := mobjinfo[Ord(LMobj._type)].spriteDX;
-      LMobj.spriteDY := mobjinfo[Ord(LMobj._type)].spriteDY;
+      LMobj.painchance := TInfoRoutines.mobjinfo[Ord(LMobj._type)].painchance;
+      LMobj.spriteDX := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDX;
+      LMobj.spriteDY := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDY;
       LMobj.flags5_ex := 0;
       LMobj.flags6_ex := 0;
       LMobj.playerfollowtime := 0;
@@ -1737,12 +1737,12 @@ begin
       LMobj.tracex := 0;
       LMobj.tracey := 0;
       LMobj.tracez := 0;
-      LMobj.infighting_group := mobjinfo[Ord(LMobj._type)].infighting_group;
-      LMobj.projectile_group := mobjinfo[Ord(LMobj._type)].projectile_group;
-      LMobj.splash_group := mobjinfo[Ord(LMobj._type)].splash_group;
+      LMobj.infighting_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].infighting_group;
+      LMobj.projectile_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].projectile_group;
+      LMobj.splash_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].splash_group;
       LMobj.strafecount := 0;
-      LMobj.bloodcolor := mobjinfo[Ord(LMobj._type)].bloodcolor;
-      LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
+      LMobj.bloodcolor := TInfoRoutines.mobjinfo[Ord(LMobj._type)].bloodcolor;
+      LMobj.translationname := TInfoRoutines.mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
     else if THexenSaveData.LOADVERSION <= VERSION205 then
@@ -1750,15 +1750,15 @@ begin
       TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), THexenSaveData.saveptr, LMobj, TypeInfo(mobj_t205));
       TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t205)));
 
-      LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+      LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
       LMobj.master := nil;
 
       LMobj.friction := ORIG_FRICTION;
 
       // version 207
-      LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
-      LMobj.spriteDX := mobjinfo[Ord(LMobj._type)].spriteDX;
-      LMobj.spriteDY := mobjinfo[Ord(LMobj._type)].spriteDY;
+      LMobj.painchance := TInfoRoutines.mobjinfo[Ord(LMobj._type)].painchance;
+      LMobj.spriteDX := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDX;
+      LMobj.spriteDY := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDY;
       LMobj.flags5_ex := 0;
       LMobj.flags6_ex := 0;
       LMobj.playerfollowtime := 0;
@@ -1766,12 +1766,12 @@ begin
       LMobj.tracex := 0;
       LMobj.tracey := 0;
       LMobj.tracez := 0;
-      LMobj.infighting_group := mobjinfo[Ord(LMobj._type)].infighting_group;
-      LMobj.projectile_group := mobjinfo[Ord(LMobj._type)].projectile_group;
-      LMobj.splash_group := mobjinfo[Ord(LMobj._type)].splash_group;
+      LMobj.infighting_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].infighting_group;
+      LMobj.projectile_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].projectile_group;
+      LMobj.splash_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].splash_group;
       LMobj.strafecount := 0;
-      LMobj.bloodcolor := mobjinfo[Ord(LMobj._type)].bloodcolor;
-      LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
+      LMobj.bloodcolor := TInfoRoutines.mobjinfo[Ord(LMobj._type)].bloodcolor;
+      LMobj.translationname := TInfoRoutines.mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
     else if THexenSaveData.LOADVERSION <= VERSION206 then
@@ -1780,9 +1780,9 @@ begin
       TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t206)));
 
       // version 207
-      LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
-      LMobj.spriteDX := mobjinfo[Ord(LMobj._type)].spriteDX;
-      LMobj.spriteDY := mobjinfo[Ord(LMobj._type)].spriteDY;
+      LMobj.painchance := TInfoRoutines.mobjinfo[Ord(LMobj._type)].painchance;
+      LMobj.spriteDX := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDX;
+      LMobj.spriteDY := TInfoRoutines.mobjinfo[Ord(LMobj._type)].spriteDY;
       LMobj.flags5_ex := 0;
       LMobj.flags6_ex := 0;
       LMobj.playerfollowtime := 0;
@@ -1790,12 +1790,12 @@ begin
       LMobj.tracex := 0;
       LMobj.tracey := 0;
       LMobj.tracez := 0;
-      LMobj.infighting_group := mobjinfo[Ord(LMobj._type)].infighting_group;
-      LMobj.projectile_group := mobjinfo[Ord(LMobj._type)].projectile_group;
-      LMobj.splash_group := mobjinfo[Ord(LMobj._type)].splash_group;
+      LMobj.infighting_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].infighting_group;
+      LMobj.projectile_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].projectile_group;
+      LMobj.splash_group := TInfoRoutines.mobjinfo[Ord(LMobj._type)].splash_group;
       LMobj.strafecount := 0;
-      LMobj.bloodcolor := mobjinfo[Ord(LMobj._type)].bloodcolor;
-      LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
+      LMobj.bloodcolor := TInfoRoutines.mobjinfo[Ord(LMobj._type)].bloodcolor;
+      LMobj.translationname := TInfoRoutines.mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
     else // Unreachable code

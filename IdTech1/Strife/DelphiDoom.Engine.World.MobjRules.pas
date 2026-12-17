@@ -835,7 +835,7 @@ end;
 
 class function TMobjGameRules.SkipsMonster(const i: integer): boolean;
 begin
-  result := mobjinfo[i].flags and MF_COUNTKILL <> 0;
+  result := TInfoRoutines.mobjinfo[i].flags and MF_COUNTKILL <> 0;
 end;
 
 class function TMobjGameRules.KeepsMapThingOff(const i: integer; mthing: Pmapthing_t): boolean;
@@ -1227,7 +1227,7 @@ end;
 
 class function TMobjGameRules.DeathState(mo: Pmobj_t): statenum_t;
 begin
-  result := statenum_t(mobjinfo[Ord(mo._type)].deathstate);
+  result := statenum_t(TInfoRoutines.mobjinfo[Ord(mo._type)].deathstate);
 end;
 
 class procedure TMobjGameRules.RandomizeExplosionTics(mo: Pmobj_t);
@@ -1297,9 +1297,9 @@ end;
 
 class function TMobjGameRules.SpawnHeightOfType(const i: integer): fixed_t;
 begin
-  if mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
+  if TInfoRoutines.mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then
     result := ONCEILINGZ
-  else if mobjinfo[i].flags_ex and MF_EX_SPAWNFLOAT <> 0 then
+  else if TInfoRoutines.mobjinfo[i].flags_ex and MF_EX_SPAWNFLOAT <> 0 then
     result := ONFLOATZ
   else
     result := ONFLOORZ;
@@ -1356,7 +1356,7 @@ end;
 
 class function TMobjGameRules.SummonerRadius: fixed_t;
 begin
-  result := mobjinfo[Ord(MT_PLAYER)].radius;
+  result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].radius;
 end;
 
 class procedure TMobjGameRules.CreateTIDList;
@@ -1508,7 +1508,7 @@ begin
   // if in a walking frame, stop moving
   // villsa [STRIFE]: different player state (haleyjd - verified 20110202)
   if (player <> nil) and
-     (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_01)) < 4) then
+     (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @TInfoRoutines.states[0], SizeOf(TInfoRoutines.states[0]))) - Ord(S_PLAY_01)) < 4) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_00);
 end;
 

@@ -1159,7 +1159,7 @@ begin
     begin
       target.target := source;
       target.threshold := BASETHRESHOLD;
-      if (target.state = @states[target.info.spawnstate]) and
+      if (target.state = @TInfoRoutines.states[target.info.spawnstate]) and
          (target.info.seestate <> Ord(S_NULL)) then
         TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
@@ -1173,7 +1173,7 @@ end;
 //==============================================================================
 class function TInterGameRules.MaxPlayerHealth(player: Pplayer_t): integer;
 begin
-  result := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  result := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 end;
 
 //==============================================================================

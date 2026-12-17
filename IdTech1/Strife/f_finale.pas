@@ -709,7 +709,7 @@ begin
   TAutomapRoutines.amstate := am_inactive;
   TFinaleData.castnum := 0;
   TGameSession.GameState := GS_FINALE;
-  TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
+  TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
   TFinaleData.casttics := TFinaleData.caststate.tics;
   if TFinaleData.casttics > 50 then
     TFinaleData.casttics := 50;
@@ -745,19 +745,19 @@ begin
         TFinaleData.castnum := 0;
     if TFinaleRoutines.castorder[TFinaleData.castnum]._type = DO_NUMMOBJTYPES then
       TFinaleData.castnum := 0;
-    if mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound <> 0 then
-      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound);
-    TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
+    if TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound <> 0 then
+      TSoundRoutines.S_StartSound(nil, TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound);
+    TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
     TFinaleData.castframes := 0;
   end
   else
   begin
   // just advance to next state in animation
-    if TFinaleData.caststate = @states[Ord(S_PLAY_05)] then   // villsa [STRIFE] - updated
+    if TFinaleData.caststate = @TInfoRoutines.states[Ord(S_PLAY_05)] then   // villsa [STRIFE] - updated
     begin
       TFinaleData.castattacking := false;
       TFinaleData.castframes := 0;
-      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
       TFinaleData.casttics := TFinaleData.caststate.tics;
       if TFinaleData.casttics = -1 then
         TFinaleData.casttics := 15
@@ -766,11 +766,11 @@ begin
       exit;
     end;
     st := Ord(TFinaleData.caststate.nextstate);
-    TFinaleData.caststate := @states[st];
+    TFinaleData.caststate := @TInfoRoutines.states[st];
     inc(TFinaleData.castframes);
 
-    if (st <> mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate) and
-       (st <> mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate) then
+    if (st <> TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate) and
+       (st <> TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate) then
     begin
       if st = Ord(S_PLAY_05) then
         sfx := Ord(sfx_rifle)
@@ -778,7 +778,7 @@ begin
         sfx := 0;
     end
     else
-      sfx := mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].attacksound;
+      sfx := TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].attacksound;
     if sfx <> 0 then
       TSoundRoutines.S_StartSound(nil, sfx);
   end;
@@ -788,27 +788,27 @@ begin
     // go into attack frame
     TFinaleData.castattacking := true;
     if TFinaleData.castonmelee <> 0 then
-      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
+      TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
     else
-      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
+      TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
     TFinaleData.castonmelee := TFinaleData.castonmelee xor 1;
-    if TFinaleData.caststate = @states[Ord(S_NULL)] then
+    if TFinaleData.caststate = @TInfoRoutines.states[Ord(S_NULL)] then
     begin
       if TFinaleData.castonmelee <> 0 then
-        TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
+        TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
       else
-        TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
+        TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
     end;
   end;
 
   if TFinaleData.castattacking then
   begin
     if (TFinaleData.castframes = 24) or
-       (TFinaleData.caststate = @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate]) then
+       (TFinaleData.caststate = @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate]) then
     begin
       TFinaleData.castattacking := false;
       TFinaleData.castframes := 0;
-      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
     end;
   end;
 
@@ -840,14 +840,14 @@ begin
 
   // go into death frame
   TFinaleData.castdeath := true;
-  TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathstate];
+  TFinaleData.caststate := @TInfoRoutines.states[TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathstate];
   TFinaleData.casttics := TFinaleData.caststate.tics;
   if TFinaleData.casttics > 50 then
     TFinaleData.casttics := 50;
   TFinaleData.castframes := 0;
   TFinaleData.castattacking := false;
-  if mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
-    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound);
+  if TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
+    TSoundRoutines.S_StartSound(nil, TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound);
 
   result := true;
 end;
@@ -924,10 +924,10 @@ begin
   // erase the entire screen to a background
   TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
 
-  castname := mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].name2;
+  castname := TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].name2;
   if castname = '' then
   begin
-    castname := mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].name;
+    castname := TInfoRoutines.mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].name;
     if TDelphiRoutines.Pos1('MT_', castname) then
       Delete(castname, 1, 3);
   end;

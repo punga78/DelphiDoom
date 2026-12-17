@@ -1636,7 +1636,7 @@ begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
-    if actor.state <> @states[actor.info.spawnstate] then
+    if actor.state <> @TInfoRoutines.states[actor.info.spawnstate] then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
@@ -1875,8 +1875,8 @@ begin
   if (mo.momy <> 0) or (mo.momx <> 0) then
     for i := 8 downto 2 do
     begin
-      x := mo.x + TEngineFixedRoutines.FixedMul(mobjinfo[Ord(MT_L_LASER)].radius * i, finecosine[an]);
-      y := mo.y + TEngineFixedRoutines.FixedMul(mobjinfo[Ord(MT_L_LASER)].radius * i, finesine[an]);
+      x := mo.x + TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_L_LASER)].radius * i, finecosine[an]);
+      y := mo.y + TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_L_LASER)].radius * i, finesine[an]);
       z := mo.z + i * (mo.momz div 4);
       mo2 := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_R_LASER));
       mo2.target := actor;
@@ -3123,7 +3123,7 @@ var
   an: angle_t;
   dist: fixed_t;
 begin
-  dist := 2 * mobjinfo[Ord(MT_SUBENTITY)].radius;
+  dist := 2 * TInfoRoutines.mobjinfo[Ord(MT_SUBENTITY)].radius;
 
   // Subentity One
   an := actor.angle div ANGLETOFINEUNIT;
@@ -3291,7 +3291,7 @@ var
   quest: Cardinal;
 begin
   // get name
-  name := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(MT_TOKEN_QUEST1) - 1 + actor.info.speed].name2);
+  name := TDehMainRoutines.DEH_GetString(TInfoRoutines.mobjinfo[Ord(MT_TOKEN_QUEST1) - 1 + actor.info.speed].name2);
 
   // give quest and display message to players
   quest := TDelphiRoutines._SHLW(1, actor.info.speed - 1);

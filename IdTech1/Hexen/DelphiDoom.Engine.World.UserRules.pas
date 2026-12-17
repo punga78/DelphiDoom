@@ -1733,7 +1733,7 @@ begin
 
   if (cmd.forwardmove <> 0) or (cmd.sidemove <> 0) then
   begin
-    if player.mo.state = @states[Ord(PStateNormal[Ord(player._class)])] then
+    if player.mo.state = @TInfoRoutines.states[Ord(PStateNormal[Ord(player._class)])] then
       TMobjBaseRoutines.P_SetMobjState(player.mo, PStateRun[Ord(player._class)]);
   end;
 end;

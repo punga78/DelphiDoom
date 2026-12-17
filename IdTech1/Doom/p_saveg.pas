@@ -281,7 +281,7 @@ begin
     LDest := TSerializer.P_ReserveRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(player_t), @TGameSession.Players[LI]);
     for LJ := 0 to Ord(NUMPSPRITES) - 1 do
       if Assigned(LDest.psprites[LJ].state) then
-        LDest.psprites[LJ].state := Pstate_t(TDelphiRoutines.pDiff(LDest.psprites[LJ].state, @states[0], SizeOf(LDest.psprites[LJ].state^)));
+        LDest.psprites[LJ].state := Pstate_t(TDelphiRoutines.pDiff(LDest.psprites[LJ].state, @TInfoRoutines.states[0], SizeOf(LDest.psprites[LJ].state^)));
 
     if Assigned(LDest.plinetarget) then
       LDest.plinetarget := Pmobj_t(LDest.plinetarget.key);
@@ -502,7 +502,7 @@ begin
 
     for LJ := 0 to Ord(NUMPSPRITES) - 1 do
       if Assigned(TGameSession.Players[LI].psprites[LJ].state) then
-        TGameSession.Players[LI].psprites[LJ].state := @states[NativeInt(TGameSession.Players[LI].psprites[LJ].state)];
+        TGameSession.Players[LI].psprites[LJ].state := @TInfoRoutines.states[NativeInt(TGameSession.Players[LI].psprites[LJ].state)];
 
     // JVAL: 202111224 - Load player history
     if TSaveGameRoutines.savegameversion >= VERSION207 then
@@ -1157,7 +1157,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1241,7 +1241,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1325,7 +1325,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1409,7 +1409,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1493,7 +1493,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1534,7 +1534,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1563,7 +1563,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1591,7 +1591,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1611,7 +1611,7 @@ begin
     LMobj.target := nil;
     LMobj.tracer := nil;
     LMobj.master := nil;
-    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.mass := TInfoRoutines.mobjinfo[Ord(LMobj._type)].mass;
     LMobj.args[0] := 0;
     LMobj.args[1] := 0;
     LMobj.args[2] := 0;
@@ -1718,9 +1718,9 @@ begin
             LMobj.key := TMobjList.P_GenGlobalMobjKey;
           TMobjList.P_NotifyMobjKey(LMobj);
 
-          LMobj.state := @states[NativeInt(LMobj.state)];
-          LMobj.prevstate := @states[NativeInt(LMobj.prevstate)];
-          LMobj.info := @mobjinfo[Ord(LMobj._type)];
+          LMobj.state := @TInfoRoutines.states[NativeInt(LMobj.state)];
+          LMobj.prevstate := @TInfoRoutines.states[NativeInt(LMobj.prevstate)];
+          LMobj.info := @TInfoRoutines.mobjinfo[Ord(LMobj._type)];
           LMobj.touching_sectorlist := nil;
 
           if Assigned(LMobj.customparams) then

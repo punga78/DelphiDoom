@@ -201,7 +201,7 @@ begin
     // JVAL: fix this
     if player.numinventory < NUMINVENTORY then
     begin
-      player.inventory[player.numinventory]._type := nummobjtypes;
+      player.inventory[player.numinventory]._type := TInfoRoutines.nummobjtypes;
       player.inventory[player.numinventory].sprite := -1;
       player.inventory[player.numinventory].amount := 0;
     end;
@@ -213,7 +213,7 @@ begin
         dec(player.inventorycursor);
   end;
 
-  result := string(mobjinfo[_type].name2);
+  result := string(TInfoRoutines.mobjinfo[_type].name2);
 end;
 
 //==============================================================================
@@ -264,7 +264,7 @@ begin
       end;
     end;
 
-    if _type >= nummobjtypes then
+    if _type >= TInfoRoutines.nummobjtypes then
       exit;
 
     angle := player.mo.angle;
@@ -281,7 +281,7 @@ begin
       angle := 1474;
 
     mo := player.mo;
-    dist := mobjinfo[_type].radius + mo.info.radius + (4 * FRACUNIT);
+    dist := TInfoRoutines.mobjinfo[_type].radius + mo.info.radius + (4 * FRACUNIT);
 
     x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
     y := mo.y + TEngineFixedRoutines.FixedMul(finesine[angle], dist);
@@ -342,7 +342,7 @@ begin
     angle := 1474;
 
   mo := player.mo;
-  dist := mobjinfo[Ord(MT_BEACON)].radius + mo.info.radius + (4 * FRACUNIT);
+  dist := TInfoRoutines.mobjinfo[Ord(MT_BEACON)].radius + mo.info.radius + (4 * FRACUNIT);
 
   x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
   y := mo.y + TEngineFixedRoutines.FixedMul(finesine[angle], dist);
@@ -637,7 +637,7 @@ begin
   end;
 
   if ((cmd.forwardmove <> 0) or (cmd.sidemove <> 0)) and
-     (player.mo.state = @states[Ord(S_PLAY_00)]) then
+     (player.mo.state = @TInfoRoutines.states[Ord(S_PLAY_00)]) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_01);
 end;
 

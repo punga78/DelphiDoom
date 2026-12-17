@@ -1492,9 +1492,9 @@ var
 begin
   LSettings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
   LSettings.PlayerClass := TGameSession.PlayerClass[APlayer];
-  LSettings.FighterHealth := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
-  LSettings.ClericHealth := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
-  LSettings.MageHealth := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
+  LSettings.FighterHealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
+  LSettings.ClericHealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
+  LSettings.MageHealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
   LSettings.MorphHealth := TInterGameRules.p_maxmorphhealth;
   LSettings.QuakeHappening := @THexenActionState.localQuakeHappening[APlayer];
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
@@ -1862,15 +1862,15 @@ begin
   LSpeedChange := TSkillSpeed.Change(TGameSession.FastParm, ASkill = sk_nightmare, TGameSession.GameSkill = sk_nightmare);
   if LSpeedChange = sscFast then
   begin
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].fastspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].fastspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].fastspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].fastspeed;
   end
   else if LSpeedChange = sscNormal then
   begin
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].normalspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].normalspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].normalspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].normalspeed;
   end;
 
   // force players to be initialized upon first level load

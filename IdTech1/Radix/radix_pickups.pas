@@ -189,9 +189,9 @@ begin
   LThruspecies := TArgvRoutines.M_CheckParm(THRUSPECIES_OPTION) = 0;
   TRadixPickupsData.altdamageoption := TArgvRoutines.M_CheckParm(ALTDAMAGE_OPTION) > 0;
 
-  SetLength(TRadixPickupsData.radixmobjinfo, nummobjtypes);
-  SetLength(TRadixPickupsData.radixmobjhasinfo, nummobjtypes);
-  for LIndex := 0 to nummobjtypes - 1 do
+  SetLength(TRadixPickupsData.radixmobjinfo, TInfoRoutines.nummobjtypes);
+  SetLength(TRadixPickupsData.radixmobjhasinfo, TInfoRoutines.nummobjtypes);
+  for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
   begin
     TRadixPickupsData.radixmobjhasinfo[LIndex] := TRadixPickupsData.radix_actors.TryGet(TInfoCommonRoutines.Info_GetMobjName(LIndex), TRadixPickupsData.radixmobjinfo[LIndex]);
     // a thing that only a patch describes (the fields of Rad-X of a Thing block with a number)
@@ -200,19 +200,19 @@ begin
     if TRadixPickupsData.radixmobjhasinfo[LIndex] then
     begin
       if TRadixActorFlag.CustomPickup in TRadixPickupsData.radixmobjinfo[LIndex].Flags then
-        mobjinfo[LIndex].flags := mobjinfo[LIndex].flags and not MF_SPECIAL;
+        TInfoRoutines.mobjinfo[LIndex].flags := TInfoRoutines.mobjinfo[LIndex].flags and not MF_SPECIAL;
       // MF3_EX_DONTBLOCKSPECIES of Rad-X is the "thru species" flag that the engine has now
       // (PIT_CheckThing): things of the same kind, or with the same ancestor, do not block each
       // other. Rad-X let any two things with the flag through (TRadixContactRules.PassesSpecies)
       if LThruspecies and (TRadixActorFlag.DontBlockSpecies in TRadixPickupsData.radixmobjinfo[LIndex].Flags) then
-        mobjinfo[LIndex].flags3_ex := mobjinfo[LIndex].flags3_ex or MF3_EX_THRUSPECIES;
+        TInfoRoutines.mobjinfo[LIndex].flags3_ex := TInfoRoutines.mobjinfo[LIndex].flags3_ex or MF3_EX_THRUSPECIES;
       // MF3_EX_LIMITPATROLRANGE / PatrolRange of Rad-X (P_LookForPlayers): a limit on the distance
       // of the pilot an enemy can pick is what "max target range" of the engine already is, so
       // P_LookForPlayers needs no change (TRadixContactRules.MaxTargetRange)
       LPatrol := TRadixContactRules.MaxTargetRange(TRadixActorFlag.LimitPatrolRange in TRadixPickupsData.radixmobjinfo[LIndex].Flags,
         TRadixPickupsData.radixmobjinfo[LIndex].PatrolRange);
       if LPatrol > 0 then
-        mobjinfo[LIndex].maxtargetrange := LPatrol;
+        TInfoRoutines.mobjinfo[LIndex].maxtargetrange := LPatrol;
     end;
   end;
 end;
@@ -427,7 +427,7 @@ begin
 
   LInfo := TRadixPickupsData.radixmobjinfo[LSpecial._type];
   RX_ReadInventory(AP, ARp, LInv);
-  LRes := TRadixPilotRules.Pickup(LInfo, mobjinfo[LSpecial._type].doomednum, TGameSession.GameEpisode,
+  LRes := TRadixPilotRules.Pickup(LInfo, TInfoRoutines.mobjinfo[LSpecial._type].doomednum, TGameSession.GameEpisode,
     TGameSession.GameSkill = sk_nightmare, RX_PilotLimits, LInv);
   if not LRes.Taken then
     exit;

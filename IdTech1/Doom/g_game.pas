@@ -1674,7 +1674,7 @@ var
   LIndex: integer;
 begin
   LSettings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
-  LSettings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  LSettings.SpawnHealth := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   LSettings.InitialBullets := TGameSession.p_initialbullets;
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
@@ -2427,25 +2427,25 @@ begin
   LSpeedChange := TSkillSpeed.Change(TGameSession.FastParm, ASkill = sk_nightmare, TGameSession.GameSkill = sk_nightmare);
   if LSpeedChange = sscFast then
   begin
-    for LIndex := 0 to numstates - 1 do
-      if states[LIndex].mbf21bits and STATEF_SKILL5FAST <> 0 then
+    for LIndex := 0 to TInfoRoutines.numstates - 1 do
+      if TInfoRoutines.states[LIndex].mbf21bits and STATEF_SKILL5FAST <> 0 then
       begin
-        states[LIndex].tics := TDelphiRoutines._SHR(states[LIndex].tics, 1);
-        if states[LIndex].tics < 1 then
-          states[LIndex].tics := 1;
+        TInfoRoutines.states[LIndex].tics := TDelphiRoutines._SHR(TInfoRoutines.states[LIndex].tics, 1);
+        if TInfoRoutines.states[LIndex].tics < 1 then
+          TInfoRoutines.states[LIndex].tics := 1;
       end;
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].fastspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].fastspeed;
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].fastspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].fastspeed;
   end
   else if LSpeedChange = sscNormal then
   begin
-    for LIndex := 0 to numstates - 1 do
-      if states[LIndex].mbf21bits and STATEF_SKILL5FAST <> 0 then
-        states[LIndex].tics := TDelphiRoutines._SHL(states[LIndex].tics, 1);
-    for LIndex := 0 to nummobjtypes - 1 do
-      if mobjinfo[LIndex].normalspeed <> 0 then
-        mobjinfo[LIndex].speed := mobjinfo[LIndex].normalspeed;
+    for LIndex := 0 to TInfoRoutines.numstates - 1 do
+      if TInfoRoutines.states[LIndex].mbf21bits and STATEF_SKILL5FAST <> 0 then
+        TInfoRoutines.states[LIndex].tics := TDelphiRoutines._SHL(TInfoRoutines.states[LIndex].tics, 1);
+    for LIndex := 0 to TInfoRoutines.nummobjtypes - 1 do
+      if TInfoRoutines.mobjinfo[LIndex].normalspeed <> 0 then
+        TInfoRoutines.mobjinfo[LIndex].speed := TInfoRoutines.mobjinfo[LIndex].normalspeed;
   end;
 
   // force players to be initialized upon first level load

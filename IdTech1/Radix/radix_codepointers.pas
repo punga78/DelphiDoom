@@ -427,7 +427,7 @@ begin
     if AActor.state.params.Count > 3 then
     begin
       LSt := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[3]);
-      if @states[LSt] <> AActor.state then
+      if @TInfoRoutines.states[LSt] <> AActor.state then
         TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LSt));
     end
     else

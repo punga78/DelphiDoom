@@ -476,9 +476,9 @@ begin
     if TStatusBarData.plyr.cheats and CF_GODMODE <> 0 then
     begin
       if TStatusBarData.plyr.mo <> nil then
-        TStatusBarData.plyr.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+        TStatusBarData.plyr.mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
-      TStatusBarData.plyr.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+      TStatusBarData.plyr.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
       TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_DQDON);
     end
     else
@@ -809,7 +809,7 @@ begin
     begin
       inv := @TStatusBarData.plyr.inventory[TStatusBarData.plyr.inventorycursor];
       if inv.amount > 0 then
-        TStatusBarData.plyr._message := TDelphiRoutines.itoa(inv.amount) + ' ' + mobjinfo[inv._type].name2
+        TStatusBarData.plyr._message := TDelphiRoutines.itoa(inv.amount) + ' ' + TInfoRoutines.mobjinfo[inv._type].name2
     end;
 
     // villsa [STRIFE]
@@ -1656,7 +1656,7 @@ begin
     keycount := 0;
     x := ST_KEYS_X;
     y := ST_KEYS_Y;
-    info := @mobjinfo[Ord(MT_KEY_BASE) + key];
+    info := @TInfoRoutines.mobjinfo[Ord(MT_KEY_BASE) + key];
 
     while (keycount < ST_KEYSPERPAGE) and (key < Ord(NUMCARDS)) do
     begin
@@ -1666,7 +1666,7 @@ begin
         TVideoRoutines.V_DrawPatch(x, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
-{$ENDIF}, 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
+{$ENDIF}, 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(TInfoRoutines.states[info.spawnstate].sprite),
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
