@@ -114,9 +114,21 @@ uses
   w_wad,
   z_zone;
 
-var
-  // given by the composition root
-  g_files_ref: IEngineFiles = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 9; issue #277)</summary>
+  TGameDemoData = class sealed
+  public
+    class var
+      // given by the composition root
+      g_files_ref: IEngineFiles;
+      demoname: string;
+      defdemoname: string;
+      compatibility_done: boolean;
+      demobuffer: PByteArray;
+      demo_p: PByteArray;
+      demoend: PByte;
+      externaldemo: boolean;
+  end;
 
 function G_CheckDemoStatus: boolean;
 begin
@@ -135,7 +147,7 @@ end;
 //==============================================================================
 class procedure TGameDemoRoutines.G_ConfigureFiles(const AFiles: IEngineFiles);
 begin
-  g_files_ref := AFiles;
+  TGameDemoData.g_files_ref := AFiles;
 end;
 
 //==============================================================================
@@ -145,29 +157,14 @@ end;
 //==============================================================================
 class function TGameDemoRoutines.G_Files: IEngineFiles;
 begin
-  if not Assigned(g_files_ref) then
+  if not Assigned(TGameDemoData.g_files_ref) then
     I_Error('G_ConfigureFiles() was not called: the files are missing');
-  result := g_files_ref;
+  result := TGameDemoData.g_files_ref;
 end;
 
 //
 // DEMO PLAYBACK
 //
-type
-  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
-  TGameDemoData = class sealed
-  public
-    class var
-      compatibility_done: boolean;
-      demobuffer: PByteArray;
-      demo_p: PByteArray;
-      demoend: PByte;
-      externaldemo: boolean;
-  end;
-
-var
-  demoname: string;
-
 const
   DEMOMARKER = $80;
 
@@ -230,10 +227,10 @@ begin
     TGameDemoData.demo_p[0] := DEMOMARKER;
     TGameDemoData.demo_p := @TGameDemoData.demo_p[1];
 
-    TGameDemoRoutines.G_Files.WriteFile(demoname, TGameDemoData.demobuffer, TDelphiRoutines.pDiff(TGameDemoData.demo_p, TGameDemoData.demobuffer, SizeOf(byte)));
+    TGameDemoRoutines.G_Files.WriteFile(TGameDemoData.demoname, TGameDemoData.demobuffer, TDelphiRoutines.pDiff(TGameDemoData.demo_p, TGameDemoData.demobuffer, SizeOf(byte)));
     TZoneRoutines.Z_Free(TGameDemoData.demobuffer);
     TGameSession.DemoRecording := false;
-    I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
+    I_Error('G_CheckDemoStatus(): Demo %s recorded', [TGameDemoData.demoname]);
   end;
 
   result := false;
@@ -354,9 +351,9 @@ var
   LMaxsize: integer;
 begin
   TGameSession.UserGame := false;
-  demoname := AName;
-  if TDelphiRoutines.CharPos('.', demoname) = 0 then
-    demoname := demoname + '.lmp';
+  TGameDemoData.demoname := AName;
+  if TDelphiRoutines.CharPos('.', TGameDemoData.demoname) = 0 then
+    TGameDemoData.demoname := TGameDemoData.demoname + '.lmp';
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
@@ -415,8 +412,6 @@ end;
 //
 // G_PlayDemo
 //
-var
-  defdemoname: string;
 
 //==============================================================================
 //
@@ -434,9 +429,9 @@ begin
   if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameDemoData.externaldemo := true;
-    defdemoname := LDmname;
+    TGameDemoData.defdemoname := LDmname;
     TGameSession.GameAction := ga_playdemo;
-    TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
+    TDelphiRoutines.printf('Playing demo %s'#13#10, [TGameDemoData.defdemoname]);
     result := true;
     exit;
   end;
@@ -468,12 +463,12 @@ begin
   if ((Length(LDmname) <= 8) and (LPdot = 0)) or ((LPdot < 9) and (LPdot <> 0)) then
   begin
     TWadRoutines.ExtractFileBase8(LDmname, LDefdemoname8);
-    defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
-    if TWadRoutines.W_CheckNumForName(defdemoname) >= 0 then
+    TGameDemoData.defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
+    if TWadRoutines.W_CheckNumForName(TGameDemoData.defdemoname) >= 0 then
     begin
       TGameDemoData.externaldemo := false;
       TGameSession.GameAction := ga_playdemo;
-      TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
+      TDelphiRoutines.printf('Playing demo %s'#13#10, [TGameDemoData.defdemoname]);
       result := true;
       exit;
     end;
@@ -500,7 +495,7 @@ begin
     end;
   end;
 
-  I_Warning('G_DeferedPlayDemo(): Can not find demo %s.'#13#10, [defdemoname]);
+  I_Warning('G_DeferedPlayDemo(): Can not find demo %s.'#13#10, [TGameDemoData.defdemoname]);
   result := false;
 end;
 
@@ -533,10 +528,10 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
   if TGameDemoData.externaldemo then
-    LLen := TGameDemoRoutines.G_Files.ReadFile(defdemoname, pointer(TGameDemoData.demobuffer))
+    LLen := TGameDemoRoutines.G_Files.ReadFile(TGameDemoData.defdemoname, pointer(TGameDemoData.demobuffer))
   else
   begin
-    LLump := TWadRoutines.W_GetNumForName(defdemoname);
+    LLump := TWadRoutines.W_GetNumForName(TGameDemoData.defdemoname);
     TGameDemoData.demobuffer := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     LLen := TWadRoutines.W_LumpLength(LLump);
   end;
@@ -619,7 +614,7 @@ begin
   TGameSession.TimingDemo := true;
   TMainRoutines.singletics := true;
 
-  defdemoname := AName;
+  TGameDemoData.defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;
 end;
 

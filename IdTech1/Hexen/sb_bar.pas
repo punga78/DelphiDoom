@@ -203,6 +203,30 @@ type
       sb_topoffset: integer;
       hitCenterFrame: boolean;
       sb_palette: integer;
+      cheat_mus: cheatseq_t;
+      cheat_iddqd: cheatseq_t;
+      cheat_quicken: cheatseq_t;
+      cheat_satan: cheatseq_t;
+      cheat_ammo: cheatseq_t;
+      cheat_ammonokey: cheatseq_t;
+      cheat_noclip: cheatseq_t;
+      cheat_commercial_noclip: cheatseq_t;
+      cheat_casper: cheatseq_t;
+      cheat_skel: cheatseq_t;
+      cheat_ponce: cheatseq_t;
+      cheat_noise: cheatseq_t;
+
+      cheat_powerup: array[0..6] of cheatseq_t;
+
+      cheat_clev: cheatseq_t;
+      cheat_mypos: cheatseq_t;
+      cheat_massacre: cheatseq_t;
+      cheat_kitty: cheatseq_t;
+      cheat_rambo: cheatseq_t;
+      cheat_nra: cheatseq_t;
+    const
+      // Typed constant the unit writes: the same data as the old variable with a value (issue #277)
+      sb_gamma: integer = -1;
   end;
 
 type
@@ -342,13 +366,13 @@ begin
     exit;
 
   for i := 0 to Ord(NUMARMOR) - 1 do
-    TStatusBarData.CPlayer.armorpoints[i] := ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
+    TStatusBarData.CPlayer.armorpoints[i] := TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
     TStatusBarData.CPlayer.weaponowned[i] := true;
 
   for i := 0 to Ord(NUMMANA) - 1 do
-    TStatusBarData.CPlayer.mana[i] := MAX_MANA;
+    TStatusBarData.CPlayer.mana[i] := TGameDefState.MAX_MANA;
 
   TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATWEAPONS);
 end;
@@ -366,13 +390,13 @@ begin
     exit;
 
   for i := 0 to Ord(NUMARMOR) - 1 do
-    TStatusBarData.CPlayer.armorpoints[i] := ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
+    TStatusBarData.CPlayer.armorpoints[i] := TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
     TStatusBarData.CPlayer.weaponowned[i] := true;
 
   for i := 0 to Ord(NUMMANA) - 1 do
-    TStatusBarData.CPlayer.mana[i] := MAX_MANA;
+    TStatusBarData.CPlayer.mana[i] := TGameDefState.MAX_MANA;
 
   TStatusBarData.CPlayer.keys := 2047;
 
@@ -570,13 +594,13 @@ begin
     if TDelphiRoutines.strlower(art) = 'all' then
     begin
       for i := Ord(arti_none) + 1 to arti_firstpuzzitem - 1 do
-        SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
+        SB_GiveArtifacts(artitype_t(i), TInterGameRules.p_maxartifacts);
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_ARTIALL);
     end
     else if TDelphiRoutines.strlower(art) = 'puzzle' then
     begin
       for i := arti_firstpuzzitem to Ord(NUMARTIFACTS) - 1 do
-        SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
+        SB_GiveArtifacts(artitype_t(i), TInterGameRules.p_maxartifacts);
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_ARTIALLPUZZLE);
     end
     else
@@ -599,7 +623,7 @@ begin
       TDelphiRoutines.printf('      boostmana (12)'#13#10);
       TDelphiRoutines.printf('      boostarmor (13)'#13#10);
       TDelphiRoutines.printf('      teleport (14)'#13#10);
-      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
       TDelphiRoutines.printf('      all (no number required)'#13#10);
       TDelphiRoutines.printf('      puzzle (no number required)'#13#10);
     end;
@@ -651,10 +675,10 @@ begin
   if num <> '' then
   begin
     howmany := TDelphiRoutines.atoi(num, -1);
-    if (howmany < 1) or (howmany > p_maxartifacts) then
+    if (howmany < 1) or (howmany > TInterGameRules.p_maxartifacts) then
     begin
       TDelphiRoutines.printf('Bad number of artifacts: %s'#13#10, [num]);
-      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
       exit;
     end;
   end
@@ -802,30 +826,6 @@ const
     Chr($ff) // noise
   );
 
-var
-// Now what?
-  cheat_mus: cheatseq_t;
-  cheat_iddqd: cheatseq_t;
-  cheat_quicken: cheatseq_t;
-  cheat_satan: cheatseq_t;
-  cheat_ammo: cheatseq_t;
-  cheat_ammonokey: cheatseq_t;
-  cheat_noclip: cheatseq_t;
-  cheat_commercial_noclip: cheatseq_t;
-  cheat_casper: cheatseq_t;
-  cheat_skel: cheatseq_t;
-  cheat_ponce: cheatseq_t;
-  cheat_noise: cheatseq_t;
-
-  cheat_powerup: array[0..6] of cheatseq_t;
-
-  cheat_clev: cheatseq_t;
-  cheat_mypos: cheatseq_t;
-  cheat_massacre: cheatseq_t;
-  cheat_kitty: cheatseq_t;
-  cheat_rambo: cheatseq_t;
-  cheat_nra: cheatseq_t;
-
 //==============================================================================
 // SB_SetClassData
 //
@@ -868,58 +868,58 @@ var
   startLump: integer;
 begin
 // Now what?
-  cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
-  cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_iddqd.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_iddqd_seq);
-  cheat_iddqd.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_quicken.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_quicken_seq);
-  cheat_quicken.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_satan.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_satan_seq);
-  cheat_satan.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
-  cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_ammonokey.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammonokey_seq);
-  cheat_ammonokey.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
-  cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_casper.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_casper_seq);
-  cheat_casper.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_commercial_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_commercial_noclip_seq);
-  cheat_commercial_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_skel.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_skel_seq);
-  cheat_skel.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_ponce.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ponce_seq);
-  cheat_ponce.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_noise.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noise_seq);
-  cheat_noise.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
+  TStatusBarData.cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_iddqd.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_iddqd_seq);
+  TStatusBarData.cheat_iddqd.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_quicken.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_quicken_seq);
+  TStatusBarData.cheat_quicken.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_satan.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_satan_seq);
+  TStatusBarData.cheat_satan.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
+  TStatusBarData.cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_ammonokey.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammonokey_seq);
+  TStatusBarData.cheat_ammonokey.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
+  TStatusBarData.cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_casper.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_casper_seq);
+  TStatusBarData.cheat_casper.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_commercial_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_commercial_noclip_seq);
+  TStatusBarData.cheat_commercial_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_skel.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_skel_seq);
+  TStatusBarData.cheat_skel.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_ponce.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ponce_seq);
+  TStatusBarData.cheat_ponce.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_noise.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noise_seq);
+  TStatusBarData.cheat_noise.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq0);
-  cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq1);
-  cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq2);
-  cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq3);
-  cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq4);
-  cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq5);
-  cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq6);
-  cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq0);
+  TStatusBarData.cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq1);
+  TStatusBarData.cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq2);
+  TStatusBarData.cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq3);
+  TStatusBarData.cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq4);
+  TStatusBarData.cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq5);
+  TStatusBarData.cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq6);
+  TStatusBarData.cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
-  cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
-  cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_massacre.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_massacre_seq);
-  cheat_massacre.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_kitty.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_kitty_seq);
-  cheat_kitty.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_rambo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_rambo_seq);
-  cheat_rambo.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_nra.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_nra_seq);
-  cheat_nra.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
+  TStatusBarData.cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
+  TStatusBarData.cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_massacre.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_massacre_seq);
+  TStatusBarData.cheat_massacre.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_kitty.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_kitty_seq);
+  TStatusBarData.cheat_kitty.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_rambo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_rambo_seq);
+  TStatusBarData.cheat_rambo.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_nra.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_nra_seq);
+  TStatusBarData.cheat_nra.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
   TStatusBarData.PatchH2BAR := TWadRoutines.W_CacheLumpName('H2BAR', PU_STATIC);
   TStatusBarData.PatchH2TOP := TWadRoutines.W_CacheLumpName('H2TOP', PU_STATIC);
@@ -1483,9 +1483,6 @@ end;
 // consoleplayer.damagecount and consoleplayer.bonuscount.
 //
 
-var
-  sb_gamma: integer = -1;
-
 //==============================================================================
 //
 // SB_PaletteFlash
@@ -1544,10 +1541,10 @@ begin
   begin
     palette := 0;
   end;
-  if (palette <> TStatusBarData.sb_palette) or (usegamma <> sb_gamma) then
+  if (palette <> TStatusBarData.sb_palette) or (usegamma <> TStatusBarData.sb_gamma) then
   begin
     TStatusBarData.sb_palette := palette;
-    sb_gamma := usegamma;
+    TStatusBarData.sb_gamma := usegamma;
     TVideoRoutines.V_SelectRendererPalette(palette);
     pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     TVideoRoutines.V_SetDisplayPalette(@pal[palette * 768]);
@@ -1742,14 +1739,14 @@ begin
     SB_DrawPatch(77, 164, manaPatch1);
     SB_DrawPatch(110, 164, manaPatch2);
     SB_DrawPatch(94, 164, manaVialPatch1);
-    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[0]) div MAX_MANA do
+    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[0]) div TGameDefState.MAX_MANA do
     begin
       screens[SCN_SB, i * 320 + 95] := aprox_black;
       screens[SCN_SB, i * 320 + 96] := aprox_black;
       screens[SCN_SB, i * 320 + 97] := aprox_black;
     end;
     SB_DrawPatch(102, 164, manaVialPatch2);
-    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[1]) div MAX_MANA do
+    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[1]) div TGameDefState.MAX_MANA do
     begin
       screens[SCN_SB, i * 320 + 103] := aprox_black;
       screens[SCN_SB, i * 320 + 104] := aprox_black;
@@ -1757,7 +1754,7 @@ begin
     end;
   end;
   // Armor
-  temp := AutoArmorSave[Ord(TStatusBarData.CPlayer._class)] +
+  temp := TInterGameRules.AutoArmorSave[Ord(TStatusBarData.CPlayer._class)] +
           TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_ARMOR)] +
           TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_SHIELD)] +
           TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_HELMET)] +
@@ -1835,12 +1832,12 @@ begin
     if TStatusBarData.CPlayer.armorpoints[i] = 0 then
       continue;
 
-    if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
+    if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
     begin
 //        V_DrawFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i));
       SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));
     end
-    else if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
+    else if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
     begin
 //        V_DrawAltFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE);
       SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));
@@ -2032,37 +2029,37 @@ begin
       // if (gameskill != sk_nightmare) {
 
       // 'dqd' cheat for toggleable god mode
-      if check_cheat(@cheat_quicken, Chr(ev.data1)) or
-         check_cheat(@cheat_satan, Chr(ev.data1)) then
+      if check_cheat(@TStatusBarData.cheat_quicken, Chr(ev.data1)) or
+         check_cheat(@TStatusBarData.cheat_satan, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdGod;
       end
-      else if check_cheat(@cheat_iddqd, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_iddqd, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdIddqd;
       end
       // 'fa' cheat for killer fucking arsenal
       // rambo for Heretic
-      else if check_cheat(@cheat_ammonokey, Chr(ev.data1)) or
-              check_cheat(@cheat_rambo, Chr(ev.data1)) or
-              check_cheat(@cheat_nra, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ammonokey, Chr(ev.data1)) or
+              check_cheat(@TStatusBarData.cheat_rambo, Chr(ev.data1)) or
+              check_cheat(@TStatusBarData.cheat_nra, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdIDFA;
       end
       // 'kfa' cheat for key full ammo
-      else if check_cheat(@cheat_ammo, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ammo, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdIDKFA;
       end
-      else if check_cheat(@cheat_skel, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_skel, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdSkel;
       end
-      else if check_cheat(@cheat_ponce, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ponce, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdPonce;
       end
-      else if check_cheat(@cheat_noise, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_noise, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdCheatSoundFunc;
       end
@@ -2071,10 +2068,10 @@ begin
         TStatusBarLocalRoutines.SB_CmdIDDT;
       end
       // 'mus' cheat for changing music
-      else if check_cheat(@cheat_mus, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_mus, Chr(ev.data1)) then
       begin
         TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_MUS);
-        TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
+        TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_mus, buf);
 
         musnum := Ord(mus_map01) + (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') - 1;
 
@@ -2085,18 +2082,18 @@ begin
       end
       // Simplified, accepting "kitty", "noclip" and "idspispopd".
       // no clipping mode cheat
-      else if check_cheat(@cheat_kitty, Chr(ev.data1)) or
-              check_cheat(@cheat_noclip, Chr(ev.data1)) or
-              check_cheat(@cheat_commercial_noclip, Chr(ev.data1)) or
-              check_cheat(@cheat_casper, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_kitty, Chr(ev.data1)) or
+              check_cheat(@TStatusBarData.cheat_noclip, Chr(ev.data1)) or
+              check_cheat(@TStatusBarData.cheat_commercial_noclip, Chr(ev.data1)) or
+              check_cheat(@TStatusBarData.cheat_casper, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdIDNoClip;
       end
-      else if check_cheat(@cheat_massacre, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_massacre, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdMassacre;
       end
-      else if check_cheat(@cheat_mypos, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_mypos, Chr(ev.data1)) then
       begin
         TDelphiRoutines.sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
           TStatusBarData.CPlayer.mo.angle div $B60B60,
@@ -2108,9 +2105,9 @@ begin
     end;
 
     // 'clev' change-level cheat
-    if check_cheat(@cheat_clev, Chr(ev.data1)) then
+    if check_cheat(@TStatusBarData.cheat_clev, Chr(ev.data1)) then
     begin
-      TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
+      TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_clev, buf);
 
       TStatusBarData.CPlayer._message := ShortString(THexenTexts.STSTR_WLEV);
 

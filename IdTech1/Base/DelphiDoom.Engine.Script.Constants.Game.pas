@@ -83,7 +83,7 @@ begin
 {$IFDEF HEXEN}
   for M := 0 to Ord(NUMMANA) do
     ATable.AddInteger(GetENumName(TypeInfo(manatype_t), M), M);
-  ATable.AddInteger('MAX_MANA', MAX_MANA);
+  ATable.AddInteger('MAX_MANA', TGameDefState.MAX_MANA);
 {$ELSE}
   for M := 0 to Ord(NUMAMMO) do
     ATable.AddInteger(GetENumName(TypeInfo(ammotype_t), M), M);

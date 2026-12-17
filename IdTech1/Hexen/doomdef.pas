@@ -231,9 +231,6 @@ type
     MANA_NONE
   );
 
-var
-  MAX_MANA: integer = 200;
-
 const
   WPIECE1 = 1;
   WPIECE2 = 2;
@@ -425,6 +422,9 @@ type
       WINDOWHEIGHT: integer;
       SCREENWIDTH32PITCH: integer;
       gamedirectories: TDStringList;
+    const
+      // Typed constant the game writes (DeHackEd): the same data as the old variable with a value (issue #277)
+      MAX_MANA: integer = 200;
   end;
 
 implementation

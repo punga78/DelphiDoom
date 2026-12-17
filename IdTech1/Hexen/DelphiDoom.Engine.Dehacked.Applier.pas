@@ -638,21 +638,21 @@ var
                weapon_val := TDehBaseRoutines.DEH_AmmoType(ent.Text);
              if weapon_val < 0 then
                I_Warning('DEH_Parse(): After %s keyword found invalid ammo %s (Weapon number = %d)'#13#10, [ent.FieldName, ent.Text, weapon_no]);
-             WeaponInfo[weapon_no, weapon_class].mana := manatype_t(weapon_val);
+             TPsprHexenData.weaponinfo[weapon_no, weapon_class].mana := manatype_t(weapon_val);
            end;
-        1: WeaponInfo[weapon_no, weapon_class].upstate := StateValue(ent);
-        2: WeaponInfo[weapon_no, weapon_class].downstate := StateValue(ent);
-        3: WeaponInfo[weapon_no, weapon_class].readystate := StateValue(ent);
-        4: WeaponInfo[weapon_no, weapon_class].atkstate := StateValue(ent);
-        6: WeaponInfo[weapon_no, weapon_class].holdatkstate := StateValue(ent);
-        5: WeaponInfo[weapon_no, weapon_class].flashstate := StateValue(ent);
+        1: TPsprHexenData.weaponinfo[weapon_no, weapon_class].upstate := StateValue(ent);
+        2: TPsprHexenData.weaponinfo[weapon_no, weapon_class].downstate := StateValue(ent);
+        3: TPsprHexenData.weaponinfo[weapon_no, weapon_class].readystate := StateValue(ent);
+        4: TPsprHexenData.weaponinfo[weapon_no, weapon_class].atkstate := StateValue(ent);
+        6: TPsprHexenData.weaponinfo[weapon_no, weapon_class].holdatkstate := StateValue(ent);
+        5: TPsprHexenData.weaponinfo[weapon_no, weapon_class].flashstate := StateValue(ent);
         7:
         begin
-             WeaponManaUse[weapon_class, weapon_no] := ent.Number;  // MBF21
-             WeaponInfo[weapon_no, weapon_class].intflags := WeaponInfo[weapon_no, weapon_class].intflags or WIF_ENABLEAPS;
+             TPspriteGameRules.WeaponManaUse[weapon_class, weapon_no] := ent.Number;  // MBF21
+             TPsprHexenData.weaponinfo[weapon_no, weapon_class].intflags := TPsprHexenData.weaponinfo[weapon_no, weapon_class].intflags or WIF_ENABLEAPS;
            end;
         8: if ent.HasFlags then // MBF21
-             WeaponInfo[weapon_no, weapon_class].mbf21bits := ent.Flags;
+             TPsprHexenData.weaponinfo[weapon_no, weapon_class].mbf21bits := ent.Flags;
       end;
     end;
   end;
@@ -736,11 +736,11 @@ var
     begin
       ent := section[midx];
       case ent.Field of
-        0: p_maxmorphhealth := ent.Number;    // 'MAX MORPH HEALTH'
-        1: p_maxartifacts := ent.Number;      // 'MAX ARTIFACTS'
-        2: p_quartzflaskhealth := ent.Number; // 'QUARTZ FLASK HEALTH'
-        3: p_mysticurnhealth := ent.Number;   // 'MYSTIC URN HEALTH'
-        4: MAX_MANA := ent.Number;            // 'MAX_MANA'
+        0: TInterGameRules.p_maxmorphhealth := ent.Number;    // 'MAX MORPH HEALTH'
+        1: TInterGameRules.p_maxartifacts := ent.Number;      // 'MAX ARTIFACTS'
+        2: TInterGameRules.p_quartzflaskhealth := ent.Number; // 'QUARTZ FLASK HEALTH'
+        3: TInterGameRules.p_mysticurnhealth := ent.Number;   // 'MYSTIC URN HEALTH'
+        4: TGameDefState.MAX_MANA := ent.Number;            // 'MAX_MANA'
       end;
     end;
   end;

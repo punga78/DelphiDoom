@@ -197,23 +197,6 @@ var
   joyblleft: integer;
   joyblright: integer;
 
-var
-  forwardmove: array[0..Ord(NUMCLASSES) - 1, 0..1] of integer = (
-    ($1D, $3C),
-    ($19, $32),
-    ($16, $2E),
-    ($18, $31)
-  );
-
-  sidemove: array[0..Ord(NUMCLASSES) - 1, 0..1] of integer = (
-    ($1B, $3B),
-    ($18, $28),
-    ($15, $25),
-    ($17, $27)
-  );
-
-  angleturn: array[0..2] of integer = (640, 1280, 320);
-
 type
 //
 // LOAD GAME MENU
@@ -246,6 +229,24 @@ type
   /// </summary>
   // stile-ok: S05 TGameSession (stato) e TGameRoutines (routine) stanno nella unit storica: issue #266 non le sposta
   TGameRoutines = class sealed
+  public
+    const
+      // Typed constants the unit writes (the speed option of d_main): the same data as the old variables with a value
+      forwardmove: array[0..Ord(NUMCLASSES) - 1, 0..1] of integer = (
+        ($1D, $3C),
+        ($19, $32),
+        ($16, $2E),
+        ($18, $31)
+      );
+
+      sidemove: array[0..Ord(NUMCLASSES) - 1, 0..1] of integer = (
+        ($1B, $3B),
+        ($18, $28),
+        ($15, $25),
+        ($17, $27)
+      );
+
+      angleturn: array[0..2] of integer = (640, 1280, 320);
   strict private
     /// <summary>The network given by the composition root; I_Error when it is missing</summary>
     class function G_NetGame: IEngineNetGame; static;
@@ -397,10 +398,23 @@ uses
   udmf_telept,
   tables;
 
-var
-  // given by the composition root
-  g_netgame_ref: IEngineNetGame = nil;
-  g_screenshot_ref: IEngineScreenshot = nil;
+type
+  /// <summary>Data of the unit only (issue #277): what the composition root gives, the description of the save and the use of the artifact</summary>
+  TGameLocalData = class sealed
+  public
+    class var
+      // given by the composition root
+      g_netgame_ref: IEngineNetGame;
+      g_screenshot_ref: IEngineScreenshot;
+      // given by the composition root (G_ConfigureInput)
+      game_input: IInputPoller;
+      // given by the composition root (G_ConfigureLevel)
+      game_levelloader: ILevelLoader;
+      savedescription: string;
+    const
+      // Typed constant the unit writes: the same data as the old variable with a value
+      usearti: boolean = true;
+  end;
 
 //==============================================================================
 //
@@ -409,7 +423,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  g_netgame_ref := ANetGame;
+  TGameLocalData.g_netgame_ref := ANetGame;
 end;
 
 //==============================================================================
@@ -419,9 +433,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_NetGame: IEngineNetGame;
 begin
-  if not Assigned(g_netgame_ref) then
+  if not Assigned(TGameLocalData.g_netgame_ref) then
     I_Error('G_ConfigureNetGame() was not called: the network is missing');
-  result := g_netgame_ref;
+  result := TGameLocalData.g_netgame_ref;
 end;
 
 //==============================================================================
@@ -431,7 +445,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
 begin
-  g_screenshot_ref := AScreenshot;
+  TGameLocalData.g_screenshot_ref := AScreenshot;
 end;
 
 //==============================================================================
@@ -441,14 +455,10 @@ end;
 //==============================================================================
 class function TGameRoutines.G_Screenshots: IEngineScreenshot;
 begin
-  if not Assigned(g_screenshot_ref) then
+  if not Assigned(TGameLocalData.g_screenshot_ref) then
     I_Error('G_ConfigureScreenshot() was not called: the screenshots are missing');
-  result := g_screenshot_ref;
+  result := TGameLocalData.g_screenshot_ref;
 end;
-
-var
-  // given by the composition root (G_ConfigureInput)
-  game_input: IInputPoller = nil;
 
 //==============================================================================
 //
@@ -457,7 +467,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureInput(const APoller: IInputPoller);
 begin
-  game_input := APoller;
+  TGameLocalData.game_input := APoller;
 end;
 
 //==============================================================================
@@ -467,9 +477,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_InputPoller: IInputPoller;
 begin
-  if not Assigned(game_input) then
+  if not Assigned(TGameLocalData.game_input) then
     I_Error('G_ConfigureInput() was not called: the input is missing');
-  result := game_input;
+  result := TGameLocalData.game_input;
 end;
 
 //
@@ -576,14 +586,8 @@ end;
 //==============================================================================
 class function TGameRoutines.MAXPLMOVE(APclass: integer): fixed_t;
 begin
-  result := forwardmove[APclass, 1];
+  result := TGameRoutines.forwardmove[APclass, 1];
 end;
-
-var
-  savedescription: string;
-
-var
-  usearti: boolean = true;
 
 const
   SLOWTURNTICS = 6;
@@ -681,31 +685,31 @@ begin
   if LStrafe then
   begin
     if TGameSession.gamekeydown[key_right] then
-      LSide := LSide + sidemove[LPclass, LSpeed];
+      LSide := LSide + TGameRoutines.sidemove[LPclass, LSpeed];
     if TGameSession.gamekeydown[key_left] then
-      LSide := LSide - sidemove[LPclass, LSpeed];
+      LSide := LSide - TGameRoutines.sidemove[LPclass, LSpeed];
     if TGameSessionData.joyxmove > 0 then
-      LSide := LSide + sidemove[LPclass, LSpeed];
+      LSide := LSide + TGameRoutines.sidemove[LPclass, LSpeed];
     if TGameSessionData.joyxmove < 0 then
-      LSide := LSide - sidemove[LPclass, LSpeed];
+      LSide := LSide - TGameRoutines.sidemove[LPclass, LSpeed];
   end
   else
   begin
     if TGameSession.gamekeydown[key_right] then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameRoutines.angleturn[LTurnSpeed];
     if TGameSession.gamekeydown[key_left] then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameRoutines.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove > 0 then
-      ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn - TGameRoutines.angleturn[LTurnSpeed];
     if TGameSessionData.joyxmove < 0 then
-      ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
+      ACommand.angleturn := ACommand.angleturn + TGameRoutines.angleturn[LTurnSpeed];
   end;
 
   if TGameSession.gamekeydown[key_up] then
-    L_forward := L_forward + forwardmove[LPclass, LSpeed];
+    L_forward := L_forward + TGameRoutines.forwardmove[LPclass, LSpeed];
 
   if TGameSession.gamekeydown[key_down] then
-    L_forward := L_forward - forwardmove[LPclass, LSpeed];
+    L_forward := L_forward - TGameRoutines.forwardmove[LPclass, LSpeed];
 
   // JVAL Look up/down/center keys
   if zaxisshift then
@@ -733,16 +737,16 @@ begin
     LLook2 := TOFORWARD;
 
   if TGameSessionData.joyymove < 0 then
-    L_forward := L_forward + forwardmove[LPclass, LSpeed];
+    L_forward := L_forward + TGameRoutines.forwardmove[LPclass, LSpeed];
 
   if TGameSessionData.joyymove > 0 then
-    L_forward := L_forward - forwardmove[LPclass, LSpeed];
+    L_forward := L_forward - TGameRoutines.forwardmove[LPclass, LSpeed];
 
   if TGameSession.gamekeydown[key_straferight] then
-    LSide := LSide + sidemove[LPclass, LSpeed];
+    LSide := LSide + TGameRoutines.sidemove[LPclass, LSpeed];
 
   if TGameSession.gamekeydown[key_strafeleft] then
-    LSide := LSide - sidemove[LPclass, LSpeed];
+    LSide := LSide - TGameRoutines.sidemove[LPclass, LSpeed];
 
   // buttons
   ACommand.chatchar := Ord(THudRoutines.HU_dequeueChatChar);
@@ -774,7 +778,7 @@ begin
 
   // mouse
   if (usemouse and TGameSession.mousebuttons[mousebforward]) then
-    L_forward := L_forward + forwardmove[LPclass, LSpeed];
+    L_forward := L_forward + TGameRoutines.forwardmove[LPclass, LSpeed];
 
   // forward double click
   if usemouse and (TGameSession.mousebuttons[mousebforward] <> TGameSessionData.dclickstate) and (TGameSessionData.dclicktime > 1) then
@@ -993,12 +997,12 @@ begin
           artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type);
         TStatusBarRoutines.inventory := false;
         ACommand.arti := 0;
-        usearti := false;
+        TGameLocalData.usearti := false;
       end
-      else if usearti then
+      else if TGameLocalData.usearti then
       begin
         ACommand.arti := TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type;
-        usearti := false;
+        TGameLocalData.usearti := false;
       end;
     end;
   end
@@ -1052,10 +1056,6 @@ begin
 
 end;
 
-var
-  // given by the composition root (G_ConfigureLevel)
-  game_levelloader: ILevelLoader = nil;
-
 //==============================================================================
 //
 // G_ConfigureLevel
@@ -1063,7 +1063,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_ConfigureLevel(const ALoader: ILevelLoader);
 begin
-  game_levelloader := ALoader;
+  TGameLocalData.game_levelloader := ALoader;
 end;
 
 //==============================================================================
@@ -1073,9 +1073,9 @@ end;
 //==============================================================================
 class function TGameRoutines.G_LevelLoader: ILevelLoader;
 begin
-  if not Assigned(game_levelloader) then
+  if not Assigned(TGameLocalData.game_levelloader) then
     I_Error('G_ConfigureLevel() was not called: the loading of the levels is missing');
-  result := game_levelloader;
+  result := TGameLocalData.game_levelloader;
 end;
 
 //==============================================================================
@@ -1159,7 +1159,7 @@ begin
   begin // flag to denote that it's okay to use an artifact
     if not TStatusBarRoutines.inventory then
       LPlr.readyArtifact := artitype_t(LPlr.inventory[inv_ptr]._type);
-    usearti := true;
+    TGameLocalData.usearti := true;
     TGameSession.gamekeydown[key_useartifact] := true;
     result := true;
     exit;
@@ -1380,7 +1380,7 @@ begin
       LPlayer.keys := 0;
 
       // Strip flight artifact
-      for LIndex := 0 to p_maxartifacts - 1 do
+      for LIndex := 0 to TInterGameRules.p_maxartifacts - 1 do
       begin
         LPlayer.powers[Ord(pw_flight)] := 0;
         TUserRoutines.P_PlayerUseArtifact(LPlayer, arti_fly);
@@ -1495,7 +1495,7 @@ begin
   LSettings.FighterHealth := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
   LSettings.ClericHealth := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
   LSettings.MageHealth := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
-  LSettings.MorphHealth := p_maxmorphhealth;
+  LSettings.MorphHealth := TInterGameRules.p_maxmorphhealth;
   LSettings.QuakeHappening := @THexenActionState.localQuakeHappening[APlayer];
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
   LSettings.InventoryPointer := @inv_ptr;
@@ -1694,7 +1694,7 @@ end;
 class procedure TGameRoutines.G_SaveGame(ASlot: integer; const ADescription: string);
 begin
   TGameSessionData.savegameslot := ASlot;
-  savedescription := ADescription;
+  TGameLocalData.savedescription := ADescription;
   TGameSessionData.sendsave := true;
 end;
 
@@ -1707,9 +1707,9 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoSaveGame;
 begin
-  THexenSaveRoutines.SV_SaveGame(TGameSessionData.savegameslot, savedescription);
+  THexenSaveRoutines.SV_SaveGame(TGameSessionData.savegameslot, TGameLocalData.savedescription);
   TGameSession.GameAction := ga_nothing;
-  savedescription := '';
+  TGameLocalData.savedescription := '';
   TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], THexenTexts.GGSAVED, true);
   TRendererDraw.borderneedsrefresh := true;
 end;
@@ -1726,7 +1726,7 @@ end;
 class procedure TGameRoutines.G_SaveGameNow(ASlot: integer; const ADescription: string);
 begin
   TGameSessionData.savegameslot := ASlot;
-  savedescription := ADescription;
+  TGameLocalData.savedescription := ADescription;
   TGameSession.GameAction := ga_savegame;
 end;
 
@@ -2009,8 +2009,8 @@ begin
             end;
           BTS_SAVEGAME:
             begin
-              if savedescription = '' then
-                savedescription := 'NET GAME';
+              if TGameLocalData.savedescription = '' then
+                TGameLocalData.savedescription := 'NET GAME';
               TGameSessionData.savegameslot :=
                 TDelphiRoutines._SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
               TGameSession.GameAction := ga_savegame;

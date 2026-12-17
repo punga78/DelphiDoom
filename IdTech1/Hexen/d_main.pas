@@ -418,9 +418,36 @@ uses
   w_pak,
   z_zone;
 
-var
-  // given by the composition root (D_ConfigureGameDefines)
-  main_gamedefines: IScriptGameDefines = nil;
+type
+  /// <summary>Data of the unit only (issue #277): what the composition root gives and the counters that start from -1</summary>
+  TMainLocalData = class sealed
+  public
+    class var
+      // given by the composition root (the D_Configure... procedures)
+      main_gamedefines: IScriptGameDefines;
+      main_actordef: IEngineActorDefLumps;
+      main_autoload: IAutoLoadReader;
+      main_responsefiles: IResponseFileExpander;
+      main_screensize: IScreenSizeResolver;
+      main_console: IEngineConsole;
+      main_netgame: IEngineNetGame;
+      main_defaults: IEngineDefaults;
+      main_screenshot: IEngineScreenshot;
+      renderer_startup: IEngineRendererStartup;
+      iwad_locator: IIwadLocator;
+      iwad_identifier: IIwadIdentifier;
+      // the engine this port runs on, given by the composition root (D_Configure)
+      idtech_engine: IIdTechEngine;
+      main_levelloader: ILevelLoader;
+      pagename: string;
+    const
+      // Typed constants the unit writes: the same data as the old variables with a value
+      lastshotnumber: integer = -1;
+      diskbusyend: integer = -1;
+{$IFNDEF OPENGL}
+      fullhdpatch: integer = -2;
+{$ENDIF}
+  end;
 
 //==============================================================================
 //
@@ -429,7 +456,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureGameDefines(const ADefines: IScriptGameDefines);
 begin
-  main_gamedefines := ADefines;
+  TMainLocalData.main_gamedefines := ADefines;
 end;
 
 type
@@ -507,14 +534,10 @@ type
 //==============================================================================
 class function TMainLocalRoutines.D_GameDefines: IScriptGameDefines;
 begin
-  if main_gamedefines = nil then
+  if TMainLocalData.main_gamedefines = nil then
     I_Error('D_ConfigureGameDefines() was not called: the defines of the game are missing');
-  result := main_gamedefines;
+  result := TMainLocalData.main_gamedefines;
 end;
-
-var
-  // given by the composition root (D_ConfigureActorDef)
-  main_actordef: IEngineActorDefLumps = nil;
 
 //==============================================================================
 //
@@ -523,7 +546,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureActorDef(const ALumps: IEngineActorDefLumps);
 begin
-  main_actordef := ALumps;
+  TMainLocalData.main_actordef := ALumps;
 end;
 
 //==============================================================================
@@ -533,14 +556,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_ActorDef: IEngineActorDefLumps;
 begin
-  if main_actordef = nil then
+  if TMainLocalData.main_actordef = nil then
     I_Error('D_ConfigureActorDef() was not called: the ACTORDEF lumps cannot be read');
-  result := main_actordef;
+  result := TMainLocalData.main_actordef;
 end;
-var
-  // given by the composition root (D_ConfigureAutoLoad)
-  main_autoload: IAutoLoadReader = nil;
-
 //==============================================================================
 //
 // D_ConfigureAutoLoad
@@ -548,7 +567,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureAutoLoad(const AReader: IAutoLoadReader);
 begin
-  main_autoload := AReader;
+  TMainLocalData.main_autoload := AReader;
 end;
 
 //==============================================================================
@@ -558,15 +577,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_AutoLoad: IAutoLoadReader;
 begin
-  if main_autoload = nil then
+  if TMainLocalData.main_autoload = nil then
     I_Error('D_ConfigureAutoLoad() was not called: the AUTOLOAD lumps cannot be read');
-  result := main_autoload;
+  result := TMainLocalData.main_autoload;
 end;
-
-var
-  // given by the composition root (D_ConfigureStartup)
-  main_responsefiles: IResponseFileExpander = nil;
-  main_screensize: IScreenSizeResolver = nil;
 
 //==============================================================================
 //
@@ -576,8 +590,8 @@ var
 class procedure TMainRoutines.D_ConfigureStartup(const AResponseFiles: IResponseFileExpander;
   const AScreenSize: IScreenSizeResolver);
 begin
-  main_responsefiles := AResponseFiles;
-  main_screensize := AScreenSize;
+  TMainLocalData.main_responsefiles := AResponseFiles;
+  TMainLocalData.main_screensize := AScreenSize;
 end;
 
 //==============================================================================
@@ -587,9 +601,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_ResponseFiles: IResponseFileExpander;
 begin
-  if main_responsefiles = nil then
+  if TMainLocalData.main_responsefiles = nil then
     I_Error('D_ConfigureStartup() was not called: the response files cannot be read');
-  result := main_responsefiles;
+  result := TMainLocalData.main_responsefiles;
 end;
 
 //==============================================================================
@@ -599,18 +613,10 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_ScreenSize: IScreenSizeResolver;
 begin
-  if main_screensize = nil then
+  if TMainLocalData.main_screensize = nil then
     I_Error('D_ConfigureStartup() was not called: the screen size cannot be read');
-  result := main_screensize;
+  result := TMainLocalData.main_screensize;
 end;
-var
-  // given by the composition root (D_ConfigureConsole, D_ConfigureNetGame,
-  // D_ConfigureDefaults, D_ConfigureScreenshot)
-  main_console: IEngineConsole = nil;
-  main_netgame: IEngineNetGame = nil;
-  main_defaults: IEngineDefaults = nil;
-  main_screenshot: IEngineScreenshot = nil;
-
 //==============================================================================
 //
 // D_ConfigureConsole
@@ -618,7 +624,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureConsole(const AConsole: IEngineConsole);
 begin
-  main_console := AConsole;
+  TMainLocalData.main_console := AConsole;
 end;
 
 //==============================================================================
@@ -628,9 +634,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_Console: IEngineConsole;
 begin
-  if main_console = nil then
+  if TMainLocalData.main_console = nil then
     I_Error('D_ConfigureConsole() was not called: the console is missing');
-  result := main_console;
+  result := TMainLocalData.main_console;
 end;
 
 //==============================================================================
@@ -640,7 +646,7 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureNetGame(const ANetGame: IEngineNetGame);
 begin
-  main_netgame := ANetGame;
+  TMainLocalData.main_netgame := ANetGame;
 end;
 
 //==============================================================================
@@ -650,9 +656,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_NetGame: IEngineNetGame;
 begin
-  if main_netgame = nil then
+  if TMainLocalData.main_netgame = nil then
     I_Error('D_ConfigureNetGame() was not called: the network is missing');
-  result := main_netgame;
+  result := TMainLocalData.main_netgame;
 end;
 
 //==============================================================================
@@ -662,7 +668,7 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureDefaults(const ADefaults: IEngineDefaults);
 begin
-  main_defaults := ADefaults;
+  TMainLocalData.main_defaults := ADefaults;
 end;
 
 //==============================================================================
@@ -672,9 +678,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_Defaults: IEngineDefaults;
 begin
-  if main_defaults = nil then
+  if TMainLocalData.main_defaults = nil then
     I_Error('D_ConfigureDefaults() was not called: the defaults are missing');
-  result := main_defaults;
+  result := TMainLocalData.main_defaults;
 end;
 
 //==============================================================================
@@ -684,7 +690,7 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
 begin
-  main_screenshot := AScreenshot;
+  TMainLocalData.main_screenshot := AScreenshot;
 end;
 
 //==============================================================================
@@ -694,9 +700,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_Screenshot: IEngineScreenshot;
 begin
-  if main_screenshot = nil then
+  if TMainLocalData.main_screenshot = nil then
     I_Error('D_ConfigureScreenshot() was not called: the screenshots are missing');
-  result := main_screenshot;
+  result := TMainLocalData.main_screenshot;
 end;
 
 const
@@ -761,9 +767,6 @@ end;
 //  draw current display, possibly wiping it from the previous
 //
 
-var
-  lastshotnumber: integer = -1;
-
 //==============================================================================
 //
 // D_FinishUpdate
@@ -781,7 +784,7 @@ begin
   if autoscreenshot then
   begin
     shotnumber := TSystemRoutines.I_GetTime;
-    if shotnumber <> lastshotnumber then
+    if shotnumber <> TMainLocalData.lastshotnumber then
     begin
       D_Screenshot.Take(TDelphiRoutines.IntToStrZfill(8, shotnumber), true);
       inc(shotnumber);
@@ -822,9 +825,6 @@ begin
   if player <> nil then
     TRendererMain.R_RenderPlayerView(player);
 end;
-
-var
-  diskbusyend: integer = -1;
 
 //==============================================================================
 //
@@ -986,11 +986,11 @@ begin
 
   if TSystemRoutines.isdiskbusy then
   begin
-    diskbusyend := LNowtime + 4; // Display busy disk for a little...
+    TMainLocalData.diskbusyend := LNowtime + 4; // Display busy disk for a little...
     TSystemRoutines.isdiskbusy := false;
   end;
 
-  if diskbusyend > LNowtime then
+  if TMainLocalData.diskbusyend > LNowtime then
   begin
     // JVAL: Overlay Drawer before menus
     TScriptOverlayImports.OVR_Drawer;
@@ -1007,7 +1007,7 @@ begin
     // Draw disk busy patch
     TRendererDraw.R_DrawDiskBusy; // Draw disk busy on top of console
   end
-  else if (diskbusyend <= LNowtime) and (diskbusyend <> -1) then
+  else if (TMainLocalData.diskbusyend <= LNowtime) and (TMainLocalData.diskbusyend <> -1) then
   begin
     if not LRedrawbkscn then
     begin
@@ -1024,7 +1024,7 @@ begin
 
     TMenuRoutines.M_Drawer;
     TMainLocalRoutines.D_Console.Draw;
-    diskbusyend := -1;
+    TMainLocalData.diskbusyend := -1;
   end
   else
   begin
@@ -1155,9 +1155,6 @@ end;
 //
 //  DEMO LOOP
 //
-var
-  pagename: string;
-
 //==============================================================================
 //
 // D_PageTicker
@@ -1174,10 +1171,6 @@ end;
 //
 // D_PageDrawer
 //
-{$IFNDEF OPENGL}
-var
-  fullhdpatch: integer = -2;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -1190,17 +1183,17 @@ var
   pt: Ppatch_t;
 {$ENDIF}
 begin
-  TVideoRoutines.V_PageDrawer(pagename);
+  TVideoRoutines.V_PageDrawer(TMainLocalData.pagename);
 {$IFNDEF OPENGL}
   if showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
       if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
       begin
-        if fullhdpatch = -2 then
-          fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
-        if fullhdpatch > 0 then
+        if TMainLocalData.fullhdpatch = -2 then
+          TMainLocalData.fullhdpatch := TWadRoutines.W_CheckNumForName('FULLHD');
+        if TMainLocalData.fullhdpatch > 0 then
         begin
-          pt := TWadRoutines.W_CacheLumpNum(fullhdpatch, PU_STATIC);
+          pt := TWadRoutines.W_CacheLumpNum(TMainLocalData.fullhdpatch, PU_STATIC);
           TVideoRoutines.V_DrawPatch(120, 1020, SCN_FG, pt, false);
           TZoneRoutines.Z_ChangeTag(pt, PU_CACHE);
         end;
@@ -1243,14 +1236,14 @@ begin
       begin
         TMainLocalRoutines.pagetic := 280;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := pg_TITLE;
+        TMainLocalData.pagename := pg_TITLE;
         TSoundRoutines.S_StartMusic(Ord(mus_hexen));
       end;
     1:
       begin
         TMainLocalRoutines.pagetic := 210;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := pg_TITLE;
+        TMainLocalData.pagename := pg_TITLE;
       end;
     2:
       begin
@@ -1260,7 +1253,7 @@ begin
       begin
         TMainLocalRoutines.pagetic := 200;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := pg_CREDIT;
+        TMainLocalData.pagename := pg_CREDIT;
       end;
     4:
       begin
@@ -1270,7 +1263,7 @@ begin
       begin
         TMainLocalRoutines.pagetic := 200;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := pg_CREDIT;
+        TMainLocalData.pagename := pg_CREDIT;
       end;
     6:
       begin
@@ -1291,10 +1284,6 @@ begin
   D_AdvanceDemo;
 end;
 
-var
-  // given by the composition root (D_ConfigureRendererStartup)
-  renderer_startup: IEngineRendererStartup = nil;
-
 //==============================================================================
 //
 // D_ConfigureRendererStartup
@@ -1302,7 +1291,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureRendererStartup(const AStartup: IEngineRendererStartup);
 begin
-  renderer_startup := AStartup;
+  TMainLocalData.renderer_startup := AStartup;
 end;
 
 //==============================================================================
@@ -1312,9 +1301,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_RendererStartup: IEngineRendererStartup;
 begin
-  if not Assigned(renderer_startup) then
+  if not Assigned(TMainLocalData.renderer_startup) then
     I_Error('D_RendererStartup(): the start of the renderer was not given (D_ConfigureRendererStartup)');
-  Result := renderer_startup;
+  Result := TMainLocalData.renderer_startup;
 end;
 
 //==============================================================================
@@ -1381,11 +1370,6 @@ begin
     TPakRoutines.PAK_AddFile(names[i]);
 end;
 
-var
-  // given by the composition root (D_ConfigureIwad)
-  iwad_locator: IIwadLocator = nil;
-  iwad_identifier: IIwadIdentifier = nil;
-
 //==============================================================================
 //
 // D_ConfigureIwad
@@ -1393,8 +1377,8 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureIwad(const ALocator: IIwadLocator; const AIdentifier: IIwadIdentifier);
 begin
-  iwad_locator := ALocator;
-  iwad_identifier := AIdentifier;
+  TMainLocalData.iwad_locator := ALocator;
+  TMainLocalData.iwad_identifier := AIdentifier;
 end;
 
 //==============================================================================
@@ -1404,9 +1388,9 @@ end;
 //==============================================================================
 class function TMainRoutines.D_FileInDoomPath(const fn: string): string;
 begin
-  if iwad_locator = nil then
+  if TMainLocalData.iwad_locator = nil then
     I_Error('D_FileInDoomPath(): the IWAD locator was not given (D_ConfigureIwad)');
-  result := iwad_locator.Locate(fn);
+  result := TMainLocalData.iwad_locator.Locate(fn);
 end;
 
 const
@@ -1443,7 +1427,7 @@ var
   p: integer;
   i: integer;
 begin
-  if iwad_identifier = nil then
+  if TMainLocalData.iwad_identifier = nil then
     I_Error('IdentifyVersion(): the IWAD identifier was not given (D_ConfigureIwad)');
 
   // the file that the player chose
@@ -1453,7 +1437,7 @@ begin
     p := TArgvRoutines.M_CheckParm('-iwad');
   if (p > 0) and (p < TArgvRoutines.myargc - 1) then
     customname := myargv[p + 1];
-  if iwad_identifier.TryIdentifyCustom(customname, ident) then
+  if TMainLocalData.iwad_identifier.TryIdentifyCustom(customname, ident) then
   begin
     // Deathkings of the Dark Citadel does not tell the game mode: Hexen is added before it
     if ident.Mode <> igmUnchanged then
@@ -1466,7 +1450,7 @@ begin
     end;
     exit;
   end;
-  ident := iwad_identifier.IdentifyKnown;
+  ident := TMainLocalData.iwad_identifier.IdentifyKnown;
   if not ident.Found then
   begin
     TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
@@ -1520,10 +1504,6 @@ begin
 end;
 {$ENDIF}
 
-var
-  // The engine this port runs on, given by the composition root (D_Configure)
-  idtech_engine: IIdTechEngine = nil;
-
 //==============================================================================
 //
 // D_Configure
@@ -1531,7 +1511,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_Configure(const AEngine: IIdTechEngine);
 begin
-  idtech_engine := AEngine;
+  TMainLocalData.idtech_engine := AEngine;
 end;
 
 //==============================================================================
@@ -1541,8 +1521,8 @@ end;
 //==============================================================================
 class function TMainRoutines.D_EngineVersion: integer;
 begin
-  if idtech_engine <> nil then
-    result := idtech_engine.Version.Number
+  if TMainLocalData.idtech_engine <> nil then
+    result := TMainLocalData.idtech_engine.Version.Number
   else
     result := VERSION;
 end;
@@ -1754,7 +1734,7 @@ begin
       if wad[length(wad)] = '\' then
         TDelphiRoutines.printf(' %s'#13#10, [wad]);
   end;
-  TDelphiRoutines.MakeDir(SAVEPATH);
+  TDelphiRoutines.MakeDir(THexenSaveRoutines.SAVEPATH);
 end;
 
 //==============================================================================
@@ -1952,10 +1932,6 @@ begin
     basedefault := 'Hexen32.ini';
 end;
 
-var
-  // given by the composition root (D_ConfigureLevel)
-  main_levelloader: ILevelLoader = nil;
-
 //==============================================================================
 //
 // D_ConfigureLevel
@@ -1963,7 +1939,7 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_ConfigureLevel(const ALoader: ILevelLoader);
 begin
-  main_levelloader := ALoader;
+  TMainLocalData.main_levelloader := ALoader;
 end;
 
 //==============================================================================
@@ -1973,9 +1949,9 @@ end;
 //==============================================================================
 class function TMainLocalRoutines.D_LevelLoader: ILevelLoader;
 begin
-  if main_levelloader = nil then
+  if TMainLocalData.main_levelloader = nil then
     I_Error('D_ConfigureLevel() was not called: the loading of the levels is missing');
-  result := main_levelloader;
+  result := TMainLocalData.main_levelloader;
 end;
 
 //==============================================================================
@@ -2081,10 +2057,10 @@ begin
     TDelphiRoutines.printf(' turbo scale: %d'#13#10, [scale]);
     for i := 0 to Ord(NUMCLASSES) - 1 do
     begin
-      forwardmove[i, 0] := forwardmove[i, 0] * scale div 100;
-      forwardmove[i, 1] := forwardmove[i, 1] * scale div 100;
-      sidemove[i, 0] := sidemove[i, 0] * scale div 100;
-      sidemove[i, 1] := sidemove[i, 1] * scale div 100;
+      TGameRoutines.forwardmove[i, 0] := TGameRoutines.forwardmove[i, 0] * scale div 100;
+      TGameRoutines.forwardmove[i, 1] := TGameRoutines.forwardmove[i, 1] * scale div 100;
+      TGameRoutines.sidemove[i, 0] := TGameRoutines.sidemove[i, 0] * scale div 100;
+      TGameRoutines.sidemove[i, 1] := TGameRoutines.sidemove[i, 1] * scale div 100;
     end;
   end;
 
@@ -2634,8 +2610,8 @@ begin
   TDelphiRoutines.printf('M_ShutDownMenus: Shut down menus.'#13#10);
   TMenuRoutines.M_ShutDownMenus;
   TDelphiRoutines.printf('C_ShutDown: Shut down console.'#13#10);
-  if Assigned(main_console) then
-    main_console.Shutdown;
+  if Assigned(TMainLocalData.main_console) then
+    TMainLocalData.main_console.Shutdown;
   TDelphiRoutines.printf('P_ShutDown: Shut down Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.ShutDown;
   TDelphiRoutines.printf('R_ShutDown: Shut down %s refresh daemon.', [TDelphiRoutines.strupper(_GAME)]);

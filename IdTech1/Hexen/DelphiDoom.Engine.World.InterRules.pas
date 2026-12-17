@@ -25,22 +25,6 @@ uses
   s_sound,
   d_player;
 
-var
-  p_maxmorphhealth: integer = 30;
-  p_maxartifacts: integer = 25;
-  p_quartzflaskhealth: integer = 25;
-  p_mysticurnhealth: integer = 100;
-
-  ArmorIncrement: array[0..Ord(NUMCLASSES) - 1, 0..Ord(NUMARMOR) - 1] of integer = (
-    ( 25 * FRACUNIT, 20 * FRACUNIT, 15 * FRACUNIT,  5 * FRACUNIT ),
-    ( 10 * FRACUNIT, 25 * FRACUNIT,  5 * FRACUNIT, 20 * FRACUNIT ),
-    (  5 * FRACUNIT, 15 * FRACUNIT, 10 * FRACUNIT, 25 * FRACUNIT ),
-    ( 0, 0, 0, 0 )
-  );
-
-  AutoArmorSave: array[0..Ord(NUMCLASSES) - 1] of integer =
-  (15 * FRACUNIT, 10 * FRACUNIT, 5 * FRACUNIT, 0 );
-
 type
   /// <summary>
   ///   What Hexen does in the item and damage code of p_inter (issue #185, step 2f-2). The routines that
@@ -56,6 +40,22 @@ type
       OwnsGiveBody = False;
       /// <summary>The dice of the damage of a charging Maulotaur (P_MinotaurSlam)</summary>
       MinotaurSlamDice = 4;
+
+      // Typed constants the game writes (DeHackEd): the same data as the old variables with a value (issue #277)
+      p_maxmorphhealth: integer = 30;
+      p_maxartifacts: integer = 25;
+      p_quartzflaskhealth: integer = 25;
+      p_mysticurnhealth: integer = 100;
+
+      ArmorIncrement: array[0..Ord(NUMCLASSES) - 1, 0..Ord(NUMARMOR) - 1] of integer = (
+        ( 25 * FRACUNIT, 20 * FRACUNIT, 15 * FRACUNIT,  5 * FRACUNIT ),
+        ( 10 * FRACUNIT, 25 * FRACUNIT,  5 * FRACUNIT, 20 * FRACUNIT ),
+        (  5 * FRACUNIT, 15 * FRACUNIT, 10 * FRACUNIT, 25 * FRACUNIT ),
+        ( 0, 0, 0, 0 )
+      );
+
+      AutoArmorSave: array[0..Ord(NUMCLASSES) - 1] of integer =
+        (15 * FRACUNIT, 10 * FRACUNIT, 5 * FRACUNIT, 0 );
 
     /// <summary>The player touches a special thing (pickup); the body of P_TouchSpecialThing</summary>
     class procedure TouchSpecialThing(special: Pmobj_t; toucher: Pmobj_t); static;
@@ -289,7 +289,7 @@ begin
   if (Ord(mana) < 0) or (Ord(mana) > Ord(NUMMANA)) then
     I_Error('P_GiveMana(): bad type %d', [Ord(mana)]);
 
-  if player.mana[Ord(mana)] = MAX_MANA then
+  if player.mana[Ord(mana)] = TGameDefState.MAX_MANA then
   begin
     result := false;
     exit;
@@ -304,8 +304,8 @@ begin
   prevmana := player.mana[Ord(mana)];
   player.mana[Ord(mana)] := player.mana[Ord(mana)] + num;
 
-  if player.mana[Ord(mana)] > MAX_MANA then
-    player.mana[Ord(mana)] := MAX_MANA;
+  if player.mana[Ord(mana)] > TGameDefState.MAX_MANA then
+    player.mana[Ord(mana)] := TGameDefState.MAX_MANA;
 
   if(player._class = PCLASS_FIGHTER) and (player.readyweapon = WP_SECOND) and (mana = MANA_1) and (prevmana <= 0) then
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_FAXEREADY_G);
@@ -323,7 +323,7 @@ end;
 class function TInterRoutines.P_MaxPlayerHealth(player: Pplayer_t): integer;
 begin
   if player.morphTics <> 0 then
-    result := p_maxmorphhealth
+    result := TInterGameRules.p_maxmorphhealth
   else
   begin
     case TGameSession.PlayerClass[TPlayerArtifactRoutines.P_GetPlayerNum(player)] of
@@ -331,7 +331,7 @@ begin
       PCLASS_CLERIC:  result := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
       PCLASS_MAGE:    result := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
     else
-      result := p_maxmorphhealth;
+      result := TInterGameRules.p_maxmorphhealth;
     end;
   end;
 end;
@@ -475,8 +475,8 @@ begin
   beast.special1 := Ord(player.readyweapon);
   beast.angle := angle;
   beast.player := player;
-  player.health := p_maxmorphhealth;
-  beast.health := p_maxmorphhealth;
+  player.health := TInterGameRules.p_maxmorphhealth;
+  beast.health := TInterGameRules.p_maxmorphhealth;
   player.mo := beast;
   TDelphiRoutines.memset(@player.armorpoints[0], 0, Ord(NUMARMOR) * SizeOf(integer));
   player._class := PCLASS_PIG;
@@ -738,14 +738,19 @@ end;
 // P_TryPickupWeaponPiece
 //
 
-var
-  pieceValueTrans: array[0..4] of integer = (
-    0,                              // 0: never
-    WPIECE1 or WPIECE2 or WPIECE3,  // WPIECE1 (1)
-    WPIECE2 or WPIECE3,             // WPIECE2 (2)
-    0,                              // 3: never
-    WPIECE3                         // WPIECE3 (4)
-  );
+type
+  /// <summary>Data of the unit only: same data as the old variable, no initialization code (issue #277)</summary>
+  TInterLocalData = class sealed
+  public
+    const
+      pieceValueTrans: array[0..4] of integer = (
+        0,                              // 0: never
+        WPIECE1 or WPIECE2 or WPIECE3,  // WPIECE1 (1)
+        WPIECE2 or WPIECE3,             // WPIECE2 (2)
+        0,                              // 3: never
+        WPIECE3                         // WPIECE3 (4)
+      );
+  end;
 
 //==============================================================================
 //
@@ -784,7 +789,7 @@ begin
     begin // Already has the piece
       exit;
     end;
-    pieceValue := pieceValueTrans[pieceValue];
+    pieceValue := TInterLocalData.pieceValueTrans[pieceValue];
     P_GiveMana(player, MANA_1, 20);
     P_GiveMana(player, MANA_2, 20);
     remove := false;
@@ -869,7 +874,7 @@ var
 begin
   if amount = -1 then
   begin
-    hits := ArmorIncrement[Ord(player._class), Ord(armortype)];
+    hits := TInterGameRules.ArmorIncrement[Ord(player._class), Ord(armortype)];
     if player.armorpoints[Ord(armortype)] >= hits then
     begin
       result := false;
@@ -887,7 +892,7 @@ begin
                   player.armorpoints[Ord(ARMOR_SHIELD)] +
                   player.armorpoints[Ord(ARMOR_HELMET)] +
                   player.armorpoints[Ord(ARMOR_AMULET)] +
-                  AutoArmorSave[Ord(player._class)];
+                  TInterGameRules.AutoArmorSave[Ord(player._class)];
     if totalArmor < ArmorMax[Ord(player._class)] * 5 * FRACUNIT then
     begin
       player.armorpoints[Ord(armortype)] := player.armorpoints[Ord(armortype)] + hits;
@@ -950,7 +955,7 @@ begin
       exit;
     end;
 
-    if player.inventory[i].count >= p_maxartifacts then
+    if player.inventory[i].count >= TInterGameRules.p_maxartifacts then
     begin // Player already has p_maxartifacts of this item
       result := false;
       exit;
@@ -2095,7 +2100,7 @@ begin
   //
   if player <> nil then
   begin
-    savedPercent := AutoArmorSave[Ord(player._class)] +
+    savedPercent := TInterGameRules.AutoArmorSave[Ord(player._class)] +
                     player.armorpoints[Ord(ARMOR_ARMOR)] +
                     player.armorpoints[Ord(ARMOR_SHIELD)] +
                     player.armorpoints[Ord(ARMOR_HELMET)] +
@@ -2109,7 +2114,7 @@ begin
         if player.armorpoints[i] <> 0 then
         begin
           player.armorpoints[i] :=
-            player.armorpoints[i] - TEngineFixedRoutines.FixedDiv(TEngineFixedRoutines.FixedMul(damage * FRACUNIT, ArmorIncrement[Ord(player._class)][i]), 300 * FRACUNIT);
+            player.armorpoints[i] - TEngineFixedRoutines.FixedDiv(TEngineFixedRoutines.FixedMul(damage * FRACUNIT, TInterGameRules.ArmorIncrement[Ord(player._class)][i]), 300 * FRACUNIT);
           if player.armorpoints[i] < 2 * FRACUNIT then
             player.armorpoints[i] := 0;
         end;

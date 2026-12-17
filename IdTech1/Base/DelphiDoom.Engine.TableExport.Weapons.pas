@@ -87,9 +87,9 @@ begin
 {$ENDIF}
 {$IFDEF HEXEN}
   Result.PlayerClass := AIndex div Ord(NUMWEAPONS);
-  LInfo := @WeaponInfo[Result.WeaponNo, Result.PlayerClass];
+  LInfo := @TPsprHexenData.weaponinfo[Result.WeaponNo, Result.PlayerClass];
   Result.Numbers[wfAmmo] := Ord(LInfo.mana);
-  Result.Numbers[wfAmmoPerShot] := WeaponManaUse[Result.PlayerClass, Result.WeaponNo];
+  Result.Numbers[wfAmmoPerShot] := TPspriteGameRules.WeaponManaUse[Result.PlayerClass, Result.WeaponNo];
 {$ENDIF}
   Result.Numbers[wfUpState] := LInfo.upstate;
   Result.Numbers[wfDownState] := LInfo.downstate;
