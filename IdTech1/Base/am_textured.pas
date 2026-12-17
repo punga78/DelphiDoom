@@ -629,8 +629,8 @@ begin
   begin
     fangx := sec.flooranglex div FRACTOMAPUNIT;
     fangy := sec.floorangley div FRACTOMAPUNIT;
-    fangsin := fixedsine[(ANGLE_MAX - fang) shr FRACBITS];
-    fangcos := fixedcosine[(ANGLE_MAX - fang) shr FRACBITS];
+    fangsin := TEngineTableRoutines.fixedsine[(ANGLE_MAX - fang) shr FRACBITS];
+    fangcos := TEngineTableRoutines.fixedcosine[(ANGLE_MAX - fang) shr FRACBITS];
   end;
 
   data := TWadRoutines.W_CacheLumpNum(lump, PU_LEVEL);
@@ -892,8 +892,8 @@ begin
   TAutomapTexturedData.pla2 := ANG90 - TAutomapRoutines.plr.mo.angle;
   TAutomapTexturedData.plx := TAutomapRoutines.plr.mo.x div FRACTOMAPUNIT;
   TAutomapTexturedData.ply := TAutomapRoutines.plr.mo.y div FRACTOMAPUNIT;
-  TAutomapTexturedData.amsin := fixedsine[TAutomapTexturedData.pla shr FRACBITS];
-  TAutomapTexturedData.amcos := fixedcosine[TAutomapTexturedData.pla shr FRACBITS];
+  TAutomapTexturedData.amsin := TEngineTableRoutines.fixedsine[TAutomapTexturedData.pla shr FRACBITS];
+  TAutomapTexturedData.amcos := TEngineTableRoutines.fixedcosine[TAutomapTexturedData.pla shr FRACBITS];
 
   TAutomapTexturedData.f_mx := TAutomapRoutines.f_h;
   if TAutomapRoutines.amstate = am_overlay then

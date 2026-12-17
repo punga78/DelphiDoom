@@ -35,12 +35,12 @@ begin
     // mark floor / ceiling areas
     {$IFDEF USEDOUBLE}
     {$IFDEF CPUX86}
-    yl := Trunc((TRendererSegs2.topfrac_dbl + (HEIGHTUNIT - 1)) / HEIGHTUNIT);
+    yl := Trunc((TRendererSegs2.topfrac_dbl + (TRendererSegs.HEIGHTUNIT - 1)) / TRendererSegs.HEIGHTUNIT);
     {$ELSE}
-    yl := TX87Double.TruncOffsetDivide(TRendererSegs2.topfrac_dbl, HEIGHTUNIT - 1, 0, HEIGHTUNIT);
+    yl := TX87Double.TruncOffsetDivide(TRendererSegs2.topfrac_dbl, TRendererSegs.HEIGHTUNIT - 1, 0, TRendererSegs.HEIGHTUNIT);
     {$ENDIF}
     {$ELSE}
-    yl := (TRendererSegs.topfrac + (HEIGHTUNIT - 1)) shr HEIGHTBITS;
+    yl := (TRendererSegs.topfrac + (TRendererSegs.HEIGHTUNIT - 1)) shr TRendererSegs.HEIGHTBITS;
     {$ENDIF}
     if yl > TRendererDraw.viewheight then
       yl := TRendererDraw.viewheight + 1;
@@ -86,9 +86,9 @@ begin
     end;
 
     {$IFDEF USEDOUBLE}
-    yh := Trunc(TRendererSegs2.bottomfrac_dbl / HEIGHTUNIT);
+    yh := Trunc(TRendererSegs2.bottomfrac_dbl / TRendererSegs.HEIGHTUNIT);
     {$ELSE}
-    yh := TRendererSegs.bottomfrac shr HEIGHTBITS;
+    yh := TRendererSegs.bottomfrac shr TRendererSegs.HEIGHTBITS;
     {$ENDIF}
 
     if yh >= pfloorclip^ then
@@ -138,10 +138,10 @@ begin
       angle := (TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[rwx]) shr ANGLETOFINESHIFT;
       {$ENDIF}
       {$IFDEF SPECIALOFFSETS}
-      tandist := TEngineFixedRoutines.FixedMul(finetangent[angle], TRendererSegs.rw_distance);
+      tandist := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[angle], TRendererSegs.rw_distance);
       texturecolumn := TRendererSegs.rw_offset_mid - tandist;
       {$ELSE}
-      texturecolumn := TRendererSegs.rw_offset - TEngineFixedRoutines.FixedMul(finetangent[angle], TRendererSegs.rw_distance);
+      texturecolumn := TRendererSegs.rw_offset - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[angle], TRendererSegs.rw_distance);
       {$ENDIF}
 
       TRendererColumnDrawers.dc_texturemod := (Cardinal(texturecolumn) and (FRACUNIT - 1)) shr (FRACBITS - DC_HIRESBITS); // JVAL for hi resolution
@@ -323,14 +323,14 @@ begin
       begin
         // top wall
         {$IFDEF USEDOUBLE}
-        mid := Trunc(TRendererSegs2.pixhigh_dbl / HEIGHTUNIT);
+        mid := Trunc(TRendererSegs2.pixhigh_dbl / TRendererSegs.HEIGHTUNIT);
         {$IFDEF CPUX86}
         TRendererSegs2.pixhigh_dbl := TRendererSegs2.pixhigh_dbl + TRendererSegs2.pixhighstep_dbl;
         {$ELSE}
         TRendererSegs2.pixhigh_dbl := TX87Double.Add(TRendererSegs2.pixhigh_dbl, TRendererSegs2.pixhighstep_dbl);
         {$ENDIF}
         {$ELSE}
-        mid := TRendererSegs.pixhigh shr HEIGHTBITS;
+        mid := TRendererSegs.pixhigh shr TRendererSegs.HEIGHTBITS;
         TRendererSegs.pixhigh := TRendererSegs.pixhigh + TRendererSegs.pixhighstep;
         {$ENDIF}
 
@@ -468,14 +468,14 @@ begin
         // bottom wall
         {$IFDEF USEDOUBLE}
         {$IFDEF CPUX86}
-        mid := Trunc((TRendererSegs2.pixlow_dbl + HEIGHTUNIT - 1) / HEIGHTUNIT);
+        mid := Trunc((TRendererSegs2.pixlow_dbl + TRendererSegs.HEIGHTUNIT - 1) / TRendererSegs.HEIGHTUNIT);
         TRendererSegs2.pixlow_dbl := TRendererSegs2.pixlow_dbl + TRendererSegs2.pixlowstep_dbl;
         {$ELSE}
-        mid := TX87Double.TruncOffsetDivide(TRendererSegs2.pixlow_dbl, HEIGHTUNIT, -1, HEIGHTUNIT);
+        mid := TX87Double.TruncOffsetDivide(TRendererSegs2.pixlow_dbl, TRendererSegs.HEIGHTUNIT, -1, TRendererSegs.HEIGHTUNIT);
         TRendererSegs2.pixlow_dbl := TX87Double.Add(TRendererSegs2.pixlow_dbl, TRendererSegs2.pixlowstep_dbl);
         {$ENDIF}
         {$ELSE}
-        mid := (TRendererSegs.pixlow + HEIGHTUNIT - 1) shr HEIGHTBITS;
+        mid := (TRendererSegs.pixlow + TRendererSegs.HEIGHTUNIT - 1) shr TRendererSegs.HEIGHTBITS;
         TRendererSegs.pixlow := TRendererSegs.pixlow + TRendererSegs.pixlowstep;
         {$ENDIF}
 

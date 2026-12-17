@@ -455,12 +455,12 @@ begin
 
     angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) shr FRACBITS;
 
-    ds_xfrac := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
+    ds_xfrac := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-    ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
+    ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
@@ -627,12 +627,12 @@ begin
 
       angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) shr FRACBITS;
 
-      xfrac1 := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
+      xfrac1 := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-      yfrac1 := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
+      yfrac1 := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
@@ -823,12 +823,12 @@ begin
       len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
       angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x] - TRendererSpanDrawers.ds_angle) shr FRACBITS;
 
-      xfrac1 := TRendererSpanDrawers.ds_tviewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
+      xfrac1 := TRendererSpanDrawers.ds_tviewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-      yfrac1 := -TRendererSpanDrawers.ds_tviewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
+      yfrac1 := -TRendererSpanDrawers.ds_tviewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
@@ -1228,10 +1228,10 @@ begin
   end;
 
   texturecolumn := TRendererSegs.rw_offset -
-    TEngineFixedRoutines.FixedMul(finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[TRendererSegs.rw_x]) div ANGLETOFINEUNIT],
+    TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[TRendererSegs.rw_x]) div ANGLETOFINEUNIT],
       TRendererSegs.rw_distance);
   texturecolumn2 := TRendererSegs.rw_offset -
-    TEngineFixedRoutines.FixedMul(finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[stop]) div ANGLETOFINEUNIT],
+    TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finetangent[(TRendererSegs.rw_centerangle + TRendererMain.xtoviewangle[stop]) div ANGLETOFINEUNIT],
       TRendererSegs.rw_distance);
 
   sc11 := TSlopeRoutines.P_CeilingHeight(TRendererBsp.frontsector, TRendererBsp.curline.v1.x, TRendererBsp.curline.v1.y) - TRendererMain.viewz;
@@ -1279,25 +1279,25 @@ begin
     end;
 
 {$IFDEF CPUX86}
-    TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sc1 / WORLDUNIT);
+    TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sc1 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-    TRendererSegs2.pixhigh_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sc1 / WORLDUNIT);
+    TRendererSegs2.pixhigh_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sc1 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-    TRendererSegs2.pixhighstep_dbl := - (TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sc2 / WORLDUNIT) +
-        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sc1 - sc2) / WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixhighstep_dbl := - (TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sc2 / TRendererSegs.WORLDUNIT) +
+        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sc1 - sc2) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-    TRendererSegs2.pixhighstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sc2 / WORLDUNIT,
-      TRendererSegs2.rw_scale_dbl / FRACUNIT, (sc1 - sc2) / WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixhighstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sc2 / TRendererSegs.WORLDUNIT,
+      TRendererSegs2.rw_scale_dbl / FRACUNIT, (sc1 - sc2) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-    TRendererSegs.pixhigh := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(sc1 div WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+    TRendererSegs.pixhigh := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sc1 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc2 div WORLDUNIT) +
-        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc1 - sc2) div WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc2 div TRendererSegs.WORLDUNIT) +
+        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc1 - sc2) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc2 div WORLDUNIT) +
-        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc1 - sc2) div WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc2 div TRendererSegs.WORLDUNIT) +
+        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc1 - sc2) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
     if TRendererBsp.linedef.flslopestep[side] <> 0.0 then
@@ -1322,25 +1322,25 @@ begin
     end;
 
 {$IFDEF CPUX86}
-    TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - (TRendererSegs.rw_scale / FRACUNIT) * (sf1 / WORLDUNIT);
+    TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs.rw_scale / FRACUNIT) * (sf1 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-    TRendererSegs2.pixlow_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs.rw_scale / FRACUNIT, sf1 / WORLDUNIT);
+    TRendererSegs2.pixlow_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs.rw_scale / FRACUNIT, sf1 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-    TRendererSegs2.pixlowstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sf2 / WORLDUNIT) +
-        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sf1 - sf2) / WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixlowstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sf2 / TRendererSegs.WORLDUNIT) +
+        (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sf1 - sf2) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-    TRendererSegs2.pixlowstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sf2 / WORLDUNIT,
-      TRendererSegs2.rw_scale_dbl / FRACUNIT, (sf1 - sf2) / WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs2.pixlowstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sf2 / TRendererSegs.WORLDUNIT,
+      TRendererSegs2.rw_scale_dbl / FRACUNIT, (sf1 - sf2) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-    TRendererSegs.pixlow := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(sf1 div WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+    TRendererSegs.pixlow := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sf1 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf2 div WORLDUNIT) +
-        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf1 - sf2) div WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf2 div TRendererSegs.WORLDUNIT) +
+        Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf1 - sf2) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf2 div WORLDUNIT) +
-        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf1 - sf2) div WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+    TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf2 div TRendererSegs.WORLDUNIT) +
+        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf1 - sf2) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
   end;
 
@@ -1367,25 +1367,25 @@ begin
     sc11 := sc11 - s11;
   end;
 {$IFDEF CPUX86}
-  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sc11 / WORLDUNIT);
+  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sc11 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-  TRendererSegs2.topfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sc11 / WORLDUNIT);
+  TRendererSegs2.topfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sc11 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-  TRendererSegs2.topstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sc22 / WORLDUNIT) +
-      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sc11 - sc22) / WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.topstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sc22 / TRendererSegs.WORLDUNIT) +
+      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sc11 - sc22) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-  TRendererSegs2.topstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sc22 / WORLDUNIT,
-    TRendererSegs2.rw_scale_dbl / FRACUNIT, (sc11 - sc22) / WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.topstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sc22 / TRendererSegs.WORLDUNIT,
+    TRendererSegs2.rw_scale_dbl / FRACUNIT, (sc11 - sc22) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-  TRendererSegs.topfrac := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(sc11 div WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+  TRendererSegs.topfrac := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sc11 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc22 div WORLDUNIT) +
-      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc11 - sc22) div WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc22 div TRendererSegs.WORLDUNIT) +
+      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc11 - sc22) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc22 div WORLDUNIT) +
-      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc11 - sc22) div WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs.topstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sc22 div TRendererSegs.WORLDUNIT) +
+      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sc11 - sc22) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
   if TRendererBsp.linedef.flslopestep[side] <> 0.0 then
@@ -1409,25 +1409,25 @@ begin
     sf11 := sf11 - s11;
   end;
 {$IFDEF CPUX86}
-  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sf11 / WORLDUNIT);
+  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT) - (TRendererSegs2.rw_scale_dbl / FRACUNIT) * (sf11 / TRendererSegs.WORLDUNIT);
 {$ELSE}
-  TRendererSegs2.bottomfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sf11 / WORLDUNIT);
+  TRendererSegs2.bottomfrac_dbl := TRendererSlopesX87.WallEdge(TRendererMain.centeryfrac / TRendererSegs.WORLDUNIT, TRendererSegs2.rw_scale_dbl / FRACUNIT, sf11 / TRendererSegs.WORLDUNIT);
 {$ENDIF}
 {$IFDEF CPUX86}
-  TRendererSegs2.bottomstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sf22 / WORLDUNIT) +
-      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sf11 - sf22) / WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.bottomstep_dbl := -(TRendererSegs2.rw_scalestep_dbl / FRACUNIT) * (sf22 / TRendererSegs.WORLDUNIT) +
+      (TRendererSegs2.rw_scale_dbl / FRACUNIT) * ((sf11 - sf22) / TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ELSE}
-  TRendererSegs2.bottomstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sf22 / WORLDUNIT,
-    TRendererSegs2.rw_scale_dbl / FRACUNIT, (sf11 - sf22) / WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs2.bottomstep_dbl := TRendererSlopesX87.WallEdgeStep(TRendererSegs2.rw_scalestep_dbl / FRACUNIT, sf22 / TRendererSegs.WORLDUNIT,
+    TRendererSegs2.rw_scale_dbl / FRACUNIT, (sf11 - sf22) / TRendererSegs.WORLDUNIT, TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
-  TRendererSegs.bottomfrac := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(sf11 div WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
+  TRendererSegs.bottomfrac := (int64(TRendererMain.centeryfrac) div TRendererSegs.WORLDUNIT) - int64(sf11 div TRendererSegs.WORLDUNIT) * int64(TRendererSegs.rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf22 div WORLDUNIT) +
-      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf11 - sf22) div WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
+  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf22 div TRendererSegs.WORLDUNIT) +
+      Round(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf11 - sf22) div TRendererSegs.WORLDUNIT) / (TRendererSegs.rw_stopx - TRendererSegs.rw_x));
 {$ELSE}
-  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf22 div WORLDUNIT) +
-      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf11 - sf22) div WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
+  TRendererSegs.bottomstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, sf22 div TRendererSegs.WORLDUNIT) +
+      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scale, (sf11 - sf22) div TRendererSegs.WORLDUNIT), TRendererSegs.rw_stopx - TRendererSegs.rw_x);
 {$ENDIF}
 
   TRendererSegs.midtexture := 0;

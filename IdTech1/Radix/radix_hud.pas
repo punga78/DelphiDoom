@@ -443,8 +443,8 @@ begin
   RX_HudPutPixel(AX, AY, TRadixHudData.hud_blue);
 
   LAn := (ANG90 - LMo.angle) div FRACUNIT;
-  LAsin := fixedsine[LAn];
-  LAcos := fixedcosine[LAn];
+  LAsin := TEngineTableRoutines.fixedsine[LAn];
+  LAcos := TEngineTableRoutines.fixedcosine[LAn];
   _draw_list(TRadixHudData.radar_friendlist, TRadixHudData.hud_lightblue);
   _draw_list(TRadixHudData.radar_list, TRadixHudData.hud_yellow);
 end;

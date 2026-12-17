@@ -1350,12 +1350,12 @@ begin
   tr_x := x^;
   tr_y := y^;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, fixedcosine[an]);
-  gyt := TEngineFixedRoutines.FixedMul(tr_y, fixedsine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, TEngineTableRoutines.fixedcosine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, TEngineTableRoutines.fixedsine[an]);
   x^ := (gxt - gyt) + startSpotX;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, fixedsine[an]);
-  gyt := TEngineFixedRoutines.FixedMul(tr_y, fixedcosine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, TEngineTableRoutines.fixedsine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, TEngineTableRoutines.fixedcosine[an]);
   y^ := (gyt + gxt) + startSpotY;
 end;
 

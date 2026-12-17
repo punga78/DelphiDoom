@@ -1230,13 +1230,13 @@ begin
       if AX > AY then
       begin
         // octant 0
-        result := tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG90 - 1 - TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end
@@ -1247,13 +1247,13 @@ begin
       if AX > AY then
       begin
         // octant 8
-        result := -tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := -TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG270 + TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end;
@@ -1268,13 +1268,13 @@ begin
       if AX > AY then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := ANG180 - 1 - TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG90 + TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end
@@ -1285,13 +1285,13 @@ begin
       if AX > AY then
       begin
         // octant 4
-        result := ANG180 + tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
+        result := ANG180 + TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
+        result := ANG270 - 1 - TEngineTableRoutines.tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end;
@@ -1458,9 +1458,9 @@ begin
   end;
 
 {$IFDEF FPC}
-  LAngle := TDelphiRoutines._SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
+  LAngle := TDelphiRoutines._SHRW(TEngineTableRoutines.tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
 {$ELSE}
-  LAngle := tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
+  LAngle := TEngineTableRoutines.tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
 {$ENDIF}
 
   result := TEngineFixedRoutines.FixedDiv(LDx, finecosine[LAngle]);
@@ -1520,7 +1520,7 @@ begin              {
   end;              }
 
   finecosine := Pfixed_tArray(@finesine[FINEANGLES div 4]);
-  fixedcosine := Pfixed_tArray(@fixedsine[FIXEDANGLES div 4]);
+  TEngineTableRoutines.fixedcosine := Pfixed_tArray(@TEngineTableRoutines.fixedsine[FIXEDANGLES div 4]);
 end;
 
 //==============================================================================
@@ -1574,7 +1574,7 @@ begin
     // issue #40: the arc tangent, the product and the quotient have the 64 bits of mantissa of the 32 bit FPU
     TRendererMain.fov := TRendererX87.FieldOfView(TRendererMain.monitor_relative_aspect, FINEANGLES);
 {$ENDIF}
-  LFocallength := TEngineFixedRoutines.FixedDiv(TRendererMain.centerxfrac, finetangent[FINEANGLES div 4 + TRendererMain.fov div 2]);
+  LFocallength := TEngineFixedRoutines.FixedDiv(TRendererMain.centerxfrac, TEngineTableRoutines.finetangent[FINEANGLES div 4 + TRendererMain.fov div 2]);
 
   if LFocallength = oldfocallength then
     exit;
@@ -1585,7 +1585,7 @@ begin
 
   SetLength(LTangents, FINEANGLES div 2);
   for LIndex := 0 to FINEANGLES div 2 - 1 do
-    LTangents[LIndex] := finetangent[LIndex];
+    LTangents[LIndex] := TEngineTableRoutines.finetangent[LIndex];
 
   // The tables are built by TRendererTextureMappingBuilder; here they are copied to the
   //  arrays that the renderer reads.
@@ -1898,7 +1898,7 @@ begin
 
   SetLength(LColumncosines, TRendererDraw.viewwidth);
   for LIndex := 0 to TRendererDraw.viewwidth - 1 do
-    LColumncosines[LIndex] := fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
+    LColumncosines[LIndex] := TEngineTableRoutines.fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
   LDistscales := TRendererMainLocal.view_tables.DistanceScales(LColumncosines);
   for LIndex := 0 to TRendererDraw.viewwidth - 1 do
     TRendererPlane.distscale[LIndex] := LDistscales[LIndex];
@@ -2372,8 +2372,8 @@ begin
 //******************************
 
   LVangle := TRendererMain.viewangle div FRACUNIT;
-  TRendererMain.viewsin := fixedsine[LVangle];
-  TRendererMain.viewcos := fixedcosine[LVangle];
+  TRendererMain.viewsin := TEngineTableRoutines.fixedsine[LVangle];
+  TRendererMain.viewcos := TEngineTableRoutines.fixedcosine[LVangle];
 {$IFNDEF OPENGL}
 {$IFDEF CPUX86}
   TRendererMain.dviewsin := Sin(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);

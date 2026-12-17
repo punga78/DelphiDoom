@@ -54,7 +54,7 @@ end;
 
 function TEngineScriptEnvironment.FineTangent(const AAngle: Cardinal): Integer;
 begin
-  Result := tables.finetangent[AAngle and FINEMASK];
+  Result := tables.TEngineTableRoutines.finetangent[AAngle and FINEMASK];
 end;
 
 end.
