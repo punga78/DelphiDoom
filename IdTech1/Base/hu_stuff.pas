@@ -829,11 +829,11 @@ begin
 {$IFDEF STRIFE}
 
   // haleyjd 09/18/10: [STRIFE] nickname weirdness.
-  if nickname <> player_names[TGameSession.ConsolePlayer] then
-    if nickname <> '' then
+  if TMainRoutines.nickname <> player_names[TGameSession.ConsolePlayer] then
+    if TMainRoutines.nickname <> '' then
     begin
       TDelphiRoutines.printf('have one'#13#10);
-      nickname := player_names[TGameSession.ConsolePlayer];
+      TMainRoutines.nickname := player_names[TGameSession.ConsolePlayer];
     end;
 {$ENDIF}
 end;
