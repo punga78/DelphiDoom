@@ -42,7 +42,7 @@ type
 
   PInteger = ^Integer;
 
-  PLongWord = ^Cardinal;
+  PLongWord = PCardinal;
 
   PShortInt = ^ShortInt;
 

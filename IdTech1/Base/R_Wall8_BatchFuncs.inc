@@ -285,7 +285,7 @@ begin
     buf.byte4 := dc_colormap4[dc_source4[(Cardinal(frac4) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
     inc(frac4, fracstep4);
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    PCardinal(dest)^ := PCardinal(@buf)^;
     inc(dest, 4);
 
     buf.byte1 := dc_colormap5[dc_source5[(Cardinal(frac5) shr FRACBITS)
@@ -303,7 +303,7 @@ begin
     buf.byte4 := dc_colormap8[dc_source8[(Cardinal(frac8) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
     inc(frac8, fracstep8);
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    PCardinal(dest)^ := PCardinal(@buf)^;
     dest := PByte(NativeInt(dest) + swidth2);
 
     {$ELSE}
@@ -728,7 +728,7 @@ begin
     buf.byte4 := dc_colormap4[dc_source4[(Cardinal(frac4) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
     inc(frac4, fracstep4);
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    PCardinal(dest)^ := PCardinal(@buf)^;
     inc(dest, 4);
 
     buf2.byte1 := dc_colormap5[dc_source5[(Cardinal(frac5) shr FRACBITS)
@@ -1131,7 +1131,7 @@ begin
     buf.byte4 := dc_colormap4[dc_source4[(Cardinal(frac4) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
     inc(frac4, fracstep4);
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    PCardinal(dest)^ := PCardinal(@buf)^;
     inc(dest, 4);
 
     buf2.byte1 := dc_colormap5[dc_source5[(Cardinal(frac5) shr FRACBITS)
@@ -1492,7 +1492,7 @@ begin
     buf.byte4 := dc_colormap4[dc_source4[(Cardinal(frac4) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
     inc(frac4, fracstep4);
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    PCardinal(dest)^ := PCardinal(@buf)^;
     inc(dest, 4);
 
     dest^ := dc_colormap5[dc_source5[(Cardinal(frac5) shr FRACBITS)
@@ -1807,7 +1807,7 @@ begin
     buf.byte4 := dc_colormap4[dc_source4[(Cardinal(frac4) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
     inc(frac4, fracstep4);
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    PCardinal(dest)^ := PCardinal(@buf)^;
 
     inc(dest, TGameDefState.SCREENWIDTH);
 

@@ -1,6 +1,6 @@
 var
   count: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac: fixed_t;
   fracstep: fixed_t;
   fraclimit: fixed_t;
@@ -68,7 +68,7 @@ begin
 
       destl^ := r + g shl 8 + b;
 
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       inc(frac, fracstep);
 
       dec(count);

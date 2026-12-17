@@ -278,9 +278,9 @@ begin
   unitstr := TbtString(FServices.GameName) + #13#10 + TbtString(funitnames.Text);
   len := Length(unitstr);
   pcode := '            ' + unitstr + ppout;
-  PLongWord(@pcode[1])^ := SCRIPT_COMPILED_ID;
-  PLongWord(@pcode[5])^ := SCRIPT_COMPILED_VERSION;
-  PLongWord(@pcode[9])^ := len;
+  PCardinal(@pcode[1])^ := SCRIPT_COMPILED_ID;
+  PCardinal(@pcode[5])^ := SCRIPT_COMPILED_VERSION;
+  PCardinal(@pcode[9])^ := len;
 
   FPP.AdjustMessages(Self);
 end;

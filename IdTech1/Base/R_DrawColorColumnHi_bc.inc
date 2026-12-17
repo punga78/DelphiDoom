@@ -1,6 +1,6 @@
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc5(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -41,7 +41,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -65,7 +65,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -73,7 +73,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc6(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -116,7 +116,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -142,7 +142,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -150,7 +150,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc7(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -195,7 +195,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -223,7 +223,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -231,7 +231,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc8(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -278,7 +278,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -308,7 +308,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -316,7 +316,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc9(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -365,7 +365,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -397,7 +397,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -405,7 +405,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc10(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -456,7 +456,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -490,7 +490,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -498,7 +498,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc11(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -551,7 +551,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -587,7 +587,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -595,7 +595,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc12(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -650,7 +650,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -688,7 +688,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -696,7 +696,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc13(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -753,7 +753,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -793,7 +793,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -801,7 +801,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc14(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -860,7 +860,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -902,7 +902,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -910,7 +910,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc15(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -971,7 +971,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1015,7 +1015,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1023,7 +1023,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc16(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1086,7 +1086,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1132,7 +1132,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1140,7 +1140,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc17(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1205,7 +1205,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1253,7 +1253,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1261,7 +1261,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc18(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1328,7 +1328,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1378,7 +1378,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1386,7 +1386,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc19(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1455,7 +1455,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1507,7 +1507,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1515,7 +1515,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc20(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1586,7 +1586,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1640,7 +1640,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1648,7 +1648,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc21(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1721,7 +1721,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1777,7 +1777,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1785,7 +1785,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc22(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -1860,7 +1860,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -1918,7 +1918,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -1926,7 +1926,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc23(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2003,7 +2003,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -2063,7 +2063,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -2071,7 +2071,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc24(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2150,7 +2150,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -2212,7 +2212,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -2220,7 +2220,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc25(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2301,7 +2301,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -2365,7 +2365,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -2373,7 +2373,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc26(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2456,7 +2456,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -2522,7 +2522,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -2530,7 +2530,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc27(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2615,7 +2615,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -2683,7 +2683,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -2691,7 +2691,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc28(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2778,7 +2778,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -2848,7 +2848,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -2856,7 +2856,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc29(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -2945,7 +2945,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -3017,7 +3017,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -3025,7 +3025,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc30(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -3116,7 +3116,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -3190,7 +3190,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -3198,7 +3198,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc31(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -3291,7 +3291,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -3367,7 +3367,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -3375,7 +3375,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc32(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -3470,7 +3470,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -3548,7 +3548,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -3556,7 +3556,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc33(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -3653,7 +3653,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -3733,7 +3733,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -3741,7 +3741,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc34(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -3840,7 +3840,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -3922,7 +3922,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -3930,7 +3930,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc35(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -4031,7 +4031,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -4115,7 +4115,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -4123,7 +4123,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc36(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -4226,7 +4226,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -4312,7 +4312,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -4320,7 +4320,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc37(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -4425,7 +4425,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -4513,7 +4513,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -4521,7 +4521,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc38(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -4628,7 +4628,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -4718,7 +4718,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -4726,7 +4726,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc39(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -4835,7 +4835,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -4927,7 +4927,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -4935,7 +4935,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc40(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -5046,7 +5046,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -5140,7 +5140,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -5148,7 +5148,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc41(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -5261,7 +5261,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -5357,7 +5357,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -5365,7 +5365,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc42(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -5480,7 +5480,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -5578,7 +5578,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -5586,7 +5586,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc43(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -5703,7 +5703,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -5803,7 +5803,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -5811,7 +5811,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc44(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -5930,7 +5930,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -6032,7 +6032,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -6040,7 +6040,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc45(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -6161,7 +6161,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -6265,7 +6265,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -6273,7 +6273,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc46(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -6396,7 +6396,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -6502,7 +6502,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -6510,7 +6510,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc47(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -6635,7 +6635,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -6743,7 +6743,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -6751,7 +6751,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc48(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -6878,7 +6878,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -6988,7 +6988,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -6996,7 +6996,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc49(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -7125,7 +7125,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -7237,7 +7237,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -7245,7 +7245,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc50(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -7376,7 +7376,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -7490,7 +7490,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -7498,7 +7498,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc51(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -7631,7 +7631,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -7747,7 +7747,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -7755,7 +7755,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc52(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -7890,7 +7890,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -8008,7 +8008,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -8016,7 +8016,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc53(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -8153,7 +8153,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -8273,7 +8273,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -8281,7 +8281,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc54(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -8420,7 +8420,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -8542,7 +8542,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -8550,7 +8550,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc55(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -8691,7 +8691,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -8815,7 +8815,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -8823,7 +8823,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc56(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -8966,7 +8966,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -9092,7 +9092,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -9100,7 +9100,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc57(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -9245,7 +9245,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -9373,7 +9373,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -9381,7 +9381,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc58(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -9528,7 +9528,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -9658,7 +9658,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -9666,7 +9666,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc59(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -9815,7 +9815,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -9947,7 +9947,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -9955,7 +9955,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc60(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -10106,7 +10106,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -10240,7 +10240,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -10248,7 +10248,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc61(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -10401,7 +10401,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -10537,7 +10537,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -10545,7 +10545,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc62(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -10700,7 +10700,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -10838,7 +10838,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -10846,7 +10846,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc63(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -11003,7 +11003,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -11143,7 +11143,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;
@@ -11151,7 +11151,7 @@ end;
  
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc64(const ACount: integer);
 var
-  destl: PLongWord;
+  destl: PCardinal;
   ldest: Cardinal;
   c: Cardinal;
   cnt: integer;
@@ -11310,7 +11310,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end
@@ -11452,7 +11452,7 @@ begin
       destl^ := ldest;
       Inc(destl);
       destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       dec(cnt);
     end;
   end;

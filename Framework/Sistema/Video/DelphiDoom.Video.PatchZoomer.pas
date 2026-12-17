@@ -49,7 +49,7 @@ type
     ///   VideoZoomPalette
     /// </summary>
     class procedure DrawColumns32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-      const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PLongWord;
+      const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PCardinal;
       const AStride, AScreenHeight, AZoom: Integer; const APreserve: Boolean); static;
   end;
 
@@ -129,14 +129,14 @@ begin
 end;
 
 class procedure TVideoPatchZoomer.DrawColumns32(const APatch: PByte; const AColumnOffsets: PVideoIntegerRow;
-  const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PLongWord;
+  const ADestinationWidth, AStepX, AStepY: Integer; const ADestinationTop: PCardinal;
   const AStride, AScreenHeight, AZoom: Integer; const APreserve: Boolean);
 var
   LCount: Integer;
   LColumn: Integer;
   LPost: PByte;
-  LDestinationTop: PLongWord;
-  LDestination: PLongWord;
+  LDestinationTop: PCardinal;
+  LDestination: PCardinal;
   LSource: PByte;
   LFractionX: Integer;
   LFractionY: Integer;
@@ -160,10 +160,10 @@ begin
       LSource := PByte(NativeInt(LPost) + 3);
       LDelta := LDelta + LPost[0];
       if APreserve then
-        LDestination := PLongWord(NativeInt(LDestinationTop) +
+        LDestination := PCardinal(NativeInt(LDestinationTop) +
           ((LDelta * AScreenHeight) * AZoom div 65536 div 200) * AStride * SizeOf(Cardinal))
       else
-        LDestination := PLongWord(NativeInt(LDestinationTop) + (LDelta * AZoom div 65536) * AStride * SizeOf(Cardinal));
+        LDestination := PCardinal(NativeInt(LDestinationTop) + (LDelta * AZoom div 65536) * AStride * SizeOf(Cardinal));
       LCount := LPost[1];
       LFractionY := 0;
       LLastY := 0;

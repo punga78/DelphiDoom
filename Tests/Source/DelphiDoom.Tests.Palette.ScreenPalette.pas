@@ -46,9 +46,9 @@ implementation
 type
   PByteArray = ^TByteArray;
   TByteArray = array[0..32767] of Byte;
-  PLongWord = ^LongWord;
+  PCardinal = ^LongWord;
 
-procedure OldSetPalette(const palette: PByteArray; const curgamma: PByteArray; dest: PLongWord);
+procedure OldSetPalette(const palette: PByteArray; const curgamma: PByteArray; dest: PCardinal);
 var
   src: PByteArray;
 begin
@@ -64,7 +64,7 @@ begin
 end;
 
 procedure OldCalcColorMapPalette(const palette: PByteArray; const colormap: PByteArray;
-  const curgamma: PByteArray; dest: PLongWord);
+  const curgamma: PByteArray; dest: PCardinal);
 var
   src: PByteArray;
   i: integer;
@@ -81,12 +81,12 @@ begin
   end;
 end;
 
-procedure OldInitDefaultPalette(const playpal: PByteArray; default_palette: PLongWord);
+procedure OldInitDefaultPalette(const playpal: PByteArray; default_palette: PCardinal);
 var
   i: integer;
 begin
   for i := 0 to 255 do
-    PLongWord(NativeInt(default_palette) + i * 4)^ :=
+    PCardinal(NativeInt(default_palette) + i * 4)^ :=
       (LongWord(playpal[i * 3]) shl 16) or (LongWord(playpal[i * 3 + 1]) shl 8) or playpal[i * 3 + 2];
 end;
 

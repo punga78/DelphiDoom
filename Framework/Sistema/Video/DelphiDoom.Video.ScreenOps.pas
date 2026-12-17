@@ -27,7 +27,7 @@ type
     /// <summary>Copies the pixels that are not 0 (four at once when all four are 0)</summary>
     class procedure CopyTransparent8(ASource, ADestination: PByte; ACount: Integer); static;
     /// <summary>Copies the pixels that are not 0 from an 8 bit screen to a 32 bit one through the palette</summary>
-    class procedure CopyTransparent32(ASource: PByte; ADestination, APalette: PLongWord; ACount: Integer); static;
+    class procedure CopyTransparent32(ASource: PByte; ADestination, APalette: PCardinal; ACount: Integer); static;
     /// <summary>Halves the 8 bit channels of ACount bytes (a 32 bit screen is ACount = pixels * 4)</summary>
     class procedure Shade32(ASource: PByte; ACount: Integer); static;
     /// <summary>Maps ACount 8 bit pixels through a colormap of 256 entries</summary>
@@ -51,7 +51,7 @@ class procedure TVideoScreenOps.CopyTransparent8(ASource, ADestination: PByte; A
 begin
   while ACount > 4 do
   begin
-    if PLongWord(ASource)^ = 0 then
+    if PCardinal(ASource)^ = 0 then
     begin
       Inc(ADestination, 4);
       Inc(ASource, 4);
@@ -76,7 +76,7 @@ begin
   end;
 end;
 
-class procedure TVideoScreenOps.CopyTransparent32(ASource: PByte; ADestination, APalette: PLongWord; ACount: Integer);
+class procedure TVideoScreenOps.CopyTransparent32(ASource: PByte; ADestination, APalette: PCardinal; ACount: Integer);
 begin
   while ACount > 0 do
   begin

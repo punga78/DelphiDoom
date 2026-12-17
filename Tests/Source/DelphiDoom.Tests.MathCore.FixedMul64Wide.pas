@@ -53,12 +53,12 @@ implementation
 uses
   DelphiDoom.MathCore.FixedMath, DelphiDoom.MathCore.SoftExtended, DelphiDoom.Tests.MathCore.Fingerprint;
 
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 function OldFixedMul64(const A, B: Int64): Int64;
 begin
   Result := Round(A / 65536 * B);
 end;
-{$IFEND}
+{$ENDIF}
 
 { TTestMathCoreFixedMul64Wide }
 
@@ -123,10 +123,10 @@ begin
         LB := NextFactor;
       end;
       LResult := TFixedMath.Mul64(LA, LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       if Abs(LA / 1.0 * LB) < LIMIT then
         Assert.AreEqual(OldFixedMul64(LA, LB), LResult, Format('Mul64 %d %d', [LA, LB]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInt64(LResult);
     end;
     FGolden.Check('fixedmul64wide.mul64', LFingerprint.ToHex);

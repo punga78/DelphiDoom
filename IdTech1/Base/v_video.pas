@@ -1189,10 +1189,10 @@ begin
     LParams.IndexCount := 1;
 
     if LPv and (LSwidth = 320) then
-      if TVideoRectCopy.ExpandRows32(TVideoData.widthintmultiplier, LParams, System.PLongWord(@videopal[0])) then
+      if TVideoRectCopy.ExpandRows32(TVideoData.widthintmultiplier, LParams, System.PCardinal(@videopal[0])) then
         Exit;
 
-    TVideoRectCopy.StretchRows32(LParams, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRows32(LParams, System.PCardinal(@videopal[0]));
   end;
 end;
 
@@ -1268,10 +1268,10 @@ begin
     LParams.IndexCount := ANumidxs;
 
     if LPv and (LSwidth = 320) then
-      if TVideoRectCopy.ExpandRows32(TVideoData.widthintmultiplier, LParams, System.PLongWord(@videopal[0])) then
+      if TVideoRectCopy.ExpandRows32(TVideoData.widthintmultiplier, LParams, System.PCardinal(@videopal[0])) then
         Exit;
 
-    TVideoRectCopy.StretchRows32(LParams, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRows32(LParams, System.PCardinal(@videopal[0]));
   end;
 end;
 
@@ -1685,7 +1685,7 @@ begin
     LParams.FracXStep := LFracxstep;
     LParams.Index := 0;
     LParams.IndexCount := 1;
-    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PCardinal(@videopal[0]));
   end;
 end;
 
@@ -1759,7 +1759,7 @@ begin
     LParams.FracXStep := LFracxstep;
     LParams.Index := AIdx;
     LParams.IndexCount := ANumidxs;
-    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PCardinal(@videopal[0]));
   end;
 end;
 
@@ -1983,7 +1983,7 @@ begin
     LParams.FracXStep := FRACUNIT * AWidth div ADestw;
     LParams.Index := 0;
     LParams.IndexCount := 1;
-    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PCardinal(@videopal[0]));
   end;
 end;
 
@@ -2027,7 +2027,7 @@ begin
     LParams.FracXStep := FRACUNIT * AWidth div ADestw;
     LParams.Index := AIdx;
     LParams.IndexCount := ANumidxs;
-    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PCardinal(@videopal[0]));
   end;
 end;
 
@@ -2241,7 +2241,7 @@ begin
     LCnt := TVideoRoutines.V_GetScreenWidth(ASrcscrn) * TVideoRoutines.V_GetScreenHeight(ASrcscrn)
   else
     LCnt := ASize;
-  TVideoScreenOps.CopyTransparent32(System.PByte(LSrc), System.PLongWord(LDest), System.PLongWord(@videopal[0]), LCnt);
+  TVideoScreenOps.CopyTransparent32(System.PByte(LSrc), System.PCardinal(LDest), System.PCardinal(@videopal[0]), LCnt);
 end;
 
 //==============================================================================
@@ -2831,7 +2831,7 @@ begin
 
     // the walk of the posts is TVideoPatchZoomer (Framework\Sistema\Video); the palette is its VideoZoomPalette (videopal)
     TVideoPatchZoomer.DrawColumns32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
-      FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PLongWord(LDesttop), LSwidth, LSheight,
+      FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PCardinal(LDesttop), LSwidth, LSheight,
       AFraczoom, APreserve);
   end;
 

@@ -55,14 +55,14 @@ type
     ///   tables of 256 patterns (a word and a long word); false (and nothing drawn) for another factor
     /// </summary>
     class function ExpandRows8(const AFactor: Integer; const AParams: TVideoRectCopyParams;
-      const AToWord, AToLong: PLongWord): Boolean; static;
+      const AToWord, AToLong: PCardinal): Boolean; static;
     /// <summary>The same for a 32 bit screen through the palette (factors 2, 4, 5, 6, 8 or 12)</summary>
     class function ExpandRows32(const AFactor: Integer; const AParams: TVideoRectCopyParams;
-      const APalette: PLongWord): Boolean; static;
+      const APalette: PCardinal): Boolean; static;
     /// <summary>Copies stretching the width to DestinationWidth (nearest pixel), 8 bit</summary>
     class procedure StretchRows8(const AParams: TVideoRectCopyParams); static;
     /// <summary>Copies stretching the width to DestinationWidth (nearest pixel), 32 bit through the palette</summary>
-    class procedure StretchRows32(const AParams: TVideoRectCopyParams; const APalette: PLongWord); static;
+    class procedure StretchRows32(const AParams: TVideoRectCopyParams; const APalette: PCardinal); static;
     /// <summary>
     ///   As StretchRows8 but a pixel that is 0 leaves the destination as it is (a masked picture)
     /// </summary>
@@ -77,7 +77,7 @@ type
     ///   As StretchRows32 but a pixel that is 0 leaves the destination as it is, and four source
     ///   pixels that are all 0 are skipped at once (the masked picture of a 32 bit screen)
     /// </summary>
-    class procedure StretchRowsTransparent32(const AParams: TVideoRectCopyParams; const APalette: PLongWord); static;
+    class procedure StretchRowsTransparent32(const AParams: TVideoRectCopyParams; const APalette: PCardinal); static;
   end;
 
 implementation
@@ -104,7 +104,7 @@ type
 { TVideoRectCopy }
 
 class function TVideoRectCopy.ExpandRows8(const AFactor: Integer; const AParams: TVideoRectCopyParams;
-  const AToWord, AToLong: PLongWord): Boolean;
+  const AToWord, AToLong: PCardinal): Boolean;
 var
   LRow: Integer;
   LCol: Integer;
@@ -153,7 +153,7 @@ begin
             while LCol < LDestinationWidth do
             begin
               LValue := PByteRow(LSource)[LCol];
-              PLongWord(LDestination)^ := PLongWordRow(AToLong)[LValue];
+              PCardinal(LDestination)^ := PLongWordRow(AToLong)[LValue];
               Inc(LDestination, 4);
               Inc(LCol);
             end;
@@ -174,7 +174,7 @@ begin
             while LCol < LDestinationWidth do
             begin
               LValue := PByteRow(LSource)[LCol];
-              PLongWord(LDestination)^ := PLongWordRow(AToLong)[LValue];
+              PCardinal(LDestination)^ := PLongWordRow(AToLong)[LValue];
               Inc(LDestination, 4);
               PWord(LDestination)^ := Word(PLongWordRow(AToWord)[LValue]);
               Inc(LDestination, 2);
@@ -198,9 +198,9 @@ begin
             begin
               LValue := PByteRow(LSource)[LCol];
               LLong := PLongWordRow(AToLong)[LValue];
-              PLongWord(LDestination)^ := LLong;
+              PCardinal(LDestination)^ := LLong;
               Inc(LDestination, 4);
-              PLongWord(LDestination)^ := LLong;
+              PCardinal(LDestination)^ := LLong;
               Inc(LDestination, 4);
               Inc(LCol);
             end;
@@ -222,11 +222,11 @@ begin
             begin
               LValue := PByteRow(LSource)[LCol];
               LLong := PLongWordRow(AToLong)[LValue];
-              PLongWord(LDestination)^ := LLong;
+              PCardinal(LDestination)^ := LLong;
               Inc(LDestination, 4);
-              PLongWord(LDestination)^ := LLong;
+              PCardinal(LDestination)^ := LLong;
               Inc(LDestination, 4);
-              PLongWord(LDestination)^ := LLong;
+              PCardinal(LDestination)^ := LLong;
               Inc(LDestination, 4);
               Inc(LCol);
             end;
@@ -240,13 +240,13 @@ begin
 end;
 
 class function TVideoRectCopy.ExpandRows32(const AFactor: Integer; const AParams: TVideoRectCopyParams;
-  const APalette: PLongWord): Boolean;
+  const APalette: PCardinal): Boolean;
 var
   LRow: Integer;
   LCol: Integer;
   LDestinationWidth: Integer;
   LFracY: Integer;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
   LColor: Cardinal;
   LPair: TTwoLongWords;
@@ -262,7 +262,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+            LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -285,7 +285,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+            LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -309,7 +309,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+            LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -335,7 +335,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+            LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -361,7 +361,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+            LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -389,7 +389,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+            LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -449,14 +449,14 @@ begin
   end;
 end;
 
-class procedure TVideoRectCopy.StretchRows32(const AParams: TVideoRectCopyParams; const APalette: PLongWord);
+class procedure TVideoRectCopy.StretchRows32(const AParams: TVideoRectCopyParams; const APalette: PCardinal);
 var
   LRow: Integer;
   LCol: Integer;
   LFracX: Integer;
   LFracY: Integer;
   LFracXStep: Integer;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
 begin
   LFracXStep := AParams.FracXStep;
@@ -466,7 +466,7 @@ begin
     if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
     begin
       LFracX := 0;
-      LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
+      LDestination := PCardinal(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
       LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
       for LCol := 0 to AParams.DestinationWidth - 1 do
       begin
@@ -540,7 +540,7 @@ begin
 end;
 
 class procedure TVideoRectCopy.StretchRowsTransparent32(const AParams: TVideoRectCopyParams;
-  const APalette: PLongWord);
+  const APalette: PCardinal);
 var
   LRow: Integer;
   LCol: Integer;
@@ -553,7 +553,7 @@ var
   LDestination: PLongWordRow4;
   LSource: PByteRow;
   LPixel: Byte;
-  LGroup: PLongWord;
+  LGroup: PCardinal;
 begin
   LTail := AParams.DestinationWidth and $3;
   LWidth := AParams.DestinationWidth - LTail;
@@ -571,7 +571,7 @@ begin
       LCol := 0;
       while LCol < LWidth do
       begin
-        LGroup := PLongWord(@LSource[Cardinal(LFracX) shr FRACBITS]);
+        LGroup := PCardinal(@LSource[Cardinal(LFracX) shr FRACBITS]);
         if LGroup^ = 0 then
         begin
           Inc(LCol, 4);

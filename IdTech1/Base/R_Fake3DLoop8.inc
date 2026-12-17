@@ -21,7 +21,7 @@
         LFrac := LFrac + LFracstep;
         LFb.byte4 := ABuffer[LFrac div FRACUNIT];
         LFrac := LFrac + LFracstep;
-        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        PCardinal(LDest)^ := PCardinal(@LFb)^;
         Inc(LDest, 4);
 
         LFb.byte1 := ABuffer[LFrac div FRACUNIT];
@@ -32,7 +32,7 @@
         LFrac := LFrac + LFracstep;
         LFb.byte4 := ABuffer[LFrac div FRACUNIT];
         LFrac := LFrac + LFracstep;
-        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        PCardinal(LDest)^ := PCardinal(@LFb)^;
         Inc(LDest, 4);
 
         LFb.byte1 := ABuffer[LFrac div FRACUNIT];
@@ -43,7 +43,7 @@
         LFrac := LFrac + LFracstep;
         LFb.byte4 := ABuffer[LFrac div FRACUNIT];
         LFrac := LFrac + LFracstep;
-        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        PCardinal(LDest)^ := PCardinal(@LFb)^;
         Inc(LDest, 4);
 
         LFb.byte1 := ABuffer[LFrac div FRACUNIT];
@@ -54,7 +54,7 @@
         LFrac := LFrac + LFracstep;
         LFb.byte4 := ABuffer[LFrac div FRACUNIT];
         LFrac := LFrac + LFracstep;
-        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        PCardinal(LDest)^ := PCardinal(@LFb)^;
         Inc(LDest, 4);
       end;
 

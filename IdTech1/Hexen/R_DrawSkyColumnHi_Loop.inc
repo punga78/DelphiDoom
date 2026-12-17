@@ -5,5 +5,5 @@
 
     destl^ := dc_source32[spot];
 
-    destl := PLongWord(NativeInt(destl) + swidth);
+    destl := PCardinal(NativeInt(destl) + swidth);
     inc(frac, fracstep);

@@ -7,5 +7,5 @@
       c4 := destl^;
       {$I R_ColorMidAverage.inc}
 
-      destl := PLongWord(NativeInt(destl) + swidth);
+      destl := PCardinal(NativeInt(destl) + swidth);
       inc(frac, fracstep);

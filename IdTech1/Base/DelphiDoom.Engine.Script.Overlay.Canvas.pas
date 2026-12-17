@@ -87,7 +87,7 @@ begin
 
   repeat
     LSource := LLookup[LStart];
-    if PLongWord(LSource)^ = 0 then
+    if PCardinal(LSource)^ = 0 then
     begin
       Inc(LStart, 4);
       Inc(LDestination, 4);
@@ -108,7 +108,7 @@ end;
 function OverlayFlashThread32(AParameter: Pointer): Integer; stdcall;
 var
   AParameters: POverlayFlashPart;
-  LDestination: PLongWord;
+  LDestination: PCardinal;
   LSource: PByte;
   LStart, LFinish: Integer;
   LValue: Byte;
@@ -126,7 +126,7 @@ begin
 
   repeat
     LSource := LLookup[LStart];
-    if PLongWord(LSource)^ = 0 then
+    if PCardinal(LSource)^ = 0 then
     begin
       Inc(LStart, 4);
       Inc(LDestination, 4);

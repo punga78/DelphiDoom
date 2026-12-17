@@ -46,7 +46,7 @@ uses
   System.SysUtils, System.Math, DelphiDoom.MathCore.SoftExtended;
 
 class function TVoxelEditorRotator.RotatedCell(const AMid: Double; AX, AZ: Integer; const AFirst, ASecond: Double; ASubtract: Boolean): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   if ASubtract then
     Result := Round(AMid + (AX - AMid) * AFirst - (AZ - AMid) * ASecond)
@@ -72,7 +72,7 @@ begin
     LSoft := LSoft + (TSoftExtended.FromInt64(AZ) - LMid) * TSoftExtended.FromDouble(ASecond);
   Result := Integer(LSoft.Round);
 end;
-{$IFEND}
+{$ENDIF}
 
 { TVoxelEditorRotator }
 

@@ -313,7 +313,7 @@ begin
     LOldInverse := 1 / len;
 
     Assert.AreEqual(LOldMapLength, LMapLength[LIndex], Format('lunghezza (seg %d)', [LIndex]));
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
     Assert.IsTrue(CompareMem(@LOldInverse, @LInverseLength[LIndex], SizeOf(Double)),
       Format('inverso (seg %d)', [LIndex]));
 {$ELSE}
@@ -321,7 +321,7 @@ begin
     // i Double della FPU a 32 bit (issue #40), che possono distare un'unita' dell'ultima cifra da questi; che
     // siano proprio quelli lo dice l'impronta qui sotto, presa a 32 bit
     Assert.AreEqual(LOldInverse, LInverseLength[LIndex], Abs(LOldInverse) * 4E-16, Format('inverso (seg %d)', [LIndex]));
-{$IFEND}
+{$ENDIF}
     LFingerprint := (LFingerprint xor UInt64(PInt64(@LInverseLength[LIndex])^)) * UInt64($100000001B3);
   end;
   Assert.AreEqual('CFDEF09A25BB4DCA', IntToHex(LFingerprint, 16), 'impronta degli inversi (uguale a 32 e a 64 bit)');

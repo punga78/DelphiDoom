@@ -1,7 +1,7 @@
 var
   count: integer;
   i: integer;
-  destl: PLongWord;
+  destl: PCardinal;
   frac: fixed_t;
   fracstep: fixed_t;
   spot: integer;
@@ -96,7 +96,7 @@ begin
       Dec(cnt);
     end;
 
-    destl := PLongWord(NativeInt(destl) + swidth);
+    destl := PCardinal(NativeInt(destl) + swidth);
     inc(frac, fracstep);
   end;
 end;

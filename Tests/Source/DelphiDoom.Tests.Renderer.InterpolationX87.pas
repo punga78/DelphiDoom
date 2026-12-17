@@ -133,7 +133,7 @@ begin
     end;
 end;
 
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 function NativeAngle(APrevious, ANext: Cardinal; const AFraction: Single): Int64;
 var
   LPrevious, LNext, LMiddle: Single;
@@ -154,7 +154,7 @@ function NativeSingle(const APrevious, ANext, AFraction: Single): Single;
 begin
   Result := APrevious + (ANext - APrevious) * AFraction;
 end;
-{$IFEND}
+{$ENDIF}
 
 procedure TTestRendererInterpolationX87.DovrebbeInterpolareUnAngoloAttraversoLoZero;
 const
@@ -183,10 +183,10 @@ begin
       end;
       LFraction := (LRandom.Next and $FFFF) / FRACUNIT;
       LResult := TRendererInterpolationX87.AngleAcrossZero(LPrevious, LNext, LFraction);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.AreEqual(NativeAngle(LPrevious, LNext, LFraction), LResult,
         Format('%u %u %g', [LPrevious, LNext, LFraction]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddInt64(LResult);
     end;
     Assert.AreEqual('8F1DBBB8B80BA113/200000', LFingerprint.ToHex);
@@ -215,10 +215,10 @@ begin
         LNext := LPrevious + (LRandom.Next and 255) / 3.0;
       LFraction := (LRandom.Next and $FFFF) / FRACUNIT;
       LResult := TRendererInterpolationX87.InterpolateSingle(LPrevious, LNext, LFraction);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       Assert.IsTrue(NativeSingle(LPrevious, LNext, LFraction) = LResult,
         Format('%g %g %g', [LPrevious, LNext, LFraction]));
-{$IFEND}
+{$ENDIF}
       LFingerprint.AddSingle(LResult);
     end;
     Assert.AreEqual('F79EDADF773901FA/200000', LFingerprint.ToHex);

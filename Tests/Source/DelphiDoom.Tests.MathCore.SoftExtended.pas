@@ -99,7 +99,7 @@ begin
     Result := 1;
 end;
 
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 function SameAsNative(const ASoft: TSoftExtended; const ANative: Extended): Boolean;
 var
   LMantissa: UInt64;
@@ -112,7 +112,7 @@ begin
   Result := (ASoft.Mantissa = LMantissa) and (ASoft.BinaryExponent + 63 + 16383 = Integer(LExponent and $7FFF)) and
     (ASoft.IsNegative = ((LExponent and $8000) <> 0));
 end;
-{$IFEND}
+{$ENDIF}
 
 procedure AddSoft(const AFingerprint: TFingerprint; const AValue: TSoftExtended);
 begin
@@ -146,9 +146,9 @@ var
   LIndex: Integer;
   LA, LB: Double;
   LSoft: TSoftExtended;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Extended;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $9E3779B97F4A7C15;
   LFingerprint := TFingerprint.Create;
@@ -170,7 +170,7 @@ begin
       else
         LSoft := TSoftExtended.FromDouble(LA) / TSoftExtended.FromDouble(LB);
       end;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       case LIndex mod 4 of
         0:
           LNative := Extended(LA) + Extended(LB);
@@ -182,7 +182,7 @@ begin
         LNative := Extended(LA) / Extended(LB);
       end;
       Assert.IsTrue(SameAsNative(LSoft, LNative), Format('operation %d: %.17g and %.17g', [LIndex, LA, LB]));
-{$IFEND}
+{$ENDIF}
       AddSoft(LFingerprint, LSoft);
     end;
     FGolden.Check('softextended.operations', LFingerprint.ToHex);
@@ -198,9 +198,9 @@ var
   LIndex: Integer;
   LA, LB, LC: Double;
   LSoft: TSoftExtended;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Extended;
-{$IFEND}
+{$ENDIF}
 begin
   LRandom.State := $D1B54A32D192ED03;
   LFingerprint := TFingerprint.Create;
@@ -223,7 +223,7 @@ begin
       else
         LSoft := (TSoftExtended.FromDouble(LA) * TSoftExtended.FromDouble(LB)) / TSoftExtended.FromDouble(LC);
       end;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       case LIndex mod 5 of
         0:
           LNative := Extended(LA) * Extended(LB) + Extended(LC);
@@ -237,7 +237,7 @@ begin
         LNative := (Extended(LA) * Extended(LB)) / Extended(LC);
       end;
       Assert.IsTrue(SameAsNative(LSoft, LNative), Format('chain %d: %.17g, %.17g and %.17g', [LIndex, LA, LB, LC]));
-{$IFEND}
+{$ENDIF}
       AddSoft(LFingerprint, LSoft);
     end;
     FGolden.Check('softextended.chains', LFingerprint.ToHex);
@@ -254,9 +254,9 @@ var
   LA, LB: Double;
   LBits: UInt64;
   LSoft: TSoftExtended;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   LNative: Extended;
-{$IFEND}
+{$ENDIF}
 begin
   // cancellations and numbers of the same size: the second one is the first with a few bits changed or a
   // little exponent away
@@ -281,10 +281,10 @@ begin
       if Odd(LIndex shr 2) then
         LB := -LB;
       LSoft := TSoftExtended.FromDouble(LA) + TSoftExtended.FromDouble(LB);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LNative := Extended(LA) + Extended(LB);
       Assert.IsTrue(SameAsNative(LSoft, LNative), Format('sum %d: %.17g and %.17g', [LIndex, LA, LB]));
-{$IFEND}
+{$ENDIF}
       AddSoft(LFingerprint, LSoft);
     end;
     FGolden.Check('softextended.sums', LFingerprint.ToHex);
