@@ -43,9 +43,6 @@ uses
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Imaging.Types;
 
-var
-  usepk3textures: boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -53,6 +50,9 @@ type
   /// </summary>
   TRendererPk3Textures = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      usepk3textures: boolean = false;
     /// <summary>Takes the PK3 catalog services of the composition root</summary>
     class procedure R_ConfigurePK3Textures(const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem;
       const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog;
@@ -86,15 +86,23 @@ uses
   w_wadwriter,
   w_wad;
 
-var
-  pk3_texturefiles: IEngineTextureFiles = nil;
-  pk3_pakfiles: IPakFileSystem = nil;
-  pk3_selector: IRendererPk3NameSelector = nil;
-  pk3_catalog: IRendererPk3Catalog = nil;
-  pk3_hash: IRendererPk3TextHash = nil;
-  pk3_patchbuilder: IImagingColorPatchBuilder = nil;
-  pk3_flatbuilder: IImagingColorFlatBuilder = nil;
-  pk3_lumpwriter: ITextureDefsPk3Writer = nil;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRendererPk3TexturesData = class sealed
+  public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      pk3_texturefiles: IEngineTextureFiles = nil;
+      pk3_pakfiles: IPakFileSystem = nil;
+      pk3_selector: IRendererPk3NameSelector = nil;
+      pk3_catalog: IRendererPk3Catalog = nil;
+      pk3_hash: IRendererPk3TextHash = nil;
+      pk3_patchbuilder: IImagingColorPatchBuilder = nil;
+      pk3_flatbuilder: IImagingColorFlatBuilder = nil;
+      pk3_lumpwriter: ITextureDefsPk3Writer = nil;
+  end;
 
 //==============================================================================
 //
@@ -105,11 +113,11 @@ class procedure TRendererPk3Textures.R_ConfigurePK3Textures(const AFiles: IEngin
   const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog;
   const AHash: IRendererPk3TextHash);
 begin
-  pk3_texturefiles := AFiles;
-  pk3_pakfiles := APakFiles;
-  pk3_selector := ASelector;
-  pk3_catalog := ACatalog;
-  pk3_hash := AHash;
+  TRendererPk3TexturesData.pk3_texturefiles := AFiles;
+  TRendererPk3TexturesData.pk3_pakfiles := APakFiles;
+  TRendererPk3TexturesData.pk3_selector := ASelector;
+  TRendererPk3TexturesData.pk3_catalog := ACatalog;
+  TRendererPk3TexturesData.pk3_hash := AHash;
 end;
 
 //==============================================================================
@@ -119,7 +127,7 @@ end;
 //==============================================================================
 class procedure TRendererPk3Textures.R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
 begin
-  pk3_patchbuilder := ABuilder;
+  TRendererPk3TexturesData.pk3_patchbuilder := ABuilder;
 end;
 
 //==============================================================================
@@ -129,7 +137,7 @@ end;
 //==============================================================================
 class procedure TRendererPk3Textures.R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
 begin
-  pk3_flatbuilder := ABuilder;
+  TRendererPk3TexturesData.pk3_flatbuilder := ABuilder;
 end;
 
 //==============================================================================
@@ -139,7 +147,7 @@ end;
 //==============================================================================
 class procedure TRendererPk3Textures.R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
 begin
-  pk3_lumpwriter := AWriter;
+  TRendererPk3TexturesData.pk3_lumpwriter := AWriter;
 end;
 
 //==============================================================================
@@ -185,7 +193,7 @@ begin
   TDelphiRoutines.memfree(pointer(LColumn), LHeight * SizeOf(Cardinal));
 
   try
-    LBytes := pk3_patchbuilder.Build(LColors, LWidth, LHeight, ATexture.LeftOffset, ATexture.TopOffset,
+    LBytes := TRendererPk3TexturesData.pk3_patchbuilder.Build(LColors, LWidth, LHeight, ATexture.LeftOffset, ATexture.TopOffset,
       R_DefaultPalette, IMAGING_SPRITE_POST_LENGTH);
   except
     on E: EImagingException do
@@ -224,7 +232,7 @@ begin
     TDelphiRoutines.memcpy(@LColors[0], ATexture.GetImage, Length(LColors) * SizeOf(Cardinal));
 
   try
-    if not pk3_flatbuilder.Build(LColors, LWidth, LHeight, R_DefaultPalette, LBytes) then
+    if not TRendererPk3TexturesData.pk3_flatbuilder.Build(LColors, LWidth, LHeight, R_DefaultPalette, LBytes) then
       Exit(False);
   except
     on E: EImagingException do
@@ -271,16 +279,16 @@ begin
   if not usepk3textures then
     Exit;
 
-  if not Assigned(pk3_selector) or not Assigned(pk3_hash) or not Assigned(pk3_catalog) or
-    not Assigned(pk3_patchbuilder) or not Assigned(pk3_flatbuilder) or not Assigned(pk3_lumpwriter) then
+  if not Assigned(TRendererPk3TexturesData.pk3_selector) or not Assigned(TRendererPk3TexturesData.pk3_hash) or not Assigned(TRendererPk3TexturesData.pk3_catalog) or
+    not Assigned(TRendererPk3TexturesData.pk3_patchbuilder) or not Assigned(TRendererPk3TexturesData.pk3_flatbuilder) or not Assigned(TRendererPk3TexturesData.pk3_lumpwriter) then
     I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures(), R_ConfigurePK3Patches(), ' +
       'R_ConfigurePK3Flats() and R_ConfigurePK3Lumps() were not called');
 
   // The names (already sorted) are chosen by TRendererPk3NameSelector
-  SetLength(LEntryNames, pk3_pakfiles.EntryCount);
-  for LIndex := 0 to pk3_pakfiles.EntryCount - 1 do
-    LEntryNames[LIndex] := pk3_pakfiles.EntryName(LIndex);
-  LSelected := pk3_selector.Select(LEntryNames, pk3_catalog);
+  SetLength(LEntryNames, TRendererPk3TexturesData.pk3_pakfiles.EntryCount);
+  for LIndex := 0 to TRendererPk3TexturesData.pk3_pakfiles.EntryCount - 1 do
+    LEntryNames[LIndex] := TRendererPk3TexturesData.pk3_pakfiles.EntryName(LIndex);
+  LSelected := TRendererPk3TexturesData.pk3_selector.Select(LEntryNames, TRendererPk3TexturesData.pk3_catalog);
 
   LTextureNames := TDStringList.Create;
   LFlatNames := TDStringList.Create;
@@ -295,8 +303,8 @@ begin
     TDelphiRoutines.MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'WADS\';
     TDelphiRoutines.MkDir(LPatchFileName);
-    LPatchFileName := LPatchFileName + 'pk3tex_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
-      TDelphiRoutines.itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
+    LPatchFileName := LPatchFileName + 'pk3tex_' + TDelphiRoutines.uitoa(TRendererPk3TexturesData.pk3_pakfiles.GlobalHash) + '_' +
+      TDelphiRoutines.itoa(TRendererPk3TexturesData.pk3_hash.Compute(LTextureNames.Text)) + '.wad';
     // Check if the texture cache exists
     // (a PK3 with only flats has no texture WAD)
     LPatchesCached := LTextureNames.Count = 0;
@@ -314,8 +322,8 @@ begin
     TDelphiRoutines.MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'WADS\';
     TDelphiRoutines.MkDir(LFlatFileName);
-    LFlatFileName := LFlatFileName + 'pk3flat_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
-      TDelphiRoutines.itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
+    LFlatFileName := LFlatFileName + 'pk3flat_' + TDelphiRoutines.uitoa(TRendererPk3TexturesData.pk3_pakfiles.GlobalHash) + '_' +
+      TDelphiRoutines.itoa(TRendererPk3TexturesData.pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists
     LFlatsCached := False;
     if TDelphiRoutines.fexists(LFlatFileName) then
@@ -353,7 +361,7 @@ begin
       LFlatWad.AddSeparator('F_START');
       for LIndex := 0 to LFlatNames.Count - 1 do
       begin
-        LTexture := pk3_texturefiles.LoadTexture(LFlatNames.Strings[LIndex]);
+        LTexture := TRendererPk3TexturesData.pk3_texturefiles.LoadTexture(LFlatNames.Strings[LIndex]);
         if Assigned(LTexture) then
         begin
           if (LTextureNames.IndexOf(LFlatNames.Strings[LIndex]) >= 0) and
@@ -387,9 +395,9 @@ begin
       if LPatchCount > 0 then
       begin
         SetLength(LEntries, LPatchCount);
-        LBytes := pk3_lumpwriter.WritePatchNames(LEntries);
+        LBytes := TRendererPk3TexturesData.pk3_lumpwriter.WritePatchNames(LEntries);
         LPatchWad.AddData('PNAMES0', @LBytes[0], Length(LBytes)); // Unused
-        LBytes := pk3_lumpwriter.WriteTextures(LEntries);
+        LBytes := TRendererPk3TexturesData.pk3_lumpwriter.WriteTextures(LEntries);
         LPatchWad.AddData('TEXTURE0', @LBytes[0], Length(LBytes));
 
         LPatchWad.SaveToFile(LPatchFileName);

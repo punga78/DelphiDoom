@@ -140,7 +140,7 @@ begin
       TVideoRoutines.V_CalcColorMapPalette;
 {$ENDIF}
       FLastColormap := LColormap;
-      recalctables32needed := true;
+      TRendererHires.recalctables32needed := true;
     end;
   end
   else
@@ -155,7 +155,7 @@ begin
       TVideoRoutines.V_CalcColorMapPalette;
 {$ENDIF}
       FLastColormap := LColormap;
-      recalctables32needed := true;
+      TRendererHires.recalctables32needed := true;
     end;
   end;
 end;

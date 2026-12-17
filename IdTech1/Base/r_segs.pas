@@ -178,6 +178,12 @@ type
   drawsegbuffer_t = array[0..DRAWSEGBUFFERSIZE - 1] of drawseg_t;
   Pdrawsegbuffer_t = ^drawsegbuffer_t;
 
+  // the limits of R_WiggleFix (moved here: scale_values of TRendererSegsLocal uses it)
+  wiggle_t = record
+    clamp: integer;
+    heightbits: integer;
+  end;
+
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -185,6 +191,23 @@ type
   /// </summary>
   TRendererSegsLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      scale_values: array[0..8] of wiggle_t = (
+        (clamp: 2048 * FRACUNIT; heightbits: 12),
+        (clamp: 1024 * FRACUNIT; heightbits: 12),
+        (clamp: 1024 * FRACUNIT; heightbits: 11),
+        (clamp:  512 * FRACUNIT; heightbits: 11),
+        (clamp:  512 * FRACUNIT; heightbits: 10),
+        (clamp:  256 * FRACUNIT; heightbits: 10),
+        (clamp:  256 * FRACUNIT; heightbits:  9),
+        (clamp:  128 * FRACUNIT; heightbits:  9),
+        (clamp:   64 * FRACUNIT; heightbits:  9)
+      );
+      rndsmap: integer = -1;
+{$IFNDEF STRIFE}
+      rndsepi: integer = -1;
+{$ENDIF}
     class var
       lastheight: integer;
       // JVAL: Drawseg buffers
@@ -233,25 +256,6 @@ type
 //   a performance penalty.
 //
 
-type
-  wiggle_t = record
-    clamp: integer;
-    heightbits: integer;
-  end;
-
-var
-  scale_values: array[0..8] of wiggle_t = (
-    (clamp: 2048 * FRACUNIT; heightbits: 12),
-    (clamp: 1024 * FRACUNIT; heightbits: 12),
-    (clamp: 1024 * FRACUNIT; heightbits: 11),
-    (clamp:  512 * FRACUNIT; heightbits: 11),
-    (clamp:  512 * FRACUNIT; heightbits: 10),
-    (clamp:  256 * FRACUNIT; heightbits: 10),
-    (clamp:  256 * FRACUNIT; heightbits:  9),
-    (clamp:  128 * FRACUNIT; heightbits:  9),
-    (clamp:   64 * FRACUNIT; heightbits:  9)
-  );
-
 //==============================================================================
 //
 // R_WiggleFix
@@ -290,8 +294,8 @@ begin
     end;
 
     // fine-tune renderer for this wall
-    max_rwscale := scale_values[TRendererBsp.frontsector.scaleindex].clamp;
-    HEIGHTBITS := scale_values[TRendererBsp.frontsector.scaleindex].heightbits;
+    TRendererScales.max_rwscale := TRendererSegsLocal.scale_values[TRendererBsp.frontsector.scaleindex].clamp;
+    HEIGHTBITS := TRendererSegsLocal.scale_values[TRendererBsp.frontsector.scaleindex].heightbits;
     HEIGHTUNIT := 1 shl HEIGHTBITS;
     WORLDBITS := 16 - HEIGHTBITS;
     WORLDUNIT := 1 shl WORLDBITS;
@@ -559,12 +563,6 @@ begin
   TRendererFixedColumns.R_EnableFixedColumn;
 end;
 
-var
-  rndsmap: integer = -1;
-{$IFNDEF STRIFE}
-  rndsepi: integer = -1;
-{$ENDIF}
-
 //==============================================================================
 //
 // R_NewDrawSeg
@@ -577,13 +575,13 @@ begin
   // don't overflow and crash
   if TRendererBsp.ds_p = MAXDRAWSEGS then
   begin
-    if (rndsmap <> TGameSession.GameMap)
-{$IFNDEF STRIFE}or (rndsepi <> TGameSession.GameEpisode)
+    if (TRendererSegsLocal.rndsmap <> TGameSession.GameMap)
+{$IFNDEF STRIFE}or (TRendererSegsLocal.rndsepi <> TGameSession.GameEpisode)
 {$ENDIF} then
       I_Warning('R_NewDrawSeg(): ds_p = MAXDRAWSEGS'#13#10);
-    rndsmap := TGameSession.GameMap;
+    TRendererSegsLocal.rndsmap := TGameSession.GameMap;
 {$IFNDEF STRIFE}
-    rndsepi := TGameSession.GameEpisode;
+    TRendererSegsLocal.rndsepi := TGameSession.GameEpisode;
 {$ENDIF}
     result := nil;
     exit;

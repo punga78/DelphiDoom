@@ -233,9 +233,6 @@ uses
   doomstat,
   v_data;
 
-var
-  player_translations: IPlayerTranslations = nil;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -243,6 +240,11 @@ type
   /// </summary>
   TRendererDrawLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      player_translations: IPlayerTranslations = nil;
+      oldstatusbarfillblocks: integer = -1;
+      disklump: integer = -2;
     class var
       diskpatch: Ppatch_t;
   public
@@ -256,7 +258,7 @@ type
 //==============================================================================
 class procedure TRendererDraw.R_ConfigurePlayerTranslations(const ATranslations: IPlayerTranslations);
 begin
-  player_translations := ATranslations;
+  TRendererDrawLocal.player_translations := ATranslations;
 end;
 
 //==============================================================================
@@ -306,7 +308,7 @@ begin
       idx := trlmp;
   end;
 {$ELSE}
-  if player_translations = nil then
+  if not Assigned(TRendererDrawLocal.player_translations) then
     I_Error('R_InitTranslationTables(): the player translations are not configured (ComposeEngine was not called)');
 {$IF DEFINED(STRIFE)}
   xlatab := TWadRoutines.W_CacheLumpName('XLATAB', PU_STATIC);
@@ -316,7 +318,7 @@ begin
   translationtables := PByteArray((NativeInt(translationtables) + 255 ) and not 255);
 {$ENDIF}
   // the color ramps of the players, mapped by Framework\Formati\Palette
-  tables := player_translations.Build;
+  tables := TRendererDrawLocal.player_translations.Build;
   TDelphiRoutines.memcpy(translationtables, @tables[0], Length(tables));
 {$ENDIF}
   // JVAL: Initialize ColorRegions
@@ -685,8 +687,6 @@ end;
 {$IFDEF DOOM}
 
 {$IFNDEF OPENGL}
-var
-  oldstatusbarfillblocks: integer = -1;
 
 //==============================================================================
 //
@@ -704,19 +704,19 @@ var
 begin
 {$IFDEF SPEED}
   // Speed Haste has no status bar: there is nothing to fill behind it
-  needsstatusbarback := false;
+  TRendererDefsState.needsstatusbarback := false;
   exit;
 {$ENDIF}
-  if (oldstatusbarfillblocks <> 10) <> (screenblocks <> 10) then
+  if (TRendererDrawLocal.oldstatusbarfillblocks <> 10) <> (screenblocks <> 10) then
   begin
-    oldstatusbarfillblocks := screenblocks;
-    needsstatusbarback := true;
+    TRendererDrawLocal.oldstatusbarfillblocks := screenblocks;
+    TRendererDefsState.needsstatusbarback := true;
   end;
 
-  if not needsstatusbarback then
+  if not TRendererDefsState.needsstatusbarback then
     exit;
 
-  needsstatusbarback := false;
+  TRendererDefsState.needsstatusbarback := false;
 
 {$IFDEF SPEED}
   name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
@@ -850,9 +850,6 @@ begin
       TVideoRoutines.V_CopyScreenTransparent(SCN_BG, SCN_FG);
 end;
 
-var
-  disklump: integer = -2;
-
 //==============================================================================
 //
 // R_DrawDiskBusy
@@ -869,18 +866,18 @@ begin
     exit;
 
 // Draw disk busy patch
-  if disklump = -2 then
+  if TRendererDrawLocal.disklump = -2 then
   begin
 {$IFDEF STRIFE}
-    disklump := TWadRoutines.W_CheckNumForName('STDISK');
+    TRendererDrawLocal.disklump := TWadRoutines.W_CheckNumForName('STDISK');
 {$ELSE}
     if TArgvRoutines.M_CheckParmCDROM then
-      disklump := TWadRoutines.W_CheckNumForName('STCDROM');
-    if disklump < 0 then
-      disklump := TWadRoutines.W_CheckNumForName('STDISK');
+      TRendererDrawLocal.disklump := TWadRoutines.W_CheckNumForName('STCDROM');
+    if TRendererDrawLocal.disklump < 0 then
+      TRendererDrawLocal.disklump := TWadRoutines.W_CheckNumForName('STDISK');
 {$ENDIF}
-    if disklump >= 0 then
-      TRendererDrawLocal.diskpatch := TWadRoutines.W_CacheLumpNum(disklump, PU_STATIC)
+    if TRendererDrawLocal.disklump >= 0 then
+      TRendererDrawLocal.diskpatch := TWadRoutines.W_CacheLumpNum(TRendererDrawLocal.disklump, PU_STATIC)
     else
     begin
       I_Warning('Disk busy lump not found!'#13#10);

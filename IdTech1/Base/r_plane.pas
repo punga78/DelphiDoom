@@ -502,7 +502,7 @@ begin
   end;
 
   // JVAL: version 205
-  if zbufferactive then
+  if TRendererZBuffer.zbufferactive then
     TRendererZBuffer.R_DrawSpanToZBuffer;
 end;
 
@@ -631,7 +631,7 @@ begin
   end;
 
   // JVAL: version 205
-  if zbufferactive then
+  if TRendererZBuffer.zbufferactive then
     TRendererZBuffer.R_DrawSpanToZBuffer;
 end;
 {$ENDIF}
@@ -703,12 +703,12 @@ class procedure TRendererPlane.R_ClearVisPlanes;
 var
   i: integer;
 begin
-  for i := 0 to maxvisplane do
+  for i := 0 to TRendererData.maxvisplane do
   begin
     TZoneRoutines.Z_Free(visplanes[i].top);
     TZoneRoutines.Z_Free(visplanes[i].bottom);
   end;
-  maxvisplane := -1;
+  TRendererData.maxvisplane := -1;
 end;
 {$ENDIF}
 
@@ -723,7 +723,7 @@ end;
 //==============================================================================
 class function TRendererPlaneLocal.R_NewVisPlane: Pvisplane_t;
 begin
-  if TRendererPlane.lastvisplane > maxvisplane then
+  if TRendererPlane.lastvisplane > TRendererData.maxvisplane then
   begin
 {$IFNDEF OPENGL}
     TRendererPlane.visplanes[TRendererPlane.lastvisplane].top := Pvisindex_tArray(
@@ -734,7 +734,7 @@ begin
     TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
     TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
 {$ENDIF}
-    maxvisplane := TRendererPlane.lastvisplane;
+    TRendererData.maxvisplane := TRendererPlane.lastvisplane;
   end;
 
   result := @TRendererPlane.visplanes[TRendererPlane.lastvisplane];

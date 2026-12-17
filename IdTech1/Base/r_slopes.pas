@@ -41,9 +41,6 @@ const
   MAXVISSLOPES = $10000;
 
 var
-  maxvisslope: integer = -1;
-
-var
   preciseslopedrawing: Boolean = false;
 
 type
@@ -53,6 +50,9 @@ type
   /// </summary>
   TRendererSlopes = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      maxvisslope: integer = -1;
     class var
       visslopes: array[0..MAXVISSLOPES - 1] of visslope_t;
       lastvisslope: integer;
@@ -242,7 +242,7 @@ begin
     exit;
   end;
 
-  if TRendererSlopes.lastvisslope > maxvisslope then
+  if TRendererSlopes.lastvisslope > TRendererSlopes.maxvisslope then
   begin
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft :=
       TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
@@ -258,7 +258,7 @@ begin
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].id := TRendererSlopes.lastvisslope;
 {$ENDIF}
 
-    maxvisslope := TRendererSlopes.lastvisslope;
+    TRendererSlopes.maxvisslope := TRendererSlopes.lastvisslope;
   end;
 
   TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft, 32767, SCREENHEIGHT);
@@ -495,7 +495,7 @@ begin
     TRendererMain.slopefunc();
 
     // JVAL: 20200430 - Cast lightmap to slopes
-    if zbufferactive then
+    if TRendererZBuffer.zbufferactive then
     begin
       TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
       TRendererZBuffer.R_DrawSlopeToZBuffer;
@@ -686,7 +686,7 @@ begin
       TRendererMain.slopefunc();
 
       // JVAL: 20200430 - Cast lightmap to slopes
-      if zbufferactive then
+      if TRendererZBuffer.zbufferactive then
       begin
         TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
@@ -882,7 +882,7 @@ begin
       TRendererMain.slopefunc();
 
       // JVAL: 20200430 - Cast lightmap to slopes
-      if zbufferactive then
+      if TRendererZBuffer.zbufferactive then
       begin
         TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;

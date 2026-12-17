@@ -211,7 +211,7 @@ begin
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity;
 
-  InfinitePerspective(64.0, 320.0 / 200.0 * monitor_relative_aspect, TGlDefsState.gl_nearclip / 100.0);
+  InfinitePerspective(64.0, 320.0 / 200.0 * TRendererMain.monitor_relative_aspect, TGlDefsState.gl_nearclip / 100.0);
 
   if zaxisshift then
     FPitch := -TGameSession.Players[TGameSession.displayplayer].lookdir16 / 32 // JVAL Smooth Look Up/Down

@@ -207,6 +207,9 @@ type
   /// </summary>
   TRendererInterpolationLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      skipinterpolationticks: integer = -1;
     class var
       istructs: array[0..NUMISTRUCTS - 1] of istruct_t;
       isectors: array[0..NUM_SECTOR_INTERPOLATE_GROUPS - 1] of sectorinterpolatearray_t;
@@ -789,8 +792,6 @@ begin
 end;
 
 // JVAL: Skip interpolation if we have teleport
-var
-  skipinterpolationticks: integer = -1;
 
 //==============================================================================
 //
@@ -1319,7 +1320,7 @@ var
   r1, r2, r3, r4: mt_range_t;
   cpus: integer;
 begin
-  if skipinterpolationticks >= 0 then
+  if TRendererInterpolationLocal.skipinterpolationticks >= 0 then
   begin
     result := false;
     exit;
@@ -1439,8 +1440,8 @@ end;
 //==============================================================================
 class procedure TRendererInterpolation.R_InterpolateTicker;
 begin
-  if skipinterpolationticks >= 0 then
-    dec(skipinterpolationticks);
+  if TRendererInterpolationLocal.skipinterpolationticks >= 0 then
+    dec(TRendererInterpolationLocal.skipinterpolationticks);
 end;
 
 //==============================================================================
@@ -1450,7 +1451,7 @@ end;
 //==============================================================================
 class procedure TRendererInterpolation.R_SetInterpolateSkipTicks(const ticks: integer);
 begin
-  skipinterpolationticks := ticks;
+  TRendererInterpolationLocal.skipinterpolationticks := ticks;
   TRendererInterpolationLocal.frametime := 0;
 end;
 

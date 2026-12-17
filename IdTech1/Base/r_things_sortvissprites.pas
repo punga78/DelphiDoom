@@ -67,10 +67,19 @@ uses
   r_things,
   DelphiDoom.Renderer.Types;
 
-var
-  sort_policy: IRendererSpriteSortPolicy = nil;
-  // the sprites with their keys, for the sorters (it grows, it is not allocated for a frame)
-  sort_items: TArray<TRendererSortItem>;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TRendererSpriteSortData = class sealed
+  public
+    class var
+      // the sprites with their keys, for the sorters (it grows, it is not allocated for a frame)
+      sort_items: TArray<TRendererSortItem>;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      sort_policy: IRendererSpriteSortPolicy = nil;
+  end;
 
 //==============================================================================
 //
@@ -79,7 +88,7 @@ var
 //==============================================================================
 class procedure TRendererSpriteSort.R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
 begin
-  sort_policy := APolicy;
+  TRendererSpriteSortData.sort_policy := APolicy;
 end;
 
 //==============================================================================
@@ -112,31 +121,31 @@ begin
   if TRendererThings.vissprite_p < 2 then
     exit;
 
-  if not Assigned(sort_policy) then
+  if not Assigned(TRendererSpriteSortData.sort_policy) then
     I_Error('R_SortVisSprites(): R_ConfigureSpriteSort() was not called');
 
   // The order is made by the sorter that fits the number of sprites (IdTech1\Renderer): here
   //  the sprites go in with their keys and come back in order.
-  LSorter := sort_policy.Select(TRendererThings.vissprite_p);
-  if Length(sort_items) < TRendererThings.vissprite_p then
-    SetLength(sort_items, TRendererThings.vissprite_p + 128);
+  LSorter := TRendererSpriteSortData.sort_policy.Select(TRendererThings.vissprite_p);
+  if Length(TRendererSpriteSortData.sort_items) < TRendererThings.vissprite_p then
+    SetLength(TRendererSpriteSortData.sort_items, TRendererThings.vissprite_p + 128);
   if LSorter.UsesDroppedAdjustment then
     for LI := 0 to TRendererThings.vissprite_p - 1 do
     begin
-      sort_items[LI].Key := getvissortscale(TRendererThings.vissprites[LI]);
-      sort_items[LI].Item := TRendererThings.vissprites[LI];
+      TRendererSpriteSortData.sort_items[LI].Key := getvissortscale(TRendererThings.vissprites[LI]);
+      TRendererSpriteSortData.sort_items[LI].Item := TRendererThings.vissprites[LI];
     end
   else
     for LI := 0 to TRendererThings.vissprite_p - 1 do
     begin
-      sort_items[LI].Key := TRendererThings.vissprites[LI].scale;
-      sort_items[LI].Item := TRendererThings.vissprites[LI];
+      TRendererSpriteSortData.sort_items[LI].Key := TRendererThings.vissprites[LI].scale;
+      TRendererSpriteSortData.sort_items[LI].Item := TRendererThings.vissprites[LI];
     end;
 
-  LSorter.Sort(@sort_items[0], TRendererThings.vissprite_p);
+  LSorter.Sort(@TRendererSpriteSortData.sort_items[0], TRendererThings.vissprite_p);
 
   for LI := 0 to TRendererThings.vissprite_p - 1 do
-    TRendererThings.vissprites[LI] := Pvissprite_t(sort_items[LI].Item);
+    TRendererThings.vissprites[LI] := Pvissprite_t(TRendererSpriteSortData.sort_items[LI].Item);
 end;
 
 //
@@ -154,11 +163,11 @@ begin
   // Allocating temp space before activating the thread.
   // This is to speed up FastMM memory manager, since we don't have to
   // set the 'ismultithread' flag to true.
-  if not Assigned(sort_policy) then
+  if not Assigned(TRendererSpriteSortData.sort_policy) then
     I_Error('R_SortVisSpritesMT(): R_ConfigureSpriteSort() was not called');
-  sort_policy.Reserve(TRendererThings.vissprite_p);
-  if Length(sort_items) < TRendererThings.vissprite_p then
-    SetLength(sort_items, TRendererThings.vissprite_p + 128);
+  TRendererSpriteSortData.sort_policy.Reserve(TRendererThings.vissprite_p);
+  if Length(TRendererSpriteSortData.sort_items) < TRendererThings.vissprite_p then
+    SetLength(TRendererSpriteSortData.sort_items, TRendererThings.vissprite_p + 128);
 end;
 
 //==============================================================================
@@ -168,9 +177,9 @@ end;
 //==============================================================================
 class procedure TRendererSpriteSort.R_InitSpriteSort;
 begin
-  if Assigned(sort_policy) then
-    sort_policy.Release;
-  sort_items := nil;
+  if Assigned(TRendererSpriteSortData.sort_policy) then
+    TRendererSpriteSortData.sort_policy.Release;
+  TRendererSpriteSortData.sort_items := nil;
 end;
 
 //==============================================================================
@@ -180,9 +189,9 @@ end;
 //==============================================================================
 class procedure TRendererSpriteSort.R_ShutDownSpriteSort;
 begin
-  if Assigned(sort_policy) then
-    sort_policy.Release;
-  sort_items := nil;
+  if Assigned(TRendererSpriteSortData.sort_policy) then
+    TRendererSpriteSortData.sort_policy.Release;
+  TRendererSpriteSortData.sort_items := nil;
 end;
 
 end.

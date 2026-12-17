@@ -159,7 +159,7 @@ begin
   TVideoOutputRoutines.I_InitGraphics;          // Initialize graphics
 
 {$IFDEF DOOM}
-  needsstatusbarback := True;
+  TRendererDefsState.needsstatusbarback := True;
 {$ENDIF}
   TAutomapRoutines.AM_Start;                // Start the automap
   TDisplayModeRoutines.V_Console.AdjustScreenSize;      // Notify console for screen resolution change

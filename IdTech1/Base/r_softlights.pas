@@ -155,10 +155,6 @@ uses
 {$ENDIF}
   z_zone;
 
-var
-  // given by the composition root (R_ConfigureSoftLights)
-  soft_dynlights: IDynLightRenderCache = nil;
-
 const
   LIGHTTEXTURESIZE = 128;
 
@@ -229,6 +225,12 @@ type
   /// </summary>
   TRendererSoftLightsLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // given by the composition root (R_ConfigureSoftLights)
+      soft_dynlights: IDynLightRenderCache = nil;
+      old_lightmapcolorintensity: integer = -1;
+      old_lightmapfadeoutfunc: integer = -1;
     class var
       lightexturelookup: array[0..LIGHTTEXTURESIZE - 1] of lpost_t;
       lighttexture: PLongWordArray;
@@ -270,7 +272,7 @@ type
 //==============================================================================
 class procedure TRendererSoftLights.R_ConfigureSoftLights(const ACache: IDynLightRenderCache);
 begin
-  soft_dynlights := ACache;
+  TRendererSoftLightsLocal.soft_dynlights := ACache;
 end;
 
 //==============================================================================
@@ -373,7 +375,7 @@ begin
   for i := 0 to dlights.Count - 1 do
     if (dlights.Numbers[i].num1 = mo._type) or (dlights.Numbers[i].num1 = -1) then
     begin
-      l := soft_dynlights.GetLight(dlights.Numbers[i].num2, TTickState.LevelTime);
+      l := TRendererSoftLightsLocal.soft_dynlights.GetLight(dlights.Numbers[i].num2, TTickState.LevelTime);
       if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
       begin
         TDelphiRoutines.realloc(pointer(TRendererDynLights.dlbuffer), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t), (TRendererDynLights.realdlitems + 32) * SizeOf(dlsortitem_t));
@@ -1579,10 +1581,6 @@ begin
     inc(lcolumn.dl_x, numlthreads);
   end;
 end;
-
-var
-  old_lightmapcolorintensity: integer = -1;
-  old_lightmapfadeoutfunc: integer = -1;
 
 //==============================================================================
 //

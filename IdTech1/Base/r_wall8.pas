@@ -58,9 +58,6 @@ type
   batchwallrenderinfo8_tArray = array[0..$FFF] of batchwallrenderinfo8_t;
   Pbatchwallrenderinfo8_tArray = ^batchwallrenderinfo8_tArray;
 
-var
-  force_numwallrenderingthreads_8bit: integer = 0;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -68,6 +65,9 @@ type
   /// </summary>
   TRendererWall8 = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      force_numwallrenderingthreads_8bit: integer = 0;
     class var
       midwalls8: integer;
       lowerwalls8: integer;

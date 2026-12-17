@@ -68,9 +68,6 @@ type
 //
 //==============================================================================
 
-var
-  zbufferactive: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -78,6 +75,9 @@ type
   /// </summary>
   TRendererZBuffer = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      zbufferactive: boolean = true;
     class var
       Zspans: array[0..MAXHEIGHT] of zbuffer_t;
       Zcolumns: array[0..MAXWIDTH] of zbuffer_t;
@@ -197,6 +197,19 @@ type
   /// </summary>
   TRendererZBufferLocal = class sealed
   public
+    class var
+      export_zbuffer_path: string;
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      stubzitem: zbufferitem_t = (
+        start: 0;
+        stop: 0;
+        depth: $00000000;
+        seg: nil;
+        mo: nil;
+        pass: 0;
+        planeheightz: 0;
+      );
     class var
       export_zbuffer: boolean;
   public
@@ -585,17 +598,6 @@ begin
   end;
 end;
 
-var
-  stubzitem: zbufferitem_t = (
-    start: 0;
-    stop: 0;
-    depth: $00000000;
-    seg: nil;
-    mo: nil;
-    pass: 0;
-    planeheightz: 0;
-  );
-
 //==============================================================================
 //
 // R_ZBufferAt
@@ -607,7 +609,7 @@ var
   pi, pistop: Pzbufferitem_t;
   maxdepth, depth: Cardinal;
 begin
-  result := @stubzitem;
+  result := @TRendererZBufferLocal.stubzitem;
   maxdepth := 0;
 
   Z := @Zcolumns[x];
@@ -644,9 +646,6 @@ begin
     inc(pi);
   end;
 end;
-
-var
-  export_zbuffer_path: string;
 
 //==============================================================================
 //
@@ -789,7 +788,7 @@ var
   i: integer;
 begin
   for i := yl to yh do
-    cache[i] := @stubzitem;
+    cache[i] := @TRendererZBufferLocal.stubzitem;
 
   Z := @Zcolumns[x];
   pi := @Z.items[0];

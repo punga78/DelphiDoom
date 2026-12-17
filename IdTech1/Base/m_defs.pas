@@ -980,7 +980,7 @@ const
      _type: tBoolean),
 
     (name: 'usepk3textures';
-     booleanlocation: @usepk3textures;
+     booleanlocation: @TRendererPk3Textures.usepk3textures;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;

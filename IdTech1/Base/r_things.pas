@@ -288,19 +288,6 @@ uses
 //
 // INITIALIZATION FUNCTIONS
 //
-var
-  sprite_defs: IRendererSpriteDefs;
-
-const
-  translaterotations: array[1..3] of array [0..31] of integer = (
-    ( 0,  1,  2,  3,  4,  5,  6,  7, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
-    ( 0,  8,  1,  9,  2, 10,  3, 11,  4, 12,  5, 13,  6, 14,  7, 15, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
-    ( 0, 16,  8, 17,  1, 18,  9, 19,  2, 20, 10, 21,  3, 22, 11, 23,  4, 24, 12, 25,  5, 26, 13, 27,  6, 28, 14, 29,  7, 30, 15, 31)
-  );
-
-const
-  MAXMODELRADIUS = 384 * FRACUNIT;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -308,6 +295,8 @@ type
   /// </summary>
   TRendererThingsLocal = class sealed
   public
+    class var
+      sprite_defs: IRendererSpriteDefs;
     class var
       negosize: Integer;
       funny_rotations: TDStringList;
@@ -342,6 +331,16 @@ type
     class function RIT_ProjectAdditionalThing(mo: Pmobj_t): boolean; static;
   end;
 
+const
+  translaterotations: array[1..3] of array [0..31] of integer = (
+    ( 0,  1,  2,  3,  4,  5,  6,  7, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
+    ( 0,  8,  1,  9,  2, 10,  3, 11,  4, 12,  5, 13,  6, 14,  7, 15, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
+    ( 0, 16,  8, 17,  1, 18,  9, 19,  2, 20, 10, 21,  3, 22, 11, 23,  4, 24, 12, 25,  5, 26, 13, 27,  6, 28, 14, 29,  7, 30, 15, 31)
+  );
+
+const
+  MAXMODELRADIUS = 384 * FRACUNIT;
+
 //==============================================================================
 //
 // R_ConfigureSpriteDefs
@@ -350,7 +349,7 @@ type
 //==============================================================================
 class procedure TRendererThings.R_ConfigureSpriteDefs(const ASpriteDefs: IRendererSpriteDefs);
 begin
-  sprite_defs := ASpriteDefs;
+  TRendererThingsLocal.sprite_defs := ASpriteDefs;
 end;
 
 //==============================================================================
@@ -1484,7 +1483,7 @@ begin
 {$IFNDEF OPENGL}
   // JVAL voxel support
   voxelflag := 0;
-  if r_drawvoxels then
+  if TRendererVoxels.r_drawvoxels then
     if thing.state.voxels <> nil then
       voxelflag := 1;
 {$ENDIF}

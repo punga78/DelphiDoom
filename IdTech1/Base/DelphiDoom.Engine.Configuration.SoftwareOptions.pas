@@ -72,11 +72,11 @@ begin
   Result.LightWidthFactor := @r_softlights.lightwidthfactor;
   Result.BlitMultiplier := @i_video.TVideoOutputRoutines.r_blitmultiplier;
   Result.PreciseSlopeDrawing := @r_slopes.preciseslopedrawing;
-  Result.DrawVoxels := @r_voxels.r_drawvoxels;
+  Result.DrawVoxels := @r_voxels.TRendererVoxels.r_drawvoxels;
   Result.VoxelLightmapAccuracy := @r_voxels.r_voxellightmapaccuracy;
   Result.ShowFullHdLogo := @d_main.showfullhdlogo;
-  Result.ForceWallRenderingThreads8Bit := @r_wall8.force_numwallrenderingthreads_8bit;
-  Result.ForceWallRenderingThreads32Bit := @r_wall32.force_numwallrenderingthreads_32bit;
+  Result.ForceWallRenderingThreads8Bit := @r_wall8.TRendererWall8.force_numwallrenderingthreads_8bit;
+  Result.ForceWallRenderingThreads32Bit := @r_wall32.TRendererWall32.force_numwallrenderingthreads_32bit;
 end;
 
 class function TEngineSoftwareOptions.SharedLocations: TEngineSharedOptionLocations;
@@ -84,7 +84,7 @@ begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @r_segs.r_fakecontrast;
-  Result.GenerateSpritesFromVoxels := @r_voxels.r_generatespritesfromvoxels;
+  Result.GenerateSpritesFromVoxels := @r_voxels.TRendererVoxels.r_generatespritesfromvoxels;
 end;
 
 class procedure TEngineSoftwareOptions.AfterLoad;

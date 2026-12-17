@@ -3121,7 +3121,7 @@ begin
 {$IFDEF DOOM_OR_STRIFE}
   videopal[0] := videopal[0] and $FFFFFF;
 {$ENDIF}
-  recalctables32needed := true;
+  TRendererHires.recalctables32needed := true;
   TRendererDefsState.needsbackscreen := true; // force background redraw
 {$IFNDEF OPENGL}
 {$IFDEF DOOM_OR_STRIFE}
@@ -3156,7 +3156,7 @@ begin
     System.PByte(@TVideoRoutines.gammatable[usegamma]), PCardinal(@TVideoRoutines.cvideopal[0]), SCREEN_PALETTE_OPAQUE);
 
   TVideoRoutines.cvideopal[0] := TVideoRoutines.cvideopal[0] and $FFFFFF;
-  recalctables32needed := true;
+  TRendererHires.recalctables32needed := true;
 
   TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;

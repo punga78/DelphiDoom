@@ -215,7 +215,7 @@ begin
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity;
 
-  OldInfinitePerspective(64.0, 320.0 / 200.0 * monitor_relative_aspect, TGlDefsState.gl_nearclip / 100.0);
+  OldInfinitePerspective(64.0, 320.0 / 200.0 * TRendererMain.monitor_relative_aspect, TGlDefsState.gl_nearclip / 100.0);
 
   if zaxisshift then
     GOldPitch := -TGameSession.Players[TGameSession.displayplayer].lookdir16 / 32 // JVAL Smooth Look Up/Down
@@ -437,7 +437,7 @@ begin
   TRendererMain.viewy := AState.ViewY;
   TRendererMain.viewz := AState.ViewZ;
   TRendererMain.viewangle := AState.ViewAngle;
-  monitor_relative_aspect := AState.Aspect;
+  TRendererMain.monitor_relative_aspect := AState.Aspect;
   TGlDefsState.gl_nearclip := AState.NearClip;
   zaxisshift := AState.ZAxisShift;
   TGameSession.Players[TGameSession.displayplayer].lookdir16 := AState.LookDir16;

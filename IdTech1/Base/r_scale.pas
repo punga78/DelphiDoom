@@ -35,9 +35,6 @@ uses
   tables;
 
 var
-  max_rwscale: integer = 64 * FRACUNIT;
-
-var
   precisescalefromglobalangle: Boolean = true;
 
 type
@@ -47,6 +44,9 @@ type
   /// </summary>
   TRendererScales = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      max_rwscale: integer = 64 * FRACUNIT;
     //==============================================================================
     //
     // R_ScaleFromGlobalAngle

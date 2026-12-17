@@ -168,9 +168,6 @@ uses
   DelphiDoom.Engine.Texture.Item,
   v_video;
 
-var
-  wall_texturefiles: IEngineTextureFiles = nil;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -178,6 +175,9 @@ type
   /// </summary>
   TRendererCacheWallsLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      wall_texturefiles: IEngineTextureFiles = nil;
     class function R_ReadDC32ExternalCache(const rtex, rcol: integer): boolean; static;
     class procedure R_ReadDC32InternalCache(const rtex, rcol: integer); static;
   end;
@@ -189,7 +189,7 @@ type
 //==============================================================================
 class procedure TRendererCacheWalls.R_ConfigureWallTextures(const AFiles: IEngineTextureFiles);
 begin
-  wall_texturefiles := AFiles;
+  TRendererCacheWallsLocal.wall_texturefiles := AFiles;
 end;
 
 //==============================================================================

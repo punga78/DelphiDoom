@@ -322,6 +322,11 @@ type
   /// </summary>
   TRendererSpriteLocal = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      SPRIDS: array[0..MAXSPRITETHREADS - 1] of integer = (
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+      );
     class var
       maxspritejobs: integer;
       numspritejobs: integer;
@@ -3065,11 +3070,6 @@ begin
   result := @TRendererSpriteLocal.spritejobs[TRendererSpriteLocal.numspritejobs - 1];
 end;
 
-var
-  SPRIDS: array[0..MAXSPRITETHREADS - 1] of integer = (
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
-  );
-
 //==============================================================================
 //
 // _sprite_render_thr
@@ -3108,171 +3108,171 @@ begin
     TRendererSpriteLocal.numspritethreads := ncpus;
 
   case TRendererSpriteLocal.numspritethreads of
-    1: TRendererSpriteLocal._sprite_render_thr(@SPRIDS[0]);
+    1: TRendererSpriteLocal._sprite_render_thr(@TRendererSpriteLocal.SPRIDS[0]);
     2: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1]
         );
     3: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2]
         );
     4: TWorkerRoutines.MT_Execute4(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3]
         );
     5: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4]
         );
     6: TWorkerRoutines.MT_Execute6(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5]
         );
     7: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6]
         );
     8: TWorkerRoutines.MT_Execute8(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7]
         );
     9: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8]
         );
    10: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9]
         );
    11: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[10]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[10]
         );
    12: TWorkerRoutines.MT_Execute12(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[10],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[11]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[10],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[11]
         );
    13: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[10],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[11],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[12]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[10],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[11],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[12]
         );
    14: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[10],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[11],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[12],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[13]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[10],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[11],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[12],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[13]
         );
    15: TWorkerRoutines.MT_Execute(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[10],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[11],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[12],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[13],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[14]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[10],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[11],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[12],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[13],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[14]
         );
   else TWorkerRoutines.MT_Execute16(
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[1],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[2],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[3],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[4],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[5],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[6],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[7],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[8],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[9],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[10],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[11],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[12],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[13],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[14],
-        @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[15]
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[0],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[1],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[2],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[3],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[4],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[5],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[6],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[7],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[8],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[9],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[10],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[11],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[12],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[13],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[14],
+        @TRendererSpriteLocal._sprite_render_thr, @TRendererSpriteLocal.SPRIDS[15]
         );
   end;
 
