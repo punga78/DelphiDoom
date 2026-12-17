@@ -41,3 +41,6 @@ Tools/Verifica/127/*.sh eol=lf
 Tools/Verifica/254/*.sh eol=lf
 Tests/Data/Q3Host/** -text
 Tests/Data/Delega/** -text
+
+# Gli script di shell girano in git bash: fine riga LF anche con autocrlf
+*.sh text eol=lf
