@@ -482,12 +482,6 @@ type
       priority: integer;
       st_stopped: boolean;
 
-      // whether left-side main status bar is active
-      st_statusbaron: boolean;
-
-      // !deathmatch
-      st_notdeathmatch: boolean;
-
       // !deathmatch && st_statusbaron
       st_armson: boolean;
 
@@ -533,6 +527,16 @@ type
       cheat_clev: cheatseq_t;
       cheat_mypos: cheatseq_t;
   end;
+
+var
+  // The two booleans stay variables of the unit (issue #279): ST_UpdateWidgets (each tic) and ST_DrawWidgets
+  // (each frame) 'and' them, and with class vars the compiler writes the 'and' with jumps (8 and 20 bytes more)
+
+  // whether left-side main status bar is active
+  st_statusbaron: boolean;
+
+  // !deathmatch
+  st_notdeathmatch: boolean;
 
 const
 // Massive bunches of cheat shit
@@ -900,7 +904,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_RefreshBackground;
 begin
-  if TStatusBarData.st_statusbaron then
+  if st_statusbaron then
   begin
     if TStatusLibRoutines.wide_stbar = 426 then
       TVideoRoutines.V_DrawPatch(ST_X, 0, SCN_ST426, TStatusBarData.sbar, false)
@@ -1415,13 +1419,13 @@ begin
   ST_UpdateFaceWidget;
 
   // used by the w_armsbg widget
-  TStatusBarData.st_notdeathmatch := TGameSession.DeathMatch = 0;
+  st_notdeathmatch := TGameSession.DeathMatch = 0;
 
   // used by w_arms[] widgets
-  TStatusBarData.st_armson := TStatusBarData.st_statusbaron and TStatusBarData.st_notdeathmatch;
+  TStatusBarData.st_armson := st_statusbaron and st_notdeathmatch;
 
   // used by w_frags widget
-  TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and TStatusBarData.st_statusbaron;
+  TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and st_statusbaron;
   TStatusBarData.st_fragscount := 0;
 
   for i := 0 to MAXPLAYERS - 1 do
@@ -1533,10 +1537,10 @@ var
   i: integer;
 begin
   // used by w_arms[] widgets
-  TStatusBarData.st_armson := TStatusBarData.st_statusbaron and (TGameSession.DeathMatch = 0);
+  TStatusBarData.st_armson := st_statusbaron and (TGameSession.DeathMatch = 0);
 
   // used by w_frags widget
-  TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and TStatusBarData.st_statusbaron;
+  TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and st_statusbaron;
 
   TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ready, refresh);
 
@@ -1669,7 +1673,7 @@ end;
 class procedure TStatusBarRoutines.ST_Drawer(dopt: stdrawoptions_t; refresh: boolean);
 begin
   TStatusBarRoutines.st_drawoptions := dopt;
-  TStatusBarData.st_statusbaron := (dopt <> stdo_no) or (TAutomapRoutines.amstate = am_only);
+  st_statusbaron := (dopt <> stdo_no) or (TAutomapRoutines.amstate = am_only);
 {$IFDEF SPEED}
   // Speed Haste has no status bar (the old fork emptied this unit; the race has its own HUD,
   // speed_hud, not ported yet): only the palette is kept
@@ -1683,7 +1687,7 @@ begin
     exit;
   end;
 {$IFDEF OPENGL}
-  if not TStatusBarData.st_statusbaron then
+  if not st_statusbaron then
   begin
     TStatusBarLocalRoutines.ST_DoPaletteStuff;
     exit;
@@ -1856,7 +1860,7 @@ begin
   TStatusBarData.st_chatstate := StartChatState;
   TStatusBarData.st_gamestate := st_firstpersonstate;
 
-  TStatusBarData.st_statusbaron := true;
+  st_statusbaron := true;
   TStatusBarData.st_oldchat := false;
   TStatusBarData.st_chat := false;
   TStatusBarData.st_cursoron := false;
@@ -1892,7 +1896,7 @@ begin
     ST_AMMOY,
     @TStatusBarData.tallnum,
     @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_AMMOWIDTH);
 
   // the last weapon type
@@ -1905,7 +1909,7 @@ begin
     ST_HEALTHY,
     @TStatusBarData.tallnum,
     @TStatusBarData.plyr.health,
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     TStatusBarData.tallpercent);
   TStatusLibRoutines.STlib_initPercent(
     @TStatusBarData.w_health2,
@@ -1913,7 +1917,7 @@ begin
     ST_MHEALTHY,
     @TStatusBarData.tallnum,
     @TStatusBarData.plyr.health,
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     TStatusBarData.tallpercent);
 
   // arms background
@@ -1922,8 +1926,8 @@ begin
     ST_ARMSBGX,
     ST_ARMSBGY,
     TStatusBarData.armsbg,
-    @TStatusBarData.st_notdeathmatch,
-    @TStatusBarData.st_statusbaron);
+    @st_notdeathmatch,
+    @st_statusbaron);
 
   // weapons owned
   for i := 0 to 5 do
@@ -1959,7 +1963,7 @@ begin
     ST_FACESY,
     @TStatusBarData.faces,
     @TStatusBarData.st_faceindex,
-    @TStatusBarData.st_statusbaron);
+    @st_statusbaron);
 
   // armor percentage - should be colored later
   TStatusLibRoutines.STlib_initPercent(
@@ -1968,7 +1972,7 @@ begin
     ST_ARMORY,
     @TStatusBarData.tallnum,
     @TStatusBarData.plyr.armorpoints,
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     TStatusBarData.tallpercent);
 
   // keyboxes 0-2
@@ -1978,7 +1982,7 @@ begin
     ST_KEY0Y,
     @TStatusBarData.keys,
     @TStatusBarData.keyboxes[0],
-    @TStatusBarData.st_statusbaron);
+    @st_statusbaron);
 
   TStatusLibRoutines.STlib_initMultIcon(
     @TStatusBarData.w_keyboxes[1],
@@ -1986,7 +1990,7 @@ begin
     ST_KEY1Y,
     @TStatusBarData.keys,
     @TStatusBarData.keyboxes[1],
-    @TStatusBarData.st_statusbaron);
+    @st_statusbaron);
 
   TStatusLibRoutines.STlib_initMultIcon(
     @TStatusBarData.w_keyboxes[2],
@@ -1994,7 +1998,7 @@ begin
     ST_KEY2Y,
     @TStatusBarData.keys,
     @TStatusBarData.keyboxes[2],
-    @TStatusBarData.st_statusbaron);
+    @st_statusbaron);
 
   // ammo count (all four kinds)
   TStatusLibRoutines.STlib_initNum(
@@ -2003,7 +2007,7 @@ begin
     ST_AMMO0Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[0],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_AMMO0WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
@@ -2012,7 +2016,7 @@ begin
     ST_AMMO1Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[1],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_AMMO1WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
@@ -2021,7 +2025,7 @@ begin
     ST_AMMO2Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[2],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_AMMO2WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
@@ -2030,7 +2034,7 @@ begin
     ST_AMMO3Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[3],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_AMMO3WIDTH);
 
   // ammo count for small display
@@ -2041,7 +2045,7 @@ begin
       ST_MAMMOY,
       @TStatusBarData.tallnum,
       @TStatusBarData.plyr.ammo[i],
-      @TStatusBarData.st_statusbaron,
+      @st_statusbaron,
       ST_MAMMOWIDTH);
 
   // max ammo count (all four kinds)
@@ -2051,7 +2055,7 @@ begin
     ST_MAXAMMO0Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[0],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_MAXAMMO0WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
@@ -2060,7 +2064,7 @@ begin
     ST_MAXAMMO1Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[1],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_MAXAMMO1WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
@@ -2069,7 +2073,7 @@ begin
     ST_MAXAMMO2Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[2],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_MAXAMMO2WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
@@ -2078,7 +2082,7 @@ begin
     ST_MAXAMMO3Y,
     @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[3],
-    @TStatusBarData.st_statusbaron,
+    @st_statusbaron,
     ST_MAXAMMO3WIDTH);
 end;
 
