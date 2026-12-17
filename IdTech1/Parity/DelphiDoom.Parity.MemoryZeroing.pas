@@ -35,13 +35,24 @@ const
   // with some zeros after every block it reads zeros, not what the next block holds
   OVERREAD_PADDING = 512;
 
-var
-  GInstalled: Boolean = False;
-  GPrevious: TMemoryManagerEx;
+type
+  /// <summary>
+  ///   State of this unit (issue #277): the former unit variables as class variables and writable typed constants
+  /// </summary>
+  TParityMemoryZeroingData = class sealed
+  public
+    class var
+      GPrevious: TMemoryManagerEx;
+    // writable typed constants: initialized data, as the former variables
+{$WRITEABLECONST ON}
+    const
+      GInstalled: Boolean = False;
+{$WRITEABLECONST OFF}
+  end;
 
 class function TParityMemoryZeroing.ZeroedGetMem(ASize: NativeInt): Pointer;
 begin
-  Result := GPrevious.GetMem(ASize + OVERREAD_PADDING);
+  Result := TParityMemoryZeroingData.GPrevious.GetMem(ASize + OVERREAD_PADDING);
   if Assigned(Result) then
     FillChar(Result^, ASize + OVERREAD_PADDING, 0);
 end;
@@ -50,26 +61,26 @@ class procedure TParityMemoryZeroing.Install;
 var
   LManager: TMemoryManagerEx;
 begin
-  if GInstalled then
+  if TParityMemoryZeroingData.GInstalled then
     Exit;
-  GetMemoryManager(GPrevious);
-  LManager := GPrevious;
+  GetMemoryManager(TParityMemoryZeroingData.GPrevious);
+  LManager := TParityMemoryZeroingData.GPrevious;
   LManager.GetMem := ZeroedGetMem;
   SetMemoryManager(LManager);
-  GInstalled := True;
+  TParityMemoryZeroingData.GInstalled := True;
 end;
 
 class procedure TParityMemoryZeroing.Uninstall;
 begin
-  if not GInstalled then
+  if not TParityMemoryZeroingData.GInstalled then
     Exit;
-  SetMemoryManager(GPrevious);
-  GInstalled := False;
+  SetMemoryManager(TParityMemoryZeroingData.GPrevious);
+  TParityMemoryZeroingData.GInstalled := False;
 end;
 
 class function TParityMemoryZeroing.IsInstalled: Boolean;
 begin
-  Result := GInstalled;
+  Result := TParityMemoryZeroingData.GInstalled;
 end;
 
 end.
