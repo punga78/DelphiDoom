@@ -57,6 +57,7 @@ type
   Ppspdef_t = ^pspdef_t;
 
   /// <summary>Typed constant the game writes (DeHackEd): the same data as the old variable (issue #277)</summary>
+  // stile-ok: S05 la unit era solo di dati: la classe tiene la tabella con lo stesso indirizzo di prima (issue #277)
   TPsprHexenData = class sealed
   public
     const
