@@ -55,6 +55,7 @@ type
     procedure SetArgument(var AArguments: TArray<string>; const AIndex: Integer; const AText: string);
     procedure AddArgument(var AArguments: TArray<string>; const AText: string);
   public
+    /// <summary>Makes the encoder and fills the table of the functions that have a special rule for their pointer arguments; the unpack state starts at its OpenGL defaults</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The line of a call: the name and its arguments written as described above</summary>

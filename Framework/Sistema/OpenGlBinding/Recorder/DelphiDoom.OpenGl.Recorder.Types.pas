@@ -61,10 +61,15 @@ type
     /// <summary>The integer, the enum, or the bits of the Single (low 32) or of the Double</summary>
     Bits: Int64;
     PointerValue: Pointer;
+    /// <summary>A value of kind vkInteger with the given integer</summary>
     class function FromInteger(const AValue: Int64): TGlValue; static;
+    /// <summary>A value of kind vkEnum with the given GLenum</summary>
     class function FromEnum(const AValue: Cardinal): TGlValue; static;
+    /// <summary>A value of kind vkSingle that keeps the 32 bits of the Single in Bits</summary>
     class function FromSingle(const AValue: Single): TGlValue; static;
+    /// <summary>A value of kind vkDouble that keeps the 64 bits of the Double in Bits</summary>
     class function FromDouble(const AValue: Double): TGlValue; static;
+    /// <summary>A value of kind vkPointer that keeps the pointer (its address is never written to the stream)</summary>
     class function FromPointer(const AValue: Pointer): TGlValue; static;
     /// <summary>The value as an integer (a Single or Double is not converted: 0)</summary>
     function AsInteger: Int64;

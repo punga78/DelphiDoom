@@ -46,8 +46,11 @@ type
     procedure Fill(AIndex: Integer);
   public
     destructor Destroy; override;
+    /// <summary>Opens the default waveOut device at ARate (16 bit stereo), starts the thread that keeps the four buffers full from ASource and returns true; false when the machine has no audio device or the device refuses the format. Already open: returns true and does nothing</summary>
     function Open(ARate: Integer; const ASource: IGameHostPcmSource): Boolean;
+    /// <summary>Stops the thread, resets and closes the device and forgets the source; does nothing when not open. When it returns the source is no longer asked for samples</summary>
     procedure Close;
+    /// <summary>True between a successful Open and the next Close</summary>
     function IsOpen: Boolean;
     /// <summary>The buffers the device has finished playing since it was opened (proof that the output consumes)</summary>
     function CompletedBuffers: Integer;

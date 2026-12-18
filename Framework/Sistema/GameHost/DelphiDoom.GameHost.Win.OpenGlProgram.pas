@@ -31,6 +31,7 @@ type
     procedure SetSize(const AName: AnsiString; AWidth, AHeight: Integer);
     procedure Release;
   public
+    /// <summary>Stores the log used for the driver answers; the GLSL program itself is made by Build</summary>
     /// <param name="ALog">Where the answers of the compiler of the driver go; nil for nowhere</param>
     constructor Create(const ALog: ILog = nil);
     destructor Destroy; override;

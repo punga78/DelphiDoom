@@ -24,12 +24,14 @@ type
     ///   size of the mode is stretched to it
     /// </summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette);
+    /// <summary>Sets the title of the window of the display</summary>
     procedure SetTitle(const ATitle: string);
   end;
 
   /// <summary>What a display that is a window can also do; taken at the next SetMode</summary>
   IGameHostWindowStyle = interface
     ['{B81F3A96-0D47-4C25-A6E9-73C5D8401F2B}']
+    /// <summary>Sets whether the window has no border and whether the player can resize it; applied at the next SetMode</summary>
     procedure SetWindowStyle(ABorderless, AResizable: Boolean);
   end;
 
@@ -39,6 +41,7 @@ type
   /// </summary>
   IGameHostWindowPlacement = interface
     ['{27E9D5C4-8A31-4B0F-95D6-C40E1B7A3F68}']
+    /// <summary>Sets the position of the window (a fixed corner or the center of the work area); applied at the next SetMode</summary>
     procedure SetWindowPlacement(AFixed: Boolean; AX, AY: Integer; ACentered: Boolean);
   end;
 
@@ -66,6 +69,7 @@ type
   /// </summary>
   IGameHostShaderLoader = interface
     ['{93A7C1D8-5E20-47B4-A1F6-D8035B9E6C42}']
+    /// <summary>Reads the shader file at the path into ASource; false when it cannot be loaded (the loader logs the reason itself)</summary>
     function TryLoad(const APath: string; out ASource: TGameHostShaderSource): Boolean;
   end;
 

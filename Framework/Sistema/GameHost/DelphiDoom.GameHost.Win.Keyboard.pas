@@ -16,7 +16,9 @@ type
   /// <summary>IGameHostKeyboard on the keyboard state of the calling thread (GetKeyState and ToUnicode)</summary>
   TGameHostWinKeyboard = class(TInterfacedObject, IGameHostKeyboard)
   public
+    /// <summary>The modifier keys (shift, control, alt) that GetKeyState reports as down for the calling thread</summary>
     function Modifiers: TGameHostModifiers;
+    /// <summary>The character typed by the key with the current layout and shift state (ToUnicode); 0 when it types nothing or a control character</summary>
     function CharacterOf(AVirtualKey: Cardinal; AScanCode: Cardinal): Cardinal;
   end;
 

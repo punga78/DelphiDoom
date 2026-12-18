@@ -23,8 +23,11 @@ type
     FKeys: array[0..255] of Boolean;
     FPresses: array[0..255] of Cardinal;
   public
+    /// <summary>Updates the table of keys from a key event (counting a press only on an up to down change) and releases every key when the window loses the focus; other events are ignored</summary>
     procedure Post(const AEvent: TGameHostEvent);
+    /// <summary>True while the virtual key (0..255) is held down; false for any other code</summary>
     function IsDown(AVirtualKey: Integer): Boolean;
+    /// <summary>The number of times the virtual key went from up to down; 0 for a code outside 0..255</summary>
     function PressCount(AVirtualKey: Integer): Cardinal;
   end;
 

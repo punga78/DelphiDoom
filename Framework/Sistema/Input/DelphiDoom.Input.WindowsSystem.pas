@@ -32,17 +32,27 @@ type
   public
     destructor Destroy; override;
     { IKeyboardSystem }
+    /// <summary>Calls GetKeyboardState and copies the table into AStates; false if the system refuses</summary>
     function ReadKeyboardState(var AStates: TKeyStates): Boolean;
+    /// <summary>Calls GetKeyState for the virtual key</summary>
     function GetKeyState(AVirtualKey: Integer): SmallInt;
     { ICursorSystem }
+    /// <summary>Loads user32 and finds the physical cursor functions (GetPhysicalCursorPos, SetPhysicalCursorPos), or the plain ones when the system has none</summary>
     procedure Open;
+    /// <summary>Forgets the cursor functions and frees user32; safe to call more than once</summary>
     procedure Close;
+    /// <summary>Reads the cursor position; AX and AY are 0 and the result false when Open has not been called</summary>
     function GetCursorPosition(out AX, AY: Integer): Boolean;
+    /// <summary>Moves the cursor; false when Open has not been called or the call fails</summary>
     function SetCursorPosition(AX, AY: Integer): Boolean;
     { IJoystickSystem }
+    /// <summary>The number of joysticks the driver supports (joyGetNumDevs), not how many are plugged in</summary>
     function DeviceCount: Cardinal;
+    /// <summary>Captures the first joystick on the window (joySetCapture, no polling period); true on success</summary>
     function Capture(AWindow: THandle): Boolean;
+    /// <summary>Releases the capture of the first joystick</summary>
     procedure Release;
+    /// <summary>Reads the first joystick with joyGetPosEx (all values) into AReading; false when the call fails</summary>
     function ReadPosition(out AReading: TJoystickReading): Boolean;
   end;
 

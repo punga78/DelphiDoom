@@ -21,10 +21,15 @@ type
   public
     /// <summary>Raises EArgumentNilException if ASystem is nil</summary>
     constructor Create(const ASystem: ICursorSystem);
+    /// <summary>Opens the cursor functions of the system</summary>
     procedure Initialize;
+    /// <summary>Closes the cursor functions of the system</summary>
     procedure Shutdown;
+    /// <summary>The position of the cursor of the system in pixels of the screen</summary>
     procedure GetPosition(out AX, AY: Integer);
+    /// <summary>Moves the cursor of the system to the position in pixels of the screen</summary>
     procedure SetPosition(AX, AY: Integer);
+    /// <summary>True when GetKeyState says that the left, right or middle button is down</summary>
     function IsButtonDown(AButton: TMouseButton): Boolean;
   end;
 

@@ -25,9 +25,13 @@ type
   public
     /// <summary>EArgumentNilException if AWindow is nil</summary>
     constructor Create(AWindow: TGameHostWinWindow);
+    /// <summary>The top left corner of the client area on the screen; false (and 0, 0) while there is no window handle</summary>
     function ClientOrigin(out AX, AY: Integer): Boolean;
+    /// <summary>The width of the client area as last reported by the window</summary>
     function ClientWidth: Integer;
+    /// <summary>The height of the client area as last reported by the window</summary>
     function ClientHeight: Integer;
+    /// <summary>True when the window exists, is the foreground window and is not minimized</summary>
     function IsForeground: Boolean;
   end;
 
