@@ -301,8 +301,8 @@ mover), creato da `TD3GameComposition`.
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
   profondita' dei rettangoli (i registri delle superfici sono fatti nella nona fetta, sotto). **Passo successivo** (nona fetta): il
-  backend ARB2 secondo [docs/DOOM3_BACKEND_ARB2.md](../../docs/DOOM3_BACKEND_ARB2.md) (fetta 0: registratore esteso;
-  fetta 1: `ID3GlDevice` e harness degli stub `qgl*`), prima i registri per superficie e le tangenti degli MD5
+  backend ARB2 secondo [docs/DOOM3_BACKEND_ARB2.md](../../docs/DOOM3_BACKEND_ARB2.md) (fetta 0 fatta nella nona fetta,
+  con i registri per superficie e le tangenti degli MD5; resta la fetta 1: `ID3GlDevice` e harness degli stub `qgl*`)
   (`AddDamageEffect` e i proiettili, i chiamanti di `ProjectOverlay` e di `ProjectDecal` nel combattimento, sono fatti
   nella nona fetta: `IdTech4\D3Game\CLAUDE.md`; nessuno lancia ancora un proiettile); poi il disegno
   delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
