@@ -74,18 +74,33 @@ type
     EventType: Integer;
     Value: Integer;
     Value2: Integer;
+    /// <summary>
+    ///   Builds an event from its type (<c>GUI_SE_KEY</c>, <c>GUI_SE_CHAR</c>, <c>GUI_SE_MOUSE</c>) and its
+    ///   two values.
+    /// </summary>
+    /// <param name="AValue">The key code, the character or the mouse movement in x, by type.</param>
+    /// <param name="AValue2">For a key, non-zero if it went down; for the mouse, the movement in y.</param>
     class function Make(const AType, AValue, AValue2: Integer): TGuiSysEvent; static;
   end;
 
   /// <summary>idKeyInput::KeysFromBinding: the names of the keys bound to a command (for the bind windows)</summary>
   IGuiKeyBindings = interface
     ['{4C8E2B71-9D35-4F0A-B6E4-71A3D05C8F42}']
+    /// <summary>
+    ///   Gives the names of the keys that are bound to a console command, to show them in a bind window.
+    /// </summary>
+    /// <param name="ABinding">The name of the binding, as the <c>bind</c> key of the window spells it.</param>
     function KeysFromBinding(const ABinding: AnsiString): AnsiString;
   end;
 
   /// <summary>idKeyInput::IsDown: which keys are down</summary>
   IGuiKeyState = interface
     ['{4C8E2B71-9D35-4F0A-B6E4-71A3D05C8F41}']
+    /// <summary>
+    ///   True if the key is held down now; the windows ask it for the shift and control keys (selection of
+    ///   several list entries, control keys of a text).
+    /// </summary>
+    /// <param name="AKey">A <c>GUI_K_*</c> key code.</param>
     function IsDown(const AKey: Integer): Boolean;
   end;
 

@@ -32,10 +32,19 @@ type
   strict private
     FStream: TStream;
   public
+    /// <summary>
+    ///   Creates a writer over <c>AStream</c>, which is not owned and is written from its current position.
+    /// </summary>
     constructor Create(const AStream: TStream);
+    /// <summary>Writes the integer as 4 bytes, little endian.</summary>
     procedure WriteInt(const AValue: Integer);
+    /// <summary>Writes the single as 4 bytes, little endian.</summary>
     procedure WriteFloat(const AValue: Single);
+    /// <summary>Writes the boolean as one byte, 0 or 1.</summary>
     procedure WriteBool(const AValue: Boolean);
+    /// <summary>
+    ///   Writes the length of the string as a 4 byte integer followed by its bytes, without a terminator.
+    /// </summary>
     procedure WriteString(const AValue: AnsiString);
   end;
 
@@ -48,10 +57,25 @@ type
     FStream: TStream;
   public
     const MaxStringLength = 1 shl 24;
+    /// <summary>
+    ///   Creates a reader over <c>AStream</c>, which is not owned and is read from its current position.
+    /// </summary>
     constructor Create(const AStream: TStream);
+    /// <summary>
+    ///   Reads a 4 byte little endian integer. Raises <c>EGuiSaveException</c> if the stream ends first.
+    /// </summary>
     function ReadInt: Integer;
+    /// <summary>Reads a 4 byte single. Raises <c>EGuiSaveException</c> if the stream ends first.</summary>
     function ReadFloat: Single;
+    /// <summary>
+    ///   Reads one byte; any value other than 0 is true. Raises <c>EGuiSaveException</c> if the stream ends
+    ///   first.
+    /// </summary>
     function ReadBool: Boolean;
+    /// <summary>
+    ///   Reads a length and that many bytes. Raises <c>EGuiSaveException</c> if the length is negative, above
+    ///   <c>MaxStringLength</c> (16 MB) or more than what is left in the stream.
+    /// </summary>
     function ReadString: AnsiString;
   end;
 

@@ -43,13 +43,29 @@ type
     constructor Create(const AMenus: TGuiMenuSet; const ARunner: TGuiScriptRunner; const AInput: IGuiInputHost;
       const AScript: IGuiScriptHost; const AMedia: IGuiMediaHost);
     destructor Destroy; override;
+    /// <summary>
+    ///   The state shared by all the parts of the display (menus, script runner, hosts and the former
+    ///   <c>static</c> variables of ui_shared.c); owned by the display.
+    /// </summary>
     property State: TGuiDisplayState read FState;
+    /// <summary>The scrolling, selection and mouse logic of list box items.</summary>
     property ListBoxes: TGuiListBoxLogic read FListBoxes;
+    /// <summary>The thumb and drag logic of slider items.</summary>
     property Sliders: TGuiSliderLogic read FSliders;
+    /// <summary>The yes/no and multi items and the cvar tests that enable or show an item.</summary>
     property CvarItems: TGuiCvarItems read FCvarItems;
+    /// <summary>
+    ///   The visibility, focus and open-menu stack of the menus; its <c>OpenByName</c> and <c>CloseByName</c>
+    ///   are what the script commands <c>open</c> and <c>close</c> must reach.
+    /// </summary>
     property Stack: TGuiMenuStack read FStack;
+    /// <summary>
+    ///   The mouse movement logic: focus changes, captures and the hover of items (<c>Display_MouseMove</c>).
+    /// </summary>
     property Pointer: TGuiPointer read FPointer;
+    /// <summary>The key handling of a focused item (list box, slider, yes/no, multi, edit).</summary>
     property ItemKeys: TGuiItemKeys read FItemKeys;
+    /// <summary>The key handling of the menus as a whole, the entry point of <c>Display_HandleKey</c>.</summary>
     property MenuKeys: TGuiMenuKeys read FMenuKeys;
   end;
 

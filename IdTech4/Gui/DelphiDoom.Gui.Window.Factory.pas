@@ -33,6 +33,10 @@ type
     FContext: TGuiContext;
     function CreateWindow(const AKeyword: AnsiString): TGuiWindow;
   public
+    /// <summary>
+    ///   Gives the factory the context of the gui that its windows will share; call it before
+    ///   <c>GetCreator</c> is used.
+    /// </summary>
     procedure Attach(const AContext: TGuiContext);
     /// <summary>The creator that the windows call for the keyword of a child</summary>
     function GetCreator: TGuiWindowCreator;

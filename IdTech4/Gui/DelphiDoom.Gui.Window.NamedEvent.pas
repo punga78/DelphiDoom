@@ -28,9 +28,17 @@ type
     FName: AnsiString;
     FScript: TGuiScriptList;
   public
+    /// <summary>
+    ///   Creates the event with an empty script.
+    /// </summary>
+    /// <param name="AName">
+    ///   The name after <c>onNamedEvent</c>; the game's calls are matched against it without distinction of case.
+    /// </param>
     constructor Create(const AName: AnsiString);
     destructor Destroy; override;
+    /// <summary>The name that the game uses to trigger the script.</summary>
     property Name: AnsiString read FName;
+    /// <summary>The commands run when the event is sent; owned by the event.</summary>
     property Script: TGuiScriptList read FScript;
   end;
 

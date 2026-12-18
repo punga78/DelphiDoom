@@ -33,10 +33,14 @@ type
     function GetMaterial(const AIndex: Integer): IGuiMaterial;
     procedure SetMaterial(const AIndex: Integer; const AValue: IGuiMaterial);
   public
+    /// <summary>Creates a font whose 256 glyphs are zero and whose materials are all nil.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The glyphs, the scale and the name</summary>
     property Info: TGuiFont read FInfo;
+    /// <summary>
+    ///   The material of the glyph for a character code, 0 to 255; nil until the font loader sets it.
+    /// </summary>
     property Materials[const AIndex: Integer]: IGuiMaterial read GetMaterial write SetMaterial;
   end;
 

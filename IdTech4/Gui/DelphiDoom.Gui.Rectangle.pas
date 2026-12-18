@@ -31,15 +31,29 @@ type
     Y: Single;
     W: Single;
     H: Single;
+    /// <summary>
+    ///   Builds a rectangle from the position <c>AX</c>, <c>AY</c> and the size <c>AW</c>, <c>AH</c>, in
+    ///   virtual screen pixels (640 by 480).
+    /// </summary>
     class function Create(const AX, AY, AW, AH: Single): TGuiRectangle; static;
     /// <summary>idRectangle::operator=(idVec4): x, y, z, w become x, y, w, h</summary>
     class function FromVec4(const AValue: TIdVec4): TGuiRectangle; static;
+    /// <summary>
+    ///   The rectangle as a vector (x, y, w, h), the form the window variables and their registers use.
+    /// </summary>
     function ToVec4: TIdVec4;
+    /// <summary>The x of the right edge: <c>X</c> + <c>W</c>.</summary>
     function Right: Single;
+    /// <summary>The y of the bottom edge: <c>Y</c> + <c>H</c>.</summary>
     function Bottom: Single;
+    /// <summary>Moves the rectangle by the amounts, in place; the size does not change.</summary>
     procedure Offset(const AX, AY: Single);
     /// <summary>False for an empty rectangle (width and height both zero)</summary>
     function Contains(const AX, AY: Single): Boolean;
+    /// <summary>
+    ///   True if all four fields are equal; unlike the original <c>operator==</c>, it compares the height as
+    ///   a number.
+    /// </summary>
     function IsEqual(const AOther: TGuiRectangle): Boolean;
   end;
 

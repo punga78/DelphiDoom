@@ -37,8 +37,20 @@ type
     function X: Single; override;
     /// <summary>Length(): reads the dictionary first when the variable is bound</summary>
     function Length: Integer;
+    /// <summary>
+    ///   Length of the string without the color escapes (a caret followed by a color character), after
+    ///   re-reading the bound key.
+    /// </summary>
     function LengthWithoutColors: Integer;
+    /// <summary>
+    ///   Deletes the color escapes from the string, after re-reading the bound key. The result is not written
+    ///   back to the dictionary.
+    /// </summary>
     procedure RemoveColors;
+    /// <summary>
+    ///   The string; setting it also writes the bound key of the dictionary. The getter does not re-read the
+    ///   dictionary: call <c>Update</c> first.
+    /// </summary>
     property Value: AnsiString read FData write SetData;
   end;
 

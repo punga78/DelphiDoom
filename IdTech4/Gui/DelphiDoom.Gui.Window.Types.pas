@@ -81,8 +81,14 @@ type
     FFileName: string;
     FLine: Integer;
   public
+    /// <summary>
+    ///   Builds the exception for a gui that does not parse; the message reads "file, line N: text".
+    /// </summary>
+    /// <param name="AText">The message of the parser.</param>
     constructor Create(const AFileName: string; const ALine: Integer; const AText: string);
+    /// <summary>The .gui file that did not parse.</summary>
     property FileName: string read FFileName;
+    /// <summary>The line of the error as the parser counted it.</summary>
     property Line: Integer read FLine;
   end;
 

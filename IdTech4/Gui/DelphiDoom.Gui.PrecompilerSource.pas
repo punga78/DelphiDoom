@@ -31,8 +31,14 @@ type
     class function Open(const AFileName: AnsiString; const AFileSystem: IIdLibFileSystem;
       const ALog: IIdLibLog): TGuiPrecompilerSource; static;
     destructor Destroy; override;
+    /// <summary>
+    ///   Reads the next token into <c>AToken</c>; False at the end of the file. The integer and float values
+    ///   are filled only for number tokens.
+    /// </summary>
     function ReadToken(out AToken: TGuiToken): Boolean;
+    /// <summary>The name the file was opened with.</summary>
     function FileName: AnsiString;
+    /// <summary>The current line number of the parser, 1-based.</summary>
     function Line: Integer;
   end;
 

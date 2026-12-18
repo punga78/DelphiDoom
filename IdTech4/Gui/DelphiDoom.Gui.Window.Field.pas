@@ -37,8 +37,13 @@ type
   public
     /// <summary>idFieldWindow::Draw: the text from the paint offset with the cursor of the variable of the state</summary>
     procedure Draw(const ATime: Integer; const AX, AY: Single); override;
+    /// <summary>Number of characters not shown at the left of the text, so that the cursor stays visible.</summary>
     property PaintOffset: Integer read FPaintOffset;
+    /// <summary>
+    ///   The <c>cursorvar</c> key: the key of the state dictionary that holds the position of the cursor.
+    /// </summary>
     property CursorVar: AnsiString read FCursorVar;
+    /// <summary>The <c>showcursor</c> key: True if the cursor is drawn.</summary>
     property ShowCursor: Boolean read FShowCursor;
   end;
 

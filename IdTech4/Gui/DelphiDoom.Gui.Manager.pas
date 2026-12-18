@@ -57,12 +57,21 @@ type
     function GetCount: Integer;
     function GetGuis(const AIndex: Integer): TGuiUserInterface;
   public
+    /// <summary>
+    ///   Creates a manager over the given services. The device context is not made yet: call <c>Init</c>.
+    ///   <c>AKeys</c>, <c>AGameHost</c>, <c>ALanguage</c> and <c>ATables</c> are optional and are handed to
+    ///   every gui it allocates.
+    /// </summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog; const ASurface: IGuiDeviceContext;
       const AMaterials: IGuiMaterialLookup; const ACvars: IGuiCvars; const AKeys: IGuiKeyState = nil;
       const AGameHost: IGuiGameHost = nil; const ALanguage: IGuiLanguage = nil; const ATables: IGuiTables = nil);
     destructor Destroy; override;
     /// <summary>Init: the device context</summary>
     procedure Init;
+    /// <summary>
+    ///   Frees every gui and demo gui and shuts the device context down (it is kept, so <c>Init</c> can run
+    ///   again).
+    /// </summary>
     procedure Shutdown;
     /// <summary>Touch: reads a gui (it is kept in the list)</summary>
     procedure Touch(const AName: AnsiString);
@@ -78,9 +87,15 @@ type
     procedure Reload(const AAll: Boolean);
     /// <summary>ListGuis: the list of the guis to the log</summary>
     procedure ListGuis;
+    /// <summary>
+    ///   True if a file of that name can be read (<c>CheckGui</c> of the original: the file is not parsed).
+    /// </summary>
     function CheckGui(const AName: AnsiString): Boolean;
     /// <summary>Alloc: a gui that is not in the list until it reads a file</summary>
     function Alloc: TGuiUserInterface;
+    /// <summary>
+    ///   Takes the gui out of the list, which frees it because the manager owns its guis; does nothing for nil.
+    /// </summary>
     procedure DeAlloc(const AGui: TGuiUserInterface);
     /// <summary>
     ///   FindGui: the gui of a name that can be shared (its count of users grows), or a new one read from the file when
@@ -88,14 +103,24 @@ type
     /// </summary>
     function FindGui(const AName: AnsiString; const AAutoLoad: Boolean = False; const ANeedUnique: Boolean = False;
       const AForceNotUnique: Boolean = False): TGuiUserInterface;
+    /// <summary>The demo gui whose source file has that name (case ignored); nil if there is none.</summary>
     function FindDemoGui(const AName: AnsiString): TGuiUserInterface;
+    /// <summary>Creates an empty list gui; the caller owns it.</summary>
     function AllocListGui: TGuiListGui;
     /// <summary>A gui given to the manager as a demo gui (it is owned)</summary>
     procedure AddDemoGui(const AGui: TGuiUserInterface);
+    /// <summary>The device context shared by all the guis; nil before <c>Init</c>. Owned by the manager.</summary>
     property DrawContext: TGuiDrawContext read GetDrawContext;
+    /// <summary>
+    ///   The callback of <c>EndLevelLoad</c> that tells whether a material still refers to a gui; nil means
+    ///   none does.
+    /// </summary>
     property GlobalGuiCheck: TGuiGlobalGuiCheck read FGlobalGuiCheck write FGlobalGuiCheck;
+    /// <summary>A value for the host to store (<c>com_frameTime</c>); the manager does not read it itself.</summary>
     property FrameTime: Integer read FFrameTime write FFrameTime;
+    /// <summary>The number of guis in the list (the demo guis are not counted).</summary>
     property Count: Integer read GetCount;
+    /// <summary>The gui at an index in the list, 0 to <c>Count</c> - 1; owned by the manager.</summary>
     property Guis[const AIndex: Integer]: TGuiUserInterface read GetGuis;
   end;
 

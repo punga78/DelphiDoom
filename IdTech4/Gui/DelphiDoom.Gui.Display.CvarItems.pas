@@ -26,6 +26,10 @@ type
     procedure SetCvar(const AName, AValue: AnsiString);
     function CvarValue(const AName: AnsiString): Single;
   public
+    /// <summary>
+    ///   Creates the item helper over the shared display state, which gives access to the menus, the script
+    ///   and the cvar input; the state is not owned.
+    /// </summary>
     constructor Create(const AState: TGuiDisplayState);
     /// <summary>
     ///   Item_EnableShowViaCvar: whether the cvar test lets the item be enabled (<c>AFlag</c> = CVAR_ENABLE) or

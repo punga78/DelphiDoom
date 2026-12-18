@@ -26,6 +26,7 @@ type
     FState: TGuiDisplayState;
     class function FarEdge(const AStart, ALength: Single): Single; static;
   public
+    /// <summary>Creates the list box logic over the shared display state, which is not owned.</summary>
     constructor Create(const AState: TGuiDisplayState);
     /// <summary>Item_ListBox_MaxScroll</summary>
     function MaxScroll(const AItem: TGuiItem): Integer;

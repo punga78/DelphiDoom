@@ -68,17 +68,45 @@ type
     procedure GainFocus; override;
     procedure Activate(const AActivate: Boolean; var AAct: AnsiString); override;
     procedure RunNamedEvent(const AEventName: AnsiString); override;
+    /// <summary>Position of the cursor in the text, in characters from 0; -1 when the window is read-only.</summary>
     property CursorPos: Integer read FCursorPos;
+    /// <summary>
+    ///   Index of the wrapped line that holds the cursor (0 when the text is not wrapped or is read-only).
+    /// </summary>
     property CursorLine: Integer read FCursorLine;
+    /// <summary>
+    ///   Number of characters not shown at the left of a single-line text, so that the cursor stays visible.
+    /// </summary>
     property PaintOffset: Integer read FPaintOffset;
+    /// <summary>
+    ///   The scroll bar window of the edit, created with it and added as a child after the parse; the window
+    ///   frees it.
+    /// </summary>
     property Scroller: TGuiSliderWindow read FScroller;
+    /// <summary>
+    ///   Maximum length of the text from the <c>maxchars</c> key: 128 by default, 10 if the file says 0.
+    /// </summary>
     property MaxChars: Integer read FMaxChars;
+    /// <summary>The <c>numeric</c> key: True if only digits are meant to be typed.</summary>
     property Numeric: Boolean read FNumeric;
+    /// <summary>The <c>wrap</c> key: True if the text is broken into lines instead of scrolling sideways.</summary>
     property Wrap: Boolean read FWrap;
+    /// <summary>The <c>readonly</c> key: True if the text cannot be edited (no cursor is shown).</summary>
     property ReadOnly: Boolean read FReadOnly;
+    /// <summary>
+    ///   The <c>forceScroll</c> key: True if the view always goes to the last line when the text grows.
+    /// </summary>
     property ForceScroll: Boolean read FForceScroll;
+    /// <summary>
+    ///   The <c>cvarMax</c> key: upper limit written to an integer cvar bound to the window; 0 means no limit.
+    /// </summary>
     property CvarMax: Integer read FCvarMax;
+    /// <summary>
+    ///   The <c>source</c> key: the name of a file whose content fills the text when the window is set up
+    ///   (empty if none).
+    /// </summary>
     property TextSourceFile: AnsiString read FSourceFile;
+    /// <summary>The <c>password</c> variable: while True every character is drawn as an asterisk.</summary>
     property Password: TGuiWinBool read FPassword;
   end;
 

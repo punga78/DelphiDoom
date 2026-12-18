@@ -28,8 +28,14 @@ type
     procedure Assign(const ASource: TGuiFont);
     /// <summary>The shader name of a glyph as text: up to the first zero or 32 characters</summary>
     function ShaderName(const AIndex: Integer): AnsiString;
+    /// <summary>The glyph of a character code, 0 to 255, returned by value; set it with a whole record.</summary>
     property Glyphs[const AIndex: Integer]: TGuiGlyph read GetGlyph write SetGlyph;
+    /// <summary>
+    ///   The factor that scales the glyph metrics of the file to a size of 1.0 (<c>glyphScale</c> of
+    ///   <c>fontInfo_t</c>).
+    /// </summary>
     property GlyphScale: Single read FGlyphScale write FGlyphScale;
+    /// <summary>The name of the font (for the registry, the name of its <c>.dat</c> file).</summary>
     property Name: AnsiString read FName write FName;
   end;
 

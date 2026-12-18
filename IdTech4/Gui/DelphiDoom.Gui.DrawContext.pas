@@ -115,6 +115,12 @@ type
     class procedure Mat4TimesVec3(const AMat: TIdMat4; var AVec: TIdVec3); static;
     class function InterpolateTexture(const AFirst, ASecond, AU: Single): Single; static;
   public
+    /// <summary>
+    ///   Creates an uninitialized device context; <c>Initialize</c> must run before any font or picture is
+    ///   used. <c>ASurface</c> receives the quads and colors, <c>AMaterials</c> finds images by name,
+    ///   <c>AFileSystem</c> and <c>ALog</c> serve the font loader. <c>ACvars</c> may be nil: the font size
+    ///   limits then fall back to 0.30 and 0.60.
+    /// </summary>
     constructor Create(const ASurface: IGuiDeviceContext; const AMaterials: IGuiMaterialLookup;
       const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog; const ACvars: IGuiCvars);
     destructor Destroy; override;
@@ -129,31 +135,96 @@ type
     function FindFont(const AName: AnsiString): Integer;
     /// <summary>SetFont: a number outside the list is the first font</summary>
     procedure SetFont(const ANumber: Integer);
+    /// <summary>
+    ///   Sets the size of the screen that the caller draws in (<c>idDeviceContext::SetSize</c>); the factors
+    ///   that map the 640 by 480 virtual screen to it are 640/<c>AWidth</c> and 480/<c>AHeight</c>, and both
+    ///   stay 0 if either size is 0.
+    /// </summary>
     procedure SetSize(const AWidth, AHeight: Single);
+    /// <summary>
+    ///   Chooses the mouse cursor image (0 arrow, 1 hand); a number outside the available images selects 0.
+    /// </summary>
     procedure SetCursor(const ANumber: Integer);
+    /// <summary>
+    ///   Returns the origin and the rotation matrix that the context applies to the corners of every picture.
+    /// </summary>
     procedure GetTransformInfo(out AOrigin: TIdVec3; out AMat: TIdMat3);
+    /// <summary>
+    ///   Sets the origin and the rotation matrix of the transform of the window being drawn; a window with no
+    ///   rotation restores the identity.
+    /// </summary>
     procedure SetTransformInfo(const AOrigin: TIdVec3; const AMat: TIdMat3);
+    /// <summary>
+    ///   Adds a clipping rectangle (in virtual screen coordinates) on top of the stack, the one used by the
+    ///   next draws.
+    /// </summary>
     procedure PushClipRect(const ARect: TGuiRectangle); overload;
+    /// <summary>Adds the clipping rectangle given by its position and size, in virtual screen coordinates.</summary>
     procedure PushClipRect(const AX, AY, AW, AH: Single); overload;
+    /// <summary>Removes the top clipping rectangle; does nothing if the stack is empty.</summary>
     procedure PopClipRect;
+    /// <summary>
+    ///   Turns the clipping to the rectangles of the stack on or off
+    ///   (<c>idDeviceContext::EnableClipping</c>); it starts enabled after <c>Initialize</c>.
+    /// </summary>
     procedure EnableClipping(const AValue: Boolean);
+    /// <summary>
+    ///   Scales a rectangle from the 640 by 480 virtual screen to the size set by <c>SetSize</c>, in place.
+    /// </summary>
     procedure AdjustCoords(var AX, AY, AW, AH: Single);
     /// <summary>ClippedCoords without texture coordinates: true when nothing is left to draw</summary>
     function ClippedCoords(var AX, AY, AW, AH: Single): Boolean; overload;
     /// <summary>ClippedCoords: the texture coordinates follow the clipped rectangle</summary>
     function ClippedCoords(var AX, AY, AW, AH, AS1, AT1, AS2, AT2: Single): Boolean; overload;
+    /// <summary>
+    ///   Builds the four transformed vertices of the rectangle with the texture coordinates <c>AS1</c>,
+    ///   <c>AT1</c> to <c>AS2</c>, <c>AT2</c> and hands them to the surface with <c>AShader</c>. The
+    ///   coordinates are already scaled and clipped; <c>AShader</c> must not be nil.
+    /// </summary>
     procedure DrawStretchPic(const AX, AY, AW, AH, AS1, AT1, AS2, AT2: Single; const AShader: IGuiMaterial);
+    /// <summary>
+    ///   Like <c>DrawStretchPic</c>, then rotates the four corners by <c>AAngle</c> (radians, as
+    ///   <c>idMath::Sin</c> and <c>Cos</c> take it) around the center of the rectangle. The surface is told
+    ///   the picture is transformed only if the angle is not zero.
+    /// </summary>
     procedure DrawStretchPicRotated(const AX, AY, AW, AH, AS1, AT1, AS2, AT2: Single; const AShader: IGuiMaterial;
       const AAngle: Single = 0.0);
+    /// <summary>
+    ///   Draws <c>AMaterial</c> over the rectangle in <c>AColor</c>. The picture is clipped and scaled to the
+    ///   real screen; <c>AScaleX</c> and <c>AScaleY</c> repeat the texture (a scale of 1 shows it once).
+    ///   Nothing is drawn if the clipping removes the whole rectangle.
+    /// </summary>
     procedure DrawMaterial(const AX, AY, AW, AH: Single; const AMaterial: IGuiMaterial; const AColor: TIdVec4;
       const AScaleX: Single = 1.0; const AScaleY: Single = 1.0);
+    /// <summary>
+    ///   Like <c>DrawMaterial</c>, with the picture rotated by <c>AAngle</c> (radians) around its center.
+    ///   With an angle other than zero the rectangle is not clipped.
+    /// </summary>
     procedure DrawMaterialRotated(const AX, AY, AW, AH: Single; const AMaterial: IGuiMaterial; const AColor: TIdVec4;
       const AScaleX: Single = 1.0; const AScaleY: Single = 1.0; const AAngle: Single = 0.0);
+    /// <summary>
+    ///   Draws a frame of <c>AMaterial</c> around the rectangle, as four strips of thickness <c>ASize</c>, in
+    ///   <c>AColor</c>. Nothing is drawn if the alpha of the color is 0.
+    /// </summary>
     procedure DrawMaterialRect(const AX, AY, AW, AH, ASize: Single; const AMaterial: IGuiMaterial; const AColor: TIdVec4);
+    /// <summary>
+    ///   Fills the rectangle with the white image tinted by <c>AColor</c>. Nothing is drawn if the alpha is 0
+    ///   or the clipping removes the rectangle.
+    /// </summary>
     procedure DrawFilledRect(const AX, AY, AW, AH: Single; const AColor: TIdVec4);
+    /// <summary>
+    ///   Draws the outline of the rectangle with four white strips of thickness <c>ASize</c> in <c>AColor</c>
+    ///   (the strips lie inside the rectangle). Nothing is drawn if the alpha is 0 or the clipping removes
+    ///   the rectangle.
+    /// </summary>
     procedure DrawRect(const AX, AY, AW, AH, ASize: Single; const AColor: TIdVec4);
     /// <summary>DrawCursor: the pointer image at the position (the position is clamped to the screen)</summary>
     procedure DrawCursor(var AX, AY: Single; const ASize: Single);
+    /// <summary>
+    ///   Draws the cursor of an edit field with its origin at <c>AX</c>, <c>AY</c>: an underscore in
+    ///   overstrike mode, a bar in insert mode. It blinks with <c>TickNumber</c>: nothing is drawn while bit
+    ///   4 of the tick is set.
+    /// </summary>
     procedure DrawEditCursor(const AX, AY, AScale: Single);
     /// <summary>
     ///   DrawText: the text in the rectangle, wrapped or on one line, aligned, with the cursor of an edit
@@ -164,29 +235,79 @@ type
     function DrawText(const AText: AnsiString; const AScale: Single; const AAlign: Integer; const AColor: TIdVec4;
       const ARect: TGuiRectangle; const AWrap: Boolean; const ACursor: Integer = -1; const ACalcOnly: Boolean = False;
       const ABreaks: TList<Integer> = nil; const ALimit: Integer = 0): Integer;
+    /// <summary>
+    ///   The advance width in pixels of one character at <c>AScale</c>, truncated as <c>idMath::FtoiFast</c>
+    ///   does; the font size is picked from the scale. Raises <c>EGuiDrawException</c> if there is no font.
+    /// </summary>
     function CharWidth(const AChar: AnsiChar; const AScale: Single): Integer;
+    /// <summary>
+    ///   The width in pixels of the text at <c>AScale</c>, truncated; at most <c>ALimit</c> characters are
+    ///   counted (0 or less: all) and the <c>^</c> color codes are skipped. Raises <c>EGuiDrawException</c>
+    ///   if there is no font.
+    /// </summary>
     function TextWidth(const AText: AnsiString; const AScale: Single; const ALimit: Integer): Integer;
+    /// <summary>
+    ///   The height in pixels of the tallest character of the text at <c>AScale</c>, truncated; at most
+    ///   <c>ALimit</c> characters are counted (0 or less: all) and the <c>^</c> color codes are skipped.
+    /// </summary>
     function TextHeight(const AText: AnsiString; const AScale: Single; const ALimit: Integer): Integer;
+    /// <summary>
+    ///   The height in pixels of the tallest character of the font size picked by <c>AScale</c>, scaled and
+    ///   truncated.
+    /// </summary>
     function MaxCharHeight(const AScale: Single): Integer;
+    /// <summary>
+    ///   The width in pixels of the widest character of the font size picked by <c>AScale</c>, scaled and
+    ///   truncated.
+    /// </summary>
     function MaxCharWidth(const AScale: Single): Integer;
+    /// <summary>
+    ///   The image of a part of the scroll bars (a <c>GUI_SCROLLBAR_*</c> index); an index out of range gives
+    ///   the horizontal background.
+    /// </summary>
     function GetScrollBarImage(const AIndex: Integer): IGuiMaterial;
+    /// <summary>True between <c>Initialize</c> and <c>Shutdown</c>.</summary>
     property Initialized: Boolean read FInitialized;
+    /// <summary>The tick counter that the owner advances; the cursor of an edit field blinks on it.</summary>
     property TickNumber: Integer read FTickNumber write FTickNumber;
+    /// <summary>
+    ///   True if the edit cursor shows overstrike mode (an underscore), false for insert mode (a bar); true
+    ///   after <c>Initialize</c>.
+    /// </summary>
     property OverStrike: Boolean read GetOverStrike write SetOverStrike;
+    /// <summary>The number of fonts registered so far.</summary>
     property FontCount: Integer read GetFontCount;
+    /// <summary>Whether the clipping rectangles are applied; set with <c>EnableClipping</c>.</summary>
     property ClipEnabled: Boolean read FEnableClipping;
+    /// <summary>The number of clipping rectangles on the stack.</summary>
     property ClipCount: Integer read GetClipCount;
+    /// <summary>The color (1, 0, 1, 1); all the named colors are transparent black until <c>Initialize</c>.</summary>
     property ColorPurple: TIdVec4 read FColorPurple;
+    /// <summary>
+    ///   The color (1, 1, 0, 1), as <c>idDeviceContext::colorOrange</c> defines it (it is yellow in RGB).
+    /// </summary>
     property ColorOrange: TIdVec4 read FColorOrange;
+    /// <summary>
+    ///   The color (0, 1, 1, 1), as <c>idDeviceContext::colorYellow</c> defines it (it is cyan in RGB).
+    /// </summary>
     property ColorYellow: TIdVec4 read FColorYellow;
+    /// <summary>The color (0, 1, 0, 1).</summary>
     property ColorGreen: TIdVec4 read FColorGreen;
+    /// <summary>The color (0, 0, 1, 1).</summary>
     property ColorBlue: TIdVec4 read FColorBlue;
+    /// <summary>The color (1, 0, 0, 1).</summary>
     property ColorRed: TIdVec4 read FColorRed;
+    /// <summary>The color (1, 1, 1, 1).</summary>
     property ColorWhite: TIdVec4 read FColorWhite;
+    /// <summary>The color (0, 0, 0, 1).</summary>
     property ColorBlack: TIdVec4 read FColorBlack;
+    /// <summary>The fully transparent color (0, 0, 0, 0).</summary>
     property ColorNone: TIdVec4 read FColorNone;
+    /// <summary>The width of the virtual screen, always 640.</summary>
     property VideoWidth: Single read FVidWidth;
+    /// <summary>The height of the virtual screen, always 480.</summary>
     property VideoHeight: Single read FVidHeight;
+    /// <summary>The index of the cursor image chosen with <c>SetCursor</c>.</summary>
     property Cursor: Integer read FCursor;
   end;
 

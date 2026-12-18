@@ -30,10 +30,24 @@ type
     constructor Create(const ASource: IGuiTokenSource; const AStrings: TGuiStringPool; const ALog: IGuiLog);
     /// <summary>trap_PC_ReadToken: the string of a token that is a string comes without quotes</summary>
     function ReadToken(out AToken: TGuiToken): Boolean;
+    /// <summary>
+    ///   Reads a number token as a Single (PC_Float_Parse), accepting a leading minus sign as a separate
+    ///   token. False at end of source or if the token is not a number (an error is logged, and <c>AValue</c>
+    ///   is left as it was).
+    /// </summary>
     function ReadFloat(var AValue: Single): Boolean;
+    /// <summary>
+    ///   Reads a number token as an Integer (PC_Int_Parse), accepting a leading minus sign as a separate
+    ///   token. False at end of source or if the token is not a number (an error is logged, and <c>AValue</c>
+    ///   is left as it was).
+    /// </summary>
     function ReadInt(var AValue: Integer): Boolean;
     /// <summary>Four floats in a row (PC_Color_Parse); each one is stored as it is read</summary>
     function ReadColor(var AColor: TGuiColor): Boolean;
+    /// <summary>
+    ///   Four floats in a row (PC_Rect_Parse): <c>X</c>, <c>Y</c>, <c>W</c>, <c>H</c>. False as soon as one
+    ///   of them fails; the fields already read keep their new value.
+    /// </summary>
     function ReadRect(var ARect: TGuiRect): Boolean;
     /// <summary>Any token, put in the pool (PC_String_Parse)</summary>
     function ReadString(var AText: AnsiString): Boolean;
@@ -44,8 +58,15 @@ type
     function ReadScript(var AText: AnsiString): Boolean;
     /// <summary>PC_SourceError</summary>
     procedure SourceError(const AText: string);
+    /// <summary>
+    ///   Logs a warning with the file name and the line of the source; ignored when the reader has no log.
+    /// </summary>
     procedure SourceWarning(const AText: string);
+    /// <summary>The token source the values are read from.</summary>
     property Source: IGuiTokenSource read FSource;
+    /// <summary>
+    ///   The pool of strings that <c>ReadString</c> and <c>ReadScript</c> use; it belongs to the caller.
+    /// </summary>
     property Strings: TGuiStringPool read FStrings;
   end;
 

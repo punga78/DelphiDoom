@@ -41,7 +41,14 @@ type
     ///   comments; empty at the end or at a new line; a word of 1024 characters or more is discarded (empty)
     /// </summary>
     function ParseExt: AnsiString;
+    /// <summary>
+    ///   Gives the current position, to go back to it with <c>RestoreState</c> (look-ahead without consuming
+    ///   words).
+    /// </summary>
     function SaveState: TGuiScriptCursorState;
+    /// <summary>
+    ///   Moves the cursor back to a position taken with <c>SaveState</c>, including the end-of-text flag.
+    /// </summary>
     procedure RestoreState(const AState: TGuiScriptCursorState);
     /// <summary>String_Parse: false if the word is empty</summary>
     function ParseString(var AText: AnsiString): Boolean;
@@ -51,6 +58,10 @@ type
     function ParseInt(var AValue: Integer): Boolean;
     /// <summary>Color_Parse: four floats, each stored as it is read</summary>
     function ParseColor(var AColor: TGuiColor): Boolean;
+    /// <summary>
+    ///   Reads four floats into <c>X</c>, <c>Y</c>, <c>W</c>, <c>H</c> in this order; False as soon as one is
+    ///   missing (the fields already read keep their value).
+    /// </summary>
     function ParseRect(var ARect: TGuiRect): Boolean;
   end;
 

@@ -25,6 +25,10 @@ type
     FFonts: TGuiFontRegistry;
     function ReadFont(const AFont: TObject; const AIsText: Boolean): Boolean;
   public
+    /// <summary>
+    ///   Builds a parser that fills <c>AAssets</c> from <c>AReader</c>; shaders and sounds are registered
+    ///   through <c>ARegistry</c> and fonts through <c>AFonts</c>. None of the four is owned.
+    /// </summary>
     constructor Create(const AReader: TGuiValueReader; const AAssets: TGuiAssets;
       const ARegistry: IGuiAssetRegistry; const AFonts: TGuiFontRegistry);
     /// <summary>Asset_Parse: true at the closing brace, false at the end of the file or a value that cannot be read</summary>

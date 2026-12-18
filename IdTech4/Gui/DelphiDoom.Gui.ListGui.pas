@@ -39,23 +39,55 @@ type
     procedure StateChanged;
     function GetCount: Integer;
   public
+    /// <summary>
+    ///   Creates an empty list that is not attached to any gui; call <c>Config</c> before adding items. State
+    ///   updates are on.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Attaches the list to <c>AGui</c> (not owned) under <c>AName</c>: the items are published as the
+    ///   state variables <c>AName_item_N</c> of that gui.
+    /// </summary>
     procedure Config(const AGui: TGuiUserInterface; const AName: AnsiString);
     /// <summary>Add: a new id appends an item, an id that exists replaces its text</summary>
     procedure Add(const AId: Integer; const AText: AnsiString);
     /// <summary>Push: the element count is the id</summary>
     procedure Push(const AText: AnsiString);
+    /// <summary>Removes the item with that id and refreshes the gui; False if no item has the id.</summary>
     function Del(const AId: Integer): Boolean;
+    /// <summary>
+    ///   Removes every item; the gui is refreshed (the old <c>_item_N</c> variables are blanked) only if the
+    ///   list is configured.
+    /// </summary>
     procedure Clear;
     /// <summary>GetSelection: the id of the selected item (-1 if none) and its text</summary>
     function GetSelection(out AText: AnsiString; const ASel: Integer = 0): Integer;
+    /// <summary>
+    ///   Writes <c>AName_sel_0</c> in the gui state, the first selected row, and refreshes the gui. Needs a
+    ///   configured list.
+    /// </summary>
     procedure SetSelection(const ASel: Integer);
+    /// <summary>
+    ///   The number of selected rows, read from <c>AName_numsel</c> in the gui state (0 if unset). Needs a
+    ///   configured list.
+    /// </summary>
     function GetNumSelections: Integer;
+    /// <summary>True once <c>Config</c> gave the list a gui (and until <c>Shutdown</c>).</summary>
     function IsConfigured: Boolean;
+    /// <summary>
+    ///   Turns the automatic publishing of the items on or off; turning it on publishes the items at once;
+    ///   while it is off, changes to the list leave the gui state untouched.
+    /// </summary>
     procedure SetStateChanges(const AEnable: Boolean);
+    /// <summary>Detaches the gui and clears the list.</summary>
     procedure Shutdown;
+    /// <summary>The number of items in the list.</summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    ///   The time in milliseconds passed to the gui with each refresh (the <c>com_frameTime</c> of the
+    ///   original); the host keeps it up to date.
+    /// </summary>
     property FrameTime: Integer read FFrameTime write FFrameTime;
   end;
 

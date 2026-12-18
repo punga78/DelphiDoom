@@ -63,10 +63,23 @@ type
     procedure SetBuddy(const ABuddy: TGuiWindow); override;
     /// <summary>idSliderWindow::SetRange and SetValue (the list and edit windows drive their scroll bar with them)</summary>
     procedure SetRange(const ALow, AHigh, AStep: Single);
+    /// <summary>
+    ///   Sets up a slider that was not parsed from a file, the scroll bar of a list or edit window: name,
+    ///   rectangle, colors, background and thumb materials and orientation. It also sets
+    ///   <c>WIN_HOLDCAPTURE</c>.
+    /// </summary>
+    /// <param name="AName">The name of the window.</param>
+    /// <param name="ABackground">The material of the bar.</param>
+    /// <param name="AThumbShader">The material of the thumb; its image size becomes the size of the thumb.</param>
+    /// <param name="AVertical">True for a vertical bar.</param>
+    /// <param name="AScrollbar">True when the slider is a scroll bar of another window.</param>
     procedure InitWithDefaults(const AName: AnsiString; const ARect: TGuiRectangle; const AForeColor, AMatColor: TIdVec4;
       const ABackground, AThumbShader: AnsiString; const AVertical, AScrollbar: Boolean);
+    /// <summary>The current value, between <c>Low</c> and <c>High</c>.</summary>
     function GetValue: Single;
+    /// <summary>The upper end of the range, the largest value the slider can take.</summary>
     function GetHigh: Single;
+    /// <summary>Sets the value (and the bound variable or cvar); the value is not clamped to the range.</summary>
     procedure SetValue(const AValue: Single);
     function HandleEvent(const AEvent: TGuiSysEvent; var AUpdateVisuals: Boolean): AnsiString; override;
     function RouteMouseCoords(const AX, AY: Single): AnsiString; override;
@@ -74,15 +87,37 @@ type
     procedure DrawBackground(const ARect: TGuiRectangle); override;
     procedure Activate(const AActivate: Boolean; var AAct: AnsiString); override;
     procedure RunNamedEvent(const AEventName: AnsiString); override;
+    /// <summary>
+    ///   The rectangle of the thumb in screen coordinates, updated by each draw; the size is that of the
+    ///   thumb image.
+    /// </summary>
     property ThumbRect: TGuiRectangle read FThumbRect;
+    /// <summary>
+    ///   True if the slider is bound to a cvar that exists; False when there is no <c>cvar</c> or the name is
+    ///   not defined (a warning is given).
+    /// </summary>
     property HasCvar: Boolean read FHasCvar;
+    /// <summary>The <c>low</c> key: the smallest value of the slider, 0 by default.</summary>
     property Low: Single read FLow;
+    /// <summary>The <c>high</c> key: the largest value of the slider, 100 by default.</summary>
     property High: Single read FHigh;
+    /// <summary>The <c>step</c> key: the size of one step of the value, 1 by default.</summary>
     property StepSize: Single read FStepSize;
+    /// <summary>The <c>vertical</c> key: True if the thumb moves up and down.</summary>
     property Vertical: Boolean read FVertical;
+    /// <summary>The <c>verticalflip</c> key: True if a vertical slider has its low end at the bottom.</summary>
     property VerticalFlip: Boolean read FVerticalFlip;
+    /// <summary>
+    ///   The <c>scrollbar</c> key: True if the slider is the scroll bar of another window and not a control
+    ///   on its own.
+    /// </summary>
     property Scrollbar: Boolean read FScrollbar;
+    /// <summary>The <c>thumbshader</c> key: the name of the material of the thumb.</summary>
     property ThumbShader: AnsiString read FThumbShader;
+    /// <summary>
+    ///   The <c>value</c> variable: the value of the slider as a float, bound to the gui state when its name
+    ///   starts with <c>gui::</c>.
+    /// </summary>
     property Value: TGuiWinFloat read FValue;
   end;
 

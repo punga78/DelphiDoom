@@ -28,6 +28,7 @@ type
     ['{4C8E2B71-9D35-4F0A-B6E4-71A3D05C8F31}']
     /// <summary>cvarSystem->Find(name) &lt;&gt; NULL</summary>
     function Exists(const AName: AnsiString): Boolean;
+    /// <summary>The value of the variable as text; an empty string if the variable does not exist.</summary>
     function GetString(const AName: AnsiString): AnsiString;
     /// <summary>idCVar::GetInteger: atoi of the value</summary>
     function GetInteger(const AName: AnsiString): Integer;
@@ -35,9 +36,16 @@ type
     function GetFloat(const AName: AnsiString): Single;
     /// <summary>idCVar::GetBool: the integer value is not zero</summary>
     function GetBool(const AName: AnsiString): Boolean;
+    /// <summary>
+    ///   Sets the value of the variable from text; the behaviour for a name that does not exist is left to
+    ///   the implementation.
+    /// </summary>
     procedure SetString(const AName, AValue: AnsiString);
+    /// <summary>Sets the value of the variable from an integer.</summary>
     procedure SetInteger(const AName: AnsiString; const AValue: Integer);
+    /// <summary>Sets the value of the variable from a float.</summary>
     procedure SetFloat(const AName: AnsiString; const AValue: Single);
+    /// <summary>Sets the value of the variable from a boolean (idCVar stores it as 0 or 1).</summary>
     procedure SetBool(const AName: AnsiString; const AValue: Boolean);
   end;
 

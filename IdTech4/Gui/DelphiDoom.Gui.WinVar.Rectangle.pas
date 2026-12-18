@@ -34,6 +34,10 @@ type
     procedure Update; override;
     function AsText: AnsiString; override;
     function X: Single; override;
+    /// <summary>
+    ///   The rectangle in the coordinates of the parent window; setting it also writes the bound key as a
+    ///   vec4 (x, y, w, h).
+    /// </summary>
     property Value: TGuiRectangle read FData write SetData;
   end;
 

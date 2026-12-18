@@ -34,7 +34,18 @@ type
     class function FloatToInt(const AValue: Single): Integer; static;
     class function BoolToFloat(const AValue: Boolean): Single; static;
   public
+    /// <summary>
+    ///   Creates an evaluator. <c>ATables</c> serves the table operations (nil: a table reads as 0);
+    ///   <c>ALog</c> receives the divide-by-zero warnings and may be nil.
+    /// </summary>
     constructor Create(const ATables: IGuiTables; const ALog: IIdLibLog);
+    /// <summary>
+    ///   Runs the operations of <c>AStore</c> in order into <c>ARegisters</c>: it first copies the constants,
+    ///   sets the time register to <c>ATime</c> (milliseconds), and skips the operations still unresolved
+    ///   (<c>B</c> = -2). A division by zero logs a warning naming <c>AWindowName</c> and <c>ASourceFile</c>
+    ///   and gives the dividend. A modulo by zero uses 1, and by -1 gives 0. Raises
+    ///   <c>EGuiWindowException</c> on an unknown opcode.
+    /// </summary>
     procedure Evaluate(const AStore: TGuiExpressionStore; const ATime: Integer; var ARegisters: TGuiRegisters;
       const AWindowName, ASourceFile: AnsiString);
   end;

@@ -23,8 +23,15 @@ type
   strict private
     FSaved: TArithmeticExceptionMask;
   public
+    /// <summary>
+    ///   Saves the current arithmetic exception mask and masks all arithmetic exceptions; prefer <c>Enter</c>.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Masks every FPU arithmetic exception and returns an interface that restores the previous mask when
+    ///   the last reference goes away; keep it in a local variable for the span to protect.
+    /// </summary>
     class function Enter: IInterface; static;
   end;
 

@@ -37,6 +37,10 @@ type
       const APriority: Integer; out AOpIndex: Integer): Integer;
     function ParsePriority(const ASource: TIdParser; const APriority: Integer): Integer;
   public
+    /// <summary>
+    ///   Creates a parser that emits into <c>AStore</c>; <c>AHost</c> finds the variables of the names,
+    ///   <c>ATables</c> the tables (nil: no table is known).
+    /// </summary>
     constructor Create(const AStore: TGuiExpressionStore; const AHost: IGuiExpressionHost; const ATables: IGuiTables);
     /// <summary>Returns the register of the result</summary>
     function ParseExpression(const ASource: TIdParser): Integer;

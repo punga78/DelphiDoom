@@ -30,6 +30,10 @@ type
     FState: TGuiDisplayState;
     procedure CloseMenuCinematics(const AMenu: TGuiMenu);
   public
+    /// <summary>
+    ///   Creates the menu stack logic over the shared display state, which is not owned; the stack array
+    ///   itself lives in the state.
+    /// </summary>
     constructor Create(const AState: TGuiDisplayState);
     /// <summary>Menus_FindByName</summary>
     function FindByName(const AName: AnsiString): TGuiMenu;

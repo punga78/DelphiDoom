@@ -27,6 +27,10 @@ type
     FStored: TDictionary<AnsiString, Boolean>;
     FRefused: Integer;
   public
+    /// <summary>
+    ///   Creates an empty pool.
+    /// </summary>
+    /// <param name="ASize">Budget in bytes, 384 KB by default.</param>
     constructor Create(const ASize: Integer = GUI_STRING_POOL_SIZE);
     destructor Destroy; override;
     /// <summary>String_Alloc; the empty string when the pool is full</summary>
