@@ -23,12 +23,24 @@ type
     FItems: TList<Integer>;
     function GetCount: Integer;
   public
+    /// <summary>
+    /// Creates an empty stack.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Puts a number on the top of the stack.
+    /// </summary>
     procedure Push(const AValue: Integer);
     /// <summary>Takes the last number; False (and AValue untouched) if the stack is empty</summary>
     function Pop(var AValue: Integer): Boolean;
+    /// <summary>
+    /// Removes every number from the stack.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Number of numbers in the stack.
+    /// </summary>
     property Count: Integer read GetCount;
   end;
 

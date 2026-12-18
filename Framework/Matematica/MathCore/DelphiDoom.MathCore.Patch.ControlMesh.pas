@@ -39,6 +39,10 @@ type
     procedure InvertColumns(const AWidth, AHeight: Integer);
     /// <summary>PutPointsOnCurve: moves the odd control points onto the curve</summary>
     procedure PutPointsOnCurve(const AWidth, AHeight: Integer);
+    /// <summary>
+    /// Vertex at a row and column of the working array. A position out of range raises
+    /// EPatchException.
+    /// </summary>
     property Cells[const ARow, AColumn: Integer]: TPatchVertex read GetCell write SetCell; default;
   end;
 

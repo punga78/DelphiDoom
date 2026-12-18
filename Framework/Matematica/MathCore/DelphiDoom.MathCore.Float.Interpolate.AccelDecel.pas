@@ -55,20 +55,71 @@ type
   public
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     destructor Destroy; override;
+    /// <summary>
+    /// Sets start time, value range and phases. Acceleration and deceleration times are scaled
+    /// down proportionally if together they exceed the duration; the rest of the duration is the
+    /// linear phase. Does nothing but store the times and values when the duration is not
+    /// positive.
+    /// </summary>
+    /// <param name="AStartTime">Start time in milliseconds.</param>
+    /// <param name="AAccelTime">Time of the acceleration phase, in milliseconds.</param>
+    /// <param name="ADecelTime">Time of the deceleration phase, in milliseconds.</param>
+    /// <param name="ADuration">Total time in milliseconds.</param>
     procedure Init(const AStartTime, AAccelTime, ADecelTime, ADuration: Single; const AStartValue,
       AEndValue: T);
+    /// <summary>
+    /// Moves the start time and invalidates the internal extrapolation, which is rebuilt at the
+    /// next query.
+    /// </summary>
     procedure SetStartTime(const ATime: Single);
+    /// <summary>
+    /// Replaces the start value and invalidates the internal extrapolation.
+    /// </summary>
     procedure SetStartValue(const AStartValue: T);
+    /// <summary>
+    /// Replaces the end value and invalidates the internal extrapolation.
+    /// </summary>
     procedure SetEndValue(const AEndValue: T);
     function GetCurrentValue(const ATime: Single): T;
+    /// <summary>
+    /// Returns the speed at a time, after moving the internal extrapolation to the phase
+    /// (acceleration, linear or deceleration) that contains it.
+    /// </summary>
+    /// <param name="ATime">Time in milliseconds.</param>
     function GetCurrentSpeed(const ATime: Single): T;
+    /// <summary>
+    /// Returns True when the time has reached start plus the three phase times.
+    /// </summary>
     function IsDone(const ATime: Single): Boolean;
+    /// <summary>
+    /// Returns the start time in milliseconds.
+    /// </summary>
     function GetStartTime: Single;
+    /// <summary>
+    /// Returns the end time: start plus acceleration, linear and deceleration times.
+    /// </summary>
     function GetEndTime: Single;
+    /// <summary>
+    /// Returns the total duration: the acceleration, linear and deceleration times.
+    /// </summary>
     function GetDuration: Single;
+    /// <summary>
+    /// Returns the time of the acceleration phase, in milliseconds, after any scaling done by
+    /// Init.
+    /// </summary>
     function GetAcceleration: Single;
+    /// <summary>
+    /// Returns the time of the deceleration phase, in milliseconds, after any scaling done by
+    /// Init.
+    /// </summary>
     function GetDeceleration: Single;
+    /// <summary>
+    /// Returns the value at the start time.
+    /// </summary>
     function GetStartValue: T;
+    /// <summary>
+    /// Returns the value at the end time.
+    /// </summary>
     function GetEndValue: T;
   end;
 

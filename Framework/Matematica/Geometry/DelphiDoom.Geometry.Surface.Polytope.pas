@@ -40,8 +40,18 @@ type
     ///   vertex exists
     /// </summary>
     procedure FromPlanes(const APlanes: array of TGeoPlane);
+    /// <summary>
+    /// Fills the surface with a regular tetrahedron fitted in ABounds: centre of the box, scaled by its
+    /// half sizes, one apex on +Z.
+    /// </summary>
     procedure SetupTetrahedron(const ABounds: TGeoBounds);
+    /// <summary>
+    /// Fills the surface with the eight corners of ABounds as twelve triangles.
+    /// </summary>
     procedure SetupHexahedron(const ABounds: TGeoBounds);
+    /// <summary>
+    /// Fills the surface with an octahedron whose six points lie on the faces of ABounds.
+    /// </summary>
     procedure SetupOctahedron(const ABounds: TGeoBounds);
     /// <summary>
     ///   Splits into a front and a back polytope and closes the cut (new objects owned by the

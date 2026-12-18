@@ -27,19 +27,32 @@ type
   TGeoMat3 = record
     Rows: array[0..2] of TGeoVec3;
   public
+    /// <summary>
+    /// The identity matrix.
+    /// </summary>
     class function Identity: TGeoMat3; static;
+    /// <summary>
+    /// Builds a matrix from nine values in row order: the first three are row 0 and so on.
+    /// </summary>
     class function Make(AXX, AXY, AXZ, AYX, AYY, AYZ, AZX, AZY, AZZ: Single): TGeoMat3; static;
     /// <summary>Rotation about the Z axis by an angle in degrees (a test helper, not in idlib's collision code)</summary>
     class function RotationAboutZ(ADegrees: Single): TGeoMat3; static;
 
     /// <summary>True when the matrix differs from the identity (exact test, idMat3::IsRotated)</summary>
     function IsRotated: Boolean;
+    /// <summary>
+    /// Swaps rows and columns; for a rotation this is the inverse.
+    /// </summary>
     function Transpose: TGeoMat3;
     /// <summary>Exact comparison of the three rows (idMat3::Compare)</summary>
     function Compare(const AMatrix: TGeoMat3): Boolean; overload;
     /// <summary>Comparison of the rows within the epsilon (idMat3::Compare with epsilon)</summary>
     function Compare(const AMatrix: TGeoMat3; AEpsilon: Single): Boolean; overload;
 
+    /// <summary>
+    /// Matrix product; row i of the result is row i of A times B, so with the v * M convention A
+    /// is applied first and B second.
+    /// </summary>
     class operator Multiply(const A, B: TGeoMat3): TGeoMat3;
     /// <summary>vec * mat of idlib</summary>
     class operator Multiply(const AVector: TGeoVec3; const AMatrix: TGeoMat3): TGeoVec3;

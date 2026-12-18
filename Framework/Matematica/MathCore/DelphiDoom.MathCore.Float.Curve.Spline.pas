@@ -44,11 +44,28 @@ type
     /// <summary>The time clamped to the first and last knot if the boundary is clamped</summary>
     function ClampedTime(const ATime: Single): Single;
   public
+    /// <summary>
+    /// Creates an empty spline with a free boundary and a closing time of zero.
+    /// </summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     function IsDone(const ATime: Single): Boolean; override;
+    /// <summary>
+    /// Changes the boundary (free, clamped or closed) and marks the curve as changed so that
+    /// cached data is rebuilt.
+    /// </summary>
     procedure SetBoundaryType(const ABoundaryType: TIdCurveBoundary); virtual;
+    /// <summary>
+    /// Returns the current boundary type of the spline.
+    /// </summary>
     function GetBoundaryType: TIdCurveBoundary; virtual;
+    /// <summary>
+    /// Sets the time added after the last knot to close the curve and marks the curve as changed.
+    /// It has an effect only for a closed boundary.
+    /// </summary>
     procedure SetCloseTime(const ATime: Single); virtual;
+    /// <summary>
+    /// Boundary type of the spline; changing it marks the curve as changed.
+    /// </summary>
     property BoundaryType: TIdCurveBoundary read GetBoundaryType write SetBoundaryType;
     /// <summary>The closing time if the curve is closed, zero otherwise (as in the original)</summary>
     property CloseTime: Single read GetCloseTime write SetCloseTime;

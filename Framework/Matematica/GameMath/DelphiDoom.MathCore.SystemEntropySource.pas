@@ -19,6 +19,10 @@ type
   public
     /// <summary>ARandomize starts the generator from the clock (the old unit did it at start)</summary>
     constructor Create(const ARandomize: Boolean);
+    /// <summary>
+    /// Returns Random(ARange) of the runtime: an integer from 0 to ARange - 1 (0 if ARange is 0).
+    /// </summary>
+    /// <param name="ARange">Number of possible values.</param>
     function Next(ARange: Integer): Integer;
   end;
 

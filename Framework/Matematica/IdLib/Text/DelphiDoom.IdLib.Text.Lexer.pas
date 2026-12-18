@@ -72,6 +72,12 @@ type
     procedure ResetLexerFields;
     function PrintPrefix(const AText: string): string;
   public
+    /// <summary>
+    /// Creates a lexer with no script loaded and the default C/C++ punctuation set (idLexer(flags)).
+    /// </summary>
+    /// <param name="AFlags">A combination of LEXFL_* flags that change the reading and error rules.</param>
+    /// <param name="ALog">Receives warnings; nil makes the lexer silent.</param>
+    /// <param name="AFileSystem">Used by LoadFile; nil makes LoadFile fail.</param>
     constructor Create(const AFlags: Integer = 0; const ALog: IIdLibLog = nil;
       const AFileSystem: IIdLibFileSystem = nil); overload;
     destructor Destroy; override;
@@ -80,50 +86,223 @@ type
     /// <summary>Loads a script from memory with a starting line number</summary>
     function LoadMemory(const AText: AnsiString; const ALength: Integer; const AName: AnsiString;
       const AStartLine: Integer = 1): Boolean; overload;
+    /// <summary>
+    /// Loads a script from a string, starting at line 1 (Port of idLexer::LoadMemory).
+    /// Raises EIdLibException if a script is already loaded.
+    /// </summary>
+    /// <param name="AName">The name used in error messages and returned by FileName.</param>
     function LoadMemory(const AText: AnsiString; const AName: AnsiString): Boolean; overload;
+    /// <summary>
+    /// Drops the loaded script and any pushed-back token, so another script can be loaded
+    /// (Port of idLexer::FreeSource).
+    /// </summary>
     procedure FreeSource;
+    /// <summary>
+    /// Tells whether a script is loaded (Port of idLexer::IsLoaded).
+    /// </summary>
     function IsLoaded: Boolean;
+    /// <summary>
+    /// Reads the next token, returning the token pushed back by UnreadToken first (Port of idLexer::ReadToken).
+    /// Raises EIdLexerException if no script is loaded, or on an unknown punctuation unless errors are silenced.
+    /// </summary>
+    /// <param name="AToken">Receives the token, its line, the lines crossed and the white space offsets.</param>
+    /// <returns>False at the end of the script (or on a silenced error); True when a token was read.</returns>
     function ReadToken(var AToken: TIdToken): Boolean;
+    /// <summary>
+    /// Reads a token and requires it to be the given text (Port of idLexer::ExpectTokenString).
+    /// A mismatch or the end of the script is reported through Error, which raises unless errors are silenced.
+    /// </summary>
+    /// <returns>True if the token matched.</returns>
     function ExpectTokenString(const AText: AnsiString): Boolean;
+    /// <summary>
+    /// Reads a token and requires its type, and for numbers and punctuation its sub type
+    /// (Port of idLexer::ExpectTokenType). Failures go through Error.
+    /// </summary>
+    /// <param name="AType">TT_STRING, TT_LITERAL, TT_NUMBER, TT_NAME or TT_PUNCTUATION.</param>
+    /// <param name="ASubType">For numbers, the flags that must all be set; for punctuation, the exact id.</param>
+    /// <param name="AToken">Receives the token that was read, matching or not.</param>
+    /// <returns>True if the token matched.</returns>
     function ExpectTokenType(const AType, ASubType: Integer; var AToken: TIdToken): Boolean;
+    /// <summary>
+    /// Reads the next token and reports an error if there is none (Port of idLexer::ExpectAnyToken).
+    /// </summary>
+    /// <returns>True if a token was read.</returns>
     function ExpectAnyToken(var AToken: TIdToken): Boolean;
+    /// <summary>
+    /// Reads a token and consumes it only if it equals the text; otherwise the position is restored
+    /// (Port of idLexer::CheckTokenString).
+    /// </summary>
+    /// <returns>True if the next token matched and was consumed.</returns>
     function CheckTokenString(const AText: AnsiString): Boolean;
+    /// <summary>
+    /// Reads a token and consumes it only if it has the type and all the sub type flags; otherwise the
+    /// position is restored (Port of idLexer::CheckTokenType).
+    /// </summary>
+    /// <param name="AToken">Receives the token only when it matched.</param>
+    /// <returns>True if the next token matched and was consumed.</returns>
     function CheckTokenType(const AType, ASubType: Integer; var AToken: TIdToken): Boolean;
+    /// <summary>
+    /// Tells whether the next token equals the text, without consuming it (Port of idLexer::PeekTokenString).
+    /// </summary>
     function PeekTokenString(const AText: AnsiString): Boolean;
+    /// <summary>
+    /// Tells whether the next token has the type and all the sub type flags, without consuming it
+    /// (Port of idLexer::PeekTokenType).
+    /// </summary>
+    /// <param name="AToken">Receives the token only when it matched.</param>
     function PeekTokenType(const AType, ASubType: Integer; var AToken: TIdToken): Boolean;
+    /// <summary>
+    /// Reads and discards tokens until one equals the text; that token is consumed (Port of idLexer::SkipUntilString).
+    /// </summary>
+    /// <returns>False if the end of the script was reached first.</returns>
     function SkipUntilString(const AText: AnsiString): Boolean;
+    /// <summary>
+    /// Discards the tokens up to the end of the current line; the first token of the next line is left unread
+    /// (Port of idLexer::SkipRestOfLine).
+    /// </summary>
+    /// <returns>False if the script ended before another line started.</returns>
     function SkipRestOfLine: Boolean;
+    /// <summary>
+    /// Skips a section enclosed in matching braces, nesting included (Port of idLexer::SkipBracedSection).
+    /// </summary>
+    /// <param name="AParseFirstBrace">True when the opening brace is still unread; False when it was already consumed.</param>
+    /// <returns>False if the script ended before the section closed.</returns>
     function SkipBracedSection(const AParseFirstBrace: Boolean = True): Boolean;
+    /// <summary>
+    /// Pushes a token back so the next ReadToken returns it again (Port of idLexer::UnreadToken).
+    /// Only one token can be pushed back: a second call before reading raises EIdLibFatalException.
+    /// </summary>
     procedure UnreadToken(const AToken: TIdToken);
+    /// <summary>
+    /// Reads the next token only if it is on the same line as the previous one (Port of idLexer::ReadTokenOnLine).
+    /// Otherwise the position is restored and the token text is cleared.
+    /// </summary>
+    /// <returns>False at a line break or at the end of the script.</returns>
     function ReadTokenOnLine(var AToken: TIdToken): Boolean;
     /// <summary>Appends the rest of the current line to <c>AOutput</c> (it does not clear it), strips spaces</summary>
     function ReadRestOfLine(var AOutput: AnsiString): AnsiString;
+    /// <summary>
+    /// Reads an integer, accepting a leading minus sign (Port of idLexer::ParseInt).
+    /// A non-integer token is reported through Error, which raises unless errors are silenced.
+    /// </summary>
+    /// <returns>The value, or 0 if no token could be read.</returns>
     function ParseInt: Integer;
+    /// <summary>
+    /// Reads a number token and returns whether it is not zero (Port of idLexer::ParseBool).
+    /// </summary>
+    /// <returns>False when the token is not a number or is 0.</returns>
     function ParseBool: Boolean;
     /// <summary>With <c>AErrorFlag</c> the problems are warnings and the flag is set, without it they are errors</summary>
     function ParseFloat(const AErrorFlag: PBoolean = nil): Single;
+    /// <summary>
+    /// Reads a parenthesized list of AX floats into the array, starting at AOffset (Port of idLexer::Parse1DMatrix).
+    /// </summary>
+    /// <returns>False if a parenthesis is missing.</returns>
     function Parse1DMatrix(const AX: Integer; var AMatrix: array of Single; const AOffset: Integer = 0): Boolean;
+    /// <summary>
+    /// Reads AY rows of AX floats, each in its own parentheses, inside an outer pair (Port of idLexer::Parse2DMatrix).
+    /// The values are stored row by row from AOffset.
+    /// </summary>
+    /// <returns>False if a parenthesis is missing.</returns>
     function Parse2DMatrix(const AY, AX: Integer; var AMatrix: array of Single; const AOffset: Integer = 0): Boolean;
+    /// <summary>
+    /// Reads AZ matrices of AY rows by AX floats, nested in parentheses (Port of idLexer::Parse3DMatrix).
+    /// The values are stored in order from index 0.
+    /// </summary>
+    /// <returns>False if a parenthesis is missing.</returns>
     function Parse3DMatrix(const AZ, AY, AX: Integer; var AMatrix: array of Single): Boolean;
+    /// <summary>
+    /// Reads a section in braces and rebuilds its text from the tokens, separated by spaces, with CR LF for
+    /// line breaks and quotes put back around strings (Port of idLexer::ParseBracedSection).
+    /// </summary>
+    /// <param name="AOutput">Receives the text, which starts with the opening brace.</param>
+    /// <returns>The same text; an empty string if the opening brace is missing.</returns>
     function ParseBracedSection(var AOutput: AnsiString): AnsiString;
+    /// <summary>
+    /// Reads a section in braces and returns its text exactly as written (Port of idLexer::ParseBracedSectionExact).
+    /// </summary>
+    /// <param name="AOutput">Receives the text.</param>
+    /// <param name="ATabs">If 0 or more, leading white space of every line is replaced by that many tabs,
+    /// adjusted by the brace nesting; -1 keeps the white space.</param>
     function ParseBracedSectionExact(var AOutput: AnsiString; ATabs: Integer = -1): AnsiString;
+    /// <summary>
+    /// Reads the tokens up to the end of the line and joins their texts with single spaces
+    /// (Port of idLexer::ParseRestOfLine). The next line is left unread.
+    /// </summary>
+    /// <param name="AOutput">Receives the text.</param>
     function ParseRestOfLine(var AOutput: AnsiString): AnsiString;
+    /// <summary>
+    /// Copies the white space that preceded the last token read.
+    /// </summary>
+    /// <param name="AWhiteSpace">Receives the characters, empty if there were none.</param>
+    /// <returns>The number of characters.</returns>
     function GetLastWhiteSpace(var AWhiteSpace: AnsiString): Integer;
+    /// <summary>
+    /// Offset in the script of the start of the white space before the last token (-1 before any token).
+    /// </summary>
     function GetLastWhiteSpaceStart: Integer;
+    /// <summary>
+    /// Offset in the script of the end of the white space before the last token, which is also where the
+    /// token starts (-1 before any token).
+    /// </summary>
     function GetLastWhiteSpaceEnd: Integer;
     /// <summary>Sets the punctuation set; an empty list restores the default C/C++ set</summary>
     procedure SetPunctuations(const APunctuations: TIdPunctuationList);
+    /// <summary>
+    /// Returns the text of the punctuation with the given id in the current set (Port of idLexer::GetPunctuationFromId).
+    /// </summary>
+    /// <returns>The text, or the string "unkown punctuation" (sic, as the original) when the id is not in the set.</returns>
     function GetPunctuationFromId(const AId: Integer): AnsiString;
+    /// <summary>
+    /// Returns the id of a punctuation text in the current set, compared case sensitively
+    /// (Port of idLexer::GetPunctuationId).
+    /// </summary>
+    /// <returns>The P_* id, or 0 if the text is not a punctuation of the set.</returns>
     function GetPunctuationId(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Goes back to the start of the loaded script: line 1, no pushed-back token (Port of idLexer::Reset).
+    /// </summary>
     procedure Reset;
+    /// <summary>
+    /// Tells whether the whole script was read (Port of idLexer::EndOfFile).
+    /// </summary>
     function EndOfFile: Boolean;
+    /// <summary>
+    /// Number of lines crossed since the start of the last token read (Port of idLexer::NumLinesCrossed).
+    /// </summary>
     function NumLinesCrossed: Integer;
+    /// <summary>
+    /// Reports an error with the file name and line number as prefix (Port of idLexer::Error).
+    /// It always sets HadError. With LEXFL_NOERRORS nothing more happens; with LEXFL_NOFATALERRORS the message
+    /// goes to the log as a warning; otherwise EIdLexerException is raised.
+    /// </summary>
+    /// <param name="AFormat">A Delphi Format string.</param>
     procedure Error(const AFormat: string; const AArgs: array of const);
+    /// <summary>
+    /// Sends a warning with the file name and line number as prefix to the log unless LEXFL_NOWARNINGS is set
+    /// (Port of idLexer::Warning).
+    /// </summary>
+    /// <param name="AFormat">A Delphi Format string.</param>
     procedure Warning(const AFormat: string; const AArgs: array of const);
+    /// <summary>
+    /// Tells whether Error was called, even when the error was silenced (Port of idLexer::HadError).
+    /// </summary>
     function HadError: Boolean;
+    /// <summary>
+    /// The LEXFL_* flags in effect; they can be changed between reads (idLexer::SetFlags, GetFlags).
+    /// </summary>
     property Flags: Integer read FFlags write FFlags;
+    /// <summary>
+    /// The name given at load: the file name for LoadFile, or the name passed to LoadMemory.
+    /// </summary>
     property FileName: AnsiString read FFileName;
+    /// <summary>
+    /// Timestamp of the loaded file as reported by the file system; 0 for a script loaded from memory.
+    /// </summary>
     property FileTime: Int64 read FFileTime;
+    /// <summary>
+    /// The current line of the script, counted from 1 (or from the start line given to LoadMemory).
+    /// </summary>
     property LineNum: Integer read FLine;
     /// <summary>The offset in the script (idLexer::GetFileOffset)</summary>
     function GetFileOffset: Integer;

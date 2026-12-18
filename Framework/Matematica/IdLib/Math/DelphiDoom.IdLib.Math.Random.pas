@@ -34,8 +34,18 @@ type
   private
     FSeed: Integer;
   public
+    /// <summary>
+    /// Creates a generator (idRandom) whose sequence starts from the given seed.
+    /// </summary>
+    /// <param name="ASeed">The initial state; the same seed always gives the same sequence.</param>
     class function Create(const ASeed: Integer = 0): TIdRandom; static;
+    /// <summary>
+    /// Replaces the generator state, restarting the sequence (Port of idRandom::SetSeed).
+    /// </summary>
     procedure SetSeed(const ASeed: Integer);
+    /// <summary>
+    /// Returns the current state, which is the seed of the next call (Port of idRandom::GetSeed).
+    /// </summary>
     function GetSeed: Integer;
     /// <summary>A random integer in [0, MAX_RAND]</summary>
     function RandomInt: Integer; overload;
@@ -55,13 +65,36 @@ type
   private
     FSeed: Cardinal;
   public
+    /// <summary>
+    /// Creates a generator (idRandom2) whose sequence starts from the given 32-bit seed.
+    /// </summary>
+    /// <param name="ASeed">The initial state; the same seed always gives the same sequence.</param>
     class function Create(const ASeed: Cardinal = 0): TIdRandom2; static;
+    /// <summary>
+    /// Replaces the 32-bit generator state, restarting the sequence (Port of idRandom2::SetSeed).
+    /// </summary>
     procedure SetSeed(const ASeed: Cardinal);
+    /// <summary>
+    /// Returns the current 32-bit state (Port of idRandom2::GetSeed).
+    /// </summary>
     function GetSeed: Cardinal;
+    /// <summary>
+    /// Advances the generator and returns the low 15 bits of the new state (Port of idRandom2::RandomInt).
+    /// </summary>
+    /// <returns>A value in 0..32767.</returns>
     function RandomInt: Integer; overload;
     /// <summary>A random integer in [0, max]</summary>
     function RandomInt(const AMax: Integer): Integer; overload;
+    /// <summary>
+    /// Advances the generator and returns a float built from the random mantissa bits (Port of idRandom2::RandomFloat).
+    /// </summary>
+    /// <returns>A value in [0, 1).</returns>
     function RandomFloat: Single;
+    /// <summary>
+    /// Advances the generator and returns a signed float built from the random mantissa bits
+    /// (Port of idRandom2::CRandomFloat).
+    /// </summary>
+    /// <returns>A value in [-1, 1).</returns>
     function CRandomFloat: Single;
   end;
 

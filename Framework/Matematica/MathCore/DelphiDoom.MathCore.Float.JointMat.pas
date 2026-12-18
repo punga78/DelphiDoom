@@ -34,9 +34,15 @@ type
   TIdJointMat = record
     Mat: array[0..11] of Single;
   public
+    /// <summary>
+    /// Sets the twelve floats of the matrix to zero.
+    /// </summary>
     procedure Zero;
     /// <summary>Stores the transpose of the matrix (idMat3 is stored by rows, the joint by columns)</summary>
     procedure SetRotation(const AMatrix: TIdMat3);
+    /// <summary>
+    /// Stores the translation in the fourth column of the three rows (elements 3, 7 and 11).
+    /// </summary>
     procedure SetTranslation(const ATranslation: TIdVec3);
     /// <summary>Rotates only (idJointMat::operator* with a vec3)</summary>
     function Rotate(const AVector: TIdVec3): TIdVec3;
@@ -48,9 +54,26 @@ type
     procedure DivideSelf(const AOther: TIdJointMat);
     /// <summary>Exact comparison</summary>
     function Compare(const AOther: TIdJointMat): Boolean; overload;
+    /// <summary>
+    /// Compares element by element, within a tolerance.
+    /// </summary>
+    /// <param name="AOther">Matrix to compare with.</param>
+    /// <param name="AEpsilon">Largest absolute difference per element that is still equal.</param>
+    /// <returns>True if all twelve elements differ by at most AEpsilon.</returns>
     function Compare(const AOther: TIdJointMat; const AEpsilon: Single): Boolean; overload;
+    /// <summary>
+    /// Returns the rotation part as a 3x3 matrix, undoing the transposition that SetRotation
+    /// applies.
+    /// </summary>
     function ToMat3: TIdMat3;
+    /// <summary>
+    /// Returns the translation, the fourth column of the matrix.
+    /// </summary>
     function ToVec3: TIdVec3;
+    /// <summary>
+    /// Converts the rotation to a quaternion with the trace method (not normalized) and copies
+    /// the translation, giving a joint quaternion.
+    /// </summary>
     function ToJointQuat: TIdJointQuat;
   end;
 

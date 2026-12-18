@@ -43,12 +43,25 @@ type
     function BasisSecondDerivative(const AIndex, AOrder: Integer; const ATime: Single): Single;
       overload;
   public
+    /// <summary>
+    /// Creates a B-spline of order 4, a cubic one.
+    /// </summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
+    /// <summary>
+    /// Returns the order of the spline, a value from 1 to 9.
+    /// </summary>
     function GetOrder: Integer; virtual;
+    /// <summary>
+    /// Sets the order of the basis functions.
+    /// </summary>
+    /// <param name="AOrder">Order from 1 to 9; any other value raises EIdCurveException.</param>
     procedure SetOrder(const AOrder: Integer); virtual;
     function GetCurrentValue(const ATime: Single): T; override;
     function GetCurrentFirstDerivative(const ATime: Single): T; override;
     function GetCurrentSecondDerivative(const ATime: Single): T; override;
+    /// <summary>
+    /// Order of the spline, 1 to 9; setting a value outside that range raises EIdCurveException.
+    /// </summary>
     property Order: Integer read GetOrder write SetOrder;
   end;
 

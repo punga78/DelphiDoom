@@ -24,6 +24,9 @@ type
   TGeoPluecker = record
     P: array[0..5] of Single;
   public
+    /// <summary>
+    /// Sets all six coordinates to zero.
+    /// </summary>
     procedure Zero;
     /// <summary>The line through two points (idPluecker::FromLine)</summary>
     procedure FromLine(const AStart, AEnd: TGeoVec3);

@@ -127,6 +127,11 @@ type
   /// <summary>The punctuation set of the C/C++ lexer (default_punctuations), longer ones first</summary>
   TIdPunctuations = class
   public
+    /// <summary>
+    /// Builds the punctuation table of the C/C++ lexer (default_punctuations of Lexer.cpp).
+    /// The 52 entries are ordered longest first, so that a longest-match scan finds ">>=" before ">".
+    /// </summary>
+    /// <returns>A new array holding the text and the P_* id of every punctuation.</returns>
     class function Default: TIdPunctuationList; static;
   end;
 

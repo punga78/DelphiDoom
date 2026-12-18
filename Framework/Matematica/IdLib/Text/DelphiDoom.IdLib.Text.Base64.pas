@@ -36,16 +36,36 @@ type
   private
     FText: AnsiString;
   public
+    /// <summary>
+    /// Creates an encoder/decoder with an empty text (idBase64()).
+    /// </summary>
     constructor Create; overload;
     /// <summary>idBase64(idStr): the text to decode</summary>
     constructor Create(const AText: AnsiString); overload;
+    /// <summary>
+    /// Replaces Text with the base64 encoding of the bytes, padded with '=' and without line breaks
+    /// (Port of idBase64::Encode).
+    /// </summary>
+    /// <param name="AData">The bytes to encode; an empty array gives an empty text.</param>
     procedure Encode(const AData: TBytes); overload;
+    /// <summary>
+    /// Replaces Text with the base64 encoding of the characters of the string, taken as raw bytes
+    /// (Port of idBase64::Encode(const char*)).
+    /// </summary>
     procedure Encode(const AText: AnsiString); overload;
     /// <summary>The minimum size in bytes of the buffer for decoding: 3 * length / 4</summary>
     function DecodeLength: Integer;
+    /// <summary>
+    /// Decodes Text and returns the bytes (Port of idBase64::Decode). Spaces and line feeds are skipped,
+    /// decoding stops at the first '=', and a character outside the alphabet counts as the sixtet 0.
+    /// </summary>
+    /// <returns>The decoded bytes; the array length is the exact number of bytes produced.</returns>
     function Decode: TBytes; overload;
     /// <summary>Decodes to a string (the content can hold #0 and other non ASCII bytes)</summary>
     function DecodeToString: AnsiString;
+    /// <summary>
+    /// The base64 text: the input of Decode and DecodeLength, and the output of Encode.
+    /// </summary>
     property Text: AnsiString read FText write FText;
   end;
 

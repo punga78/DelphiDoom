@@ -35,22 +35,49 @@ type
     Origin: TGeoVec3;
     Radius: Single;
   public
+    /// <summary>
+    /// Builds a sphere from centre and radius; a negative radius means cleared.
+    /// </summary>
     class function Make(const AOrigin: TGeoVec3; ARadius: Single): TGeoSphere; overload; static;
     /// <summary>A sphere with radius 0 at the point</summary>
     class function Make(const APoint: TGeoVec3): TGeoSphere; overload; static;
     /// <summary>Inside out sphere: origin zero, radius -1</summary>
     procedure Clear;
+    /// <summary>
+    /// Sets centre and radius to zero (a point, not the cleared sphere).
+    /// </summary>
     procedure Zero;
+    /// <summary>
+    /// True when the radius is negative, the state set by Clear.
+    /// </summary>
     function IsCleared: Boolean;
+    /// <summary>
+    /// True when the centres are exactly equal and the radii are equal.
+    /// </summary>
     function Compare(const ASphere: TGeoSphere): Boolean; overload;
+    /// <summary>
+    /// True when each centre coordinate and the radius differ by at most AEpsilon.
+    /// </summary>
     function Compare(const ASphere: TGeoSphere; AEpsilon: Single): Boolean; overload;
     /// <summary>Grows the sphere to contain the point; true when it grew</summary>
     function AddPoint(const APoint: TGeoVec3): Boolean;
     /// <summary>Grows the sphere to contain the other sphere; true when it grew</summary>
     function AddSphere(const ASphere: TGeoSphere): Boolean;
+    /// <summary>
+    /// Returns a copy with the radius increased by ADelta.
+    /// </summary>
     function Expand(ADelta: Single): TGeoSphere;
+    /// <summary>
+    /// Increases the radius by ADelta in place.
+    /// </summary>
     procedure ExpandSelf(ADelta: Single);
+    /// <summary>
+    /// Returns a copy with the centre moved by ATranslation.
+    /// </summary>
     function Translate(const ATranslation: TGeoVec3): TGeoSphere;
+    /// <summary>
+    /// Moves the centre by ATranslation in place.
+    /// </summary>
     procedure TranslateSelf(const ATranslation: TGeoVec3);
     /// <summary>Signed distance of the sphere from the plane, 0 when the plane crosses it</summary>
     function PlaneDistance(const APlane: TGeoPlane): Single;
@@ -69,8 +96,19 @@ type
     function RayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
     /// <summary>Tight sphere for a point set: centre of the bounds, radius to the farthest point</summary>
     procedure FromPoints(const APoints: array of TGeoVec3);
+    /// <summary>
+    /// Sets the sphere that encloses a point moving along ATranslation: centred halfway, radius half the move.
+    /// </summary>
     procedure FromPointTranslation(const APoint, ATranslation: TGeoVec3);
+    /// <summary>
+    /// Sets the sphere that encloses ASphere, placed at AStart, moving along ATranslation: centred halfway
+    /// along the move, radius half the move plus ASphere.Radius.
+    /// </summary>
     procedure FromSphereTranslation(const ASphere: TGeoSphere; const AStart, ATranslation: TGeoVec3);
+    /// <summary>
+    /// The interval along ADir covered by the sphere: the centre projection plus and minus the radius.
+    /// </summary>
+    /// <param name="ADir">Should have unit length for the result to be in distance units.</param>
     procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single);
   end;
 

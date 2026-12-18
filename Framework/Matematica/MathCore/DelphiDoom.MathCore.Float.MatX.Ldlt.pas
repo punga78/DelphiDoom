@@ -48,8 +48,21 @@ type
       const ARow: Integer): Boolean; static;
     /// <summary>Solves Ax = b with A factored in place</summary>
     class procedure Solve(const AMatrix: TIdMatX; const AX, AB: TIdVecX); static;
+    /// <summary>
+    /// Writes the inverse of the original matrix by solving for each column of the identity with
+    /// the factors.
+    /// </summary>
+    /// <param name="AInverse">Receives the inverse; it is resized.</param>
     class procedure Inverse(const AMatrix: TIdMatX; const AInverse: TIdMatX); static;
+    /// <summary>
+    /// Splits the packed factors: AL gets the strictly lower triangle with a unit diagonal and AD
+    /// a matrix with only the diagonal D.
+    /// </summary>
     class procedure UnpackFactors(const AMatrix: TIdMatX; const AL, AD: TIdMatX); static;
+    /// <summary>
+    /// Rebuilds the original matrix as L times D times L transpose from the packed factors.
+    /// </summary>
+    /// <param name="AResult">Receives the product; it is resized.</param>
     class procedure MultiplyFactors(const AMatrix: TIdMatX; const AResult: TIdMatX); static;
   end;
 

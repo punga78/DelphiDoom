@@ -39,22 +39,103 @@ type
     strict private
       class function AxisAngleFromQuat(const AX, AY, AZ, AW: Single): TIdRotation; static;
   public
+    /// <summary>
+    /// Port of idMat3::ToAngles. Reads the pitch from the sine in row 0, column 2 (clamped to
+    /// -1..1 so the arc sine cannot give NaN); in the gimbal case, when the cosine of the pitch
+    /// is almost zero, the roll is set to 0.
+    /// </summary>
+    /// <param name="AMatrix">Rotation matrix with the axes in the rows (forward, left, up).</param>
+    /// <returns>Pitch, yaw and roll in degrees.</returns>
     class function MatToAngles(const AMatrix: TIdMat3): TIdAngles; static;
+    /// <summary>
+    /// Port of idMat3::ToQuat, with the trace method; the result is not normalized.
+    /// </summary>
+    /// <param name="AMatrix">Rotation matrix with the axes in the rows.</param>
+    /// <returns>Quaternion with components X, Y, Z, W.</returns>
     class function MatToQuat(const AMatrix: TIdMat3): TIdQuat; static;
+    /// <summary>
+    /// Port of idMat3::ToCQuat: the quaternion of the matrix, negated when W is negative so that
+    /// W can be rebuilt as a positive root.
+    /// </summary>
+    /// <returns>The X, Y, Z components of the compressed quaternion.</returns>
     class function MatToCQuat(const AMatrix: TIdMat3): TIdCQuat; static;
+    /// <summary>
+    /// Port of idMat3::ToRotation. The origin is the zero vector, the axis is normalized (0, 0, 1
+    /// for an angle below 1e-10) and the angle is in degrees. The matrix is stored as the cached
+    /// axis matrix of the result.
+    /// </summary>
+    /// <returns>The rotation about an axis, angle in degrees.</returns>
     class function MatToRotation(const AMatrix: TIdMat3): TIdRotation; static;
+    /// <summary>
+    /// Port of idMat3::ToAngularVelocity: the axis of ToRotation scaled by its angle converted to
+    /// radians.
+    /// </summary>
+    /// <returns>Angular velocity in radians, as an axis times an angle.</returns>
     class function MatToAngularVelocity(const AMatrix: TIdMat3): TIdVec3; static;
+    /// <summary>
+    /// Port of idQuat::ToAngles: converts the quaternion to a matrix and then to angles.
+    /// </summary>
+    /// <returns>Pitch, yaw and roll in degrees.</returns>
     class function QuatToAngles(const AQuat: TIdQuat): TIdAngles; static;
+    /// <summary>
+    /// Port of idQuat::ToRotation. The angle is twice the arc cosine of W, in degrees; with a
+    /// zero angle the axis is (0, 0, 1). The origin is the zero vector.
+    /// </summary>
     class function QuatToRotation(const AQuat: TIdQuat): TIdRotation; static;
+    /// <summary>
+    /// Port of idQuat::ToMat3. The quaternion is expected to be normalized; the result has the
+    /// axes in the rows.
+    /// </summary>
     class function QuatToMat(const AQuat: TIdQuat): TIdMat3; static;
+    /// <summary>
+    /// Port of idQuat::ToCQuat: the compressed quaternion made by the ToCompressed method of the
+    /// quaternion (X, Y, Z only).
+    /// </summary>
     class function QuatToCQuat(const AQuat: TIdQuat): TIdCQuat; static;
+    /// <summary>
+    /// Port of idCQuat::ToAngles: expands the compressed quaternion and converts it.
+    /// </summary>
+    /// <returns>Pitch, yaw and roll in degrees.</returns>
     class function CQuatToAngles(const ACQuat: TIdCQuat): TIdAngles; static;
+    /// <summary>
+    /// Port of idCQuat::ToRotation: expands the compressed quaternion and converts it.
+    /// </summary>
     class function CQuatToRotation(const ACQuat: TIdCQuat): TIdRotation; static;
+    /// <summary>
+    /// Port of idCQuat::ToMat3: expands the compressed quaternion and converts it to a matrix
+    /// with the axes in the rows.
+    /// </summary>
     class function CQuatToMat(const ACQuat: TIdCQuat): TIdMat3; static;
+    /// <summary>
+    /// Port of idAngles::ToQuat. The angles are in degrees and are halved internally; the
+    /// components follow the id Tech 4 axis convention (yaw about Z, pitch about Y, roll about
+    /// X).
+    /// </summary>
+    /// <param name="AAngles">Pitch, yaw and roll in degrees.</param>
     class function AnglesToQuat(const AAngles: TIdAngles): TIdQuat; static;
+    /// <summary>
+    /// Port of idAngles::ToRotation. A rotation about a single axis returns directly an axis of
+    /// -X (roll), -Y (pitch) or -Z (yaw) with that angle; any other case goes through the
+    /// quaternion.
+    /// </summary>
+    /// <param name="AAngles">Pitch, yaw and roll in degrees.</param>
     class function AnglesToRotation(const AAngles: TIdAngles): TIdRotation; static;
+    /// <summary>
+    /// Port of idAngles::ToMat3. Row 0 is the forward axis, row 1 the left axis and row 2 the up
+    /// axis.
+    /// </summary>
+    /// <param name="AAngles">Pitch, yaw and roll in degrees.</param>
     class function AnglesToMat(const AAngles: TIdAngles): TIdMat3; static;
+    /// <summary>
+    /// Port of idAngles::ToAngularVelocity: the vector of AnglesToRotation scaled by its angle in
+    /// radians.
+    /// </summary>
     class function AnglesToAngularVelocity(const AAngles: TIdAngles): TIdVec3; static;
+    /// <summary>
+    /// Port of idRotation::ToAngles: computes the rotation matrix (updating a local copy) and
+    /// converts it to angles.
+    /// </summary>
+    /// <returns>Pitch, yaw and roll in degrees.</returns>
     class function RotationToAngles(const ARotation: TIdRotation): TIdAngles; static;
   end;
 

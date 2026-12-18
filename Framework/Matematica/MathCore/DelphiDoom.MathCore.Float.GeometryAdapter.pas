@@ -23,9 +23,21 @@ type
   /// <summary>Converts the vector and matrix types of MathCore to those of Geometry and back (copies)</summary>
   TIdGeometryAdapter = class sealed
   public
+    /// <summary>
+    /// Copies the three components of an id vector into a Geometry vector.
+    /// </summary>
     class function ToGeo(const AVector: TIdVec3): TGeoVec3; overload; static;
+    /// <summary>
+    /// Copies an id matrix into a Geometry matrix, row by row, without transposing.
+    /// </summary>
     class function ToGeo(const AMatrix: TIdMat3): TGeoMat3; overload; static;
+    /// <summary>
+    /// Copies the three components of a Geometry vector into an id vector.
+    /// </summary>
     class function ToId(const AVector: TGeoVec3): TIdVec3; overload; static;
+    /// <summary>
+    /// Copies a Geometry matrix into an id matrix, row by row.
+    /// </summary>
     class function ToId(const AMatrix: TGeoMat3): TIdMat3; overload; static;
   end;
 

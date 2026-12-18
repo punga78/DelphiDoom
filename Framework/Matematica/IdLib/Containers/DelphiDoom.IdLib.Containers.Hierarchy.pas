@@ -35,9 +35,18 @@ type
     FOwner: T;
     function GetPriorSiblingNode: TIdHierarchy<T>;
   public
+    /// <summary>
+    /// Creates a node that is in no hierarchy: no parent, no children, no siblings and no owner yet.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Sets the object that this node represents; GetParent, GetChild and the like return owners of nodes.
+    /// </summary>
     procedure SetOwner(const AObject: T);
+    /// <summary>
+    /// Returns the object set with SetOwner, or nil if none was set.
+    /// </summary>
     function Owner: T;
     /// <summary>Makes the given node the parent</summary>
     procedure ParentTo(const ANode: TIdHierarchy<T>);
@@ -45,11 +54,25 @@ type
     procedure MakeSiblingAfter(const ANode: TIdHierarchy<T>);
     /// <summary>True if the given node is the parent or an ancestor</summary>
     function ParentedBy(const ANode: TIdHierarchy<T>): Boolean;
+    /// <summary>
+    /// Detaches this node from its parent and from its sibling chain; its own children stay attached to it
+    /// (Port of idHierarchy::RemoveFromParent). Raises EIdLibException if the parent does not list this node.
+    /// </summary>
     procedure RemoveFromParent;
     /// <summary>Removes the node from the hierarchy and gives its children to its parent</summary>
     procedure RemoveFromHierarchy;
+    /// <summary>
+    /// Returns the owner of the parent node, or nil when this node has no parent.
+    /// </summary>
     function GetParent: T;
+    /// <summary>
+    /// Returns the owner of the first child node, or nil when this node has no children.
+    /// Children are listed most recently added first when added with ParentTo.
+    /// </summary>
     function GetChild: T;
+    /// <summary>
+    /// Returns the owner of the next sibling node, or nil at the end of the chain.
+    /// </summary>
     function GetSibling: T;
     /// <summary>The previous node with the same parent; nil for the first child</summary>
     function GetPriorSibling: T;

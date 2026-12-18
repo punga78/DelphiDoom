@@ -45,11 +45,19 @@ type
     function GetItem(const AIndex: Integer): T;
     procedure SetItem(const AIndex: Integer; const AValue: T);
   public
+    /// <summary>
+    /// Creates an empty list with a fixed capacity (the template size of idStaticList).
+    /// </summary>
+    /// <param name="AMax">The capacity; negative raises EIdLibException.</param>
+    /// <param name="AComparer">Equality used by FindIndex, Remove and AddUnique; nil uses the default for T.</param>
     constructor Create(const AMax: Integer; const AComparer: IEqualityComparer<T> = nil);
     /// <summary>idStaticList::Clear: marks the list as empty (does not touch the data)</summary>
     procedure Clear;
     /// <summary>The copy of another list of the same capacity (the whole array, as the C++ assignment)</summary>
     procedure Assign(const AOther: TIdStaticList<T>);
+    /// <summary>
+    /// Returns the current number of elements, never more than Max (Port of idStaticList::Num).
+    /// </summary>
     function Num: Integer;
     /// <summary>idStaticList::Max: the capacity</summary>
     function Max: Integer;
@@ -73,6 +81,10 @@ type
     function Remove(const AValue: T): Boolean;
     /// <summary>idStaticList::Swap: both lists must have the same capacity</summary>
     procedure Swap(const AOther: TIdStaticList<T>);
+    /// <summary>
+    /// Reads or writes the element at an index below Num.
+    /// An index outside 0..Num-1 raises EIdLibException.
+    /// </summary>
     property Items[const AIndex: Integer]: T read GetItem write SetItem; default;
   end;
 

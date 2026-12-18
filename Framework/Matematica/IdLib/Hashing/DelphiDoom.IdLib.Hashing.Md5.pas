@@ -31,9 +31,23 @@ type
     FBuffer: array[0..63] of Byte;
     procedure Transform(const ABlock: PByte);
   public
+    /// <summary>
+    /// Creates a hasher ready to digest a new message.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Restores the initial state so a new message can be digested; Final does this automatically.
+    /// </summary>
     procedure Reset;
+    /// <summary>
+    /// Feeds bytes of the message; it can be called many times with pieces of any size (Port of MD5_Update).
+    /// </summary>
+    /// <param name="AData">The first byte of the data, passed by reference.</param>
+    /// <param name="ASize">Number of bytes; zero or negative is ignored.</param>
     procedure Update(const AData; const ASize: Integer);
+    /// <summary>
+    /// Pads the message, returns the 16-byte digest and resets the hasher (Port of MD5_Final).
+    /// </summary>
     function Final: TIdDigest128;
     /// <summary>The digest of a buffer</summary>
     class function Digest(const AData; const ASize: Integer): TIdDigest128; static;

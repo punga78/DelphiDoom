@@ -31,6 +31,9 @@ type
     FPrev: TIdLinkList<T>;
     FOwner: T;
   public
+    /// <summary>
+    /// Creates a node that is the head of its own empty list, with no owner yet.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>True if the list is empty (when called on the head)</summary>
@@ -45,18 +48,43 @@ type
     procedure InsertBefore(const ANode: TIdLinkList<T>);
     /// <summary>Places the node after the given one (at the beginning of the list if that is the head)</summary>
     procedure InsertAfter(const ANode: TIdLinkList<T>);
+    /// <summary>
+    /// Places this node at the end of the list that ANode belongs to, leaving any list it was in
+    /// (Port of idLinkList::AddToEnd).
+    /// </summary>
+    /// <param name="ANode">Any node of the target list or its head.</param>
     procedure AddToEnd(const ANode: TIdLinkList<T>);
+    /// <summary>
+    /// Places this node at the beginning of the list that ANode belongs to, leaving any list it was in
+    /// (Port of idLinkList::AddToFront).
+    /// </summary>
+    /// <param name="ANode">Any node of the target list or its head.</param>
     procedure AddToFront(const ANode: TIdLinkList<T>);
+    /// <summary>
+    /// Takes this node out of its list and makes it the head of its own empty list (Port of idLinkList::Remove).
+    /// </summary>
     procedure Remove;
     /// <summary>The next owner, nil at the end of the list</summary>
     function Next: T;
+    /// <summary>
+    /// Returns the owner of the previous node, or nil when this node is the first one (Port of idLinkList::Prev).
+    /// </summary>
     function Prev: T;
+    /// <summary>
+    /// Returns the object set with SetOwner, or nil if none was set.
+    /// </summary>
     function Owner: T;
+    /// <summary>
+    /// Sets the object that this node represents; Next and Prev return owners of nodes.
+    /// </summary>
     procedure SetOwner(const AObject: T);
     /// <summary>The head of the list; the node itself if it is not in a list</summary>
     function ListHead: TIdLinkList<T>;
     /// <summary>The next node, nil at the end of the list</summary>
     function NextNode: TIdLinkList<T>;
+    /// <summary>
+    /// Returns the previous node, or nil when this node is the first one in its list.
+    /// </summary>
     function PrevNode: TIdLinkList<T>;
   end;
 

@@ -49,6 +49,12 @@ type
     FD3: TArray<Single>;
     FD4: TArray<Single>;
   public
+    /// <summary>
+    /// Creates the solver with a maximum relative error of 0.01 and the working arrays for the
+    /// given dimension.
+    /// </summary>
+    /// <param name="ADimension">Number of components of the state.</param>
+    /// <param name="ADerive">Function that computes the derivatives.</param>
     constructor Create(const ADimension: Integer; const ADerive: TIdOdeDeriveProc);
     function Evaluate(const AState: TArray<Single>; var ANewState: TArray<Single>;
       const AT0, AT1: Single): Single; override;

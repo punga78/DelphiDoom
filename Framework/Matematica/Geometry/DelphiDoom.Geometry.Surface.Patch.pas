@@ -54,16 +54,35 @@ type
       AHorizontal, AVertical: Integer; var AOutVerts: TArray<TGeoDrawVert>); static;
     class function Square(AValue: Single): Single; static; inline;
   public
+    /// <summary>
+    /// Creates an empty patch with zero maximum size; SetSize then rejects any size, use the sized constructor.
+    /// </summary>
     constructor Create; overload;
     /// <summary>A patch with room for a maximum number of columns and rows</summary>
     constructor Create(AMaxWidth, AMaxHeight: Integer); overload;
     procedure Assign(const ASurface: TGeoSurface); override;
 
+    /// <summary>
+    /// Number of control points per row, as last set by SetSize.
+    /// </summary>
     property Width: Integer read FWidth;
+    /// <summary>
+    /// Number of rows, as last set by SetSize.
+    /// </summary>
     property Height: Integer read FHeight;
+    /// <summary>
+    /// The widest the patch may become, fixed at construction.
+    /// </summary>
     property MaxWidth: Integer read FMaxWidth;
+    /// <summary>
+    /// The tallest the patch may become, fixed at construction.
+    /// </summary>
     property MaxHeight: Integer read FMaxHeight;
 
+    /// <summary>
+    /// Resizes the grid to AWidth by AHeight vertices (stored row by row).
+    /// </summary>
+    /// <exception cref="EGeometryException">AWidth or AHeight is below 1 or above the maximum.</exception>
     procedure SetSize(AWidth, AHeight: Integer);
     /// <summary>Subdivides the patch mesh according to the errors and the maximum span length</summary>
     procedure Subdivide(AMaxHorizontalError, AMaxVerticalError, AMaxLength: Single; AGenerateNormals: Boolean = False);

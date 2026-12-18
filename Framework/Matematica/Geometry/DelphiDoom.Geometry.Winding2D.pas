@@ -46,10 +46,23 @@ type
     class function GetAxialBevel(const APlane1, APlane2: TGeoVec3; const APoint: TIdVec2;
       var ABevel: TGeoVec3): Boolean; static;
   public
+    /// <summary>
+    /// Number of points currently in the polygon.
+    /// </summary>
     property NumPoints: Integer read FCount;
+    /// <summary>
+    /// Point by position; AIndex must be below NumPoints, there is no range check.
+    /// </summary>
     property Points[AIndex: Integer]: TIdVec2 read GetPoint write SetPoint; default;
 
+    /// <summary>
+    /// Removes all points.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Appends a point.
+    /// </summary>
+    /// <exception cref="EGeometryException">The winding already holds its maximum number of points.</exception>
     procedure AddPoint(const APoint: TIdVec2);
     /// <summary>Copies the points of another winding (idWinding2D::operator=)</summary>
     procedure Assign(const AWinding: TGeoWinding2D);
@@ -67,26 +80,74 @@ type
     ///   points left)
     /// </summary>
     function ClipInPlace(const APlane: TGeoVec3; AEpsilon: Single = 0.1; AKeepOn: Boolean = False): Boolean;
+    /// <summary>
+    /// Returns a new winding owned by the caller with the same points.
+    /// </summary>
     function Copy: TGeoWinding2D;
+    /// <summary>
+    /// Returns a new winding owned by the caller with the points in reverse order.
+    /// </summary>
     function Reverse: TGeoWinding2D;
+    /// <summary>
+    /// Signed area from the triangle fan at point 0: positive for counter-clockwise points, zero
+    /// for fewer than three points.
+    /// </summary>
     function GetArea: Single;
     /// <summary>The mean of the points; NaN for an empty winding (0 * 1/0 in the original)</summary>
     function GetCenter: TIdVec2;
+    /// <summary>
+    /// Distance from ACenter to the farthest point.
+    /// </summary>
     function GetRadius(const ACenter: TIdVec2): Single;
+    /// <summary>
+    /// Smallest and largest X and Y; with no points the bounds are inside out (+1e30 and -1e30).
+    /// </summary>
     procedure GetBounds(out AMins, AMaxs: TIdVec2);
+    /// <summary>
+    /// True when fewer than three edges are longer than 0.2 units.
+    /// </summary>
     function IsTiny: Boolean;
+    /// <summary>
+    /// True when any coordinate is at or beyond the world limits (MIN_WORLD_COORD, MAX_WORLD_COORD).
+    /// </summary>
     function IsHuge: Boolean;
+    /// <summary>
+    /// Signed distance of the polygon to the 2D plane: the smallest value if all points are in front,
+    /// the largest if all are behind, 0 when it crosses.
+    /// </summary>
     function PlaneDistance(const APlane: TGeoVec3): Single;
+    /// <summary>
+    /// PLANESIDE_FRONT or _BACK when all points are beyond AEpsilon on that side, _CROSS when both
+    /// sides are used, _ON when every point is within AEpsilon.
+    /// </summary>
     function PlaneSide(const APlane: TGeoVec3; AEpsilon: Single = 0.1): Integer;
+    /// <summary>
+    /// True when the point is not more than AEpsilon in front of any edge line (inside or on the border).
+    /// </summary>
     function PointInside(const APoint: TIdVec2; AEpsilon: Single): Boolean;
+    /// <summary>
+    /// True when the segment crosses the polygon: the polygon straddles its line and the segment is not fully in front of either crossed edge.
+    /// </summary>
     function LineIntersection(const AStart, AEnd: TIdVec2): Boolean;
     /// <summary>The ray meets the winding at start + dir * scale1 and scale2 (nearest first)</summary>
     function RayIntersection(const AStart, ADir: TIdVec2; out AScale1, AScale2: Single): Boolean; overload;
     /// <summary>Same, also giving the numbers of the two edges that were hit (-1 when nothing is hit)</summary>
     function RayIntersection(const AStart, ADir: TIdVec2; out AScale1, AScale2: Single;
       out AEdge1, AEdge2: Integer): Boolean; overload;
+    /// <summary>
+    /// The 2D plane through two points, as (normal X, normal Y, distance term); the normal is
+    /// (start.Y - end.Y, end.X - start.X), normalised when ANormalize is set.
+    /// </summary>
     class function Plane2DFromPoints(const AStart, AEnd: TIdVec2; ANormalize: Boolean = False): TGeoVec3; static;
+    /// <summary>
+    /// The 2D plane through AStart whose normal is ADir rotated a quarter turn (-Dir.Y, Dir.X),
+    /// normalised when ANormalize is set.
+    /// </summary>
     class function Plane2DFromVecs(const AStart, ADir: TIdVec2; ANormalize: Boolean = False): TGeoVec3; static;
+    /// <summary>
+    /// Meeting point of two 2D planes.
+    /// </summary>
+    /// <returns>False and APoint zero when the planes are nearly parallel (determinant below 1e-6).</returns>
     class function Plane2DIntersection(const APlane1, APlane2: TGeoVec3; out APoint: TIdVec2): Boolean; static;
   end;
 

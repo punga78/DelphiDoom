@@ -62,26 +62,64 @@ type
     destructor Destroy; override;
     /// <summary>Adds a timed value; returns the index where it was inserted</summary>
     function AddValue(const ATime: Single; const AValue: T): Integer; virtual;
+    /// <summary>
+    /// Deletes a knot with its time and value and marks the curve as changed.
+    /// </summary>
+    /// <param name="AIndex">Knot index; an index out of range raises EArgumentOutOfRangeException.</param>
     procedure RemoveIndex(const AIndex: Integer); virtual;
+    /// <summary>
+    /// Removes every knot and marks the curve as changed.
+    /// </summary>
     procedure Clear; virtual;
+    /// <summary>
+    /// Returns the value of the first knot whose time is not before ATime, or the last value if
+    /// the time is past it. The base class is a step function; splines override it. An empty
+    /// curve raises an exception.
+    /// </summary>
+    /// <param name="ATime">Time on the same scale as the knot times.</param>
     function GetCurrentValue(const ATime: Single): T; virtual;
     function GetCurrentFirstDerivative(const ATime: Single): T; virtual;
     function GetCurrentSecondDerivative(const ATime: Single): T; virtual;
     /// <summary>True when the time is not before the last knot</summary>
     function IsDone(const ATime: Single): Boolean; virtual;
+    /// <summary>
+    /// Returns the number of knots.
+    /// </summary>
     function GetNumValues: Integer;
+    /// <summary>
+    /// Replaces the value of an existing knot, keeping its time, and marks the curve as changed.
+    /// </summary>
+    /// <param name="AIndex">Knot index; out of range raises EArgumentOutOfRangeException.</param>
     procedure SetValue(const AIndex: Integer; const AValue: T);
+    /// <summary>
+    /// Returns the value of a knot.
+    /// </summary>
+    /// <param name="AIndex">Knot index; out of range raises EArgumentOutOfRangeException.</param>
     function GetValue(const AIndex: Integer): T;
+    /// <summary>
+    /// Returns the time of a knot.
+    /// </summary>
+    /// <param name="AIndex">Knot index; out of range raises EArgumentOutOfRangeException.</param>
     function GetTime(const AIndex: Integer): Single;
     /// <summary>Arc length from the first knot to the time (Romberg integration of the speed)</summary>
     function GetLengthForTime(const ATime: Single): Single;
     /// <summary>The time at which the arc length reaches ALength (Newton iteration)</summary>
     function GetTimeForLength(const ALength: Single; const AEpsilon: Single = 0.1): Single;
+    /// <summary>
+    /// Returns the length of the curve between two knots: the sum, for every pair of consecutive
+    /// knots, of the Romberg integral of the speed (order 5).
+    /// </summary>
+    /// <param name="AIndex0">First knot.</param>
+    /// <param name="AIndex1">Last knot; the span runs from AIndex0 to AIndex1.</param>
     function GetLengthBetweenKnots(const AIndex0, AIndex1: Integer): Single;
     /// <summary>Spreads the knots evenly over the total time, starting at time 0</summary>
     procedure MakeUniform(const ATotalTime: Single);
     /// <summary>Moves the knots so that the speed along the curve is constant</summary>
     procedure SetConstantSpeed(const ATotalTime: Single);
+    /// <summary>
+    /// Adds the same delta to the time of every knot and marks the curve as changed.
+    /// </summary>
+    /// <param name="ADeltaTime">Time to add, on the same scale as the knot times.</param>
     procedure ShiftTime(const ADeltaTime: Single);
     /// <summary>Adds the translation to every value</summary>
     procedure Translate(const ATranslation: T);

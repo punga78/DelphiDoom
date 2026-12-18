@@ -58,11 +58,24 @@ type
     procedure Put(const AKey: AnsiString; const AValue: T);
     /// <summary>idHashTable::Get: false when the key is not there (the value is then the default)</summary>
     function Get(const AKey: AnsiString; out AValue: T): Boolean; overload;
+    /// <summary>
+    /// Tells whether the key is in the table, without returning the value.
+    /// The comparison is case sensitive and exact.
+    /// </summary>
     function Get(const AKey: AnsiString): Boolean; overload;
     /// <summary>idHashTable::Remove: false when the key is not there</summary>
     function Remove(const AKey: AnsiString): Boolean;
+    /// <summary>
+    /// Removes every entry and frees its nodes; the number of buckets stays the same.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Returns the number of entries stored in the table (Port of idHashTable::Num).
+    /// </summary>
     function Num: Integer;
+    /// <summary>
+    /// Returns the number of buckets, fixed when the table was created.
+    /// </summary>
     function GetTableSize: Integer;
     /// <summary>idHashTable::GetIndex: the value at the position in bucket order; false when out of range</summary>
     function GetIndex(const AIndex: Integer; out AValue: T): Boolean;

@@ -48,7 +48,17 @@ type
     procedure Allocate(const ANewHashSize, ANewIndexSize: Integer);
     function IsAllocated: Boolean; inline;
   public
+    /// <summary>
+    /// Creates an empty index with the default hash size and index size, 1024 each (idHashIndex()).
+    /// No memory is allocated until the first Add.
+    /// </summary>
     constructor Create; overload;
+    /// <summary>
+    /// Creates an empty index with the given sizes (idHashIndex(initialHashSize, initialIndexSize)).
+    /// No memory is allocated until the first Add.
+    /// </summary>
+    /// <param name="AInitialHashSize">Number of hash buckets; must be a power of two or EArgumentException is raised.</param>
+    /// <param name="AInitialIndexSize">Initial number of index slots; the index grows when a larger index is added.</param>
     constructor Create(const AInitialHashSize, AInitialIndexSize: Integer); overload;
     /// <summary>idHashIndex::Allocated: the bytes of the hash and of the index</summary>
     function Allocated: NativeInt;
@@ -72,8 +82,18 @@ type
     procedure Clear(const ANewHashSize, ANewIndexSize: Integer); overload;
     /// <summary>idHashIndex::Free: releases the memory (the object stays usable)</summary>
     procedure FreeMemory;
+    /// <summary>
+    /// Returns the number of hash buckets, a power of two.
+    /// </summary>
     function GetHashSize: Integer;
+    /// <summary>
+    /// Returns the number of index slots currently reserved for the chains.
+    /// </summary>
     function GetIndexSize: Integer;
+    /// <summary>
+    /// Sets the step by which the index grows when an index beyond its size is added.
+    /// </summary>
+    /// <param name="ANewGranularity">The growth step; zero or negative raises EArgumentException.</param>
     procedure SetGranularity(const ANewGranularity: Integer);
     /// <summary>Forces the index to grow (the current hash stays intact)</summary>
     procedure ResizeIndex(const ANewIndexSize: Integer);

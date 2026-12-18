@@ -45,15 +45,45 @@ type
     /// <summary>ANumerator / ADenominator rounded to 64 bits: the Extended that a decimal literal of the compiler is</summary>
     /// <summary>AMantissa * 2^AExponent, the mantissa of 64 bits as the FPU keeps it (a constant such as Pi)</summary>
     class function FromMantissa(AMantissa: UInt64; AExponent: Integer): TSoftExtended; static;
+    /// <summary>
+    /// Returns the number numerator / denominator rounded to 64 bits of mantissa, the way a
+    /// decimal literal becomes an Extended in the compiler. A zero denominator raises
+    /// EZeroDivide.
+    /// </summary>
     class function FromRatio(const ANumerator, ADenominator: Int64): TSoftExtended; static;
 
+    /// <summary>
+    /// Converts a Double exactly.
+    /// </summary>
     class operator Implicit(const AValue: Double): TSoftExtended;
+    /// <summary>
+    /// Converts a 32 bit integer exactly.
+    /// </summary>
     class operator Implicit(AValue: Integer): TSoftExtended;
+    /// <summary>
+    /// Converts a 64 bit integer exactly.
+    /// </summary>
     class operator Implicit(AValue: Int64): TSoftExtended;
+    /// <summary>
+    /// Changes the sign. Zero stays positive.
+    /// </summary>
     class operator Negative(const AValue: TSoftExtended): TSoftExtended;
+    /// <summary>
+    /// Returns the sum, rounded to 64 bits of mantissa to the nearest even, as the x87 does.
+    /// </summary>
     class operator Add(const ALeft, ARight: TSoftExtended): TSoftExtended;
+    /// <summary>
+    /// Returns the difference, rounded to 64 bits of mantissa to the nearest even.
+    /// </summary>
     class operator Subtract(const ALeft, ARight: TSoftExtended): TSoftExtended;
+    /// <summary>
+    /// Returns the product, rounded to 64 bits of mantissa to the nearest even.
+    /// </summary>
     class operator Multiply(const ALeft, ARight: TSoftExtended): TSoftExtended;
+    /// <summary>
+    /// Returns the quotient, rounded to 64 bits of mantissa to the nearest even. Dividing by zero
+    /// raises EZeroDivide.
+    /// </summary>
     class operator Divide(const ALeft, ARight: TSoftExtended): TSoftExtended;
     class operator Equal(const ALeft, ARight: TSoftExtended): Boolean;
     class operator NotEqual(const ALeft, ARight: TSoftExtended): Boolean;
@@ -82,11 +112,24 @@ type
     class function Sqrt(const AValue: TSoftExtended): TSoftExtended; static;
     /// <summary>The cosine as the fcos instruction computes it (see Sin)</summary>
     class function Cos(const AValue: TSoftExtended): TSoftExtended; static;
+    /// <summary>
+    /// Returns True if the value is zero.
+    /// </summary>
     function IsZero: Boolean;
+    /// <summary>
+    /// Returns True if the sign is negative; zero is never negative.
+    /// </summary>
     function IsNegative: Boolean;
     /// <summary>-1, 0 or 1</summary>
     class function Compare(const ALeft, ARight: TSoftExtended): Integer; static;
+    /// <summary>
+    /// Mantissa of the number, 64 bits with the highest bit set, or 0 for zero. The value is
+    /// Mantissa times 2 to BinaryExponent, with the sign applied.
+    /// </summary>
     property Mantissa: UInt64 read FMantissa;
+    /// <summary>
+    /// Power of two that scales the mantissa.
+    /// </summary>
     property BinaryExponent: Integer read FExponent;
   end;
 

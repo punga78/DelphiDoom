@@ -42,6 +42,9 @@ type
   public
     /// <summary>The five floats xyz and st, as operator[] of the original (index 0..4)</summary>
     property Items[AIndex: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>
+    /// Zeroes position, texture coordinates, normal, both tangents and the colour.
+    /// </summary>
     procedure Clear;
     /// <summary>Linear interpolation of position and texture coordinates only</summary>
     procedure Lerp(const AFirst, ASecond: TGeoDrawVert; AFraction: Single);
@@ -51,6 +54,9 @@ type
     procedure Normalize;
     /// <summary>The four colour bytes as one little endian value (colour[0] is the low byte)</summary>
     procedure SetColor(AColor: Cardinal);
+    /// <summary>
+    /// The four colour bytes as one 32-bit value; Color[0] is the low byte.
+    /// </summary>
     function GetColor: Cardinal;
   end;
 

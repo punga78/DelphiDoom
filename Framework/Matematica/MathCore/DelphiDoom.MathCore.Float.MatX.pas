@@ -49,19 +49,44 @@ type
     function DeterminantGeneric: Single;
     function InverseSelfGeneric: Boolean;
   public
+    /// <summary>
+    /// Creates a matrix of size 0 x 0.
+    /// </summary>
     constructor Create; overload;
+    /// <summary>
+    /// Creates a matrix of the given size with every element zero.
+    /// </summary>
+    /// <param name="ARows">Number of rows.</param>
+    /// <param name="AColumns">Number of columns.</param>
     constructor Create(const ARows, AColumns: Integer); overload;
     /// <summary>A matrix over memory of the caller (idMatX(rows, columns, src)); never freed here</summary>
     constructor Create(const ARows, AColumns: Integer; const AData: PIdSingleArray); overload;
     property Items[const ARow, AColumn: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>
+    /// Number of rows.
+    /// </summary>
     property NumRows: Integer read FRows;
+    /// <summary>
+    /// Number of columns.
+    /// </summary>
     property NumColumns: Integer read FColumns;
     /// <summary>idMatX::ToFloatPtr: the values by rows</summary>
     property Data: PIdSingleArray read FData;
     /// <summary>operator[]: the first float of a row, to be indexed like the C pointer</summary>
     function Row(const ARow: Integer): PIdSingleArray;
+    /// <summary>
+    /// Sets the size and copies the values from a row-major array.
+    /// </summary>
+    /// <param name="ASource">Rows x columns floats, row by row.</param>
     procedure SetValues(const ARows, AColumns: Integer; const ASource: PIdSingleArray); overload;
+    /// <summary>
+    /// Makes a 3 x 6 matrix with the first matrix in columns 0 to 2 and the second one in columns
+    /// 3 to 5. Elements keep the row and column of the TIdMat3.
+    /// </summary>
     procedure SetValues(const AM1, AM2: TIdMat3); overload;
+    /// <summary>
+    /// Makes a 6 x 6 matrix from four 3 x 3 matrices, as the blocks [M1 M2; M3 M4].
+    /// </summary>
     procedure SetValues(const AM1, AM2, AM3, AM4: TIdMat3); overload;
     /// <summary>operator=: takes the size and the values of another matrix</summary>
     procedure Assign(const A: TIdMatX);
@@ -90,45 +115,125 @@ type
     /// <summary>Exact comparison</summary>
     function Compare(const A: TIdMatX): Boolean; overload;
     function Compare(const A: TIdMatX; const AEpsilon: Single): Boolean; overload;
+    /// <summary>
+    /// Sets the number of rows and columns without keeping the old contents in a defined layout;
+    /// storage grows only if needed, and the padding at the end is cleared.
+    /// </summary>
     procedure SetSize(const ARows, AColumns: Integer);
+    /// <summary>
+    /// Changes the size and keeps the part that fits both the old and the new sizes in their
+    /// positions; the new elements are zero if AMakeZero is true.
+    /// </summary>
+    /// <param name="AMakeZero">True to clear the new elements.</param>
     procedure ChangeSize(const ARows, AColumns: Integer; const AMakeZero: Boolean = False);
+    /// <summary>
+    /// Makes the matrix use memory of the caller, row by row. The memory is never freed by the
+    /// matrix; the owned storage is released.
+    /// </summary>
+    /// <param name="AData">Memory of at least rows x columns floats that has to outlive the matrix.</param>
     procedure SetData(const ARows, AColumns: Integer; const AData: PIdSingleArray);
     procedure Zero; overload;
+    /// <summary>
+    /// Resizes the matrix and sets every element to zero.
+    /// </summary>
     procedure Zero(const ARows, AColumns: Integer); overload;
     procedure Identity; overload;
+    /// <summary>
+    /// Resizes the matrix to a square one the size of the vector and puts the vector on the
+    /// diagonal, with all the other elements zero.
+    /// </summary>
     procedure Identity(const ARows, AColumns: Integer); overload;
     procedure Diag(const AVector: TIdVecX);
+    /// <summary>
+    /// Fills the matrix with pseudo-random numbers uniform in a range, from a TIdRandom seeded
+    /// with ASeed.
+    /// </summary>
+    /// <param name="ASeed">Seed of the generator.</param>
+    /// <param name="ALower">Lower bound.</param>
+    /// <param name="AUpper">Upper bound.</param>
     procedure Random(const ASeed: Integer; const ALower: Single = 0.0; const AUpper: Single = 1.0);
       overload;
+    /// <summary>
+    /// Resizes the matrix and fills it with pseudo-random numbers uniform in a range.
+    /// </summary>
+    /// <param name="ASeed">Seed of the generator.</param>
     procedure Random(const ARows, AColumns, ASeed: Integer; const ALower: Single = 0.0;
       const AUpper: Single = 1.0); overload;
     procedure Negate;
+    /// <summary>
+    /// Limits every element to the range.
+    /// </summary>
+    /// <param name="AMin">Lower bound.</param>
+    /// <param name="AMax">Upper bound.</param>
     procedure Clamp(const AMin, AMax: Single);
     procedure SwapRows(const AFirst, ASecond: Integer);
     procedure SwapColumns(const AFirst, ASecond: Integer);
     procedure SwapRowsColumns(const AFirst, ASecond: Integer);
+    /// <summary>
+    /// Removes a row and shifts the following rows up. The matrix keeps the same storage and one
+    /// row fewer.
+    /// </summary>
+    /// <param name="ARow">Row to remove (asserted to exist).</param>
     procedure RemoveRow(const ARow: Integer);
+    /// <summary>
+    /// Removes a column and packs the rows again.
+    /// </summary>
+    /// <param name="AColumn">Column to remove (asserted to exist).</param>
     procedure RemoveColumn(const AColumn: Integer);
+    /// <summary>
+    /// Removes the row and the column with the same index.
+    /// </summary>
+    /// <param name="AIndex">Index of the row and column to remove.</param>
     procedure RemoveRowColumn(const AIndex: Integer);
     procedure ClearUpperTriangle;
     procedure ClearLowerTriangle;
+    /// <summary>
+    /// Takes the top left square of a larger matrix.
+    /// </summary>
+    /// <param name="AMatrix">Source matrix, at least as large as ASize on each side.</param>
+    /// <param name="ASize">Size of the square submatrix.</param>
     procedure SquareSubMatrix(const AMatrix: TIdMatX; const ASize: Integer);
+    /// <summary>
+    /// Returns the largest absolute difference between corresponding elements. The two matrices
+    /// must have the same size.
+    /// </summary>
     function MaxDifference(const AMatrix: TIdMatX): Single;
     function IsSquare: Boolean;
     function IsZero(const AEpsilon: Single = MAT_EPSILON): Boolean;
     function IsIdentity(const AEpsilon: Single = MAT_EPSILON): Boolean;
     function IsDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>
+    /// Tests whether all elements further than one place from the diagonal are zero within the
+    /// tolerance. A matrix that is not square gives False.
+    /// </summary>
+    /// <param name="AEpsilon">Largest absolute value that counts as zero.</param>
     function IsTriDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
     function IsSymmetric(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>Faithful to the C++, including the loop that reuses its own counter</summary>
     function IsOrthogonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
     function IsOrthonormal(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>
+    /// Tests, recursively, whether the matrix is a P-matrix: the first element must exceed the
+    /// tolerance and the test goes on with a reduced matrix one size smaller. A matrix that is
+    /// not square gives False.
+    /// </summary>
+    /// <param name="AEpsilon">Tolerance.</param>
     function IsPMatrix(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>
+    /// Tests whether all the elements outside the diagonal are less than or equal to the
+    /// tolerance (a matrix with only non-positive off-diagonal entries). A matrix that is not
+    /// square gives False.
+    /// </summary>
+    /// <param name="AEpsilon">Tolerance for the off-diagonal test.</param>
     function IsZMatrix(const AEpsilon: Single = MAT_EPSILON): Boolean;
     function IsPositiveDefinite(const AEpsilon: Single = MAT_EPSILON): Boolean;
     function IsPositiveSemiDefinite(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>The sum of the diagonal (the header of the C++ says product)</summary>
     function Trace: Single;
+    /// <summary>
+    /// Returns the determinant of a square matrix (asserted). Sizes up to 6 use the fixed size
+    /// matrix types; larger sizes use an LU based generic path.
+    /// </summary>
     function Determinant: Single;
     /// <summary>The transpose as a new matrix</summary>
     function Transpose: TIdMatX;
@@ -138,22 +243,58 @@ type
     /// <summary>Inverts in place; false if the determinant is zero (sizes above 6: LU)</summary>
     function InverseSelf: Boolean;
     function InverseFast: TIdMatX;
+    /// <summary>
+    /// Returns a copy of the matrix inverted by InverseFastSelf.
+    /// </summary>
     function InverseFastSelf: Boolean;
+    /// <summary>
+    /// Inverts in place a lower triangular matrix, in two nested loops on the lower triangle.
+    /// </summary>
+    /// <returns>False if a diagonal element is zero.</returns>
     function LowerTriangularInverse: Boolean;
+    /// <summary>
+    /// Inverts in place an upper triangular matrix, going from the last row up.
+    /// </summary>
+    /// <returns>False if a diagonal element is zero.</returns>
     function UpperTriangularInverse: Boolean;
     function GetDimension: Integer;
     /// <summary>The first six floats of a row as a vector (a copy)</summary>
     function GetSubVec6(const ARow: Integer): TIdVec6;
+    /// <summary>
+    /// Copies six floats into the first six columns of a row.
+    /// </summary>
+    /// <param name="ARow">Row index.</param>
     procedure SetSubVec6(const ARow: Integer; const AValue: TIdVec6);
     /// <summary>A vector over a whole row; shares the memory with the matrix and must be freed by the caller</summary>
     function SubVecX(const ARow: Integer): TIdVecX;
+    /// <summary>
+    /// Returns the elements, row by row, as text with the given number of decimals.
+    /// </summary>
+    /// <param name="APrecision">Number of decimals.</param>
     function ToString(const APrecision: Integer = 2): AnsiString; reintroduce;
+    /// <summary>
+    /// Adds ALpha times the outer product of V and W to the matrix, element by element.
+    /// </summary>
+    /// <param name="AV">Vector with at least as many elements as rows.</param>
+    /// <param name="AW">Vector with at least as many elements as columns.</param>
     procedure UpdateRankOne(const AV, AW: TIdVecX; const AAlpha: Single);
     procedure UpdateRankOneSymmetric(const AV: TIdVecX; const AAlpha: Single);
+    /// <summary>
+    /// Adds the vector V to the column ARow and W to the row ARow of the matrix. W[ARow] must be
+    /// zero, so that the diagonal element is not counted twice.
+    /// </summary>
+    /// <param name="ARow">Row and column to update.</param>
     procedure UpdateRowColumn(const AV, AW: TIdVecX; const ARow: Integer);
     procedure UpdateRowColumnSymmetric(const AV: TIdVecX; const ARow: Integer);
+    /// <summary>
+    /// Grows the square matrix by one row and one column: V gives the new column (including the
+    /// new diagonal element) and W the new row without the diagonal element.
+    /// </summary>
     procedure UpdateIncrement(const AV, AW: TIdVecX);
     procedure UpdateIncrementSymmetric(const AV: TIdVecX);
+    /// <summary>
+    /// Drops row and column ARow, same as RemoveRowColumn.
+    /// </summary>
     procedure UpdateDecrement(const ARow: Integer);
     /// <summary>
     ///   In-place factorization L*U (LU_Factor): L in the lower triangle with an implicit unit
@@ -164,8 +305,24 @@ type
     function LuFactor(const AIndex: PIdIntegerArray; const ADeterminant: PSingle = nil): Boolean;
     /// <summary>Solves Ax = b with A factored in place as LU</summary>
     procedure LuSolve(const AX, AB: TIdVecX; const AIndex: PIdIntegerArray);
+    /// <summary>
+    /// Writes the inverse of a matrix that was factored in place with LuFactor, solving for each
+    /// column of the identity.
+    /// </summary>
+    /// <param name="AInverse">Receives the inverse; it is resized.</param>
+    /// <param name="AIndex">Row permutation from LuFactor, or nil.</param>
     procedure LuInverse(const AInverse: TIdMatX; const AIndex: PIdIntegerArray);
+    /// <summary>
+    /// Splits the packed LU into L (strictly lower triangle with a unit diagonal) and U (diagonal
+    /// and upper triangle).
+    /// </summary>
     procedure LuUnpackFactors(const AL, AU: TIdMatX);
+    /// <summary>
+    /// Rebuilds the original matrix from the packed LU factors, applying the row permutation if
+    /// one is given.
+    /// </summary>
+    /// <param name="AMatrix">Receives the product; it is resized.</param>
+    /// <param name="AIndex">Row permutation from LuFactor, or nil.</param>
     procedure LuMultiplyFactors(const AMatrix: TIdMatX; const AIndex: PIdIntegerArray);
   end;
 

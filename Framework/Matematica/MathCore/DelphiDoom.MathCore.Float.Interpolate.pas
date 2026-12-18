@@ -42,17 +42,52 @@ type
     FCurrentValue: T;
   public
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
+    /// <summary>
+    /// Sets start time, duration and the two values, and clears the cached result.
+    /// </summary>
+    /// <param name="AStartTime">Start time in milliseconds.</param>
+    /// <param name="ADuration">Duration in milliseconds.</param>
     procedure Init(const AStartTime, ADuration: Single; const AStartValue, AEndValue: T);
+    /// <summary>
+    /// Changes the start time only, so the end time moves with it.
+    /// </summary>
     procedure SetStartTime(const ATime: Single);
+    /// <summary>
+    /// Changes the duration only, so the end time moves.
+    /// </summary>
     procedure SetDuration(const ADuration: Single);
+    /// <summary>
+    /// Replaces the value at the start time.
+    /// </summary>
     procedure SetStartValue(const AStartValue: T);
+    /// <summary>
+    /// Replaces the value at the end time.
+    /// </summary>
     procedure SetEndValue(const AEndValue: T);
     function GetCurrentValue(const ATime: Single): T;
+    /// <summary>
+    /// Returns True when the time has reached start time plus duration.
+    /// </summary>
     function IsDone(const ATime: Single): Boolean;
+    /// <summary>
+    /// Returns the start time in milliseconds.
+    /// </summary>
     function GetStartTime: Single;
+    /// <summary>
+    /// Returns start time plus duration, in milliseconds.
+    /// </summary>
     function GetEndTime: Single;
+    /// <summary>
+    /// Returns the duration in milliseconds.
+    /// </summary>
     function GetDuration: Single;
+    /// <summary>
+    /// Returns the value at the start time.
+    /// </summary>
     function GetStartValue: T;
+    /// <summary>
+    /// Returns the value at the end time.
+    /// </summary>
     function GetEndValue: T;
   end;
 

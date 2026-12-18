@@ -62,20 +62,64 @@ type
     FCurrentValue: T;
   public
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
+    /// <summary>
+    /// Sets all the parameters of the extrapolation and clears the cached result.
+    /// </summary>
+    /// <param name="AStartTime">Start time in milliseconds.</param>
+    /// <param name="ADuration">Duration in milliseconds.</param>
+    /// <param name="AStartValue">Value at the start time.</param>
+    /// <param name="ABaseSpeed">Speed that is always added to the extrapolated one.</param>
+    /// <param name="ASpeed">Speed of the extrapolation, per second.</param>
+    /// <param name="AExtrapolationType">One of the ID_EXTRAPOLATION constants, optionally with the NOSTOP bit.</param>
     procedure Init(const AStartTime, ADuration: Single; const AStartValue, ABaseSpeed,
       ASpeed: T; const AExtrapolationType: Integer);
     function GetCurrentValue(const ATime: Single): T;
+    /// <summary>
+    /// Returns the speed at a time. It is zero (start value minus itself) before the start time,
+    /// when the duration is zero, or after the end if the type does not have the NOSTOP bit.
+    /// </summary>
+    /// <param name="ATime">Time in milliseconds.</param>
     function GetCurrentSpeed(const ATime: Single): T;
+    /// <summary>
+    /// Returns True when the extrapolation has an end (no NOSTOP bit) and the time has reached
+    /// start plus duration.
+    /// </summary>
+    /// <param name="ATime">Time in milliseconds.</param>
     function IsDone(const ATime: Single): Boolean;
+    /// <summary>
+    /// Moves the start time and clears the cached result.
+    /// </summary>
+    /// <param name="ATime">Start time in milliseconds.</param>
     procedure SetStartTime(const ATime: Single);
+    /// <summary>
+    /// Returns the start time in milliseconds.
+    /// </summary>
     function GetStartTime: Single;
     /// <summary>0 when the extrapolation does not stop or has no duration</summary>
     function GetEndTime: Single;
+    /// <summary>
+    /// Returns the duration in milliseconds, as given to Init.
+    /// </summary>
     function GetDuration: Single;
+    /// <summary>
+    /// Replaces the start value and clears the cached result.
+    /// </summary>
     procedure SetStartValue(const AValue: T);
+    /// <summary>
+    /// Returns the value at the start time.
+    /// </summary>
     function GetStartValue: T;
+    /// <summary>
+    /// Returns the base speed that was given to Init.
+    /// </summary>
     function GetBaseSpeed: T;
+    /// <summary>
+    /// Returns the speed that was given to Init.
+    /// </summary>
     function GetSpeed: T;
+    /// <summary>
+    /// Returns the extrapolation type given to Init, including the NOSTOP bit if it was set.
+    /// </summary>
     function GetExtrapolationType: Integer;
   end;
 

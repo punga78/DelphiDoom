@@ -44,15 +44,25 @@ type
       const AT0, AT1: Single): Single;
     /// <summary>The number of components of the state</summary>
     function GetDimension: Integer;
+    /// <summary>
+    /// Number of components of the state.
+    /// </summary>
     property Dimension: Integer read GetDimension;
   end;
 
   /// <summary>The RK4 solver with an error estimate (idODE_RK4Adaptive)</summary>
   IIdOdeAdaptive = interface(IIdOde)
+    /// <summary>
+    /// Returns the largest relative error accepted before the step is reduced.
+    /// </summary>
     ['{0B4F6A18-95C2-4D07-8E13-7A9D3C60B5E2}']
     function GetMaxError: Single;
     /// <summary>Sets the maximum relative error; a value that is not positive is ignored</summary>
     procedure SetMaxError(const AError: Single);
+    /// <summary>
+    /// Largest relative error accepted for a step; setting a value that is not positive is
+    /// ignored.
+    /// </summary>
     property MaxError: Single read GetMaxError write SetMaxError;
   end;
 

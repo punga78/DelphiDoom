@@ -62,8 +62,18 @@ type
     procedure Clear;
     /// <summary>idList::operator=: clears this list and copies the size, the granularity and the used elements</summary>
     procedure Assign(const AOther: TIdList<T>);
+    /// <summary>
+    /// Returns the number of elements in the list (Port of idList::Num).
+    /// </summary>
     function Num: Integer;
+    /// <summary>
+    /// Returns the number of elements the list has room for, always a multiple of the granularity
+    /// (Port of idList::NumAllocated).
+    /// </summary>
     function NumAllocated: Integer;
+    /// <summary>
+    /// Returns the step by which the allocation grows (Port of idList::GetGranularity).
+    /// </summary>
     function GetGranularity: Integer;
     /// <summary>idList::SetGranularity: resizes to the nearest multiple of the new granularity above Num</summary>
     procedure SetGranularity(const AGranularity: Integer);
@@ -117,6 +127,11 @@ type
     function Remove(const AValue: T): Boolean;
     /// <summary>idList::Sort with the default order of the type</summary>
     procedure Sort; overload;
+    /// <summary>
+    /// Sorts the first Num elements in place with the given comparer; a nil comparer uses the default order of T
+    /// (Port of idList::Sort). The sort is not stable.
+    /// </summary>
+    /// <param name="AComparer">The ordering to apply.</param>
     procedure Sort(const AComparer: IComparer<T>); overload;
     /// <summary>idList::SortSubSection: the elements from the start to the end index, both clamped</summary>
     procedure SortSubSection(AStartIndex, AEndIndex: Integer; const AComparer: IComparer<T> = nil);

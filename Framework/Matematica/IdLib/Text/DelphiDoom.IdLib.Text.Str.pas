@@ -38,106 +38,369 @@ type
     procedure SetChar(const AIndex: Integer; const AValue: AnsiChar);
   public
     // --- creation and conversion ---
+    /// <summary>
+    /// Creates a string from the text up to its first #0, like the idStr(const char*) constructor.
+    /// </summary>
+    /// <param name="AText">The source text; anything after an embedded #0 is ignored.</param>
     class function Create(const AText: AnsiString): TIdStr; overload; static;
     /// <summary>idStr(text, start, end): the characters [start, end), clamped as the original does</summary>
     class function Create(const AText: AnsiString; AStart, AEnd: Integer): TIdStr; overload; static;
+    /// <summary>
+    /// Creates the string "1" for True and "0" for False (Port of idStr(const bool)).
+    /// </summary>
     class function FromBoolean(const AValue: Boolean): TIdStr; static;
+    /// <summary>
+    /// Creates a one-character string (Port of idStr(const char)).
+    /// </summary>
     class function FromChar(const AValue: AnsiChar): TIdStr; static;
+    /// <summary>
+    /// Creates the decimal text of a signed integer (Port of idStr(const int)).
+    /// </summary>
     class function FromInteger(const AValue: Integer): TIdStr; static;
+    /// <summary>
+    /// Creates the decimal text of an unsigned integer (Port of idStr(const unsigned)).
+    /// </summary>
     class function FromCardinal(const AValue: Cardinal): TIdStr; static;
     /// <summary>idStr(float): "%f" without trailing zeros and dot</summary>
     class function FromFloat(const AValue: Single): TIdStr; static;
+    /// <summary>
+    /// Converts a plain AnsiString to a TIdStr by sharing the text, without the cut at #0 that Create does.
+    /// </summary>
     class operator Implicit(const AText: AnsiString): TIdStr;
+    /// <summary>
+    /// Converts a TIdStr back to its AnsiString text.
+    /// </summary>
     class operator Implicit(const AValue: TIdStr): AnsiString;
+    /// <summary>
+    /// Concatenates two strings into a new one (Port of idStr::operator+).
+    /// </summary>
     class operator Add(const A, B: TIdStr): TIdStr;
+    /// <summary>
+    /// Compares two strings with Cmp, so equality is case sensitive and stops at an embedded #0.
+    /// </summary>
     class operator Equal(const A, B: TIdStr): Boolean;
+    /// <summary>
+    /// Negation of Equal: case sensitive comparison that stops at an embedded #0.
+    /// </summary>
     class operator NotEqual(const A, B: TIdStr): Boolean;
 
+    /// <summary>
+    /// The raw 8-bit text. Assigning replaces the whole content; no #0 trimming is done.
+    /// </summary>
     property Text: AnsiString read FText write FText;
     /// <summary>operator[]: 0-based, valid up to and including Length (the terminator)</summary>
     property Chars[const AIndex: Integer]: AnsiChar read GetChar write SetChar; default;
 
     // --- comparison ---
+    /// <summary>
+    /// Case-sensitive comparison with a text (Port of idStr::Cmp).
+    /// </summary>
+    /// <returns>-1, 0 or 1; the comparison uses signed characters.</returns>
     function Cmp(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Case-sensitive comparison of the first ACount characters (Port of idStr::Cmpn).
+    /// </summary>
+    /// <param name="ACount">Maximum number of characters compared.</param>
+    /// <returns>-1, 0 or 1.</returns>
     function Cmpn(const AText: AnsiString; const ACount: Integer): Integer;
+    /// <summary>
+    /// Compares this string against AText using only the length of AText, so 0 means that this string
+    /// starts with AText (Port of idStr::CmpPrefix).
+    /// </summary>
+    /// <returns>-1, 0 or 1.</returns>
     function CmpPrefix(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Case-insensitive (ASCII) comparison with a text (Port of idStr::Icmp).
+    /// </summary>
+    /// <returns>-1, 0 or 1.</returns>
     function Icmp(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Case-insensitive comparison of the first ACount characters (Port of idStr::Icmpn).
+    /// </summary>
+    /// <param name="ACount">Maximum number of characters compared.</param>
+    /// <returns>-1, 0 or 1.</returns>
     function Icmpn(const AText: AnsiString; const ACount: Integer): Integer;
+    /// <summary>
+    /// Case-insensitive prefix test: 0 when this string starts with AText ignoring case
+    /// (Port of idStr::IcmpPrefix).
+    /// </summary>
+    /// <returns>-1, 0 or 1.</returns>
     function IcmpPrefix(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Case-insensitive comparison that skips the colour escapes of both strings (Port of idStr::IcmpNoColor).
+    /// </summary>
+    /// <returns>-1, 0 or 1.</returns>
     function IcmpNoColor(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Case-insensitive comparison for file names: backslash equals slash (Port of idStr::IcmpPath).
+    /// </summary>
+    /// <returns>-1, 0 or 1.</returns>
     function IcmpPath(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Path comparison of the first ACount characters (Port of idStr::IcmpnPath).
+    /// </summary>
+    /// <param name="ACount">Maximum number of characters compared.</param>
+    /// <returns>-1, 0 or 1.</returns>
     function IcmpnPath(const AText: AnsiString; const ACount: Integer): Integer;
+    /// <summary>
+    /// Path prefix test: 0 when this string starts with AText ignoring case and slash direction
+    /// (Port of idStr::IcmpPrefixPath).
+    /// </summary>
+    /// <returns>-1, 0 or 1.</returns>
     function IcmpPrefixPath(const AText: AnsiString): Integer;
 
     // --- size and content ---
+    /// <summary>
+    /// Number of characters stored, counting up to the real length (not to a #0).
+    /// </summary>
     function Length: Integer;
+    /// <summary>
+    /// Makes the string empty (Port of idStr::Empty).
+    /// </summary>
     procedure Empty;
+    /// <summary>
+    /// Tells whether the string compares equal to the empty string (Port of idStr::IsEmpty).
+    /// </summary>
     function IsEmpty: Boolean;
+    /// <summary>
+    /// Makes the string empty; same effect as Empty (Port of idStr::Clear).
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Appends one character (Port of idStr::Append(char)).
+    /// </summary>
     procedure Append(const AChar: AnsiChar); overload;
+    /// <summary>
+    /// Appends a text (Port of idStr::Append(const char*)).
+    /// </summary>
     procedure Append(const AText: AnsiString); overload;
     /// <summary>idStr::Append(text, len): at most <c>ALength</c> characters of the text, up to its end</summary>
     procedure Append(const AText: AnsiString; const ALength: Integer); overload;
+    /// <summary>
+    /// Appends the decimal text of a signed integer (Port of idStr::operator+=(int)).
+    /// </summary>
     procedure AppendInteger(const AValue: Integer);
+    /// <summary>
+    /// Appends the decimal text of an unsigned integer (Port of idStr::operator+=(unsigned)).
+    /// </summary>
     procedure AppendCardinal(const AValue: Cardinal);
+    /// <summary>
+    /// Appends the word true or false (Port of idStr::operator+=(bool)).
+    /// </summary>
     procedure AppendBoolean(const AValue: Boolean);
     /// <summary>operator+=(float): plain "%f"</summary>
     procedure AppendFloat(const AValue: Single);
+    /// <summary>
+    /// Inserts a character before the 0-based index; the index is clamped to 0..Length (Port of idStr::Insert).
+    /// </summary>
     procedure Insert(const AChar: AnsiChar; AIndex: Integer); overload;
+    /// <summary>
+    /// Inserts a text before the 0-based index; the index is clamped to 0..Length (Port of idStr::Insert).
+    /// </summary>
     procedure Insert(const AText: AnsiString; AIndex: Integer); overload;
+    /// <summary>
+    /// Lower-cases the string in place, including Latin-1 0xC0..0xDF (Port of idStr::ToLower).
+    /// </summary>
     procedure ToLower;
+    /// <summary>
+    /// Upper-cases the string in place, including Latin-1 0xE0..0xFF (Port of idStr::ToUpper).
+    /// </summary>
     procedure ToUpper;
+    /// <summary>
+    /// Tells whether the string is a number: optional minus, digits, at most one dot (Port of idStr::IsNumeric).
+    /// Unlike the C test, an empty string counts as numeric.
+    /// </summary>
     function IsNumeric: Boolean;
+    /// <summary>
+    /// Tells whether the string starts with a colour escape: a caret followed by a non-space character
+    /// (Port of idStr::IsColor).
+    /// </summary>
     function IsColor: Boolean;
+    /// <summary>
+    /// Tells whether the string has at least one lower case letter (Port of idStr::HasLower).
+    /// </summary>
     function HasLower: Boolean;
+    /// <summary>
+    /// Tells whether the string has at least one upper case letter (Port of idStr::HasUpper).
+    /// </summary>
     function HasUpper: Boolean;
+    /// <summary>
+    /// Length of the string without counting the colour escapes (Port of idStr::LengthWithoutColors).
+    /// </summary>
     function LengthWithoutColors: Integer;
+    /// <summary>
+    /// Removes the colour escapes in place (Port of idStr::RemoveColors).
+    /// </summary>
     procedure RemoveColors;
+    /// <summary>
+    /// Truncates the string to ANewLength characters; a string that is already shorter is left untouched
+    /// (Port of idStr::CapLength).
+    /// </summary>
+    /// <param name="ANewLength">The maximum length to keep.</param>
     procedure CapLength(const ANewLength: Integer);
+    /// <summary>
+    /// Resizes the string to ANewLength and fills every position with AChar (Port of idStr::Fill).
+    /// </summary>
+    /// <param name="ANewLength">The new length; zero or negative gives an empty string.</param>
     procedure Fill(const AChar: AnsiChar; const ANewLength: Integer);
 
     // --- search ---
+    /// <summary>
+    /// Looks for a character in the 0-based range [AStart, AEnd) (Port of idStr::Find).
+    /// </summary>
+    /// <param name="AEnd">End of the range, or -1 for the end of the string.</param>
+    /// <returns>The 0-based index of the first match, or -1.</returns>
     function Find(const AChar: AnsiChar; const AStart: Integer = 0; const AEnd: Integer = -1): Integer; overload;
+    /// <summary>
+    /// Looks for a text in the 0-based range [AStart, AEnd) (Port of idStr::Find).
+    /// </summary>
+    /// <param name="ACaseSensitive">False compares ignoring ASCII case.</param>
+    /// <param name="AEnd">End of the range, or -1 for the end of the string.</param>
+    /// <returns>The 0-based index of the first match, or -1.</returns>
     function Find(const AText: AnsiString; const ACaseSensitive: Boolean = True; const AStart: Integer = 0;
       const AEnd: Integer = -1): Integer; overload;
+    /// <summary>
+    /// Matches this string against a wildcard pattern: *, ?, [abc] and [a-z], with [[ and ]] for literal brackets
+    /// (Port of idStr::Filter; here the pattern is the argument and the name is this string).
+    /// </summary>
+    /// <returns>True when the whole string matches the pattern.</returns>
     function Filter(const AFilter: AnsiString; const ACaseSensitive: Boolean): Boolean;
     /// <summary>The index of the last occurrence of the character, -1 if there is none</summary>
     function Last(const AChar: AnsiChar): Integer;
 
     // --- pieces ---
+    /// <summary>
+    /// Returns the first ALength characters, or the whole string if it is shorter (Port of idStr::Left).
+    /// </summary>
     function Left(const ALength: Integer): TIdStr;
+    /// <summary>
+    /// Returns the last ALength characters, or the whole string if it is shorter (Port of idStr::Right).
+    /// </summary>
     function Right(const ALength: Integer): TIdStr;
+    /// <summary>
+    /// Returns ALength characters starting at the 0-based index AStart, cut at the end of the string
+    /// (Port of idStr::Mid). A negative AStart drops the part before the string instead of reading it.
+    /// </summary>
+    /// <returns>An empty string for an empty source, ALength &lt;= 0 or AStart past the end.</returns>
     function Mid(const AStart, ALength: Integer): TIdStr;
 
     // --- stripping and replacing ---
+    /// <summary>
+    /// Removes all leading occurrences of a character (Port of idStr::StripLeading).
+    /// </summary>
     procedure StripLeading(const AChar: AnsiChar); overload;
+    /// <summary>
+    /// Removes all leading repetitions of a text (Port of idStr::StripLeading). An empty text does nothing.
+    /// </summary>
     procedure StripLeading(const AText: AnsiString); overload;
+    /// <summary>
+    /// Removes the text from the start of the string once (Port of idStr::StripLeadingOnce).
+    /// </summary>
+    /// <returns>True if the string started with the text and was shortened.</returns>
     function StripLeadingOnce(const AText: AnsiString): Boolean;
+    /// <summary>
+    /// Removes all trailing occurrences of a character (Port of idStr::StripTrailing).
+    /// </summary>
     procedure StripTrailing(const AChar: AnsiChar); overload;
+    /// <summary>
+    /// Removes all trailing repetitions of a text (Port of idStr::StripTrailing). An empty text does nothing.
+    /// </summary>
     procedure StripTrailing(const AText: AnsiString); overload;
+    /// <summary>
+    /// Removes the text from the end of the string once (Port of idStr::StripTrailingOnce).
+    /// </summary>
+    /// <returns>True if the string ended with the text and was shortened.</returns>
     function StripTrailingOnce(const AText: AnsiString): Boolean;
+    /// <summary>
+    /// Removes a character from both ends (Port of idStr::Strip).
+    /// </summary>
     procedure Strip(const AChar: AnsiChar); overload;
+    /// <summary>
+    /// Removes a text, repeated, from both ends (Port of idStr::Strip).
+    /// </summary>
     procedure Strip(const AText: AnsiString); overload;
+    /// <summary>
+    /// Removes trailing characters whose code is 32 or less; bytes above 127 are not stripped
+    /// (Port of idStr::StripTrailingWhitespace).
+    /// </summary>
     procedure StripTrailingWhitespace;
+    /// <summary>
+    /// Removes a leading double quote and, if present, the matching trailing one (Port of idStr::StripQuotes).
+    /// A string that does not start with a quote is left alone.
+    /// </summary>
     procedure StripQuotes;
     /// <summary>Replaces every non overlapping occurrence; an empty <c>AOld</c> does nothing (the original loops forever)</summary>
     procedure Replace(const AOld, ANew: AnsiString);
 
     // --- file names ---
+    /// <summary>
+    /// Hash of the string used to index file names: lower case, backslash as slash, stops at the first dot,
+    /// masked to 0..1023 (Port of idStr::FileNameHash).
+    /// </summary>
     function FileNameHash: Integer;
+    /// <summary>
+    /// Replaces every backslash with a forward slash in place (Port of idStr::BackSlashesToSlashes).
+    /// </summary>
     procedure BackSlashesToSlashes;
+    /// <summary>
+    /// Replaces the file extension: strips the last one and appends AExtension, adding the dot if missing
+    /// (Port of idStr::SetFileExtension).
+    /// </summary>
+    /// <param name="AExtension">The new extension, with or without the leading dot.</param>
     procedure SetFileExtension(const AExtension: AnsiString);
+    /// <summary>
+    /// Removes everything from the last dot, dot included (Port of idStr::StripFileExtension).
+    /// </summary>
     procedure StripFileExtension;
+    /// <summary>
+    /// Removes everything from the first dot, dot included (Port of idStr::StripAbsoluteFileExtension).
+    /// </summary>
     procedure StripAbsoluteFileExtension;
+    /// <summary>
+    /// Appends the extension only when the string has no dot at all (Port of idStr::DefaultFileExtension).
+    /// </summary>
+    /// <param name="AExtension">The extension, with or without the leading dot.</param>
     procedure DefaultFileExtension(const AExtension: AnsiString);
+    /// <summary>
+    /// Prepends a base path unless the string already starts with a slash or backslash
+    /// (Port of idStr::DefaultPath).
+    /// </summary>
+    /// <param name="ABasePath">The folder to put in front; used as is, with no separator added.</param>
     procedure DefaultPath(const ABasePath: AnsiString);
+    /// <summary>
+    /// Appends a path part with exactly one slash between them; backslashes of the part become slashes
+    /// and one leading slash of the part is dropped (Port of idStr::AppendPath).
+    /// </summary>
     procedure AppendPath(const AText: AnsiString);
+    /// <summary>
+    /// Keeps only the folder part: cuts at the last slash or backslash and drops it (Port of idStr::StripFilename).
+    /// </summary>
     procedure StripFilename;
+    /// <summary>
+    /// Keeps only the file name: removes everything up to and including the last slash or backslash
+    /// (Port of idStr::StripPath).
+    /// </summary>
     procedure StripPath;
+    /// <summary>
+    /// Returns the folder part including the final slash (Port of idStr::ExtractFilePath).
+    /// </summary>
     function ExtractFilePath: TIdStr;
+    /// <summary>
+    /// Returns the part after the last slash or backslash (Port of idStr::ExtractFileName).
+    /// </summary>
     function ExtractFileName: TIdStr;
+    /// <summary>
+    /// Returns the file name without folder and without extension (Port of idStr::ExtractFileBase).
+    /// </summary>
     function ExtractFileBase: TIdStr;
+    /// <summary>
+    /// Returns the text after the last dot, or an empty string if there is none (Port of idStr::ExtractFileExtension).
+    /// </summary>
     function ExtractFileExtension: TIdStr;
+    /// <summary>
+    /// Tells whether the string ends with AExtension, ignoring case (Port of idStr::CheckExtension).
+    /// </summary>
+    /// <param name="AExtension">The extension, including the dot as written in the string.</param>
     function CheckExtension(const AExtension: AnsiString): Boolean;
   end;
 

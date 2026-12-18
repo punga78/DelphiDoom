@@ -20,13 +20,22 @@ type
     FItems: TList<Integer>;
     function GetCount: Integer;
   public
+    /// <summary>
+    /// Creates an empty queue.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a number at the end (the old Add)</summary>
     procedure Add(const AValue: Integer);
     /// <summary>Takes the first number; False (and AValue untouched) if the queue is empty</summary>
     function Remove(var AValue: Integer): Boolean;
+    /// <summary>
+    /// Removes every number from the queue.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Number of numbers in the queue.
+    /// </summary>
     property Count: Integer read GetCount;
   end;
 

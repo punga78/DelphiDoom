@@ -29,10 +29,22 @@ type
   private
     FTable: array[0..STRING_HASH_SIZE - 1] of Integer;
   public
+    /// <summary>
+    /// Creates the table with all 65536 places set to zero.
+    /// </summary>
     constructor Create;
     /// <summary>The place of a text: SDBM hash and (size - 1)</summary>
     class function Hash(const AText: string): Cardinal; static;
+    /// <summary>
+    /// Returns the integer stored at the place of the SDBM hash of the text, or 0 if nothing was
+    /// stored there. Different texts with the same hash share the place, so the answer can belong
+    /// to another text.
+    /// </summary>
     function IndexOf(const AText: string): Integer;
+    /// <summary>
+    /// Stores the index at the place of the hash of the text, replacing whatever another text
+    /// with the same hash had stored.
+    /// </summary>
     procedure Update(const AText: string; const AIndex: Integer);
   end;
 
