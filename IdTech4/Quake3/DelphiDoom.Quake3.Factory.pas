@@ -99,6 +99,8 @@ type
     class function CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw; static;
     class function StopSoundsOf(const ASound: IQ3ClientRawSound): TProc; static;
     class procedure AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddCinematicTable(const AServer: TQ3DedicatedServer); static;
+    class function ModuleCinematicsOf(const AServer: TQ3DedicatedServer): IQ3HostCinematics; static;
     class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AGame, ABaseGame: string); static;
   end;
@@ -720,28 +722,46 @@ begin
     end;
 end;
 
-// CL_PlayCinematic_f and the cinematic of the client, on the renderer and the sound of cgame and ui
-class procedure TQuake3Factory.AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+// cinTable of cl_cin.c: one table of 16 handles for cgame, ui and the "cinematic" command, drawn on the renderer of
+// cgame and ui (re.DrawStretchRaw) and heard on their sound (S_RawSamples). Only with a window: without one cgame and ui
+// keep TQ3NullCinematics and nothing changes
+class procedure TQuake3Factory.AddCinematicTable(const AServer: TQ3DedicatedServer);
 var
   LCinematics: TQ3RoqCinematics;
-  LCinematicsIntf: IQ3HostCinematics;
   LRaw: IQ3RenderRawImage;
+  LSound: IQ3ClientRawSound;
+begin
+  if not Assigned(AServer.Parts.Menu) or
+    not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRawImage, LRaw) then
+    Exit;
+  LCinematics := TQ3RoqCinematics.Create(AServer.Parts.Files, TQ3ClockHostTime.Create(AServer.Parts.Clock));
+  LCinematics.OnDraw := CinematicDrawOf(LRaw);
+  if Supports(AServer.Parts.Sound, IQ3ClientRawSound, LSound) then
+    LCinematics.AudioSink := TQ3CinematicAudio.Create(LSound);
+  AServer.Parts.Cinematics := LCinematics;
+end;
+
+// the table of the cinematics as cgame and ui get it: the shared one, or one that plays nothing
+class function TQuake3Factory.ModuleCinematicsOf(const AServer: TQ3DedicatedServer): IQ3HostCinematics;
+begin
+  Result := AServer.Parts.Cinematics;
+  if not Assigned(Result) then
+    Result := TQ3NullCinematics.Create;
+end;
+
+// CL_PlayCinematic_f and the cinematic of the client, on the table of cgame and ui
+class procedure TQuake3Factory.AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+var
   LSound: IQ3ClientRawSound;
   LSettings: TQ3CinematicSessionSettings;
   LSession: TQ3CinematicSession;
 begin
-  if not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRawImage, LRaw) then
+  if not Assigned(AServer.Parts.Cinematics) then
     Exit;
-  LCinematics := TQ3RoqCinematics.Create(AServer.Parts.Files, TQ3ClockHostTime.Create(AServer.Parts.Clock));
-  LCinematicsIntf := LCinematics;
-  LCinematics.OnDraw := CinematicDrawOf(LRaw);
   LSettings := Default(TQ3CinematicSessionSettings);
   if Supports(AServer.Parts.Sound, IQ3ClientRawSound, LSound) then
-  begin
-    LCinematics.AudioSink := TQ3CinematicAudio.Create(LSound);
     LSettings.StopSounds := StopSoundsOf(LSound);
-  end;
-  LSettings.Cinematics := LCinematicsIntf;
+  LSettings.Cinematics := AServer.Parts.Cinematics;
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
@@ -819,7 +839,7 @@ begin
   // one renderer, sound and key table for cgame and ui, as in the C
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
   LSettings.Sound := ASound;
-  LSettings.Cinematics := TQ3NullCinematics.Create;
+  LSettings.Cinematics := ModuleCinematicsOf(AServer);
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
   LSettings.Keys := AServer.Parts.ClientKeys;
   if Assigned(AServer.Parts.Lan) then
@@ -984,6 +1004,8 @@ begin
   // SwapBuffers after the backend has drawn the frame
   if Assigned(LContext) then
     AServer.Parts.CgameFrames := TQ3PresentingFrames.Create(AServer.Parts.CgameFrames, LContext);
+  // before cgame and ui: they share it with the "cinematic" command
+  AddCinematicTable(AServer);
   LSettings := Default(TQ3ClientGameSettings);
   LSettings.State := AServer.Parts.Dummy.State;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
@@ -998,7 +1020,7 @@ begin
     LSettings.Sound := AServer.Parts.Sound.Host
   else
     LSettings.Sound := TQ3NullSound.Create;
-  LSettings.Cinematics := TQ3NullCinematics.Create;
+  LSettings.Cinematics := ModuleCinematicsOf(AServer);
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
   LSettings.Keys := AServer.Parts.ClientKeys;
   // one table of sources for the botlib and the client, as in the C

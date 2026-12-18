@@ -92,6 +92,11 @@ type
     ///   sound it plays on
     /// </summary>
     Cinematic: IQ3CinematicScreen;
+    /// <summary>
+    ///   With -glwindow: the one table of the cinematics (cinTable of cl_cin.c) of cgame, ui and the "cinematic"
+    ///   command; it holds the renderer and the sound
+    /// </summary>
+    Cinematics: IQ3HostCinematics;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
     CgameFrames: IQ3RenderFrames;
@@ -192,6 +197,8 @@ begin
   Parts.ClientGame := nil;
   // ui uses the sound, the renderer, the keys and the console of the client: it goes before them
   Parts.ClientUi := nil;
+  // cgame, ui and the cinematic of the client had it: it goes after them and before the sound and the renderer
+  Parts.Cinematics := nil;
   Parts.CdKey.Free;
   // after cgame, which calls it, and before the file system it reads and the variables it looks at
   Parts.Sound := nil;

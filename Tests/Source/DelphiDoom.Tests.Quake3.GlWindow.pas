@@ -32,6 +32,7 @@ type
     FEvents: IGameHostEventSink;
     function Opener: TQ3ScreenOpener;
     function CreateServer(const AArguments: array of string; const AOpener: TQ3ScreenOpener): TQ3DedicatedServer;
+    procedure PutVideo;
     function MillisecondsOfThreeFrames: Integer;
   public
     [Setup]
@@ -80,6 +81,12 @@ type
     procedure IComandiDelMenuPrincipaleNonServitiNonDovrebberoFermareIlProgramma;
     [Test]
     procedure UnaModSceltaDovrebbeFermareIlCicloPerRipartire;
+    [Test]
+    procedure IFilmatiDiCgameEUiDovrebberoEssereDisegnatiDalRenderer;
+    [Test]
+    procedure IlComandoCinematicDovrebbeUsareLaTabellaDiCgameEUi;
+    [Test]
+    procedure SenzaFinestraCgameNonDovrebbeAvereLaTabellaDeiFilmati;
   end;
 
 implementation
@@ -87,7 +94,7 @@ implementation
 uses
   System.IOUtils, Winapi.Windows, DelphiDoom.GameHost.Types, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter,
   DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory,
-  DelphiDoom.Quake3.Application;
+  DelphiDoom.Quake3.Application, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Tests.Shared.Files;
 
 resourcestring
   SNoContext = 'no OpenGL here';
@@ -454,6 +461,54 @@ begin
   FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '+safe'], Opener());
   Assert.AreEqual('+forward', string(FServer.Parts.ClientKeys.GetBinding(Ord('w'))), FOutput.ToString);
   Assert.AreEqual<Integer>(0, Length(FServer.Parts.StartupLines));
+end;
+
+// the RoQ of the Cinematic tests in the video folder of the game
+procedure TTestQ3GlWindow.PutVideo;
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FFolder, 'baseoa\video'));
+  TFile.Copy(TTestFiles.DataFile('Cinematic', 'basic.roq'), TPath.Combine(FFolder, 'baseoa\video\basic.roq'));
+end;
+
+// trap_CIN_PlayCinematic, trap_CIN_RunCinematic and trap_CIN_DrawCinematic of cgame and ui go to the RoQ table, whose
+// frame is drawn by the renderer of the window (re.DrawStretchRaw)
+procedure TTestQ3GlWindow.IFilmatiDiCgameEUiDovrebberoEssereDisegnatiDalRenderer;
+var
+  LHandle, LCalls: Integer;
+begin
+  PutVideo;
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  Assert.IsTrue(Assigned(FServer.Parts.Cinematics));
+  LHandle := FServer.Parts.Cinematics.Play('basic.roq', 0, 0, 320, 240, 0);
+  Assert.AreEqual(0, LHandle);
+  Assert.AreEqual(Q3_FMV_PLAY, FServer.Parts.Cinematics.Run(LHandle));
+  FServer.Parts.CgameFrames.BeginFrame;
+  LCalls := FServer.Parts.CgameGlCalls.CallCount;
+  FServer.Parts.Cinematics.Draw(LHandle);
+  FServer.Parts.CgameFrames.EndFrame('1');
+  Assert.IsTrue(FServer.Parts.CgameGlCalls.CallCount > LCalls, 'the frame of the cinematic is drawn');
+  Assert.IsTrue(FApi.Count('TexImage2D') + FApi.Count('TexSubImage2D') > 0, FApi.Lines.Text);
+  // a file that is not there: -1, as CIN_PlayCinematic
+  Assert.AreEqual(-1, FServer.Parts.Cinematics.Play('missing.roq', 0, 0, 320, 240, 0));
+end;
+
+// cl_cin.c has one cinTable: the "cinematic" command takes the next free handle of the table cgame and ui use
+procedure TTestQ3GlWindow.IlComandoCinematicDovrebbeUsareLaTabellaDiCgameEUi;
+begin
+  PutVideo;
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  Assert.AreEqual(0, FServer.Parts.Cinematics.Play('basic.roq', 0, 0, 320, 240, 0));
+  Assert.AreEqual(Q3_FMV_EOF, FServer.Parts.Cinematics.Run(1));
+  FServer.Parts.ClientConsole.Commands.ExecuteString('cinematic basic.roq');
+  Assert.IsTrue(FServer.Parts.Cinematic.IsPlaying, FOutput.ToString);
+  Assert.AreEqual(Q3_FMV_PLAY, FServer.Parts.Cinematics.Run(1));
+end;
+
+procedure TTestQ3GlWindow.SenzaFinestraCgameNonDovrebbeAvereLaTabellaDeiFilmati;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame'], Opener());
+  Assert.IsFalse(Assigned(FServer.Parts.Cinematics));
+  Assert.IsFalse(Assigned(FServer.Parts.Cinematic));
 end;
 
 initialization
