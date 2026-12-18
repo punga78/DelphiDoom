@@ -25,9 +25,22 @@ type
   /// </summary>
   TQ3UserCmdCodec = class
   public
+    /// <summary>
+    ///   Writes ATo against AFrom: the server time as an 8 bit difference (or whole if 256 or more), then
+    ///   each other field only if it changed.
+    /// </summary>
     class procedure WriteDelta(AMessage: TQ3Message; const AFrom, ATo: TQ3UserCmd); static;
+    /// <summary>Reads a command written by WriteDelta; fields that did not change are taken from AFrom.</summary>
     class procedure ReadDelta(AMessage: TQ3Message; const AFrom: TQ3UserCmd; out ATo: TQ3UserCmd); static;
+    /// <summary>
+    ///   As WriteDelta with a single change bit for the whole command; the fields go out xored with AKey
+    ///   xor the server time of ATo.
+    /// </summary>
     class procedure WriteDeltaKey(AMessage: TQ3Message; AKey: Integer; const AFrom, ATo: TQ3UserCmd); static;
+    /// <summary>
+    ///   Reads a command written by WriteDeltaKey; if the change bit is clear ATo is a copy of AFrom
+    ///   (with the new server time).
+    /// </summary>
     class procedure ReadDeltaKey(AMessage: TQ3Message; AKey: Integer; const AFrom: TQ3UserCmd;
       out ATo: TQ3UserCmd); static;
   end;
