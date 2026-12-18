@@ -24,8 +24,8 @@ type
   /// <summary>
   ///   -exporttables file writes the tables of the game as a DDTABLES file, -checktables file
   ///   compares them with one (issue #272). Inert if neither is on the command line; with one of
-  ///   them the program ends after the work: a difference is a fatal error. The options are read
-  ///   the first time the info tables start, before any patch is applied, so the tables are the
+  ///   them the program ends after the work: a difference is a fatal error. The options run right
+  ///   after DEH_Init (the actions are registered) and before GAMEDEF and any patch, so the tables are the
   ///   built in ones: run without -deh, -file with patches or -nothinkers (without thinkers the
   ///   actions are not set)
   /// </summary>

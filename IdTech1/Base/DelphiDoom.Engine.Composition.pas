@@ -462,6 +462,8 @@ uses
   DelphiDoom.Engine.TableExport.Output,
   DelphiDoom.TableExport.DataTool.Intf,
   DelphiDoom.Engine.TableExport.DataFiles,
+  DelphiDoom.Engine.TableExport.Sounds,
+  DelphiDoom.Engine.TableExport.Actions,
   DelphiDoom.Engine.TableExport.DataOptions,
   DelphiDoom.Info.Intf,
   DelphiDoom.Engine.ActorDef.ParamRandom,
@@ -1804,7 +1806,8 @@ begin
       LNames, LNames, LNames), LSaver);
   TInfoExportRoutines.Info_ConfigureDataOptions(
     TEngineTableDataOptions.Create(ACommandLine,
-      TTableExportFactory.CreateDataTool(LThings, LStates, TEngineExportDataFiles.Create),
+      TTableExportFactory.CreateDataTool(LThings, LStates, TEngineExportSounds.Create,
+        TEngineExportActions.Create, TEngineExportDataFiles.Create),
       TEngineExportOutput.Create, AShutdown,
       procedure(ACode: Integer)
       begin

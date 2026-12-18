@@ -27,13 +27,18 @@ type
     type
       /// <summary>What a column of the text fills</summary>
       TColumnKind = (ckStateName, ckSpriteName, ckStateNumber, ckHasAction, ckAction, ckHasParams, ckParams,
-        ckThingText, ckThingNumber);
+        ckThingText, ckThingNumber, ckSoundText, ckSoundNumber, ckMusicText);
+      /// <summary>The table whose line of columns is read</summary>
+      TTable = (tbStates, tbThings, tbSounds, tbMusic);
       /// <summary>A column of the text and the field it fills</summary>
       TColumn = record
         Kind: TColumnKind;
         StateField: TExportStateField;
         ThingField: TExportThingField;
         ThingText: TExportThingText;
+        SoundField: TExportSoundField;
+        SoundText: TExportSoundText;
+        MusicText: TExportMusicText;
       end;
     var
       FLines: TArray<string>;
@@ -46,14 +51,24 @@ type
     function ToBoolean(const AText: string): Boolean;
     function ToText(const AText: string): string;
     function ReadHeader(const AWord: string; AMinimumFields: Integer): TArray<string>;
-    function ReadColumns(AThings: Boolean): TArray<TColumn>;
+    function ReadColumns(ATable: TTable): TArray<TColumn>;
+    function PeekWord: string;
     procedure ReadSprites(const ATables: TExportDataTables);
     procedure ReadStates(const ATables: TExportDataTables);
     procedure ReadThings(const ATables: TExportDataTables);
+    procedure ReadSounds(const ATables: TExportDataTables);
+    procedure ReadMusic(const ATables: TExportDataTables);
   public
     /// <summary>The tables of the text, as the two sources of TableExport</summary>
     /// <exception cref="ETableExportException">The text is not a valid DDTABLES text</exception>
-    procedure Read(const AText: string; out AThings: IExportThingSource; out AStates: IExportStateSource);
+    procedure Read(const AText: string; out AThings: IExportThingSource; out AStates: IExportStateSource); overload;
+    /// <summary>
+    ///   As above, with the sounds and the songs of the optional sections SOUNDS and MUSIC (a text
+    ///   without them gives empty tables)
+    /// </summary>
+    /// <exception cref="ETableExportException">The text is not a valid DDTABLES text</exception>
+    procedure Read(const AText: string; out AThings: IExportThingSource; out AStates: IExportStateSource;
+      out ASounds: IExportSoundSource); overload;
   end;
 
 implementation
@@ -162,7 +177,14 @@ begin
     Fail(Format(SDataExpected, [AWord, LLine]));
 end;
 
-function TExportDataReader.ReadColumns(AThings: Boolean): TArray<TColumn>;
+function TExportDataReader.PeekWord: string;
+begin
+  if FLine >= Length(FLines) then
+    Exit('');
+  Result := TExportDataFormat.SplitFields(FLines[FLine])[0];
+end;
+
+function TExportDataReader.ReadColumns(ATable: TTable): TArray<TColumn>;
 var
   LNames: TArray<string>;
   LSeen: TArray<string>;
@@ -173,6 +195,9 @@ var
   LStateField: TExportStateField;
   LThingField: TExportThingField;
   LThingText: TExportThingText;
+  LSoundField: TExportSoundField;
+  LSoundText: TExportSoundText;
+  LMusicText: TExportMusicText;
 begin
   LNames := ReadHeader(TExportDataFormat.COLUMNS, 1);
   SetLength(Result, Length(LNames) - 1);
@@ -184,48 +209,75 @@ begin
     LSeen := LSeen + [LName];
     LColumn := Default(TColumn);
     LFound := False;
-    if AThings then
-    begin
-      for LThingText := Low(TExportThingText) to High(TExportThingText) do
-        if SameText(LName, TExportDataFormat.ThingTextName(LThingText)) then
-        begin
-          LColumn.Kind := ckThingText;
-          LColumn.ThingText := LThingText;
-          LFound := True;
-        end;
-      for LThingField := Low(TExportThingField) to High(TExportThingField) do
-        if SameText(LName, TExportDataFormat.ThingFieldName(LThingField)) then
-        begin
-          LColumn.Kind := ckThingNumber;
-          LColumn.ThingField := LThingField;
-          LFound := True;
-        end;
-    end
-    else
-    begin
-      LFound := True;
-      if SameText(LName, TExportDataFormat.COLUMN_STATE_NAME) then
-        LColumn.Kind := ckStateName
-      else if SameText(LName, TExportDataFormat.COLUMN_SPRITE_NAME) then
-        LColumn.Kind := ckSpriteName
-      else if SameText(LName, TExportDataFormat.COLUMN_HAS_ACTION) then
-        LColumn.Kind := ckHasAction
-      else if SameText(LName, TExportDataFormat.COLUMN_ACTION) then
-        LColumn.Kind := ckAction
-      else if SameText(LName, TExportDataFormat.COLUMN_HAS_PARAMS) then
-        LColumn.Kind := ckHasParams
-      else if SameText(LName, TExportDataFormat.COLUMN_PARAMS) then
-        LColumn.Kind := ckParams
-      else
-      begin
-        LFound := False;
-        for LStateField := Low(TExportStateField) to High(TExportStateField) do
-          if SameText(LName, TExportDataFormat.StateFieldName(LStateField)) then
+    case ATable of
+      tbMusic:
+        for LMusicText := Low(TExportMusicText) to High(TExportMusicText) do
+          if SameText(LName, TExportDataFormat.MusicTextName(LMusicText)) then
           begin
-            LColumn.Kind := ckStateNumber;
-            LColumn.StateField := LStateField;
+            LColumn.Kind := ckMusicText;
+            LColumn.MusicText := LMusicText;
             LFound := True;
           end;
+      tbSounds:
+        begin
+          for LSoundText := Low(TExportSoundText) to High(TExportSoundText) do
+            if SameText(LName, TExportDataFormat.SoundTextName(LSoundText)) then
+            begin
+              LColumn.Kind := ckSoundText;
+              LColumn.SoundText := LSoundText;
+              LFound := True;
+            end;
+          for LSoundField := Low(TExportSoundField) to High(TExportSoundField) do
+            if SameText(LName, TExportDataFormat.SoundFieldName(LSoundField)) then
+            begin
+              LColumn.Kind := ckSoundNumber;
+              LColumn.SoundField := LSoundField;
+              LFound := True;
+            end;
+        end;
+      tbThings:
+      begin
+        for LThingText := Low(TExportThingText) to High(TExportThingText) do
+          if SameText(LName, TExportDataFormat.ThingTextName(LThingText)) then
+          begin
+            LColumn.Kind := ckThingText;
+            LColumn.ThingText := LThingText;
+            LFound := True;
+          end;
+        for LThingField := Low(TExportThingField) to High(TExportThingField) do
+          if SameText(LName, TExportDataFormat.ThingFieldName(LThingField)) then
+          begin
+            LColumn.Kind := ckThingNumber;
+            LColumn.ThingField := LThingField;
+            LFound := True;
+          end;
+      end;
+      tbStates:
+      begin
+        LFound := True;
+        if SameText(LName, TExportDataFormat.COLUMN_STATE_NAME) then
+          LColumn.Kind := ckStateName
+        else if SameText(LName, TExportDataFormat.COLUMN_SPRITE_NAME) then
+          LColumn.Kind := ckSpriteName
+        else if SameText(LName, TExportDataFormat.COLUMN_HAS_ACTION) then
+          LColumn.Kind := ckHasAction
+        else if SameText(LName, TExportDataFormat.COLUMN_ACTION) then
+          LColumn.Kind := ckAction
+        else if SameText(LName, TExportDataFormat.COLUMN_HAS_PARAMS) then
+          LColumn.Kind := ckHasParams
+        else if SameText(LName, TExportDataFormat.COLUMN_PARAMS) then
+          LColumn.Kind := ckParams
+        else
+        begin
+          LFound := False;
+          for LStateField := Low(TExportStateField) to High(TExportStateField) do
+            if SameText(LName, TExportDataFormat.StateFieldName(LStateField)) then
+            begin
+              LColumn.Kind := ckStateNumber;
+              LColumn.StateField := LStateField;
+              LFound := True;
+            end;
+        end;
       end;
     end;
     if not LFound then
@@ -262,7 +314,7 @@ begin
   if (LNameCount < 0) or (LNameCount > LCount) then
     Fail(Format(SDataNameCount, [LNameCount, LCount]));
   ATables.SetNameCount(LNameCount);
-  LColumns := ReadColumns(False);
+  LColumns := ReadColumns(tbStates);
   for LIndex := 0 to LCount - 1 do
   begin
     LFields := NextFields;
@@ -294,7 +346,7 @@ var
   LThing: TExportThing;
 begin
   LCount := ToInteger(ReadHeader(TExportDataFormat.SECTION_THINGS, 2)[1]);
-  LColumns := ReadColumns(True);
+  LColumns := ReadColumns(tbThings);
   for LIndex := 0 to LCount - 1 do
   begin
     LFields := NextFields;
@@ -310,8 +362,66 @@ begin
   end;
 end;
 
+procedure TExportDataReader.ReadSounds(const ATables: TExportDataTables);
+var
+  LColumns: TArray<TColumn>;
+  LFields: TArray<string>;
+  LCount: Integer;
+  LIndex: Integer;
+  LField: Integer;
+  LSound: TExportSound;
+begin
+  LCount := ToInteger(ReadHeader(TExportDataFormat.SECTION_SOUNDS, 2)[1]);
+  LColumns := ReadColumns(tbSounds);
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LFields := NextFields;
+    if Length(LFields) <> Length(LColumns) then
+      Fail(Format(SDataFieldCount, [Length(LFields), Length(LColumns)]));
+    LSound := Default(TExportSound);
+    for LField := 0 to High(LColumns) do
+      case LColumns[LField].Kind of
+        ckSoundText: LSound.Texts[LColumns[LField].SoundText] := ToText(LFields[LField]);
+        ckSoundNumber: LSound.Numbers[LColumns[LField].SoundField] := ToInteger(LFields[LField]);
+      end;
+    ATables.AddSound(LSound);
+  end;
+end;
+
+procedure TExportDataReader.ReadMusic(const ATables: TExportDataTables);
+var
+  LColumns: TArray<TColumn>;
+  LFields: TArray<string>;
+  LCount: Integer;
+  LIndex: Integer;
+  LField: Integer;
+  LMusic: TExportMusic;
+begin
+  LCount := ToInteger(ReadHeader(TExportDataFormat.SECTION_MUSIC, 2)[1]);
+  LColumns := ReadColumns(tbMusic);
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LFields := NextFields;
+    if Length(LFields) <> Length(LColumns) then
+      Fail(Format(SDataFieldCount, [Length(LFields), Length(LColumns)]));
+    LMusic := Default(TExportMusic);
+    for LField := 0 to High(LColumns) do
+      if LColumns[LField].Kind = ckMusicText then
+        LMusic.Texts[LColumns[LField].MusicText] := ToText(LFields[LField]);
+    ATables.AddMusic(LMusic);
+  end;
+end;
+
 procedure TExportDataReader.Read(const AText: string; out AThings: IExportThingSource;
   out AStates: IExportStateSource);
+var
+  LSounds: IExportSoundSource;
+begin
+  Read(AText, AThings, AStates, LSounds);
+end;
+
+procedure TExportDataReader.Read(const AText: string; out AThings: IExportThingSource;
+  out AStates: IExportStateSource; out ASounds: IExportSoundSource);
 var
   LTables: TExportDataTables;
   LKeep: IExportThingSource;
@@ -319,6 +429,7 @@ var
 begin
   AThings := nil;
   AStates := nil;
+  ASounds := nil;
   FLines := SplitLines(AText);
   FLine := 0;
   LTables := TExportDataTables.Create;
@@ -333,12 +444,17 @@ begin
   ReadSprites(LTables);
   ReadStates(LTables);
   ReadThings(LTables);
+  if PeekWord = TExportDataFormat.SECTION_SOUNDS then
+    ReadSounds(LTables);
+  if PeekWord = TExportDataFormat.SECTION_MUSIC then
+    ReadMusic(LTables);
   ReadHeader(TExportDataFormat.FINISH, 1);
   while FLine < Length(FLines) do
     if NextLine <> '' then
       Fail(SDataAfterEnd);
   AThings := LTables;
   AStates := LTables;
+  ASounds := LTables;
 end;
 
 end.

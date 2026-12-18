@@ -72,10 +72,14 @@ type
     /// </summary>
     class procedure Info_ConfigureExport(const AWriter: IExportPascalWriter; const ASaver: ITableExportSaver); static;
     /// <summary>
-    ///   Gives the options -exporttables and -checktables (ComposeEngine); they run once, when the
-    ///   info tables start
+    ///   Gives the options -exporttables and -checktables (ComposeEngine); Info_RunDataOptions runs them
     /// </summary>
     class procedure Info_ConfigureDataOptions(const AOptions: IEngineTableDataOptions); static;
+    /// <summary>
+    ///   Runs the options -exporttables and -checktables, once: right after the actions are registered
+    ///   (DEH_Init) and before any patch, so the tables are the built in ones with their action names
+    /// </summary>
+    class procedure Info_RunDataOptions; static;
     /// <summary>
     ///   The Pascal source of the things in the range
     /// </summary>
@@ -113,6 +117,7 @@ type
       data_options: IEngineTableDataOptions;
     class var
       export_commands_registered: boolean;
+      data_options_done: boolean;
   end;
 
 //==============================================================================
@@ -253,8 +258,18 @@ begin
   TConsoleCommandRoutines.C_AddCmd('ExportInfoPascalConstBI, InfoExportPascalConstBI, SaveInfoPascalConstBI, InfoSavePascalConstBI', @CmdExportInfoPascalConstBI);
 
   TInfoExportData.export_commands_registered := true;
+end;
 
-  // Once, at the first start of the info tables: before any patch, so they are the built in ones
+//==============================================================================
+//
+// Info_RunDataOptions
+//
+//==============================================================================
+class procedure TInfoExportRoutines.Info_RunDataOptions;
+begin
+  if TInfoExportData.data_options_done then
+    exit;
+  TInfoExportData.data_options_done := true;
   if Assigned(TInfoExportData.data_options) then
     TInfoExportData.data_options.Run;
 end;

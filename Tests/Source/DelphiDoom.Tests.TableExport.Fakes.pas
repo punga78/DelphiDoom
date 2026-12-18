@@ -44,6 +44,38 @@ type
     procedure AddState(const ASprite: string; AFrame, ATics, ANext: Integer; const AAction: string = '');
   end;
 
+  TFakeSounds = class(TInterfacedObject, IExportSoundSource)
+  public
+    Sounds: TList<TExportSound>;
+    Songs: TList<TExportMusic>;
+    /// <summary>Empty tables</summary>
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>The number of the sounds</summary>
+    function SoundCount: Integer;
+    /// <summary>A sound</summary>
+    function Sound(AIndex: Integer): TExportSound;
+    /// <summary>The number of the songs</summary>
+    function MusicCount: Integer;
+    /// <summary>A song</summary>
+    function Music(AIndex: Integer): TExportMusic;
+    /// <summary>Adds a sound with a name, a priority and a link (-1 for none)</summary>
+    procedure AddSound(const AName: string; APriority, ALink: Integer);
+    /// <summary>Adds a song</summary>
+    procedure AddSong(const AName, AMapName: string);
+  end;
+
+  /// <summary>The registry of the actions: gives back the name, or what the test sets for a state</summary>
+  TFakeActions = class(TInterfacedObject, IExportActionCheck)
+  public
+    Answers: TDictionary<Integer, string>;
+    /// <summary>A registry that gives back every name</summary>
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>The name that the test set for the state, else AName</summary>
+    function ResolveName(AStateIndex: Integer; const AName: string): string;
+  end;
+
   /// <summary>The disk in memory</summary>
   TFakeDataFiles = class(TInterfacedObject, IExportDataFiles)
   public
@@ -213,6 +245,85 @@ begin
     LState.ActionName := AAction;
   end;
   Items.Add(LState);
+end;
+
+{ TFakeSounds }
+
+constructor TFakeSounds.Create;
+begin
+  inherited Create;
+  Sounds := TList<TExportSound>.Create;
+  Songs := TList<TExportMusic>.Create;
+end;
+
+destructor TFakeSounds.Destroy;
+begin
+  Songs.Free;
+  Sounds.Free;
+  inherited Destroy;
+end;
+
+function TFakeSounds.SoundCount: Integer;
+begin
+  Result := Sounds.Count;
+end;
+
+function TFakeSounds.Sound(AIndex: Integer): TExportSound;
+begin
+  Result := Sounds[AIndex];
+end;
+
+function TFakeSounds.MusicCount: Integer;
+begin
+  Result := Songs.Count;
+end;
+
+function TFakeSounds.Music(AIndex: Integer): TExportMusic;
+begin
+  Result := Songs[AIndex];
+end;
+
+procedure TFakeSounds.AddSound(const AName: string; APriority, ALink: Integer);
+var
+  LSound: TExportSound;
+begin
+  LSound := Default(TExportSound);
+  LSound.Texts[stName] := AName;
+  LSound.Numbers[sdPriority] := APriority;
+  LSound.Numbers[sdLink] := ALink;
+  LSound.Numbers[sdPitch] := -1;
+  LSound.Numbers[sdVolume] := -1;
+  Sounds.Add(LSound);
+end;
+
+procedure TFakeSounds.AddSong(const AName, AMapName: string);
+var
+  LMusic: TExportMusic;
+begin
+  LMusic := Default(TExportMusic);
+  LMusic.Texts[mtName] := AName;
+  LMusic.Texts[mtMapName] := AMapName;
+  Songs.Add(LMusic);
+end;
+
+{ TFakeActions }
+
+constructor TFakeActions.Create;
+begin
+  inherited Create;
+  Answers := TDictionary<Integer, string>.Create;
+end;
+
+destructor TFakeActions.Destroy;
+begin
+  Answers.Free;
+  inherited Destroy;
+end;
+
+function TFakeActions.ResolveName(AStateIndex: Integer; const AName: string): string;
+begin
+  if not Answers.TryGetValue(AStateIndex, Result) then
+    Result := AName;
 end;
 
 { TFakeDataFiles }

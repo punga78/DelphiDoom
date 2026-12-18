@@ -1,4 +1,4 @@
-# Tabelle `info`, `info_h`, `sounddata`: una sola forma di dati per gioco (issue #272, voce A27)
+﻿# Tabelle `info`, `info_h`, `sounddata`: una sola forma di dati per gioco (issue #272, voce A27)
 
 Progetto del passo 1 della #272 (residuo della #266, voce A27 di `docs\INVENTARIO_NON_MIGRATO.md`).
 Scopo: decidere **se e come** le tabelle dei quattro giochi diventano una sola forma di dati per gioco,
@@ -300,9 +300,12 @@ Due opzioni della riga di comando, **inerti se non passate**, nello stile di `-s
   indice, campo, atteso e trovato); un file mancante o non valido e' una differenza; anche uno stato con azione senza
   nome e' una differenza. Se uguali, codice 0. Si possono dare insieme (prima si scrive, poi si confronta).
 
-Le opzioni si leggono **una sola volta, al primo `Info_Init`** (dentro `Info_InitExportCommands`, che e' gia'
-chiamata una volta sola da `info.pas` dei giochi), quindi prima di qualsiasi patch DEHACKED/ACTORDEF: le tabelle sono
-quelle incorporate piu' gli stati e le cose base-extra. Da usare **senza `-nothinkers`** (senza i thinker le azioni
+Le opzioni si leggono **una sola volta**, in `TInfoExportRoutines.Info_RunDataOptions`, chiamata da `d_main.pas` dei
+giochi subito dopo `DEH_Init` e prima di GAMEDEF e di ogni patch DEHACKED/ACTORDEF (**correzione della fetta 3**: la
+fetta 2 le faceva girare al primo `Info_Init`, quando il registro delle azioni e' ancora vuoto e la lista dei nomi degli
+stati non c'e': la prima esecuzione ha dato un'access violation in `TEngineExportStates.NameCount` e, dopo, nessun nome
+di azione). Le tabelle sono quelle incorporate piu' gli stati e le cose base-extra (in Doom anche i suoni
+`fre500`-`fre699` di DEHEXTRA). Da usare **senza `-nothinkers`** (senza i thinker le azioni
 sono nil) e senza patch. Il nome del file arriva da `ICommandLine` (maiuscolo: su Windows non cambia nulla).
 
 Codice:
@@ -328,3 +331,53 @@ non zero); (2) il giro nome -> gestore (`IActionRegistry`) -> nome per ogni stat
 l'azione abbia un nome; (3) suoni e musiche (`sounddata`, fetta 3); (4) il confronto con le tabelle incorporate
 `pDO_*` quando `mobjinfo`/`states` sono gia' cambiati (qui si leggono le tabelle correnti al primo `Info_Init`);
 (5) nessuna esecuzione: il comando non e' stato avviato, i riferimenti non sono registrati.
+
+## 7. Fetta 3: suoni, musiche, `mbf21bits` e giro nome -> gestore -> nome (fatta nel codice)
+
+Formato `DDTABLES` versione 1, esteso con **sezioni facoltative** dopo `THINGS` (un file della fetta 2 si legge
+ancora: le tabelle dei suoni sono vuote):
+
+```
+SOUNDS	<n>
+COLUMNS	Name	TagName	Priority	Singularity	Link	Pitch	Volume	NumChannels	ChangePitch
+<una riga per suono>
+MUSIC	<n>
+COLUMNS	Name	MapName	Alias
+<una riga per musica>
+END
+```
+
+- **Suoni** (`S_sfx`, da 0 a `numsfx - 1`: il suono 0 `none` compreso, i posti vuoti oltre il numero dei nomi no):
+  nome del lump, `TagName` (solo Hexen), priorita', singolarita' (0/1), `Link` (**indice** del suono a cui rimanda,
+  -1 se nessuno, -2 se il puntatore esce dalla tabella; Hexen non ha link: -1), pitch, volume, canali e
+  cambio di pitch (solo Hexen). Un campo che il gioco non ha resta a zero (come per le cose).
+- **Musiche** (`S_music`, da 0 a `nummusic - 1`): nome, mappa e alias (solo Doom e Strife).
+- **Non fanno parte del formato** i dati riempiti a runtime: `lumpnum` (a quel punto sempre 0: `Info_Init` gira prima
+  di `S_Init`), `usefulness`, `data`, `handle`, `randomsoundlist`.
+- **`mbf21bits` delle cose**: nuova colonna `Mbf21Bits` (`tfMbf21Bits`, in coda all'enum: nessun altro scrittore
+  la usa); `DelphiDoom.Engine.TableExport.Things` la riempie.
+- **Giro nome -> gestore -> nome**: `IExportActionCheck.ResolveName(stato, nome)` (motore:
+  `DelphiDoom.Engine.TableExport.Actions`) cerca l'azione per nome nel registro (`IActionRegistry.IndexOfName`) e
+  da' indietro il nome del gestore trovato **solo se e' lo stesso gestore dello stato**; `CheckTables` e' una
+  differenza se per uno stato con azione il nome non torna uguale (oltre al controllo "azione senza nome").
+- Classi: `TExportDataWriter` (secondo costruttore con `IExportSoundSource`; senza, nessuna sezione),
+  `TExportDataReader.Read` (overload con `out ASounds`), `TExportDataComparer.FindDifference` (overload con i suoni:
+  tabella, indice e campo, es. `sound 2, Link: "1" expected, "0" found`), `TExportDataTables` (implementa
+  `IExportSoundSource`), `TExportDataTool` (ora con suoni e azioni dal costruttore, `EArgumentNilException` se nil),
+  motore `DelphiDoom.Engine.TableExport.Sounds` (usa gli `{$IFDEF}` del gioco solo per i campi che il record
+  `sfxinfo_t` ha o non ha, come `Things` e `Settings`) e `...Actions`; le 14 `.dpr` li elencano.
+- Formato e bit: il file e' testo (numeri decimali, nessun puntatore, nessun record su disco), uguale a 32 e a 64 bit;
+  i nomi delle colonne sono coperti da un test. Test: `DelphiDoom.Tests.TableExport.DataSounds` (18) piu' tre
+  nuovi in `DataTool`; progetto TableExport 171 test.
+- Comando e script: `-exporttables`/`-checktables` e `Tools\Verifica\272\Confronta-Tabelle.ps1` scrivono e confrontano
+  anche le nuove sezioni (lo script rifiuta un riferimento senza `SOUNDS` e `MUSIC`).
+- **Riferimenti registrati** in `Tests\Data\InfoTables\<Gioco>.ddtables` (Doom 262.542 byte, Heretic 104.877, Hexen
+  257.610, Strife 163.621) con gli eseguibili Win32 Release di questo ramo (la fetta 3 non tocca i dati delle tabelle).
+  Per rifarli: `powershell -File Tools\Verifica\272\Confronta-Tabelle.ps1 -Registra -DataRoot <bin con i WAD>
+  -Exe 'Doom=...\Doom32.exe;Heretic=...\Heretic32.exe;Hexen=...\Hexen32.exe;Strife=...\Strife32.exe'` (ogni gioco parte
+  una volta, scrive ed esce da solo). Prova eseguita: i quattro giochi **UGUALI** (scrittura ripetuta identica al
+  riferimento e `-checktables` senza differenze, compreso il giro nome -> gestore -> nome di ogni stato con azione).
+- Un `-checktables` che trova una differenza finisce con `I_Error`, che aspetta una finestra: lo script lo chiude col
+  timeout (120 s) e lo segnala come DIVERSE; i dettagli sono in `DATA\LOGS\*_stderr.txt` della cartella di lavoro.
+- **Win64**: gli eseguibili Win64 Release dei quattro giochi, lanciati con lo stesso script contro i riferimenti scritti
+  dai Win32, danno **UGUALI** in tutti e quattro (il file e' identico a 32 e a 64 bit, `Link` compreso).

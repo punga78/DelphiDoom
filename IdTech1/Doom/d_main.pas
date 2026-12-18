@@ -388,6 +388,7 @@ uses
   mt_utils,
   info,
   info_common,
+  info_export,
   info_rnd,
   i_system,
   i_io,
@@ -2689,6 +2690,8 @@ begin
   // the codepointers of Radix, before GAMEDEF and the ACTORDEF lumps name them
   TRadixCodePointersRoutines.RX_RegisterActions;
 {$ENDIF}
+  // -exporttables and -checktables (issue #272): the built in tables, before GAMEDEF and any patch
+  TInfoExportRoutines.Info_RunDataOptions;
 
   if TArgvRoutines.M_CheckParm('-internalgamedef') = 0 then
   begin

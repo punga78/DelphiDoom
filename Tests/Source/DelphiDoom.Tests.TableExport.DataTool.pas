@@ -27,6 +27,10 @@ type
     FThingsIntf: IExportThingSource;
     FStates: TFakeStates;
     FStatesIntf: IExportStateSource;
+    FSounds: TFakeSounds;
+    FSoundsIntf: IExportSoundSource;
+    FActions: TFakeActions;
+    FActionsIntf: IExportActionCheck;
     FTool: IExportDataTool;
   public
     [Setup]
@@ -45,6 +49,12 @@ type
     procedure TestDovrebbeDareFalsoSeIlFileNonEUnDdtables;
     [Test]
     procedure TestDovrebbeSegnalareUnaAzioneSenzaNome;
+    [Test]
+    procedure TestDovrebbeDireLaPrimaDifferenzaDiUnSuono;
+    [Test]
+    procedure TestDovrebbeDireLaPrimaDifferenzaDiUnaMusica;
+    [Test]
+    procedure TestDovrebbeSegnalareUnAzioneCheNonTornaAlGestore;
     [Test]
     procedure TestDovrebbeRifiutareUnaDipendenzaMancante;
   end;
@@ -70,16 +80,27 @@ begin
   FStates.AddState('PLAY', 2, 5, 1);
   FStates.Names.Add('S_NULL');
   FStates.Names.Add('S_PLAY');
+  FSounds := TFakeSounds.Create;
+  FSoundsIntf := FSounds;
+  FSounds.AddSound('none', 0, -1);
+  FSounds.AddSound('pistol', 64, -1);
+  FSounds.AddSound('-pistol', 32, 1);
+  FSounds.AddSong('', '');
+  FSounds.AddSong('e1m1', 'E1M1');
+  FActions := TFakeActions.Create;
+  FActionsIntf := FActions;
   LThing := TFakeThings.Blank('Player');
   LThing.Numbers[tfSpawnHealth] := 100;
   FThings.Items.Add(LThing);
   FThings.Items.Add(TFakeThings.Blank('Zombie'));
-  FTool := TTableExportFactory.CreateDataTool(FThingsIntf, FStatesIntf, FFilesIntf);
+  FTool := TTableExportFactory.CreateDataTool(FThingsIntf, FStatesIntf, FSoundsIntf, FActionsIntf, FFilesIntf);
 end;
 
 procedure TTestTableExportDataTool.TearDown;
 begin
   FTool := nil;
+  FActionsIntf := nil;
+  FSoundsIntf := nil;
   FStatesIntf := nil;
   FThingsIntf := nil;
   FFilesIntf := nil;
@@ -87,7 +108,7 @@ end;
 
 procedure TTestTableExportDataTool.TestDovrebbeScrivereIlFileConIConteggi;
 begin
-  Assert.AreEqual('2 sprites, 3 states, 2 things written to a.ddtables', FTool.SaveTables('a.ddtables'));
+  Assert.AreEqual('2 sprites, 3 states, 2 things, 3 sounds, 2 songs written to a.ddtables', FTool.SaveTables('a.ddtables'));
   Assert.IsTrue(FFiles.Exists('a.ddtables'));
   Assert.IsTrue(Pos('DDTABLES', FFiles.ReadText('a.ddtables')) = 1);
 end;
@@ -144,12 +165,59 @@ begin
   Assert.AreEqual('state 1 has an action but the engine gives no name for it', LDifference);
 end;
 
+procedure TTestTableExportDataTool.TestDovrebbeDireLaPrimaDifferenzaDiUnSuono;
+var
+  LSound: TExportSound;
+  LDifference: string;
+begin
+  FTool.SaveTables('a.ddtables');
+  LSound := FSounds.Sounds[2];
+  LSound.Numbers[sdLink] := 0;
+  FSounds.Sounds[2] := LSound;
+  Assert.IsFalse(FTool.CheckTables('a.ddtables', LDifference));
+  Assert.AreEqual('sound 2, Link: "1" expected, "0" found', LDifference);
+end;
+
+procedure TTestTableExportDataTool.TestDovrebbeDireLaPrimaDifferenzaDiUnaMusica;
+var
+  LMusic: TExportMusic;
+  LDifference: string;
+begin
+  FTool.SaveTables('a.ddtables');
+  LMusic := FSounds.Songs[1];
+  LMusic.Texts[mtMapName] := 'E1M2';
+  FSounds.Songs[1] := LMusic;
+  Assert.IsFalse(FTool.CheckTables('a.ddtables', LDifference));
+  Assert.AreEqual('song 1, MapName: "E1M1" expected, "E1M2" found', LDifference);
+end;
+
+procedure TTestTableExportDataTool.TestDovrebbeSegnalareUnAzioneCheNonTornaAlGestore;
+var
+  LDifference: string;
+begin
+  FTool.SaveTables('a.ddtables');
+  FActions.Answers.Add(1, '');
+  Assert.IsFalse(FTool.CheckTables('a.ddtables', LDifference));
+  Assert.AreEqual('state 1: the action LOOK does not give back the handler of the state (found "")',
+    LDifference);
+end;
+
 procedure TTestTableExportDataTool.TestDovrebbeRifiutareUnaDipendenzaMancante;
 begin
   Assert.WillRaise(
     procedure
     begin
-      TTableExportFactory.CreateDataTool(nil, FStatesIntf, FFilesIntf);
+      TTableExportFactory.CreateDataTool(nil, FStatesIntf, FSoundsIntf, FActionsIntf, FFilesIntf);
+    end, EArgumentNilException);
+  Assert.WillRaise(
+    procedure
+    begin
+      TTableExportFactory.CreateDataTool(FThingsIntf, FStatesIntf, nil, FActionsIntf, FFilesIntf);
+    end, EArgumentNilException);
+  Assert.WillRaise(
+    procedure
+    begin
+      TTableExportFactory.CreateDataTool(FThingsIntf, FStatesIntf, FSoundsIntf, nil, FFilesIntf);
     end, EArgumentNilException);
 end;
 

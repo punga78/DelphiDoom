@@ -23,17 +23,18 @@ type
   strict private
     FThings: IExportThingSource;
     FStates: IExportStateSource;
+    FSounds: IExportSoundSource;
+    FActions: IExportActionCheck;
     FFiles: IExportDataFiles;
     function FindUnnamedAction: Integer;
+    function FindUnresolvedAction(out AResolved: string): Integer;
   public
     /// <summary>A tool of the tables of the engine</summary>
     /// <exception cref="EArgumentNilException">A parameter is nil</exception>
     constructor Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
-      const AFiles: IExportDataFiles);
-    /// <summary>Writes the tables to the file; the answer says what was written</summary>
+      const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles);
     /// <summary>Writes the tables to the file; the answer says what was written</summary>
     function SaveTables(const AFileName: string): string;
-    /// <summary>True if the tables are the ones of the file; otherwise ADifference says why</summary>
     /// <summary>True if the tables are the ones of the file; otherwise ADifference says why</summary>
     function CheckTables(const AFileName: string; out ADifference: string): Boolean;
   end;
@@ -45,26 +46,33 @@ uses
   DelphiDoom.TableExport.DataReader, DelphiDoom.TableExport.DataComparer;
 
 const
-  SToolSaved = '%d sprites, %d states, %d things written to %s';
+  SToolSaved = '%d sprites, %d states, %d things, %d sounds, %d songs written to %s';
   SToolUnnamedActions = '; %d states have an action without a name (first: state %d)';
   SToolMissingFile = 'the file %s is not there';
   SToolInvalidFile = '%s: %s';
   SToolUnnamedAction = 'state %d has an action but the engine gives no name for it';
+  SToolUnresolvedAction = 'state %d: the action %s does not give back the handler of the state (found "%s")';
 
 { TExportDataTool }
 
 constructor TExportDataTool.Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
-  const AFiles: IExportDataFiles);
+  const ASounds: IExportSoundSource; const AActions: IExportActionCheck; const AFiles: IExportDataFiles);
 begin
   inherited Create;
   if not Assigned(AThings) then
     raise EArgumentNilException.Create('AThings');
   if not Assigned(AStates) then
     raise EArgumentNilException.Create('AStates');
+  if not Assigned(ASounds) then
+    raise EArgumentNilException.Create('ASounds');
+  if not Assigned(AActions) then
+    raise EArgumentNilException.Create('AActions');
   if not Assigned(AFiles) then
     raise EArgumentNilException.Create('AFiles');
   FThings := AThings;
   FStates := AStates;
+  FSounds := ASounds;
+  FActions := AActions;
   FFiles := AFiles;
 end;
 
@@ -82,6 +90,24 @@ begin
   Result := -1;
 end;
 
+function TExportDataTool.FindUnresolvedAction(out AResolved: string): Integer;
+var
+  LState: TExportState;
+begin
+  // The name of the action must find in the registry the very handler of the state
+  for Result := 0 to FStates.Count - 1 do
+  begin
+    LState := FStates.Get(Result);
+    if LState.HasAction and (LState.ActionName <> '') then
+    begin
+      AResolved := FActions.ResolveName(Result, LState.ActionName);
+      if AResolved <> LState.ActionName then
+        Exit;
+    end;
+  end;
+  Result := -1;
+end;
+
 function TExportDataTool.SaveTables(const AFileName: string): string;
 var
   LWriter: TExportDataWriter;
@@ -90,13 +116,14 @@ var
   LState: TExportState;
   LFirst: Integer;
 begin
-  LWriter := TExportDataWriter.Create(FThings, FStates);
+  LWriter := TExportDataWriter.Create(FThings, FStates, FSounds);
   try
     FFiles.WriteText(AFileName, LWriter.Write);
   finally
     LWriter.Free;
   end;
-  Result := Format(SToolSaved, [FStates.SpriteCount, FStates.Count, FThings.Count, AFileName]);
+  Result := Format(SToolSaved, [FStates.SpriteCount, FStates.Count, FThings.Count, FSounds.SoundCount, FSounds.MusicCount,
+    AFileName]);
   LCount := 0;
   LFirst := -1;
   for LIndex := 0 to FStates.Count - 1 do
@@ -119,7 +146,9 @@ var
   LComparer: TExportDataComparer;
   LThings: IExportThingSource;
   LStates: IExportStateSource;
+  LSounds: IExportSoundSource;
   LUnnamed: Integer;
+  LResolved: string;
 begin
   ADifference := '';
   if not FFiles.Exists(AFileName) then
@@ -130,7 +159,7 @@ begin
   LReader := TExportDataReader.Create;
   try
     try
-      LReader.Read(FFiles.ReadText(AFileName), LThings, LStates);
+      LReader.Read(FFiles.ReadText(AFileName), LThings, LStates, LSounds);
     except
       on LError: ETableExportException do
       begin
@@ -143,7 +172,7 @@ begin
   end;
   LComparer := TExportDataComparer.Create;
   try
-    if LComparer.FindDifference(LThings, LStates, FThings, FStates, ADifference) then
+    if LComparer.FindDifference(LThings, LStates, LSounds, FThings, FStates, FSounds, ADifference) then
       Exit(False);
   finally
     LComparer.Free;
@@ -152,6 +181,12 @@ begin
   if LUnnamed >= 0 then
   begin
     ADifference := Format(SToolUnnamedAction, [LUnnamed]);
+    Exit(False);
+  end;
+  LUnnamed := FindUnresolvedAction(LResolved);
+  if LUnnamed >= 0 then
+  begin
+    ADifference := Format(SToolUnresolvedAction, [LUnnamed, FStates.Get(LUnnamed).ActionName, LResolved]);
     Exit(False);
   end;
   Result := True;
