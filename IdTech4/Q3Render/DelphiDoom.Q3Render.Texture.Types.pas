@@ -40,6 +40,39 @@ type
     class function Defaults(AMaxTextureSize: Integer): TQ3TextureSettings; static;
   end;
 
+  /// <summary>What R_SetColorMappings reads: three cvars and three facts of the card (glConfig)</summary>
+  TQ3ColorMappingsInput = record
+    /// <summary>r_overBrightBits</summary>
+    OverBrightBits: Integer;
+    /// <summary>r_gamma</summary>
+    Gamma: Single;
+    /// <summary>r_intensity</summary>
+    Intensity: Single;
+    /// <summary>glConfig.deviceSupportsGamma: the gamma goes to the ramp of the screen and not to the texels</summary>
+    DeviceSupportsGamma: Boolean;
+    /// <summary>glConfig.isFullscreen: a window never has overbright</summary>
+    Fullscreen: Boolean;
+    /// <summary>glConfig.colorBits: 2 overbright bits above 16, 1 otherwise</summary>
+    ColorBits: Integer;
+    /// <summary>
+    ///   A full screen of 32 bit with a gamma ramp, r_overBrightBits 1, r_gamma and r_intensity 1: the overbright of
+    ///   the goldens of the backend
+    /// </summary>
+    class function Defaults: TQ3ColorMappingsInput; static;
+    /// <summary>A window of 32 bit that never touches the ramp of the screen (the gamma goes to the texels)</summary>
+    class function Windowed(AGamma, AIntensity: Single): TQ3ColorMappingsInput; static;
+  end;
+
+  /// <summary>What R_Init reads again at every start of the renderer: the cvars that make its tables</summary>
+  TQ3RenderStartup = record
+    /// <summary>The input of R_SetColorMappings</summary>
+    ColorMappings: TQ3ColorMappingsInput;
+    /// <summary>r_picmip (0..16)</summary>
+    PicMip: Integer;
+    /// <summary>The defaults of tr_init.c on a full screen (picmip 1)</summary>
+    class function Defaults: TQ3RenderStartup; static;
+  end;
+
   /// <summary>What Upload32 gives to OpenGL: the levels and the parameters of the texture</summary>
   TQ3TextureData = record
     /// <summary>The internal format as r_texturebits 0 asks for it: 3 (no alpha) or 4</summary>
@@ -68,6 +101,31 @@ begin
   Result.MaxTextureSize := AMaxTextureSize;
   Result.Gamma := 1;
   Result.Intensity := 1;
+end;
+
+class function TQ3ColorMappingsInput.Defaults: TQ3ColorMappingsInput;
+begin
+  Result.OverBrightBits := 1;
+  Result.Gamma := 1;
+  Result.Intensity := 1;
+  Result.DeviceSupportsGamma := True;
+  Result.Fullscreen := True;
+  Result.ColorBits := 32;
+end;
+
+class function TQ3ColorMappingsInput.Windowed(AGamma, AIntensity: Single): TQ3ColorMappingsInput;
+begin
+  Result := Defaults;
+  Result.Gamma := AGamma;
+  Result.Intensity := AIntensity;
+  Result.DeviceSupportsGamma := False;
+  Result.Fullscreen := False;
+end;
+
+class function TQ3RenderStartup.Defaults: TQ3RenderStartup;
+begin
+  Result.ColorMappings := TQ3ColorMappingsInput.Defaults;
+  Result.PicMip := 1;
 end;
 
 end.

@@ -34,11 +34,16 @@ type
   strict private
     FRecorder: IGlCallRecorder;
     FShaderMapper: TQ3HandleMapper;
+    FModelMapper: TQ3HandleMapper;
+    FSkinMapper: TQ3SkinMapper;
     FFront: TQ3FrontEnd;
     FCommands: TQ3CommandList;
     FBackend: TQ3Backend;
     FFrameCount: Integer;
     FEndedFrameCount: Integer;
+    FRestartCount: Integer;
+    procedure CreateFront(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
+      const ASettings: TQ3RenderSettings; AVidHeight: Integer);
   public
     /// <summary>
     ///   The recorder and the tables are not owned by the class; mappers turn module handles. ASink is where the
@@ -82,6 +87,17 @@ type
     procedure AbortFrame;
     /// <summary>The numbers of the frames that were ended</summary>
     function Totals: TQ3RenderTotals;
+    /// <summary>RE_Shutdown: an open frame is dropped and every texture is deleted (R_DeleteTextures)</summary>
+    procedure Shutdown;
+    /// <summary>
+    ///   R_Init on the same object: a new front end over the tables given (the scene, the world and the drawSurfs are
+    ///   forgotten), the backend keeps the state of the context and takes the tables, the store and the settings.
+    ///   The numbers of the frames and of the backend go on counting
+    /// </summary>
+    procedure Restart(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
+      const ASettings: TQ3RenderSettings; const ATextures: IQ3TextureStore);
+    /// <summary>How many times Restart was called</summary>
+    property RestartCount: Integer read FRestartCount;
     /// <summary>The front end, with its numbers</summary>
     property Front: TQ3FrontEnd read FFront;
     /// <summary>The backend, with its numbers</summary>
@@ -113,15 +129,23 @@ begin
     raise EArgumentNilException.Create('ARecorder');
   FRecorder := ARecorder;
   FShaderMapper := AShaderMapper;
-  FFront := TQ3FrontEnd.Create(AShaders, AModels, AShaderMapper, AModelMapper, ASettings, ASkinMapper);
-  FFront.VidHeight := AVidHeight;
+  FModelMapper := AModelMapper;
+  FSkinMapper := ASkinMapper;
   FCommands := TQ3CommandList.Create;
+  CreateFront(AShaders, AModels, ASettings, AVidHeight);
   LSink := ASink;
   if not Assigned(LSink) then
     LSink := TQ3GlRecordingSink.Create(ARecorder);
   FBackend := TQ3Backend.Create(LSink, AShaders, AModels, AModelMapper, AVidWidth, AVidHeight, ANowMilliseconds,
     ATextures);
   FBackend.SetSettings(ASettings);
+end;
+
+procedure TQ3Renderer.CreateFront(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
+  const ASettings: TQ3RenderSettings; AVidHeight: Integer);
+begin
+  FFront := TQ3FrontEnd.Create(AShaders, AModels, FShaderMapper, FModelMapper, ASettings, FSkinMapper);
+  FFront.VidHeight := AVidHeight;
   FFront.OnDrawSurfs :=
     procedure(const AView: TQ3FrontViewParms; const ARefDef: TQ3RefDef; const ASurfaces: TArray<TQ3DrawSurf>;
       const AEntities: TArray<TQ3RefEntity>; const APolys: TArray<TQ3ScenePoly>;
@@ -129,6 +153,31 @@ begin
     begin
       FCommands.AddDrawSurfs(AView, ARefDef, ASurfaces, AEntities, APolys, ADlights);
     end;
+end;
+
+procedure TQ3Renderer.Shutdown;
+begin
+  AbortFrame;
+  FBackend.DeleteTextures;
+end;
+
+procedure TQ3Renderer.Restart(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
+  const ASettings: TQ3RenderSettings; const ATextures: IQ3TextureStore);
+var
+  LVidHeight: Integer;
+begin
+  if not Assigned(AShaders) then
+    raise EArgumentNilException.Create('AShaders');
+  if not Assigned(AModels) then
+    raise EArgumentNilException.Create('AModels');
+  AbortFrame;
+  LVidHeight := FFront.VidHeight;
+  FFront.OnDrawSurfs := nil;
+  FreeAndNil(FFront);
+  CreateFront(AShaders, AModels, ASettings, LVidHeight);
+  FBackend.Restart(AShaders, AModels, ATextures);
+  FBackend.SetSettings(ASettings);
+  Inc(FRestartCount);
 end;
 
 destructor TQ3Renderer.Destroy;

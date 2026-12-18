@@ -189,6 +189,21 @@ Senza questa i modelli (arma in mano, giocatori) erano **neri**: la shader di so
 
 Differenze dal C: la chiama il **backend** al cambio di entita' (non `R_AddMD3Surfaces` nel fronte), solo per `RT_MODEL`; il campione oltre l'ultima cella (il C legge fuori dal lump) vale come un muro; la direzione del sole di una shader `q3map_sun` non si usa (resta quella di default di `R_LoadEntities`: conta solo per le scene con `RDF_NOWORLDMODEL` e le mappe senza grid). Prova: valori calcolati a mano dalle formule (`TTestQ3EntityLighting`), **nessun oracolo** col C compilato.
 
+## RE_Shutdown e R_Init sullo stesso renderer (`vid_restart`, 2026-12-18)
+
+`IQ3RenderRestart` (`Intf`) dell'adattatore: `Shutdown` lascia cadere il frame aperto e cancella ogni texture (`R_DeleteTextures`: `TQ3Renderer.Shutdown` -> `TQ3Backend.DeleteTextures` -> `IQ3TextureStore.DeleteAll`); `Startup` dimentica il mondo e cio' che i moduli avevano registrato (le tre mappe degli handle) e, con il creatore di tabelle dato da `TQ3RenderFactory.CreateRestartingHostRenderer`, chiede di nuovo le cvar (`TFunc<TQ3RenderStartup>` del chiamante: `r_gamma`, `r_intensity`, `r_picmip`, `r_overBrightBits` e la scheda), passa da `R_SetColorMappings` (`TQ3ColorMappings`, `Texture.ColorMappings`) e rifa' sistema (immagini, shader con gli script riletti, modelli, skin, caricatore del mondo con lo shift di colore dell'overbright), tabella degli shader (`RegisterExternalShaders`) e deposito delle texture (gamma, intensity, picmip). **Gli oggetti restano**: l'adattatore che cgame, ui, console e filmati tengono, il `TQ3Renderer` e il suo backend (`TQ3Renderer.Restart`: un front end nuovo, il backend prende le tabelle e tiene lo stato del contesto). Senza creatore (`CreateHostRenderer`, `CreateRenderingHostRenderer`) le tabelle restano e si dimenticano solo mondo e handle.
+
+| C | Delphi | Note |
+|---|---|---|
+| `R_SetColorMappings` (`tr_image.c`) | `TQ3ColorMappings.Compute`, `GammaTable`, `IntensityTable` | **oracolo**: la funzione vera tagliata da `tr_image.c` e compilata con bcc32c (`Tools\Verifica\254\build-colormap.sh`, `colormapgen.c`) -> `Tests\Data\Q3Render\colormap.golden.txt`: 40 casi dell'overbright (bit, rampa, schermo intero, colori) e 135 tabelle (3 shift, 9 gamma, 5 intensity) uguali al byte a Win32 e Win64 |
+| `R_LightScaleTexture` | `TQ3TextureProcessor.LightScale` | ora con le tabelle di `TQ3ColorMappings` |
+| `R_Init` (tabelle), `RE_BeginRegistration` | `TQ3HostRendererAdapter.Startup` | le tabelle di funzione (`sinTable` & c.) non dipendono dalle cvar e non si rifanno |
+| `RE_Shutdown(qfalse)` | `TQ3HostRendererAdapter.Shutdown` | |
+
+**Difetto corretto (con test)**: `s_intensitytable` del C tronca `i * r_intensity->value` direttamente dal registro dell'x87 (MSVC e bcc32c): `10 * 1.3f` vale 12.9999995 e da' 12; il vecchio `LightScale` arrotondava prima a `Single` e dava 13. Ora il prodotto passa da un `Double` (esatto).
+
+**Differenze dal C**: (1) finestra e contesto non si rifanno (`r_mode`, `r_fullscreen` non cambiano; `GLimp_Shutdown`/`InitOpenGL` non ci sono); (2) i numeri delle texture continuano a crescere dopo il riavvio (il C riparte da 1024): lo stato di `TQ3GlState` e del contesto resta lo stesso e un numero non va mai ridato; (3) la rampa gamma non si tocca mai: con una scheda che l'avrebbe (`DeviceSupportsGamma`) il gamma non va nei texel e si perde (nel programma non succede: in finestra il gamma va nei texel, senza schermo non ci sono texture).
+
 ## Cosa non c'e' (R2)
 
 Cinematiche (`videoMap`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; input, suono e menu (sono dei moduli `Framework\Sistema\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.

@@ -101,7 +101,6 @@ type
     CgameRendererIntf: IQ3HostRenderer;
     CgameFrames: IQ3RenderFrames;
     CgameGlCalls: IQ3GlCallCounter;
-    RenderSystem: IQ3RenderSystem;
     /// <summary>With -glwindow: the window and the context cgame is drawn in</summary>
     Screen: IQ3Screen;
     /// <summary>
@@ -145,6 +144,11 @@ type
     /// </summary>
     RestartRequested: Boolean;
     RestartGame: string;
+    /// <summary>
+    ///   The tables of the renderer of cgame in use (nil without -cgame): vid_restart makes new ones, so they are
+    ///   asked of the renderer every time
+    /// </summary>
+    function RenderSystem: IQ3RenderSystem;
   end;
 
   /// <summary>
@@ -179,6 +183,15 @@ implementation
 uses
   System.TypInfo, DelphiDoom.Q3Host.Types, DelphiDoom.Qvm.Types, DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.Host.Adapter;
+
+{ TQ3DedicatedParts }
+
+function TQ3DedicatedParts.RenderSystem: IQ3RenderSystem;
+begin
+  Result := nil;
+  if CgameRendererIntf is TQ3HostRendererAdapter then
+    Result := (CgameRendererIntf as TQ3HostRendererAdapter).System;
+end;
 
 resourcestring
   SComError = 'Com_Error: %s';
@@ -226,8 +239,6 @@ begin
   Parts.CgameGlCalls := nil;
   // the window closes after the renderer that draws in its context
   Parts.Screen := nil;
-  // the tables of the renderer read the files: they go before the file system
-  Parts.RenderSystem := nil;
   // it speaks through the client
   Parts.Remote.Free;
   // the closures of the factory ask whether it is there
@@ -300,7 +311,7 @@ begin
     LText := LText + Format(', cgame %d frames, %d scenes, %d stretch pics', [Parts.ClientDriver.Draws,
       Parts.CgameRenderer.CallCount('RenderScene'), Parts.CgameRenderer.CallCount('DrawStretchPic')]);
   Parts.Print.Print(AnsiString(LText + Format(', exit code %d'#10, [AExitCode])));
-  if Assigned(Parts.RenderSystem) then
+  if Assigned(Parts.CgameRendererIntf) then
     PrintRendererSummary;
 end;
 

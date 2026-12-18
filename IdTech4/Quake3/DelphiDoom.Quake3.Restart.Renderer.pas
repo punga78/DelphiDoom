@@ -19,40 +19,45 @@ uses
 
 type
   /// <summary>
-  ///   The renderer of the client stops on the same object: a frame left open is dropped. Difference from the C:
-  ///   re.Shutdown frees the tables of shaders, images and models and R_Init makes them again; here the tables and
-  ///   the context stay (the handles of the shaders keep their numbers) and what changes is made again by cgame,
-  ///   which loads its world and with it the textures and the lightmaps (TQ3Backend.SetWorld)
+  ///   The renderer of the client stops and starts on the same object: re.Shutdown drops the open frame and deletes
+  ///   the textures, R_Init reads r_gamma, r_intensity, r_picmip and r_overBrightBits again and makes the tables of
+  ///   shaders, images, models and skins again (IQ3RenderRestart of IdTech4\Q3Render); the world comes back when
+  ///   cgame loads it. Difference from the C: the window and the context stay (r_mode and r_fullscreen do not change)
   /// </summary>
   TQ3RendererRestart = class(TInterfacedObject, IQ3Restartable)
   strict private
     FFrames: IQ3RenderFrames;
+    FRestart: IQ3RenderRestart;
   public
-    /// <summary>AFrames may be nil (a renderer without frames)</summary>
-    constructor Create(const AFrames: IQ3RenderFrames);
-    /// <summary>CL_ShutdownRef: an open frame is dropped</summary>
+    /// <summary>AFrames and ARestart may be nil (a renderer without frames, or whose tables stay)</summary>
+    constructor Create(const AFrames: IQ3RenderFrames; const ARestart: IQ3RenderRestart);
+    /// <summary>CL_ShutdownRef: an open frame is dropped, then RE_Shutdown</summary>
     procedure Shutdown;
-    /// <summary>CL_InitRef and CL_InitRenderer: nothing to make again (see the class)</summary>
+    /// <summary>CL_InitRef and CL_InitRenderer: R_Init</summary>
     procedure Startup;
   end;
 
 implementation
 
-constructor TQ3RendererRestart.Create(const AFrames: IQ3RenderFrames);
+constructor TQ3RendererRestart.Create(const AFrames: IQ3RenderFrames; const ARestart: IQ3RenderRestart);
 begin
   inherited Create;
   FFrames := AFrames;
+  FRestart := ARestart;
 end;
 
 procedure TQ3RendererRestart.Shutdown;
 begin
   if Assigned(FFrames) then
     FFrames.AbortFrame;
+  if Assigned(FRestart) then
+    FRestart.Shutdown;
 end;
 
 procedure TQ3RendererRestart.Startup;
 begin
-  // the tables stay: see the summary of the class
+  if Assigned(FRestart) then
+    FRestart.Startup;
 end;
 
 end.
