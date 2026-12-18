@@ -69,6 +69,7 @@ uses
   DelphiDoom.Q3Render.Texture.Builtins in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Builtins.pas',
   DelphiDoom.Q3Render.Texture.Store in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Store.pas',
   DelphiDoom.Q3Render.Texture.ColorMappings in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.ColorMappings.pas',
+  DelphiDoom.Q3Render.Host.Tables in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Tables.pas',
   DelphiDoom.Tests.Q3Render.Textures in 'Source\DelphiDoom.Tests.Q3Render.Textures.pas',
   DelphiDoom.Tests.Q3Render.Support in 'Source\DelphiDoom.Tests.Q3Render.Support.pas',
   DelphiDoom.Tests.Q3Render.GlApiFake in 'Source\DelphiDoom.Tests.Q3Render.GlApiFake.pas',

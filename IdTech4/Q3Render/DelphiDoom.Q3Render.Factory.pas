@@ -14,7 +14,7 @@ uses
   System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.OpenGl.Recorder.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Texture.Types,
-  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Host.Adapter;
+  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Host.Tables;
 
 type
   /// <summary>The only place that knows the classes of the library</summary>
@@ -88,6 +88,7 @@ uses
   DelphiDoom.MapFile.Bsp.Factory, DelphiDoom.Q3Render.Files.GameFs, DelphiDoom.Q3Render.Image.Loader,
   DelphiDoom.Q3Render.Image.Catalog, DelphiDoom.Q3Render.Shader.Registry, DelphiDoom.Q3Render.Model.Registry,
   DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System, DelphiDoom.Q3Render.Texture.ColorMappings,
+  DelphiDoom.Q3Render.Host.Adapter,
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Frame.Renderer,
   DelphiDoom.Q3Render.Frame.GlCallCounter, DelphiDoom.Q3Render.Texture.Store, DelphiDoom.Q3Render.Files.TextSource,
   DelphiDoom.Models.Q3Player.Skin.Intf;

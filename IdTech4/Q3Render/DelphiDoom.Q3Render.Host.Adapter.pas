@@ -20,24 +20,9 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Qvm.Intf,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf,
-  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Texture.Intf;
+  DelphiDoom.Q3Render.Host.Tables;
 
 type
-  /// <summary>The tables that R_Init makes: the system, the shader table of R1, the textures and the settings</summary>
-  TQ3RenderTables = record
-    /// <summary>Images, shaders, models, skins and the loader of worlds</summary>
-    System: IQ3RenderSystem;
-    /// <summary>tr.shaders of R1 (nil with R0)</summary>
-    Table: IQ3ShaderTable;
-    /// <summary>The textures of the context (nil without one)</summary>
-    Textures: IQ3TextureStore;
-    /// <summary>The settings of the renderer of R1</summary>
-    Settings: TQ3RenderSettings;
-  end;
-
-  /// <summary>Makes the tables again (the composition root gives it, with the cvars it reads)</summary>
-  TQ3RenderTablesMaker = reference to function: TQ3RenderTables;
-
   /// <summary>
   ///   A decorator: every call goes to the inner IQ3HostRenderer (the recording renderer of Q3Host, which keeps its
   ///   numbers and its counters: the handles cgame and ui get are the recorder's, and the number of system calls a
@@ -55,7 +40,6 @@ type
   ///   (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and closed by
   ///   EndFrame; the renderer changes no answer
   /// </summary>
-  // stile-ok: S05 record e funzione delle tabelle usati solo da questa classe e dal composition root
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames,
     IQ3Render2DColor, IQ3RenderRawImage, IQ3RenderRestart)
   strict private
@@ -178,7 +162,7 @@ implementation
 
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Q3Host.Arguments,
-  DelphiDoom.Q3Render.Scene.Reader;
+  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader;
 
 resourcestring
   SNoSystem = 'The maker of the tables gave no system';

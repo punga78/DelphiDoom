@@ -63,6 +63,33 @@ type
     class function Windowed(AGamma, AIntensity: Single): TQ3ColorMappingsInput; static;
   end;
 
+  /// <summary>s_gammatable or s_intensitytable: a byte for each byte</summary>
+  TQ3ColorTable = array[Byte] of Byte;
+
+  /// <summary>What R_SetColorMappings leaves: tr.overbrightBits, the identity light, the cvars and the tables</summary>
+  TQ3ColorMappingsResult = record
+    /// <summary>tr.overbrightBits</summary>
+    OverBrightBits: Integer;
+    /// <summary>tr.identityLight</summary>
+    IdentityLight: Single;
+    /// <summary>tr.identityLightByte (truncated)</summary>
+    IdentityLightByte: Integer;
+    /// <summary>r_gamma after the limits (0.5..3)</summary>
+    Gamma: Single;
+    /// <summary>r_intensity after the limit (at least 1)</summary>
+    Intensity: Single;
+    /// <summary>The text of Cvar_Set("r_gamma"), empty when the value was inside the limits</summary>
+    GammaText: AnsiString;
+    /// <summary>Cvar_Set("r_intensity", "1"): the C does it whenever the value is not above 1</summary>
+    IntensityReset: Boolean;
+    /// <summary>GLimp_SetGamma would be called (the card has a ramp); this library never calls it</summary>
+    SetsRamp: Boolean;
+    /// <summary>s_gammatable, shifted by the overbright bits</summary>
+    GammaTable: TQ3ColorTable;
+    /// <summary>s_intensitytable</summary>
+    IntensityTable: TQ3ColorTable;
+  end;
+
   /// <summary>What R_Init reads again at every start of the renderer: the cvars that make its tables</summary>
   TQ3RenderStartup = record
     /// <summary>The input of R_SetColorMappings</summary>

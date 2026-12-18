@@ -15,7 +15,7 @@ unit DelphiDoom.Tests.Q3Render.ColorMappings;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Q3Render.Texture.ColorMappings;
+  DUnitX.TestFramework, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.ColorMappings;
 
 type
   [TestFixture]
@@ -40,7 +40,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Texture.Types,
+  System.SysUtils, System.Classes, DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.Texture.Processor, DelphiDoom.Tests.Shared.Files;
 
 class function TTestQ3ColorMappings.Golden: TArray<string>;
