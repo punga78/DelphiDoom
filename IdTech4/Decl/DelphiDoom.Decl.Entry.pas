@@ -37,20 +37,33 @@ type
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0008}']
     /// <summary>The registered type; an <c>EDeclException</c> for a bad number</summary>
     function GetDeclTypeInfo(const AType: Integer): IDeclType;
+    /// <summary>The size of the table of the types</summary>
     function GetNumDeclTypes: Integer;
     /// <summary>The type at the position of the type list, nil for a gap</summary>
     function GetDeclTypeAt(const AIndex: Integer): IDeclType;
     /// <summary>FindTypeWithoutParsing: finds or creates the entry, no parse</summary>
     function FindEntry(const AType: Integer; const AName: AnsiString; const AMakeDefault: Boolean): TDeclEntry;
+    /// <summary>
+    ///   The file that owns every decl created without explicit text (the file of the implicit decls)
+    /// </summary>
     function GetImplicitFile: TDeclFile;
+    /// <summary>Where the decl files are read from and written to</summary>
     function GetSource: IDeclSource;
+    /// <summary>Where warnings and the <c>decl_show</c> trace go (may be nil)</summary>
     function GetLog: IIdLibLog;
+    /// <summary>The manager as a finder, for a decl that refers to others</summary>
     function GetFinder: IDeclFinder;
+    /// <summary>
+    ///   Prints a trace line, indented by the current depth, if <c>decl_show</c> is on and there is a log
+    /// </summary>
     procedure MediaPrint(const AMessage: AnsiString);
+    /// <summary>Indents the following trace lines one level (a decl being parsed)</summary>
     procedure IncIndent;
+    /// <summary>Takes the indent back one level</summary>
     procedure DecIndent;
     /// <summary>Counts a nested <c>MakeDefault</c>; an <c>EDeclException</c> after 100 levels</summary>
     procedure EnterMakeDefault(const ADefaultText: AnsiString);
+    /// <summary>Ends the nesting level started by <c>EnterMakeDefault</c></summary>
     procedure LeaveMakeDefault;
   end;
 
@@ -84,11 +97,19 @@ type
     ///   Returns the checksum of the file.
     /// </summary>
     function LoadAndParse: Cardinal;
+    /// <summary>The name the file was registered with; '&lt;implicit file&gt;' for the implicit file</summary>
     property FileName: AnsiString read FFileName;
+    /// <summary>
+    ///   The type of a declaration that has no type word in this file (DECL_MAX_TYPES: a type is required)
+    /// </summary>
     property DefaultType: Integer read FDefaultType;
+    /// <summary>The time stamp read with the file; <c>Reload</c> compares it with the current one</summary>
     property Timestamp: Int64 read FTimestamp write FTimestamp;
+    /// <summary>The checksum of the text of the file</summary>
     property Checksum: Cardinal read FChecksum write FChecksum;
+    /// <summary>The size of the file in bytes when it was last read or written</summary>
     property FileSize: Integer read FFileSize write FFileSize;
+    /// <summary>The number of lines of the file when it was last read</summary>
     property NumLines: Integer read FNumLines;
     /// <summary>The decls defined in this file (not owned)</summary>
     property Decls: TList<TDeclEntry> read FDecls;
@@ -119,10 +140,17 @@ type
     FRedefinedInReload: Boolean;
   public
     // IInterface without a count: the manager owns the entry
+    /// <summary>Interface lookup; the entry is not reference counted (see <c>_AddRef</c>)</summary>
     function QueryInterface(const AIID: TGUID; out AObj): HResult; stdcall;
+    /// <summary>No reference counting: the manager owns the entry, the call always returns -1</summary>
     function _AddRef: Integer; stdcall;
+    /// <summary>No reference counting: the call always returns -1</summary>
     function _Release: Integer; stdcall;
   public
+    /// <summary>
+    ///   Makes an unnamed unparsed entry (name 'unnamed', type DECL_ENTITYDEF) that asks the host for everything
+    ///   else
+    /// </summary>
     constructor Create(const AHost: IDeclHost);
     /// <summary>idDeclLocal::AllocateSelf: makes the object of the type if there is none</summary>
     procedure AllocateSelf;
@@ -130,52 +158,101 @@ type
     procedure ParseLocal;
     /// <summary>A MakeDefault that sets the state back to unparsed (the next find parses the real data again)</summary>
     procedure Purge;
+    /// <summary>
+    ///   Sets the text and recomputes its checksum; the entry then has text (HasText) but its state is not changed
+    /// </summary>
     procedure SetTextLocal(const AText: AnsiString);
     /// <summary>The next find parses it; used by <c>FindType</c> to mark a reference</summary>
     procedure MarkReferenced(const AInsideLevelLoad: Boolean);
+    /// <inheritdoc/>
     function GetName: AnsiString;
+    /// <inheritdoc/>
     function GetDeclType: Integer;
+    /// <inheritdoc/>
     function GetState: TDeclState;
+    /// <summary>True if the source file is the implicit file of the host</summary>
     function IsImplicit: Boolean;
+    /// <inheritdoc/>
     function IsValid: Boolean;
+    /// <inheritdoc/>
     procedure Invalidate;
+    /// <inheritdoc/>
     procedure Reload;
+    /// <inheritdoc/>
     procedure EnsureNotPurged;
+    /// <inheritdoc/>
     function GetIndex: Integer;
+    /// <inheritdoc/>
     function GetLineNum: Integer;
+    /// <inheritdoc/>
     function GetFileName: AnsiString;
+    /// <inheritdoc/>
     function GetText: AnsiString;
+    /// <inheritdoc/>
     function GetTextLength: Integer;
+    /// <inheritdoc/>
     procedure SetText(const AText: AnsiString);
+    /// <inheritdoc/>
     function ReplaceSourceFileText: Boolean;
+    /// <inheritdoc/>
     function SourceFileChanged: Boolean;
+    /// <summary>Frees the data and parses the default definition of the type; the state becomes defaulted</summary>
     procedure MakeDefault;
+    /// <inheritdoc/>
     function EverReferenced: Boolean;
+    /// <summary>The entry has no generated text: always false (the object of the type may override it)</summary>
     function SetDefaultText: Boolean;
+    /// <summary>The entry has no type: an empty braced body</summary>
     function DefaultDefinition: AnsiString;
+    /// <summary>
+    ///   Skips the braced body without reading it (a type that is registered but not ported); always true
+    /// </summary>
     function Parse(const AText: AnsiString): Boolean;
+    /// <summary>Nothing to free in the bare entry</summary>
     procedure FreeData;
+    /// <summary>
+    ///   The size of the entry record plus its name; the manager adds the size of the object of the type
+    /// </summary>
     function Size: NativeInt;
+    /// <summary>Prints the name of the decl to the log</summary>
     procedure List;
+    /// <summary>Nothing to add to the common data</summary>
     procedure Print;
+    /// <inheritdoc/>
     function GetFinder: IDeclFinder;
+    /// <inheritdoc/>
     function GetLog: IIdLibLog;
     /// <summary>The object of the type, nil before <c>AllocateSelf</c></summary>
     property Decl: IDecl read FSelf;
     /// <summary>Releases the object (the manager is shutting down)</summary>
     procedure ReleaseDecl;
+    /// <summary>The canonical name; the manager sets it when it creates the entry</summary>
     property Name: AnsiString read FName write FName;
+    /// <summary>The type number</summary>
     property DeclType: Integer read FDeclType write FDeclType;
+    /// <summary>Unparsed, parsed or defaulted</summary>
     property State: TDeclState read FState write FState;
+    /// <summary>The position in the list of its type, the value kept in the hash index</summary>
     property Index: Integer read FIndex write FIndex;
+    /// <summary>True once a text was set (read from a file, generated or created by a tool)</summary>
     property HasText: Boolean read FHasText;
+    /// <summary>The checksum of the text, recomputed by every <c>SetTextLocal</c></summary>
     property Checksum: Cardinal read FChecksum;
+    /// <summary>The file the text came from (the implicit file for a decl made on demand)</summary>
     property SourceFile: TDeclFile read FSourceFile write FSourceFile;
+    /// <summary>The offset of the text in the source file, used to splice a changed text back in</summary>
     property SourceTextOffset: Integer read FSourceTextOffset write FSourceTextOffset;
+    /// <summary>The length of the text in the source file</summary>
     property SourceTextLength: Integer read FSourceTextLength write FSourceTextLength;
+    /// <summary>The line where the text starts in the source file</summary>
     property SourceLine: Integer read FSourceLine write FSourceLine;
+    /// <summary>
+    ///   True if the decl was created or last referenced outside a level load: such decls are never purged
+    /// </summary>
     property ParsedOutsideLevelLoad: Boolean read FParsedOutsideLevelLoad write FParsedOutsideLevelLoad;
+    /// <summary>True if a find returned the decl since the last <c>BeginLevelLoad</c></summary>
     property ReferencedThisLevel: Boolean read FReferencedThisLevel write FReferencedThisLevel;
+    /// <summary>Marks the decls a (re)load of their file found, to default the ones that disappeared</summary>
     property RedefinedInReload: Boolean read FRedefinedInReload write FRedefinedInReload;
     /// <summary>Drops the text (a generated default text is freed after the parse)</summary>
     procedure ClearText;
