@@ -69,7 +69,13 @@ type
     EditorAlpha: Single;
     SuppressInSubview: Boolean;
     PortalSky: Boolean;
+    /// <summary>Makes the data at its defaults; the surface area starts at 0</summary>
     constructor Create;
+    /// <summary>
+    ///   Puts everything back to the defaults of a material that has not been parsed (as
+    ///   <c>idMaterial::CommonInit</c>) and drops the stages, operations and registers; the surface area is
+    ///   kept because the original keeps it when a material is purged
+    /// </summary>
     procedure Reset;
   end;
 

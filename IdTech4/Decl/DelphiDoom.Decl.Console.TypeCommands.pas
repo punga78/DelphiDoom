@@ -47,6 +47,7 @@ type
     procedure Print(const AArgs: TIdCmdArgs);
     /// <summary>ArgCompletion_DeclName: "command name" for each decl of the type, without parsing them</summary>
     procedure CompleteName(const AArgs: TIdCmdArgs; const ACallback: TCmdCompletionCallback);
+    /// <summary>The declaration type (<c>DECL_*</c>) the commands work on</summary>
     property DeclType: Integer read FType;
   end;
 

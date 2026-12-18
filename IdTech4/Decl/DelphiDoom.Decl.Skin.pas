@@ -28,12 +28,18 @@ type
   /// <summary>A skin: which material replaces which (idDeclSkin)</summary>
   IDeclSkin = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0011}']
+    /// <summary>Number of <c>model</c> keys of the skin</summary>
     function GetNumModelAssociations: Integer;
     /// <summary>The model name at the index, '' if out of range</summary>
     function GetAssociatedModel(const AIndex: Integer): AnsiString;
+    /// <summary>Number of material replacements ("from" "to" pairs, wildcard included)</summary>
     function GetNumMappings: Integer;
     /// <summary>The material replaced by mapping <c>AIndex</c>; nil is the wildcard "*"</summary>
     function GetMappingFrom(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   The replacing material of mapping <c>AIndex</c>
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetNumMappings</c> - 1; no range check</param>
     function GetMappingTo(const AIndex: Integer): IDecl;
     /// <summary>
     ///   The material that stands for <c>AShader</c> (the first mapping whose "from" is it or the wildcard);
@@ -58,12 +64,33 @@ type
     FFrom: TArray<IDecl>;
     FTo: TArray<IDecl>;
   public
+    /// <summary>Number of model names the skin was declared for</summary>
     function GetNumModelAssociations: Integer;
+    /// <summary>Name of the model at the index, '' if the index is out of range</summary>
     function GetAssociatedModel(const AIndex: Integer): AnsiString;
+    /// <summary>Number of mappings read ("from" "to" pairs, wildcard included)</summary>
     function GetNumMappings: Integer;
+    /// <summary>
+    ///   The material that is replaced by mapping <c>AIndex</c>; nil for the wildcard <c>*</c>
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetNumMappings</c> - 1; no range check</param>
     function GetMappingFrom(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   The replacing material of mapping <c>AIndex</c>
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetNumMappings</c> - 1; no range check</param>
     function GetMappingTo(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   Returns the replacing material of the first mapping that names <c>AShader</c> or is the wildcard;
+    ///   <c>AShader</c> itself when nothing matches or <c>AIsDrawn</c> is False (a nodraw surface, as a
+    ///   collision hull, is never remapped); nil for a nil shader
+    /// </summary>
+    /// <param name="AIsDrawn">The result of <c>idMaterial::IsDrawn</c> for <c>AShader</c></param>
     function RemapShaderBySkin(const AShader: IDecl; const AIsDrawn: Boolean): IDecl; overload;
+    /// <summary>
+    ///   Same, asking <c>IsDrawn</c> to the shader when it is an <c>IDeclMaterial</c>; any other shader
+    ///   counts as drawn
+    /// </summary>
     function RemapShaderBySkin(const AShader: IDecl): IDecl; overload;
     /// <summary>A skin with the name of a material gets the text "_default name" (the implicit skin)</summary>
     function SetDefaultText: Boolean; override;

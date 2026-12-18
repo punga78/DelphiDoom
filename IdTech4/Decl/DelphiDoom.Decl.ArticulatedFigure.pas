@@ -42,23 +42,102 @@ type
     FBodies: TArray<TAfBody>;
     FConstraints: TArray<TAfConstraint>;
   public
+    /// <summary>
+    ///   Makes an empty figure: <c>FreeData</c> puts the settings numbers at their defaults and the lists are
+    ///   empty
+    /// </summary>
     constructor Create;
+    /// <summary>
+    ///   A copy of the figure-wide settings (model, skin, friction, suspend and no-move limits, default
+    ///   masks) read from the <c>settings</c> block
+    /// </summary>
     function GetSettings: TAfSettings;
+    /// <summary>
+    ///   Replaces the figure-wide settings with a copy of the record; the bodies and constraints are not
+    ///   touched
+    /// </summary>
     procedure SetSettings(const ASettings: TAfSettings);
+    /// <summary>
+    ///   The number of bodies, including a body that failed to parse and was kept with what had been read
+    /// </summary>
     function GetNumBodies: Integer;
+    /// <summary>
+    ///   A copy of the body at the index; an <c>EDeclArticulatedFigureException</c> when the index is out of
+    ///   range
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the body.</param>
     function GetBody(const AIndex: Integer): TAfBody;
+    /// <summary>
+    ///   Replaces the body at the index with a copy; an <c>EDeclArticulatedFigureException</c> when the index
+    ///   is out of range
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the body.</param>
     procedure SetBody(const AIndex: Integer; const ABody: TAfBody);
+    /// <summary>
+    ///   The number of constraints, including one that failed to parse and was kept with what had been read
+    /// </summary>
     function GetNumConstraints: Integer;
+    /// <summary>
+    ///   A copy of the constraint at the index; an <c>EDeclArticulatedFigureException</c> when the index is
+    ///   out of range
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the constraint.</param>
     function GetConstraint(const AIndex: Integer): TAfConstraint;
+    /// <summary>
+    ///   Replaces the constraint at the index with a copy; an <c>EDeclArticulatedFigureException</c> when the
+    ///   index is out of range
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the constraint.</param>
     procedure SetConstraint(const AIndex: Integer; const AConstraint: TAfConstraint);
+    /// <summary>
+    ///   idDeclAF::Finish: resolves the joint-based vectors of the bodies and constraints through the
+    ///   resolver (delegates to <c>TAfFinisher</c>); the declaration name is used in the warnings
+    /// </summary>
+    /// <param name="AResolver">
+    ///   Gives the place of a joint of the model; it is called for every joint the figure names.
+    /// </param>
     procedure Finish(const AResolver: IAfJointResolver);
+    /// <summary>
+    ///   idDeclAF::NewBody: appends a body with the defaults taken from the current settings (friction,
+    ///   masks, self collision) and the given name; the name is not checked for duplicates
+    /// </summary>
     procedure NewBody(const AName: AnsiString);
+    /// <summary>
+    ///   idDeclAF::RenameBody: renames the first body that matches (case-insensitive) and every constraint
+    ///   that names it as <c>Body1</c> or <c>Body2</c>; nothing is renamed if the body does not exist, but
+    ///   the constraints are still scanned
+    /// </summary>
     procedure RenameBody(const AOldName, ANewName: AnsiString);
+    /// <summary>
+    ///   idDeclAF::DeleteBody: removes the first body that matches (case-insensitive) and every constraint
+    ///   that uses it as <c>Body1</c> or <c>Body2</c>
+    /// </summary>
     procedure DeleteBody(const AName: AnsiString);
+    /// <summary>
+    ///   idDeclAF::NewConstraint: appends a constraint with the defaults taken from the settings and the
+    ///   existing bodies, and the given name; the name is not checked for duplicates
+    /// </summary>
     procedure NewConstraint(const AName: AnsiString);
+    /// <summary>
+    ///   idDeclAF::RenameConstraint: renames the first constraint whose name matches (case-insensitive);
+    ///   nothing happens if there is none
+    /// </summary>
     procedure RenameConstraint(const AOldName, ANewName: AnsiString);
+    /// <summary>
+    ///   idDeclAF::DeleteConstraint: removes the first constraint whose name matches (case-insensitive);
+    ///   nothing happens if there is none
+    /// </summary>
     procedure DeleteConstraint(const AName: AnsiString);
+    /// <summary>
+    ///   idDeclAF::RebuildTextSource: writes the text of the figure from its data with <c>TAfWriter</c>,
+    ///   makes it the text of the declaration and returns it; '' if the writer fails (the text is then left
+    ///   alone)
+    /// </summary>
     function RebuildTextSource: AnsiString;
+    /// <summary>
+    ///   idDeclAF::Save: rebuilds the text, writes it to the source file and clears the <c>Modified</c> flag
+    ///   of the settings; always True because, as in the original, neither result is checked
+    /// </summary>
     function Save: Boolean;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

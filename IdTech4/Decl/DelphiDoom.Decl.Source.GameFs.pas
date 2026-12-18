@@ -34,9 +34,25 @@ type
     /// <summary>EArgumentNilException when the file system is nil; the writer may be nil</summary>
     constructor Create(const AFileSystem: IGameFileSystem; const AWriter: IGameFileWriter = nil;
       const AWriteBase: TGameWriteBase = TGameWriteBase.DevPath);
+    /// <summary>
+    ///   Lists the files below the folder with the extension, from folders and paks, sorted, as paths
+    ///   relative to the folder
+    /// </summary>
     function ListFiles(const AFolder, AExtension: AnsiString): TArray<AnsiString>;
+    /// <summary>
+    ///   Reads the whole file from the first place of the search list that has it; False, with an empty text
+    ///   and time 0, if it does not exist. The time is 0 for a file in a pak
+    /// </summary>
     function TryReadFile(const AName: AnsiString; out AText: AnsiString; out ATimestamp: Int64): Boolean;
+    /// <summary>
+    ///   Length and time of the file without keeping its text (it is opened); False, with length -1, if it
+    ///   does not exist
+    /// </summary>
     function TryGetFileInfo(const AName: AnsiString; out ALength: Integer; out ATimestamp: Int64): Boolean;
+    /// <summary>
+    ///   Writes the file through the writer to the base given at construction; False when there is no writer
+    ///   or the write fails
+    /// </summary>
     function WriteFile(const AName, AText: AnsiString): Boolean;
   end;
 

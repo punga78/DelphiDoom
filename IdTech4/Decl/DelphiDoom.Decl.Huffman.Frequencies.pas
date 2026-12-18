@@ -43,6 +43,7 @@ type
     FTotalCompressedLength: Integer;
     function GetFrequency(const ASymbol: Integer): Integer;
   public
+    /// <summary>Makes the table with the frequencies that ship with Doom 3</summary>
     constructor Create;
     /// <summary>ClearHuffmanFrequencies: every frequency to 1</summary>
     procedure Clear;

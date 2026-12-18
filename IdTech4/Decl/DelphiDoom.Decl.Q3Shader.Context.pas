@@ -33,9 +33,14 @@ type
     FLog: IIdLibLog;
     FOptions: TQ3ShaderOptions;
   public
+    /// <summary>
+    ///   Starts the working shader of one reading: all fields zero, <c>Name</c> set and <c>LightmapIndex</c>
+    ///   -1 (<c>LIGHTMAP_NONE</c>)
+    /// </summary>
     constructor Create(const AName: AnsiString; const ALog: IIdLibLog; const AOptions: TQ3ShaderOptions);
     /// <summary>The data; the parse functions write to it</summary>
     function Data: PQ3ShaderData;
+    /// <summary>The renderer options the parse reads (overbright, vertex light, multitexture...)</summary>
     property Options: TQ3ShaderOptions read FOptions;
     /// <summary>
     ///   ri.Printf(PRINT_WARNING, "WARNING: ..."): the message as in the original, without the "WARNING: "

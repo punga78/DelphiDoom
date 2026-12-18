@@ -17,6 +17,7 @@ type
   /// <summary>The data of an effect declaration (idDeclFX): the actions and the joint it binds to</summary>
   IDeclFx = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0111}']
+    /// <summary>The number of actions of the effect, in the order of the file</summary>
     function GetNumEvents: Integer;
     /// <summary>A copy of the action at the index; an <c>EDeclFxException</c> when out of range</summary>
     function GetEvent(const AIndex: Integer): TFxAction;

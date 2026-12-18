@@ -18,6 +18,10 @@ type
   /// <summary>Registers <c>particle</c> (DECL_PARTICLE) with the real class</summary>
   TDeclParticleRegistration = class sealed
   public
+    /// <summary>
+    ///   Registers the type <c>particle</c> (<c>DECL_PARTICLE</c>) in the registry; each declaration made
+    ///   gets a <c>TParticleGenerator</c> that logs to the declaration's own log
+    /// </summary>
     class procedure Register(const ARegistry: IDeclRegistry); static;
   end;
 

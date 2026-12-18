@@ -28,11 +28,17 @@ type
   /// <summary>An e-mail of a PDA (idDeclEmail)</summary>
   IDeclEmail = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0014}']
+    /// <summary>The sender, from the <c>from</c> key</summary>
     function GetFrom: AnsiString;
+    /// <summary>The text of the message: the tokens of the <c>text</c> block joined with no separator</summary>
     function GetBody: AnsiString;
+    /// <summary>The subject line, from the <c>subject</c> key</summary>
     function GetSubject: AnsiString;
+    /// <summary>The date as written in the <c>date</c> key (free text, not parsed)</summary>
     function GetDate: AnsiString;
+    /// <summary>The recipient, from the <c>to</c> key</summary>
     function GetTo: AnsiString;
+    /// <summary>The image named by the <c>image</c> key, '' if absent</summary>
     function GetImage: AnsiString;
   end;
 
@@ -50,11 +56,20 @@ type
     FFrom: AnsiString;
     FImage: AnsiString;
   public
+    /// <summary>The sender, from the <c>from</c> key; kept across a reparse that does not set it</summary>
     function GetFrom: AnsiString;
+    /// <summary>
+    ///   The text of the message: the tokens of the <c>text</c> block joined with no separator; cleared at
+    ///   every parse
+    /// </summary>
     function GetBody: AnsiString;
+    /// <summary>The subject line, from the <c>subject</c> key; kept across a reparse that does not set it</summary>
     function GetSubject: AnsiString;
+    /// <summary>The date as written in the <c>date</c> key (free text, not parsed)</summary>
     function GetDate: AnsiString;
+    /// <summary>The recipient, from the <c>to</c> key; kept across a reparse that does not set it</summary>
     function GetTo: AnsiString;
+    /// <summary>The image named by the <c>image</c> key, '' if absent</summary>
     function GetImage: AnsiString;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

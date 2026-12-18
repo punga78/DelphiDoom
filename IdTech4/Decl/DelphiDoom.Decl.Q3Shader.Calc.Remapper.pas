@@ -31,6 +31,11 @@ type
     FTimeOffsets: TDictionary<Integer, Single>;
     function ResolveShader(const AName: AnsiString; const AWarning: string): Integer;
   public
+    /// <summary>
+    ///   Makes a remapper over a catalog of shaders
+    /// </summary>
+    /// <param name="ACatalog">Resolves a shader name to its handle; not owned</param>
+    /// <param name="ALog">Receives the warning of a shader that is not found; may be nil</param>
     constructor Create(const ACatalog: IQ3ShaderCatalog; const ALog: IIdLibLog);
     destructor Destroy; override;
     /// <summary>

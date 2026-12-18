@@ -49,6 +49,12 @@ type
     procedure ParseFragmentMap(const ASource: TIdLexer; var ANewStage: TMaterialNewStage);
     procedure MultiplyTextureMatrix(var ATexture: TMaterialTextureStage; const ARegisters: array of Integer);
   public
+    /// <summary>
+    ///   Builds a parser bound to one material: the shared register table and expression parser, the image
+    ///   namer and the finder of declarations
+    /// </summary>
+    /// <param name="AMaterialName">Only used to name the material in warnings</param>
+    /// <param name="AOptions">Cvar-like switches and renderer answers that change the parse</param>
     constructor Create(const ARegisters: TMaterialRegisterTable; const AExpressions: TMaterialExpressionParser;
       const ANamer: IMaterialImageNamer; const AFinder: IDeclFinder; const ALog: IIdLibLog;
       const AMaterialName: AnsiString; const AOptions: TMaterialOptions);

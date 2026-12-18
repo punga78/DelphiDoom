@@ -17,16 +17,23 @@ type
   /// <summary>The data of a sound shader declaration (idSoundShader)</summary>
   IDeclSound = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A1120}']
+    /// <summary>The <c>description</c> text, <c>&lt;no description&gt;</c> if the shader has none</summary>
     function GetDescription: AnsiString;
     /// <summary>In meters, like the shader says</summary>
     function GetMinDistance: Single;
+    /// <summary>Distance in meters beyond which the sound is not heard</summary>
     function GetMaxDistance: Single;
     /// <summary>The shader of <c>altSound</c>, nil if the shader has none</summary>
     function GetAltSound: IDeclSound;
     /// <summary>One of the samples is the default sound</summary>
     function HasDefaultSound: Boolean;
+    /// <summary>
+    ///   A copy of the sound options the shader sets (distances in meters, volume in dB, shakes, flags, class)
+    /// </summary>
     function GetParms: TSoundShaderParms;
+    /// <summary>Bit mask of the speakers the sound plays on: 1 shl SPEAKER_* for each <c>mask_*</c> word</summary>
     function GetSpeakerMask: Integer;
+    /// <summary>Volume of the lead-in sounds, apart from the loop that follows</summary>
     function GetLeadinVolume: Single;
     /// <summary>Lead-ins and samples</summary>
     function GetNumSounds: Integer;
@@ -47,6 +54,10 @@ type
   /// </summary>
   ISoundSampleCatalog = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A1121}']
+    /// <summary>
+    ///   Finds the sample with that name, loading it if the cache has to, and describes it; the name in the
+    ///   result is canonical (forward slashes, lower case)
+    /// </summary>
     function FindSample(const AName: AnsiString): TSoundSampleInfo;
   end;
 

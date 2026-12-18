@@ -91,6 +91,7 @@ type
   /// <summary>The renderView_t field a particle reads: the view axis</summary>
   TParticleView = record
     ViewAxis: TIdMat3;
+    /// <summary>The view of <c>GetStageBounds</c>: identity view axis</summary>
     class function Identity: TParticleView; static;
   end;
 

@@ -21,6 +21,10 @@ type
   /// </summary>
   TSoundSampleNameCatalog = class(TInterfacedObject, ISoundSampleCatalog)
   public
+    /// <summary>
+    ///   Canonicalises the name only (backslashes to slashes, lower case); the sample is not OGG, not the
+    ///   default sound, has no length and no size
+    /// </summary>
     function FindSample(const AName: AnsiString): TSoundSampleInfo;
   end;
 

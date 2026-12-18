@@ -41,6 +41,7 @@ type
     function EvalWaveForm(const AWave: TQ3WaveForm; const AShaderTime: Single): Single;
     /// <summary>EvalWaveFormClamped: the same, limited to 0..1</summary>
     function EvalWaveFormClamped(const AWave: TQ3WaveForm; const AShaderTime: Single): Single;
+    /// <summary>The waveform tables the evaluator reads (not owned)</summary>
     property Tables: TQ3FuncTables read FTables;
   end;
 

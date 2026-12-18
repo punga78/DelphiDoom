@@ -32,9 +32,19 @@ type
     FTypeId: Integer;
     FAllocator: TDeclAllocator;
   public
+    /// <summary>
+    ///   Makes the type from its name, its number and the function that builds an empty declaration
+    /// </summary>
+    /// <param name="AAllocator">May be nil; <c>CreateDecl</c> then raises <c>EDeclException</c></param>
     constructor Create(const ATypeName: AnsiString; const ATypeId: Integer; const AAllocator: TDeclAllocator);
+    /// <summary>Name of the type as the text files write it (<c>material</c>, <c>skin</c>...)</summary>
     function GetTypeName: AnsiString;
+    /// <summary>Number of the type (<c>DECL_*</c>)</summary>
     function GetTypeId: Integer;
+    /// <summary>
+    ///   Calls the allocator and returns a new, empty declaration
+    /// </summary>
+    /// <remarks>Raises <c>EDeclException</c> if the type has no allocator.</remarks>
     function CreateDecl: IDecl;
   end;
 

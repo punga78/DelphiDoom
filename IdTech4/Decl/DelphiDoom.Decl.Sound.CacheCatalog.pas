@@ -26,7 +26,13 @@ type
   strict private
     FCache: TSoundSampleCache;
   public
+    /// <summary>Binds the catalog to a sound cache, which it does not own</summary>
     constructor Create(ACache: TSoundSampleCache);
+    /// <summary>
+    ///   Asks the cache for the sample, loading it if needed (a sample that cannot be loaded becomes the
+    ///   default sound), and returns the snapshot of name, OGG flag, default flag, length in 44 kHz samples
+    ///   and memory size
+    /// </summary>
     function FindSample(const AName: AnsiString): TSoundSampleInfo;
   end;
 
@@ -38,7 +44,12 @@ type
   strict private
     FFileSystem: IWaveFileSystem;
   public
+    /// <summary>
+    ///   Binds the probe to a wave file system
+    /// </summary>
+    /// <param name="AFileSystem">Not checked for nil: a nil one fails at the first <c>FileSize</c></param>
     constructor Create(const AFileSystem: IWaveFileSystem);
+    /// <summary>Length in bytes of the file, -1 if it does not exist</summary>
     function FileSize(const AName: AnsiString): Integer;
   end;
 

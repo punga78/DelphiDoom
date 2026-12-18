@@ -102,6 +102,7 @@ type
     MakingBuild: Boolean;
     /// <summary>sys_lang (default "english"): a sound of <c>sound/vo/</c> is looked for in another language folder</summary>
     Language: AnsiString;
+    /// <summary>Cvar defaults: no limit set (32 samples), not making a build, language "english"</summary>
     class function Standard: TSoundShaderOptions; static;
   end;
 
@@ -118,6 +119,10 @@ type
     LeadinVolume: Single;
     Leadins: TArray<TSoundSampleInfo>;
     Entries: TArray<TSoundSampleInfo>;
+    /// <summary>
+    ///   The shader data as the constructor of <c>idSoundShader</c> leaves it: everything zero but the
+    ///   description, <c>&lt;no description&gt;</c>
+    /// </summary>
     class function Init: TSoundShaderData; static;
   end;
 

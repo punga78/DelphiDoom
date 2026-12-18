@@ -43,12 +43,36 @@ type
     FBounds: TGeoBounds;
     FDepthHack: Single;
   public
+    /// <summary>
+    ///   Makes an empty particle declaration; its bounds start cleared
+    /// </summary>
+    /// <param name="AGeneratorFactory">
+    ///   Required, called once per parse to bound the stages; <c>EDeclParticleException</c> when nil
+    /// </param>
     constructor Create(const AGeneratorFactory: TParticleGeneratorFactory);
+    /// <summary>Number of stages parsed (0 before the first parse)</summary>
     function GetNumStages: Integer;
+    /// <summary>
+    ///   A copy of the stage at the index
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetNumStages</c> - 1; <c>EDeclParticleException</c> otherwise</param>
     function GetStage(const AIndex: Integer): TParticleStage;
+    /// <summary>
+    ///   Union of the bounds of all the stages; when its volume is 0.1 or less it is replaced by a box of 8
+    ///   units around the origin
+    /// </summary>
     function GetBounds: TGeoBounds;
+    /// <summary>The <c>depthHack</c> value of the declaration, 0 if the text does not set it</summary>
     function GetDepthHack: Single;
+    /// <summary>
+    ///   Writes the declaration back as text the way the particle editor does and makes it the text of the
+    ///   declaration
+    /// </summary>
     function RebuildTextSource: AnsiString;
+    /// <summary>
+    ///   Rebuilds the text and replaces it in the source file; returns True always (the result of the
+    ///   replacement is not checked)
+    /// </summary>
     function Save: Boolean;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

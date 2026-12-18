@@ -19,6 +19,11 @@ type
   /// <summary>Registers <c>articulatedFigure</c> (DECL_AF) with the real class</summary>
   TDeclArticulatedFigureRegistration = class sealed
   public
+    /// <summary>
+    ///   Adds the <c>articulatedFigure</c> type (<c>DECL_AF</c>) to the registry with a factory that makes a
+    ///   <c>TDeclArticulatedFigure</c>
+    /// </summary>
+    /// <param name="ARegistry">The registry of the declaration manager.</param>
     class procedure Register(const ARegistry: IDeclRegistry); static;
   end;
 

@@ -38,6 +38,10 @@ type
     procedure ParseParms(const ASource: TIdLexer; var AParms: array of Single);
     procedure ParseParametric(const ASource: TIdLexer; var AParm: TParticleParm);
   public
+    /// <summary>
+    ///   Makes a parser that looks materials and tables up through the finder
+    /// </summary>
+    /// <param name="AFinder">Required; <c>EDeclParticleException</c> when nil</param>
     constructor Create(const AFinder: IDeclFinder);
     /// <summary>
     ///   idDeclParticle::ParseParticleStage: <c>ASource</c> is just after the opening brace; reads up to the closing

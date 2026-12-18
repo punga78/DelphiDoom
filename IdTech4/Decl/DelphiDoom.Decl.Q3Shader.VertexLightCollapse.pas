@@ -28,6 +28,11 @@ type
   /// </summary>
   TQ3ShaderVertexLightCollapse = class sealed
   public
+    /// <summary>
+    ///   Reduces the shader to one pass when vertex lighting is on: for an opaque shader the best ranking
+    ///   stage is moved to the first place with vertex or diffuse colours, for a translucent one the first
+    ///   pass stays without a lightmap; the other stages are cleared
+    /// </summary>
     class procedure Apply(var AData: TQ3ShaderData); static;
   end;
 
