@@ -54,7 +54,7 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.Q3Render.Backend.Gl;
+  System.Math, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Texture.ColorMappings;
 
 resourcestring
   SBadPixels = 'A texture of %d x %d with %d bytes';
@@ -165,33 +165,23 @@ end;
 class function TQ3TextureProcessor.LightScale(const AImage: TQ3RenderImage; AOnlyGamma: Boolean;
   AGamma, AIntensity: Single): TQ3RenderImage;
 var
-  LTable: array[Byte] of Byte;
-  LGamma, LIntensity, LBase, LExponent, LScaled: Single;
-  LValue, LStep, LIndex, LChannel: Integer;
+  LTable, LGammaTable, LIntensityTable: TQ3ColorTable;
+  LGamma, LIntensity: Single;
+  LValue, LIndex, LChannel: Integer;
   LResult: TQ3RenderImage;
 begin
   // the limits of R_SetColorMappings
-  LGamma := EnsureRange(AGamma, 0.5, 3.0);
+  LGamma := EnsureRange(AGamma, TQ3ColorMappings.MIN_GAMMA, TQ3ColorMappings.MAX_GAMMA);
   LIntensity := Max(1.0, AIntensity);
   if AOnlyGamma then
     LIntensity := 1;
   if (LGamma = 1) and (LIntensity = 1) then
     Exit(AImage);
+  // s_intensitytable, then s_gammatable (no overbright without a gamma ramp, so no shift)
+  LGammaTable := TQ3ColorMappings.GammaTable(LGamma, 0);
+  LIntensityTable := TQ3ColorMappings.IntensityTable(LIntensity);
   for LValue := 0 to High(Byte) do
-  begin
-    // s_intensitytable, then s_gammatable (no overbright without a gamma ramp, so no shift)
-    LScaled := LValue * LIntensity;
-    LStep := Min(High(Byte), Trunc(LScaled));
-    if LGamma = 1 then
-      LTable[LValue] := LStep
-    else
-    begin
-      // i/255.0f and 1.0f/g are floats in the C, pow works in double
-      LBase := LStep / High(Byte);
-      LExponent := 1 / LGamma;
-      LTable[LValue] := Min(High(Byte), Trunc(High(Byte) * Power(Double(LBase), Double(LExponent)) + 0.5));
-    end;
-  end;
+    LTable[LValue] := LGammaTable[LIntensityTable[LValue]];
   LResult := AImage;
   LResult.Pixels := Copy(AImage.Pixels);
   for LIndex := 0 to LResult.Width * LResult.Height - 1 do

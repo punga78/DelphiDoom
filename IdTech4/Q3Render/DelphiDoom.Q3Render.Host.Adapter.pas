@@ -19,7 +19,8 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Qvm.Intf,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Types,
-  DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Q3Render.Host.Tables;
 
 type
   /// <summary>
@@ -40,7 +41,7 @@ type
   ///   EndFrame; the renderer changes no answer
   /// </summary>
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames,
-    IQ3Render2DColor, IQ3RenderRawImage)
+    IQ3Render2DColor, IQ3RenderRawImage, IQ3RenderRestart)
   strict private
     FInner: IQ3HostRenderer;
     FShaders: IQ3ShaderRegistry;
@@ -54,6 +55,9 @@ type
     FHostSkins: TDictionary<Integer, IQ3Skin>;
     FTable: IQ3ShaderTable;
     FRenderer: TQ3Renderer;
+    FSystem: IQ3RenderSystem;
+    FTablesMaker: TQ3RenderTablesMaker;
+    FStartupCount: Integer;
     procedure Warn(const AText: string);
     procedure RegisterSkinShaders(const ASkin: IQ3Skin);
   public
@@ -135,16 +139,34 @@ type
     /// <summary>RE_StretchRaw on the renderer of R1; nothing with R0</summary>
     procedure StretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer; const APixels: TArray<Cardinal>;
       AClient: Integer; ADirty: Boolean);
+    /// <summary>
+    ///   The tables can be made again: AMaker gives them at every Startup, ASystem is the system of the tables in use
+    /// </summary>
+    procedure AttachTables(const AMaker: TQ3RenderTablesMaker; const ASystem: IQ3RenderSystem);
+    /// <inheritdoc/>
+    procedure Shutdown;
+    /// <summary>
+    ///   R_Init and RE_BeginRegistration: what the modules registered and the world are forgotten; with the maker of
+    ///   AttachTables the tables are new and the renderer of R1 takes them (without it the tables stay)
+    /// </summary>
+    procedure Startup;
+    /// <inheritdoc/>
+    function StartupCount: Integer;
     /// <summary>The renderer of R1 (nil with R0)</summary>
     property Renderer: TQ3Renderer read FRenderer;
+    /// <summary>The system of the tables in use (nil without AttachTables)</summary>
+    property System: IQ3RenderSystem read FSystem;
   end;
 
 implementation
 
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Q3Host.Arguments,
-  DelphiDoom.Q3Render.Scene.Types,
-  DelphiDoom.Q3Render.Scene.Reader;
+  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader;
+
+resourcestring
+  SNoSystem = 'The maker of the tables gave no system';
+  SNoTable = 'The maker of the tables gave no shader table for the renderer';
 
 constructor TQ3HostRendererAdapter.Create(const AInner: IQ3HostRenderer; const AShaders: IQ3ShaderRegistry;
   const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ALog: ILog;
@@ -191,6 +213,57 @@ begin
   FRenderer := ARenderer;
   if Assigned(FRenderer) and Assigned(FWorld) then
     FRenderer.LoadWorld(FWorld);
+end;
+
+procedure TQ3HostRendererAdapter.AttachTables(const AMaker: TQ3RenderTablesMaker; const ASystem: IQ3RenderSystem);
+begin
+  FTablesMaker := AMaker;
+  FSystem := ASystem;
+end;
+
+procedure TQ3HostRendererAdapter.Shutdown;
+begin
+  if Assigned(FRenderer) then
+    FRenderer.Shutdown;
+end;
+
+procedure TQ3HostRendererAdapter.Startup;
+var
+  LTables: TQ3RenderTables;
+begin
+  // tr is cleared: no world, and no handle of a module means anything until it registers again
+  FWorld := nil;
+  FModelHandles.Clear;
+  FHostShaders.Clear;
+  FHostSkins.Clear;
+  if not Assigned(FTablesMaker) then
+  begin
+    FModels.SetWorld(nil);
+    if Assigned(FRenderer) then
+      FRenderer.LoadWorld(nil);
+    Exit;
+  end;
+  LTables := FTablesMaker();
+  if not Assigned(LTables.System) then
+    raise EQ3RenderException.Create(SNoSystem);
+  if Assigned(FRenderer) and not Assigned(LTables.Table) then
+    raise EQ3RenderException.Create(SNoTable);
+  FSystem := LTables.System;
+  FShaders := FSystem.Shaders;
+  FModels := FSystem.Models;
+  FWorldLoader := FSystem.WorldLoader;
+  FSkins := FSystem.Skins;
+  if Assigned(FRenderer) then
+  begin
+    FTable := LTables.Table;
+    FRenderer.Restart(FTable, FModels, LTables.Settings, LTables.Textures);
+  end;
+  Inc(FStartupCount);
+end;
+
+function TQ3HostRendererAdapter.StartupCount: Integer;
+begin
+  Result := FStartupCount;
 end;
 
 function TQ3HostRendererAdapter.HostShaderEntry(AHostHandle: Integer): Integer;

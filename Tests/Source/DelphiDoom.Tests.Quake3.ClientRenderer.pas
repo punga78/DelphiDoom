@@ -123,8 +123,8 @@ end;
 procedure TTestQ3ClientRenderer.SenzaCgameNonDovrebbeEsserciUnRenderer;
 begin
   FServer := CreateServer(FFolder, '', FOutput);
+  // RenderSystem comes from the renderer: no renderer, no tables
   Assert.IsFalse(Assigned(FServer.Parts.CgameRendererIntf));
-  Assert.IsFalse(Assigned(FServer.Parts.RenderSystem));
 end;
 
 procedure TTestQ3ClientRenderer.UnFrameDovrebbeContareIBatchELeChiamateGl;

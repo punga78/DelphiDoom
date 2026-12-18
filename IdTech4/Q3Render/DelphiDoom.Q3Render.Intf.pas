@@ -232,6 +232,24 @@ type
     function Totals: TQ3RenderTotals;
   end;
 
+  /// <summary>
+  ///   RE_Shutdown and R_Init on the same object: whoever holds the renderer keeps it, and what it registered before
+  ///   the restart is no longer known (the modules register again, as after CL_InitRef)
+  /// </summary>
+  // stile-ok: S05 contratti del renderer
+  IQ3RenderRestart = interface
+    ['{6E1A9C34-B7D2-4F85-9A03-C4E82D51F7B6}']
+    /// <summary>RE_Shutdown: an open frame is dropped and the textures are deleted</summary>
+    procedure Shutdown;
+    /// <summary>
+    ///   R_Init: the tables (images, shaders, models, skins, the world) are made again and the settings (r_gamma,
+    ///   r_intensity, r_picmip, the overbright) are read again by whoever made the renderer
+    /// </summary>
+    procedure Startup;
+    /// <summary>How many times Startup made the tables again</summary>
+    function StartupCount: Integer;
+  end;
+
   /// <summary>The 2D color set by the program itself (re.SetColor without the memory of a module)</summary>
   // stile-ok: S05 contratti del renderer
   IQ3Render2DColor = interface

@@ -23,7 +23,7 @@ uses
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
   DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
-  DelphiDoom.Net.Http.Intf;
+  DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -106,6 +106,8 @@ type
       const AGame, ABaseGame: string); static;
     class procedure AddRestarts(const AServer: TQ3DedicatedServer; const AFiles: IGameFileSystem); static;
     class procedure AddRestartServices(const AServer: TQ3DedicatedServer); static;
+    class function RenderStartupOf(const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
+      AWindowed: Boolean): TFunc<TQ3RenderStartup>; static;
   end;
 
 implementation
@@ -156,7 +158,8 @@ uses
   DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads, DelphiDoom.Quake3.Restart.Intf,
   DelphiDoom.Quake3.Restart.Registry, DelphiDoom.Quake3.Restart.Client, DelphiDoom.Quake3.Restart.Condition,
   DelphiDoom.Quake3.Restart.FileSystem, DelphiDoom.Quake3.Restart.Ui, DelphiDoom.Quake3.Restart.ClientGame,
-  DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound;
+  DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound, DelphiDoom.Quake3.Renderer.Cvars,
+  DelphiDoom.Q3Render.Backend.Gl.Api;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -852,9 +855,25 @@ begin
   AServer.Parts.Dummy.FileSystemRestarter := AServer.Parts.FileSystemRestarter;
 end;
 
+// R_Register of every R_Init, in a function of its own: the closure keeps only the cvars and the console
+class function TQuake3Factory.RenderStartupOf(const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
+  AWindowed: Boolean): TFunc<TQ3RenderStartup>;
+begin
+  Result :=
+    function: TQ3RenderStartup
+    begin
+      Result := TQ3RendererCvars.Read(ACVars, APrint, AWindowed);
+    end;
+end;
+
 // ui, cgame, the renderer and the sound of the client, when they are there, on the same objects
 class procedure TQuake3Factory.AddRestartServices(const AServer: TQ3DedicatedServer);
+var
+  LRenderRestart: IQ3RenderRestart;
 begin
+  // the renderer makes its tables again on the same object (nil: they stay)
+  if not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRestart, LRenderRestart) then
+    LRenderRestart := nil;
   if Assigned(AServer.Parts.ClientUi) then
     AServer.Parts.Restarts.Add(TQ3RestartStage.Ui, TQ3UiRestart.Create(AServer.Parts.ClientUi,
       AServer.Parts.RestartClient));
@@ -862,7 +881,8 @@ begin
     AServer.Parts.Restarts.Add(TQ3RestartStage.ClientGame, TQ3ClientGameRestart.Create(AServer.Parts.ClientGame,
       AServer.Parts.RestartClient));
   if Assigned(AServer.Parts.CgameRendererIntf) then
-    AServer.Parts.Restarts.Add(TQ3RestartStage.Renderer, TQ3RendererRestart.Create(AServer.Parts.CgameFrames));
+    AServer.Parts.Restarts.Add(TQ3RestartStage.Renderer, TQ3RendererRestart.Create(AServer.Parts.CgameFrames,
+      LRenderRestart));
   if Assigned(AServer.Parts.Sound) then
     AServer.Parts.Restarts.Add(TQ3RestartStage.Sound, TQ3SoundRestart.Create(AServer.Parts.Sound));
 end;
@@ -1022,14 +1042,11 @@ var
   LLog: ILog;
   LContext: IQ3GlContext;
   LSink: IQ3GlSink;
-  LTextures: IQ3TextureStore;
-  LOverBrightBits: Integer;
+  LApi: IQ3GlApi;
   LOverlay: IQ3ConsoleOverlay;
+  LCVars: IQ3CVarSystem;
+  LWindowed: Boolean;
 begin
-  // R_SetColorMappings: no overbright in a window; without a screen the full screen of the goldens
-  LOverBrightBits := Q3_DEFAULT_OVERBRIGHT_BITS;
-  if Assigned(AServer.Parts.Screen) then
-    LOverBrightBits := Q3_WINDOWED_OVERBRIGHT_BITS;
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
   // the renderer of Q3Render (shaders, images, models and the world are loaded for real; front end and backend
@@ -1038,23 +1055,24 @@ begin
   AServer.Parts.CgameRenderer := TQ3RecordingRenderer.Create;
   LRecorder := AServer.Parts.CgameRenderer;
   LLog := TLogFactory.CreateLog([TQ3ConsoleLogSink.Create(APrint)], nil);
-  AServer.Parts.RenderSystem := TQ3RenderFactory.CreateSystem(LFiles, LLog, False,
-    TQ3RenderSettings.ColorShiftOf(LOverBrightBits), True);
   AServer.Parts.CgameGlCalls := TQ3RenderFactory.CreateGlCallCounter;
   LContext := nil;
   LSink := nil;
-  LTextures := nil;
-  if Assigned(AServer.Parts.Screen) then
+  LApi := nil;
+  // R_SetColorMappings: no overbright in a window and the gamma in the texels; without a screen the full screen of
+  // the goldens
+  LWindowed := Assigned(AServer.Parts.Screen);
+  if LWindowed then
   begin
     LContext := AServer.Parts.Screen.GetContext;
-    LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LContext.GetApi), AServer.Parts.CgameGlCalls);
-    LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog,
-      AServer.Parts.ClientConsole.CVars.VariableValue('r_gamma'),
-      AServer.Parts.ClientConsole.CVars.VariableValue('r_intensity'));
+    LApi := LContext.GetApi;
+    LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LApi), AServer.Parts.CgameGlCalls);
   end;
-  AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
-    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink, LTextures,
-    LOverBrightBits);
+  LCVars := AServer.Parts.ClientConsole.CVars;
+  // R_Init: the cvars are read and the tables made now, and again at every vid_restart
+  AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRestartingHostRenderer(LRecorder, LFiles,
+    AServer.Parts.CgameGlCalls, RenderStartupOf(LCVars, APrint, LWindowed), LLog, MillisecondsOf(AServer.Parts.Clock),
+    LSink, LApi);
   AServer.Parts.CgameFrames := AServer.Parts.CgameRendererIntf as IQ3RenderFrames;
   // SwapBuffers after the backend has drawn the frame
   if Assigned(LContext) then
@@ -1403,9 +1421,8 @@ begin
           if TQ3CommandLine.IsSetCommand(LLine) then
             LServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
         LMask := nil;
-        // R_Register: the brightness of the textures, read once when the renderer is made
-        LServer.Parts.ClientConsole.CVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
-        LServer.Parts.ClientConsole.CVars.Get('r_intensity', '1', 0);
+        // R_Register: the cvars of the tables of the renderer, read again at every R_Init (vid_restart)
+        TQ3RendererCvars.Register(LServer.Parts.ClientConsole.CVars);
         // Com_Init and CL_Init: how fast the client goes and how often it writes to a server elsewhere
         LServer.Parts.ClientConsole.CVars.Get('com_maxfps', TQ3FramePacing.DEFAULT_MAX_FPS, Q3_CVAR_ARCHIVE);
         LServer.Parts.ClientConsole.CVars.Get('cl_maxpackets', '30', Q3_CVAR_ARCHIVE);

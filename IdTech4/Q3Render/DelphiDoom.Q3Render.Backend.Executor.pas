@@ -206,6 +206,15 @@ type
     ///   overbright bits)
     /// </summary>
     procedure SetSettings(const ASettings: TQ3RenderSettings);
+    /// <summary>R_DeleteTextures of RE_Shutdown: every texture is forgotten and the store deletes them</summary>
+    procedure DeleteTextures;
+    /// <summary>
+    ///   R_Init on the same backend: the world is forgotten, the textures deleted and the tables are the ones given
+    ///   (ATextures may be nil). The state of the GL is kept, since the context is the same, and so is the last
+    ///   texture number: a number is never given again
+    /// </summary>
+    procedure Restart(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
+      const ATextures: IQ3TextureStore);
     /// <summary>RB_ExecuteRenderCommands</summary>
     procedure Execute(const ACommands: TQ3CommandList);
     /// <summary>What was drawn since the start</summary>
@@ -386,6 +395,25 @@ begin
   FillChar(FScratchTextures, SizeOf(FScratchTextures), 0);
   if Assigned(FTextures) then
     FTextures.DeleteAll;
+end;
+
+procedure TQ3Backend.DeleteTextures;
+begin
+  ForgetTextures;
+end;
+
+procedure TQ3Backend.Restart(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
+  const ATextures: IQ3TextureStore);
+begin
+  if not Assigned(AShaders) then
+    raise EArgumentNilException.Create('AShaders');
+  SetWorld(nil);
+  ForgetTextures;
+  FShaders := AShaders;
+  FModels := AModels;
+  FTextures := ATextures;
+  FTessShader := -1;
+  FTessEntry := Default(TQ3ShaderEntry);
 end;
 
 function TQ3Backend.StageParams(const ABundle: TQ3TextureBundle): TQ3TextureParams;

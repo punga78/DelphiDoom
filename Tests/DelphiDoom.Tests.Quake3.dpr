@@ -52,6 +52,7 @@ uses
   DelphiDoom.Tests.Quake3.MouseLook in 'Source\DelphiDoom.Tests.Quake3.MouseLook.pas',
   DelphiDoom.Tests.Quake3.UserCmdBuilder in 'Source\DelphiDoom.Tests.Quake3.UserCmdBuilder.pas',
   DelphiDoom.Tests.Quake3.InputCvars in 'Source\DelphiDoom.Tests.Quake3.InputCvars.pas',
+  DelphiDoom.Tests.Quake3.RendererCvars in 'Source\DelphiDoom.Tests.Quake3.RendererCvars.pas',
   DelphiDoom.Tests.Quake3.ConfigWriter in 'Source\DelphiDoom.Tests.Quake3.ConfigWriter.pas',
   DelphiDoom.Tests.Quake3.InputRig in 'Source\DelphiDoom.Tests.Quake3.InputRig.pas',
   DelphiDoom.Tests.Quake3.KeyBindings in 'Source\DelphiDoom.Tests.Quake3.KeyBindings.pas',

@@ -36,6 +36,8 @@ type
     FHome: string;
     FApi: TQ3FakeGlApi;
     FTextureUploads: Integer;
+    // the texels of the first level of every image sent to the context
+    FLevelZeroTexels: Int64;
     FSoundOutput: TQ3FakePcmOutput;
     FSoundOutputIntf: IGameHostPcmOutput;
     function OpenArenaFolder: string;
@@ -55,16 +57,18 @@ type
     procedure SndRestartDovrebbeRiaprireIlSuonoEPoiFareVidRestart;
     [Test]
     procedure UnaMappaNuovaDelServerPuroDovrebbeRiavviareIlFileSystemConIPakAmmessi;
+    [Test]
+    procedure VidRestartDovrebbeRifareLeTextureColNuovoPicmip;
   end;
 
 implementation
 
 uses
-  System.IOUtils, System.Zip, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
+  System.Classes, System.IOUtils, System.Zip, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DummyClient,
   DelphiDoom.Quake3.Restart.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.GameHost.Events.Intf,
   DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Tests.Quake3.ScreenFake, DelphiDoom.Tests.Q3Render.GlContextFake,
-  DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip;
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip, DelphiDoom.Q3Render.Intf;
 
 procedure TTestQ3NetRestart.Setup;
 begin
@@ -76,6 +80,7 @@ begin
   FSoundOutputIntf := FSoundOutput;
   FApi := nil;
   FTextureUploads := 0;
+  FLevelZeroTexels := 0;
   // qagame, q3config.cfg and the paks of the client: never in the folders of the machine
   FHome := TPath.Combine(TPath.GetTempPath, 'ddq3vid_' + TGUID.NewGuid.ToString.Substring(1, 8));
 end;
@@ -153,6 +158,8 @@ end;
 procedure TTestQ3NetRestart.Step(AFrames: Integer);
 var
   LFrame: Integer;
+  LLine: string;
+  LParts, LSize: TArray<string>;
 begin
   for LFrame := 1 to AFrames do
   begin
@@ -160,6 +167,14 @@ begin
     FClient.Parts.Loop.RunFrame;
     // the fake keeps the text of every GL call: only the images sent to the context are counted here
     Inc(FTextureUploads, FApi.Count('TexImage2D'));
+    // "TexImage2D <level> <components> <width>x<height> <first pixel>"
+    for LLine in FApi.Lines do
+      if LLine.StartsWith('TexImage2D 0 ') then
+      begin
+        LParts := LLine.Split([' ']);
+        LSize := LParts[3].Split(['x']);
+        Inc(FLevelZeroTexels, Int64(StrToInt(LSize[0])) * StrToInt(LSize[1]));
+      end;
     FApi.Lines.Clear;
   end;
 end;
@@ -303,6 +318,54 @@ begin
   Assert.IsTrue(FClient.Parts.Files.FileIsInPak('vm/cgame.qvm'));
   Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, Both);
   Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
+end;
+
+procedure TTestQ3NetRestart.VidRestartDovrebbeRifareLeTextureColNuovoPicmip;
+var
+  LBefore, LGamestates: Integer;
+  LTexels: Int64;
+  LRestarts: IQ3RestartRegistry;
+  LOld: IQ3RenderSystem;
+  LRestart: IQ3RenderRestart;
+begin
+  CreateBoth;
+  StepUntilPlaying;
+  Step(10);
+  LRestarts := FClient.Parts.Restarts;
+  LGamestates := FClient.Parts.Dummy.State.GamestateCount;
+  Assert.IsTrue(Supports(FClient.Parts.CgameRendererIntf, IQ3RenderRestart, LRestart));
+  // the world of r_picmip 1, the default
+  Assert.AreEqual<Integer>(1, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('r_picmip'));
+  LTexels := FLevelZeroTexels;
+  Assert.IsTrue(LTexels > 0, 'texture del mondo');
+  LOld := FClient.Parts.RenderSystem;
+  // a latched cvar: nothing changes until vid_restart
+  FClient.Parts.ClientConsole.Buffer.AddText('set r_picmip 0'#10'set r_gamma 1.5'#10);
+  Step(5);
+  Assert.AreEqual<Integer>(1, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('r_picmip'));
+  Assert.AreEqual<Integer>(0, LRestarts.Startups(TQ3RestartStage.Renderer));
+  Assert.IsTrue(FClient.Parts.RenderSystem = LOld);
+  FTextureUploads := 0;
+  FLevelZeroTexels := 0;
+  LBefore := LRestart.StartupCount;
+
+  FClient.Parts.ClientConsole.Buffer.AddText('vid_restart'#10);
+  Step(40);
+
+  Assert.AreEqual<Integer>(LBefore + 1, LRestart.StartupCount, 'R_Init sullo stesso renderer');
+  Assert.AreEqual<Integer>(1, LRestarts.Startups(TQ3RestartStage.Renderer));
+  Assert.AreEqual<Integer>(0, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('r_picmip'), 'il latch e'' applicato');
+  Assert.IsTrue(FClient.Parts.RenderSystem <> LOld, 'tabelle nuove');
+  Assert.IsTrue(FClient.Parts.RenderSystem.Shaders.RegisteredCount > 0, 'cgame e ui hanno registrato di nuovo');
+  Assert.IsTrue(FClient.Parts.RenderSystem.Images.LoadedCount > 0);
+  // without picmip every image with mipmaps goes up at four times the texels
+  Assert.IsTrue(FLevelZeroTexels > 2 * LTexels,
+    Format('texel del livello 0: %d prima, %d dopo', [LTexels, FLevelZeroTexels]));
+  // the game goes on
+  Assert.AreEqual<Integer>(LGamestates, FClient.Parts.Dummy.State.GamestateCount, Both);
+  Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase), Both);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, Both);
+  Assert.IsTrue(FClient.Parts.ClientGame.IsRunning);
 end;
 
 end.

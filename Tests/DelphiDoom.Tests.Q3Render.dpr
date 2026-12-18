@@ -68,6 +68,8 @@ uses
   DelphiDoom.Q3Render.Texture.Processor in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Processor.pas',
   DelphiDoom.Q3Render.Texture.Builtins in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Builtins.pas',
   DelphiDoom.Q3Render.Texture.Store in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Store.pas',
+  DelphiDoom.Q3Render.Texture.ColorMappings in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.ColorMappings.pas',
+  DelphiDoom.Q3Render.Host.Tables in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Tables.pas',
   DelphiDoom.Tests.Q3Render.Textures in 'Source\DelphiDoom.Tests.Q3Render.Textures.pas',
   DelphiDoom.Tests.Q3Render.Support in 'Source\DelphiDoom.Tests.Q3Render.Support.pas',
   DelphiDoom.Tests.Q3Render.GlApiFake in 'Source\DelphiDoom.Tests.Q3Render.GlApiFake.pas',
@@ -92,7 +94,10 @@ uses
   DelphiDoom.Tests.Q3Render.GlCallCounter in 'Source\DelphiDoom.Tests.Q3Render.GlCallCounter.pas',
   DelphiDoom.Tests.Q3Render.Reach in 'Source\DelphiDoom.Tests.Q3Render.Reach.pas',
   DelphiDoom.Tests.Q3Render.Skins in 'Source\DelphiDoom.Tests.Q3Render.Skins.pas',
-  DelphiDoom.Tests.Q3Render.EntityLighting in 'Source\DelphiDoom.Tests.Q3Render.EntityLighting.pas';
+  DelphiDoom.Tests.Q3Render.EntityLighting in 'Source\DelphiDoom.Tests.Q3Render.EntityLighting.pas',
+  DelphiDoom.Tests.Wad.MemoryDisk in 'Source\DelphiDoom.Tests.Wad.MemoryDisk.pas',
+  DelphiDoom.Tests.Q3Render.ColorMappings in 'Source\DelphiDoom.Tests.Q3Render.ColorMappings.pas',
+  DelphiDoom.Tests.Q3Render.Restart in 'Source\DelphiDoom.Tests.Q3Render.Restart.pas';
 
 var
   Runner: ITestRunner;
