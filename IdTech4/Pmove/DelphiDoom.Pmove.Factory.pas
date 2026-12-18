@@ -27,6 +27,10 @@ type
     /// </summary>
     class function CreateMover(const ATrace: IPmoveTrace; const AItems: IPmoveItemCatalog = nil;
       const ALog: ILog = nil): IPmove; overload; static;
+    /// <summary>
+    ///   As the first overload with explicit ATuning (the pm_* parameters of bg_pmove.c). AItems nil
+    ///   gives the baseq3 item list.
+    /// </summary>
     class function CreateMover(const ATrace: IPmoveTrace; const AItems: IPmoveItemCatalog;
       const ATuning: TPmoveTuning; const ALog: ILog): IPmove; overload; static;
     /// <summary>A mover on the collision model of a map (the world only: see TPmoveCollisionTrace)</summary>

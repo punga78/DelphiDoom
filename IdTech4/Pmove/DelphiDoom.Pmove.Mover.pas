@@ -38,8 +38,14 @@ type
     /// <summary>The mover owns AState and AParts (the parts were built on that state)</summary>
     constructor Create(const AState: TPmoveState; const AParts: TPmoveParts);
     destructor Destroy; override;
+    /// <summary>
+    ///   Pmove: splits the command into steps of 66 msec (or PmoveMsec when PmoveFixed is set) and runs
+    ///   each on the player state of APmove.
+    /// </summary>
     procedure Execute(var APmove: TPmove);
+    /// <summary>PM_UpdateViewAngles: sets only the view angles of APlayerState from ACommand.</summary>
     procedure UpdateViewAngles(var APlayerState: TQ3PlayerState; const ACommand: TQ3UserCmd);
+    /// <summary>c_pmove: the number of single steps this mover has run.</summary>
     property Counter: Integer read GetCounter;
   end;
 

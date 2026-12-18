@@ -28,6 +28,9 @@ type
   strict private
     FState: TPmoveState;
   public
+    /// <summary>
+    ///   Keeps the shared state whose player state receives the events, touched entities and animations.
+    /// </summary>
     constructor Create(const AState: TPmoveState);
     /// <summary>PM_AddEvent (BG_AddPredictableEventToPlayerstate with a zero parameter)</summary>
     procedure AddEvent(const ANewEvent: Integer);

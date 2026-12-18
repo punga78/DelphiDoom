@@ -29,6 +29,9 @@ type
   /// <summary>The item list of baseq3 (a game with another list gives its own IPmoveItemCatalog)</summary>
   TPmoveBaseItemCatalog = class(TInterfacedObject, IPmoveItemCatalog)
   public
+    /// <summary>
+    ///   giTag of the baseq3 item AIndex, from Q3_BASE_ITEM_TAGS; 0 for an index outside the 36 items.
+    /// </summary>
     function GameTag(const AIndex: Integer): Integer;
   end;
 

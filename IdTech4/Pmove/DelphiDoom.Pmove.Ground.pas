@@ -33,6 +33,9 @@ type
     function CorrectAllSolid(var ATrace: TQ3Trace): Boolean;
     procedure GroundTraceMissed;
   public
+    /// <summary>
+    ///   Keeps the shared state and the event writer (hard landings add events); the caller owns them.
+    /// </summary>
     constructor Create(const AState: TPmoveState; const AEvents: TPmoveEvents);
     /// <summary>PM_GroundTrace: sets the ground entity, the ground plane and whether the player walks</summary>
     procedure GroundTrace;

@@ -30,6 +30,10 @@ type
     FEvents: TPmoveEvents;
     FGround: TPmoveGround;
   public
+    /// <summary>
+    ///   Keeps the shared state, the event writer and the ground finder (for the surface of the steps);
+    ///   the caller owns them.
+    /// </summary>
     constructor Create(const AState: TPmoveState; const AEvents: TPmoveEvents; const AGround: TPmoveGround);
     /// <summary>PM_Footsteps: the speed on the ground, the cycle of the steps, the legs animations and the sounds</summary>
     procedure Footsteps;

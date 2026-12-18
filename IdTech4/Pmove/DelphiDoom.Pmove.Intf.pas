@@ -44,6 +44,10 @@ type
   /// <summary>One way to move (air, water ...): a step of it on the state of the mover</summary>
   IPmoveMovement = interface
     ['{5C9E27B1-84D3-4A06-B1F8-3A6D0E92C715}']
+    /// <summary>
+    ///   Runs one step of this way of moving on the state of the mover: changes velocity and origin of
+    ///   the player state.
+    /// </summary>
     procedure Move;
   end;
 
@@ -57,6 +61,7 @@ type
   /// <summary>The movement of one player: Pmove of bg_pmove.c with its state in the object instead of globals</summary>
   IPmove = interface
     ['{A4E83B60-5D17-4C29-96F2-0B7D1C8A3E95}']
+    /// <summary>Read accessor of Counter.</summary>
     function GetCounter: Integer;
     /// <summary>
     ///   Pmove: the player state and the command in APmove give the next player state and the results; the

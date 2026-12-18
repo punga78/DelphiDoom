@@ -30,6 +30,10 @@ type
     FPhysics: TPmovePhysics;
     FSlider: TPmoveSlider;
   public
+    /// <summary>
+    ///   Keeps the shared state, the physics rules and the slider; the caller owns them and none is
+    ///   checked for nil.
+    /// </summary>
     constructor Create(const AState: TPmoveState; const APhysics: TPmovePhysics; const ASlider: TPmoveSlider);
     /// <summary>PM_FlyMove: only with the flight powerup, and for the spectators</summary>
     procedure Move;

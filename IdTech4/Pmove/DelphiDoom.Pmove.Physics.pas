@@ -28,6 +28,10 @@ type
   strict private
     FState: TPmoveState;
   public
+    /// <summary>
+    ///   Keeps the shared state (its Tuning gives the friction and acceleration parameters); the caller
+    ///   owns it.
+    /// </summary>
     constructor Create(const AState: TPmoveState);
     /// <summary>PM_Friction: handles both ground friction and water friction</summary>
     procedure Friction;
