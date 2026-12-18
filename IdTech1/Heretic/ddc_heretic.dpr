@@ -1458,6 +1458,8 @@ uses
   DelphiDoom.Engine.TableExport.Names in '..\Base\DelphiDoom.Engine.TableExport.Names.pas',
   DelphiDoom.Engine.TableExport.DataOptions.Intf in '..\Base\DelphiDoom.Engine.TableExport.DataOptions.Intf.pas',
   DelphiDoom.Engine.TableExport.DataFiles in '..\Base\DelphiDoom.Engine.TableExport.DataFiles.pas',
+  DelphiDoom.Engine.TableExport.Sounds in '..\Base\DelphiDoom.Engine.TableExport.Sounds.pas',
+  DelphiDoom.Engine.TableExport.Actions in '..\Base\DelphiDoom.Engine.TableExport.Actions.pas',
   DelphiDoom.Engine.TableExport.DataOptions in '..\Base\DelphiDoom.Engine.TableExport.DataOptions.pas',
   DelphiDoom.Actions.Intf in '..\Actions\DelphiDoom.Actions.Intf.pas',
   DelphiDoom.Actions.Names in '..\Actions\DelphiDoom.Actions.Names.pas',

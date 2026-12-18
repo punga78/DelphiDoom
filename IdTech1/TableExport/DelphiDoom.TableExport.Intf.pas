@@ -36,6 +36,33 @@ type
     function SpriteName(AIndex: Integer): string;
   end;
 
+  /// <summary>The sounds (S_sfx) and the songs (S_music) of the game, from index 0</summary>
+  IExportSoundSource = interface
+    ['{8E34B6D1-0F72-4A95-B8C6-D519A07E2F43}']
+    /// <summary>The number of the sounds (S_sfx entries from 0)</summary>
+    function SoundCount: Integer;
+    /// <summary>A sound; its link is the index of the sound that it links to, -1 if none</summary>
+    function Sound(AIndex: Integer): TExportSound;
+    /// <summary>The number of the songs (S_music entries from 0)</summary>
+    function MusicCount: Integer;
+    /// <summary>A song</summary>
+    function Music(AIndex: Integer): TExportMusic;
+  end;
+
+  /// <summary>
+  ///   The look up by name of the actions of the states: the name of an action must give back the
+  ///   very handler that the state runs (issue #272)
+  /// </summary>
+  IExportActionCheck = interface
+    ['{F2A9C530-6B18-4D7E-9E04-3C81D5B7A6E2}']
+    /// <summary>
+    ///   Looks up the action by AName in the registry and gives the name that the registry has for the
+    ///   handler found, if it is the handler of the state AStateIndex; empty if the registry does not
+    ///   know the name or finds another handler
+    /// </summary>
+    function ResolveName(AStateIndex: Integer; const AName: string): string;
+  end;
+
   /// <summary>The weapons of the game in the order that the exports write them</summary>
   IExportWeaponSource = interface
     ['{E27A5C08-6D31-4F94-9B7E-A0C4D81F2563}']

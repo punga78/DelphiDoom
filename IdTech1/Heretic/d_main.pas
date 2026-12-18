@@ -384,6 +384,7 @@ uses
   h_strings,
   info,
   info_common,
+  info_export,
   info_rnd,
   i_system,
   i_io,
@@ -2360,6 +2361,8 @@ begin
   TDelphiRoutines.printf('DEH_Init: Initializing dehacked subsystem.'#13#10);
   TStateNamesRoutines.SC_DefaultStatedefLump;
   TDehMainRoutines.DEH_Init;
+  // -exporttables and -checktables (issue #272): the built in tables, before GAMEDEF and any patch
+  TInfoExportRoutines.Info_RunDataOptions;
 
   if TArgvRoutines.M_CheckParm('-internalgamedef') = 0 then
   begin

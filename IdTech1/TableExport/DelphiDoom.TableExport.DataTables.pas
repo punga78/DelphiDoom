@@ -20,12 +20,14 @@ type
   ///   of TableExport read: a table read from a file can be written as DEH, ACTORDEF, CSV or Pascal.
   ///   The text has no owners of the states (the engine works them out): Owners is always empty
   /// </summary>
-  TExportDataTables = class(TInterfacedObject, IExportThingSource, IExportStateSource)
+  TExportDataTables = class(TInterfacedObject, IExportThingSource, IExportStateSource, IExportSoundSource)
   strict private
     FThings: TList<TExportThing>;
     FStates: TList<TExportState>;
     FStateNames: TList<string>;
     FSprites: TList<string>;
+    FSounds: TList<TExportSound>;
+    FMusic: TList<TExportMusic>;
     FNameCount: Integer;
   public
     /// <summary>Empty tables</summary>
@@ -37,6 +39,18 @@ type
     procedure AddState(const AState: TExportState; const AName: string);
     /// <summary>Adds a sprite name at the end of the table</summary>
     procedure AddSprite(const AName: string);
+    /// <summary>Adds a sound at the end of the table of the sounds</summary>
+    procedure AddSound(const ASound: TExportSound);
+    /// <summary>Adds a song at the end of the table of the songs</summary>
+    procedure AddMusic(const AMusic: TExportMusic);
+    /// <summary>The number of the sounds</summary>
+    function SoundCount: Integer;
+    /// <summary>A sound; EArgumentOutOfRangeException out of the table</summary>
+    function Sound(AIndex: Integer): TExportSound;
+    /// <summary>The number of the songs</summary>
+    function MusicCount: Integer;
+    /// <summary>A song; EArgumentOutOfRangeException out of the table</summary>
+    function Music(AIndex: Integer): TExportMusic;
     /// <summary>Sets how many states have an engine name</summary>
     procedure SetNameCount(ACount: Integer);
     /// <summary>The number of the things</summary>
@@ -74,10 +88,14 @@ begin
   FStates := TList<TExportState>.Create;
   FStateNames := TList<string>.Create;
   FSprites := TList<string>.Create;
+  FSounds := TList<TExportSound>.Create;
+  FMusic := TList<TExportMusic>.Create;
 end;
 
 destructor TExportDataTables.Destroy;
 begin
+  FMusic.Free;
+  FSounds.Free;
   FSprites.Free;
   FStateNames.Free;
   FStates.Free;
@@ -99,6 +117,36 @@ end;
 procedure TExportDataTables.AddSprite(const AName: string);
 begin
   FSprites.Add(AName);
+end;
+
+procedure TExportDataTables.AddSound(const ASound: TExportSound);
+begin
+  FSounds.Add(ASound);
+end;
+
+procedure TExportDataTables.AddMusic(const AMusic: TExportMusic);
+begin
+  FMusic.Add(AMusic);
+end;
+
+function TExportDataTables.SoundCount: Integer;
+begin
+  Result := FSounds.Count;
+end;
+
+function TExportDataTables.Sound(AIndex: Integer): TExportSound;
+begin
+  Result := FSounds[AIndex];
+end;
+
+function TExportDataTables.MusicCount: Integer;
+begin
+  Result := FMusic.Count;
+end;
+
+function TExportDataTables.Music(AIndex: Integer): TExportMusic;
+begin
+  Result := FMusic[AIndex];
 end;
 
 procedure TExportDataTables.SetNameCount(ACount: Integer);

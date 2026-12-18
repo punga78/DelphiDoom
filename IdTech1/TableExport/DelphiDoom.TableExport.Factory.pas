@@ -46,6 +46,7 @@ type
       const ALookups: IExportLookups): IExportPascalWriter; static;
     /// <summary>The tool that writes the tables as a DDTABLES file and checks them against one (issue #272)</summary>
     class function CreateDataTool(const AThings: IExportThingSource; const AStates: IExportStateSource;
+      const ASounds: IExportSoundSource; const AActions: IExportActionCheck;
       const AFiles: IExportDataFiles): IExportDataTool; static;
   end;
 
@@ -103,9 +104,10 @@ begin
 end;
 
 class function TTableExportFactory.CreateDataTool(const AThings: IExportThingSource;
-  const AStates: IExportStateSource; const AFiles: IExportDataFiles): IExportDataTool;
+  const AStates: IExportStateSource; const ASounds: IExportSoundSource; const AActions: IExportActionCheck;
+  const AFiles: IExportDataFiles): IExportDataTool;
 begin
-  Result := TExportDataTool.Create(AThings, AStates, AFiles);
+  Result := TExportDataTool.Create(AThings, AStates, ASounds, AActions, AFiles);
 end;
 
 end.

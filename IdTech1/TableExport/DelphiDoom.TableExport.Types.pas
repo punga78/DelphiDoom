@@ -44,7 +44,7 @@ type
     tfScale, tfGravity, tfMinMissileChance, tfFloatSpeed, tfNormalSpeed, tfFastSpeed, tfGender,
     tfMeleeRange, tfMaxStepHeight, tfMaxDropoffHeight, tfGibHealth, tfMaxTargetRange, tfWeaveIndexXY,
     tfWeaveIndexZ, tfSpriteDX, tfSpriteDY, tfInfightingGroup, tfProjectileGroup, tfSplashGroup,
-    tfRipSound, tfBloodColor, tfMeleeThreshold);
+    tfRipSound, tfBloodColor, tfMeleeThreshold, tfMbf21Bits);
 
   /// <summary>The texts of a thing</summary>
   TExportThingText = (ttName, ttName2, ttObituary, ttHitObituary, ttTranslation);
@@ -72,6 +72,30 @@ type
     Params: string;
     /// <summary>The name of the sprite (four characters)</summary>
     SpriteName: string;
+  end;
+
+  /// <summary>
+  ///   The numbers of a sound (sfxinfo_t). Booleans are 0 or 1; Link is the index of the sound that this one
+  ///   links to, -1 if it links to none; a game without a field leaves it at zero (Link at -1 where a game
+  ///   has no link)
+  /// </summary>
+  TExportSoundField = (sdPriority, sdSingularity, sdLink, sdPitch, sdVolume, sdNumChannels, sdChangePitch);
+
+  /// <summary>The texts of a sound: the name of the lump and, in Hexen, the tag of SNDINFO</summary>
+  TExportSoundText = (stName, stTagName);
+
+  /// <summary>A sound of the table of the sounds (S_sfx)</summary>
+  TExportSound = record
+    Numbers: array[TExportSoundField] of Integer;
+    Texts: array[TExportSoundText] of string;
+  end;
+
+  /// <summary>The texts of a song (musicinfo_t); a game without a field leaves it empty</summary>
+  TExportMusicText = (mtName, mtMapName, mtAlias);
+
+  /// <summary>A song of the table of the songs (S_music)</summary>
+  TExportMusic = record
+    Texts: array[TExportMusicText] of string;
   end;
 
   /// <summary>The numbers of a weapon</summary>

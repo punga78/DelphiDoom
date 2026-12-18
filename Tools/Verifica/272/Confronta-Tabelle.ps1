@@ -1,5 +1,7 @@
 <#
-  Issue #272, fetta 2 (docs\TABELLE_INFO.md): prova delle tabelle incorporate (info, stati, sprite) dei quattro giochi.
+  Issue #272, fette 2 e 3 (docs\TABELLE_INFO.md): prova delle tabelle incorporate dei quattro giochi: sprite, stati,
+  cose (con mbf21bits), suoni (S_sfx), musiche (S_music) e giro nome -> gestore -> nome delle azioni.
+  Un riferimento senza le sezioni SOUNDS e MUSIC (scritto da un eseguibile della fetta 2) non vale: e' un errore.
 
   - senza -Registra: per ogni gioco lancia l'eseguibile con -checktables sul riferimento
     Tests\Data\InfoTables\<Gioco>.ddtables (il motore confronta campo per campo le sue tabelle e finisce con un
@@ -52,6 +54,12 @@ foreach ($gameName in $games.Keys) {
   if ($Registra) {
     Copy-Item $fresh $reference -Force
     Write-Output ("{0,-8} registrato {1} ({2} byte)" -f $gameName, $reference, (Get-Item $reference).Length)
+    continue
+  }
+  $sections = @(Get-Content $reference -ErrorAction SilentlyContinue | Where-Object { $_ -match '^(SOUNDS|MUSIC)\t' })
+  if ((Test-Path $reference) -and ($sections.Count -ne 2)) {
+    Write-Output ("{0,-8} riferimento senza le sezioni SOUNDS e MUSIC (fetta 2): {1}; rifarlo con -Registra" -f $gameName, $reference)
+    $bad++
     continue
   }
   if (-not (Test-Path $reference)) {

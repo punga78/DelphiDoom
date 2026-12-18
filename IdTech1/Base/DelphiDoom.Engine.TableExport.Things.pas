@@ -152,6 +152,7 @@ begin
   Result.Numbers[tfRipSound] := LInfo.ripsound;
   Result.Numbers[tfBloodColor] := LInfo.bloodcolor;
   Result.Numbers[tfMeleeThreshold] := LInfo.meleethreshold;
+  Result.Numbers[tfMbf21Bits] := LInfo.mbf21bits;
 end;
 
 end.

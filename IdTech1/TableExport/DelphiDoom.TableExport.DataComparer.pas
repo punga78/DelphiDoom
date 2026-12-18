@@ -27,7 +27,15 @@ type
     /// <summary>True if the tables differ; ADifference names the first difference (table, index and field)</summary>
     function FindDifference(const AExpectedThings: IExportThingSource;
       const AExpectedStates: IExportStateSource; const AActualThings: IExportThingSource;
-      const AActualStates: IExportStateSource; out ADifference: string): Boolean;
+      const AActualStates: IExportStateSource; out ADifference: string): Boolean; overload;
+    /// <summary>
+    ///   As above and then the sounds and the songs: the counts, every number and text of every sound,
+    ///   every text of every song
+    /// </summary>
+    function FindDifference(const AExpectedThings: IExportThingSource;
+      const AExpectedStates: IExportStateSource; const AExpectedSounds: IExportSoundSource;
+      const AActualThings: IExportThingSource; const AActualStates: IExportStateSource;
+      const AActualSounds: IExportSoundSource; out ADifference: string): Boolean; overload;
   end;
 
 implementation
@@ -42,6 +50,10 @@ const
   STableStates = 'states';
   STableStateNames = 'states with a name';
   STableThings = 'things';
+  STableSounds = 'sounds';
+  STableMusic = 'songs';
+  SKindSound = 'sound';
+  SKindMusic = 'song';
   SKindSprite = 'sprite';
   SKindState = 'state';
   SKindThing = 'thing';
@@ -135,6 +147,75 @@ begin
     for LThingField := Low(TExportThingField) to High(TExportThingField) do
       if Differs(SKindThing, LIndex, TExportDataFormat.ThingFieldName(LThingField),
         IntToStr(LExpectedThing.Numbers[LThingField]), IntToStr(LActualThing.Numbers[LThingField])) then
+        Exit;
+  end;
+
+  Result := False;
+end;
+
+function TExportDataComparer.FindDifference(const AExpectedThings: IExportThingSource;
+  const AExpectedStates: IExportStateSource; const AExpectedSounds: IExportSoundSource;
+  const AActualThings: IExportThingSource; const AActualStates: IExportStateSource;
+  const AActualSounds: IExportSoundSource; out ADifference: string): Boolean;
+
+  function Differs(const AKind: string; AIndex: Integer; const AField, AExpected, AActual: string): Boolean;
+  begin
+    Result := AExpected <> AActual;
+    if Result then
+      ADifference := Format(SCompareField, [AKind, AIndex, AField, AExpected, AActual]);
+  end;
+
+  function CountDiffers(const ATable: string; AExpected, AActual: Integer): Boolean;
+  begin
+    Result := AExpected <> AActual;
+    if Result then
+      ADifference := Format(SCompareCount, [ATable, AExpected, AActual]);
+  end;
+
+var
+  LIndex: Integer;
+  LSoundField: TExportSoundField;
+  LSoundText: TExportSoundText;
+  LMusicText: TExportMusicText;
+  LExpectedSound: TExportSound;
+  LActualSound: TExportSound;
+  LExpectedMusic: TExportMusic;
+  LActualMusic: TExportMusic;
+begin
+  if not Assigned(AExpectedSounds) then
+    raise EArgumentNilException.Create('AExpectedSounds');
+  if not Assigned(AActualSounds) then
+    raise EArgumentNilException.Create('AActualSounds');
+  Result := FindDifference(AExpectedThings, AExpectedStates, AActualThings, AActualStates, ADifference);
+  if Result then
+    Exit;
+  Result := True;
+
+  if CountDiffers(STableSounds, AExpectedSounds.SoundCount, AActualSounds.SoundCount) then
+    Exit;
+  for LIndex := 0 to AExpectedSounds.SoundCount - 1 do
+  begin
+    LExpectedSound := AExpectedSounds.Sound(LIndex);
+    LActualSound := AActualSounds.Sound(LIndex);
+    for LSoundText := Low(TExportSoundText) to High(TExportSoundText) do
+      if Differs(SKindSound, LIndex, TExportDataFormat.SoundTextName(LSoundText), LExpectedSound.Texts[LSoundText],
+        LActualSound.Texts[LSoundText]) then
+        Exit;
+    for LSoundField := Low(TExportSoundField) to High(TExportSoundField) do
+      if Differs(SKindSound, LIndex, TExportDataFormat.SoundFieldName(LSoundField),
+        IntToStr(LExpectedSound.Numbers[LSoundField]), IntToStr(LActualSound.Numbers[LSoundField])) then
+        Exit;
+  end;
+
+  if CountDiffers(STableMusic, AExpectedSounds.MusicCount, AActualSounds.MusicCount) then
+    Exit;
+  for LIndex := 0 to AExpectedSounds.MusicCount - 1 do
+  begin
+    LExpectedMusic := AExpectedSounds.Music(LIndex);
+    LActualMusic := AActualSounds.Music(LIndex);
+    for LMusicText := Low(TExportMusicText) to High(TExportMusicText) do
+      if Differs(SKindMusic, LIndex, TExportDataFormat.MusicTextName(LMusicText), LExpectedMusic.Texts[LMusicText],
+        LActualMusic.Texts[LMusicText]) then
         Exit;
   end;
 

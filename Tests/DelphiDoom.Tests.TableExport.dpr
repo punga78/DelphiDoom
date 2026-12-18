@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the TableExport library (DUnitX)                  }
 {                                                                              }
@@ -52,7 +52,8 @@ uses
   DelphiDoom.Tests.TableExport.DataWriter in 'Source\DelphiDoom.Tests.TableExport.DataWriter.pas',
   DelphiDoom.Tests.TableExport.DataReader in 'Source\DelphiDoom.Tests.TableExport.DataReader.pas',
   DelphiDoom.Tests.TableExport.DataComparer in 'Source\DelphiDoom.Tests.TableExport.DataComparer.pas',
-  DelphiDoom.Tests.TableExport.DataTool in 'Source\DelphiDoom.Tests.TableExport.DataTool.pas';
+  DelphiDoom.Tests.TableExport.DataTool in 'Source\DelphiDoom.Tests.TableExport.DataTool.pas',
+  DelphiDoom.Tests.TableExport.DataSounds in 'Source\DelphiDoom.Tests.TableExport.DataSounds.pas';
 
 var
   Runner: ITestRunner;
