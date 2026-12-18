@@ -146,6 +146,10 @@ powershell -NoProfile -File Tools\Misura-Coppie.ps1 -Vecchio <exe> -Nuovo <exe> 
 
 Alterna vecchio e nuovo (ordine invertito a ogni coppia), un'esecuzione per volta con `Tools\Esegui-gioco.ps1`, con la configurazione fissa e l'orologio vero (nessuna opzione degli strumenti), e riporta minimo, mediana, media e dispersione `(max-min)/min` in tic reali, la differenza percentuale di mediane e minimi e il verdetto "entro il 5%" / "oltre il 5%". **Rifiuta il verdetto** ("misura non affidabile", codice di uscita 3) se la dispersione del vecchio supera `-MaxDispersione` (3%) o se ci sono altri processi pesanti (compilatore, altri giochi) o la CPU e' occupata. Misurare a macchina scarica.
 
+`-Lmp <file>` copia una demo registrata (`Tests\Data\Parity\<Gioco>\*.lmp`) nella cartella di lavoro col nome di `-Demo`; `-ExtraArgs` aggiunge argomenti al gioco (Hexen shareware: `-devparm`).
+
+**Misure sull'ospite (2026-12-18, #276, #266, #211)**: la VM di sviluppo non da' tempi affidabili. `Tools\Verifica\Prepara-Pacchetto-Misure.ps1 -Destinazione <cartella>` compila vecchio, nuovo e nuovo con `DD_PASCAL_FIXED` (piu' Xcom32 vecchio e nuovo) e copia eseguibili, script e dati delle misure in una cartella con `LEGGIMI.md` ed `Esegui-Misure.ps1`, che sull'ospite esegue in sequenza `Tools\Verifica\276\Misura-Assembler.ps1` (coppie sui quattro giochi, modi 8 e 32: rallentamento di mediane e minimi, misura rumorosa **etichettata, non rifiutata**) e `Tools\Verifica\211\Misura-Xcom.ps1` (secondi di CPU di `Xcom32 -script`, battaglia `g03_2`, 2x e 4x, ferma e in movimento, opzioni spente / `smoothLight` / luce completa / pacchetto HD sintetico) e scrive `risultati\<data>\riepilogo.md`.
+
 ## 5. Limiti noti
 
 - **Solo software.** Impronte dei fotogrammi e `-framedump` sono per i renderer software (8 e 32 bit); negli eseguibili OpenGL dicono "non supportato" e restano il registratore delle chiamate GL (`Framework\Sistema\OpenGlBinding\Recorder`) e i suoi script. Lo stato, l'orologio, l'input e il pilota funzionano anche li' (non provato a runtime negli eseguibili GL: compilano).
