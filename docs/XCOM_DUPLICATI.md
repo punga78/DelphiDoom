@@ -54,7 +54,7 @@ Nessun hash (FNV, CRC, SHA-1) fuori dai test: l'FNV-1a compare solo negli strume
 | # | Xcom | Framework (strato) | Cosa fanno, differenze | Verificato | Rischio, oracolo |
 |---|---|---|---|---|---|
 | I1 | `TXcomSdl.FindColor`, `Games\Xcom\Surface\DelphiDoom.XcomSurface.Sdl.pas:66` (usata da `BlitKeyed` per `SDL_Map1to1`, `TXcomGfx.MapColor`, tabella 3-3-2 di `DrawString`) | `TNearestColor.Find`, `Framework\Formati\Palette\DelphiDoom.Palette.NearestColor.pas:40` (L1) | `SDL_FindColor` / `V_FindAproxColorIndex`: distanza euclidea al quadrato, vince il primo indice con distanza strettamente minore, uscita a distanza 0. Xcom tiene la distanza in `Int64` e parte da `High(Cardinal)`, il Framework in `Cardinal` da `$FFFFFFFF`: il massimo e' 3*255^2 = 195075, nessun troncamento. `TXcomColor` e' `packed record Red, Green, Blue, Alpha`: letto come `Cardinal` il rosso e' il byte basso, come vuole `TNearestColor` (l'alfa, byte alto, e' ignorato). Palette vuota: 0 in entrambi. `TXcomPalette.Colors` e' un array fisso di 256 voci, `Count` <= 256 | letto | quasi nullo. Oracolo: `surface.golden.txt` (Map1to1 tra palette diverse), `gfx.golden.txt`, piu' un test di uguaglianza sui byte. **Sostituita** |
-| I2 | ricerca del colore in `TXcomTransparencyTable.Build`, `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.TransparencyTable.pas:107` | `TNearestColor.Find(palette, colore, 1, 255)` (L1) | Ricerca da 1 a 255, distanza al quadrato, vince il minore stretto. Xcom parte da `MaxInt` senza uscita a 0 (l'uscita non cambia il risultato: nulla e' sotto 0). Il salto per opacita' 0 o colore 0 resta al chiamante | letto | basso: la tabella e' costruita una volta per palette (fuori dal percorso per pixel). Oracolo: `XcomBattle`/`XcomTour`, `Compare-XcomBattle.ps1`. Serve `..\Framework\Formati\Palette` nei progetti di Battlescape |
+| I2 | ricerca del colore in `TXcomTransparencyTable.Build`, `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.TransparencyTable.pas:107` | `TNearestColor.Find(palette, colore, 1, 255)` (L1) | Ricerca da 1 a 255, distanza al quadrato, vince il minore stretto. Xcom parte da `MaxInt` senza uscita a 0 (l'uscita non cambia il risultato: nulla e' sotto 0). Il salto per opacita' 0 o colore 0 resta al chiamante | letto | basso: la tabella e' costruita una volta per palette (fuori dal percorso per pixel). Oracolo: `XcomBattle`/`XcomTour`, `Compare-XcomBattle.ps1`. Serve `..\Framework\Formati\Palette` nei progetti di Battlescape. **Sostituita (secondo passo)** |
 | I3 | `TXcomScreen.Zoom`, `Games\Xcom\Engine\DelphiDoom.XcomEngine.Screen.pas:183` (e il gemello `TXcomTrueColorComposer.SourceIndexes`, `DelphiDoom.XcomEngine.TrueColorComposer.pas:206`) | `TVideoStretch.StretchRow8`, `Framework\Sistema\Video\DelphiDoom.Video.Stretch.pas:59` (L2) | `Zoom::_zoomSurfaceY` con contatore d'errore: la colonna sorgente della colonna x e' `floor(x * S / D)`, come `AWidth * (i - AStart) div (AStop - AStart + 1)` di `StretchRow8` (il suo limite non scatta). La riga sorgente si calcola uguale. **Non** uguali: `TVideoStretch.ScaleNearest8` e `TVideoRectCopy.StretchRows8` (passo 16.16 troncato: 320 -> 960, x = 3 da' 0 invece di 1) | `Zoom` letto, `SourceIndexes` da verificare | basso, ma `Zoom` e' per fotogramma: un ciclo con una chiamata per riga invece di un indice precalcolato va misurato. Oracolo: `XcomEngine`, `Compare-XcomScreens.ps1` a scala non intera |
 | I4 | `TXcomSurfaceEnlarger.Overlay`, `Games\Xcom\Surface\DelphiDoom.XcomSurface.Enlarger.pas:122` | `TVideoScreenOps.CopyTransparent8`, `Framework\Sistema\Video\DelphiDoom.Video.ScreenOps.pas:50` (L2) | Copia i byte diversi da 0 tra due buffer della stessa misura, saltando quattro zeri alla volta (solo velocita'; Xcom salta quando restano almeno 4 byte, il Framework quando ne restano piu' di 4: il risultato e' lo stesso). Il controllo della misura resta a Xcom | letto | quasi nullo; costo: `..\Framework\Sistema\Video` (con `DelphiDoom.Video.inc` e `Video.Stretch`) nei progetti di `XcomSurface` e `XcomBattle` che oggi non l'hanno. Oracolo: `TTestXcomSurfaceEnlarger`. **Sostituita** |
 | I5 | somma finale di `TXcomAdlibTrack.Render`, `Games\Xcom\Audio\DelphiDoom.XcomAudio.AdlibTrack.pas:103` | `TPcmSaturation.AddSaturated`, `Framework\AudioMix\DelphiDoom.AudioMix.Saturation.pas:40` (L2) | `Dest := Clamp(Dest + Src)` a 16 bit con segno, -32768..32767, campione per campione | letto | quasi nullo, nessun percorso nuovo nei progetti (`Audio` usa gia' `AudioMix`). Oracolo: `XcomEngine` (`MixerParity`, test sull'Adlib) e un test di uguaglianza sui byte. **Sostituita** |
@@ -66,7 +66,7 @@ Nessun hash (FNV, CRC, SHA-1) fuori dai test: l'FNV-1a compare solo negli strume
 | # | Xcom | Framework (strato) | Differenza da colmare | Verificato |
 |---|---|---|---|---|
 | W1 | ciclo di copia di `TXcomSdl.BlitKeyed`, `Sdl.pas:206` (ritaglio `ClipBlit` a `:136`) | `TVideoRectCopy.CopyRowsTransparent8`, `Framework\Sistema\Video\DelphiDoom.Video.RectCopy.pas:513` (L2) | Uguale solo dopo il ritaglio e solo se le palette sono identiche; il ritaglio di `SDL_UpperBlit` (destinazione `SmallInt`, rettangolo nil = tutto) e la rimappatura `Map1to1` sono di SDL e restano | da verificare |
-| W2 | `TXcomGlowLayer.AddSaturated`, `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.GlowLayer.pas:146` | `$FF000000 or TImagingColorMath.Add`, `Framework\Formati\Imaging\DelphiDoom.Imaging.ColorMath.pas:48` (L1) | Il Framework satura i tre byte bassi e azzera l'alfa: serve l'`or` dell'alfa. `TPixelBatch.AddSaturated` (GameMath) **non** va: satura anche l'alfa | da verificare |
+| W2 | `TXcomGlowLayer.AddSaturated`, `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.GlowLayer.pas:146` | `$FF000000 or TImagingColorMath.Add`, `Framework\Formati\Imaging\DelphiDoom.Imaging.ColorMath.pas:48` (L1) | Il Framework satura i tre byte bassi e azzera l'alfa: serve l'`or` dell'alfa. `TPixelBatch.AddSaturated` (GameMath) **non** va: satura anche l'alfa | letto. **Sostituita (secondo passo)** |
 | W3 | palette -> `$FFRRGGBB` in tre copie: `TrueColorComposer.pas:1088`, `TXcomScreen.Snapshot` (`Screen.pas:446`), `TXcomBlendOverlay.SetPalette` (`Games\Xcom\Surface\DelphiDoom.XcomSurface.BlendOverlay.pas:137`) | `TScreenPalette.Convert(rgb, gamma, dest, $FF000000)`, `Framework\Formati\Palette\DelphiDoom.Palette.ScreenPalette.pas:49` (L1) | Il Framework vuole terne RGB impacchettate e una tabella di gamma (identita'); `TXcomPalette.ToRgbBytes` copia solo `Count` colori, il compositore legge sempre 256 voci, `BlendOverlay` ne scrive `Min(255, High)`: l'adattatore deve dare 256 terne | da verificare |
 | W4 | `TXcomTerminalFont.Create` (BMP a 1 bit incorporato), `Games\Xcom\Engine\DelphiDoom.XcomEngine.TerminalFont.pas:48` | `TTextureBmpDecoder.Decode`, `Framework\Formati\Texture\DelphiDoom.Texture.Decoder.Bmp.pas:147` (L1) | Stessi indici per quel dato (288x48, 1 bit, righe dal basso); Xcom legge l'intestazione a 16 bit e ignora la palette del file (colori fissi); il Framework da' un `TTextureImage` da copiare in una `TXcomSurface` | da verificare |
 | W5 | `TXcomLegacyRandom.Next` (`rand()` di MSVC), `Games\Xcom\Battle\DelphiDoom.XcomBattle.LegacyRandom.pas:43` | `TOplMsvcrtNoise`, `Framework\Audio\Midi\Opl\DelphiDoom.Opl.Noise.pas:44` (L1) | Stesso generatore (`* 214013 + 2531011`, 32 bit che avvolgono, `shr 16 and $7FFF`), ma il Framework da' solo il bit basso e non ha `Seed`: servirebbe un `Next: Integer` (o una classe del generatore in uno strato basso, usata da Opl e da Xcom) | da verificare |
@@ -176,6 +176,35 @@ Ogni sostituzione e' un commit a parte con il suo test. Build: `Xcom32` e le sui
 `XcomBattle`, `XcomEngine`, `XcomBattleStates`, `XcomDebriefing`, `XcomTour`, `XcomGeoscape`, `XcomUfopaedia` a Win32
 e Win64 senza errori ne' avvisi nuovi (a Win64 resta l'H2164 di `XcomBattle.UnitDeployer.pas(417)`, che c'era gia').
 
+### Secondo passo (2026-12-18): le voci rinviate che erano sicure
+
+Due sostituzioni, in commit separati, ognuna con un test di uguaglianza contro una copia del testo di prima (nessun
+dato vero: palette e colori sintetici):
+
+- **I2**: `TXcomTransparencyTable.Build` cerca il colore con `TNearestColor.Find(palette, colore, 1, 255)`; test
+  `DelphiDoom.Tests.XcomBattlescape.TransparencyTableParity` (2: 6 palette a caso a pochi livelli, cosi' ci sono
+  pareggi e colori esatti, con 5 tinte tra cui opacita' 0 e piena, e una palette tutta nera in cui vince l'indice 1).
+- **W2**: `TXcomGlowLayer.AddSaturated` tolta, `Apply` usa `$FF000000 or TImagingColorMath.Add`; test
+  `DelphiDoom.Tests.XcomBattlescape.GlowLayerParity` (2: ogni coppia di valori per ciascun canale e 200000 coppie a
+  caso con alfa qualsiasi nel pixel sotto). `..\Framework\Formati\Imaging` aggiunto al percorso di `Xcom32` e delle
+  suite `XcomBattle`, `XcomBattleStates`, `XcomDebriefing`, `XcomTour`.
+
+Oracolo a 8 bit: `TTestXcomRealBattlescape` (pixel contro il vero `Map::draw()`, tabelle di trasparenza identiche alle
+vere) resta verde; il bagliore e' solo a 32 bit e non tocca i PNG a 8 bit. Suite a Win32 e Win64: `XcomBattle` 411 -> 413 (410 riuscite, 3 saltate), `XcomTour` 186/186, `XcomBattleStates` 226/230, `XcomDebriefing` 52/52, nessuna fallita; `Xcom32` compila a Win32 e Win64.
+
+**Esaminate e non fatte, con il motivo**:
+
+| # | Motivo |
+|---|---|
+| I3 | Gira a ogni fotogramma e qui non si misura il tempo: resta da fare con la misura a coppie |
+| I7 | Serve un `IFileStore` nel costruttore di `TXcomDiskSaveCatalog`: cambia l'API per togliere due righe |
+| W3 | `Snapshot` converte per pixel (non e' una palette); gli altri due siti darebbero un buffer di 768 byte e una tabella di gamma identita' a ogni fotogramma: piu' codice di prima |
+| W4 | Il decodificatore BMP passa dalla palette del file (`ReadPalette`, `PutPixels`) e il font vuole indici 0/1 con colori fissi: l'uguaglianza non e' dimostrata dalla lettura, e il dato e' un font incorporato caricato una volta |
+| W5 e sezione 7 `rand()` | Scelta di progetto: i due generatori stanno in `Battle` e `Geoscape`, che non si usano a vicenda; l'unita' comune va in una libreria nuova o esistente, con i percorsi di tutti i progetti |
+| sezione 7 mono/stereo dei decoder | Non uguali: con piu' di due canali `SndfileDecoder` prende il canale 1, `Mp3Decoder` l'ultimo, e `Mp3Decoder` scarta oltre 2 canali |
+| sezione 7 pi greco, `AreSame`, conversione nautica, `RoundFloat`/`RoundHalfAway`, poligono | Tipi e ordine delle operazioni diversi (`Single`, `Double`, `Extended` piegato): l'ultimo bit puo' cambiare |
+| W1, W7 | Come nella tabella "Rinviate" |
+
 ### D13: il difetto di `ValueOfBlock` non e' confermato
 
 `TXcomFileOptionsStore.ValueOfBlock` (e `SameValue`) tolgono gli apici esterni e poi fanno `Replace('\"', '"')` e
@@ -199,7 +228,7 @@ byte a quello del C++.
 
 | # | Motivo |
 |---|---|
-| I2, W2 | Stanno in `Games\Xcom\Battlescape`, dove lavora un altro agente (`smoothLight`) |
+| I2, W2 | Fatte nel secondo passo (sotto) |
 | I3 | `Zoom` gira a ogni fotogramma: una chiamata per riga al posto dell'indice precalcolato va misurata; non e' rischio quasi nullo |
 | I6 `FrameCount` | Una sola lettura di 4 byte: un cursore creato e liberato aggiunge codice senza toglierne |
 | I7 | `TXcomDiskSaveCatalog` non riceve un `IFileStore`: una dipendenza nuova dal costruttore per togliere due righe |

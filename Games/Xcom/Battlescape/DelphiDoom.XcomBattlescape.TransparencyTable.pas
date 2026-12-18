@@ -37,6 +37,9 @@ type
 
 implementation
 
+uses
+  DelphiDoom.Palette.NearestColor;
+
 { TXcomTransparencyTable }
 
 class function TXcomTransparencyTable.Blend(AUnder: Cardinal; const ATint: TXcomTransparencyColor;
@@ -66,15 +69,12 @@ var
   LOpacity: Integer;
   LOpacityStep: Integer;
   LCurrent: Integer;
-  LComparator: Integer;
   LCo: Single;
   LTo: Single;
   LRed: Integer;
   LGreen: Integer;
   LBlue: Integer;
   LClosest: Integer;
-  LLowest: Integer;
-  LDifference: Integer;
   LPosition: Integer;
   LSingle: Single;
 
@@ -103,19 +103,12 @@ begin
         LGreen := Min(255, RoundFloat(Single(APalette.Colors[LCurrent].Green * LCo) + Single(ATints[LTint].G * LTo)));
         LBlue := Min(255, RoundFloat(Single(APalette.Colors[LCurrent].Blue * LCo) + Single(ATints[LTint].B * LTo)));
         LClosest := LCurrent;
-        LLowest := MaxInt;
-        // opacity zero keeps the color, and the transparent color stays the same
+        // opacity zero keeps the color, and the transparent color stays the same; the search skips index 0 and
+        // takes the first of the nearest, as TNearestColor does (TXcomColor read as a Cardinal has the red as its
+        // low byte)
         if (LOpacityStep <> 0) and (LCurrent <> 0) then
-          for LComparator := 1 to 255 do
-          begin
-            LDifference := Sqr(LRed - APalette.Colors[LComparator].Red) + Sqr(LGreen - APalette.Colors[LComparator].Green) +
-              Sqr(LBlue - APalette.Colors[LComparator].Blue);
-            if LDifference < LLowest then
-            begin
-              LClosest := LComparator;
-              LLowest := LDifference;
-            end;
-          end;
+          LClosest := TNearestColor.Find(PCardinal(@APalette.Colors[0]),
+            Cardinal(LRed) or (Cardinal(LGreen) shl 8) or (Cardinal(LBlue) shl 16), 1, 255);
         Result[LPosition] := LClosest;
         Inc(LPosition);
       end;

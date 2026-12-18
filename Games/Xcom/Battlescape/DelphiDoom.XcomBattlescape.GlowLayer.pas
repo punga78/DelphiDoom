@@ -34,7 +34,6 @@ type
       // the light of every pixel while Paint runs ($00RRGGBB), all zero between two calls
       FLight: TArray<Cardinal>;
     class function Strongest(AFirst, ASecond: Cardinal): Cardinal; static;
-    class function AddSaturated(AUnder, ALight: Cardinal): Cardinal; static;
     procedure Spread(AWidth, AHeight: Integer; const AGlow: TGlow);
     procedure Apply(AOverlay: TXcomBlendOverlay; ASurface: TXcomSurface; const AGlow: TGlow);
   public
@@ -63,6 +62,9 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.Imaging.ColorMath;
 
 procedure TXcomGlowLayer.Clear;
 begin
@@ -143,13 +145,6 @@ begin
     or Max(AFirst and $FF, ASecond and $FF);
 end;
 
-class function TXcomGlowLayer.AddSaturated(AUnder, ALight: Cardinal): Cardinal;
-begin
-  Result := $FF000000 or Min((AUnder and $FF0000) + (ALight and $FF0000), Cardinal($FF0000))
-    or Min((AUnder and $FF00) + (ALight and $FF00), Cardinal($FF00))
-    or Min((AUnder and $FF) + (ALight and $FF), Cardinal($FF));
-end;
-
 procedure TXcomGlowLayer.Spread(AWidth, AHeight: Integer; const AGlow: TGlow);
 var
   LX: Integer;
@@ -188,7 +183,7 @@ begin
       LIndex := LY * AOverlay.Width + LX;
       if FLight[LIndex] = 0 then
         Continue;
-      AOverlay.SetColor(LX, LY, AddSaturated(AOverlay.ColorAt(ASurface, LX, LY), FLight[LIndex]));
+      AOverlay.SetColor(LX, LY, $FF000000 or TImagingColorMath.Add(AOverlay.ColorAt(ASurface, LX, LY), FLight[LIndex]));
       FLight[LIndex] := 0;
     end;
 end;
