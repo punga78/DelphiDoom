@@ -16,7 +16,8 @@ uses
   System.SysUtils, DelphiDoom.Decl.Q3Shader.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.Intf,
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MathCore.Patch.Intf,
   DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.OpenGl.Recorder.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinRegistry.Intf;
 
 type
   /// <summary>Where the renderer reads its files from: ri.FS_ReadFile (a path with '/' relative to the paks)</summary>

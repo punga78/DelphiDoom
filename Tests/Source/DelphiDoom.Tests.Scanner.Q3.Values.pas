@@ -16,7 +16,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.Scanner.Q3.Types, DelphiDoom.Scanner.Q3.Intf, DelphiDoom.Scanner.Q3.ScriptLoader.Intf,
+  DelphiDoom.Scanner.Q3.Types, DelphiDoom.Scanner.Q3.Intf,
+  DelphiDoom.Scanner.Q3ScriptFiles.Intf, DelphiDoom.Scanner.Q3.ScriptLoader.Intf,
   DelphiDoom.Scanner.Q3.GlobalDefines;
 
 type

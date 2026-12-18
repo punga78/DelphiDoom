@@ -11,13 +11,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Skin.Parser;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Q3Player.Skin.Types,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinParser.Intf;
 
 type
   /// <summary>

@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.Lzss;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 {$POINTERMATH ON}

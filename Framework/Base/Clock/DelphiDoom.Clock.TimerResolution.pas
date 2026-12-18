@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.Clock.TimerResolution;
 
+{$I DelphiDoom.Clock.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Clock.Intf;
+  System.SysUtils, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionSystem.Intf, DelphiDoom.Clock.TimerResolutionLease.Intf;
 
 type
   /// <summary>

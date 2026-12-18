@@ -8,19 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Logging.Intf;
 
+{$I DelphiDoom.Logging.inc}
+
 interface
 
 uses
   DelphiDoom.Logging.Types;
 
 type
-  /// <summary>A place that takes the messages of the log (the console, a file, a message box ...)</summary>
-  ILogSink = interface
-    ['{3C7E19A4-D852-4F06-9B31-E50A6D2C8F17}']
-    /// <summary>AText is written as it is: the line breaks are the caller's</summary>
-    procedure Write(AChannel: TLogChannel; const AText: string);
-  end;
-
   /// <summary>
   ///   What the code that has something to say asks for. It does not end the program: that is
   ///   for the caller of Error. The text is already formatted

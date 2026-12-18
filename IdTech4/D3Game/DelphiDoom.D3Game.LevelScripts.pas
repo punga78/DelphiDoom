@@ -15,7 +15,8 @@ unit DelphiDoom.D3Game.LevelScripts;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.ScriptProgram, DelphiDoom.D3Game.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.DoomScript.ScriptProgram, DelphiDoom.D3Game.Intf;
 
 type
   /// <summary>

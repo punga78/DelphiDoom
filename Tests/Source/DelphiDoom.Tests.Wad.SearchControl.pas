@@ -16,7 +16,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf,
-  DelphiDoom.Wad.Fs.Search.Intf, DelphiDoom.Wad.Fs.Factory, DelphiDoom.Tests.Wad.MemoryDisk;
+  DelphiDoom.Wad.Fs.Search.Intf,
+  DelphiDoom.Wad.GameSearchFilter.Intf, DelphiDoom.Wad.Fs.Factory, DelphiDoom.Tests.Wad.MemoryDisk;
 
 type
   /// <summary>A filter that allows the paks of some checksums and the files of a folder with some ending</summary>

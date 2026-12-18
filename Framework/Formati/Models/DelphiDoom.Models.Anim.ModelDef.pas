@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Anim.ModelDef;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

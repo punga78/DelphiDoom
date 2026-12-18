@@ -19,11 +19,14 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.FileSystem;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Wad.Fs.Types,
-  DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf;
+  DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf,
+  DelphiDoom.Wad.GameSearchFilter.Intf;
 
 type
   /// <summary>

@@ -44,6 +44,7 @@ uses
   DelphiDoom.Speed.Container, DelphiDoom.Speed.PaletteBuilder, DelphiDoom.Speed.Is2Decoder,
   DelphiDoom.Speed.MapBitmapBuilder, DelphiDoom.Speed.CircuitReader, DelphiDoom.Speed.LevelBuilder,
   DelphiDoom.Speed.FontBuilder, DelphiDoom.Speed.Translator, DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dMeshBuilder.Intf,
   DelphiDoom.Models.I3d.Factory, DelphiDoom.Speed.CarSpriteRenderer;
 
 { TSpeedFactory }

@@ -12,7 +12,8 @@ interface
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, DelphiDoom.Gui.Types,
   DelphiDoom.Gui.Intf, DelphiDoom.Gui.MenuSet, DelphiDoom.Gui.FontRegistry, DelphiDoom.Gui.MenuFileReader,
-  DelphiDoom.Gui.ScriptRunner, DelphiDoom.IdLib.Core.Intf;
+  DelphiDoom.Gui.ScriptRunner, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData;
 
 type
   /// <summary>A file system with files that a test puts in memory</summary>

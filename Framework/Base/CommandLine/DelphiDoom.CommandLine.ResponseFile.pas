@@ -8,13 +8,16 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.ResponseFile;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses
   System.SysUtils,
   System.Generics.Collections,
   DelphiDoom.Logging.Intf,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.ResponseFileExpander.Intf, DelphiDoom.CommandLine.ResponseFileSource.Intf;
 
 type
   /// <summary>

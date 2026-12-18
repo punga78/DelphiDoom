@@ -14,6 +14,7 @@ uses
   DelphiDoom.Platform.Intf,
   DelphiDoom.Palette.Intf,
   DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.PaletteGenerator.Intf,
   DelphiDoom.Zone.Intf,
   DelphiDoom.Engine.Wad.Lumps.Intf,
   DelphiDoom.Engine.Shutdown.Intf;

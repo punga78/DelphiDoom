@@ -21,7 +21,8 @@ unit DelphiDoom.Gui.Manager;
 interface
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Gui.Cvars.Intf,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Gui.Cvars.Intf,
   DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.DrawContext,
   DelphiDoom.Gui.Window.Keys, DelphiDoom.Gui.Window.Intf, DelphiDoom.Gui.Regs.Intf, DelphiDoom.Gui.UserInterface,
   DelphiDoom.Gui.ListGui;

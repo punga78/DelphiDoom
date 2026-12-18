@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Models.Md2Parser;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Models.Types, DelphiDoom.Models.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Models.Types, DelphiDoom.Models.Intf,
+  DelphiDoom.Models.Md2Model.Intf, DelphiDoom.Models.Md2Parser.Intf;
 
 type
   /// <summary>Parity with the old constructor of TMD2Model (golden file models.golden.txt) and the cases by hand</summary>

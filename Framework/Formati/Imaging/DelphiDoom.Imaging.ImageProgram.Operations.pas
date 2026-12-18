@@ -20,6 +20,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.ImageProgram.Operations;
 
+{$I DelphiDoom.Imaging.inc}
+
 {$Q-}
 {$R-}
 

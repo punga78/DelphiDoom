@@ -58,7 +58,8 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DelphiDoom.Cinematic.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Client.Types,
+  System.SysUtils, System.IOUtils, DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqPlayerImage, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Client.Types,
   DelphiDoom.Tests.Shared.Files, DelphiDoom.Cinematic.AudioCollector;
 
 const

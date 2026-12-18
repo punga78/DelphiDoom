@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Models.Types,
-  DelphiDoom.Models.Intf;
+  DelphiDoom.Models.Intf,
+  DelphiDoom.Models.ModelCommandStream.Intf;
 
 type
   /// <summary>A renderer that writes the calls as text, to read them in the tests</summary>

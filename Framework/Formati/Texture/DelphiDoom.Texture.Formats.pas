@@ -12,7 +12,8 @@ unit DelphiDoom.Texture.Formats;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf;
+  System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureFormats.Intf;
 
 type
   /// <summary>The decoders that the engine has, found by extension</summary>

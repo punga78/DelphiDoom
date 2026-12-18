@@ -20,7 +20,8 @@ interface
 
 uses
   DelphiDoom.Texture.Types,
-  DelphiDoom.Texture.Intf;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePaletteSource.Intf;
 
 type
   /// <summary>

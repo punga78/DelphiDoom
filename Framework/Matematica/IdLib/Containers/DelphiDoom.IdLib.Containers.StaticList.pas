@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Containers.StaticList;
 
+{$I DelphiDoom.IdLib.Containers.inc}
+
 interface
 
 uses

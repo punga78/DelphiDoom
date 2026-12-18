@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.IdatStream;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

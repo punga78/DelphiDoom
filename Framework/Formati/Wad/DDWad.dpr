@@ -31,6 +31,7 @@ uses
   DelphiDoom.Wad.LumpCache in 'DelphiDoom.Wad.LumpCache.pas',
   DelphiDoom.Wad.Pak.Types in 'DelphiDoom.Wad.Pak.Types.pas',
   DelphiDoom.Wad.Pak.Intf in 'DelphiDoom.Wad.Pak.Intf.pas',
+  DelphiDoom.Wad.PakPathResolver.Intf in 'DelphiDoom.Wad.PakPathResolver.Intf.pas',
   DelphiDoom.Wad.Pak.Names in 'DelphiDoom.Wad.Pak.Names.pas',
   DelphiDoom.Wad.Pak.Index in 'DelphiDoom.Wad.Pak.Index.pas',
   DelphiDoom.Wad.Pak.PathResolver in 'DelphiDoom.Wad.Pak.PathResolver.pas',

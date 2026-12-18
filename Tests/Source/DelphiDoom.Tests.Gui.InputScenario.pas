@@ -112,7 +112,8 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.Gui.Factory, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Tests.Gui.Fakes;
+  System.Math, DelphiDoom.Gui.Factory, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Tests.Gui.Fakes;
 
 { TGuiInputFakeHost }
 

@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Clock.WindowsCounters;
 
+{$I DelphiDoom.Clock.inc}
+
 interface
 
 uses
-  DelphiDoom.Clock.Intf;
+  DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.ClockCounters.Intf;
 
 type
   /// <summary>QueryPerformanceFrequency, QueryPerformanceCounter, GetTickCount and Sleep</summary>

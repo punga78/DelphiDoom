@@ -93,6 +93,7 @@ uses
   DelphiDoom.Clock.Factory,
   DelphiDoom.Clock.ManualClock,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineCursor.Intf,
   DelphiDoom.CommandLine.ProgramFactory,
   DelphiDoom.Xcom.Win.DisplayModes in 'DelphiDoom.Xcom.Win.DisplayModes.pas',
   DelphiDoom.Xcom.Win.FolderOpener in 'DelphiDoom.Xcom.Win.FolderOpener.pas',

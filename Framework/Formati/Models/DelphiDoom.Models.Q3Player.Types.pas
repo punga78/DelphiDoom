@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

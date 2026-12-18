@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.BitReader;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

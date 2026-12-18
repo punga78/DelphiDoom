@@ -81,7 +81,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Scanner.IdDict, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Entity,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Scanner.IdDict, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Entity,
   DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Factory, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.Decl.EntityDef, DelphiDoom.Decl.Factory, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.DoomScript.Fakes, DelphiDoom.Tests.DoomScript.Rig,

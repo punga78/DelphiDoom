@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Pluecker;
 
+{$I DelphiDoom.Geometry.inc}
+
 interface
 
 uses

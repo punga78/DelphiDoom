@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Core.Exceptions;
 
+{$I DelphiDoom.IdLib.Core.inc}
+
 interface
 
 uses

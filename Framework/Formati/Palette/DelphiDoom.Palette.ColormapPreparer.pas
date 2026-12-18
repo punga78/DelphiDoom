@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.ColormapPreparer;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

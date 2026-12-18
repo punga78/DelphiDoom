@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CheatSequence;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

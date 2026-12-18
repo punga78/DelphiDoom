@@ -10,7 +10,8 @@ unit DelphiDoom.War.Cinematic.Audio;
 interface
 
 uses
-  DelphiDoom.Cinematic.Flic.Scene.Intf, DelphiDoom.War.Level.Types, DelphiDoom.War.Audio.Intf,
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneAudio.Intf, DelphiDoom.War.Level.Types, DelphiDoom.War.Audio.Intf,
   DelphiDoom.War.Sound.Intf, DelphiDoom.War.Cinematic.Types;
 
 type

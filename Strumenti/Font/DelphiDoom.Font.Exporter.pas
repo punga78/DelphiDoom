@@ -14,6 +14,7 @@ uses
   System.SysUtils,
   DelphiDoom.Palette.Intf,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingPatchWriter.Intf,
   DelphiDoom.Font.Types,
   DelphiDoom.Font.Settings,
   DelphiDoom.Font.Intf;

@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdParser.Types;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 const

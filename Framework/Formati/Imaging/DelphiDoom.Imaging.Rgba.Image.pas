@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.Rgba.Image;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses

@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework, DelphiDoom.Texture.Image,
-  DelphiDoom.Texture.Intf, DelphiDoom.Tests.Texture.Samples;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureFormats.Intf, DelphiDoom.Tests.Texture.Samples;
 
 type
   /// <summary>

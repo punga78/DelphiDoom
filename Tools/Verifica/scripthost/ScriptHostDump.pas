@@ -38,6 +38,7 @@ uses
 {$IFEND}
 {$IF DECLARED(TScriptImportRoutines)}
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf,
   DelphiDoom.ScriptHost.Services.Intf,
 {$IFEND}
   ps_defs,

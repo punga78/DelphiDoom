@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Ase.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

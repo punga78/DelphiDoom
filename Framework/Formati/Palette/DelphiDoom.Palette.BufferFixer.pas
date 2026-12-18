@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.BufferFixer;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

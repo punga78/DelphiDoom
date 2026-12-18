@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.AddonParser;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

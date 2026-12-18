@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Pak.Types;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 {$SCOPEDENUMS ON}

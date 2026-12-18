@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.PlayerTranslations.Heretic;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

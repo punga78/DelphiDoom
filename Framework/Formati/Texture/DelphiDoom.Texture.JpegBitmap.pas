@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.JpegBitmap;
 
+{$I DelphiDoom.Texture.inc}
+
 {$POINTERMATH ON}
 
 interface

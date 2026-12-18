@@ -12,6 +12,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework,
   DelphiDoom.Tools.Intf, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingResampler.Intf,
   DelphiDoom.Endoom.Types,
   DelphiDoom.EndoomEditor.Types,
   DelphiDoom.EndoomEditor.Intf,

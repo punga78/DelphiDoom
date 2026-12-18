@@ -8,12 +8,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Factory;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Intf,
-  DelphiDoom.Models.Definition.Intf;
+  DelphiDoom.Models.Md2Parser.Intf, DelphiDoom.Models.ModelCommandStream.Intf,
+  DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionParser.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the interfaces of the models library</summary>

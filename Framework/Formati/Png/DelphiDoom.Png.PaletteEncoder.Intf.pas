@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.PaletteEncoder.Intf;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

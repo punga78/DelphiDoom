@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.ColorMath;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 type

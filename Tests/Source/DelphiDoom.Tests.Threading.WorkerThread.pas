@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.WorkerThread;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Threading.Intf, DelphiDoom.Tests.Threading.Helpers;
+  DUnitX.TestFramework, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Tests.Threading.Helpers;
 
 type
   [TestFixture]

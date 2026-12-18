@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.Scene.Types;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

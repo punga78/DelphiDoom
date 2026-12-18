@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.SystemEntropySource;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 uses
-  DelphiDoom.MathCore.Intf;
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.EntropySource.Intf;
 
 type
   /// <summary>The generator of the runtime (Random), as the old I_Random used</summary>

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.LightTables;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

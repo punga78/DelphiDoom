@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Clock.PerformanceSource;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Clock.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.ClockSource.Intf, DelphiDoom.Clock.ClockCounters.Intf;
 
 type
   /// <summary>Counters that answer what the test says</summary>

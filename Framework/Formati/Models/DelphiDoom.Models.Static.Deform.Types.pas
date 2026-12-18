@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Deform.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 type

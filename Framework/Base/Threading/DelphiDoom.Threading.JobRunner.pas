@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.JobRunner;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
   DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMessages.Intf,
   DelphiDoom.Threading.Types;
 
 type

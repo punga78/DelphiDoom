@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.Recording;
 interface
 
 uses
-  System.Classes, DelphiDoom.Threading.Intf, DelphiDoom.Threading.Types;
+  System.Classes, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf, DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerMessages.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.Types;
 
 type
   /// <summary>

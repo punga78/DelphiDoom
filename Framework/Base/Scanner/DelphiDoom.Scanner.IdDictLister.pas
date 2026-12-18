@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdDictLister;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

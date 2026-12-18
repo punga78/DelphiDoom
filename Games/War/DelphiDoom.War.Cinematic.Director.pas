@@ -10,7 +10,8 @@ unit DelphiDoom.War.Cinematic.Director;
 interface
 
 uses
-  DelphiDoom.Cinematic.Flic.Scene.Intf, DelphiDoom.War.Level.Types, DelphiDoom.War.Audio.Intf,
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.Cinematic.FlicSceneAudio.Intf, DelphiDoom.War.Level.Types, DelphiDoom.War.Audio.Intf,
   DelphiDoom.War.Sound.Intf, DelphiDoom.War.Cinematic.Intf;
 
 type

@@ -14,7 +14,8 @@ unit DelphiDoom.Tests.Scanner.IdDict;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Scanner.IdDict,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Scanner.IdDict,
   DelphiDoom.Scanner.IdLangDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Tests.Scanner.IdFakes;
 

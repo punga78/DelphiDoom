@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Skin.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 const

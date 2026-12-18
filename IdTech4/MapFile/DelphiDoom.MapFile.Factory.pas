@@ -11,7 +11,8 @@ unit DelphiDoom.MapFile.Factory;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Intf;
 
 type
   /// <summary>The only place that knows the concrete classes of the library</summary>

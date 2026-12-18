@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.TableFixedSine;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 const

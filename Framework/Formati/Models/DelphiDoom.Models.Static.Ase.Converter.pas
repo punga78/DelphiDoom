@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Ase.Converter;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 

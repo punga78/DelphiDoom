@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Manager.Md5Loader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

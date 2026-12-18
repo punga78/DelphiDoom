@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.ImageProgram.Intf;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses

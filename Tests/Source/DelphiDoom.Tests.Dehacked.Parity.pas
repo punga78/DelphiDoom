@@ -85,7 +85,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder,
+  DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder,
   DelphiDoom.Logging.Factory, DelphiDoom.Dehacked.Intf,
   DelphiDoom.Dehacked.Factory, DelphiDoom.Dehacked.GameData, DelphiDoom.Dehacked.Types,
   DelphiDoom.Dehacked.Data.Doom, DelphiDoom.Dehacked.Data.Heretic, DelphiDoom.Dehacked.Data.Hexen,

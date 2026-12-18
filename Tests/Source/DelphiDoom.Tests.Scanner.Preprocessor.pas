@@ -11,7 +11,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder, DelphiDoom.Scanner.Preprocessor.Intf;
+  DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder, DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.PaletteGenerator.Intf, DelphiDoom.Scanner.ScriptIncludeSource.Intf, DelphiDoom.Scanner.CvarSetter.Intf, DelphiDoom.Scanner.ScriptDirective.Intf;
 
 type
   /// <summary>

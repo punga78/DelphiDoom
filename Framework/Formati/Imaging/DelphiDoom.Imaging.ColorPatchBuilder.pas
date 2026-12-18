@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.ColorPatchBuilder;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Imaging.Types,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingColorPatchBuilder.Intf, DelphiDoom.Imaging.ImagingPatchWriter.Intf;
 
 type
   /// <summary>

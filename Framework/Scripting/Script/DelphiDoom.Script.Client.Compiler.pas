@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Script.Client.Compiler;
 
+{$I DelphiDoom.Script.inc}
+
 interface
 
 uses

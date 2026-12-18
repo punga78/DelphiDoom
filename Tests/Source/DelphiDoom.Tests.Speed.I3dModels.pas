@@ -36,7 +36,8 @@ implementation
 
 uses
   System.Classes, System.IOUtils, DelphiDoom.Speed.Intf, DelphiDoom.Speed.Factory,
-  DelphiDoom.Models.I3d.Intf, DelphiDoom.Models.I3d.Factory, DelphiDoom.Tests.Models.I3dDump;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dParser.Intf, DelphiDoom.Models.I3d.Factory, DelphiDoom.Tests.Models.I3dDump;
 
 const
   /// <summary>The lines written for every model: 8 of the model and 8 of the model with the corrections</summary>

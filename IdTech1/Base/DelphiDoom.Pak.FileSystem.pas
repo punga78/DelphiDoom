@@ -17,6 +17,7 @@ uses
   DelphiDoom.Wad.Intf,
   DelphiDoom.Wad.Pak.Types,
   DelphiDoom.Wad.Pak.Intf,
+  DelphiDoom.Wad.PakPathResolver.Intf,
   DelphiDoom.Engine.Wad.Intf,
   DelphiDoom.Pak.Intf,
   DelphiDoom.Pak.EntryReader;

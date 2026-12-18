@@ -9,11 +9,14 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.Factory;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   System.SysUtils,
-  DelphiDoom.Cinematic.Flic.Intf;
+  DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicDecoder.Intf, DelphiDoom.Cinematic.FlicPlayer.Intf;
 
 type
   /// <summary>The composition root of the FLIC part of the library</summary>

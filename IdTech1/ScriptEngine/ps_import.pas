@@ -39,6 +39,7 @@ uses
   DelphiDoom.ScriptHost.Classes.Intf,
   DelphiDoom.ScriptHost.Constants.Intf,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf, DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf,
   DelphiDoom.ScriptHost.Services.Intf;
 
 

@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Pak.PathResolver;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
   DelphiDoom.Wad.Pak.Types,
-  DelphiDoom.Wad.Pak.Intf;
+  DelphiDoom.Wad.Pak.Intf,
+  DelphiDoom.Wad.PakPathResolver.Intf;
 
 type
   /// <summary>

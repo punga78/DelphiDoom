@@ -12,7 +12,8 @@ unit DelphiDoom.Doom3.DeclSubsystem;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Intf, DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.Files;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf, DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.Files;
 
 type
   /// <summary>

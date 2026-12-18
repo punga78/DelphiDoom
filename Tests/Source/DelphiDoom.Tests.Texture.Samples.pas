@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.Texture.Samples;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf;
+  System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePngData;
 
 type
   /// <summary>One file of an image format that the old code and the library must read the same way</summary>

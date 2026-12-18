@@ -13,6 +13,7 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.Overlay.Drawer,
   DelphiDoom.ScriptHost.Overlay.Functions,
   DelphiDoom.ScriptHost.Overlay.Intf,

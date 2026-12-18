@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Factory;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses
-  DelphiDoom.Texture.Intf, DelphiDoom.Logging.Intf;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePaletteSource.Intf, DelphiDoom.Texture.TextureFormats.Intf, DelphiDoom.Texture.TextureResolver.Intf, DelphiDoom.Texture.TextureJpegConverter.Intf, DelphiDoom.Texture.TexturePngReader.Intf, DelphiDoom.Texture.TexturePngSettings.Intf, DelphiDoom.Logging.Intf;
 
 type
   /// <summary>What the decoders need from the engine</summary>

@@ -17,7 +17,9 @@ interface
 uses
   DelphiDoom.MathCore.Intf,
   DelphiDoom.ScriptHost.Intf,
-  DelphiDoom.ScriptHost.System.Intf;
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf,
+  DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemFunctions.Intf, DelphiDoom.ScriptHost.ScriptSystemEnvironment.Intf, DelphiDoom.ScriptHost.ScriptSystemConsole.Intf;
 
 type
   /// <summary>The functions of the unit SYSTEM, one slot for each</summary>

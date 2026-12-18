@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.AudioMix.Types;
 
+{$I DelphiDoom.AudioMix.inc}
+
 interface
 
 uses

@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CVar.Lister;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

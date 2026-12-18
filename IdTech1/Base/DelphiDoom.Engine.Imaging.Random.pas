@@ -11,7 +11,8 @@ unit DelphiDoom.Engine.Imaging.Random;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Imaging.Intf, DelphiDoom.MathCore.Intf;
+  System.SysUtils, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingRandom.Intf, DelphiDoom.MathCore.Intf;
 
 type
   /// <summary>

@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Md5.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 const

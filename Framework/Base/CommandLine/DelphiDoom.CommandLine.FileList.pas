@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.FileList;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 type

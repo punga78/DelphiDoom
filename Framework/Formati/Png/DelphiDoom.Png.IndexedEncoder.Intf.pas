@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.IndexedEncoder.Intf;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

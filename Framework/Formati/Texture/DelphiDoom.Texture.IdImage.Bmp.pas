@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.IdImage.Bmp;
 
+{$I DelphiDoom.Texture.inc}
+
 {$Q-}
 {$R-}
 

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Script.Intf;
 
+{$I DelphiDoom.Script.inc}
+
 interface
 
 uses

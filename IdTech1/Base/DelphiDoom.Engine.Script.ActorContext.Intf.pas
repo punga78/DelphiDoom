@@ -13,7 +13,8 @@ interface
 
 uses
   p_mobj_h,
-  DelphiDoom.ScriptHost.Actors.Intf;
+  DelphiDoom.ScriptHost.Actors.Intf,
+  DelphiDoom.ScriptHost.ScriptActorContext.Intf;
 
 type
   /// <summary>

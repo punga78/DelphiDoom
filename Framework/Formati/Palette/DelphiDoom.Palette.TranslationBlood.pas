@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.TranslationBlood;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

@@ -11,6 +11,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.DoomScript.Fakes, DelphiDoom.Tests.DoomScript.Support,
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Defs,
   DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.SaveStream, DelphiDoom.DoomScript.Machine,

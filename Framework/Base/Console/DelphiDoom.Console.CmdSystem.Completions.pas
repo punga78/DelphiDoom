@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CmdSystem.Completions;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

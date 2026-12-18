@@ -8,13 +8,16 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.StringHashTable;
 
+{$I DelphiDoom.GameMath.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  DelphiDoom.MathCore.Intf;
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.StringHashTable.Intf;
 
 const
   /// <summary>Places of the table</summary>

@@ -13,12 +13,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.AnimationLoader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TextSource.Intf, DelphiDoom.Models.Q3AnimationParser.Intf, DelphiDoom.Models.Q3AnimationLoader.Intf;
 
 type
   /// <summary>Reads animation.cfg from a text source and hands it to the parser</summary>

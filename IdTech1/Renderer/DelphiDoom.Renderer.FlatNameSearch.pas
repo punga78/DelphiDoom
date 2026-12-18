@@ -17,6 +17,7 @@ interface
 
 uses
   DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.StringHashTable.Intf,
   DelphiDoom.Renderer.Types;
 
 type

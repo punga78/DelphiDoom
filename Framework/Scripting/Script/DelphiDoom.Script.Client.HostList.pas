@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Script.Client.HostList;
 
+{$I DelphiDoom.Script.inc}
+
 interface
 
 uses

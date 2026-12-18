@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.Factory;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 uses
-  DelphiDoom.Serializer.Intf;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.SerializerStateResolver.Intf, DelphiDoom.Serializer.DiskRecordWriter.Intf, DelphiDoom.Serializer.SerializerFactory.Intf, DelphiDoom.Serializer.DiskLayouts.Intf, DelphiDoom.Serializer.SerializerPlayerResolver.Intf, DelphiDoom.Serializer.SerializerMobjResolver.Intf;
 
 type
   /// <summary>The only place that knows the classes behind ISerializer</summary>

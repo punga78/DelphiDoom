@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.GrayConverter;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

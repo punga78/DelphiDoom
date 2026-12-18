@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdParser.GlobalDefines;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

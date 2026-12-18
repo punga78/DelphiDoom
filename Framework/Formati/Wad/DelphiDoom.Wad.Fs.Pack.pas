@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.Pack;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

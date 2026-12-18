@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Sphere;
 
+{$I DelphiDoom.Geometry.inc}
+
 {$Q-}
 {$R-}
 

@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework,
-  DelphiDoom.Acs.Machine.Types, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Types,
+  DelphiDoom.Acs.Machine.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Types,
   DelphiDoom.Logging.Recorder, DelphiDoom.Tests.Acs.FakeWorld,
   DelphiDoom.Tests.Acs.Scenario, DelphiDoom.Tests.Acs.MachineTarget;
 

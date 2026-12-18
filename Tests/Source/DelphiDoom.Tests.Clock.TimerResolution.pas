@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Clock.TimerResolution;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Clock.Intf, DelphiDoom.Clock.TimerResolution,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionSystem.Intf, DelphiDoom.Clock.TimerResolutionLease.Intf, DelphiDoom.Clock.TimerResolution,
   DelphiDoom.Clock.WindowsTimerResolution, DelphiDoom.Clock.Factory;
 
 type

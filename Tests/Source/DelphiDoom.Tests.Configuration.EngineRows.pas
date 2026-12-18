@@ -17,6 +17,7 @@ uses
   System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationTable.Intf, DelphiDoom.Configuration.ConfigurationDocument.Intf, DelphiDoom.Configuration.ConfigurationTableStore.Intf,
   DelphiDoom.Tests.Configuration.Legacy,
   DelphiDoom.Engine.Configuration.Locations.Intf,
   DelphiDoom.Engine.Configuration.Defs.Types;

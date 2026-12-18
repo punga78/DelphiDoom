@@ -14,7 +14,8 @@ unit DelphiDoom.Scanner.Q3.ScriptLoader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.Q3.Intf, DelphiDoom.Scanner.Q3.Script,
+  System.SysUtils, DelphiDoom.Scanner.Q3.Intf,
+  DelphiDoom.Scanner.Q3ScriptFiles.Intf, DelphiDoom.Scanner.Q3.Script,
   DelphiDoom.Scanner.Q3.ScriptLoader.Intf;
 
 type

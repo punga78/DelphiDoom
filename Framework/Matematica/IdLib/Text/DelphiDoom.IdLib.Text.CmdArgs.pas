@@ -15,13 +15,16 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Text.CmdArgs;
 
+{$I DelphiDoom.IdLib.Text.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibCVars.Intf;
 
 const
   /// <summary>idCmdArgs::MAX_COMMAND_ARGS</summary>

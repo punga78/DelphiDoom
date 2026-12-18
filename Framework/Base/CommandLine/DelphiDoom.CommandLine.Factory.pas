@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.Factory;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.CommandLine.Intf;
+  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf, DelphiDoom.CommandLine.ResponseFileExpander.Intf, DelphiDoom.CommandLine.CommandLineStartup.Intf, DelphiDoom.CommandLine.ProgramEnvironment.Intf, DelphiDoom.CommandLine.ResponseFileSource.Intf, DelphiDoom.CommandLine.SaveFileNames.Intf, DelphiDoom.CommandLine.CommandLineBuilder.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the interfaces of the library</summary>

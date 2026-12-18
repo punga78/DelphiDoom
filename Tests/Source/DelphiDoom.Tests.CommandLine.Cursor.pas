@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.CommandLine.Cursor;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.CommandLine.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineCursor.Intf;
 
 type
   [TestFixture]

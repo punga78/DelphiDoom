@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Expression.Node;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

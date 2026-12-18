@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.CVar;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 type

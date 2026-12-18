@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.AnimationConfig;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

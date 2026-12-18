@@ -15,6 +15,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Logging.Factory,
   DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf,
   DelphiDoom.Logging.Types,
   DelphiDoom.Logging.Recorder,
   DelphiDoom.ScriptHost.Serializer.Intf,

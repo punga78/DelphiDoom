@@ -16,6 +16,7 @@ uses
   System.SysUtils,
   r_defs,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf,
   DelphiDoom.Platform.Intf,
   DelphiDoom.Glbsp.Client,
   DelphiDoom.Nodes.Intf,

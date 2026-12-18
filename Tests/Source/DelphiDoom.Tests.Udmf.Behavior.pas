@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Udmf.Types, DelphiDoom.Udmf.Intf,
-  DelphiDoom.Udmf.Games, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder,
+  DelphiDoom.Udmf.Games, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder,
   DelphiDoom.Tests.Udmf.Sounds;
 
 type

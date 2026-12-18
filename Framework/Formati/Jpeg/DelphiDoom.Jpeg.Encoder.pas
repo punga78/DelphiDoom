@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.Encoder;
 
+{$I DelphiDoom.Jpeg.inc}
+
 // The decoder of the library is a port of the decompressor of libjpeg 6b (see
 // TJpegDecompressor); there is no compressor, so this unit writes the other
 // direction, which the engine does not use: a JFIF baseline

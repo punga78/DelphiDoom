@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.MobjInfo.Table;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

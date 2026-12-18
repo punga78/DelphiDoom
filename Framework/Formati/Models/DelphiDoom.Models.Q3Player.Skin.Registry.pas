@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Skin.Registry;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -19,8 +21,10 @@ uses
   System.Generics.Collections,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TextSource.Intf,
   DelphiDoom.Models.Q3Player.Skin.Types,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Q3SkinParser.Intf;
 
 type
   /// <summary>

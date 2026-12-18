@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.ContextEvaluator.Intf;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
@@ -21,18 +23,6 @@ type
   /// </summary>
   TContextExpressionFunction = reference to function(AContext: Pointer;
     const AParams: TArray<string>): string;
-
-  /// <summary>Where the functions that read the context are added</summary>
-  IContextFunctionRegistry = interface
-    ['{1E6A3F52-B7C4-4D19-8E05-72A9C3D6F481}']
-    /// <summary>
-    ///   Adds a function; the name is read in upper case and a name already used is an
-    ///   EExpressionException. A function without arguments (AParams = 0) is also a
-    ///   single token (IsSingleToken)
-    /// </summary>
-    procedure AddFunction(const AName: string; const AFunction: TContextExpressionFunction;
-      AParams: Integer);
-  end;
 
   /// <summary>Evaluates the expressions of the parameters of an actor (the old SC_EvaluateActorExpression)</summary>
   IContextExpressionEvaluator = interface

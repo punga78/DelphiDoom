@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Builder;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

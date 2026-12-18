@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.Huffman;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 

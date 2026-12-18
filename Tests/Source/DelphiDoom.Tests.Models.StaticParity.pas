@@ -65,6 +65,7 @@ uses
   DelphiDoom.Models.Static.Types,
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.Models.Static.Intf,
+  DelphiDoom.Models.StaticModelLoader.Intf,
   DelphiDoom.Models.Static.Factory,
   DelphiDoom.Tests.Models.Md5Golden,
   DelphiDoom.Tests.Models.StaticBuilders;

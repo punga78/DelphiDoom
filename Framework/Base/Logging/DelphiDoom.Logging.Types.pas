@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Logging.Types;
 
+{$I DelphiDoom.Logging.inc}
+
 interface
 
 {$SCOPEDENUMS ON}

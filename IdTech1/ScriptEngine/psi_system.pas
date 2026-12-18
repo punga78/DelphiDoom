@@ -33,7 +33,8 @@ unit psi_system;
 interface
 
 uses
-  DelphiDoom.ScriptHost.System.Intf;
+  DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemFunctions.Intf;
 
 type
   // the same types as the arrays of TScriptSystemFunctions (a dynamic array is the same in memory)

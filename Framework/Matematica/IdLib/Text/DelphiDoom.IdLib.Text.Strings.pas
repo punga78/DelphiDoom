@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Text.Strings;
 
+{$I DelphiDoom.IdLib.Text.inc}
+
 {$Q-}
 {$R-}
 

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Zlib.Client;
 
+{$I DelphiDoom.Zlib.inc}
+
 interface
 
 uses

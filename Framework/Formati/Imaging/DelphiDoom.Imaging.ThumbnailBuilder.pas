@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.ThumbnailBuilder;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf;
+  System.SysUtils, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingThumbnailBuilder.Intf;
 
 const
   /// <summary>The first color that a thumbnail can use (the color 0 is the transparent one)</summary>

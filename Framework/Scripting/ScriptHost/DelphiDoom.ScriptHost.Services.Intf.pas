@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Services.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
@@ -15,6 +17,7 @@ uses
   DelphiDoom.ScriptHost.Classes.Intf,
   DelphiDoom.ScriptHost.Constants.Intf,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf,
   DelphiDoom.ScriptHost.Source.Intf,
   DelphiDoom.ScriptHost.Types;
 

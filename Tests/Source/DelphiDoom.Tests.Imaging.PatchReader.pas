@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf, DelphiDoom.Imaging.PatchReader,
+  DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingPatchReader.Intf, DelphiDoom.Imaging.ImagingColumnPainter.Intf, DelphiDoom.Imaging.PatchReader,
   DelphiDoom.Imaging.Factory, DelphiDoom.Tests.Imaging.Samples,
   DelphiDoom.Tests.Imaging.Golden;
 

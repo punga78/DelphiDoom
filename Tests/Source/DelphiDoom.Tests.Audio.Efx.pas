@@ -15,7 +15,8 @@ unit DelphiDoom.Tests.Audio.Efx;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Audio.Efx.Types,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Audio.Efx.Types,
   DelphiDoom.Audio.Efx.EffectsFile, DelphiDoom.Tests.Scanner.IdFakes;
 
 type

@@ -15,7 +15,8 @@ interface
 
 uses
   DelphiDoom.ScriptHost.Game.Intf,
-  DelphiDoom.ScriptHost.Intf;
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf;
 
 type
   /// <summary>The functions of the textures of the unit PS_GAME (called with the object as Self)</summary>

@@ -10,7 +10,9 @@ unit DelphiDoom.Tests.Clock.Clock;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Clock.Intf, DelphiDoom.Logging.Intf,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.ClockSource.Intf, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf,
   DelphiDoom.Logging.Recorder;
 
 type

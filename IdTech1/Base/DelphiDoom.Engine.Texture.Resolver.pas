@@ -21,6 +21,7 @@ interface
 uses
   DelphiDoom.Texture.Image,
   DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureResolver.Intf,
   DelphiDoom.Engine.Texture.Intf;
 
 type

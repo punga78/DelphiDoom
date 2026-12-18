@@ -23,6 +23,7 @@ interface
 uses
   DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf,
   DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.MapFile.Entity, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf;
 

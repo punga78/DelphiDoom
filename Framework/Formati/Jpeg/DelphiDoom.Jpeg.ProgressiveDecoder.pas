@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.ProgressiveDecoder;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

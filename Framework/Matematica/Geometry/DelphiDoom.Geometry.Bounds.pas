@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Bounds;
 
+{$I DelphiDoom.Geometry.inc}
+
 interface
 
 uses

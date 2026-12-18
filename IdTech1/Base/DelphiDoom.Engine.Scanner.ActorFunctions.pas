@@ -13,7 +13,8 @@ unit DelphiDoom.Engine.Scanner.ActorFunctions;
 interface
 
 uses
-  DelphiDoom.Scanner.ContextEvaluator.Intf;
+  DelphiDoom.Scanner.ContextEvaluator.Intf,
+  DelphiDoom.Scanner.ContextFunctionRegistry.Intf;
 
 type
   /// <summary>

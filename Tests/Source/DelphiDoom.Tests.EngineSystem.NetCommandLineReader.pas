@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.EngineSystem.NetCommandLineReader;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.CommandLine.Intf, DelphiDoom.Logging.Intf,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf, DelphiDoom.Logging.Intf,
   DelphiDoom.EngineSystem.Types, DelphiDoom.EngineSystem.Intf,
   DelphiDoom.Tests.EngineSystem.Fakes;
 

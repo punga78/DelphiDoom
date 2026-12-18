@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Manager.Intf;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf;
 
 type
   /// <summary>

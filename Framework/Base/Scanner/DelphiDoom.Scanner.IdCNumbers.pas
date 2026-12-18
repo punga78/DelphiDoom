@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdCNumbers;
 
+{$I DelphiDoom.Scanner.inc}
+
 {$Q-}
 {$R-}
 

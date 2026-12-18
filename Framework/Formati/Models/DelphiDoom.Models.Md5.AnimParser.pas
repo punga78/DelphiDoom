@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Md5.AnimParser;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 

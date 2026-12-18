@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Decoder;
 
+{$I DelphiDoom.Png.inc}
+
 // The image is decompressed one scanline at a time through the incremental
 // interface of IZlib, so the memory used besides the destination is two
 // scanlines, whatever the size of the image. Every failure is an

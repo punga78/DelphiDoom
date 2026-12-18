@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Audio.Types, DelphiDoom.Audio.Intf,
-  DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder, DelphiDoom.Tests.Audio.Fakes;
+  DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder, DelphiDoom.Tests.Audio.Fakes;
 
 type
   [TestFixture]

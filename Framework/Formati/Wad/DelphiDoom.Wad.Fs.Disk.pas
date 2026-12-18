@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.Disk;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

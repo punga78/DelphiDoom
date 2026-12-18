@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.FileReader;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf;
 
 type
   /// <summary>

@@ -14,8 +14,10 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.MathCore.Intf,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf,
   DelphiDoom.ScriptHost.System.Functions,
   DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemFunctions.Intf, DelphiDoom.ScriptHost.ScriptSystemEnvironment.Intf, DelphiDoom.ScriptHost.ScriptSystemConsole.Intf,
   DelphiDoom.Tests.ScriptHost.Fakes;
 
 type

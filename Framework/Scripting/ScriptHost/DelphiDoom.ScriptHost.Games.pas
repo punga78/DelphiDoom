@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Games;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

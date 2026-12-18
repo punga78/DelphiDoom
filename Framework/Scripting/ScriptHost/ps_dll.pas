@@ -31,10 +31,13 @@
 
 unit ps_dll;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
-  DelphiDoom.ScriptHost.Dll.Intf;
+  DelphiDoom.ScriptHost.Dll.Intf,
+  DelphiDoom.ScriptHost.ScriptDllLoader.Intf;
 
 //==============================================================================
 //

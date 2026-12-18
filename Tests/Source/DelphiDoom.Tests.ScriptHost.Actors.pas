@@ -14,6 +14,7 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.ScriptHost.Actors.Intf,
+  DelphiDoom.ScriptHost.ScriptActorContext.Intf, DelphiDoom.ScriptHost.ScriptActorSource.Intf,
   DelphiDoom.ScriptHost.Actors.KeyList,
   DelphiDoom.ScriptHost.Intf,
   DelphiDoom.ScriptHost.Types,

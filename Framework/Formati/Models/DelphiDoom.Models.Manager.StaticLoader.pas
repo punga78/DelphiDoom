@@ -68,6 +68,7 @@ implementation
 uses
   DelphiDoom.IdLib.Core.Exceptions,
   DelphiDoom.Models.Static.Intf,
+  DelphiDoom.Models.StaticModelLoader.Intf,
   DelphiDoom.Models.Static.Factory,
   DelphiDoom.Models.Static.DefaultModel,
   DelphiDoom.Models.Static.ModelFinisher;

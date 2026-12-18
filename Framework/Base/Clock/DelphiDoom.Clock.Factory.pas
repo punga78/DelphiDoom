@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Clock.Factory;
 
+{$I DelphiDoom.Clock.inc}
+
 interface
 
 uses
-  DelphiDoom.Clock.Intf, DelphiDoom.Logging.Intf;
+  DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionSystem.Intf, DelphiDoom.Clock.ClockSource.Intf, DelphiDoom.Clock.TimerResolutionLease.Intf, DelphiDoom.Logging.Intf;
 
 type
   /// <summary>The only place that knows the classes behind IClock</summary>

@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.Types;
 
+{$I DelphiDoom.Compression.inc}
+
 interface
 
 uses

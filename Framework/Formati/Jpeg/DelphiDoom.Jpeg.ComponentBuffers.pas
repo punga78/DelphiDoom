@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.ComponentBuffers;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Script.Native;
 
+{$I DelphiDoom.Script.inc}
+
 interface
 
 uses

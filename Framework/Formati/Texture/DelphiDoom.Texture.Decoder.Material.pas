@@ -13,7 +13,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image,
-  DelphiDoom.Texture.Intf;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureResolver.Intf;
 
 type
   /// <summary>

@@ -19,7 +19,8 @@ unit DelphiDoom.MapFile.Map;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Types,
+  System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.MapFile.Types,
   DelphiDoom.MapFile.Entity;
 
 type

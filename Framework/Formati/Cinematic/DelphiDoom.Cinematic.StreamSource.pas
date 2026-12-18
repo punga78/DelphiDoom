@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.StreamSource;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   System.Classes,
-  DelphiDoom.Cinematic.Intf;
+  DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqSource.Intf;
 
 type
   /// <summary>

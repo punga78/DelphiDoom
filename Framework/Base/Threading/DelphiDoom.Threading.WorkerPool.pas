@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.WorkerPool;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
-  DelphiDoom.Threading.Intf;
+  DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf;
 
 type
   /// <summary>A fixed number of workers made by a factory; closed together</summary>

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Zlib.Inflater;
 
+{$I DelphiDoom.Zlib.inc}
+
 interface
 
 uses

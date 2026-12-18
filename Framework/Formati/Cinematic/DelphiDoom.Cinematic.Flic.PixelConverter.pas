@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.PixelConverter;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

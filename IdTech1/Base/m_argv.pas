@@ -35,6 +35,7 @@ interface
 
 uses
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf, DelphiDoom.CommandLine.CommandLineStartup.Intf, DelphiDoom.CommandLine.SaveFileNames.Intf,
   DelphiDoom.Platform.DataFolder.Intf;
 
 //

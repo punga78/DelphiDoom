@@ -21,7 +21,9 @@ interface
 uses
   System.Generics.Collections,
   DelphiDoom.ScriptHost.Actors.Intf,
+  DelphiDoom.ScriptHost.ScriptActorContext.Intf, DelphiDoom.ScriptHost.ScriptActorSource.Intf,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.Players.Intf,
   DelphiDoom.ScriptHost.Types;
 

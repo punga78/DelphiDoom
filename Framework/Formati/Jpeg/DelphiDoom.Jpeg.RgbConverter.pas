@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.RgbConverter;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

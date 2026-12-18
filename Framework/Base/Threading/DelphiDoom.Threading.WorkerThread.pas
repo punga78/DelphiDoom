@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.WorkerThread;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
-  System.SysUtils, System.SyncObjs, DelphiDoom.Threading.Intf, DelphiDoom.Threading.Types;
+  System.SysUtils, System.SyncObjs, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.Types;
 
 type
   /// <summary>

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.Converter;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

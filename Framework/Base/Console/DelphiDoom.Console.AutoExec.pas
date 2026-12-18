@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.AutoExec;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

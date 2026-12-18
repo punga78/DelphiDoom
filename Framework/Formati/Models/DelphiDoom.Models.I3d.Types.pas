@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

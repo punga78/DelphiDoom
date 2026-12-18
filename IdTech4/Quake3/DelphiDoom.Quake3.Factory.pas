@@ -153,6 +153,7 @@ uses
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqPlayerImage,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
   DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart, DelphiDoom.Wad.Fs.PackLoader,
   DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads, DelphiDoom.Quake3.Restart.Intf,

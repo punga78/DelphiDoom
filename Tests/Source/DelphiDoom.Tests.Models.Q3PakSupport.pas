@@ -15,7 +15,9 @@ uses
   System.Generics.Collections,
   DelphiDoom.Wad.Intf,
   DelphiDoom.Models.Q3Player.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3TextSource.Intf,
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3FileProbe.Intf;
 
 type
   /// <summary>

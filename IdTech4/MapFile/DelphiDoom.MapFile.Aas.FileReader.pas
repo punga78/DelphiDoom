@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.Aas.FileReader;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Aas.AasFile,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Aas.AasFile,
   DelphiDoom.MapFile.Aas.Intf;
 
 type

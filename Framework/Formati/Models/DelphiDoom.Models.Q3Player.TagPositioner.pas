@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.TagPositioner;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -22,7 +24,8 @@ uses
   System.SysUtils,
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Models.Q3TagPositioner.Intf;
 
 type
   /// <summary>

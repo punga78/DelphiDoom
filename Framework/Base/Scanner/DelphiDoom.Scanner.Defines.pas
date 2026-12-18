@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Defines;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

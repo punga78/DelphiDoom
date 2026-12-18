@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.DefaultFile;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses

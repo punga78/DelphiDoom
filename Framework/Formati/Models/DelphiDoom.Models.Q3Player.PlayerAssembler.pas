@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.PlayerAssembler;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -20,7 +22,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TagPositioner.Intf, DelphiDoom.Models.Q3PlayerAssembler.Intf;
 
 type
   /// <summary>

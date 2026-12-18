@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.IdLib.Fakes;
 interface
 
 uses
-  System.Classes, System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf;
+  System.Classes, System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.IdLibCVars.Intf;
 
 type
   /// <summary>A log that remembers what idLib wrote ("P:" printf, "W:" warning), for the tests</summary>

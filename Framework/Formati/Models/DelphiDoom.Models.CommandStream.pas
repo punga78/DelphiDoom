@@ -8,13 +8,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.CommandStream;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   System.Generics.Collections,
   DelphiDoom.Models.Types,
-  DelphiDoom.Models.Intf;
+  DelphiDoom.Models.Intf,
+  DelphiDoom.Models.ModelCommandStream.Intf;
 
 type
   /// <summary>

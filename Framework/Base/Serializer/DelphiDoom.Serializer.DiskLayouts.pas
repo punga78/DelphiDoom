@@ -8,13 +8,16 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.DiskLayouts;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 uses
   System.Generics.Collections,
   System.TypInfo,
   DelphiDoom.Serializer.DiskLayoutBuilder,
-  DelphiDoom.Serializer.Intf;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf, DelphiDoom.Serializer.DiskLayouts.Intf;
 
 type
   /// <summary>

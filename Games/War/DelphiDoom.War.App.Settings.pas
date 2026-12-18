@@ -10,7 +10,8 @@ unit DelphiDoom.War.App.Settings;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Configuration.Intf, DelphiDoom.War.Ui.Intf;
+  System.SysUtils, DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationDocument.Intf, DelphiDoom.War.Ui.Intf;
 
 type
   /// <summary>

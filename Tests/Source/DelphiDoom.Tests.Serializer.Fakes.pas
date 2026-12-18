@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Serializer.Fakes;
 interface
 
 uses
-  DelphiDoom.Serializer.Intf;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.SerializerStateResolver.Intf, DelphiDoom.Serializer.SerializerPlayerResolver.Intf, DelphiDoom.Serializer.SerializerMobjResolver.Intf;
 
 const
   FAKE_STATE_BASE = $1000;

@@ -12,7 +12,8 @@ unit DelphiDoom.Quake3.ConsoleLogSink;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf, DelphiDoom.Q3Host.Intf;
+  System.SysUtils, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Q3Host.Intf;
 
 type
   /// <summary>

@@ -14,6 +14,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.EntropySource.Intf,
   DelphiDoom.Tests.MathCore.Golden;
 
 type

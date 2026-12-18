@@ -16,7 +16,8 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.Cinematic.Flic.Scene.Types,
-  DelphiDoom.Cinematic.Flic.Scene.Intf;
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneAudio.Intf;
 
 type
   /// <summary>An audio that counts what the scene tells it</summary>
@@ -77,6 +78,7 @@ implementation
 uses
   DelphiDoom.Cinematic.Types,
   DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicPlayer.Intf,
   DelphiDoom.Cinematic.Flic.Factory,
   DelphiDoom.Cinematic.Flic.Scene,
   DelphiDoom.Tests.Cinematic.FlicSupport;

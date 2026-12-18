@@ -15,6 +15,7 @@ uses
   System.Rtti,
   System.TypInfo,
   DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf,
   DelphiDoom.Serializer.Types;
 
 type

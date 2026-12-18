@@ -45,6 +45,7 @@ uses
   v_data,
   mt_utils,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingFlatShrinker.Intf,
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Engine.Renderer.Palette.Intf,

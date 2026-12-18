@@ -20,7 +20,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Qvm.Intf,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf,
-  DelphiDoom.Q3Render.Host.Tables;
+  DelphiDoom.Q3Render.Host.Tables, DelphiDoom.Models.Q3SkinRegistry.Intf;
 
 type
   /// <summary>

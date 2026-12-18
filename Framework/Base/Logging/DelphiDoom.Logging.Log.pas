@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Logging.Log;
 
+{$I DelphiDoom.Logging.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf;
+  System.SysUtils, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf;
 
 type
   /// <summary>

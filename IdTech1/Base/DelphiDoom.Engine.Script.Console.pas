@@ -14,7 +14,8 @@ interface
 uses
   DelphiDoom.Engine.Configuration.Intf,
   DelphiDoom.Engine.Console.Intf,
-  DelphiDoom.ScriptHost.System.Intf;
+  DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemConsole.Intf;
 
 type
   /// <summary>
@@ -44,7 +45,8 @@ uses
   System.SysUtils,
   d_delphi,
   DelphiDoom.Configuration.Types,
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationItem.Intf;
 
 { TEngineScriptConsole }
 

@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Text.Token;
 
+{$I DelphiDoom.IdLib.Text.inc}
+
 {$Q-}
 {$R-}
 

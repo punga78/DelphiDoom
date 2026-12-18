@@ -12,6 +12,7 @@ interface
 uses
   System.SysUtils, System.IOUtils, DUnitX.TestFramework, DelphiDoom.Logging.Intf,
   DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureFormats.Intf,
   DelphiDoom.Tests.Texture.Fakes;
 
 type

@@ -27,6 +27,7 @@ uses
   DelphiDoom.Scanner.Numbers in '..\Framework\Base\Scanner\DelphiDoom.Scanner.Numbers.pas',
   DelphiDoom.Scanner.Text in '..\Framework\Base\Scanner\DelphiDoom.Scanner.Text.pas',
   DelphiDoom.Scanner.ContextEvaluator.Intf in '..\Framework\Base\Scanner\DelphiDoom.Scanner.ContextEvaluator.Intf.pas',
+  DelphiDoom.Scanner.ContextFunctionRegistry.Intf in '..\Framework\Base\Scanner\DelphiDoom.Scanner.ContextFunctionRegistry.Intf.pas',
   DelphiDoom.ActorDef.ParamText in '..\IdTech1\ActorDef\DelphiDoom.ActorDef.ParamText.pas',
   DelphiDoom.ActorDef.ParamList.Intf in '..\IdTech1\ActorDef\DelphiDoom.ActorDef.ParamList.Intf.pas',
   DelphiDoom.ActorDef.ParamList in '..\IdTech1\ActorDef\DelphiDoom.ActorDef.ParamList.pas',

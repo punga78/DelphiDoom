@@ -13,6 +13,7 @@ interface
 
 uses
   DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf,
   DelphiDoom.Logging.Types,
   DelphiDoom.Parity.Intf;
 

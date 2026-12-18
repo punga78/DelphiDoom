@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.Types;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.ScreenPalette;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 const

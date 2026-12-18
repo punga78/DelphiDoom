@@ -13,7 +13,8 @@ unit DelphiDoom.Engine.Renderer.Startup.Intf;
 interface
 
 uses
-  DelphiDoom.Scanner.Preprocessor.Intf;
+  DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptGameDefines.Intf;
 
 type
   /// <summary>

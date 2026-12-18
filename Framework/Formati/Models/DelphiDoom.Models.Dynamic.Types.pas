@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Dynamic.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

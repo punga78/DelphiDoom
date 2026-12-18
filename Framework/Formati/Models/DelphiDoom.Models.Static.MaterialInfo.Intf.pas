@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.MaterialInfo.Intf;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 type

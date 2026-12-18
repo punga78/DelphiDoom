@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.DiskWriter;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

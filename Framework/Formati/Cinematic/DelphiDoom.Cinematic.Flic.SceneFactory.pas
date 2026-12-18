@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.SceneFactory;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Cinematic.Flic.Scene.Types,
-  DelphiDoom.Cinematic.Flic.Scene.Intf;
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.Cinematic.FlicSource.Intf, DelphiDoom.Cinematic.FlicSceneAudio.Intf;
 
 type
   /// <summary>The composition root of the scenes</summary>

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.Profiles;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

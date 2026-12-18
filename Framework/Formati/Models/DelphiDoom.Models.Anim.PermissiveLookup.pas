@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Anim.PermissiveLookup;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

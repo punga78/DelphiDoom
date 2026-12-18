@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.ScriptHost.Registry;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.ScriptHost.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf, DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf;
 
 type
   [TestFixture]

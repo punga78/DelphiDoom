@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Script.Constants.Game;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>

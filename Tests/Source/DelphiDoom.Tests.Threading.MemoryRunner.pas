@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.MemoryRunner;
 interface
 
 uses
-  System.Classes, DUnitX.TestFramework, DelphiDoom.Threading.Intf, DelphiDoom.Threading.MemoryRunner;
+  System.Classes, DUnitX.TestFramework, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf, DelphiDoom.Threading.MemoryRunner;
 
 type
   [TestFixture]

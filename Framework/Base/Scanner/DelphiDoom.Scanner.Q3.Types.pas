@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Q3.Types;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

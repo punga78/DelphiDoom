@@ -14,7 +14,8 @@ interface
 uses
   DUnitX.TestFramework,
   System.SysUtils,
-  DelphiDoom.Cinematic.Intf;
+  DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqPlayer.Intf, DelphiDoom.Cinematic.RoqPlayerImage, DelphiDoom.Cinematic.RoqDecoder.Intf;
 
 type
   [TestFixture]

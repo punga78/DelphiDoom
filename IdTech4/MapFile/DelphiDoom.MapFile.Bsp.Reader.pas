@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.Bsp.Reader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Bsp.Intf;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.MapFile.Bsp.Intf;
 
 type
   /// <summary>

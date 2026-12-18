@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Dynamic.SpriteModel;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

@@ -15,6 +15,7 @@ interface
 uses
   System.Generics.Collections,
   DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationTable.Intf,
   DelphiDoom.Console.Intf;
 
 type

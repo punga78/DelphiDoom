@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Pak.GameDirectories;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 type

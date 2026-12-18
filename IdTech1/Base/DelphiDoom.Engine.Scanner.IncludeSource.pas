@@ -12,6 +12,7 @@ interface
 
 uses
   DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptIncludeSource.Intf,
   DelphiDoom.Engine.Wad.Lumps.Intf;
 
 type

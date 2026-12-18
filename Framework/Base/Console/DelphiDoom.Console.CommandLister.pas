@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CommandLister;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

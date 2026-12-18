@@ -20,7 +20,8 @@ unit DelphiDoom.D3Game.CollisionModels;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.CollisionModels.Intf,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.CollisionModels.Intf,
   DelphiDoom.D3Game.RenderModelCollision.Intf;
 
 type

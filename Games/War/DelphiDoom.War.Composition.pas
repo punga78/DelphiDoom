@@ -83,7 +83,8 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.Diagnostics, DelphiDoom.Clock.Intf, DelphiDoom.Clock.Factory,
+  System.Classes, System.IOUtils, System.Diagnostics, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionLease.Intf, DelphiDoom.Clock.Factory,
   DelphiDoom.Configuration.Factory,
   DelphiDoom.GameHost.Audio.Intf, DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.Factory, DelphiDoom.GameHost.Win.Window,
   DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,

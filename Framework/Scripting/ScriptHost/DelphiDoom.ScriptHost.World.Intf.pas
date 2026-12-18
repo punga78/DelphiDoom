@@ -16,7 +16,8 @@ unit DelphiDoom.ScriptHost.World.Intf;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Intf;
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf;
 
 const
   /// <summary>What a function of the scripts gives for a vertex, side, line or sector that is not there (the old MAXKEY)</summary>

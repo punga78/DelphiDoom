@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.DrawVert;
 
+{$I DelphiDoom.Geometry.inc}
+
 {$Q-}
 {$R-}
 

@@ -14,6 +14,7 @@ interface
 
 uses
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf,
   DelphiDoom.Console.Intf,
   DelphiDoom.Engine.Wad.Lumps.Intf;
 

@@ -22,7 +22,8 @@ unit DelphiDoom.D3Game.MapCollision;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Logging.Intf, DelphiDoom.MapFile.Map,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Logging.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Proc.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.MapCollision.Intf;
 
 type

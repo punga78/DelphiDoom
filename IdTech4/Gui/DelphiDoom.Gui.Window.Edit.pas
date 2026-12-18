@@ -115,7 +115,8 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Gui.Window.Types, DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.DrawContext, DelphiDoom.Gui.Material.Intf,
-  DelphiDoom.IdLib.Core.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileData;
 
 const
   STheEditWindowWritesOutsideItsBuffer = 'the edit window writes outside its buffer of 4096 bytes';

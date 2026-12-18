@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Overlay.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

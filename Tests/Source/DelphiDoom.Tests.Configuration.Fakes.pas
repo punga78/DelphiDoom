@@ -11,7 +11,8 @@ interface
 
 uses
   System.Classes,
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationResetSink.Intf, DelphiDoom.Configuration.ConfigurationValueAccess.Intf, DelphiDoom.Configuration.ConfigurationItem.Intf;
 
 type
   /// <summary>A variable of the test reached through a pointer, as the engine reaches its globals</summary>

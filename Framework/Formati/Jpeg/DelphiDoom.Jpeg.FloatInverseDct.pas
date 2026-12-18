@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.FloatInverseDct;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

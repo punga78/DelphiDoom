@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.FloatMath;
 
+{$I DelphiDoom.Geometry.inc}
+
 interface
 
 type

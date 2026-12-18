@@ -13,7 +13,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.MathCore.Intf, DelphiDoom.Renderer.Types, DelphiDoom.Renderer.FlatNameSearch;
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.StringHashTable.Intf, DelphiDoom.Renderer.Types, DelphiDoom.Renderer.FlatNameSearch;
 
 type
   [TestFixture]

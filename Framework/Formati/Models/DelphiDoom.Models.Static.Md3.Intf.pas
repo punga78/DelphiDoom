@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Md3.Intf;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -75,13 +77,6 @@ type
     ///   the file; the normals and tangents are not computed (as in the original).
     /// </summary>
     function Instantiate(const AFrame, AOldFrame: Integer; const ABackLerp: Single): IStaticModel;
-  end;
-
-  /// <summary>Reads the bytes of an .md3 file into a model with all its frames</summary>
-  IMd3Reader = interface
-    ['{C47E91A8-2B3D-4F56-8E10-6A9D5B2C7F83}']
-    /// <summary>Raises EStaticModelException when the file cannot be read</summary>
-    function Read(const AData: TBytes; const AName: string): IMd3Model;
   end;
 
 implementation

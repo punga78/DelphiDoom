@@ -13,6 +13,7 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.EntropySource.Intf,
   DelphiDoom.Parity.SwitchEntropy,
   DelphiDoom.Tests.Parity.Fakes;
 

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.TranslationNames;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

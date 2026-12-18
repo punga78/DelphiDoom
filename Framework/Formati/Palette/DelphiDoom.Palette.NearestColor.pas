@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.NearestColor;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 type

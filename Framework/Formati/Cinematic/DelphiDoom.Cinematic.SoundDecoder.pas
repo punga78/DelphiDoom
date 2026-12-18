@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.SoundDecoder;
 
+{$I DelphiDoom.Cinematic.inc}
+
 {$Q-}
 {$R-}
 

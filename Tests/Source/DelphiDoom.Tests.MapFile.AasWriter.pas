@@ -15,6 +15,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData,
   DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf;
 
 type

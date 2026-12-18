@@ -11,7 +11,8 @@ unit DelphiDoom.Engine.Startup.ResponseFileSource;
 interface
 
 uses
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.ResponseFileSource.Intf;
 
 type
   /// <summary>Reads a response file from the disk: its bytes are the characters of the text (8 bit)</summary>

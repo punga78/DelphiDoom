@@ -35,6 +35,7 @@ uses
   System.SysUtils,
   DelphiDoom.ScriptHost.Constants.Chain,
   DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf,
   DelphiDoom.ScriptHost.Factory,
   DelphiDoom.Tests.ScriptHost.ConstantFakes;
 

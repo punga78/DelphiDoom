@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.DocumentParser;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

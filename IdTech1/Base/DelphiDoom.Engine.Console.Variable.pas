@@ -14,6 +14,7 @@ interface
 
 uses
   DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationItem.Intf,
   DelphiDoom.Console.Types,
   DelphiDoom.Console.Intf;
 

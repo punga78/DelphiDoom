@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Predictor;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 type

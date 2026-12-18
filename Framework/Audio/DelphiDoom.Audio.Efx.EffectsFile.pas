@@ -22,7 +22,8 @@ unit DelphiDoom.Audio.Efx.EffectsFile;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.Audio.Efx.Types;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.Audio.Efx.Types;
 
 type
   /// <summary>

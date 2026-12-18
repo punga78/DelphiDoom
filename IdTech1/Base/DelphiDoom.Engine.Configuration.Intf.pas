@@ -13,7 +13,8 @@ unit DelphiDoom.Engine.Configuration.Intf;
 interface
 
 uses
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationTable.Intf;
 
 type
   /// <summary>

@@ -18,6 +18,7 @@ uses
   p_mobj_h,
   DelphiDoom.Engine.Script.ActorContext.Intf,
   DelphiDoom.ScriptHost.Actors.Intf,
+  DelphiDoom.ScriptHost.ScriptActorSource.Intf,
   DelphiDoom.ScriptHost.Actors.KeyList;
 
 type

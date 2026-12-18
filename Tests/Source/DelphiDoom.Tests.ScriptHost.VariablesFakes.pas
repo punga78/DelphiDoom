@@ -12,7 +12,8 @@ interface
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DelphiDoom.ScriptHost.Variables.Intf;
+  DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf, DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf;
 
 type
   /// <summary>Files in memory</summary>

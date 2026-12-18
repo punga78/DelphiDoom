@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.PixelConverter;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

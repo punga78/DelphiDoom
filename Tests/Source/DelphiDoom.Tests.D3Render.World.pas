@@ -17,7 +17,8 @@ unit DelphiDoom.Tests.D3Render.World;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.D3Render.World.Intf;
+  DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.D3Render.World.Intf;
 
 type
   [TestFixture]

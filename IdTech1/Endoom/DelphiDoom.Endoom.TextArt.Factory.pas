@@ -13,7 +13,8 @@ interface
 uses
   DelphiDoom.Endoom.TextArt.Types,
   DelphiDoom.Endoom.TextArt.Intf,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingResampler.Intf;
 
 type
   /// <summary>The only place that knows the classes of the text art</summary>

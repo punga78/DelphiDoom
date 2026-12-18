@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.Loader;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image,
-  DelphiDoom.Texture.Intf, DelphiDoom.Texture.Decoder.Bmp, DelphiDoom.Texture.Decoder.Jpeg,
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureJpegConverter.Intf, DelphiDoom.Texture.Decoder.Bmp, DelphiDoom.Texture.Decoder.Jpeg,
   DelphiDoom.Tests.Texture.Samples, DelphiDoom.Tests.Texture.Fakes;
 
 type

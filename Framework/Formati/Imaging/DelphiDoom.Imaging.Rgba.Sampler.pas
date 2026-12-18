@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.Rgba.Sampler;
 
+{$I DelphiDoom.Imaging.inc}
+
 {$Q-}
 {$R-}
 

@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.PatchWriter;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes,
   DelphiDoom.Imaging.Types,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingPatchWriter.Intf;
 
 type
   /// <summary>

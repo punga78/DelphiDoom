@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.DoomScript.Entities;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Tests.IdLib.Fakes,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Tests.IdLib.Fakes,
   DelphiDoom.Tests.DoomScript.Fakes, DelphiDoom.Tests.DoomScript.Support, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.EventTarget, DelphiDoom.DoomScript.ScriptObject,
   DelphiDoom.DoomScript.Entities, DelphiDoom.DoomScript.Machine, DelphiDoom.DoomScript.Factory;

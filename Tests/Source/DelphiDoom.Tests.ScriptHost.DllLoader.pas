@@ -14,8 +14,10 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf,
   DelphiDoom.Logging.Recorder,
-  DelphiDoom.ScriptHost.Dll.Intf;
+  DelphiDoom.ScriptHost.Dll.Intf,
+  DelphiDoom.ScriptHost.ScriptDllLibrary.Intf, DelphiDoom.ScriptHost.ScriptDllLoader.Intf;
 
 type
   /// <summary>Knows some DLLs by name: the key is the upper case name without folders</summary>

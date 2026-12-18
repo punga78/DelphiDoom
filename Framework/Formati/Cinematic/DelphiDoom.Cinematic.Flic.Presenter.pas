@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.Presenter;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

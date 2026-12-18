@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Dll.Intf;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

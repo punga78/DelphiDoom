@@ -50,6 +50,7 @@ uses
   r_defs,
   DelphiDoom.DynLights.Intf,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingThumbnailBuilder.Intf,
   DelphiDoom.Palette.Intf,
   DelphiDoom.Palette.Types,
   DelphiDoom.Renderer.Intf;

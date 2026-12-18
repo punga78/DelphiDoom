@@ -15,7 +15,8 @@ interface
 
 uses
   d_delphi,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingMeltWipe.Intf;
 
 type
   /// <summary>

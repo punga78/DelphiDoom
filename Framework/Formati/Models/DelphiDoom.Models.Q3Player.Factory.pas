@@ -7,12 +7,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Factory;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Q3Player.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3PlayerAnimator.Intf, DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Models.Q3TextSource.Intf, DelphiDoom.Models.Q3AnimationParser.Intf, DelphiDoom.Models.Q3LerpFrameRunner.Intf, DelphiDoom.Models.Q3TagPositioner.Intf, DelphiDoom.Models.Q3PlayerAngles.Intf, DelphiDoom.Models.Q3AnimationLoader.Intf, DelphiDoom.Models.Q3PlayerAssembler.Intf,
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3PlayerModelLoader.Intf, DelphiDoom.Models.Q3FileProbe.Intf, DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Q3SkinParser.Intf, DelphiDoom.Models.Q3ModelSource.Intf, DelphiDoom.Models.Q3PlayerFileFinder.Intf, DelphiDoom.Models.Q3SkinShaderResolver.Intf;
 
 type
   /// <summary>The place that knows the classes of the player models (the composition root of the library)</summary>

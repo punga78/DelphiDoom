@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.InputLine;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

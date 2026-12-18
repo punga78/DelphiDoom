@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Metadata;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

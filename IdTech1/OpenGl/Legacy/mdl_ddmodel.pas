@@ -39,7 +39,8 @@ uses
   d_delphi,
   gl_types,
   mdl_base,
-  DelphiDoom.Models.Intf;
+  DelphiDoom.Models.Intf,
+  DelphiDoom.Models.ModelCommandStream.Intf;
 
 type
   TDDModel = class(TBaseModel)

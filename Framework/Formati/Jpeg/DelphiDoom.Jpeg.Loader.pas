@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.Loader;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

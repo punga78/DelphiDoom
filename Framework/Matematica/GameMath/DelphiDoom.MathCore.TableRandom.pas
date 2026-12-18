@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.TableRandom;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 const

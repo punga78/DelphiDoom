@@ -15,12 +15,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Lwo.Loader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Static.Types,
-  DelphiDoom.Models.Static.Intf;
+  DelphiDoom.Models.Static.Intf,
+  DelphiDoom.Models.StaticModelLoader.Intf;
 
 type
   /// <summary>The bytes of a .lwo file to a static model: the reader and the converter in a row</summary>

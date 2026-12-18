@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.SlowInverseDct;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

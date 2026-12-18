@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.Types;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

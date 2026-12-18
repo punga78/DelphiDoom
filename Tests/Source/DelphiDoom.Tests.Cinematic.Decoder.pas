@@ -12,7 +12,8 @@ interface
 uses
   DUnitX.TestFramework,
   System.SysUtils,
-  DelphiDoom.Cinematic.Intf;
+  DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqDecoder.Intf;
 
 type
   [TestFixture]

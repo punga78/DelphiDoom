@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Dds.Reader;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Md2Parser;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Types,
-  DelphiDoom.Models.Intf;
+  DelphiDoom.Models.Intf,
+  DelphiDoom.Models.Md2Model.Intf, DelphiDoom.Models.Md2Parser.Intf;
 
 type
   /// <summary>

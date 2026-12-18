@@ -16,6 +16,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.ScriptHost.Intf,
   DelphiDoom.ScriptHost.MobjInfo.Intf,
+  DelphiDoom.ScriptHost.ScriptMobjInfoSource.Intf,
   DelphiDoom.ScriptHost.Types,
   DelphiDoom.Tests.ScriptHost.Fakes;
 

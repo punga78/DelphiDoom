@@ -17,10 +17,13 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CmdSystem.StandardCommands;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.Text.CmdArgs,
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.Console.CmdSystem.Intf,
   DelphiDoom.Console.CmdSystem.FolderCompletion;
 

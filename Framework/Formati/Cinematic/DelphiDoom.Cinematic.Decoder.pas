@@ -22,6 +22,7 @@ uses
   DelphiDoom.Imaging.Types,
   DelphiDoom.Cinematic.Types,
   DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqSource.Intf, DelphiDoom.Cinematic.RoqDecoder.Intf,
   DelphiDoom.Cinematic.Jpeg.Intf,
   DelphiDoom.Cinematic.YuvConverter,
   DelphiDoom.Cinematic.SoundDecoder,

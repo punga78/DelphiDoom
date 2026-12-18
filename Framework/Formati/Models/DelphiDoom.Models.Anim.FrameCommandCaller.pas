@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Anim.FrameCommandCaller;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

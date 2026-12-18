@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.PrecalcTables;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

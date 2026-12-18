@@ -22,7 +22,8 @@ unit DelphiDoom.DoomScript.Compiler;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Token, DelphiDoom.Scanner.IdParser,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Token, DelphiDoom.Scanner.IdParser,
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.DoomScript.ClassInfo, DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ScriptProgram;
 

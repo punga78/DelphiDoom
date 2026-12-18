@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.PlayerTranslations.Strife;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

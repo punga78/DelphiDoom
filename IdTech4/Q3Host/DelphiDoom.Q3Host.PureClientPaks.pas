@@ -17,6 +17,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf,
+  DelphiDoom.Wad.GameSearchFilter.Intf,
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.PureClient.Intf;
 
 type

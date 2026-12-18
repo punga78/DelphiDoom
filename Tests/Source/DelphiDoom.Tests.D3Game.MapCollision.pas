@@ -44,7 +44,8 @@ type
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Factory,
+  System.IOUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Factory,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.Tests.Shared.Files;
 
 const

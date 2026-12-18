@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.DoomScript.Rig;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.Types,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ClassInfo,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventTarget, DelphiDoom.DoomScript.ScriptProgram,
   DelphiDoom.DoomScript.Thread, DelphiDoom.DoomScript.Machine, DelphiDoom.Tests.IdLib.Fakes,

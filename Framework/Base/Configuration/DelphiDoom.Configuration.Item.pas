@@ -12,7 +12,8 @@ interface
 
 uses
   DelphiDoom.Configuration.Types,
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationValueAccess.Intf, DelphiDoom.Configuration.ConfigurationItem.Intf;
 
 type
   /// <summary>

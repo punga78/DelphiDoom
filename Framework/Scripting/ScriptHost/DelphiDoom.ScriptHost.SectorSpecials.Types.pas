@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.SectorSpecials.Types;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 type

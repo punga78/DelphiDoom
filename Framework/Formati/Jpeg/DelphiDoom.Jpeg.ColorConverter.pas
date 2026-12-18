@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.ColorConverter;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 type

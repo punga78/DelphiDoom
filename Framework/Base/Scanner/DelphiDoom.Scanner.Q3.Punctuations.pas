@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Q3.Punctuations;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

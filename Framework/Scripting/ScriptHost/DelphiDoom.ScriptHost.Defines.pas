@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Defines;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

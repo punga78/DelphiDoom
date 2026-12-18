@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Decoder.Patch;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf;
+  System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePaletteSource.Intf;
 
 type
   /// <summary>

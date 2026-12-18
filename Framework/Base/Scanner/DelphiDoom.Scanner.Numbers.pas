@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Numbers;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 type

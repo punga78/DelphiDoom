@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Pak.Index;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 // The global hash wraps around on purpose (the old TPakManager.AddEntryToHashTable)

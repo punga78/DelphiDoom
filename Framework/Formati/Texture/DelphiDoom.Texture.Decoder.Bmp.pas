@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Decoder.Bmp;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

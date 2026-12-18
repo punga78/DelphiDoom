@@ -14,7 +14,9 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   DelphiDoom.Models.Q3Player.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3TextSource.Intf,
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3FileProbe.Intf;
 
 type
   /// <summary>Files kept in memory: they are a text source and, with their length, a file probe</summary>

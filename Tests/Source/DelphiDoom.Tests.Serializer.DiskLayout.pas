@@ -13,7 +13,8 @@ interface
 {$MINENUMSIZE 1}
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Serializer.Types, DelphiDoom.Serializer.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Serializer.Types, DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf, DelphiDoom.Serializer.DiskLayouts.Intf;
 
 type
   TTestLayoutAction = procedure(AValue: Pointer);

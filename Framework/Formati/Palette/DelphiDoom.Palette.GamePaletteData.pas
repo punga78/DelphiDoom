@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.GamePaletteData;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 type

@@ -17,6 +17,7 @@ uses
   d_delphi,
   d_event,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf,
   DelphiDoom.Console.Intf,
   DelphiDoom.Console.AutoExec,
   DelphiDoom.Console.StandardCommands,

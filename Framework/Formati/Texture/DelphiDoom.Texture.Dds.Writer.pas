@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Dds.Writer;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

@@ -35,7 +35,8 @@ interface
 
 uses
   d_delphi,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingFixedColumnBuilder.Intf;
 
 type
   /// <summary>

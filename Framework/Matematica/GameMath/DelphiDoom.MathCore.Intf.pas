@@ -9,19 +9,14 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.Intf;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 uses
   DelphiDoom.MathCore.Types;
 
 type
-  /// <summary>Where the unpredictable numbers come from (the old I_Random used Random(256))</summary>
-  IEntropySource = interface
-    ['{2B7E4D19-5C83-4A06-9F31-8D52C1E7A640}']
-    /// <summary>A number in 0..ARange-1</summary>
-    function Next(ARange: Integer): Integer;
-  end;
-
   /// <summary>
   ///   The random numbers of the game: tables with an index that the game saves and restores
   ///   (savegames, demos). The state is in the object, not in globals. All the numbers are in
@@ -115,18 +110,6 @@ type
     /// Seed that gives the step of the system sequence (the old sysrndseed).
     /// </summary>
     property SystemSeed: Integer read GetSystemSeed write SetSystemSeed;
-  end;
-
-  /// <summary>
-  ///   A table of integers addressed by the hash of a text (the old m_hash): the hash gives one
-  ///   of 65536 places, a text with the same hash takes the place of the other
-  /// </summary>
-  IStringHashTable = interface
-    ['{C3D8F5A1-6B42-4E97-8A1D-5F0E9B3C7D26}']
-    /// <summary>The index stored for the hash of the text (0 if none)</summary>
-    function IndexOf(const AText: string): Integer;
-    /// <summary>Stores the index for the hash of the text</summary>
-    procedure Update(const AText: string; const AIndex: Integer);
   end;
 
 implementation

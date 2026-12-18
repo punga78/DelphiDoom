@@ -14,7 +14,10 @@
 {  and trademarks, no use of the licensors' names for publicity, warranty      }
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
-{******************************************************************************}unit DelphiDoom.Scanner.IdDictCommands;
+{******************************************************************************}
+unit DelphiDoom.Scanner.IdDictCommands;
+
+{$I DelphiDoom.Scanner.inc}
 
 interface
 

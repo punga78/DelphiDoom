@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Numbers;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

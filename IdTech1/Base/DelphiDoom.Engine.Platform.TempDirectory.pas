@@ -12,6 +12,7 @@ interface
 
 uses
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf,
   DelphiDoom.Platform.Intf;
 
 type

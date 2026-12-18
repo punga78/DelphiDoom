@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Alpha;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

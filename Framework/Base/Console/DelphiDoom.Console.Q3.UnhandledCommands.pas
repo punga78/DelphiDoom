@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.UnhandledCommands;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

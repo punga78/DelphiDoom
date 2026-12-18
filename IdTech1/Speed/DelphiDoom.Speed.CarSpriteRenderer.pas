@@ -19,7 +19,8 @@ unit DelphiDoom.Speed.CarSpriteRenderer;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Models.I3d.Intf, DelphiDoom.Models.I3d.Types,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dMeshBuilder.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Models.I3dParser.Intf, DelphiDoom.Models.I3d.Types,
   DelphiDoom.Speed.TriangleRasterizer;
 
 const

@@ -21,6 +21,7 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureJpegConverter.Intf,
   DelphiDoom.Engine.Shutdown.Intf;
 
 type

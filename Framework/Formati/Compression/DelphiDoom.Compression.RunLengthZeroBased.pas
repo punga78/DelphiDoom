@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.RunLengthZeroBased;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 

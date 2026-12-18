@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Overlay.NullCanvas;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

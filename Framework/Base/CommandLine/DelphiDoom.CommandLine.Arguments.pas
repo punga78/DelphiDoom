@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.Arguments;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses

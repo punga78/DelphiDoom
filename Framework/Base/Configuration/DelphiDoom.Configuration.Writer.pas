@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Configuration.Writer;
 
+{$I DelphiDoom.Configuration.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Configuration.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf;
 
 type
   /// <summary>The lines of a configuration file, in the order they were added</summary>

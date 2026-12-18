@@ -16,7 +16,8 @@ uses
   System.SysUtils,
   System.Math,
   DelphiDoom.Imaging.Types,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingColorFlatBuilder.Intf;
 
 type
   /// <summary>

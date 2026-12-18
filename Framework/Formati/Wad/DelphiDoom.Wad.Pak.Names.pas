@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Pak.Names;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 // The hashes wrap around on purpose (the old MkHash of w_pak)

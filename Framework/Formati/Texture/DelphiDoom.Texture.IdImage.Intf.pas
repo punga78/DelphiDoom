@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.IdImage.Intf;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

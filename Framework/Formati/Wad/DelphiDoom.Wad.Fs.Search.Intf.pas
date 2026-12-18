@@ -10,29 +10,14 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.Search.Intf;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Wad.Fs.Intf;
+  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.GameSearchFilter.Intf;
 
 type
-  /// <summary>
-  ///   The rule of a client that is connected to a pure server: which paks it may read from and which files of a
-  ///   folder it may read. The file system asks it on every search and holds no state about it
-  /// </summary>
-  IGameSearchFilter = interface
-    ['{3B8F6A12-C5D4-4E97-8A03-71E9D0B4F6C8}']
-    /// <summary>True when there is a restriction: the folders are no longer listed and only some of their files are read</summary>
-    function IsRestricted: Boolean;
-    /// <summary>FS_PakIsPure: a pak may be searched (always, when nothing restricts the list)</summary>
-    function AllowsPack(const APack: IGamePack): Boolean;
-    /// <summary>
-    ///   A file of a folder may be read (always, when nothing restricts the list): a pure client reads only the
-    ///   configuration files and the other files that are no data
-    /// </summary>
-    function AllowsDirectoryFile(const ARelativePath: string): Boolean;
-  end;
-
   /// <summary>
   ///   What a client does to the search list of the file system that it cannot do with the plain interface:
   ///   a filter, and the order of the paks that the server gives. A file system that supports it is asked with

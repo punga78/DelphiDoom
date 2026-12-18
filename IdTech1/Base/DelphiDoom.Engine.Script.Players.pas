@@ -13,7 +13,8 @@ interface
 
 uses
   DelphiDoom.Engine.Script.ActorContext.Intf,
-  DelphiDoom.ScriptHost.Players.Intf;
+  DelphiDoom.ScriptHost.Players.Intf,
+  DelphiDoom.ScriptHost.ScriptPlayerSource.Intf;
 
 type
   /// <summary>

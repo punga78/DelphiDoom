@@ -12,6 +12,7 @@ interface
 uses
   System.Classes,
   DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.EntropySource.Intf,
   DelphiDoom.Parity.Intf;
 
 type

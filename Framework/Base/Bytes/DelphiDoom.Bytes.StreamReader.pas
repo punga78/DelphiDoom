@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Bytes.StreamReader;
 
+{$I DelphiDoom.Bytes.inc}
+
 interface
 
 uses

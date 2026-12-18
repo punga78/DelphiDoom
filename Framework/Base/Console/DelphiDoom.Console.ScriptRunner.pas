@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.ScriptRunner;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.SectorSpecials.Functions.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

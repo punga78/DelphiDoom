@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Constants.Basic;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>NaN, Infinity, NegInfinity and MAXINT: they do not depend on the game</summary>

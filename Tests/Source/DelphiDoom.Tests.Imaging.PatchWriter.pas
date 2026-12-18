@@ -13,6 +13,7 @@ uses
   System.SysUtils, DUnitX.TestFramework,
   DelphiDoom.Imaging.Types,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingPatchReader.Intf, DelphiDoom.Imaging.ImagingPatchWriter.Intf,
   DelphiDoom.Imaging.PatchWriter;
 
 type

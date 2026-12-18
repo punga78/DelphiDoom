@@ -16,13 +16,16 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.IdImage.JpegViaBitmap;
 
+{$I DelphiDoom.Texture.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Imaging.Rgba.Image, DelphiDoom.Texture.Intf, DelphiDoom.Texture.IdImage.Intf;
+  System.SysUtils, DelphiDoom.Imaging.Rgba.Image, DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureJpegConverter.Intf, DelphiDoom.Texture.IdImage.Intf;
 
 type
   /// <summary>

@@ -14,7 +14,8 @@ unit DelphiDoom.Tests.MapFile.Writer;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Map,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Intf;
 
 type

@@ -14,7 +14,8 @@ unit DelphiDoom.BotAi.Chat.ScriptFileSystem;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.BotAi.Import.Intf;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.BotAi.Import.Intf;
 
 type
   /// <summary>

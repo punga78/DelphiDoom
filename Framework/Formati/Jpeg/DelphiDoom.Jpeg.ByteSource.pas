@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.ByteSource;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 type

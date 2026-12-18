@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections,
-  DelphiDoom.Models.Intf, DelphiDoom.Models.I3d.Intf, DelphiDoom.Tests.Models.Fingerprint;
+  DelphiDoom.Models.Intf, DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dRenderTarget.Intf, DelphiDoom.Tests.Models.Fingerprint;
 
 type
   /// <summary>

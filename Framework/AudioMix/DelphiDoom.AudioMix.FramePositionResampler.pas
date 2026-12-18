@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.AudioMix.FramePositionResampler;
 
+{$I DelphiDoom.AudioMix.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.AudioMix.Types, DelphiDoom.AudioMix.Intf;
+  System.SysUtils, DelphiDoom.AudioMix.Types, DelphiDoom.AudioMix.Intf,
+  DelphiDoom.AudioMix.PcmResampler.Intf;
 
 type
   /// <summary>

@@ -13,6 +13,7 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqDecoder.Intf,
   DelphiDoom.Cinematic.Jpeg.Intf;
 
 type

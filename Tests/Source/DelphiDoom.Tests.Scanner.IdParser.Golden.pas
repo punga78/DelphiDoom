@@ -48,7 +48,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Strings,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdParser, DelphiDoom.Scanner.IdParser.GlobalDefines,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Scanner.IdLangDict, DelphiDoom.Scanner.IdCNumbers,
   DelphiDoom.Tests.Scanner.IdFakes;

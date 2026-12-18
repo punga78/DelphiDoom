@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.Factory;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 uses
-  DelphiDoom.MathCore.Intf;
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.StringHashTable.Intf, DelphiDoom.MathCore.EntropySource.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the interfaces of the math core</summary>

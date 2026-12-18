@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Variables.HashTable;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 {$Q-}
 {$R-}
 

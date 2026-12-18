@@ -11,7 +11,8 @@ unit DelphiDoom.ScriptHost.CallbackGroup;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Intf;
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf;
 
 type
   /// <summary>A procedure that writes the functions of a unit of script</summary>

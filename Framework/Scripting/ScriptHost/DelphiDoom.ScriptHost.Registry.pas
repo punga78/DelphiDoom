@@ -17,7 +17,8 @@ uses
   System.Classes,
   ps_compiler,
   ps_runtime,
-  DelphiDoom.ScriptHost.Intf;
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf, DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf;
 
 type
   /// <summary>The functions that scripts can call, by unit of script, in alphabetical order</summary>

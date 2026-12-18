@@ -12,7 +12,8 @@ unit DelphiDoom.D3Game.ModelFileSource;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Models.Source.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Models.Source.Intf;
 
 type
   /// <summary><c>IModelFileSource</c> over the files of the game (<c>IIdLibFileSystem</c>)</summary>

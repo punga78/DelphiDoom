@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.History;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 const

@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CmdSystem.FolderCompletion;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

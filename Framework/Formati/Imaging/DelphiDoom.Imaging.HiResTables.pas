@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.HiResTables;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf;
+  System.SysUtils, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingHiResTableBuilder.Intf;
 
 type
   /// <summary>

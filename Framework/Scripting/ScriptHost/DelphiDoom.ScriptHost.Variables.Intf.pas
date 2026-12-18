@@ -8,31 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Variables.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
   System.SysUtils;
 
 type
-  /// <summary>Whole files, as the variables of the scripts save and load themselves</summary>
-  IScriptVariablesFiles = interface
-    ['{5B8D2E61-F3A4-4C07-9E15-A62D70B4C83F}']
-    /// <summary>All the bytes of the file</summary>
-    function ReadFile(const AName: string): TBytes;
-    /// <summary>Writes the bytes in the file, which is created or replaced</summary>
-    procedure WriteFile(const AName: string; const ABytes: TBytes);
-  end;
-
-  /// <summary>Where a failure of the variables goes: the application stops (or a test records it)</summary>
-  IScriptVariablesFailure = interface
-    ['{C71A94E0-3D6B-48F2-B5A9-0E8F1D2C6B47}']
-    /// <summary>
-    ///   Reports the failure. The application does not come back from the call; if it does the
-    ///   variables raise EScriptVariablesException
-    /// </summary>
-    procedure Report(const AMessage: string);
-  end;
-
   /// <summary>
   ///   The variables of the scripts of a map or of the world: strings, integers and floats, by
   ///   name. The name does not distinguish the case. A variable that does not exist has the

@@ -11,12 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Dll.Loader;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
   System.Generics.Collections,
   DelphiDoom.Logging.Intf,
-  DelphiDoom.ScriptHost.Dll.Intf;
+  DelphiDoom.ScriptHost.Dll.Intf,
+  DelphiDoom.ScriptHost.ScriptDllLibrary.Intf, DelphiDoom.ScriptHost.ScriptDllLoader.Intf;
 
 type
   /// <summary>Loads each DLL once from a temporary copy and counts the users</summary>

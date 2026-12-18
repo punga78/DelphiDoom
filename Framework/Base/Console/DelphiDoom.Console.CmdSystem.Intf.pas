@@ -19,7 +19,8 @@ unit DelphiDoom.Console.CmdSystem.Intf;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Types;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibCVars.Intf, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Types;
 
 type
   /// <summary>

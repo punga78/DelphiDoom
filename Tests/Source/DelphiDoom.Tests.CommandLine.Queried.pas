@@ -12,7 +12,8 @@ interface
 uses
   System.SysUtils,
   DUnitX.TestFramework,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf;
 
 type
   [TestFixture]

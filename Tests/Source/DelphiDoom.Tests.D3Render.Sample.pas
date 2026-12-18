@@ -17,7 +17,8 @@ unit DelphiDoom.Tests.D3Render.Sample;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Types,
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.Tests.IdLib.Fakes;
 
 type

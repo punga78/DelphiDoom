@@ -15,6 +15,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionParser.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf,
   DelphiDoom.Tests.Models.DefinitionFakes;
 
 type

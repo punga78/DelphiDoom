@@ -12,6 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionLease.Intf,
   DelphiDoom.Keen.HostAudio, DelphiDoom.Input.Intf, DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.Win.Window;
 
 type

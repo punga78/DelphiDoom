@@ -15,6 +15,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Q3SkinParser.Intf, DelphiDoom.Models.Q3SkinShaderResolver.Intf,
   DelphiDoom.Tests.Models.Q3PlayerSupport,
   DelphiDoom.Tests.Models.Q3SkinSupport;
 

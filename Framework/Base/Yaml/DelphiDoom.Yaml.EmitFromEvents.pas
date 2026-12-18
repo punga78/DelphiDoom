@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.EmitFromEvents;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

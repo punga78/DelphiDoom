@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.ConsoleInput;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

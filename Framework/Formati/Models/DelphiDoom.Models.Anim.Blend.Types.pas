@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Anim.Blend.Types;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

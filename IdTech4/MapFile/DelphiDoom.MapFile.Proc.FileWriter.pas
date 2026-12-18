@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.Proc.FileWriter;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.MapFile.Proc.Intf,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.MapFile.Proc.Intf,
   DelphiDoom.MapFile.TextWriter;
 
 type

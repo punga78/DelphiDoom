@@ -13,7 +13,8 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   DUnitX.TestFramework,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf, DelphiDoom.CommandLine.SaveFileNames.Intf;
 
 type
   [TestFixture]

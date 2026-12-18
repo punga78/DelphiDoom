@@ -12,13 +12,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.Renderer;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Types,
   DelphiDoom.Models.I3d.Types,
-  DelphiDoom.Models.I3d.Intf;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dRenderTarget.Intf, DelphiDoom.Models.I3dModelRenderer.Intf;
 
 type
   /// <summary>

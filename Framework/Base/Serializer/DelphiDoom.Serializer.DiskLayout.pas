@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.DiskLayout;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 uses
   DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf,
   DelphiDoom.Serializer.Types;
 
 type

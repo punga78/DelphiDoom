@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.PixelPacker;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

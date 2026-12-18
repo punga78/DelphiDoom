@@ -88,7 +88,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
   DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls;
 
 const

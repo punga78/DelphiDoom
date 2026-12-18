@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.PixelBatch;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 type

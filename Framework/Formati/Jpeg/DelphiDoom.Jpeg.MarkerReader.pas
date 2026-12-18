@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.MarkerReader;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Zlib.Deflater;
 
+{$I DelphiDoom.Zlib.inc}
+
 interface
 
 uses

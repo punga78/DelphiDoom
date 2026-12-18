@@ -45,7 +45,8 @@ type
 implementation
 
 uses
-  System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.Factory,
+  System.Classes, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.Factory,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.MapFile.BspSample;
 
 type

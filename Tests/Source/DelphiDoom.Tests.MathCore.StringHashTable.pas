@@ -38,7 +38,8 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Intf, DelphiDoom.MathCore.Factory, DelphiDoom.MathCore.StringHashTable,
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.StringHashTable.Intf, DelphiDoom.MathCore.Factory, DelphiDoom.MathCore.StringHashTable,
   DelphiDoom.Tests.MathCore.Golden, DelphiDoom.Tests.MathCore.Fingerprint,
   DelphiDoom.Tests.MathCore.Samples;
 
