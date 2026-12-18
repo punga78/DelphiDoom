@@ -31,17 +31,43 @@ type
     FPlayerExists: Boolean;
     procedure PlayerReleased;
   public
+    /// <summary>
+    ///   Creates the engine; raises EArgumentNilException if AOutputs is nil.
+    ///   Nothing is opened until Initialize is called
+    /// </summary>
     /// <param name="AOutputs">The audio device and the worker of the players</param>
     constructor Create(const AOutputs: ITrackerOutputFactory);
 
     // IMikMod
+    /// <summary>
+    ///   Version number of the tracker engine (TRACKER_VERSION)
+    /// </summary>
     function GetVersion: Cardinal; stdcall;
+    /// <summary>
+    ///   Records the mix frequency of the output; the stereo, 16 bit,
+    ///   interpolation, window and buffer arguments are ignored because the
+    ///   waveform output is always 16 bit stereo. Returns an error code if
+    ///   already initialised or if the arguments are out of range
+    /// </summary>
     function Initialize(AMixFrequency: Cardinal; AStereo, A16Bits,
       AInterpolation: LongBool; AWindow: NativeUInt;
       ABufferSize: Integer): Integer; stdcall;
+    /// <summary>
+    ///   Marks the engine as not initialised
+    /// </summary>
     procedure Shutdown; stdcall;
+    /// <summary>
+    ///   True between a successful Initialize and Shutdown
+    /// </summary>
     function IsInitialized: LongBool; stdcall;
+    /// <summary>
+    ///   Creates the module player at the initialised frequency; only one
+    ///   player may exist at a time (MIKMOD_ERR_BUSY otherwise)
+    /// </summary>
     function CreatePlayer(out APlayer: IMikModPlayer): Integer; stdcall;
+    /// <summary>
+    ///   Writes an empty error text: the tracker has no library error to report
+    /// </summary>
     function GetLastError(ABuffer: PAnsiChar; ABufferSize: Cardinal): Cardinal; stdcall;
   end;
 

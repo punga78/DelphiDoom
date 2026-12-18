@@ -46,6 +46,9 @@ type
 
     /// <summary>True when the envelope is enabled and has points</summary>
     property Active: Boolean read FActive;
+    /// <summary>
+    ///   True once the key off has been given (the sustain loop is left)
+    /// </summary>
     property Released: Boolean read FReleased;
     /// <summary>In ticks from the start of the envelope</summary>
     property Position: Integer read FPosition;

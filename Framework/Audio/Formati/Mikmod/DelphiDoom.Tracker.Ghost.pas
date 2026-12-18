@@ -38,6 +38,10 @@ type
     FPanning: Double;
     FDead: Boolean;
   public
+    /// <summary>
+    ///   Creates a ghost around a voice that already holds the sound of the
+    ///   left note; the ghost takes the ownership of AEnvelopes
+    /// </summary>
     /// <param name="AVoice">The voice of the mixer that plays the note; it already holds the sound</param>
     /// <param name="AEnvelopes">The envelopes of the note; the ghost owns them</param>
     /// <param name="ABaseVolume">Volume of the channel, 0..1, without the envelope</param>
@@ -54,12 +58,33 @@ type
     /// <summary>Ends the note at once and frees the voice</summary>
     procedure Cut;
 
+    /// <summary>
+    ///   The mixer voice that plays the note
+    /// </summary>
     property Voice: TTrackerVoice read FVoice;
+    /// <summary>
+    ///   The envelopes of the note, advanced by Update
+    /// </summary>
     property Envelopes: TTrackerNoteEnvelopes read FEnvelopes;
+    /// <summary>
+    ///   Number of the channel the note came from
+    /// </summary>
     property ChannelIndex: Integer read FChannelIndex;
+    /// <summary>
+    ///   Number of the note that sounds
+    /// </summary>
     property Note: Integer read FNote;
+    /// <summary>
+    ///   Instrument of the note
+    /// </summary>
     property Instrument: TTrackerInstrument read FInstrument;
+    /// <summary>
+    ///   Sample of the note
+    /// </summary>
     property Sample: TTrackerSample read FSample;
+    /// <summary>
+    ///   True once the note has ended or has been cut; the pool then frees the slot
+    /// </summary>
     property Dead: Boolean read FDead;
   end;
 

@@ -34,6 +34,10 @@ type
     procedure Check(ACode: Integer);
     function RequirePlayer: IMikModPlayer;
   public
+    /// <summary>
+    ///   Creates the client over an IMikMod; raises EArgumentNilException if
+    ///   AMikMod is nil. The interface is not owned
+    /// </summary>
     constructor Create(const AMikMod: IMikMod);
     destructor Destroy; override;
 
@@ -47,6 +51,9 @@ type
     /// </summary>
     function LastErrorText: string;
 
+    /// <summary>
+    ///   True while the audio device opened by the engine is open
+    /// </summary>
     function IsInitialized: Boolean;
 
     /// <summary>
@@ -67,14 +74,38 @@ type
     ///   AFileName must be representable in the ANSI code page
     /// </summary>
     procedure LoadFromFile(const AFileName: string);
+    /// <summary>
+    ///   Loads a module from a byte array (copied by the library)
+    /// </summary>
     procedure LoadFromMemory(const AData: TBytes); overload;
+    /// <summary>
+    ///   Loads a module from AData, ASize bytes long; requires Initialize first
+    /// </summary>
     procedure LoadFromMemory(AData: Pointer; ASize: Cardinal); overload;
 
+    /// <summary>
+    ///   Starts the loaded module, optionally looping when it ends
+    /// </summary>
     procedure Play(ALoop: Boolean = True);
+    /// <summary>
+    ///   Stops the playback of the current module
+    /// </summary>
     procedure Stop;
+    /// <summary>
+    ///   Pauses the music; calling it when already paused changes nothing
+    /// </summary>
     procedure Pause;
+    /// <summary>
+    ///   Resumes the music after Pause; does nothing if not paused
+    /// </summary>
     procedure Resume;
+    /// <summary>
+    ///   True while a module is playing; False if the player does not exist
+    /// </summary>
     function IsPlaying: Boolean;
+    /// <summary>
+    ///   True while the music is paused; False if the player does not exist
+    /// </summary>
     function IsPaused: Boolean;
 
     /// <summary>

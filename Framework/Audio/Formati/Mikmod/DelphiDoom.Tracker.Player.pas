@@ -64,6 +64,11 @@ type
     procedure FinishSong;
     procedure GoToOrder(const AOrder, ARow: Integer);
   public
+    /// <summary>
+    ///   Creates the player of AModule at ASampleRate: a mixer with the voices
+    ///   of the channels plus the background voices, a channel for each track
+    ///   and the start speed, tempo and volume of the module; the module is not owned
+    /// </summary>
     /// <param name="AModule">The module to play; it must stay alive</param>
     /// <param name="ASampleRate">Frames per second of the output</param>
     /// <param name="ALooping">At the end the song starts again; otherwise it finishes</param>
@@ -77,13 +82,37 @@ type
     /// </summary>
     procedure Render(const AOutput: TArray<SmallInt>; const AFrames: Integer);
 
+    /// <summary>
+    ///   The mixer whose voices the channels drive
+    /// </summary>
     property Mixer: TTrackerMixer read FMixer;
+    /// <summary>
+    ///   The channel AIndex of the module, from 0
+    /// </summary>
     property Channels[const AIndex: Integer]: TTrackerChannel read GetChannel;
+    /// <summary>
+    ///   True once the song has ended and it does not loop; Render then writes silence
+    /// </summary>
     property Finished: Boolean read FFinished;
+    /// <summary>
+    ///   When True the song starts again at its end instead of finishing
+    /// </summary>
     property Looping: Boolean read FLooping write FLooping;
+    /// <summary>
+    ///   Position in the order list of the pattern being played
+    /// </summary>
     property OrderIndex: Integer read FOrderIndex;
+    /// <summary>
+    ///   Row of the current pattern being played
+    /// </summary>
     property Row: Integer read FRow;
+    /// <summary>
+    ///   Ticks per row (changed by the speed effect)
+    /// </summary>
     property Speed: Integer read FSpeed;
+    /// <summary>
+    ///   Beats per minute, which with Speed set the length of a tick
+    /// </summary>
     property Tempo: Integer read FTempo;
     /// <summary>0..128</summary>
     property GlobalVolume: Integer read FGlobalVolume;

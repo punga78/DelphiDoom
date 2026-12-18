@@ -24,6 +24,9 @@ type
     /// <summary>True if the bytes start with "Extended Module: "</summary>
     class function Detect(const AData: TBytes): Boolean; static;
 
+    /// <summary>
+    ///   Parses a FastTracker 2 (XM) module into a new TTrackerModule owned by the caller
+    /// </summary>
     /// <exception cref="ETrackerException">bad, truncated or old module</exception>
     class function Load(const AData: TBytes): TTrackerModule; static;
   end;

@@ -36,6 +36,10 @@ type
     procedure Run;
     procedure ApplyVolume(const ABuffer: TArray<SmallInt>);
   public
+    /// <summary>
+    ///   Creates the playback of AModule and asks AOutputs for its worker;
+    ///   raises EArgumentNilException if AOutputs is nil. Nothing sounds until Play
+    /// </summary>
     /// <param name="AModule">The module to play</param>
     /// <param name="ASampleRate">Frames per second of the output</param>
     /// <param name="AOutputs">Gives the worker now and a device for each Play</param>
@@ -49,11 +53,23 @@ type
     /// <summary>Stops the playback and waits for the worker to end</summary>
     procedure Stop;
 
+    /// <summary>
+    ///   Asks the worker to hold the playback; Resume goes on
+    /// </summary>
     procedure Pause;
+    /// <summary>
+    ///   Lets the playback go on after Pause
+    /// </summary>
     procedure Resume;
 
+    /// <summary>
+    ///   True while the worker is running the song
+    /// </summary>
     function IsPlaying: Boolean;
 
+    /// <summary>
+    ///   True between Pause and Resume (reset by Play)
+    /// </summary>
     property Paused: Boolean read FPaused;
     /// <summary>0..128</summary>
     property Volume: Integer read FVolume write FVolume;

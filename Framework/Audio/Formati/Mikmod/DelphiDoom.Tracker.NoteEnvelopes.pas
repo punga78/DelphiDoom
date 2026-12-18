@@ -35,6 +35,10 @@ type
     FFade: Integer;
     function FadeStep: Integer;
   public
+    /// <summary>
+    ///   Creates the envelopes of a note for modules of AFormat (XM and IT
+    ///   differ in the fade out and in the key off); nothing is active until Start
+    /// </summary>
     constructor Create(const AFormat: TTrackerFormat);
     destructor Destroy; override;
 
@@ -68,6 +72,9 @@ type
     /// <summary>True when nothing can be heard of the note any more</summary>
     function IsFinished: Boolean;
 
+    /// <summary>
+    ///   True once KeyOff has been called for the current note
+    /// </summary>
     property KeyedOff: Boolean read FKeyOff;
   end;
 

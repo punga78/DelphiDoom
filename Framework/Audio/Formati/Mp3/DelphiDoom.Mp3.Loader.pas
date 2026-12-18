@@ -29,9 +29,20 @@ type
     FHandle: HMODULE;
     FMp3: IMp3;
   public
+    /// <summary>
+    ///   Loads the DLL ALibraryName, resolves its create export and obtains the
+    ///   IMp3; raises EMp3Exception if the DLL cannot be loaded, lacks the
+    ///   export or fails to create the engine
+    /// </summary>
     constructor Create(const ALibraryName: string = DDMP3_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    ///   Name of the DLL that was loaded
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    ///   The engine created by the DLL; valid until the loader is destroyed
+    /// </summary>
     property Mp3: IMp3 read FMp3;
   end;
 

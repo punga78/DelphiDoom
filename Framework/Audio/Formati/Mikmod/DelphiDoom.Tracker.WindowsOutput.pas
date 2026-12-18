@@ -17,7 +17,13 @@ type
   /// <summary>The only place that knows the device and the worker of Windows</summary>
   TTrackerWindowsOutputFactory = class(TInterfacedObject, ITrackerOutputFactory)
   public
+    /// <summary>
+    ///   Creates a new waveOut device for a song
+    /// </summary>
     function CreateDevice: ITrackerAudioDevice;
+    /// <summary>
+    ///   Creates a worker that runs each piece of work on a new thread
+    /// </summary>
     function CreateWorker: ITrackerWorker;
   end;
 

@@ -68,6 +68,10 @@ type
     function GetPcmData: PSmallInt;
     function GetPendingBytes: Integer;
   public
+    /// <summary>
+    ///   Creates a native decoder with the channel mode and the volume given and
+    ///   an empty input
+    /// </summary>
     /// <param name="AChannelMode">One of the MP3_CHANNELS_* values</param>
     /// <param name="AVolumePercent">
     ///   MP3_VOLUME_MIN..MP3_VOLUME_MAX; 100 leaves the samples at full scale
@@ -108,6 +112,9 @@ type
 
     /// <summary>PCM of the last decoded frame (interleaved)</summary>
     property PcmData: PSmallInt read GetPcmData;
+    /// <summary>
+    ///   Size in bytes of the PCM of the last decoded frame
+    /// </summary>
     property PcmByteCount: Integer read GetPcmByteCount;
 
     /// <summary>Bytes fed and not consumed yet</summary>

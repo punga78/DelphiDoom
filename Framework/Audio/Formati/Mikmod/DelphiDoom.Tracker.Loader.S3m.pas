@@ -24,6 +24,9 @@ type
     /// <summary>True if the bytes have the "SCRM" signature of an S3M</summary>
     class function Detect(const AData: TBytes): Boolean; static;
 
+    /// <summary>
+    ///   Parses a Scream Tracker 3 module into a new TTrackerModule owned by the caller
+    /// </summary>
     /// <exception cref="ETrackerException">bad or truncated module</exception>
     class function Load(const AData: TBytes): TTrackerModule; static;
   end;

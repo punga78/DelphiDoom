@@ -33,6 +33,10 @@ type
     procedure UnloadModule;
     function LoadBytes(const AData: TBytes): Integer;
   public
+    /// <summary>
+    ///   Creates a player at ASampleRate over the outputs of AOutputs; raises
+    ///   EArgumentNilException if AOutputs is nil. No module is loaded yet
+    /// </summary>
     /// <param name="ASampleRate">Frames per second of the output</param>
     /// <param name="AOnReleased">Called when the player is destroyed; may be nil</param>
     /// <param name="AOutputs">The audio device and the worker of the playback</param>
@@ -40,14 +44,44 @@ type
       const AOutputs: ITrackerOutputFactory);
     destructor Destroy; override;
 
+    /// <summary>
+    ///   Reads the file (ANSI name) and loads it as a MOD, S3M, XM or IT module
+    /// </summary>
     function LoadFromFile(AFileName: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    ///   Copies ASize bytes from AData and loads them as a module, replacing the
+    ///   current one
+    /// </summary>
     function LoadFromMemory(AData: Pointer; ASize: Cardinal): Integer; stdcall;
+    /// <summary>
+    ///   Starts the playback of the loaded module, at the current volume;
+    ///   MIKMOD_ERR_NO_MODULE if none is loaded
+    /// </summary>
     function Play(ALoop: LongBool): Integer; stdcall;
+    /// <summary>
+    ///   Stops the playback; harmless if no module is loaded
+    /// </summary>
     function Stop: Integer; stdcall;
+    /// <summary>
+    ///   Pauses (True) or resumes (False) the playback
+    /// </summary>
     function SetPaused(APaused: LongBool): Integer; stdcall;
+    /// <summary>
+    ///   Sets the volume, from 0 to MIKMOD_MAX_VOLUME, remembered for modules
+    ///   loaded later
+    /// </summary>
     function SetVolume(AVolume: Integer): Integer; stdcall;
+    /// <summary>
+    ///   True while the playback is running
+    /// </summary>
     function IsPlaying: LongBool; stdcall;
+    /// <summary>
+    ///   True while the playback is paused
+    /// </summary>
     function IsPaused: LongBool; stdcall;
+    /// <summary>
+    ///   Does nothing: the worker of the playback mixes the audio by itself
+    /// </summary>
     function Update: Integer; stdcall;
   end;
 

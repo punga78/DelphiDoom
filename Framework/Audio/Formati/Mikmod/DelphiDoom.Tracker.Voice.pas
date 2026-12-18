@@ -31,10 +31,16 @@ type
     function NextIndex(const AIndex: Integer): Integer;
     procedure Advance;
   public
+    /// <summary>
+    ///   Creates a silent voice with no sample, centred and at full volume
+    /// </summary>
     constructor Create;
 
     /// <summary>Starts the sample from the AStart-th sample (zero for the beginning)</summary>
     procedure Start(const ASample: TTrackerSample; const AStart: Integer = 0);
+    /// <summary>
+    ///   Silences the voice; the sample is kept
+    /// </summary>
     procedure Stop;
 
     /// <summary>Takes everything of AOther: the sound goes on from where it is</summary>
@@ -46,6 +52,9 @@ type
     /// </summary>
     procedure Mix(const ALeft, ARight: TArray<Double>; const AOffset, ACount: Integer);
 
+    /// <summary>
+    ///   The sample being played, or the last one played; nil if none
+    /// </summary>
     property Sample: TTrackerSample read FSample;
     /// <summary>Position in the sample, in samples</summary>
     property Position: Double read FPosition write FPosition;
@@ -55,6 +64,9 @@ type
     property Volume: Double read FVolume write FVolume;
     /// <summary>0 (left) to 1 (right)</summary>
     property Panning: Double read FPanning write FPanning;
+    /// <summary>
+    ///   True while the voice is producing sound
+    /// </summary>
     property Active: Boolean read FActive;
   end;
 

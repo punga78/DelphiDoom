@@ -37,6 +37,9 @@ type
     function FindFreeSlot: Integer;
     function GetCount: Integer;
   public
+    /// <summary>
+    ///   Creates a pool of one slot for each voice of AMixer from AFirstVoice on
+    /// </summary>
     /// <param name="AMixer">The mixer; the voices from AFirstVoice on belong to the pool</param>
     constructor Create(const AMixer: TTrackerMixer; const AFirstVoice: Integer);
     destructor Destroy; override;

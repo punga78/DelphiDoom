@@ -87,6 +87,10 @@ type
     procedure KeyOff;
     procedure ReleaseOldNote(const ANote: Integer; const ANewSample: TTrackerSample);
   public
+    /// <summary>
+    ///   Creates the channel number AIndex, driving AVoice of the mixer, with
+    ///   its own envelopes; the module and the voice are not owned
+    /// </summary>
     /// <param name="AModule">The module that is played</param>
     /// <param name="AVoice">The voice of the mixer that this channel drives</param>
     /// <param name="ASampleRate">Frames per second of the output</param>
@@ -119,6 +123,9 @@ type
     property Panning: Double read FPanning;
     /// <summary>Frequency of the note in Hz, without vibrato and arpeggio</summary>
     property Frequency: Double read FFrequency;
+    /// <summary>
+    ///   The sample of the note that sounds on the channel; nil if none
+    /// </summary>
     property Sample: TTrackerSample read FSample;
     /// <summary>Scale 0..1 of the global volume of the module</summary>
     property GlobalVolume: Double read FGlobalVolume write FGlobalVolume;
