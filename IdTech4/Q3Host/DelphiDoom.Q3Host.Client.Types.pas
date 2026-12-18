@@ -11,6 +11,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.Client.Types;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
@@ -41,6 +42,12 @@ type
     PlayerState: array[0..467] of Byte;
     NumEntities: Integer;
     Entities: TBytes;
+  end;
+
+  /// <summary>serverAddress_t of client.h: a server the master listed (the port in host order)</summary>
+  TQ3ServerAddress = record
+    Ip: array[0..3] of Byte;
+    Port: Word;
   end;
 
   /// <summary>uiClientState_t (GetClientState of cl_ui.c)</summary>

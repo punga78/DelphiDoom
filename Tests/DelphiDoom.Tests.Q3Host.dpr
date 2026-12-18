@@ -174,6 +174,8 @@ uses
   DelphiDoom.Net.Http.Intf in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Http.Intf.pas',
   DelphiDoom.Tests.Q3Host.HttpFake in 'Source\DelphiDoom.Tests.Q3Host.HttpFake.pas',
   DelphiDoom.Tests.Q3Host.ClientHttpDownloads in 'Source\DelphiDoom.Tests.Q3Host.ClientHttpDownloads.pas',
+  DelphiDoom.Q3Host.MasterServers in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.MasterServers.pas',
+  DelphiDoom.Tests.Q3Host.MasterServers in 'Source\DelphiDoom.Tests.Q3Host.MasterServers.pas',
   DelphiDoom.Tests.Q3Host.PakChecksums in 'Source\DelphiDoom.Tests.Q3Host.PakChecksums.pas',
   DelphiDoom.Tests.Q3Host.ClientReach in 'Source\DelphiDoom.Tests.Q3Host.ClientReach.pas',
   DelphiDoom.Tests.Q3Host.LoopRig in 'Source\DelphiDoom.Tests.Q3Host.LoopRig.pas',

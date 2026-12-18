@@ -69,7 +69,7 @@ type
     [Test]
     procedure LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;
     [Test]
-    procedure GlobalserversDovrebbeAvvisareSenzaMandareNulla;
+    procedure GlobalserversDovrebbeChiedereAlMasterERiempireLaListaGlobale;
     [Test]
     procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
     [Test]
@@ -534,15 +534,35 @@ begin
   Assert.AreEqual<Integer>(1, FClient.Parts.LanServers.GetServerCount(0), FClientOutput.ToString);
 end;
 
-procedure TTestQ3NetPlay.GlobalserversDovrebbeAvvisareSenzaMandareNulla;
+procedure TTestQ3NetPlay.GlobalserversDovrebbeChiedereAlMasterERiempireLaListaGlobale;
+const
+  Q3_AS_GLOBAL = 2;
+var
+  LMaster: INetDatagramSocket;
+  LFrom: TNetDatagramAddress;
+  LData, LAnswer: TBytes;
+  LText: AnsiString;
 begin
-  FClient := CreateProgram(['-fs_basepath', OpenArenaFolder, '+globalservers', '+globalservers', '0', '71'],
-    FClientOutput, 2);
+  // a master at 10.0.0.9, port 27950 (PORT_MASTER)
+  LMaster := FNetwork.Open(9, 27950);
+  FClient := CreateProgram(['-fs_basepath', OpenArenaFolder, '+set', 'sv_master1', '10.0.0.9', '+globalservers',
+    '+globalservers', '0', '68', 'full'], FClientOutput, 2);
   FClient.Parts.Loop.RunFrame;
   FClient.Parts.Loop.RunFrame;
   Assert.Contains(FClientOutput.ToString, 'usage: globalservers <master# 0-1> <protocol> [keywords]');
-  Assert.Contains(FClientOutput.ToString, 'globalservers: no master server is asked');
-  Assert.AreEqual<Integer>(0, FNetwork.Opened);
+  Assert.Contains(FClientOutput.ToString, 'Requesting servers from the master...');
+  Assert.IsTrue(LMaster.Receive(LFrom, LData), FClientOutput.ToString);
+  SetString(LText, PAnsiChar(@LData[4]), Length(LData) - 4);
+  Assert.AreEqual('getservers 68 full', string(LText));
+  Assert.AreEqual<Integer>(-1, FClient.Parts.LanServers.GetServerCount(Q3_AS_GLOBAL));
+  // getserversResponse with two servers and the end
+  LAnswer := [$FF, $FF, $FF, $FF] + TEncoding.ASCII.GetBytes('getserversResponse') +
+    [Ord('\'), 10, 0, 0, 1, $6D, $38, Ord('\'), 10, 0, 0, 3, $6D, $39] + TEncoding.ASCII.GetBytes('\EOT');
+  LMaster.Send(LFrom, LAnswer);
+  FClient.Parts.Loop.RunFrame;
+  Assert.Contains(FClientOutput.ToString, '2 servers parsed (total 2)');
+  Assert.AreEqual<Integer>(2, FClient.Parts.LanServers.GetServerCount(Q3_AS_GLOBAL));
+  Assert.AreEqual('10.0.0.3:27961', string(FClient.Parts.LanServers.GetServerAddressString(Q3_AS_GLOBAL, 1)));
 end;
 
 // a pak that only the server has (host 1): it holds a cgame of its own, which the pure server touches (and so

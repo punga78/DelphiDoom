@@ -80,6 +80,7 @@ type
     class procedure AddRemoteSession(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class function MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>; static;
     class function MaxPingOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
     class function ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
     class function LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>; static;
@@ -150,7 +151,11 @@ uses
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
   DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart, DelphiDoom.Wad.Fs.PackLoader,
-  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads;
+  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads, DelphiDoom.Q3Host.MasterServers;
+
+const
+  // sv_master1 of OpenArena (openarena.exe, oa_ded.exe)
+  OPENARENA_MASTER = 'dpmaster.deathmask.net';
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -508,6 +513,23 @@ begin
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
+  // the master of "globalservers": MASTER_SERVER_NAME of Quake III 1.32 with protocol 68 (a fixed name in the C),
+  // the master of OpenArena with 70 and 71; a variable here, as sv_master1 of ioquake3
+  if AServer.Parts.Server.Protocol = 68 then
+    LConsole.CVars.Get('sv_master1', TQ3MasterServers.DEFAULT_MASTER, 0)
+  else
+    LConsole.CVars.Get('sv_master1', OPENARENA_MASTER, 0);
+  AServer.Parts.Browser.MasterName := MasterNameOf(LConsole.CVars);
+end;
+
+// a function of its own: the closure keeps only the variables
+class function TQuake3Factory.MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>;
+begin
+  Result :=
+    function: string
+    begin
+      Result := string(ACVars.VariableString('sv_master1'));
+    end;
 end;
 
 // a function of its own: the closure keeps only the variables
