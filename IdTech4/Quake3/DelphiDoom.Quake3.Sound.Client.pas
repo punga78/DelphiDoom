@@ -62,6 +62,8 @@ type
     /// <inheritdoc/>
     procedure Shutdown;
     /// <inheritdoc/>
+    function Startup: Boolean;
+    /// <inheritdoc/>
     procedure RawSamples(const ASamples: TArray<SmallInt>; AChannels, ASampleRate: Integer);
     /// <inheritdoc/>
     procedure StopAllSounds;
@@ -202,6 +204,16 @@ begin
     FDevice.Close;
   if Assigned(FSystem) then
     FSystem.Shutdown;
+end;
+
+// S_Init: the sounds that were registered stay (s_numSfx is not cleared), the system is muted until
+// S_BeginRegistration (BeginLevel)
+function TQ3ClientSound.Startup: Boolean;
+begin
+  ReadVariables;
+  Result := FDevice.Open;
+  if Result then
+    FSystem.Init;
 end;
 
 end.

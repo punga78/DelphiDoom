@@ -24,7 +24,7 @@ uses
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
   DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ClientDemo.Intf,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Q3Host.Pak.Intf,
-  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Q3Host.Download.Intf;
+  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Quake3.Restart.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -97,6 +97,9 @@ type
       FPure: IQ3PureClient;
       FPakGamestate: Integer;
       FDownloads: IQ3ClientDownloads;
+      FFileSystemRestarter: IQ3FileSystemRestarter;
+    procedure AddPureChecksums;
+    function HasServer: Boolean;
     procedure SetDownloads(const ADownloads: IQ3ClientDownloads);
     procedure CheckDownloads;
     procedure SendPureChecksums;
@@ -173,6 +176,19 @@ type
     ///   default): no file is ever asked for
     /// </summary>
     property Downloads: IQ3ClientDownloads read FDownloads write SetDownloads;
+    /// <summary>
+    ///   FS_ConditionalRestart after a gamestate: with it a new checksum feed starts the file system again
+    ///   (FS_Restart); nil (the default): the new feed only forgets the references and puts the paks of a pure server
+    ///   first
+    /// </summary>
+    property FileSystemRestarter: IQ3FileSystemRestarter read FFileSystemRestarter write FFileSystemRestarter;
+    /// <summary>CL_ResetPureClientAtServer: "vdr" to the server; nothing in a demo or without a connection</summary>
+    procedure ResetPureAtServer;
+    /// <summary>
+    ///   CL_SendPureChecksums out of the turn of a gamestate (vid_restart): "cp" to the server; nothing in a demo,
+    ///   without a connection, without Paks or before the systeminfo
+    /// </summary>
+    procedure SendPureChecksumsNow;
     /// <summary>The demo being played; nil on a server</summary>
     property Demo: IQ3ClientDemoPlayback read FDemo;
     /// <summary>CL_SetCGameTime found the time of the snapshots going back (the ERR_DROP of the C)</summary>
@@ -480,7 +496,6 @@ end;
 // reference their paks), then CL_SendPureChecksums with the serverId of the systeminfo
 procedure TQ3DummyClient.SendPureChecksums;
 var
-  LServerId: Integer;
   LFeedChanged: Boolean;
 begin
   FPakGamestate := FState.GamestateCount;
@@ -488,18 +503,48 @@ begin
   // CL_SystemInfoChanged: the paks of the server limit the search list from now on
   if Assigned(FPure) then
     FPure.SystemInfoChanged(AnsiString(FState.ConfigString(1)));
-  FPaks.ChecksumFeed := FState.ChecksumFeed;
   // FS_ConditionalRestart: the new feed starts the file system again, with the paks in the order of the server
-  if Assigned(FPure) and LFeedChanged then
-    FPure.FileSystemRestarted;
+  if Assigned(FFileSystemRestarter) then
+    FFileSystemRestarter.ConditionalRestart(FState.ChecksumFeed)
+  else
+  begin
+    FPaks.ChecksumFeed := FState.ChecksumFeed;
+    if Assigned(FPure) and LFeedChanged then
+      FPure.FileSystemRestarted;
+  end;
   // CL_InitDownloads: the paks the server referenced and the client lacks come first; nothing is loaded (and no "cp"
   // goes) until the server sends the gamestate again
   if Assigned(FDownloads) and FDownloads.Start then
     Exit;
+  AddPureChecksums;
+end;
+
+// CL_SendPureChecksums with the serverId of the systeminfo
+procedure TQ3DummyClient.AddPureChecksums;
+var
+  LServerId: Integer;
+begin
   FPaks.Touch('vm/cgame.qvm');
   FPaks.Touch('vm/ui.qvm');
   LServerId := StrToIntDef(string(TQ3InfoString.ValueForKey(FState.ConfigString(1), 'sv_serverid')), 0);
   FState.AddReliableCommand(TQ3PureClientCommand.Checksums(FPaks, LServerId));
+end;
+
+function TQ3DummyClient.HasServer: Boolean;
+begin
+  Result := not Assigned(FDemo) and Assigned(FNetwork) and (FNetwork.Connection = TQ3ClientConnection.Connected);
+end;
+
+procedure TQ3DummyClient.ResetPureAtServer;
+begin
+  if HasServer then
+    FState.AddReliableCommand(TQ3PureClientCommand.ResetText);
+end;
+
+procedure TQ3DummyClient.SendPureChecksumsNow;
+begin
+  if HasServer and Assigned(FPaks) and (FState.ConfigString(1) <> '') then
+    AddPureChecksums;
 end;
 
 procedure TQ3DummyClient.SendFrame(AMilliseconds: Integer);

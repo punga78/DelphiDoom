@@ -1,9 +1,9 @@
 {******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Quake III program - vid_restart for a change of fs_game         }
+{  DelphiDoom: Quake III program - vid_restart and snd_restart                 }
 {                                                                              }
-{  The part of CL_Vid_Restart_f (cl_main.c) and FS_ConditionalRestart          }
-{  (files.c) that the menu Mods needs. Based on the Quake III Arena GPL Source }
+{  CL_Vid_Restart_f and CL_Snd_Restart_f (cl_main.c) with                      }
+{  FS_ConditionalRestart (files.c). Based on the Quake III Arena GPL Source    }
 {  Code (id Software). Copyright (C) 1999-2005 Id Software, Inc. This unit is  }
 {  derived from the Quake III Arena source code and is therefore available     }
 {  under the GNU General Public License, version 2 or (at your option) any     }
@@ -16,7 +16,8 @@ unit DelphiDoom.Quake3.VideoRestart;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf;
+  System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Pak.Intf,
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Restart.Intf;
 
 type
   /// <summary>What vid_restart works with</summary>
@@ -32,29 +33,59 @@ type
     Print: IQ3HostConsole;
     /// <summary>Starts the program again with the game folder given (empty: the base game)</summary>
     Restart: TProc<string>;
+    /// <summary>
+    ///   The services that start again in place (ui, cgame, the sound, the renderer, the file system). nil: with the
+    ///   same fs_game nothing starts again (a line says so)
+    /// </summary>
+    Registry: IQ3RestartRegistry;
+    /// <summary>The client (cls.state, "vdr" and "cp"); nil: no pure checksums and cgame does not start again</summary>
+    Client: IQ3RestartClient;
+    /// <summary>FS_ConditionalRestart; nil: the file system never starts again here</summary>
+    FileSystem: IQ3FileSystemRestarter;
+    /// <summary>The references of the paks (FS_ClearPakReferences of ui and cgame); may be nil</summary>
+    Paks: IQ3PakChecksums;
+    /// <summary>S_StopAllSounds and S_BeginRegistration; may be nil</summary>
+    Sound: IQ3ClientSound;
   end;
 
   /// <summary>
-  ///   "vid_restart" (CL_Vid_Restart_f with FS_ConditionalRestart): when fs_game of the client is not the game folder
-  ///   in use, the file system has to start again on the new folder, and with it everything that read from it (ui,
-  ///   cgame, the renderer, the sound, q3config.cfg of the folder). Here that is a new start of the program with the
-  ///   "set" lines of the command line and the new fs_game: the window closes and opens again. Differences from the
-  ///   C: in a game fs_game does not change (a line says so; the C restarts the file system under the game); with the
-  ///   same fs_game nothing is restarted (a line says so: the renderer, the sound and the menus of the C start again)
+  ///   "vid_restart" and "snd_restart". With the same fs_game and a registry the command only takes note and Frame
+  ///   does what CL_Vid_Restart_f does, on the same objects: the sounds stop, ui, cgame and the renderer stop, the
+  ///   server is told the client is not pure ("vdr"), the references of ui and cgame are forgotten, the file system
+  ///   starts again if the checksum feed of the gamestate changed, cl_paused goes to 0, then the renderer, ui and
+  ///   (in a game) cgame start and "cp" goes to the server. The game is not left: the connection, the gamestate and
+  ///   the snapshots stay with the client. "snd_restart" shuts down and starts the sound first. When fs_game of the
+  ///   client is not the game folder in use, the program starts again on it (the window closes and opens again);
+  ///   in a game fs_game waits (a line says so). Frame runs as a stage of the loop, out of any call of cgame or ui:
+  ///   the command may come from their buffer while they run
   /// </summary>
   // stile-ok: S05 record dei parametri usato solo da questa classe
   TQ3VideoRestart = class
   strict private
     FSettings: TQ3VideoRestartSettings;
+    FPending: Boolean;
+    FSoundPending: Boolean;
     function SameGame(const AFirst, ASecond: string): Boolean;
     procedure Say(const AText: string);
+    procedure Request(ASound: Boolean);
   public
     /// <summary>EArgumentNilException without the variables or the restart</summary>
     constructor Create(const ASettings: TQ3VideoRestartSettings);
     /// <summary>fs_game on the variables of the client, with the game in use (as the C has it from the start)</summary>
     procedure Register(const ACommands: IQ3CommandRegistry);
-    /// <summary>The command</summary>
+    /// <summary>The command vid_restart</summary>
     procedure Execute;
+    /// <summary>The command snd_restart</summary>
+    procedure ExecuteSound;
+    /// <summary>A restart is waiting for Frame</summary>
+    function IsPending: Boolean;
+    /// <summary>The restart that waits, if any (a stage of the loop)</summary>
+    procedure Frame;
+    /// <summary>
+    ///   Lets go of the services, the client, the paks and the sound (the program frees them in its own order); the
+    ///   commands stay and do what they do without a registry
+    /// </summary>
+    procedure Detach;
   end;
 
 implementation
@@ -66,6 +97,7 @@ resourcestring
 
 const
   SGameVariable: AnsiString = 'fs_game';
+  SPausedVariable: AnsiString = 'cl_paused';
 
 constructor TQ3VideoRestart.Create(const ASettings: TQ3VideoRestartSettings);
 begin
@@ -81,6 +113,8 @@ procedure TQ3VideoRestart.Register(const ACommands: IQ3CommandRegistry);
 begin
   FSettings.CVars.Get(SGameVariable, AnsiString(FSettings.CurrentGame), 0);
   ACommands.AddCommand('vid_restart', Execute);
+  if Assigned(FSettings.Registry) then
+    ACommands.AddCommand('snd_restart', ExecuteSound);
 end;
 
 function TQ3VideoRestart.SameGame(const AFirst, ASecond: string): Boolean;
@@ -102,14 +136,20 @@ begin
     FSettings.Print.Print(AnsiString(AText + #10));
 end;
 
-procedure TQ3VideoRestart.Execute;
+procedure TQ3VideoRestart.Request(ASound: Boolean);
 var
   LGame: string;
 begin
   LGame := string(FSettings.CVars.VariableString(SGameVariable));
   if SameGame(LGame, FSettings.CurrentGame) then
   begin
-    Say(SSameGame);
+    if not Assigned(FSettings.Registry) then
+    begin
+      Say(SSameGame);
+      Exit;
+    end;
+    FPending := True;
+    FSoundPending := FSoundPending or ASound;
     Exit;
   end;
   if Assigned(FSettings.InGame) and FSettings.InGame() then
@@ -119,6 +159,68 @@ begin
   end;
   Say(Format(SRestart, [LGame]));
   FSettings.Restart(LGame);
+end;
+
+procedure TQ3VideoRestart.Execute;
+begin
+  Request(False);
+end;
+
+procedure TQ3VideoRestart.ExecuteSound;
+begin
+  Request(True);
+end;
+
+function TQ3VideoRestart.IsPending: Boolean;
+begin
+  Result := FPending;
+end;
+
+procedure TQ3VideoRestart.Frame;
+var
+  LSound, LInGame: Boolean;
+begin
+  if not FPending then
+    Exit;
+  FPending := False;
+  LSound := FSoundPending;
+  FSoundPending := False;
+  // CL_Snd_Restart_f: S_Shutdown, S_Init
+  if LSound then
+  begin
+    FSettings.Registry.Shutdown([TQ3RestartStage.Sound]);
+    FSettings.Registry.Startup([TQ3RestartStage.Sound]);
+  end;
+  // S_StopAllSounds (and the S_BeginRegistration of CL_StartHunkUsers: nothing is registered between them)
+  if Assigned(FSettings.Sound) then
+    FSettings.Sound.BeginLevel;
+  FSettings.Registry.Shutdown([TQ3RestartStage.Ui, TQ3RestartStage.ClientGame, TQ3RestartStage.Renderer]);
+  LInGame := Assigned(FSettings.Client) and FSettings.Client.IsInGame;
+  // CL_ResetPureClientAtServer
+  if Assigned(FSettings.Client) then
+    FSettings.Client.ResetPureAtServer;
+  if Assigned(FSettings.Paks) then
+    FSettings.Paks.ClearReferences(Q3_PAK_UI_REF or Q3_PAK_CGAME_REF);
+  // FS_ConditionalRestart( clc.checksumFeed ): out of a game the feed of the client is not a server's
+  if LInGame and Assigned(FSettings.FileSystem) then
+    FSettings.FileSystem.ConditionalRestart(FSettings.Client.ChecksumFeed);
+  // so that cgame gets a snapshot and draws a frame
+  FSettings.CVars.SetNumber(SPausedVariable, 0);
+  FSettings.Registry.Startup([TQ3RestartStage.Renderer, TQ3RestartStage.Ui, TQ3RestartStage.ClientGame]);
+  // CL_SendPureChecksums after CL_InitCGame
+  if LInGame then
+    FSettings.Client.SendPureChecksums;
+end;
+
+procedure TQ3VideoRestart.Detach;
+begin
+  FPending := False;
+  FSoundPending := False;
+  FSettings.Registry := nil;
+  FSettings.Client := nil;
+  FSettings.FileSystem := nil;
+  FSettings.Paks := nil;
+  FSettings.Sound := nil;
 end;
 
 end.

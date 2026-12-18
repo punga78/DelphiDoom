@@ -297,7 +297,8 @@ begin
   Assert.IsFalse(FServer.Parts.Loop.IsQuitRequested);
   // "demo" is served: it only takes note, the file is opened on the next pass of the loop
   Assert.IsFalse(FOutput.ToString.Contains('Unknown command "demo"'), FOutput.ToString);
-  // "cinematic" and "vid_restart" are served: a file that is not there plays nothing, the same fs_game restarts nothing
+  // "cinematic" and "vid_restart" are served: a file that is not there plays nothing, the same fs_game does not start the
+  // program again (the restart in place waits for the loop)
   Assert.IsFalse(FOutput.ToString.Contains('Unknown command "cinematic"'), FOutput.ToString);
   Assert.IsFalse(FOutput.ToString.Contains('Unknown command "vid_restart"'), FOutput.ToString);
   Assert.IsFalse(FServer.Parts.RestartRequested);

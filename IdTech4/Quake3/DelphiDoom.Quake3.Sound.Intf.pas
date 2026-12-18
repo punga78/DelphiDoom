@@ -44,6 +44,11 @@ type
     procedure Update;
     /// <summary>S_Shutdown: the output is closed; the calls that follow are still accepted</summary>
     procedure Shutdown;
+    /// <summary>
+    ///   S_Init after S_Shutdown (snd_restart): the output opens again and the sound is muted until a level begins;
+    ///   False when the output does not open (the game goes on without sound)
+    /// </summary>
+    function Startup: Boolean;
     /// <summary>The S_* calls of cgame</summary>
     property Host: IQ3HostSound read GetHost;
   end;

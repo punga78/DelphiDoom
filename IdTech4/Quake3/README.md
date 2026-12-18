@@ -190,7 +190,11 @@ Differenze dal C: un file che c'e' ma non e' un RoQ non chiude il menu; un error
 
 ## Le mod
 
-Solo con `-glwindow`. Il menu **Mods** chiede `$modlist` (`FS_GetModList`, `TQ3ModList` di `IdTech4\Q3Host`): le cartelle di `fs_homepath` e `fs_basepath` con almeno un `.pk3`, senza `baseoa` e senza i nomi che cominciano col punto, ognuna con i primi 48 byte di `description.txt` (o il nome). Scegliendone una `ui` scrive `fs_game` nella console del client e manda `vid_restart`: se `fs_game` e' cambiato e non si e' in partita (`TQ3VideoRestart`), il ciclo finisce e `TQ3Application.Run` **riparte** con le sole righe `set`/`safe` della riga di comando piu' `set fs_game <mod>` (la finestra si chiude e si riapre, il suono si riapre, `q3config.cfg` e' quello della cartella della mod). In partita il cambio aspetta (una riga lo dice); `vid_restart` senza cambiare `fs_game` scrive una riga e non fa nulla.
+Solo con `-glwindow`. Il menu **Mods** chiede `$modlist` (`FS_GetModList`, `TQ3ModList` di `IdTech4\Q3Host`): le cartelle di `fs_homepath` e `fs_basepath` con almeno un `.pk3`, senza `baseoa` e senza i nomi che cominciano col punto, ognuna con i primi 48 byte di `description.txt` (o il nome). Scegliendone una `ui` scrive `fs_game` nella console del client e manda `vid_restart`: se `fs_game` e' cambiato e non si e' in partita (`TQ3VideoRestart`), il ciclo finisce e `TQ3Application.Run` **riparte** con le sole righe `set`/`safe` della riga di comando piu' `set fs_game <mod>` (la finestra si chiude e si riapre, il suono si riapre, `q3config.cfg` e' quello della cartella della mod). In partita il cambio aspetta (una riga lo dice).
+
+## `vid_restart` e `snd_restart` sul posto
+
+Solo con `-glwindow` (2026-12-18). `vid_restart` senza cambiare `fs_game` (anche dal pulsante **Apply** del menu di sistema) ferma e riavvia **sugli stessi oggetti** ui, cgame e il renderer, come `CL_Vid_Restart_f`, senza uscire dalla partita: lo fa uno stadio del ciclo dopo i messaggi della finestra (il comando prende solo nota). Ordine: `S_StopAllSounds`; arresto di ui, cgame, renderer; `vdr` al server; i riferimenti di ui e cgame ai pak dimenticati; il file system ripartito se il feed del gamestate e' cambiato (`FS_ConditionalRestart`); `cl_paused 0`; avvio di renderer, ui e (in partita) cgame; `cp` al server. Il gamestate e gli snapshot restano al client: la partita prosegue, il server puro non rimanda il gamestate. `snd_restart` chiude e riapre l'uscita audio (`S_Shutdown`, `S_Init`) e poi fa `vid_restart`. Il file system riparte anche, da solo, quando un gamestate porta un feed nuovo (un server altrove, una mappa nuova): la lista dei pk3 si rifa sullo stesso oggetto e, con un server puro, i suoi pak tornano in testa. **Limite**: il renderer tiene tabelle e contesto (gli handle degli shader non cambiano; mondo, texture e lightmap si rifanno perche' cgame ricarica il mondo), quindi `r_gamma`, `r_intensity`, `r_picmip` e la modalita' video non cambiano con `vid_restart`. Registro dei servizi e contatori: `Parts.Restarts` (`IQ3RestartRegistry`); dettaglio e differenze dal C: `docs\QUAKE3_CENSIMENTO.md` par. 11, voce "2026-12-18 (sera)".
 
 Differenze dal C: il C riavvia sul posto file system, renderer, suono, `ui` e `cgame` (`CL_Vid_Restart_f`, `FS_ConditionalRestart`), anche in partita; qui riparte il programma (le righe `map`, `connect`, `demo`, `exec` della riga di comando non si ripetono e `-frames` riconta da capo); il percorso `fs_cdpath` non c'e'; l'ordine e' quello di `Sys_ListFiles` di Windows del 1.32 (dal nome piu' grande), il gioco di base escluso e' `baseoa` (`com_basegame` di ioquake3) e non `baseq3`.
 
@@ -287,6 +291,10 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 | `Con_Close` | `TQ3ConsoleInput.Close` |
 | `FS_GetModList` | `TQ3ModList` (`IdTech4\Q3Host`) |
 | `CL_Vid_Restart_f`, `FS_ConditionalRestart` (cambio di `fs_game`) | `TQ3VideoRestart`, `TQ3CommandLine.RestartCommands`, `TQ3Application.Run` |
+| `CL_Vid_Restart_f`, `CL_Snd_Restart_f` (stesso `fs_game`), `CL_StartHunkUsers` | `TQ3VideoRestart.Frame`, `TQ3RestartRegistry` |
+| `CL_ShutdownUI`/`CL_InitUI`, `CL_ShutdownCGame`/`CL_InitCGame`, `CL_ShutdownRef`/`CL_InitRef`, `S_Shutdown`/`S_Init` | `TQ3UiRestart`, `TQ3ClientGameRestart`, `TQ3RendererRestart`, `TQ3SoundRestart` (`TQ3ClientSound.Startup`) |
+| `FS_ConditionalRestart`, `FS_Restart` (feed nuovo) | `TQ3FileSystemCondition`, `TQ3FileSystemRestart`, `TQ3DummyClient.FileSystemRestarter` |
+| `CL_ResetPureClientAtServer`, `CL_SendPureChecksums` (di `vid_restart`) | `TQ3DummyClient.ResetPureAtServer`, `SendPureChecksumsNow` |
 
 ## Differenze dal C e cose non fatte
 
@@ -294,7 +302,7 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 - **Rete**: vedi "Rete" e "Il protocollo".
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); durante il caricamento Esc esce.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, heartbeat ai master (il client chiede le liste: `globalservers`), `vid_restart` sul posto, pure server (`sv_pure` resta 0; il client invece e' puro con un server `sv_pure 1`: cerca solo nei pk3 di `sv_paks`).
+- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, heartbeat ai master (il client chiede le liste: `globalservers`), tabelle e contesto del renderer rifatti da `vid_restart` e cambio di `fs_game` sul posto (vedi "`vid_restart` e `snd_restart` sul posto"), pure server (`sv_pure` resta 0; il client invece e' puro con un server `sv_pure 1`: cerca solo nei pk3 di `sv_paks`).
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

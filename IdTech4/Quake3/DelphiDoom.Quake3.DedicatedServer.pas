@@ -24,7 +24,7 @@ uses
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
-  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf;
+  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf, DelphiDoom.Quake3.Restart.Intf;
 
 type
   /// <summary>
@@ -127,8 +127,18 @@ type
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
     StartupLines: TArray<AnsiString>;
-    /// <summary>With -glwindow: "vid_restart" after a change of fs_game</summary>
+    /// <summary>With -glwindow: "vid_restart" and "snd_restart"</summary>
     VideoRestart: TQ3VideoRestart;
+    /// <summary>
+    ///   With a client: the services that start again in place (the file system always; ui, cgame, the renderer and
+    ///   the sound when they are there) and how many times each did. It holds them: it is cleared first when the
+    ///   program goes
+    /// </summary>
+    Restarts: IQ3RestartRegistry;
+    /// <summary>With a client: FS_ConditionalRestart on Restarts (the client calls it after each gamestate)</summary>
+    FileSystemRestarter: IQ3FileSystemRestarter;
+    /// <summary>With a client: the client as the services that restart see it</summary>
+    RestartClient: IQ3RestartClient;
     /// <summary>
     ///   Set by vid_restart, which ends the loop: the program is to start again on the game folder RestartGame
     ///   (empty: the base game)
@@ -186,6 +196,15 @@ resourcestring
 
 destructor TQ3DedicatedServer.Destroy;
 begin
+  // the registry and vid_restart hold ui, cgame, the sound and the file system: they let go first, so that the
+  // order below is the one that frees them
+  if Assigned(Parts.Restarts) then
+    Parts.Restarts.Clear;
+  if Assigned(Parts.VideoRestart) then
+    Parts.VideoRestart.Detach;
+  Parts.Restarts := nil;
+  Parts.FileSystemRestarter := nil;
+  Parts.RestartClient := nil;
   // the server lets go of its output before the output goes
   if Assigned(Parts.Server) then
     Parts.Server.SetOutput(nil);
