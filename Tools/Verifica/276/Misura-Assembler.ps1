@@ -78,7 +78,10 @@ foreach ($gioco in $Giochi) {
       $argomenti += @('-Lmp', (Join-Path $root ("Tests\Data\Parity\$gioco\" + $info.Lmp + '.lmp')))
     }
     if ($info.Extra -ne '') { $argomenti += @('-ExtraArgs', $info.Extra) }
+    # gli errori del figlio (un gioco che non parte) sono righe del risultato, non la fine di questo script
+    $ErrorActionPreference = 'Continue'
     $testo = @(& powershell @argomenti 2>&1 | ForEach-Object { "$_" })
+    $ErrorActionPreference = 'Stop'
     foreach ($linea in $testo) { Write-Riga "  $linea" }
     $nomeDemo = if ($info.Lmp -ne '') { $info.Lmp } else { $info.Demo }
     $vecchio = $testo | Select-String 'vecchio: min (\S+)\s+mediana (\S+)\s+media \S+\s+dispersione (\S+)%' | Select-Object -Last 1
