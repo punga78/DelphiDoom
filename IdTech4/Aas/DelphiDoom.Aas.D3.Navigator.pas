@@ -64,6 +64,10 @@ type
     function Init(const AMapName: AnsiString; const AMapFileCrc: Cardinal): Boolean;
     /// <summary>Uses a file that is loaded; <c>AOwnsFile</c> says if the navigator frees it</summary>
     procedure Attach(const AFile: TAasFile; const AOwnsFile: Boolean);
+    /// <summary>
+    ///   Frees the topology, caches, router, obstacles and wall edges, and the file if it is owned; safe
+    ///   without a file
+    /// </summary>
     procedure Shutdown;
     /// <summary>The file in use, or nil</summary>
     function AasFile: TAasFile;
@@ -73,40 +77,100 @@ type
     procedure CacheCounts(out ANumAreaCache, ANumPortalCache: Integer);
 
     // IAasNavigator
+    /// <summary>The settings of the loaded file; nil without a file</summary>
     function GetSettings: TAasSettings;
+    /// <summary>The area that contains AOrigin; 0 in solid or without a file</summary>
     function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    /// <summary>
+    ///   The reachable area nearest to AOrigin inside ASearchBounds with the flags; 0 without a file
+    /// </summary>
     function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags: Integer): Integer;
+    /// <summary>The reachable area that contains or touches ABounds with the flags; 0 without a file</summary>
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags: Integer): Integer;
+    /// <summary>Moves AOrigin into the area; no change without a file</summary>
     procedure PushPointIntoAreaNum(const AAreaNum: Integer; var AOrigin: TGeoVec3);
+    /// <summary>The center kept for the area at load; the origin without a file</summary>
     function AreaCenter(const AAreaNum: Integer): TGeoVec3;
+    /// <summary>
+    ///   The flags of the area; 0 without a file, EAasRoutingException if the number is out of range
+    /// </summary>
     function AreaFlags(const AAreaNum: Integer): Integer;
+    /// <summary>
+    ///   The travel flags of the area; 0 without a file, EAasRoutingException if the number is out of
+    ///   range
+    /// </summary>
     function AreaTravelFlags(const AAreaNum: Integer): Integer;
+    /// <summary>
+    ///   Traces a line through the areas with the sampler; without a file fraction, last area and area
+    ///   count are 0 and the result True
+    /// </summary>
     function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
+    /// <summary>
+    ///   The plane with number APlaneNum; zero without a file, EAasRoutingException if it is not in the
+    ///   file
+    /// </summary>
     function GetPlane(const APlaneNum: Integer): TGeoPlane;
+    /// <summary>
+    ///   The wall edges of the area inside ABounds; grows AEdges to AMaxEdges and returns how many were
+    ///   stored
+    /// </summary>
     function GetWallEdges(const AAreaNum: Integer; const ABounds: TGeoBounds; const ATravelFlags: Integer;
       var AEdges: TArray<Integer>; const AMaxEdges: Integer): Integer;
+    /// <summary>
+    ///   Orders the first ANumEdges wall edges so that consecutive edges share a vertex where possible
+    /// </summary>
     procedure SortWallEdges(var AEdges: TArray<Integer>; const ANumEdges: Integer);
+    /// <summary>The vertex numbers of the edge; a negative AEdgeNum swaps the two vertexes</summary>
     procedure GetEdgeVertexNumbers(const AEdgeNum: Integer; out AVertex0, AVertex1: Integer);
+    /// <summary>The two end points of the edge; a negative AEdgeNum swaps them</summary>
     procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
+    /// <summary>
+    ///   Disables or enables the areas with the contents given that touch ABounds; False without a file
+    /// </summary>
     function SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const ADisabled: Boolean): Boolean;
+    /// <summary>Adds an obstacle of the bounds to the routing and gives its handle; -1 without a file</summary>
     function AddObstacle(const ABounds: TGeoBounds): Integer;
+    /// <summary>Removes the obstacle with the handle; an unknown handle is ignored</summary>
     procedure RemoveObstacle(const AHandle: Integer);
+    /// <summary>Removes every obstacle that was added</summary>
     procedure RemoveAllObstacles;
+    /// <summary>Travel time in hundredths of a second to the goal area; 0 if no route or no file</summary>
     function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
+    /// <summary>
+    ///   Travel time and first reachability towards the goal; False (and nil reachability) if no route or
+    ///   no file
+    /// </summary>
     function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
       ATravelFlags: Integer; out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
+    /// <summary>
+    ///   idAAS::WalkPathToGoal: fills APath with the point to move to along the route to the goal, on the
+    ///   floor of the areas
+    /// </summary>
     function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    /// <summary>
+    ///   idAAS::WalkPathValid: True if one can walk in a straight line to the goal; AEndPos and
+    ///   AEndAreaNum say where it ended
+    /// </summary>
     function WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
       const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
       out AEndAreaNum: Integer): Boolean;
+    /// <summary>
+    ///   idAAS::FlyPathToGoal: fills APath with the point to move to along the route to the goal, in a
+    ///   straight line
+    /// </summary>
     function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
+    /// <summary>
+    ///   idAAS::FlyPathValid: True if one can fly in a straight line to the goal; AEndPos and AEndAreaNum
+    ///   say where it ended
+    /// </summary>
     function FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
       const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
       out AEndAreaNum: Integer): Boolean;
+    /// <summary>The nearest area ACallback accepts; False without a file or when AAreaNum is not positive</summary>
     function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
       const ATravelFlags: Integer; var AObstacles: array of TAasObstacle;
       const ACallback: IAasAreaCallback): Boolean;

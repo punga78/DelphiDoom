@@ -29,7 +29,9 @@ type
   /// </summary>
   TAasVectorMath = class
   public
+    /// <summary>The dot product of the two vectors, rounded to Single at each operation as the C code does</summary>
     class function Dot(const A, B: TVec3): Single; static;
+    /// <summary>AOut is A minus B, component by component</summary>
     class procedure Subtract(const A, B: TVec3; var AOut: TVec3); static;
     /// <summary>CrossProduct: AOut must not be A or B</summary>
     class procedure Cross(const A, B: TVec3; var AOut: TVec3); static;

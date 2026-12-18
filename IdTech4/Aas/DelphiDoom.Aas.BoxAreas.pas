@@ -36,7 +36,14 @@ type
     FFile: IAasFile;
     FImport: IBotImport;
   public
+    /// <summary>
+    ///   Takes the file whose tree is walked and the import that gets the messages; neither is owned
+    /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport);
+    /// <summary>
+    ///   AAS_BBoxAreas: the areas the absolute box touches, at most AMaxAreas, in the order of the
+    ///   original
+    /// </summary>
     function BBoxAreas(const AAbsMins, AAbsMaxs: TVec3; const AMaxAreas: Integer): TArray<Integer>;
   end;
 

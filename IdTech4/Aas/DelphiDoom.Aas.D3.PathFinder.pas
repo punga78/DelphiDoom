@@ -42,18 +42,30 @@ type
     function SubSampleWalkPath(const AAreaNum: Integer; const AOrigin, AStart, AEnd: TGeoVec3;
       const ATravelFlags: Integer; var AEndAreaNum: Integer): TGeoVec3;
   public
+    /// <summary>
+    ///   Takes topology, router, sampler (not owned) and the log that gets the messages of the original
+    ///   (nil is silent)
+    /// </summary>
     constructor Create(const ATopology: TAasTopology; const ARouter: TAasRouter; const ASampler: IAasSampler;
       const ALog: IIdLibLog);
     /// <summary>True if one can walk in a straight line between the origin and the goal origin</summary>
     function WalkPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
       const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
       out AEndAreaNum: Integer): Boolean;
+    /// <summary>
+    ///   idAAS::WalkPathToGoal: fills APath with the point to move to along the route to the goal, on the
+    ///   floor of the areas
+    /// </summary>
     function WalkPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
     /// <summary>True if one can fly in a straight line between the origin and the goal origin</summary>
     function FlyPathValid(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum: Integer;
       const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer; out AEndPos: TGeoVec3;
       out AEndAreaNum: Integer): Boolean;
+    /// <summary>
+    ///   idAAS::FlyPathToGoal: fills APath with the point to move to along the route to the goal, in a
+    ///   straight line
+    /// </summary>
     function FlyPathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TGeoVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TGeoVec3; const ATravelFlags: Integer): Boolean;
   end;

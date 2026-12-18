@@ -39,6 +39,7 @@ type
     ['{6C4F1B33-2D70-4A96-B1E5-8F03A7D26C17}']
     /// <summary>The number of entities plus one: the entity zero does not exist</summary>
     function GetCount: Integer;
+    /// <summary>The number of entities plus one: entity 0 does not exist</summary>
     property Count: Integer read GetCount;
     /// <summary>AAS_NextBSPEntity: the next entity, 0 when there are no more</summary>
     function NextEntity(const AEntity: Integer): Integer;
@@ -47,8 +48,13 @@ type
     /// <summary>AAS_ValueForBSPEpairKey: the value cut to Size-1 characters; empty if not found</summary>
     function ValueForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: AnsiString;
       const ASize: Integer = 128): Boolean;
+    /// <summary>
+    ///   AAS_VectorForBSPEpairKey: the key read as a vector; zero and False if missing or not a vector
+    /// </summary>
     function VectorForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: TVec3): Boolean;
+    /// <summary>AAS_FloatForBSPEpairKey: the key read as a number; 0 and False if the key is not found</summary>
     function FloatForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: Single): Boolean;
+    /// <summary>AAS_IntForBSPEpairKey: the key read as an integer; 0 and False if the key is not found</summary>
     function IntForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: Integer): Boolean;
   end;
 

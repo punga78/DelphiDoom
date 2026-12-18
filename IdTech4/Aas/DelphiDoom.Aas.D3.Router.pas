@@ -51,8 +51,12 @@ type
     /// </summary>
     function RouteToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum, ATravelFlags: Integer;
       out ATravelTime: Integer; out AReach: TAasReachability): Boolean;
+    /// <summary>The travel time to the goal in hundredths of a second; 0 if there is no route</summary>
     function TravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: TGeoVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
+    /// <summary>
+    ///   idAAS::FindNearestGoal: the nearest area the callback accepts, with the obstacles bounds filled
+    /// </summary>
     function FindNearestGoal(out AGoal: TAasGoal; const AAreaNum: Integer; const AOrigin, ATarget: TGeoVec3;
       const ATravelFlags: Integer; var AObstacles: array of TAasObstacle; const ANavigator: IAasNavigator;
       const ACallback: IAasAreaCallback): Boolean;

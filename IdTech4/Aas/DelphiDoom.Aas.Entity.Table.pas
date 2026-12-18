@@ -63,11 +63,15 @@ type
     function EntityInfo(const AEntNum: Integer): TAasEntityInfo;
     /// <summary>AAS_EntityOrigin: zero, with a message, out of range</summary>
     function EntityOrigin(const AEntNum: Integer): TVec3;
+    /// <summary>AAS_EntityModelindex: the model index of the entity; 0 with a message if out of range</summary>
     function EntityModelIndex(const AEntNum: Integer): Integer;
+    /// <summary>AAS_EntityType: the type of the entity; 0 if not initialized or out of range</summary>
     function EntityType(const AEntNum: Integer): Integer;
+    /// <summary>AAS_EntityModelNum: the model number of the entity; 0 if not initialized or out of range</summary>
     function EntityModelNum(const AEntNum: Integer): Integer;
     /// <summary>AAS_OriginOfMoverWithModelNum: True with the origin of the first mover that has the model</summary>
     function OriginOfMoverWithModelNum(const AModelNum: Integer; out AOrigin: TVec3): Boolean;
+    /// <summary>AAS_EntitySize: the mins and maxs of the entity; zeros if not initialized or out of range</summary>
     procedure EntitySize(const AEntNum: Integer; out AMins, AMaxs: TVec3);
     /// <summary>AAS_EntityBSPData</summary>
     procedure EntityBspData(const AEntNum: Integer; out AOrigin, AAngles, AAbsMins, AAbsMaxs: TVec3;

@@ -52,32 +52,65 @@ type
     constructor Create(const AFile: IAasFile; const AImport: IBotImport; const ATracer: IAasTracer;
       const AMemory: IAasRoutingMemory; const ADeveloper: Boolean);
     destructor Destroy; override;
+    /// <summary>
+    ///   AAS_AreaRouteToGoalArea: the travel time and reachability to take; False if there is no route
+    /// </summary>
     function AreaRouteToGoalArea(const AAreaNum: Integer; const AOrigin: PVec3; const AGoalAreaNum,
       ATravelFlags: Integer; var ATravelTime, AReachNum: Integer): Boolean;
+    /// <summary>AAS_AreaTravelTimeToGoalArea: the travel time, 0 if there is no route</summary>
     function AreaTravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: PVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
+    /// <summary>
+    ///   AAS_AreaReachabilityToGoalArea: the number of the reachability to take, 0 if there is no route
+    /// </summary>
     function AreaReachabilityToGoalArea(const AAreaNum: Integer; const AOrigin: PVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
+    /// <summary>
+    ///   AAS_PredictRoute: follows the route to the goal area until a stop event; False if there is no
+    ///   route
+    /// </summary>
     function PredictRoute(var ARoute: TAasPredictRoute; const AAreaNum: Integer; const AOrigin: TVec3;
       const AGoalAreaNum, ATravelFlags, AMaxAreas, AMaxTime, AStopEvent, AStopContents, AStopTravelFlags,
       AStopAreaNum: Integer): Boolean;
+    /// <summary>
+    ///   AAS_EnableRoutingArea: enables (1), disables (0) or reads (-1) the area; returns the previous
+    ///   state
+    /// </summary>
     function EnableRoutingArea(const AAreaNum, AEnable: Integer): Integer;
+    /// <summary>AAS_AreaContentsTravelFlags: the travel flags that the contents of the area imply</summary>
     function AreaContentsTravelFlags(const AAreaNum: Integer): Integer;
+    /// <summary>AAS_AreaTravelTime: the time to cross the area from the start to the end, at least 1</summary>
     function AreaTravelTime(const AAreaNum: Integer; const AStart, AEnd: TVec3): Integer;
+    /// <summary>AAS_TravelFlagForType: the travel flag of a travel type</summary>
     function TravelFlagForType(const ATravelType: Integer): Integer;
+    /// <summary>
+    ///   AAS_ReachabilityFromNum: copies the reachability number ANum; zeros if it is not in the file
+    /// </summary>
     procedure ReachabilityFromNum(const ANum: Integer; var AReach: TAasReachability);
+    /// <summary>
+    ///   AAS_NextAreaReachability: the next reachability of the area after AReachNum (0 starts), 0 at the
+    ///   end
+    /// </summary>
     function NextAreaReachability(const AAreaNum, AReachNum: Integer): Integer;
+    /// <summary>
+    ///   AAS_NextModelReachability: the next elevator or bobbing reachability of the model after ANum, 0
+    ///   at the end
+    /// </summary>
     function NextModelReachability(const ANum, AModelNum: Integer): Integer;
+    /// <summary>AAS_NearestHideArea: the nearest area to the source that the enemy cannot see; 0 if none</summary>
     function NearestHideArea(const ASrcNum: Integer; const AOrigin: TVec3; const AAreaNum, AEnemyNum: Integer;
       const AEnemyOrigin: TVec3; const AEnemyAreaNum, ATravelFlags: Integer): Integer;
+    /// <summary>AAS_AlternativeRouteGoals: fills AGoals with goals of alternative routes; returns how many</summary>
     function AlternativeRouteGoals(const AStart: TVec3; const AStartAreaNum: Integer; const AGoal: TVec3;
       const AGoalAreaNum, ATravelFlags: Integer; var AGoals: TArray<TAasAltRouteGoal>; const AMaxGoals,
       AType: Integer): Integer;
+    /// <summary>How many area and portal caches there are and the memory counted for them</summary>
     procedure CacheStatistics(out AAreaCaches, APortalCaches, AMemory: Integer);
     /// <summary>The data of the routing: the reversed links, the travel times of the areas, the portal times (for tests)</summary>
     property RouteData: TAasRouteData read FData;
     /// <summary>The caches (for tests)</summary>
     property CacheStore: TAasRouteCacheStore read FStore;
+    /// <summary>The number of area and portal cache updates since the start</summary>
     procedure UpdateCounts(out AAreaUpdates, APortalUpdates: Integer);
   end;
 

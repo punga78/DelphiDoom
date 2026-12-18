@@ -57,34 +57,57 @@ type
     function GetNumAreas: Integer;
     function GetCounters: PAasReachCounters;
   public
+    /// <summary>
+    ///   Takes the file, the sampling objects, the BSP interfaces, the entity links, the import, the
+    ///   geometry and the physics; none is owned
+    /// </summary>
     constructor Create(const AFile: IAasFile; const ASampler: IAasSampler; const ATracer: IAasTracer;
       const AFaces: IAasFaceTester; const AMovement: IAasMovement; const AWorld: IAasBspWorld;
       const AModels: IAasBspModels; const AEntities: IAasBspEntities; const ALinks: TAasEntityLinks;
       const AImport: IBotImport; const AGeometry: IAasReachGeometry; const APhysics: IAasReachPhysics);
     /// <summary>aassettings</summary>
     property Settings: TAasMoveSettings read FSettings;
+    /// <summary>The AAS file the reachabilities are calculated for</summary>
     property AasFile: IAasFile read FFile;
+    /// <summary>Locates points in areas</summary>
     property Sampler: IAasSampler read FSampler;
+    /// <summary>Traces lines through the areas</summary>
     property Tracer: IAasTracer read FTracer;
+    /// <summary>Tests points against faces</summary>
     property FaceTester: IAasFaceTester read FFaces;
+    /// <summary>Predicts the movement of a client</summary>
     property Movement: IAasMovement read FMovement;
+    /// <summary>The BSP world that gives contents and traces</summary>
     property World: IAasBspWorld read FWorld;
+    /// <summary>The BSP models: entity text, entity traces, PVS and model bounds</summary>
     property Models: IAasBspModels read FModels;
+    /// <summary>The key/value pairs of the entities of the BSP</summary>
     property Entities: IAasBspEntities read FEntities;
     /// <summary>The entities linked to the areas (not owned)</summary>
     property Links: TAasEntityLinks read FLinks;
+    /// <summary>The import that gets the messages</summary>
     property Import: IBotImport read FImport;
+    /// <summary>Faces and volumes of the areas</summary>
     property Geometry: IAasReachGeometry read FGeometry;
+    /// <summary>The limits of what a player can do</summary>
     property Physics: IAasReachPhysics read FPhysics;
     /// <summary>The heap of the temporary links; nil until the calculation starts and after it stores the table</summary>
     property Heap: TAasReachHeap read FHeap write FHeap;
+    /// <summary>The areas of the file; shared with it</summary>
     property Areas: TArray<TAasArea> read FAreas;
+    /// <summary>The area settings of the file; the calculation changes the flags in place</summary>
     property AreaSettings: TArray<TAasAreaSettings> read FAreaSettings;
+    /// <summary>The planes of the file; shared with it</summary>
     property Planes: TArray<TAasPlane> read FPlanes;
+    /// <summary>The edges of the file; shared with it</summary>
     property Edges: TArray<TAasEdge> read FEdges;
+    /// <summary>The edge index of the file; shared with it</summary>
     property EdgeIndex: TArray<Integer> read FEdgeIndex;
+    /// <summary>The faces of the file; shared with it</summary>
     property FaceTable: TArray<TAasFace> read FFaceTable;
+    /// <summary>The face index of the file; shared with it</summary>
     property FaceIndex: TArray<Integer> read FFaceIndex;
+    /// <summary>The vertexes of the file; shared with it</summary>
     property Vertexes: TArray<TVec3> read FVertexes;
     /// <summary>aasworld.numareas</summary>
     property NumAreas: Integer read GetNumAreas;
@@ -94,11 +117,25 @@ type
     property Counters: PAasReachCounters read GetCounters;
     /// <summary>AAS_AreaGrounded .. AAS_AreaClusterPortal: the flag of the area, with no check of the number (as the original)</summary>
     function AreaGrounded(const AAreaNum: Integer): Boolean; inline;
+    /// <summary>AAS_AreaSwim: True if the area has AREA_LIQUID; the number is not checked</summary>
     function AreaSwim(const AAreaNum: Integer): Boolean; inline;
+    /// <summary>
+    ///   AAS_AreaCrouch: True if the area does not allow the normal presence type; the number is not
+    ///   checked
+    /// </summary>
     function AreaCrouch(const AAreaNum: Integer): Boolean; inline;
+    /// <summary>AAS_AreaLadder: True if the area has AREA_LADDER; the number is not checked</summary>
     function AreaLadder(const AAreaNum: Integer): Boolean; inline;
+    /// <summary>AAS_AreaJumpPad: True if the area contents include a jump pad; the number is not checked</summary>
     function AreaJumpPad(const AAreaNum: Integer): Boolean; inline;
+    /// <summary>
+    ///   AAS_AreaTeleporter: True if the area contents include a teleporter; the number is not checked
+    /// </summary>
     function AreaTeleporter(const AAreaNum: Integer): Boolean; inline;
+    /// <summary>
+    ///   AAS_AreaClusterPortal: True if the area contents include a cluster portal; the number is not
+    ///   checked
+    /// </summary>
     function AreaClusterPortal(const AAreaNum: Integer): Boolean; inline;
     /// <summary>AAS_TravelFlagsForTeam: TRAVELFLAG_NOTTEAM1 or 2 from the key bot_notteam of the entity</summary>
     function TravelFlagsForTeam(const AEntity: Integer): Integer;

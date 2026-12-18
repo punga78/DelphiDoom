@@ -27,6 +27,10 @@ type
   protected
     property Context: TAasReachContext read FContext;
   public
+    /// <summary>
+    ///   Takes the context that holds the objects and tables shared by all the reachability kinds; not
+    ///   owned
+    /// </summary>
     constructor Create(const AContext: TAasReachContext);
   end;
 

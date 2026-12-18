@@ -48,6 +48,10 @@ type
     procedure UpdateAreaRoutingCache(const AAreaCache: TAasRoutingCache);
     procedure UpdatePortalRoutingCache(const APortalCache: TAasRoutingCache);
   public
+    /// <summary>
+    ///   Sizes the cache indexes from the topology (clusters, areas, portals); AMaxMemory is the byte
+    ///   limit kept by TrimToMemory
+    /// </summary>
     constructor Create(const ATopology: TAasTopology; const AMaxMemory: Integer);
     destructor Destroy; override;
     /// <summary>
@@ -59,7 +63,9 @@ type
     function GetAreaRoutingCache(const AClusterNum, AAreaNum, ATravelFlags: Integer): TAasRoutingCache;
     /// <summary>The cache towards the area from every portal; made and filled if it does not exist</summary>
     function GetPortalRoutingCache(const AClusterNum, AAreaNum, ATravelFlags: Integer): TAasRoutingCache;
+    /// <summary>Frees every area cache of cluster AClusterNum</summary>
     procedure DeleteClusterCache(const AClusterNum: Integer);
+    /// <summary>Frees every portal cache</summary>
     procedure DeletePortalCache;
     /// <summary>Drops the oldest cache; there must be one</summary>
     procedure DeleteOldestCache;
@@ -70,9 +76,11 @@ type
     procedure RemoveRoutingCacheUsingArea(const AAreaNum: Integer);
     /// <summary>Drops the oldest caches while they take more than the memory allowed</summary>
     procedure TrimToMemory;
+    /// <summary>Frees all the caches and resets the total memory</summary>
     procedure Clear;
     /// <summary>The memory counted for the caches (totalCacheMemory)</summary>
     property TotalCacheMemory: Integer read FTotalCacheMemory;
+    /// <summary>The memory limit in bytes above which the oldest caches are dropped</summary>
     property MaxMemory: Integer read FMaxMemory;
     /// <summary>How many caches there are of each kind and the memory of each (RoutingStats)</summary>
     procedure Statistics(out ANumAreaCache, ANumPortalCache, AAreaMemory, APortalMemory: Integer);

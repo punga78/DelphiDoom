@@ -47,7 +47,14 @@ type
     /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVars;
       const ASwapBytes: Boolean = False);
+    /// <summary>
+    ///   AAS_LoadAASFile: reads the file by name from the file source; returns a BLERR_ code, 0 when
+    ///   AFile was read
+    /// </summary>
     function Load(const AFileName: AnsiString; out AFile: IAasFile): Integer;
+    /// <summary>
+    ///   Reads a file that is in memory; raises EAasFileException with the BLERR_ code if it is not valid
+    /// </summary>
     function ParseBytes(const AData: TBytes; const AName: AnsiString; const ABspChecksum: Integer): IAasFile;
   end;
 

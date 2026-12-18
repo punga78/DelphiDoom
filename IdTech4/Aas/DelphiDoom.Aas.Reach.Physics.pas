@@ -26,11 +26,19 @@ type
   strict private
     FSettings: TAasMoveSettings;
   public
+    /// <summary>Takes the physics settings the limits are calculated from</summary>
     constructor Create(const ASettings: TAasMoveSettings);
+    /// <summary>AAS_FallDamageDistance: the longest fall without damage, truncated to an integer</summary>
     function FallDamageDistance: Integer;
+    /// <summary>AAS_FallDelta: the fall damage of a fall of ADistance units</summary>
     function FallDelta(const ADistance: Single): Single;
+    /// <summary>AAS_MaxJumpHeight: the highest point of a jump with the vertical speed given</summary>
     function MaxJumpHeight(const APhysJumpVel: Single): Single;
+    /// <summary>
+    ///   AAS_MaxJumpDistance: the longest horizontal distance of a jump with the vertical speed given
+    /// </summary>
     function MaxJumpDistance(const APhysJumpVel: Single): Single;
+    /// <summary>AAS_BarrierJumpTravelTime: the travel time of a barrier jump in hundredths of a second</summary>
     function BarrierJumpTravelTime: Word;
   end;
 

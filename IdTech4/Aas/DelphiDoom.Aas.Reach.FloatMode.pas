@@ -27,6 +27,9 @@ type
     FSavedMask: TArithmeticExceptionMask;
     FSavedPrecision: TFPUPrecisionMode;
   public
+    /// <summary>
+    ///   Masks all the arithmetic exceptions and sets the FPU to 53 bit precision, keeping the old state
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Keep the result in a local variable: the mode goes back when it goes out of scope</summary>

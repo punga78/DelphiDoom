@@ -49,6 +49,9 @@ type
       const AFrameTime: Single);
     function GetSettings: TAasMoveSettings;
   public
+    /// <summary>
+    ///   Takes file, sampler, tracer, face tester, world and import (not owned) and the physics settings
+    /// </summary>
     constructor Create(const AFile: IAasFile; const ASampler: IAasSampler; const ATracer: IAasTracer;
       const AFaces: IAasFaceTester; const AWorld: IAasBspWorld; const AImport: IBotImport;
       const ASettings: TAasMoveSettings);
@@ -57,26 +60,62 @@ type
       const AWishSpeed, AAccel: Single); static;
     /// <summary>AAS_ApplyFriction: ground friction on the horizontal velocity</summary>
     class procedure ApplyFriction(var AVel: TVec3; const AFriction, AStopSpeed, AFrameTime: Single); static;
+    /// <summary>The physics settings this movement uses</summary>
     property Settings: TAasMoveSettings read GetSettings;
+    /// <summary>AAS_DropToFloor: drops the origin by up to 100 units; False if the box starts in solid</summary>
     function DropToFloor(var AOrigin: TVec3; const AMins, AMaxs: TVec3): Boolean;
+    /// <summary>
+    ///   AAS_AgainstLadder: True if the origin is against a ladder face; tries points moved 1 unit around
+    ///   if it is in solid
+    /// </summary>
     function AgainstLadder(const AOrigin: TVec3): Boolean;
+    /// <summary>
+    ///   AAS_OnGround: True if the box is on a ground that is not too steep and not more than 10 units
+    ///   below
+    /// </summary>
     function OnGround(const AOrigin: TVec3; const APresenceType, APassEnt: Integer): Boolean;
+    /// <summary>AAS_Swimming: True if the point 2 units below the origin is in water, slime or lava</summary>
     function Swimming(const AOrigin: TVec3): Boolean;
+    /// <summary>AAS_SetMovedir: the forward vector of the angles; up and down for (0,-1,0) and (0,-2,0)</summary>
     procedure SetMovedir(const AAngles: TVec3; out AMoveDir: TVec3);
+    /// <summary>
+    ///   AAS_JumpReachRunStart: predicts a run towards the jump; the start point if it enters slime or
+    ///   lava or falls too far
+    /// </summary>
     procedure JumpReachRunStart(const AReach: TAasReachability; out ARunStart: TVec3);
+    /// <summary>
+    ///   AAS_WeaponJumpZVelocity: the upward speed from a shot at the floor with the radius damage given
+    /// </summary>
     function WeaponJumpZVelocity(const AOrigin: TVec3; const ARadiusDamage: Single): Single;
+    /// <summary>AAS_RocketJumpZVelocity: WeaponJumpZVelocity with radius damage 120</summary>
     function RocketJumpZVelocity(const AOrigin: TVec3): Single;
+    /// <summary>AAS_BFGJumpZVelocity: WeaponJumpZVelocity with the BFG radius damage</summary>
     function BFGJumpZVelocity(const AOrigin: TVec3): Single;
+    /// <summary>
+    ///   AAS_ClipToBBox: clips the line against the box grown by the presence box; False if it misses
+    /// </summary>
     function ClipToBBox(var ATrace: TAasTrace; const AStart, AEnd: TVec3; const APresenceType: Integer;
       const AMins, AMaxs: TVec3): Boolean;
+    /// <summary>
+    ///   AAS_PredictClientMovement: simulates the client frame by frame until a stop event; False on
+    ///   failure
+    /// </summary>
     function PredictClientMovement(out AMove: TAasClientMove; const AEntNum: Integer; const AOrigin: TVec3;
       const APresenceType: Integer; const AOnGround: Boolean; const AVelocity, ACmdMove: TVec3;
       const ACmdFrames, AMaxFrames: Integer; const AFrameTime: Single; const AStopEvent, AStopAreaNum: Integer;
       const AVisualize: Boolean): Boolean;
+    /// <summary>
+    ///   AAS_ClientMovementHitBBox: the prediction that also stops when the client hits the box
+    ///   AMins..AMaxs
+    /// </summary>
     function ClientMovementHitBBox(out AMove: TAasClientMove; const AEntNum: Integer; const AOrigin: TVec3;
       const APresenceType: Integer; const AOnGround: Boolean; const AVelocity, ACmdMove: TVec3;
       const ACmdFrames, AMaxFrames: Integer; const AFrameTime: Single; const AMins, AMaxs: TVec3;
       const AVisualize: Boolean): Boolean;
+    /// <summary>
+    ///   AAS_HorizontalVelocityForJump: the horizontal speed for a jump with the vertical speed AZVel;
+    ///   False if impossible
+    /// </summary>
     function HorizontalVelocityForJump(const AZVel: Single; const AStart, AEnd: TVec3; out AVelocity: Single): Boolean;
   end;
 

@@ -37,6 +37,7 @@ type
   strict private
     FObstacles: TAvoidObstacleSet;
   public
+    /// <summary>Takes the obstacle set the optimized path must avoid; not owned</summary>
     constructor Create(const AObstacles: TAvoidObstacleSet);
     /// <summary>
     ///   The path from the root to the leaf with the shortcuts that no obstacle prevents; the result is the number

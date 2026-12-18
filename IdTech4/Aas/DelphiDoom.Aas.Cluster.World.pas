@@ -56,18 +56,33 @@ type
     procedure LogWrite(const AMessage: string);
     /// <summary>AAS_AreaReachability: the number of reachabilities of the area (0 is false)</summary>
     function AreaReachability(const AAreaNum: Integer): Integer;
+    /// <summary>The number of areas of the file (aasworld.numareas)</summary>
     property NumAreas: Integer read FNumAreas;
+    /// <summary>The area settings of the file; shared, a change is a change of the file</summary>
     property AreaSettings: TArray<TAasAreaSettings> read FAreaSettings;
+    /// <summary>The areas of the file; shared with it</summary>
     property Areas: TArray<TAasArea> read FAreas;
+    /// <summary>The faces of the file; shared with it</summary>
     property Faces: TArray<TAasFace> read FFaces;
+    /// <summary>The face index of the file; shared with it</summary>
     property FaceIndex: TArray<Integer> read FFaceIndex;
+    /// <summary>The edge index of the file; shared with it</summary>
     property EdgeIndex: TArray<Integer> read FEdgeIndex;
+    /// <summary>The reachabilities of the file; shared with it</summary>
     property Reachability: TArray<TAasReachability> read FReachability;
+    /// <summary>The portal table that the clustering fills (65536 entries after AllocateClusterTables)</summary>
     property Portals: TArray<TAasPortal> read FPortals;
+    /// <summary>
+    ///   The portal index table that the clustering fills (65536 entries after AllocateClusterTables)
+    /// </summary>
     property PortalIndex: TArray<Integer> read FPortalIndex;
+    /// <summary>The cluster table that the clustering fills (65536 entries after AllocateClusterTables)</summary>
     property Clusters: TArray<TAasCluster> read FClusters;
+    /// <summary>How many entries of Portals are in use (aasworld.numportals)</summary>
     property NumPortals: Integer read FNumPortals write FNumPortals;
+    /// <summary>How many entries of PortalIndex are in use (aasworld.portalindexsize)</summary>
     property PortalIndexSize: Integer read FPortalIndexSize write FPortalIndexSize;
+    /// <summary>How many entries of Clusters are in use (aasworld.numclusters)</summary>
     property NumClusters: Integer read FNumClusters write FNumClusters;
   end;
 

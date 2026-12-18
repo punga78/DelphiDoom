@@ -28,6 +28,7 @@ type
     FTopology: TAasTopology;
     procedure CheckEdge(const AEdgeNum: Integer);
   public
+    /// <summary>Takes the topology whose file gives edges and vertexes; not owned</summary>
     constructor Create(const ATopology: TAasTopology);
     /// <summary>
     ///   The numbers of the wall edges of the area and of the areas that can be reached from it with
@@ -40,6 +41,7 @@ type
     procedure SortWallEdges(var AEdges: TArray<Integer>; const ANumEdges: Integer);
     /// <summary>The numbers of the vertices of the edge, swapped if the number of the edge is negative</summary>
     procedure GetEdgeVertexNumbers(const AEdgeNum: Integer; out AVertex0, AVertex1: Integer);
+    /// <summary>The end points of the edge, from its vertex numbers</summary>
     procedure GetEdge(const AEdgeNum: Integer; out AStart, AEnd: TGeoVec3);
   end;
 

@@ -38,6 +38,10 @@ type
     constructor Create(const AImport: IBotImport; const ALibVars: IBotLibVars; const AWorld: IAasBspWorld;
       const AModels: IAasBspModels; const AMemory: IAasRoutingMemory; const AClock: TAasMilliseconds;
       const ADeveloper: Boolean);
+    /// <summary>
+    ///   Makes the map of a loaded file: links with AMaxLinks entries, reach, cluster, optimize and
+    ///   routing steps
+    /// </summary>
     function Build(const AFile: IAasFile; const AMaxLinks: Integer; const AEntities: IAasBspEntities): IAasMap;
     /// <summary>AAS_BestReachableLinkArea on the map that was made last; 0 before any map</summary>
     function BestReachableLinkArea(const ALinkHead: Integer): Integer;

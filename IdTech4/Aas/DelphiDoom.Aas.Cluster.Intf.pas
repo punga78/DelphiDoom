@@ -26,6 +26,9 @@ type
   /// <summary>AAS_Optimize: keeps of the geometry only what the bots need (the ladder faces)</summary>
   IAasOptimizer = interface
     ['{6C2D4F18-9A57-4E3B-B1D6-0E8A3F5C7B23}']
+    /// <summary>
+    ///   AAS_Optimize on the file: drops the geometry the bots do not need, keeping the ladder faces
+    /// </summary>
     procedure Optimize;
   end;
 

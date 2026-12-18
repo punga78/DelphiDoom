@@ -73,7 +73,9 @@ type
     ///   gives True). The time is not used by the original
     /// </summary>
     function ContinueInitReachability(const ATime: Single): Boolean;
+    /// <summary>Getter of NumReachabilityAreas</summary>
     function GetNumReachabilityAreas: Integer;
+    /// <summary>Getter of Counters</summary>
     function GetCounters: TAasReachCounters;
     /// <summary>numreachabilityareas: 1 at the start, numareas + 2 when it is all done</summary>
     property NumReachabilityAreas: Integer read GetNumReachabilityAreas;
@@ -87,6 +89,7 @@ type
   /// </summary>
   IAasReachabilityEditor = interface
     ['{7A1D5C20-3E48-4B9F-A6D2-1C0E8B53F798}']
+    /// <summary>Replaces the reachability table of the file with AReachability</summary>
     procedure ReplaceReachability(const AReachability: TArray<TAasReachability>);
   end;
 

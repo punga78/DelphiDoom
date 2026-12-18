@@ -82,13 +82,19 @@ type
     property Initialized: Boolean read FInitialized;
     /// <summary>AAS_Time</summary>
     property Time: Single read FTime;
+    /// <summary>The maximum number of clients, from the library variable maxclients (set by Setup)</summary>
     property MaxClients: Integer read FMaxClients;
+    /// <summary>The maximum number of entities, from the library variable maxentities (set by Setup)</summary>
     property MaxEntities: Integer read FMaxEntities;
     /// <summary>aasworld.filename: the file that was loaded</summary>
     property FileName: AnsiString read FFileName;
+    /// <summary>The table of the entities that the game gives</summary>
     property Entities: TAasEntityTable read FEntities;
+    /// <summary>The map made for the file that is loaded; nil before a map</summary>
     property Map: IAasMap read FMap;
+    /// <summary>The key/value pairs of the entities of the BSP; nil before a map is loaded</summary>
     property BspEntities: IAasBspEntities read FBspEntities;
+    /// <summary>The configuration strings (model names) that the game gave</summary>
     property Strings: TAasStringIndexes read FStrings;
     /// <summary>The functions of be_aas_reach.c for the bots (AAS_BestReachableArea ...) on the map that is loaded; nil before one</summary>
     function BestReachable: IAasBestReachable;

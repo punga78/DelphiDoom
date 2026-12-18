@@ -34,6 +34,10 @@ type
     FNavigator: IAasNavigator;
     class function ToVec2(const AVector: TGeoVec3): TIdVec2; static;
   public
+    /// <summary>
+    ///   Takes the navigator that gives the settings and the wall edges the obstacles are built from; not
+    ///   owned
+    /// </summary>
     constructor Create(const ANavigator: IAasNavigator);
     /// <summary>
     ///   Fills the set (which is cleared first) and the bounds of the search; returns how many obstacles there are.

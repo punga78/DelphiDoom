@@ -24,8 +24,13 @@ type
   strict private
     FCollision: IQ3Collision;
   public
+    /// <summary>Takes the collision world that answers contents and traces; not owned</summary>
     constructor Create(const ACollision: IQ3Collision);
+    /// <summary>AAS_PointContents: the BSP contents at the point</summary>
     function PointContents(const APoint: TVec3): Integer;
+    /// <summary>
+    ///   AAS_Trace: a box (a point if the boxes are nil) from the start to the end against the world
+    /// </summary>
     function Trace(const AStart: TVec3; const AMins, AMaxs: PVec3; const AEnd: TVec3; const APassEnt,
       AContentMask: Integer): TAasBspTrace;
   end;

@@ -39,6 +39,7 @@ type
     procedure FreeSubtree(const ANode: TAvoidPathNode);
     function LineIntersectsPath(const AStart, AEnd: TIdVec2; const ANode: TAvoidPathNode): Boolean;
   public
+    /// <summary>Takes the obstacle set the tree of paths goes around; not owned. The tree owns its nodes</summary>
     constructor Create(const AObstacles: TAvoidObstacleSet);
     destructor Destroy; override;
     /// <summary>The root of the tree built by <c>Build</c></summary>

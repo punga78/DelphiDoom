@@ -67,21 +67,33 @@ type
     function AreaTravelTime(const AAreaNum: Integer; const AStart, AEnd: TVec3): Word;
     /// <summary>AAS_TravelFlagForType_inline</summary>
     function TravelFlagForType(const ATravelType: Integer): Integer;
+    /// <summary>The travel flags that the contents of the area imply (water, slime, lava, ...)</summary>
     function AreaContentsTravelFlags(const AAreaNum: Integer): Integer;
+    /// <summary>The number of areas of the file</summary>
     property AreaCount: Integer read FAreaCount;
+    /// <summary>The area settings of the file; shared with it</summary>
     property AreaSettings: TArray<TAasAreaSettings> read FAreaSettings;
+    /// <summary>The reachabilities of the file; shared with it</summary>
     property Reachability: TArray<TAasReachability> read FReachability;
     /// <summary>The reachabilities that lead to the area, in the order of the reversed chain of the original</summary>
     property Reversed: TArray<TArray<TAasReversedLink>> read FReversed;
+    /// <summary>
+    ///   The times to cross each area, in rows of the reachabilities that leave it by the ones that
+    ///   arrive
+    /// </summary>
     property AreaTravelTimes: TArray<Word> read FAreaTravelTimes;
     /// <summary>
     ///   The first entry in <c>AreaTravelTimes</c> of the row of the area, <c>l</c>th reachability that leaves it:
     ///   <c>AreaTravelTimeStart[area] + l * Length(Reversed[area])</c>
     /// </summary>
     property AreaTravelTimeStart: TArray<Integer> read FAreaTravelTimeStart;
+    /// <summary>The longest crossing of every portal</summary>
     property PortalMaxTravelTimes: TArray<Integer> read FPortalMaxTravelTimes;
+    /// <summary>For each reachability, the index in ReachabilityAreaIndex of its first area</summary>
     property ReachabilityAreaFirst: TArray<Integer> read FReachabilityAreaFirst;
+    /// <summary>For each reachability, how many areas it goes through</summary>
     property ReachabilityAreaCount: TArray<Integer> read FReachabilityAreaCount;
+    /// <summary>The areas that the reachabilities go through, one run per reachability</summary>
     property ReachabilityAreaIndex: TArray<Integer> read FReachabilityAreaIndex;
   end;
 

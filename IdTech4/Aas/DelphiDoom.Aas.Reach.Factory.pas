@@ -20,7 +20,9 @@ type
   /// <summary>Makes the objects of the reachability calculation; the rest of the code knows only the interfaces</summary>
   TAasReachFactory = class
   public
+    /// <summary>The face and volume calculator for the file</summary>
     class function CreateGeometry(const AFile: IAasFile): IAasReachGeometry; static;
+    /// <summary>The physics limits (falls, jumps) from the settings</summary>
     class function CreatePhysics(const ASettings: TAasMoveSettings): IAasReachPhysics; static;
     /// <summary>
     ///   The entities of the map, from the entity string of the BSP models (be_aas_bspq3.c AAS_ParseBSPEntities)
