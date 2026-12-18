@@ -22,7 +22,8 @@ uses
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
   DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
-  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf;
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
+  DelphiDoom.Net.Http.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -40,7 +41,8 @@ type
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil;
-      const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil): TQ3DedicatedServer; static;
+      const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil;
+      const AHttp: INetHttp = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AOutput: IGameHostPcmOutput); static;
@@ -58,7 +60,7 @@ type
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
     class function DownloadCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
     class function PrintOf(const APrint: IQ3HostConsole): TProc<AnsiString>; static;
-    class function FlagCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Boolean>; static;
+    class function ServerInfoOf(const AServer: TQ3DedicatedServer): TFunc<AnsiString>; static;
     class procedure AddDownloads(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AFiles: IQ3DownloadFiles; const ACVars: IQ3CVarSystem; const AIdPakFolders: TArray<string>); static;
     class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
@@ -78,6 +80,7 @@ type
     class procedure AddRemoteSession(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class function MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>; static;
     class function MaxPingOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
     class function ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
     class function LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>; static;
@@ -97,6 +100,8 @@ type
     class function CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw; static;
     class function StopSoundsOf(const ASound: IQ3ClientRawSound): TProc; static;
     class procedure AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddCinematicTable(const AServer: TQ3DedicatedServer); static;
+    class function ModuleCinematicsOf(const AServer: TQ3DedicatedServer): IQ3HostCinematics; static;
     class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AGame, ABaseGame: string); static;
   end;
@@ -245,12 +250,13 @@ begin
     end;
 end;
 
-class function TQuake3Factory.FlagCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Boolean>;
+// CS_SERVERINFO of the last gamestate; a function of its own: the closure holds the program and nothing else
+class function TQuake3Factory.ServerInfoOf(const AServer: TQ3DedicatedServer): TFunc<AnsiString>;
 begin
   Result :=
-    function: Boolean
+    function: AnsiString
     begin
-      Result := ACVars.VariableIntegerValue(AName) <> 0;
+      Result := AServer.Parts.Dummy.State.ConfigString(0);
     end;
 end;
 
@@ -267,7 +273,10 @@ begin
   LSettings.Pure := AServer.Parts.PureClient;
   LSettings.Paks := AServer.Parts.Paks;
   LSettings.PackLoader := TZipPackLoader.Create(TGameDisk.Create);
-  LSettings.AllowDownload := FlagCVarOf(ACVars, 'cl_allowDownload');
+  LSettings.AllowDownload := IntegerCVarOf(ACVars, 'cl_allowDownload');
+  // sv_allowDownload and sv_dlURL of the server: HTTP with the web the program was given
+  LSettings.ServerInfo := ServerInfoOf(AServer);
+  LSettings.Http := AServer.Parts.Http;
   LSettings.SendCommand := DownloadCommandOf(AServer);
   LSettings.Print := PrintOf(APrint);
   LSettings.IdPakFolders := AIdPakFolders;
@@ -490,6 +499,7 @@ end;
 class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
 var
   LConsole: TQ3Console;
+  LProfile: TQ3ProtocolProfile;
 begin
   LConsole := AServer.Parts.Console;
   if Assigned(AServer.Parts.ClientConsole) then
@@ -500,6 +510,21 @@ begin
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
+  // the master of "globalservers" follows the protocol (a fixed name in 1.32); a variable here, as sv_master1 of
+  // ioquake3
+  TQ3ProtocolProfile.TryForVersion(AServer.Parts.Server.Protocol, LProfile);
+  LConsole.CVars.Get('sv_master1', AnsiString(LProfile.MasterServer), 0);
+  AServer.Parts.Browser.MasterName := MasterNameOf(LConsole.CVars);
+end;
+
+// a function of its own: the closure keeps only the variables
+class function TQuake3Factory.MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>;
+begin
+  Result :=
+    function: string
+    begin
+      Result := string(ACVars.VariableString('sv_master1'));
+    end;
 end;
 
 // a function of its own: the closure keeps only the variables
@@ -714,28 +739,46 @@ begin
     end;
 end;
 
-// CL_PlayCinematic_f and the cinematic of the client, on the renderer and the sound of cgame and ui
-class procedure TQuake3Factory.AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+// cinTable of cl_cin.c: one table of 16 handles for cgame, ui and the "cinematic" command, drawn on the renderer of
+// cgame and ui (re.DrawStretchRaw) and heard on their sound (S_RawSamples). Only with a window: without one cgame and ui
+// keep TQ3NullCinematics and nothing changes
+class procedure TQuake3Factory.AddCinematicTable(const AServer: TQ3DedicatedServer);
 var
   LCinematics: TQ3RoqCinematics;
-  LCinematicsIntf: IQ3HostCinematics;
   LRaw: IQ3RenderRawImage;
+  LSound: IQ3ClientRawSound;
+begin
+  if not Assigned(AServer.Parts.Menu) or
+    not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRawImage, LRaw) then
+    Exit;
+  LCinematics := TQ3RoqCinematics.Create(AServer.Parts.Files, TQ3ClockHostTime.Create(AServer.Parts.Clock));
+  LCinematics.OnDraw := CinematicDrawOf(LRaw);
+  if Supports(AServer.Parts.Sound, IQ3ClientRawSound, LSound) then
+    LCinematics.AudioSink := TQ3CinematicAudio.Create(LSound);
+  AServer.Parts.Cinematics := LCinematics;
+end;
+
+// the table of the cinematics as cgame and ui get it: the shared one, or one that plays nothing
+class function TQuake3Factory.ModuleCinematicsOf(const AServer: TQ3DedicatedServer): IQ3HostCinematics;
+begin
+  Result := AServer.Parts.Cinematics;
+  if not Assigned(Result) then
+    Result := TQ3NullCinematics.Create;
+end;
+
+// CL_PlayCinematic_f and the cinematic of the client, on the table of cgame and ui
+class procedure TQuake3Factory.AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+var
   LSound: IQ3ClientRawSound;
   LSettings: TQ3CinematicSessionSettings;
   LSession: TQ3CinematicSession;
 begin
-  if not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRawImage, LRaw) then
+  if not Assigned(AServer.Parts.Cinematics) then
     Exit;
-  LCinematics := TQ3RoqCinematics.Create(AServer.Parts.Files, TQ3ClockHostTime.Create(AServer.Parts.Clock));
-  LCinematicsIntf := LCinematics;
-  LCinematics.OnDraw := CinematicDrawOf(LRaw);
   LSettings := Default(TQ3CinematicSessionSettings);
   if Supports(AServer.Parts.Sound, IQ3ClientRawSound, LSound) then
-  begin
-    LCinematics.AudioSink := TQ3CinematicAudio.Create(LSound);
     LSettings.StopSounds := StopSoundsOf(LSound);
-  end;
-  LSettings.Cinematics := LCinematicsIntf;
+  LSettings.Cinematics := AServer.Parts.Cinematics;
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
@@ -813,7 +856,7 @@ begin
   // one renderer, sound and key table for cgame and ui, as in the C
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
   LSettings.Sound := ASound;
-  LSettings.Cinematics := TQ3NullCinematics.Create;
+  LSettings.Cinematics := ModuleCinematicsOf(AServer);
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
   LSettings.Keys := AServer.Parts.ClientKeys;
   if Assigned(AServer.Parts.Lan) then
@@ -978,6 +1021,8 @@ begin
   // SwapBuffers after the backend has drawn the frame
   if Assigned(LContext) then
     AServer.Parts.CgameFrames := TQ3PresentingFrames.Create(AServer.Parts.CgameFrames, LContext);
+  // before cgame and ui: they share it with the "cinematic" command
+  AddCinematicTable(AServer);
   LSettings := Default(TQ3ClientGameSettings);
   LSettings.State := AServer.Parts.Dummy.State;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
@@ -992,7 +1037,7 @@ begin
     LSettings.Sound := AServer.Parts.Sound.Host
   else
     LSettings.Sound := TQ3NullSound.Create;
-  LSettings.Cinematics := TQ3NullCinematics.Create;
+  LSettings.Cinematics := ModuleCinematicsOf(AServer);
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
   LSettings.Keys := AServer.Parts.ClientKeys;
   // one table of sources for the botlib and the client, as in the C
@@ -1031,7 +1076,7 @@ end;
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
   const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput;
-  const AUdp: INetUdp): TQ3DedicatedServer;
+  const AUdp: INetUdp; const AHttp: INetHttp): TQ3DedicatedServer;
 var
   LServerName: string;
   LDemoName: string;
@@ -1096,6 +1141,7 @@ begin
     LServer.Parts.Print := LOutput;
     LServer.Parts.Clock := AClock;
     LServer.Parts.Udp := AUdp;
+    LServer.Parts.Http := AHttp;
 
     // Cmd_ExecuteString ends here for a line that is not a command: the game of the server may take it ("addbot")
     LUnhandled := TQ3UnhandledCommands.Create(nil,

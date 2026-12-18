@@ -5,7 +5,8 @@
 {  Based on the Quake III Arena GPL Source Code (id Software): files.c         }
 {  (FS_SV_FOpenFileRead, FS_SV_FOpenFileWrite, FS_SV_Rename, FS_SV_FileExists),}
 {  cl_main.c (CL_InitDownloads) and cl_parse.c (CL_ParseDownload). Copyright   }
-{  (C) 1999-2005 Id Software, Inc. This unit is derived from the Quake III     }
+{  (C) 1999-2005 Id Software, Inc. (HTTP: CL_cURL_PerformDownload of          }
+{  ioquake3, from its texts.) This unit is derived from the Quake III          }
 {  Arena source code and is therefore available under the GNU General Public   }
 {  License, version 2 or (at your option) any later version.                   }
 {                                                                              }
@@ -75,6 +76,11 @@ type
     procedure Refused(const AServerText: string);
     /// <summary>CL_Disconnect: the file that was coming is dropped</summary>
     procedure Cancel;
+    /// <summary>
+    ///   CL_cURL_PerformDownload, once a frame of the client: the bytes of a file fetched over HTTP are written and, at
+    ///   its end, the file is checked and the next one asked for. Nothing when no file comes over HTTP
+    /// </summary>
+    procedure Frame;
   end;
 
 implementation

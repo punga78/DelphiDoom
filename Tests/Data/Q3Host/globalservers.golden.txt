@@ -1,0 +1,248 @@
+> cmd
+print: usage: globalservers <master# 0-1> <protocol> [keywords]\n
+> cmd 0
+print: usage: globalservers <master# 0-1> <protocol> [keywords]\n
+> cmd 0 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> cmd 0 68 full empty
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68 full empty
+> restrict 1
+> cmd 0 71 ffa
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 71 ffa demo
+> restrict 0
+> dump
+state master=0 global=-1 mplayer=0 extra=0 source=2
+list global n=0 fnv=811c9dc5 first=- last=-
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse srv:192.168.1.10:27960 srv:10.0.0.2:27961 eot
+print: CL_ServersResponsePacket\n
+print: 2 servers parsed (total 2)\n
+> dump
+state master=0 global=2 mplayer=0 extra=0 source=2
+list global n=2 fnv=a798ab26 first=192.168.1.10:27960/-1/4 last=10.0.0.2:27961/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse srv:1.2.3.4:27960 eot
+print: CL_ServersResponsePacket\n
+print: 1 servers parsed (total 3)\n
+> dump
+state master=0 global=3 mplayer=0 extra=0 source=2
+list global n=3 fnv=b5d58e9b first=192.168.1.10:27960/-1/4 last=1.2.3.4:27960/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse srv:92.92.0.92:23644 srv:0.0.0.0:0 eot
+print: CL_ServersResponsePacket\n
+print: 2 servers parsed (total 5)\n
+> dump
+state master=0 global=5 mplayer=0 extra=0 source=2
+list global n=5 fnv=2bfb06a1 first=192.168.1.10:27960/-1/4 last=0.0.0.0:0/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse srv:5.6.7.8:1000
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 5)\n
+> dump
+state master=0 global=5 mplayer=0 extra=0 source=2
+list global n=5 fnv=2bfb06a1 first=192.168.1.10:27960/-1/4 last=0.0.0.0:0/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse b:5c0102030405
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 5)\n
+> dump
+state master=0 global=5 mplayer=0 extra=0 source=2
+list global n=5 fnv=2bfb06a1 first=192.168.1.10:27960/-1/4 last=0.0.0.0:0/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse b:5c010203040506ff srv:9.9.9.9:9
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 5)\n
+> dump
+state master=0 global=5 mplayer=0 extra=0 source=2
+list global n=5 fnv=2bfb06a1 first=192.168.1.10:27960/-1/4 last=0.0.0.0:0/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse srv:11.0.0.1:1 eot srv:11.0.0.2:2
+print: CL_ServersResponsePacket\n
+print: 1 servers parsed (total 6)\n
+> dump
+state master=0 global=6 mplayer=0 extra=0 source=2
+list global n=6 fnv=cc200782 first=192.168.1.10:27960/-1/4 last=11.0.0.1:1/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse eot srv:12.0.0.1:1
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 6)\n
+> dump
+state master=0 global=6 mplayer=0 extra=0 source=2
+list global n=6 fnv=cc200782 first=192.168.1.10:27960/-1/4 last=11.0.0.1:1/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse s:xyz b:5c srv:13.0.0.1:13
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 6)\n
+> dump
+state master=0 global=6 mplayer=0 extra=0 source=2
+list global n=6 fnv=cc200782 first=192.168.1.10:27960/-1/4 last=11.0.0.1:1/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 6)\n
+> dump
+state master=0 global=6 mplayer=0 extra=0 source=2
+list global n=6 fnv=cc200782 first=192.168.1.10:27960/-1/4 last=11.0.0.1:1/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse eot
+print: CL_ServersResponsePacket\n
+print: 0 servers parsed (total 6)\n
+> dump
+state master=0 global=6 mplayer=0 extra=0 source=2
+list global n=6 fnv=cc200782 first=192.168.1.10:27960/-1/4 last=11.0.0.1:1/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> cmd 0 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> packet ff s:getserversResponse many:256:20.0.0.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 256)\n
+> dump
+state master=0 global=256 mplayer=0 extra=0 source=2
+list global n=256 fnv=6e182d26 first=20.0.0.1:27960/-1/4 last=20.0.1.0:27960/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> cmd 0 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> packet ff s:getserversResponse many:300:21.0.0.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 256)\n
+> dump
+state master=0 global=256 mplayer=0 extra=0 source=2
+list global n=256 fnv=4ba30e04 first=21.0.0.1:27960/-1/4 last=21.0.1.0:27960/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> cmd 0 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> packet ff s:getserversResponse many:256:30.0.0.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 256)\n
+> packet ff s:getserversResponse many:256:30.0.1.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 512)\n
+> packet ff s:getserversResponse many:256:30.0.2.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 768)\n
+> packet ff s:getserversResponse many:256:30.0.3.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 1024)\n
+> packet ff s:getserversResponse many:256:30.0.4.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 1280)\n
+> packet ff s:getserversResponse many:256:30.0.5.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 1536)\n
+> packet ff s:getserversResponse many:256:30.0.6.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 1792)\n
+> packet ff s:getserversResponse many:256:30.0.7.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 2048)\n
+> packet ff s:getserversResponse many:256:30.0.8.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 2304)\n
+> packet ff s:getserversResponse many:256:30.0.9.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 2560)\n
+> packet ff s:getserversResponse many:256:30.0.10.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 2816)\n
+> packet ff s:getserversResponse many:256:30.0.11.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 3072)\n
+> packet ff s:getserversResponse many:256:30.0.12.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 3328)\n
+> packet ff s:getserversResponse many:256:30.0.13.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 3584)\n
+> packet ff s:getserversResponse many:256:30.0.14.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 256 servers parsed (total 3840)\n
+> packet ff s:getserversResponse many:250:30.0.15.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 250 servers parsed (total 4090)\n
+> dump
+state master=0 global=4090 mplayer=0 extra=0 source=2
+list global n=4090 fnv=256f074f first=30.0.0.1:27960/-1/4 last=30.0.15.250:27960/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=0 fnv=811c9dc5 first=- last=-
+> packet ff s:getserversResponse many:10:31.0.0.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 10 servers parsed (total 4100)\n
+> dump
+state master=0 global=4096 mplayer=0 extra=4 source=2
+list global n=4096 fnv=70f41bfe first=30.0.0.1:27960/-1/4 last=31.0.0.6:27960/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=4 fnv=7b4da268 first=31.0.0.7:27960/0/0 last=31.0.0.10:27960/0/0
+> cmd 1 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> dump
+state master=1 global=4096 mplayer=-1 extra=4 source=1
+list global n=4096 fnv=70f41bfe first=30.0.0.1:27960/-1/4 last=31.0.0.6:27960/-1/4
+list mplayer n=0 fnv=811c9dc5 first=- last=-
+list extra n=4 fnv=7b4da268 first=31.0.0.7:27960/0/0 last=31.0.0.10:27960/0/0
+> packet ff s:getserversResponse many:100:40.0.0.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 100 servers parsed (total 100)\n
+> packet ff s:getserversResponse many:100:41.0.0.1:27960 eot
+print: CL_ServersResponsePacket\n
+print: 100 servers parsed (total 128)\n
+> dump
+state master=1 global=4096 mplayer=128 extra=4 source=1
+list global n=4096 fnv=70f41bfe first=30.0.0.1:27960/-1/4 last=31.0.0.6:27960/-1/4
+list mplayer n=128 fnv=09991ce4 first=40.0.0.1:27960/-1/4 last=41.0.0.28:27960/-1/4
+list extra n=4 fnv=7b4da268 first=31.0.0.7:27960/0/0 last=31.0.0.10:27960/0/0
+> cmd 0 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> cmd 1 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> packet ff s:getserversResponse srv:50.0.0.1:1 eot
+print: CL_ServersResponsePacket\n
+print: 1 servers parsed (total 1)\n
+> dump
+state master=1 global=0 mplayer=1 extra=0 source=1
+list global n=0 fnv=811c9dc5 first=- last=-
+list mplayer n=1 fnv=16854821 first=50.0.0.1:1/-1/4 last=50.0.0.1:1/-1/4
+list extra n=0 fnv=811c9dc5 first=- last=-
+> cmd 7 68
+print: Requesting servers from the master...\n
+resolve master.quake3arena.com
+send type=4 port=27950 getservers 68
+> packet ff s:getserversResponse srv:51.0.0.1:1 eot
+print: CL_ServersResponsePacket\n
+print: 1 servers parsed (total 2)\n
+> dump
+state master=7 global=0 mplayer=2 extra=0 source=2
+list global n=0 fnv=811c9dc5 first=- last=-
+list mplayer n=2 fnv=72dc02be first=50.0.0.1:1/-1/4 last=51.0.0.1:1/-1/4
+list extra n=0 fnv=811c9dc5 first=- last=-

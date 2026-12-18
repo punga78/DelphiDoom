@@ -518,6 +518,12 @@ begin
   Inc(FSinceLastPacket, AMilliseconds);
   // CL_Frame: cls.realtime goes on also while the client is loading
   FLink.AddRealTime(AMilliseconds);
+  // CL_Frame: CL_cURL_PerformDownload, the bytes of a pak fetched over HTTP
+  if Assigned(FDownloads) and (FPhase = TQ3DummyClientPhase.Loading) then
+  begin
+    FDownloads.Frame;
+    CheckDownloads;
+  end;
   case FPhase of
     TQ3DummyClientPhase.Waiting:
       if FLink.IsReady then

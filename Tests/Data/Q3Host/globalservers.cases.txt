@@ -1,0 +1,84 @@
+# Cases of "globalservers" (issue #254): read by Tools\Verifica\254\gsgen.c (the real cl_main.c of 1.32) and by
+# DelphiDoom.Tests.Q3Host.MasterServers; the answers are Tests\Data\Q3Host\globalservers.golden.txt
+cmd
+cmd 0
+cmd 0 68
+cmd 0 68 full empty
+restrict 1
+cmd 0 71 ffa
+restrict 0
+dump
+# two servers and the end
+packet ff s:getserversResponse srv:192.168.1.10:27960 srv:10.0.0.2:27961 eot
+dump
+# a second packet adds to the list
+packet ff s:getserversResponse srv:1.2.3.4:27960 eot
+dump
+# an address with a byte that is a backslash, a port of 0x5C5C and zero bytes
+packet ff s:getserversResponse srv:92.92.0.92:23644 srv:0.0.0.0:0 eot
+dump
+# no EOT: the last server is followed by the end of the datagram
+packet ff s:getserversResponse srv:5.6.7.8:1000
+dump
+# a truncated server: five bytes after the backslash
+packet ff s:getserversResponse b:5c0102030405
+dump
+# a server whose syntax check fails (no backslash after the port), then a good one
+packet ff s:getserversResponse b:5c010203040506ff srv:9.9.9.9:9
+dump
+# EOT not after the last server: what follows it is not read
+packet ff s:getserversResponse srv:11.0.0.1:1 eot srv:11.0.0.2:2
+dump
+# EOT without a server before it, then a server
+packet ff s:getserversResponse eot srv:12.0.0.1:1
+dump
+# garbage before the first backslash, two backslashes in a row
+packet ff s:getserversResponse s:xyz b:5c srv:13.0.0.1:13
+dump
+# an empty answer
+packet ff s:getserversResponse
+dump
+packet ff s:getserversResponse eot
+dump
+# exactly 256 servers in a packet, then more than 256 (the rest is not read)
+cmd 0 68
+packet ff s:getserversResponse many:256:20.0.0.1:27960 eot
+dump
+cmd 0 68
+packet ff s:getserversResponse many:300:21.0.0.1:27960 eot
+dump
+# the list of 4096 is full: the rest goes to the additional addresses
+cmd 0 68
+packet ff s:getserversResponse many:256:30.0.0.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.1.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.2.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.3.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.4.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.5.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.6.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.7.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.8.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.9.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.10.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.11.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.12.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.13.1:27960 eot
+packet ff s:getserversResponse many:256:30.0.14.1:27960 eot
+packet ff s:getserversResponse many:250:30.0.15.1:27960 eot
+dump
+packet ff s:getserversResponse many:10:31.0.0.1:27960 eot
+dump
+# master 1: the list of mplayer (128), which keeps no additional addresses
+cmd 1 68
+dump
+packet ff s:getserversResponse many:100:40.0.0.1:27960 eot
+packet ff s:getserversResponse many:100:41.0.0.1:27960 eot
+dump
+# an answer to master 1 after the list of master 0 was asked again: the counts of both were -1
+cmd 0 68
+cmd 1 68
+packet ff s:getserversResponse srv:50.0.0.1:1 eot
+dump
+cmd 7 68
+packet ff s:getserversResponse srv:51.0.0.1:1 eot
+dump

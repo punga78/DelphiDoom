@@ -7,9 +7,11 @@
 {  LAN_GetServerAddressString, LAN_GetServerInfo, LAN_GetServerPing,            }
 {  LAN_MarkServerVisible, LAN_ServerIsVisible, LAN_CompareServers,              }
 {  LAN_ResetPings, LAN_LoadCachedServers) and cl_main.c (the empty ping         }
-{  queue). Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from  }
-{  the Quake III Arena source code and is therefore available under the GNU     }
-{  General Public License, version 2 or (at your option) any later version.     }
+{  queue, CL_InitServerInfo, the lists of CL_ServersResponsePacket,            }
+{  CL_UpdateVisiblePings_f). Copyright (C) 1999-2005 Id Software, Inc.        }
+{  This unit is derived from the Quake III Arena source code and is therefore  }
+{  available under the GNU General Public License, version 2 or (at your       }
+{  option) any later version.                                                  }
 {                                                                              }
 {******************************************************************************}
 {$Q-}
@@ -56,6 +58,12 @@ type
     FCounts: array[Q3_AS_LOCAL..Q3_AS_FAVORITES] of Integer;
     FPings: TQ3PingList;
     FSendGetInfo: TProc<TQ3NetAddress>;
+    FGlobalAddresses: array[0..Q3_MAX_GLOBAL_SERVERS - 1] of TQ3ServerAddress;
+    FGlobalAddressCount: Integer;
+    FMasterNum: Integer;
+    FPingUpdateSource: Integer;
+    procedure InitServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3ServerAddress);
+    function GetGlobalAddress(AIndex: Integer): TQ3ServerAddress;
     function Capacity(ASource: Integer): Integer;
     procedure SetInfoByAddress(const AAddress: TQ3NetAddress; const AInfo: AnsiString; APing: Integer);
     function Slot(ASource, AIndex: Integer): Integer;
@@ -73,6 +81,25 @@ type
     ///   Who sends "getinfo" to a server for UpdateVisiblePings; nil (the default): nothing is sent
     /// </summary>
     procedure UseGetInfo(const ASender: TProc<TQ3NetAddress>);
+    /// <summary>
+    ///   CL_GlobalServers_f: master 1 empties the list of mplayer, any other the global list; the count becomes -1
+    ///   ("no answer yet", which LAN_GetServerCount gives to the menus) until the master answers
+    /// </summary>
+    procedure BeginMasterRequest(AMasterNum: Integer);
+    /// <summary>
+    ///   The list part of CL_ServersResponsePacket: the servers of an answer of the master go to the list of the master
+    ///   asked last, the ones the global list has no room for to the additional addresses. The result is the total the
+    ///   C prints (with the additional addresses for the global list)
+    /// </summary>
+    function AddMasterServers(const AAddresses: TArray<TQ3ServerAddress>): Integer;
+    /// <summary>cls.masterNum: the master asked last</summary>
+    property MasterNum: Integer read FMasterNum;
+    /// <summary>cls.pingUpdateSource</summary>
+    property PingUpdateSource: Integer read FPingUpdateSource;
+    /// <summary>cls.numGlobalServerAddresses: the servers of the master that did not fit in the global list</summary>
+    property GlobalAddressCount: Integer read FGlobalAddressCount;
+    /// <summary>cls.globalServerAddresses</summary>
+    property GlobalAddresses[AIndex: Integer]: TQ3ServerAddress read GetGlobalAddress;
     /// <summary>CL_ServerInfoPacket: True when a ping was waiting for the answer</summary>
     function PingAnswered(const AFrom: TQ3NetAddress; const AInfo: AnsiString): Boolean;
     /// <summary>The slot of a list (the C keeps all of them, used or not); a source or index out of range raises</summary>
@@ -263,6 +290,88 @@ begin
   Result := True;
 end;
 
+// CL_InitServerInfo: the visibility and punkbuster stay as they were
+procedure TQ3LanServers.InitServerInfo(var AServer: TQ3LanServer; const AAddress: TQ3ServerAddress);
+begin
+  AServer.Address := Default(TQ3NetAddress);
+  AServer.Address.AddressType := NaIp;
+  Move(AAddress.Ip[0], AServer.Address.Ip[0], SizeOf(AAddress.Ip));
+  AServer.Address.Port := AAddress.Port;
+  AServer.Clients := 0;
+  AServer.HostName := '';
+  AServer.MapName := '';
+  AServer.MaxClients := 0;
+  AServer.MaxPing := 0;
+  AServer.MinPing := 0;
+  AServer.Ping := -1;
+  AServer.Game := '';
+  AServer.GameType := 0;
+  AServer.NetType := 0;
+end;
+
+function TQ3LanServers.GetGlobalAddress(AIndex: Integer): TQ3ServerAddress;
+begin
+  if (AIndex < 0) or (AIndex >= FGlobalAddressCount) then
+    raise EQ3HostException.CreateFmt(SBadServerSlot, [AIndex, Q3_AS_GLOBAL]);
+  Result := FGlobalAddresses[AIndex];
+end;
+
+procedure TQ3LanServers.BeginMasterRequest(AMasterNum: Integer);
+begin
+  FMasterNum := AMasterNum;
+  // -1 is used to distinguish a "no response"
+  if AMasterNum = 1 then
+  begin
+    FCounts[Q3_AS_MPLAYER] := -1;
+    FPingUpdateSource := Q3_AS_MPLAYER;
+  end
+  else
+  begin
+    FCounts[Q3_AS_GLOBAL] := -1;
+    FPingUpdateSource := Q3_AS_GLOBAL;
+  end;
+end;
+
+function TQ3LanServers.AddMasterServers(const AAddresses: TArray<TQ3ServerAddress>): Integer;
+var
+  LSource, LCount, LIndex: Integer;
+begin
+  // state to detect lack of servers or lack of response
+  if FCounts[Q3_AS_GLOBAL] = -1 then
+  begin
+    FCounts[Q3_AS_GLOBAL] := 0;
+    FGlobalAddressCount := 0;
+  end;
+  if FCounts[Q3_AS_MPLAYER] = -1 then
+    FCounts[Q3_AS_MPLAYER] := 0;
+  if FMasterNum = 0 then
+    LSource := Q3_AS_GLOBAL
+  else
+    LSource := Q3_AS_MPLAYER;
+  LCount := FCounts[LSource];
+  LIndex := 0;
+  while (LIndex < Length(AAddresses)) and (LCount < Capacity(LSource)) do
+  begin
+    InitServerInfo(FLists[LSource][LCount], AAddresses[LIndex]);
+    Inc(LCount);
+    Inc(LIndex);
+  end;
+  // if getting the global list: the servers that do not fit go to an additional list
+  if (FMasterNum = 0) and (FGlobalAddressCount < Q3_MAX_GLOBAL_SERVERS) then
+    // the C checks the room only once, before the loop (it would write past the array): here every time
+    while (LIndex < Length(AAddresses)) and (LCount >= Capacity(LSource)) and
+      (FGlobalAddressCount < Q3_MAX_GLOBAL_SERVERS) do
+    begin
+      FGlobalAddresses[FGlobalAddressCount] := AAddresses[LIndex];
+      Inc(FGlobalAddressCount);
+      Inc(LIndex);
+    end;
+  FCounts[LSource] := LCount;
+  Result := LCount;
+  if FMasterNum = 0 then
+    Inc(Result, FGlobalAddressCount);
+end;
+
 procedure TQ3LanServers.StartPing(const AAddress: TQ3NetAddress);
 begin
   if not Assigned(FPings) then
@@ -319,6 +428,7 @@ begin
   FCounts[Q3_AS_GLOBAL] := 0;
   FCounts[Q3_AS_MPLAYER] := 0;
   FCounts[Q3_AS_FAVORITES] := 0;
+  FGlobalAddressCount := 0;
 end;
 
 procedure TQ3LanServers.SaveCachedServers;
@@ -333,6 +443,9 @@ var
 begin
   if (ASource < Q3_AS_LOCAL) or (ASource > Q3_AS_FAVORITES) or (FCounts[ASource] >= Capacity(ASource)) then
     Exit(-1);
+  // a list that waits for its master (-1): the C would write before the first slot, here it is an empty list
+  if FCounts[ASource] < 0 then
+    FCounts[ASource] := 0;
   // NET_StringToAdr: a bad address is still added (type NA_BAD, never equal to another one)
   TQ3NetAddresses.Parse(AAddress, LAddress);
   for LIndex := 0 to FCounts[ASource] - 1 do
@@ -440,9 +553,20 @@ begin
   if not Assigned(FSendGetInfo) or not Assigned(FPings) or (ASource < Q3_AS_LOCAL) or
     (ASource > Q3_AS_FAVORITES) then
     Exit;
+  FPingUpdateSource := ASource;
   for LIndex := 0 to FCounts[ASource] - 1 do
   begin
-    if not FLists[ASource][LIndex].Visible or (FLists[ASource][LIndex].Ping <> -1) then
+    if not FLists[ASource][LIndex].Visible then
+      Continue;
+    // a global server with a ping higher than cl_maxPing, or whose ping packet got lost: overwrite it with one from
+    // the additional global servers (the visible flag stays untouched)
+    if (FLists[ASource][LIndex].Ping = 0) and (ASource = Q3_AS_GLOBAL) and (FGlobalAddressCount > 0) then
+    begin
+      Dec(FGlobalAddressCount);
+      InitServerInfo(FLists[ASource][LIndex], FGlobalAddresses[FGlobalAddressCount]);
+      Continue;
+    end;
+    if FLists[ASource][LIndex].Ping <> -1 then
       Continue;
     LServer := FLists[ASource][LIndex].Address;
     // only an IP address can be asked

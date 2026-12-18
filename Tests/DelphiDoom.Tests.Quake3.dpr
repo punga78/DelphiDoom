@@ -72,6 +72,7 @@ uses
   DelphiDoom.Tests.Quake3.PcmOutputFake in 'Source\DelphiDoom.Tests.Quake3.PcmOutputFake.pas',
   DelphiDoom.Tests.Quake3.SoundDevice in 'Source\DelphiDoom.Tests.Quake3.SoundDevice.pas',
   DelphiDoom.Tests.Quake3.UdpFake in 'Source\DelphiDoom.Tests.Quake3.UdpFake.pas',
+  DelphiDoom.Tests.Q3Host.HttpFake in 'Source\DelphiDoom.Tests.Q3Host.HttpFake.pas',
   DelphiDoom.Tests.Quake3.NetLinks in 'Source\DelphiDoom.Tests.Quake3.NetLinks.pas',
   DelphiDoom.Tests.Quake3.NetPlay in 'Source\DelphiDoom.Tests.Quake3.NetPlay.pas',
   DelphiDoom.Tests.Quake3.WindowSound in 'Source\DelphiDoom.Tests.Quake3.WindowSound.pas',

@@ -70,6 +70,11 @@ type
     function DemoWalkOrder: TArray<Integer>;
     /// <summary>The name of a new demo: "demos/AName.dm_" and the protocol of the profile</summary>
     function RecordFileName(const AName: string): string;
+    /// <summary>
+    ///   The master server the client asks for the servers of Internet (globalservers): MASTER_SERVER_NAME of 1.32
+    ///   for 68, sv_master1 of OpenArena (dpmaster.deathmask.net, from its executables) for 70 and 71
+    /// </summary>
+    function MasterServer: string;
     /// <summary>The number of the protocol (com_protocol, the cvar "protocol")</summary>
     property Version: Integer read FVersion;
   end;
@@ -154,6 +159,19 @@ end;
 function TQ3ProtocolProfile.RecordFileName(const AName: string): string;
 begin
   Result := DemoFileName(AName, FVersion);
+end;
+
+function TQ3ProtocolProfile.MasterServer: string;
+const
+  // MASTER_SERVER_NAME of qcommon.h
+  QUAKE3_MASTER = 'master.quake3arena.com';
+  // sv_master1 of openarena.exe and oa_ded.exe
+  OPENARENA_MASTER = 'dpmaster.deathmask.net';
+begin
+  if FVersion = QUAKE3_VERSION then
+    Result := QUAKE3_MASTER
+  else
+    Result := OPENARENA_MASTER;
 end;
 
 end.

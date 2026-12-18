@@ -24,8 +24,11 @@ type
   TQ3ServerDownloadSettings = record
     /// <summary>The files below fs_homepath and fs_basepath; nil: nothing is served</summary>
     Files: IQ3DownloadFiles;
-    /// <summary>sv_allowDownload; nil: not allowed</summary>
-    AllowDownload: TFunc<Boolean>;
+    /// <summary>
+    ///   sv_allowDownload->integer with the bits of ioquake3: the file is served only with bit 1 and without bit 4
+    ///   (DLF_NO_UDP: only over HTTP, sv_dlURL); nil: 0, not allowed
+    /// </summary>
+    AllowDownload: TFunc<Integer>;
     /// <summary>sv_pure: only changes the text of the refusal</summary>
     IsPure: TFunc<Boolean>;
     /// <summary>sv_maxRate (0: no limit)</summary>
@@ -284,11 +287,16 @@ var
   LIdPak, LMissionPack: Boolean;
   LText: string;
   LAllowed: Boolean;
+  LFlags: Integer;
 begin
   Say(AnsiString(Format('clientDownload: %d : begining "%s"'#10, [AClient, ASlot.Name])));
   LMissionPack := MissionPackName(ASlot.Name) and IsIdPak(ASlot.Name);
   LIdPak := LMissionPack or IsIdPak(ASlot.Name);
-  LAllowed := Assigned(FSettings.AllowDownload) and FSettings.AllowDownload();
+  LFlags := 0;
+  if Assigned(FSettings.AllowDownload) then
+    LFlags := FSettings.AllowDownload();
+  // ioquake3: DLF_ENABLE, and not DLF_NO_UDP
+  LAllowed := ((LFlags and 1) <> 0) and ((LFlags and 4) = 0);
   if not LAllowed or LIdPak or not IsReferenced(ASlot.Name) then
   begin
     if LIdPak then

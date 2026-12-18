@@ -407,9 +407,9 @@ begin
   LSettings.Files := FSettings.Downloads;
   LSettings.IdPakFolders := FSettings.DownloadIdPakFolders;
   LSettings.AllowDownload :=
-    function: Boolean
+    function: Integer
     begin
-      Result := IntegerCVar('sv_allowDownload') <> 0;
+      Result := IntegerCVar('sv_allowDownload');
     end;
   LSettings.IsPure :=
     function: Boolean
@@ -497,6 +497,9 @@ begin
   LCVars.Get('sv_zombietime', '2', Q3_CVAR_TEMP);
   LCVars.Get('nextmap', '', Q3_CVAR_TEMP);
   LCVars.Get('sv_allowDownload', '0', Q3_CVAR_SERVERINFO);
+  // ioquake3: where the clients fetch the paks over HTTP ("http://host/folder", the remote name is added); empty, it
+  // is not in the serverinfo
+  LCVars.Get('sv_dlURL', '', Q3_CVAR_SERVERINFO or Q3_CVAR_ARCHIVE);
   LCVars.Get('sv_reconnectlimit', '3', 0);
   LCVars.Get('sv_mapChecksum', '', Q3_CVAR_ROM);
   LCVars.Get('sv_lanForceRate', '1', Q3_CVAR_ARCHIVE);

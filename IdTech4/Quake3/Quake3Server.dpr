@@ -27,7 +27,8 @@ uses
   DelphiDoom.Quake3.Application,
   DelphiDoom.Quake3.Screen.Intf,
   DelphiDoom.Quake3.Screen.Gl,
-  DelphiDoom.Net.Datagram.WinsockUdp;
+  DelphiDoom.Net.Datagram.WinsockUdp,
+  DelphiDoom.Net.Http.Client;
 
 var
   LArguments: TArray<string>;
@@ -59,7 +60,9 @@ begin
       // Ctrl+V in the console of the window
       TWindowsClipboardText.Create, LSoundOutput,
       // the only place that can open a socket, and only "-listen" or "connect" ask for it
-      TWinsockUdp.Create);
+      TWinsockUdp.Create,
+      // the only place that can fetch from the web, and only a server with sv_dlURL and "cl_allowDownload 1" ask for it
+      TNetHttpClient.Create);
   except
     on E: Exception do
     begin
