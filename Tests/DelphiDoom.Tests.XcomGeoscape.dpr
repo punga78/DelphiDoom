@@ -29,6 +29,7 @@ uses
   DelphiDoom.Tests.XcomBasescape.TransferFilter in 'Source\DelphiDoom.Tests.XcomBasescape.TransferFilter.pas',
   DelphiDoom.Tests.XcomEngine.World in 'Source\DelphiDoom.Tests.XcomEngine.World.pas',
   DelphiDoom.Tests.XcomGeoscape.Popups in 'Source\DelphiDoom.Tests.XcomGeoscape.Popups.pas',
+  DelphiDoom.Tests.XcomGeoscape.TransferStates in 'Source\DelphiDoom.Tests.XcomGeoscape.TransferStates.pas',
   DelphiDoom.Tests.XcomGeoscape.Events in 'Source\DelphiDoom.Tests.XcomGeoscape.Events.pas',
   DelphiDoom.Tests.XcomGeoscape.MonthlyReportState in 'Source\DelphiDoom.Tests.XcomGeoscape.MonthlyReportState.pas',
   DelphiDoom.Tests.XcomGeoscape.MissionLauncher in 'Source\DelphiDoom.Tests.XcomGeoscape.MissionLauncher.pas',
