@@ -34,7 +34,11 @@ type
     /// </summary>
     class function SingleToInt(AValue: Single): Integer; static;
 
+    /// <summary>
+    ///   Double sample to 16 bit with the rules of SingleToShort: rounded to even and wrapped around, never clipped
+    /// </summary>
     class function DoubleToShort(AValue: Double): SmallInt; static;
+    /// <summary>Double sample to 32 bit: rounded to even, the low 32 bits of the result</summary>
     class function DoubleToInt(AValue: Double): Integer; static;
   end;
 

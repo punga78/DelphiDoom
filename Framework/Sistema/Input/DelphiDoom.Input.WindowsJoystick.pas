@@ -22,8 +22,11 @@ type
   public
     /// <summary>Raises EArgumentNilException if AWindow or ASystem is nil</summary>
     constructor Create(const AWindow: TFunc<THandle>; const ASystem: IJoystickSystem);
+    /// <summary>True when the driver has joysticks and the first one could be captured on the window</summary>
     function Initialize: Boolean;
+    /// <summary>Releases the capture of the joystick</summary>
     procedure Shutdown;
+    /// <summary>Reads the joystick; AReading is changed only when the read succeeds</summary>
     function Read(out AReading: TJoystickReading): Boolean;
   end;
 

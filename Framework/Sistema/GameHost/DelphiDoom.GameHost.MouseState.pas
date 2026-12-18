@@ -24,8 +24,11 @@ type
     FButtons: array[TGameHostMouseButton] of Boolean;
     FUnfocused: Boolean;
   public
+    /// <summary>Updates the held buttons from a mouse event and releases all buttons (and records the focus) when the window activation changes</summary>
     procedure Post(const AEvent: TGameHostEvent);
+    /// <summary>True while the button is held; always false for hmbNone</summary>
     function IsDown(AButton: TGameHostMouseButton): Boolean;
+    /// <summary>True unless the last activation event said that the window lost the focus</summary>
     function IsFocused: Boolean;
   end;
 

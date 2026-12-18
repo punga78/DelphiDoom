@@ -31,6 +31,7 @@ type
     function Open(ARate: Integer; const ASource: IGameHostPcmSource): Boolean;
     /// <summary>Stops asking for samples and closes the device</summary>
     procedure Close;
+    /// <summary>True while the output is open (Open succeeded and Close has not been called since)</summary>
     function IsOpen: Boolean;
     /// <summary>The buffers the device has finished playing since it was opened (proof that the output consumes)</summary>
     function CompletedBuffers: Integer;

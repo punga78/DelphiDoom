@@ -41,15 +41,23 @@ type
     constructor Create(const ACursor: IMouseDevice; const AArea: IGameHostCursorArea;
       const AButtons: IGameHostMouseState);
     // IMouseDevice
+    /// <summary>Initializes the mouse of the system that gives the cursor</summary>
     procedure Initialize;
+    /// <summary>Shuts down the mouse of the system</summary>
     procedure Shutdown;
+    /// <summary>The cursor position in pixels of the client area of the window, that is the position of the system cursor minus the origin of the client area</summary>
     procedure GetPosition(out AX, AY: Integer);
+    /// <summary>Puts the cursor at the position, given in pixels of the client area; does nothing while there is no window</summary>
     procedure SetPosition(AX, AY: Integer);
+    /// <summary>True while the window has seen the button go down and not up (the host mouse button that matches AButton)</summary>
     function IsButtonDown(AButton: TMouseButton): Boolean;
     // IScreenSize
+    /// <summary>The width of the client area of the window in pixels; 0 while there is no window</summary>
     function GetWidth: Integer;
+    /// <summary>The height of the client area of the window in pixels; 0 while there is no window</summary>
     function GetHeight: Integer;
     // IInputGate
+    /// <summary>True while the window is in the foreground and not minimized</summary>
     function IsInputAllowed: Boolean;
   end;
 

@@ -44,13 +44,20 @@ type
   public
     /// <param name="ADevice">May be nil: there is no sound, only handles</param>
     /// <param name="ALog">May be nil</param>
+    /// <summary>Starts with no channel in use and the first handle (1) ready. ADevice may be nil (no sound), ALog may be nil</summary>
     constructor Create(const ADevice: ISoundDevice; const ASource: ISfxSampleSource;
       const ALog: ILog);
+    /// <summary>Stops and releases every voice, then shuts the device down</summary>
     procedure Shutdown;
+    /// <summary>Plays the sound at the given volume (0..15) and separation (0..255) and gives its handle, a number that only goes up. A finished voice of the same sound is played again; otherwise a free channel, or the one that is playing for the longest time, gets a new voice. Without a device only the handle is given; a sound with no data gives a handle without playing</summary>
     function Start(ASoundId, AVolume, ASeparation: Integer): Integer;
+    /// <summary>Stops the sound of the handle if it is still playing</summary>
     procedure Stop(AHandle: Integer);
+    /// <summary>True if the handle belongs to a channel that is still playing</summary>
     function IsPlaying(AHandle: Integer): Boolean;
+    /// <summary>Changes pan and volume of the sound of the handle while it plays; ignored if it is not playing</summary>
     procedure UpdateParams(AHandle, AVolume, ASeparation: Integer);
+    /// <summary>Forgets which sound each channel has loaded, so no voice is reused for the same sound and the next start loads the sample again</summary>
     procedure ForgetSounds;
   end;
 

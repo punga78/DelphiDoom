@@ -41,6 +41,7 @@ type
     procedure TransferStereo16(ABuffer: PSmallInt; AEndTime: Integer);
     procedure TransferPaintBuffer(AEndTime: Integer);
   public
+    /// <summary>The mixer reads the channels and the raw samples in AState and writes to the buffer of ADevice (which may have no buffer: then nothing is transferred)</summary>
     constructor Create(AState: TQ3SoundState; const ADevice: IQ3SoundDevice);
     /// <summary>S_PaintChannels: mixes from PaintedTime to AEndTime</summary>
     procedure PaintChannels(AEndTime: Integer);

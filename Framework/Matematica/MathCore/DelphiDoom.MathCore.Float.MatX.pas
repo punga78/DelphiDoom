@@ -61,6 +61,7 @@ type
     constructor Create(const ARows, AColumns: Integer); overload;
     /// <summary>A matrix over memory of the caller (idMatX(rows, columns, src)); never freed here</summary>
     constructor Create(const ARows, AColumns: Integer; const AData: PIdSingleArray); overload;
+    /// <summary>The element at a row and column (the default property); the storage is by rows.</summary>
     property Items[const ARow, AColumn: Integer]: Single read GetItem write SetItem; default;
     /// <summary>
     /// Number of rows.
@@ -94,26 +95,43 @@ type
     procedure MultiplyAssign(const A: Single); overload;
     /// <summary>operator*=(idMatX)</summary>
     procedure MultiplyAssign(const A: TIdMatX); overload;
+    /// <summary>Adds another matrix of the same size to this one, element by element.</summary>
     procedure AddAssign(const A: TIdMatX);
+    /// <summary>Subtracts another matrix of the same size from this one, element by element.</summary>
     procedure SubtractAssign(const A: TIdMatX);
+    /// <summary>Returns a new matrix with every element multiplied by the number. The caller frees the result.</summary>
     function Multiply(const A: Single): TIdMatX; overload;
     /// <summary>The product with a vector as a new vector</summary>
     function Multiply(const AVector: TIdVecX): TIdVecX; overload;
+    /// <summary>Returns the matrix product with A as a new matrix (the columns of this matrix must equal the rows of A, asserted). The caller frees the result.</summary>
     function Multiply(const A: TIdMatX): TIdMatX; overload;
+    /// <summary>Returns a new matrix, the sum with A (same size). The caller frees the result.</summary>
     function Add(const A: TIdMatX): TIdMatX;
+    /// <summary>Returns a new matrix, the difference with A (same size). The caller frees the result.</summary>
     function Subtract(const A: TIdMatX): TIdMatX;
+    /// <summary>Returns the product of the transpose of this matrix with the vector as a new vector (the rows of this matrix must equal the size of the vector). The caller frees the result.</summary>
     function TransposeMultiply(const AVector: TIdVecX): TIdVecX; overload;
+    /// <summary>Returns the product of the transpose of this matrix with A as a new matrix (the rows must match, asserted). The caller frees the result.</summary>
     function TransposeMultiply(const A: TIdMatX): TIdMatX; overload;
+    /// <summary>Writes the product of this matrix with the vector into ADestination, which must already have one element per row.</summary>
     procedure Multiply(const ADestination, AVector: TIdVecX); overload;
+    /// <summary>Adds the product of this matrix with the vector to the elements of ADestination.</summary>
     procedure MultiplyAdd(const ADestination, AVector: TIdVecX);
+    /// <summary>Subtracts the product of this matrix with the vector from the elements of ADestination.</summary>
     procedure MultiplySub(const ADestination, AVector: TIdVecX);
+    /// <summary>Writes the product of the transpose of this matrix with the vector into ADestination, which must already have one element per column.</summary>
     procedure TransposeMultiply(const ADestination, AVector: TIdVecX); overload;
+    /// <summary>Adds the product of the transpose of this matrix with the vector to the elements of ADestination.</summary>
     procedure TransposeMultiplyAdd(const ADestination, AVector: TIdVecX);
+    /// <summary>Subtracts the product of the transpose of this matrix with the vector from the elements of ADestination.</summary>
     procedure TransposeMultiplySub(const ADestination, AVector: TIdVecX);
+    /// <summary>Writes the matrix product with A into ADestination, which must already have the size rows x columns of A; the products are accumulated in Double.</summary>
     procedure Multiply(const ADestination, A: TIdMatX); overload;
+    /// <summary>Writes the product of the transpose of this matrix with A into ADestination, which must already have the right size.</summary>
     procedure TransposeMultiply(const ADestination, A: TIdMatX); overload;
     /// <summary>Exact comparison</summary>
     function Compare(const A: TIdMatX): Boolean; overload;
+    /// <summary>Compares element by element within a tolerance: False if any pair differs by more than AEpsilon. The two matrices must have the same size (asserted).</summary>
     function Compare(const A: TIdMatX; const AEpsilon: Single): Boolean; overload;
     /// <summary>
     /// Sets the number of rows and columns without keeping the old contents in a defined layout;
@@ -132,17 +150,20 @@ type
     /// </summary>
     /// <param name="AData">Memory of at least rows x columns floats that has to outlive the matrix.</param>
     procedure SetData(const ARows, AColumns: Integer; const AData: PIdSingleArray);
+    /// <summary>Sets every element to zero, keeping the size.</summary>
     procedure Zero; overload;
     /// <summary>
     /// Resizes the matrix and sets every element to zero.
     /// </summary>
     procedure Zero(const ARows, AColumns: Integer); overload;
+    /// <summary>Sets the matrix to the identity: ones on the diagonal, zeros elsewhere; the matrix must be square.</summary>
     procedure Identity; overload;
     /// <summary>
     /// Resizes the matrix to a square one the size of the vector and puts the vector on the
     /// diagonal, with all the other elements zero.
     /// </summary>
     procedure Identity(const ARows, AColumns: Integer); overload;
+    /// <summary>Makes a square matrix as large as the vector with the vector on the diagonal and zeros elsewhere.</summary>
     procedure Diag(const AVector: TIdVecX);
     /// <summary>
     /// Fills the matrix with pseudo-random numbers uniform in a range, from a TIdRandom seeded
@@ -159,6 +180,7 @@ type
     /// <param name="ASeed">Seed of the generator.</param>
     procedure Random(const ARows, AColumns, ASeed: Integer; const ALower: Single = 0.0;
       const AUpper: Single = 1.0); overload;
+    /// <summary>Changes the sign of every element in place.</summary>
     procedure Negate;
     /// <summary>
     /// Limits every element to the range.
@@ -166,8 +188,11 @@ type
     /// <param name="AMin">Lower bound.</param>
     /// <param name="AMax">Upper bound.</param>
     procedure Clamp(const AMin, AMax: Single);
+    /// <summary>Exchanges two rows.</summary>
     procedure SwapRows(const AFirst, ASecond: Integer);
+    /// <summary>Exchanges two columns.</summary>
     procedure SwapColumns(const AFirst, ASecond: Integer);
+    /// <summary>Exchanges the rows and the columns with the two indices (a symmetric permutation).</summary>
     procedure SwapRowsColumns(const AFirst, ASecond: Integer);
     /// <summary>
     /// Removes a row and shifts the following rows up. The matrix keeps the same storage and one
@@ -185,7 +210,9 @@ type
     /// </summary>
     /// <param name="AIndex">Index of the row and column to remove.</param>
     procedure RemoveRowColumn(const AIndex: Integer);
+    /// <summary>Sets to zero the elements above the diagonal (square matrix, asserted).</summary>
     procedure ClearUpperTriangle;
+    /// <summary>Sets to zero the elements below the diagonal (square matrix, asserted).</summary>
     procedure ClearLowerTriangle;
     /// <summary>
     /// Takes the top left square of a larger matrix.
@@ -198,9 +225,13 @@ type
     /// must have the same size.
     /// </summary>
     function MaxDifference(const AMatrix: TIdMatX): Single;
+    /// <summary>True if the matrix has as many rows as columns.</summary>
     function IsSquare: Boolean;
+    /// <summary>True if every element has an absolute value not above the tolerance.</summary>
     function IsZero(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is square with ones on the diagonal and zeros elsewhere, within the tolerance.</summary>
     function IsIdentity(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if every element off the diagonal has an absolute value not above the tolerance (square matrix, asserted).</summary>
     function IsDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>
     /// Tests whether all elements further than one place from the diagonal are zero within the
@@ -208,9 +239,11 @@ type
     /// </summary>
     /// <param name="AEpsilon">Largest absolute value that counts as zero.</param>
     function IsTriDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is square and each element equals its mirror across the diagonal within the tolerance.</summary>
     function IsSymmetric(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>Faithful to the C++, including the loop that reuses its own counter</summary>
     function IsOrthogonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is square and its rows and columns are orthonormal within the tolerance; as in the C++ the column norms are computed with the loop counter shared with the outer loop.</summary>
     function IsOrthonormal(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>
     /// Tests, recursively, whether the matrix is a P-matrix: the first element must exceed the
@@ -226,7 +259,9 @@ type
     /// </summary>
     /// <param name="AEpsilon">Tolerance for the off-diagonal test.</param>
     function IsZMatrix(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the quadratic form of the matrix is positive definite within the tolerance: it factors the symmetric part (A + A') on a copy and requires every pivot above the tolerance. A matrix that is not square gives False.</summary>
     function IsPositiveDefinite(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the quadratic form of the matrix is positive semi definite within the tolerance: like IsPositiveDefinite on the symmetric part, but a zero diagonal element is allowed when its row and column are zero. A matrix that is not square gives False.</summary>
     function IsPositiveSemiDefinite(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>The sum of the diagonal (the header of the C++ says product)</summary>
     function Trace: Single;
@@ -237,11 +272,13 @@ type
     function Determinant: Single;
     /// <summary>The transpose as a new matrix</summary>
     function Transpose: TIdMatX;
+    /// <summary>Replaces the matrix with its transpose.</summary>
     procedure TransposeSelf;
     /// <summary>The inverse as a new matrix (the C++ asserts that the matrix is invertible)</summary>
     function Inverse: TIdMatX;
     /// <summary>Inverts in place; false if the determinant is zero (sizes above 6: LU)</summary>
     function InverseSelf: Boolean;
+    /// <summary>Returns the inverse as a new matrix, computed on a copy with InverseFastSelf. The caller frees the result.</summary>
     function InverseFast: TIdMatX;
     /// <summary>
     /// Returns a copy of the matrix inverted by InverseFastSelf.
@@ -257,6 +294,7 @@ type
     /// </summary>
     /// <returns>False if a diagonal element is zero.</returns>
     function UpperTriangularInverse: Boolean;
+    /// <summary>Returns the number of elements (rows times columns).</summary>
     function GetDimension: Integer;
     /// <summary>The first six floats of a row as a vector (a copy)</summary>
     function GetSubVec6(const ARow: Integer): TIdVec6;
@@ -278,6 +316,7 @@ type
     /// <param name="AV">Vector with at least as many elements as rows.</param>
     /// <param name="AW">Vector with at least as many elements as columns.</param>
     procedure UpdateRankOne(const AV, AW: TIdVecX; const AAlpha: Single);
+    /// <summary>Adds AAlpha times the outer product of V with itself to the square matrix (the symmetric case of UpdateRankOne).</summary>
     procedure UpdateRankOneSymmetric(const AV: TIdVecX; const AAlpha: Single);
     /// <summary>
     /// Adds the vector V to the column ARow and W to the row ARow of the matrix. W[ARow] must be
@@ -285,12 +324,14 @@ type
     /// </summary>
     /// <param name="ARow">Row and column to update.</param>
     procedure UpdateRowColumn(const AV, AW: TIdVecX; const ARow: Integer);
+    /// <summary>Adds the vector V to the row and the column ARow of the square matrix (the symmetric case of UpdateRowColumn); the diagonal element is added once.</summary>
     procedure UpdateRowColumnSymmetric(const AV: TIdVecX; const ARow: Integer);
     /// <summary>
     /// Grows the square matrix by one row and one column: V gives the new column (including the
     /// new diagonal element) and W the new row without the diagonal element.
     /// </summary>
     procedure UpdateIncrement(const AV, AW: TIdVecX);
+    /// <summary>Grows the square matrix by one row and one column and stores V in the new column and in the new row (the symmetric case of UpdateIncrement); V needs one more element than the old size.</summary>
     procedure UpdateIncrementSymmetric(const AV: TIdVecX);
     /// <summary>
     /// Drops row and column ARow, same as RemoveRowColumn.

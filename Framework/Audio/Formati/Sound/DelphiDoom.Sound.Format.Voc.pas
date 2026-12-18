@@ -25,6 +25,9 @@ type
     strict private
       class function ReadUInt24(var AReader: TSoundByteReader): Cardinal; static;
   public
+    /// <summary>
+    ///   Decodes a Creative VOC file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

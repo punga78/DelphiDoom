@@ -22,7 +22,9 @@ type
   public
     /// <summary>The formats the engine reads, in the order they are tried</summary>
     class function CreateFormats: TArray<ISoundFormat>; static;
+    /// <summary>Builds an engine with all the formats of CreateFormats</summary>
     class function CreateEngine: ISndfile; overload; static;
+    /// <summary>Builds an engine that tries AFormats, in the order given</summary>
     class function CreateEngine(const AFormats: TArray<ISoundFormat>): ISndfile; overload; static;
   end;
 

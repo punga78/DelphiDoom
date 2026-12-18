@@ -43,7 +43,9 @@ type
   public
     /// <param name="ADimension">Number of components of the state, not negative</param>
     /// <param name="ADerive">The derivative function, not nil</param>
+    /// <summary>Creates the solver for a state of ADimension components; a nil derive function raises EArgumentNilException, a negative dimension EArgumentOutOfRangeException.</summary>
     constructor Create(const ADimension: Integer; const ADerive: TIdOdeDeriveProc);
+    /// <summary>Advances the state from time AT0 to AT1 into ANewState (the derive function is called as many times as the method needs) and returns the step covered. Implemented by each solver.</summary>
     function Evaluate(const AState: TArray<Single>; var ANewState: TArray<Single>;
       const AT0, AT1: Single): Single; virtual; abstract;
     /// <summary>

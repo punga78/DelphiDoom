@@ -34,6 +34,7 @@ type
     FRunningDelay: Cardinal;
     procedure WriteBytes(const ABytes: array of Byte; const AStart, ACount: Integer);
   public
+    /// <summary>An empty score with room for the 65536 bytes that the MUS header can address</summary>
     constructor Create;
 
     /// <summary>Appends an event of ALength bytes</summary>
@@ -50,6 +51,7 @@ type
     /// <summary>The bytes written so far</summary>
     function ToBytes: TBytes;
 
+    /// <summary>The number of bytes written so far in the score</summary>
     property Position: Integer read FPosition;
   end;
 

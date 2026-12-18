@@ -160,7 +160,13 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>
+    ///   Creates the exception for ACode with the standard text of that code
+    /// </summary>
     constructor CreateCode(ACode: Integer);
+    /// <summary>
+    ///   Standard English text of an MP3_* result code
+    /// </summary>
     class function TextOf(ACode: Integer): string; static;
 
     /// <summary>
@@ -168,6 +174,9 @@ type
     ///   boundary as an integer
     /// </summary>
     class function CodeOf(const AException: Exception): Integer; static;
+    /// <summary>
+    ///   The MP3_* result code that caused the exception
+    /// </summary>
     property Code: Integer read FCode;
   end;
 

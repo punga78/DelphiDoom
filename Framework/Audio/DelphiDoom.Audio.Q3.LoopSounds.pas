@@ -40,6 +40,7 @@ type
     function PrepareLoop(AEntityNumber: Integer; const AOrigin, AVelocity: TQ3Vec3;
       ASfx: TQ3Sfx): Integer;
   public
+    /// <summary>The loop sounds work on the shared sound state, measure the distance to AListener and take the time from AClock; the tables of loops start empty</summary>
     constructor Create(AState: TQ3SoundState; AListener: TQ3Listener;
       const AClock: IQ3SoundClock);
     /// <summary>The part of S_ClearSoundBuffer that stops the loops: all sounds and channels</summary>

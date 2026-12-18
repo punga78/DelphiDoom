@@ -33,12 +33,19 @@ type
     /// <summary>The recorder writes to AStream, which it does not own (the caller keeps it alive and frees it)</summary>
     constructor Create(const AStream: TStream);
     destructor Destroy; override;
+    /// <summary>Opens a frame and resets its call count, hash and buffered lines; raises EGlRecorderException if a frame is already open</summary>
     procedure BeginFrame;
+    /// <summary>Closes the frame: writes its lines and then the FRAME line with the label, the number of calls and the hash to the stream, and counts the frame; raises EGlRecorderException if no frame is open</summary>
     procedure EndFrame(const ALabel: string);
+    /// <summary>Drops the lines of the open frame without writing anything; raises EGlRecorderException if no frame is open</summary>
     procedure DiscardFrame;
+    /// <summary>Adds a line to the open frame and to its running hash; ignored when no frame is open</summary>
     procedure Call(const ALine: string);
+    /// <summary>The stream that the closed frames are written to (not owned by the recorder)</summary>
     function Stream: TStream;
+    /// <summary>The number of frames written to the stream; discarded frames are not counted</summary>
     function FrameCount: Integer;
+    /// <summary>True between BeginFrame and EndFrame or DiscardFrame</summary>
     function InFrame: Boolean;
   end;
 

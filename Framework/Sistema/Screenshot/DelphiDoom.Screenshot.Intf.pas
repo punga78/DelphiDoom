@@ -17,6 +17,7 @@ type
   /// <summary>Turns the screen into the bytes of a file of one format</summary>
   IScreenshotEncoder = interface
     ['{3B7E1D52-94A8-4C60-B2F5-6A0D8E31C947}']
+    /// <summary>Getter of Format.</summary>
     function GetFormat: TScreenshotFormat;
     /// <summary>
     ///   APixels holds AHeight rows of AWidth pixels of 4 bytes (B, G, R and one that is
@@ -25,6 +26,7 @@ type
     /// </summary>
     /// <exception cref="EScreenshotException">The pixels or the size are not valid, or the encoder fails</exception>
     function Encode(APixels: Pointer; AWidth, AHeight: Integer; ABottomUp: Boolean): TBytes;
+    /// <summary>The file format this encoder produces.</summary>
     property Format: TScreenshotFormat read GetFormat;
   end;
 

@@ -48,6 +48,7 @@ type
     /// <summary>The complex quotient (xr + i xi) / (yr + i yi)</summary>
     class procedure ComplexDivision(const AXr, AXi, AYr, AYi: Single; out ACdivr, ACdivi: Single);
       static;
+    /// <summary>Reduces the Hessenberg matrix AH to the real Schur form with the shifted QR iteration (JAMA hqr2), writing the eigenvalues and the eigenvectors in AMatrix; false when the iteration does not converge.</summary>
     class function HessenbergToRealSchur(const AMatrix, AH: TIdMatX; const ARealEigenValues,
       AImaginaryEigenValues: TIdVecX): Boolean; static;
   end;

@@ -17,9 +17,13 @@ type
   /// <summary>The size of the main screen of the computer</summary>
   IDisplayMetrics = interface
     ['{F1A83C60-27D5-4B9E-8C34-0E65B9D17A28}']
+    /// <summary>Getter of Width.</summary>
     function GetWidth: Integer;
+    /// <summary>Getter of Height.</summary>
     function GetHeight: Integer;
+    /// <summary>The width in pixels of the main screen of the computer.</summary>
     property Width: Integer read GetWidth;
+    /// <summary>The height in pixels of the main screen of the computer.</summary>
     property Height: Integer read GetHeight;
   end;
 
@@ -66,7 +70,9 @@ type
   /// <summary>The screen modes the game can choose from, sorted by width then height</summary>
   IDisplayModeCatalog = interface
     ['{C3A09E64-1F7D-4B85-9E2A-D6B4057F3C91}']
+    /// <summary>Getter of Count.</summary>
     function GetCount: Integer;
+    /// <summary>Getter of Modes: the mode at AIndex.</summary>
     function GetMode(AIndex: Integer): TDisplayMode;
     /// <summary>
     ///   Asks the source again. Keeps the 32 bit modes of at least 320x200 and not bigger than
@@ -74,6 +80,7 @@ type
     ///   if there are still none, 320x200 and 640x400
     /// </summary>
     procedure Refresh(AMaxWidth, AMaxHeight: Integer);
+    /// <summary>Empties the list of modes.</summary>
     procedure Clear;
     /// <summary>The index of the mode with exactly this size, or -1</summary>
     function IndexOf(AWidth, AHeight: Integer): Integer;
@@ -88,7 +95,9 @@ type
     /// </summary>
     function FindWindowSize(AScreenWidth, AScreenHeight: Integer;
       out AWindowWidth, AWindowHeight: Integer): Boolean;
+    /// <summary>The number of modes in the catalog.</summary>
     property Count: Integer read GetCount;
+    /// <summary>The modes by 0-based index, sorted by width and then height; it is the default property.</summary>
     property Modes[AIndex: Integer]: TDisplayMode read GetMode; default;
   end;
 
@@ -109,6 +118,7 @@ type
     ['{91E5A0C3-48D7-4B2F-A6B9-2C70F3E8D15A}']
     /// <summary>A new display mode is asked for: the last request before Run wins</summary>
     procedure NotifyVideoModeChange(AWidth, AHeight: Integer);
+    /// <summary>Asks for the OpenGL window to be told about its display mode at the next Run.</summary>
     procedure NotifyGLDisplayMode;
     /// <summary>Does what is asked, the mode first, and forgets it</summary>
     procedure Run;
@@ -117,11 +127,17 @@ type
   /// <summary>What the video of the engine needs that does not depend on the graphics API</summary>
   IVideoServices = interface
     ['{A9F4C713-0D82-4E5B-96A7-1B3E58C2D406}']
+    /// <summary>Getter of Palette.</summary>
     function GetPalette: IPaletteConverter;
+    /// <summary>Getter of SizeLimiter.</summary>
     function GetSizeLimiter: ISizeLimiter;
+    /// <summary>Getter of StallHack.</summary>
     function GetStallHack: IMemoryStallHack;
+    /// <summary>The converter of palettes to the pixel format of the screen.</summary>
     property Palette: IPaletteConverter read GetPalette;
+    /// <summary>The service that keeps a window inside the screen of the computer.</summary>
     property SizeLimiter: ISizeLimiter read GetSizeLimiter;
+    /// <summary>The service that narrows the screen to avoid the memory stall.</summary>
     property StallHack: IMemoryStallHack read GetStallHack;
   end;
 

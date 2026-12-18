@@ -25,6 +25,9 @@ type
     /// <summary>True if the bytes start with "IMPM"</summary>
     class function Detect(const AData: TBytes): Boolean; static;
 
+    /// <summary>
+    ///   Parses an Impulse Tracker module into a new TTrackerModule owned by the caller
+    /// </summary>
     /// <exception cref="ETrackerException">bad, truncated or too old module</exception>
     class function Load(const AData: TBytes): TTrackerModule; static;
   end;

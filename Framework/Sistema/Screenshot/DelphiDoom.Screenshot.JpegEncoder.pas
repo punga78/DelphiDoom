@@ -29,6 +29,7 @@ type
     function DoEncode(APixels: Pointer; AWidth, AHeight: Integer;
       ABottomUp: Boolean): TBytes; override;
   public
+    /// <summary>Creates the encoder on the JPEG library AJpeg (not owned; EArgumentNilException when nil) with the given AQuality of the compression.</summary>
     /// <param name="AJpeg">The JPEG library; the encoder does not own it</param>
     constructor Create(const AJpeg: TJpegClient; AQuality: Integer = SCREENSHOT_JPEG_QUALITY);
   end;

@@ -21,7 +21,13 @@ type
   /// </summary>
   TMp3Engine = class(TInterfacedObject, IMp3)
   public
+    /// <summary>
+    ///   Version text of the library (DDMP3_VERSION_TEXT)
+    /// </summary>
     function GetVersion: PAnsiChar; stdcall;
+    /// <summary>
+    ///   Creates an independent decoder with the channel mode and the volume given
+    /// </summary>
     function CreateDecoder(AChannels, AVolume: Integer;
       out ADecoder: IMp3Decoder): Integer; stdcall;
   end;

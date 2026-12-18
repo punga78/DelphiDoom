@@ -58,8 +58,11 @@ type
     constructor Create(const ADimension: Integer; const ADerive: TIdOdeDeriveProc);
     function Evaluate(const AState: TArray<Single>; var ANewState: TArray<Single>;
       const AT0, AT1: Single): Single; override;
+    /// <summary>Returns the maximum relative error accepted for a step.</summary>
     function GetMaxError: Single;
+    /// <summary>Sets the maximum relative error; a value not above zero is ignored.</summary>
     procedure SetMaxError(const AError: Single);
+    /// <summary>Maximum relative error accepted for a step; assigning a value not above zero is ignored.</summary>
     property MaxError: Single read FMaxError write SetMaxError;
   end;
 

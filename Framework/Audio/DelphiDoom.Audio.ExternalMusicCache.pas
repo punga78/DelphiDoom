@@ -28,7 +28,9 @@ type
     /// <summary>AExtensions are tried in order, each with its dot (.MOD)</summary>
     constructor Create(const ASource: IExternalMusicSource; const AExtensions: TArray<string>);
     destructor Destroy; override;
+    /// <summary>The clip of a song of that name: the one remembered if it is still loaded, else the first file name plus extension (in the order given to the constructor) that the source can load; nil if none exists</summary>
     function Find(const AMusicName: string): IExternalMusicClip;
+    /// <summary>Forgets every clip that was remembered</summary>
     procedure Clear;
   end;
 

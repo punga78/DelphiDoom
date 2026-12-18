@@ -27,6 +27,7 @@ type
     function DoEncode(APixels: Pointer; AWidth, AHeight: Integer;
       ABottomUp: Boolean): TBytes; override;
   public
+    /// <summary>Creates the encoder on the PNG library APng (not owned; EArgumentNilException when nil).</summary>
     /// <param name="APng">The PNG library; the encoder does not own it</param>
     constructor Create(const APng: TPngClient);
   end;

@@ -30,6 +30,7 @@ type
     FOrigin: TQ3Vec3;
     FAxis: TQ3Axis;
   public
+    /// <summary>A listener with the origin and the axis all zero and no entity number</summary>
     constructor Create;
     /// <summary>The part of S_Respatialize that moves the listener</summary>
     procedure Place(AEntityNumber: Integer; const AOrigin: TQ3Vec3; const AAxis: TQ3Axis);
@@ -39,8 +40,11 @@ type
     /// </summary>
     procedure SpatializeOrigin(const AOrigin: TQ3Vec3; AMasterVolume, ADmaChannels: Integer;
       out ALeftVolume, ARightVolume: Integer);
+    /// <summary>The number of the entity that carries the listener, as given to <c>Place</c></summary>
     property Number: Integer read FNumber;
+    /// <summary>The position of the listener in the world, as given to <c>Place</c></summary>
     property Origin: TQ3Vec3 read FOrigin;
+    /// <summary>The orientation of the listener (three vectors), as given to <c>Place</c></summary>
     property Axis: TQ3Axis read FAxis;
   end;
 

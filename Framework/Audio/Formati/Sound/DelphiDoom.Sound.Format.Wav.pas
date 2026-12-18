@@ -27,6 +27,9 @@ type
       class function DecodeAdpcm(const ASource: TBytes; const ALayout: TWavLikeLayout;
         ADataOffset, AHeaderLength, ADataEnd: Int64; out ASamples: TSoundSamples): Integer; static;
   public
+    /// <summary>
+    ///   Decodes a WAV file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

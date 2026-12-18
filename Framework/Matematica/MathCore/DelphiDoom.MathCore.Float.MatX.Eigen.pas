@@ -50,6 +50,7 @@ type
     /// matrix (the eigenvectors) in the same way.
     /// </summary>
     class procedure SortIncreasing(const AMatrix: TIdMatX; const AEigenValues: TIdVecX); static;
+    /// <summary>Sorts the eigenvalues in decreasing order, with selection sort, moving the columns of the matrix (the eigenvectors) in the same way.</summary>
     class procedure SortDecreasing(const AMatrix: TIdMatX; const AEigenValues: TIdVecX); static;
   end;
 

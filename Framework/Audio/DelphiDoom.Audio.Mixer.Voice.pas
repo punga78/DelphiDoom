@@ -44,13 +44,21 @@ type
     procedure UpdateGains;
   public
     /// <param name="AScheduler">The mixer that owns the list of the voices; it is not kept alive by the voice</param>
+    /// <summary>A voice with AChannels (1 or 2) whose samples are at ASampleRate; the step through them is worked out against AOutputRate. It starts at full volume and in the centre. Raises EArgumentNilException if AScheduler is nil</summary>
     constructor Create(const AScheduler: ISfxVoiceScheduler; AChannels, ASampleRate, AOutputRate: Integer);
+    /// <summary>Decodes the bytes of the sample after its Offset (8 bit unsigned or 16 bit signed) to 16 bit samples, whole frames only, and rewinds the voice; 0 when done, <c>SFX_MIXER_BAD_FORMAT</c> if the sample has no data or a negative size</summary>
     function Load(const ASample: TSfxSample): Integer;
+    /// <summary>Puts the voice in the list of the mixer, from the first sample; if it is already playing it only starts again from the first sample</summary>
     procedure Play;
+    /// <summary>Takes the voice out of the list of the mixer; nothing happens if it does not play</summary>
     procedure Stop;
+    /// <summary>Does nothing: <c>Play</c> always starts from the first sample, so there is no position to reset</summary>
     procedure Rewind;
+    /// <summary>Sets the pan (<c>AUDIO_PAN_LEFT</c> to <c>AUDIO_PAN_RIGHT</c>) and works out the gains of the two channels again</summary>
     procedure SetPan(APan: Integer);
+    /// <summary>Sets the attenuation (<c>AUDIO_VOLUME_MIN</c> to <c>AUDIO_VOLUME_MAX</c>) and works out the gains of the two channels again</summary>
     procedure SetVolume(AVolume: Integer);
+    /// <summary>True while the voice is in the list of the mixer, that is, between <c>Play</c> and the end of the sample or <c>Stop</c></summary>
     function IsPlaying: Boolean;
     /// <summary>Adds ACount frames to ADestination (PInteger, two integers per frame); true when it has ended</summary>
     function Mix(ADestination: Pointer; ACount: Integer): Boolean;

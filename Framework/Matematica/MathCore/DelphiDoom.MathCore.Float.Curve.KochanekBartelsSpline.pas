@@ -49,10 +49,12 @@ type
     procedure BasisSecondDerivative(const AIndex: Integer; const ATime: Single;
       out ABasis: TIdCurveBasis4);
   public
+    /// <summary>Creates an empty spline and the per-knot tension, continuity and bias lists; the arithmetic is passed to the base class.</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     destructor Destroy; override;
     /// <summary>Adds a knot with zero tension, continuity and bias</summary>
     function AddValue(const ATime: Single; const AValue: T): Integer; overload; override;
+    /// <summary>Adds a knot with explicit tension, continuity and bias; returns the index where it was inserted (knots stay sorted by time). Does not mark the curve as changed.</summary>
     function AddValue(const ATime: Single; const AValue: T; const ATension, AContinuity,
       ABias: Single): Integer; reintroduce; overload;
     procedure RemoveIndex(const AIndex: Integer); override;

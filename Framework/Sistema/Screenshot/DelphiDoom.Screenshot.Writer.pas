@@ -31,9 +31,14 @@ type
     function WriteFormat(const ATarget: TScreenshotTarget; AFormat: TScreenshotFormat;
       APixels: Pointer; AWidth, AHeight: Integer; ABottomUp: Boolean): Boolean;
   public
+    /// <summary>Creates the writer from one encoder for every format (EArgumentNilException for a nil encoder or sink, EScreenshotException when a format has no encoder) and the sink that writes the files.</summary>
     /// <param name="AEncoders">One encoder for every format</param>
     constructor Create(const AEncoders: TArray<IScreenshotEncoder>;
       const ASink: IScreenshotFileSink);
+    /// <summary>
+    ///   Encodes the pixels and writes the file of ATarget.Format; with AJpegCopy, and unless the format is JPEG already, a JPEG copy too.
+    ///   Returns True only when the file of the requested format was written; encoding errors are turned into False.
+    /// </summary>
     function Save(const ATarget: TScreenshotTarget; APixels: Pointer;
       AWidth, AHeight: Integer; ABottomUp, AJpegCopy: Boolean): Boolean;
   end;

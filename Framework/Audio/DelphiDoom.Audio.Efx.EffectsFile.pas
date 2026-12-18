@@ -42,6 +42,7 @@ type
     function GetCount: Integer;
     function GetEffect(const AIndex: Integer): TEfxEffect;
   public
+    /// <summary>AFileSystem is where <c>LoadFile</c> reads the file from; ALog receives the messages of the reader. The list of effects starts empty</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog);
     /// <summary>
     ///   idEFXFile::LoadFile: false if the file is not there or empty of a version; the effects are added to the ones
@@ -57,7 +58,9 @@ type
     function FindEffect(const AName: AnsiString; out AEffect: TEfxEffect; out AIndex: Integer): Boolean;
     /// <summary>idEFXFile::UnloadFile (and Clear): forgets the effects</summary>
     procedure UnloadFile;
+    /// <summary>The number of effects loaded so far</summary>
     property Count: Integer read GetCount;
+    /// <summary>The effect at the index, in the order of loading (0 to Count - 1); the default property of the list</summary>
     property Effects[const AIndex: Integer]: TEfxEffect read GetEffect; default;
   end;
 

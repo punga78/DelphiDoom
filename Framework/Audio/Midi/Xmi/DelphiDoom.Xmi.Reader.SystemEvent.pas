@@ -40,6 +40,7 @@ type
         var AEvent: TXmiEvent); static;
       class function ReadMeta(AReader: TXmiByteReader; var AEvent: TXmiEvent): Boolean; static;
   public
+    /// <summary>Reads the data of an event of status $F0 to $FF (system exclusive, meta, ...) from the reader into AEvent, repairing damaged data where it can; false if the data ends in the middle of the event</summary>
     /// <param name="AReader">Positioned after the status byte</param>
     /// <param name="AEvent">Has its Status set; receives the rest</param>
     /// <param name="AEndOfExclusiveHasData">

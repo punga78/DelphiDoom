@@ -24,12 +24,21 @@ type
     FStore: IFileStore;
     FNames: TList<string>;
   public
+    /// <summary>Creates an empty list of temporary files that uses ADirectory for the location and AStore to make directories and delete files; both must be assigned (EArgumentNilException otherwise).</summary>
     constructor Create(const ADirectory: ITempDirectory; const AStore: IFileStore);
     destructor Destroy; override;
+    /// <summary>
+    ///   Makes sure the temporary directory exists, remembers and returns the path there of the file name part of AName.
+    ///   The file itself is not created.
+    /// </summary>
     function NewTempFile(const AName: string): string;
+    /// <summary>Remembers AName, a file made elsewhere, so that DeleteAll removes it.</summary>
     procedure Declare(const AName: string);
+    /// <summary>Deletes every remembered file through the file store (missing ones are skipped) and clears the list.</summary>
     procedure DeleteAll;
+    /// <summary>Returns how many files are remembered.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the remembered file at AIndex (0-based); AIndex must be in range.</summary>
     function GetName(AIndex: Integer): string;
   end;
 

@@ -40,15 +40,29 @@ type
     constructor Create(ASamples: TSoundSamples);
     destructor Destroy; override;
 
+    /// <summary>Gives the description of the sound; always SNDFILE_OK</summary>
     function GetInfo(out AInfo: TSoundFileInfo): Integer; stdcall;
+    /// <summary>
+    ///   Reads up to AFrames frames as 16 bit integers from the current position into ABuffer, and advances the position
+    /// </summary>
     function ReadShort(ABuffer: Pointer; AFrames: Int64;
       out AFramesRead: Int64): Integer; stdcall;
+    /// <summary>
+    ///   Reads up to AFrames frames as 32 bit integers from the current position into ABuffer, and advances the position
+    /// </summary>
     function ReadInt(ABuffer: Pointer; AFrames: Int64;
       out AFramesRead: Int64): Integer; stdcall;
+    /// <summary>
+    ///   Reads up to AFrames frames as doubles from the current position into ABuffer, and advances the position
+    /// </summary>
     function ReadDouble(ABuffer: Pointer; AFrames: Int64;
       out AFramesRead: Int64): Integer; stdcall;
+    /// <summary>
+    ///   Moves the read position; refused with SNDFILE_ERR_INVALID_ARGUMENT for a sound that cannot be seeked or a target outside the sound
+    /// </summary>
     function Seek(AFrame: Int64; AWhence: Integer;
       out APosition: Int64): Integer; stdcall;
+    /// <summary>The text of the last error; this implementation always answers 'No Error.'</summary>
     function GetErrorText: PAnsiChar; stdcall;
   end;
 

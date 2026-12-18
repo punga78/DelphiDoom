@@ -21,6 +21,7 @@ type
     function Open: Boolean;
     /// <summary>Puts every note off, and closes the device</summary>
     procedure Close;
+    /// <summary>True between a successful <c>Open</c> and <c>Close</c></summary>
     function IsOpen: Boolean;
     /// <summary>
     ///   A message of up to three bytes: the status (a channel message, $80 to $EF) and its data bytes (0 to 127). Nothing

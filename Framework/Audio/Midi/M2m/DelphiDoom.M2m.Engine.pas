@@ -21,6 +21,7 @@ type
   /// </summary>
   TM2mEngine = class(TInterfacedObject, IM2m)
   public
+    /// <summary>Parses the MIDI bytes, merges the tracks of a type 1 file and converts to MUS, writing the result in AMus. Gives M2M_OK; M2M_ERROR_ARGUMENT for a nil pointer, an empty or over 64 MB input; M2M_ERROR_BUFFER when AMusCapacity is too small (AMusSize is then the size needed); another M2M_ERROR_* code for an unreadable file or a song that does not fit in MUS</summary>
     function ConvertMidiToMus(AMidi: Pointer; AMidiSize: Cardinal; AMus: Pointer;
       AMusCapacity: Cardinal; out AMusSize: Cardinal): Integer; stdcall;
   end;

@@ -29,6 +29,7 @@ type
     /// <summary>EArgumentNilException if a dependency is missing</summary>
     constructor Create(const ATable: IMusicTable; const AFinder: TSoundLumpFinder;
       const ALog: ILog);
+    /// <summary>The number of the song in the table: a number as text inside the table is taken as it is, else the name is searched (with or without "D_") and added with the number of its lump if missing; a warning is logged and 0 given if the name is empty or the table is full</summary>
     function NumberForName(const AName: string): Integer;
   end;
 

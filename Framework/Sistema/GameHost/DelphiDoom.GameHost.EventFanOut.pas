@@ -24,6 +24,7 @@ type
   public
     /// <summary>EArgumentNilException if one of the sinks is nil</summary>
     constructor Create(const ASinks: array of IGameHostEventSink);
+    /// <summary>Posts the event to every sink, one after the other, in the order given to the constructor</summary>
     procedure Post(const AEvent: TGameHostEvent);
   end;
 

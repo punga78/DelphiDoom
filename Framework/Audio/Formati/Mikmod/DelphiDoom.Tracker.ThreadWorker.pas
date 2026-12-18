@@ -22,8 +22,18 @@ type
     FThread: TThread;
   public
     destructor Destroy; override;
+    /// <summary>
+    ///   Runs AWork on a new anonymous thread (not freed on termination); the
+    ///   work started before must have ended
+    /// </summary>
     procedure Start(const AWork: TProc);
+    /// <summary>
+    ///   Blocks until the thread has ended and frees it; does nothing if no work was started
+    /// </summary>
     procedure WaitFor;
+    /// <summary>
+    ///   True while the thread exists and has not finished
+    /// </summary>
     function IsRunning: Boolean;
   end;
 

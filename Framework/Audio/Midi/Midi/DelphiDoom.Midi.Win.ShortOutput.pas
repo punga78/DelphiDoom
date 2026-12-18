@@ -24,9 +24,13 @@ type
     FOpen: Boolean;
   public
     destructor Destroy; override;
+    /// <summary>Opens the MIDI mapper with midiOutOpen; true if it is already open or opened now, false if the machine has no MIDI device or it is busy</summary>
     function Open: Boolean;
+    /// <summary>Resets the device (every note off) and closes it; nothing happens if it is not open</summary>
     procedure Close;
+    /// <summary>True while the device is open</summary>
     function IsOpen: Boolean;
+    /// <summary>Sends a short message to the device with midiOutShortMsg; ignored when it is not open</summary>
     procedure Send(AStatus, AData1, AData2: Byte);
   end;
 

@@ -24,6 +24,7 @@ type
   strict private
     FSndfile: ISndfile;
   public
+    /// <summary>ASndfile reads the container of the sound files (WAV and the others the provider knows) and gives the samples</summary>
     constructor Create(const ASndfile: ISndfile);
     /// <summary>
     ///   False if the bytes are not a sound or it is not mono (Quake III refuses stereo

@@ -46,7 +46,9 @@ type
   /// </summary>
   IGlHookTable = interface
     ['{2B9D4E7C-13A8-4F60-B5C2-8E7A61D3F095}']
+    /// <summary>The number of functions in the table</summary>
     function Count: Integer;
+    /// <summary>The name of the function at the index</summary>
     function Name(const AIndex: Integer): string;
     /// <summary>The address of the variable of the function</summary>
     function Slot(const AIndex: Integer): PPointer;

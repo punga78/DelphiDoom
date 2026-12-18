@@ -38,10 +38,15 @@ type
     destructor Destroy; override;
     /// <summary>Adds a function: its name, the address of its variable, the address of its thunk</summary>
     procedure Add(const AName: string; const ASlot: PPointer; const AThunk: Pointer);
+    /// <summary>The number of functions in the table</summary>
     function Count: Integer;
+    /// <summary>The name of the function at the index; raises EGlRecorderException if the index is out of range</summary>
     function Name(const AIndex: Integer): string;
+    /// <summary>The address of the variable of the binding that holds the function at the index; raises EGlRecorderException if the index is out of range</summary>
     function Slot(const AIndex: Integer): PPointer;
+    /// <summary>The address of the thunk that records the function at the index; raises EGlRecorderException if the index is out of range</summary>
     function Thunk(const AIndex: Integer): Pointer;
+    /// <summary>Stores the function that was in the variable before the thunk was installed, in the shared array of originals or in the table's own; raises EGlRecorderException if the index is out of range</summary>
     procedure SetOriginal(const AIndex: Integer; const AValue: Pointer);
     /// <summary>The original saved for a function (for the tests)</summary>
     function Original(const AIndex: Integer): Pointer;

@@ -17,7 +17,12 @@ type
   /// <summary>IExecutableInfo: the PE header and the version resource of a file</summary>
   TExecutableInfo = class(TInterfacedObject, IExecutableInfo)
   public
+    /// <summary>Returns the size of the PE image declared by the header of AFileName, or 0 when the file cannot be read.</summary>
     function ImageSize(const AFileName: string): Cardinal;
+    /// <summary>
+    ///   Returns the FileVersion string of the version resource of AFileName, looking at the language the file declares
+    ///   first and then at the English codepages of the old engine; an empty string when there is no version resource.
+    /// </summary>
     function FileVersion(const AFileName: string): string;
   end;
 

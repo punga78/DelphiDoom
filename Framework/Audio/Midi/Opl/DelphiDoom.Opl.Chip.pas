@@ -93,6 +93,7 @@ type
     procedure WriteReg(ARegister: Integer; AValue: Integer);
     procedure SwitchTo;
   public
+    /// <summary>A chip of AChipType working at ARate Hz (sampling) from the master clock AClock, with the shared ATables and the noise ANoise for the rhythm section; raises EOplException if a table or the noise source is missing. The channels start with no attack or decay rate and the cache of the LFO of the C is on</summary>
     /// <param name="ATables">The shared tables</param>
     /// <param name="ANoise">The source of the white noise of the rhythm section</param>
     /// <param name="AClock">The master clock in Hz (3579545 for the AdLib)</param>
@@ -100,16 +101,26 @@ type
     constructor Create(const ATables: IOplTables; const ANoise: IOplNoiseSource; AChipType: TOplChipType;
       AClock, ARate: Integer);
     destructor Destroy; override;
+    /// <summary>Puts the chip in its power-on state: the timers, the IRQ mask and every register from 0x20 to 0xFF are written with 0 and all the envelopes are off</summary>
     procedure Reset;
+    /// <summary>Writes to a port: an even port latches the register address, an odd one writes the data to that register (the listener is told before it); gives the interrupt flag (status shr 7)</summary>
     function Write(APort: Integer; AValue: Integer): Integer;
+    /// <summary>Writes AValue to a register: the address and then the data are sent to the two ports</summary>
     procedure WriteRegister(ARegister: Byte; AValue: Byte);
+    /// <summary>Reads a port: an even port gives the status byte (masked by the IRQ mask), an odd one always gives 0</summary>
     function Read(APort: Integer): Byte;
+    /// <summary>A timer expired: sets the status flag of timer A (0) or timer B (other) and asks the listener to reload it; gives the interrupt flag</summary>
     function TimerOver(ATimer: Integer): Integer;
+    /// <summary>Makes ACount mono samples of 16 bit into the start of ABuffer, at full volume</summary>
     procedure GenerateSamples(const ABuffer: TArray<SmallInt>; ACount: Integer); overload;
+    /// <summary>Makes samples for ALength slots of ABuffer, writing one every AStripe slots from AOffset, scaled by AVolume and clipped to 16 bit; raises EOplException if AStripe is below 1 or the buffer is too short. The calculation is done with the precision of a double</summary>
     procedure GenerateSamples(const ABuffer: TArray<SmallInt>; AOffset, ALength, AStripe: Integer;
       AVolume: Single); overload;
+    /// <summary>Sets the listener told about the timers, the IRQ line and the data writes, with the parameters passed back to it; nil removes it</summary>
     procedure SetListener(const AListener: IOplChipListener; ATimerChannelOffset, AIrqParam, AUpdateParam: Integer);
+    /// <summary>Read access of <c>LegacyLfoCache</c></summary>
     function GetLegacyLfoCache: Boolean;
+    /// <summary>Write access of <c>LegacyLfoCache</c></summary>
     procedure SetLegacyLfoCache(AValue: Boolean);
     /// <summary>AR_TABLE[AIndex] of the chip (0..74; 75 is the 0 the C reads past it)</summary>
     function AttackRate(AIndex: Integer): Integer;

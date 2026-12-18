@@ -29,9 +29,20 @@ type
     FHandle: HMODULE;
     FMikMod: IMikMod;
   public
+    /// <summary>
+    ///   Loads the DLL ALibraryName, resolves its create export and obtains the
+    ///   IMikMod; raises EMikModException if the DLL cannot be loaded, lacks the
+    ///   export or fails to create the engine
+    /// </summary>
     constructor Create(const ALibraryName: string = DDMIKMOD_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    ///   Name of the DLL that was loaded
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    ///   The engine created by the DLL; valid until the loader is destroyed
+    /// </summary>
     property MikMod: IMikMod read FMikMod;
   end;
 

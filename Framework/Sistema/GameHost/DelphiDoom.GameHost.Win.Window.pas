@@ -51,6 +51,7 @@ type
     procedure ApplyWindowStyle;
     function WindowStyle: DWORD;
   public
+    /// <summary>Stores the title, the translator (owned from here on, even if construction fails) and whether to hide the system cursor; no window is made until the first SetMode. EArgumentNilException if ATranslator is nil</summary>
     /// <param name="ATranslator">Turns the messages into events; owned (freed with the window)</param>
     /// <param name="AHideCursor">The system cursor is not shown over the client area (the game draws its own)</param>
     constructor Create(const ATitle: string; ATranslator: TGameHostWinMessageTranslator; AHideCursor: Boolean);
@@ -68,6 +69,7 @@ type
     ///   borders over the whole monitor (the display mode of the system is not changed)
     /// </summary>
     procedure SetMode(AWidth, AHeight: Integer; AFullscreen: Boolean);
+    /// <summary>Stores the title and, when the window exists, shows it in the caption</summary>
     procedure SetTitle(const ATitle: string);
     /// <summary>The mode, the client area and what the window is doing, now</summary>
     function State: TGameHostWindowState;

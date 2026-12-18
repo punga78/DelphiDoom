@@ -37,9 +37,12 @@ type
     /// <summary>Updates the inverse for the matrix A + alpha * v * w'</summary>
     class function UpdateRankOne(const AMatrix: TIdMatX; const AV, AW: TIdVecX;
       AAlpha: Single): Boolean; static;
+    /// <summary>Updates the inverse after row and column ARow of the original matrix change by AV and AW (two rank one updates); AW[ARow] must be zero. False if the update fails.</summary>
     class function UpdateRowColumn(const AMatrix: TIdMatX; const AV, AW: TIdVecX;
       const ARow: Integer): Boolean; static;
+    /// <summary>Updates the inverse after adding one row and one column to the original matrix (the matrix grows by one in both sizes); false if the update fails.</summary>
     class function UpdateIncrement(const AMatrix: TIdMatX; const AV, AW: TIdVecX): Boolean; static;
+    /// <summary>Updates the inverse after removing row and column ARow of the original matrix: it first turns that row and column into the identity and then drops them physically; false if the update fails.</summary>
     class function UpdateDecrement(const AMatrix: TIdMatX; const AV, AW: TIdVecX;
       const ARow: Integer): Boolean; static;
     /// <summary>Solves Ax = b with A inverted</summary>

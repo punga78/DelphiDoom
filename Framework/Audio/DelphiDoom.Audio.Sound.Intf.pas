@@ -33,6 +33,7 @@ type
     ['{E41A9C07-3B58-4D26-9F70-A5C18D2E6B43}']
     /// <summary>The sounds in use (numsfx)</summary>
     function GetCount: Integer;
+    /// <summary>Sets the number of sounds in use; called when the resolver adds a sound to the table</summary>
     procedure SetCount(AValue: Integer);
     /// <summary>The slots of the table (MAX_NUMSFX)</summary>
     function Capacity: Integer;
@@ -59,6 +60,7 @@ type
     ///   have one
     /// </summary>
     procedure Define(AIndex: Integer; const AName, ATagName: string);
+    /// <summary>The number of sounds in use (read and written with <c>GetCount</c> and <c>SetCount</c>)</summary>
     property Count: Integer read GetCount write SetCount;
   end;
 
@@ -80,6 +82,7 @@ type
     ['{5C0E8A31-72D4-4B9F-A3E6-1D4F90B2C857}']
     /// <summary>The songs in use (nummusic)</summary>
     function GetCount: Integer;
+    /// <summary>Sets the number of songs in use; called when the resolver adds a song to the table</summary>
     procedure SetCount(AValue: Integer);
     /// <summary>The slots of the table (MAX_MUS)</summary>
     function Capacity: Integer;
@@ -90,12 +93,14 @@ type
     function FindByName(const AUpperName: string): Integer;
     /// <summary>Writes the name and the lump of a new song in the slot</summary>
     procedure Define(AIndex: Integer; const AName: string; ALumpNumber: Integer);
+    /// <summary>The number of songs in use (read and written with <c>GetCount</c> and <c>SetCount</c>)</summary>
     property Count: Integer read GetCount write SetCount;
   end;
 
   /// <summary>The number of a song from its name or from its number as text (S_GetMusicNumForName)</summary>
   IMusicNumberResolver = interface
     ['{B2D74F16-9E30-4A85-8C1B-6F52E0A3D794}']
+    /// <summary>The number of the song in the table; a name that is not there is added with the number of its lump, and the song 0 is given (with a warning) when the name is empty or the table is full</summary>
     function NumberForName(const AName: string): Integer;
   end;
 

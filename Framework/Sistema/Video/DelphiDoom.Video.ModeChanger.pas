@@ -26,9 +26,19 @@ type
   public
     /// <summary>AHost is required: EArgumentNilException when nil</summary>
     constructor Create(const AHost: IVideoModeHost);
+    /// <summary>
+    ///   Sets up the window at the start of the video. AFullScreen is first brought into the known modes; for exclusive full screen it changes the desktop resolution and blocks Alt+Tab,
+    ///   and if that fails it falls back to the shared window mode (warning the user). Then it applies the memory stall hack (rebuilding the screens if it narrowed them) and refreshes the DPI.
+    /// </summary>
     procedure Initialize(var AFullScreen: Integer);
+    /// <summary>
+    ///   Moves to ANewMode (off, shared or exclusive). The window is recomputed and positioned; exclusive mode changes the desktop resolution, other modes restore it. If the change fails it
+    ///   tries a standard resolution, and warns and leaves AFullScreen untouched when that fails too; on success AFullScreen becomes ANewMode.
+    /// </summary>
     procedure ChangeFullScreen(const ANewMode: Integer; var AFullScreen: Integer);
+    /// <summary>Ends the video: restores the resolution of the desktop if it was changed and frees the Alt+Tab key.</summary>
     procedure Release;
+    /// <summary>Returns True while the desktop resolution is the one set by this changer and not the one the user chose.</summary>
     function GetResolutionChanged: Boolean;
   end;
 

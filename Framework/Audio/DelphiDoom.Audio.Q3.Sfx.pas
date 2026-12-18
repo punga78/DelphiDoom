@@ -35,11 +35,13 @@ type
     FInMemory: Boolean;
     FLastTimeUsed: Integer;
   public
+    /// <summary>A sound called AName with no samples, not in memory and not marked as default</summary>
     constructor Create(const AName: string);
     /// <summary>Stores ALength samples (padding the array to whole chunks)</summary>
     procedure SetSamples(const ASamples: TArray<SmallInt>; ALength: Integer);
     /// <summary>Number of chunks of the chain</summary>
     function ChunkCount: Integer;
+    /// <summary>The name the sound was registered with</summary>
     property Name: string read FName;
     /// <summary>Samples padded to a multiple of Q3_SND_CHUNK_SIZE</summary>
     property Samples: TArray<SmallInt> read FSamples;
@@ -49,6 +51,7 @@ type
     property DefaultSound: Boolean read FDefaultSound write FDefaultSound;
     /// <summary>The loading was tried (inMemory)</summary>
     property InMemory: Boolean read FInMemory write FInMemory;
+    /// <summary>The time at which the sound was last used by a channel, for the choice of the sound to drop from memory</summary>
     property LastTimeUsed: Integer read FLastTimeUsed write FLastTimeUsed;
   end;
 

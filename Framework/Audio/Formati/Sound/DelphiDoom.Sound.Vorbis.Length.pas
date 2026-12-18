@@ -22,6 +22,9 @@ type
   /// </summary>
   TVorbisLength = class
   public
+    /// <summary>
+    ///   The number of frames of the Ogg file ASource, from the granule positions of its pages; the audio is not decoded
+    /// </summary>
     class function Count(const ASource: TBytes): Int64; static;
   end;
 

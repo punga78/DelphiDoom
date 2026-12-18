@@ -38,12 +38,16 @@ type
     function ConvertLocked(ASource: Pointer; ASourceSize, ATrack: Cardinal;
       ADest: Pointer; var ADestSize: Cardinal): Integer;
   public
+    /// <summary>Creates the lock that serializes the conversions</summary>
     constructor Create;
     destructor Destroy; override;
 
+    /// <summary>The format of the song as the code of <c>TXmiFormat</c>; Unknown for an unusable buffer, XMI_ERROR_INTERNAL if the detection raises</summary>
     function DetectFormat(ASource: Pointer; ASourceSize: Cardinal): Integer; stdcall;
+    /// <summary>Counts the songs of an XMI, CMF or SOP file in ATrackCount (0 on failure); XMI_ERROR_ARGUMENT for an unusable buffer, else the code of the status of the converter</summary>
     function GetTrackCount(ASource: Pointer; ASourceSize: Cardinal;
       out ATrackCount: Cardinal): Integer; stdcall;
+    /// <summary>Converts track ATrack to a MIDI file in ADest (ADestSize is its capacity on entry and the bytes needed or written on exit). When ADest is too small it answers XMI_ERROR_BUFFER and keeps the converted MIDI, so the repeated call does not convert again. Serialized by a lock; out of memory gives XMI_ERROR_MEMORY, any other exception XMI_ERROR_INTERNAL</summary>
     function ConvertToMidi(ASource: Pointer; ASourceSize: Cardinal;
       ATrack: Cardinal; ADest: Pointer; var ADestSize: Cardinal): Integer; stdcall;
   end;

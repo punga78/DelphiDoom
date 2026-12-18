@@ -17,7 +17,9 @@ type
   /// <summary>GetSystemMetrics: asked every time, the user can change the resolution</summary>
   TWindowsDisplayMetrics = class(TInterfacedObject, IDisplayMetrics)
   public
+    /// <summary>Returns the width in pixels of the main screen (SM_CXSCREEN), read at every call.</summary>
     function GetWidth: Integer;
+    /// <summary>Returns the height in pixels of the main screen (SM_CYSCREEN), read at every call.</summary>
     function GetHeight: Integer;
   end;
 

@@ -57,6 +57,7 @@ type
     function RombergIntegral(const AT0, AT1: Single; const AOrder: Integer): Single;
     property Arithmetic: IIdCurveArithmetic<T> read FArithmetic;
   public
+    /// <summary>Creates an empty curve; the arithmetic of the value type is stored and used by every derived curve to add, scale and subtract values. A nil arithmetic raises EArgumentNilException.</summary>
     /// <param name="AArithmetic">The arithmetic of the value type, not nil</param>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     destructor Destroy; override;
@@ -78,7 +79,9 @@ type
     /// </summary>
     /// <param name="ATime">Time on the same scale as the knot times.</param>
     function GetCurrentValue(const ATime: Single): T; virtual;
+    /// <summary>First derivative at the given time; the base class is a step function, so the result is zero.</summary>
     function GetCurrentFirstDerivative(const ATime: Single): T; virtual;
+    /// <summary>Second derivative at the given time; the base class is a step function, so the result is zero.</summary>
     function GetCurrentSecondDerivative(const ATime: Single): T; virtual;
     /// <summary>True when the time is not before the last knot</summary>
     function IsDone(const ATime: Single): Boolean; virtual;

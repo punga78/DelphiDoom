@@ -26,6 +26,7 @@ type
     FHooked: TArray<Boolean>;
     FOriginals: TArray<Pointer>;
   public
+    /// <summary>Stores the table to install; EArgumentNilException if it is nil</summary>
     constructor Create(const ATable: IGlHookTable);
     /// <summary>Replaces every function that the driver gave; the number of functions replaced</summary>
     function Install: Integer;
@@ -33,6 +34,7 @@ type
     procedure Uninstall;
     /// <summary>The functions that were not replaced because their variable was nil</summary>
     property Missing: TArray<string> read FMissing;
+    /// <summary>True between a successful Install and the next Uninstall</summary>
     property Installed: Boolean read FInstalled;
   end;
 

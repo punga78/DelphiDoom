@@ -32,6 +32,7 @@ type
     function GetCell(const ARow, AColumn: Integer): TPatchVertex;
     procedure SetCell(const ARow, AColumn: Integer; const AValue: TPatchVertex);
   public
+    /// <summary>Allocates the working array of MAX_GRID_SIZE x MAX_GRID_SIZE vertices.</summary>
     constructor Create;
     /// <summary>Transpose: swaps rows and columns of a Width x Height mesh (in place)</summary>
     procedure Transpose(const AWidth, AHeight: Integer);

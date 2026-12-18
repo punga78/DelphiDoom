@@ -46,20 +46,29 @@ type
     FTitle: string;
     procedure Use(AOpenGl: Boolean);
   public
+    /// <summary>Stores the two display factories and the log; no display is made until the first SetMode. EArgumentNilException if APlainFactory is not assigned</summary>
     /// <param name="APlainFactory">Makes the display that always works (GDI)</param>
     /// <param name="AOpenGlFactory">Makes the OpenGL display; nil when the program has none</param>
     /// <param name="ALog">Where the reason of a fallback goes; nil for nowhere</param>
     constructor Create(const APlainFactory, AOpenGlFactory: TGameHostVideoDeviceFactory; const ALog: ILog = nil);
+    /// <summary>Chooses the display for the current filter (OpenGL when requested and available, otherwise plain) and sets the mode on it; if the OpenGL display fails, logs the reason and retries with the plain display</summary>
     procedure SetMode(var AWidth, AHeight: Integer; AFullscreen: Boolean);
+    /// <summary>Shows the picture on the display in use; does nothing before the first SetMode</summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette);
+    /// <summary>Remembers the title and sets it on the display in use, and on the next one that is made</summary>
     procedure SetTitle(const ATitle: string);
+    /// <summary>Remembers the window style and gives it to the display at the next SetMode</summary>
     procedure SetWindowStyle(ABorderless, AResizable: Boolean);
     /// <summary>IGameHostWindowPlacement: kept and given to the display that takes the next mode</summary>
     procedure SetWindowPlacement(AFixed: Boolean; AX, AY: Integer; ACentered: Boolean);
+    /// <summary>Remembers the filter that the next SetMode uses to choose and set up the display</summary>
     procedure SetDisplayFilter(const AFilter: TGameHostDisplayFilter);
+    /// <summary>The filter in effect: the one reported by the OpenGL display when it is in use, otherwise the requested filter with UseOpenGL false and no shader</summary>
     function DisplayFilter: TGameHostDisplayFilter;
+    /// <summary>Forwards to the OpenGL display when it is in use; false when the plain display is in use or it cannot scale</summary>
     function PresentUnscaled(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette;
       ADisplayWidth, ADisplayHeight: Integer; const ABands: TGameHostBlackBands): Boolean;
+    /// <summary>Forwards the picture of colors to the display in use; false when that display does not accept it</summary>
     function PresentTrueColor(const APixels: TGameHostTrueColorPixels; AWidth, AHeight: Integer): Boolean;
     /// <summary>The display in use is the OpenGL one</summary>
     property IsOpenGl: Boolean read FDeviceIsOpenGl;

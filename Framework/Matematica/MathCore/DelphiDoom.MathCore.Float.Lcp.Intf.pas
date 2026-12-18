@@ -52,7 +52,9 @@ type
     /// </summary>
     function Solve(const AMatrix: TIdMatX; const AX: TIdVecX; const AB, ALow, AHigh: TIdVecX;
       const ABoxIndex: TArray<Integer>): Boolean;
+    /// <summary>Sets the limit of iterations of the solver.</summary>
     procedure SetMaxIterations(const AMax: Integer);
+    /// <summary>Returns the current limit of iterations of the solver.</summary>
     function GetMaxIterations: Integer;
   end;
 

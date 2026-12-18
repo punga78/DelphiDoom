@@ -39,6 +39,7 @@ type
     procedure BasisSecondDerivative(const AIndex: Integer; const ATime: Single;
       out ABasis: TIdCurveBasis4); overload;
   public
+    /// <summary>Creates an empty curve of the given value type and fixes the B-spline order to 4 (cubic).</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     function GetCurrentValue(const ATime: Single): T; override;
     function GetCurrentFirstDerivative(const ATime: Single): T; override;

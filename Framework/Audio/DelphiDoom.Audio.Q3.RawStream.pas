@@ -30,6 +30,7 @@ type
     FState: TQ3SoundState;
     procedure Store(ALeft, ARight: Integer);
   public
+    /// <summary>The ring of raw samples is the one in AState, which is not owned</summary>
     constructor Create(AState: TQ3SoundState);
     /// <summary>
     ///   S_RawSamples on a buffer in memory: ASamples frames of AChannels (1 or 2) channels

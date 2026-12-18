@@ -39,7 +39,9 @@ type
     property WidthMultiplier: Integer read FWidthMultiplier;
     /// <summary>The integer ratio of the screen height to 200, 0 if it is not an integer</summary>
     property HeightMultiplier: Integer read FHeightMultiplier;
+    /// <summary>The width of the screen the tables were last calculated for.</summary>
     property TargetWidth: Integer read FTargetWidth;
+    /// <summary>The height of the screen the tables were last calculated for.</summary>
     property TargetHeight: Integer read FTargetHeight;
   end;
 

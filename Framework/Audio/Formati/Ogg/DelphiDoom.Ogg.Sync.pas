@@ -23,7 +23,9 @@ type
   /// </summary>
   TOggSync = class
   public
+    /// <summary>Zeroes AState, ready for the first Buffer call</summary>
     class function Init(const AState: POggSyncState): Integer; static;
+    /// <summary>Tells whether AState can work; -1 when its storage was cleared after an error</summary>
     /// <returns>0 for a state that can work, -1 for a state that was cleared after an error</returns>
     class function Check(const AState: POggSyncState): Integer; static;
     /// <summary>Gives back what the state holds; the state itself is not freed</summary>

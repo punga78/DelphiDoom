@@ -25,9 +25,13 @@ type
   strict protected
     property Window: TGameHostWinWindow read FWindow;
   public
+    /// <summary>Stores the window of the game, which is not owned. EArgumentNilException if AWindow is nil</summary>
     constructor Create(AWindow: TGameHostWinWindow);
+    /// <summary>Makes or resizes the window for the requested size and full screen flag</summary>
     procedure SetMode(var AWidth, AHeight: Integer; AFullscreen: Boolean); virtual;
+    /// <summary>Shows the picture with the palette; implemented by the derived device (GDI or OpenGL)</summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette); virtual; abstract;
+    /// <summary>Sets the title of the window of the game</summary>
     procedure SetTitle(const ATitle: string);
     /// <summary>IGameHostWindowStyle: taken at the next SetMode</summary>
     procedure SetWindowStyle(ABorderless, AResizable: Boolean);

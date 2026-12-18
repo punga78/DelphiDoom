@@ -33,6 +33,7 @@ type
     function LoadBits(ABitCount: Integer): Integer;
     function DecodeData(var ATarget: TArray<Integer>; AOffset, ALength: Integer): Integer;
   public
+    /// <summary>Prepares a decoder over ASource, reading from the byte AStart, for samples of ABitWidth bits</summary>
     constructor Create(const ASource: TBytes; AStart: Int64; ABitWidth: Integer);
     /// <summary>
     ///   Decodes the samples of the stream that starts at ADataOffset (to the

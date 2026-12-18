@@ -24,6 +24,9 @@ type
       class function ReadInt64BigEndian(var AReader: TSoundByteReader): Int64; static;
       class function ReadDoubleBigEndian(var AReader: TSoundByteReader): Double; static;
   public
+    /// <summary>
+    ///   Decodes a CAF (Core Audio Format) file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

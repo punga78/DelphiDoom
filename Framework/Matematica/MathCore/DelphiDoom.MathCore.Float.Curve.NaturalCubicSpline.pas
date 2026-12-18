@@ -50,6 +50,7 @@ type
   protected
     procedure Setup;
   public
+    /// <summary>Creates an empty spline and the lists of the b, c and d polynomial coefficients; the arithmetic is passed to the base class.</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     destructor Destroy; override;
     procedure Clear; override;

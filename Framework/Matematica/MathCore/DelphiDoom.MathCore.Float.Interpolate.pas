@@ -41,6 +41,7 @@ type
     FCurrentTime: Single;
     FCurrentValue: T;
   public
+    /// <summary>Creates an interpolation with zero times and default values; the arithmetic of the value type is required and a nil one raises EArgumentNilException.</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     /// <summary>
     /// Sets start time, duration and the two values, and clears the cached result.
@@ -64,6 +65,7 @@ type
     /// Replaces the value at the end time.
     /// </summary>
     procedure SetEndValue(const AEndValue: T);
+    /// <summary>Returns the value at a time in milliseconds: the start value up to the start time, the end value from start plus duration on, and the linear blend between the two in between. The last result is cached by time.</summary>
     function GetCurrentValue(const ATime: Single): T;
     /// <summary>
     /// Returns True when the time has reached start time plus duration.

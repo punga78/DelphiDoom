@@ -47,6 +47,7 @@ type
       ALength: Integer): Integer;
     /// <summary>S_memoryLoad: loads the file if it was not tried yet</summary>
     procedure EnsureLoaded(ASfx: TQ3Sfx);
+    /// <summary>The number of sounds registered so far</summary>
     function Count: Integer;
     /// <summary>nil if the handle is out of range (the C prints a warning and returns)</summary>
     function SfxOf(AHandle: Integer): TQ3Sfx;

@@ -26,6 +26,7 @@ type
     function GetEvent(AIndex: Integer): TXmiEvent;
     procedure Grow;
   public
+    /// <summary>Appends the event at the end of the track and gives its index</summary>
     function Add(const AEvent: TXmiEvent): Integer;
 
     /// <summary>
@@ -51,8 +52,11 @@ type
     /// </summary>
     function EventAt(AIndex: Integer): PXmiEvent;
 
+    /// <summary>The event at that index (a copy; use <c>EventAt</c> to change one in place); the default property</summary>
     property Event[AIndex: Integer]: TXmiEvent read GetEvent; default;
+    /// <summary>The number of events in the track</summary>
     property Count: Integer read FCount;
+    /// <summary>The name of the track, set by the first track name meta event read from a file</summary>
     property Title: AnsiString read FTitle write FTitle;
   end;
 

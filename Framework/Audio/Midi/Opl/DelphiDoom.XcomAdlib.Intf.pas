@@ -32,19 +32,24 @@ type
     procedure Mute;
     /// <summary>func_fade: the volume goes down with each tick, then the music stops</summary>
     procedure Fade;
+    /// <summary>True while a song is playing, until it ends, is muted or fades out</summary>
     function IsPlaying: Boolean;
     /// <summary>func_set_music_tempo: the tick increment (the larger, the slower)</summary>
     procedure SetTempo(AValue: Integer);
     /// <summary>func_set_music_volume: 0..127</summary>
     procedure SetVolume(AValue: Integer);
+    /// <summary>The polyphony level of the sequencer (the number of notes in use)</summary>
     function Polyphony: Integer;
+    /// <summary>Saves the state of the instruments in slot AIndex (0 or 1), to be restored by <c>LoadState</c></summary>
     procedure SaveState(AIndex: Integer);
+    /// <summary>Restores the state saved in slot AIndex (0 or 1); a state taken with another song is refused</summary>
     procedure LoadState(AIndex: Integer);
   end;
 
   /// <summary>The music a game keeps in its Adlib container (ADLIB.CAT, GM.CAT)</summary>
   IXcomAdlibMusicSource = interface
     ['{0F73A8C5-6B21-4E94-9D07-3C85B1E4A6F2}']
+    /// <summary>The number of songs the source holds</summary>
     function TrackCount: Integer;
     /// <summary>The bytes of a song (the name of the CAT entry is skipped)</summary>
     function LoadTrack(AIndex: Integer): TBytes;
@@ -62,13 +67,21 @@ type
     procedure Load(const ASong: TBytes);
     /// <summary>AdlibMusic::play: starts the song; AVolume is the music volume modifier of the constructor (1.0 = 100%)</summary>
     procedure Play(AVolume: Single);
+    /// <summary>Stops the music at once and silences every channel</summary>
     procedure Stop;
+    /// <summary>Starts to lower the volume with each tick until the music stops</summary>
     procedure Fade;
+    /// <summary>True while a song is playing</summary>
     function IsPlaying: Boolean;
+    /// <summary>Sets the tick increment of the sequencer: the larger it is, the slower the music</summary>
     procedure SetTempo(AValue: Integer);
+    /// <summary>Sets the volume of the music, 0 to 127, and applies it to the channels now</summary>
     procedure SetVolume(AValue: Integer);
+    /// <summary>The polyphony level of the sequencer (the number of notes in use)</summary>
     function Polyphony: Integer;
+    /// <summary>Saves the state of the sequencer in slot AIndex (0 or 1)</summary>
     procedure SaveState(AIndex: Integer);
+    /// <summary>Restores the state saved in slot AIndex (0 or 1)</summary>
     procedure LoadState(AIndex: Integer);
     /// <summary>delay of AdlibMusic: the bytes of sound that Render still gives before the next tick</summary>
     function PendingBytes: Integer;

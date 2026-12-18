@@ -19,9 +19,13 @@ type
   strict private
     FArchive: ICatArchive;
   public
+    /// <summary>AArchive is the CAT file that holds the songs; it is used by the other methods</summary>
     constructor Create(const AArchive: ICatArchive);
+    /// <summary>The number of entries of the CAT file</summary>
     function TrackCount: Integer;
+    /// <summary>Loads an entry of the CAT file without its name</summary>
     function LoadTrack(AIndex: Integer): TBytes;
+    /// <summary>Loads an entry of the CAT file keeping its name, as the player expects it</summary>
     function LoadTrackWithName(AIndex: Integer): TBytes;
   end;
 

@@ -136,6 +136,7 @@ type
   ISoundFile = interface
     ['{085C2F9E-A919-45D4-A508-51EDB576BBB2}']
 
+    /// <summary>Fills AInfo with the description of the sound; SNDFILE_OK or an error code</summary>
     function GetInfo(out AInfo: TSoundFileInfo): Integer; stdcall;
 
     /// <summary>
@@ -214,9 +215,13 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>Builds the exception for the error ACode, with the message of TextOf(ACode)</summary>
     constructor CreateCode(ACode: Integer);
+    /// <summary>Builds the exception for the error ACode, with ADetail appended to the message</summary>
     constructor CreateCodeDetail(ACode: Integer; const ADetail: string);
+    /// <summary>The English text of an SNDFILE_ERR_* code, or 'Unknown error'</summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>The SNDFILE_ERR_* code that this exception carries</summary>
     property Code: Integer read FCode;
   end;
 

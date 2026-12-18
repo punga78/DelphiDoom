@@ -89,6 +89,7 @@ type
     property OutputSize: Integer read FSizeInSamples;
     /// <summary>GetMemorySize: the size in bytes (mMemSize)</summary>
     property MemorySize: Integer read FMemorySize;
+    /// <summary>True if the format of the file is Ogg, so the bytes are the encoded file and not samples</summary>
     property IsOgg: Boolean read FIsOgg;
     /// <summary>mfileTime</summary>
     property FileTime: Int64 read FFileTime;

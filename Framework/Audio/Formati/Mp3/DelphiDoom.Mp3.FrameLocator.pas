@@ -67,6 +67,10 @@ type
     /// </summary>
     procedure Remember(AHeader: System.PByte);
 
+    /// <summary>
+    ///   True once a frame header has been remembered, so the next ones are
+    ///   checked against it
+    /// </summary>
     property Synced: Boolean read FSynced;
   end;
 

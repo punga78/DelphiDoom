@@ -23,8 +23,10 @@ type
   strict private
     FArea: IGameHostCursorArea;
   public
+    /// <summary>Stores the window area that is asked for the foreground state</summary>
     /// <param name="AArea">Where the window is; EArgumentNilException if nil</param>
     constructor Create(const AArea: IGameHostCursorArea);
+    /// <summary>True while the window of the game is the foreground window and is not minimized</summary>
     function IsInputAllowed: Boolean;
   end;
 

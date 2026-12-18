@@ -40,6 +40,9 @@ type
       const AInfo: TSoundFileInfo): TArray<SmallInt>;
     function SampleCountOf(const AInfo: TSoundFileInfo): Integer;
   public
+    /// <summary>
+    ///   Builds a client over ASndfile (the DLL, the engine in the executable or a fake); raises EArgumentNilException when it is nil
+    /// </summary>
     constructor Create(const ASndfile: ISndfile);
 
     /// <summary>
@@ -47,6 +50,7 @@ type
     /// </summary>
     class procedure Check(ACode: Integer); static;
 
+    /// <summary>The version string of the libsndfile code behind the ISndfile</summary>
     function Version: string;
 
     /// <summary>
@@ -54,6 +58,9 @@ type
     ///   is copied: ASource may be released as soon as the call returns
     /// </summary>
     function Open(const ASource: TBytes): ISoundFile; overload;
+    /// <summary>
+    ///   Opens the sound that begins at ASource and is ASourceSize bytes long, detecting its format; raises ESndfileException on failure
+    /// </summary>
     function Open(ASource: Pointer; ASourceSize: Cardinal): ISoundFile; overload;
 
     /// <summary>
@@ -70,6 +77,9 @@ type
     /// </summary>
     function Decode16(const ASource: TBytes; ANormalize: Boolean;
       out AInfo: TSoundFileInfo): TArray<SmallInt>; overload;
+    /// <summary>
+    ///   Decodes the whole sound that begins at ASource (ASourceSize bytes), as the TBytes overload does
+    /// </summary>
     function Decode16(ASource: Pointer; ASourceSize: Cardinal; ANormalize: Boolean;
       out AInfo: TSoundFileInfo): TArray<SmallInt>; overload;
   end;

@@ -28,6 +28,10 @@ type
     function GetVoice(const AIndex: Integer): TTrackerVoice;
     function GetVoiceCount: Integer;
   public
+    /// <summary>
+    ///   Creates a mixer of AVoiceCount silent voices; the default gain is 1
+    ///   over the square root of the number of voices
+    /// </summary>
     /// <param name="ASampleRate">Frames per second of the output</param>
     /// <param name="AVoiceCount">Number of voices</param>
     constructor Create(const ASampleRate, AVoiceCount: Integer);
@@ -40,8 +44,17 @@ type
     /// </summary>
     procedure Mix(const AOutput: TArray<SmallInt>; const AOffset, AFrames: Integer);
 
+    /// <summary>
+    ///   Frames per second of the output
+    /// </summary>
     property SampleRate: Integer read FSampleRate;
+    /// <summary>
+    ///   Number of voices of the mixer
+    /// </summary>
     property VoiceCount: Integer read GetVoiceCount;
+    /// <summary>
+    ///   The voice AIndex, from 0; owned by the mixer
+    /// </summary>
     property Voices[const AIndex: Integer]: TTrackerVoice read GetVoice;
     /// <summary>
     ///   Scale of the sum of the voices (1 / the square root of their number

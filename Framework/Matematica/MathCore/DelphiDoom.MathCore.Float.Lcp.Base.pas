@@ -82,10 +82,14 @@ type
     /// <summary>Called before each bounded variable is handled</summary>
     procedure BeginVariable; virtual;
   public
+    /// <summary>Creates the solver; the log receives the messages of the original (nil keeps it silent) and the failures are reported only when AShowFailures is True. The limit of iterations starts at LCP_DEFAULT_MAX_ITERATIONS.</summary>
     constructor Create(const ALog: ILog = nil; const AShowFailures: Boolean = False);
+    /// <summary>Solves A x = b + t with the bounds and the optional box index; false only when the factorization of the unbounded variables fails. The matrix is permuted while solving and restored on exit.</summary>
     function Solve(const AMatrix: TIdMatX; const AX: TIdVecX; const AB, ALow, AHigh: TIdVecX;
       const ABoxIndex: TArray<Integer>): Boolean;
+    /// <summary>Sets the limit of iterations of the solver (LCP_DEFAULT_MAX_ITERATIONS, 32, when created).</summary>
     procedure SetMaxIterations(const AMax: Integer);
+    /// <summary>Returns the current limit of iterations of the solver.</summary>
     function GetMaxIterations: Integer;
   end;
 

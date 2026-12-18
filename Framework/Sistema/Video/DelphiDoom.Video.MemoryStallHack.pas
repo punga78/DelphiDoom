@@ -23,6 +23,7 @@ type
   private
     FApplied: Boolean;
   public
+    /// <summary>When AScreenWidth is 1024, 1152 or 1280 and AEnabled is set, makes it two pixels narrower. Returns True while the screen is narrowed (also on later calls with the same slow width), False for other widths.</summary>
     function Apply(var AScreenWidth: Integer; AEnabled: Boolean): Boolean;
   end;
 

@@ -23,7 +23,12 @@ type
     FSource: IOperatingSystemSource;
     class function NameOf(const AVersion: TOperatingSystemVersion): string; static;
   public
+    /// <summary>Creates the describer on ASource, which supplies the version numbers; raises EArgumentNilException when it is nil.</summary>
     constructor Create(const ASource: IOperatingSystemSource);
+    /// <summary>
+    ///   Reads the version from the source and returns the marketing name (95 ... 11), the kind, whether it is Vista or
+    ///   newer (an unknown system counts as modern) and the startup lines ' OS: Windows ...', plus a line for the service pack if any.
+    /// </summary>
     function Describe: TOperatingSystemDescription;
   end;
 

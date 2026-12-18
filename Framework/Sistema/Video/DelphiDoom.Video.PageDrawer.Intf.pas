@@ -49,7 +49,9 @@ type
     /// <summary>Stretches the page to the monitor</summary>
     procedure StretchToScreen;
 
+    /// <summary>The width of the screen of the game.</summary>
     property ScreenWidth: Integer read GetScreenWidth;
+    /// <summary>The height of the screen of the game.</summary>
     property ScreenHeight: Integer read GetScreenHeight;
   end;
 
@@ -71,6 +73,7 @@ type
     ['{2B6F8E15-A370-49D4-B1C9-5D83E0A7F462}']
     /// <summary>The number of the lump AName, or -1 when there is none</summary>
     function CheckLump(const AName: string): Integer;
+    /// <summary>The size in bytes of the lump number ALump.</summary>
     function LumpLength(const ALump: Integer): Integer;
     /// <summary>
     ///   Reduces the flat named AName (ASize bytes in the lump) to 64x64 in ADest (4096 bytes); false when the

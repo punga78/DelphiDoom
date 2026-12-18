@@ -21,10 +21,15 @@ type
   public
     /// <summary>Raises EArgumentNilException if ASystem is nil</summary>
     constructor Create(const ASystem: IKeyboardSystem);
+    /// <summary>Nothing to do: the keyboard is read on demand</summary>
     procedure Initialize;
+    /// <summary>Nothing to do: there is nothing to release</summary>
     procedure Shutdown;
+    /// <summary>Fills the table with GetKeyboardState; always true, even when the system refuses to fill the table</summary>
     function ReadState(var AStates: TKeyStates): Boolean;
+    /// <summary>Nothing to do: this keyboard does not change with the focus</summary>
     procedure SetActive(AActive: Boolean);
+    /// <summary>True when the caps lock key is toggled on (low bit of GetKeyState)</summary>
     function IsCapsLockOn: Boolean;
   end;
 

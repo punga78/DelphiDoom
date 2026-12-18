@@ -60,6 +60,7 @@ type
     procedure DrawColors(AColors: Pointer; AWidth, AHeight, ADisplayWidth, ADisplayHeight: Integer;
       const ABands: TGameHostBlackBands);
   public
+    /// <summary>Stores the shader loader and the log on top of the window device; the OpenGL context is made by SetMode, not here</summary>
     /// <param name="AWindow">The window of the game; not owned</param>
     /// <param name="AShaders">Gives the shader that the filter names; nil: no shader is ever used</param>
     /// <param name="ALog">Where the version of OpenGL and the problems go; nil for nowhere</param>
@@ -69,10 +70,14 @@ type
     procedure SetMode(var AWidth, AHeight: Integer; AFullscreen: Boolean); override;
     /// <summary>The picture already scaled by the screen: it fills the rectangle, no bands</summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette); override;
+    /// <summary>Remembers the filter (shader, interpolation) to apply at the next SetMode</summary>
     procedure SetDisplayFilter(const AFilter: TGameHostDisplayFilter);
+    /// <summary>The filter actually in use since the last SetMode (empty before the first one)</summary>
     function DisplayFilter: TGameHostDisplayFilter;
+    /// <summary>Draws the picture through OpenGL in a display of the given size with black bands around it; false when there is no context or the buffer is smaller than AWidth x AHeight</summary>
     function PresentUnscaled(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette;
       ADisplayWidth, ADisplayHeight: Integer; const ABands: TGameHostBlackBands): Boolean;
+    /// <summary>Draws a picture of 32 bit colors already at the size of the display, without bands; false when there is no context or the array is too small</summary>
     function PresentTrueColor(const APixels: TGameHostTrueColorPixels; AWidth, AHeight: Integer): Boolean;
   end;
 

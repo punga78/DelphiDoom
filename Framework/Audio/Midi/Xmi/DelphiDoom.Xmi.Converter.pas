@@ -30,6 +30,7 @@ type
 
     class procedure ConvertSong(AFormat: TXmiFormat; ASong: TXmiSong); static;
   public
+    /// <summary>The format of the song in the ASourceSize bytes at ASource (Unknown for an empty or unusable buffer)</summary>
     class function DetectFormat(ASource: Pointer;
       ASourceSize: Integer): TXmiFormat; static;
 

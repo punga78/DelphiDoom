@@ -101,7 +101,13 @@ type
     /// </summary>
     function SetVolume(AVolume: Integer): Integer; stdcall;
 
+    /// <summary>
+    ///   True while a module is playing
+    /// </summary>
     function IsPlaying: LongBool; stdcall;
+    /// <summary>
+    ///   True while the music is paused
+    /// </summary>
     function IsPaused: LongBool; stdcall;
 
     /// <summary>
@@ -158,6 +164,10 @@ type
     /// </summary>
     procedure Shutdown; stdcall;
 
+    /// <summary>
+    ///   True if the audio device is open (Initialize succeeded and Shutdown
+    ///   was not called since)
+    /// </summary>
     function IsInitialized: LongBool; stdcall;
 
     /// <summary>
@@ -196,9 +206,22 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>
+    ///   Creates the exception for ACode with the standard text of that code
+    /// </summary>
     constructor CreateCode(ACode: Integer); overload;
+    /// <summary>
+    ///   Creates the exception for ACode appending ADetail (the text reported
+    ///   by the sound library) to the standard text
+    /// </summary>
     constructor CreateCode(ACode: Integer; const ADetail: string); overload;
+    /// <summary>
+    ///   Standard English text of an MIKMOD_* result code
+    /// </summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>
+    ///   The MIKMOD_* result code that caused the exception
+    /// </summary>
     property Code: Integer read FCode;
   end;
 

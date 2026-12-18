@@ -34,6 +34,9 @@ type
     /// <summary>The note that an Amiga period means (428 is C-4 of the model)</summary>
     class function NoteOfPeriod(const APeriod: Integer): Byte; static;
 
+    /// <summary>
+    ///   Parses a ProTracker (MOD) module into a new TTrackerModule owned by the caller
+    /// </summary>
     /// <exception cref="ETrackerException">bad or truncated module</exception>
     class function Load(const AData: TBytes): TTrackerModule; static;
   end;

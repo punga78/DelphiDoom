@@ -98,7 +98,14 @@ type
     CenterFrequency: Integer;
     /// <summary>-1 for none, otherwise 0 (left) to 255 (right)</summary>
     Panning: SmallInt;
+    /// <summary>
+    ///   Creates an empty sample at full volume (64), the default centre
+    ///   frequency and no panning
+    /// </summary>
     constructor Create;
+    /// <summary>
+    ///   Number of sample points in Data
+    /// </summary>
     function Length: Integer;
   end;
 
@@ -137,6 +144,10 @@ type
     /// <summary>IT: panning change per note away from PitchPanCenter, -32..32</summary>
     PitchPanSeparation: ShortInt;
     PitchPanCenter: Byte;
+    /// <summary>
+    ///   Creates an instrument with an empty sample list, global volume 128, no
+    ///   panning and the identity-plus-one note map
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
   end;
@@ -150,9 +161,22 @@ type
     function GetCell(const ARow, AChannel: Integer): TTrackerCell;
     procedure SetCell(const ARow, AChannel: Integer; const AValue: TTrackerCell);
   public
+    /// <summary>
+    ///   Creates a pattern of ARows rows by AChannels channels with every cell
+    ///   empty (no volume column value)
+    /// </summary>
     constructor Create(const ARows, AChannels: Integer);
+    /// <summary>
+    ///   Number of rows of the pattern
+    /// </summary>
     property Rows: Integer read FRows;
+    /// <summary>
+    ///   Number of channels (cells per row)
+    /// </summary>
     property Channels: Integer read FChannels;
+    /// <summary>
+    ///   The cell at row ARow and channel AChannel, both from 0
+    /// </summary>
     property Cells[const ARow, AChannel: Integer]: TTrackerCell read GetCell write SetCell;
   end;
 
@@ -178,6 +202,10 @@ type
     LinearSlides: Boolean;
     /// <summary>Panning of each channel, -1 for none</summary>
     ChannelPanning: TArray<SmallInt>;
+    /// <summary>
+    ///   Creates an empty module with speed 6, tempo 125 and global volume 128;
+    ///   the module owns its patterns, samples and instruments
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
   end;

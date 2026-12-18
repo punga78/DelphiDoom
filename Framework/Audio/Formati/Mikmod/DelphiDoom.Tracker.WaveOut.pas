@@ -27,12 +27,37 @@ type
     procedure Unprepare(ABuffer: Integer);
   public
     destructor Destroy; override;
+    /// <summary>
+    ///   Opens the default waveOut device (WAVE_MAPPER) for 16 bit stereo PCM
+    ///   at ASampleRate and allocates ABufferCount empty headers; False if the
+    ///   device cannot be opened
+    /// </summary>
     function Open(ASampleRate, ABufferCount: Integer): Boolean;
+    /// <summary>
+    ///   Prepares and queues ABuffer; the samples must stay alive until the
+    ///   buffer is done, because the header points to them
+    /// </summary>
     procedure Write(ABuffer: Integer; const ASamples: TArray<SmallInt>);
+    /// <summary>
+    ///   True when the device has finished playing the buffer last written in ABuffer
+    /// </summary>
     function IsDone(ABuffer: Integer): Boolean;
+    /// <summary>
+    ///   Pauses the playback of the queued buffers (waveOutPause)
+    /// </summary>
     procedure Pause;
+    /// <summary>
+    ///   Resumes the playback paused with Pause (waveOutRestart)
+    /// </summary>
     procedure Restart;
+    /// <summary>
+    ///   Resets the device, releases the prepared headers and closes it; does
+    ///   nothing if it is not open
+    /// </summary>
     procedure Close;
+    /// <summary>
+    ///   Sleeps a few milliseconds (10) while the device plays
+    /// </summary>
     procedure Wait;
   end;
 

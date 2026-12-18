@@ -19,6 +19,7 @@ type
   /// </summary>
   IGameHostEventSink = interface
     ['{7C3E91B5-D046-4A8F-B2E7-1F605C9D3A84}']
+    /// <summary>Receives one event of the window; called on the window thread while it pumps messages, so it must return quickly</summary>
     procedure Post(const AEvent: TGameHostEvent);
   end;
 
@@ -73,6 +74,7 @@ type
     function ClientOrigin(out AX, AY: Integer): Boolean;
     /// <summary>The size of the client area; 0 while there is no window</summary>
     function ClientWidth: Integer;
+    /// <summary>The height of the client area in pixels; 0 while there is no window</summary>
     function ClientHeight: Integer;
     /// <summary>The window is the one the player is working with and is not minimized</summary>
     function IsForeground: Boolean;

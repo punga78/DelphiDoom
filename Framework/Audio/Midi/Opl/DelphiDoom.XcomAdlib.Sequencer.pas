@@ -65,16 +65,27 @@ type
     procedure InitMusic;
     procedure Fail(const AMessage: string);
   public
+    /// <summary>AWriter receives the register writes; raises EXcomAdlibException if it is nil. The volume starts at 127 and the tempo at 120</summary>
     constructor Create(const AWriter: IXcomAdlibRegisterWriter);
+    /// <summary>Prepares ASong (ALength is the length the C is given): the previous music is muted, the instruments and the Adlib are initialized and the music starts to play; an empty song raises EXcomAdlibException</summary>
     procedure Setup(const ASong: TBytes; ALength: Integer);
+    /// <summary>Runs one tick of music according to the tempo: the instruments whose delay is over execute their next operation; it does nothing if the music is not playing</summary>
     procedure Tick;
+    /// <summary>Stops the music at once, with no polyphony, and silences the channels</summary>
     procedure Mute;
+    /// <summary>Starts to fade the music out, or stops it at once if the volume is already 0</summary>
     procedure Fade;
+    /// <summary>True while the music plays</summary>
     function IsPlaying: Boolean;
+    /// <summary>Sets the tick increment added to the tempo counter at each step</summary>
     procedure SetTempo(AValue: Integer);
+    /// <summary>Sets the master volume and applies it to the amplitude of every channel</summary>
     procedure SetVolume(AValue: Integer);
+    /// <summary>The polyphony level: how many notes are in use</summary>
     function Polyphony: Integer;
+    /// <summary>Saves a copy of the instruments in slot AIndex (0 or 1) with the generation of the song; raises EXcomAdlibException for another index</summary>
     procedure SaveState(AIndex: Integer);
+    /// <summary>Resets the channels and restores the instruments of slot AIndex; raises EXcomAdlibException for another index or for a state saved with another song</summary>
     procedure LoadState(AIndex: Integer);
   end;
 

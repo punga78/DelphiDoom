@@ -51,17 +51,25 @@ type
     procedure PostJoystick;
     procedure PostKey(AKind: TInputEventKind; AKey: Integer);
   public
+    /// <summary>Stores the devices, the gate, the screen size, the key map, the sink and the log; nothing is started until Initialize. The mask of joystick buttons keeps only the first AJoystickButtons bits</summary>
     /// <param name="AJoystickButtons">How many buttons of the joystick are used, the first ones</param>
     constructor Create(const AKeyboard: IKeyboardDevice; const AMouse: IMouseDevice;
       const AJoystick: IJoystickDevice; const AGate: IInputGate; const AScreen: IScreenSize;
       const AKeyMap: IKeyMap; const ASink: IInputEventSink; const ALog: ILog;
       AJoystickButtons: Integer);
+    /// <summary>Starts the mouse and keyboard, centres the mouse in the screen and looks for a joystick (its position at the start becomes its centre); logs what it found</summary>
     procedure Initialize;
+    /// <summary>Shuts down the keyboard, joystick and mouse in that order; does nothing when not initialized</summary>
     procedure Shutdown;
+    /// <summary>Reads the devices once and posts the events of what changed (keys that went down or up, the mouse movement since the last call with its buttons, the joystick); does nothing while not initialized, during the ignore tics after a focus change, when the gate is closed or when the keyboard has nothing to read</summary>
     procedure Process;
+    /// <summary>Tells the poller that the window gains or loses the focus; on gain it ignores the devices for IGNORE_TICS calls of Process, and in both cases it informs the keyboard</summary>
     procedure Synchronize(AActive: Boolean);
+    /// <summary>Positive: sets those buttons of the mouse as down; negative: clears the buttons given by the absolute value</summary>
     procedure SetMouseClicks(AValue: Integer);
+    /// <summary>True when the poller is initialized and the keyboard says the caps lock is on</summary>
     function IsCapsLockOn: Boolean;
+    /// <summary>True between Initialize and Shutdown</summary>
     function IsInitialized: Boolean;
   end;
 

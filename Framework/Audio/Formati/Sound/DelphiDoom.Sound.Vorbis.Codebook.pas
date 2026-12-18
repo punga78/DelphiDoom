@@ -65,8 +65,13 @@ type
     /// <summary>Adds the values read to the channels in turn, from AOffset / AChannels on; -1 at the end</summary>
     function DecodeInterleaved(const AData: array of PSingle; AOffset, AChannels: Integer;
       const AOpb: POggPackBuffer; ACount: Integer): Integer;
+    /// <summary>The dimension of the codebook: how many values each entry stands for</summary>
     property Dim: Integer read FDim;
+    /// <summary>The number of entries (codewords) of the codebook</summary>
     property Entries: Integer read FEntries;
+    /// <summary>
+    ///   The lookup type: 0 for none, 1 for the values of a lattice, 2 for the values listed for every entry
+    /// </summary>
     property MapType: Integer read FMapType;
   end;
 

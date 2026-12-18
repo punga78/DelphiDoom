@@ -101,6 +101,7 @@ type
     procedure CalcEars(ANumSpeakers: Integer; const AOrigin, AListener: TIdVec3; const AAxis: TIdMat3;
       var AEars: TD3Ears; ASpatialize: Single);
   public
+    /// <summary>Stores the sound cvars and fills the table of the volume scales (2^(dB/6) for -60..+59.9 dB in steps of 0.1 dB) used by <c>DbToScale</c></summary>
     constructor Create(const ACvars: TD3SoundCvars);
     /// <summary>idSoundSystemLocal::dB2Scale</summary>
     function DbToScale(AValue: Single): Single;
@@ -110,6 +111,7 @@ type
     ///   with <c>LastV</c> and <c>Ears</c> and then copies <c>Ears</c> into <c>LastV</c>
     /// </summary>
     function Calculate(const AInput: TD3ChannelInput; var AState: TD3ChannelState): TD3ChannelGain;
+    /// <summary>The sound cvars the calculator was built with (read only)</summary>
     property Cvars: TD3SoundCvars read FCvars;
   end;
 

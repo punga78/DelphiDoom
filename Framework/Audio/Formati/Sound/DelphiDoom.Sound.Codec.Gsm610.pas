@@ -44,7 +44,11 @@ type
       AXmaxc: array of SmallInt; const AXmc: array of SmallInt;
       var ATarget: array of SmallInt; ATargetOffset: Integer);
   public
+    /// <summary>Creates a decoder in its initial state (see Reset)</summary>
     constructor Create;
+    /// <summary>
+    ///   Goes back to the initial state of the filters: the synthesis history is cleared and the pitch lag is 40
+    /// </summary>
     procedure Reset;
     /// <summary>
     ///   One frame of the standard flavour from ABytes at AOffset: false when

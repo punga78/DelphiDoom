@@ -37,8 +37,10 @@ type
   public
     /// <summary>False if the matrix is not positive definite</summary>
     class function Factor(const AMatrix: TIdMatX): Boolean; static;
+    /// <summary>Updates the factor in place for the original matrix plus AAlpha * v * v', starting at the row AOffset; false if the new diagonal would not be positive.</summary>
     class function UpdateRankOne(const AMatrix: TIdMatX; const AV: TIdVecX; AAlpha: Single;
       const AOffset: Integer = 0): Boolean; static;
+    /// <summary>Updates the factor for a change of row and column ARow of the original matrix by the vector AV (a simultaneous rank two update and downdate); false if an intermediate diagonal would not be positive.</summary>
     class function UpdateRowColumn(const AMatrix: TIdMatX; const AV: TIdVecX;
       const ARow: Integer): Boolean; static;
     /// <summary>
@@ -84,6 +86,7 @@ type
     /// <summary>idMatX::IsSymmetricPositiveDefinite: symmetric and Cholesky succeeds on a copy</summary>
     class function IsSymmetricPositiveDefinite(const AMatrix: TIdMatX;
       const AEpsilon: Single = MAT_EPSILON): Boolean; static;
+    /// <summary>True when the matrix is symmetric within the epsilon and positive semi definite (delegates to TIdMatX).</summary>
     class function IsSymmetricPositiveSemiDefinite(const AMatrix: TIdMatX;
       const AEpsilon: Single = MAT_EPSILON): Boolean; static;
   end;

@@ -26,7 +26,9 @@ type
   /// </remarks>
   TOggBitPacker = class
   public
+    /// <summary>Initializes ABuffer for writing: zeroes it and allocates a first 256-byte block</summary>
     class procedure WriteInit(const ABuffer: POggPackBuffer); static;
+    /// <summary>Tells whether ABuffer is still usable for writing</summary>
     /// <returns>0, or -1 when the buffer has been cleared after an error</returns>
     class function WriteCheck(const ABuffer: POggPackBuffer): Integer; static;
     /// <summary>Cuts the buffer to ABits bits</summary>
@@ -39,21 +41,28 @@ type
     class procedure WriteCopy(const ABuffer: POggPackBuffer; const ASource: Pointer; const ABits: Integer); static;
     /// <summary>Starts writing again at the beginning, keeping the storage</summary>
     class procedure Reset(const ABuffer: POggPackBuffer); static;
+    /// <summary>Frees the storage of ABuffer and zeroes the record</summary>
     class procedure WriteClear(const ABuffer: POggPackBuffer); static;
 
+    /// <summary>Initializes ABuffer for reading the ABytes bytes at AData; the data is not copied</summary>
     class procedure ReadInit(const ABuffer: POggPackBuffer; const AData: PByte; const ABytes: Integer); static;
     /// <summary>The next ABits bits (0 to 32), without moving; -1 beyond the end</summary>
     class function Look(const ABuffer: POggPackBuffer; const ABits: Integer): Integer; static;
+    /// <summary>The next bit, without moving; -1 beyond the end of the data</summary>
     class function Look1(const ABuffer: POggPackBuffer): Integer; static;
     /// <summary>Skips ABits bits</summary>
     class procedure Advance(const ABuffer: POggPackBuffer; const ABits: Integer); static;
+    /// <summary>Skips one bit</summary>
     class procedure Advance1(const ABuffer: POggPackBuffer); static;
     /// <summary>The next ABits bits (0 to 32); -1 beyond the end</summary>
     class function Read(const ABuffer: POggPackBuffer; const ABits: Integer): Integer; static;
+    /// <summary>The next bit, moving past it; -1 beyond the end (the buffer is then left at its end)</summary>
     class function Read1(const ABuffer: POggPackBuffer): Integer; static;
     /// <summary>The bytes that the bits written or read so far take</summary>
     class function Bytes(const ABuffer: POggPackBuffer): Integer; static;
+    /// <summary>The number of bits written or read so far</summary>
     class function Bits(const ABuffer: POggPackBuffer): Integer; static;
+    /// <summary>The start of the data that ABuffer holds</summary>
     class function GetBuffer(const ABuffer: POggPackBuffer): PByte; static;
   end;
 

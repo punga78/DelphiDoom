@@ -40,6 +40,7 @@ type
     FD3: TArray<Single>;
     FD4: TArray<Single>;
   public
+    /// <summary>Creates the solver and the temporary state and the four derivative arrays for the given dimension.</summary>
     constructor Create(const ADimension: Integer; const ADerive: TIdOdeDeriveProc);
     function Evaluate(const AState: TArray<Single>; var ANewState: TArray<Single>;
       const AT0, AT1: Single): Single; override;

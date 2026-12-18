@@ -24,14 +24,21 @@ type
     FDpi: IDisplayDpi;
     FPriority: IThreadPriority;
   public
+    /// <summary>Stores the six services it is given; raises EArgumentNilException naming the first one that is nil.</summary>
     constructor Create(const AOperatingSystem: IOperatingSystemInfo; const ACpu: ICpuInfo;
       const AExecutable: IExecutableInfo; const ADrives: IDriveInfo; const ADpi: IDisplayDpi;
       const APriority: IThreadPriority);
+    /// <summary>Returns the operating system service given to the constructor.</summary>
     function GetOperatingSystem: IOperatingSystemInfo;
+    /// <summary>Returns the processor service given to the constructor.</summary>
     function GetCpu: ICpuInfo;
+    /// <summary>Returns the executable-file service given to the constructor.</summary>
     function GetExecutable: IExecutableInfo;
+    /// <summary>Returns the drives service given to the constructor.</summary>
     function GetDrives: IDriveInfo;
+    /// <summary>Returns the display DPI service given to the constructor.</summary>
     function GetDpi: IDisplayDpi;
+    /// <summary>Returns the thread priority service given to the constructor.</summary>
     function GetPriority: IThreadPriority;
   end;
 

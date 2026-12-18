@@ -27,6 +27,7 @@ type
     procedure Show(AInfo: PBitmapInfo; ABits: Pointer; AWidth, AHeight: Integer);
   public
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TGameHostPalette); override;
+    /// <summary>Draws a picture of 32 bit colors (blue, green, red, unused; rows from the top) through GDI; false when there is no window or the array is smaller than AWidth x AHeight</summary>
     function PresentTrueColor(const APixels: TGameHostTrueColorPixels; AWidth, AHeight: Integer): Boolean;
   end;
 

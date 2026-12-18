@@ -35,12 +35,23 @@ type
     function GetChannels: Cardinal;
     function GetPendingSize: Cardinal;
   public
+    /// <summary>
+    ///   Creates a decoder through AMp3 for the channel mode AChannels and the
+    ///   volume AVolume; raises EArgumentNilException if AMp3 is nil and
+    ///   EMp3Exception if the engine refuses the values
+    /// </summary>
     /// <param name="AChannels">One of the MP3_CHANNELS_* values</param>
     /// <param name="AVolume">Percentage, MP3_VOLUME_MIN..MP3_VOLUME_MAX</param>
     constructor Create(const AMp3: IMp3; AChannels: Integer = MP3_CHANNELS_BOTH;
       AVolume: Integer = MP3_DEFAULT_VOLUME);
 
+    /// <summary>
+    ///   Adds the bytes of an MP3 stream to the input of the decoder
+    /// </summary>
     procedure Feed(const AData: TBytes); overload;
+    /// <summary>
+    ///   Adds ASize bytes at AData to the input of the decoder (copied by the library)
+    /// </summary>
     procedure Feed(AData: Pointer; ASize: Cardinal); overload;
 
     /// <summary>

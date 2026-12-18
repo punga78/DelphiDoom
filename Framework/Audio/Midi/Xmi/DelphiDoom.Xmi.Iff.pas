@@ -51,6 +51,7 @@ type
     class function Search(const ANodes: TXmiIffNodes; const AName: AnsiString;
       const ASub: AnsiString = ''): TXmiIffNodes; static;
 
+    /// <summary>How many of the nodes have that name and, if given, that group type</summary>
     class function Count(const ANodes: TXmiIffNodes; const AName: AnsiString;
       const ASub: AnsiString = ''): Integer; static;
   end;
