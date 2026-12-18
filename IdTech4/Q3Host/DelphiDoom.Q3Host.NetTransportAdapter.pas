@@ -19,7 +19,9 @@ type
   /// </summary>
   TQ3NodeAddresses = class sealed
   public
+    /// <summary>The address of a node: 127.0.0.n with port n, of type loopback when ALoopback is True.</summary>
     class function FromNode(ANode: Integer; ALoopback: Boolean): TQ3NetAddress; static;
+    /// <summary>The node of an address (its port).</summary>
     class function ToNode(const AAddress: TQ3NetAddress): Integer; static;
   end;
 
@@ -31,7 +33,9 @@ type
   strict private
     FTransport: INetTransport;
   public
+    /// <summary>ATransport carries the datagrams to the nodes.</summary>
     constructor Create(const ATransport: INetTransport);
+    /// <summary>NET_SendPacket: sends the datagram to the node of the address; the source is not used.</summary>
     procedure SendPacket(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; const AData: TBytes);
   end;
 

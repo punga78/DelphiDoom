@@ -28,6 +28,7 @@ type
   /// </summary>
   TQ3KeySyscalls = class
   public
+    /// <summary>Registers the key calls of the module (CG_KEY_* or UI_KEY_*) on AKeys.</summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const AKeys: IQ3HostKeys); static;
   end;

@@ -32,6 +32,10 @@ type
   /// </summary>
   TQ3GameSyscalls = class
   public
+    /// <summary>
+    ///   Registers the calls of the game module (world, server state, commands, bots, entity tokens) in
+    ///   ARegistry; ATokens is the reader of the entity string.
+    /// </summary>
     class procedure Register(const ARegistry: IQ3SyscallRegistry; const AWorld: TQ3GameWorld;
       const AState: IQ3HostServerState; const ACommands: IQ3HostServerCommands; const AClipMap: IQ3HostClipMap;
       const ATokens: TQ3EntityTokens; const ACVars: IQ3CVarSystem); static;

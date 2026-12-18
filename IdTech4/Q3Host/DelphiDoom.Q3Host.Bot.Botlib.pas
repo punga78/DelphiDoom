@@ -68,18 +68,55 @@ type
     /// </summary>
     constructor Create(const AConsole: IQ3HostConsole; const AServer: IQ3HostBotServer; const AFiles: IBotFileSource;
       const ARandom: IBotRandom; const ABsp: TQ3BotBsp);
+    /// <summary>
+    ///   Remembers the module that makes the call being answered and gives its memory to the BSP, which
+    ///   traces through the entities kept there.
+    /// </summary>
     procedure Attach(const AMachine: IQvmMachine);
     /// <summary>AAS_Time of the system in this library (0 before a Setup): the clock of the import</summary>
     function AasTime: Single;
+    /// <summary>True between a successful Setup and the next Shutdown.</summary>
     function IsSetup: Boolean;
+    /// <summary>
+    ///   Export_BotLibSetup: makes the AAS system, the bot AI and the world they share, reading the
+    ///   library variables maxclients, maxentities and bot_developer. Returns BLERR_NOERROR or the BLERR_
+    ///   code of the first system that fails.
+    /// </summary>
     function Setup: Integer;
+    /// <summary>
+    ///   Export_BotLibShutdown: shuts the systems down, frees them and clears the library variables.
+    ///   Prints a message and gives Q3BOT_BLERR_LIBRARYNOTSETUP when the library is not set up.
+    /// </summary>
     function Shutdown: Integer;
+    /// <summary>
+    ///   Export_BotLibVarSet: sets a library variable, creating it when missing; always BLERR_NOERROR.
+    /// </summary>
     function LibVarSet(const AName, AValue: AnsiString): Integer;
+    /// <summary>
+    ///   Export_BotLibVarGet: the text of a library variable without creating it, cut to ASize - 1
+    ///   characters; empty when unknown.
+    /// </summary>
     function LibVarGet(const AName: AnsiString; ASize: Integer): AnsiString;
+    /// <summary>
+    ///   Export_BotLibStartFrame: advances the AAS system to ATime (seconds), updates the world time and
+    ///   takes the router once the initialization has made it. Q3BOT_BLERR_LIBRARYNOTSETUP before Setup.
+    /// </summary>
     function StartFrame(ATime: Single): Integer;
+    /// <summary>
+    ///   Export_BotLibLoadMap: loads the AAS of the map and refreshes the per-map parts, then prepares
+    ///   the level items and the brush model types. Returns the BLERR_ code; Q3BOT_BLERR_LIBRARYNOTSETUP
+    ///   before Setup.
+    /// </summary>
     function LoadMap(const AMapName: AnsiString): Integer;
+    /// <summary>
+    ///   Export_BotLibUpdateEntity: stores the state of an entity in the AAS entity table (a nil state
+    ///   unlinks it). Q3BOT_BLERR_INVALIDENTITYNUMBER outside 0..maxentities, Q3BOT_BLERR_LIBRARYNOTSETUP
+    ///   before Setup.
+    /// </summary>
     function UpdateEntity(AEntity: Integer; const AState: PBotEntityState): Integer;
+    /// <summary>The systems of the bot AI; raises EQ3HostException before Setup.</summary>
     function Ai: IBotAi;
+    /// <summary>The AAS exports (aas_export_t); raises EQ3HostException before Setup.</summary>
     function Aas: IQ3BotAas;
   end;
 

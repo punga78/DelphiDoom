@@ -22,7 +22,9 @@ type
   strict private
     FConsole: IQ3HostConsole;
   public
+    /// <summary>AConsole receives the messages; it may be nil (they are dropped).</summary>
     constructor Create(const AConsole: IQ3HostConsole);
+    /// <summary>Prints the message on the console; the level is not used.</summary>
     procedure Print(const ALevel: Integer; const AMessage: AnsiString);
   end;
 

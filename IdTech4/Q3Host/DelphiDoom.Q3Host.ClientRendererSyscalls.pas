@@ -29,6 +29,7 @@ type
   /// </summary>
   TQ3RendererSyscalls = class
   public
+    /// <summary>Registers the renderer calls of the module (CG_R_* or UI_R_*) on ARenderer.</summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const ARenderer: IQ3HostRenderer); static;
   end;

@@ -27,6 +27,7 @@ type
   /// </summary>
   TQ3LanSyscalls = class
   public
+    /// <summary>Registers the UI_LAN_* calls (and the ping calls of the menu) on ALan.</summary>
     class procedure Register(const ARegistry: IQ3SyscallRegistry; const ALan: IQ3HostLan); static;
   end;
 

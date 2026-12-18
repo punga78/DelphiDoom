@@ -30,6 +30,10 @@ type
   /// </summary>
   TQ3MiscSyscalls = class
   public
+    /// <summary>
+    ///   Registers the real time calls of the module and the SnapVector calls of game and cgame;
+    ///   ACalendar gives the time.
+    /// </summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const ACalendar: IQ3HostCalendar); static;
     /// <summary>The snapped value of one component (the fistp of the C, then back to a float)</summary>

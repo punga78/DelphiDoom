@@ -33,11 +33,15 @@ type
     class function TryExportName(AModule: TQ3Module; ANumber: Integer; out AName: string): Boolean; static;
     /// <summary>The number of an import by name; False if the module has none with this name</summary>
     class function TryImportNumber(AModule: TQ3Module; const AName: string; out ANumber: Integer): Boolean; static;
+    /// <summary>The number of imports (system calls) of the module.</summary>
     class function ImportCount(AModule: TQ3Module): Integer; static;
+    /// <summary>The number of exports (vmMain commands) of the module.</summary>
     class function ExportCount(AModule: TQ3Module): Integer; static;
     /// <summary>All the imports of a module, in the order of the enum</summary>
     class function ImportEntries(AModule: TQ3Module): TArray<TQ3OpcodeEntry>; static;
+    /// <summary>All the exports of a module, in the order of the enum.</summary>
     class function ExportEntries(AModule: TQ3Module): TArray<TQ3OpcodeEntry>; static;
+    /// <summary>The name of the module: game, cgame or ui.</summary>
     class function ModuleName(AModule: TQ3Module): string; static;
   end;
 

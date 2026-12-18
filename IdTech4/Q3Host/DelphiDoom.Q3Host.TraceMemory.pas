@@ -30,8 +30,11 @@ type
       TRACE_SIZE = 56;
     /// <summary>Three floats; a null address (the VMA of a NULL pointer) is the zero vector: vec3_origin</summary>
     class function ReadVec3(const AMemory: IQvmMemory; AAddress: Integer): TQ3Vec3; static;
+    /// <summary>Writes a vec3_t (three floats) at the address of the program memory.</summary>
     class procedure WriteVec3(const AMemory: IQvmMemory; AAddress: Integer; const AValue: TQ3Vec3); static;
+    /// <summary>Reads a trace_t (TRACE_SIZE bytes) at the address.</summary>
     class function ReadTrace(const AMemory: IQvmMemory; AAddress: Integer): TQ3Trace; static;
+    /// <summary>Writes a trace_t (TRACE_SIZE bytes) at the address, with the padding of the plane at zero.</summary>
     class procedure WriteTrace(const AMemory: IQvmMemory; AAddress: Integer; const ATrace: TQ3Trace); static;
   end;
 

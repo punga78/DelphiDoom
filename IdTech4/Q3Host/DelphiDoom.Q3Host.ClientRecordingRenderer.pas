@@ -43,31 +43,67 @@ type
       KIND_SKIN = 1;
       KIND_SHADER = 2;
       KIND_FONT = 3;
+    /// <summary>AMaxLoggedCalls is the number of calls kept as text in Log; the counts have no limit.</summary>
     constructor Create(AMaxLoggedCalls: Integer = 4096);
     destructor Destroy; override;
+    /// <summary>Records the call; there is no world to load.</summary>
     procedure LoadWorld(const AName: AnsiString);
+    /// <summary>
+    ///   Records the call and gives the number of the model (1, 2, 3 ... in the order of first
+    ///   registration, same name same number).
+    /// </summary>
     function RegisterModel(const AName: AnsiString): Integer;
+    /// <summary>
+    ///   Records the call and gives the number of the skin (1, 2, 3 ... in the order of first
+    ///   registration).
+    /// </summary>
     function RegisterSkin(const AName: AnsiString): Integer;
+    /// <summary>
+    ///   Records the call and gives the number of the shader (1, 2, 3 ... in the order of first
+    ///   registration).
+    /// </summary>
     function RegisterShader(const AName: AnsiString): Integer;
+    /// <summary>
+    ///   Records the call and gives the number of the shader, shared with RegisterShader for the same
+    ///   name.
+    /// </summary>
     function RegisterShaderNoMip(const AName: AnsiString): Integer;
+    /// <summary>Records the call and numbers the font; the fontInfo_t at the address is not written.</summary>
     procedure RegisterFont(const AMemory: IQvmMemory; const AName: AnsiString; APointSize, AFontAddress: Integer);
+    /// <summary>Records the call and resets the count of entities of the scene.</summary>
     procedure ClearScene;
+    /// <summary>Records the call and counts the entity in the scene; the refEntity_t is not read.</summary>
     procedure AddRefEntityToScene(const AMemory: IQvmMemory; AAddress: Integer);
+    /// <summary>Records the call with the shader, vertex and polygon counts; the vertices are not read.</summary>
     procedure AddPolyToScene(const AMemory: IQvmMemory; AShader, ANumVerts, AVertsAddress, ANumPolys: Integer);
+    /// <summary>Records the call (as AddAdditiveLightToScene when AAdditive) with the intensity.</summary>
     procedure AddLightToScene(const AOrigin: TQ3HostVec3; AIntensity, ARed, AGreen, ABlue: Single;
       AAdditive: Boolean);
+    /// <summary>Records the call with the number of entities in the scene; the refdef_t is not read.</summary>
     procedure RenderScene(const AMemory: IQvmMemory; AAddress: Integer);
+    /// <summary>Records the call; the colour at the address is not read.</summary>
     procedure SetColor(const AMemory: IQvmMemory; AAddress: Integer);
+    /// <summary>Records the call with the rectangle and the shader.</summary>
     procedure DrawStretchPic(AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2: Single; AShader: Integer);
+    /// <summary>Records the call and writes the bounds of a cube of 16 units (-8 to 8) for every model.</summary>
     procedure ModelBounds(const AMemory: IQvmMemory; AModel, AMinsAddress, AMaxsAddress: Integer);
+    /// <summary>
+    ///   Records the call and writes a tag with the origin at zero and the identity axis; the answer is 0
+    ///   (no tag).
+    /// </summary>
     function LerpTag(const AMemory: IQvmMemory; ATagAddress, AModel, AStartFrame, AEndFrame: Integer;
       AFraction: Single; const ATagName: AnsiString): Integer;
+    /// <summary>Records the call; every point is in the PVS (answer 1).</summary>
     function InPVS(const APoint1, APoint2: TQ3HostVec3): Integer;
+    /// <summary>Records the call; there is no light grid (answer 0, nothing written).</summary>
     function LightForPoint(const AMemory: IQvmMemory; const APoint: TQ3HostVec3;
       AAmbientAddress, ADirectedAddress, ALightDirAddress: Integer): Integer;
+    /// <summary>Records the call with the two shader names; nothing is remapped.</summary>
     procedure RemapShader(const AOldShader, ANewShader, ATimeOffset: AnsiString);
+    /// <summary>Records the call; no decal fragments are written (answer 0).</summary>
     function MarkFragments(const AMemory: IQvmMemory; ANumPoints, APointsAddress, AProjectionAddress,
       AMaxPoints, APointBufferAddress, AMaxFragments, AFragmentBufferAddress: Integer): Integer;
+    /// <summary>A glconfig_t of a 640 x 480 window of 32 bit colours with the names of this renderer.</summary>
     function GlConfig: TBytes;
     /// <summary>How many times a call was made (RegisterShader, RenderScene ...)</summary>
     function CallCount(const AName: string): Integer;

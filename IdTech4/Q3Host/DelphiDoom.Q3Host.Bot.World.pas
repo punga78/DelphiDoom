@@ -31,17 +31,32 @@ type
   public
     /// <summary>The inner world must be held as an interface by the caller too (it counts references)</summary>
     constructor Create(const AInner: TBotAasWorld; const ANoEntities: IAasBspEntities);
+    /// <summary>True when the inner world has a map.</summary>
     function Loaded: Boolean;
+    /// <summary>The AAS time of the inner world, in seconds.</summary>
     function Time: Single;
+    /// <summary>The area query of the map, from the inner world.</summary>
     function Areas: IAasAreaQuery;
+    /// <summary>The area sampler of the map, from the inner world.</summary>
     function Sampler: IAasSampler;
+    /// <summary>The area tracer of the map, from the inner world.</summary>
     function Tracer: IAasTracer;
+    /// <summary>
+    ///   The router of the map (the null router until the initialization has ended), from the inner
+    ///   world.
+    /// </summary>
     function Router: IAasRouter;
+    /// <summary>The movement prediction of the map, from the inner world.</summary>
     function Movement: IAasMovement;
+    /// <summary>The best reachable area search of the map, from the inner world.</summary>
     function BestReachable: IAasBestReachable;
+    /// <summary>The BSP world (traces and point contents), from the inner world.</summary>
     function Bsp: IAasBspWorld;
+    /// <summary>The BSP models (bounds and origins), from the inner world.</summary>
     function BspModels: IAasBspModels;
+    /// <summary>The BSP entities of the map; the empty list given at construction while no map is loaded.</summary>
     function BspEntities: IAasBspEntities;
+    /// <summary>The entity table of the AAS system, from the inner world.</summary>
     function Entities: IBotEntitySource;
   end;
 

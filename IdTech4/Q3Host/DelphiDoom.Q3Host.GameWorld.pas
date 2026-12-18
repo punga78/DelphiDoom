@@ -110,6 +110,9 @@ type
       AMaxCount: Integer; var AList: TArray<Integer>; var ACount: Integer);
     procedure UnlinkNumber(const AMemory: IQvmMemory; ANumber: Integer);
   public
+    /// <summary>
+    ///   AClipMap gives the map of the world; AConsole receives the messages of the world and may be nil.
+    /// </summary>
     constructor Create(const AClipMap: IQ3HostClipMap; const AConsole: IQ3HostConsole);
     /// <summary>SV_LocateGameData</summary>
     procedure LocateGameData(AEntities, AEntityCount, AEntitySize, AClients, AClientSize: Integer);

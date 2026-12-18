@@ -25,28 +25,46 @@ type
   /// </summary>
   TQ3BotNullRouter = class(TInterfacedObject, IAasRouter)
   public
+    /// <summary>Always False: there is no route.</summary>
     function AreaRouteToGoalArea(const AAreaNum: Integer; const AOrigin: PVec3; const AGoalAreaNum,
       ATravelFlags: Integer; var ATravelTime, AReachNum: Integer): Boolean;
+    /// <summary>Always 0: no travel time.</summary>
     function AreaTravelTimeToGoalArea(const AAreaNum: Integer; const AOrigin: PVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
+    /// <summary>Always 0: no reachability.</summary>
     function AreaReachabilityToGoalArea(const AAreaNum: Integer; const AOrigin: PVec3; const AGoalAreaNum,
       ATravelFlags: Integer): Integer;
+    /// <summary>
+    ///   Initializes ARoute with no stop event and the goal as end area; True only when the start is the
+    ///   goal area.
+    /// </summary>
     function PredictRoute(var ARoute: TAasPredictRoute; const AAreaNum: Integer; const AOrigin: TVec3;
       const AGoalAreaNum, ATravelFlags, AMaxAreas, AMaxTime, AStopEvent, AStopContents, AStopTravelFlags,
       AStopAreaNum: Integer): Boolean;
+    /// <summary>Always 0: nothing is enabled or disabled.</summary>
     function EnableRoutingArea(const AAreaNum, AEnable: Integer): Integer;
+    /// <summary>Always 0: no travel flags.</summary>
     function AreaContentsTravelFlags(const AAreaNum: Integer): Integer;
+    /// <summary>Always 0: no travel time.</summary>
     function AreaTravelTime(const AAreaNum: Integer; const AStart, AEnd: TVec3): Integer;
+    /// <summary>Always 0: no travel flag.</summary>
     function TravelFlagForType(const ATravelType: Integer): Integer;
+    /// <summary>Gives a zeroed reachability.</summary>
     procedure ReachabilityFromNum(const ANum: Integer; var AReach: TAasReachability);
+    /// <summary>Always 0: no next reachability.</summary>
     function NextAreaReachability(const AAreaNum, AReachNum: Integer): Integer;
+    /// <summary>Always 0: no next reachability.</summary>
     function NextModelReachability(const ANum, AModelNum: Integer): Integer;
+    /// <summary>Always 0: no hiding area.</summary>
     function NearestHideArea(const ASrcNum: Integer; const AOrigin: TVec3; const AAreaNum, AEnemyNum: Integer;
       const AEnemyOrigin: TVec3; const AEnemyAreaNum, ATravelFlags: Integer): Integer;
+    /// <summary>Always 0: no alternative route goals (AGoals untouched).</summary>
     function AlternativeRouteGoals(const AStart: TVec3; const AStartAreaNum: Integer; const AGoal: TVec3;
       const AGoalAreaNum, ATravelFlags: Integer; var AGoals: TArray<TAasAltRouteGoal>; const AMaxGoals,
       AType: Integer): Integer;
+    /// <summary>Gives zero caches and zero memory: this router keeps none.</summary>
     procedure CacheStatistics(out AAreaCaches, APortalCaches, AMemory: Integer);
+    /// <summary>Gives zero updates: this router has nothing to update.</summary>
     procedure UpdateCounts(out AAreaUpdates, APortalUpdates: Integer);
   end;
 

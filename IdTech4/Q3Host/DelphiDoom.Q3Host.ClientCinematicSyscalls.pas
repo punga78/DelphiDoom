@@ -25,6 +25,7 @@ type
   /// <summary>CG_CIN_* and UI_CIN_* (five calls each)</summary>
   TQ3CinematicSyscalls = class
   public
+    /// <summary>Registers the CIN_* calls of the module (CG_CIN_* or UI_CIN_*) on ACinematics.</summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const ACinematics: IQ3HostCinematics); static;
   end;

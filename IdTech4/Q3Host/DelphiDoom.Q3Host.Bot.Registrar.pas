@@ -29,10 +29,22 @@ type
     FLibrary: IQ3BotLibrary;
     FServer: IQ3HostBotServer;
   public
+    /// <summary>
+    ///   ARegistry receives the handlers (not owned); ALibrary and AServer are what the groups of calls
+    ///   use.
+    /// </summary>
     constructor Create(const ARegistry: IQ3SyscallRegistry; const ALibrary: IQ3BotLibrary;
       const AServer: IQ3HostBotServer);
+    /// <summary>
+    ///   Registers AHandler for the system call ANumber; the registered function first tells the library
+    ///   which module is calling.
+    /// </summary>
     procedure Add(ANumber: Integer; const AHandler: TQ3SyscallHandler);
+    /// <summary>The bot library that the handlers call.</summary>
     property Lib: IQ3BotLibrary read FLibrary;
+    /// <summary>
+    ///   The server side of the bots (commands, console messages, snapshot entities, user commands).
+    /// </summary>
     property Server: IQ3HostBotServer read FServer;
   end;
 

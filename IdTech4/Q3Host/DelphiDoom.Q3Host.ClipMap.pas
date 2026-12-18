@@ -28,10 +28,21 @@ type
     FModel: IQ3CollisionModel;
     FName: AnsiString;
   public
+    /// <summary>
+    ///   ALoader reads the map on Load; it may be nil, then Load of a map that is not loaded raises
+    ///   EQ3HostException.
+    /// </summary>
     constructor Create(const ALoader: IQ3HostMapLoader);
+    /// <summary>The collision model of the loaded map; nil when none is loaded.</summary>
     function GetModel: IQ3CollisionModel;
+    /// <summary>The name the loaded map was loaded with; empty when none is loaded.</summary>
     function GetName: AnsiString;
+    /// <summary>
+    ///   CM_LoadMap( name, qtrue ): loads the map through the loader; the name already loaded does
+    ///   nothing; a map that cannot be read raises EQ3HostException.
+    /// </summary>
     procedure Load(const AName: AnsiString);
+    /// <summary>Sets the map and its name without a loader (the server did the loading).</summary>
     procedure SetModel(const AModel: IQ3CollisionModel; const AName: AnsiString);
   end;
 

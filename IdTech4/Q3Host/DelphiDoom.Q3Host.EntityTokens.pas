@@ -27,8 +27,10 @@ type
     FReader: TQ3TokenReader;
     FText: AnsiString;
   public
+    /// <summary>AClipMap is where the entity string of the map is read from.</summary>
     constructor Create(const AClipMap: IQ3HostClipMap);
     destructor Destroy; override;
+    /// <summary>Restarts the reading from the first word of the entity string.</summary>
     procedure Rewind;
     /// <summary>
     ///   The next word; False only when the text has ended and the word is empty (the C returns qfalse when

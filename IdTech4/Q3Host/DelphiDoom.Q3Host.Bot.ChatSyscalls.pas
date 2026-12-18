@@ -29,6 +29,7 @@ type
   /// </summary>
   TQ3BotChatSyscalls = class
   public
+    /// <summary>Registers the BOTLIB_AI_* character and chat system calls in ARegistrar.</summary>
     class procedure Register(const ARegistrar: TQ3BotRegistrar); static;
   end;
 

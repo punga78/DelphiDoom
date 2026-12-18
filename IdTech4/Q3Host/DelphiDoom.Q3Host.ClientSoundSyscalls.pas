@@ -30,6 +30,7 @@ type
   /// </summary>
   TQ3SoundSyscalls = class
   public
+    /// <summary>Registers the sound calls of the module (CG_S_* or UI_S_*) on ASound.</summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const ASound: IQ3HostSound); static;
   end;
