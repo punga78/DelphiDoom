@@ -55,6 +55,10 @@ type
     function HashOf(const ACanonicalName: AnsiString; const AType: Integer): Integer;
     function FindFile(const AFileName: AnsiString): TDeclFile;
   public
+    /// <summary>
+    ///   Makes a manager that reads the decl files through <c>ASource</c> and writes warnings and traces to
+    ///   <c>ALog</c> (may be nil)
+    /// </summary>
     constructor Create(const ASource: IDeclSource; const ALog: IIdLibLog = nil);
     destructor Destroy; override;
     /// <summary>
@@ -63,50 +67,102 @@ type
     /// </summary>
     class function MakeNameCanonical(const AName: AnsiString): AnsiString; static;
     // IDeclRegistry
+    /// <inheritdoc/>
     procedure RegisterDeclType(const ATypeName: AnsiString; const AType: Integer;
       const AAllocator: TDeclAllocator); overload;
+    /// <inheritdoc/>
     procedure RegisterDeclType(const AType: IDeclType); overload;
+    /// <inheritdoc/>
     procedure RegisterDeclFolder(const AFolder, AExtension: AnsiString; const ADefaultType: Integer);
+    /// <inheritdoc/>
     function GetNumDeclTypes: Integer;
+    /// <inheritdoc/>
     function GetDeclNameFromType(const AType: Integer): AnsiString;
+    /// <inheritdoc/>
     function GetDeclTypeFromName(const ATypeName: AnsiString): Integer;
     // IDeclFinder
+    /// <inheritdoc/>
     function FindType(const AType: Integer; const AName: AnsiString; const AMakeDefault: Boolean = True): IDecl;
+    /// <inheritdoc/>
     function FindDeclWithoutParsing(const AType: Integer; const AName: AnsiString;
       const AMakeDefault: Boolean = True): IDecl;
+    /// <inheritdoc/>
     function GetNumDecls(const AType: Integer): Integer;
+    /// <inheritdoc/>
     function DeclByIndex(const AType, AIndex: Integer; const AForceParse: Boolean = True): IDecl;
     // IDeclStatistics
+    /// <summary>
+    ///   The size of the table of the types, gaps included (the number of slots, not of registered types)
+    /// </summary>
     function GetTypeSlotCount: Integer;
+    /// <summary>True if a type was registered with this number</summary>
     function IsTypeRegistered(const AType: Integer): Boolean;
+    /// <summary>
+    ///   The memory used by all the decls of the type: the entries plus the data of the objects that exist
+    /// </summary>
     function GetTypeSize(const AType: Integer): NativeInt;
+    /// <summary>How many decl files the manager has loaded (the implicit file not counted)</summary>
     function GetLoadedFileCount: Integer;
+    /// <summary>The total size of the loaded decl files, in bytes</summary>
     function GetLoadedFilesSize: Int64;
     // IDeclManager
+    /// <inheritdoc/>
     function GetRegistry: IDeclRegistry;
+    /// <inheritdoc/>
     procedure Reload(const AForce: Boolean);
+    /// <inheritdoc/>
     procedure ReloadFile(const AFileName: AnsiString; const AForce: Boolean);
+    /// <inheritdoc/>
     procedure BeginLevelLoad;
+    /// <inheritdoc/>
     procedure EndLevelLoad;
+    /// <summary>
+    ///   The MD5 checksum of the (running number, text checksum) pairs of the explicit decls, as the original
+    ///   computes it; PDA, video, audio and email decls and implicit ones are left out
+    /// </summary>
     function GetChecksum: Integer;
+    /// <inheritdoc/>
     procedure SetShowLevel(const ALevel: Integer);
+    /// <summary>
+    ///   Lists the decls of a type to the log with a mark for referenced this level ('*') or ever ('.'), 'D' for
+    ///   defaulted, and the totals
+    /// </summary>
     procedure ListType(const AType: Integer; const AMode: TDeclListMode);
+    /// <summary>
+    ///   Prints one decl to the log without parsing or referencing it: its text, state, reference status and the
+    ///   data of its type
+    /// </summary>
     procedure PrintType(const AType: Integer; const AName: AnsiString);
+    /// <inheritdoc/>
     function CreateNewDecl(const AType: Integer; const AName, AFileName: AnsiString): IDecl;
+    /// <inheritdoc/>
     function RenameDecl(const AType: Integer; const AOldName, ANewName: AnsiString): Boolean;
+    /// <inheritdoc/>
     function WritePrecacheCommands: AnsiString;
     // IDeclHost
+    /// <inheritdoc/>
     function GetDeclTypeInfo(const AType: Integer): IDeclType;
+    /// <inheritdoc/>
     function GetDeclTypeAt(const AIndex: Integer): IDeclType;
+    /// <inheritdoc/>
     function FindEntry(const AType: Integer; const AName: AnsiString; const AMakeDefault: Boolean): TDeclEntry;
+    /// <summary>Makes the implicit file the first time it is asked for</summary>
     function GetImplicitFile: TDeclFile;
+    /// <inheritdoc/>
     function GetSource: IDeclSource;
+    /// <inheritdoc/>
     function GetLog: IIdLibLog;
+    /// <summary>The manager itself</summary>
     function GetFinder: IDeclFinder;
+    /// <inheritdoc/>
     procedure MediaPrint(const AMessage: AnsiString);
+    /// <inheritdoc/>
     procedure IncIndent;
+    /// <inheritdoc/>
     procedure DecIndent;
+    /// <inheritdoc/>
     procedure EnterMakeDefault(const ADefaultText: AnsiString);
+    /// <inheritdoc/>
     procedure LeaveMakeDefault;
   end;
 

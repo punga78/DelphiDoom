@@ -44,26 +44,47 @@ type
     /// </summary>
     function OpenLexer(const AText: AnsiString; const AFlags: Integer = DECL_LEXER_FLAGS): TIdLexer;
   public
+    /// <inheritdoc/>
     procedure SetBase(const ABase: IDeclBase); virtual;
+    /// <inheritdoc/>
     function GetName: AnsiString;
+    /// <inheritdoc/>
     function GetDeclType: Integer;
+    /// <inheritdoc/>
     function GetState: TDeclState;
+    /// <inheritdoc/>
     function IsImplicit: Boolean;
+    /// <inheritdoc/>
     function IsValid: Boolean;
+    /// <inheritdoc/>
     procedure Invalidate;
+    /// <inheritdoc/>
     procedure Reload;
+    /// <inheritdoc/>
     procedure EnsureNotPurged;
+    /// <inheritdoc/>
     function GetIndex: Integer;
+    /// <inheritdoc/>
     function GetLineNum: Integer;
+    /// <inheritdoc/>
     function GetFileName: AnsiString;
+    /// <inheritdoc/>
     function GetText: AnsiString;
+    /// <inheritdoc/>
     function GetTextLength: Integer;
+    /// <inheritdoc/>
     procedure SetText(const AText: AnsiString);
+    /// <inheritdoc/>
     function ReplaceSourceFileText: Boolean;
+    /// <inheritdoc/>
     function SourceFileChanged: Boolean;
+    /// <inheritdoc/>
     procedure MakeDefault;
+    /// <inheritdoc/>
     function EverReferenced: Boolean;
+    /// <inheritdoc/>
     function GetFinder: IDeclFinder;
+    /// <inheritdoc/>
     function GetLog: IIdLibLog;
     /// <summary>
     ///   Sets the text to a default one if there is none (a skin with the name of a material); true if it did.
@@ -79,6 +100,10 @@ type
     function Parse(const AText: AnsiString): Boolean; virtual;
     /// <summary>Frees what the subclass holds; it can be called before any <c>Parse</c></summary>
     procedure FreeData; virtual;
+    /// <summary>
+    ///   The size the entry reports (the entry record plus its name); a type overrides it to add the memory of its
+    ///   data
+    /// </summary>
     function Size: NativeInt; virtual;
     /// <summary>The manager has written the reference mark and the index of the line already</summary>
     procedure List; virtual;
