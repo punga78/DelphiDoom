@@ -123,6 +123,8 @@ const
   SEG_REUSE_THRESHHOLD = 200;
   SHRT_MAX = 32767;
   SHRT_MIN = -32768;
+  SSegHasZeroPLength = 'Seg has zero p_length.';
+  SSeparateSegsChildDNotEmpty = 'SeparateSegs: child %d not empty !';
 
 { TGlbspPartitioner }
 
@@ -163,7 +165,7 @@ begin
   ASeg.PAngle := TGlbspUtil.ComputeAngle(ASeg.PdX, ASeg.PdY);
 
   if ASeg.PLength <= 0 then
-    raise EGlbspLevelException.Create('Seg has zero p_length.');
+    raise EGlbspLevelException.Create(SSegHasZeroPLength);
 
   ASeg.PPerp := ASeg.PsY * ASeg.PdX - ASeg.PsX * ASeg.PdY;
   ASeg.PPara := -ASeg.PsX * ASeg.PdX - ASeg.PsY * ASeg.PdY;
@@ -700,7 +702,7 @@ begin
       SeparateSegs(LBlock, APart, ALeftList, ARightList, ACutList);
 
       if LBlock.RealNum + LBlock.MiniNum > 0 then
-        raise EGlbspLevelException.CreateFmt('SeparateSegs: child %d not empty !', [LNum]);
+        raise EGlbspLevelException.CreateFmt(SSeparateSegsChildDNotEmpty, [LNum]);
 
       LBlock.Free;
       ASegList.Subs[LNum] := nil;

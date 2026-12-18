@@ -114,6 +114,11 @@ const
   SNoVertices = 'Couldn''t find any Vertices';
   SNoSidedefs = 'Couldn''t find any Sidedefs';
   SNoSectors = 'Couldn''t find any Sectors';
+  SVertexDRefCountIsD = 'Vertex %d ref_count is %d';
+  SSidedefDRefCountIsD = 'Sidedef %d ref_count is %d';
+  SSectorDRefCountIsD = 'Sector %d ref_count is %d';
+  SNewVertexDegenerateBadDelta = 'NewVertexDegenerate: bad delta !';
+  SVertexDHasNoTips = 'Vertex %d has no tips !';
 
 class function TGlbspLevelAnalyzer.LineVertexLowest(const ALine: TGlbspLinedef): Integer;
 begin
@@ -608,7 +613,7 @@ begin
     for LVertex in FData.Vertices do
     begin
       if LVertex.RefCount < 0 then
-        raise EGlbspLevelException.CreateFmt('Vertex %d ref_count is %d',
+        raise EGlbspLevelException.CreateFmt(SVertexDRefCountIsD,
           [LIndex, LVertex.RefCount]);
       Inc(LIndex);
 
@@ -645,7 +650,7 @@ begin
     for LSide in FData.Sidedefs do
     begin
       if LSide.RefCount < 0 then
-        raise EGlbspLevelException.CreateFmt('Sidedef %d ref_count is %d',
+        raise EGlbspLevelException.CreateFmt(SSidedefDRefCountIsD,
           [LIndex, LSide.RefCount]);
       Inc(LIndex);
 
@@ -684,7 +689,7 @@ begin
     for LSector in FData.Sectors do
     begin
       if LSector.RefCount < 0 then
-        raise EGlbspLevelException.CreateFmt('Sector %d ref_count is %d',
+        raise EGlbspLevelException.CreateFmt(SSectorDRefCountIsD,
           [LIndex, LSector.RefCount]);
       Inc(LIndex);
 
@@ -1056,7 +1061,7 @@ begin
   Result.Y := AStart.X;
 
   if LLength = 0 then
-    raise EGlbspLevelException.Create('NewVertexDegenerate: bad delta !');
+    raise EGlbspLevelException.Create(SNewVertexDegenerateBadDelta);
 
   LDx := LDx / LLength;
   LDy := LDy / LLength;
@@ -1101,7 +1106,7 @@ begin
     LTip := LTip.Next;
   end;
 
-  raise EGlbspLevelException.CreateFmt('Vertex %d has no tips !', [AVertex.Index]);
+  raise EGlbspLevelException.CreateFmt(SVertexDHasNoTips, [AVertex.Index]);
 end;
 
 end.

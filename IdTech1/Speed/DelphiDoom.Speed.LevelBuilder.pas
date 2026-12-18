@@ -60,6 +60,14 @@ const
   PATH_COUNT_OFFSET = 196;
   EXTRA_SECTOR_OFFSET = 2048;
   MAP_SIDE = 4096;
+  STheNameSIsLongerThan8Characters = 'The name %s is longer than 8 characters';
+  STheSectorsFileEndsTooEarly = 'The sectors file ends too early';
+  STheSectorsFileHasNoNumberOfVertices = 'The sectors file has no number of vertices';
+  STheSectorsFileHasNoNumberOfSectors = 'The sectors file has no number of sectors';
+  STheSectorsFileHasNoNumberOfLines = 'The sectors file has no number of lines';
+  STheSectorsFileHasANegativeCount = 'The sectors file has a negative count';
+  STheSectorsFileHasMoreLinesThanItSays = 'The sectors file has more lines than it says';
+  SALineOfTheSectorsFileJoinsAVertexThatDoesNotExist = 'A line of the sectors file joins a vertex that does not exist';
 
 type
   TSpeedWallLine = record
@@ -164,7 +172,7 @@ var
   LIndex: Integer;
 begin
   if Length(AName) > SizeOf(TWadName8) then
-    raise ESpeedException.CreateFmt('The name %s is longer than 8 characters', [AName]);
+    raise ESpeedException.CreateFmt(STheNameSIsLongerThan8Characters, [AName]);
   FillChar(Result, SizeOf(Result), 0);
   for LIndex := 1 to Length(AName) do
     Result[LIndex - 1] := AnsiChar(Ord(AName[LIndex]) and $FF);
@@ -410,7 +418,7 @@ var
   function NextString: string;
   begin
     if not LScanner.MustGetString then
-      raise ESpeedException.Create('The sectors file ends too early');
+      raise ESpeedException.Create(STheSectorsFileEndsTooEarly);
     Result := LScanner.AsString;
   end;
 
@@ -435,16 +443,16 @@ begin
   LScanner := TScriptScanner.Create(LText, ALog);
   try
     if not LScanner.MustGetInteger then
-      raise ESpeedException.Create('The sectors file has no number of vertices');
+      raise ESpeedException.Create(STheSectorsFileHasNoNumberOfVertices);
     LVertexCount := LScanner.AsInteger;
     if not LScanner.MustGetInteger then
-      raise ESpeedException.Create('The sectors file has no number of sectors');
+      raise ESpeedException.Create(STheSectorsFileHasNoNumberOfSectors);
     LSectorCount := LScanner.AsInteger;
     if not LScanner.MustGetInteger then
-      raise ESpeedException.Create('The sectors file has no number of lines');
+      raise ESpeedException.Create(STheSectorsFileHasNoNumberOfLines);
     LLineCount := LScanner.AsInteger;
     if (LVertexCount < 0) or (LSectorCount < 0) or (LLineCount < 0) then
-      raise ESpeedException.Create('The sectors file has a negative count');
+      raise ESpeedException.Create(STheSectorsFileHasANegativeCount);
     SetLength(LVertexX, LVertexCount);
     SetLength(LVertexY, LVertexCount);
     SetLength(LLines, LLineCount);
@@ -466,7 +474,7 @@ begin
       for LInSector := 0 to LSectorLines - 1 do
       begin
         if LLineIndex >= LLineCount then
-          raise ESpeedException.Create('The sectors file has more lines than it says');
+          raise ESpeedException.Create(STheSectorsFileHasMoreLinesThanItSays);
         LLines[LLineIndex].Vertex1 := NextInteger;
         LLines[LLineIndex].Vertex2 := NextInteger;
         LLines[LLineIndex].Texture := NextString;
@@ -485,7 +493,7 @@ begin
       LV1 := LLines[LLine].Vertex1;
       LV2 := LLines[LLine].Vertex2;
       if (LV1 < 0) or (LV1 >= LVertexCount) or (LV2 < 0) or (LV2 >= LVertexCount) then
-        raise ESpeedException.Create('A line of the sectors file joins a vertex that does not exist');
+        raise ESpeedException.Create(SALineOfTheSectorsFileJoinsAVertexThatDoesNotExist);
       LAdded := AddLine(LVertexX[LV1], LVertexY[LV1], LVertexX[LV2], LVertexY[LV2]);
       SetLineSide(LAdded, 0, AddSide('', '', SPEED_WALL_PREFIX + LLines[LLine].Texture, FMainSector));
       SetLineSide(LAdded, 1, AddSide('', '', SPEED_WALL_PREFIX + LLines[LLine].Texture, FMainSector));

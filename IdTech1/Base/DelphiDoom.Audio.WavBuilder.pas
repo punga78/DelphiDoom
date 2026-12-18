@@ -29,6 +29,10 @@ const
 
 implementation
 
+
+const
+  SInvalidChannelsOrSampleRate = 'Invalid channels or sample rate';
+
 type
   TWavHeader = packed record
     RiffTag: array[0..3] of AnsiChar;
@@ -59,7 +63,7 @@ var
   LDataSize: Cardinal;
 begin
   if (AChannels < 1) or (AChannels > High(Word)) or (ASampleRate < 1) then
-    raise EArgumentException.Create('Invalid channels or sample rate');
+    raise EArgumentException.Create(SInvalidChannelsOrSampleRate);
 
   LDataSize := Cardinal(Length(ASamples)) * SizeOf(SmallInt);
 

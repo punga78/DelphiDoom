@@ -100,6 +100,24 @@ const
   GL_VERTEX_16BIT_FLAG = $8000;
   GL_VERTEX_32BIT_FLAG = $80000000;
   SUBSECTOR_16BIT_FLAG = $8000;
+  SSegNeverReachedASubsector = 'Seg never reached a subsector !';
+  SPutVerticesMiscountedDD = 'PutVertices miscounted (%d != %d)';
+  SPutV2VerticesMiscountedDD = 'PutV2Vertices miscounted (%d != %d)';
+  SPutSegsMiscountedDD = 'PutSegs miscounted (%d != %d)';
+  SPutGLSegsMiscountedDD = 'PutGLSegs miscounted (%d != %d)';
+  SPutGLSegsWithD65534Segs = 'PutGLSegs with %d (> 65534) segs';
+  SBadRightChildInNodeD = 'Bad right child in node %d';
+  SBadLeftChildInNodeD = 'Bad left child in node %d';
+  SBadRightChildInV5NodeD = 'Bad right child in V5 node %d';
+  SBadLeftChildInV5NodeD = 'Bad left child in V5 node %d';
+  SPutNodesMiscountedDD = 'PutNodes miscounted (%d != %d)';
+  SPutZVerticesMiscountedDD = 'PutZVertices miscounted (%d != %d)';
+  SPutZSubsecsSegIndexMismatchInSubDDD = 'PutZSubsecs: seg index mismatch in sub %d (%d != %d)';
+  SPutZSubsecsMiscountedSegsInSubDDD = 'PutZSubsecs: miscounted segs in sub %d (%d != %d)';
+  SPutZSubsecsMiscountedSegsDD = 'PutZSubsecs miscounted segs (%d != %d)';
+  SPutZSegsSegIndexMismatchDD = 'PutZSegs: seg index mismatch (%d != %d)';
+  SPutZSegsMiscountedDD = 'PutZSegs miscounted (%d != %d)';
+  SPutZNodesMiscountedDD = 'PutZNodes miscounted (%d != %d)';
 
 { TGlbspLevelWriter }
 
@@ -167,9 +185,9 @@ begin
     function(const ALeft, ARight: TGlbspSeg): Integer
     begin
       if ALeft.Index < 0 then
-        raise EGlbspLevelException.Create('Seg never reached a subsector !');
+        raise EGlbspLevelException.Create(SSegNeverReachedASubsector);
       if ARight.Index < 0 then
-        raise EGlbspLevelException.Create('Seg never reached a subsector !');
+        raise EGlbspLevelException.Create(SSegNeverReachedASubsector);
       Result := ALeft.Index - ARight.Index;
     end));
 end;
@@ -203,7 +221,7 @@ begin
   else
     LExpected := FData.NumNormalVert;
   if LCount <> LExpected then
-    raise EGlbspLevelException.CreateFmt('PutVertices miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutVerticesMiscountedDD,
       [LCount, LExpected]);
 
   if FData.DoingNormal and not ADoGL and (LCount > MAX_ENTRIES_16BIT) then
@@ -244,7 +262,7 @@ begin
   end;
 
   if LCount <> FData.NumGlVert then
-    raise EGlbspLevelException.CreateFmt('PutV2Vertices miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutV2VerticesMiscountedDD,
       [LCount, FData.NumGlVert]);
 
   if LCount > MAX_VERTICES_16BIT then
@@ -399,7 +417,7 @@ begin
   end;
 
   if LCount <> FData.NumCompleteSeg then
-    raise EGlbspLevelException.CreateFmt('PutSegs miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutSegsMiscountedDD,
       [LCount, FData.NumCompleteSeg]);
 
   if LCount > MAX_ENTRIES_16BIT then
@@ -441,11 +459,11 @@ begin
   end;
 
   if LCount <> FData.NumCompleteSeg then
-    raise EGlbspLevelException.CreateFmt('PutGLSegs miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutGLSegsMiscountedDD,
       [LCount, FData.NumCompleteSeg]);
 
   if LCount > MAX_ENTRIES_16BIT then
-    raise EGlbspLevelException.CreateFmt('PutGLSegs with %d (> 65534) segs', [LCount])
+    raise EGlbspLevelException.CreateFmt(SPutGLSegsWithD65534Segs, [LCount])
   else if LCount > MAX_VERTICES_16BIT then
     FWad.MarkSoftFailure(LIMIT_GL_SEGS);
 end;
@@ -499,7 +517,7 @@ begin
   end;
 
   if LCount <> FData.NumCompleteSeg then
-    raise EGlbspLevelException.CreateFmt('PutGLSegs miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutGLSegsMiscountedDD,
       [LCount, FData.NumCompleteSeg]);
 end;
 
@@ -594,14 +612,14 @@ begin
   else if Assigned(ANode.R.Subsec) then
     LRaw.Right := Word(ANode.R.Subsec.Index or SUBSECTOR_16BIT_FLAG)
   else
-    raise EGlbspLevelException.CreateFmt('Bad right child in node %d', [ANode.Index]);
+    raise EGlbspLevelException.CreateFmt(SBadRightChildInNodeD, [ANode.Index]);
 
   if Assigned(ANode.L.Node) then
     LRaw.Left := Word(ANode.L.Node.Index)
   else if Assigned(ANode.L.Subsec) then
     LRaw.Left := Word(ANode.L.Subsec.Index or SUBSECTOR_16BIT_FLAG)
   else
-    raise EGlbspLevelException.CreateFmt('Bad left child in node %d', [ANode.Index]);
+    raise EGlbspLevelException.CreateFmt(SBadLeftChildInNodeD, [ANode.Index]);
 
   ALump.Append(LRaw, SizeOf(LRaw));
 end;
@@ -644,14 +662,14 @@ begin
   else if Assigned(ANode.R.Subsec) then
     LRaw.Right := Cardinal(ANode.R.Subsec.Index) or GL_VERTEX_32BIT_FLAG
   else
-    raise EGlbspLevelException.CreateFmt('Bad right child in V5 node %d', [ANode.Index]);
+    raise EGlbspLevelException.CreateFmt(SBadRightChildInV5NodeD, [ANode.Index]);
 
   if Assigned(ANode.L.Node) then
     LRaw.Left := Cardinal(ANode.L.Node.Index)
   else if Assigned(ANode.L.Subsec) then
     LRaw.Left := Cardinal(ANode.L.Subsec.Index) or GL_VERTEX_32BIT_FLAG
   else
-    raise EGlbspLevelException.CreateFmt('Bad left child in V5 node %d', [ANode.Index]);
+    raise EGlbspLevelException.CreateFmt(SBadLeftChildInV5NodeD, [ANode.Index]);
 
   ALump.Append(LRaw, SizeOf(LRaw));
 end;
@@ -677,7 +695,7 @@ begin
   end;
 
   if FNodeCurIndex <> FData.Nodes.Count then
-    raise EGlbspLevelException.CreateFmt('PutNodes miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutNodesMiscountedDD,
       [FNodeCurIndex, FData.Nodes.Count]);
 
   if not ADoV5 and (FNodeCurIndex > MAX_VERTICES_16BIT) then
@@ -711,7 +729,7 @@ begin
   end;
 
   if LCount <> FData.NumGlVert then
-    raise EGlbspLevelException.CreateFmt('PutZVertices miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutZVerticesMiscountedDD,
       [LCount, FData.NumGlVert]);
 end;
 
@@ -742,7 +760,7 @@ begin
       begin
         if LCurSegIndex <> LSeg.Index then
           raise EGlbspLevelException.CreateFmt(
-            'PutZSubsecs: seg index mismatch in sub %d (%d != %d)',
+            SPutZSubsecsSegIndexMismatchInSubDDD,
             [LIndex, LCurSegIndex, LSeg.Index]);
         Inc(LCount);
       end;
@@ -751,12 +769,12 @@ begin
     end;
 
     if LCount <> LSub.SegCount then
-      raise EGlbspLevelException.CreateFmt('PutZSubsecs: miscounted segs in sub %d (%d != %d)',
+      raise EGlbspLevelException.CreateFmt(SPutZSubsecsMiscountedSegsInSubDDD,
         [LIndex, LCount, LSub.SegCount]);
   end;
 
   if LCurSegIndex <> FData.NumCompleteSeg then
-    raise EGlbspLevelException.CreateFmt('PutZSubsecs miscounted segs (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutZSubsecsMiscountedSegsDD,
       [LCurSegIndex, FData.NumCompleteSeg]);
 end;
 
@@ -780,7 +798,7 @@ begin
       Continue;
 
     if LCount <> LSeg.Index then
-      raise EGlbspLevelException.CreateFmt('PutZSegs: seg index mismatch (%d != %d)',
+      raise EGlbspLevelException.CreateFmt(SPutZSegsSegIndexMismatchDD,
         [LCount, LSeg.Index]);
 
     LV1 := VertexIndex32BitV5(LSeg.Start);
@@ -796,7 +814,7 @@ begin
   end;
 
   if LCount <> FData.NumCompleteSeg then
-    raise EGlbspLevelException.CreateFmt('PutZSegs miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutZSegsMiscountedDD,
       [LCount, FData.NumCompleteSeg]);
 end;
 
@@ -846,14 +864,14 @@ begin
   else if Assigned(ANode.R.Subsec) then
     LRaw.Right := Cardinal(ANode.R.Subsec.Index) or GL_VERTEX_32BIT_FLAG
   else
-    raise EGlbspLevelException.CreateFmt('Bad right child in V5 node %d', [ANode.Index]);
+    raise EGlbspLevelException.CreateFmt(SBadRightChildInV5NodeD, [ANode.Index]);
 
   if Assigned(ANode.L.Node) then
     LRaw.Left := Cardinal(ANode.L.Node.Index)
   else if Assigned(ANode.L.Subsec) then
     LRaw.Left := Cardinal(ANode.L.Subsec.Index) or GL_VERTEX_32BIT_FLAG
   else
-    raise EGlbspLevelException.CreateFmt('Bad left child in V5 node %d', [ANode.Index]);
+    raise EGlbspLevelException.CreateFmt(SBadLeftChildInV5NodeD, [ANode.Index]);
 
   AStream.WriteBuffer(LRaw.Right, 4);
   AStream.WriteBuffer(LRaw.Left, 4);
@@ -872,7 +890,7 @@ begin
     PutOneZNode(ARoot, AStream);
 
   if FNodeCurIndex <> FData.Nodes.Count then
-    raise EGlbspLevelException.CreateFmt('PutZNodes miscounted (%d != %d)',
+    raise EGlbspLevelException.CreateFmt(SPutZNodesMiscountedDD,
       [FNodeCurIndex, FData.Nodes.Count]);
 end;
 

@@ -124,6 +124,12 @@ const
   HUGE_LINE_COORDINATE = 10000;
   HUGE_LINE_LENGTH = 30000;
   REMOVED_SEG_INDEX = 1 shl 24;
+  SCreateSubsecChildDNotEmpty = 'CreateSubsec: child %d not empty !';
+  SSeparatedSegListHasNoRIGHTSide = 'Separated seg-list has no RIGHT side';
+  SSeparatedSegListHasNoLEFTSide = 'Separated seg-list has no LEFT side';
+  SSubsectorDNormalisedToBeingEMPTY = 'Subsector %d normalised to being EMPTY';
+  SSubsectorDRoundedOffWithNORealSegs = 'Subsector %d rounded off with NO real segs';
+  SSubsectorDRoundedOffToBeingEMPTY = 'Subsector %d rounded off to being EMPTY';
 
 { TGlbspNodeBuilder }
 
@@ -510,7 +516,7 @@ begin
       CreateSubsecWorker(ASub, LChild);
 
       if LChild.RealNum + LChild.MiniNum > 0 then
-        raise EGlbspLevelException.CreateFmt('CreateSubsec: child %d not empty !', [LNum]);
+        raise EGlbspLevelException.CreateFmt(SCreateSubsecChildDNotEmpty, [LNum]);
 
       LChild.Free;
       ABlock.Subs[LNum] := nil;
@@ -582,9 +588,9 @@ begin
     FPartitioner.SeparateSegs(ASegList, LBest, LLefts, LRights, LCutList);
 
     if LRights.RealNum + LRights.MiniNum = 0 then
-      raise EGlbspLevelException.Create('Separated seg-list has no RIGHT side');
+      raise EGlbspLevelException.Create(SSeparatedSegListHasNoRIGHTSide);
     if LLefts.RealNum + LLefts.MiniNum = 0 then
-      raise EGlbspLevelException.Create('Separated seg-list has no LEFT side');
+      raise EGlbspLevelException.Create(SSeparatedSegListHasNoLEFTSide);
 
     FPartitioner.AddMinisegs(LBest, LLefts, LRights, LCutList);
 
@@ -698,7 +704,7 @@ begin
   end;
 
   if not Assigned(LNewHead) then
-    raise EGlbspLevelException.CreateFmt('Subsector %d normalised to being EMPTY',
+    raise EGlbspLevelException.CreateFmt(SSubsectorDNormalisedToBeingEMPTY,
       [ASub.Index]);
 
   ASub.SegList := LNewHead;
@@ -756,7 +762,7 @@ begin
   if LRealTotal = 0 then
   begin
     if not Assigned(LLastRealDegen) then
-      raise EGlbspLevelException.CreateFmt('Subsector %d rounded off with NO real segs',
+      raise EGlbspLevelException.CreateFmt(SSubsectorDRoundedOffWithNORealSegs,
         [ASub.Index]);
 
     // A new vertex for it
@@ -789,7 +795,7 @@ begin
   end;
 
   if not Assigned(LNewHead) then
-    raise EGlbspLevelException.CreateFmt('Subsector %d rounded off to being EMPTY',
+    raise EGlbspLevelException.CreateFmt(SSubsectorDRoundedOffToBeingEMPTY,
       [ASub.Index]);
 
   ASub.SegList := LNewHead;

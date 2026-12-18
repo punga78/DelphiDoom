@@ -15,6 +15,10 @@ interface
 uses
   System.SysUtils;
 
+const
+  // In the interface because a generic class cannot see the constants of the implementation (E2506)
+  SIndexDOfD = 'Index %d of %d';
+
 type
   /// <summary>An array of records that grows one element at a time; the elements are changed in place</summary>
   TRadixLevelTable<T: record> = class
@@ -42,7 +46,7 @@ implementation
 function TRadixLevelTable<T>.GetItem(AIndex: Integer): PItem;
 begin
   if (AIndex < 0) or (AIndex >= FCount) then
-    raise ERangeError.CreateFmt('Index %d of %d', [AIndex, FCount]);
+    raise ERangeError.CreateFmt(SIndexDOfD, [AIndex, FCount]);
   Result := @FItems[AIndex];
 end;
 
