@@ -23,18 +23,31 @@ type
   /// </summary>
   IPatchGrid = interface
     ['{6B1D8C2E-4A57-4F0B-9C3A-17E5D0A2B4C1}']
+    /// <summary>Returns the number of columns of the grid.</summary>
     function GetWidth: Integer;
+    /// <summary>Returns the number of rows of the grid.</summary>
     function GetHeight: Integer;
+    /// <summary>Returns the vertex at AIndex, counted row by row (Row * Width + Column).</summary>
     function GetVertex(const AIndex: Integer): TPatchVertex;
+    /// <summary>Returns the LOD error of the column AIndex.</summary>
     function GetWidthLodError(const AIndex: Integer): Single;
+    /// <summary>Returns the LOD error of the row AIndex.</summary>
     function GetHeightLodError(const AIndex: Integer): Single;
+    /// <summary>Returns the minimum corner of the bounding box of the grid vertices.</summary>
     function GetBoundsMin: TIdVec3;
+    /// <summary>Returns the maximum corner of the bounding box of the grid vertices.</summary>
     function GetBoundsMax: TIdVec3;
+    /// <summary>Returns the center of the bounding box, used as the local origin of the grid.</summary>
     function GetLocalOrigin: TIdVec3;
+    /// <summary>Returns the distance from the local origin to the minimum corner of the bounds.</summary>
     function GetMeshRadius: Single;
+    /// <summary>Returns the point the LOD distance is measured from.</summary>
     function GetLodOrigin: TIdVec3;
+    /// <summary>Returns the radius used for the LOD.</summary>
     function GetLodRadius: Single;
+    /// <summary>Sets the point the LOD distance is measured from.</summary>
     procedure SetLodOrigin(const AValue: TIdVec3);
+    /// <summary>Sets the radius used for the LOD.</summary>
     procedure SetLodRadius(const AValue: Single);
     /// <summary>Changes the error of a column (R_FixSharedVertexLodError of tr_bsp.c does)</summary>
     procedure SetWidthLodError(const AIndex: Integer; const AValue: Single);
@@ -50,9 +63,13 @@ type
     property WidthLodError[const AIndex: Integer]: Single read GetWidthLodError;
     /// <summary>The error of each row (heightLodError)</summary>
     property HeightLodError[const AIndex: Integer]: Single read GetHeightLodError;
+    /// <summary>Minimum corner of the bounding box of the vertices.</summary>
     property BoundsMin: TIdVec3 read GetBoundsMin;
+    /// <summary>Maximum corner of the bounding box of the vertices.</summary>
     property BoundsMax: TIdVec3 read GetBoundsMax;
+    /// <summary>Center of the bounding box of the vertices.</summary>
     property LocalOrigin: TIdVec3 read GetLocalOrigin;
+    /// <summary>Distance from the local origin to the corners of the bounding box.</summary>
     property MeshRadius: Single read GetMeshRadius;
     /// <summary>
     /// Center that the LOD is measured from; it starts equal to the local origin and the renderer

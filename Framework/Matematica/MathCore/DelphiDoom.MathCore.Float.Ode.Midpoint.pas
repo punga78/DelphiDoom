@@ -36,6 +36,7 @@ type
     FTempState: TArray<Single>;
     FDerivatives: TArray<Single>;
   public
+    /// <summary>Creates the solver and the temporary state and derivative arrays for the given dimension.</summary>
     constructor Create(const ADimension: Integer; const ADerive: TIdOdeDeriveProc);
     function Evaluate(const AState: TArray<Single>; var ANewState: TArray<Single>;
       const AT0, AT1: Single): Single; override;

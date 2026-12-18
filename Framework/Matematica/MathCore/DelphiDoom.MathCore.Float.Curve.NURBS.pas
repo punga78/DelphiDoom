@@ -39,10 +39,12 @@ type
     /// <summary>The weight of a knot, extrapolated (or repeated, if closed) outside the list</summary>
     function WeightForIndex(const AIndex: Integer): Single;
   public
+    /// <summary>Creates an empty NURBS curve and its list of per-knot weights; the arithmetic is passed to the base class.</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     destructor Destroy; override;
     /// <summary>Adds a knot with weight 1</summary>
     function AddValue(const ATime: Single; const AValue: T): Integer; overload; override;
+    /// <summary>Adds a knot with the given weight; returns the index where it was inserted (knots stay sorted by time). Does not mark the curve as changed.</summary>
     function AddValue(const ATime: Single; const AValue: T; const AWeight: Single): Integer;
       reintroduce; overload;
     procedure RemoveIndex(const AIndex: Integer); override;

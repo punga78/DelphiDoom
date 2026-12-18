@@ -22,6 +22,7 @@ type
     /// <summary>A subdivider with the given maximum error (the cvar r_subdivisions, default 4)</summary>
     class function CreateSubdivider(
       const ASubdivisions: Single = 4.0): IPatchSubdivider; static;
+    /// <summary>Creates a grid editor, the object that inserts a row or a column into a patch grid.</summary>
     class function CreateGridEditor: IPatchGridEditor; static;
   end;
 

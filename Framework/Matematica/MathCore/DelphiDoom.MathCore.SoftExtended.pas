@@ -85,11 +85,17 @@ type
     /// raises EZeroDivide.
     /// </summary>
     class operator Divide(const ALeft, ARight: TSoftExtended): TSoftExtended;
+    /// <summary>True when the two numbers have the same sign and the same 64 bit mantissa and exponent (zero equals zero).</summary>
     class operator Equal(const ALeft, ARight: TSoftExtended): Boolean;
+    /// <summary>True when the two numbers differ in value; the negation of Equal.</summary>
     class operator NotEqual(const ALeft, ARight: TSoftExtended): Boolean;
+    /// <summary>True when ALeft is strictly less than ARight, comparing sign, exponent and then the 64 bit mantissa.</summary>
     class operator LessThan(const ALeft, ARight: TSoftExtended): Boolean;
+    /// <summary>True when ALeft is less than or equal to ARight.</summary>
     class operator LessThanOrEqual(const ALeft, ARight: TSoftExtended): Boolean;
+    /// <summary>True when ALeft is strictly greater than ARight.</summary>
     class operator GreaterThan(const ALeft, ARight: TSoftExtended): Boolean;
+    /// <summary>True when ALeft is greater than or equal to ARight.</summary>
     class operator GreaterThanOrEqual(const ALeft, ARight: TSoftExtended): Boolean;
 
     /// <summary>Stored in a Double: rounded to 53 bits, to the nearest even (what fstp qword does)</summary>

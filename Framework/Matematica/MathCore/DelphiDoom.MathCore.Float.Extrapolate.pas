@@ -61,6 +61,7 @@ type
     FCurrentTime: Single;
     FCurrentValue: T;
   public
+    /// <summary>Creates an extrapolation with no type set (ID_EXTRAPOLATION_NONE), zero duration and default values; the arithmetic of the value type is required and a nil one raises EArgumentNilException.</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     /// <summary>
     /// Sets all the parameters of the extrapolation and clears the cached result.
@@ -73,6 +74,7 @@ type
     /// <param name="AExtrapolationType">One of the ID_EXTRAPOLATION constants, optionally with the NOSTOP bit.</param>
     procedure Init(const AStartTime, ADuration: Single; const AStartValue, ABaseSpeed,
       ASpeed: T; const AExtrapolationType: Integer);
+    /// <summary>Returns the extrapolated value at a time in milliseconds: the start value before the start time, otherwise start value plus base speed and speed contributions according to the extrapolation type. The time is clamped to start plus duration unless the NOSTOP bit is set. The result of the last query is cached by time.</summary>
     function GetCurrentValue(const ATime: Single): T;
     /// <summary>
     /// Returns the speed at a time. It is zero (start value minus itself) before the start time,

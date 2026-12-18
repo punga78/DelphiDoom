@@ -42,11 +42,15 @@ type
     procedure SetItem(const AIndex: Integer; const AValue: Single);
     procedure ClearEnd;
   public
+    /// <summary>Creates an empty vector of size zero with no memory allocated.</summary>
     constructor Create; overload;
+    /// <summary>Creates a vector with ASize components; the vector owns its storage, which is padded with zeros to a multiple of four floats.</summary>
     constructor Create(const ASize: Integer); overload;
     /// <summary>A vector over memory of the caller (idVecX(length, data)); never freed here</summary>
     constructor Create(const ASize: Integer; const AData: PIdSingleArray); overload;
+    /// <summary>The component at an index (the default property); an index out of range is asserted.</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>The number of components.</summary>
     property Size: Integer read FSize;
     /// <summary>idVecX::ToFloatPtr</summary>
     property Data: PIdSingleArray read FData;
@@ -62,8 +66,11 @@ type
     procedure DivideAssign(const A: Single);
     /// <summary>operator-() as a new vector</summary>
     function Negative: TIdVecX;
+    /// <summary>Returns a new vector, the component by component sum with A (same size, asserted). The caller frees the result.</summary>
     function Add(const A: TIdVecX): TIdVecX;
+    /// <summary>Returns a new vector, the component by component difference with A (same size, asserted). The caller frees the result.</summary>
     function Subtract(const A: TIdVecX): TIdVecX;
+    /// <summary>Returns a new vector with every component multiplied by the number. The caller frees the result.</summary>
     function Multiply(const A: Single): TIdVecX; overload;
     /// <summary>
     /// Returns a new vector with every component divided by the number, computed with the
@@ -79,7 +86,9 @@ type
     /// </summary>
     /// <returns>True if every component differs by at most AEpsilon.</returns>
     function Compare(const A: TIdVecX; const AEpsilon: Single): Boolean; overload;
+    /// <summary>Sets the number of components; storage grows when needed (never shrinks) and the padding after the last component is zeroed, but the values are not initialized.</summary>
     procedure SetSize(const ASize: Integer);
+    /// <summary>Sets the number of components keeping the existing values; the new components are zeroed when AMakeZero is True, otherwise left undefined.</summary>
     procedure ChangeSize(const ASize: Integer; const AMakeZero: Boolean = False);
     /// <summary>
     /// Makes the vector use memory of the caller. The memory is never freed by the vector and has
@@ -94,26 +103,37 @@ type
     /// Resizes the vector and sets every component to zero.
     /// </summary>
     procedure Zero(const ASize: Integer); overload;
+    /// <summary>Fills every component with a pseudo random value between ALower and AUpper, from a generator seeded with ASeed (deterministic for a seed).</summary>
     procedure Random(const ASeed: Integer; const ALower: Single = 0.0; const AUpper: Single = 1.0);
       overload;
+    /// <summary>Resizes the vector to ASize and then fills it with pseudo random values between ALower and AUpper from the seed.</summary>
     procedure Random(const ASize, ASeed: Integer; const ALower: Single = 0.0;
       const AUpper: Single = 1.0); overload;
+    /// <summary>Changes the sign of every component in place.</summary>
     procedure Negate;
+    /// <summary>Limits every component to the range AMin to AMax, in place.</summary>
     procedure Clamp(const AMin, AMax: Single);
+    /// <summary>Exchanges the components at the two indices.</summary>
     procedure SwapElements(const AFirst, ASecond: Integer);
+    /// <summary>Returns the Euclidean length of the vector.</summary>
     function Length: Single;
+    /// <summary>Returns the squared length (the sum of the squares of the components).</summary>
     function LengthSqr: Single;
     /// <summary>The normalized vector as a new vector</summary>
     function Normalize: TIdVecX;
     /// <summary>Normalizes in place and returns the old length</summary>
     function NormalizeSelf: Single;
+    /// <summary>Returns the number of components (the dimension, same as Size).</summary>
     function GetDimension: Integer;
     /// <summary>Components 3*i .. 3*i+2 as a vector (a copy)</summary>
     function GetSubVec3(const AIndex: Integer): TIdVec3;
+    /// <summary>Stores a 3D vector in the components 3*AIndex .. 3*AIndex+2; a position out of range is asserted.</summary>
     procedure SetSubVec3(const AIndex: Integer; const AValue: TIdVec3);
     /// <summary>Components 6*i .. 6*i+5 as a vector (a copy)</summary>
     function GetSubVec6(const AIndex: Integer): TIdVec6;
+    /// <summary>Stores a 6D vector in the components 6*AIndex .. 6*AIndex+5; a position out of range is asserted.</summary>
     procedure SetSubVec6(const AIndex: Integer; const AValue: TIdVec6);
+    /// <summary>Returns the components as text with APrecision decimals.</summary>
     function ToString(const APrecision: Integer = 2): AnsiString; reintroduce;
   end;
 

@@ -53,6 +53,7 @@ type
     /// <summary>0.5 for the linear phases, sqrt(0.5) for the sinusoidal ones</summary>
     function GetPhaseFactor: Single; virtual; abstract;
   public
+    /// <summary>Creates the interpolation with an empty phase layout and the internal extrapolation that computes the value; a nil arithmetic raises EArgumentNilException.</summary>
     constructor Create(const AArithmetic: IIdCurveArithmetic<T>);
     destructor Destroy; override;
     /// <summary>
@@ -80,6 +81,7 @@ type
     /// Replaces the end value and invalidates the internal extrapolation.
     /// </summary>
     procedure SetEndValue(const AEndValue: T);
+    /// <summary>Returns the value at a time in milliseconds: it first moves the internal extrapolation to the phase that contains the time (acceleration, linear or deceleration) and then evaluates it.</summary>
     function GetCurrentValue(const ATime: Single): T;
     /// <summary>
     /// Returns the speed at a time, after moving the internal extrapolation to the phase

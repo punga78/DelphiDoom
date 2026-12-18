@@ -41,24 +41,40 @@ type
     FLodOrigin: TIdVec3;
     FLodRadius: Single;
   public
+    /// <summary>Copies the live AWidth x AHeight part of the working mesh and the two error tables, and computes bounds, local origin and mesh radius; the LOD origin and radius start equal to the local origin and the mesh radius.</summary>
     /// <param name="AWidthLodError">at least AWidth values</param>
     /// <param name="AHeightLodError">at least AHeight values</param>
     constructor Create(const AMesh: TPatchControlMesh; const AWidth, AHeight: Integer;
       const AWidthLodError, AHeightLodError: array of Single);
+    /// <summary>Returns the number of columns.</summary>
     function GetWidth: Integer;
+    /// <summary>Returns the number of rows.</summary>
     function GetHeight: Integer;
+    /// <summary>Returns the vertex at AIndex, counted row by row (Row * Width + Column).</summary>
     function GetVertex(const AIndex: Integer): TPatchVertex;
+    /// <summary>Returns the LOD error of the column AIndex.</summary>
     function GetWidthLodError(const AIndex: Integer): Single;
+    /// <summary>Returns the LOD error of the row AIndex.</summary>
     function GetHeightLodError(const AIndex: Integer): Single;
+    /// <summary>Returns the minimum corner of the bounding box of the vertices.</summary>
     function GetBoundsMin: TIdVec3;
+    /// <summary>Returns the maximum corner of the bounding box of the vertices.</summary>
     function GetBoundsMax: TIdVec3;
+    /// <summary>Returns the center of the bounding box (the local origin).</summary>
     function GetLocalOrigin: TIdVec3;
+    /// <summary>Returns the distance from the local origin to the minimum corner of the bounds.</summary>
     function GetMeshRadius: Single;
+    /// <summary>Returns the point the LOD distance is measured from.</summary>
     function GetLodOrigin: TIdVec3;
+    /// <summary>Returns the radius used for the LOD.</summary>
     function GetLodRadius: Single;
+    /// <summary>Sets the point the LOD distance is measured from.</summary>
     procedure SetLodOrigin(const AValue: TIdVec3);
+    /// <summary>Sets the radius used for the LOD.</summary>
     procedure SetLodRadius(const AValue: Single);
+    /// <summary>Replaces the LOD error of the column AIndex.</summary>
     procedure SetWidthLodError(const AIndex: Integer; const AValue: Single);
+    /// <summary>Replaces the LOD error of the row AIndex.</summary>
     procedure SetHeightLodError(const AIndex: Integer; const AValue: Single);
   end;
 
