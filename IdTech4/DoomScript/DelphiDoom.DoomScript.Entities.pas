@@ -43,15 +43,28 @@ type
     FSpawnCount: Integer;
     procedure CheckNumber(const ANumber: Integer);
   public
+    /// <summary>
+    ///   Creates an empty table: no entity registered, every spawn id unused (-1) and the spawn counter at
+    ///   INITIAL_SPAWN_COUNT. The program is the one whose object type the script objects of the entities
+    ///   will refer to.
+    /// </summary>
     constructor Create(const AProgram: TDoomScriptProgram);
     destructor Destroy; override;
     /// <summary>Registers an entity of the host; raises EDoomScriptError if the handle is taken or bad</summary>
     procedure Add(const ANumber: Integer; const ATarget: TDoomScriptEventTarget; const AName: AnsiString);
     /// <summary>Removes an entity and frees its script object; nothing if the handle is free</summary>
     procedure Remove(const ANumber: Integer);
+    /// <summary>
+    ///   True if a target is registered under this handle; False for a free handle and also for a handle out
+    ///   of range (no exception).
+    /// </summary>
     function Exists(const ANumber: Integer): Boolean;
     /// <summary>The target of an entity handle; nil if there is none</summary>
     function TargetOf(const ANumber: Integer): TDoomScriptEventTarget;
+    /// <summary>
+    ///   The name given to the entity when it was added or renamed; an empty string for a free handle or one
+    ///   out of range.
+    /// </summary>
     function NameOf(const ANumber: Integer): AnsiString;
     /// <summary>Changes the name of an entity (the host does the matching <c>SetEntity</c> of the program)</summary>
     procedure Rename(const ANumber: Integer; const AName: AnsiString);

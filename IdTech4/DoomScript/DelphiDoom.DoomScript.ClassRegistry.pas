@@ -34,6 +34,7 @@ type
   strict private
     FClasses: TObjectList<TDoomScriptClassInfo>;
   public
+    /// <summary>Creates an empty registry; classes are added with <c>Declare</c>.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>

@@ -55,8 +55,18 @@ type
     CurrentThread: TDoomScriptThreadBase;
     /// <summary>idThread::threadIndex</summary>
     ThreadIndex: Integer;
+    /// <summary>
+    ///   Creates the shared state with an empty thread list. The parts (<c>Host</c>, <c>World</c>,
+    ///   <c>Entities</c> and so on) are fields the composition root fills in afterwards and the context does
+    ///   not own; only the thread list is freed with it.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Writes a text to the log of the machine (what <c>common-&gt;Printf</c> did); does nothing if no log
+    ///   was set.
+    /// </summary>
+    /// <param name="AText">The text as it is, no format arguments are applied.</param>
     procedure Print(const AText: string);
   end;
 

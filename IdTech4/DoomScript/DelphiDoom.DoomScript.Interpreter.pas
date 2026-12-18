@@ -39,7 +39,12 @@ type
   /// </summary>
   TDoomScriptThreadBase = class abstract(TDoomScriptEventTarget)
   public
+    /// <summary>The name of the thread, used in error and warning messages and in the stack trace.</summary>
     function GetThreadName: AnsiString; virtual; abstract;
+    /// <summary>
+    ///   Renames the thread; the interpreter calls it when it enters a function started by <c>thread f()</c>,
+    ///   so the thread takes the name of that function.
+    /// </summary>
     procedure SetThreadName(const AName: AnsiString); virtual; abstract;
     /// <summary>
     ///   Creates a thread that calls the function with the last <c>AArgs</c> bytes of the stack of the
@@ -114,6 +119,14 @@ type
     ThreadDying: Boolean;
     TerminateOnExit: Boolean;
     Debug: Boolean;
+    /// <summary>
+    ///   Creates an interpreter for one thread, with an empty call stack and local stack (<c>Reset</c>) and
+    ///   the globals of the program. The parts are used, not owned; the log may be nil, in which case
+    ///   messages are dropped.
+    /// </summary>
+    /// <param name="AThread">
+    ///   The thread that owns the interpreter and is the target of the events of <c>sys</c>.
+    /// </param>
     constructor Create(const AProgram: TDoomScriptProgram; const AEntities: TDoomScriptEntityTable;
       const AEvents: TDoomScriptEventRegistry; const AHost: IDoomScriptHost; const ALog: IIdLibLog;
       const AThread: TDoomScriptThreadBase);
@@ -125,44 +138,112 @@ type
     ///   is the owner)
     /// </summary>
     procedure Restore(const AStream: TStream; const AReadObject: TDoomScriptReadObject);
+    /// <summary>
+    ///   Prints the current function and the functions of the call stack, innermost first, to the log;
+    ///   <c>&lt;NO STACK&gt;</c> if the call stack is empty.
+    /// </summary>
     procedure StackTrace;
+    /// <summary>
+    ///   The source line of the statement that is being run (idInterpreter::CurrentLine); 0 if the
+    ///   instruction pointer is outside the program.
+    /// </summary>
     function CurrentLine: Integer;
+    /// <summary>
+    ///   The name of the source file of the statement that is being run; an empty string if the instruction
+    ///   pointer is outside the program.
+    /// </summary>
     function CurrentFile: AnsiString;
     /// <summary>Prints the stack trace and raises EDoomScriptError "file(line): Thread 'name': text"</summary>
     procedure Error(const AText: string);
+    /// <summary>
+    ///   Writes a warning to the log with the file, line and thread name of the current statement; does
+    ///   nothing without a log. Unlike <c>Error</c> it never raises.
+    /// </summary>
     procedure Warning(const AText: string);
+    /// <summary>
+    ///   Prints the local stack use, the call depth (each with its maximum) and the call stack, as
+    ///   idInterpreter::DisplayInfo did.
+    /// </summary>
     procedure DisplayInfo;
+    /// <summary>
+    ///   idInterpreter::BeginMultiFrameEvent: True when this event starts, False when it is the event already
+    ///   in progress. Raises EDoomScriptError (through <c>Error</c>) if <c>AEntity</c> is not the entity of
+    ///   the event being run or a different event is already in progress.
+    /// </summary>
     function BeginMultiFrameEvent(const AEntity: TDoomScriptEventTarget; const AEvent: TDoomScriptEventDef): Boolean;
+    /// <summary>
+    ///   idInterpreter::EndMultiFrameEvent: ends the event in progress. Raises EDoomScriptError if it is not
+    ///   <c>AEvent</c> that is in progress.
+    /// </summary>
     procedure EndMultiFrameEvent(const AEntity: TDoomScriptEventTarget; const AEvent: TDoomScriptEventDef);
+    /// <summary>
+    ///   True between <c>BeginMultiFrameEvent</c> and <c>EndMultiFrameEvent</c>; the thread then runs again
+    ///   on the next frame.
+    /// </summary>
     function MultiFrameEventInProgress: Boolean;
     /// <summary>Copies the arguments from the stack of the calling thread and enters the function</summary>
     procedure ThreadCall(const ASource: TDoomScriptInterpreter; const AFunction: TDoomScriptFunction;
       const AArgs: Integer);
+    /// <summary>
+    ///   idInterpreter::EnterFunction: calls a function, saving the return point on the call stack and making
+    ///   room for its locals (parameters must already be on the stack). If <c>AClearStack</c> is true the
+    ///   stacks are reset first. Raises EDoomScriptError for a nil function or a call stack or local stack
+    ///   overflow.
+    /// </summary>
     procedure EnterFunction(const AFunction: TDoomScriptFunction; const AClearStack: Boolean);
     /// <summary>Calls a method: pushes the entity (its handle) as <c>self</c></summary>
     procedure EnterObjectFunction(const AEntityNumber: Integer; const AFunction: TDoomScriptFunction;
       const AClearStack: Boolean);
     /// <summary>Runs until the thread pauses or ends; true when the thread is dying</summary>
     function Execute: Boolean;
+    /// <summary>
+    ///   idInterpreter::Reset: empties the call stack and the local stack, forgets the multi-frame event,
+    ///   goes to statement 0 and leaves the thread not dying and done processing.
+    /// </summary>
     procedure Reset;
     /// <summary>
     ///   idInterpreter::GetRegisterValue (for a debugger). A field of an object gives false: the original
     ///   read the entity number as a pointer there
     /// </summary>
     function GetRegisterValue(const AName: AnsiString; out AValue: AnsiString; AScopeDepth: Integer): Boolean;
+    /// <summary>The number of frames on the call stack, 0 when no function is running.</summary>
     function GetCallstackDepth: Integer;
+    /// <summary>
+    ///   A frame of the call stack by index, 0 being the oldest. Raises EDoomScriptMemoryError for an index
+    ///   outside the table; an index at or above the depth gives what an earlier call left there.
+    /// </summary>
     function GetCallFrame(const AIndex: Integer): TDoomScriptCallFrame;
+    /// <summary>The function that is running; nil when none is.</summary>
     function GetCurrentFunction: TDoomScriptFunction;
+    /// <summary>The thread that owns the interpreter.</summary>
     function GetThread: TDoomScriptThreadBase;
     /// <summary>The bytes of the local stack in use, for a state dump</summary>
     function LocalStackBytes: TBytes;
+    /// <summary>The bytes of the local stack in use now (parameters and locals of the running functions).</summary>
     property LocalStackUsed: Integer read FLocalStackUsed;
+    /// <summary>
+    ///   The offset in the local stack where the locals of the running function start; stack variables are
+    ///   addressed from here.
+    /// </summary>
     property LocalStackBase: Integer read FLocalStackBase;
+    /// <summary>
+    ///   The deepest call stack reached since the last <c>Reset</c>, in frames; shown by <c>DisplayInfo</c>.
+    /// </summary>
     property MaxStackDepth: Integer read FMaxStackDepth;
+    /// <summary>The largest local stack use reached since the last <c>Reset</c>, in bytes.</summary>
     property MaxLocalStackUsed: Integer read FMaxLocalStackUsed;
+    /// <summary>The index of the statement to run next, in the statements of the program.</summary>
     property InstructionPointer: Integer read FInstructionPointer;
+    /// <summary>
+    ///   The bytes of event arguments an event call left on the stack, to be removed at the next call or
+    ///   return (the original popped them lazily); 0 if none.
+    /// </summary>
     property PopParmsPending: Integer read FPopParms;
+    /// <summary>The event definition the thread is running over several frames, nil if none.</summary>
     property MultiFrameEvent: TDoomScriptEventDef read FMultiFrameEvent;
+    /// <summary>
+    ///   The target of the event that is being run (the entity it was called on); nil when no event is running.
+    /// </summary>
     property EventEntity: TDoomScriptEventTarget read FEventEntity;
   end;
 

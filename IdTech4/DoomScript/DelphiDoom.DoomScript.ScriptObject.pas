@@ -37,6 +37,10 @@ type
     FType: TDoomScriptTypeDef;
     FData: TBytes;
   public
+    /// <summary>
+    ///   Creates an object with no data, of the generic object type of the program (<c>HasObject</c> is False
+    ///   until <c>SetType</c>).
+    /// </summary>
     constructor Create(const AProgram: TDoomScriptProgram);
     /// <summary>idScriptObject::Save</summary>
     procedure Save(const AStream: TStream);
@@ -49,16 +53,27 @@ type
     ///   type is unknown or is not an object type
     /// </summary>
     function SetType(const ATypeName: AnsiString): Boolean;
+    /// <summary>Sets every byte of the data to zero; does nothing for an object without a type.</summary>
     procedure ClearObject;
+    /// <summary>
+    ///   True once <c>SetType</c> gave the object a type declared in script; False for the generic object
+    ///   type. An object can have a type and no data (a type without fields): see <c>HasData</c>.
+    /// </summary>
     function HasObject: Boolean;
     /// <summary>True when the object has data (what the interpreter asks before a field access)</summary>
     function HasData: Boolean; inline;
+    /// <summary>The type of the object; the generic object type of the program if it has none.</summary>
     function GetTypeDef: TDoomScriptTypeDef;
+    /// <summary>The name of the type of the object (the generic object type name if it has none).</summary>
     function GetTypeName: AnsiString;
     /// <summary>The function "init" of the type or of a super type; nil if none</summary>
     function GetConstructor: TDoomScriptFunction;
     /// <summary>The function "destroy"</summary>
     function GetDestructor: TDoomScriptFunction;
+    /// <summary>
+    ///   The function with this name looked up in the type of the object and then in its super types; nil if
+    ///   there is none or the object has no type.
+    /// </summary>
     function GetFunction(const AName: AnsiString): TDoomScriptFunction;
     /// <summary>
     ///   idScriptObject::GetVariable: the offset of a field with this name and kind in the data, -1 if
@@ -67,6 +82,7 @@ type
     function GetVariable(const AName: AnsiString; const AKind: TDoomScriptEType): Integer;
     /// <summary>A checked pointer to <c>ASize</c> bytes of the data; raises EDoomScriptMemoryError</summary>
     function DataPtr(const AOffset, ASize: Integer): PByte;
+    /// <summary>The size in bytes of the data of the object, 0 if it has none.</summary>
     function DataSize: Integer;
   end;
 

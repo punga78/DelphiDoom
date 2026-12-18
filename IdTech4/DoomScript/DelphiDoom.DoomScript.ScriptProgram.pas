@@ -91,9 +91,23 @@ type
     function DefInfo(const ADef: TDoomScriptVarDef; const AInstructionPointer: Integer): AnsiString;
     function ReturnPtr(const ASize: Integer): PByte;
   public
+    /// <summary>
+    ///   Creates an empty program with the tables sized to the limits of the original and the built-in types
+    ///   and defs of the simple kinds. Nothing is compiled yet: call <c>Startup</c> or
+    ///   <c>BeginCompilation</c>. The host, log and file system are used and not owned; the log and file
+    ///   system may be nil (a nil file system makes <c>CompileFile</c> fail).
+    /// </summary>
     constructor Create(const AHost: IDoomScriptHost; const ALog: IIdLibLog; const AFileSystem: IIdLibFileSystem);
     destructor Destroy; override;
+    /// <summary>
+    ///   Gives the program the compiler that <c>CompileText</c> calls; without one <c>CompileText</c> raises
+    ///   EDoomScriptError.
+    /// </summary>
     procedure SetCompiler(const ACompile: TDoomScriptCompileProc);
+    /// <summary>
+    ///   Gives the program the action that ends every thread; <c>Startup</c> and <c>Restart</c> call it
+    ///   before they touch the tables, because threads point into them.
+    /// </summary>
     procedure SetRestartThreads(const ARestartThreads: TProc);
     /// <summary>Called with the number of types that survive, before the program frees the others</summary>
     procedure SetReleaseObjects(const AReleaseObjects: TProc<Integer>);
@@ -102,8 +116,16 @@ type
     function BuiltinType(const AKind: TDoomScriptEType): TDoomScriptTypeDef;
     /// <summary>The built-in def of a kind (def_void ... def_boolean)</summary>
     function BuiltinDef(const AKind: TDoomScriptEType): TDoomScriptVarDef;
+    /// <summary>
+    ///   The def of the global namespace, the scope of everything declared at file level (def_namespace).
+    /// </summary>
     function DefNamespace: TDoomScriptVarDef;
+    /// <summary>The built-in def of the generic object type (def_object).</summary>
     function DefObject: TDoomScriptVarDef;
+    /// <summary>
+    ///   The generic object type (type_object), the root every object type descends from. A script object
+    ///   that has no type of its own has this one.
+    /// </summary>
     function TypeObject: TDoomScriptTypeDef;
 
     /// <summary>idProgram::Save: the files compiled after the start, the changed globals, the checksum</summary>
@@ -112,13 +134,47 @@ type
     function Restore(const AStream: TStream): Boolean;
     /// <summary>MD4 of the statements, as the original computed it on its 20 byte records</summary>
     function CalculateChecksum: Integer;
+    /// <summary>
+    ///   idProgram::Startup: ends the threads, starts a new compilation and compiles the default script
+    ///   (skipped if the name is empty), then marks what exists as the base state that <c>Restart</c> returns
+    ///   to.
+    /// </summary>
+    /// <param name="ADefaultScript">
+    ///   File name read through the file system; EDoomScriptError if it cannot be read or compiled.
+    /// </param>
     procedure Startup(const ADefaultScript: AnsiString);
     /// <summary>Ends the threads, drops what was compiled after <c>FinishCompilation</c>, resets the globals</summary>
     procedure Restart;
+    /// <summary>
+    ///   idProgram::CompileText: compiles a text and checks that every declared function has code. Raises
+    ///   EDoomScriptError if no compiler was set. A compile error raises EDoomScriptError with its message,
+    ///   unless <c>AConsole</c> is true: then the message is printed and the result is False. True when it
+    ///   compiled; statistics are printed for a script that is not from the console.
+    /// </summary>
+    /// <param name="ASource">The file name the text comes from, for the messages and the statements.</param>
     function CompileText(const ASource, AText: AnsiString; const AConsole: Boolean): Boolean;
+    /// <summary>
+    ///   idProgram::CompileFunction: compiles a text that defines a function and returns that function.
+    ///   Raises EDoomScriptError if the text does not compile; the result is nil if no function with this
+    ///   name came out of it.
+    /// </summary>
     function CompileFunction(const AFunctionName, AText: AnsiString): TDoomScriptFunction;
+    /// <summary>
+    ///   idProgram::CompileFile: reads a script through the file system and compiles it. Raises
+    ///   EDoomScriptError if the file cannot be read or does not compile.
+    /// </summary>
     procedure CompileFile(const AFileName: AnsiString);
+    /// <summary>
+    ///   idProgram::BeginCompilation: throws away everything compiled so far (<c>FreeData</c>) and defines
+    ///   what every script needs: the first statement (a return, so that function 0 is a null function), the
+    ///   return defs and <c>sys</c>.
+    /// </summary>
     procedure BeginCompilation;
+    /// <summary>
+    ///   idProgram::FinishCompilation: records how many functions, statements, types, defs and files exist,
+    ///   and the values of the globals; <c>Restart</c> goes back to this state. Raises EDoomScriptMemoryError
+    ///   if the globals outgrew the memory.
+    /// </summary>
     procedure FinishCompilation;
     /// <summary>idProgram::DisassembleStatement: one line, ending with a line feed</summary>
     function DisassembleStatement(const AInstructionPointer: Integer): AnsiString;
@@ -126,8 +182,20 @@ type
     function DisassembleText: AnsiString;
     /// <summary>idProgram::Disassemble: writes script/disasm.txt through the file system</summary>
     procedure Disassemble;
+    /// <summary>
+    ///   idProgram::FreeData: empties every table, zeroes the global memory and forgets the base state. Types
+    ///   that objects of the host refer to are released first (<c>SetReleaseObjects</c>).
+    /// </summary>
     procedure FreeData;
+    /// <summary>
+    ///   The name of a compiled file by its number. Raises EDoomScriptMemoryError if the number is not in the
+    ///   table.
+    /// </summary>
     function GetFilename(const ANum: Integer): AnsiString;
+    /// <summary>
+    ///   idProgram::GetFilenum: the number of a file name in the table, adding it if it is new. The host
+    ///   turns an absolute path into the one relative to its base path, if it has one.
+    /// </summary>
     function GetFilenum(const AName: AnsiString): Integer;
     /// <summary>
     ///   Which buffer holds the name of the file being compiled now (see <c>FileNameInBuffer</c>)
@@ -141,28 +209,73 @@ type
     ///   original) the answer is <c>AFallback</c>.
     /// </summary>
     function FileNameInBuffer(const ABuffer: Integer; const AFallback: AnsiString): AnsiString;
+    /// <summary>The source line of a statement. Raises EDoomScriptMemoryError for an index out of range.</summary>
     function GetLineNumberForStatement(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   The name of the source file of a statement. Raises EDoomScriptMemoryError for an index out of range.
+    /// </summary>
     function GetFilenameForStatement(const AIndex: Integer): AnsiString;
+    /// <summary>The number of file names in the table, which is one more than the highest file number.</summary>
     function NumFilenames: Integer;
 
+    /// <summary>
+    ///   idProgram::AllocType: adds a copy of a type to the program, which owns it, and returns the copy.
+    /// </summary>
     function AllocType(const AType: TDoomScriptTypeDef): TDoomScriptTypeDef; overload;
+    /// <summary>Adds a new type built from these values to the program, which owns it, and returns it.</summary>
     function AllocType(const AKind: TDoomScriptEType; const ADef: TDoomScriptVarDef; const AName: AnsiString;
       const ASize: Integer; const AAux: TDoomScriptTypeDef): TDoomScriptTypeDef; overload;
+    /// <summary>
+    ///   idProgram::GetType: the last type that matches the given one in kind, auxiliary type, parameters and
+    ///   name. If there is none the result is nil when <c>AAllocate</c> is false, or a new copy added to the
+    ///   program when true.
+    /// </summary>
     function GetType(const AType: TDoomScriptTypeDef; const AAllocate: Boolean): TDoomScriptTypeDef;
+    /// <summary>idProgram::FindType: the most recently added type with this name, nil if there is none.</summary>
     function FindType(const AName: AnsiString): TDoomScriptTypeDef;
+    /// <summary>The number of types the program owns (the built-in simple types are not counted).</summary>
     function NumTypes: Integer;
+    /// <summary>
+    ///   A type by position in the order they were added. Raises EDoomScriptMemoryError for an index out of
+    ///   range.
+    /// </summary>
     function GetTypeByIndex(const AIndex: Integer): TDoomScriptTypeDef;
 
+    /// <summary>
+    ///   idProgram::AllocDef: creates a def with this name, type and scope and adds it to the list. A vector
+    ///   gets three more defs (<c>name_x</c>, <c>_y</c>, <c>_z</c>) laid out after it, and in a function or
+    ///   an object its storage is allocated at the same time. A constant is marked initialized. Raises
+    ///   EDoomScriptCompileError when a limit is exceeded.
+    /// </summary>
     function AllocDef(const AType: TDoomScriptTypeDef; const AName: AnsiString; const AScope: TDoomScriptVarDef;
       const AConstant: Boolean): TDoomScriptVarDef;
     /// <summary>The def with this name nearest to the scope; a nil type matches any type</summary>
     function GetDef(const AType: TDoomScriptTypeDef; const AName: AnsiString;
       const AScope: TDoomScriptVarDef): TDoomScriptVarDef;
+    /// <summary>
+    ///   idProgram::FreeDef: removes a def from the program and frees it; a vector def also removes its
+    ///   <c>_x</c>, <c>_y</c> and <c>_z</c> components found in the given scope. The numbers of the defs
+    ///   after it are shifted down by one.
+    /// </summary>
     procedure FreeDef(const ADef: TDoomScriptVarDef; const AScope: TDoomScriptVarDef);
+    /// <summary>
+    ///   idProgram::FindFreeResultDef: the def of a temporary result that can be reused: one with this name,
+    ///   type and scope that is used by more than one statement and is neither of the operands <c>AVarA</c>
+    ///   and <c>AVarB</c>. If none fits a new def is allocated.
+    /// </summary>
     function FindFreeResultDef(const AType: TDoomScriptTypeDef; const AName: AnsiString;
       const AScope, AVarA, AVarB: TDoomScriptVarDef): TDoomScriptVarDef;
+    /// <summary>
+    ///   The most recent def with this name, nil if the name was never defined; the older ones follow through
+    ///   <c>Next</c>.
+    /// </summary>
     function GetDefList(const AName: AnsiString): TDoomScriptVarDef;
+    /// <summary>
+    ///   The number of defs of the program, in the order they were allocated (<c>Num</c> of a def is its
+    ///   position).
+    /// </summary>
     function NumDefs: Integer;
+    /// <summary>A def by its number. Raises EDoomScriptMemoryError for an index out of range.</summary>
     function GetDefByIndex(const AIndex: Integer): TDoomScriptVarDef;
     /// <summary>idVarDef::SetValue: writes an immediate where the def keeps its value</summary>
     procedure SetDefValue(const ADef: TDoomScriptVarDef; const AValue: TDoomScriptEval; const AConstant: Boolean);
@@ -175,16 +288,33 @@ type
     function FindFunction(const AName: AnsiString): TDoomScriptFunction; overload;
     /// <summary>Finds a method of an object type, looking up the super types</summary>
     function FindFunction(const AName: AnsiString; const AType: TDoomScriptTypeDef): TDoomScriptFunction; overload;
+    /// <summary>
+    ///   idProgram::AllocFunction: adds a function for a def of function type, named with its global name,
+    ///   and links the def to it. Raises EDoomScriptCompileError past DS_MAX_FUNCS functions.
+    /// </summary>
     function AllocFunction(const ADef: TDoomScriptVarDef): TDoomScriptFunction;
+    /// <summary>
+    ///   A function by its position in the table. Raises EDoomScriptMemoryError for an index out of range.
+    /// </summary>
     function GetFunction(const AIndex: Integer): TDoomScriptFunction;
+    /// <summary>
+    ///   idProgram::GetFunctionIndex: the position of a function in the table, -1 if it is nil or not in this
+    ///   program.
+    /// </summary>
     function GetFunctionIndex(const AFunction: TDoomScriptFunction): Integer;
+    /// <summary>The number of functions in the table, the first being the null function.</summary>
     function NumFunctions: Integer;
     /// <summary>Points the global <c>$name</c> to an entity (number, or -1 for none)</summary>
     procedure SetEntity(const AName: AnsiString; const AEntityNumber: Integer);
 
     /// <summary>The index of the new statement; raises a compile error at the limit</summary>
     function AllocStatement: Integer;
+    /// <summary>
+    ///   A statement by its index; the pointer stays valid because the table never moves. Raises
+    ///   EDoomScriptMemoryError for an index out of range.
+    /// </summary>
     function GetStatement(const AIndex: Integer): PDoomScriptStatement;
+    /// <summary>The number of statements compiled so far.</summary>
     function NumStatements: Integer;
     /// <summary>The first statement, for the loop of the interpreter (the array never moves)</summary>
     function StatementsBase: PDoomScriptStatement;
@@ -193,17 +323,50 @@ type
     function GlobalPtr(const AOffset, ASize: Integer): PByte;
     /// <summary>The start of the global memory (DS_MAX_GLOBALS bytes), for the loop of the interpreter</summary>
     function GlobalsBase: PByte;
+    /// <summary>
+    ///   What the last function or event returned, as an integer (also used for floats read as bits, entities
+    ///   and booleans). Raises EDoomScriptError before <c>BeginCompilation</c>.
+    /// </summary>
     function GetReturnedInteger: Integer;
+    /// <summary>
+    ///   Stores a float as the value returned to the script (idProgram::ReturnFloat). Raises EDoomScriptError
+    ///   before <c>BeginCompilation</c>.
+    /// </summary>
     procedure ReturnFloat(const AValue: Single);
+    /// <summary>
+    ///   Stores an integer as the value returned to the script (idProgram::ReturnInteger). Raises
+    ///   EDoomScriptError before <c>BeginCompilation</c>.
+    /// </summary>
     procedure ReturnInteger(const AValue: Integer);
+    /// <summary>
+    ///   Stores a vector as the value returned to the script (idProgram::ReturnVector). Raises
+    ///   EDoomScriptError before <c>BeginCompilation</c>.
+    /// </summary>
     procedure ReturnVector(const AValue: TIdVec3);
+    /// <summary>
+    ///   Stores a string as the value returned to the script: it is truncated to 127 characters, as every
+    ///   script string is. Raises EDoomScriptError before <c>BeginCompilation</c>.
+    /// </summary>
     procedure ReturnString(const AText: AnsiString);
     /// <summary>Returns an entity to the script: its number, or -1 for none</summary>
     procedure ReturnEntity(const AEntityNumber: Integer);
 
+    /// <summary>
+    ///   The def that holds the value returned by a function (a vector wide); nil until
+    ///   <c>BeginCompilation</c>.
+    /// </summary>
     property ReturnDef: TDoomScriptVarDef read FReturnDef;
+    /// <summary>The def that holds a returned string; nil until <c>BeginCompilation</c>.</summary>
     property ReturnStringDef: TDoomScriptVarDef read FReturnStringDef;
+    /// <summary>
+    ///   The def of the <c>sys</c> object whose functions scripts call on the game; nil until
+    ///   <c>BeginCompilation</c>.
+    /// </summary>
     property SysDef: TDoomScriptVarDef read FSysDef;
+    /// <summary>
+    ///   The bytes of the global memory in use; it grows as the compiler allocates globals and is restored by
+    ///   <c>Restart</c>.
+    /// </summary>
     property NumVariables: Integer read FNumVariables;
     /// <summary>top_functions: the functions the program had at FinishCompilation (a restart goes back there)</summary>
     property TopFunctions: Integer read FTopFunctions;
@@ -215,8 +378,11 @@ type
     property TopDefs: Integer read FTopDefs;
     /// <summary>top_files</summary>
     property TopFiles: Integer read FTopFiles;
+    /// <summary>The host the program asks for time, paths and developer flags.</summary>
     property Host: IDoomScriptHost read FHost;
+    /// <summary>The log the program and its compiler write to; may be nil.</summary>
     property Log: IIdLibLog read FLog;
+    /// <summary>The file system scripts are read through; may be nil.</summary>
     property FileSystem: IIdLibFileSystem read FFileSystem;
   end;
 

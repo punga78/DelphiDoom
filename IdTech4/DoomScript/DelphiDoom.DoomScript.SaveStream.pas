@@ -38,21 +38,46 @@ type
   /// </summary>
   TDoomScriptSaveStream = record
   public
+    /// <summary>Writes a 32 bit integer, little endian (idSaveGame::WriteInt).</summary>
     class procedure WriteInt(const AStream: TStream; const AValue: Integer); static;
+    /// <summary>Writes one byte.</summary>
     class procedure WriteByte(const AStream: TStream; const AValue: Byte); static;
+    /// <summary>Writes a boolean as one byte, 1 for True and 0 for False.</summary>
     class procedure WriteBool(const AStream: TStream; const AValue: Boolean); static;
+    /// <summary>Writes a 32 bit float, as its four bytes.</summary>
     class procedure WriteFloat(const AStream: TStream; const AValue: Single); static;
+    /// <summary>Writes the three components X, Y, Z in this order, as floats.</summary>
     class procedure WriteVec3(const AStream: TStream; const AValue: TIdVec3); static;
+    /// <summary>
+    ///   Writes the length as an integer, then the characters (no terminator); an empty string is only the
+    ///   length 0.
+    /// </summary>
     class procedure WriteString(const AStream: TStream; const AValue: AnsiString); static;
+    /// <summary>
+    ///   Writes <c>ASize</c> bytes from a buffer; nothing is written if <c>ASize</c> is zero or negative.
+    /// </summary>
     class procedure WriteBytes(const AStream: TStream; const AData: PByte; const ASize: Integer); static;
     /// <summary>idSaveGame::WriteDict; a nil dictionary is written as -1</summary>
     class procedure WriteDict(const AStream: TStream; const ADict: TIdDict); static;
+    /// <summary>Reads a 32 bit integer, little endian. Raises EDoomScriptError if the stream ends first.</summary>
     class function ReadInt(const AStream: TStream): Integer; static;
+    /// <summary>Reads one byte. Raises EDoomScriptError at the end of the stream.</summary>
     class function ReadByte(const AStream: TStream): Byte; static;
+    /// <summary>Reads a boolean: any byte other than zero is True.</summary>
     class function ReadBool(const AStream: TStream): Boolean; static;
+    /// <summary>Reads a 32 bit float. Raises EDoomScriptError if the stream ends first.</summary>
     class function ReadFloat(const AStream: TStream): Single; static;
+    /// <summary>Reads three floats as X, Y, Z.</summary>
     class function ReadVec3(const AStream: TStream): TIdVec3; static;
+    /// <summary>
+    ///   Reads a length and then that many characters. Raises EDoomScriptError for a negative length or one
+    ///   larger than what is left in the stream, before anything is allocated.
+    /// </summary>
     class function ReadString(const AStream: TStream): AnsiString; static;
+    /// <summary>
+    ///   Fills a buffer with <c>ASize</c> bytes; does nothing for a size of zero or less. Raises
+    ///   EDoomScriptError if fewer bytes are left.
+    /// </summary>
     class procedure ReadBytes(const AStream: TStream; const AData: PByte; const ASize: Integer); static;
     /// <summary>idRestoreGame::ReadDict: clears the dictionary and reads the pairs (-1 leaves it empty)</summary>
     class procedure ReadDict(const AStream: TStream; const ADict: TIdDict); static;

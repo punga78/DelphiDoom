@@ -61,6 +61,10 @@ type
     FOutOfPool: Integer;
     function Alloc(const AEvent: TDoomScriptEventDef; const AArgs: array of TDoomScriptEventArg): TDoomScriptQueuedEvent;
   public
+    /// <summary>
+    ///   Creates an empty queue. The host gives the time (<c>GetTime</c>, milliseconds); the registries and
+    ///   the entity table are only read, the queue owns the events it holds.
+    /// </summary>
     constructor Create(const AHost: IDoomScriptHost; const AEvents: TDoomScriptEventRegistry;
       const AClasses: TDoomScriptClassRegistry; const AEntities: TDoomScriptEntityTable);
     destructor Destroy; override;
@@ -71,6 +75,10 @@ type
     /// </summary>
     function PostEventMS(const ATarget: TDoomScriptEventTarget; const AEvent: TDoomScriptEventDef;
       const ATime: Integer; const AArgs: array of TDoomScriptEventArg): Boolean; overload;
+    /// <summary>
+    ///   Same as the overload with arguments, for an event that takes none: queues it for the target
+    ///   <c>ATime</c> milliseconds from now, False if the target does not respond to it.
+    /// </summary>
     function PostEventMS(const ATarget: TDoomScriptEventTarget; const AEvent: TDoomScriptEventDef;
       const ATime: Integer): Boolean; overload;
     /// <summary>idClass::PostEventSec</summary>
@@ -86,7 +94,12 @@ type
     procedure Save(const AStream: TStream; const AWriteObject: TDoomScriptWriteObject);
     /// <summary>idEvent::Restore: appends the saved events to the queue</summary>
     procedure Restore(const AStream: TStream; const AReadObject: TDoomScriptReadObject);
+    /// <summary>The number of events waiting in the queue, in order of delivery.</summary>
     function Count: Integer;
+    /// <summary>
+    ///   The queued event at a position, 0 being the next one to be delivered; the queue keeps ownership.
+    ///   Raises EDoomScriptMemoryError for a position out of range.
+    /// </summary>
     function GetEvent(const AIndex: Integer): TDoomScriptQueuedEvent;
   end;
 

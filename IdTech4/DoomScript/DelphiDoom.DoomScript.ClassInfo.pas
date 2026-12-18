@@ -43,6 +43,10 @@ type
     FSuper: TDoomScriptClassInfo;
     FHandlers: TDictionary<Integer, TDoomScriptEventHandler>;
   public
+    /// <summary>
+    ///   Creates the description of one class of the host. <c>ASuper</c> is the class whose event handlers
+    ///   this one inherits, nil for a root class; the description starts with no handlers of its own.
+    /// </summary>
     constructor Create(const AName: AnsiString; const ASuper: TDoomScriptClassInfo);
     destructor Destroy; override;
     /// <summary>EVENT( ev, function ): the handler of this class for an event; replaces a previous one</summary>
@@ -53,7 +57,14 @@ type
     function RespondsTo(const AEvent: TDoomScriptEventDef): Boolean;
     /// <summary>idTypeInfo::IsType: this class is the other one or descends from it</summary>
     function IsType(const AOther: TDoomScriptClassInfo): Boolean;
+    /// <summary>
+    ///   The name of the class as the script and the save games know it (for example <c>idThread</c>);
+    ///   compared case sensitive.
+    /// </summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    ///   The superclass whose handlers this class inherits through <c>FindHandler</c>; nil for a root class.
+    /// </summary>
     property Super: TDoomScriptClassInfo read FSuper;
   end;
 

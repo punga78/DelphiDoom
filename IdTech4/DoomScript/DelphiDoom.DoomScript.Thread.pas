@@ -69,46 +69,137 @@ type
 
     /// <summary>Tells the thread not to remove itself when it ends</summary>
     procedure ManualDelete;
+    /// <summary>
+    ///   idThread::Save: writes the thread number, what it waits for, its interpreter state, spawn args,
+    ///   name, times and the manual control flag. The order is fixed, <c>Restore</c> reads it back in the
+    ///   same order.
+    /// </summary>
+    /// <param name="AWriteObject">Writes the reference to the thread it waits for (nil is allowed).</param>
     procedure Save(const AStream: TStream; const AWriteObject: TDoomScriptWriteObject);
+    /// <summary>
+    ///   idThread::Restore: reads what <c>Save</c> wrote into this thread. Raises EDoomScriptMemoryError if
+    ///   the saved entity it waits for is out of range; a saved object that is not a thread leaves it waiting
+    ///   for no thread.
+    /// </summary>
+    /// <param name="AReadObject">Resolves a saved reference to the thread it was waiting for.</param>
     procedure Restore(const AStream: TStream; const AReadObject: TDoomScriptReadObject);
+    /// <summary>
+    ///   Turns on the instruction trace of the interpreter of this thread (idThread::EnableDebugInfo).
+    /// </summary>
     procedure EnableDebugInfo;
+    /// <summary>Turns off the instruction trace of the interpreter of this thread.</summary>
     procedure DisableDebugInfo;
+    /// <summary>
+    ///   Clears what the thread waits for and tells the interpreter it is done for this run, so
+    ///   <c>Execute</c> returns False at the next opportunity. Nothing resumes the thread by itself: the
+    ///   caller must set a wait or restart it.
+    /// </summary>
     procedure Pause;
+    /// <summary>
+    ///   Pauses the thread until <c>ATime</c> milliseconds after the time of the host; <c>Execute</c> then
+    ///   posts the next "&lt;execute&gt;" event.
+    /// </summary>
     procedure WaitMS(const ATime: Integer);
+    /// <summary>
+    ///   Same as <c>WaitMS</c> with the time in seconds, converted as SEC2MS does (rounded to nearest even).
+    /// </summary>
     procedure WaitSec(const ATime: Single);
+    /// <summary>
+    ///   Pauses the thread for one frame (the frame length the host gives). A thread in manual control sets
+    ///   no wake-up time, so its owner can run it again in the same frame.
+    /// </summary>
     procedure WaitFrame;
     /// <summary>Waits until the entity calls <c>ObjectMoveDone</c></summary>
     procedure WaitForEntity(const AEntityNumber: Integer);
+    /// <summary>
+    ///   Pauses the thread until the given thread is destroyed (<c>ThreadCallback</c> then restarts it).
+    /// </summary>
     procedure WaitForThread(const AThread: TDoomScriptThread);
+    /// <summary>
+    ///   idThread::CallFunction: makes the thread enter a function; any wait is cleared. If
+    ///   <c>AClearStack</c> is true the call stack is emptied first, otherwise the function is called from
+    ///   where the thread is.
+    /// </summary>
     procedure CallFunction(const AFunction: TDoomScriptFunction; const AClearStack: Boolean); overload;
+    /// <summary>
+    ///   idThread::CallFunction( obj, func ): same as the other overload for a method of the script object of
+    ///   an entity (<c>AEntityNumber</c>).
+    /// </summary>
     procedure CallFunction(const AEntityNumber: Integer; const AFunction: TDoomScriptFunction;
       const AClearStack: Boolean); overload;
+    /// <summary>
+    ///   idThread::DisplayInfo: prints a report of the thread to the log: number, name, file and line,
+    ///   creation time, status (dying, processing, or paused and why) and its call stack.
+    /// </summary>
     procedure DisplayInfo;
+    /// <summary>
+    ///   True if the thread has been paused and has not been continued (<c>Pause</c>, a wait or
+    ///   <c>DoneProcessing</c>).
+    /// </summary>
     function IsDoneProcessing: Boolean;
+    /// <summary>
+    ///   True once <c>EndThread</c> was called; the thread leaves on its own at the next <c>Execute</c>.
+    /// </summary>
     function IsDying: Boolean;
     /// <summary>Tells the thread to die: it exits on its own</summary>
     procedure EndThread;
     /// <summary>Runs the thread; true when it is done</summary>
     function Execute: Boolean;
+    /// <summary>
+    ///   Takes the thread out of the queue: it is not run by "&lt;execute&gt;" events any more, only when its
+    ///   owner calls <c>Execute</c>. Pending execute events of the thread are cancelled.
+    /// </summary>
     procedure ManualControl;
+    /// <summary>Marks the thread as done for this run without touching what it waits for.</summary>
     procedure DoneProcessing;
+    /// <summary>Lets a thread that was marked as done run again.</summary>
     procedure ContinueProcessing;
+    /// <summary>
+    ///   True if the thread waits for another thread or an entity, or for a time that is still in the future.
+    /// </summary>
     function IsWaiting: Boolean;
+    /// <summary>Forgets every wait: the entity (set to no entity), the thread and the time.</summary>
     procedure ClearWaitFor;
+    /// <summary>True if the thread waits for exactly this entity handle.</summary>
     function IsWaitingFor(const AEntityNumber: Integer): Boolean;
+    /// <summary>
+    ///   idThread::ObjectMoveDone: if the thread was waiting for this entity, clears the wait and schedules
+    ///   the thread to run at once.
+    /// </summary>
     procedure ObjectMoveDone(const AEntityNumber: Integer); overload;
+    /// <summary>
+    ///   idThread::Callback: called when a thread is destroyed; if it is the one this thread waits for, the
+    ///   wait ends and the thread is scheduled to run at once. A dying thread ignores it.
+    /// </summary>
     procedure ThreadCallback(const AThread: TDoomScriptThread);
+    /// <summary>
+    ///   Schedules the thread to run after <c>ADelay</c> milliseconds, replacing any execute event already
+    ///   queued for it. At time 0 or earlier the delay is made one longer so that it never runs inside the
+    ///   event loop that posts it.
+    /// </summary>
     procedure DelayedStart(ADelay: Integer);
+    /// <summary>
+    ///   Cancels any queued execute event and runs the thread now; returns what <c>Execute</c> returns (True
+    ///   when the thread ended).
+    /// </summary>
     function Start: Boolean;
+    /// <summary>The thread this one waits for; nil if it waits for none.</summary>
     function WaitingOnThread: TDoomScriptThread;
     /// <summary>Raises the error of the interpreter, with file, line and thread name</summary>
     procedure Error(const AText: string);
+    /// <summary>
+    ///   Prints a warning with the file, line and thread name through the interpreter; the thread keeps
+    ///   running.
+    /// </summary>
     procedure Warning(const AText: string);
 
     /// <summary>idThread::GetThread: the thread with this number, nil if none</summary>
     class function GetThread(const AContext: TDoomScriptContext; const ANum: Integer): TDoomScriptThread; static;
     /// <summary>idThread::KillThread( name ): ends the threads whose name matches; a '*' ends the comparison</summary>
     class procedure KillThread(const AContext: TDoomScriptContext; const AName: AnsiString); overload; static;
+    /// <summary>
+    ///   idThread::KillThread( num ): tells the thread with this number to die; nothing if there is none.
+    /// </summary>
     class procedure KillThread(const AContext: TDoomScriptContext; const ANum: Integer); overload; static;
     /// <summary>idThread::Restart: frees every thread and resets the numbering</summary>
     class procedure Restart(const AContext: TDoomScriptContext); static;
@@ -119,20 +210,46 @@ type
     class procedure ListThreads(const AContext: TDoomScriptContext); static;
     /// <summary>idThread::CurrentThread</summary>
     class function CurrentThread(const AContext: TDoomScriptContext): TDoomScriptThread; static;
+    /// <summary>The number of the thread that is running, 0 if none is.</summary>
     class function CurrentThreadNum(const AContext: TDoomScriptContext): Integer; static;
+    /// <summary>
+    ///   idThread::BeginMultiFrameEvent: starts a multi-frame event on the running thread; True when it
+    ///   starts, False when that event is already in progress. Raises EDoomScriptError if no thread is
+    ///   running, if <c>AEntity</c> is not the entity the thread is handling or if a different event is in
+    ///   progress.
+    /// </summary>
     class function BeginMultiFrameEvent(const AContext: TDoomScriptContext; const AEntity: TDoomScriptEventTarget;
       const AEvent: TDoomScriptEventDef): Boolean; static;
+    /// <summary>
+    ///   idThread::EndMultiFrameEvent: ends the multi-frame event of the running thread. Raises
+    ///   EDoomScriptError if no thread is running or if <c>AEvent</c> is not the event in progress.
+    /// </summary>
     class procedure EndMultiFrameEvent(const AContext: TDoomScriptContext; const AEntity: TDoomScriptEventTarget;
       const AEvent: TDoomScriptEventDef); static;
 
+    /// <summary>The shared state of the machine this thread belongs to.</summary>
     property Context: TDoomScriptContext read FContext;
+    /// <summary>The interpreter that runs the code of the thread; owned by the thread.</summary>
     property Interpreter: TDoomScriptInterpreter read FInterpreter;
+    /// <summary>
+    ///   The key and value pairs the thread was started with (idThread::spawnArgs), saved with it; owned by
+    ///   the thread.
+    /// </summary>
     property SpawnArgs: TIdDict read FSpawnArgs;
+    /// <summary>
+    ///   The number that identifies the thread to scripts; unique among the live threads and never 0. It is
+    ///   assigned at creation and written only when a save is restored.
+    /// </summary>
     property ThreadNum: Integer read FThreadNum write FThreadNum;
+    /// <summary>The host time of the last <c>Execute</c> in milliseconds, 0 if it never ran.</summary>
     property LastExecuteTime: Integer read FLastExecuteTime;
+    /// <summary>The host time at which the thread was created, in milliseconds.</summary>
     property CreationTime: Integer read FCreationTime;
+    /// <summary>True after <c>ManualControl</c>: the owner runs the thread, the queue does not.</summary>
     property IsManualControl: Boolean read FManualControl;
+    /// <summary>The entity handle the thread waits for, DS_ENTITYNUM_NONE if none.</summary>
     property WaitingFor: Integer read FWaitingFor;
+    /// <summary>The host time (milliseconds) the thread waits for, 0 if it waits for no time.</summary>
     property WaitingUntil: Integer read FWaitingUntil;
   end;
 

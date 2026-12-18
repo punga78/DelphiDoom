@@ -63,10 +63,26 @@ type
     function CreateThread: TDoomScriptThread; overload;
     /// <summary>new idThread( self, func ): a thread that will run a method of the object of an entity</summary>
     function CreateObjectThread(const AEntityNumber: Integer; const AFunction: TDoomScriptFunction): TDoomScriptThread;
+    /// <summary>
+    ///   idThread::GetThread: the thread with this number (the number a script sees), nil if there is none.
+    /// </summary>
     function GetThread(const ANum: Integer): TDoomScriptThread;
+    /// <summary>The number of threads that exist now.</summary>
     function NumThreads: Integer;
+    /// <summary>
+    ///   The thread at a position of the list of the threads, in order of creation. Raises
+    ///   EDoomScriptMemoryError for a position out of range.
+    /// </summary>
     function ThreadAt(const AIndex: Integer): TDoomScriptThread;
+    /// <summary>
+    ///   idThread::KillThread by name: tells the threads whose name starts with the given text to die. A
+    ///   <c>*</c> ends the text compared, so <c>foo*</c> and <c>foo</c> both match <c>foobar</c> (a prefix
+    ///   match, as in the original); an empty name matches every thread.
+    /// </summary>
     procedure KillThread(const AName: AnsiString); overload;
+    /// <summary>
+    ///   idThread::KillThread by number: tells the thread with this number to die; nothing if there is none.
+    /// </summary>
     procedure KillThread(const ANum: Integer); overload;
     /// <summary>idThread::Restart: frees every thread</summary>
     procedure RestartThreads;
@@ -104,12 +120,28 @@ type
     /// </summary>
     function Restore(const AStream: TStream): Boolean;
 
+    /// <summary>
+    ///   The state the threads share (thread list, current thread, host and parts); owned by the machine.
+    /// </summary>
     property Context: TDoomScriptContext read FContext;
+    /// <summary>
+    ///   The compiled program: types, functions, globals and the constant pool; owned by the machine.
+    /// </summary>
     property ScriptProgram: TDoomScriptProgram read FProgram;
+    /// <summary>The table of the entities of the host as the script sees them, by handle.</summary>
     property Entities: TDoomScriptEntityTable read FEntities;
+    /// <summary>
+    ///   The registry of the event definitions; <c>sys</c> events and those of the host are defined here.
+    /// </summary>
     property Events: TDoomScriptEventRegistry read FEvents;
+    /// <summary>The registry of the classes of the host that receive events.</summary>
     property Classes: TDoomScriptClassRegistry read FClasses;
+    /// <summary>The queue of the events posted for a later time.</summary>
     property Queue: TDoomScriptEventQueue read FQueue;
+    /// <summary>
+    ///   The handlers of the events of <c>sys</c>, the functions scripts call on the game (<c>sys.wait</c>,
+    ///   <c>sys.print</c>, ...).
+    /// </summary>
     property SysEvents: TDoomScriptSysEvents read FSysEvents;
   end;
 
