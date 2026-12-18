@@ -102,6 +102,16 @@ type
     Bounds: TGeoBounds;
   end;
 
+  /// <summary>What an entity has of decals and overlays (counts for the tests and the headless summary)</summary>
+  TD3DecalStats = record
+    /// <summary>Blocks of the decal chain (an empty head counts)</summary>
+    Blocks: Integer;
+    Vertexes: Integer;
+    Indexes: Integer;
+    OverlayMaterials: Integer;
+    OverlaySurfaces: Integer;
+  end;
+
 implementation
 
 { TD3DecalInfo }

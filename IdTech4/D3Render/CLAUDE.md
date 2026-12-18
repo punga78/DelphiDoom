@@ -1,6 +1,6 @@
 # IdTech4\D3Render — note per Claude
 
-Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla sesta fetta). Descrizione, classi, differenze dal C++ e
+Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla settima fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
 mover), creato da `TD3GameComposition`.
 
@@ -158,22 +158,83 @@ mover), creato da `TD3GameComposition`.
   con `idDeclSkin` di `IdTech4\Decl`; i materiali senza l'interfaccia non hanno skin). Un risultato nil salta la
   superficie in `R_AddAmbientDrawsurfs` e in `CreateInteraction`. `UpdateEntityDef` confronta anche skin e shader.
   Il gioco presenta la chiave `skin` (non la skin predefinita della `modelDef`, ne' `customShader`).
-- **Decalcomanie e overlay non portati (grandi)**: `idRenderModelDecal` (circa 700 righe: `CreateProjectionInfo`,
-  taglio dei triangoli della superficie con i piani della proiezione e del ritaglio, vertici con le coordinate di
-  texture, coda di `MAX_DECAL_VERTS`/`MAX_DECAL_INDEXES`, dissolvenza nel tempo con `decalInfo` del materiale,
-  liste `decals` per entita' con `R_AddDecalSurfaces`) e `idRenderModelOverlay` (circa 600 righe: proiezione dei
-  vertici di un modello anche animato, materiali con l'elenco dei vertici per superficie, `AddOverlaySurfacesToModel`).
-  Servono anche `ProjectDecalOntoWorld`/`ProjectDecal`/`ProjectOverlay` del mondo e dal gioco `idGameLocal::ProjectDecal`
-  (oggi l'angolo si estrae e basta, ondata 38). Vanno fatti con un harness come le ombre (taglio dei triangoli).
+- Decalcomanie e overlay: fatti nella settima fetta (sotto).
+
+## Decalcomanie, overlay, gui e sottoviste (settima fetta, #255)
+
+- **Catena, non coda circolare**: in Doom 3 (non BFG) le decalcomanie di un'entita' sono una **catena** di blocchi
+  `idRenderModelDecal` da 40 vertici e 60 indici (limiti stretti: `<`). Un blocco senza materiale prende il primo
+  winding; un winding che non entra, o di un altro materiale, scende la catena e un blocco nuovo va **in coda**.
+  `TD3RenderModelDecal` non possiede il successivo: `FreeChain` libera la catena, `RemoveFadedDecals` (ricorsiva,
+  dalla coda) libera i blocchi vuoti o senza materiale. La testa si crea **prima** di `CreateDecal`: una testa vuota
+  resta fino a `RemoveFadedDecals` (`DecalStats.Blocks` la conta).
+- **Bit di cull**: `DecalPointCull`/`OverlayPointCull` usano il **bit di segno** (`FLOATSIGNBITSET`): -0 conta come
+  negativo. I bit delle decalcomanie sono poi invertiti (`xor $3F`). Costanti `0.99f` e `-0.1f` come `Single` tipizzate
+  (un letterale `Extended` confronta diverso).
+- **`textureAxis`**: la normale e' `temp * (1 / len)` con la lunghezza **prima** di normalizzare (la scala da' s e t
+  da 0 a 1): non "correggere".
+- **Colori**: `FtoiFast` (arrotonda al pari, `fistp`; `TIdMath.FtoiFast` = `Round`) del prodotto gia' in `Single`
+  (il parametro `float` del C++ lo arrotonda). Il harness patcha `FtoiFast` a `rintf` (l'asm MSVC non passa da bcc32c).
+  `MakeDrawSurf` **cambia i colori nel blocco** (come `AddDecalDrawSurf`): l'ordine delle chiamate conta.
+- **Piani delle facce**: il C++ salta i triangoli girati solo se `facePlanesCalculated`; i `.proc` puliti li hanno
+  (`R_DeriveTangents`), gli MD5 no (`R_DeriveUnsmoothedTangents` non li fa). Qui `ID3TriSurface.FacePlanes` li da'
+  sempre (`R_DeriveFacePlanes`): **differenza dichiarata** per le superfici senza piani nel C++ (e i piani di
+  `DeriveTangents` possono differire nell'ultimo bit da quelli di `DeriveTriPlanes`).
+- **`ProjectDecalOntoWorld` non ricorda le entita' fatte**: un'entita' in due delle aree toccate prende la
+  decalcomania due volte (conservato, provato dal test `DovrebbeProiettareDueVolteSuUnEntitaInDueAree`). Ignora i
+  modelli dinamici e con callback; il `customShader` che non permette overlay salta l'entita' (solo li'), altrimenti
+  `Force`.
+- **Vita**: `UpdateEntityDef` con lo **stesso modello** tiene decalcomanie e overlay (`keepDecals`); un modello
+  diverso, `FreeEntityDef` e `RemoveDecals` li liberano. `R_FreeEntityDefFadedDecals` e' in `AddAreaEntityRefs` di
+  `TD3ViewFinder`, per ogni riferimento di ogni area visitata, prima della soppressione e del culling (anche
+  `FindView` lo fa, come l'originale).
+- **Overlay**: `TD3RenderModelOverlay` (della definizione) lavora sulla **istantanea senza overlay**
+  (`NumBaseSurfaces`: `ID3OverlaidModel.BaseModel`); `TD3DynamicModels` decora l'istantanea con `TD3OverlaidModel`
+  (le superfici dell'istantanea, poi una per materiale, id `-1 - k`) **senza cambiarla**. Come nel C++ un overlay
+  creato dopo che l'istantanea esiste si vede solo quando l'istantanea si rifa (entita' aggiornata). L'id di superficie
+  e' il suo indice (`overlaySurface_t.surfaceId`).
+- **Disegno**: le superfici delle decalcomanie vanno **dopo** tutte le superfici dell'entita' (consumano `NextSort`
+  dopo di loro), con il `sort` del loro materiale; `TD3DrawSurf.IsDecal`, `DecalVerts` (xyz, st, colore), `DecalIndexes`,
+  `SurfaceIndex` = numero del blocco. Le superfici ambiente portano ora `Ambient` (i triangoli) quando il modello li ha.
+- **Gui**: in `AddDrawSurf` (anche per le decalcomanie): la gui dell'entita' `EntityGui - 1` (`TD3RenderEntityParms.Guis`,
+  per nome), altrimenti quella globale del materiale; poi `R_PreciseCullSurface` (`TD3PreciseCull`). Il punto va al mondo
+  e poi nella vista (l'originale moltiplica prima le matrici: differenza di arrotondamento). **Un solo triangolo girato
+  scarta tutta la superficie** (l'originale ritorna al primo). Senza triangoli la gui resta con limiti vuoti.
+  `TD3SceneResult.GuiSurfaces` nell'ordine di `R_AddDrawSurf`; nulla si disegna.
+- **Sottoviste**: `TD3SubviewPlanner.Plan` dopo l'ordinamento (`R_GenerateSubViews`): cull preciso, scissor ritagliato
+  (`Expand`, intersezione con quello della vista), poi il tipo: `SS_SUBVIEW` = specchio della superficie
+  (`R_MirrorViewBySurface`: occhio e assi riflessi, piano di taglio, `initialViewAreaOrigin` a 16 unita' dal centro);
+  altrimenti per stadio (`TD3MaterialInfo.SubviewStages`) remoto, specchio o xray, ogni stadio **una volta per
+  fotogramma** (`dynamicFrameCount`). Il remoto non ha la camera (`remoteRenderView` non e' nei parametri: `HasView`
+  falso). **Ci si ferma qui**: le viste delle sottoviste non si fanno (`RenderScene` comincia un fotogramma, l'originale
+  tiene lo stesso `frameCount`; niente ricorsione, niente `CropRenderSize`/`CaptureRenderToImage`).
+- **Parita'**: `Tools\Verifica\255\Build-Harness-Decal.ps1` (+ `harness_decal.cpp`; cartelle `%TEMP%\dd255decal*`,
+  circa 3 minuti, `-NoBuild` rifa solo i golden) compila **interi** `ModelDecal.h/.cpp` e `ModelOverlay.h/.cpp` veri
+  (con `#define private public` per stampare `vertDepthFade`, `indexStartTime`, `materials`), `R_BoundTriSurf`,
+  `R_DeriveFacePlanes` e le funzioni di `tr_main.cpp` per i piani; finti di modello statico, materiale, vista e
+  `R_AddDrawSurf` (che copia i triangoli). 4 scenari in `Tests\Data\D3Render\decal` (muro con rampa nei piani di
+  dissolvenza, triangolo girato, griglia che riempie due blocchi, due materiali, due tempi, disegno prima, durante e
+  dopo la dissolvenza, `RemoveFadedDecals` con compattazione; proiezione da un punto e forzata, winding di tre punti;
+  cubo di un'entita' girata; overlay su un cubo con superficie fuori dagli assi, superficie senza overlay, due pose,
+  piu' di 16 superfici). **Zero differenze a Win32 e Win64**: interi e colori uguali, float entro 4 ULP o 1e-6.
+- **Licenza**: `Decal.Types`, `DecalProjection`, `RenderModelDecal`, `RenderModelOverlay`, `DecalProjector`,
+  `PreciseCull`, `SubviewPlanner` e `Framework\Matematica\Geometry\DelphiDoom.Geometry.TexturedWinding` derivano dal
+  sorgente di Doom 3 (GPL v3 o successiva con gli Additional Terms); `DecalMaterial.Intf`, `Decals.Intf`,
+  `OverlaidModel(.Intf)`, `Geometry.TexturedPoint`, i test e `harness_decal.cpp` sono GPL v2 o successiva.
 
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
-  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (settima fetta):
-  decalcomanie e overlay (sopra), la skin predefinita della `modelDef` e `customShader` dal gioco, gui sulle
-  superfici, sotto-viste (specchi, camere, `R_GenerateSubViews`), `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE e
-  particelle come `ID3RenderModelSurfaces`, la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
+  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (ottava fetta):
+  il gioco che proietta (`idGameLocal::ProjectDecal`: winding da origine, direzione, profondita', dimensione e angolo;
+  oggi `TD3FuncSplat`/`TD3EntityFx` estraggono solo l'angolo; `idPlayer`/proiettili/`AddDamageEffect` per gli overlay),
+  le viste delle sottoviste (un `RenderScene` senza `BeginFrame`, ricorsione con `superView`, `remoteRenderView`
+  dell'entita'), il disegno delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
+  `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (i lettori
+  di `Framework\Formati\Models` ci sono: manca l'adattatore e il collegamento al presentatore, 562 entita' di
+  mars_city1) e particelle (`TParticleModelBuilder` di `IdTech4\Decl` come modello continuo: serve il tempo della vista
+  e la dichiarazione), la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
 - **Backend ARB2** su `Framework\Sistema\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle
   ombre.
 - **Gioco**: `idPVS` (`Pvs.cpp`: usera' `NumPortalsInArea`/`GetPortal` nell'ordine conservato),

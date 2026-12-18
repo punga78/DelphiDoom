@@ -201,6 +201,11 @@ type
     InitialViewAreaOrigin: TGeoVec3;
     /// <summary>The mirror flag of the subview (isMirror of the parent xor the subview's own)</summary>
     IsMirror: Boolean;
+    /// <summary>
+    ///   The view fields are set (false for a remote camera: the entity has no remoteRenderView here, and the
+    ///   original then makes no view)
+    /// </summary>
+    HasView: Boolean;
   end;
 
   /// <summary>

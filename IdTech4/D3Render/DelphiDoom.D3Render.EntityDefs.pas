@@ -45,7 +45,7 @@ type
     procedure Printf(const AMessage: string);
     function FindNull: Integer;
     procedure CreateEntityRefs(const ADef: TD3RenderEntityLocal);
-    procedure FreeDerivedData(const ADef: TD3RenderEntityLocal);
+    procedure FreeDerivedData(const ADef: TD3RenderEntityLocal; const AKeepDecals: Boolean);
     function SameParms(const AOld, ANew: TD3RenderEntityParms): Boolean;
   public
     /// <summary>
@@ -107,12 +107,14 @@ begin
   FLog := ALog;
 end;
 
-procedure TD3EntityDefList.FreeDerivedData(const ADef: TD3RenderEntityLocal);
+procedure TD3EntityDefList.FreeDerivedData(const ADef: TD3RenderEntityLocal; const AKeepDecals: Boolean);
 begin
   // free all the interactions
   FInteractions.FreeEntityInteractions(ADef);
   // clear the dynamic model if present
   ADef.DynamicModel := nil;
+  if not AKeepDecals then
+    ADef.FreeDecalsAndOverlay;
   // free the entityRefs from the areas
   FRefs.RemoveEntityRefs(ADef);
 end;
@@ -178,6 +180,9 @@ begin
   for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
     if AOld.ShaderParms[LIndex] <> ANew.ShaderParms[LIndex] then
       Exit(False);
+  for LIndex := 0 to D3_MAX_RENDERENTITY_GUI - 1 do
+    if AOld.Guis[LIndex] <> ANew.Guis[LIndex] then
+      Exit(False);
 end;
 
 procedure TD3EntityDefList.Update(const AHandle: Integer; const AParms: TD3RenderEntityParms);
@@ -211,7 +216,8 @@ begin
         Exit;
       end;
     end;
-    FreeDerivedData(LDef);
+    // save any decals if the model is the same, allowing marks to move with entities
+    FreeDerivedData(LDef, LDef.Parms.Model = AParms.Model);
   end
   else
   begin
@@ -270,7 +276,7 @@ begin
     Printf(Format(SFreeNull, [AHandle]));
     Exit;
   end;
-  FreeDerivedData(LDef);
+  FreeDerivedData(LDef, False);
   FDefs[AHandle] := nil;
   LDef.Free;
 end;

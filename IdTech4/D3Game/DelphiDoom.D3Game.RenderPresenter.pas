@@ -203,7 +203,8 @@ begin
   Result := (AOld.Model = ANew.Model) and (AOld.HasCallback = ANew.HasCallback) and
     AOld.Bounds.Compare(ANew.Bounds) and AOld.Origin.Compare(ANew.Origin) and AOld.Axis.Compare(ANew.Axis) and
     SameShaderParms(AOld.ShaderParms, ANew.ShaderParms) and (AOld.CustomSkin = ANew.CustomSkin) and
-    (AOld.CustomShader = ANew.CustomShader);
+    (AOld.CustomShader = ANew.CustomShader) and (AOld.Guis[0] = ANew.Guis[0]) and (AOld.Guis[1] = ANew.Guis[1]) and
+    (AOld.Guis[2] = ANew.Guis[2]);
 end;
 
 function TD3RenderPresenter.LightParms(const AEntity: TD3Entity; out AParms: TD3RenderLightParms): Boolean;
@@ -306,6 +307,10 @@ begin
     AParms.ShaderParms[LElement] := AEntity.GetShaderParm(LElement);
   // ParseSpawnArgsToRenderEntity: the skin of the spawn args (the default skin of a model def is not ported)
   AParms.CustomSkin := AEntity.SpawnArgs.GetString('skin');
+  // the guis of the entity by name (idEntity::Spawn: gui, gui2, gui3), seventh slice
+  AParms.Guis[0] := AEntity.SpawnArgs.GetString('gui');
+  AParms.Guis[1] := AEntity.SpawnArgs.GetString('gui2');
+  AParms.Guis[2] := AEntity.SpawnArgs.GetString('gui3');
 end;
 
 procedure TD3RenderPresenter.PresentLight(const ANumber: Integer; const AEntity: TD3Entity);

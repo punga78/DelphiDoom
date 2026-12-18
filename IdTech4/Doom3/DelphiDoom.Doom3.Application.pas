@@ -74,6 +74,8 @@ const
   SSummaryRenderFlow = 'render lights and passes: %d lights, %d area references; %d flowed through the portals ' +
     '(%d references, %d with an area twice); %d models with a skin; %d draw passes in the views (%d lights drawn, ' +
     '%d fog, %d blend)';
+  SSummaryRenderGuis = 'render guis and subviews: %d gui surfaces (%d of an entity), %d subviews (%d mirrors), ' +
+    '%d decal surfaces in the views';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -246,6 +248,8 @@ begin
   Print(Format(SSummaryRenderFlow, [LResult.LightDefs, LResult.LightRefs, LResult.FlowLights, LResult.FlowRefs,
     LResult.FlowDuplicateLights, LStats.SkinnedModels, LResult.DrawPasses, LResult.LightPasses, LResult.FogPasses,
     LResult.BlendPasses]));
+  Print(Format(SSummaryRenderGuis, [LResult.GuiSurfaces, LResult.EntityGuiSurfaces, LResult.Subviews,
+    LResult.MirrorSubviews, LResult.DecalSurfaces]));
 end;
 
 end.

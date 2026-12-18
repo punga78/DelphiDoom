@@ -75,6 +75,8 @@ var
   LScene: TD3SceneResult;
   LLight: TD3SceneLight;
   LSurface: TD3DrawSurf;
+  LGui: TD3GuiSurface;
+  LSubview: TD3SubviewRequest;
   LPass: TD3DrawPass;
   LStep: Integer;
   LYaw, LSin, LCos: Single;
@@ -115,6 +117,17 @@ begin
       end;
     end;
     Inc(Result.AmbientSurfaces, Length(LScene.DrawSurfs));
+    for LSurface in LScene.DrawSurfs do
+      if LSurface.IsDecal then
+        Inc(Result.DecalSurfaces);
+    Inc(Result.GuiSurfaces, Length(LScene.GuiSurfaces));
+    for LGui in LScene.GuiSurfaces do
+      if LGui.EntityGui > 0 then
+        Inc(Result.EntityGuiSurfaces);
+    Inc(Result.Subviews, Length(LScene.Subviews));
+    for LSubview in LScene.Subviews do
+      if LSubview.Kind in [TD3SubviewKind.MirrorRender, TD3SubviewKind.MirrorSurface] then
+        Inc(Result.MirrorSubviews);
     Inc(Result.ViewLights, Length(LScene.ViewLights));
     for LLight in LScene.ViewLights do
     begin

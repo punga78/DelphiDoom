@@ -71,6 +71,18 @@ LPassate := TD3DrawViewPlan.Plan(LScena);           // FillDepth, BeginLight, St
 LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDeclSkin delle dichiarazioni)
 ```
 
+Settima fetta: **decalcomanie** (`idRenderModelDecal`: proiezione, taglio dei triangoli dei modelli statici, dissolvenza
+per profondita' e nel tempo, catena di blocchi da 40/60) e **overlay** (`idRenderModelOverlay` sulle istantanee dei
+modelli animati) con parita' sul C++ vero; la **gui** di ogni superficie disegnata (dell'entita' o globale, con il cull
+preciso) e le **sottoviste** che una vista chiede (specchi, camere remote, xray) come decisione, senza farle.
+
+```pascal
+Supports(LWorld, ID3RenderDecals, LDecals);
+LDecals.ProjectDecalOntoWorld(Winding4Punti, Origine, True, 8, 'textures/decals/ballburn01', Tempo);
+LDecals.ProjectOverlay(LHandle, Assi, 'textures/decals/blood');   // modello fatto per entita' (MD5)
+LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Subviews
+```
+
 ## Contratti (interfacce piccole, un solo oggetto dietro)
 
 | Interfaccia | Metodi (C++) |
@@ -85,6 +97,9 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
 | `ID3RenderModelSurfaces`, `ID3DynamicRenderModel` | superfici di un modello (materiale, limiti, indici, silhouette) e `IsDynamicModel`/`InstantiateDynamicModel` |
 | `ID3RenderSettings` | `r_useLightPortalFlow` (sesta fetta) |
 | `ID3RenderSkins` | `idDeclSkin::RemapShaderBySkin` per nome (sesta fetta; facoltativa sui materiali) |
+| `ID3RenderDecals` | `ProjectDecalOntoWorld`, `ProjectDecal`, `ProjectOverlay`, `RemoveDecals`, piu' `DecalStats` (settima fetta) |
+| `ID3RenderDecalMaterial` | `idMaterial::GetDecalInfo` (facoltativa: senza, 10 s, 4 s, da bianco a nero) |
+| `ID3OverlaidModel` | l'istantanea sotto le superfici degli overlay (`NumBaseSurfaces`) |
 
 ## Classi (una per unit, `DelphiDoom.D3Render.*`)
 
@@ -128,6 +143,12 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
 | `LightPortalFlow` | `FloodLightThroughArea_r`, `FlowLightThroughPortals` (sesta fetta) |
 | `DrawViewPlan`, `DrawPass.Types` | l'ordine di `RB_STD_DrawView`, `RB_ARB2_DrawInteractions`, `RB_STD_DrawShaderPasses`, `RB_STD_FogAllLights`, `SS_POST_PROCESS` (sesta fetta) |
 | `SkinRemap`, `Skins.Intf`, `Settings.Intf` | `R_RemapShaderBySkin`; i contratti delle skin e dei cvar del mondo (sesta fetta) |
+| `Decal.Types`, `DecalProjection` | `decalInfo_t`, `decalProjectionInfo_t`, `overlayVertex_t`, `overlaySurface_t`; `CreateProjectionInfo`, `GlobalProjectionInfoToLocal` (settima fetta) |
+| `RenderModelDecal` | `idRenderModelDecal` (`AddWinding`, `AddDepthFadedWinding`, `CreateDecal`, `RemoveFadedDecals`, `AddDecalDrawSurf` senza cache) e `DecalPointCull` |
+| `RenderModelOverlay`, `OverlaidModel` | `idRenderModelOverlay` (`CreateOverlay`, `AddOverlaySurfacesToModel` come record) e `OverlayPointCull`; l'istantanea decorata con le superfici degli overlay |
+| `DecalProjector` | `ProjectDecalOntoWorld`, `ProjectDecal`, `ProjectOverlay`, `RemoveDecals` di `idRenderWorldLocal` |
+| `PreciseCull`, `SubviewPlanner` | `R_PreciseCullSurface`; `R_GenerateSubViews`, `R_GenerateSurfaceSubview`, `R_MirrorViewBySurface` (decisioni) |
+| `Framework\Matematica\Geometry`: `TexturedWinding`, `TexturedPoint` | `idFixedWinding` di `idVec5` (`ClipInPlace` e `Split` con s e t) |
 | `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti con i triangoli della posa, `ParseMesh` per il deform info), un modello di superfici con i triangoli facoltativi, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
 
 ## Differenze dal C++ (volute o dichiarate)
@@ -142,7 +163,7 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
   `ID3RenderModelSurfaces` (materiale per nome, limiti, numero di indici, silhouette), mai i vertici. Con
   `HasCallback` i limiti sono quelli dei parametri, come per i modelli fatti tardi, ma la callback del gioco non c'e':
   il modello e' quello dei parametri e i giunti di un MD5 arrivano in `Parms.Joints`. Skin e `customShader` per
-  nome (`CustomSkin`, `CustomShader`, sesta fetta); niente decalcomanie, overlay, demo. I lati posteriori di `ShouldCreateBackSides`
+  nome (`CustomSkin`, `CustomShader`, sesta fetta); decalcomanie e overlay dalla settima fetta; niente demo. I lati posteriori di `ShouldCreateBackSides`
   si fanno per i modelli del `.proc` (con e senza pulizia delle superfici, quando il mondo ha i materiali), non per
   gli MD5, come nell'originale ("won't work with animated models"). Un MD5 posato non deriva le tangenti
   (`r_useDeferredTangents` 1: le fa il backend) ne' i triangoli dominanti (`UseUnsmoothedTangents` serve solo a loro).
@@ -182,7 +203,23 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (115 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (128 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+
+- **Decalcomanie e overlay, parita' col C++ vero** (settima fetta, `DelphiDoom.Tests.D3Render.DecalParity`, 4 scenari):
+  `Tools\Verifica\255\Build-Harness-Decal.ps1` compila interi i veri `ModelDecal.cpp` e `ModelOverlay.cpp`; scenari e
+  golden in `Tests\Data\D3Render\decal` (proiezione parallela e da un punto, rampa nei piani di dissolvenza, triangolo
+  girato, due blocchi pieni, due materiali, colori prima, durante e dopo la dissolvenza, `RemoveFadedDecals` con
+  compattazione, entita' girata, overlay con due pose e piu' di 16 superfici). **Zero differenze a Win32 e Win64**
+  (interi e colori uguali, float entro 4 ULP o 1e-6).
+- **Mondo** (`DelphiDoom.Tests.D3Render.Decals`, 8, attesi ricavati a mano): decalcomania sul muro disegnata dopo il
+  muro, dissolta a 13 s (colore 64) e tolta a 14,001 s, tenuta se il modello non cambia, doppia su un'entita' in due
+  aree, ignorata dai modelli dinamici, overlay visibile dopo l'aggiornamento dell'entita', gui dell'entita' e globale,
+  specchio (occhio riflesso a (136, 64, 32), piano -x + 100) e specchio girato dall'altra parte (nessuna sottovista).
+- **mars_city1** (`MarsCityFrontend.DovrebbeMettereDecalcomanieEDecidereGuiESottoviste`): due proiezioni (sotto i piedi
+  di `info_player_start` e a 512 unita' lungo +y) prendono **1 entita'** (il modello dell'area dei piedi), **2 blocchi**
+  (uno e' una testa vuota), **2 triangoli**, disegnati in 8 superfici nelle 8 viste; 0 entita' con piu' triangoli dalla
+  proiezione sul mondo che da `ProjectDecal`; nelle 8 viste **2 gui** (con e senza geometria) e **0 sottoviste**.
+  Invarianti e valori osservati, uguali a Win32 e Win64.
 
 - **Flusso delle luci nei portali, parita' col C++ vero** (sesta fetta, `DelphiDoom.Tests.D3Render.LightFlowParity`):
   `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,

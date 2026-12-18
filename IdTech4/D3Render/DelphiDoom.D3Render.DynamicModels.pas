@@ -4,7 +4,7 @@
 {                                                                              }
 {  Port of R_EntityDefDynamicModel and R_ClearEntityDefDynamicModel            }
 {  (tr_light.cpp, tr_lightrun.cpp) of the Doom 3 GPL Source Code, without the  }
-{  entity callbacks, the overlays and the depth hack. Copyright (C) 1999-2011  }
+{  entity callbacks and the depth hack. Copyright (C) 1999-2011                }
 {  id Software LLC, a ZeniMax Media company. This unit is derived from the     }
 {  Doom 3 GPL source code and is therefore available under the GNU General     }
 {  Public License, version 3 or (at your option) any later version, with the   }
@@ -47,7 +47,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.DynamicModel.Intf;
+  System.SysUtils, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.DynamicModel.Intf,
+  DelphiDoom.D3Render.OverlaidModel;
 
 const
   SNullModel = 'R_EntityDefDynamicModel: NULL model';
@@ -94,6 +95,10 @@ begin
   if not Assigned(ADef.DynamicModel) then
   begin
     ADef.DynamicModel := LDynamic.InstantiateDynamicModel(ADef.Parms);
+    // add any overlays to the snapshot of the dynamic model (seventh slice: a model that decorates it)
+    if Assigned(ADef.DynamicModel) and Assigned(ADef.Overlay) and (ADef.Overlay.MaterialCount > 0) then
+      ADef.DynamicModel := TD3OverlaidModel.Create(ADef.DynamicModel,
+        ADef.Overlay.AddOverlaySurfaces(ADef.DynamicModel));
     ADef.DynamicModelFrameCount := FState.FrameCount;
   end;
   Result := ADef.DynamicModel;
