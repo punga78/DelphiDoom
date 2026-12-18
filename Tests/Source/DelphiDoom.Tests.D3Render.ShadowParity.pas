@@ -41,6 +41,7 @@ type
     [TestCase('cubo md5 in posa', 'md5_cube_posed')]
     [TestCase('md5 con vertici separati dalla posa', 'md5_split')]
     [TestCase('md5 con texture specchiata', 'md5_mirror')]
+    [TestCase('md5 con tangenti non levigate', 'md5_unsmoothed')]
     procedure DovrebbeDareLeRigheDelCpp(const AName: string);
     [Test]
     procedure DovrebbeChiudereIlVolumeDelCubo;
@@ -57,7 +58,8 @@ uses
   DelphiDoom.D3Render.LightTrisBuilder, DelphiDoom.D3Render.TurboShadowBuilder,
   DelphiDoom.D3Render.ShadowVolumeBuilder, DelphiDoom.D3Render.ModelsSurfaceCleanup,
   DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Deform.Types, DelphiDoom.Models.Static.DeformBuilder,
-  DelphiDoom.D3Render.DeformedSurface, DelphiDoom.D3Render.ProcAreaModel;
+  DelphiDoom.D3Render.DeformedSurface, DelphiDoom.D3Render.ProcAreaModel, DelphiDoom.D3Render.SurfaceVertexes.Intf,
+  DelphiDoom.IdLib.Math.Vec2;
 
 const
   DATA_PATH = '..\..\..\..\Tests\Data\D3Render\shadow';
@@ -71,6 +73,8 @@ type
     BackFaces: Boolean;
     Reverse: Boolean;
     Deform: Boolean;
+    // deform 2: the material asks for unsmoothed tangents (the dominant triangles)
+    Unsmoothed: Boolean;
     Verts: TArray<TD3SourceVertex>;
     Posed: TArray<TGeoVec3>;
     Indexes: TArray<Integer>;
@@ -126,7 +130,10 @@ begin
       else if LParts[0] = 'reverse' then
         Result.Reverse := LParts[1] <> '0'
       else if LParts[0] = 'deform' then
-        Result.Deform := LParts[1] <> '0'
+      begin
+        Result.Deform := LParts[1] <> '0';
+        Result.Unsmoothed := LParts[1] = '2';
+      end
       else if LParts[0] = 'p' then
         LPosed.Add(TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3])))
       else if LParts[0] = 'v' then
@@ -232,12 +239,30 @@ begin
   ALines.Add(IndexesText('IDX', AVolume.Indexes));
 end;
 
+// the tangents of the deformed surface (R_DeriveTangents when the backend draws it)
+procedure AddTangents(const ALines: TStrings; const ATri: ID3TriSurface; const AUnsmoothed: Boolean);
+var
+  LVertexes: ID3SurfaceVertexes;
+  LVerts: TArray<TStaticDrawVert>;
+  LIndex: Integer;
+begin
+  Assert.IsTrue(Supports(ATri, ID3SurfaceVertexes, LVertexes), 'the posed surface has its vertexes');
+  LVerts := LVertexes.DrawVerts;
+  ALines.Add(Format('TANGENTS %d %d', [Length(LVerts), Ord(AUnsmoothed)]));
+  for LIndex := 0 to High(LVerts) do
+    ALines.Add(Format('TANGENT %d %s %s %s %s %s %s %s %s %s', [LIndex, Bits(LVerts[LIndex].Normal.X),
+      Bits(LVerts[LIndex].Normal.Y), Bits(LVerts[LIndex].Normal.Z), Bits(LVerts[LIndex].Tangents[0].X),
+      Bits(LVerts[LIndex].Tangents[0].Y), Bits(LVerts[LIndex].Tangents[0].Z), Bits(LVerts[LIndex].Tangents[1].X),
+      Bits(LVerts[LIndex].Tangents[1].Y), Bits(LVerts[LIndex].Tangents[1].Z)]));
+end;
+
 // the deform info on the reference pose and the surface of the pose, as TD3Md5RenderModel makes them
 function DeformedSurface(const AScenario: TScenario; const ALines: TStrings): ID3TriSurface;
 var
   LVerts: TArray<TStaticDrawVert>;
   LInfo: TStaticDeformInfo;
   LIndex: Integer;
+  LTexCoords: TArray<TIdVec2>;
 begin
   SetLength(LVerts, Length(AScenario.Verts));
   for LIndex := 0 to High(LVerts) do
@@ -249,12 +274,18 @@ begin
     LVerts[LIndex].St.X := AScenario.Verts[LIndex].S;
     LVerts[LIndex].St.Y := AScenario.Verts[LIndex].T;
   end;
-  LInfo := TStaticDeformBuilder.Build(LVerts, AScenario.Indexes, False);
+  LInfo := TStaticDeformBuilder.Build(LVerts, AScenario.Indexes, AScenario.Unsmoothed);
   ALines.Add(Format('DEFORM %d %d %d %d %d %d', [LInfo.NumSourceVerts, LInfo.NumOutputVerts, LInfo.NumIndexes,
     Length(LInfo.SilEdges), LInfo.NumMirroredVerts, LInfo.NumDupVerts]));
   ALines.Add(IndexesText('MIRROR', LInfo.MirroredVerts));
   ALines.Add(IndexesText('DUP', LInfo.DupVerts));
-  Result := TD3DeformedSurface.Make(LInfo, TD3DeformedSurface.SilEdges(LInfo), AScenario.Posed);
+  SetLength(LTexCoords, Length(AScenario.Verts));
+  for LIndex := 0 to High(LTexCoords) do
+  begin
+    LTexCoords[LIndex].X := AScenario.Verts[LIndex].S;
+    LTexCoords[LIndex].Y := AScenario.Verts[LIndex].T;
+  end;
+  Result := TD3DeformedSurface.Make(LInfo, TD3DeformedSurface.SilEdges(LInfo), AScenario.Posed, LTexCoords);
 end;
 
 procedure RunScenario(const AScenario: TScenario; const ALines: TStrings; out ACpuVolume: TD3ShadowVolume);
@@ -341,6 +372,8 @@ begin
     AddCullInfo(ALines, LTri, LCullInfo);
     LMade := TD3LightTrisBuilder.CreateLightTris(LMatrix, LTri, LLight, AScenario.BackFaces, LCullInfo, LLightTris);
     AddLightTris(ALines, 'LIGHTAFTER', LMade, LLightTris);
+    if AScenario.Deform then
+      AddTangents(ALines, LTri, AScenario.Unsmoothed);
   finally
     LStatic.Free;
     LLight.Free;
@@ -368,7 +401,7 @@ begin
   if Length(LExpected) <> Length(LActual) then
     Exit(False);
   LFloats := (LExpected[0] = 'FRUSTUM') or (LExpected[0] = 'BOUNDS') or (LExpected[0] = 'LIGHT') or
-    (LExpected[0] = 'LIGHTAFTER') or (LExpected[0] = 'VERT');
+    (LExpected[0] = 'LIGHTAFTER') or (LExpected[0] = 'VERT') or (LExpected[0] = 'TANGENT');
   for LIndex := 0 to High(LExpected) do
   begin
     if LExpected[LIndex] = LActual[LIndex] then

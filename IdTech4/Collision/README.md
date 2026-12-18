@@ -58,7 +58,7 @@ Legato al resto di id Tech 4, sostituito da una interfaccia o da un tipo piccolo
 
 | C++ | Delphi |
 |---|---|
-| `idMaterial` (`GetContentFlags`, `GetName`, `GetCullType`, `ShouldCreateBackSides`) + `declManager->FindMaterial` | `TCollisionMaterial` (nome, contenuti, due facce) + `ICollisionMaterialCatalog` |
+| `idMaterial` (`GetContentFlags`, `GetName`, `GetCullType`, `ShouldCreateBackSides`) + `declManager->FindMaterial` | `TCollisionMaterial` (nome, contenuti, due facce; i flag di superficie `GetSurfaceFlags` solo per il gioco, #255) + `ICollisionMaterialCatalog` |
 | `idMapEntity`/`idMapBrush`/`idMapBrushSide` | `ICollisionGeometrySource` (brush con lati e poligoni sciolti) |
 | `common->Printf/Warning` | `ILog` di `Framework\Base\Logging` (può essere nil) |
 | `common->Error`/`src->Error` | `ECollisionFormatException` (`ECollisionException`) |

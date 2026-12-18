@@ -48,6 +48,8 @@ type
     ViewSeesGlobalLightOrigin: Boolean;
     /// <summary>Taken off the list of the view (turned off, suppressed)</summary>
     Removed: Boolean;
+    /// <summary>shaderRegisters: the registers of the light material for this view (empty with no registers)</summary>
+    ShaderRegisters: TArray<Single>;
     /// <summary>A light of the view with an empty scissor</summary>
     constructor Create(const ADef: TD3RenderLightLocal);
     destructor Destroy; override;
@@ -110,6 +112,7 @@ begin
   Result.ViewInsideLight := ViewInsideLight;
   Result.ViewSeesGlobalLightOrigin := ViewSeesGlobalLightOrigin;
   Result.ProjectedLight := not FDef.Parms.PointLight;
+  Result.ShaderRegisters := ShaderRegisters;
   Result.FogLight := Assigned(FDef.LightShader) and FDef.LightShader.Info.IsFogLight;
   Result.BlendLight := Assigned(FDef.LightShader) and FDef.LightShader.Info.IsBlendLight;
   Result.FogPlane := FDef.FrustumPlanes[5];

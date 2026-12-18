@@ -6,7 +6,8 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 
 ## Contenuto
 
-- Unit nella cartella: 12 (nome a punti `DelphiDoom.OpenGl.Recorder.*`).
+- Unit nella cartella: 12 (nome a punti `DelphiDoom.OpenGl.Recorder.*`), piu' `DelphiDoom.OpenGl.Recorder.inc` (regola S03).
+- Funzioni registrate: 101 (quelle del renderer OpenGL storico e, in coda, quelle del backend ARB2 di Doom 3, issue #255).
 - Interfacce dichiarate: `IGlCallRecorder`, `IGlHookTable`.
 
 ## Prova

@@ -1,0 +1,38 @@
+# idProjectile::DefaultDamageEffect and idGameLocal::BloodSplat
+seed 99
+time 64
+def bullet snd_metal sounds/b_metal snd_stone sounds/b_stone mtr_detonate textures/decals/bullet mtr_detonate_glass textures/decals/glass decal_size 4
+def rocket snd_impact sounds/r_impact mtr_detonate_metal textures/decals/scorch
+def plasma snd_flesh sounds/p_flesh
+def nothing
+kind entity
+# no material: metal
+hit -1 0 10 0 0 -1 0 0
+default bullet 900 0 0
+default rocket 900 0 0
+default plasma 900 0 0
+default nothing 900 0 0
+# stone, glass, flesh
+hit 2 0 0 64 -8 0 -1 0
+default bullet 0 900 0
+hit 7 0 0 64 -8 0 -1 0
+default bullet 0 900 0
+hit 3 0 0 64 -8 0.6 0 0.8
+default bullet 0 900 0
+default rocket 0 900 0
+default plasma 0 900 0
+# metal and the default size
+hit 1 0 -16 -16 0 0 0 1
+default rocket 0 0 -900
+# a normal off the axes
+hit 4 0 5 6 7 0.267261 0.534522 0.801784
+default bullet 1 1 1
+# BloodSplat with what the clip gives
+fraction 0.75
+splat 0 0 0 1 0 0 64 splat/a
+fraction 0
+splat 10 20 30 0 0 -1 64 splat/b
+fraction 1
+splat 10 20 30 0.6 0.8 0 32 splat/c
+fraction 0.5
+splat -7 3 1 0 -1 0 13 splat/d

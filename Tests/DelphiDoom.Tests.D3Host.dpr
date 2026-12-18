@@ -112,6 +112,7 @@ uses
   DelphiDoom.Tests.D3Game.RenderModelCollision in 'Source\DelphiDoom.Tests.D3Game.RenderModelCollision.pas',
   DelphiDoom.D3Game.Moveable in '..\IdTech4\D3Game\DelphiDoom.D3Game.Moveable.pas',
   DelphiDoom.Tests.D3Game.Moveable in 'Source\DelphiDoom.Tests.D3Game.Moveable.pas',
+  DelphiDoom.Tests.D3Game.Projectile in 'Source\DelphiDoom.Tests.D3Game.Projectile.pas',
   DelphiDoom.D3Game.PathCorner in '..\IdTech4\D3Game\DelphiDoom.D3Game.PathCorner.pas',
   DelphiDoom.D3Game.LocationEntity in '..\IdTech4\D3Game\DelphiDoom.D3Game.LocationEntity.pas',
   DelphiDoom.D3Game.FxDecls.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.FxDecls.Intf.pas',

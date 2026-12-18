@@ -74,7 +74,7 @@ static HCvar r_lightAllBackFaces = { 0 };
 static HCvar r_usePreciseTriangleInteractions = { 0 };
 static HCvar r_useSilRemap = { 1 };
 
-struct HPerformanceCounters { int c_createLightTris; int c_createShadowVolumes; };
+struct HPerformanceCounters { int c_createLightTris; int c_createShadowVolumes; int c_tangentIndexes; };
 struct HTr { HPerformanceCounters pc; bool backEndRendererHasVertexPrograms; };
 static HTr tr;
 
@@ -130,8 +130,10 @@ static HAlloc<idPlane> triPlaneAllocator;
 static HAlloc<int> triMirroredVertAllocator;
 static HAlloc<int> triDupVertAllocator;
 void R_AllocStaticTriSurfVerts( srfTriangles_t *tri, int numVerts ) { tri->verts = triVertexAllocator.Alloc( numVerts + 1 ); }
-// R_BuildDeformInfo asks for the dominant triangles only with unsmoothed tangents: the harness never does
-void R_BuildDominantTris( srfTriangles_t *tri ) { common->FatalError( "R_BuildDominantTris is not part of the harness" ); }
+// R_BuildDeformInfo asks for the dominant triangles with unsmoothed tangents (deform 2, ninth slice): the real one
+static HAlloc<dominantTri_t> triDominantTrisAllocator;
+void R_BuildDominantTris( srfTriangles_t *tri );
+void R_DeriveTangents( srfTriangles_t *tri, bool allocFacePlanes = true );
 
 #define idMaterial HMaterial
 
@@ -268,6 +270,7 @@ int main( int argc, char **argv ) {
 	std::vector<idVec3> posed;
 	std::vector<glIndex_t> indexes;
 	bool deform = false;
+	bool unsmoothed = false;
 	bool reverse = false;
 
 	char line[1024];
@@ -290,6 +293,7 @@ int main( int argc, char **argv ) {
 			reverse = i1 != 0;
 		} else if ( sscanf( line, "deform %d", &i1 ) == 1 ) {
 			deform = i1 != 0;
+			unsmoothed = i1 == 2;
 		} else if ( sscanf( line, "p %f %f %f", &a, &b, &c ) == 3 ) {
 			posed.push_back( idVec3( a, b, c ) );
 		} else if ( sscanf( line, "v %f %f %f %f %f", &a, &b, &c, &d, &e ) == 5 ) {
@@ -359,7 +363,7 @@ int main( int argc, char **argv ) {
 			printf( "deform: %d positions for %d vertexes\n", (int)posed.size(), (int)verts.size() );
 			return 2;
 		}
-		deformInfo_t *deformInfo = R_BuildDeformInfo( (int)verts.size(), &verts[0], (int)indexes.size(), &indexes[0], false );
+		deformInfo_t *deformInfo = R_BuildDeformInfo( (int)verts.size(), &verts[0], (int)indexes.size(), &indexes[0], unsmoothed );
 		fprintf( g_out, "DEFORM %d %d %d %d %d %d\n", deformInfo->numSourceVerts, deformInfo->numOutputVerts, deformInfo->numIndexes,
 			deformInfo->numSilEdges, deformInfo->numMirroredVerts, deformInfo->numDupVerts );
 		PrintIndexes( "MIRROR", deformInfo->mirroredVerts, deformInfo->numMirroredVerts );
@@ -442,6 +446,18 @@ int main( int argc, char **argv ) {
 	PrintShadow( "DEFERRED", R_CreateVertexProgramTurboShadowVolume( &entity, tri, &light, cullInfo ) );
 	PrintCullInfo( tri, cullInfo );
 	PrintLightTris( "LIGHTAFTER", hInteraction::R_CreateLightTris( &entity, tri, &light, &shader, cullInfo ) );
+
+	if ( deform ) {
+		// ninth slice: the tangents the backend asks for (R_CreateAmbientCache, r_useDeferredTangents 1)
+		R_DeriveTangents( tri );
+		fprintf( g_out, "TANGENTS %d %d\n", tri->numVerts, tri->dominantTris != NULL ? 1 : 0 );
+		for ( int i = 0; i < tri->numVerts; i++ ) {
+			const idDrawVert &v = tri->verts[i];
+			fprintf( g_out, "TANGENT %d %08X %08X %08X %08X %08X %08X %08X %08X %08X\n", i, Bits( v.normal.x ), Bits( v.normal.y ), Bits( v.normal.z ),
+				Bits( v.tangents[0].x ), Bits( v.tangents[0].y ), Bits( v.tangents[0].z ), Bits( v.tangents[1].x ), Bits( v.tangents[1].y ),
+				Bits( v.tangents[1].z ) );
+		}
+	}
 
 	fclose( g_out );
 	return 0;

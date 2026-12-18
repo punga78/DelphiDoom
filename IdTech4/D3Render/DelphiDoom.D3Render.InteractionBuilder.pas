@@ -88,7 +88,7 @@ uses
   DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.ViewEntity, DelphiDoom.D3Render.Transform,
   DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.LightTrisBuilder, DelphiDoom.D3Render.TurboShadowBuilder,
-  DelphiDoom.D3Render.SkinRemap;
+  DelphiDoom.D3Render.SkinRemap, DelphiDoom.D3Render.MaterialRegisters.Intf;
 
 const
   // really large models, like outside terrain meshes, use the more exactly culled static shadow path
@@ -505,6 +505,7 @@ var
   LInfo: TD3MaterialInfo;
   LFrustum: TArray<TGeoPlane>;
   LLightBounds: TGeoBounds;
+  LRegisters: ID3RenderMaterialRegisters;
 begin
   LEntity := AInteraction.Entity;
   LLight := AInteraction.Light;
@@ -597,6 +598,10 @@ begin
         LDrawSurf.SurfaceIndex := LIndex;
         LDrawSurf.MaterialName := LInfo.Name;
         LDrawSurf.ScissorRect := LLightScissor;
+        // process the shader expressions for conditionals / color / texcoords (R_LinkLightSurf)
+        if Supports(LSurface.Material, ID3RenderMaterialRegisters, LRegisters) then
+          LDrawSurf.ShaderRegisters := LRegisters.EvaluateRegisters(LEntity.Parms.ShaderParms,
+            AView.Setup.View.ShaderParms, AView.Setup.FloatTime);
         if Assigned(LSurface.Ambient) then
         begin
           LDrawSurf.HasGeometry := True;

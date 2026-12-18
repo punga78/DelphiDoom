@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.OpenGl.Encoder;
 
+{$I DelphiDoom.OpenGl.Recorder.inc}
+
 interface
 
 uses
@@ -88,6 +90,20 @@ type
     procedure DovrebbeNonFallireSeGliArgomentiSonoMenoDelPrevisto;
     [Test]
     procedure DovrebbeAvereUnaRegolaPerOgniFunzioneConIlContenuto;
+    [Test]
+    procedure DovrebbeFareLImprontaDelTestoDiProgramStringARB;
+    [Test]
+    procedure DovrebbeFareLImprontaDeiQuattroFloatDeiParametriDelProgramma;
+    [Test]
+    procedure DovrebbeFareLImprontaDellaMatriceDiLoadMatrixf;
+    [Test]
+    procedure DovrebbeFareLImprontaDeiBlocchiCompressi;
+    [Test]
+    procedure DovrebbeAggiungereGliIndiciEGliElementiDiDrawElements;
+    [Test]
+    procedure DovrebbeSeguireLaSecondaUnitaEGliAttributiInDrawElements;
+    [Test]
+    procedure DovrebbeScrivereSoloPtrPerIndiciDiTipoSconosciuto;
   end;
 
 implementation
@@ -469,9 +485,144 @@ var
   LNames: TArray<string>;
 begin
   LNames := FEncoder.RuleNames;
-  Assert.AreEqual<Integer>(20, Length(LNames));
+  Assert.AreEqual<Integer>(33, Length(LNames));
   Assert.IsTrue(string.Join(',', LNames).Contains('glTexImage2D'));
   Assert.IsTrue(string.Join(',', LNames).Contains('glDrawArrays'));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeFareLImprontaDelTestoDiProgramStringARB;
+const
+  GL_VERTEX_PROGRAM_ARB = $8620;
+  GL_PROGRAM_FORMAT_ASCII_ARB = $8875;
+var
+  LText: AnsiString;
+begin
+  LText := '!!ARBvp1.0 MOV result.position, vertex.position; END';
+  Assert.AreEqual('glProgramStringARB($8620,$8875,' + IntToStr(Length(LText)) + ',' +
+    BlockText(PAnsiChar(LText)^, Length(LText)) + ')',
+    FEncoder.Encode('glProgramStringARB', [TGlValue.FromEnum(GL_VERTEX_PROGRAM_ARB),
+    TGlValue.FromEnum(GL_PROGRAM_FORMAT_ASCII_ARB), TGlValue.FromInteger(Length(LText)),
+    TGlValue.FromPointer(PAnsiChar(LText))]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeFareLImprontaDeiQuattroFloatDeiParametriDelProgramma;
+var
+  LParms: array[0..3] of Single;
+begin
+  LParms[0] := 1;
+  LParms[1] := 2;
+  LParms[2] := 3;
+  LParms[3] := 4;
+  Assert.AreEqual('glProgramEnvParameter4fvARB($8620,5,' + BlockText(LParms, 16) + ')',
+    FEncoder.Encode('glProgramEnvParameter4fvARB', [TGlValue.FromEnum($8620), TGlValue.FromInteger(5),
+    TGlValue.FromPointer(@LParms[0])]));
+  Assert.AreEqual('glProgramLocalParameter4fvARB($8804,0,' + BlockText(LParms, 16) + ')',
+    FEncoder.Encode('glProgramLocalParameter4fvARB', [TGlValue.FromEnum($8804), TGlValue.FromInteger(0),
+    TGlValue.FromPointer(@LParms[0])]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeFareLImprontaDellaMatriceDiLoadMatrixf;
+var
+  LMatrix: array[0..15] of Single;
+  LIndex: Integer;
+begin
+  for LIndex := 0 to 15 do
+    LMatrix[LIndex] := LIndex;
+  Assert.AreEqual('glLoadMatrixf(' + BlockText(LMatrix, 64) + ')',
+    FEncoder.Encode('glLoadMatrixf', [TGlValue.FromPointer(@LMatrix[0])]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeFareLImprontaDeiBlocchiCompressi;
+const
+  GL_COMPRESSED_RGBA_S3TC_DXT1_EXT = $83F1;
+var
+  LBlocks: array[0..15] of Byte;
+  LIndex: Integer;
+begin
+  for LIndex := 0 to 15 do
+    LBlocks[LIndex] := LIndex * 7;
+  // a 4x4 DXT1 image is one block of 8 bytes: only imageSize bytes are read
+  Assert.AreEqual('glCompressedTexImage2DARB($0DE1,0,$83F1,4,4,0,8,' + BlockText(LBlocks, 8) + ')',
+    FEncoder.Encode('glCompressedTexImage2DARB', [TGlValue.FromEnum(GL_TEXTURE_2D), TGlValue.FromInteger(0),
+    TGlValue.FromEnum(GL_COMPRESSED_RGBA_S3TC_DXT1_EXT), TGlValue.FromInteger(4), TGlValue.FromInteger(4),
+    TGlValue.FromInteger(0), TGlValue.FromInteger(8), TGlValue.FromPointer(@LBlocks[0])]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeAggiungereGliIndiciEGliElementiDiDrawElements;
+var
+  LVertices: array[0..11] of Single;
+  LIndexes: array[0..2] of Word;
+  LDrawn: array[0..8] of Single;
+  LIndex, LComponent: Integer;
+begin
+  for LIndex := 0 to 11 do
+    LVertices[LIndex] := LIndex;
+  LIndexes[0] := 3;
+  LIndexes[1] := 0;
+  LIndexes[2] := 2;
+  // the elements in the order of the indexes: vertexes 3, 0 and 2
+  for LIndex := 0 to 2 do
+    for LComponent := 0 to 2 do
+      LDrawn[LIndex * 3 + LComponent] := LVertices[LIndexes[LIndex] * 3 + LComponent];
+  FEncoder.Encode('glEnableClientState', [TGlValue.FromEnum(GLR_VERTEX_ARRAY)]);
+  FEncoder.Encode('glVertexPointer', [TGlValue.FromInteger(3), TGlValue.FromEnum(GL_FLOAT), TGlValue.FromInteger(0),
+    TGlValue.FromPointer(@LVertices[0])]);
+  Assert.AreEqual('glDrawElements($0004,3,$1403,' + BlockText(LIndexes, 6) + ',vertex=' + BlockText(LDrawn, 36) + ')',
+    FEncoder.Encode('glDrawElements', [TGlValue.FromEnum(4), TGlValue.FromInteger(3), TGlValue.FromEnum(GLR_UNSIGNED_SHORT),
+    TGlValue.FromPointer(@LIndexes[0])]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeSeguireLaSecondaUnitaEGliAttributiInDrawElements;
+var
+  LCoordinates: array[0..3] of Single;
+  LAttribs: array[0..7] of Single;
+  LIndexes: array[0..1] of Cardinal;
+  LDrawnCoordinates: array[0..3] of Single;
+  LDrawnAttribs: array[0..7] of Single;
+  LIndex: Integer;
+begin
+  for LIndex := 0 to 3 do
+    LCoordinates[LIndex] := LIndex + 10;
+  for LIndex := 0 to 7 do
+    LAttribs[LIndex] := LIndex + 20;
+  LIndexes[0] := 1;
+  LIndexes[1] := 0;
+  LDrawnCoordinates[0] := LCoordinates[2];
+  LDrawnCoordinates[1] := LCoordinates[3];
+  LDrawnCoordinates[2] := LCoordinates[0];
+  LDrawnCoordinates[3] := LCoordinates[1];
+  for LIndex := 0 to 3 do
+  begin
+    LDrawnAttribs[LIndex] := LAttribs[4 + LIndex];
+    LDrawnAttribs[4 + LIndex] := LAttribs[LIndex];
+  end;
+  // the coordinates of unit 1, the attribute 9 with 4 floats
+  FEncoder.Encode('glClientActiveTextureARB', [TGlValue.FromEnum(GLR_TEXTURE0 + 1)]);
+  FEncoder.Encode('glEnableClientState', [TGlValue.FromEnum(GLR_TEXTURE_COORD_ARRAY)]);
+  FEncoder.Encode('glTexCoordPointer', [TGlValue.FromInteger(2), TGlValue.FromEnum(GL_FLOAT), TGlValue.FromInteger(0),
+    TGlValue.FromPointer(@LCoordinates[0])]);
+  FEncoder.Encode('glEnableVertexAttribArrayARB', [TGlValue.FromInteger(9)]);
+  FEncoder.Encode('glVertexAttribPointerARB', [TGlValue.FromInteger(9), TGlValue.FromInteger(4),
+    TGlValue.FromEnum(GL_FLOAT), TGlValue.FromInteger(0), TGlValue.FromInteger(16), TGlValue.FromPointer(@LAttribs[0])]);
+  Assert.AreEqual('glDrawElements($0004,2,$1405,' + BlockText(LIndexes, 8) + ',texcoord1=' +
+    BlockText(LDrawnCoordinates, 16) + ',attrib9=' + BlockText(LDrawnAttribs, 32) + ')',
+    FEncoder.Encode('glDrawElements', [TGlValue.FromEnum(4), TGlValue.FromInteger(2), TGlValue.FromEnum(GLR_UNSIGNED_INT),
+    TGlValue.FromPointer(@LIndexes[0])]));
+  // the unit 0 is not enabled: glDrawArrays does not write it either
+  FEncoder.Encode('glDisableVertexAttribArrayARB', [TGlValue.FromInteger(9)]);
+  Assert.AreEqual('glDrawArrays($0004,0,2,texcoord1=' + BlockText(LCoordinates, 16) + ')',
+    FEncoder.Encode('glDrawArrays', [TGlValue.FromEnum(4), TGlValue.FromInteger(0), TGlValue.FromInteger(2)]));
+end;
+
+procedure TTestOpenGlEncoder.DovrebbeScrivereSoloPtrPerIndiciDiTipoSconosciuto;
+var
+  LIndexes: array[0..2] of Single;
+begin
+  FillChar(LIndexes, SizeOf(LIndexes), 0);
+  Assert.AreEqual('glDrawElements($0004,3,$1406,ptr)', FEncoder.Encode('glDrawElements', [TGlValue.FromEnum(4),
+    TGlValue.FromInteger(3), TGlValue.FromEnum(GL_FLOAT), TGlValue.FromPointer(@LIndexes[0])]));
+  Assert.AreEqual('glDrawElements($0004,3,$1403,nil)', FEncoder.Encode('glDrawElements', [TGlValue.FromEnum(4),
+    TGlValue.FromInteger(3), TGlValue.FromEnum(GLR_UNSIGNED_SHORT), TGlValue.FromPointer(nil)]));
 end;
 
 end.

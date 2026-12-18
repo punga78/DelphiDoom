@@ -21,16 +21,17 @@ unit DelphiDoom.D3Render.DeformedSurface;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Deform.Types, DelphiDoom.D3Render.Geometry.Types,
-  DelphiDoom.D3Render.TriSurface.Intf;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Models.Static.Deform.Types,
+  DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
 type
   /// <summary>
   ///   The triangles of a surface that deforms (idMD5Mesh::UpdateSurface): the indexes, the silhouette indexes and
   ///   the silhouette edges are those of the deform info, made once on the reference pose and kept for every pose;
   ///   the positions are those of the pose, with the vertexes of the mirror seam replicated at the end. perfectHull
-  ///   is false (UpdateSurface does not copy it). The tangents are not derived (r_useDeferredTangents 1: the
-  ///   original makes them only when the backend draws); the face planes are made when the frontend asks
+  ///   is false (UpdateSurface does not copy it). With the texture coordinates the surface has its whole vertexes
+  ///   (<c>ID3SurfaceVertexes</c>), whose tangents are derived when they are first asked (r_useDeferredTangents 1:
+  ///   the original makes them only when the backend draws); the face planes are made when the frontend asks
   /// </summary>
   TD3DeformedSurface = class sealed
   public
@@ -41,13 +42,20 @@ type
     ///   otherwise). ASilEdges are those of SilEdges, shared by every pose
     /// </summary>
     class function Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
-      const ASourcePositions: TArray<TGeoVec3>): ID3TriSurface; static;
+      const ASourcePositions: TArray<TGeoVec3>): ID3TriSurface; overload; static;
+    /// <summary>
+    ///   The same with the texture coordinates of the source vertexes: the surface has also its vertexes with
+    ///   normals and tangents (<c>ID3SurfaceVertexes</c>, TD3DeformedTriSurface)
+    /// </summary>
+    class function Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
+      const ASourcePositions: TArray<TGeoVec3>; const ASourceTexCoords: TArray<TIdVec2>): ID3TriSurface; overload;
+      static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.TriSurface;
+  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.DeformedTriSurface;
 
 const
   SBadPositions = 'The deformed surface has %d source vertexes, %d positions given';
@@ -85,6 +93,12 @@ begin
     LPositions[LBase + LIndex] := LPositions[AInfo.MirroredVerts[LIndex]];
   // the indexes and the silhouette data are references of the deform info, as in the original
   Result := TD3TriSurface.Create(LPositions, AInfo.Indexes, AInfo.SilIndexes, ASilEdges, False);
+end;
+
+class function TD3DeformedSurface.Make(const AInfo: TStaticDeformInfo; const ASilEdges: TArray<TD3SilEdge>;
+  const ASourcePositions: TArray<TGeoVec3>; const ASourceTexCoords: TArray<TIdVec2>): ID3TriSurface;
+begin
+  Result := TD3DeformedTriSurface.Create(Make(AInfo, ASilEdges, ASourcePositions), AInfo, ASourceTexCoords);
 end;
 
 end.

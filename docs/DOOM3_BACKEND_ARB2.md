@@ -20,8 +20,8 @@ quali fette farlo. Riferimenti: `Reference\doom3\neo\renderer\` (`tr_backend.cpp
 | Registratore delle chiamate GL (81 funzioni, righe con bit dei float e impronte FNV-1a dei buffer) | `Framework\Sistema\OpenGlBinding\Recorder` |
 | Un contesto WGL e una finestra (visualizzatore `-viewmap`, immediate mode e liste) | `IdTech4\Doom3` (`View.Gl.Context`, `View.Gl.Renderer`) |
 
-Manca tutto cio' che e' dopo `R_AddDrawViewCmd`: la cache dei vertici, le immagini come texture, la valutazione dei
-registri per superficie, i programmi ARB e lo stato GL.
+Manca tutto cio' che e' dopo `R_AddDrawViewCmd`: la cache dei vertici, le immagini come texture, i programmi ARB e lo
+stato GL (i registri per superficie, le tangenti degli MD5 e il registratore esteso sono della nona fetta).
 
 ## 2. Cosa serve da OpenGL
 
@@ -119,7 +119,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 
 | Fetta | Contenuto | Prova | Stima |
 |---|---|---|---|
-| 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 |
+| 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 (**fatta**, nona fetta: `Framework\Sistema\OpenGlBinding\Recorder\CLAUDE.md`) |
 | 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 |
 | 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 |
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 |
@@ -135,11 +135,11 @@ Additional Terms; `ID3GlDevice`, il finto e i test GPL v2 o successiva.
 
 ## 7. Rischi e decisioni aperte
 
-- **Registri per superficie**: oggi il frontend non valuta i registri di `R_AddDrawSurf` (decisione per superficie,
-  non per materiale): va fatto prima della fetta 5 e cambia `TD3DrawSurf` (un array di float per superficie).
+- **Registri per superficie**: fatti nella nona fetta (`TD3DrawSurf.ShaderRegisters`, `TD3SceneLight.ShaderRegisters`,
+  `ID3RenderMaterialRegisters`; vedi `IdTech4\D3Render\CLAUDE.md`); mancano i gruppi di tempo e l'ampiezza del suono.
 - **Cache dei vertici**: il frontend da' i vertici per superficie (`ID3TriSurface`); il backend li copia; con i VBO la
   vita della cache per fotogramma va progettata (il C++ usa `R_FrameAlloc` e la cache temporanea).
-- **Tangenti**: gli MD5 posati non le derivano (`r_useDeferredTangents`): `R_DeriveTangents` serve prima della fetta 5.
+- **Tangenti**: fatte nella nona fetta per gli MD5 posati (`ID3SurfaceVertexes`, derivate alla prima richiesta come `R_CreateAmbientCache`; parita' sul vero `R_DeriveTangents` nell'harness delle ombre); le superfici del `.proc` non danno ancora i loro vertici interi (`ID3TriSurface` ha solo le posizioni): serve prima della fetta 2.
 - **Precisione**: le matrici dei parametri dei programmi sono `float` del C++ calcolate in x87: golden con 4 ULP.
 - **Gui**: `R_RenderGuiSurf` e `idUserInterface` (2D) restano fuori; la superficie della gui si disegna come le altre
   solo se il materiale ha stadi.

@@ -1,0 +1,53 @@
+# idAnimatedEntity::AddDamageEffect and AddLocalDamageEffect: the joint of the clip model id, splats, wounds, spurting wounds
+seed 1234
+time 2500
+def damage_blood snd_flesh sounds/flesh mtr_splat_flesh splat/a mtr_splat_flesh2 splat/b mtr_wound_flesh wound/f smoke_wound_flesh particles/bleed
+def damage_metal snd_metal sounds/metal mtr_splat_metal splat/m mtr_wound_metal wound/m smoke_wound_metal particles/sparks
+kind animated
+render 100 -50 8 1 0 0 0 1 0 0 0 1
+joint 0 0 0 0 1 0 0 0 1 0 0 0 1
+joint 1 4 2 40 0 1 0 -1 0 0 0 0 1
+joint 2 -3 6 52 1 0 0 0 0.8 0.6 0 -0.6 0.8
+model 3 1
+fraction 0.5
+# id >= 0: no joint, nothing
+hit 3 0 104 -48 48 -1 0 0
+effect damage_blood 300 0 0
+# joint 1 (id -2)
+hit 3 -2 104 -48 48 -1 0 0
+effect damage_blood 300 0 0
+effect damage_blood 300 -20 15
+# joint 2 (id -3)
+hit 3 -3 97 -44 60 0 -1 0
+effect damage_blood 10 200 -30
+# no type: idAnimatedEntity takes metal
+hit 0 -1 100 -50 8 0 0 1
+effect damage_metal 0 0 -400
+effect damage_blood 0 0 -400
+# an actor takes flesh
+kind actor
+effect damage_blood 0 0 -400
+effect damage_metal 0 0 -400
+# a turned actor
+render 0 0 0 0 1 0 -1 0 0 0 0 1
+hit 3 -2 1 2 3 0 0 1
+fraction 0.25
+effect damage_blood 50 60 -70
+# the player in single player: no wound, the splat and the spurting wound stay
+kind player
+effect damage_blood 50 60 -70
+mp 1
+effect damage_blood 50 60 -70
+mp 0
+# the target's own keys
+target mtr_splat_flesh splat/own smoke_wound_flesh particles/own snd_flesh sounds/own
+kind actor
+effect damage_blood -5 -5 -5
+# the trace hits nothing (fraction 1)
+fraction 1
+effect damage_blood -5 -5 -5
+# no joints
+nojoints
+effect damage_blood -5 -5 -5
+# unknown def
+effect damage_unknown 1 0 0

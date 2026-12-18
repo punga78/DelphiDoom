@@ -3,7 +3,7 @@
 {  DelphiDoom: Doom 3 game library - idAFAttachment (the head of an actor)     }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\AFEntity.h, AFEntity.cpp (idAFAttachment:}
-{  SetBody, ClearBody, GetBody, Damage). The combat model, the damage effects, }
+{  SetBody, ClearBody, GetBody, Damage, AddDamageEffect). The combat model,    }
 {  the idle animation of the pain and the save game are not ported.            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.AFAttachment;
 interface
 
 uses
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity;
 
 type
   /// <summary>
@@ -43,6 +43,12 @@ type
     function GetBody: TD3Entity;
     /// <summary>idAFAttachment::Damage: the body takes it</summary>
     procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>
+    ///   idAFAttachment::AddDamageEffect: the effect goes to the body, on the clip model id of the joint the part is
+    ///   on
+    /// </summary>
+    procedure AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
+      const ADamageDefName: AnsiString); override;
     /// <summary>The joint of the body the part is on</summary>
     property AttachJoint: Integer read FAttachJoint;
   end;
@@ -83,6 +89,21 @@ begin
   LBody := GetBody;
   if Assigned(LBody) then
     LBody.Damage(ADamageDefName, AScale);
+end;
+
+procedure TD3AFAttachment.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
+  const ADamageDefName: AnsiString);
+var
+  LBody: TD3Entity;
+  LCollision: TCollisionTrace;
+begin
+  LBody := GetBody;
+  if not Assigned(LBody) then
+    Exit;
+  LCollision := ACollision;
+  // JOINT_HANDLE_TO_CLIPMODEL_ID
+  LCollision.C.Id := -1 - FAttachJoint;
+  LBody.AddDamageEffect(LCollision, AVelocity, ADamageDefName);
 end;
 
 end.

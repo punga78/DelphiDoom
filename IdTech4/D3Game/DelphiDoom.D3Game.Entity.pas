@@ -29,7 +29,8 @@ uses
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
-  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf;
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
+  DelphiDoom.D3Game.DamageEffect.Intf;
 
 type
   TD3Entity = class;
@@ -133,6 +134,8 @@ type
     /// </summary>
     procedure ProjectOverlay(const AEntity: TD3Entity; const AOrigin, ADir: TIdVec3; const ASize: Single;
       const AMaterial: AnsiString);
+    /// <summary>The damage effects of the game (sounds, wounds, blood splats and decals of the impacts)</summary>
+    function GetDamageEffects: ID3DamageEffects;
   end;
 
   /// <summary>
@@ -306,6 +309,11 @@ type
     ///   the parms of the entity (nothing without one)
     /// </summary>
     procedure UpdateSound;
+    /// <summary>
+    ///   The entity as the damage effects see it: its spawn arguments, its render position, its sound on
+    ///   SND_CHANNEL_BODY and its (virtual) <c>ProjectOverlay</c>; no joints. A class with joints adds them
+    /// </summary>
+    function DamageEffectTarget: TD3DamageEffectTarget; virtual;
   public
     /// <summary>An entity of the world; the canceller is told when it is destroyed</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
@@ -456,6 +464,17 @@ type
     ///   overrides it
     /// </summary>
     procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); virtual;
+    /// <summary>
+    ///   idEntity::AddDamageEffect: what a projectile or a melee hit leaves on an entity that bleeds (an impact sound
+    ///   and a wound overlay of the surface type of the collision); nothing for an entity with no game
+    /// </summary>
+    procedure AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
+      const ADamageDefName: AnsiString); virtual;
+    /// <summary>
+    ///   idEntity::ProjectOverlay: an overlay on the model of the entity (<c>ID3EntityGame.ProjectOverlay</c>); an
+    ///   actor puts it on what is bound to it as well
+    /// </summary>
+    procedure ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString); virtual;
     /// <summary>
     ///   idGameLocal::RequirementMet: an entity that requires an item is met by a player that has it in its inventory
     ///   (the item is taken away if <c>ARemoveItem</c> is not zero); an activator that is not a player always meets it
@@ -619,7 +638,7 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Dormancy.Intf;
+  DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.Decl.Material.Types;
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
@@ -2101,6 +2120,50 @@ begin
     else
       Pain(LDamage);
   end;
+end;
+
+procedure TD3Entity.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
+  const ADamageDefName: AnsiString);
+var
+  LEffects: ID3DamageEffects;
+begin
+  if not Assigned(FGame) then
+    Exit;
+  LEffects := FGame.GetDamageEffects;
+  if Assigned(LEffects) then
+    LEffects.EntityEffect(DamageEffectTarget, ACollision, AVelocity, ADamageDefName);
+end;
+
+procedure TD3Entity.ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString);
+begin
+  if Assigned(FGame) then
+    FGame.ProjectOverlay(Self, AOrigin, ADir, ASize, AMaterial);
+end;
+
+function TD3Entity.DamageEffectTarget: TD3DamageEffectTarget;
+var
+  LSelf: TD3Entity;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result := Default(TD3DamageEffectTarget);
+  Result.SpawnArgs := FSpawnArgs;
+  Result.IsPlayer := IsPlayer;
+  Result.DefaultSurfaceType := SURFTYPE_METAL;
+  Result.RenderOrigin := FRenderOrigin;
+  Result.RenderAxis := FRenderAxis;
+  Result.StartSound :=
+    procedure(const AShader: AnsiString)
+    var
+      LLength: Integer;
+    begin
+      LSelf.StartSoundShader(AShader, D3_SND_CHANNEL_BODY, 0, LLength);
+    end;
+  Result.ProjectOverlay :=
+    procedure(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString)
+    begin
+      LSelf.ProjectOverlay(AOrigin, ADir, ASize, AMaterial);
+    end;
 end;
 
 function TD3Entity.Pain(const ADamage: Integer): Boolean;

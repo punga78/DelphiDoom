@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Portals.Intf,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf,
-  DelphiDoom.D3Game.EntityRenderModels.Intf;
+  DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -112,7 +112,7 @@ type
   ///   as an interface only to ask.</para>
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
-    ID3GamePortals, ID3GameDormancy)
+    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -157,6 +157,7 @@ type
     FEntityRenderModels: ID3EntityRenderModels;
     FProjectedDecals: Integer;
     FProjectedOverlays: Integer;
+    FDamageEffects: ID3DamageEffects;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -319,6 +320,16 @@ type
     /// </summary>
     procedure ProjectOverlay(const AEntity: TD3Entity; const AOrigin, ADir: TIdVec3; const ASize: Single;
       const AMaterial: AnsiString);
+    /// <summary>The damage effects of the game; nil until the composition root sets them (no effect then)</summary>
+    function GetDamageEffects: ID3DamageEffects;
+    { ID3DamageEffectGame }
+    /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
+    function FindDamageDef(const AName: AnsiString): TIdDict;
+    /// <summary>
+    ///   The trace of idGameLocal::BloodSplat: a square polygon of half side <c>AHalfSize</c> in the plane x = 0 moved
+    ///   against CONTENTS_SOLID; the end itself with no clip
+    /// </summary>
+    function TraceSplat(const AStart, AEnd: TIdVec3; const AHalfSize: Single): TIdVec3;
     /// <summary>gameLocal.aasList; may be nil</summary>
     function GetAasMaps: ID3AasMaps;
     /// <summary>A render world is there</summary>
@@ -498,6 +509,11 @@ type
     property ProjectedDecals: Integer read FProjectedDecals;
     /// <summary>The overlays given to the render world since the game was made</summary>
     property ProjectedOverlays: Integer read FProjectedOverlays;
+    /// <summary>
+    ///   The damage effects (sounds, wounds, splats and decals of the impacts), made by the composition root over this
+    ///   game as its <c>ID3DamageEffectGame</c>; nil: projectiles and hits leave no effect. Freed with the game
+    /// </summary>
+    property DamageEffects: ID3DamageEffects read FDamageEffects write FDamageEffects;
   end;
 
 implementation
@@ -506,7 +522,8 @@ uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
-  DelphiDoom.D3Game.DecalWinding;
+  DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
 
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
@@ -564,6 +581,7 @@ begin
   // the entities take themselves out of the table as they are freed: nobody is listening any more
   FDisposing := True;
   FObjects.Free;
+  FDamageEffects := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
   if Assigned(FServices.Clip) then
     FServices.Clip.Entities := nil;
@@ -738,6 +756,43 @@ begin
   // project an overlay onto the model
   LDecals.ProjectOverlay(LModel.Handle, LAxes, AMaterial);
   Inc(FProjectedOverlays);
+end;
+
+function TD3GameLocal.GetDamageEffects: ID3DamageEffects;
+begin
+  Result := FDamageEffects;
+end;
+
+function TD3GameLocal.FindDamageDef(const AName: AnsiString): TIdDict;
+begin
+  Result := FindEntityDefDict(AName);
+end;
+
+function TD3GameLocal.TraceSplat(const AStart, AEnd: TIdVec3; const AHalfSize: Single): TIdVec3;
+var
+  LTraceModel: TTraceModel;
+  LModel: TD3ClipModel;
+  LResults: TCollisionTrace;
+begin
+  Result := AEnd;
+  if not Assigned(FServices.Clip) then
+    Exit;
+  LTraceModel := TTraceModel.Create;
+  try
+    LTraceModel.SetupPolygon([TGeoVec3.Make(0, AHalfSize, AHalfSize), TGeoVec3.Make(0, AHalfSize, -AHalfSize),
+      TGeoVec3.Make(0, -AHalfSize, -AHalfSize), TGeoVec3.Make(0, -AHalfSize, AHalfSize)]);
+    LModel := TD3ClipModel.Create(FServices.Clip.Manager, LTraceModel);
+  finally
+    LTraceModel.Free;
+  end;
+  try
+    LResults := Default(TCollisionTrace);
+    FServices.Clip.Translation(LResults, TD3ClipConvert.ToGeo(AStart), TD3ClipConvert.ToGeo(AEnd), LModel,
+      TGeoMat3.Identity, CONTENTS_SOLID, nil);
+    Result := TD3ClipConvert.ToId(LResults.EndPos);
+  finally
+    LModel.Free;
+  end;
 end;
 
 function TD3GameLocal.RandomInt(const AMax: Integer): Integer;

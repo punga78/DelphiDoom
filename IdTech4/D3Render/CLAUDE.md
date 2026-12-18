@@ -264,14 +264,47 @@ mover), creato da `TD3GameComposition`.
 - **Licenza**: `RenderCrops` (da `RenderSystem.cpp`) GPL v3 o successiva con gli Additional Terms; i test GPL v2 o
   successiva.
 
+## Registri delle superfici e delle luci, tangenti degli MD5 (nona fetta, #255)
+
+- **Ogni superficie ha i suoi registri** (`TD3DrawSurf.ShaderRegisters`): `R_AddDrawSurf` per le superfici ambiente e
+  le decalcomanie (parametri dell'entita', o quelli del suo `referenceShader`), `R_LinkLightSurf` per le superfici di
+  luce (parametri dell'entita'), `R_AddLightSurfaces` per la luce (`TD3SceneLight.ShaderRegisters`, con i colori sotto
+  0.001 degli stadi provati messi a 0, fino al primo che aggiunge luce, come il C++ che li lascia cosi' in
+  `vLight->shaderRegisters`). Il materiale risponde con `ID3RenderMaterialRegisters` (`MaterialRegisters.Intf`,
+  implementata da `TD3DeclMaterial`; un materiale senza l'interfaccia, come i finti e i fissi, da' registri vuoti e la
+  luce passa per `AddsLight` come prima). Nessun registro e' costante: `registersAreConstant` non e' mai vero nel C++.
+- **Ingressi**: il tempo e' `TD3ViewSetup.FloatTime` = `renderView.time * 0.001f` in singola precisione (prima la prova
+  della luce usava un `0.001` esteso: vale anche li' ora); i globali sono `TD3RenderView.ShaderParms` (nuovo, zeri di
+  default: il gioco non ne presenta); l'ampiezza del suono e' 0 (nessun emettitore nel mondo); i gruppi di tempo
+  (`timeGroup`) non sono portati. `TD3RenderEntityParms.ReferenceShader` (nome, nuovo, confrontato in `SameParms`): i
+  parametri 0, 1 e 2 diventano i colori dello stadio 0 del materiale di riferimento (solo tre, come il C++; senza
+  stadi i parametri restano). Il gioco non presenta ancora `referenceShader`.
+- **Tangenti degli MD5** (nona fetta): un MD5 posato e' un `TD3DeformedTriSurface` (`DeformedTriSurface`, GPL v3), che
+  oltre a `ID3TriSurface` da' `ID3SurfaceVertexes.DrawVerts` (`SurfaceVertexes.Intf`): coordinate di texture della
+  mesh, posizioni della posa, cucitura replicata, poi `R_DeriveTangents` con `TStaticTangentDeriver` di
+  `Framework\Formati\Models` (normali sommate sui vertici doppi, o triangolo dominante di ogni vertice), **alla prima
+  richiesta** e poi tenuti (il C++ le fa in `R_CreateAmbientCache` se la superficie e' illuminata). Il deform info ha
+  i triangoli dominanti quando il materiale ha `UseUnsmoothedTangents` (`TD3MaterialInfo.UseUnsmoothedTangents`, nuovo).
+  **Parita'**: `Build-Harness-Shadow.ps1` compila anche i veri `R_DeriveTangents`, `R_DeriveUnsmoothedTangents`,
+  `R_BuildDominantTris` (con le due `#define` in testa a `tr_trisurf.cpp`: senza `DERIVE_UNSMOOTHED_BITANGENT` il
+  bitangente del harness era scalato di 1/lunghezza, un difetto **del harness** trovato con questo confronto); le righe
+  `TANGENT` sono in coda ai golden dei tre scenari MD5 (le righe di prima sono identiche) e nel nuovo
+  `md5_unsmoothed` (`deform 2`); `ShadowParity` 14 scenari, zero differenze entro 4 ULP a Win32 e Win64. Nessuno chiede
+  ancora i vertici in `Doom3 -headless` (non c'e' il backend): le tangenti di mars_city1 non sono state derivate.
+- **Prove**: `Tests.D3Render.SurfaceRegisters` (7, attesi ricavati a mano; la valutazione e' quella di `IdTech4\Decl`,
+  con la sua parita' sul vero `Material.cpp`): registri di ogni superficie della scena con parametri, tempo e globale;
+  riferimento; tempo a singola precisione bit per bit; espressioni `parm0 * 2`, `time`, `global1`; colori dello stadio
+  0; luce con un colore azzerato; luce spenta. **Nessun harness del C++** per la scelta degli ingressi. `Doom3
+  -headless` su mars_city1: numeri uguali a prima a Win32 e Win64.
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
-  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (nona fetta): il
-  backend ARB2 secondo [docs/DOOM3_BACKEND_ARB2.md](../../docs/DOOM3_BACKEND_ARB2.md) (fetta 0: registratore esteso;
-  fetta 1: `ID3GlDevice` e harness degli stub `qgl*`), prima i registri per superficie e le tangenti degli MD5; poi
-  `AddDamageEffect`/proiettili (i chiamanti di `ProjectOverlay` e di `ProjectDecal` nel combattimento), il disegno
+  profondita' dei rettangoli (i registri delle superfici sono fatti nella nona fetta, sotto). **Passo successivo** (nona fetta): il
+  backend ARB2 secondo [docs/DOOM3_BACKEND_ARB2.md](../../docs/DOOM3_BACKEND_ARB2.md) (fetta 0 fatta nella nona fetta,
+  con i registri per superficie e le tangenti degli MD5; resta la fetta 1: `ID3GlDevice` e harness degli stub `qgl*`)
+  (`AddDamageEffect` e i proiettili, i chiamanti di `ProjectOverlay` e di `ProjectDecal` nel combattimento, sono fatti
+  nella nona fetta: `IdTech4\D3Game\CLAUDE.md`; nessuno lancia ancora un proiettile); poi il disegno
   delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
   `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (i lettori
   di `Framework\Formati\Models` ci sono: manca l'adattatore e il collegamento al presentatore, 562 entita' di

@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.OpenGl.Recorder.Types;
 
+{$I DelphiDoom.OpenGl.Recorder.inc}
+
 interface
 
 uses
@@ -37,6 +39,16 @@ const
   GLR_VERTEX_ARRAY = $8074;
   /// <summary>glEnableClientState: GL_TEXTURE_COORD_ARRAY</summary>
   GLR_TEXTURE_COORD_ARRAY = $8078;
+  /// <summary>glEnableClientState: GL_NORMAL_ARRAY</summary>
+  GLR_NORMAL_ARRAY = $8075;
+  /// <summary>glEnableClientState: GL_COLOR_ARRAY</summary>
+  GLR_COLOR_ARRAY = $8076;
+  /// <summary>glClientActiveTextureARB: GL_TEXTURE0_ARB, the first texture unit</summary>
+  GLR_TEXTURE0 = $84C0;
+  /// <summary>glDrawElements: GL_UNSIGNED_BYTE, GL_UNSIGNED_SHORT and GL_UNSIGNED_INT indexes</summary>
+  GLR_UNSIGNED_BYTE = $1401;
+  GLR_UNSIGNED_SHORT = $1403;
+  GLR_UNSIGNED_INT = $1405;
 
 type
   /// <summary>Base class of the errors of the recorder</summary>

@@ -89,10 +89,14 @@ type
     FContents: Integer;
     FTwoSided: Boolean;
     FCollisionSurface: Boolean;
+    FSurfaceFlags: Integer;
   public
-    /// <summary>A material with what the collision code reads of it</summary>
+    /// <summary>
+    ///   A material with what the collision code reads of it; the surface flags (<c>idMaterial::GetSurfaceFlags</c>)
+    ///   are only carried for the game, which reads the surface type of what a trace hit
+    /// </summary>
     constructor Create(const AName: string; AContents: Integer; ATwoSided: Boolean = False;
-      ACollisionSurface: Boolean = False);
+      ACollisionSurface: Boolean = False; ASurfaceFlags: Integer = 0);
     /// <summary>The name of the declaration</summary>
     property Name: string read FName;
     /// <summary>idMaterial::GetContentFlags</summary>
@@ -101,6 +105,8 @@ type
     property TwoSided: Boolean read FTwoSided;
     /// <summary>SURF_COLLISION of idMaterial::GetSurfaceFlags: the surface is the collision hull of a model</summary>
     property CollisionSurface: Boolean read FCollisionSurface;
+    /// <summary>idMaterial::GetSurfaceFlags: the surface type in the low bits, SURF_NOIMPACT and the others above</summary>
+    property SurfaceFlags: Integer read FSurfaceFlags;
   end;
 
   /// <summary>
@@ -159,13 +165,15 @@ implementation
 
 { TCollisionMaterial }
 
-constructor TCollisionMaterial.Create(const AName: string; AContents: Integer; ATwoSided, ACollisionSurface: Boolean);
+constructor TCollisionMaterial.Create(const AName: string; AContents: Integer; ATwoSided, ACollisionSurface: Boolean;
+  ASurfaceFlags: Integer);
 begin
   inherited Create;
   FName := AName;
   FContents := AContents;
   FTwoSided := ATwoSided;
   FCollisionSurface := ACollisionSurface;
+  FSurfaceFlags := ASurfaceFlags;
 end;
 
 end.
