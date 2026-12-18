@@ -32,6 +32,10 @@ type
     [TestCase('Quake III 1.30', '66,False')]
     [TestCase('zero', '0,False')]
     procedure DovrebbeAccettareSoloIProtocolliNoti(AVersion: Integer; AExpected: Boolean);
+    [TestCase('Quake III 1.32', '68,master.quake3arena.com')]
+    [TestCase('OpenArena 0.8.0', '70,dpmaster.deathmask.net')]
+    [TestCase('OpenArena 0.8.8', '71,dpmaster.deathmask.net')]
+    procedure IlMasterDovrebbeSeguireIlProtocollo(AVersion: Integer; const AMaster: string);
     [Test]
     procedure UnProtocolloSconosciutoDovrebbeDareIlProfiloPredefinito;
     [TestCase('66', '66,True')]
@@ -125,6 +129,14 @@ begin
   Assert.IsTrue(TQ3ProtocolProfile.TryForVersion(71, LProfile));
   Assert.AreEqual('demos/prova.dm_71', LProfile.RecordFileName('prova'));
   Assert.AreEqual('demos/prova.dm_70', TQ3ProtocolProfile.DemoFileName('prova', 70));
+end;
+
+procedure TTestQ3ProtocolProfile.IlMasterDovrebbeSeguireIlProtocollo(AVersion: Integer; const AMaster: string);
+var
+  LProfile: TQ3ProtocolProfile;
+begin
+  Assert.IsTrue(TQ3ProtocolProfile.TryForVersion(AVersion, LProfile));
+  Assert.AreEqual(AMaster, LProfile.MasterServer);
 end;
 
 end.

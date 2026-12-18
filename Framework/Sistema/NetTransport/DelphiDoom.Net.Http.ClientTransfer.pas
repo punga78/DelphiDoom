@@ -16,33 +16,19 @@ uses
 
 type
   /// <summary>
-  ///   INetHttpTransfer on THTTPClient.BeginGet: the client writes the body from its own thread into a stream that keeps
-  ///   the bytes under a lock, and Poll hands them to the thread of the game. Never tested in the suites (no network):
-  ///   docs\PROVE_A_MANO.md, M1
+  ///   INetHttpTransfer on THTTPClient.BeginGet: the client writes the body from its own thread into a memory stream
+  ///   that only it touches until the request is over; then Poll hands the whole body to the thread of the game at
+  ///   once. The body is not given in pieces because THTTPClient rewinds and cuts the stream when it follows a
+  ///   redirect or asks again for credentials (THTTPClient.ExecuteHTTPInternal): bytes given before would be wrong.
+  ///   Never tested in the suites (no network): docs\PROVE_A_MANO.md, M1
   /// </summary>
   TNetHttpClientTransfer = class(TInterfacedObject, INetHttpTransfer)
   strict private
     const
       CANCEL_WAIT_MILLISECONDS = 5000;
-    type
-      // the body as it arrives: only appended, read and emptied by Poll
-      TBodyStream = class(TStream)
-      strict private
-        FLock: TCriticalSection;
-        FPending: TBytes;
-        FLength: Integer;
-        FPosition: Int64;
-      public
-        constructor Create;
-        destructor Destroy; override;
-        function Read(var ABuffer; ACount: Longint): Longint; override;
-        function Write(const ABuffer; ACount: Longint): Longint; override;
-        function Seek(const AOffset: Int64; AOrigin: TSeekOrigin): Int64; override;
-        function Take: TBytes;
-      end;
     var
       FClient: THTTPClient;
-      FBody: TBodyStream;
+      FBody: TMemoryStream;
       FResult: IAsyncResult;
       FStatus: TNetHttpStatus;
       FCode: Integer;
@@ -69,71 +55,11 @@ resourcestring
   SHttpError = 'HTTP response code said error';
   SCancelled = 'the transfer was cancelled';
 
-{ TNetHttpClientTransfer.TBodyStream }
-
-constructor TNetHttpClientTransfer.TBodyStream.Create;
-begin
-  inherited Create;
-  FLock := TCriticalSection.Create;
-end;
-
-destructor TNetHttpClientTransfer.TBodyStream.Destroy;
-begin
-  FLock.Free;
-  inherited Destroy;
-end;
-
-function TNetHttpClientTransfer.TBodyStream.Read(var ABuffer; ACount: Longint): Longint;
-begin
-  // the body is never read back by the client
-  Result := 0;
-end;
-
-function TNetHttpClientTransfer.TBodyStream.Write(const ABuffer; ACount: Longint): Longint;
-begin
-  FLock.Acquire;
-  try
-    if FLength + ACount > Length(FPending) then
-      SetLength(FPending, (FLength + ACount) * 2);
-    if ACount > 0 then
-      Move(ABuffer, FPending[FLength], ACount);
-    Inc(FLength, ACount);
-    Inc(FPosition, ACount);
-  finally
-    FLock.Release;
-  end;
-  Result := ACount;
-end;
-
-function TNetHttpClientTransfer.TBodyStream.Seek(const AOffset: Int64; AOrigin: TSeekOrigin): Int64;
-begin
-  // only appended: every position is the end
-  FLock.Acquire;
-  try
-    Result := FPosition;
-  finally
-    FLock.Release;
-  end;
-end;
-
-function TNetHttpClientTransfer.TBodyStream.Take: TBytes;
-begin
-  FLock.Acquire;
-  try
-    Result := Copy(FPending, 0, FLength);
-    FLength := 0;
-  finally
-    FLock.Release;
-  end;
-end;
-
-{ TNetHttpClientTransfer }
-
 constructor TNetHttpClientTransfer.Create(const AUrl: string);
 begin
   inherited Create;
   FClient := THTTPClient.Create;
-  FBody := TBodyStream.Create;
+  FBody := TMemoryStream.Create;
   FStatus := TNetHttpStatus.Running;
   try
     FResult := FClient.BeginGet(nil, AUrl, FBody);
@@ -192,12 +118,16 @@ end;
 function TNetHttpClientTransfer.Poll(out AData: TBytes): TNetHttpStatus;
 begin
   AData := nil;
-  if FStatus = TNetHttpStatus.Running then
+  if (FStatus = TNetHttpStatus.Running) and FResult.IsCompleted then
   begin
-    // the bytes of the last write come with the end
-    if FResult.IsCompleted then
-      Complete;
-    AData := FBody.Take;
+    Complete;
+    // the thread of the client is over: the body is whole and nobody else touches it
+    if FStatus = TNetHttpStatus.Done then
+    begin
+      SetLength(AData, FBody.Size);
+      if FBody.Size > 0 then
+        Move(FBody.Memory^, AData[0], FBody.Size);
+    end;
   end;
   Result := FStatus;
 end;

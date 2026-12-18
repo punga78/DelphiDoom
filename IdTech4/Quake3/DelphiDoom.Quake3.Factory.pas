@@ -151,11 +151,7 @@ uses
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
   DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart, DelphiDoom.Wad.Fs.PackLoader,
-  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads, DelphiDoom.Q3Host.MasterServers;
-
-const
-  // sv_master1 of OpenArena (openarena.exe, oa_ded.exe)
-  OPENARENA_MASTER = 'dpmaster.deathmask.net';
+  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -503,6 +499,7 @@ end;
 class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
 var
   LConsole: TQ3Console;
+  LProfile: TQ3ProtocolProfile;
 begin
   LConsole := AServer.Parts.Console;
   if Assigned(AServer.Parts.ClientConsole) then
@@ -513,12 +510,10 @@ begin
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
-  // the master of "globalservers": MASTER_SERVER_NAME of Quake III 1.32 with protocol 68 (a fixed name in the C),
-  // the master of OpenArena with 70 and 71; a variable here, as sv_master1 of ioquake3
-  if AServer.Parts.Server.Protocol = 68 then
-    LConsole.CVars.Get('sv_master1', TQ3MasterServers.DEFAULT_MASTER, 0)
-  else
-    LConsole.CVars.Get('sv_master1', OPENARENA_MASTER, 0);
+  // the master of "globalservers" follows the protocol (a fixed name in 1.32); a variable here, as sv_master1 of
+  // ioquake3
+  TQ3ProtocolProfile.TryForVersion(AServer.Parts.Server.Protocol, LProfile);
+  LConsole.CVars.Get('sv_master1', AnsiString(LProfile.MasterServer), 0);
   AServer.Parts.Browser.MasterName := MasterNameOf(LConsole.CVars);
 end;
 
