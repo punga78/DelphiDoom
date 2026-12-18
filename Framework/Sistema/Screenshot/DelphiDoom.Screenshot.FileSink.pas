@@ -17,6 +17,7 @@ type
   /// <summary>Writes the files with a file stream</summary>
   TScreenshotFileSink = class(TInterfacedObject, IScreenshotFileSink)
   public
+    /// <summary>Creates or overwrites the file APath with AContent. Returns False when the content is empty or the file cannot be written.</summary>
     function Write(const APath: string; const AContent: TBytes): Boolean;
   end;
 

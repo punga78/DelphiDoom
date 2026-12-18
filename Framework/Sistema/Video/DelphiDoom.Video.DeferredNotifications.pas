@@ -29,8 +29,11 @@ type
   public
     /// <summary>EArgumentNilException if AApplier is nil</summary>
     constructor Create(const AApplier: IDisplayModeApplier);
+    /// <summary>Records a request for a display mode of AWidth x AHeight; a later request before Run replaces the size. Nothing is applied until Run.</summary>
     procedure NotifyVideoModeChange(AWidth, AHeight: Integer);
+    /// <summary>Records a request to refresh the OpenGL window; it is done by the next Run.</summary>
     procedure NotifyGLDisplayMode;
+    /// <summary>Applies the pending display mode change (once, with the last size) and the pending OpenGL window notification through the applier, then clears both requests. Called once per tic.</summary>
     procedure Run;
   end;
 

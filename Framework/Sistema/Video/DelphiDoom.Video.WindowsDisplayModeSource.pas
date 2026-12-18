@@ -17,6 +17,7 @@ type
   /// <summary>EnumDisplaySettings of the main screen, every mode as Windows gives it</summary>
   TWindowsDisplayModeSource = class(TInterfacedObject, IDisplayModeSource)
   public
+    /// <summary>Walks EnumDisplaySettings of the main screen and returns every mode in the order Windows gives it (width, height and bits per pixel), repeats included.</summary>
     function ListModes: TArray<TDisplayMode>;
   end;
 

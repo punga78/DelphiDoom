@@ -41,8 +41,18 @@ type
     function LocalPort: Word;
     /// <summary>Changes where a node is (1..NodeCount - 1)</summary>
     procedure SetPeerAddress(ANode: Integer; const AAddress: TNetNodeAddress);
+    /// <summary>Number of nodes, this computer (node 0) included: the configured peers plus one.</summary>
     function NodeCount: Integer;
+    /// <summary>
+    ///   Sends one UDP datagram to the peer ANode (1..NodeCount - 1) from the send socket.
+    ///   An empty packet is ignored; an unknown node or a failed sendto raises ENetException.
+    /// </summary>
     procedure Send(ANode: Integer; const AData: TBytes);
+    /// <summary>
+    ///   Polls the non-blocking receive socket for one datagram. Returns True and fills ANode (found by the
+    ///   sender IP address) and AData when a packet from a known peer arrived; returns False when nothing is
+    ///   waiting, on a lost datagram or on a packet from an unknown host. Any other socket error raises ENetException.
+    /// </summary>
     function Receive(out ANode: Integer; out AData: TBytes): Boolean;
   end;
 

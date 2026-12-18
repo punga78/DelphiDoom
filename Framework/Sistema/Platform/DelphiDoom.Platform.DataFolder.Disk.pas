@@ -20,8 +20,11 @@ type
   strict private
     class function HasFile(const AFolder, AMask: string): Boolean; static;
   public
+    /// <summary>Returns True when AFolder is an existing directory on the disk.</summary>
     function FolderExists(const AFolder: string): Boolean;
+    /// <summary>Returns True when AFolder exists and holds a DATA subfolder or at least one *.wad, *.pk3, *.swd, *.ini or *.dat file.</summary>
     function HasGameFiles(const AFolder: string): Boolean;
+    /// <summary>Expands AFolder to a full path, relative to the current directory.</summary>
     function FullPath(const AFolder: string): string;
   end;
 

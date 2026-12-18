@@ -29,14 +29,25 @@ type
     procedure SortModes;
     function Distance(const AMode: TDisplayMode; AWidth, AHeight: Integer): Double;
   public
+    /// <summary>Creates an empty catalog that reads the raw modes from ASource; raises EArgumentNilException when it is nil. Call Refresh to fill it.</summary>
     constructor Create(const ASource: IDisplayModeSource);
     destructor Destroy; override;
+    /// <summary>Returns the number of modes in the catalog.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the mode at AIndex (0-based, sorted by width and then height).</summary>
     function GetMode(AIndex: Integer): TDisplayMode;
+    /// <summary>
+    ///   Rebuilds the list from the source: 32-bit modes of at least 320x200 and at most AMaxWidth x AMaxHeight, one per size. When none qualifies it
+    ///   retries from 640x400 with 16 bits or more, and as a last resort offers 320x200 and 640x400. The result is sorted.
+    /// </summary>
     procedure Refresh(AMaxWidth, AMaxHeight: Integer);
+    /// <summary>Empties the list of modes.</summary>
     procedure Clear;
+    /// <summary>Returns the index of the mode with exactly AWidth x AHeight, or -1 when there is none.</summary>
     function IndexOf(AWidth, AHeight: Integer): Integer;
+    /// <summary>Returns the index of the exact mode, or else of the closest one by distance (a mode bigger than the request costs a penalty). -1 when the list is empty.</summary>
     function NearestIndex(AWidth, AHeight: Integer): Integer;
+    /// <summary>Looks for the mode nearest to the screen size and returns its size in AWindowWidth and AWindowHeight (the screen size itself when the list is empty). Returns True when a mode was found.</summary>
     function FindWindowSize(AScreenWidth, AScreenHeight: Integer;
       out AWindowWidth, AWindowHeight: Integer): Boolean;
   end;

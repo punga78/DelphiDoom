@@ -25,10 +25,21 @@ type
     FFolders: TArray<string>;
     FFileNamesOnly: Boolean;
   public
+    /// <summary>Stores a copy of the folders AFolders, in order of priority. With AFileNamesOnly, names that contain a folder part are never found.</summary>
     constructor Create(const AFolders: array of string; AFileNamesOnly: Boolean = False);
+    /// <summary>
+    ///   Returns the path of AName in the first folder that holds it (/ is read as \), or an empty string when
+    ///   the name is empty, is refused by AFileNamesOnly, or no folder has it.
+    /// </summary>
     function Find(const AName: string): string;
+    /// <summary>Returns True when Find gives a path for AName.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>
+    ///   Opens the file AName read-only (shared) and returns the new stream, which the caller must free. Raises
+    ///   EFolderFileException when no folder has the file or it cannot be opened.
+    /// </summary>
     function OpenStream(const AName: string): TStream;
+    /// <summary>Reads the whole file AName into a byte array; raises EFolderFileException when it is missing or unreadable.</summary>
     function ReadAll(const AName: string): TBytes;
   end;
 

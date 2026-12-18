@@ -46,8 +46,11 @@ type
       FLeft: INetTransport;
       FRight: INetTransport;
   public
+    /// <summary>Creates the two connected ends and the in-memory wire they share; they are available as Left and Right.</summary>
     constructor Create;
+    /// <summary>One end of the wire; whatever it sends is received by Right (its node 1 is Right).</summary>
     property Left: INetTransport read FLeft;
+    /// <summary>The other end of the wire; whatever it sends is received by Left (its node 1 is Left).</summary>
     property Right: INetTransport read FRight;
   end;
 

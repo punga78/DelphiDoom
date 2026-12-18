@@ -20,7 +20,9 @@ type
   /// </summary>
   TWindowsDisplayDpi = class(TInterfacedObject, IDisplayDpi)
   public
+    /// <summary>Makes the process DPI aware: first per-monitor and then system awareness through Shcore.dll, or SetProcessDPIAware of user32.dll when Shcore is missing. Returns False when no call succeeded.</summary>
     function SetAwareness: Boolean;
+    /// <summary>Returns GetDpiForWindow of the window handle AWindow, or 96 when the function does not exist on this system.</summary>
     function WindowDpi(AWindow: NativeUInt): Integer;
   end;
 

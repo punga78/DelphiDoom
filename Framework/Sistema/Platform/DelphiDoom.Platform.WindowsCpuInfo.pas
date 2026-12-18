@@ -20,8 +20,11 @@ type
   /// </summary>
   TWindowsCpuInfo = class(TInterfacedObject, ICpuInfo)
   public
+    /// <summary>Number of logical processors reported by GetSystemInfo.</summary>
     function ProcessorCount: Integer;
+    /// <summary>True when Windows reports the MMX processor feature.</summary>
     function HasMmx: Boolean;
+    /// <summary>True when Windows reports the 3DNow! processor feature.</summary>
     function Has3DNow: Boolean;
   end;
 

@@ -17,15 +17,20 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the library</summary>
   TScreenshotFactory = class sealed
   public
+    /// <summary>Creates the encoder of TGA files; it needs no library.</summary>
     class function CreateTgaEncoder: IScreenshotEncoder; static;
+    /// <summary>Creates the encoder of PNG files on top of the PNG library APng.</summary>
     /// <param name="APng">The PNG library (not owned)</param>
     class function CreatePngEncoder(const APng: TPngClient): IScreenshotEncoder; static;
+    /// <summary>Creates the encoder of JPEG files on top of the JPEG library AJpeg.</summary>
     /// <param name="AJpeg">The JPEG library (not owned)</param>
     class function CreateJpegEncoder(const AJpeg: TJpegClient): IScreenshotEncoder; static;
+    /// <summary>Creates the sink that writes the encoded files to disk with a file stream.</summary>
     class function CreateFileSink: IScreenshotFileSink; static;
     /// <summary>A writer with the encoders of the three formats, writing on disk</summary>
     class function CreateWriter(const APng: TPngClient;
       const AJpeg: TJpegClient): IScreenshotWriter; static;
+    /// <summary>Creates the object that chooses the file names of a screenshot, resolving the folders through AFolders.</summary>
     class function CreateTargets(const AFolders: IScreenshotFolders): IScreenshotTargets; static;
   end;
 

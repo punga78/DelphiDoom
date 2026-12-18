@@ -30,9 +30,15 @@ type
     class function ReplaceExtension(const AFileName: string;
       AFormat: TScreenshotFormat): string; static;
   public
+    /// <summary>Creates the naming rules; AFolders gives the folder of every format and must be assigned (EArgumentNilException otherwise).</summary>
     constructor Create(const AFolders: IScreenshotFolders);
+    /// <summary>Builds the three paths SSHOT_AGameName_AStamp with the extension and the folder of each format, and marks AFormat as the one to write.</summary>
     function ForGenerated(const AGameName, AStamp: string;
       AFormat: TScreenshotFormat): TScreenshotTarget;
+    /// <summary>
+    ///   Builds the paths for a user-given name: the extension .tga, .jpg or .png (any case) selects the format, otherwise PNG is used and the three extensions are appended.
+    ///   The name keeps its own spelling for the chosen format, and a name with no folder is put in the folder of its format.
+    /// </summary>
     function ForFileName(const AFileName: string): TScreenshotTarget;
   end;
 

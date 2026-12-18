@@ -25,6 +25,7 @@ type
     ['{2C7E15A9-6F43-4D80-B5E1-90A3D7C4F268}']
     /// <summary>The full path of the file in the first folder that has it; empty when no folder has it</summary>
     function Find(const AName: string): string;
+    /// <summary>True when some folder has the file AName (same lookup as Find).</summary>
     function Exists(const AName: string): Boolean;
     /// <summary>
     ///   A new stream to read the file, that the caller owns; EFolderFileException when no folder has the file or

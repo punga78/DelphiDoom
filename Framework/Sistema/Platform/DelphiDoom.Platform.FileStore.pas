@@ -17,11 +17,23 @@ type
   /// <summary>IFileStore on the files of the disk</summary>
   TFileStore = class(TInterfacedObject, IFileStore)
   public
+    /// <summary>Returns True when the file AName exists.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>
+    ///   Creates or overwrites the file AName with ALength bytes read from ASource. Returns False when ALength is not
+    ///   positive or the file cannot be written.
+    /// </summary>
     function Write(const AName: string; ASource: Pointer; ALength: Integer): Boolean;
+    /// <summary>
+    ///   Appends ALength bytes read from ASource to the file AName, creating it when missing. Returns the number of
+    ///   bytes written, 0 on failure.
+    /// </summary>
     function Append(const AName: string; ASource: Pointer; ALength: Integer): Integer;
+    /// <summary>Returns the whole content of the file AName; raises EPlatformException when it cannot be read.</summary>
     function Read(const AName: string): TBytes;
+    /// <summary>Deletes the file AName; returns False when it does not exist or cannot be deleted.</summary>
     function Delete(const AName: string): Boolean;
+    /// <summary>Creates APath with its parents when missing. Returns True when the directory exists afterwards.</summary>
     function EnsureDirectory(const APath: string): Boolean;
   end;
 

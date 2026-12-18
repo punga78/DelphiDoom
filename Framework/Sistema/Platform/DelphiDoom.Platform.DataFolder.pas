@@ -29,7 +29,13 @@ type
     /// </summary>
     class function DataFolderOfLayout(const AExecutableFolder: string): string; static;
   public
+    /// <summary>Creates the locator on a probe of the disk; raises EArgumentNilException when AProbe is nil.</summary>
     constructor Create(const AProbe: IDataFolderProbe);
+    /// <summary>
+    ///   Chooses the data folder, always returned with a trailing path delimiter. The requested folder (option -data)
+    ///   wins and must exist (otherwise EDataFolderException); then the executable folder if it already has game files;
+    ///   then bin\Area when the executable is in bin\Platform\Configuration\Area; otherwise the executable folder.
+    /// </summary>
     function Locate(const AExecutableFolder, ARequestedFolder: string): string;
   end;
 

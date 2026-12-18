@@ -23,8 +23,11 @@ type
     FSaved: Integer;
     FRaised: Boolean;
   public
+    /// <summary>Creates the object with no raise pending.</summary>
     constructor Create;
+    /// <summary>Saves the priority of the calling thread and sets it to time critical; does nothing if already raised.</summary>
     procedure RaiseToCritical;
+    /// <summary>Puts the calling thread back to the priority saved by RaiseToCritical; does nothing if not raised.</summary>
     procedure Restore;
   end;
 

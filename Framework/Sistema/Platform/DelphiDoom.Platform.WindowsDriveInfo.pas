@@ -26,7 +26,9 @@ type
     class function RootOfDrive(ADrive: Char): string; static;
     /// <summary>True if the drive of a root ('C:\') is a CD-ROM; an empty root is the current one</summary>
     function IsCdRom(const ARoot: string): Boolean;
+    /// <summary>True when the drive letter ADrive is a CD-ROM.</summary>
     function IsCdRomDrive(ADrive: Char): Boolean;
+    /// <summary>True when the drive of AProgramPath (or the current drive when the path is too short) is a CD-ROM.</summary>
     function IsProgramOnCdRom(const AProgramPath: string): Boolean;
   end;
 

@@ -25,6 +25,10 @@ type
   public
     /// <summary>AHost is required: EArgumentNilException when nil</summary>
     constructor Create(const AHost: IVideoPageHost);
+    /// <summary>
+    ///   Draws the page APageName: an external texture when the host has one (then stretched), otherwise the patch on the standard screen or, when oversized, on a temporary screen of its own size
+    ///   that is downscaled if needed and copied to the screen. The patch is then stretched when AStretchAlways is set or the layout needs it, and released.
+    /// </summary>
     procedure Draw(const APageName: string; const AStretchAlways: Boolean);
   end;
 

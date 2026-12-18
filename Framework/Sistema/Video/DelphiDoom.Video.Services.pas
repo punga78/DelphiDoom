@@ -20,10 +20,14 @@ type
     FSizeLimiter: ISizeLimiter;
     FStallHack: IMemoryStallHack;
   public
+    /// <summary>Stores the palette converter, the size limiter and the memory stall hack; the references are not checked.</summary>
     constructor Create(const APalette: IPaletteConverter; const ASizeLimiter: ISizeLimiter;
       const AStallHack: IMemoryStallHack);
+    /// <summary>Returns the palette converter.</summary>
     function GetPalette: IPaletteConverter;
+    /// <summary>Returns the screen size limiter.</summary>
     function GetSizeLimiter: ISizeLimiter;
+    /// <summary>Returns the memory stall hack.</summary>
     function GetStallHack: IMemoryStallHack;
   end;
 

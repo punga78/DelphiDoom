@@ -20,6 +20,7 @@ type
   /// </summary>
   TWindowsVersionSource = class(TInterfacedObject, IOperatingSystemSource)
   public
+    /// <summary>Calls GetVersionEx and returns the family (9x, NT or unknown), the major, minor and build numbers and the service pack text.</summary>
     function Read: TOperatingSystemVersion;
   end;
 

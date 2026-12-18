@@ -25,6 +25,10 @@ type
   public
     /// <summary>AHost is required: EArgumentNilException when nil</summary>
     constructor Create(const AHost: IVideoTileHost);
+    /// <summary>
+    ///   Fills the screen AScreen with the lump ALumpName: a flat is shrunk to 64x64 and repeated, a patch is drawn at the positions of the tile grid on a 320x200 page.
+    ///   Returns False when there is no such lump or it is neither a flat nor a valid patch.
+    /// </summary>
     function Fill(const ALumpName: string; const AScreen: Integer): Boolean;
   end;
 

@@ -33,9 +33,14 @@ type
     procedure ApplyPreset(const AName: string; APresetWidth, APresetHeight: Integer;
       var AWidth, AHeight: Integer);
   public
+    /// <summary>Creates the resolver on the command line, the metrics of the desktop and the limits of the screen size; the three objects and AParseNumber are required (EArgumentNilException otherwise).</summary>
     /// <param name="AParseNumber">The number of a text (the atoi of the engine: 0 when it is not a number)</param>
     constructor Create(const ACommandLine: ICommandLine; const AMetrics: IDisplayMetrics;
       const ALimits: TScreenSizeLimits; const AParseNumber: TFunc<string, Integer>);
+    /// <summary>
+    ///   Applies the size options of the command line to AWidth and AHeight in the order of the old code: -screenwidth, -screenheight, -geom WIDTHxHEIGHT, then the presets -fullhd, -vga, -svga, -cga, -cgaX2 and -cgaX3.
+    ///   A value of -1 takes the size of the desktop, and the result is always clamped to the limits.
+    /// </summary>
     procedure Resolve(var AWidth, AHeight: Integer);
   end;
 

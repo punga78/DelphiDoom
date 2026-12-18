@@ -18,7 +18,9 @@ type
   private
     FMetrics: IDisplayMetrics;
   public
+    /// <summary>Creates the limiter on AMetrics, which gives the size of the main screen of the computer; the reference is not checked.</summary>
     constructor Create(const AMetrics: IDisplayMetrics);
+    /// <summary>Reduces AWidth and AHeight to the width and height of the desktop when they are bigger. Returns True when at least one of them was reduced.</summary>
     function Limit(var AWidth, AHeight: Integer): Boolean;
   end;
 

@@ -24,6 +24,7 @@ type
     function DoEncode(APixels: Pointer; AWidth, AHeight: Integer;
       ABottomUp: Boolean): TBytes; virtual; abstract;
   public
+    /// <summary>Validates the image (pixels assigned, positive size, a pixel count that fits in a 32-bit byte size) and then calls DoEncode of the format. Raises EScreenshotException for an invalid image.</summary>
     function Encode(APixels: Pointer; AWidth, AHeight: Integer;
       ABottomUp: Boolean): TBytes;
   end;
