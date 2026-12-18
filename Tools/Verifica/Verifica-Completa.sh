@@ -5,7 +5,8 @@
 #   1. build pulita di tutti i progetti, Release, Win32 e Win64 (build.bat all Release both clean)
 #   2. Debug Win32 di cinque giochi (ReportMemoryLeaksOnShutdown, rami {$IFDEF DEBUG})
 #   3. tutte le suite DUnitX a 32 e 64 bit (build.bat tests Release both): esecuzioni, test, falliti, errori, perdite
-#   4. golden di parita' del motore: 88 (Doom, Heretic, Hexen, Strife) + 10 (Radix, Speed), modi 8 e 32 bit
+#   4. golden di parita' del motore: 88 (Doom, Heretic, Hexen, Strife) + 10 (Radix, Speed), modi 8 e 32 bit,
+#      piu' i golden dell'automap (Tests\Data\Parity\Automap: 3 copioni per gioco, 18 esecuzioni, issue #246 e #271)
 #   5. script F02 del motore di Doom contro il "prima" (la prova si fa con il commit di partenza: vedi sotto)
 #   6. salvataggi di Heretic, Hexen, Strife e Doom contro il worktree di riferimento
 #   7. Quake3Server headless a 32 e 64 bit
@@ -43,6 +44,8 @@ $PS Tools/Verifica/185/Confronta-Golden.ps1 -Game Doom,Heretic,Hexen,Strife > "$
 echo "golden=$? $(tail -1 "$T/${N}_golden.txt")"; grep -E "DIVERS" "$T/${N}_golden.txt" | head -3
 $PS Tools/Verifica/185/Confronta-Golden.ps1 -Game Radix,Speed > "$T/${N}_golden2.txt" 2>&1
 echo "golden-radix-speed=$? $(tail -1 "$T/${N}_golden2.txt")"
+$PS Tools/Verifica/246/Confronta-Automap.ps1 -Game Doom,Heretic,Hexen,Strife > "$T/${N}_automap.txt" 2>&1
+echo "golden-automap=$? $(tail -1 "$T/${N}_automap.txt")"; grep -E "STATO|FOTOGRAMMA|FALLITA" "$T/${N}_automap.txt" | head -3
 
 $PS Tools/Verifica/266/Prova-ScriptF02.ps1 -Exe "$(cygpath -w "$PWD/bin/Win32/Release/Doom/Doom32.exe")" -Tag dopo > /dev/null 2>&1
 echo "script Doom: $($PS Tools/Verifica/266/Prova-ScriptF02.ps1 -Compare prima,dopo 2>&1 | tr '\n' ' ')"
