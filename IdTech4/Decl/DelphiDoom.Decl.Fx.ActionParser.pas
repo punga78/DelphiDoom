@@ -41,7 +41,7 @@ type
     /// <summary>
     ///   Makes a parser that looks up the materials, sounds and entity definitions that an action names
     /// </summary>
-    /// <param name="AFinder">Finds declarations; if it is nil an <c>EDeclFxException</c> is raised.</param>
+    /// <param name="AFinder">Finds declarations; if it is nil an <c>EArgumentNilException</c> is raised.</param>
     constructor Create(const AFinder: IDeclFinder);
     /// <summary>
     ///   idDeclFX::ParseSingleFXAction: <c>ASource</c> is just after the opening brace. <c>AEvents</c> are the actions
@@ -56,16 +56,13 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Decl.Types;
 
-const
-  SAnEffectActionParserNeedsAFinder = 'an effect action parser needs a finder of declarations';
-
 { TFxActionParser }
 
 constructor TFxActionParser.Create(const AFinder: IDeclFinder);
 begin
   inherited Create;
   if not Assigned(AFinder) then
-    raise EDeclFxException.Create(SAnEffectActionParserNeedsAFinder);
+    raise EArgumentNilException.Create('AFinder');
   FFinder := AFinder;
 end;
 
