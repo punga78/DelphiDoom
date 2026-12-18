@@ -27,6 +27,10 @@ type
     FMap: TQ3ClipMap;
     FLister: TQ3LeafLister;
   public
+    /// <summary>
+    ///   Creates the tester over <c>AMap</c>, using <c>ALister</c> to find the leaves the box touches;
+    ///   neither is owned.
+    /// </summary>
     constructor Create(const AMap: TQ3ClipMap; const ALister: TQ3LeafLister);
     /// <summary>CM_TestBoxInBrush</summary>
     procedure TestBoxInBrush(var AWork: TQ3TraceWork; const ABrush: PQ3Brush);

@@ -39,6 +39,9 @@ type
     procedure RotateVertexThroughTrmPolygon(ATraceWork: TCmTraceWork; ATrmPolyIndex: Integer;
       APolygon: TCmPolygon; AVertex: PCmVertex; AVertexIndex: Integer; const ARotationOrigin: TGeoVec3);
   public
+    /// <summary>
+    ///   Creates the rotator; <c>ACounter</c> stamps the edges and polygons it visits and is shared, not owned.
+    /// </summary>
     constructor Create(ACounter: TCollisionCheckCounter);
     /// <summary>Returns true if the polygon blocks the complete rotation (RotateTrmThroughPolygon)</summary>
     function RotateTrmThroughPolygon(ATraceWork: TCmTraceWork; APolygon: TCmPolygon): Boolean;

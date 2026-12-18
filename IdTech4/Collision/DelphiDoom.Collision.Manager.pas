@@ -59,26 +59,92 @@ type
     constructor Create(const ACatalog: ICollisionMaterialCatalog; const ALog: ILog);
     destructor Destroy; override;
 
+    /// <summary>Frees every model, so all the handles become invalid. The trace model slot is kept.</summary>
     procedure FreeMap;
+    /// <summary>
+    ///   Adds the model and takes its ownership; its check counts are reset because this manager counter may
+    ///   already have reached the values left on it. Returns the new handle (the index in the list).
+    /// </summary>
     function AddModel(AModel: TCollisionModel): Integer;
+    /// <summary>
+    ///   Returns the handle of the first model whose name equals <c>AName</c>, ignoring case, or -1 when
+    ///   there is none.
+    /// </summary>
     function FindModel(const AName: string): Integer;
+    /// <summary>
+    ///   Parses a .cm file from <c>AStream</c> and adds its models. Returns how many were added, 0 when the
+    ///   file is rejected.
+    /// </summary>
+    /// <param name="AMapFileCrc">crc of the map file the models must match; 0 accepts any crc</param>
     function LoadModelFile(AStream: TStream; AMapFileCrc: Cardinal = 0): Integer;
+    /// <summary>
+    ///   Builds the temporary trace model slot from <c>ATrm</c> and <c>AMaterial</c> (may be nil). Always
+    ///   returns the fixed handle <c>TRACE_MODEL_HANDLE</c>, which stays valid until the next call.
+    /// </summary>
     function SetupTrmModel(ATrm: TTraceModel; AMaterial: TCollisionMaterial): Integer;
+    /// <summary>
+    ///   Fills <c>ATrm</c> from the model of <c>AHandle</c>. Returns False for an invalid handle or when the
+    ///   model is not a valid trace model shape.
+    /// </summary>
     function TrmFromModel(AHandle: Integer; ATrm: TTraceModel): Boolean;
+    /// <summary>
+    ///   Returns the name of the model, or an empty string for an invalid handle (a message is logged).
+    /// </summary>
     function GetModelName(AHandle: Integer): string;
+    /// <summary>
+    ///   Copies the bounding box of the model into <c>ABounds</c>. Returns False for an invalid handle (a
+    ///   message is logged), leaving <c>ABounds</c> untouched.
+    /// </summary>
     function GetModelBounds(AHandle: Integer; out ABounds: TGeoBounds): Boolean;
+    /// <summary>
+    ///   Gives the contents of all the brushes and polygons of the model ored together. Returns False for an
+    ///   invalid handle.
+    /// </summary>
     function GetModelContents(AHandle: Integer; out AContents: Integer): Boolean;
+    /// <summary>
+    ///   Gives the position of a vertex of the model. Returns False, with a message logged, for an invalid
+    ///   handle or a vertex number outside <c>0..NumVertices-1</c>.
+    /// </summary>
     function GetModelVertex(AHandle, AVertexNum: Integer; out AVertex: TGeoVec3): Boolean;
+    /// <summary>
+    ///   Gives both end points of an edge. The sign of <c>AEdgeNum</c> is ignored (a negative number is a
+    ///   reversed edge in polygons); returns False, with a message logged, for an invalid handle or an edge
+    ///   number past the last edge.
+    /// </summary>
     function GetModelEdge(AHandle, AEdgeNum: Integer; out AStart, AEnd: TGeoVec3): Boolean;
+    /// <summary>
+    ///   Builds a winding with the corner points of a polygon, in the order of its edges. <c>APolygonNum</c>
+    ///   is the polygon Id, not an index. Returns nil for an invalid handle or an unknown Id; otherwise the
+    ///   caller frees the winding.
+    /// </summary>
     function GetModelPolygon(AHandle, APolygonNum: Integer): TGeoWinding;
+    /// <summary>
+    ///   Translates the trace model from <c>AStart</c> to <c>AEnd</c> against the model <c>AModel</c> and
+    ///   reports the first collision in <c>AResults</c>. <c>AResults</c> is cleared first and left cleared
+    ///   for an invalid handle; with <c>AStart</c> equal to <c>AEnd</c> it is a position test.
+    /// </summary>
     procedure Translation(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3; ATrm: TTraceModel;
       const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer; const AModelOrigin: TGeoVec3;
       const AModelAxis: TGeoMat3);
+    /// <summary>
+    ///   Rotates the trace model about <c>ARotation</c> against the model <c>AModel</c> and reports the first
+    ///   collision in <c>AResults</c>. <c>AResults</c> is cleared first and left cleared for an invalid
+    ///   handle; the rotation is copied because it caches its matrix.
+    /// </summary>
     procedure Rotation(var AResults: TCollisionTrace; const AStart: TGeoVec3; const ARotation: TIdRotation;
       ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
       const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3);
+    /// <summary>
+    ///   Returns the contents the trace model is stuck in at <c>AStart</c>, or 0 in free space or for an
+    ///   invalid handle.
+    /// </summary>
     function Contents(const AStart: TGeoVec3; ATrm: TTraceModel; const ATrmAxis: TGeoMat3;
       AContentMask: Integer; AModel: Integer; const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Integer;
+    /// <summary>
+    ///   Clears <c>AContacts</c>, then stores up to <c>AMaxContacts</c> contact points of the trace model
+    ///   moving from <c>AStart</c> along <c>ADir * ADepth</c> (a translation that collects every hit instead
+    ///   of the first). Returns the number of contacts, 0 for an invalid handle.
+    /// </summary>
     function Contacts(AContacts: TList<TContactInfo>; AMaxContacts: Integer; const AStart, ADir: TGeoVec3;
       ADepth: Single; ATrm: TTraceModel; const ATrmAxis: TGeoMat3; AContentMask: Integer; AModel: Integer;
       const AModelOrigin: TGeoVec3; const AModelAxis: TGeoMat3): Integer;

@@ -62,8 +62,14 @@ type
     procedure AddFacetBevels(var AFacet: TQ3Facet);
     procedure PatchCollideFromGrid;
   public
+    /// <summary>Creates a builder with an empty plane and facet list and a grid at the maximum size.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Subdivides the grid until it lies on the curve and makes a facet with bounding planes and bevels for
+    ///   each cell. Raises <c>EQ3CollisionException</c> for a size that is even, below 3 or above the
+    ///   maximum, or too few points.
+    /// </summary>
     function Generate(const AWidth, AHeight: Integer; const APoints: TArray<TQ3Vec3>): IQ3PatchCollide;
   end;
 

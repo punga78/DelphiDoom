@@ -52,6 +52,12 @@ type
     ///   nil when the file is rejected
     /// </summary>
     function Parse(const AText: string; AMapFileCrc: Cardinal = 0): TObjectList<TCollisionModel>;
+    /// <summary>
+    ///   Reads the rest of <c>AStream</c> (from its current position) as UTF-8 text and parses it with
+    ///   <c>Parse</c>. Returns a list the caller owns, or nil when the file is rejected (not a CM file, other
+    ///   version, out of date); raises <c>ECollisionFormatException</c> on a malformed body.
+    /// </summary>
+    /// <param name="AMapFileCrc">crc of the map file the models must match; 0 accepts any crc</param>
     function LoadFromStream(AStream: TStream; AMapFileCrc: Cardinal = 0): TObjectList<TCollisionModel>;
   end;
 

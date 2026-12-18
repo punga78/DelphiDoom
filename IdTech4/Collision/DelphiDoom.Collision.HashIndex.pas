@@ -30,13 +30,23 @@ type
   public
     /// <summary>AHashSize must be a power of two</summary>
     constructor Create(AHashSize, AIndexSize: Integer);
+    /// <summary>Empties the index: every key and every chain link is set back to -1.</summary>
     procedure Clear;
+    /// <summary>
+    ///   Adds <c>AIndex</c> to the chain of <c>AKey</c> (masked with the hash size), at the head, so it is
+    ///   the first one returned by <c>First</c>. The chain array grows when <c>AIndex</c> is beyond its end.
+    /// </summary>
     procedure Add(AKey, AIndex: Integer);
     /// <summary>First index with the key, or -1</summary>
     function First(AKey: Integer): Integer;
     /// <summary>Next index in the chain of the key, or -1</summary>
     function Next(AIndex: Integer): Integer;
+    /// <summary>The hash key of one value: the value masked with the hash size minus one.</summary>
     function GenerateKey(AValue: Integer): Integer; overload;
+    /// <summary>
+    ///   The hash key of two values: their sum masked with the hash size minus one, so the order of the
+    ///   values does not matter.
+    /// </summary>
     function GenerateKey(AValue1, AValue2: Integer): Integer; overload;
   end;
 

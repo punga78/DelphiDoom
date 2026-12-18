@@ -39,12 +39,25 @@ type
     /// <summary>The bounds are those of the grid (the builder widens them by one unit)</summary>
     constructor Create(const AMins, AMaxs: TQ3Vec3; const APlanes: TArray<TQ3PatchPlane>;
       const AFacets: TArray<TQ3Facet>);
+    /// <summary>
+    ///   Clips a trace against the patch facets and lowers the fraction of <c>AWork.Trace</c> when it hits
+    ///   (<c>CM_TraceThroughPatchCollide</c>). A point trace uses a separate, cheaper test.
+    /// </summary>
     procedure TraceThrough(var AWork: TQ3TraceWork);
+    /// <summary>
+    ///   True when the start of the box or capsule in <c>AWork</c> is inside one of the facets
+    ///   (<c>CM_PositionTestInPatchCollide</c>). A point trace always gives False.
+    /// </summary>
     function PositionTest(const AWork: TQ3TraceWork): Boolean;
+    /// <summary>One corner of the box of the patch: index 0 is the minimum, 1 the maximum.</summary>
     function Bounds(AIndex: Integer): TQ3Vec3;
+    /// <summary>Number of planes of the patch (facet planes, border planes and bevels).</summary>
     function NumPlanes: Integer;
+    /// <summary>Number of facets of the patch, one per quad or triangle of the grid.</summary>
     function NumFacets: Integer;
+    /// <summary>The plane at <c>AIndex</c> in the list of the patch planes.</summary>
     function Plane(AIndex: Integer): TQ3PatchPlane;
+    /// <summary>The facet at <c>AIndex</c> in the list of the facets.</summary>
     function Facet(AIndex: Integer): TQ3Facet;
   end;
 

@@ -42,6 +42,7 @@ type
     procedure StoreLeafs(var AList: TQ3LeafList; const ANodeNum: Integer);
     procedure StoreBrushes(var AList: TQ3LeafList; const ANodeNum: Integer);
   public
+    /// <summary>Creates the leaf lister over <c>AMap</c>; the clip map is used, not owned.</summary>
     constructor Create(const AMap: TQ3ClipMap);
     /// <summary>Prepares a list for a box (the list array has AMaxCount entries)</summary>
     class procedure Start(out AList: TQ3LeafList; const AMins, AMaxs: TQ3Vec3; const AMaxCount: Integer;

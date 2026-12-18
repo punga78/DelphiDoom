@@ -35,6 +35,7 @@ type
     PrimitiveNum: Integer;
     /// <summary>bounding planes: the normals point out of the brush</summary>
     Planes: TArray<TGeoPlane>;
+    /// <summary>Number of bounding planes of the brush.</summary>
     function NumPlanes: Integer;
   end;
 

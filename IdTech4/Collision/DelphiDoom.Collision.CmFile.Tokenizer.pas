@@ -29,6 +29,7 @@ type
     procedure SkipBlanks;
     procedure Scan(out AToken: string; out AIsString: Boolean; out AEndOfText: Boolean);
   public
+    /// <summary>Creates a tokenizer over <c>AText</c>, positioned at its start; line counting starts at 1.</summary>
     constructor Create(const AText: string);
     /// <summary>The next token; false at the end of the text. A quoted string comes without quotes</summary>
     function ReadToken(out AToken: string; out AIsString: Boolean): Boolean;
@@ -38,7 +39,16 @@ type
     procedure ExpectTokenString(const AToken: string);
     /// <summary>The next token must be a quoted string</summary>
     function ExpectString: string;
+    /// <summary>
+    ///   Reads the next token as a decimal integer. Raises <c>ECollisionFormatException</c> at the end of the
+    ///   text, for a quoted string, or when the token is not an integer.
+    /// </summary>
     function ParseInt: Integer;
+    /// <summary>
+    ///   Reads the next token as a float, parsed with the invariant format settings. Raises
+    ///   <c>ECollisionFormatException</c> at the end of the text, for a quoted string, for NaN, or for a
+    ///   value that does not fit a <c>Single</c>.
+    /// </summary>
     function ParseFloat: Single;
     /// <summary>The next token must be a number: it is not consumed; true if a number comes next</summary>
     function NextIsNumber: Boolean;

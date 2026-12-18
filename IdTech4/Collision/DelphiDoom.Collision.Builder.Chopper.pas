@@ -56,6 +56,9 @@ type
     Contents: Integer;
     /// <summary>number of primitive the windings came from</summary>
     PrimitiveNum: Integer;
+    /// <summary>
+    ///   Creates an empty list: the winding list owns its windings and starts with no points of bounds set.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
   end;

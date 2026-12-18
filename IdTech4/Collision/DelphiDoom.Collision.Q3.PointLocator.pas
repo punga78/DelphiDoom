@@ -28,6 +28,7 @@ type
     FMap: TQ3ClipMap;
     function PointLeafnumRecursive(const APoint: TQ3Vec3; ANum: Integer): Integer;
   public
+    /// <summary>Creates the locator over <c>AMap</c>; the clip map is used, not owned.</summary>
     constructor Create(const AMap: TQ3ClipMap);
     /// <summary>CM_PointLeafnum: 0 if the map is not loaded</summary>
     function PointLeafnum(const APoint: TQ3Vec3): Integer;

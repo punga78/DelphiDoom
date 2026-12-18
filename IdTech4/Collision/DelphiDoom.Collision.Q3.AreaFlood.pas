@@ -31,6 +31,7 @@ type
     FMap: TQ3ClipMap;
     procedure FloodArea(const AAreaNum, AFloodNum: Integer);
   public
+    /// <summary>Creates the area flooder over <c>AMap</c>; the clip map is used, not owned.</summary>
     constructor Create(const AMap: TQ3ClipMap);
     /// <summary>CM_FloodAreaConnections</summary>
     procedure FloodConnections;

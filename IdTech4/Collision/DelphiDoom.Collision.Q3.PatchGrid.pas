@@ -47,6 +47,10 @@ type
     Height: Integer;
     WrapWidth: Boolean;
     WrapHeight: Boolean;
+    /// <summary>
+    ///   Creates a grid with room for the biggest size (<c>Q3_MAX_GRID_SIZE</c> squared); <c>Width</c> and
+    ///   <c>Height</c> are 0 until <c>Load</c>.
+    /// </summary>
     constructor Create;
     /// <summary>The grid of the control points: AWidth * AHeight points packed as rows (points[j * width + i])</summary>
     procedure Load(AWidth, AHeight: Integer; const APoints: TArray<TQ3Vec3>);
@@ -58,6 +62,7 @@ type
     procedure SubdivideColumns;
     /// <summary>CM_RemoveDegenerateColumns: identical neighbour columns are removed</summary>
     procedure RemoveDegenerateColumns;
+    /// <summary>The point at the column and the row; the default property of the grid.</summary>
     property Points[AColumn, ARow: Integer]: TQ3Vec3 read GetPoint write SetPoint; default;
   end;
 

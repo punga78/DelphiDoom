@@ -33,6 +33,11 @@ type
   /// <summary>CM_GeneratePatchCollide: the collision geometry of a grid of control points</summary>
   IQ3PatchCollideBuilder = interface
     ['{9D2C5F08-1A73-4E64-B8D0-7C41A6E93F25}']
+    /// <summary>
+    ///   Builds the collision geometry of a patch from a grid of control points, <c>AWidth</c> columns by
+    ///   <c>AHeight</c> rows. Raises <c>EQ3CollisionException</c> when a side is not odd and greater than 2
+    ///   or the grid is too big.
+    /// </summary>
     function Generate(const AWidth, AHeight: Integer; const APoints: TArray<TQ3Vec3>): IQ3PatchCollide;
   end;
 
@@ -71,19 +76,33 @@ type
   /// </summary>
   IQ3CollisionModel = interface(IQ3Collision)
     ['{E1B94A37-5D82-4C16-93A0-2F7D8B6C0E54}']
+    /// <summary>Number of visibility clusters of the map.</summary>
     function GetNumClusters: Integer;
+    /// <summary>Number of inline models of the map: the world (handle 0) plus the brush models.</summary>
     function GetNumInlineModels: Integer;
+    /// <summary>Number of areas of the map, the groups of leaves joined by area portals.</summary>
     function GetNumAreas: Integer;
+    /// <summary>The entity lump of the map as text, as stored in the BSP.</summary>
     function GetEntityString: AnsiString;
+    /// <summary>Reads the <c>cm_noAreas</c> switch.</summary>
     function GetNoAreas: Boolean;
+    /// <summary>Sets the <c>cm_noAreas</c> switch.</summary>
     procedure SetNoAreas(const AValue: Boolean);
+    /// <summary>Reads the <c>cm_noCurves</c> switch.</summary>
     function GetNoCurves: Boolean;
+    /// <summary>Sets the <c>cm_noCurves</c> switch.</summary>
     procedure SetNoCurves(const AValue: Boolean);
+    /// <summary>Reads the <c>cm_playerCurveClip</c> switch.</summary>
     function GetPlayerCurveClip: Boolean;
+    /// <summary>Sets the <c>cm_playerCurveClip</c> switch.</summary>
     procedure SetPlayerCurveClip(const AValue: Boolean);
+    /// <summary>Number of box traces made on the map so far.</summary>
     function GetTraceCount: Integer;
+    /// <summary>Number of traces that went through a brush.</summary>
     function GetBrushTraceCount: Integer;
+    /// <summary>Number of traces that went through a patch.</summary>
     function GetPatchTraceCount: Integer;
+    /// <summary>Number of point contents queries made on the map so far.</summary>
     function GetPointContentsCount: Integer;
 
     /// <summary>CM_PointLeafnum: 0 if the map is not loaded</summary>
@@ -117,9 +136,13 @@ type
     /// </summary>
     function WriteAreaBits(var ABuffer: TBytes; const AArea: Integer): Integer;
 
+    /// <summary>Number of visibility clusters of the map.</summary>
     property NumClusters: Integer read GetNumClusters;
+    /// <summary>Number of inline models: the world as handle 0 and the brush models as handles 1 and over.</summary>
     property NumInlineModels: Integer read GetNumInlineModels;
+    /// <summary>Number of areas of the map, the groups of leaves joined by area portals.</summary>
     property NumAreas: Integer read GetNumAreas;
+    /// <summary>The entity lump of the map as text, as stored in the BSP.</summary>
     property EntityString: AnsiString read GetEntityString;
     /// <summary>The cvar cm_noAreas: every area is connected</summary>
     property NoAreas: Boolean read GetNoAreas write SetNoAreas;
@@ -129,8 +152,11 @@ type
     property PlayerCurveClip: Boolean read GetPlayerCurveClip write SetPlayerCurveClip;
     /// <summary>c_traces, c_brush_traces, c_patch_traces, c_pointcontents</summary>
     property TraceCount: Integer read GetTraceCount;
+    /// <summary>Number of traces that went through a brush (c_brush_traces).</summary>
     property BrushTraceCount: Integer read GetBrushTraceCount;
+    /// <summary>Number of traces that went through a patch (c_patch_traces).</summary>
     property PatchTraceCount: Integer read GetPatchTraceCount;
+    /// <summary>Number of point contents queries made so far (c_pointcontents).</summary>
     property PointContentsCount: Integer read GetPointContentsCount;
   end;
 

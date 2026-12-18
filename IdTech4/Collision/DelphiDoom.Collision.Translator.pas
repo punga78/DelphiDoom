@@ -44,6 +44,10 @@ type
     procedure TranslateVertexThroughTrmPolygon(ATraceWork: TCmTraceWork; ATrmPolyIndex: Integer;
       APolygon: TCmPolygon; AVertex: PCmVertex; const AEndPoint: TGeoVec3; const APluecker: TGeoPluecker);
   public
+    /// <summary>
+    ///   Creates the translator; <c>ACounter</c> stamps the edges and polygons it visits and is shared, not
+    ///   owned.
+    /// </summary>
     constructor Create(ACounter: TCollisionCheckCounter);
     /// <summary>
     ///   Returns true if the polygon blocks the complete translation
