@@ -36,12 +36,19 @@ type
     procedure LumpLength(const AName: string);
     /// <summary>The number of the last lump with the name</summary>
     procedure CheckNumForName(const AName: string);
+    /// <summary>
+    /// Writes the number of lumps of the directory ("N total lumps").
+    /// </summary>
     procedure NumLumps;
     /// <summary>
     ///   Writes a lump to a file of the folder of the saves; a name without a dot gets ".lmp".
     ///   A write that fails is a warning to the log
     /// </summary>
     procedure SaveLumpToDisk(const ALumpName, AFileName: string);
+    /// <summary>
+    /// Registers lumpsize, lumpnum, numlumps and savelumptodisk (with their aliases) in the
+    /// registry.
+    /// </summary>
     procedure Register;
   end;
 

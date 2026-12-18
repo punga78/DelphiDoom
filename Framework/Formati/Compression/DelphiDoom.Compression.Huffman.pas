@@ -72,6 +72,9 @@ type
     procedure Send(ANode, AChild: Integer; AOut: PByte);
     procedure Transmit(ACh: Integer; AOut: PByte);
   public
+    /// <summary>
+    /// Creates the compressor with a zeroed 64 KiB byte buffer; the code tree is built at Init.
+    /// </summary>
     constructor Create;
     procedure Init(const AStream: TStream; ACompress: Boolean; AWordLength: Integer); override;
     procedure FinishCompress; override;

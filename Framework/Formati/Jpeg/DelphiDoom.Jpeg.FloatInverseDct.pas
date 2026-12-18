@@ -38,6 +38,12 @@ type
     class var FRangeLimit: array[0..1023] of Byte;
     class constructor Create;
   public
+    /// <summary>
+    /// Inverse DCT in floating point: dequantizes the 8x8 block and writes 8 rows of 8 samples at
+    /// AOutput.
+    /// </summary>
+    /// <param name="AStride">Bytes between output rows; samples are clamped to 0..255 after adding
+    /// 128.</param>
     procedure Transform(const ACoefficients: TJpegBlock;
       const AQuantization: array of Integer; AOutput: PByte; AStride: NativeInt);
   end;

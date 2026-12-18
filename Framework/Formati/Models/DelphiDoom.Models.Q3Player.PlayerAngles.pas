@@ -40,6 +40,17 @@ type
   public
     /// <summary>ASwingSpeed is cg_swingSpeed (0.3)</summary>
     constructor Create(const AConfig: IQ3AnimationConfig; const ASwingSpeed: Single = 0.3);
+    /// <summary>
+    /// Computes the three axes of a player: yaw of legs and torso swing toward the view yaw offset by
+    /// the movement direction, the torso takes 75 percent of the pitch, legs lean toward the velocity,
+    /// and a pain twitch rolls the torso. Angles are in degrees.
+    /// </summary>
+    /// <remarks>
+    /// The swing state in APlayer (yaw, pitch, yawing, pitching) is updated. ATorso is relative to
+    /// the legs and AHead relative to the torso. Fixed legs copy the torso yaw; fixed torso drops the
+    /// torso pitch.
+    /// </remarks>
+    /// <exception cref="EQ3PlayerException">The movement direction of a living player is outside 0 to 7.</exception>
     procedure Compute(const AInput: TQ3PlayerAngleInput; var APlayer: TQ3PlayerEntity;
       out ALegs, ATorso, AHead: TQ3Axis);
   end;

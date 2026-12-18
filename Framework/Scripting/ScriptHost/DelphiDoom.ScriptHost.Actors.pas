@@ -58,54 +58,168 @@ type
     constructor Create(const ASource: IScriptActorSource; const AContext: IScriptActorContext;
       const APlayers: IScriptPlayers; const AGame: TScriptGame);
     destructor Destroy; override;
+    /// <summary>
+    /// Reads the view height of the player in fixed point 16.16.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
     /// <summary>The key of the actor that the script runs for, SCRIPT_INVALID_ID if there is none</summary>
     function Actor: Cardinal;
     /// <summary>The key of the actor behind a key (0 is the current actor), SCRIPT_INVALID_ID if there is none</summary>
     function TActor(const AKey: Cardinal): Cardinal;
+    /// <summary>
+    /// Reads a numeric field of an actor.
+    /// </summary>
+    /// <returns>
+    ///   The field value; for a missing actor 0, or SCRIPT_INVALID_ID for the mobj type, editor
+    ///   number and state.
+    /// </returns>
     function GetNumber(const AKey: Cardinal; const AField: TScriptActorField): Integer;
+    /// <summary>
+    /// Writes a numeric field of an actor; nothing happens if the actor does not exist.
+    /// </summary>
     procedure SetNumber(const AKey: Cardinal; const AField: TScriptActorField; const AValue: Integer);
+    /// <summary>
+    /// Reads a text field of an actor; empty for a missing actor.
+    /// </summary>
     function GetText(const AKey: Cardinal; const AField: TScriptActorText): string;
+    /// <summary>
+    /// Writes a text field of an actor (only translation and blood color have an effect).
+    /// </summary>
     procedure SetText(const AKey: Cardinal; const AField: TScriptActorText; const AValue: string);
+    /// <summary>
+    /// Reads the target, tracer or master of an actor.
+    /// </summary>
+    /// <returns>The key of the related actor, SCRIPT_INVALID_ID if none.</returns>
     function GetRelation(const AKey: Cardinal; const ARelation: TScriptActorRelation): Cardinal;
+    /// <summary>
+    /// Sets the target, tracer or master of an actor.
+    /// </summary>
     procedure SetRelation(const AKey: Cardinal; const ARelation: TScriptActorRelation;
       const ATargetKey: Cardinal);
+    /// <summary>
+    /// Reads a custom parameter of an actor by name; 0 if the actor or the parameter is missing.
+    /// </summary>
     function GetActorCustomParam(const AKey: Cardinal; const AName: string): Integer;
+    /// <summary>
+    /// Writes a custom parameter of an actor by name.
+    /// </summary>
     procedure SetActorCustomParam(const AKey: Cardinal; const AName: string; const AValue: Integer);
+    /// <summary>
+    /// Restores the default drop item of the actor.
+    /// </summary>
     procedure SetActorDefaultDropItem(const AKey: Cardinal);
+    /// <summary>
+    /// Tests a flag of an actor, numbered as scripts number them.
+    /// </summary>
     function CheckActorFlag(const AKey: Cardinal; const AFlag: Cardinal): Boolean;
+    /// <summary>
+    /// Sets a flag of an actor.
+    /// </summary>
     procedure SetActorFlag(const AKey: Cardinal; const AFlag: Cardinal);
+    /// <summary>
+    /// Clears a flag of an actor.
+    /// </summary>
     procedure UnSetActorFlag(const AKey: Cardinal; const AFlag: Cardinal);
+    /// <summary>
+    /// Moves an actor to a position given in fixed point 16.16 units.
+    /// </summary>
     procedure SetActorPosition(const AKey: Cardinal; const AX, AY, AZ: Integer);
+    /// <summary>
+    /// Distance between two actors on the XY plane in fixed point units; 0 if either is missing.
+    /// </summary>
     function GetActorDistanceXY(const AKey1, AKey2: Cardinal): Integer;
+    /// <summary>
+    /// Distance between two actors in 3D in fixed point units; 0 if either is missing.
+    /// </summary>
     function GetActorDistanceXYZ(const AKey1, AKey2: Cardinal): Integer;
     /// <summary>The number of the player that the actor is, SCRIPT_INVALID_ID if it is none</summary>
     function GetActorPlayer(const AKey: Cardinal): Integer;
     /// <summary>The actor of a player: it is registered among the actor functions</summary>
     function GetPlayerActor(const APlayer: Integer): Cardinal;
+    /// <summary>
+    /// Puts an actor in a state; ignored when the state index is outside the state table.
+    /// </summary>
     procedure SetActorState(const AKey: Cardinal; const AState: Integer);
+    /// <summary>
+    /// Tells whether the key designates an existing actor.
+    /// </summary>
     function IsValidActor(const AKey: Cardinal): Boolean;
+    /// <summary>
+    /// Plays a sound by name from an actor.
+    /// </summary>
     procedure ActorPlaySound(const AKey: Cardinal; const AName: string);
+    /// <summary>
+    /// Plays a sound by name with no origin.
+    /// </summary>
     procedure PlaySound(const AName: string);
+    /// <summary>
+    /// Spawns an actor of a mobj type; SCRIPT_INVALID_ID if the type index is out of range or the
+    /// spawn fails.
+    /// </summary>
+    /// <returns>The key of the new actor.</returns>
     function SpawnActorType(const AX, AY, AZ: Integer; const AType: Integer): Cardinal;
+    /// <summary>
+    /// Spawns an actor from an editor number; SCRIPT_INVALID_ID if no type has that number.
+    /// </summary>
+    /// <returns>The key of the new actor.</returns>
     function SpawnActorEditorNumber(const AX, AY, AZ: Integer; const ANumber: Integer): Cardinal;
+    /// <summary>
+    /// Spawns an actor from a type name; SCRIPT_INVALID_ID if the name is unknown.
+    /// </summary>
+    /// <returns>The key of the new actor.</returns>
     function SpawnActorName(const AX, AY, AZ: Integer; const AName: string): Cardinal;
+    /// <summary>
+    /// Removes an actor from the level.
+    /// </summary>
     procedure RemoveActor(const AKey: Cardinal);
     /// <summary>
     ///   Whether the first actor sees the second one. The old code checked the first actor twice and
     ///   gave a second one that is not there to the engine, which crashed: now it gives false
     /// </summary>
     function CheckActorSight(const AKey1, AKey2: Cardinal): Boolean;
+    /// <summary>
+    /// Finds a mobj type by editor number; a negative value if unknown.
+    /// </summary>
     function ActorTypeFromEditorNumber(const ANumber: Integer): Integer;
+    /// <summary>
+    /// Finds a mobj type by name; a negative value if unknown.
+    /// </summary>
     function ActorTypeFromName(const AName: string): Integer;
+    /// <summary>
+    /// Lists the keys of every actor.
+    /// </summary>
     function AllActors: TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the monsters that are alive.
+    /// </summary>
     function AllMonstersAlive: TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the monsters that are dead.
+    /// </summary>
     function AllMonstersDead: TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of all monsters, alive or dead.
+    /// </summary>
     function AllMonsters: TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the missiles.
+    /// </summary>
     function AllMissiles: TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the actors in a sector.
+    /// </summary>
     function AllAtSector(const ASector: Integer): TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the actors in the sectors with a tag.
+    /// </summary>
     function AllAtSectorTag(const ATag: Integer): TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the actors with an editor number.
+    /// </summary>
     function AllEditorNumber(const ANumber: Integer): TArray<Cardinal>;
+    /// <summary>
+    /// Lists the keys of the actors of a mobj type.
+    /// </summary>
     function AllType(const AType: Integer): TArray<Cardinal>;
   end;
 

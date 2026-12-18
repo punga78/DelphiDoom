@@ -38,10 +38,17 @@ type
     /// <summary>Checks that ACount bytes can be read from the position; calls RaiseOverrun if not</summary>
     procedure Need(ACount: Integer);
   public
+    /// <summary>
+    /// Creates a reader over the whole array; the array is not copied and must outlive the reader.
+    /// </summary>
     constructor Create(const AData: TBytes); overload;
     /// <summary>A reader of the part of AData that starts at AStart and has ACount bytes</summary>
     /// <exception cref="EArgumentOutOfRangeException">The part is not inside AData</exception>
     constructor Create(const AData: TBytes; AStart, ACount: Integer); overload;
+    /// <summary>
+    /// Reads one byte and advances the cursor.
+    /// </summary>
+    /// <exception cref="EByteReaderException">No byte is left; the position is not changed.</exception>
     function ReadByte: Byte;
     /// <summary>Little endian</summary>
     function ReadWord: Word;
@@ -57,6 +64,11 @@ type
     function ReadCardinalBE: Cardinal;
     /// <summary>A copy of the next ACount bytes</summary>
     function ReadBlock(ACount: Integer): TBytes;
+    /// <summary>
+    /// Advances the cursor by the given number of bytes without reading them.
+    /// </summary>
+    /// <exception cref="EByteReaderException">Fewer bytes are left, or the count is
+    /// negative.</exception>
     procedure Skip(ACount: Integer);
     /// <summary>Moves the cursor; the position is not checked until the next read</summary>
     procedure Seek(APosition: Integer); virtual;
@@ -64,10 +76,19 @@ type
     procedure StepBack;
     /// <summary>Bytes still to read (negative if the cursor was moved past the end)</summary>
     function Remaining: Integer;
+    /// <summary>
+    /// Absolute index in the array of the next byte to read; writing it only moves the cursor.
+    /// </summary>
     property Position: Integer read FPosition write Seek;
     /// <summary>Length of the whole array</summary>
     property Size: Integer read GetSize;
+    /// <summary>
+    /// The whole array the reader was created on, not only the part it may read.
+    /// </summary>
     property Data: TBytes read FData;
+    /// <summary>
+    /// True when the cursor is at or past the end of the readable part.
+    /// </summary>
     property AtEnd: Boolean read GetAtEnd;
   end;
 

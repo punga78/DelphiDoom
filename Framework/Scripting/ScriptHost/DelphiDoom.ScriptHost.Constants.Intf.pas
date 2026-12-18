@@ -30,6 +30,9 @@ type
   ///   the constants is the one that the compiler of the scripts shows to the tools
   /// </summary>
   IScriptConstantProvider = interface
+    /// <summary>
+    /// Writes the constants this provider owns into the table.
+    /// </summary>
     ['{5E19B7D3-C082-4A64-8F7D-B3D6A2E40195}']
     procedure Describe(const ATable: IScriptConstantTable);
   end;

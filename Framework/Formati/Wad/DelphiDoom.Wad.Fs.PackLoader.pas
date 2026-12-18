@@ -32,7 +32,14 @@ type
   strict private
     FDisk: IGameDisk;
   public
+    /// <summary>
+    /// Creates a loader that opens pak files through the given disk.
+    /// </summary>
     constructor Create(const ADisk: IGameDisk);
+    /// <summary>
+    /// Opens the file through the disk and reads it as a ZIP.
+    /// </summary>
+    /// <returns>The pak; nil if the file cannot be opened or the archive is invalid (EWadException).</returns>
     function Load(const AFileName: string): IGamePack;
   end;
 

@@ -39,12 +39,35 @@ type
     /// <summary>The file takes the stream; <c>ASync</c> is handleSync (a flush after each write)</summary>
     constructor Create(const AName, AFullPath: string; AStream: TStream; AIsAppend, ASync: Boolean);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the relative path given at creation.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    /// Returns the OS path given at creation.
+    /// </summary>
     function GetFullPath: string;
+    /// <summary>
+    /// Returns the byte count: the size of an appended file at opening plus what was written since.
+    /// </summary>
     function GetLength: Int64;
+    /// <summary>
+    /// Returns whether the file was opened for append.
+    /// </summary>
     function GetIsAppend: Boolean;
+    /// <summary>
+    /// Writes the bytes to the stream, adds them to the length, and flushes if the file was opened
+    /// in sync mode.
+    /// </summary>
+    /// <returns>Number of bytes written; 0 for an empty array without touching the stream.</returns>
     function Write(const ABytes: TBytes): Integer;
+    /// <summary>
+    /// Copies the characters byte for byte and writes them with Write.
+    /// </summary>
     function WriteText(const AText: AnsiString): Integer;
+    /// <summary>
+    /// Asks Windows to flush the file buffers; does nothing if the stream is not a handle stream.
+    /// </summary>
     procedure Flush;
   end;
 

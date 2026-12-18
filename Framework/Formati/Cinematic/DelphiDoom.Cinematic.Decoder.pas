@@ -72,8 +72,25 @@ type
     constructor Create(const ASource: IRoqSource; const ASink: IRoqAudioSink; AAlpha: Byte;
       const AJpeg: IRoqJpegDecoder = nil);
     destructor Destroy; override;
+    /// <summary>
+    /// Reads and handles one chunk (info, codebook, VQ or JPEG frame, sound; packet headers are
+    /// skipped).
+    /// </summary>
+    /// <returns>False at the end of the file or at a second file header; AKind says what the chunk
+    /// was.</returns>
+    /// <exception cref="ERoqTruncatedException">A chunk is cut short by the end of the
+    /// source.</exception>
+    /// <exception cref="ERoqInvalidDataException">A chunk is larger than the maximum
+    /// allowed.</exception>
     function ReadChunk(out AKind: TRoqChunkKind): Boolean;
+    /// <summary>
+    /// Handles chunks until a frame is decoded.
+    /// </summary>
+    /// <returns>False if the file ends before a frame.</returns>
     function NextFrame: Boolean;
+    /// <summary>
+    /// Rewinds the source, discards the painter and the codebook and reads the file header again.
+    /// </summary>
     procedure Reset;
   end;
 

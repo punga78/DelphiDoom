@@ -41,7 +41,9 @@ type
     SilEdges: TArray<TStaticSilEdge>;
     /// <summary>Every silhouette edge has two sides (perfectHull); meaningful with SilEdges</summary>
     PerfectHull: Boolean;
+    /// <summary>Length of Verts.</summary>
     function NumVerts: Integer;
+    /// <summary>Length of Indexes: three per triangle, so triangles = NumIndexes div 3.</summary>
     function NumIndexes: Integer;
     /// <summary>R_BoundTriSurf: the box of the positions (cleared if there are no vertexes)</summary>
     function CalcBounds: TGeoBounds;

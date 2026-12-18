@@ -29,8 +29,23 @@ type
   /// </summary>
   TPatchGridEditor = class(TInterfacedObject, IPatchGridEditor)
   public
+    /// <summary>
+    /// Adds a column to the grid. The new vertices are the middle between the neighbours; the one
+    /// in row ARow is moved to APoint. Normals are computed again and the LOD origin and radius
+    /// of the grid are kept. A position before 1 or after Width - 1 raises EPatchException.
+    /// </summary>
+    /// <param name="AColumn">Position of the new column, from 1 to Width - 1.</param>
+    /// <param name="ALodError">LOD error of the new column.</param>
+    /// <returns>The new grid, or nil if the grid already has the maximum width.</returns>
     function InsertColumn(const AGrid: IPatchGrid; const AColumn, ARow: Integer;
       const APoint: TIdVec3; const ALodError: Single): IPatchGrid;
+    /// <summary>
+    /// Adds a row to the grid, with the same rules as InsertColumn. A position before 1 or after
+    /// Height - 1 raises EPatchException.
+    /// </summary>
+    /// <param name="ARow">Position of the new row, from 1 to Height - 1.</param>
+    /// <param name="AColumn">Column that is moved to APoint.</param>
+    /// <returns>The new grid, or nil if the grid already has the maximum height.</returns>
     function InsertRow(const AGrid: IPatchGrid; const ARow, AColumn: Integer;
       const APoint: TIdVec3; const ALodError: Single): IPatchGrid;
   end;

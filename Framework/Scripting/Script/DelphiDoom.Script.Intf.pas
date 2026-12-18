@@ -351,7 +351,13 @@ type
     function GetGlobalInfo(AIndex: Cardinal; out AKind: Integer;
       AName: PAnsiChar; var ANameSize: Cardinal): Integer; stdcall;
 
+    /// <summary>
+    /// Reads a global floating point variable by name.
+    /// </summary>
     function GetGlobalDouble(AName: PAnsiChar; out AValue: Double): Integer; stdcall;
+    /// <summary>
+    /// Assigns the global variable AName, which must be of a floating point type.
+    /// </summary>
     function SetGlobalDouble(AName: PAnsiChar; AValue: Double): Integer; stdcall;
 
     /// <summary>
@@ -360,6 +366,9 @@ type
     /// </summary>
     function GetGlobalText(AName: PAnsiChar; ABuffer: PAnsiChar;
       var ABufferSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Writes a string or char global variable from a zero-terminated text.
+    /// </summary>
     function SetGlobalText(AName, AValue: PAnsiChar): Integer; stdcall;
 
     /// <summary>
@@ -381,6 +390,10 @@ type
   ///   must be released before the DLL is unloaded
   /// </summary>
   IScriptLibrary = interface
+    /// <summary>
+    /// Creates a compiler with the standard keyword table; the caller releases it before the DLL is
+    /// unloaded.
+    /// </summary>
     ['{9D3B6F28-1A47-4E05-8C92-F4E07B5A1D36}']
     function CreateCompiler(out ACompiler: IScriptCompiler): Integer; stdcall;
 
@@ -390,6 +403,9 @@ type
     /// </summary>
     function CreateCompilerEx(AKeywords: Integer;
       out ACompiler: IScriptCompiler): Integer; stdcall;
+    /// <summary>
+    /// Creates an executor; the caller releases it before the DLL is unloaded.
+    /// </summary>
     function CreateExecutor(out AExecutor: IScriptExecutor): Integer; stdcall;
   end;
 
@@ -406,9 +422,22 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>
+    /// Creates the exception for a SCRIPT_ERROR code.
+    /// </summary>
     constructor CreateCode(ACode: Integer); overload;
+    /// <summary>
+    /// Creates the exception for a code with a detail text, for example the failing declaration or the
+    /// interpreter message.
+    /// </summary>
     constructor CreateCode(ACode: Integer; const ADetail: string); overload;
+    /// <summary>
+    /// Short English text of a SCRIPT_ error code.
+    /// </summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>
+    /// The SCRIPT_ error code carried by the exception.
+    /// </summary>
     property Code: Integer read FCode;
   end;
 

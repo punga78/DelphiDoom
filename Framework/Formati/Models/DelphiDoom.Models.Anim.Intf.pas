@@ -40,12 +40,28 @@ type
   ///   declaration manager.
   /// </summary>
   IModelDefGameLookup = interface
+    /// <summary>
+    /// Asks the game whether a script function exists. The frame command parser calls it for the
+    /// script_function command and rejects the command (not found) when it answers False.
+    /// </summary>
     ['{2D8C5A71-4E36-4B9A-A1C7-6F03E9D5B284}']
     function FindScriptFunction(const AName: AnsiString): Boolean;
     /// <summary>The event and the number of its arguments (an event used by a frame command has none)</summary>
     function FindEvent(const AName: AnsiString; out AArgumentCount: Integer): Boolean;
+    /// <summary>
+    /// Asks the game whether a skin declaration exists. Used for the skin token of a MODELDEF and for
+    /// the skin frame command ('none' is accepted there without asking).
+    /// </summary>
     function FindSkin(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// Asks the game whether an fx declaration exists; the fx frame command is refused when it does
+    /// not.
+    /// </summary>
     function FindFx(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// Asks the game whether an entityDef exists; the frame commands that spawn an entity are
+    /// refused when it does not.
+    /// </summary>
     function FindEntityDef(const AName: AnsiString): Boolean;
     /// <summary>The sound shader does not exist (the original only warns)</summary>
     function IsSoundDefaulted(const AName: AnsiString): Boolean;
@@ -67,17 +83,45 @@ type
     property Name: AnsiString read GetName;
     /// <summary>idAnim::FullName: the name of the definition with its suffix</summary>
     property FullName: AnsiString read GetFullName;
+    /// <summary>
+    /// How many md5anims this anim plays at once, from 1 up to ANIM_MAX_SYNCED_ANIMS.
+    /// </summary>
     property NumAnims: Integer read GetNumAnims;
+    /// <summary>
+    /// The anim flags (prevent idle override, random cycle start, AI no turn, anim turn). Read and
+    /// written as a whole record.
+    /// </summary>
     property Flags: TAnimFlags read GetFlags write SetFlags;
+    /// <summary>
+    /// Read only count of the frame commands over all the frames; 0 for an anim without commands.
+    /// </summary>
     property FrameCommandCount: Integer read GetFrameCommandCount;
     /// <summary>idAnim::MD5Anim: nil out of range</summary>
     function GetMd5Anim(const ANumber: Integer): IMd5Anim;
     /// <summary>idAnim::Length: 0 without anims</summary>
     function Length: Integer;
+    /// <summary>
+    /// Frames in the anim, taken from its first md5anim; 0 when it has none.
+    /// </summary>
     function NumFrames: Integer;
+    /// <summary>
+    /// How far the root moves over one full pass of the first md5anim; zero without md5anims.
+    /// </summary>
     function TotalMovementDelta: TIdVec3;
+    /// <summary>
+    /// Position of the root of md5anim AAnimNumber (zero based) at ATime ms. The function result is
+    /// False, and AOffset zero, when there is no such md5anim.
+    /// </summary>
     function GetOrigin(const AAnimNumber, ATime, ACycleCount: Integer; out AOffset: TIdVec3): Boolean;
+    /// <summary>
+    /// Orientation of the root of md5anim AAnimNumber at ATime ms. If it does not exist the result is
+    /// False and ARotation is the identity (0, 0, 0, 1).
+    /// </summary>
     function GetOriginRotation(const AAnimNumber, ATime, ACycleCount: Integer; out ARotation: TIdQuat): Boolean;
+    /// <summary>
+    /// Bounds of md5anim AAnimNumber at ATime ms. If it does not exist the result is False and
+    /// ABounds is not assigned (unlike GetOrigin, it is not zeroed).
+    /// </summary>
     function GetBounds(const AAnimNumber, ATime, ACycleCount: Integer; out ABounds: TGeoBounds): Boolean;
     /// <summary>
     ///   Puts the command on a frame (zero based) as AddFrameCommand does once it has parsed it:
@@ -86,6 +130,9 @@ type
     procedure AddFrameCommand(const AFrame: Integer; const ACommand: TAnimFrameCommand);
     /// <summary>The commands of a frame (zero based), in the order they were added</summary>
     function GetFrameCommands(const AFrame: Integer): TArray<TAnimFrameCommand>;
+    /// <summary>
+    /// True once any frame has a command, so callers can skip the frame command pass otherwise.
+    /// </summary>
     function HasFrameCommands: Boolean;
     /// <summary>
     ///   FindFrameForFrameCommand: the first frame (zero based) that has a command of the type,
@@ -112,6 +159,9 @@ type
     function GetJointParents: TArray<Integer>;
     function GetNumAnims: Integer;
     function GetDefaulted: Boolean;
+    /// <summary>
+    /// The name of the definition as declared (not the name of the md5mesh).
+    /// </summary>
     property Name: AnsiString read GetName;
     /// <summary>The md5 model (ModelHandle), nil when there is none</summary>
     property Model: IMd5Model read GetModel;
@@ -119,16 +169,32 @@ type
     property SkinName: AnsiString read GetSkinName;
     /// <summary>GetVisualOffset</summary>
     property Offset: TIdVec3 read GetOffset;
+    /// <summary>
+    /// Number of joints of the md5 model, 0 when the definition has no model.
+    /// </summary>
     property NumJoints: Integer read GetNumJoints;
+    /// <summary>
+    /// Number, parent number and channel of the joint AHandle (zero based). An index outside
+    /// 0..NumJoints - 1 raises EAnimException.
+    /// </summary>
     property JointInfo[const AHandle: Integer]: TAnimJointInfo read GetJointInfo;
+    /// <summary>
+    /// Parent joint index for each joint, -1 for the root; one entry per joint of the model.
+    /// </summary>
     property JointParents: TArray<Integer> read GetJointParents;
     /// <summary>NumAnims: the anims plus 1, the anim 0 is "no anim"</summary>
     property NumAnims: Integer read GetNumAnims;
     /// <summary>The definition could not be parsed (DS_DEFAULTED)</summary>
     property Defaulted: Boolean read GetDefaulted;
+    /// <summary>
+    /// The name of the md5 model; the empty string when the definition has no model.
+    /// </summary>
     function GetModelName: AnsiString;
     /// <summary>GetAnim(index): index 1 is the first, nil out of range</summary>
     function GetAnimByIndex(const AIndex: Integer): IAnim;
+    /// <summary>
+    /// True when some anim has exactly this name without suffix (case sensitive comparison).
+    /// </summary>
     function HasAnim(const AName: AnsiString): Boolean;
     /// <summary>GetSpecificAnim: the exact anim for a full name, 0 if none</summary>
     function GetSpecificAnim(const AName: AnsiString): Integer;
@@ -146,7 +212,15 @@ type
     ///   include its children); an unknown joint is a warning. Empty without a model.
     /// </summary>
     function GetJointList(const AJointNames: AnsiString; const ALog: IIdLibLog): TArray<Integer>;
+    /// <summary>
+    /// Count of joints assigned to AChannel (ANIMCHANNEL_ALL to ANIMCHANNEL_EYELIDS).
+    /// </summary>
+    /// <exception cref="EAnimException">AChannel is outside 0..ANIM_NUM_ANIM_CHANNELS - 1.</exception>
     function NumJointsOnChannel(const AChannel: Integer): Integer;
+    /// <summary>
+    /// Joint indexes of AChannel: the stored array itself, so callers must not change it.
+    /// </summary>
+    /// <exception cref="EAnimException">AChannel is outside 0..ANIM_NUM_ANIM_CHANNELS - 1.</exception>
     function GetChannelJoints(const AChannel: Integer): TArray<Integer>;
     /// <summary>
     ///   SetupJoints: the absolute matrices of the default pose with the offset (the origin is
@@ -192,11 +266,26 @@ type
     procedure ReloadAnims;
     /// <summary>JointIndex: the index of a joint name in the pool, added if new (case sensitive)</summary>
     function JointIndex(const AName: AnsiString): Integer;
+    /// <summary>
+    /// The name stored at position AIndex of the joint name pool.
+    /// </summary>
+    /// <exception cref="EAnimException">AIndex is not in the pool.</exception>
     function JointName(const AIndex: Integer): AnsiString;
+    /// <summary>
+    /// How many distinct joint names the pool holds; Shutdown resets it to 0.
+    /// </summary>
     function NumJointNames: Integer;
     /// <summary>The users of an md5anim (idMD5Anim::numRefs)</summary>
     function NumRefs(const AAnim: IMd5Anim): Integer;
+    /// <summary>
+    /// Counts one more user of AAnim. The anim is found in the cache by its name; an anim that is nil
+    /// or not cached is ignored.
+    /// </summary>
     procedure IncreaseRefs(const AAnim: IMd5Anim);
+    /// <summary>
+    /// Counts one user less of AAnim (found by name; nil or uncached is ignored). Reaching 0 does not
+    /// free it: only FlushUnusedAnims does.
+    /// </summary>
     procedure DecreaseRefs(const AAnim: IMd5Anim);
     /// <summary>FlushUnusedAnims: forgets the anims nobody uses; true if there were some</summary>
     function FlushUnusedAnims: Boolean;

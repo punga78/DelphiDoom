@@ -59,6 +59,10 @@ type
     procedure CompressBlock; virtual;
     procedure DecompressBlock; virtual;
   public
+    /// <summary>
+    /// Creates the compressor with a zeroed 65535-byte block and a hash chain table for the match
+    /// search.
+    /// </summary>
     constructor Create;
     procedure Init(const AStream: TStream; ACompress: Boolean; AWordLength: Integer); override;
     procedure FinishCompress; override;

@@ -54,7 +54,14 @@ type
     property BoundsMax: TIdVec3 read GetBoundsMax;
     property LocalOrigin: TIdVec3 read GetLocalOrigin;
     property MeshRadius: Single read GetMeshRadius;
+    /// <summary>
+    /// Center that the LOD is measured from; it starts equal to the local origin and the renderer
+    /// can change it.
+    /// </summary>
     property LodOrigin: TIdVec3 read GetLodOrigin write SetLodOrigin;
+    /// <summary>
+    /// Radius used for the LOD; it starts equal to the mesh radius and can be changed.
+    /// </summary>
     property LodRadius: Single read GetLodRadius write SetLodRadius;
   end;
 

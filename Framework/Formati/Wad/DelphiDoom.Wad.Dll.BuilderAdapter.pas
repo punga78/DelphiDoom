@@ -22,25 +22,86 @@ type
     function CheckIndex(AIndex: Integer): Integer;
     function DataOf(AData: Pointer; ASize: Cardinal; out ABytes: TBytes): Integer;
   public
+    /// <summary>
+    /// Wraps a builder; exceptions are reported to the sink.
+    /// </summary>
     constructor Create(const ABuilder: IWadBuilder; const ASink: IWadDllErrorSink);
+    /// <summary>
+    /// Returns the ordinal of the builder's kind.
+    /// </summary>
     function GetKind: Integer; stdcall;
+    /// <summary>
+    /// Sets the kind when the number is within IWAD..DWAD, otherwise returns
+    /// WADDLL_ERR_INVALID_ARGUMENT.
+    /// </summary>
     function SetKind(AKind: Integer): Integer; stdcall;
+    /// <summary>
+    /// Returns the lump count of the builder.
+    /// </summary>
     function GetCount: Integer; stdcall;
+    /// <summary>
+    /// Copies the lump name as UTF-8; WADDLL_ERR_RANGE for a bad index.
+    /// </summary>
     function GetLumpName(AIndex: Integer; ABuffer: PAnsiChar; ABufferSize: Cardinal;
       out ALength: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Gives the size of the lump bytes; 0 on failure.
+    /// </summary>
     function GetLumpSize(AIndex: Integer; out ASize: Integer): Integer; stdcall;
+    /// <summary>
+    /// Copies the lump bytes to the caller's buffer, failing with WADDLL_ERR_BUFFER_TOO_SMALL if it
+    /// is shorter.
+    /// </summary>
     function ReadLump(AIndex: Integer; ADestination: Pointer; ADestinationSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Copies the data out of the caller's memory and appends the lump; AIndex is -1 on failure.
+    /// </summary>
     function AddLump(AName: PAnsiChar; AData: Pointer; ASize: Cardinal; out AIndex: Integer): Integer; stdcall;
+    /// <summary>
+    /// Checks the index against 0..Count, copies the data and inserts the lump.
+    /// </summary>
     function InsertLump(AIndex: Integer; AName: PAnsiChar; AData: Pointer; ASize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Copies the data and replaces the bytes of the lump.
+    /// </summary>
     function ReplaceLump(AIndex: Integer; AData: Pointer; ASize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Renames the lump; an invalid name comes back as a mapped error with the message kept.
+    /// </summary>
     function RenameLump(AIndex: Integer; AName: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Removes the lump after checking the index.
+    /// </summary>
     function DeleteLump(AIndex: Integer): Integer; stdcall;
+    /// <summary>
+    /// Moves a lump after checking both indexes.
+    /// </summary>
     function MoveLump(AFromIndex, AToIndex: Integer): Integer; stdcall;
+    /// <summary>
+    /// Looks the name up in the builder; AIndex is -1 when none.
+    /// </summary>
     function IndexOf(AName: PAnsiChar; out AIndex: Integer): Integer; stdcall;
+    /// <summary>
+    /// Loads the lumps of the library source behind a DLL source into the builder.
+    /// </summary>
+    /// <returns>WADDLL_ERR_INVALID_ARGUMENT for nil, WADDLL_ERR_FOREIGN_OBJECT for a source not made by the DLL.</returns>
     function LoadFrom(const ASource: IWadDllSource): Integer; stdcall;
+    /// <summary>
+    /// Removes every lump.
+    /// </summary>
     function Clear: Integer; stdcall;
+    /// <summary>
+    /// Gives the size of the serialized WAD, obtained by serializing it.
+    /// </summary>
     function GetSerializedSize(out ASize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Serializes the WAD into the caller's buffer; AWritten is the size needed when the buffer is
+    /// too small.
+    /// </summary>
     function Serialize(ADestination: Pointer; ADestinationSize: Cardinal; out AWritten: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Saves the WAD to the UTF-8 path; WADDLL_ERR_INVALID_ARGUMENT for nil.
+    /// </summary>
     function SaveToFile(APath: PAnsiChar): Integer; stdcall;
   end;
 

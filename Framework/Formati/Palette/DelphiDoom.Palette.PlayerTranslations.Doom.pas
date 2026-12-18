@@ -20,7 +20,15 @@ type
   /// </summary>
   TDoomPlayerTranslations = class(TInterfacedObject, IPlayerTranslations)
   public
+    /// <summary>
+    /// Number of translation tables of Doom (3: gray, brown, red).
+    /// </summary>
     function TableCount: Integer;
+    /// <summary>
+    /// Builds the three tables one after the other: the green ramp $70..$7F becomes $60.., $40..
+    /// and $20..; every other color is unchanged.
+    /// </summary>
+    /// <returns>3 * 256 bytes.</returns>
     function Build: TBytes;
   end;
 

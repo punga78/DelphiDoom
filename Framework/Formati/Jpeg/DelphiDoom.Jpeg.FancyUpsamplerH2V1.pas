@@ -26,6 +26,10 @@ type
     /// <param name="AInputWidth">The number of samples of the row; more than 2</param>
     constructor Create(AInputWidth: Integer);
 
+    /// <summary>
+    /// Doubles the row: the ends are copied, the others use weights 3/4 and 1/4; ANeighbour is not
+    /// used.
+    /// </summary>
     procedure UpsampleRow(ARow, ANeighbour, AOutput: PByte);
   end;
 

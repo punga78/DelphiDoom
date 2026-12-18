@@ -33,15 +33,57 @@ type
     FEntries: TList<TScriptFunctionEntry>;
   public
     // the registry owns the list and hands it to the groups as an interface: no reference counting
+    /// <summary>
+    /// Answers interface queries by the plain GetInterface lookup; the list is owned by the registry,
+    /// not reference counted.
+    /// </summary>
+    /// <returns>0 on success, E_NOINTERFACE otherwise.</returns>
     function QueryInterface(const AIID: TGUID; out AObject): HResult; stdcall;
+    /// <summary>
+    /// Does nothing to the lifetime: the registry owns the list, so interface references do not
+    /// count.
+    /// </summary>
+    /// <returns>Always -1.</returns>
     function _AddRef: Integer; stdcall;
+    /// <summary>
+    /// Does nothing to the lifetime: the registry owns the list, so interface references do not
+    /// count.
+    /// </summary>
+    /// <returns>Always -1.</returns>
     function _Release: Integer; stdcall;
+    /// <summary>
+    /// Creates an empty function list for a script unit.
+    /// </summary>
+    /// <param name="AUnitName">Name of the script unit the list belongs to.</param>
     constructor Create(const AUnitName: string);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds a plain function. The declaration is trimmed and a closing semicolon is added when
+    /// missing; an empty declaration is ignored.
+    /// </summary>
+    /// <param name="ADeclaration">Declaration as the script compiler reads it.</param>
+    /// <param name="ACode">Address of the routine the interpreter calls.</param>
     procedure Add(const ADeclaration: string; const ACode: Pointer);
+    /// <summary>
+    /// Adds a function that returns an object of a script class: the compiler reads the declaration
+    /// with the given result type, tools show the export declaration. An empty declaration is
+    /// ignored.
+    /// </summary>
+    /// <param name="AResultType">Class name used as the compiler-side result type.</param>
+    /// <param name="AExportDeclaration">Declaration listed by Declarations.</param>
     procedure AddWithCustomResult(const ADeclaration, AResultType, AExportDeclaration: string;
       const ACode: Pointer);
+    /// <summary>
+    /// Adds a function implemented by a method of an object; the interpreter calls it with AInstance
+    /// as Self. An empty declaration is ignored.
+    /// </summary>
+    /// <param name="AInstance">Object bound as Self; nil raises EArgumentNilException.</param>
     procedure AddMethod(const ADeclaration: string; const AInstance: TObject; const ACode: Pointer);
+    /// <summary>
+    /// Adds a method of an object that returns an object of a script class (see AddWithCustomResult).
+    /// An empty declaration is ignored.
+    /// </summary>
+    /// <param name="AInstance">Object bound as Self; nil raises EArgumentNilException.</param>
     procedure AddMethodWithCustomResult(const ADeclaration, AResultType, AExportDeclaration: string;
       const AInstance: TObject; const ACode: Pointer);
     /// <summary>Registers every function in the compiler and keeps the names it gives</summary>
@@ -52,7 +94,13 @@ type
     procedure Reset;
     /// <summary>The export declarations, one for each line (CR LF)</summary>
     function Declarations: string;
+    /// <summary>
+    /// Number of functions added so far.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// Name of the script unit this list belongs to.
+    /// </summary>
     property ListName: string read FUnitName;
   end;
 

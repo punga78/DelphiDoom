@@ -58,6 +58,11 @@ type
     procedure AppendTokenized(const AArgs: TIdCmdArgs);
     /// <summary>ExecuteCommandBuffer</summary>
     procedure Execute;
+    /// <summary>
+    /// Sets how many calls of Execute skip the rest of the buffer; each skipped call decrements the
+    /// counter. Zero means no wait.
+    /// </summary>
+    /// <param name="AFrames">Number of frames to wait.</param>
     procedure SetWait(const AFrames: Integer);
     /// <summary>The text still in the buffer</summary>
     function PendingText: AnsiString;

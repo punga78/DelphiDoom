@@ -24,18 +24,31 @@ type
   ///   The model keeps what the file says; how to draw it is up to II3dModelRenderer.
   /// </summary>
   II3dModel = interface
+    /// <summary>
+    /// The header as read from the file, with a scale of 0 replaced by I3D_DEFAULT_SCALE on each axis.
+    /// </summary>
     ['{7B3E91C5-2A4D-4F68-B0E7-5D19C8A3F462}']
     function GetHeader: TI3dHeader;
+    /// <summary>Number of faces actually read, which may differ from Header.FaceCount only if the file lies.</summary>
     function GetFaceCount: Integer;
     /// <summary>
     ///   All the faces (the array belongs to the model: do not change it). The renderer reads it
     ///   once for the whole model, not once for each face.
     /// </summary>
     function GetFaces: TArray<TI3dFace>;
+    /// <summary>Number of materials of the model, with or without a texture.</summary>
     function GetMaterialCount: Integer;
+    /// <summary>Material at a position; TextureIndex is -1 when the material has no texture.</summary>
+    /// <param name="AIndex">Zero based material number.</param>
+    /// <remarks>Raises EModelsException (SModelsI3dInvalidIndex) when out of range.</remarks>
     function GetMaterial(const AIndex: Integer): TI3dMaterial;
+    /// <summary>Number of textures stored with the file, one for each material that has one.</summary>
     function GetTextureCount: Integer;
+    /// <summary>Texture at a position: 64 or 256 pixels wide, 64 high, as palette indexes.</summary>
+    /// <param name="AIndex">Zero based texture number (the TextureIndex of a material).</param>
+    /// <remarks>Raises EModelsException (SModelsI3dInvalidIndex) when out of range.</remarks>
     function GetTexture(const AIndex: Integer): TI3dTexture;
+    /// <summary>True when the header flags contain I3D_OBJECT_HAS_TIRES (the model is a car).</summary>
     function GetHasTires: Boolean;
     /// <summary>The box of one of the four tires (0..3), zero if the model has no tires or fewer than 64 faces</summary>
     function GetTire(const AIndex: Integer): TI3dTireBox;
@@ -49,13 +62,24 @@ type
     ///   model is ignored. The tires are measured again.
     /// </summary>
     procedure ApplyCorrections(const ACorrections: TArray<TI3dCorrection>);
+    /// <summary>File header; a scale that was 0 in the file is read as I3D_DEFAULT_SCALE.</summary>
     property Header: TI3dHeader read GetHeader;
+    /// <summary>Number of faces in Faces, counting hidden ones.</summary>
     property FaceCount: Integer read GetFaceCount;
+    /// <summary>Number of entries of Materials.</summary>
     property MaterialCount: Integer read GetMaterialCount;
+    /// <summary>Material by position; EModelsException when the index is outside the list.</summary>
     property Materials[const AIndex: Integer]: TI3dMaterial read GetMaterial;
+    /// <summary>Number of entries of Textures.</summary>
     property TextureCount: Integer read GetTextureCount;
+    /// <summary>Texture by position; EModelsException when the index is outside the list.</summary>
     property Textures[const AIndex: Integer]: TI3dTexture read GetTexture;
+    /// <summary>Whether the first 64 faces are the four tires; see Tires for the boxes.</summary>
     property HasTires: Boolean read GetHasTires;
+    /// <summary>
+    /// Box of tire 0 to 3 (0 and 1 are the front ones). All zero when the model has no tires or
+    /// fewer than 64 faces; EModelsException for an index outside 0..3.
+    /// </summary>
     property Tires[const AIndex: Integer]: TI3dTireBox read GetTire;
   end;
 
@@ -116,12 +140,18 @@ type
   ///   of the models.
   /// </summary>
   II3dMeshBuilder = interface(II3dRenderTarget)
+    /// <summary>Number of batches opened so far (one per distinct texture and color).</summary>
     ['{9D4F1B62-A735-4C08-8E21-3B6A0F5D7C94}']
     function GetBatchCount: Integer;
+    /// <summary>Returns a copy of a batch with its triangle vertexes (three per triangle).</summary>
+    /// <param name="AIndex">Zero based position in opening order.</param>
+    /// <remarks>Raises EModelsException (SModelsI3dInvalidIndex) when out of range.</remarks>
     function GetBatch(const AIndex: Integer): TI3dMeshBatch;
+    /// <summary>Sum over all batches of their vertex count divided by three.</summary>
     function GetTriangleCount: Integer;
     /// <summary>Forgets the batches, the matrices and the state: ready for another model</summary>
     procedure Clear;
+    /// <summary>Number of batches; Batches accepts 0 to BatchCount - 1.</summary>
     property BatchCount: Integer read GetBatchCount;
     /// <summary>The batches in the order in which they were opened; EModelsException for a wrong index</summary>
     property Batches[const AIndex: Integer]: TI3dMeshBatch read GetBatch;

@@ -33,10 +33,22 @@ type
     FHandle: HMODULE;
     FPng: IPng;
   public
+    /// <summary>
+    /// Loads the DLL and creates its IPng, which keeps a reference to AZlib.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AZlib is nil.</exception>
+    /// <exception cref="EPngException">The DLL cannot be loaded, lacks the export or the export
+    /// fails.</exception>
     constructor Create(const AZlib: IZlib;
       const ALibraryName: string = DDPNG_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    /// Name of the PNG DLL passed to the constructor, DDPng.dll by default.
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    /// The PNG interface from the DLL; release every reference before the loader is destroyed.
+    /// </summary>
     property Png: IPng read FPng;
   end;
 

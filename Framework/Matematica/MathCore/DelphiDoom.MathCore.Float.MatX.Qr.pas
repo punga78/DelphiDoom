@@ -58,8 +58,26 @@ type
     /// <summary>Solves Ax = b with the unpacked factors (Q in the matrix)</summary>
     class procedure Solve(const AMatrix: TIdMatX; const AX, AB: TIdVecX; const AR: TIdMatX);
       overload; static;
+    /// <summary>
+    /// Writes the inverse of the original matrix by solving for each column of the identity with
+    /// the in-place QR factors.
+    /// </summary>
+    /// <param name="AMatrix">Factored matrix, square.</param>
+    /// <param name="AInverse">Receives the inverse.</param>
+    /// <param name="AC">Householder scalars given by Factor.</param>
+    /// <param name="AD">Diagonal of R given by Factor.</param>
     class procedure Inverse(const AMatrix, AInverse: TIdMatX; const AC, AD: TIdVecX); static;
+    /// <summary>
+    /// Builds Q (product of the Householder reflections, starting from the identity) and R
+    /// (diagonal from AD, upper triangle from the matrix).
+    /// </summary>
+    /// <param name="AQ">Receives Q.</param>
+    /// <param name="AR">Receives R.</param>
     class procedure UnpackFactors(const AMatrix, AQ, AR: TIdMatX; const AC, AD: TIdVecX); static;
+    /// <summary>
+    /// Rebuilds the original matrix as Q times R from the packed factors.
+    /// </summary>
+    /// <param name="AResult">Receives the product.</param>
     class procedure MultiplyFactors(const AMatrix, AResult: TIdMatX; const AC, AD: TIdVecX); static;
   end;
 

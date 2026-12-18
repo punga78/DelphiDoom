@@ -21,6 +21,12 @@ type
   /// </summary>
   TDefaultArgumentsFile = class
   public
+    /// <summary>
+    /// Splits the text of the default-arguments file into upper case arguments separated by spaces and
+    /// line breaks.
+    /// </summary>
+    /// <remarks>A line that starts with a double slash and a space, or the part after one, is
+    /// ignored.</remarks>
     class function Parse(const AText: string): TArray<string>; static;
     /// <summary>
     ///   The text of a new file: two comment lines (with the name of the application) and the

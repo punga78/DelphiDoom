@@ -24,6 +24,9 @@ type
     class function ToFloat(const AText: string): Single; static;
     /// <summary>The shortest text that reads back as the Extended value of the Single (FloatToStr)</summary>
     class function FloatToText(AValue: Single): string; static;
+    /// <summary>
+    /// The integer as a decimal text with no format settings involved.
+    /// </summary>
     class function IntToText(AValue: Integer): string; static;
   end;
 

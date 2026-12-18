@@ -46,8 +46,15 @@ type
 
   /// <summary>A fixed set of workers, created together and closed together</summary>
   IWorkerPool = interface
+    /// <summary>
+    /// Reads the number of workers, which is fixed when the pool is created.
+    /// </summary>
     ['{A2D94E17-5B0C-4F6E-B83D-70C1E4F52A96}']
     function GetCount: Integer;
+    /// <summary>
+    /// Returns the worker stored at the index; the pool keeps ownership of it.
+    /// </summary>
+    /// <exception cref="EArgumentOutOfRangeException">The index is outside 0..Count-1.</exception>
     function GetWorker(AIndex: Integer): IWorkerThread;
     /// <summary>Waits for every worker; the first job exception is raised after the last wait</summary>
     procedure WaitAll;
@@ -64,8 +71,15 @@ type
   ///   program); a fake may raise
   /// </summary>
   IWorkerMessages = interface
+    /// <summary>
+    /// Reports a misuse of a runner that does not stop the program; the engine forwards it to
+    /// I_Warning.
+    /// </summary>
     ['{5B1E84D3-0C72-4A9F-B6E8-3D40F1A7C592}']
     procedure Warning(const AText: string);
+    /// <summary>
+    /// Reports a fatal misuse; the engine forwards it to I_Error, which stops the program.
+    /// </summary>
     procedure Error(const AText: string);
   end;
 
@@ -74,17 +88,27 @@ type
   ///   its own (d_delphi), so a chunk is filled exactly as the single thread fills it
   /// </summary>
   IWorkerMemoryOps = interface
+    /// <summary>
+    /// Sets ACount bytes starting at ADest to 0; the engine uses ZeroMemory of d_delphi.
+    /// </summary>
     ['{E7A03C58-61D4-4B2F-8F19-A5D6C0B93E74}']
     procedure Zero(ADest: Pointer; ACount: Integer);
     /// <summary>ACount bytes set to AValue</summary>
     procedure Fill(ADest: Pointer; AValue, ACount: Integer);
     /// <summary>ACount 32 bit integers set to AValue</summary>
     procedure FillInteger(ADest: Pointer; AValue, ACount: Integer);
+    /// <summary>
+    /// Copies ACount bytes from ASource to ADest with the memcpy of the engine; the blocks must not
+    /// overlap.
+    /// </summary>
     procedure Copy(ADest, ASource: Pointer; ACount: Integer);
   end;
 
   /// <summary>Makes workers; the tests give a fake one</summary>
   IWorkerThreadFactory = interface
+    /// <summary>
+    /// Makes one worker; the real factory starts a Windows thread that waits for its first job.
+    /// </summary>
     ['{3E8F1A64-D2B7-4A09-9C45-B6E70D18F3A2}']
     function CreateWorker: IWorkerThread;
   end;

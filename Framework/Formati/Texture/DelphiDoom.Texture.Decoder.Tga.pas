@@ -50,6 +50,11 @@ type
       const AImage: TTextureImage; ASourceBytes, ABits: Integer; AType, ARleType: Byte): Boolean;
     function GetExtension: string;
   public
+    /// <summary>
+    /// Reads a TGA of types 1, 2, 9 or 10 (color-mapped or true color, with or without RLE).
+    /// </summary>
+    /// <returns>False for other types or pixel sizes; a truncated file gives the rows it has and zeros
+    /// for the rest.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
   end;
 

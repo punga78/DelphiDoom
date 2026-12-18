@@ -35,32 +35,102 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>
+    /// Creates a vector from its four coordinates (idVec4(x, y, z, w)).
+    /// </summary>
     class function Create(const AX, AY, AZ, AW: Single): TIdVec4; static;
+    /// <summary>
+    /// Sets all four coordinates (Port of idVec4::Set).
+    /// </summary>
     procedure SetValues(const AX, AY, AZ, AW: Single);
+    /// <summary>
+    /// Sets the four coordinates to 0 (Port of idVec4::Zero).
+    /// </summary>
     procedure Zero;
+    /// <summary>
+    /// Reads or writes a coordinate by index 0..3 (X, Y, Z, W), like idVec4::operator[].
+    /// The index is not range checked: it addresses memory past the record if out of range.
+    /// </summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>
+    /// Returns the vector with all four signs flipped.
+    /// </summary>
     class operator Negative(const A: TIdVec4): TIdVec4;
+    /// <summary>
+    /// Returns the component-wise sum.
+    /// </summary>
     class operator Add(const A, B: TIdVec4): TIdVec4;
+    /// <summary>
+    /// Returns the component-wise difference A - B.
+    /// </summary>
     class operator Subtract(const A, B: TIdVec4): TIdVec4;
     /// <summary>The dot product</summary>
     class operator Multiply(const A, B: TIdVec4): Single;
+    /// <summary>
+    /// Returns the vector with the four coordinates scaled by a factor.
+    /// </summary>
     class operator Multiply(const A: TIdVec4; const B: Single): TIdVec4;
+    /// <summary>
+    /// Returns the vector with the four coordinates scaled by a factor given on the left.
+    /// </summary>
     class operator Multiply(const A: Single; const B: TIdVec4): TIdVec4;
+    /// <summary>
+    /// Returns the vector divided by B, computed as a multiplication by 1 / B like idVec4::operator/.
+    /// </summary>
     class operator Divide(const A: TIdVec4; const B: Single): TIdVec4;
+    /// <summary>
+    /// Exact comparison of the four coordinates (idVec4::Compare).
+    /// </summary>
     class operator Equal(const A, B: TIdVec4): Boolean;
+    /// <summary>
+    /// Negation of the exact comparison.
+    /// </summary>
     class operator NotEqual(const A, B: TIdVec4): Boolean;
+    /// <summary>
+    /// Tells whether every coordinate differs from the other vector by at most AEpsilon
+    /// (Port of idVec4::Compare with epsilon).
+    /// </summary>
     function Compare(const A: TIdVec4; const AEpsilon: Single): Boolean;
+    /// <summary>
+    /// Divides each coordinate of this vector by the matching coordinate of A, in place
+    /// (no zero check).
+    /// </summary>
     procedure DivideComponents(const A: TIdVec4);
+    /// <summary>
+    /// Euclidean length over all four coordinates, computed with TIdMath.Sqrt (Port of idVec4::Length).
+    /// </summary>
     function Length: Single;
+    /// <summary>
+    /// Squared length over the four coordinates, with no square root (Port of idVec4::LengthSqr).
+    /// </summary>
     function LengthSqr: Single;
+    /// <summary>
+    /// Scales the vector to length 1 using the 32-bit InvSqrt (Port of idVec4::Normalize).
+    /// </summary>
+    /// <returns>The length before normalizing; a zero vector is not guarded.</returns>
     function Normalize: Single;
+    /// <summary>
+    /// Scales the vector to length 1 using the cheap RSqrt estimate (Port of idVec4::NormalizeFast).
+    /// </summary>
+    /// <returns>The approximate length before normalizing.</returns>
     function NormalizeFast: Single;
+    /// <summary>
+    /// Always 4, the number of coordinates (Port of idVec4::GetDimension).
+    /// </summary>
     function GetDimension: Integer;
     /// <summary>The first two components</summary>
     function ToVec2: TIdVec2;
     /// <summary>The first three components</summary>
     function ToVec3: TIdVec3;
+    /// <summary>
+    /// Sets this vector to the linear interpolation from AV1 to AV2 (Port of idVec4::Lerp).
+    /// </summary>
+    /// <param name="AL">Blend factor; values at or below 0 give AV1 and at or above 1 give AV2.</param>
     procedure Lerp(const AV1, AV2: TIdVec4; const AL: Single);
+    /// <summary>
+    /// Formats the four coordinates separated by spaces, with trailing zeros removed (Port of idVec4::ToString).
+    /// </summary>
+    /// <param name="APrecision">Decimals kept before the trailing zeros are trimmed.</param>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 

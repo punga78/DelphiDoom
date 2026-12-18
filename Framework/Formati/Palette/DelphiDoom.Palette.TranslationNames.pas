@@ -27,10 +27,31 @@ type
     class function StartsWith(const APrefix, AText: string): Boolean; static;
     procedure RegisterRegions;
   public
+    /// <summary>
+    /// Creates the registry with the built-in regions (BRICK, TAN, ..., TRANS0..TRANS9) and the
+    /// PURPLE alias.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Looks up a translation region by name, ignoring case and an optional CR_ or CR prefix.
+    /// </summary>
+    /// <param name="AName">Region name, such as CR_RED, CRRED or RED.</param>
+    /// <param name="AKey">Receives the normalized name that was looked up last.</param>
+    /// <returns>The slot number, or -1 if the name is unknown.</returns>
     function FindSlot(const AName: string; out AKey: string): Integer;
+    /// <summary>
+    /// Registers a new region after the built-in ones.
+    /// </summary>
+    /// <param name="AKey">Normalized region name.</param>
+    /// <returns>The slot number assigned.</returns>
     function AddSlot(const AKey: string): Integer;
+    /// <summary>
+    /// Lists the lump names that may hold a translation table for the region, in order of
+    /// preference.
+    /// </summary>
+    /// <param name="AName">Region name.</param>
+    /// <returns>The name itself plus the variants with and without the CR_ prefix.</returns>
     function LumpCandidates(const AName: string): TArray<string>;
   end;
 

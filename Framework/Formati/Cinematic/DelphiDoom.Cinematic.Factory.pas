@@ -35,6 +35,10 @@ type
     /// </summary>
     class function CreateDecoder(const ASource: IRoqSource; const ASink: IRoqAudioSink;
       AAlpha: Byte; const AJpeg: IRoqJpegDecoder): IRoqDecoder; overload; static;
+    /// <summary>
+    /// Creates a player on a decoder; with ALooping the video restarts at the end, otherwise the last
+    /// frame stays.
+    /// </summary>
     class function CreatePlayer(const ADecoder: IRoqDecoder; ALooping: Boolean): IRoqPlayer; static;
     /// <summary>
     ///   The codebook of Quake III in one of its modes (the caller owns it). AGray is the table of the

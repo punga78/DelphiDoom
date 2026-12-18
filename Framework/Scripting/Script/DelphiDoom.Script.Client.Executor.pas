@@ -23,8 +23,17 @@ type
     IntegerValue: Int64;
     DoubleValue: Double;
     Text: AnsiString;
+    /// <summary>
+    /// Makes an integer argument or result value.
+    /// </summary>
     class function FromInteger(AValue: Int64): TScriptData; static;
+    /// <summary>
+    /// Makes a floating point argument or result value.
+    /// </summary>
     class function FromDouble(AValue: Double): TScriptData; static;
+    /// <summary>
+    /// Makes a string argument or result value; the text keeps its own storage in the record.
+    /// </summary>
     class function FromText(const AValue: AnsiString): TScriptData; static;
   end;
 
@@ -44,6 +53,10 @@ type
     procedure Check(ACode: Integer);
     function LastErrorText: string;
   public
+    /// <summary>
+    /// Creates the client over an executor interface.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AExecutor is nil.</exception>
     constructor Create(const AExecutor: IScriptExecutor);
 
     /// <summary>
@@ -53,6 +66,11 @@ type
     procedure AddHostFunction(const ADeclaration: AnsiString; AAddress: Pointer;
       AConvention: Integer = SCRIPT_CALL_REGISTER);
 
+    /// <summary>
+    /// Loads bytecode, replacing any loaded before; global variables are lost and nothing runs.
+    /// </summary>
+    /// <exception cref="EScriptException">The bytecode is invalid or uses a host function that was not
+    /// registered.</exception>
     procedure Load(const ABytecode: TBytes);
 
     /// <summary>
@@ -67,11 +85,31 @@ type
     function Call(const AName: AnsiString;
       const AArguments: array of TScriptData): TScriptData;
 
+    /// <summary>
+    /// Value of an integer global variable of the script, by name.
+    /// </summary>
+    /// <exception cref="EScriptException">The variable does not exist or nothing is loaded.</exception>
     function GetGlobalInteger(const AName: AnsiString): Int64;
+    /// <summary>
+    /// Assigns an integer global variable of the script, by name.
+    /// </summary>
     procedure SetGlobalInteger(const AName: AnsiString; AValue: Int64);
+    /// <summary>
+    /// Value of a floating point global variable of the script, by name.
+    /// </summary>
     function GetGlobalDouble(const AName: AnsiString): Double;
+    /// <summary>
+    /// Assigns a floating point global variable of the script, by name.
+    /// </summary>
     procedure SetGlobalDouble(const AName: AnsiString; AValue: Double);
+    /// <summary>
+    /// Reads a string or char global by name; it starts with a 256-byte buffer and asks again with the
+    /// size the DLL reports.
+    /// </summary>
     function GetGlobalText(const AName: AnsiString): AnsiString;
+    /// <summary>
+    /// Assigns a string or char global variable of the script, by name.
+    /// </summary>
     procedure SetGlobalText(const AName, AValue: AnsiString);
 
     /// <summary>
@@ -83,6 +121,9 @@ type
     ///   Name (upper case) and kind (SCRIPT_GLOBAL_*) of global AIndex
     /// </summary>
     function GlobalName(AIndex: Integer): AnsiString;
+    /// <summary>
+    /// Kind of the global at the index, taken from GetGlobalInfo (one of the SCRIPT_GLOBAL_ constants).
+    /// </summary>
     function GlobalKind(AIndex: Integer): Integer;
 
     /// <summary>

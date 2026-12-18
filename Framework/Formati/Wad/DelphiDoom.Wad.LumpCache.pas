@@ -25,12 +25,32 @@ type
     FStatic: TDictionary<Integer, TBytes>;
     FCache: TDictionary<Integer, TBytes>;
   public
+    /// <summary>
+    /// Creates an empty cache over a reader.
+    /// </summary>
+    /// <remarks>Raises EArgumentNilException if AReader is nil.</remarks>
     constructor Create(const AReader: ILumpReader);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the number of cached lumps, Static and Cache together.
+    /// </summary>
     function GetCachedCount: Integer;
+    /// <summary>
+    /// Returns the lump, reading it on the first request; later requests give the cached array.
+    /// </summary>
+    /// <param name="ALevel">Static keeps it until Release or Clear; asking Static for a lump cached as Cache promotes it.</param>
     function Lump(ALump: Integer; ALevel: TLumpCacheLevel): TBytes;
+    /// <summary>
+    /// Removes the lump from both levels.
+    /// </summary>
     procedure Release(ALump: Integer);
+    /// <summary>
+    /// Drops all lumps held at Cache level; Static lumps stay.
+    /// </summary>
     procedure Purge;
+    /// <summary>
+    /// Drops every lump, at both levels.
+    /// </summary>
     procedure Clear;
   end;
 

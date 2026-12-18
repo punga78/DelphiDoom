@@ -51,26 +51,84 @@ type
     FVariables: TList<TVariable>;
     procedure AddMember(const AMember: TMember);
   public
+    /// <summary>
+    /// Creates a descriptor for one script class.
+    /// </summary>
+    /// <param name="AScriptName">
+    ///   Name of the class for the compiler; an empty name raises EScriptHostException.
+    /// </param>
     constructor Create(const AScriptName: string);
     destructor Destroy; override;
+    /// <summary>
+    /// The name of the class as the compiler knows it.
+    /// </summary>
     function ScriptName: string;
+    /// <summary>
+    /// Adds a property that the compiler and the interpreter see in the same set of games.
+    /// </summary>
     procedure AddProperty(const AName, AType: string; const AAccess: TPSPropType;
       const AReader, AWriter: Pointer;
       const AGames: TScriptGameSet = [sgDoom, sgHeretic, sgHexen, sgStrife]); overload;
+    /// <summary>
+    /// Adds a property whose compiler games may differ from its runtime games.
+    /// </summary>
     procedure AddProperty(const AName, AType: string; const AAccess: TPSPropType;
       const AReader, AWriter: Pointer; const ACompilerGames, ARuntimeGames: TScriptGameSet); overload;
+    /// <summary>
+    /// Adds a property that only the interpreter registers: it is stored with an empty type and no
+    /// compiler games.
+    /// </summary>
     procedure AddRuntimeProperty(const AName: string; const AReader, AWriter: Pointer);
+    /// <summary>
+    /// Marks a property as the default (indexed) one of the class; it is registered for the compiler
+    /// only.
+    /// </summary>
     procedure AddDefaultProperty(const AName: string);
+    /// <summary>
+    /// Adds a method: the declaration goes to the compiler, the name and code address to the
+    /// interpreter.
+    /// </summary>
     procedure AddMethod(const ADeclaration, AName: string; const ACode: Pointer);
+    /// <summary>
+    /// Adds a method that the interpreter registers as virtual.
+    /// </summary>
     procedure AddVirtualMethod(const ADeclaration, AName: string; const ACode: Pointer);
+    /// <summary>
+    /// Adds the constructor Create, declared as "Constructor Create" to the compiler.
+    /// </summary>
     procedure AddConstructor(const ACode: Pointer);
+    /// <summary>
+    /// Adds a constructor that the interpreter registers as virtual.
+    /// </summary>
     procedure AddVirtualConstructor(const ACode: Pointer);
+    /// <summary>
+    /// Adds a variable of this class that every script has; the instance is requested when a script
+    /// is loaded.
+    /// </summary>
+    /// <param name="AInstance">Provider of the object bound to the variable; must not be nil.</param>
     procedure AddVariable(const AName: string; const AInstance: TScriptInstanceProvider);
+    /// <summary>
+    /// Lists the names of the properties the compiler has for a game, in the order they were added.
+    /// </summary>
     function CompilerProperties(const AGame: TScriptGame): TArray<string>;
+    /// <summary>
+    /// Lists the names of the properties the interpreter has for a game, in the order they were
+    /// added.
+    /// </summary>
     function RuntimeProperties(const AGame: TScriptGame): TArray<string>;
+    /// <summary>
+    /// Registers the properties, the default property and the methods that exist for the game in a
+    /// compile-time class, and declares the variables of this class.
+    /// </summary>
     procedure RegisterCompiler(const ACompiler: TPSPascalCompiler; const AClass: TPSCompileTimeClass;
       const AGame: TScriptGame);
+    /// <summary>
+    /// Registers the properties and the methods that exist for the game in a runtime class.
+    /// </summary>
     procedure RegisterRuntime(const AClass: TPSRuntimeClass; const AGame: TScriptGame);
+    /// <summary>
+    /// Binds each variable of this class to the object its provider returns now.
+    /// </summary>
     procedure BindVariables(const AExec: TPSExec);
   end;
 

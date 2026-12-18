@@ -27,6 +27,14 @@ type
   /// </remarks>
   TJpegBitmapBuilder = class
   public
+    /// <summary>
+    /// Builds a BMP file from a decoded JPEG: 24 bit for color, 8 bit with a gray palette for gray,
+    /// rows bottom up padded to 4.
+    /// </summary>
+    /// <remarks>The columns of each row are written in reverse order; the texture loader mirrors the
+    /// image afterwards.</remarks>
+    /// <exception cref="EJpegException">The image has other than 1 or 3 components, a zero size or too
+    /// few pixels.</exception>
     class function Build(const AImage: TJpegImage): TBytes; static;
   end;
 

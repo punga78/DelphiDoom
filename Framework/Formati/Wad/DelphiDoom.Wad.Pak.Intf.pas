@@ -27,6 +27,9 @@ type
     ///   AName becomes upper case with '\' and is cut at 255 characters, its short name at 64
     /// </summary>
     procedure Add(const AName, AContainer: string; ASource, AEntry, ASize: Integer);
+    /// <summary>
+    /// Number of entries in the index.
+    /// </summary>
     function Count: Integer;
     /// <summary>Raises EWadException when AIndex is not an entry</summary>
     function Entry(AIndex: Integer): TPakIndexEntry;

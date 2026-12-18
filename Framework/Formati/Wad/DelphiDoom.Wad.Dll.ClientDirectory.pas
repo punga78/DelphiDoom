@@ -25,32 +25,96 @@ type
     FSources: TList<IWadSource>;
     function DllSourceOf(const ASource: IWadSource): IWadDllSource;
   public
+    /// <summary>
+    /// Wraps a DLL directory and keeps a list of the sources added, so GetSource can return the
+    /// client objects.
+    /// </summary>
     constructor Create(const ADll: IWadDll; const ADirectory: IWadDllDirectory);
     destructor Destroy; override;
 
     { IWadDirectory }
+    /// <summary>
+    /// Asks the DLL for the total lump count.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Asks the DLL for the number of sources.
+    /// </summary>
     function GetSourceCount: Integer;
+    /// <summary>
+    /// Returns the client source object stored when the source was added.
+    /// </summary>
+    /// <remarks>Raises EWadException if the index does not exist.</remarks>
     function GetSource(AIndex: Integer): IWadSource;
+    /// <summary>
+    /// Adds the DLL source behind a client source and remembers the client object.
+    /// </summary>
+    /// <remarks>Raises EWadException if ASource is nil or was not made by the DLL client.</remarks>
     procedure AddSource(const ASource: IWadSource);
+    /// <summary>
+    /// Truncates the DLL directory and the list kept here.
+    /// </summary>
     procedure Truncate(ASourceCount: Integer);
+    /// <summary>
+    /// Replaces the source in the DLL and in the kept list.
+    /// </summary>
+    /// <remarks>Raises EWadException for a nil or foreign source.</remarks>
     procedure ReplaceSource(AIndex: Integer; const ASource: IWadSource);
+    /// <summary>
+    /// Fetches the name with the two-step length and copy protocol.
+    /// </summary>
     function LumpName(ALump: Integer): string;
+    /// <summary>
+    /// Reads the size from the DLL's lump info.
+    /// </summary>
     function LumpSize(ALump: Integer): Integer;
+    /// <summary>
+    /// Reads the offset from the DLL's lump info.
+    /// </summary>
     function LumpOffset(ALump: Integer): Integer;
+    /// <summary>
+    /// Reads the marker flags from the DLL's lump info.
+    /// </summary>
     function LumpFlags(ALump: Integer): Cardinal;
+    /// <summary>
+    /// Reads the source index from the DLL's lump info.
+    /// </summary>
     function LumpSourceIndex(ALump: Integer): Integer;
 
     { IWadFinder }
+    /// <summary>
+    /// Passes the name as UTF-8 to the DLL's search; -1 when not found.
+    /// </summary>
     function CheckNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    /// <summary>
+    /// Passes the name to the DLL's search for the first lump; -1 when not found.
+    /// </summary>
     function CheckFirstNumForName(const AName: string): Integer;
+    /// <summary>
+    /// Passes the name and range to the DLL's search; -1 when not found.
+    /// </summary>
     function CheckNumForNameInRange(const AName: string; AFirst, ALast: Integer): Integer;
+    /// <summary>
+    /// Calls CheckNumForName and turns -1 into an EWadException.
+    /// </summary>
     function GetNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    /// <summary>
+    /// Calls CheckFirstNumForName and turns -1 into an EWadException.
+    /// </summary>
     function GetFirstNumForName(const AName: string): Integer;
 
     { ILumpReader }
+    /// <summary>
+    /// Allocates an array of the lump size and reads the lump into it.
+    /// </summary>
     function ReadLump(ALump: Integer): TBytes;
+    /// <summary>
+    /// Asks the DLL to copy the lump into ADestination, sized to the lump size.
+    /// </summary>
     procedure ReadLumpInto(ALump: Integer; ADestination: Pointer);
+    /// <summary>
+    /// Reads the lump and returns it as a string with one character per byte.
+    /// </summary>
     function TextLump(ALump: Integer): string;
   end;
 

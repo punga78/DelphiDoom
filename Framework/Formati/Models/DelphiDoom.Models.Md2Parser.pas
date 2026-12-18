@@ -32,6 +32,21 @@ type
     ///   number at the end (one or two digits). "stand01" and "STAND2" are STAND.
     /// </summary>
     class function GroupNameOf(const AFrameName: string): string; static;
+    /// <summary>
+    /// Decodes an MD2 file (little endian, as read raw on x86). Each frame stores one byte per axis,
+    /// expanded to (byte * scale + translate) * placement scale + placement offset in Double and
+    /// stored as Single. Triangles are expanded to three vertexes each, corners in the order 2, 1, 0
+    /// (this reverses the winding), and the file axes (x, y, z) are stored as (y, z, x). Texture
+    /// points are S / SkinWidth and T / SkinHeight, with no flip of V and the same for every frame.
+    /// </summary>
+    /// <param name="ABytes">Whole content of the file.</param>
+    /// <param name="APlacement">Scale and offset applied to the positions.</param>
+    /// <returns>The model; each frame name gives its group (capitals, trailing number removed).</returns>
+    /// <remarks>
+    /// Raises EModelsException for a short file, a wrong magic, non positive skin size, negative
+    /// counts, zero frames, a frame size too small for its vertexes, a table outside the file, or a
+    /// triangle that points to a missing vertex or texture point.
+    /// </remarks>
     function Parse(const ABytes: TBytes; const APlacement: TModelPlacement): IMd2Model;
   end;
 

@@ -57,6 +57,9 @@ type
     procedure FindNextMarker;
     procedure FindFirstMarker;
   public
+    /// <summary>
+    /// Creates a reader over the source that records what it finds in the frame.
+    /// </summary>
     constructor Create(ASource: TJpegByteSource; AFrame: TJpegFrame);
 
     /// <summary>

@@ -39,7 +39,19 @@ type
   strict private
     FOptions: TStaticLoadOptions;
   public
+    /// <summary>Keeps the options for merging surfaces and for the welding tolerances.</summary>
     constructor Create(const AOptions: TStaticLoadOptions);
+    /// <summary>
+    /// Turns the parsed ASE objects into surfaces, one per material (or merged by name when the options
+    /// allow it). Texture vertexes are welded to positions; normals take part in the weld only when
+    /// the file had them. Without materials all objects go into one surface of STATIC_DEFAULT_MATERIAL.
+    /// </summary>
+    /// <param name="AModel">Objects and materials from TAseParser.</param>
+    /// <param name="AName">Name given to the resulting model, normally the file name.</param>
+    /// <remarks>
+    /// Raises EStaticModelException when there are no objects, an object uses a material that does not
+    /// exist, or a face points to a vertex or texture vertex outside the lists.
+    /// </remarks>
     function Convert(const AModel: TAseModel; const AName: string): IStaticModel;
   end;
 

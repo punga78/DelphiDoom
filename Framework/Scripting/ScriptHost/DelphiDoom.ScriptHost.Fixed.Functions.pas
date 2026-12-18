@@ -41,7 +41,14 @@ type
   public
     /// <param name="ARoutines">What the interpreter calls for every function</param>
     constructor Create(const ARoutines: TScriptFixedRoutines);
+    /// <summary>
+    /// Gives the name of the unit, PS_FIXED.
+    /// </summary>
     function UnitName: string;
+    /// <summary>
+    /// Registers the nine fixed point functions (FixedMul, FixedDiv, FixedSqrt and the float
+    /// conversions) in the table, in enumeration order.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
   end;
 

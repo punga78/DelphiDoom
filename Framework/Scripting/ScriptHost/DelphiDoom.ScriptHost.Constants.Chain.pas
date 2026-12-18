@@ -20,8 +20,15 @@ type
   strict private
     FProviders: TList<IScriptConstantProvider>;
   public
+    /// <summary>
+    /// Creates a chain of providers, kept in the order given.
+    /// </summary>
+    /// <param name="AProviders">Providers to ask in order; a nil one raises EArgumentNilException.</param>
     constructor Create(const AProviders: array of IScriptConstantProvider);
     destructor Destroy; override;
+    /// <summary>
+    /// Asks each provider in turn to write its constants into the table.
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 

@@ -24,7 +24,18 @@ type
   /// </remarks>
   TImagingFixedColumnBuilder = class(TInterfacedObject, IImagingFixedColumnBuilder)
   public
+    /// <summary>
+    /// Copies AHeight pixels and repeats them to fill a 128-pixel column.
+    /// </summary>
+    /// <exception cref="EImagingException">The height is not in 1..128 or the source is shorter than
+    /// the pixels.</exception>
     function Repeat128(const ASource: TBytes; ASourceOffset, AHeight: Integer): TBytes;
+    /// <summary>
+    /// Lays the posts of a column out in a column of AHeight pixels; pixels not covered by a post are
+    /// 0.
+    /// </summary>
+    /// <exception cref="EImagingException">The column has no end or a post runs past the
+    /// data.</exception>
     function FromPosts(const AColumn: TBytes; AColumnOffset, AHeight: Integer): TBytes;
   end;
 

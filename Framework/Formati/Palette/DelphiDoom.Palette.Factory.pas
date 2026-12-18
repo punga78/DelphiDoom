@@ -17,19 +17,52 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the palette library</summary>
   TPaletteFactory = class
   public
+    /// <summary>
+    /// Creates the nearest-color matcher.
+    /// </summary>
     class function CreateColorMatcher: IColorMatcher; static;
     /// <param name="AProfile">TPaletteProfiles.Doom (Doom, Heretic, Strife) or .Hexen</param>
     class function CreatePaletteBuilder(const AMatcher: IColorMatcher;
       const AProfile: TPaletteProfile): IPaletteBuilder; static;
+    /// <summary>
+    /// Creates the builder of translation tables between two palettes.
+    /// </summary>
     class function CreateTranslationBuilder(const AMatcher: IColorMatcher): ITranslationBuilder; static;
+    /// <summary>
+    /// Creates the player translation tables of Doom (green ramp to gray, brown and red).
+    /// </summary>
     class function CreateDoomPlayerTranslations: IPlayerTranslations; static;
+    /// <summary>
+    /// Creates the player translation tables of Heretic (identity tables, as in the original).
+    /// </summary>
     class function CreateHereticPlayerTranslations: IPlayerTranslations; static;
+    /// <summary>
+    /// Creates the player and character translation tables of Strife (seven tables).
+    /// </summary>
     class function CreateStrifePlayerTranslations: IPlayerTranslations; static;
+    /// <summary>
+    /// Creates the gamma ramps provider.
+    /// </summary>
     class function CreateGammaTables: IGammaTables; static;
+    /// <summary>
+    /// Creates the helper that fixes colormaps and fog maps after loading.
+    /// </summary>
     class function CreateColormapPreparer: IColormapPreparer; static;
+    /// <summary>
+    /// Creates the calculator of the zlight and scalelight tables.
+    /// </summary>
     class function CreateLightTableCalculator: ILightTableCalculator; static;
+    /// <summary>
+    /// Creates the registry that resolves color-translation region names to slots.
+    /// </summary>
     class function CreateTranslationNames: ITranslationNames; static;
+    /// <summary>
+    /// Creates the provider of the precalculated color tables.
+    /// </summary>
     class function CreatePrecalcTables: IPrecalcTables; static;
+    /// <summary>
+    /// Creates the fixer of reserved palette colors in a buffer.
+    /// </summary>
     class function CreateBufferFixer: IPaletteBufferFixer; static;
     /// <param name="AConverter">The converter of Framework\Sistema\Video (TVideoFactory)</param>
     class function CreatePaletteUnpacker(const AConverter: IPaletteConverter): IPaletteUnpacker; static;

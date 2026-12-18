@@ -26,26 +26,56 @@ type
     Mins: TGeoVec3;
     Maxs: TGeoVec3;
   public
+    /// <summary>
+    /// Builds a box from its two corners; no check that AMins is not above AMaxs.
+    /// </summary>
     class function Make(const AMins, AMaxs: TGeoVec3): TGeoBounds; static;
     /// <summary>Empty box: mins at +1e30 and maxs at -1e30 (idBounds::Clear)</summary>
     class function Cleared: TGeoBounds; static;
 
+    /// <summary>
+    /// Makes the box empty (inside out): mins at +1e30 and maxs at -1e30, so any added point defines it.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Collapses both corners to the origin, a valid box of zero size.
+    /// </summary>
     procedure Zero;
+    /// <summary>
+    /// True when the box is inside out; only the X axis is tested (Mins.X greater than Maxs.X).
+    /// </summary>
     function IsCleared: Boolean;
+    /// <summary>
+    /// The midpoint between the two corners.
+    /// </summary>
     function GetCenter: TGeoVec3;
     /// <summary>Grows the box to contain the point; true when it grew</summary>
     function AddPoint(const APoint: TGeoVec3): Boolean;
     /// <summary>Union with another box (idBounds::operator+=(idBounds))</summary>
     function AddBounds(const ABounds: TGeoBounds): Boolean;
+    /// <summary>
+    /// Moves both corners by ATranslation, in place.
+    /// </summary>
     procedure TranslateSelf(const ATranslation: TGeoVec3);
+    /// <summary>
+    /// True when the point lies inside or on the faces of the box.
+    /// </summary>
     function ContainsPoint(const APoint: TGeoVec3): Boolean;
+    /// <summary>
+    /// True when the two boxes overlap or touch (comparisons are inclusive).
+    /// </summary>
     function IntersectsBounds(const ABounds: TGeoBounds): Boolean;
     /// <summary>Signed distance of the box from the plane, 0 when the plane crosses the box</summary>
     function PlaneDistance(const APlane: TGeoPlane): Single;
     /// <summary>PLANESIDE_FRONT, _BACK or _CROSS</summary>
     function PlaneSide(const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
+    /// <summary>
+    /// True when both corners are exactly equal, component by component.
+    /// </summary>
     function Compare(const ABounds: TGeoBounds): Boolean; overload;
+    /// <summary>
+    /// True when every coordinate of both corners differs by at most AEpsilon.
+    /// </summary>
     function Compare(const ABounds: TGeoBounds; AEpsilon: Single): Boolean; overload;
     /// <summary>The radius of the sphere around the origin that contains the box</summary>
     function GetRadius: Single; overload;
@@ -55,12 +85,28 @@ type
     function GetVolume: Single;
     /// <summary>The overlap of the two boxes (idBounds::Intersect), inside out when disjoint</summary>
     function Intersect(const ABounds: TGeoBounds): TGeoBounds;
+    /// <summary>
+    /// Shrinks this box to the overlap with ABounds; the result is inside out if they are disjoint.
+    /// </summary>
     procedure IntersectSelf(const ABounds: TGeoBounds);
+    /// <summary>
+    /// Returns a copy grown by ADelta on every side (shrunk when ADelta is negative).
+    /// </summary>
     function Expand(ADelta: Single): TGeoBounds;
+    /// <summary>
+    /// Grows this box by ADelta on every side in place (negative shrinks).
+    /// </summary>
     procedure ExpandSelf(ADelta: Single);
+    /// <summary>
+    /// Returns a copy moved by ATranslation.
+    /// </summary>
     function Translate(const ATranslation: TGeoVec3): TGeoBounds;
     /// <summary>The tightest box around this one rotated about the origin by the matrix</summary>
     function Rotate(const ARotation: TGeoMat3): TGeoBounds;
+    /// <summary>
+    /// Replaces the box by the tightest axis-aligned box around itself rotated by ARotation about the
+    /// origin (v * M convention).
+    /// </summary>
     procedure RotateSelf(const ARotation: TGeoMat3);
     /// <summary>True when the segment between start and end meets the box</summary>
     function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
@@ -73,11 +119,21 @@ type
     procedure FromTransformedBounds(const ABounds: TGeoBounds; const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
     /// <summary>The tightest box for a point set (with no points the box is inside out)</summary>
     procedure FromPoints(const APoints: array of TGeoVec3);
+    /// <summary>
+    /// Sets the box swept by a point moving along ATranslation: the box between APoint and APoint + ATranslation.
+    /// </summary>
     procedure FromPointTranslation(const APoint, ATranslation: TGeoVec3);
+    /// <summary>
+    /// Sets the box swept by ABounds, placed with AOrigin and AAxis, moving along ATranslation.
+    /// </summary>
+    /// <param name="AAxis">Used only when it is not the identity; then the box is the tight box of the rotated one.</param>
     procedure FromBoundsTranslation(const ABounds: TGeoBounds; const AOrigin: TGeoVec3;
       const AAxis: TGeoMat3; const ATranslation: TGeoVec3);
     /// <summary>The eight corners in the order of idBounds::ToPoints (bit 0 of x, 1 of y, 2 of z, Gray coded in x)</summary>
     procedure ToPoints(var APoints: array of TGeoVec3);
+    /// <summary>
+    /// The sphere centred on the box whose radius reaches its corners.
+    /// </summary>
     function ToSphere: TGeoSphere;
     /// <summary>The interval the box covers along the direction</summary>
     procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single); overload;

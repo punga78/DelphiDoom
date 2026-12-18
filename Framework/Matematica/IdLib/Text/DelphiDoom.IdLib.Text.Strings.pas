@@ -44,11 +44,22 @@ type
     class function Cmpn(const AText1, AText2: AnsiString; const ACount: Integer): Integer; static;
     /// <summary>idStr::Icmp (ASCII case insensitive)</summary>
     class function Icmp(const AText1, AText2: AnsiString): Integer; static;
+    /// <summary>
+    /// Compares at most the first ACount characters of two strings, ignoring ASCII case (Port of idStr::Icmpn).
+    /// </summary>
+    /// <param name="ACount">Maximum number of characters compared.</param>
+    /// <returns>-1, 0 or 1 in the sign of the first difference; 0 when the compared prefixes are equal.</returns>
     class function Icmpn(const AText1, AText2: AnsiString; const ACount: Integer): Integer; static;
     /// <summary>idStr::IcmpNoColor: ignores the ^c colour escapes</summary>
     class function IcmpNoColor(const AText1, AText2: AnsiString): Integer; static;
     /// <summary>idStr::IcmpPath: backslash equals slash and the folders come first</summary>
     class function IcmpPath(const AText1, AText2: AnsiString): Integer; static;
+    /// <summary>
+    /// Like IcmpPath but only for the first ACount characters (Port of idStr::IcmpnPath).
+    /// Backslash equals slash and the comparison is case insensitive.
+    /// </summary>
+    /// <param name="ACount">Maximum number of characters compared.</param>
+    /// <returns>-1, 0 or 1 in the sign of the first difference.</returns>
     class function IcmpnPath(const AText1, AText2: AnsiString; const ACount: Integer): Integer; static;
 
     /// <summary>idStr::FindChar: the index of the character or -1 (AEnd = -1: to the end)</summary>
@@ -64,33 +75,104 @@ type
     class function IsNumeric(const AText: AnsiString): Boolean; static;
     /// <summary>idStr::IsColor: the string starts with ^ followed by a character that is not a space</summary>
     class function IsColor(const AText: AnsiString; const AIndex: Integer = 0): Boolean; static;
+    /// <summary>
+    /// Tells whether the string contains at least one lower case letter, including Latin-1 0xE0..0xFF
+    /// (Port of idStr::HasLower).
+    /// </summary>
+    /// <returns>True at the first lower case character found; False for an empty string.</returns>
     class function HasLower(const AText: AnsiString): Boolean; static;
+    /// <summary>
+    /// Tells whether the string contains at least one upper case letter, including Latin-1 0xC0..0xDF
+    /// (Port of idStr::HasUpper).
+    /// </summary>
+    /// <returns>True at the first upper case character found; False for an empty string.</returns>
     class function HasUpper(const AText: AnsiString): Boolean; static;
+    /// <summary>
+    /// Counts the characters that are not part of a colour escape (a caret followed by a non-space character).
+    /// (Port of idStr::LengthWithoutColors)
+    /// </summary>
+    /// <returns>The visible length; each ^c pair counts as zero.</returns>
     class function LengthWithoutColors(const AText: AnsiString): Integer; static;
+    /// <summary>
+    /// Returns the string without its colour escapes (Port of idStr::RemoveColors).
+    /// A caret followed by a non-space character is dropped together with that character.
+    /// </summary>
+    /// <returns>The stripped copy; the input is not modified.</returns>
     class function RemoveColors(const AText: AnsiString): AnsiString; static;
     /// <summary>idStr::ToLower(char*): also folds the Latin-1 capitals 0xC0..0xDF as the original</summary>
     class function ToLower(const AText: AnsiString): AnsiString; overload; static;
+    /// <summary>
+    /// Returns a copy with the ASCII and Latin-1 lower case letters (a..z, 0xE0..0xFF) turned to upper case
+    /// by subtracting 32 (Port of idStr::ToUpper).
+    /// </summary>
     class function ToUpper(const AText: AnsiString): AnsiString; overload; static;
     /// <summary>idStr::ToLower(char): A..Z only</summary>
     class function ToLower(const AChar: AnsiChar): AnsiChar; overload; static;
+    /// <summary>
+    /// Upper-cases a single character, only a..z are changed (Port of idStr::ToUpper(char)).
+    /// </summary>
     class function ToUpper(const AChar: AnsiChar): AnsiChar; overload; static;
 
     /// <summary>idStr::Hash: sum of signed character times (index + 119)</summary>
     class function Hash(const AText: AnsiString): Integer; overload; static;
+    /// <summary>
+    /// Hash of the first ALength characters: the sum of each signed character times (index + 119).
+    /// Used to pick buckets in hash indexes and tables (Port of idStr::Hash).
+    /// </summary>
+    /// <param name="ALength">Number of characters hashed; positions past the end count as 0.</param>
+    /// <returns>The 32-bit sum, which may be negative for characters above 127.</returns>
     class function Hash(const AText: AnsiString; const ALength: Integer): Integer; overload; static;
     /// <summary>idStr::IHash: the same on the lower case characters</summary>
     class function IHash(const AText: AnsiString): Integer; overload; static;
+    /// <summary>
+    /// Case-insensitive variant of Hash: every character is lower-cased before it is weighted
+    /// (Port of idStr::IHash).
+    /// </summary>
+    /// <param name="ALength">Number of characters hashed.</param>
+    /// <returns>The 32-bit sum.</returns>
     class function IHash(const AText: AnsiString; const ALength: Integer): Integer; overload; static;
     /// <summary>idStr::FileNameHash: lower case, backslash as slash, stops at the first dot, masked to 1023</summary>
     class function FileNameHash(const AText: AnsiString): Integer; static;
 
+    /// <summary>
+    /// Tells whether a character code is printable: 0x20..0x7E or 0xA1..0xFF (Port of idStr::CharIsPrintable).
+    /// </summary>
+    /// <param name="AChar">The character code, 0..255.</param>
     class function CharIsPrintable(const AChar: Integer): Boolean; static;
+    /// <summary>
+    /// Tells whether a code is a lower case letter: a..z or Latin-1 0xE0..0xFF (Port of idStr::CharIsLower).
+    /// </summary>
+    /// <param name="AChar">The character code.</param>
     class function CharIsLower(const AChar: Integer): Boolean; static;
+    /// <summary>
+    /// Tells whether a code is an upper case letter: A..Z or Latin-1 0xC0..0xDF (Port of idStr::CharIsUpper).
+    /// </summary>
+    /// <param name="AChar">The character code.</param>
     class function CharIsUpper(const AChar: Integer): Boolean; static;
+    /// <summary>
+    /// Tells whether a code is a letter: A..Z, a..z or Latin-1 0xC0..0xFF (Port of idStr::CharIsAlpha).
+    /// </summary>
+    /// <param name="AChar">The character code.</param>
     class function CharIsAlpha(const AChar: Integer): Boolean; static;
+    /// <summary>
+    /// Tells whether a code is a decimal digit 0..9 (Port of idStr::CharIsNumeric).
+    /// </summary>
+    /// <param name="AChar">The character code.</param>
     class function CharIsNumeric(const AChar: Integer): Boolean; static;
+    /// <summary>
+    /// Tells whether the character is a line break: LF, CR or vertical tab (Port of idStr::CharIsNewLine).
+    /// </summary>
     class function CharIsNewLine(const AChar: AnsiChar): Boolean; static;
+    /// <summary>
+    /// Tells whether the character is a horizontal tab (Port of idStr::CharIsTab).
+    /// </summary>
     class function CharIsTab(const AChar: AnsiChar): Boolean; static;
+    /// <summary>
+    /// Maps the character after a caret to a colour table index: the low four bits of the code
+    /// (Port of idStr::ColorIndex).
+    /// </summary>
+    /// <param name="AChar">The character code that follows the colour escape.</param>
+    /// <returns>A value in 0..15.</returns>
     class function ColorIndex(const AChar: Integer): Integer; static;
 
     /// <summary>idStr::StripMediaName: lower case, slashes, stops at the first dot</summary>

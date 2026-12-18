@@ -206,8 +206,17 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>
+    /// Creates the exception for a DDPNG error code; the message holds the code and its text.
+    /// </summary>
     constructor CreateCode(ACode: Integer);
+    /// <summary>
+    /// Short English text for a DDPNG code; an unknown code gives Unknown error.
+    /// </summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>
+    /// The DDPNG error code carried by the exception.
+    /// </summary>
     property Code: Integer read FCode;
   end;
 

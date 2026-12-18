@@ -34,6 +34,9 @@ type
     Params: TArray<TYamlText>;
     /// <summary>The kind of a tag token (Tag::TYPE)</summary>
     Data: Integer;
+    /// <summary>
+    /// Creates a valid token of the given type at AMark, with no value or parameters.
+    /// </summary>
     constructor Create(AType: TYamlTokenType; const AMark: TYamlMark);
   end;
 

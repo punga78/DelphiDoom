@@ -22,9 +22,23 @@ type
   public
     /// <summary>ALines is the whole file: the first line is the header</summary>
     constructor Create(const ALines: TArray<string>);
+    /// <summary>
+    /// The first line of the file, kept as read: the bracketed header with the engine version.
+    /// </summary>
     function GetHeader: string;
+    /// <summary>
+    /// The number of lines after the header, blank lines and groups included.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Name of the line AIndex, lower-cased; empty when the line has no "=".
+    /// </summary>
+    /// <exception cref="EConfigurationException">AIndex is outside 0..Count-1.</exception>
     function NameAt(AIndex: Integer): string;
+    /// <summary>
+    /// Value of the first line whose name matches AName case-insensitively; empty when none matches.
+    /// Everything after the first "=" is returned, so a value may itself contain "=".
+    /// </summary>
     function ValueOf(const AName: string): string;
   end;
 

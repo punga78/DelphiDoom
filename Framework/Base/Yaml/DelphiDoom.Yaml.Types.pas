@@ -27,6 +27,9 @@ type
     class function NullMark: TYamlMark; static;
     /// <summary>The default Mark(): all fields 0</summary>
     class function Zero: TYamlMark; static;
+    /// <summary>
+    /// True when all the fields are -1, the mark of "no position".
+    /// </summary>
     function IsNull: Boolean;
   end;
 
@@ -109,6 +112,9 @@ type
     FMsg: TYamlText;
     class function BuildWhat(const AMark: TYamlMark; const AMsg: TYamlText): string; static;
   public
+    /// <summary>
+    /// Creates an exception for AMsg at AMark; the message text is built from both.
+    /// </summary>
     constructor Create(const AMark: TYamlMark; const AMsg: TYamlText);
     /// <summary>Where (Exception::mark; the null mark when there is no position)</summary>
     property Mark: TYamlMark read FMark;
@@ -124,7 +130,13 @@ type
   strict private
     FDepth: Integer;
   public
+    /// <summary>
+    /// Creates the exception for a document nested ADepth levels deep.
+    /// </summary>
     constructor Create(ADepth: Integer; const AMark: TYamlMark; const AMsg: TYamlText);
+    /// <summary>
+    /// The nesting depth that was reached when the limit was exceeded.
+    /// </summary>
     property Depth: Integer read FDepth;
   end;
 

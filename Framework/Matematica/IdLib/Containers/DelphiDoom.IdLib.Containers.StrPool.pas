@@ -30,9 +30,15 @@ type
     FPool: TIdStrPool;
     FNumUsers: Integer;
   public
+    /// <summary>
+    /// The pooled string. Equal strings handed out by the pool are the same object.
+    /// </summary>
     property Text: AnsiString read FText;
     /// <summary>The pool this string was allocated from</summary>
     property Pool: TIdStrPool read FPool;
+    /// <summary>
+    /// How many callers hold this string; the pool removes it when the count drops to 0.
+    /// </summary>
     property NumUsers: Integer read FNumUsers;
   end;
 
@@ -50,17 +56,44 @@ type
     function GetString(const AIndex: Integer): TIdPoolStr;
     function Matches(const AIndex: Integer; const AText: AnsiString): Boolean;
   public
+    /// <summary>
+    /// Creates an empty, case-sensitive pool.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Chooses whether AllocString treats strings that differ only by case as the same string.
+    /// It should be set before the first string is allocated.
+    /// </summary>
     procedure SetCaseSensitive(const ACaseSensitive: Boolean);
+    /// <summary>
+    /// Returns the number of distinct strings in the pool.
+    /// </summary>
     function Num: Integer;
+    /// <summary>
+    /// Returns an estimate in bytes of the pool memory: the string list, the hash index and the characters.
+    /// </summary>
     function Allocated: NativeInt;
     /// <summary>The string at an index of the pool</summary>
     property Strings[const AIndex: Integer]: TIdPoolStr read GetString; default;
+    /// <summary>
+    /// Returns the pooled string equal to AText, creating it if needed, and counts one more user
+    /// (Port of idStrPool::AllocString).
+    /// </summary>
+    /// <param name="AText">The text to look up; case is ignored when the pool is not case sensitive.</param>
     function AllocString(const AText: AnsiString): TIdPoolStr;
+    /// <summary>
+    /// Drops one user of the string; when none are left the string is removed from the pool
+    /// (Port of idStrPool::FreeString).
+    /// </summary>
+    /// <param name="APoolStr">A string returned by this pool; one from another pool or with no users raises EIdLibException.</param>
     procedure FreeString(const APoolStr: TIdPoolStr);
     /// <summary>A string of the same pool just gets another user; one of another pool is allocated here</summary>
     function CopyString(const APoolStr: TIdPoolStr): TIdPoolStr;
+    /// <summary>
+    /// Removes every string from the pool and frees them, whatever their user counts.
+    /// Strings handed out earlier must not be used afterwards.
+    /// </summary>
     procedure Clear;
   end;
 

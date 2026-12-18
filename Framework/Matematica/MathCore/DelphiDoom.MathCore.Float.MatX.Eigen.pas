@@ -45,6 +45,10 @@ type
       const AEigenValues: TIdVecX): Boolean; static;
     /// <summary>Eigenvalues and eigenvectors of a symmetric matrix; false if QL does not converge</summary>
     class function SolveSymmetric(const AMatrix: TIdMatX; const AEigenValues: TIdVecX): Boolean; static;
+    /// <summary>
+    /// Sorts the eigenvalues in increasing order, with selection sort, moving the columns of the
+    /// matrix (the eigenvectors) in the same way.
+    /// </summary>
     class procedure SortIncreasing(const AMatrix: TIdMatX; const AEigenValues: TIdVecX); static;
     class procedure SortDecreasing(const AMatrix: TIdMatX; const AEigenValues: TIdVecX); static;
   end;

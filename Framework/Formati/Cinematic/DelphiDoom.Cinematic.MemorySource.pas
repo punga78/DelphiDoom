@@ -23,8 +23,18 @@ type
     function GetSize: Int64;
     function GetPosition: Int64;
   public
+    /// <summary>
+    /// Creates a source over a byte array, positioned at 0; the array is not copied.
+    /// </summary>
     constructor Create(const ABytes: TBytes);
+    /// <summary>
+    /// Copies up to ACount bytes into ABuffer and advances.
+    /// </summary>
+    /// <returns>The bytes copied, 0 at the end of the data.</returns>
     function Read(var ABuffer; ACount: Integer): Integer;
+    /// <summary>
+    /// Moves to a position, clamped to 0..Size.
+    /// </summary>
     procedure Seek(APosition: Int64);
   end;
 

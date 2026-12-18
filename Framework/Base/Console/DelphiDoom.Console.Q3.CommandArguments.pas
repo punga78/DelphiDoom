@@ -34,14 +34,47 @@ type
     procedure AddToken(const AToken: AnsiString);
     function Join(AFrom: Integer): AnsiString;
   public
+    /// <summary>
+    /// Creates the tokenizer with room for the maximum number of tokens (Q3_MAX_STRING_TOKENS).
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Cmd_TokenizeString: splits a command line into tokens, replacing the previous ones.
+    /// Separators are characters up to the space; a double quoted part is one token; "//" ends the
+    /// line and "/* */" is skipped. The text is cut at the first NUL, the full line is kept for
+    /// Cmd, and tokenizing stops at the token limit.
+    /// </summary>
     procedure Tokenize(const AText: AnsiString);
+    /// <summary>
+    /// Number of tokens of the last line.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// The token at the index; an empty string when the index is out of range.
+    /// </summary>
     function Argv(AIndex: Integer): AnsiString;
+    /// <summary>
+    /// All tokens except the first, joined with single spaces (Cmd_Args).
+    /// </summary>
     function Args: AnsiString;
+    /// <summary>
+    /// Tokens from the index to the last, joined with single spaces; a negative index is taken as
+    /// 0.
+    /// </summary>
     function ArgsFrom(AIndex: Integer): AnsiString;
+    /// <summary>
+    /// The whole line as it was given to Tokenize, cut to the big info string size.
+    /// </summary>
     function Cmd: AnsiString;
+    /// <summary>
+    /// The token cut to fit a buffer of ABufferLength bytes including the terminator. Raises
+    /// EQ3ConsoleException if the buffer length is less than 1.
+    /// </summary>
     function ArgvBuffer(AIndex, ABufferLength: Integer): AnsiString;
+    /// <summary>
+    /// Args cut to fit a buffer of ABufferLength bytes including the terminator. Raises
+    /// EQ3ConsoleException if the buffer length is less than 1.
+    /// </summary>
     function ArgsBuffer(ABufferLength: Integer): AnsiString;
   end;
 

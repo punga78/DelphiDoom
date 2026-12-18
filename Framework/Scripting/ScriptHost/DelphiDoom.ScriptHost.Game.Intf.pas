@@ -20,7 +20,13 @@ type
     ['{A4C81D37-5E90-4B2F-96D3-0F7E21B8C5A9}']
     /// <summary>The name of the game as scripts see it (Doom, Heretic, Hexen, Strife)</summary>
     function GameName: string;
+    /// <summary>
+    /// The skill level of the current game.
+    /// </summary>
     function Skill: Integer;
+    /// <summary>
+    /// The number of the map being played.
+    /// </summary>
     function MapNumber: Integer;
     /// <summary>Only the games that have episodes (Doom, Heretic) declare GameEpisode</summary>
     function Episode: Integer;
@@ -36,8 +42,19 @@ type
     ['{6B2D90E4-17C3-4A58-8E61-D5F4A3079B2C}']
     /// <summary>The number of a texture; 0 for an empty name or "-", a number that is no texture if it is not there</summary>
     function TextureId(const AName: string): Integer;
+    /// <summary>
+    /// Number of textures in the level; ids from 0 to TextureCount - 1 are valid.
+    /// </summary>
     function TextureCount: Integer;
+    /// <summary>
+    /// Width in pixels of the texture with that id.
+    /// </summary>
+    /// <param name="AId">Texture id, already checked to be valid.</param>
     function TextureWidth(const AId: Integer): Integer;
+    /// <summary>
+    /// Height in pixels of the texture with that id.
+    /// </summary>
+    /// <param name="AId">Texture id, already checked to be valid.</param>
     function TextureHeight(const AId: Integer): Integer;
   end;
 
@@ -55,8 +72,20 @@ type
     function KeyCount: Integer;
     /// <summary>The number of buttons of the joystick</summary>
     function JoyButtonCount: Integer;
+    /// <summary>
+    /// Tells whether a keyboard key is held down.
+    /// </summary>
+    /// <param name="AIndex">Key index, from 0 to KeyCount - 1.</param>
     function IsKeyDown(const AIndex: Integer): Boolean;
+    /// <summary>
+    /// Tells whether a mouse button is held down.
+    /// </summary>
+    /// <param name="AIndex">Button index, from 0 to 2.</param>
     function IsMouseButtonDown(const AIndex: Integer): Boolean;
+    /// <summary>
+    /// Tells whether a joystick button is held down.
+    /// </summary>
+    /// <param name="AIndex">Button index, from 0 to JoyButtonCount - 1.</param>
     function IsJoyButtonDown(const AIndex: Integer): Boolean;
   end;
 

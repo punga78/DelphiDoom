@@ -36,10 +36,13 @@ type
     FState: TQ3TokenState;
     function CharAt(const APosition: Integer): Integer;
   public
+    /// <summary>Creates a reader at the start of AText with the end flag clear.</summary>
     constructor Create(const AText: AnsiString);
     /// <summary>COM_Parse: the next word</summary>
     function Next: AnsiString;
+    /// <summary>Returns the position and end flag, to give back to RestoreState and re-read a token.</summary>
     function SaveState: TQ3TokenState;
+    /// <summary>Rewinds the reader to a state obtained from SaveState; no check is made that it is from this text.</summary>
     procedure RestoreState(const AState: TQ3TokenState);
     /// <summary>True once the end of the text was met (the original sets its pointer to NULL)</summary>
     function Ended: Boolean;

@@ -17,6 +17,9 @@ type
   /// <summary>NaN, Infinity, NegInfinity and MAXINT: they do not depend on the game</summary>
   TScriptBasicConstants = class(TInterfacedObject, IScriptConstantProvider)
   public
+    /// <summary>
+    /// Adds NaN, Infinity, NegInfinity and MAXINT.
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 

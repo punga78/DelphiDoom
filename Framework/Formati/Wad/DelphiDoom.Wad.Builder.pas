@@ -34,24 +34,87 @@ type
     FLumps: TList<TBuilderLump>;
     procedure CheckIndex(AIndex: Integer; AMaximum: Integer);
   public
+    /// <summary>
+    /// Creates an empty builder.
+    /// </summary>
+    /// <param name="AKind">Identification of the WAD to write; PWAD by default.</param>
     constructor Create(AKind: TWadKind = TWadKind.PWad);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the identification of the WAD.
+    /// </summary>
     function GetKind: TWadKind;
+    /// <summary>
+    /// Sets the identification written by SaveToStream.
+    /// </summary>
     procedure SetKind(AValue: TWadKind);
+    /// <summary>
+    /// Returns the number of lumps.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Returns the upper-case name of a lump; raises EWadException if the index does not exist.
+    /// </summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>
+    /// Returns a copy of the bytes of a lump; raises EWadException if the index does not exist.
+    /// </summary>
     function GetLumpData(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Appends a lump with a copy of AData; the name is stored in upper case.
+    /// </summary>
+    /// <returns>The index of the new lump.</returns>
+    /// <remarks>Raises EWadException if the name is not valid (1 to 8 characters).</remarks>
     function AddLump(const AName: string; const AData: TBytes): Integer;
+    /// <summary>
+    /// Inserts a lump before AIndex (Count appends), storing the name in upper case and copying the
+    /// bytes.
+    /// </summary>
+    /// <remarks>Raises EWadException for an invalid name or index.</remarks>
     procedure InsertLump(AIndex: Integer; const AName: string; const AData: TBytes);
+    /// <summary>
+    /// Replaces the bytes of a lump with a copy of AData.
+    /// </summary>
+    /// <remarks>Raises EWadException if the index does not exist.</remarks>
     procedure ReplaceLump(AIndex: Integer; const AData: TBytes);
+    /// <summary>
+    /// Changes the name of a lump, stored in upper case.
+    /// </summary>
+    /// <remarks>Raises EWadException for an invalid name or index.</remarks>
     procedure RenameLump(AIndex: Integer; const AName: string);
+    /// <summary>
+    /// Removes a lump; raises EWadException if the index does not exist.
+    /// </summary>
     procedure DeleteLump(AIndex: Integer);
+    /// <summary>
+    /// Moves a lump to a new position; raises EWadException if either index does not exist.
+    /// </summary>
     procedure MoveLump(AFromIndex, AToIndex: Integer);
+    /// <summary>
+    /// Linear search by name, ignoring case.
+    /// </summary>
+    /// <returns>Index of the first match, or -1.</returns>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// Discards the current lumps and reads every lump of ASource, in order.
+    /// </summary>
+    /// <remarks>Raises EWadException if a lump name is not valid for a WAD.</remarks>
     procedure LoadFrom(const ASource: IWadSource);
+    /// <summary>
+    /// Removes every lump.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Serializes the WAD to a byte array.
+    /// </summary>
     function ToBytes: TBytes;
+    /// <summary>
+    /// Writes the header, the lumps each padded to a 4-byte boundary, and the directory at the end.
+    /// </summary>
     procedure SaveToStream(AStream: TStream);
+    /// <summary>
+    /// Writes the WAD to a file, creating or overwriting it.
+    /// </summary>
     procedure SaveToFile(const AFileName: string);
   end;
 

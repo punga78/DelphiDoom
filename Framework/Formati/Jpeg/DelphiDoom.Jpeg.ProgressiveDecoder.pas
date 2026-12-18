@@ -48,6 +48,9 @@ type
     procedure ResetState; override;
     procedure DecodeBlocks(const ABlocks: TJpegBlockPointers); override;
   public
+    /// <summary>
+    /// Creates the decoder with every coefficient marked as not yet received (-1).
+    /// </summary>
     constructor Create(AFrame: TJpegFrame; AMarkers: TJpegMarkerReader;
       ABits: TJpegBitReader);
     destructor Destroy; override;

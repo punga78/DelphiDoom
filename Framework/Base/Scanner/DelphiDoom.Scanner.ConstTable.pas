@@ -39,6 +39,9 @@ type
     class function Bucket(const AName: string): Integer; static;
     function IndexInBucket(const ABucket: Integer; const AName: string): Integer;
   public
+    /// <summary>
+    /// Creates an empty table with its sixteen buckets.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The name as the table stores it: upper-case ASCII letters, blanks cut</summary>

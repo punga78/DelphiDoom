@@ -28,7 +28,19 @@ type
   strict private
     FOptions: TStaticLoadOptions;
   public
+    /// <summary>Remembers the options that the converter will use; nothing is read yet.</summary>
     constructor Create(const AOptions: TStaticLoadOptions);
+    /// <summary>
+    /// Reads a LightWave object (IFF, big endian) and converts its first layer. LightWave Y up becomes
+    /// Z up and the texture t coordinate is inverted. Polygons that are not triangles are skipped with
+    /// a warning in the model.
+    /// </summary>
+    /// <param name="AData">Raw bytes of the .lwo file.</param>
+    /// <param name="AName">Name given to the model.</param>
+    /// <remarks>
+    /// Raises EStaticModelException (with the byte offset) for a truncated or damaged file, a missing
+    /// surface or point list, or a texture map that is not two dimensional.
+    /// </remarks>
     function Load(const AData: TBytes; const AName: string): IStaticModel;
   end;
 

@@ -16,7 +16,13 @@ type
   /// <summary>The timer of Windows (winmm): the period is global to the system while the program holds it</summary>
   TWindowsTimerResolutionSystem = class(TInterfacedObject, ITimerResolutionSystem)
   public
+    /// <summary>
+    /// Calls timeBeginPeriod; True if the system accepted the period.
+    /// </summary>
     function BeginPeriod(AMilliseconds: Integer): Boolean;
+    /// <summary>
+    /// Calls timeEndPeriod with a period that BeginPeriod accepted.
+    /// </summary>
     procedure EndPeriod(AMilliseconds: Integer);
   end;
 

@@ -27,8 +27,17 @@ type
   /// </remarks>
   TGeoMath = class sealed
   public
+    /// <summary>
+    /// Absolute value of a Single, by comparison with zero.
+    /// </summary>
     class function Fabs(AValue: Single): Single; static; inline;
+    /// <summary>
+    /// Square root through TIdMath, the bit-exact port of idMath::Sqrt (x * InvSqrt(x)).
+    /// </summary>
     class function Sqrt(AValue: Single): Single; static;
+    /// <summary>
+    /// Reciprocal square root through TIdMath, the bit-exact port of idMath::InvSqrt (table and two Newton steps).
+    /// </summary>
     class function InvSqrt(AValue: Single): Single; static;
     /// <summary>idMath::Rint is floorf(f + 0.5f), not the round-to-even of rint()</summary>
     class function Rint(AValue: Single): Single; static;
@@ -42,6 +51,9 @@ type
     class function IntSignBitNotSet(AValue: Integer): Cardinal; static; inline;
     /// <summary>C++ "1 &lt;&lt; n" on a 32 bit unsigned: the shift count wraps modulo 32 as on x86</summary>
     class function BitMask(ABitNumber: Integer): Cardinal; static; inline;
+    /// <summary>
+    /// Converts degrees to radians as ADegrees * (Pi / 180).
+    /// </summary>
     class function Deg2Rad(ADegrees: Single): Single; static; inline;
   end;
 

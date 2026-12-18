@@ -19,6 +19,9 @@ type
   /// </summary>
   TPngPixelPacker = class sealed
   public
+    /// <summary>
+    /// True for the four layouts Encode accepts: BGRA, BGRX, BGR and gray.
+    /// </summary>
     class function IsValidFormat(AFormat: Integer): Boolean; static;
 
     /// <summary>

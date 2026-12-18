@@ -22,19 +22,29 @@ uses
 type
   /// <summary>What animation.cfg says: the options of the model and its animations</summary>
   IQ3AnimationConfig = interface
+    /// <summary>Getter of Footsteps; qfNormal unless animation.cfg says otherwise.</summary>
     ['{7E1C4A52-93B8-4D06-A5F2-C81D0B6E3947}']
     function GetFootsteps: TQ3Footsteps;
+    /// <summary>Getter of Gender; qgMale unless animation.cfg says otherwise.</summary>
     function GetGender: TQ3Gender;
+    /// <summary>Getter of FixedLegs; False unless the keyword is present.</summary>
     function GetFixedLegs: Boolean;
+    /// <summary>Getter of FixedTorso; False unless the keyword is present.</summary>
     function GetFixedTorso: Boolean;
+    /// <summary>Getter of HeadOffset; a zero vector unless the file has a "headoffset" line.</summary>
     function GetHeadOffset: TIdVec3;
+    /// <summary>Getter of Animations.</summary>
+    /// <exception cref="EArgumentOutOfRangeException">AIndex is below 0 or not below Q3_MAX_TOTAL_ANIMATIONS.</exception>
     function GetAnimation(const AIndex: Integer): TQ3Animation;
+    /// <summary>Which footstep sounds the model uses: normal, boot, flesh, mech or energy.</summary>
     property Footsteps: TQ3Footsteps read GetFootsteps;
+    /// <summary>Gender from the "sex" line: female if it starts with f, neuter with n, male otherwise.</summary>
     property Gender: TQ3Gender read GetGender;
     /// <summary>"fixedlegs": the legs always face where the torso faces</summary>
     property FixedLegs: Boolean read GetFixedLegs;
     /// <summary>"fixedtorso": the torso does not pitch</summary>
     property FixedTorso: Boolean read GetFixedTorso;
+    /// <summary>Offset of the head from its tag, three coordinates in model units, from "headoffset".</summary>
     property HeadOffset: TIdVec3 read GetHeadOffset;
     /// <summary>The animation AIndex, 0 to Q3_MAX_TOTAL_ANIMATIONS - 1; raises EArgumentOutOfRangeException otherwise</summary>
     property Animations[const AIndex: Integer]: TQ3Animation read GetAnimation;
@@ -63,9 +73,28 @@ type
 
   /// <summary>CG_SetLerpFrameAnimation, CG_RunLerpFrame and CG_ClearLerpFrame: one level of animation in time</summary>
   IQ3LerpFrameRunner = interface
+    /// <summary>
+    /// Switches the frame to a new animation: stores the number, resolves its index without the
+    /// toggle bit and schedules the first frame after the animation's initial lerp time.
+    /// </summary>
+    /// <exception cref="EQ3PlayerException">The index is outside the configured animations.</exception>
     ['{5A0E9C73-B1D4-4F28-86E5-3C7D2B9A1F60}']
     procedure SetAnimation(var AFrame: TQ3LerpFrame; const ANewAnimation: Integer);
+    /// <summary>
+    /// Resets the frame to the first frame of an animation with no blending.
+    /// </summary>
+    /// <param name="AAnimationNumber">Animation number, toggle bit allowed.</param>
+    /// <param name="ATime">Current time in milliseconds; becomes the frame and old frame time.</param>
+    /// <exception cref="EQ3PlayerException">The animation number is out of range.</exception>
     procedure Clear(var AFrame: TQ3LerpFrame; const AAnimationNumber, ATime: Integer);
+    /// <summary>
+    /// Advances the frame to time ATime: switches animation if needed, steps to the next frame when
+    /// the current one has elapsed (looping, stopping at the end, or reversing as the animation says)
+    /// and recomputes BackLerp, the weight of the old frame.
+    /// </summary>
+    /// <param name="ASpeedScale">Multiplier of the frame number; 1 normal, 1.5 for haste.</param>
+    /// <param name="ATime">Current time in milliseconds.</param>
+    /// <remarks>When animations are disabled the frames are set to 0 with BackLerp 0 and nothing else changes.</remarks>
     procedure Run(var AFrame: TQ3LerpFrame; const ANewAnimation: Integer; const ASpeedScale: Single; const ATime: Integer);
   end;
 

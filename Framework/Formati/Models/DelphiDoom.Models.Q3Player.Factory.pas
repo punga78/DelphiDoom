@@ -20,17 +20,29 @@ type
   public
     /// <summary>ALog may be nil: the warnings are then lost</summary>
     class function CreateParser(const ALog: ILog): IQ3AnimationParser; static;
+    /// <summary>Builds an animation loader over ASource with a new parser that logs to ALog.</summary>
     class function CreateLoader(const ASource: IQ3TextSource; const ALog: ILog): IQ3AnimationLoader; static;
+    /// <summary>Builds the runner that advances one lerp frame through the animations of AConfig.</summary>
     class function CreateLerpFrameRunner(const AConfig: IQ3AnimationConfig): IQ3LerpFrameRunner; static;
+    /// <summary>Builds a legs-and-torso animator wrapping a new lerp frame runner over AConfig.</summary>
     class function CreateAnimator(const AConfig: IQ3AnimationConfig): IQ3PlayerAnimator; static;
+    /// <summary>Builds the calculator of legs, torso and head axes; AConfig supplies fixedlegs and fixedtorso.</summary>
     class function CreateAngles(const AConfig: IQ3AnimationConfig): IQ3PlayerAngles; static;
+    /// <summary>Builds the interpolator of MD3 tags; it keeps no state.</summary>
     class function CreateTagLerper: IQ3TagLerper; static;
+    /// <summary>Builds the tag positioner with its own new tag lerper.</summary>
     class function CreateTagPositioner: IQ3TagPositioner; static;
+    /// <summary>Builds the player assembler with a new tag positioner.</summary>
     class function CreateAssembler: IQ3PlayerAssembler; static;
+    /// <summary>Builds the parser of .skin text; surface-limit warnings go to ALog.</summary>
     class function CreateSkinParser(const ALog: ILog): IQ3SkinParser; static;
+    /// <summary>Builds a skin registry that reads .skin files from ASource and parses them with a new skin parser.</summary>
     class function CreateSkinRegistry(const ASource: IQ3TextSource; const ALog: ILog): IQ3SkinRegistry; static;
+    /// <summary>Builds the finder of skin and icon files; AProbe tells which files exist.</summary>
     class function CreateFileFinder(const AProbe: IQ3FileProbe; const ALog: ILog): IQ3PlayerFileFinder; static;
+    /// <summary>Builds the source of MD3 models: bytes from ASource, decoded by the static factory's MD3 reader.</summary>
     class function CreateModelSource(const ASource: IQ3TextSource; const ALog: ILog): IQ3ModelSource; static;
+    /// <summary>Builds the resolver that names the shader of each surface of a model.</summary>
     class function CreateSkinShaderResolver: IQ3SkinShaderResolver; static;
     /// <summary>The loader of whole players: files from ASource, existence of files from AProbe, one skin registry</summary>
     class function CreateModelLoader(const ASource: IQ3TextSource; const AProbe: IQ3FileProbe;

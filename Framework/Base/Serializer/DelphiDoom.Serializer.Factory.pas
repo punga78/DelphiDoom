@@ -24,6 +24,9 @@ type
     /// <summary>The resolvers are shared by all the serializers that the factory makes</summary>
     constructor Create(const AStates: ISerializerStateResolver; const AMobjs: ISerializerMobjResolver;
       const APlayers: ISerializerPlayerResolver);
+    /// <summary>
+    /// Makes a serializer with an empty field table that shares the resolvers of the factory.
+    /// </summary>
     function CreateSerializer: ISerializer;
     /// <summary>The layouts on disk of the records that are saved raw (issue #40)</summary>
     class function CreateDiskLayouts: IDiskLayouts; static;

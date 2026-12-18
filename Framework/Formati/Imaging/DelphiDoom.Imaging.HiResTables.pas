@@ -22,6 +22,13 @@ type
   /// </summary>
   TImagingHiResTableBuilder = class(TInterfacedObject, IImagingHiResTableBuilder)
   public
+    /// <summary>
+    /// Builds the table for the 32-bit renderer: 8 blend levels x 256 x 256 colors, level k mixing the
+    /// pair at k/8.
+    /// </summary>
+    /// <remarks>The index is (level * 256 + first) * 256 + second; level 0 is the first
+    /// color.</remarks>
+    /// <exception cref="EImagingException">The palette has under 256 entries.</exception>
     function Build(const APalette: TImagingPixels): TImagingPixels;
   end;
 

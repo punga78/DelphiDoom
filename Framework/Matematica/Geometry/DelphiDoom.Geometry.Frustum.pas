@@ -93,39 +93,121 @@ type
   public
     /// <summary>Origin zero, axis the identity, every distance 0 (not valid)</summary>
     class function Make: TGeoFrustum; static;
+    /// <summary>
+    /// Sets the apex of the frustum.
+    /// </summary>
     procedure SetOrigin(const AOrigin: TGeoVec3);
+    /// <summary>
+    /// Sets the axes: rows 0, 1, 2 are forward, left and up; they are not orthonormalised here.
+    /// </summary>
     procedure SetAxis(const AAxis: TGeoMat3);
+    /// <summary>
+    /// Sets near, far, half width and half height at the far plane (not at the near one) and the cached 1 / far.
+    /// </summary>
+    /// <remarks>AFar must not be 0, the reciprocal is not guarded.</remarks>
     procedure SetSize(ANear, AFar, ALeft, AUp: Single);
     /// <summary>A frustum whose far plane is a square as large as the far distance</summary>
     procedure SetPyramid(ANear, AFar: Single);
+    /// <summary>
+    /// Moves the near plane to ANear without touching the far plane or the sides.
+    /// </summary>
     procedure MoveNearDistance(ANear: Single);
     /// <summary>Moves the far plane and scales the left and up sizes with it</summary>
     procedure MoveFarDistance(AFar: Single);
     /// <summary>The centre of the frustum along the forward axis</summary>
     function GetCenter: TGeoVec3;
+    /// <summary>
+    /// True when the far distance is greater than the near distance.
+    /// </summary>
     function IsValid: Boolean;
+    /// <summary>
+    /// Returns a copy grown by ADelta on every side: the origin moves back along the forward axis by
+    /// ADelta, the far distance grows by twice ADelta and the half sizes scale with it.
+    /// </summary>
+    /// <remarks>Keeps a defect of the original: the cached 1 / far is computed from the old far distance.</remarks>
     function Expand(ADelta: Single): TGeoFrustum;
+    /// <summary>
+    /// Grows this frustum by ADelta in place: the origin moves back along the forward axis, the far
+    /// distance grows by twice ADelta and the half sizes scale with it.
+    /// </summary>
     procedure ExpandSelf(ADelta: Single);
+    /// <summary>
+    /// Returns a copy with the origin moved by ATranslation.
+    /// </summary>
     function Translate(const ATranslation: TGeoVec3): TGeoFrustum;
+    /// <summary>
+    /// Moves the origin by ATranslation in place.
+    /// </summary>
     procedure TranslateSelf(const ATranslation: TGeoVec3);
+    /// <summary>
+    /// Returns a copy whose axes are multiplied by ARotation; the origin is left where it is.
+    /// </summary>
     function Rotate(const ARotation: TGeoMat3): TGeoFrustum;
+    /// <summary>
+    /// Multiplies the axes by ARotation in place; the origin does not move.
+    /// </summary>
     procedure RotateSelf(const ARotation: TGeoMat3);
+    /// <summary>
+    /// Signed distance from the plane to the nearest point of the frustum: positive in front, negative behind,
+    /// 0 when the plane crosses it.
+    /// </summary>
     function PlaneDistance(const APlane: TGeoPlane): Single;
     /// <summary>PLANESIDE_FRONT, _BACK or _CROSS</summary>
     function PlaneSide(const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
     // fast culling: may fail to cull everything that is outside
+    /// <summary>
+    /// True when the point is certainly outside: before the near plane, beyond the far plane or off a side.
+    /// </summary>
     function CullPoint(const APoint: TGeoVec3): Boolean;
+    /// <summary>
+    /// Fast cull: True when the bounds are certainly outside. False does not prove an intersection.
+    /// </summary>
     function CullBounds(const ABounds: TGeoBounds): Boolean;
+    /// <summary>
+    /// Fast cull: True when the oriented box is certainly outside. False does not prove an intersection.
+    /// </summary>
     function CullBox(const ABox: TGeoBox): Boolean;
+    /// <summary>
+    /// Fast cull: True when the sphere is certainly outside one of the four side planes or the near or far plane.
+    /// </summary>
     function CullSphere(const ASphere: TGeoSphere): Boolean;
+    /// <summary>
+    /// Fast cull: True when the other frustum is certainly outside this one. False does not prove an intersection.
+    /// </summary>
     function CullFrustum(const AFrustum: TGeoFrustum): Boolean;
+    /// <summary>
+    /// Fast cull: True when all the points of the winding lie outside the same plane of the frustum.
+    /// False does not prove an intersection.
+    /// </summary>
     function CullWinding(const AWinding: TGeoWinding): Boolean;
     // exact intersection tests
+    /// <summary>
+    /// True when the point is inside the frustum; the exact opposite of CullPoint.
+    /// </summary>
     function ContainsPoint(const APoint: TGeoVec3): Boolean;
+    /// <summary>
+    /// Exact test: True when the frustum and the bounds share any volume. It first culls fast, then
+    /// tests the frustum edges against the box and the box edges against the frustum.
+    /// </summary>
     function IntersectsBounds(const ABounds: TGeoBounds): Boolean;
+    /// <summary>
+    /// Exact test: True when the frustum and the oriented box share any volume.
+    /// </summary>
     function IntersectsBox(const ABox: TGeoBox): Boolean;
+    /// <summary>
+    /// Exact test of frustum against sphere by the Voronoi region of the sphere centre.
+    /// </summary>
+    /// <remarks>Reproduces a defect of the original: one region of the left plane uses the Z coordinate.</remarks>
     function IntersectsSphere(const ASphere: TGeoSphere): Boolean;
+    /// <summary>
+    /// Exact test: True when the two frusta share any volume. Each is first culled against the other,
+    /// then the edges of each are tested against the other.
+    /// </summary>
     function IntersectsFrustum(const AFrustum: TGeoFrustum): Boolean;
+    /// <summary>
+    /// Exact test: True when the winding polygon touches the frustum. It is culled, then its edges are
+    /// tested against the frustum and the frustum edges against the polygon.
+    /// </summary>
     function IntersectsWinding(const AWinding: TGeoWinding): Boolean;
     /// <summary>True when the segment between start and end meets the frustum</summary>
     function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
@@ -140,25 +222,83 @@ type
     /// </summary>
     function FromProjection(const ABounds: TGeoBounds; const AProjectionOrigin: TGeoVec3;
       AFar: Single): Boolean; overload;
+    /// <summary>
+    /// Builds the frustum with apex AProjectionOrigin that encloses the projection of ABox, with far
+    /// distance AFar. The near plane touches the closest corner.
+    /// </summary>
+    /// <returns>False (frustum left half changed) when the box centre is at the origin or any corner is
+    /// within distance 1 along the view axis.</returns>
     function FromProjection(const ABox: TGeoBox; const AProjectionOrigin: TGeoVec3;
       AFar: Single): Boolean; overload;
+    /// <summary>
+    /// Builds the frustum with apex AProjectionOrigin that encloses the projection of the sphere, with
+    /// far distance AFar and a square cross-section (equal half width and half height).
+    /// </summary>
+    /// <returns>False (near, far set to 0) when the sphere centre is not more than radius + 1 away.</returns>
     function FromProjection(const ASphere: TGeoSphere; const AProjectionOrigin: TGeoVec3;
       AFar: Single): Boolean; overload;
     // moves the far plane so that it extends just beyond the volume
+    /// <summary>
+    /// Moves the far plane just beyond the farthest point of the bounds along the forward axis.
+    /// </summary>
+    /// <returns>False when that point is not beyond the near plane; the far plane then becomes near + 1.</returns>
     function ConstrainToBounds(const ABounds: TGeoBounds): Boolean;
+    /// <summary>
+    /// Moves the far plane just beyond the farthest point of the box along the forward axis.
+    /// </summary>
+    /// <returns>False when that point is not beyond the near plane; the far plane then becomes near + 1.</returns>
     function ConstrainToBox(const ABox: TGeoBox): Boolean;
+    /// <summary>
+    /// Moves the far plane just beyond the farthest point of the sphere along the forward axis.
+    /// </summary>
+    /// <returns>False when that point is not beyond the near plane; the far plane then becomes near + 1.</returns>
     function ConstrainToSphere(const ASphere: TGeoSphere): Boolean;
+    /// <summary>
+    /// Moves the far plane just beyond the farthest point of the other frustum along the forward axis.
+    /// </summary>
+    /// <returns>False when that point is not beyond the near plane; the far plane then becomes near + 1.</returns>
     function ConstrainToFrustum(const AFrustum: TGeoFrustum): Boolean;
+    /// <summary>
+    /// Fills the six outward-facing planes: near, far, then the four sides in the order of the corners.
+    /// Side planes are normalised and pass through the origin.
+    /// </summary>
     procedure ToPlanes(out APlanes: TGeoFrustumPlanes);
     /// <summary>The eight corners: near plane first, then far plane</summary>
     procedure ToPoints(out APoints: TGeoFrustumPoints);
+    /// <summary>
+    /// The interval the frustum covers along ADir (the dot products of its extreme corners with ADir).
+    /// </summary>
     procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single); overload;
+    /// <summary>
+    /// The bounds of the frustum seen along the three rows of AAxis: X, Y, Z of the result are the
+    /// intervals along row 0, 1 and 2.
+    /// </summary>
     procedure AxisProjection(const AAxis: TGeoMat3; out ABounds: TGeoBounds); overload;
     // the bounds of the projection of a volume in this frustum
+    /// <summary>
+    /// Projection of the bounds in this frustum: X is the distance along the forward axis, Y and Z the
+    /// side positions scaled to -1..1 at the far plane. Result is empty and False when it is fully outside.
+    /// </summary>
     function ProjectionBounds(const ABounds: TGeoBounds; out AProjectionBounds: TGeoBounds): Boolean; overload;
+    /// <summary>
+    /// Same as the bounds overload, for an oriented box. If the frustum origin is inside the box the
+    /// result covers the whole frustum.
+    /// </summary>
     function ProjectionBounds(const ABox: TGeoBox; out AProjectionBounds: TGeoBounds): Boolean; overload;
+    /// <summary>
+    /// Projection of a sphere: False when it is outside a side plane, else the bounds cover the whole
+    /// frustum (X 0..far, Y and Z -1..1); the sphere is not clipped any tighter.
+    /// </summary>
     function ProjectionBounds(const ASphere: TGeoSphere; out AProjectionBounds: TGeoBounds): Boolean; overload;
+    /// <summary>
+    /// Projection of another frustum in this one, with the same convention as the bounds overload; the
+    /// other frustum is moved into this one's space first. True when any part is inside.
+    /// </summary>
     function ProjectionBounds(const AFrustum: TGeoFrustum; out AProjectionBounds: TGeoBounds): Boolean; overload;
+    /// <summary>
+    /// Projection of a winding polygon in this frustum, same convention as the bounds overload.
+    /// </summary>
+    /// <returns>False when all the points of the winding lie outside the same side of the frustum.</returns>
     function ProjectionBounds(const AWinding: TGeoWinding; out AProjectionBounds: TGeoBounds): Boolean; overload;
     /// <summary>The projection of the given frustum clipped to the box</summary>
     function ClippedProjectionBounds(const AFrustum: TGeoFrustum; const AClipBox: TGeoBox;

@@ -44,12 +44,37 @@ type
     procedure RecordFailure(const AException: Exception);
     function TakeFailure(out AClassName, AMessage: string): Boolean;
   public
+    /// <summary>
+    /// Starts the thread, which waits for the first job; also turns on the multi-thread memory manager.
+    /// </summary>
+    /// <exception cref="EThreadingException">Windows could not start the thread.</exception>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Hands a job to the thread and returns at once, after waiting for a previous job to finish.
+    /// </summary>
+    /// <exception cref="EThreadingException">AProc is nil or the worker is closed.</exception>
+    /// <exception cref="EWorkerJobException">The previous job failed; the failure is reported once and
+    /// the new job is not started.</exception>
     procedure Submit(AProc: TWorkerProc; AParameter: Pointer);
+    /// <summary>
+    /// Blocks until the thread is idle and reports a pending job failure.
+    /// </summary>
+    /// <exception cref="EWorkerJobException">The last job raised; the failure is cleared after being
+    /// raised.</exception>
     procedure Wait;
+    /// <summary>
+    /// True when no job is running, without waiting.
+    /// </summary>
     function IsIdle: Boolean;
+    /// <summary>
+    /// The integer returned by the last job that finished, or 0 if none or if it raised.
+    /// </summary>
     function LastResult: Integer;
+    /// <summary>
+    /// Waits for the running job, stops the thread and waits for it to exit; safe to call more than
+    /// once.
+    /// </summary>
     procedure Shutdown;
     /// <summary>The body of the thread; only the thread procedure calls it</summary>
     procedure RunLoop;

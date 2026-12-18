@@ -56,11 +56,27 @@ type
     function IsText(const AText: AnsiString): Boolean;
     /// <summary>Double value of a TT_NUMBER token, 0 for the other types</summary>
     function GetDoubleValue: Double;
+    /// <summary>
+    /// Value of a TT_NUMBER token as a Single, 0 for any other token type (Port of idToken::GetFloatValue).
+    /// The number is parsed the first time and cached.
+    /// </summary>
     function GetFloatValue: Single;
+    /// <summary>
+    /// Value of a TT_NUMBER token as a 32-bit unsigned integer, 0 for any other type
+    /// (Port of idToken::GetUnsignedLongValue). A float token is converted as the C++ compiler does.
+    /// </summary>
     function GetUnsignedLongValue: Cardinal;
+    /// <summary>
+    /// Value of a TT_NUMBER token as a signed 32-bit integer, the unsigned value reinterpreted
+    /// (Port of idToken::GetIntValue).
+    /// </summary>
     function GetIntValue: Integer;
     /// <summary>The length of the white space before the token is greater than zero</summary>
     function WhiteSpaceBeforeToken: Boolean;
+    /// <summary>
+    /// Forgets the white space before the token: both offsets go to -1 and LinesCrossed to 0
+    /// (Port of idToken::ClearTokenWhiteSpace).
+    /// </summary>
     procedure ClearTokenWhiteSpace;
     /// <summary>Calculates IntValue and FloatValue of a TT_NUMBER token</summary>
     procedure NumberValue;

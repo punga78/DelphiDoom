@@ -30,10 +30,29 @@ type
     class function OpenPath(const APath: string): IWadSource; static;
     /// <summary>A WAD, a WAD2/WAD3 or a PAK held in memory; AName only names it in messages</summary>
     class function OpenBytes(const AName: string; const ABytes: TBytes): IWadSource; static;
+    /// <summary>
+    /// Creates an empty lump directory.
+    /// </summary>
     class function CreateDirectory: IWadDirectory; static;
+    /// <summary>
+    /// Returns the name search interface of a directory created by this factory.
+    /// </summary>
+    /// <remarks>Raises EWadException if the directory does not support searching by name.</remarks>
     class function CreateFinder(const ADirectory: IWadDirectory): IWadFinder; static;
+    /// <summary>
+    /// Returns the lump reading interface of a directory created by this factory.
+    /// </summary>
+    /// <remarks>Raises EWadException if the directory cannot read lumps.</remarks>
     class function CreateReader(const ADirectory: IWadDirectory): ILumpReader; static;
+    /// <summary>
+    /// Creates a lump cache on top of a reader.
+    /// </summary>
+    /// <remarks>Raises EArgumentNilException if AReader is nil.</remarks>
     class function CreateCache(const AReader: ILumpReader): ILumpCache; static;
+    /// <summary>
+    /// Creates an empty WAD builder.
+    /// </summary>
+    /// <param name="AKind">Identification of the WAD to write.</param>
     class function CreateBuilder(AKind: TWadKind = TWadKind.PWad): IWadBuilder; static;
     /// <summary>An empty index of the PAK file system</summary>
     class function CreatePakIndex: IPakIndex; static;

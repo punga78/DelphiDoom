@@ -30,14 +30,39 @@ type
     procedure SetEntries(const AEntries: TArray<TWadEntry>);
     property Stream: TStream read FStream;
   public
+    /// <summary>
+    /// Creates a source over a stream; the entries are set later by the derived class.
+    /// </summary>
+    /// <param name="AOwnsStream">True to free the stream with the source.</param>
     constructor Create(const AName: string; AKind: TWadSourceKind; AStream: TStream;
       AOwnsStream: Boolean);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the name given at creation.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    /// Returns the kind given at creation.
+    /// </summary>
     function GetKind: TWadSourceKind;
+    /// <summary>
+    /// Returns the number of entries.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Returns the entry; raises EWadException if the index does not exist.
+    /// </summary>
     function GetEntry(AIndex: Integer): TWadEntry;
+    /// <summary>
+    /// Reads the bytes of the entry into a new array.
+    /// </summary>
+    /// <remarks>Raises EWadException if the entry lies outside the stream.</remarks>
     function ReadEntry(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Reads the entry from the stream straight into ADestination; a zero-size entry is not
+    /// validated.
+    /// </summary>
+    /// <remarks>Raises EWadException if the entry lies outside the stream or the read is short.</remarks>
     procedure ReadEntryInto(AIndex: Integer; ADestination: Pointer);
   end;
 

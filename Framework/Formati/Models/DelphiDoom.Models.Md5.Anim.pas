@@ -74,13 +74,51 @@ type
       const AJointInfo: TArray<TMd5AnimJointInfo>; const ABounds: TArray<TGeoBounds>;
       const ABaseFrame: TArray<TMd5JointQuat>; const AComponentFrames: TArray<Single>;
       const ATotalDelta: TIdVec3);
+    /// <summary>
+    /// A blend that shows one still frame: AFrameNumber is one based and is clamped to the valid
+    /// range, Frame1 and Frame2 are the same zero based frame, BackLerp is 0 and FrontLerp 1.
+    /// </summary>
     function GetFrameBlend(const AFrameNumber: Integer): TMd5FrameBlend;
+    /// <summary>
+    /// Turns a time in ms into two neighbouring frames and the lerp between them. With one frame or
+    /// less both frames are 0. At a time of 0 or less the blend is frame 0 to frame 1 with no lerp.
+    /// The frame rate scales the time (in Int64, so long times do not wrap) and the last frame is
+    /// not counted in the loop length. When ACycleCount is positive and reached, the result is the
+    /// last frame with CycleCount ACycleCount - 1; zero or a negative count loops for ever.
+    /// </summary>
     function ConvertTimeToFrame(const AMilliseconds, ACycleCount: Integer): TMd5FrameBlend;
+    /// <summary>
+    /// Position of the root joint at AMilliseconds. Without animated translation bits on the root it
+    /// is the base frame translation. Otherwise each animated axis is lerped between the two frames,
+    /// and the total movement delta times the completed cycle count is added.
+    /// </summary>
     function GetOrigin(const AMilliseconds, ACycleCount: Integer): TIdVec3;
+    /// <summary>
+    /// Rotation of the root joint at AMilliseconds: the base frame rotation when the root has no
+    /// animated rotation bits, else the slerp of its rotation in the two frames by BackLerp.
+    /// Unlike GetOrigin it does not add anything for completed cycles.
+    /// </summary>
     function GetOriginRotation(const AMilliseconds, ACycleCount: Integer): TIdQuat;
+    /// <summary>
+    /// The union of the bounds of the two frames at AMilliseconds, moved by minus the root position
+    /// (animated translation lerped, else the base frame one) so that it is relative to the origin.
+    /// </summary>
     function GetBounds(const AMilliseconds, ACycleCount: Integer): TGeoBounds;
+    /// <summary>
+    /// Builds the pose for ABlend: starts from a copy of the base frame, reads the animated
+    /// components of both frames for the joints in AIndexes (nil or empty means all) and blends them
+    /// by BackLerp. Joints with no animated bits keep the base pose. A non zero CycleCount adds the
+    /// total movement delta to the root. Returns the base frame copy when nothing is animated.
+    /// </summary>
+    /// <exception cref="EModelsException">A frame of ABlend or a joint index is out of range.</exception>
     function GetInterpolatedFrame(const ABlend: TMd5FrameBlend;
       const AIndexes: TArray<Integer>): TArray<TMd5JointQuat>;
+    /// <summary>
+    /// The pose of the zero based frame AFrame without blending, for the joints in AIndexes (nil or
+    /// empty means all). Frame 0, or an anim with no animated components, gives a copy of the base
+    /// frame.
+    /// </summary>
+    /// <exception cref="EModelsException">AFrame or a joint index is out of range.</exception>
     function GetSingleFrame(const AFrame: Integer; const AIndexes: TArray<Integer>): TArray<TMd5JointQuat>;
   end;
 

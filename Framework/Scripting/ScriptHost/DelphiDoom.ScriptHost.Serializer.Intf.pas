@@ -50,14 +50,41 @@ type
   ///   saved or loaded (a load that does not match the script is a warning)
   /// </summary>
   IScriptSerializer = interface
+    /// <summary>
+    /// Writes the script state to a new file, replacing any existing one.
+    /// </summary>
+    /// <param name="AName">File path.</param>
+    /// <returns>False if the state cannot be written or any file error occurs.</returns>
     ['{4A9E31C7-2D58-4B60-8F1A-D3E70C65B924}']
     function SaveToFile(const AName: string): Boolean;
+    /// <summary>
+    /// Appends the script state at the end of an existing file (the file must already exist).
+    /// </summary>
+    /// <param name="AName">File path.</param>
+    /// <returns>False if the file cannot be opened or the state cannot be written.</returns>
     function AppendToFile(const AName: string): Boolean;
+    /// <summary>
+    /// Loads the script state from the start of a file.
+    /// </summary>
+    /// <param name="AName">File path.</param>
+    /// <returns>
+    ///   False if the file cannot be read or the state does not match the loaded script (a warning
+    ///   is logged).
+    /// </returns>
     function LoadFromFile(const AName: string): Boolean;
     /// <summary>Loads from the position in the file; the position is the end of what was read</summary>
     function LoadFromFilePos(const AName: string; var APosition: Integer): Boolean;
     /// <summary>The state: its length (4 bytes), the number of variables and each variable</summary>
     function SaveToStream(const AStream: TStream): Boolean;
+    /// <summary>
+    /// Loads the script state from the current position of the stream, which ends just after the
+    /// state.
+    /// </summary>
+    /// <param name="AStream">Stream positioned at the length prefix written by SaveToStream.</param>
+    /// <returns>
+    ///   False if the variable count, a static array, a record or a set does not match, or the
+    ///   stored length disagrees with what was read; a warning is logged.
+    /// </returns>
     function LoadFromStream(const AStream: TStream): Boolean;
     /// <summary>The bytes that SaveToStream writes, 0 if it fails</summary>
     function SaveSize: Integer;

@@ -31,6 +31,10 @@ type
     /// <summary>ALog receives the warnings of the scanner; it may be nil</summary>
     constructor Create(const ALumps: IAutoLoadLumps; const ASink: IAutoLoadFileSink;
       const ALog: ILog);
+    /// <summary>
+    /// Reads every lump named AUTOLOAD and passes each name in it to the file sink. Only the lumps
+    /// present when the call starts are read, because adding a file can add lumps.
+    /// </summary>
     procedure Load;
   end;
 

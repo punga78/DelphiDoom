@@ -29,9 +29,20 @@ type
     FHandle: HMODULE;
     FWad: IWadDll;
   public
+    /// <summary>
+    /// Loads the library, finds the DDWadCreate export and calls it.
+    /// </summary>
+    /// <param name="ALibraryName">Library file name; DDWad.dll or DDWad64.dll according to the bitness of the executable by default.</param>
+    /// <remarks>Raises EWadDllException if the library cannot be loaded, lacks the export, or the export fails.</remarks>
     constructor Create(const ALibraryName: string = DDWAD_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    /// Name the library was loaded with.
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    /// The DLL entry point, released before the library is unloaded when the loader is destroyed.
+    /// </summary>
     property Wad: IWadDll read FWad;
   end;
 

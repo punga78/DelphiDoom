@@ -19,6 +19,10 @@ type
   ///   stopped them to a sink, which keeps the message and gives back the code
   /// </summary>
   IWadDllErrorSink = interface
+    /// <summary>
+    /// Receives the exception that stopped a call, keeps its message for GetLastMessage, and
+    /// returns the code to give back to the caller.
+    /// </summary>
     ['{E0B4D7A9-3F26-4C58-91A0-5D8C2E6B7F13}']
     function Failed(AException: Exception): Integer;
   end;

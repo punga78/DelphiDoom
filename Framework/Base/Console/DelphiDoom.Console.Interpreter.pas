@@ -24,9 +24,25 @@ type
   private
     FRegistry: ICommandRegistry;
   public
+    /// <summary>
+    /// Creates the interpreter. Raises EArgumentNilException if the registry is nil.
+    /// </summary>
     constructor Create(const ARegistry: ICommandRegistry);
+    /// <summary>
+    /// Splits the line at the first space into a name and the parameters, then runs it.
+    /// </summary>
+    /// <returns>True if a command or variable access ran, False otherwise.</returns>
     function Execute(const ALine: string): Boolean; overload;
+    /// <summary>
+    /// Splits the parameters at the first space into two and runs the command.
+    /// </summary>
+    /// <returns>True if a command or variable access ran, False otherwise.</returns>
     function Execute(const AName, AParameters: string): Boolean; overload;
+    /// <summary>
+    /// Runs the command given by name (not case sensitive). A name that is not a command is treated
+    /// as a variable: without parameters it runs "get name", with one parameter "set name value".
+    /// </summary>
+    /// <returns>False when nothing ran, including a variable line with two parameters.</returns>
     function Execute(const AName, AParam1, AParam2: string): Boolean; overload;
   end;
 

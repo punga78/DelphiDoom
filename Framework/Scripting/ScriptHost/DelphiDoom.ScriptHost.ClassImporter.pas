@@ -25,7 +25,17 @@ type
   private
     FServices: IScriptHostServices;
   public
+    /// <summary>
+    /// Creates the runtime importer, registers the stub TObject (its Free does nothing, the host owns
+    /// the objects) and then every class of the catalog.
+    /// </summary>
+    /// <param name="AServices">
+    ///   Services of the script host; its class catalog is registered into this importer.
+    /// </param>
     constructor CreateDoomImporter(const AServices: IScriptHostServices); virtual;
+    /// <summary>
+    /// The services of the script host this importer was created with.
+    /// </summary>
     property Services: IScriptHostServices read FServices;
   end;
 

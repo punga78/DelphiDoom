@@ -42,11 +42,31 @@ type
     /// <summary>An entry of a pak</summary>
     constructor CreateFromPack(const AName: string; const APack: IGamePack; AEntryIndex: Integer);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the relative path the file was opened with, cleaned of its leading slash.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    /// Returns the OS path for a file in a folder, or the pak file name, a slash and the entry name
+    /// for a file in a pak.
+    /// </summary>
     function GetFullPath: string;
+    /// <summary>
+    /// Returns the size in bytes, taken when the file was opened.
+    /// </summary>
     function GetLength: Integer;
+    /// <summary>
+    /// Returns the write time of a file from a folder; 0 for a file inside a pak.
+    /// </summary>
     function GetTimestamp: Int64;
+    /// <summary>
+    /// Returns the pak that holds the file, or nil for a file read from a folder.
+    /// </summary>
     function GetPack: IGamePack;
+    /// <summary>
+    /// Returns the whole content: the pak entry for a pak file, otherwise the folder file's stream
+    /// from position 0.
+    /// </summary>
     function ReadAll: TBytes;
   end;
 

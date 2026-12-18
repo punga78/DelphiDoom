@@ -28,7 +28,13 @@ type
     class function ParseInteger(const AText: string): Integer; static;
     /// <summary>The number is not zero</summary>
     class function ParseBoolean(const AText: string): Boolean; static;
+    /// <summary>
+    /// Formats AValue in plain decimal.
+    /// </summary>
     class function FormatInteger(AValue: Integer): string; static;
+    /// <summary>
+    /// Formats AValue as "1" or "0".
+    /// </summary>
     class function FormatBoolean(AValue: Boolean): string; static;
   end;
 

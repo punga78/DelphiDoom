@@ -38,9 +38,19 @@ type
       const ATagName: AnsiString; out ATag: TQ3Orientation);
     procedure PositionOrigin(var AEntity: TQ3Entity; const AParent: TQ3Entity; const ATag: TQ3Orientation);
   public
+    /// <summary>Creates a positioner that interpolates parent tags with ALerper.</summary>
     constructor Create(const ALerper: IQ3TagLerper);
+    /// <summary>
+    /// Moves AEntity to the interpolated tag of the parent (origin offset along the parent's axes) and
+    /// sets its axis to the tag axis times the parent axis; the entity also takes the parent's back lerp.
+    /// </summary>
+    /// <remarks>If the tag is missing the lerped tag is the identity at zero, so the entity sits at the parent's origin.</remarks>
     procedure PositionEntityOnTag(var AEntity: TQ3Entity; const AParent: TQ3Entity;
       const AParentModel: IMd3Model; const ATagName: AnsiString);
+    /// <summary>
+    /// Like PositionEntityOnTag for the origin, but keeps the entity's own axis: it is rotated by the tag
+    /// and then by the parent's axis. The entity's back lerp is not changed.
+    /// </summary>
     procedure PositionRotatedEntityOnTag(var AEntity: TQ3Entity; const AParent: TQ3Entity;
       const AParentModel: IMd3Model; const ATagName: AnsiString);
   end;

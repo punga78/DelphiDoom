@@ -37,6 +37,17 @@ type
   public
     /// <summary>Raises EArgumentNilException when AIndex is nil</summary>
     constructor Create(const AIndex: IPakIndex);
+    /// <summary>
+    /// Opens a file by name: first the folder-qualified name when a data folder is given and the
+    /// mode is not Full, otherwise by the lookup mode; if that fails it retries with folders
+    /// ignored and then with the data folder.
+    /// </summary>
+    /// <param name="AMode">Full path, short name or preferred folders.</param>
+    /// <param name="APreferred">Folder priority list for the Preferred mode.</param>
+    /// <param name="ADirectory">Data folder tried as a prefix; empty for none.</param>
+    /// <param name="ADisk">Callback that opens a file on disk.</param>
+    /// <param name="AEntry">Callback that opens an entry of a container.</param>
+    /// <returns>True if one of the callbacks opened the file.</returns>
     function Resolve(const AName: string; AMode: TPakLookupMode; const APreferred: TArray<string>;
       const ADirectory: string; const ADisk: TPakDiskOpener; const AEntry: TPakEntryOpener): Boolean;
   end;

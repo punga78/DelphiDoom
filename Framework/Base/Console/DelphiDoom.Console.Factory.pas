@@ -24,16 +24,35 @@ type
   /// </summary>
   TConsoleFactory = class
   public
+    /// <summary>
+    /// Makes the command registry.
+    /// </summary>
     class function CreateRegistry: ICommandRegistry; static;
+    /// <summary>
+    /// Makes the interpreter that runs lines against the registry.
+    /// </summary>
     class function CreateInterpreter(const ARegistry: ICommandRegistry): IConsoleInterpreter; static;
+    /// <summary>
+    /// Makes the runner of script files and texts.
+    /// </summary>
     class function CreateScriptRunner(const AInterpreter: IConsoleInterpreter;
       const AFileSystem: IConsoleFileSystem; const AOutput: IConsoleOutput;
       const ALog: ILog): IConsoleScriptRunner; static;
+    /// <summary>
+    /// Makes the commands that read and write game variables (get, set, type). The caller owns the
+    /// object.
+    /// </summary>
     class function CreateVariableCommands(const ARegistry: ICommandRegistry;
       const AVariables: IConsoleVariableSource; const AOutput: IConsoleOutput; const ALog: ILog;
       const ANetGame: TConsoleNetGameQuery): TConsoleVariableCommands; static;
+    /// <summary>
+    /// Makes the standard commands (echo, exec and the like). The caller owns the object.
+    /// </summary>
     class function CreateStandardCommands(const ARegistry: ICommandRegistry;
       const AOutput: IConsoleOutput; const ARunner: IConsoleScriptRunner): TConsoleStandardCommands; static;
+    /// <summary>
+    /// Makes the runner of the startup scripts. The caller owns the object.
+    /// </summary>
     class function CreateAutoExec(const AStartup: IConsoleStartupSource;
       const ARunner: IConsoleScriptRunner; const AOutput: IConsoleOutput;
       const AApplicationTitle: string): TConsoleAutoExec; static;
@@ -45,15 +64,32 @@ type
     class function CreateLumpCommands(const ARegistry: ICommandRegistry;
       const AOutput: IConsoleOutput; const ALumps: IConsoleLumpSource;
       const AFiles: IConsoleLumpFiles; const ALog: ILog): IConsoleCommandGroup; static;
+    /// <summary>
+    /// Makes the queue of commands requested by the game. The caller owns the object.
+    /// </summary>
     class function CreateCommandQueue(const AInterpreter: IConsoleInterpreter): TConsoleCommandQueue; static;
+    /// <summary>
+    /// Makes an empty input history. The caller owns the object (or hands it to an input line,
+    /// which frees it).
+    /// </summary>
     class function CreateHistory: TConsoleHistory; static;
+    /// <summary>
+    /// Makes the completer of command and variable names. The caller owns the object (or hands it
+    /// to an input line).
+    /// </summary>
     class function CreateCompleter(const ARegistry: ICommandRegistry;
       const AVariables: IConsoleVariableSource): TConsoleCompleter; static;
     /// <summary>The line owns AHistory and ACompleter (the completer may be nil)</summary>
     class function CreateInputLine(const APrompt: string; const AInterpreter: IConsoleInterpreter;
       const AOutput: IConsoleOutput; AHistory: TConsoleHistory;
       ACompleter: TConsoleCompleter): TConsoleInputLine; static;
+    /// <summary>
+    /// Makes an empty cheat table. The caller owns the object.
+    /// </summary>
     class function CreateCheatTable: TCheatTable; static;
+    /// <summary>
+    /// Makes a cheat sequence from its definition. The caller owns the object.
+    /// </summary>
     class function CreateCheatSequence(const ASequence: AnsiString): TCheatSequence; static;
   end;
 

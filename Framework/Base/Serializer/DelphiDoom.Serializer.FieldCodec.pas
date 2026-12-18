@@ -34,13 +34,31 @@ type
     class procedure WriteId(const AStream: TStream; const AField: TSerializerField); static;
     class procedure WriteValue(const AStream: TStream; const AField: TSerializerField; const ASlot: PByte); static;
   public
+    /// <summary>
+    /// Creates the codec from the three resolvers that translate states, mobjs and players.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">Any resolver is nil.</exception>
     constructor Create(const AStates: ISerializerStateResolver; const AMobjs: ISerializerMobjResolver;
       const APlayers: ISerializerPlayerResolver);
     /// <summary>Writes (field number, value) if the field is not at its default</summary>
     procedure Save(const AStream: TStream; const AStruct: Pointer; const AField: TSerializerField);
     /// <summary>Reads the value of a field, whose number has already been read, and tells the field</summary>
     procedure Load(const AStream: TStream; const AStruct: Pointer; const AField: TSerializerField);
+    /// <summary>
+    /// Sets the field in the record to its default: zero for raw blocks, the stored value for numbers,
+    /// nil for references.
+    /// </summary>
+    /// <remarks>An Int64 default is cut to the size of the field.</remarks>
     procedure ApplyDefault(const AStruct: Pointer; const AField: TSerializerField);
+    /// <summary>
+    /// Turns the raw number held in a state, mobj or player slot into a pointer; other kinds are left
+    /// alone.
+    /// </summary>
+    /// <remarks>
+    /// A mobj key with no match gives nil; player number 0 leaves nil; a state number is always
+    /// resolved, so an
+    /// absent state becomes state 0.
+    /// </remarks>
     procedure Resolve(const AStruct: Pointer; const AField: TSerializerField);
   end;
 

@@ -31,6 +31,7 @@ type
     FPosition: Integer;
     function CharAt(const APosition: Integer): Integer;
   public
+    /// <summary>Creates a reader positioned at the first byte of AText.</summary>
     constructor Create(const AText: AnsiString);
     /// <summary>The next word</summary>
     function Next: AnsiString;

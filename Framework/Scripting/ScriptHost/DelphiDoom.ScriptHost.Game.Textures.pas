@@ -27,9 +27,24 @@ type
   public
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptTextureSource);
+    /// <summary>
+    /// Registers the texture functions in the script unit table.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Gives the width of a texture by name.
+    /// </summary>
+    /// <returns>Width in pixels, 0 if the name is empty, "-" or not a valid texture.</returns>
     function GetTextureWidth(const ATexture: string): Integer;
+    /// <summary>
+    /// Gives the height of a texture by name.
+    /// </summary>
+    /// <returns>Height in pixels, 0 if the name is empty, "-" or not a valid texture.</returns>
     function GetTextureHeight(const ATexture: string): Integer;
+    /// <summary>
+    /// Tells whether a texture name designates a real texture.
+    /// </summary>
+    /// <returns>False for an empty name, "-" and unknown names.</returns>
     function IsValidTexture(const ATexture: string): Boolean;
   end;
 

@@ -20,10 +20,38 @@ type
   /// </summary>
   TColormapPreparer = class(TInterfacedObject, IColormapPreparer)
   public
+    /// <summary>
+    /// Returns a copy of the colormap in which every 0 byte is replaced by ABlack.
+    /// </summary>
+    /// <param name="ABlack">Palette index that the engine uses as black.</param>
     function ReplaceZeros(const AColormap: TBytes; ABlack: Byte): TBytes;
+    /// <summary>
+    /// Returns a copy of the colormap padded with copies of its last full row up to AMinRows rows.
+    /// </summary>
+    /// <param name="AMinRows">Minimum number of 256-byte rows wanted.</param>
+    /// <param name="AMapCount">Receives the number of rows of the result.</param>
+    /// <remarks>Raises EPaletteException if the input has no full 256-byte row.</remarks>
     function ExpandRows(const AColormap: TBytes; AMinRows: Integer; out AMapCount: Integer): TBytes;
+    /// <summary>
+    /// Maps the 256 entries of one colormap row through the palette colors.
+    /// </summary>
+    /// <param name="AColormap">Colormap made of 256-byte rows.</param>
+    /// <param name="ARow">Zero-based row index.</param>
+    /// <param name="APaletteColors">At least 256 colors in $00RRGGBB form.</param>
+    /// <returns>256 colors in $00RRGGBB form.</returns>
+    /// <remarks>Raises EPaletteException if the row does not exist or the palette has fewer than 256 colors.</remarks>
     function RowColors(const AColormap: TBytes; ARow: Integer;
       const APaletteColors: TArray<Cardinal>): TArray<Cardinal>;
+    /// <summary>
+    /// Prepares the fog map: zero entries, and entries that are black in the light colormap, become
+    /// ABlack, then each index is converted to its color.
+    /// </summary>
+    /// <param name="AFog">Fog map indexes; it cannot be longer than AColormap.</param>
+    /// <param name="AColormap">Light colormap, compared entry by entry with the fog map.</param>
+    /// <param name="ABlack">Palette index that the engine uses as black.</param>
+    /// <param name="APaletteColors">At least 256 colors in $00RRGGBB form.</param>
+    /// <returns>The corrected indexes and their colors, one per fog entry.</returns>
+    /// <remarks>Raises EPaletteException if the fog is longer than the colormap or the palette is too short.</remarks>
     function PrepareFog(const AFog, AColormap: TBytes; ABlack: Byte;
       const APaletteColors: TArray<Cardinal>): TFogMapData;
   end;

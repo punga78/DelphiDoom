@@ -31,6 +31,9 @@ type
     Looping: Boolean;
     /// <summary>A request to skip stops the scene (a scene that cannot be skipped ignores it)</summary>
     Skippable: Boolean;
+    /// <summary>
+    /// Options that do not loop and allow a skip.
+    /// </summary>
     class function Default: TFlicSceneOptions; static;
   end;
 

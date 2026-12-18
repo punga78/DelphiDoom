@@ -26,8 +26,24 @@ type
     FOutput: IConsoleOutput;
     FApplicationTitle: string;
   public
+    /// <summary>
+    /// Creates the startup runner. Raises EArgumentNilException when any of the three interfaces is
+    /// not assigned.
+    /// </summary>
+    /// <param name="AStartup">Source of the autoexec file name, the AUTOEXEC lump texts and the
+    /// "-con" file.</param>
+    /// <param name="ARunner">Runs a script file or a script text through the console
+    /// interpreter.</param>
+    /// <param name="AOutput">Console that receives the trace line written by Run.</param>
+    /// <param name="AApplicationTitle">Name of the application, written in the comment of a newly
+    /// created autoexec file.</param>
     constructor Create(const AStartup: IConsoleStartupSource; const ARunner: IConsoleScriptRunner;
       const AOutput: IConsoleOutput; const AApplicationTitle: string);
+    /// <summary>
+    /// Runs the startup scripts in order: the autoexec file, then the texts of the AUTOEXEC lumps,
+    /// then the file named with "-con" if any. Creates a default autoexec file with two comment
+    /// lines first if it does not exist yet.
+    /// </summary>
     procedure Run;
   end;
 

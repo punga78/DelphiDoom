@@ -49,24 +49,89 @@ type
     constructor Create(const AManager: IAnimManager; const AFullName, AName: AnsiString;
       const AAnims: TArray<IMd5Anim>);
     destructor Destroy; override;
+    /// <summary>
+    /// The name given to the constructor without the numeric suffix, as written in the MODELDEF.
+    /// </summary>
     function GetName: AnsiString;
+    /// <summary>
+    /// The name given to the constructor with its suffix; two anims of the same name differ here.
+    /// </summary>
     function GetFullName: AnsiString;
+    /// <summary>
+    /// How many md5anims this animation plays together (the length of the array it was built with).
+    /// </summary>
     function GetNumAnims: Integer;
+    /// <summary>
+    /// A copy of the flags record (the record is a value, changing the copy changes nothing).
+    /// </summary>
     function GetFlags: TAnimFlags;
+    /// <summary>
+    /// Replaces the whole flags record at once; nothing is checked and nothing else is touched.
+    /// </summary>
     procedure SetFlags(const AValue: TAnimFlags);
+    /// <summary>
+    /// The number of frame commands stored for the whole animation, summed over all its frames.
+    /// </summary>
     function GetFrameCommandCount: Integer;
+    /// <summary>
+    /// The md5anim at ANumber (zero based), or nil when ANumber is negative or not below NumAnims.
+    /// </summary>
     function GetMd5Anim(const ANumber: Integer): IMd5Anim;
+    /// <summary>
+    /// Length in milliseconds of the first md5anim, 0 without md5anims. The synced anims are
+    /// assumed to be as long as the first one.
+    /// </summary>
     function Length: Integer;
+    /// <summary>
+    /// Frame count of the first md5anim, 0 without md5anims.
+    /// </summary>
     function NumFrames: Integer;
+    /// <summary>
+    /// Root movement of one whole cycle of the first md5anim; the zero vector without md5anims.
+    /// </summary>
     function TotalMovementDelta: TIdVec3;
+    /// <summary>
+    /// Root translation of the md5anim AAnimNumber at ATime milliseconds. Returns False and a zero
+    /// AOffset when AAnimNumber is out of range.
+    /// </summary>
+    /// <param name="ACycleCount">Cycles allowed by the caller, passed on to the md5anim.</param>
     function GetOrigin(const AAnimNumber, ATime, ACycleCount: Integer; out AOffset: TIdVec3): Boolean;
+    /// <summary>
+    /// Root rotation of the md5anim AAnimNumber at ATime milliseconds. Out of range it returns False
+    /// and the identity quaternion (0, 0, 0, 1) in ARotation.
+    /// </summary>
     function GetOriginRotation(const AAnimNumber, ATime, ACycleCount: Integer; out ARotation: TIdQuat): Boolean;
+    /// <summary>
+    /// Bounds of the md5anim AAnimNumber at ATime milliseconds. Out of range it returns False and
+    /// ABounds is not assigned, so the caller must not read it.
+    /// </summary>
     function GetBounds(const AAnimNumber, ATime, ACycleCount: Integer; out ABounds: TGeoBounds): Boolean;
+    /// <summary>
+    /// Appends ACommand after the commands already on frame AFrame (zero based), creating the frame
+    /// lookup on first use and shifting the later commands up.
+    /// </summary>
+    /// <exception cref="EModelsException">AFrame is outside 0..NumFrames - 1.</exception>
     procedure AddFrameCommand(const AFrame: Integer; const ACommand: TAnimFrameCommand);
+    /// <summary>
+    /// A fresh array with the commands of frame AFrame (zero based). It is nil when AFrame is out of
+    /// range or when no command was ever added (the lookup does not exist yet).
+    /// </summary>
     function GetFrameCommands(const AFrame: Integer): TArray<TAnimFrameCommand>;
+    /// <summary>
+    /// True when at least one command was added to any frame.
+    /// </summary>
     function HasFrameCommands: Boolean;
+    /// <summary>
+    /// Scans the frames from the first one and returns the zero based index of the first frame that
+    /// holds a command of AType, with that command in ACommand. Returns -1 (and a defaulted
+    /// ACommand) when there are no commands or none matches.
+    /// </summary>
     function FindFrameForFrameCommand(const AType: TAnimFrameCommandType;
       out ACommand: TAnimFrameCommand): Integer;
+    /// <summary>
+    /// A new TAnim with the same manager and names, which plays the same md5anims (their reference
+    /// counts go up) and has its own copy of the flags and of the frame commands.
+    /// </summary>
     function Clone: IAnim;
   end;
 

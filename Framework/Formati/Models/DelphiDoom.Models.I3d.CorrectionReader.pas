@@ -31,6 +31,18 @@ type
     class function Expect(const AWords: TArray<string>; var APosition: Integer;
       const AKey: string): Integer; static;
   public
+    /// <summary>
+    /// Reads the correction lines of the .txt file next to an I3D model. Text after // is dropped,
+    /// words are split on any character up to the space, and each record is nine keyword/number
+    /// pairs in the fixed order face, vertex, visible, x, y, z, tx, ty, color. Keywords are
+    /// case insensitive and any word outside a record is skipped.
+    /// </summary>
+    /// <param name="AText">Whole text of the file.</param>
+    /// <returns>The corrections in file order; empty when the text has no "face" word.</returns>
+    /// <remarks>
+    /// Raises EModelsException (SModelsI3dCorrectionText) when a keyword or a number is missing or
+    /// wrong. The color is cut to a byte and visible is any non zero number.
+    /// </remarks>
     function Parse(const AText: string): TArray<TI3dCorrection>;
   end;
 

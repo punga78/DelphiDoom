@@ -23,12 +23,35 @@ type
   strict private
     FItems: TArray<string>;
   public
+    /// <summary>
+    /// Copies the arguments keeping their case.
+    /// </summary>
     constructor Create(const AItems: TArray<string>);
+    /// <summary>
+    /// Number of arguments in the copy, including the program name at position 0.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// The argument at the given position as it was written.
+    /// </summary>
+    /// <exception cref="ECommandLineException">The index is outside the arguments.</exception>
     function GetItem(AIndex: Integer): string;
+    /// <summary>
+    /// Position of a parameter, compared ignoring case, searching from position 1; 0 if absent.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// True if the parameter is present after the program name, whatever the case of the argument.
+    /// </summary>
     function Has(const AName: string): Boolean;
+    /// <summary>
+    /// Arguments after the parameter, up to the end or the next one that starts with a minus sign; nil
+    /// if absent.
+    /// </summary>
     function ValuesAfter(const AName: string): TArray<string>;
+    /// <summary>
+    /// Arguments after the program name joined with single spaces, with their original case.
+    /// </summary>
     function Text: string;
   end;
 

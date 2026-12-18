@@ -22,7 +22,15 @@ type
   /// </summary>
   THereticPlayerTranslations = class(TInterfacedObject, IPlayerTranslations)
   public
+    /// <summary>
+    /// Number of translation tables of Heretic (3).
+    /// </summary>
     function TableCount: Integer;
+    /// <summary>
+    /// Builds three identity tables: the original remapping condition is never true, so Heretic
+    /// does not recolor.
+    /// </summary>
+    /// <returns>3 * 256 bytes.</returns>
     function Build: TBytes;
   end;
 

@@ -49,6 +49,9 @@ type
     procedure CheckChannel(const AChannel: Integer);
     procedure Clear;
   public
+    /// <summary>
+    /// An empty, not defaulted definition called AName, with no model, no joints and no anims.
+    /// </summary>
     constructor Create(const AName: AnsiString);
     destructor Destroy; override;
     { ---- filling (the parser) }
@@ -58,38 +61,145 @@ type
     procedure CopyFrom(const AOther: IModelDef);
     /// <summary>The model of the mesh token: sets up the joint hierarchy, all the joints on the channel "all"</summary>
     procedure SetModel(const AModel: IMd5Model);
+    /// <summary>
+    /// Stores the default skin name as given; nothing is looked up.
+    /// </summary>
     procedure SetSkinName(const AValue: AnsiString);
+    /// <summary>
+    /// Stores the visual offset of the model (the offset token of the definition).
+    /// </summary>
     procedure SetOffset(const AValue: TIdVec3);
+    /// <summary>
+    /// The anims actually stored, so one less than GetNumAnims, which counts the reserved index 0.
+    /// </summary>
     function AnimCount: Integer;
+    /// <summary>
+    /// The anim at the zero based position AIndex in the list. No range check is made here (the
+    /// list raises its own exception); unlike GetAnimByIndex it never returns nil.
+    /// </summary>
     function GetAnimAt(const AIndex: Integer): IAnim;
+    /// <summary>
+    /// Appends AAnim at the end; it gets the next one based index.
+    /// </summary>
     procedure AddAnim(const AAnim: IAnim);
+    /// <summary>
+    /// Puts AAnim in place of the anim at the zero based AIndex, keeping the numbering of the others.
+    /// An index out of range raises the exception of the list.
+    /// </summary>
     procedure ReplaceAnim(const AIndex: Integer; const AAnim: IAnim);
+    /// <summary>
+    /// Deletes the anim at the zero based AIndex; every later anim moves down by one index.
+    /// </summary>
     procedure RemoveAnimAt(const AIndex: Integer);
     /// <summary>Puts a joint on a channel (the joint list of the channel is set by the caller)</summary>
     procedure SetJointChannel(const AJoint, AChannel: Integer);
+    /// <summary>
+    /// Replaces the joint list of AChannel with AJoints (stored, not copied).
+    /// </summary>
+    /// <exception cref="EAnimException">AChannel is outside 0..ANIM_NUM_ANIM_CHANNELS - 1.</exception>
     procedure SetChannelJoints(const AChannel: Integer; const AJoints: TArray<Integer>);
     { ---- IModelDef }
+    /// <summary>
+    /// Name given to Create.
+    /// </summary>
     function GetName: AnsiString;
+    /// <summary>
+    /// The md5 model set by SetModel or inherited by CopyFrom; nil after MakeDefault.
+    /// </summary>
     function GetModel: IMd5Model;
+    /// <summary>
+    /// The stored skin name; empty by default and after MakeDefault.
+    /// </summary>
     function GetSkinName: AnsiString;
+    /// <summary>
+    /// The stored offset; zero by default and after MakeDefault.
+    /// </summary>
     function GetOffset: TIdVec3;
+    /// <summary>
+    /// Length of the joint table, which SetModel sizes to the joints of the model.
+    /// </summary>
     function GetNumJoints: Integer;
+    /// <summary>
+    /// The joint record (number, parent, channel) at AHandle.
+    /// </summary>
+    /// <exception cref="EAnimException">AHandle is negative or not below NumJoints.</exception>
     function GetJointInfo(const AHandle: Integer): TAnimJointInfo;
+    /// <summary>
+    /// The array of parent indexes built by SetModel, returned without copying.
+    /// </summary>
     function GetJointParents: TArray<Integer>;
+    /// <summary>
+    /// Stored anims plus one: anim numbers are one based, 0 stands for 'no anim'.
+    /// </summary>
     function GetNumAnims: Integer;
+    /// <summary>
+    /// True after MakeDefault was called; CopyFrom does not clear it.
+    /// </summary>
     function GetDefaulted: Boolean;
+    /// <summary>
+    /// Name of the md5 model, or the empty string when no model is set.
+    /// </summary>
     function GetModelName: AnsiString;
+    /// <summary>
+    /// The anim with the one based number AIndex; nil for 0, for negative numbers and for numbers
+    /// above the anim count.
+    /// </summary>
     function GetAnimByIndex(const AIndex: Integer): IAnim;
+    /// <summary>
+    /// Linear search for an anim whose suffix-free Name equals AName exactly (case sensitive).
+    /// </summary>
     function HasAnim(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// One based number of the first anim whose FullName equals AName exactly; 0 when none does.
+    /// </summary>
     function GetSpecificAnim(const AName: AnsiString): Integer;
+    /// <summary>
+    /// Resolves an anim name to its one based number. A name ending in a digit is looked up as a
+    /// full name. Otherwise the anims called AName (at most 64 are collected) are candidates and
+    /// ARandom(count) picks one. Returns 0 when nothing matches; ARandom must be assigned whenever
+    /// a plain name can match.
+    /// </summary>
     function GetAnim(const AName: AnsiString; const ARandom: TAnimRandomInt): Integer;
+    /// <summary>
+    /// Index of the joint named AName, compared ignoring case; -1 when there is no model or no match.
+    /// </summary>
     function FindJoint(const AName: AnsiString): Integer;
+    /// <summary>
+    /// The name of joint AHandle from the md5 model; the empty string when there is no model.
+    /// </summary>
+    /// <exception cref="EAnimException">There is a model and AHandle is out of range.</exception>
     function GetJointName(const AHandle: Integer): AnsiString;
+    /// <summary>
+    /// Parses a space separated list of joint names into joint indexes without duplicates. A leading
+    /// '-' removes the joint, a '*' (after the optional '-') also takes the children that follow it
+    /// in the table. Unknown names are reported to ALog (if assigned) and skipped. Returns nil
+    /// when the definition has no model.
+    /// </summary>
     function GetJointList(const AJointNames: AnsiString; const ALog: IIdLibLog): TArray<Integer>;
+    /// <summary>
+    /// Length of the joint list of AChannel.
+    /// </summary>
+    /// <exception cref="EAnimException">AChannel is outside 0..ANIM_NUM_ANIM_CHANNELS - 1.</exception>
     function NumJointsOnChannel(const AChannel: Integer): Integer;
+    /// <summary>
+    /// The stored joint list of AChannel (not a copy); a channel never set is an empty array.
+    /// </summary>
+    /// <exception cref="EAnimException">AChannel is outside 0..ANIM_NUM_ANIM_CHANNELS - 1.</exception>
     function GetChannelJoints(const AChannel: Integer): TArray<Integer>;
+    /// <summary>
+    /// Absolute matrices of the default pose with the visual offset applied to the root: the offset
+    /// replaces the root translation when ARemoveOriginOffset, else it is added to it. ABounds is the
+    /// model bounds. Without a model the result is nil and ABounds is cleared.
+    /// </summary>
+    /// <exception cref="EAnimException">The model has no joints.</exception>
     function SetupJoints(const ARemoveOriginOffset: Boolean; out ABounds: TGeoBounds): TArray<TMd5JointMat>;
+    /// <summary>
+    /// Same as GetModel: nil until SetModel or CopyFrom supplied one and after MakeDefault.
+    /// </summary>
     property Model: IMd5Model read GetModel;
+    /// <summary>
+    /// Same as GetJointInfo: the joint record at AHandle, EAnimException when out of range.
+    /// </summary>
     property JointInfo[const AHandle: Integer]: TAnimJointInfo read GetJointInfo;
   end;
 

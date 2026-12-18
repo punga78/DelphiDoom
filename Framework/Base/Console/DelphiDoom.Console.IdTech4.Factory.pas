@@ -54,8 +54,17 @@ type
     procedure Init;
     /// <summary>Shutdown of both systems</summary>
     procedure Shutdown;
+    /// <summary>
+    /// The command registration interface of the command system.
+    /// </summary>
     property Commands: ICmdCommands read FCmdCommands;
+    /// <summary>
+    /// The command text buffer of the command system.
+    /// </summary>
     property Buffer: ICmdBuffer read FCmdBuffer;
+    /// <summary>
+    /// The cvar system owned by this console.
+    /// </summary>
     property CVars: ICVarSystem read FCVars;
   end;
 

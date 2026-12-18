@@ -36,15 +36,40 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>
+    /// Creates a vector from five components.
+    /// </summary>
+    /// <param name="ATextureS">Texture coordinate S.</param>
+    /// <param name="ATextureT">Texture coordinate T.</param>
     class function Create(const AX, AY, AZ, ATextureS, ATextureT: Single): TIdVec5; overload; static;
+    /// <summary>
+    /// Creates a vector from a position and a pair of texture coordinates (X becomes S, Y becomes
+    /// T).
+    /// </summary>
     class function Create(const AXYZ: TIdVec3; const AST: TIdVec2): TIdVec5; overload; static;
     /// <summary>idVec5::operator=(idVec3): copies xyz and clears s and t</summary>
     class function FromVec3(const AValue: TIdVec3): TIdVec5; static;
+    /// <summary>
+    /// Reads or writes a component by index 0 to 4 in the order X, Y, Z, S, T. The index is not
+    /// checked.
+    /// </summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>
+    /// Returns 5.
+    /// </summary>
     function GetDimension: Integer;
     /// <summary>The first three components (a copy: the C++ returns a reference into the vector)</summary>
     function ToVec3: TIdVec3;
+    /// <summary>
+    /// Interpolates linearly between two vectors. A factor of 0 or less gives the first vector, 1
+    /// or more the second, without extrapolating.
+    /// </summary>
+    /// <param name="AL">Interpolation factor.</param>
     procedure Lerp(const AV1, AV2: TIdVec5; const AL: Single);
+    /// <summary>
+    /// Returns the five components as text with the given number of decimals.
+    /// </summary>
+    /// <param name="APrecision">Number of decimals.</param>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 

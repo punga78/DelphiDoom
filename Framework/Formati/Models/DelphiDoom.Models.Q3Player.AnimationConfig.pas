@@ -39,11 +39,19 @@ type
   public
     /// <summary>The defaults of the parser: normal footsteps, male, no offset, no fixed parts, all animations zero</summary>
     constructor Create;
+    /// <summary>Stores the footstep sound set; used by the animation parser for the "footsteps" keyword.</summary>
     procedure SetFootsteps(const AValue: TQ3Footsteps);
+    /// <summary>Stores the gender; used by the animation parser for the "sex" keyword.</summary>
     procedure SetGender(const AValue: TQ3Gender);
+    /// <summary>Stores the "fixedlegs" flag: the legs then face where the torso faces.</summary>
     procedure SetFixedLegs(const AValue: Boolean);
+    /// <summary>Stores the "fixedtorso" flag: the torso then never pitches.</summary>
     procedure SetFixedTorso(const AValue: Boolean);
+    /// <summary>Stores the head offset vector ("headoffset"); a new config starts with zero.</summary>
     procedure SetHeadOffset(const AValue: TIdVec3);
+    /// <summary>Stores one animation entry.</summary>
+    /// <param name="AIndex">0 to Q3_MAX_TOTAL_ANIMATIONS - 1.</param>
+    /// <exception cref="EArgumentOutOfRangeException">AIndex is outside that range.</exception>
     procedure SetAnimation(const AIndex: Integer; const AValue: TQ3Animation);
   end;
 

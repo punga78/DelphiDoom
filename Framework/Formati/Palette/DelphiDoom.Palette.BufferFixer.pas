@@ -21,6 +21,14 @@ type
   /// </summary>
   TPaletteBufferFixer = class(TInterfacedObject, IPaletteBufferFixer)
   public
+    /// <summary>
+    /// Replaces, in place, every byte in AFrom..ATo that falls in a reserved range (below 16 or
+    /// above 239) with the byte before it.
+    /// </summary>
+    /// <param name="ABuffer">Palette index strip; modified in place.</param>
+    /// <param name="AFrom">First index to check; 0 is treated as 1 because there is no byte on its left.</param>
+    /// <param name="ATo">Last index to check, inclusive.</param>
+    /// <remarks>Raises EPaletteException if AFrom is negative or ATo is past the end of the buffer.</remarks>
     procedure Fix(var ABuffer: TBytes; AFrom, ATo: Integer);
   end;
 

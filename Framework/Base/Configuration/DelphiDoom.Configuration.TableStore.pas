@@ -26,13 +26,44 @@ type
   public
     /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     constructor Create(const ATable: IConfigurationTable; const AFormat: IConfigurationFormat);
+    /// <summary>
+    /// Resets every row to its default, groups excepted.
+    /// </summary>
     procedure ResetAll;
+    /// <summary>
+    /// Copies the value of each document line to the first row with the same name.
+    /// Unknown names and group rows are skipped; numbers go through the format parser.
+    /// </summary>
     procedure Apply(const ADocument: IConfigurationDocument);
+    /// <summary>
+    /// Writes every row to AWriter in order: a group as a group, the others as name=value.
+    /// </summary>
     procedure Write(const AWriter: IConfigurationWriter);
+    /// <summary>
+    /// Forces every integer row named AName (matched lower-cased).
+    /// </summary>
+    /// <returns>False when no integer row has that name.</returns>
     function ForceInteger(const AName: string; AValue: Integer): Boolean;
+    /// <summary>
+    /// Forces every boolean row named AName (matched lower-cased).
+    /// </summary>
+    /// <returns>False when no boolean row has that name.</returns>
     function ForceBoolean(const AName: string; AValue: Boolean): Boolean;
+    /// <summary>
+    /// Forces every string row named AName (matched lower-cased).
+    /// </summary>
+    /// <returns>False when no string row has that name.</returns>
     function ForceString(const AName: string; const AValue: string): Boolean;
+    /// <summary>
+    /// Names of the non-group rows in table order (repeats included).
+    /// </summary>
     function Names: TArray<string>;
+    /// <summary>
+    /// Resets the rows named AName (lower-cased) that ASetFlags allows to change, notifying ASink.
+    /// Rows that cannot change but have a console command go to ASink.CommandReset instead.
+    /// A group with that name ends the loop.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">ASink is nil.</exception>
     procedure Reset(const AName: string; ASetFlags: Byte; const ASink: IConfigurationResetSink);
   end;
 

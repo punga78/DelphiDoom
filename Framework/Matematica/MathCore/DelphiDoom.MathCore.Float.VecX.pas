@@ -65,16 +65,34 @@ type
     function Add(const A: TIdVecX): TIdVecX;
     function Subtract(const A: TIdVecX): TIdVecX;
     function Multiply(const A: Single): TIdVecX; overload;
+    /// <summary>
+    /// Returns a new vector with every component divided by the number, computed with the
+    /// reciprocal. The divisor must not be zero (asserted). The caller frees the result.
+    /// </summary>
     function Divide(const A: Single): TIdVecX;
     /// <summary>The dot product (operator*(idVecX))</summary>
     function Multiply(const A: TIdVecX): Single; overload;
     /// <summary>Exact comparison</summary>
     function Compare(const A: TIdVecX): Boolean; overload;
+    /// <summary>
+    /// Compares component by component, within a tolerance. The vectors must have the same size.
+    /// </summary>
+    /// <returns>True if every component differs by at most AEpsilon.</returns>
     function Compare(const A: TIdVecX; const AEpsilon: Single): Boolean; overload;
     procedure SetSize(const ASize: Integer);
     procedure ChangeSize(const ASize: Integer; const AMakeZero: Boolean = False);
+    /// <summary>
+    /// Makes the vector use memory of the caller. The memory is never freed by the vector and has
+    /// to outlive it.
+    /// </summary>
     procedure SetData(const ASize: Integer; const AData: PIdSingleArray);
+    /// <summary>
+    /// Sets every component to zero.
+    /// </summary>
     procedure Zero; overload;
+    /// <summary>
+    /// Resizes the vector and sets every component to zero.
+    /// </summary>
     procedure Zero(const ASize: Integer); overload;
     procedure Random(const ASeed: Integer; const ALower: Single = 0.0; const AUpper: Single = 1.0);
       overload;

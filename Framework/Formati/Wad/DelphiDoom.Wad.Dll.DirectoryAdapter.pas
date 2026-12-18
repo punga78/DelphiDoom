@@ -24,22 +24,69 @@ type
     FSources: TArray<IWadDllSource>;
     function CheckLump(ALump: Integer): Integer;
   public
+    /// <summary>
+    /// Wraps a directory with its finder and reader; exceptions are reported to the sink.
+    /// </summary>
     constructor Create(const ADirectory: IWadDirectory; const AFinder: IWadFinder;
       const AReader: ILumpReader; const ASink: IWadDllErrorSink);
+    /// <summary>
+    /// Returns the total lump count of the directory.
+    /// </summary>
     function GetCount: Integer; stdcall;
+    /// <summary>
+    /// Returns the number of sources in the directory.
+    /// </summary>
     function GetSourceCount: Integer; stdcall;
+    /// <summary>
+    /// Adds the library source behind a DLL source and keeps the DLL object so that GetSource
+    /// returns it.
+    /// </summary>
+    /// <returns>WADDLL_ERR_INVALID_ARGUMENT for nil, WADDLL_ERR_FOREIGN_OBJECT if the source does not expose its inner source.</returns>
     function AddSource(const ASource: IWadDllSource): Integer; stdcall;
+    /// <summary>
+    /// Truncates the directory and the list of kept DLL source objects together.
+    /// </summary>
+    /// <returns>WADDLL_ERR_RANGE for a count that is negative or above the source count.</returns>
     function Truncate(ASourceCount: Integer): Integer; stdcall;
+    /// <summary>
+    /// Replaces a source in the directory and in the list of kept objects.
+    /// </summary>
+    /// <returns>WADDLL_ERR_RANGE, WADDLL_ERR_INVALID_ARGUMENT or WADDLL_ERR_FOREIGN_OBJECT as for AddSource; a lump count mismatch is mapped through the sink.</returns>
     function ReplaceSource(AIndex: Integer; const ASource: IWadDllSource): Integer; stdcall;
+    /// <summary>
+    /// Returns the DLL source object kept when the source was added; nil with WADDLL_ERR_RANGE for
+    /// a bad index.
+    /// </summary>
     function GetSource(AIndex: Integer; out ASource: IWadDllSource): Integer; stdcall;
+    /// <summary>
+    /// Copies the lump name as UTF-8; WADDLL_ERR_RANGE for a bad lump number.
+    /// </summary>
     function GetLumpName(ALump: Integer; ABuffer: PAnsiChar; ABufferSize: Cardinal;
       out ALength: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Gives offset, size, marker flags and source index of the lump from the directory; 0, 0, 0
+    /// and -1 on failure.
+    /// </summary>
     function GetLumpInfo(ALump: Integer; out AOffset, ASize: Integer; out AFlags: Cardinal;
       out ASourceIndex: Integer): Integer; stdcall;
+    /// <summary>
+    /// Calls the finder; ALump is -1 when the name is not found, still with WADDLL_OK.
+    /// </summary>
+    /// <returns>WADDLL_ERR_INVALID_ARGUMENT if AName is nil.</returns>
     function CheckNumForName(AName: PAnsiChar; AFlags: Cardinal; out ALump: Integer): Integer; stdcall;
+    /// <summary>
+    /// Calls the finder for the first lump with the name; ALump is -1 when none.
+    /// </summary>
     function CheckFirstNumForName(AName: PAnsiChar; out ALump: Integer): Integer; stdcall;
+    /// <summary>
+    /// Calls the finder restricted to AFirst..ALast; ALump is -1 when none.
+    /// </summary>
     function CheckNumForNameInRange(AName: PAnsiChar; AFirst, ALast: Integer;
       out ALump: Integer): Integer; stdcall;
+    /// <summary>
+    /// Reads the lump through the reader straight into the caller's buffer.
+    /// </summary>
+    /// <returns>WADDLL_ERR_RANGE for a bad lump number, WADDLL_ERR_BUFFER_TOO_SMALL if the buffer is shorter than the lump, WADDLL_ERR_INVALID_ARGUMENT for a nil buffer with a non-empty lump.</returns>
     function ReadLump(ALump: Integer; ADestination: Pointer; ADestinationSize: Cardinal): Integer; stdcall;
   end;
 

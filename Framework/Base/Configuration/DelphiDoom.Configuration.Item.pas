@@ -35,23 +35,89 @@ type
     /// <remarks>Raises EArgumentNilException when a row that is not a group has no access</remarks>
     constructor Create(const AName: string; AKind: TConfigurationItemKind; ASetable: Byte;
       const ADefaults: TConfigurationDefaults; const AAccess: IConfigurationValueAccess);
+    /// <summary>
+    /// Name of the row as given at creation.
+    /// </summary>
     function Name: string;
+    /// <summary>
+    /// Kind of the row as given at creation.
+    /// </summary>
     function Kind: TConfigurationItemKind;
+    /// <summary>
+    /// CONFIGURATION_SET_* flags saying who may change the row; NEVER once the row is forced.
+    /// </summary>
     function Setable: Byte;
+    /// <summary>
+    /// The defaults of the row; after a force they hold the value the variable had before it.
+    /// </summary>
     function Defaults: TConfigurationDefaults;
+    /// <summary>
+    /// True once any Force* method has been called.
+    /// </summary>
     function IsForced: Boolean;
+    /// <summary>
+    /// Returns the stored default when forced, else the integer variable.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not an integer.</exception>
     function GetInteger: Integer;
+    /// <summary>
+    /// Writes the stored default when forced (the variable stays untouched), else the variable.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not an integer.</exception>
     procedure SetInteger(AValue: Integer);
+    /// <summary>
+    /// Returns the stored default when forced, else the boolean variable.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a boolean.</exception>
     function GetBoolean: Boolean;
+    /// <summary>
+    /// Writes the stored default when forced (the variable stays untouched), else the variable.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a boolean.</exception>
     procedure SetBoolean(AValue: Boolean);
+    /// <summary>
+    /// Returns the stored default when forced, else the string variable.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a string.</exception>
     function GetString: string;
+    /// <summary>
+    /// Writes the stored default when forced (the variable stays untouched), else the variable.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a string.</exception>
     procedure SetString(const AValue: string);
+    /// <summary>
+    /// Always reads the integer variable, ignoring any force.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not an integer.</exception>
     function ActualInteger: Integer;
+    /// <summary>
+    /// Always reads the boolean variable, ignoring any force.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a boolean.</exception>
     function ActualBoolean: Boolean;
+    /// <summary>
+    /// Always reads the string variable, ignoring any force.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a string.</exception>
     function ActualString: string;
+    /// <summary>
+    /// Applies the default of the row through the Set* methods; does nothing for a group.
+    /// </summary>
     procedure ResetToDefault;
+    /// <summary>
+    /// Writes AValue to the variable. The first call saves the current value as default and closes the row.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not an integer.</exception>
     procedure ForceInteger(AValue: Integer);
+    /// <summary>
+    /// Writes AValue to the variable. The first call saves the current value as default and closes the row.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a boolean.</exception>
     procedure ForceBoolean(AValue: Boolean);
+    /// <summary>
+    /// Writes AValue to the variable. The first call saves the current value as default and closes the row.
+    /// </summary>
+    /// <exception cref="EConfigurationException">The row is a group or not a string.</exception>
     procedure ForceString(const AValue: string);
   end;
 

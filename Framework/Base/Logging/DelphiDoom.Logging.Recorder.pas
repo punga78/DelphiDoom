@@ -27,13 +27,28 @@ type
     function GetCount: Integer;
     function GetEntry(AIndex: Integer): TLogEntry;
   public
+    /// <summary>
+    /// Creates a recorder with no entries.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Appends the message and its channel to the recorded entries; nothing is written anywhere else.
+    /// </summary>
     procedure Write(AChannel: TLogChannel; const AText: string);
     /// <summary>The texts of a channel, one after the other</summary>
     function TextOf(AChannel: TLogChannel): string;
+    /// <summary>
+    /// Removes all recorded entries.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Number of messages recorded.
+    /// </summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    /// The recorded messages in the order they were written, indexed from zero.
+    /// </summary>
     property Entries[AIndex: Integer]: TLogEntry read GetEntry; default;
   end;
 

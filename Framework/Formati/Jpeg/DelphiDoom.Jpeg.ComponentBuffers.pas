@@ -60,9 +60,21 @@ type
     /// <summary>The coefficients of the block at a row and a column of blocks</summary>
     function Block(ARow, AColumn: Integer): PJpegBlock; inline;
 
+    /// <summary>
+    /// Bytes per row of the sample plane: the width in blocks times 8.
+    /// </summary>
     property PlaneStride: Integer read FPlaneStride;
+    /// <summary>
+    /// Rows in the sample plane: the height in blocks times 8.
+    /// </summary>
     property PlaneRows: Integer read FPlaneRows;
+    /// <summary>
+    /// Columns of coefficient blocks allocated by AllocateCoefficients; 0 before that.
+    /// </summary>
     property BlockColumns: Integer read FBlockColumns;
+    /// <summary>
+    /// Rows of coefficient blocks allocated by AllocateCoefficients; 0 before that.
+    /// </summary>
     property BlockRows: Integer read FBlockRows;
   end;
 

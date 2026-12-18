@@ -34,6 +34,19 @@ type
     class function IndexInPool(const AFace: Integer; const AWhat: string; const AOffset,
       APoolOffset, APoolCount, AItemSize: Int64): Integer; static;
   public
+    /// <summary>
+    /// Decodes an I3D file: a 4 byte magic and a 4 byte image size, then the image (object record,
+    /// vertexes, normals, materials and the face cache; every pointer is an offset from the start of
+    /// the image), then the texture pixels. Numbers are raw little endian as on x86. Vertexes are
+    /// integers in model units, so scale and center in the header place them.
+    /// </summary>
+    /// <param name="ABytes">Whole content of the file.</param>
+    /// <returns>The model, with every face visible and a material color on faces that have one.</returns>
+    /// <remarks>
+    /// Raises EModelsException for a short file, a wrong magic, an image bigger than the file, any
+    /// offset or count outside the image, a pointer that is not on an item boundary of its pool, or
+    /// texture pixels past the end of the file.
+    /// </remarks>
     function Parse(const ABytes: TBytes): II3dModel;
   end;
 

@@ -38,7 +38,9 @@ type
     A: Byte;
     /// <summary>The four bytes as the dword of idDrawVert::GetColor (R in the lowest byte)</summary>
     function ToCardinal: Cardinal;
+    /// <summary>Unpacks a color with R in the lowest byte and A in the highest.</summary>
     class function FromCardinal(const AValue: Cardinal): TStaticColor; static;
+    /// <summary>Builds a color from its four byte components.</summary>
     class function Make(const AR, AG, AB, AA: Byte): TStaticColor; static;
   end;
 
@@ -85,9 +87,19 @@ type
     FLine: Integer;
     FOffset: Integer;
   public
+    /// <summary>
+    /// Error in a text format: Line is set, Offset is -1. The message gets " (line N)" appended only
+    /// when ALine is above 0.
+    /// </summary>
     constructor CreateAtLine(const AMessage: string; const ALine: Integer);
+    /// <summary>
+    /// Error in a binary format: Offset is set, Line is 0. The message gets " (offset N)" appended only
+    /// when AOffset is 0 or more; -1 means unknown.
+    /// </summary>
     constructor CreateAtOffset(const AMessage: string; const AOffset: Integer);
+    /// <summary>Line of the text where the error was found, or 0 when not known or for a binary format.</summary>
     property Line: Integer read FLine;
+    /// <summary>Byte offset of the error in a binary file, or -1 when not known or for a text format.</summary>
     property Offset: Integer read FOffset;
   end;
 

@@ -33,6 +33,11 @@ type
     class procedure ClearTriangles(const AMatrix: TIdMatX); static;
     /// <summary>Solves Ax = b; false if a pivot is zero</summary>
     class function Solve(const AMatrix: TIdMatX; const AX, AB: TIdVecX): Boolean; static;
+    /// <summary>
+    /// Writes the inverse of a tri-diagonal matrix by solving for each column of the identity; it
+    /// uses Solve and does not check its result.
+    /// </summary>
+    /// <param name="AInverse">Receives the inverse; it is resized.</param>
     class procedure Inverse(const AMatrix: TIdMatX; const AInverse: TIdMatX); static;
   end;
 

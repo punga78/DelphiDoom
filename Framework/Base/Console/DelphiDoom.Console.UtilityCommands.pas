@@ -43,12 +43,28 @@ type
     ///   files to display."
     /// </summary>
     procedure Concatenate(const AParam1, AParam2: string);
+    /// <summary>
+    /// Opens the address through the browser.
+    /// </summary>
     procedure GoToWebPage(const AAddress: string);
+    /// <summary>
+    /// Opens the project home page on SourceForge.
+    /// </summary>
     procedure Homepage;
+    /// <summary>
+    /// Opens the project home page, which is also the help page.
+    /// </summary>
     procedure Help;
+    /// <summary>
+    /// Opens the project forum page.
+    /// </summary>
     procedure Forums;
     /// <summary>Runs "ver" and opens the download page</summary>
     procedure GetLatestVersion;
+    /// <summary>
+    /// Registers dir/ls, cd/pwd, type/cat, gotowebpage, homepage, help/documentation,
+    /// getlatestversion/downloadlatestversion and forum/forums.
+    /// </summary>
     procedure Register;
   end;
 

@@ -19,13 +19,39 @@ type
   private
     function VersionText(AVersionNumber: Integer): string;
   public
+    /// <summary>
+    /// Builds the header line, e.g. "[Delphi Doom ver 2.07]" for ('Delphi Doom', 207).
+    /// </summary>
     function FormatHeader(const AApplicationTitle: string; AVersionNumber: Integer): string;
+    /// <summary>
+    /// True when AHeader contains "ver M.NN" for any version from the oldest supported (1.10)
+    /// up to ACurrentVersion + 1, so a file written by the next build is still read.
+    /// </summary>
     function AcceptsHeader(const AHeader: string; ACurrentVersion: Integer): Boolean;
+    /// <summary>
+    /// Wraps the lines of a file (first line is the header) in a document.
+    /// </summary>
     function Parse(const ALines: TArray<string>): IConfigurationDocument;
+    /// <summary>
+    /// Creates a writer whose first line is AHeader.
+    /// </summary>
     function CreateWriter(const AHeader: string): IConfigurationWriter;
+    /// <summary>
+    /// Parses a value as an integer; see IConfigurationFormat.ParseInteger for the accepted syntaxes.
+    /// Text that is not a number gives 0.
+    /// </summary>
     function ParseInteger(const AText: string): Integer;
+    /// <summary>
+    /// True when the value parses to a non-zero number; anything unreadable is False.
+    /// </summary>
     function ParseBoolean(const AText: string): Boolean;
+    /// <summary>
+    /// Writes an integer in plain decimal.
+    /// </summary>
     function FormatInteger(AValue: Integer): string;
+    /// <summary>
+    /// Writes a boolean as "1" or "0".
+    /// </summary>
     function FormatBoolean(AValue: Boolean): string;
   end;
 

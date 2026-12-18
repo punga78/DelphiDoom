@@ -20,7 +20,16 @@ type
     FWords: TArray<string>;
     FAction: TProc;
   public
+    /// <summary>
+    /// Creates the directive.
+    /// </summary>
+    /// <param name="AWords">The whole lines (in upper case) that trigger the directive.</param>
+    /// <param name="AAction">Procedure run when a line matches; may be nil.</param>
     constructor Create(const AWords: TArray<string>; const AAction: TProc);
+    /// <summary>
+    /// Compares the whole line with each word; on a match runs the action.
+    /// </summary>
+    /// <returns>True if the line equals one of the words, False otherwise.</returns>
     function Execute(const AUpperLine: string): Boolean;
   end;
 

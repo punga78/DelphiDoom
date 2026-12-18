@@ -33,10 +33,20 @@ type
     FInverseDct: IJpegInverseDct;
     FMcu: array[0..JPEG_MAX_BLOCKS_IN_MCU - 1] of TJpegBlock;
   public
+    /// <summary>
+    /// Creates the target that sends each decoded MCU through the inverse DCT into the component
+    /// planes.
+    /// </summary>
     constructor Create(AFrame: TJpegFrame; const ABuffers: TArray<TJpegComponentBuffers>;
       const AInverseDct: IJpegInverseDct);
 
+    /// <summary>
+    /// Clears the one-MCU buffer and points ABlocks at its blocks.
+    /// </summary>
     procedure BeginMcu(AMcuRow, AMcuColumn: Integer; var ABlocks: TJpegBlockPointers);
+    /// <summary>
+    /// Runs the inverse DCT on the blocks of the MCU that lie inside the image; the others are dropped.
+    /// </summary>
     procedure EndMcu(AMcuRow, AMcuColumn: Integer);
   end;
 

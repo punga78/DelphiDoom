@@ -41,15 +41,45 @@ type
     FModifiedFlags: Integer;
     FBoolLookup: TCVarBoolLookup;
   public
+    /// <summary>
+    /// Creates the context shared by the cvars of one system.
+    /// </summary>
+    /// <param name="ALog">Log for printed messages and warnings; may be nil.</param>
+    /// <param name="ASession">Session information (multiplayer, network client); may be nil,
+    /// meaning a single player game.</param>
     constructor Create(const ALog: IIdLibLog; const ASession: IConsoleSession);
+    /// <summary>
+    /// Prints a message to the log, if there is one.
+    /// </summary>
     procedure Print(const AText: string);
+    /// <summary>
+    /// Prints a warning to the log, if there is one.
+    /// </summary>
     procedure Warning(const AText: string);
+    /// <summary>
+    /// True when a session is set and reports a multiplayer game; False without a session.
+    /// </summary>
     function IsMultiplayer: Boolean;
+    /// <summary>
+    /// True when a session is set and a network client is active; False without a session.
+    /// </summary>
     function IsNetworkClientActive: Boolean;
+    /// <summary>
+    /// Reads a boolean cvar through BoolLookup; False when no lookup is set or the cvar does not
+    /// exist.
+    /// </summary>
+    /// <param name="AName">Name of the cvar, for example "net_allowCheats".</param>
     function GetCVarBool(const AName: AnsiString): Boolean;
     /// <summary>idCVarSystemLocal::SetModifiedFlags</summary>
     procedure SetModifiedFlags(const AFlags: Integer);
+    /// <summary>
+    /// The OR of the flags of every cvar changed since the last clear, as a CVAR_ bit mask.
+    /// </summary>
     property ModifiedFlags: Integer read FModifiedFlags write FModifiedFlags;
+    /// <summary>
+    /// Callback used by GetCVarBool; the cvar system sets it to its own reader, so nil means no
+    /// lookup.
+    /// </summary>
     property BoolLookup: TCVarBoolLookup read FBoolLookup write FBoolLookup;
   end;
 

@@ -194,6 +194,9 @@ type
   private
     FError: TJpegDecodeError;
   public
+    /// <summary>
+    /// Creates the exception for the given decoder error.
+    /// </summary>
     constructor Create(AError: TJpegDecodeError);
 
     /// <summary>
@@ -206,6 +209,9 @@ type
     /// </summary>
     class procedure Fail(AError: TJpegDecodeError); static;
 
+    /// <summary>
+    /// The decoder error that was raised.
+    /// </summary>
     property Error: TJpegDecodeError read FError;
   end;
 

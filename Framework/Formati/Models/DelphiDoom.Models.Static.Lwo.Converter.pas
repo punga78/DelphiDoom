@@ -39,6 +39,7 @@ type
   strict private
     FOptions: TStaticLoadOptions;
   public
+    /// <summary>Keeps the merge and weld options used for every Convert call.</summary>
     constructor Create(const AOptions: TStaticLoadOptions);
     /// <summary>Raises EStaticModelException if the object has no surfaces or no points</summary>
     function Convert(const AObject: TLwoObject; const AName: string): IStaticModel;

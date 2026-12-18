@@ -30,21 +30,46 @@ type
     C: Single;
     D: Single;
   public
+    /// <summary>
+    /// Builds the plane A*x + B*y + C*z + D = 0; the point is in front when the result is positive.
+    /// </summary>
     class function Make(AA, AB, AC, AD: Single): TGeoPlane; overload; static;
+    /// <summary>
+    /// Builds a plane from a normal and the distance from the origin; D is stored as -ADist.
+    /// </summary>
     class function Make(const ANormal: TGeoVec3; ADist: Single): TGeoPlane; overload; static;
 
+    /// <summary>
+    /// The same plane facing the other way: all four coefficients negated.
+    /// </summary>
     class operator Negative(const A: TGeoPlane): TGeoPlane;
 
+    /// <summary>
+    /// Sets all four coefficients to zero.
+    /// </summary>
     procedure Zero;
+    /// <summary>
+    /// The normal (A, B, C); not necessarily of unit length.
+    /// </summary>
     function Normal: TGeoVec3;
+    /// <summary>
+    /// Sets A, B and C from ANormal and leaves D alone.
+    /// </summary>
     procedure SetNormal(const ANormal: TGeoVec3);
     /// <summary>Distance from the origin: -d</summary>
     function Dist: Single;
+    /// <summary>
+    /// Sets the distance from the origin; D becomes -ADist.
+    /// </summary>
     procedure SetDist(ADist: Single);
     /// <summary>Plane type, one of PLANETYPE_* (idPlane::Type)</summary>
     function PlaneType: Integer;
     /// <summary>Normalises the normal and returns its old length (idPlane::Normalize)</summary>
     function NormalizeSelf(AFixDegenerate: Boolean = True): Single;
+    /// <summary>
+    /// Snaps a normal that is nearly axial to exactly axial.
+    /// </summary>
+    /// <returns>True when the normal changed; D is left untouched.</returns>
     function FixDegenerateNormal: Boolean;
     /// <summary>Snaps an almost axial normal and its distance (idPlane::FixDegeneracies)</summary>
     function FixDegeneracies(ADistEpsilon: Single): Boolean;
@@ -52,6 +77,10 @@ type
     function FromPoints(const AP1, AP2, AP3: TGeoVec3; AFixDegenerate: Boolean = True): Boolean;
     /// <summary>Moves the plane so that it contains the point, keeping the normal</summary>
     procedure FitThroughPoint(const APoint: TGeoVec3);
+    /// <summary>
+    /// Signed distance of the point, A*x + B*y + C*z + D: positive in front, negative behind. It is a
+    /// true distance only when the normal has unit length.
+    /// </summary>
     function Distance(const AVector: TGeoVec3): Single;
     /// <summary>PLANESIDE_FRONT, _BACK or _ON</summary>
     function Side(const AVector: TGeoVec3; AEpsilon: Single = 0.1): Integer;
@@ -65,9 +94,16 @@ type
     function FromVecs(const ADir1, ADir2, APoint: TGeoVec3; AFixDegenerate: Boolean = True): Boolean;
     /// <summary>The plane moved by the translation (idPlane::Translate)</summary>
     function Translate(const ATranslation: TGeoVec3): TGeoPlane;
+    /// <summary>
+    /// Moves the plane by ATranslation: D becomes D minus the translation dotted with the normal.
+    /// </summary>
     procedure TranslateSelf(const ATranslation: TGeoVec3);
     /// <summary>The plane rotated about the origin by the axis (idPlane::Rotate)</summary>
     function Rotate(const AOrigin: TGeoVec3; const AAxis: TGeoMat3): TGeoPlane;
+    /// <summary>
+    /// Rotates the plane about AOrigin: the normal is multiplied by AAxis and D is adjusted
+    /// so that the distance of AOrigin from the plane is unchanged.
+    /// </summary>
     procedure RotateSelf(const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
     /// <summary>True when the segment crosses the plane (idPlane::LineIntersection)</summary>
     function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;

@@ -29,6 +29,10 @@ type
   private
     FLibrary: IScriptLibrary;
   public
+    /// <summary>
+    /// Creates the client over the script library interface, which comes from the DLL loader or from an
+    /// engine in the process.
+    /// </summary>
     constructor Create(const ALibrary: IScriptLibrary);
 
     /// <summary>

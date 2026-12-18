@@ -45,27 +45,82 @@ type
     procedure ExecuteTokenizedString(const AArgs: TIdCmdArgs);
     procedure ExecuteCommandText(const AText: AnsiString);
   public
+    /// <summary>
+    /// Creates the command system with its command list and text buffer.
+    /// </summary>
+    /// <param name="ALog">Log for messages such as "Unknown command"; may be nil.</param>
+    /// <param name="ASession">Session information; nil means a single player game.</param>
+    /// <param name="ACVarCommand">Handles lines that are not commands (cvar access); nil means such
+    /// lines are unknown.</param>
+    /// <param name="ACVars">Reader of cvar values for "$name" expansion and "net_allowCheats"; may
+    /// be nil.</param>
     constructor Create(const ALog: IIdLibLog = nil; const ASession: IConsoleSession = nil;
       const ACVarCommand: ICVarCommand = nil; const ACVars: ICVarReader = nil);
     destructor Destroy; override;
 
     // ICmdCommands
+    /// <summary>
+    /// Registers a command without argument completion. A name that already exists is not replaced.
+    /// </summary>
     procedure AddCommand(const ACommandName: AnsiString; const AFunction: TCmdFunction; const AFlags: Integer;
       const ADescription: AnsiString); overload;
+    /// <summary>
+    /// Registers a command with a completion function for its arguments. A name that already exists
+    /// is not replaced; if the function is a different one the log gets "already defined".
+    /// </summary>
     procedure AddCommand(const ACommandName: AnsiString; const AFunction: TCmdFunction; const AFlags: Integer;
       const ADescription: AnsiString; const AArgCompletion: TCmdArgCompletion); overload;
+    /// <summary>
+    /// Removes the command with that name (compared with case); does nothing if there is none.
+    /// </summary>
     procedure RemoveCommand(const ACommandName: AnsiString);
+    /// <summary>
+    /// Removes every command that has one of the flags.
+    /// </summary>
     procedure RemoveFlaggedCommands(const AFlags: Integer);
+    /// <summary>
+    /// Gives the callback the name of each command, in list order.
+    /// </summary>
     procedure CommandCompletion(const ACallback: TCmdCompletionCallback);
+    /// <summary>
+    /// Tokenizes the command string, finds the first command named by its first word that has a
+    /// completion function and runs it with the callback.
+    /// </summary>
     procedure ArgCompletion(const ACommandString: AnsiString; const ACallback: TCmdCompletionCallback);
+    /// <summary>
+    /// A snapshot of name, description and flags of every command, in list order (the last added or
+    /// executed first).
+    /// </summary>
     function Commands: TArray<TCmdInfo>;
 
     // ICmdBuffer
+    /// <summary>
+    /// Runs the text at once (ceNow), inserts it at the start of the buffer (ceInsert) or appends
+    /// it (ceAppend).
+    /// </summary>
     procedure BufferCommandText(const AExecution: TCmdExecution; const AText: AnsiString);
+    /// <summary>
+    /// Runs tokenized arguments at once (ceNow) or appends them to the buffer (ceAppend). Raises
+    /// ECmdSystemException for any other execution mode.
+    /// </summary>
     procedure BufferCommandArgs(const AExecution: TCmdExecution; const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// Runs the lines in the buffer until it is empty or a wait is pending.
+    /// </summary>
     procedure ExecuteCommandBuffer;
+    /// <summary>
+    /// Makes the buffer wait that many frames.
+    /// </summary>
     procedure SetWait(const AFrames: Integer);
+    /// <summary>
+    /// Appends "reloadEngine" to the buffer and remembers the arguments as the command to run
+    /// afterwards (see PostReloadEngine).
+    /// </summary>
     procedure SetupReloadEngine(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// Appends the command remembered by SetupReloadEngine to the buffer and forgets it.
+    /// </summary>
+    /// <returns>True when there was a command to append, False otherwise.</returns>
     function PostReloadEngine: Boolean;
 
     /// <summary>idCmdSystemLocal::Shutdown: removes every command and empties the buffer</summary>

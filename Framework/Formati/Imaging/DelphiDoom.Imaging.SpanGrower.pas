@@ -34,9 +34,25 @@ type
     procedure CheckSource(const ASource: TImagingPixels);
     function GrowFiltered(const ASource: TImagingPixels; ABits: Integer): TImagingPixels;
   public
+    /// <summary>
+    /// Builds the wrap-around neighbour tables for a 64x64 flat.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Doubles a 64x64 flat to 128x128, blending each new pixel with its right, lower and diagonal
+    /// neighbours.
+    /// </summary>
+    /// <exception cref="EImagingException">The source has fewer than 4096 pixels.</exception>
     function Grow64to128(const ASource: TImagingPixels): TImagingPixels;
+    /// <summary>
+    /// Grows a 64x64 flat to 256x256 with bilinear interpolation, each source pixel becoming 4x4.
+    /// </summary>
+    /// <exception cref="EImagingException">The source has fewer than 4096 pixels.</exception>
     function Grow64to256(const ASource: TImagingPixels): TImagingPixels;
+    /// <summary>
+    /// Grows a 64x64 flat to 512x512 with bilinear interpolation, each source pixel becoming 8x8.
+    /// </summary>
+    /// <exception cref="EImagingException">The source has fewer than 4096 pixels.</exception>
     function Grow64to512(const ASource: TImagingPixels): TImagingPixels;
   end;
 

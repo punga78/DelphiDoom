@@ -26,13 +26,26 @@ type
     function GetChunkCount: Integer;
     function GetChunk(AIndex: Integer): TArray<SmallInt>;
   public
+    /// <summary>
+    /// Stores the samples as one more chunk and remembers the channel count and sample rate of the
+    /// chunk.
+    /// </summary>
     procedure AudioReceived(const ASamples: TArray<SmallInt>; AChannels, ASampleRate: Integer);
     /// <summary>All the samples of all the chunks one after the other</summary>
     function AllSamples: TArray<SmallInt>;
+    /// <summary>
+    /// Number of audio chunks received so far.
+    /// </summary>
     property ChunkCount: Integer read GetChunkCount;
+    /// <summary>
+    /// The 16-bit PCM of one chunk, in file order; interleaved when the chunk has two channels.
+    /// </summary>
     property Chunks[AIndex: Integer]: TArray<SmallInt> read GetChunk;
     /// <summary>Channels and rate of the last chunk (0 if none arrived)</summary>
     property Channels: Integer read FChannels;
+    /// <summary>
+    /// Sample rate in Hz of the last chunk received; 0 if none arrived.
+    /// </summary>
     property SampleRate: Integer read FSampleRate;
   end;
 

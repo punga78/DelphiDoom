@@ -18,8 +18,24 @@ type
   /// <summary>V_BestColor and V_FindAproxColorIndex, without the engine</summary>
   TColorMatcher = class(TInterfacedObject, IColorMatcher)
   public
+    /// <summary>
+    /// Finds the palette entry nearest to an RGB color, by squared Euclidean distance, in the index
+    /// range ALow..AHigh.
+    /// </summary>
+    /// <param name="APalette">RGB triplets, at least (AHigh + 1) * 3 bytes.</param>
+    /// <param name="ALow">First palette index to consider.</param>
+    /// <param name="AHigh">Last palette index to consider, inclusive.</param>
+    /// <returns>The index of the nearest entry; an exact match is returned at once, ties keep the first index. Index 0 is the fallback.</returns>
+    /// <remarks>Raises EPaletteException if the range is invalid or the palette too short.</remarks>
     function BestColor(ARed, AGreen, ABlue: Byte; const APalette: TBytes;
       ALow, AHigh: Integer): Byte;
+    /// <summary>
+    /// Finds the entry of a packed-color array nearest to AColor in the index range ALow..AHigh.
+    /// </summary>
+    /// <param name="AColors">Colors in $00RRGGBB form.</param>
+    /// <param name="AColor">Color to look for.</param>
+    /// <returns>The index of the first entry with the least squared distance; an exact match stops the search.</returns>
+    /// <remarks>Raises EPaletteException if the range is invalid or exceeds the array.</remarks>
     function FindApproximateIndex(const AColors: TArray<Cardinal>; AColor: Cardinal;
       ALow, AHigh: Integer): Integer;
   end;

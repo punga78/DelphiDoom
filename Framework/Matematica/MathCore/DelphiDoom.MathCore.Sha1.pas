@@ -35,8 +35,20 @@ type
     FTotalLength: Int64;
     procedure ProcessBlock(const ABlock: array of Byte);
   public
+    /// <summary>
+    /// Creates a calculator that starts from the SHA-1 initial state.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Forgets the bytes given and goes back to the initial state.
+    /// </summary>
     procedure Reset;
+    /// <summary>
+    /// Adds bytes to the digest; blocks of 64 bytes are processed as they fill. Nothing happens
+    /// if ASize is not positive.
+    /// </summary>
+    /// <param name="ABuffer">First byte to read (untyped).</param>
+    /// <param name="ASize">Number of bytes.</param>
     procedure Update(const ABuffer; const ASize: Integer);
     /// <summary>Closes the digest and gives it; the object starts again from zero</summary>
     function Finish: TBytes;

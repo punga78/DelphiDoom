@@ -36,6 +36,10 @@ type
     FCompletionString: AnsiString;
     FCompletionParms: TList<AnsiString>;
   public
+    /// <summary>
+    /// Creates the completion helper.
+    /// </summary>
+    /// <param name="AFiles">Lists the files and folders of a directory.</param>
     constructor Create(const AFiles: ICmdFileLister);
     destructor Destroy; override;
     /// <summary>

@@ -55,19 +55,68 @@ type
     constructor Create(const ASource: IModelFileSource; const ALoaders: IRenderModelLoaderTable;
       const ALog: IIdLibLog);
     destructor Destroy; override;
+    /// <summary>
+    /// Creates and lists the built-in models _DEFAULT, _BEAM and _SPRITE (positions 0, 1 and 2),
+    /// marks each as referenced and leaves the level-load state off.
+    /// </summary>
+    /// <remarks>It does not clear an existing list: call Shutdown first when initialising again.</remarks>
     procedure Init;
+    /// <summary>Empties the list and its name index and releases the three built-in models.</summary>
     procedure Shutdown;
+    /// <summary>
+    /// Returns the listed model of that name (case ignored), reloading it if purged and marking it
+    /// referenced by the current level; otherwise creates and lists it with the loader chosen by
+    /// the file extension.
+    /// </summary>
+    /// <remarks>
+    /// An extension with no loader gives a warning and a default cube listed under that name. A file
+    /// the loader cannot read gives a default cube too.
+    /// </remarks>
+    /// <returns>The model; nil only for an empty name.</returns>
     function FindModel(const AName: AnsiString): IRenderModel;
+    /// <summary>
+    /// Like FindModel, but never gives a stand-in: when the extension has no loader or the file
+    /// cannot be loaded, the result is nil and nothing is added to the list.
+    /// </summary>
     function CheckModel(const AName: AnsiString): IRenderModel;
+    /// <summary>Returns the _DEFAULT model made by Init (nil before Init and after Shutdown).</summary>
     function DefaultModel: IRenderModel;
+    /// <summary>
+    /// Appends the model to the list and indexes it by its lower-cased name. A model with the same
+    /// name added earlier stays in the list but the new one is the one that lookups find.
+    /// </summary>
     procedure AddModel(const AModel: IRenderModel);
+    /// <summary>
+    /// Removes the model from the list and rebuilds the name index. A model that is not listed is
+    /// ignored. Unlike FreeModel it accepts the built-in models.
+    /// </summary>
     procedure RemoveModel(const AModel: IRenderModel);
+    /// <summary>Removes the model from the list; a nil model is ignored.</summary>
+    /// <exception cref="EModelsException">The model is the default, beam or sprite model.</exception>
     procedure FreeModel(const AModel: IRenderModel);
+    /// <summary>
+    /// Reloads every reloadable model after the default one (position 0).
+    /// </summary>
+    /// <param name="AForceAll">True reloads all of them; False only those whose file now has a newer
+    /// time stamp than the loaded data, skipping files that cannot be read.</param>
     procedure ReloadModels(const AForceAll: Boolean);
+    /// <summary>
+    /// Starts a level load: clears the referenced flag of every model so the load can mark the ones
+    /// it needs.
+    /// </summary>
+    /// <param name="APurgeAll">True also purges every reloadable model first.</param>
     procedure BeginLevelLoad(const APurgeAll: Boolean);
+    /// <summary>
+    /// Ends the level load: purges the loaded reloadable models the level did not reference, then
+    /// loads the referenced reloadable ones that are purged.
+    /// </summary>
+    /// <returns>Purged: models purged now; Kept: all the others; Loaded: models read again.</returns>
     function EndLevelLoad: TLevelLoadCounts;
+    /// <summary>Number of entries in the model list, duplicates of a name included.</summary>
     function NumModels: Integer;
+    /// <summary>The entry at AIndex of the list (zero-based, insertion order); out of range raises the list's range exception.</summary>
     function GetModelAt(const AIndex: Integer): IRenderModel;
+    /// <summary>True between BeginLevelLoad and EndLevelLoad; Init resets it to False.</summary>
     function InsideLevelLoad: Boolean;
   end;
 

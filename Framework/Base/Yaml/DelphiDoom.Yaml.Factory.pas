@@ -21,6 +21,9 @@ type
     class function CreateParser(const AFiles: IYamlFileSource = nil): IYamlParser; static;
     /// <summary>A loader that reads the files of the disk</summary>
     class function CreateDiskParser: IYamlParser; static;
+    /// <summary>
+    /// Creates an empty emitter that writes into memory.
+    /// </summary>
     class function CreateEmitter: IYamlEmitter; static;
     /// <summary>Node(): a null node that is not stored anywhere</summary>
     class function CreateNode: IYamlNode; overload; static;

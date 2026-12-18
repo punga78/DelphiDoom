@@ -38,8 +38,18 @@ type
     /// <summary>Puts the image together from the data that the reader gave</summary>
     function Apply(const AData: TTexturePngData; const AImage: TTextureImage): Boolean; virtual; abstract;
   public
+    /// <summary>
+    /// Creates the decoder for an extension with the PNG reader and the log for warnings.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">The reader or the log is nil.</exception>
     constructor Create(const AExtension: string; const AReader: ITexturePngReader;
       const ALog: ILog);
+    /// <summary>
+    /// Reads the file with the PNG reader and passes the data to the subclass; a reader failure is
+    /// logged as a warning.
+    /// </summary>
+    /// <returns>False if the reader fails, the size is zero or too large, or the pixel or palette data
+    /// is too short.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
     /// <summary>The colors made only of 00 and FF bytes with at least two FF (magenta, cyan, yellow, white)</summary>
     class function IsCommonTransparentColor(AColor: Cardinal): Boolean; static;

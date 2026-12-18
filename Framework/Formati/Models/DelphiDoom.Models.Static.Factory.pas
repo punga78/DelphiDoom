@@ -23,14 +23,17 @@ type
   public
     /// <summary>The loader of LightWave 6 objects (.lwo)</summary>
     class function CreateLwoLoader(const AOptions: TStaticLoadOptions): IStaticModelLoader; overload; static;
+    /// <summary>Same as the overload with options, using TStaticLoadOptions.Default.</summary>
     class function CreateLwoLoader: IStaticModelLoader; overload; static;
     /// <summary>The loader of 3D Studio Max ASCII exports (.ase); the resolver names the materials</summary>
     class function CreateAseLoader(const AOptions: TStaticLoadOptions;
       const AResolver: TStaticPathResolver = nil): IStaticModelLoader; overload; static;
+    /// <summary>Same as the overload with options, using the defaults and no path resolver.</summary>
     class function CreateAseLoader: IStaticModelLoader; overload; static;
     /// <summary>The loader of Maya ASCII files (.ma); the resolver names the materials</summary>
     class function CreateMaLoader(const AOptions: TStaticLoadOptions;
       const AResolver: TStaticPathResolver = nil): IStaticModelLoader; overload; static;
+    /// <summary>Same as the overload with options, using the defaults and no path resolver.</summary>
     class function CreateMaLoader: IStaticModelLoader; overload; static;
     /// <summary>The reader of Quake 3 models (.md3): frames, tags and the instances between frames</summary>
     class function CreateMd3Reader: IMd3Reader; static;

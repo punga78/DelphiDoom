@@ -32,7 +32,19 @@ type
   /// </summary>
   TPngAdam7 = class sealed
   public
+    /// <summary>
+    /// Number of passes in the stream: 7 for an Adam7 interlaced image, 1 otherwise.
+    /// </summary>
     class function PassCount(AInterlaced: Boolean): Integer; static;
+    /// <summary>
+    /// Geometry of one pass: where its first pixel is, the steps between pixels and its width and
+    /// height in pixels.
+    /// </summary>
+    /// <remarks>
+    /// For a non interlaced image the only pass covers the whole image. A pass that has no pixels
+    /// (small images) has width
+    /// or height 0 and no data in the stream.
+    /// </remarks>
     class function GetPass(AInterlaced: Boolean; AIndex, AWidth,
       AHeight: Integer): TPngPass; static;
   end;

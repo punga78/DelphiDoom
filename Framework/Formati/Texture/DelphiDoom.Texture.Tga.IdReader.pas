@@ -47,6 +47,12 @@ type
   /// </remarks>
   TTgaIdReader = class sealed
   public
+    /// <summary>
+    /// Reads a TGA of types 2, 3 or 10 (no color maps) to RGBA as Doom 3 does, flipping it when the
+    /// origin is at the top.
+    /// </summary>
+    /// <exception cref="ETextureException">The header is invalid, the size is 0 or too large, or the
+    /// data ends early.</exception>
     class function Read(const ASource: TBytes): TImagingRgbaImage; static;
   end;
 

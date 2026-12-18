@@ -48,7 +48,11 @@ type
     PolygonIndex: TArray<Integer>;
     /// <summary>Dim values for each record, one after the other</summary>
     Values: TArray<Single>;
+    /// <summary>Number of records in the map, which is the length of VertexIndex.</summary>
     function Count: Integer;
+    /// <summary>One component of a record: reads Values[ARecord * Dim + AComponent], without range checks.</summary>
+    /// <param name="ARecord">Record number in the map.</param>
+    /// <param name="AComponent">Component number, 0 to Dim - 1.</param>
     function Value(const ARecord, AComponent: Integer): Single;
   end;
 

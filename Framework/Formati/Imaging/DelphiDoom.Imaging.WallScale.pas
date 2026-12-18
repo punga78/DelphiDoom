@@ -34,11 +34,29 @@ type
     procedure Angles(const AContext: TImagingScaleContext; AVisAngle: Cardinal;
       out AAngleA, AAngleB: Cardinal);
   public
+    /// <summary>
+    /// Creates the calculator with the sine table it reads.
+    /// </summary>
     constructor Create(const ASines: IImagingSineTable);
+    /// <summary>
+    /// Scale of a wall at a view angle in 16.16 fixed point, limited between 256 and the maximum of the
+    /// context.
+    /// </summary>
+    /// <param name="AOverflow">Set when the value was limited and the context asks for precise overflow
+    /// reports.</param>
     function FromGlobalAngle(const AContext: TImagingScaleContext; AVisAngle: Cardinal;
       out AOverflow: Boolean): Integer;
+    /// <summary>
+    /// As FromGlobalAngle but without the overflow flag.
+    /// </summary>
     function FromGlobalAngleFixed(const AContext: TImagingScaleContext;
       AVisAngle: Cardinal): Integer;
+    /// <summary>
+    /// Scale computed in floating point from the sines of the angles, limited between 256 and the
+    /// maximum of the context.
+    /// </summary>
+    /// <remarks>With a zero denominator it returns 256 for a negative numerator and the maximum
+    /// otherwise.</remarks>
     function FromGlobalAngleDouble(const AContext: TImagingScaleContext;
       AVisAngle: Cardinal): Double;
   end;

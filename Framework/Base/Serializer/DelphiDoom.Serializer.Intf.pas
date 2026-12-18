@@ -34,8 +34,15 @@ type
 
   /// <summary>Turns a pointer to a player into its number (index + 1, never 0) and back</summary>
   ISerializerPlayerResolver = interface
+    /// <summary>
+    /// The number of a player, its index plus 1, written to the stream; the codec never passes nil.
+    /// </summary>
     ['{C1704E5D-62B9-4F38-9A0E-7D3B58E1A246}']
     function PlayerNumber(const APlayer: Pointer): Cardinal;
+    /// <summary>
+    /// The player with this number; the codec calls it only for non-zero numbers, since 0 means no
+    /// player.
+    /// </summary>
     function PlayerByNumber(ANumber: Cardinal): Pointer;
   end;
 
@@ -45,13 +52,22 @@ type
   ///   at their default, then the end marker 0; numbers are 16 bit, values little endian
   /// </summary>
   ISerializer = interface
+    /// <summary>
+    /// Removes every field from the table; the numbering of the field ids starts again at 1.
+    /// </summary>
     ['{57F0A3C8-D914-4B27-86E1-0A9C35B7D2F6}']
     procedure Clear;
+    /// <summary>
+    /// Accessor behind Count: the number of field entries the table holds.
+    /// </summary>
     function GetCount: Integer;
     /// <summary>A block of AOffset..AOffset+ASize bytes, at zero when not in the stream</summary>
     procedure AddGeneric(AOffset: NativeInt; ASize: Integer; const AOnLoaded: TSerializerLoadedProc = nil);
     /// <summary>A short string (the record holds 256 bytes: length and characters)</summary>
     procedure AddText(AOffset: NativeInt; const ADefault: AnsiString; const AOnLoaded: TSerializerLoadedProc = nil);
+    /// <summary>
+    /// A 4-byte Single field, written only when it differs from ADefault.
+    /// </summary>
     procedure AddFloat(AOffset: NativeInt; ADefault: Single; const AOnLoaded: TSerializerLoadedProc = nil);
     /// <summary>A field of a kind other than Generic, Float and Text; ADefault is what it is when it is not in the stream</summary>
     procedure AddTyped(AOffset: NativeInt; AKind: TSerializerFieldKind; ADefault: Int64;
@@ -62,17 +78,30 @@ type
     function LoadFromStream(const AStream: TStream; const AStruct: Pointer): Integer;
     /// <summary>Writes into AMemory, that has AMaxSize bytes</summary>
     function SaveToMemory(const AMemory, AStruct: Pointer; AMaxSize: Integer): Integer;
+    /// <summary>
+    /// Reads a record from AMemory, which has AMaxSize bytes, after setting every field to its default.
+    /// </summary>
+    /// <returns>The number of bytes read, end marker included.</returns>
+    /// <exception cref="ESerializerException">An unknown field number is found.</exception>
+    /// <exception cref="EReadError">The block ends before the end marker.</exception>
     function LoadFromMemory(const AMemory, AStruct: Pointer; AMaxSize: Integer): Integer;
     /// <summary>
     ///   After the whole level is read: the slots of mobj, player and state fields (that hold the
     ///   raw numbers read from the stream) become pointers
     /// </summary>
     procedure ResolvePointers(const AStruct: Pointer);
+    /// <summary>
+    /// How many fields were added since the last Clear; a field id is its position, counted from 1.
+    /// </summary>
     property Count: Integer read GetCount;
   end;
 
   /// <summary>Makes serializers that share the same resolvers</summary>
   ISerializerFactory = interface
+    /// <summary>
+    /// Makes a serializer with an empty table, sharing the state, mobj and player resolvers of the
+    /// factory.
+    /// </summary>
     ['{A862D1F7-30E5-4C94-B17A-E4F59B0C8D63}']
     function CreateSerializer: ISerializer;
   end;
@@ -84,9 +113,18 @@ type
   ///   32 bit program the two are the same bytes (issue #40)
   /// </summary>
   IDiskLayout = interface
+    /// <summary>
+    /// Name of the record type of the layout.
+    /// </summary>
     ['{6D0B4F1A-93C7-4E52-8A1D-B7E260F4C935}']
     function GetName: string;
+    /// <summary>
+    /// Size of the record in the memory of the running program.
+    /// </summary>
     function GetNativeSize: Integer;
+    /// <summary>
+    /// Size of the record in the saved game, as the 32 bit compiler lays it out.
+    /// </summary>
     function GetDiskSize: Integer;
     /// <summary>Writes the record of memory into ADisk (DiskSize bytes)</summary>
     procedure Pack(const ANative: Pointer; const ADisk: Pointer);
@@ -104,8 +142,17 @@ type
     ///   32 and the 64 bit programs must say the same lines
     /// </summary>
     function Describe: TArray<string>;
+    /// <summary>
+    /// The record type name, as it appears in the first line of Describe.
+    /// </summary>
     property Name: string read GetName;
+    /// <summary>
+    /// Bytes the record takes in memory; it differs from DiskSize in a 64 bit program with pointers.
+    /// </summary>
     property NativeSize: Integer read GetNativeSize;
+    /// <summary>
+    /// Bytes the record takes in the saved game; it is the same for the 32 and the 64 bit program.
+    /// </summary>
     property DiskSize: Integer read GetDiskSize;
   end;
 

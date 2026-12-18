@@ -46,44 +46,134 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>
+    /// Creates a vector from its three coordinates (idVec3(x, y, z)).
+    /// </summary>
     class function Create(const AX, AY, AZ: Single): TIdVec3; static;
+    /// <summary>
+    /// Sets the three coordinates (Port of idVec3::Set).
+    /// </summary>
     procedure SetValues(const AX, AY, AZ: Single);
+    /// <summary>
+    /// Sets the three coordinates to 0 (Port of idVec3::Zero).
+    /// </summary>
     procedure Zero;
+    /// <summary>
+    /// Reads or writes a coordinate by index 0..2 (X, Y, Z), like idVec3::operator[].
+    /// The index is not range checked: it addresses memory past the record if out of range.
+    /// </summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>
+    /// Returns the vector with all three signs flipped.
+    /// </summary>
     class operator Negative(const A: TIdVec3): TIdVec3;
+    /// <summary>
+    /// Returns the component-wise sum.
+    /// </summary>
     class operator Add(const A, B: TIdVec3): TIdVec3;
+    /// <summary>
+    /// Returns the component-wise difference A - B.
+    /// </summary>
     class operator Subtract(const A, B: TIdVec3): TIdVec3;
     /// <summary>The dot product</summary>
     class operator Multiply(const A, B: TIdVec3): Single;
+    /// <summary>
+    /// Returns the vector with the three coordinates scaled by a factor.
+    /// </summary>
     class operator Multiply(const A: TIdVec3; const B: Single): TIdVec3;
+    /// <summary>
+    /// Returns the vector with the three coordinates scaled by a factor given on the left.
+    /// </summary>
     class operator Multiply(const A: Single; const B: TIdVec3): TIdVec3;
+    /// <summary>
+    /// Returns the vector divided by B, computed as a multiplication by 1 / B like idVec3::operator/.
+    /// </summary>
     class operator Divide(const A: TIdVec3; const B: Single): TIdVec3;
+    /// <summary>
+    /// Exact comparison of the three coordinates (idVec3::Compare).
+    /// </summary>
     class operator Equal(const A, B: TIdVec3): Boolean;
+    /// <summary>
+    /// Negation of the exact comparison.
+    /// </summary>
     class operator NotEqual(const A, B: TIdVec3): Boolean;
+    /// <summary>
+    /// Tells whether every coordinate differs from the other vector by at most AEpsilon
+    /// (Port of idVec3::Compare with epsilon).
+    /// </summary>
     function Compare(const A: TIdVec3; const AEpsilon: Single): Boolean;
     /// <summary>operator/=(idVec3): divides component by component</summary>
     procedure DivideComponents(const A: TIdVec3);
+    /// <summary>
+    /// Returns the cross product of this vector and A, this x A (Port of idVec3::Cross).
+    /// </summary>
     function Cross(const A: TIdVec3): TIdVec3; overload;
     /// <summary>Sets the vector to the cross product of A and B</summary>
     procedure Cross(const A, B: TIdVec3); overload;
+    /// <summary>
+    /// Euclidean length computed with TIdMath.Sqrt (Port of idVec3::Length).
+    /// </summary>
     function Length: Single;
+    /// <summary>
+    /// Squared length, with no square root (Port of idVec3::LengthSqr).
+    /// </summary>
     function LengthSqr: Single;
+    /// <summary>
+    /// Length from the cheap RSqrt estimate; less accurate than Length (Port of idVec3::LengthFast).
+    /// </summary>
     function LengthFast: Single;
+    /// <summary>
+    /// Scales the vector to length 1 using the 32-bit InvSqrt (Port of idVec3::Normalize).
+    /// </summary>
+    /// <returns>The length before normalizing; a zero vector is not guarded.</returns>
     function Normalize: Single;
+    /// <summary>
+    /// Scales the vector to length 1 using the cheap RSqrt estimate (Port of idVec3::NormalizeFast).
+    /// </summary>
+    /// <returns>The approximate length before normalizing.</returns>
     function NormalizeFast: Single;
     /// <summary>
     ///   Cleans a normal that should be axial: true if it changed (the exact 0 and 1 are restored)
     /// </summary>
     function FixDegenerateNormal: Boolean;
+    /// <summary>
+    /// Sets to zero every coordinate whose magnitude is below 1e-30 (Port of idVec3::FixDenormals).
+    /// </summary>
+    /// <returns>True if at least one coordinate was changed.</returns>
     function FixDenormals: Boolean;
+    /// <summary>
+    /// Shortens the vector to at most ALength, keeping its direction (Port of idVec3::Truncate).
+    /// A zero ALength gives the zero vector; a shorter vector is left alone.
+    /// </summary>
     procedure Truncate(const ALength: Single);
+    /// <summary>
+    /// Limits each coordinate to the box between AMin and AMax (Port of idVec3::Clamp).
+    /// </summary>
     procedure Clamp(const AMin, AMax: TIdVec3);
+    /// <summary>
+    /// Rounds each coordinate to the nearest integer value by floor(x + 0.5), keeping it a float
+    /// (Port of idVec3::Snap).
+    /// </summary>
     procedure Snap;
+    /// <summary>
+    /// Truncates each coordinate toward zero to an integer value, keeping it a float; out-of-range values
+    /// become -2147483648 (Port of idVec3::SnapInt).
+    /// </summary>
     procedure SnapInt;
+    /// <summary>
+    /// Always 3, the number of coordinates (Port of idVec3::GetDimension).
+    /// </summary>
     function GetDimension: Integer;
+    /// <summary>
+    /// Returns the X and Y coordinates as a 2D vector, dropping Z.
+    /// </summary>
     function ToVec2: TIdVec2;
     /// <summary>The yaw in degrees, in [0, 360)</summary>
     function ToYaw: Single;
+    /// <summary>
+    /// Pitch of the direction in degrees, 0..360: the elevation angle of the vector over the XY plane.
+    /// A vector along the Z axis gives 90 (up) or 270 (down or zero). Port of idVec3::ToPitch.
+    /// </summary>
     function ToPitch: Single;
     /// <summary>idVec3::ToAngles: pitch, yaw and roll (the original gives -pitch, yaw, 0)</summary>
     procedure ToAngles(out APitch, AYaw, ARoll: Single);
@@ -91,13 +181,45 @@ type
     procedure ToPolar(out ARadius, ATheta, APhi: Single);
     /// <summary>Two vectors that are orthogonal to this one and to each other</summary>
     procedure NormalVectors(out ALeft, ADown: TIdVec3);
+    /// <summary>
+    /// Builds two vectors that are perpendicular to each other and to this one (Port of idVec3::OrthogonalBasis).
+    /// The two vectors are of unit length when this vector is.
+    /// </summary>
+    /// <param name="ALeft">Receives the first perpendicular vector.</param>
+    /// <param name="AUp">Receives the second perpendicular vector.</param>
     procedure OrthogonalBasis(out ALeft, AUp: TIdVec3);
+    /// <summary>
+    /// Removes from this vector its component along ANormal, so it lies on the plane (Port of idVec3::ProjectOntoPlane).
+    /// </summary>
+    /// <param name="ANormal">The plane normal, of unit length.</param>
+    /// <param name="AOverBounce">1 gives an exact projection; other values scale the removed part
+    /// (multiplied if the vector points into the plane, divided otherwise).</param>
     procedure ProjectOntoPlane(const ANormal: TIdVec3; const AOverBounce: Single);
+    /// <summary>
+    /// Projects this vector onto the plane of ANormal by moving it along a direction perpendicular to itself
+    /// (Port of idVec3::ProjectAlongPlane).
+    /// </summary>
+    /// <param name="AEpsilon">Smallest accepted dot product of the sliding direction with ANormal.</param>
+    /// <param name="AOverBounce">Scale of the correction, as in ProjectOntoPlane.</param>
+    /// <returns>False, leaving the vector unchanged, when the direction is nearly parallel to the plane.</returns>
     function ProjectAlongPlane(const ANormal: TIdVec3; const AEpsilon, AOverBounce: Single): Boolean;
+    /// <summary>
+    /// Sets Z from the vector length and ARadius: a sphere near the center, a hyperbolic sheet farther out
+    /// (Port of idVec3::ProjectSelfOntoSphere).
+    /// </summary>
+    /// <param name="ARadius">The sphere radius.</param>
     procedure ProjectSelfOntoSphere(const ARadius: Single);
+    /// <summary>
+    /// Sets this vector to the linear interpolation from AV1 to AV2 (Port of idVec3::Lerp).
+    /// </summary>
+    /// <param name="AL">Blend factor; values at or below 0 give AV1 and at or above 1 give AV2.</param>
     procedure Lerp(const AV1, AV2: TIdVec3; const AL: Single);
     /// <summary>Spherical linear interpolation from V1 to V2 (normalized vectors)</summary>
     procedure SLerp(const AV1, AV2: TIdVec3; const AT: Single);
+    /// <summary>
+    /// Formats the three coordinates separated by spaces, with trailing zeros removed (Port of idVec3::ToString).
+    /// </summary>
+    /// <param name="APrecision">Decimals kept before the trailing zeros are trimmed.</param>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 

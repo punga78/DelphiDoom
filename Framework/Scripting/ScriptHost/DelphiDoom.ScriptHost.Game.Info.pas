@@ -30,14 +30,43 @@ type
   public
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptGameInfoSource; const AGame: TScriptGame);
+    /// <summary>
+    /// Registers the game functions in the script unit table; the episode function is declared only
+    /// for Doom and Heretic.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
     // the methods below are the ones that scripts call: the names of the scripts are in Describe
+    /// <summary>
+    /// Gives the name of the running game as the source reports it.
+    /// </summary>
     function GameName: string;
+    /// <summary>
+    /// Shakes the view of every player in the game.
+    /// </summary>
+    /// <param name="ATics">Duration of the earthquake in tics.</param>
     procedure GlobalEarthQuake(const ATics: Integer);
+    /// <summary>
+    /// Shakes the view of the players near a point.
+    /// </summary>
+    /// <param name="X">X coordinate of the epicenter (fixed point 16.16).</param>
+    /// <param name="Y">Y coordinate of the epicenter (fixed point 16.16).</param>
+    /// <param name="Z">Z coordinate of the epicenter (fixed point 16.16).</param>
+    /// <param name="ATics">Duration in tics.</param>
+    /// <param name="AIntensity">Strength of the shaking.</param>
+    /// <param name="AMaxDistance">Distance beyond which players are not shaken.</param>
     procedure LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer;
       const AIntensity: Integer; const AMaxDistance: Integer);
+    /// <summary>
+    /// Gives the skill level of the current game.
+    /// </summary>
     function GameSkill: Integer;
+    /// <summary>
+    /// Gives the number of the current map.
+    /// </summary>
     function GameMap: Integer;
+    /// <summary>
+    /// Gives the current episode number (declared to scripts only for Doom and Heretic).
+    /// </summary>
     function GameEpisode: Integer;
   end;
 

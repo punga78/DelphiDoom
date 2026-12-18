@@ -38,6 +38,10 @@ type
     function Find(const ABuffer: TBytes; const APosition, AEnd: Integer): Integer;
     /// <summary>PunctuationFromNum: the text of the punctuation with the number ("unkown punctuation" if none)</summary>
     function TextFromNumber(const ANumber: Integer): AnsiString;
+    /// <summary>
+    /// The punctuation set in use: the one given at construction, or the default C/C++ set when it
+    /// was empty.
+    /// </summary>
     property Punctuations: TQ3PunctuationArray read FPunctuations;
   end;
 

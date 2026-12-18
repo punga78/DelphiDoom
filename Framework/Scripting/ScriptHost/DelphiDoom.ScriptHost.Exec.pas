@@ -34,6 +34,9 @@ type
     /// <exception cref="EArgumentNilException">If there are no services</exception>
     constructor CreateDoomExec(const aImporter: TPSRuntimeClassImporter;
       const AServices: IScriptHostServices = nil); virtual;
+    /// <summary>
+    /// Services of the script host this interpreter was created with.
+    /// </summary>
     property Services: IScriptHostServices read FServices;
     function LoadData(const pcode: TbtString): Boolean; override;
   end;

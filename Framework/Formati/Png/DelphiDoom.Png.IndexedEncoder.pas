@@ -25,6 +25,17 @@ type
   public
     /// <param name="APng">The PNG library; the encoder does not own it</param>
     constructor Create(const APng: TPngClient);
+    /// <summary>
+    /// Expands the 8-bit indices through the R, G, B palette to BGRA pixels and writes an RGBA PNG at
+    /// the default level.
+    /// </summary>
+    /// <remarks>
+    /// The pixel with the transparent index gets alpha 0. With ptcBlack its color also becomes black;
+    /// otherwise it keeps
+    /// the palette color. All other pixels are opaque.
+    /// </remarks>
+    /// <exception cref="EPngIndexedImageException">The image size does not match its pixels or the
+    /// palette has under 768 bytes.</exception>
     function Encode(const AImage: TIndexedImage; const APalette: TBytes;
       ATransparentIndex: Integer = PNG_INDEXED_OPAQUE;
       ATransparentColor: TPngTransparentColor = ptcPalette): TBytes;

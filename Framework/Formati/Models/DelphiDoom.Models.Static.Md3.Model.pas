@@ -40,8 +40,24 @@ type
     function GetTag(const AFrame, ATag: Integer): TMd3Tag;
     function GetSurface(const AIndex: Integer): TMd3Surface;
   public
+    /// <summary>Wraps the data read by TMd3Reader; the record is copied, the arrays are shared.</summary>
     constructor Create(const AData: TMd3Model);
+    /// <summary>Box made from the minimum and maximum of frame 0 only, whatever frame is drawn later.</summary>
     function Bounds: TGeoBounds;
+    /// <summary>
+    /// Builds a static model with one surface per MD3 surface, the shader name being the first shader
+    /// or STATIC_DEFAULT_MATERIAL. Positions are the 16 bit file values times 1/64 (model units); with
+    /// a non zero ABackLerp they are blended: old * ABackLerp + new * (1 - ABackLerp). Normals and
+    /// tangents are left zero, with GenerateNormals False. Texture points and indexes are as in the
+    /// file.
+    /// </summary>
+    /// <param name="AFrame">Frame to show.</param>
+    /// <param name="AOldFrame">Previous frame, read only when ABackLerp is not 0.</param>
+    /// <param name="ABackLerp">Weight of the old frame, 0 to 1.</param>
+    /// <remarks>
+    /// Raises EStaticModelException when a frame does not exist in the model or in a surface, or a
+    /// triangle index points outside the vertexes of its surface.
+    /// </remarks>
     function Instantiate(const AFrame, AOldFrame: Integer; const ABackLerp: Single): IStaticModel;
   end;
 

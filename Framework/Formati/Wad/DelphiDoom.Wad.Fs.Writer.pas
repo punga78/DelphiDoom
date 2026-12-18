@@ -44,12 +44,36 @@ type
     /// <summary>EArgumentNilException when the disk or the file system is nil</summary>
     constructor Create(const ADisk: IGameDiskWriter; const AState: IGameFileSystemInspector;
       const ASettings: TGameFsSettings);
+    /// <summary>
+    /// Opens a file truncated, creating its folders first, under the chosen base path and the
+    /// current game folder.
+    /// </summary>
+    /// <returns>The file, or nil for a path with '..' or '::' or if the disk cannot open it.</returns>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     function OpenFileWrite(const ARelativePath: string; ABase: TGameWriteBase = TGameWriteBase.SavePath): IGameWriteFile;
+    /// <summary>
+    /// Same as OpenFileWrite but keeps the content and writes at the end; with ASync every write is
+    /// flushed.
+    /// </summary>
     function OpenFileAppend(const ARelativePath: string; ASync: Boolean = False;
       ABase: TGameWriteBase = TGameWriteBase.SavePath): IGameWriteFile;
+    /// <summary>
+    /// Opens the file as OpenFileWrite does and writes all the data in one call.
+    /// </summary>
+    /// <returns>Bytes written, or -1 if the file could not be opened.</returns>
     function WriteFile(const ARelativePath: string; const AData: TBytes;
       ABase: TGameWriteBase = TGameWriteBase.SavePath): Integer;
+    /// <summary>
+    /// Deletes the file below the game folder in the dev path, if one is configured, and in the
+    /// save path; a path with '..' or '::' is ignored.
+    /// </summary>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     procedure RemoveFile(const ARelativePath: string);
+    /// <summary>
+    /// Builds the OS path for a relative path under the chosen base, falling back to the save path
+    /// when that base is empty.
+    /// </summary>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     function RelativePathToOSPath(const ARelativePath: string; ABase: TGameWriteBase = TGameWriteBase.SavePath): string;
   end;
 

@@ -41,6 +41,10 @@ type
     constructor Create(const ALister: TIdDictLister; const AProvider: TIdDictionariesProvider);
     /// <summary>Adds the three commands to the host (the host is released by <c>Unregister</c>)</summary>
     procedure Register(const AHost: IIdCommandHost);
+    /// <summary>
+    /// Removes the three commands from the host and releases the host. Does nothing if nothing is
+    /// registered.
+    /// </summary>
     procedure Unregister;
   end;
 

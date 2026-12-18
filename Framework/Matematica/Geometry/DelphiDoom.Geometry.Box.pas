@@ -44,6 +44,9 @@ type
       class function BoxPlaneClip(ADenominator, ANumerator: Single; var AScale0, AScale1: Single): Boolean; static;
       class function ProjectedBounds(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3): TGeoBounds; static;
   public
+    /// <summary>
+    /// Builds an oriented box from centre, half sizes and axes (rows of AAxis); nothing is validated.
+    /// </summary>
     class function Make(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3): TGeoBox; overload; static;
     /// <summary>A box of size zero at the point, axes aligned</summary>
     class function Make(const APoint: TGeoVec3): TGeoBox; overload; static;
@@ -54,9 +57,21 @@ type
       overload; static;
     /// <summary>Inside out box: extents -1e30, axes the identity</summary>
     procedure Clear;
+    /// <summary>
+    /// Sets centre and extents to zero and the axes to the identity.
+    /// </summary>
     procedure Zero;
+    /// <summary>
+    /// True when the extents are negative; only the X extent is tested.
+    /// </summary>
     function IsCleared: Boolean;
+    /// <summary>
+    /// True when centre, extents and axes are all exactly equal.
+    /// </summary>
     function Compare(const ABox: TGeoBox): Boolean; overload;
+    /// <summary>
+    /// True when centre, extents and axes all match within AEpsilon per component.
+    /// </summary>
     function Compare(const ABox: TGeoBox; AEpsilon: Single): Boolean; overload;
     /// <summary>
     ///   What the original calls the volume: the squared length of the full size vector
@@ -71,13 +86,32 @@ type
     ///   new box built from the best of four axis pairs although it did grow: kept
     /// </summary>
     function AddBox(const ABox: TGeoBox): Boolean;
+    /// <summary>
+    /// Returns a copy with every extent increased by ADelta.
+    /// </summary>
     function Expand(ADelta: Single): TGeoBox;
+    /// <summary>
+    /// Increases every extent by ADelta in place.
+    /// </summary>
     procedure ExpandSelf(ADelta: Single);
+    /// <summary>
+    /// Returns a copy with the centre moved by ATranslation.
+    /// </summary>
     function Translate(const ATranslation: TGeoVec3): TGeoBox;
+    /// <summary>
+    /// Moves the centre by ATranslation in place.
+    /// </summary>
     procedure TranslateSelf(const ATranslation: TGeoVec3);
     /// <summary>Centre and axes rotated by the matrix</summary>
     function Rotate(const ARotation: TGeoMat3): TGeoBox;
+    /// <summary>
+    /// Rotates the centre and the axes by ARotation about the origin (v * M convention) in place.
+    /// </summary>
     procedure RotateSelf(const ARotation: TGeoMat3);
+    /// <summary>
+    /// Signed distance from the plane to the nearest point of the box: positive in front, negative behind,
+    /// 0 when the plane crosses the box. Epsilon free.
+    /// </summary>
     function PlaneDistance(const APlane: TGeoPlane): Single;
     /// <summary>PLANESIDE_FRONT, _BACK or _CROSS</summary>
     function PlaneSide(const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
@@ -85,6 +119,9 @@ type
     function ContainsPoint(const APoint: TGeoVec3): Boolean;
     /// <summary>Separating axis test of the two boxes, includes touching</summary>
     function IntersectsBox(const ABox: TGeoBox): Boolean;
+    /// <summary>
+    /// True when the segment between AStart and AEnd touches the box (separating axis test).
+    /// </summary>
     function LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;
     /// <summary>
     ///   The ray meets the box at start + dir * scale1 and start + dir * scale2 in both
@@ -93,6 +130,9 @@ type
     function RayIntersection(const AStart, ADir: TGeoVec3; out AScale1, AScale2: Single): Boolean;
     /// <summary>The eight corners, in the order of idBox::ToPoints; APoints has at least eight items</summary>
     procedure ToPoints(var APoints: array of TGeoVec3);
+    /// <summary>
+    /// The sphere centred on the box whose radius is the length of the extents vector.
+    /// </summary>
     function ToSphere: TGeoSphere;
     /// <summary>The interval the box covers along the direction</summary>
     procedure AxisProjection(const ADir: TGeoVec3; out AMin, AMax: Single); overload;

@@ -55,21 +55,65 @@ type
     /// <summary>The same angle, as a slope (the old P_RandomHitscanSlope)</summary>
     function HitscanSlope(const ASpread: TFixed): Integer;
 
+    /// <summary>
+    /// Returns the index of the menu sequence (the old rndindex).
+    /// </summary>
     function GetMenuIndex: Integer;
+    /// <summary>
+    /// Sets the index of the menu sequence (the old rndindex).
+    /// </summary>
     procedure SetMenuIndex(const AValue: Integer);
+    /// <summary>
+    /// Returns the index of the play sequence (the old prndindex), the part of the random state
+    /// that savegames and demos store.
+    /// </summary>
     function GetPlayIndex: Integer;
+    /// <summary>
+    /// Sets the index of the play sequence (the old prndindex).
+    /// </summary>
     procedure SetPlayIndex(const AValue: Integer);
+    /// <summary>
+    /// Returns the index of the non-compatible sequence (the old nrndindex).
+    /// </summary>
     function GetNonCompatibleIndex: Integer;
+    /// <summary>
+    /// Sets the index of the non-compatible sequence (the old nrndindex).
+    /// </summary>
     procedure SetNonCompatibleIndex(const AValue: Integer);
+    /// <summary>
+    /// Returns the index in the system table (the old sysrndindex).
+    /// </summary>
     function GetSystemIndex: Integer;
+    /// <summary>
+    /// Sets the index in the system table (the old sysrndindex).
+    /// </summary>
     procedure SetSystemIndex(const AValue: Integer);
+    /// <summary>
+    /// Returns the seed of the system sequence (the old sysrndseed).
+    /// </summary>
     function GetSystemSeed: Integer;
+    /// <summary>
+    /// Sets the seed of the system sequence (the old sysrndseed).
+    /// </summary>
     procedure SetSystemSeed(const AValue: Integer);
     /// <summary>The indexes (the old rndindex, prndindex, nrndindex, sysrndindex, sysrndseed)</summary>
     property MenuIndex: Integer read GetMenuIndex write SetMenuIndex;
+    /// <summary>
+    /// Index of the play sequence, to be saved and restored with the game state (the old
+    /// prndindex).
+    /// </summary>
     property PlayIndex: Integer read GetPlayIndex write SetPlayIndex;
+    /// <summary>
+    /// Index of the non-compatible sequence (the old nrndindex).
+    /// </summary>
     property NonCompatibleIndex: Integer read GetNonCompatibleIndex write SetNonCompatibleIndex;
+    /// <summary>
+    /// Index inside the system table (the old sysrndindex).
+    /// </summary>
     property SystemIndex: Integer read GetSystemIndex write SetSystemIndex;
+    /// <summary>
+    /// Seed that gives the step of the system sequence (the old sysrndseed).
+    /// </summary>
     property SystemSeed: Integer read GetSystemSeed write SetSystemSeed;
   end;
 

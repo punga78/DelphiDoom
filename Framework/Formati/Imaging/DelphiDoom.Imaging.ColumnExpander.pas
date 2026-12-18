@@ -26,6 +26,12 @@ type
   /// </remarks>
   TImagingColumnExpander = class(TInterfacedObject, IImagingColumnExpander)
   public
+    /// <summary>
+    /// Expands a 128-pixel column in place to 128 times AFactor pixels, blending each pixel with the
+    /// next (wrapping).
+    /// </summary>
+    /// <exception cref="EImagingException">AFactor is below 1 or the buffer holds fewer than 129 x
+    /// AFactor pixels.</exception>
     procedure Expand(var ABuffer: TImagingPixels; AFactor: Integer);
   end;
 

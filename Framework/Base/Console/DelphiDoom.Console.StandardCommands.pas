@@ -25,11 +25,17 @@ type
     FRunner: IConsoleScriptRunner;
     FLister: TConsoleCommandLister;
   public
+    /// <summary>
+    /// Creates the standard commands. Raises EArgumentNilException if any parameter is nil.
+    /// </summary>
     constructor Create(const ARegistry: ICommandRegistry; const AOutput: IConsoleOutput;
       const ARunner: IConsoleScriptRunner);
     destructor Destroy; override;
     /// <summary>Text, a space and the rest of the line, then a line break (old C_CmdPrintf)</summary>
     procedure Print(const AParam1, AParam2: string);
+    /// <summary>
+    /// Registers "cmdlist, list, listcmds", "exec, execcommandfile" and "printf, write, writeln".
+    /// </summary>
     procedure Register;
   end;
 

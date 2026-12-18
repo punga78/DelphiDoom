@@ -33,7 +33,17 @@ type
     function GetExtension: string;
     class function ValueOf(const ASource: TBytes; const AName: string): string; static;
   public
+    /// <summary>
+    /// Creates the decoder with the resolver that loads the textures a material names.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AResolver is nil.</exception>
     constructor Create(const AResolver: ITextureResolver);
+    /// <summary>
+    /// Reads the texture and optional alpha names from the material text and builds a 32-bit image from
+    /// them.
+    /// </summary>
+    /// <returns>False if the texture line is missing, a named texture cannot be loaded or the size does
+    /// not match.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
   end;
 

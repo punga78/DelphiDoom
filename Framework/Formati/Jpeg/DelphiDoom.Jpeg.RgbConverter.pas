@@ -22,7 +22,13 @@ type
   /// </summary>
   TJpegRgbConverter = class(TInterfacedObject, IJpegColorConverter)
   public
+    /// <summary>
+    /// Interleaves the three planes into R,G,B bytes as they are, without color conversion.
+    /// </summary>
     procedure ConvertRow(const ARows: array of PByte; AOutput: PByte; AWidth: Integer);
+    /// <summary>
+    /// Three bytes per pixel, the R, G, B planes interleaved.
+    /// </summary>
     function OutputComponents: Integer;
   end;
 

@@ -29,9 +29,20 @@ type
     FFrame: TJpegFrame;
     FBuffers: TArray<TJpegComponentBuffers>;
   public
+    /// <summary>
+    /// Creates the target over the frame and the coefficient buffers of every component of the image.
+    /// </summary>
     constructor Create(AFrame: TJpegFrame; const ABuffers: TArray<TJpegComponentBuffers>);
 
+    /// <summary>
+    /// Points ABlocks at the coefficient blocks of this MCU inside the image-wide buffers, so decoding
+    /// fills them in place.
+    /// </summary>
     procedure BeginMcu(AMcuRow, AMcuColumn: Integer; var ABlocks: TJpegBlockPointers);
+    /// <summary>
+    /// Does nothing: the coefficients are already where later scans and the final inverse DCT expect
+    /// them.
+    /// </summary>
     procedure EndMcu(AMcuRow, AMcuColumn: Integer);
   end;
 

@@ -27,7 +27,14 @@ type
     /// <summary>EArgumentNilException if ASystem is nil, EArgumentOutOfRangeException if AMilliseconds is below 1</summary>
     constructor Create(const ASystem: ITimerResolutionSystem; AMilliseconds: Integer);
     destructor Destroy; override;
+    /// <summary>
+    /// True if the system granted the period when the lease was created; only then it is given back on
+    /// destruction.
+    /// </summary>
     function IsGranted: Boolean;
+    /// <summary>
+    /// The period, in milliseconds, that was requested.
+    /// </summary>
     function Milliseconds: Integer;
   end;
 

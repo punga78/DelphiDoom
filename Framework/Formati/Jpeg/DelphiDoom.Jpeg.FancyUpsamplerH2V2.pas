@@ -29,6 +29,12 @@ type
     /// <param name="AInputWidth">The number of samples of the row; more than 2</param>
     constructor Create(AInputWidth: Integer);
 
+    /// <summary>
+    /// Makes one output row from ARow and the nearest neighbour row ANeighbour (above or below),
+    /// weighting 3 to 1 vertically.
+    /// </summary>
+    /// <remarks>Output is 2 x width bytes; rounding alternates between +8 and +7 as in libjpeg to avoid
+    /// bias.</remarks>
     procedure UpsampleRow(ARow, ANeighbour, AOutput: PByte);
   end;
 

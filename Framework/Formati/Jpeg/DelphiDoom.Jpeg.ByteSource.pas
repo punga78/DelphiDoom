@@ -32,6 +32,10 @@ type
     FExhausted: Boolean;
     procedure Refill;
   public
+    /// <summary>
+    /// Creates a source over ASize bytes at AData; the memory is not copied and must stay valid while
+    /// it is read.
+    /// </summary>
     constructor Create(AData: Pointer; ASize: Integer);
 
     /// <summary>The next byte of the stream</summary>

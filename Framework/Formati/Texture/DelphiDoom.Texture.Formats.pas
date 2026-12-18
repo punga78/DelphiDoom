@@ -22,9 +22,26 @@ type
   public
     /// <param name="ADecoders">The decoders in the order of their registration</param>
     constructor Create(const ADecoders: TArray<ITextureDecoder>);
+    /// <summary>
+    /// Finds a decoder by extension, searching from the last registered; matching is a substring match
+    /// of the upper-case text.
+    /// </summary>
+    /// <returns>The decoder, or nil if none matches.</returns>
     function FindDecoder(const AExtension: string): ITextureDecoder;
+    /// <summary>
+    /// True if the extension equals, ignoring case, the extension of one decoder (no substring
+    /// matching).
+    /// </summary>
     function IsKnownExtension(const AExtension: string): Boolean;
+    /// <summary>
+    /// Extensions of the decoders in registration order, in capitals with the dot.
+    /// </summary>
     function Extensions: TArray<string>;
+    /// <summary>
+    /// Decodes with the decoder found for the extension.
+    /// </summary>
+    /// <returns>False if there is no decoder or the decoder fails; the image may then be half
+    /// written.</returns>
     function Decode(const AExtension: string; const ASource: TBytes;
       const AImage: TTextureImage): Boolean;
   end;

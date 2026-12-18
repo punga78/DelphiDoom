@@ -42,11 +42,29 @@ type
     FStarted: Boolean;
     procedure DrawColumn(AColumn, APosition: Integer);
   public
+    /// <summary>
+    /// Creates the wipe with the random generator that decides how the columns start.
+    /// </summary>
     constructor Create(const ARandom: IImagingRandom);
+    /// <summary>
+    /// Starts the wipe on arrays: copies the start screen to the destination and sets the starting
+    /// column positions.
+    /// </summary>
+    /// <exception cref="EImagingException">The settings are invalid or an array is too
+    /// small.</exception>
     procedure Start(const ASettings: TImagingWipeSettings; const AStartScreen,
       AEndScreen: TImagingPixels; const ADestination: TImagingPixels);
+    /// <summary>
+    /// Starts the wipe on raw pixel buffers that must stay valid until the wipe ends.
+    /// </summary>
+    /// <exception cref="EImagingException">The settings are invalid or a pointer is nil.</exception>
     procedure StartOnBuffers(const ASettings: TImagingWipeSettings; AStartScreen,
       AEndScreen, ADestination: PCardinal);
+    /// <summary>
+    /// Moves the columns ATicks times; only the last tick draws.
+    /// </summary>
+    /// <returns>True when every column has reached the bottom (the wipe is over).</returns>
+    /// <exception cref="EImagingException">The wipe has not been started.</exception>
     function Advance(ATicks: Integer): Boolean;
   end;
 

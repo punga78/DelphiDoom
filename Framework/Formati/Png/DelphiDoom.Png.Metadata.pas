@@ -51,6 +51,9 @@ type
     function ToEightBits(ASample: Integer): Cardinal;
     function FirstTransparentPaletteEntry: Integer;
   public
+    /// <summary>
+    /// Creates empty metadata with every palette entry set to opaque black.
+    /// </summary>
     constructor Create;
 
     /// <summary>
@@ -71,6 +74,10 @@ type
     /// </summary>
     procedure Resolve;
 
+    /// <summary>
+    /// Summarizes the chunks read as a TPngInfo: size, format, alpha, transparent color, palette count
+    /// and grAb offsets.
+    /// </summary>
     function BuildInfo: TPngInfo;
 
     /// <summary>
@@ -79,11 +86,29 @@ type
     /// </summary>
     procedure CopyPaletteTo(ADest: Pointer);
 
+    /// <summary>
+    /// The validated IHDR of the file, available after AcceptHeader.
+    /// </summary>
     property Header: TPngHeader read FHeader;
+    /// <summary>
+    /// True when a tRNS chunk gave a transparent color for a gray or RGB image.
+    /// </summary>
     property HasKey: Boolean read FHasKey;
+    /// <summary>
+    /// Transparent gray sample from tRNS, masked to the bit depth of the image.
+    /// </summary>
     property KeyGray: Integer read FKeyGray;
+    /// <summary>
+    /// Red sample of the transparent color from tRNS, masked to the bit depth.
+    /// </summary>
     property KeyRed: Integer read FKeyRed;
+    /// <summary>
+    /// Green sample of the transparent color from tRNS, masked to the bit depth.
+    /// </summary>
     property KeyGreen: Integer read FKeyGreen;
+    /// <summary>
+    /// Blue sample of the transparent color from tRNS, masked to the bit depth.
+    /// </summary>
     property KeyBlue: Integer read FKeyBlue;
   end;
 

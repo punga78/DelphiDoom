@@ -26,17 +26,61 @@ type
     FUnits: TStringList;
     function ListOf(const AUnitName: string): TObject;
   public
+    /// <summary>
+    /// Creates an empty registry; unit names are kept sorted and compared ignoring case.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Registers a script unit: asks the group for its functions and stores them under the
+    /// upper-cased unit name.
+    /// </summary>
+    /// <param name="AGroup">
+    ///   Group to register; nil, an empty unit name or a name already registered raise
+    ///   EScriptHostException.
+    /// </param>
     procedure AddGroup(const AGroup: IScriptFunctionGroup);
+    /// <summary>
+    /// Forgets a script unit and its functions; does nothing if it is not registered.
+    /// </summary>
     procedure RemoveGroup(const AUnitName: string);
+    /// <summary>
+    /// Tells whether a unit with that name is registered, ignoring case.
+    /// </summary>
     function Contains(const AUnitName: string): Boolean;
+    /// <summary>
+    /// Lists the registered unit names in alphabetical order.
+    /// </summary>
     function UnitNames: TArray<string>;
+    /// <summary>
+    /// Lists the unit names that a script loads with uses all: every registered unit except SYSTEM,
+    /// upper-cased, in alphabetical order.
+    /// </summary>
     function CompilerUnitNames: TArray<string>;
+    /// <summary>
+    /// Gives the export declarations of a unit, one per line separated by CR LF.
+    /// </summary>
+    /// <returns>The text, empty if the unit is not registered.</returns>
     function Declarations(const AUnitName: string): string;
+    /// <summary>
+    /// Marks every function of every unit as not yet registered by the compiler.
+    /// </summary>
     procedure Reset;
+    /// <summary>
+    /// Gives the declarations of a unit to the compiler.
+    /// </summary>
+    /// <returns>False if the unit is not registered.</returns>
     function RegisterCompiler(const AUnitName: string; const ACompiler: TPSPascalCompiler): Boolean;
+    /// <summary>
+    /// Gives the interpreter the routines of a unit, only for functions registered by the compiler
+    /// since the last Reset.
+    /// </summary>
+    /// <returns>False if the unit is not registered.</returns>
     function RegisterExecutor(const AUnitName: string; const AExecutor: TPSExec): Boolean;
+    /// <summary>
+    /// Gives the interpreter the compiler-registered functions of every registered unit, SYSTEM
+    /// included.
+    /// </summary>
     procedure RegisterExecutorForAll(const AExecutor: TPSExec);
   end;
 

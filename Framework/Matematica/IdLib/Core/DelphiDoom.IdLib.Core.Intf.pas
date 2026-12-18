@@ -24,13 +24,27 @@ type
   ///   that gets a nil log stays silent.
   /// </summary>
   IIdLibLog = interface
+    /// <summary>
+    /// Receives one line that idLib would have sent to common->Printf.
+    /// Implementations decide where it goes (console, file, test buffer).
+    /// </summary>
+    /// <param name="AMessage">The text to print, without a trailing newline convention imposed by idLib.</param>
     ['{0B6E6A1C-5C0F-4F5B-9E58-2A3D6E7C1F01}']
     procedure Printf(const AMessage: string);
+    /// <summary>
+    /// Receives one warning that idLib would have sent to common->Warning.
+    /// </summary>
+    /// <param name="AMessage">The warning text.</param>
     procedure Warning(const AMessage: string);
   end;
 
   /// <summary>The console variables, as far as idLib needs them (idCVarSystem::GetCVarString)</summary>
   IIdLibCVars = interface
+    /// <summary>
+    /// Returns the string value of a console variable, as idCVarSystem::GetCVarString does.
+    /// </summary>
+    /// <param name="AName">The variable name.</param>
+    /// <returns>The current value, or an empty string when the variable is unknown.</returns>
     ['{0B6E6A1C-5C0F-4F5B-9E58-2A3D6E7C1F03}']
     function GetCVarString(const AName: AnsiString): AnsiString;
   end;

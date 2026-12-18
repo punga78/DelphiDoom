@@ -28,10 +28,26 @@ type
     FRunning: TList<string>;
     procedure RunLines(const ALines: TArray<string>);
   public
+    /// <summary>
+    /// Creates the runner. Raises EArgumentNilException if any parameter is nil.
+    /// </summary>
+    /// <param name="AInterpreter">Runs each line.</param>
+    /// <param name="AFileSystem">Resolves, tests and reads script files.</param>
+    /// <param name="AOutput">Console that receives the status messages.</param>
+    /// <param name="ALog">Log that receives the warning about recursive files.</param>
     constructor Create(const AInterpreter: IConsoleInterpreter; const AFileSystem: IConsoleFileSystem;
       const AOutput: IConsoleOutput; const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Runs a command file: the name is expanded, ".CON" is tried if the file is missing, and an
+    /// empty name prints the usage. A file already running is refused with a warning. Blank lines
+    /// and lines starting with "//" are skipped.
+    /// </summary>
     procedure RunFile(const AFileName: string);
+    /// <summary>
+    /// Runs the lines of a text with the same rules as a file: trimmed, blanks and "//" comments
+    /// skipped.
+    /// </summary>
     procedure RunText(const AText: string);
   end;
 

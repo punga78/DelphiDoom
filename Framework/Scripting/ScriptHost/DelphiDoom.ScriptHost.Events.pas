@@ -40,17 +40,54 @@ type
   public
     /// <summary>The interpreter is not owned: it must live as long as the events</summary>
     constructor Create(const AExec: TPSExec; const ALog: ILog);
+    /// <summary>
+    /// Forgets every event procedure, so that all event calls do nothing until LinkEvents runs again.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Looks up the event procedures (ONTICK, ONMAPSTART, ...) in the script the interpreter has
+    /// loaded; the ones the script lacks stay unlinked.
+    /// </summary>
     procedure LinkEvents;
+    /// <summary>
+    /// Calls OnActorDied(actor, killer) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcActorDied(AActor: Cardinal; AKiller: Cardinal);
+    /// <summary>
+    /// Calls OnPlayerEnter(player) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcPlayerEnter(APlayerNumber: Integer);
+    /// <summary>
+    /// Calls OnPlayerDied(player, killer) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcPlayerDied(APlayerNumber: Integer; AKiller: Cardinal);
+    /// <summary>
+    /// Calls OnCrossLine(actor, line, oldside) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcCrossLine(AActor: Cardinal; ALine: Integer; AOldSide: Integer);
+    /// <summary>
+    /// Calls OnShootLine(actor, line, side) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcShootLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
+    /// <summary>
+    /// Calls OnUseLine(actor, line, side) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcUseLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
+    /// <summary>
+    /// Calls OnTick(tick) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcTick(ATick: Integer);
+    /// <summary>
+    /// Calls OnTimerEverySecond(second) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcTimerEverySecond(ASecond: Integer);
+    /// <summary>
+    /// Calls OnTimerEveryMinute(minute) in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcTimerEveryMinute(AMinute: Integer);
+    /// <summary>
+    /// Calls OnMapStart in the script; does nothing if it is not linked.
+    /// </summary>
     procedure ProcMapStart;
   end;
 

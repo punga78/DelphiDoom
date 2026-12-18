@@ -50,20 +50,39 @@ type
     class function SizeOfPixels(const AInfo: TPngInfo;
       ABytesPerPixel: Integer): Integer; static;
   public
+    /// <summary>
+    /// Creates the client over the PNG interface (the DLL, an in-process engine or a fake).
+    /// </summary>
+    /// <exception cref="EArgumentNilException">APng is nil.</exception>
     constructor Create(const APng: IPng);
 
+    /// <summary>
+    /// Version text reported by the PNG engine.
+    /// </summary>
     function Version: string;
 
     /// <summary>
     ///   Size and format of a PNG file, without decoding it
     /// </summary>
     function GetInfo(const ASource: TBytes): TPngInfo; overload;
+    /// <summary>
+    /// Reads the header and the ancillary chunks of the PNG at ASource without decoding the pixels.
+    /// </summary>
+    /// <exception cref="EPngException">The signature or header is invalid, or the image exceeds the
+    /// library limits.</exception>
     function GetInfo(ASource: Pointer; ASourceSize: Cardinal): TPngInfo; overload;
 
     /// <summary>
     ///   Decodes any PNG file to BGRA pixels
     /// </summary>
     function Decode(const ASource: TBytes): TPngImage; overload;
+    /// <summary>
+    /// Decodes the PNG into 32-bit pixels (B, G, R, A) after reading its size, so the buffer fits
+    /// exactly.
+    /// </summary>
+    /// <exception cref="EPngException">
+    /// The file is corrupt, truncated, has an unknown critical chunk, or the pixels would exceed 2 GB.
+    /// </exception>
     function Decode(ASource: Pointer; ASourceSize: Cardinal): TPngImage; overload;
 
     /// <summary>
@@ -71,6 +90,10 @@ type
     ///   EPngException with DDPNG_ERR_UNSUPPORTED for another color type
     /// </summary>
     function DecodeIndexed(const ASource: TBytes): TPngIndexedImage; overload;
+    /// <summary>
+    /// Decodes a palette image (color type 3) to one index byte per pixel and a 256-entry palette of B,
+    /// G, R, A.
+    /// </summary>
     function DecodeIndexed(ASource: Pointer;
       ASourceSize: Cardinal): TPngIndexedImage; overload;
 
@@ -81,6 +104,13 @@ type
     function Encode(const APixels: TBytes; AWidth, AHeight: Integer;
       AFormat: Integer = DDPNG_FORMAT_BGRA; ALevel: Integer = DDPNG_DEFAULT_LEVEL;
       AStride: Integer = 0): TBytes; overload;
+    /// <summary>
+    /// Encodes the pixels into a PNG file, returning the bytes trimmed to the real size.
+    /// </summary>
+    /// <param name="AStride">Bytes between rows; 0 means no padding, a negative value reads rows
+    /// upwards.</param>
+    /// <exception cref="EPngException">The size or the array length does not fit the format, or
+    /// encoding fails.</exception>
     function Encode(APixels: Pointer; AWidth, AHeight: Integer;
       AFormat: Integer = DDPNG_FORMAT_BGRA; ALevel: Integer = DDPNG_DEFAULT_LEVEL;
       AStride: Integer = 0): TBytes; overload;

@@ -28,6 +28,10 @@ type
     /// <param name="AOutputWidth">The width of the image</param>
     constructor Create(AFactor, AOutputWidth: Integer);
 
+    /// <summary>
+    /// Writes each input sample AFactor times; whole groups are written, so the output may run past the
+    /// width.
+    /// </summary>
     procedure UpsampleRow(ARow, ANeighbour, AOutput: PByte);
   end;
 

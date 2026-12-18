@@ -30,18 +30,45 @@ type
     function GetCount: Integer;
     function GetChild(AIndex: Integer): TExpressionNode;
   public
+    /// <summary>
+    /// Creates an empty node with no operator and no children.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>A new node under this one</summary>
     function AddChild: TExpressionNode;
+    /// <summary>
+    /// Makes the node a function call; HasFunction becomes True.
+    /// </summary>
+    /// <param name="AName">Function name.</param>
+    /// <param name="AFunction">Body of the function.</param>
+    /// <param name="AParams">Number of arguments the function takes, -1 for any.</param>
     procedure SetFunction(const AName: string; const AFunction: TExpressionFunction; AParams: Integer);
+    /// <summary>
+    /// Number of children (operands or arguments).
+    /// </summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    /// The child at the index. Raises EExpressionException if the index is out of range.
+    /// </summary>
     property Children[AIndex: Integer]: TExpressionNode read GetChild; default;
     /// <summary>#0 if it is not an operator node</summary>
     property OperatorChar: Char read FOperator write FOperator;
+    /// <summary>
+    /// The text of a value node.
+    /// </summary>
     property Value: string read FValue write FValue;
+    /// <summary>
+    /// True once SetFunction was called.
+    /// </summary>
     property HasFunction: Boolean read FHasFunction;
+    /// <summary>
+    /// Name of the function, as given to SetFunction.
+    /// </summary>
     property FunctionName: string read FFunctionName;
+    /// <summary>
+    /// Code of the function, as given to SetFunction; nil when HasFunction is False.
+    /// </summary>
     property FunctionBody: TExpressionFunction read FFunction;
     /// <summary>The number of arguments the function wants; -1 for any number</summary>
     property FunctionParams: Integer read FFunctionParams;

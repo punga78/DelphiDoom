@@ -96,18 +96,57 @@ type
     /// <exception cref="EJpegDecodeException">The table is not defined</exception>
     procedure LatchQuantizationTables;
 
+    /// <summary>
+    /// Width in pixels from the frame header.
+    /// </summary>
     property ImageWidth: Integer read FImageWidth;
+    /// <summary>
+    /// Height in pixels from the frame header.
+    /// </summary>
     property ImageHeight: Integer read FImageHeight;
+    /// <summary>
+    /// Bits per sample from the frame header; only 8 is accepted by PrepareGeometry.
+    /// </summary>
     property Precision: Integer read FPrecision;
+    /// <summary>
+    /// Number of color components in the frame header (1 gray, 3 color, 4 CMYK-type).
+    /// </summary>
     property ComponentCount: Integer read FComponentCount;
+    /// <summary>
+    /// True if the frame is a progressive SOF2 frame.
+    /// </summary>
     property IsProgressive: Boolean read FProgressive;
+    /// <summary>
+    /// True if the frame uses arithmetic coding, which the decoder does not support.
+    /// </summary>
     property IsArithmetic: Boolean read FArithmetic;
+    /// <summary>
+    /// True once a JFIF APP0 marker was read; it makes a 3-component image YCbCr.
+    /// </summary>
     property SawJfif: Boolean read FSawJfif write FSawJfif;
+    /// <summary>
+    /// True once an Adobe APP14 marker was read.
+    /// </summary>
     property SawAdobe: Boolean read FSawAdobe write FSawAdobe;
+    /// <summary>
+    /// Transform code of the Adobe marker: 0 means RGB or CMYK, 1 YCbCr, 2 YCCK.
+    /// </summary>
     property AdobeTransform: Integer read FAdobeTransform write FAdobeTransform;
+    /// <summary>
+    /// MCUs between restart markers, from the DRI marker; 0 means no restart markers.
+    /// </summary>
     property RestartInterval: Integer read FRestartInterval write FRestartInterval;
+    /// <summary>
+    /// Color space chosen by ChooseColorSpace; unknown before that or for other component counts.
+    /// </summary>
     property ColorSpace: TJpegColorSpace read FColorSpace;
+    /// <summary>
+    /// Largest horizontal sampling factor among the components, computed by PrepareGeometry.
+    /// </summary>
     property MaxHorizontal: Integer read FMaxHorizontal;
+    /// <summary>
+    /// Largest vertical sampling factor among the components, computed by PrepareGeometry.
+    /// </summary>
     property MaxVertical: Integer read FMaxVertical;
 
     /// <summary>
@@ -124,10 +163,26 @@ type
     /// <summary>The scan that is being read</summary>
     property Scan: PJpegScanInfo read GetScan;
 
+    /// <summary>
+    /// Pointer to a component in frame-header order; no range check.
+    /// </summary>
     property ComponentByIndex[AIndex: Integer]: PJpegComponentInfo read GetComponentByIndex;
+    /// <summary>
+    /// Pointer to the component used in the given slot of the current scan; no range check.
+    /// </summary>
     property ScanComponent[ASlot: Integer]: PJpegComponentInfo read GetScanComponent;
+    /// <summary>
+    /// Huffman table definition of a DC table number, as the DHT markers gave it.
+    /// </summary>
     property DcDefinition[ATable: Integer]: PJpegHuffmanDefinition read GetDcDefinition;
+    /// <summary>
+    /// Huffman table definition of an AC table number, as the DHT markers gave it.
+    /// </summary>
     property AcDefinition[ATable: Integer]: PJpegHuffmanDefinition read GetAcDefinition;
+    /// <summary>
+    /// Quantization table of the given number as the DQT markers defined it; the stream may redefine it
+    /// between scans.
+    /// </summary>
     property Quantization[ATable: Integer]: PJpegQuantizationTable read GetQuantization;
   end;
 

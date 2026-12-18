@@ -31,6 +31,23 @@ type
   /// </summary>
   TI3dModelRenderer = class(TInterfacedObject, II3dModelRenderer)
   public
+    /// <summary>
+    /// Draws every visible face as a triangle fan, skipping ASelectedFace. A textured material binds
+    /// its texture (white color); a flat material sets the face color, with alpha 0.5 when the
+    /// material is translucent; a face without a material is drawn white. If the model has tires,
+    /// each of its first 64 faces is wrapped in a matrix around the center of its tire: the front
+    /// tires (0 and 1) steer by ATires.Angle, all four roll by ATires.Rotation. Texture and vertex
+    /// coordinates go through TI3dCoordinates with APlacement.
+    /// </summary>
+    /// <param name="AModel">Model to draw.</param>
+    /// <param name="ATarget">Receives the calls; texturing is switched back on at the end.</param>
+    /// <param name="APlacement">Position, scale and orientation of the model in the world.</param>
+    /// <param name="ASelectedFace">Face number to skip, or -1 for none.</param>
+    /// <param name="ATires">Steering angle and rolling angle of each tire.</param>
+    /// <returns>
+    /// Sum of vertex count minus 2 of the drawn faces; a face with fewer than 3 vertexes counts
+    /// negative, as in the old code.
+    /// </returns>
     function Render(const AModel: II3dModel; const ATarget: II3dRenderTarget;
       const APlacement: TModelPlacement; const ASelectedFace: Integer;
       const ATires: TI3dTireState): Integer;

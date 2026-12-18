@@ -62,64 +62,243 @@ type
     class function RSqrt(const AValue: Single): Single; static;
     /// <summary>Inverse square root with 32 bits precision</summary>
     class function InvSqrt(const AValue: Single): Single; static;
+    /// <summary>
+    /// Inverse square root with one Newton iteration, about 16 bits of precision (Port of idMath::InvSqrt16).
+    /// The seed comes from the lookup table built at unit start.
+    /// </summary>
+    /// <param name="AValue">A positive value.</param>
     class function InvSqrt16(const AValue: Single): Single; static;
+    /// <summary>
+    /// Inverse square root with three Newton iterations, returned as Double (Port of idMath::InvSqrt64).
+    /// </summary>
+    /// <param name="AValue">A positive value.</param>
     class function InvSqrt64(const AValue: Single): Double; static;
+    /// <summary>
+    /// Square root computed as x times InvSqrt(x), not with the run time library (Port of idMath::Sqrt).
+    /// </summary>
+    /// <param name="AValue">A non-negative value.</param>
     class function Sqrt(const AValue: Single): Single; static;
+    /// <summary>
+    /// Square root with the 16 bit inverse square root, x times InvSqrt16(x) (Port of idMath::Sqrt16).
+    /// </summary>
     class function Sqrt16(const AValue: Single): Single; static;
+    /// <summary>
+    /// Square root with the 64 bit inverse square root, x times InvSqrt64(x), as Double (Port of idMath::Sqrt64).
+    /// </summary>
     class function Sqrt64(const AValue: Single): Double; static;
+    /// <summary>
+    /// Sine of an angle in radians, computed by the run time library (Port of idMath::Sin).
+    /// </summary>
     class function Sin(const AAngle: Single): Single; static;
+    /// <summary>
+    /// Sine of an angle in radians with the polynomial approximation of idLib (Port of idMath::Sin16).
+    /// The angle is first reduced to the range -PI/2..PI/2.
+    /// </summary>
     class function Sin16(AAngle: Single): Single; static;
+    /// <summary>
+    /// Sine of an angle in radians evaluated in Double (Port of idMath::Sin64).
+    /// </summary>
     class function Sin64(const AAngle: Single): Double; static;
+    /// <summary>
+    /// Cosine of an angle in radians, computed by the run time library (Port of idMath::Cos).
+    /// </summary>
     class function Cos(const AAngle: Single): Single; static;
+    /// <summary>
+    /// Cosine of an angle in radians with the polynomial approximation of idLib (Port of idMath::Cos16).
+    /// </summary>
     class function Cos16(AAngle: Single): Single; static;
+    /// <summary>
+    /// Cosine of an angle in radians evaluated in Double (Port of idMath::Cos64).
+    /// </summary>
     class function Cos64(const AAngle: Single): Double; static;
+    /// <summary>
+    /// Computes sine and cosine of an angle in radians together (Port of idMath::SinCos).
+    /// </summary>
+    /// <param name="ASin">Receives the sine.</param>
+    /// <param name="ACos">Receives the cosine.</param>
     class procedure SinCos(const AAngle: Single; out ASin, ACos: Single); static;
+    /// <summary>
+    /// Sine and cosine with the polynomial approximations, sharing the range reduction (Port of idMath::SinCos16).
+    /// </summary>
+    /// <param name="ASin">Receives the sine.</param>
+    /// <param name="ACos">Receives the cosine.</param>
     class procedure SinCos16(AAngle: Single; out ASin, ACos: Single); static;
+    /// <summary>
+    /// Sine and cosine of an angle in radians, returned as Double (Port of idMath::SinCos64).
+    /// </summary>
+    /// <param name="ASin">Receives the sine.</param>
+    /// <param name="ACos">Receives the cosine.</param>
     class procedure SinCos64(const AAngle: Single; out ASin, ACos: Double); static;
+    /// <summary>
+    /// Tangent of an angle in radians, computed by the run time library (Port of idMath::Tan).
+    /// </summary>
     class function Tan(const AAngle: Single): Single; static;
+    /// <summary>
+    /// Tangent of an angle in radians with the polynomial approximation of idLib (Port of idMath::Tan16).
+    /// The angle is reduced to a period of PI and, past PI/4, the reciprocal of the complement is used.
+    /// </summary>
     class function Tan16(AAngle: Single): Single; static;
+    /// <summary>
+    /// Tangent of an angle in radians evaluated in Double (Port of idMath::Tan64).
+    /// </summary>
     class function Tan64(const AAngle: Single): Double; static;
     /// <summary>Arc sine; the input is clamped to [-1, 1] to avoid a silent NaN</summary>
     class function ASin(const AValue: Single): Single; static;
+    /// <summary>
+    /// Arc sine with a polynomial approximation; inputs at or beyond [-1, 1] give -PI/2 or PI/2
+    /// (Port of idMath::ASin16).
+    /// </summary>
+    /// <returns>An angle in radians.</returns>
     class function ASin16(AValue: Single): Single; static;
+    /// <summary>
+    /// Arc sine evaluated in Double; the input is clamped to [-1, 1] (Port of idMath::ASin64).
+    /// </summary>
+    /// <returns>An angle in radians.</returns>
     class function ASin64(const AValue: Single): Double; static;
+    /// <summary>
+    /// Arc cosine; the input is clamped to [-1, 1]: -1 gives PI and 1 gives 0 (Port of idMath::ACos).
+    /// </summary>
+    /// <returns>An angle in radians, 0..PI.</returns>
     class function ACos(const AValue: Single): Single; static;
+    /// <summary>
+    /// Arc cosine with a polynomial approximation; inputs outside [-1, 1] are clamped (Port of idMath::ACos16).
+    /// </summary>
+    /// <returns>An angle in radians, 0..PI.</returns>
     class function ACos16(AValue: Single): Single; static;
+    /// <summary>
+    /// Arc cosine evaluated in Double; the input is clamped to [-1, 1] (Port of idMath::ACos64).
+    /// </summary>
+    /// <returns>An angle in radians, 0..PI.</returns>
     class function ACos64(const AValue: Single): Double; static;
+    /// <summary>
+    /// Arc tangent of one value (Port of idMath::ATan).
+    /// </summary>
+    /// <returns>An angle in radians, -PI/2..PI/2.</returns>
     class function ATan(const AValue: Single): Single; overload; static;
+    /// <summary>
+    /// Arc tangent of one value with a polynomial approximation (Port of idMath::ATan16).
+    /// </summary>
+    /// <returns>An angle in radians, -PI/2..PI/2.</returns>
     class function ATan16(AValue: Single): Single; overload; static;
+    /// <summary>
+    /// Arc tangent of one value evaluated in Double (Port of idMath::ATan64).
+    /// </summary>
+    /// <returns>An angle in radians.</returns>
     class function ATan64(const AValue: Single): Double; overload; static;
+    /// <summary>
+    /// Arc tangent of AY / AX using the signs to find the quadrant (Port of idMath::ATan(y, x)).
+    /// </summary>
+    /// <returns>An angle in radians, -PI..PI.</returns>
     class function ATan(const AY, AX: Single): Single; overload; static;
+    /// <summary>
+    /// Two-argument arc tangent with a polynomial approximation (Port of idMath::ATan16(y, x)).
+    /// The approximation divides the smaller magnitude by the larger one and does not look at the quadrant
+    /// of AX, so it is not the full atan2.
+    /// </summary>
+    /// <returns>An angle in radians.</returns>
     class function ATan16(const AY, AX: Single): Single; overload; static;
+    /// <summary>
+    /// Two-argument arc tangent evaluated in Double (Port of idMath::ATan64(y, x)).
+    /// </summary>
+    /// <returns>An angle in radians, -PI..PI.</returns>
     class function ATan64(const AY, AX: Single): Double; overload; static;
+    /// <summary>
+    /// AX raised to the power AY with the run time library (Port of idMath::Pow).
+    /// </summary>
     class function Pow(const AX, AY: Single): Single; static;
+    /// <summary>
+    /// AX raised to AY as Exp16(AY times Log16(AX)), so it is only defined for AX greater than 0
+    /// (Port of idMath::Pow16).
+    /// </summary>
     class function Pow16(const AX, AY: Single): Single; static;
+    /// <summary>
+    /// AX raised to AY evaluated in Double (Port of idMath::Pow64).
+    /// </summary>
     class function Pow64(const AX, AY: Single): Double; static;
+    /// <summary>
+    /// e raised to the power of the value (Port of idMath::Exp).
+    /// </summary>
     class function Exp(const AValue: Single): Single; static;
+    /// <summary>
+    /// e raised to the power of the value with a rational approximation (Port of idMath::Exp16).
+    /// </summary>
     class function Exp16(const AValue: Single): Single; static;
+    /// <summary>
+    /// e raised to the power of the value evaluated in Double (Port of idMath::Exp64).
+    /// </summary>
     class function Exp64(const AValue: Single): Double; static;
+    /// <summary>
+    /// Natural logarithm (Port of idMath::Log).
+    /// </summary>
     class function Log(const AValue: Single): Single; static;
+    /// <summary>
+    /// Natural logarithm with a polynomial approximation built on the float exponent (Port of idMath::Log16).
+    /// The value must be positive.
+    /// </summary>
     class function Log16(const AValue: Single): Single; static;
+    /// <summary>
+    /// Natural logarithm evaluated in Double (Port of idMath::Log64).
+    /// </summary>
     class function Log64(const AValue: Single): Double; static;
     /// <summary>Integral x raised to the power y (for y &lt; 2 the original returns x)</summary>
     class function IPow(const AX, AY: Integer): Integer; static;
     /// <summary>Integral base-2 logarithm of the exponent of the float</summary>
     class function ILog2(const AValue: Single): Integer; overload; static;
+    /// <summary>
+    /// Integral base-2 logarithm of an integer: the exponent of its float representation (Port of idMath::ILog2).
+    /// For values that do not fit in 24 bits the conversion to Single rounds first.
+    /// </summary>
     class function ILog2(const AValue: Integer): Integer; overload; static;
     /// <summary>Minimum number of bits required to represent ceil(f)</summary>
     class function BitsForFloat(const AValue: Single): Integer; static;
+    /// <summary>
+    /// Minimum number of bits needed to represent the value, ILog2 plus 1 (Port of idMath::BitsForInteger).
+    /// </summary>
     class function BitsForInteger(const AValue: Integer): Integer; static;
     /// <summary>0 if x &gt;= 0, $FFFFFFFF (-1) if x &lt;= -0.0</summary>
     class function MaskForFloatSign(const AValue: Single): Integer; static;
+    /// <summary>
+    /// Returns 0 for a non-negative value and -1 (all bits set) for a negative one
+    /// (Port of idMath::MaskForIntegerSign).
+    /// </summary>
     class function MaskForIntegerSign(const AValue: Integer): Integer; static;
+    /// <summary>
+    /// Largest power of two that is not greater than the value (Port of idMath::FloorPowerOfTwo).
+    /// </summary>
     class function FloorPowerOfTwo(const AValue: Integer): Integer; static;
+    /// <summary>
+    /// Smallest power of two that is not less than the value (Port of idMath::CeilPowerOfTwo).
+    /// </summary>
     class function CeilPowerOfTwo(AValue: Integer): Integer; static;
+    /// <summary>
+    /// Tells whether the value is a positive power of two (Port of idMath::IsPowerOfTwo).
+    /// </summary>
     class function IsPowerOfTwo(const AValue: Integer): Boolean; static;
+    /// <summary>
+    /// Number of bits set to 1 in the 32-bit value (Port of idMath::BitCount).
+    /// </summary>
     class function BitCount(AValue: Integer): Integer; static;
+    /// <summary>
+    /// Reverses the order of the 32 bits of the value (Port of idMath::BitReverse).
+    /// </summary>
     class function BitReverse(AValue: Integer): Integer; static;
+    /// <summary>
+    /// Absolute value of an integer without branches; the minimum Integer stays negative (Port of idMath::Abs).
+    /// </summary>
     class function Abs(const AValue: Integer): Integer; overload; static;
+    /// <summary>
+    /// Absolute value of a float by clearing the sign bit (Port of idMath::Fabs).
+    /// </summary>
     class function Fabs(const AValue: Single): Single; static;
+    /// <summary>
+    /// Largest integral value not greater than the argument, as a float; floor(-0) stays -0
+    /// (Port of idMath::Floor).
+    /// </summary>
     class function Floor(const AValue: Single): Single; static;
+    /// <summary>
+    /// Smallest integral value not less than the argument, as a float; ceil of a value in (-1, 0) is -0
+    /// (Port of idMath::Ceil).
+    /// </summary>
     class function Ceil(const AValue: Single): Single; static;
     /// <summary>The nearest integer: floor(f + 0.5), as the original (not a banker's rounding)</summary>
     class function Rint(const AValue: Single): Single; static;
@@ -129,23 +308,72 @@ type
     class function FtoiFast(const AValue: Single): Integer; static;
     /// <summary>Float to unsigned long (32 bits); see TIdToken for what happens outside the range</summary>
     class function Ftol(const AValue: Single): Cardinal; static;
+    /// <summary>
+    /// Float to 32-bit unsigned with the rounding of the FPU, nearest with ties to even (Port of idMath::FtolFast).
+    /// The result is the bit pattern of the signed conversion, so negative values wrap.
+    /// </summary>
     class function FtolFast(const AValue: Single): Cardinal; static;
+    /// <summary>
+    /// Limits an integer to the range of a signed byte, -128..127 (Port of idMath::ClampChar).
+    /// </summary>
     class function ClampChar(const AValue: Integer): ShortInt; static;
+    /// <summary>
+    /// Limits an integer to the range of a signed 16-bit value, -32768..32767 (Port of idMath::ClampShort).
+    /// </summary>
     class function ClampShort(const AValue: Integer): SmallInt; static;
+    /// <summary>
+    /// Limits a value to the closed range [AMin, AMax] (Port of idMath::ClampInt).
+    /// Note the argument order: minimum, maximum, value.
+    /// </summary>
     class function ClampInt(const AMin, AMax, AValue: Integer): Integer; static;
+    /// <summary>
+    /// Limits a value to the closed range [AMin, AMax] (Port of idMath::ClampFloat).
+    /// Note the argument order: minimum, maximum, value.
+    /// </summary>
     class function ClampFloat(const AMin, AMax, AValue: Single): Single; static;
+    /// <summary>
+    /// Brings an angle in degrees into the range [0, 360) (Port of idMath::AngleNormalize360).
+    /// </summary>
     class function AngleNormalize360(AAngle: Single): Single; static;
+    /// <summary>
+    /// Brings an angle in degrees into the range (-180, 180] (Port of idMath::AngleNormalize180).
+    /// </summary>
     class function AngleNormalize180(AAngle: Single): Single; static;
+    /// <summary>
+    /// Shortest signed difference AAngle1 - AAngle2 in degrees, normalized to (-180, 180]
+    /// (Port of idMath::AngleDelta).
+    /// </summary>
     class function AngleDelta(const AAngle1, AAngle2: Single): Single; static;
+    /// <summary>
+    /// Packs a float into a custom floating-point format with sign, exponent and mantissa fields of the
+    /// given sizes (Port of idMath::FloatToBits). Values beyond the format range saturate to its largest
+    /// or smallest magnitude.
+    /// </summary>
+    /// <param name="AExponentBits">Bits of the exponent field, sign of the exponent included.</param>
+    /// <param name="AMantissaBits">Bits of the mantissa field.</param>
+    /// <returns>The packed bits, right aligned.</returns>
     class function FloatToBits(AValue: Single; AExponentBits, AMantissaBits: Integer): Integer; static;
+    /// <summary>
+    /// Unpacks a value written by FloatToBits back into a float (Port of idMath::BitsToFloat).
+    /// </summary>
+    /// <param name="AValue">The packed bits.</param>
+    /// <param name="AExponentBits">Bits of the exponent field used when packing.</param>
+    /// <param name="AMantissaBits">Bits of the mantissa field used when packing.</param>
     class function BitsToFloat(AValue, AExponentBits, AMantissaBits: Integer): Single; static;
     /// <summary>xor of the bit patterns of the floats</summary>
     class function FloatHash(const AValues: array of Single; const ACount: Integer): Integer; static;
     /// <summary>Arithmetic shift to the right (the sign is copied), the <c>&gt;&gt;</c> of C on a signed int; Delphi's <c>shr</c> is logical</summary>
     // not inline: an inlined body is never measured by the coverage of the tests
+    /// <summary>
+    /// Arithmetic shift to the right: the sign bit is copied in, like the signed C shift.
+    /// </summary>
+    /// <param name="AShift">Number of bit positions, 0..31.</param>
     class function Sar(const AValue, AShift: Integer): Integer; static;
     /// <summary>The bit pattern of a float (the original reads it through a pointer cast)</summary>
     class function SingleToBits(const AValue: Single): Integer; static;
+    /// <summary>
+    /// Reinterprets the 32 bits as an IEEE single, the inverse of SingleToBits.
+    /// </summary>
     class function BitsToSingle(const ABits: Integer): Single; static;
   end;
 

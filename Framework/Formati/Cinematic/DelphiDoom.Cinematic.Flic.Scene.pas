@@ -37,6 +37,14 @@ type
     /// <param name="AAudio">The sound of the scene; nil for none</param>
     constructor Create(const AName: string; const APlayer: IFlicPlayer; const AOptions: TFlicSceneOptions;
       const AAudio: IFlicSceneAudio);
+    /// <summary>
+    /// Advances the scene to a time of the caller clock; the first call starts it and its audio.
+    /// </summary>
+    /// <remarks>
+    /// A skip request ends the scene at once if it is skippable. A scene that does not loop ends after
+    /// its last frame.
+    /// Once over, it returns the last image and tells the audio only once.
+    /// </remarks>
     function Update(AMilliseconds: Integer; ASkipRequested: Boolean): TFlicSceneFrame;
   end;
 

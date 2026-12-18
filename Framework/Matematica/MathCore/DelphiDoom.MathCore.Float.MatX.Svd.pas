@@ -52,8 +52,21 @@ type
     /// <summary>Solves Ax = b with A factored as U * Diag(w) * V'</summary>
     class procedure Solve(const AMatrix: TIdMatX; const AX, AB, AW: TIdVecX; const AV: TIdMatX);
       static;
+    /// <summary>
+    /// Computes the pseudo-inverse V * Diag(1/w) * U transposed. Singular values below
+    /// ID_FLT_EPSILON are treated as zero instead of being inverted.
+    /// </summary>
+    /// <param name="AMatrix">U, as left by Factor, square.</param>
+    /// <param name="AInverse">Receives the inverse.</param>
+    /// <param name="AW">Singular values.</param>
+    /// <param name="AV">V as left by Factor.</param>
     class procedure Inverse(const AMatrix, AInverse: TIdMatX; const AW: TIdVecX;
       const AV: TIdMatX); static;
+    /// <summary>
+    /// Rebuilds the original matrix as U * Diag(w) * V transposed. Rows whose singular value is
+    /// below ID_FLT_EPSILON (or missing) come out as zero.
+    /// </summary>
+    /// <param name="AResult">Receives the product, with as many columns as V has rows.</param>
     class procedure MultiplyFactors(const AMatrix, AResult: TIdMatX; const AW: TIdVecX;
       const AV: TIdMatX); static;
   end;

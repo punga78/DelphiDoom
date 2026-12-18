@@ -39,6 +39,10 @@ type
     procedure Fill(ANeeded: Integer);
     function DecodeLongCode(ATable: TJpegHuffmanTable; AMinimumBits: Integer): Integer;
   public
+    /// <summary>
+    /// Creates a bit reader over the byte source; the marker reader receives any marker found inside
+    /// the scan data.
+    /// </summary>
     constructor Create(ASource: TJpegByteSource; AMarkers: TJpegMarkerReader);
 
     /// <summary>

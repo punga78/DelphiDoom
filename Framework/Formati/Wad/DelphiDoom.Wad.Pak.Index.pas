@@ -34,16 +34,67 @@ type
     procedure AddToGlobalHash(const AImage: TPakEntryImage);
     function FirstOfChain(AHash: Integer): Integer; inline;
   public
+    /// <summary>
+    /// Creates an empty index with all hash chains empty.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Adds an entry: the name becomes upper case with backslashes, cut to 255 characters, with a
+    /// short name cut to 64; the entry is chained at the head of its hash bucket and mixed into the
+    /// global hash.
+    /// </summary>
+    /// <param name="ASource">Number of the container that holds the entry.</param>
+    /// <param name="AEntry">Index (or offset) of the entry in its container.</param>
+    /// <param name="ASize">Size of the entry in bytes.</param>
     procedure Add(const AName, AContainer: string; ASource, AEntry, ASize: Integer);
+    /// <summary>
+    /// Number of entries added.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// Returns the entry at a zero-based index, in insertion order.
+    /// </summary>
+    /// <remarks>Raises EWadException if the index is not an entry.</remarks>
     function Entry(AIndex: Integer): TPakIndexEntry;
+    /// <summary>
+    /// Looks up an entry by its full path, ignoring case; the last added wins.
+    /// </summary>
+    /// <returns>The entry index, or -1.</returns>
     function FindFull(const AName: string): Integer;
+    /// <summary>
+    /// Looks up an entry by the short name of AName (the part after the last folder separator); the
+    /// last added wins.
+    /// </summary>
+    /// <returns>The entry index, or -1.</returns>
     function FindShort(const AName: string): Integer;
+    /// <summary>
+    /// Looks up an entry whose path equals the short name of AName or ends with a backslash
+    /// followed by it; the folders in AName are ignored.
+    /// </summary>
+    /// <returns>The entry index, or -1.</returns>
     function FindWithDirectory(const AName: string): Integer;
+    /// <summary>
+    /// Among the entries with the short name, picks the one in the best preferred folder: an exact
+    /// folder match ranks before a folder that merely occurs in the path.
+    /// </summary>
+    /// <param name="APreferred">Folder prefixes in order of priority.</param>
+    /// <returns>The entry index, or -1 when none has that short name.</returns>
     function FindPreferred(const AName: string; const APreferred: TArray<string>): Integer;
+    /// <summary>
+    /// Like FindPreferred but scans all entries from the last to the first, and ranks only by
+    /// whether a preferred folder occurs in the path.
+    /// </summary>
+    /// <returns>The entry index, or -1.</returns>
     function FindPreferredSerial(const AName: string; const APreferred: TArray<string>): Integer;
+    /// <summary>
+    /// Lists, in insertion order, every entry with the short name of AName.
+    /// </summary>
+    /// <returns>Entry indexes; an empty array if none.</returns>
     function Matching(const AName: string): TArray<Integer>;
+    /// <summary>
+    /// Hash accumulated over the images of all entries added so far; it ends up in the names of
+    /// cache files.
+    /// </summary>
     function GlobalHash: Cardinal;
   end;
 

@@ -32,6 +32,9 @@ type
   private
     FDefines: TObjectList<TIdParserDefine>;
   public
+    /// <summary>
+    /// Creates an empty list.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Puts a define at the front; the list takes ownership</summary>
@@ -40,6 +43,9 @@ type
     function Remove(const AName: AnsiString): Boolean;
     /// <summary>idParser::RemoveAllGlobalDefines</summary>
     procedure Clear;
+    /// <summary>
+    /// Number of defines.
+    /// </summary>
     function Count: Integer;
     /// <summary>From the front (the last added first)</summary>
     function Item(const AIndex: Integer): TIdParserDefine;

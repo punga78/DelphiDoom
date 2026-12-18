@@ -18,6 +18,13 @@ type
   /// </summary>
   TConsoleMaskMatcher = class
   public
+    /// <summary>
+    /// Returns the names that fit the mask, in their original order and case. "*" separates pieces
+    /// that must all appear, each searched from the start of the name; matching ignores case.
+    /// </summary>
+    /// <param name="ANames">Names to test.</param>
+    /// <param name="AMask">Mask with "*" wildcards; a mask without a leading "*" must match at the
+    /// start of the name.</param>
     class function Filter(const ANames: TArray<string>; const AMask: string): TArray<string>; static;
   end;
 

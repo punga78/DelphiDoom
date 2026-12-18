@@ -27,9 +27,22 @@ type
   strict private
     FMilliseconds: Cardinal;
   public
+    /// <summary>
+    /// Creates a clock at the given time in milliseconds.
+    /// </summary>
     constructor Create(AStartMilliseconds: Cardinal = 0);
+    /// <summary>
+    /// The current time in seconds (milliseconds divided by 1000); it changes only with Advance, Sleep
+    /// and Wait.
+    /// </summary>
     function Seconds: Double;
+    /// <summary>
+    /// Whole steps of ARate per second, computed with integers: Steps(1000) equals the milliseconds.
+    /// </summary>
     function Steps(ARate: Integer): Integer;
+    /// <summary>
+    /// Milliseconds times ARate times AScale divided by 1000, truncated, computed with 64-bit integers.
+    /// </summary>
     function ScaledSteps(ARate, AScale: Integer): Integer;
     /// <summary>The wait is only an advance of the clock</summary>
     procedure Sleep(AMilliseconds: Integer);

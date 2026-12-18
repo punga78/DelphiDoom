@@ -26,8 +26,21 @@ type
     FState: Cardinal;
     function GetValue: Cardinal;
   public
+    /// <summary>
+    /// Creates the calculator in the state of an empty input, so that Value is zero until bytes
+    /// are fed.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Forgets the bytes given so far and starts a new checksum.
+    /// </summary>
     procedure Reset;
+    /// <summary>
+    /// Adds bytes to the checksum, one table step per byte; nothing happens if ASize is not
+    /// positive.
+    /// </summary>
+    /// <param name="ABuffer">First byte to read (untyped, passed by reference).</param>
+    /// <param name="ASize">Number of bytes to read.</param>
     procedure Update(const ABuffer; const ASize: Integer);
     /// <summary>The checksum of the bytes given so far</summary>
     property Value: Cardinal read GetValue;

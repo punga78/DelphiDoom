@@ -44,18 +44,61 @@ type
   public
     /// <summary>ALength is the size of the file of the pak</summary>
     constructor Create(const AArchive: IZipArchive; ALength: Int64);
+    /// <summary>
+    /// Returns the name of the ZIP archive file.
+    /// </summary>
     function GetFileName: string;
+    /// <summary>
+    /// Returns the number of entries in the archive.
+    /// </summary>
     function GetEntryCount: Integer;
+    /// <summary>
+    /// Returns the MD4 block checksum computed in the constructor from the CRC-32 values of the
+    /// non-empty entries.
+    /// </summary>
     function GetChecksum: Cardinal;
+    /// <summary>
+    /// Returns the size of the pak file given at creation.
+    /// </summary>
     function GetLength: Int64;
+    /// <summary>
+    /// True if the archive contains an addon.conf entry.
+    /// </summary>
     function GetIsAddon: Boolean;
+    /// <summary>
+    /// Returns the referenced flag, false until a read marks it.
+    /// </summary>
     function GetReferenced: Boolean;
+    /// <summary>
+    /// Marks the pak as referenced or not.
+    /// </summary>
     procedure SetReferenced(AValue: Boolean);
+    /// <summary>
+    /// True if addon.conf was found and parsed successfully.
+    /// </summary>
     function GetHasAddonInfo: Boolean;
+    /// <summary>
+    /// Returns the parsed addon.conf, or an empty record if there is none.
+    /// </summary>
     function GetAddonInfo: TGameAddonInfo;
+    /// <summary>
+    /// Returns the entry name in lower case with forward slashes; no range check beyond the array's
+    /// own.
+    /// </summary>
     function EntryName(AIndex: Integer): string;
+    /// <summary>
+    /// Looks the path up in the 1024-bucket hash of the names, scanning the bucket from its last
+    /// entry so that a later duplicate wins.
+    /// </summary>
+    /// <returns>The entry index, or -1.</returns>
     function FindEntry(const ARelativePath: string): Integer;
+    /// <summary>
+    /// Uncompressed size read from the archive.
+    /// </summary>
     function EntrySize(AIndex: Integer): Int64;
+    /// <summary>
+    /// Uncompressed bytes read from the archive.
+    /// </summary>
     function ReadEntry(AIndex: Integer): TBytes;
     /// <summary>IGamePackHeaderCrcs: the CRC-32 of the entries that are not empty, in the order of the ZIP</summary>
     function HeaderCrcs: TArray<Cardinal>;

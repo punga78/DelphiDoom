@@ -77,6 +77,9 @@ type
     function RecordShape(const ARecord: TRttiType; out AFieldLines: TArray<string>): TShape;
     function ShapeOf(const ATypeInfo: PTypeInfo; const AOwner: string; const AField: string): TShape;
   public
+    /// <summary>
+    /// Creates a builder with empty caches and no array descriptions.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The field AField of the record ARecord, whose type has no name, is ACount elements of AElement</summary>

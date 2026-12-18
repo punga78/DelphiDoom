@@ -44,16 +44,36 @@ type
     FTotalLength: Integer;
     FCVars: IIdLibCVars;
   public
+    /// <summary>
+    /// Creates an empty argument list.
+    /// </summary>
+    /// <param name="ACVars">Used to expand $name arguments; nil gives the text "&lt;unknown&gt;" instead.</param>
     constructor Create(const ACVars: IIdLibCVars = nil);
     /// <summary>operator=</summary>
     procedure Assign(const AOther: TIdCmdArgs);
+    /// <summary>
+    /// Returns the number of arguments (Port of idCmdArgs::Argc).
+    /// </summary>
     function Argc: Integer;
     /// <summary>The argument, or an empty string if the index is out of range</summary>
     function Argv(const AIndex: Integer): AnsiString;
     /// <summary>One string with argv(start) to argv(end), separated by spaces or quoted when escaped</summary>
     function Args(const AStart: Integer = 1; const AEnd: Integer = -1; const AEscapeArgs: Boolean = False): AnsiString;
+    /// <summary>
+    /// Replaces the arguments with the tokens of a command line text (Port of idCmdArgs::TokenizeString).
+    /// Stops silently at 64 arguments or 2048 bytes. A '-' before a number is joined to it, and $name is
+    /// replaced by the value of the console variable.
+    /// </summary>
+    /// <param name="AKeepAsStrings">True keeps every token as a string, so a minus sign is not joined to numbers.</param>
     procedure TokenizeString(const AText: AnsiString; const AKeepAsStrings: Boolean);
+    /// <summary>
+    /// Adds one argument at the end without tokenizing it (Port of idCmdArgs::AppendArg).
+    /// The 64 argument limit is not checked here.
+    /// </summary>
     procedure AppendArg(const AText: AnsiString);
+    /// <summary>
+    /// Removes all the arguments (Port of idCmdArgs::Clear).
+    /// </summary>
     procedure Clear;
   end;
 

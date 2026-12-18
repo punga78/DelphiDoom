@@ -29,6 +29,12 @@ type
   protected
     function Apply(const AData: TTexturePngData; const AImage: TTextureImage): Boolean; override;
   public
+    /// <summary>
+    /// Creates the decoder for an extension with the PNG reader, the transparent-color settings and the
+    /// log.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">The settings are nil (the base checks the reader and the
+    /// log).</exception>
     constructor Create(const AExtension: string; const AReader: ITexturePngReader;
       const ASettings: ITexturePngSettings; const ALog: ILog);
   end;

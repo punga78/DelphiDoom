@@ -29,9 +29,21 @@ type
     FHandle: HMODULE;
     FScriptLibrary: IScriptLibrary;
   public
+    /// <summary>
+    /// Loads the DLL and gets its IScriptLibrary from the create export.
+    /// </summary>
+    /// <exception cref="EScriptException">The DLL cannot be loaded or has no export, or the export
+    /// fails.</exception>
     constructor Create(const ALibraryName: string = DDSCRIPT_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    /// Name of the script DLL passed to the constructor, DDScript.dll by default.
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    /// Root interface of the DLL; release every compiler and executor made from it before the loader is
+    /// freed.
+    /// </summary>
     property ScriptLibrary: IScriptLibrary read FScriptLibrary;
   end;
 

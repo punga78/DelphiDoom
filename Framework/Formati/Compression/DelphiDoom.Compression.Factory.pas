@@ -28,14 +28,44 @@ type
   /// </summary>
   TCompressorFactory = class
   public
+    /// <summary>
+    /// A compressor that copies bytes to and from the stream unchanged
+    /// (idCompressor::AllocNoCompression).
+    /// </summary>
     class function CreateNoCompression: ICompressor; static;
+    /// <summary>
+    /// The bit-stream layer on its own: it copies bytes through the bit cursors, mainly to exercise
+    /// them.
+    /// </summary>
     class function CreateBitStream: ICompressor; static;
+    /// <summary>
+    /// Run length coding of any word size: runs of more than three equal words use an all-ones escape
+    /// word.
+    /// </summary>
     class function CreateRunLength: ICompressor; static;
+    /// <summary>
+    /// Run length coding of zero words only, for data with many zero bits.
+    /// </summary>
     class function CreateRunLengthZeroBased: ICompressor; static;
+    /// <summary>
+    /// Adaptive Huffman coding of bytes; the code tree is rebuilt by both sides and not stored.
+    /// </summary>
     class function CreateHuffman: ICompressor; static;
+    /// <summary>
+    /// Adaptive arithmetic coding of bytes, with a resynchronization marker every 16 KiB.
+    /// </summary>
     class function CreateArithmetic: ICompressor; static;
+    /// <summary>
+    /// LZSS with a flag bit per item, on words of the length given at Init, in blocks of 65535 bytes.
+    /// </summary>
     class function CreateLzss: ICompressor; static;
+    /// <summary>
+    /// LZSS whose items are whole words (length word, then offset or literal), without flag bits.
+    /// </summary>
     class function CreateLzssWordAligned: ICompressor; static;
+    /// <summary>
+    /// GIF-style LZW with codes of 9 to 12 bits, restarting when the 4096-entry dictionary is full.
+    /// </summary>
     class function CreateLzw: ICompressor; static;
   end;
 

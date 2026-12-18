@@ -33,12 +33,36 @@ type
     FFlags: Integer;
     FDescription: AnsiString;
   public
+    /// <summary>
+    /// Creates a command definition.
+    /// </summary>
+    /// <param name="AName">Command name.</param>
+    /// <param name="AFunction">Method that runs the command; may be nil, then the line falls
+    /// through to the cvars.</param>
+    /// <param name="AArgCompletion">Completion of the arguments; may be nil.</param>
+    /// <param name="AFlags">CMD_FL_ flags (system, game, renderer, cheat, tool, ...).</param>
+    /// <param name="ADescription">One line of help shown by the list commands.</param>
     constructor Create(const AName: AnsiString; const AFunction: TCmdFunction; const AArgCompletion: TCmdArgCompletion;
       const AFlags: Integer; const ADescription: AnsiString);
+    /// <summary>
+    /// Name of the command as registered.
+    /// </summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    /// Method that runs the command; nil when the entry only provides argument completion.
+    /// </summary>
     property CommandFunction: TCmdFunction read FFunction;
+    /// <summary>
+    /// Completion of the arguments of the command; nil when there is none.
+    /// </summary>
     property ArgCompletion: TCmdArgCompletion read FArgCompletion;
+    /// <summary>
+    /// CMD_FL_ flags, used to group and to refuse the command in multiplayer.
+    /// </summary>
     property Flags: Integer read FFlags;
+    /// <summary>
+    /// One line of help shown by the list commands.
+    /// </summary>
     property Description: AnsiString read FDescription;
   end;
 
@@ -70,8 +94,18 @@ type
     function FindAndPromote(const AName: AnsiString): TCmdDefinition;
     /// <summary>The first command with a completion function and the name AName (not case sensitive)</summary>
     function FindWithCompletion(const AName: AnsiString): TCmdDefinition;
+    /// <summary>
+    /// Number of registered commands.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// The command at the index; index 0 is the head of the list, the last added or last executed
+    /// command.
+    /// </summary>
     function Item(const AIndex: Integer): TCmdDefinition;
+    /// <summary>
+    /// Removes and frees every command.
+    /// </summary>
     procedure Clear;
   end;
 

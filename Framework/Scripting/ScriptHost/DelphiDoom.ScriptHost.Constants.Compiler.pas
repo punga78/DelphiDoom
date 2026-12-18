@@ -26,8 +26,17 @@ type
   public
     /// <summary>The compiler must know the types integer, longword and extended</summary>
     constructor Create(const ACompiler: TPSPascalCompiler);
+    /// <summary>
+    /// Adds an integer constant to the compiler.
+    /// </summary>
     procedure AddInteger(const AName: string; const AValue: Integer);
+    /// <summary>
+    /// Adds a longword constant to the compiler.
+    /// </summary>
     procedure AddLongWord(const AName: string; const AValue: Cardinal);
+    /// <summary>
+    /// Adds an extended constant to the compiler without losing precision.
+    /// </summary>
     procedure AddExtended(const AName: string; const AValue: Extended);
   end;
 

@@ -29,9 +29,19 @@ type
   ///   the system.
   /// </summary>
   ICVarSystem = interface
+    /// <summary>
+    /// Marks the system as initialized and clears the modified flags.
+    /// </summary>
     ['{5A93D1E8-7C20-4B64-9F3A-D08E62B715C4}']
     procedure Init;
+    /// <summary>
+    /// Removes every cvar, empties the dictionary of MoveCVarsToDict and marks the system as not
+    /// initialized.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    /// True between Init and Shutdown.
+    /// </summary>
     function IsInitialized: Boolean;
     /// <summary>
     ///   Registers a declaration. The first declaration of a name makes the variable; the next
@@ -43,15 +53,37 @@ type
     function Find(const AName: AnsiString): TCVar;
     /// <summary>Sets a variable by name, making it if it does not exist; AFlags are added to it</summary>
     procedure SetCVarString(const AName, AValue: AnsiString; const AFlags: Integer = 0);
+    /// <summary>
+    /// Sets a boolean cvar by name ("1" or "0"), creating it if it does not exist.
+    /// </summary>
+    /// <param name="AFlags">CVAR_ flags added to the cvar (CVAR_STATIC is ignored).</param>
     procedure SetCVarBool(const AName: AnsiString; const AValue: Boolean; const AFlags: Integer = 0);
+    /// <summary>
+    /// Sets a cvar by name from an integer, creating it if it does not exist.
+    /// </summary>
+    /// <param name="AFlags">CVAR_ flags added to the cvar (CVAR_STATIC is ignored).</param>
     procedure SetCVarInteger(const AName: AnsiString; const AValue: Integer; const AFlags: Integer = 0);
+    /// <summary>
+    /// Sets a cvar by name from a float (written with the engine float format), creating it if it
+    /// does not exist.
+    /// </summary>
+    /// <param name="AFlags">CVAR_ flags added to the cvar (CVAR_STATIC is ignored).</param>
     procedure SetCVarFloat(const AName: AnsiString; const AValue: Single; const AFlags: Integer = 0);
     /// <summary>The name of each variable to the callback, in the order they were made</summary>
     procedure CommandCompletion(const ACallback: TCmdCompletionCallback);
     /// <summary>The value completion of the variable named by the first word, if it has one</summary>
     procedure ArgCompletion(const ACommandString: AnsiString; const ACallback: TCmdCompletionCallback);
+    /// <summary>
+    /// ORs flags into the modified flags of the system.
+    /// </summary>
     procedure SetModifiedFlags(const AFlags: Integer);
+    /// <summary>
+    /// The OR of the flags of every cvar changed since the flags were last cleared.
+    /// </summary>
     function GetModifiedFlags: Integer;
+    /// <summary>
+    /// Clears the given bits from the modified flags of the system.
+    /// </summary>
     procedure ClearModifiedFlags(const AFlags: Integer);
     /// <summary>Resets (to the reset value, forced) the variables with one of the flags</summary>
     procedure ResetFlaggedVariables(const AFlags: Integer);
@@ -69,6 +101,9 @@ type
     function MoveCVarsToDict(const AFlags: Integer): TIdDict;
     /// <summary>Gives each variable named in the dictionary the value there, as sent by the server</summary>
     procedure SetCVarsFromDict(const ADict: TIdDict);
+    /// <summary>
+    /// Number of cvars in the system.
+    /// </summary>
     function Count: Integer;
     /// <summary>The variables in the order they were made</summary>
     function Item(const AIndex: Integer): TCVar;

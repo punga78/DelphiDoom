@@ -39,17 +39,42 @@ type
     FJpeg: IJpeg;
     class procedure Check(ACode: Integer); static;
   public
+    /// <summary>
+    /// Creates the client over the DLL interface; the interface is released with the client.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AJpeg is nil.</exception>
     constructor Create(const AJpeg: IJpeg);
 
+    /// <summary>
+    /// Version text of the JPEG code inside the DLL.
+    /// </summary>
     function Version: string;
 
     /// <summary>
     ///   Size and format of a JPEG stream, without decoding it
     /// </summary>
     function GetInfo(const ASource: TBytes): TJpegInfo; overload;
+    /// <summary>
+    /// Reads the header of the stream at ASource and returns width, height and component count without
+    /// decoding pixels.
+    /// </summary>
+    /// <exception cref="EJpegException">The data is not a JPEG stream or uses an unsupported
+    /// feature.</exception>
     function GetInfo(ASource: Pointer; ASourceSize: Cardinal): TJpegInfo; overload;
 
+    /// <summary>
+    /// Decodes a whole JPEG stream held in a byte array into 8-bit pixels.
+    /// </summary>
+    /// <exception cref="EJpegException">The stream is invalid, truncated or unsupported.</exception>
     function Decode(const ASource: TBytes): TJpegImage; overload;
+    /// <summary>
+    /// Decodes the stream at ASource: reads the header, allocates Width x Height x Components bytes and
+    /// decodes into them.
+    /// </summary>
+    /// <remarks>Pixels are 8 bits per component, rows top to bottom, in the order the engine decodes (1
+    /// gray or 3 B,G,R).</remarks>
+    /// <exception cref="EJpegException">The stream is invalid or truncated, or the pixel buffer would
+    /// exceed 2 GB.</exception>
     function Decode(ASource: Pointer; ASourceSize: Cardinal): TJpegImage; overload;
 
     /// <summary>
@@ -58,6 +83,12 @@ type
     /// </summary>
     function Encode(const APixels: TBytes; AWidth, AHeight, AComponents: Integer;
       AQuality: Integer = DDJPEG_DEFAULT_QUALITY): TBytes; overload;
+    /// <summary>
+    /// Encodes the pixels into a baseline JPEG stream of the given quality, growing the output buffer
+    /// as needed.
+    /// </summary>
+    /// <exception cref="EJpegException">The arguments are invalid (also when the pixel array is too
+    /// short) or encoding fails.</exception>
     function Encode(APixels: Pointer; AWidth, AHeight, AComponents: Integer;
       AQuality: Integer = DDJPEG_DEFAULT_QUALITY): TBytes; overload;
   end;

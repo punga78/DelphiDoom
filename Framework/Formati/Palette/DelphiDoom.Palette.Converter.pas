@@ -18,6 +18,13 @@ type
   public
     const
       COLOR_COUNT = 256;
+    /// <summary>
+    /// Converts 256 RGB triplets to 256 pixels through a gamma table, with no alpha, using the same
+    /// loop as the screen palettes.
+    /// </summary>
+    /// <param name="ASource">768 bytes of RGB.</param>
+    /// <param name="AGamma">256-byte gamma ramp.</param>
+    /// <param name="ADest">Receives 256 colors in $00RRGGBB form.</param>
     procedure Convert(ASource: PByte; AGamma: PByte; ADest: PCardinal);
   end;
 

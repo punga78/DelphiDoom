@@ -50,6 +50,15 @@ type
   /// </remarks>
   TIdBmpReader = class sealed
   public
+    /// <summary>
+    /// Reads an uncompressed 8, 24 or 32-bit BMP into RGBA, as LoadBMP of Doom 3 does, including its
+    /// quirks.
+    /// </summary>
+    /// <param name="AName">Name used in error messages.</param>
+    /// <param name="AHonorRowPadding">When True rows are padded to 4 bytes, as converters write
+    /// them.</param>
+    /// <exception cref="ETextureException">The file is too short, the signature or size is wrong, or it
+    /// is compressed or 16 bit.</exception>
     class function Read(const ASource: TBytes; const AName: string;
       const AHonorRowPadding: Boolean = False): TImagingRgbaImage; static;
   end;

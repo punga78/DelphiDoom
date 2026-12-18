@@ -110,46 +110,158 @@ type
       const AEnvironment: IScriptSystemEnvironment; const AConsole: IScriptSystemConsole;
       const ARandom: IGameRandom);
 
+    /// <summary>
+    /// Gives the name of the unit, SYSTEM.
+    /// </summary>
     function UnitName: string;
+    /// <summary>
+    /// Registers every SYSTEM function in the table, in enumeration order.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
 
+    /// <summary>
+    /// Gives the level time in tics from the environment.
+    /// </summary>
     function LevelTime: Integer;
+    /// <summary>
+    /// Sends the text to the output without a line break.
+    /// </summary>
     procedure WriteText(const AText: string);
+    /// <summary>
+    /// Formats the text, then writes it without a line break.
+    /// </summary>
     procedure WriteFormatted(const AFormat: string; const AArguments: array of const);
+    /// <summary>
+    /// Writes the text followed by CR LF.
+    /// </summary>
     procedure WriteLine(const AText: string);
+    /// <summary>
+    /// Formats the text, then writes it followed by CR LF.
+    /// </summary>
     procedure WriteLineFormatted(const AFormat: string; const AArguments: array of const);
+    /// <summary>
+    /// Sends the text to the debug output.
+    /// </summary>
     procedure WriteDebug(const AText: string);
+    /// <summary>
+    /// Formats the text, then sends it to the debug output.
+    /// </summary>
     procedure WriteDebugFormatted(const AFormat: string; const AArguments: array of const);
     /// <summary>Remembers the message: a place where a debugger of the engine can stop</summary>
     procedure BreakPoint(const AMessage: string);
+    /// <summary>
+    /// Reads the sine table at a fine angle.
+    /// </summary>
     function FineSine(const AAngle: Cardinal): Integer;
+    /// <summary>
+    /// Reads the cosine table at a fine angle.
+    /// </summary>
     function FineCosine(const AAngle: Cardinal): Integer;
+    /// <summary>
+    /// Reads the tangent table at a fine angle.
+    /// </summary>
     function FineTangent(const AAngle: Cardinal): Integer;
+    /// <summary>
+    /// Tangent of an angle in radians (System.Math.Tan).
+    /// </summary>
     function TangentOfRadians(const AValue: Extended): Extended;
+    /// <summary>
+    /// Sine of an angle in degrees, converted as value / 360 * 2 * Pi.
+    /// </summary>
     function SineOfDegrees(const AValue: Extended): Extended;
+    /// <summary>
+    /// Cosine of an angle in degrees, converted as value / 360 * 2 * Pi.
+    /// </summary>
     function CosineOfDegrees(const AValue: Extended): Extended;
+    /// <summary>
+    /// Tangent of an angle in degrees, converted as value / 360 * 2 * Pi.
+    /// </summary>
     function TangentOfDegrees(const AValue: Extended): Extended;
+    /// <summary>
+    /// Formats through the output service, which handles invalid formats.
+    /// </summary>
     function FormatText(const AFormat: string; const AArguments: array of const): string;
+    /// <summary>
+    /// Returns ATrue when the condition holds, AFalse otherwise.
+    /// </summary>
     function IfInteger(const ACondition: Boolean; const ATrue, AFalse: Int64): Int64;
+    /// <summary>
+    /// Returns ATrue when the condition holds, AFalse otherwise.
+    /// </summary>
     function IfFloat(const ACondition: Boolean; const ATrue, AFalse: Extended): Extended;
+    /// <summary>
+    /// Returns ATrue when the condition holds, AFalse otherwise.
+    /// </summary>
     function IfString(const ACondition: Boolean; const ATrue, AFalse: string): string;
+    /// <summary>
+    /// Tells whether the value is odd.
+    /// </summary>
     function IsOdd(const AValue: Integer): Boolean;
+    /// <summary>
+    /// Tells whether the value is even.
+    /// </summary>
     function IsEven(const AValue: Integer): Boolean;
+    /// <summary>
+    /// Returns a new array of Integer values: the first array followed by the second.
+    /// </summary>
     function MergeIntegerArrays(const AFirst, ASecond: TArray<Integer>): TArray<Integer>;
+    /// <summary>
+    /// Returns a new array of Int64 values: the first array followed by the second.
+    /// </summary>
     function MergeInt64Arrays(const AFirst, ASecond: TArray<Int64>): TArray<Int64>;
+    /// <summary>
+    /// Returns a new array of longword values: the first array followed by the second.
+    /// </summary>
     function MergeLongWordArrays(const AFirst, ASecond: TArray<Cardinal>): TArray<Cardinal>;
+    /// <summary>
+    /// Returns a new array of Single values: the first array followed by the second.
+    /// </summary>
     function MergeSingleArrays(const AFirst, ASecond: TArray<Single>): TArray<Single>;
+    /// <summary>
+    /// Returns a new array of Double values: the first array followed by the second.
+    /// </summary>
     function MergeDoubleArrays(const AFirst, ASecond: TArray<Double>): TArray<Double>;
+    /// <summary>
+    /// Returns a new array of Extended values: the first array followed by the second.
+    /// </summary>
     function MergeExtendedArrays(const AFirst, ASecond: TArray<Extended>): TArray<Extended>;
+    /// <summary>
+    /// Tests primality by trial division with the 6k plus or minus 1 steps; values up to 3 are prime
+    /// only if above 1.
+    /// </summary>
     function IsPrime(const AValue: Int64): Boolean;
     /// <summary>A number between the two, from the random numbers of the game (one for each call)</summary>
     function RandomRange(const AFirst, ASecond: Integer): Integer;
+    /// <summary>
+    /// Queues a console command.
+    /// </summary>
     procedure ExecuteConsoleCommand(const ACommand: string);
+    /// <summary>
+    /// Reads a console variable as text.
+    /// </summary>
     function GetConsoleString(const AName: string): string;
+    /// <summary>
+    /// Sets a console variable as text.
+    /// </summary>
+    /// <returns>False if the console rejects it.</returns>
     function SetConsoleString(const AName, AValue: string): Boolean;
+    /// <summary>
+    /// Reads a console variable as an integer.
+    /// </summary>
     function GetConsoleInteger(const AName: string): Integer;
+    /// <summary>
+    /// Sets a console variable as an integer.
+    /// </summary>
+    /// <returns>False if the console rejects it.</returns>
     function SetConsoleInteger(const AName: string; const AValue: Integer): Boolean;
+    /// <summary>
+    /// Reads a console variable as a boolean.
+    /// </summary>
     function GetConsoleBoolean(const AName: string): Boolean;
+    /// <summary>
+    /// Sets a console variable as a boolean.
+    /// </summary>
+    /// <returns>False if the console rejects it.</returns>
     function SetConsoleBoolean(const AName: string; const AValue: Boolean): Boolean;
 
     /// <summary>The last message of BreakPoint</summary>

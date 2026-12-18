@@ -35,23 +35,81 @@ type
     function CompileSource(ASource: Pointer; ASourceSize: Cardinal;
       ADest: Pointer; var ADestSize: Cardinal): Integer;
   public
+    /// <summary>
+    /// Creates the compiler with the keyword table SCRIPT_KEYWORDS_STANDARD or SCRIPT_KEYWORDS_MODEL.
+    /// </summary>
     constructor Create(AKeywords: Integer = SCRIPT_KEYWORDS_STANDARD);
     destructor Destroy; override;
 
+    /// <summary>
+    /// Declares a host function by its Pascal declaration text and drops any pending compiled code.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT for a nil text, an invalid declaration or a name already
+    /// declared.</returns>
     function AddHostFunction(ADeclaration: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Removes every declaration (functions, types, constants of all units) and goes back to the SYSTEM
+    /// unit.
+    /// </summary>
     function ClearHostFunctions: Integer; stdcall;
+    /// <summary>
+    /// Selects the unit that the following declarations belong to; the name must be a valid identifier.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT if the name is nil or not an identifier.</returns>
     function SelectUnit(AUnitName: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Declares a type from a name and a definition such as array of integer in the current unit.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT for a nil or empty text, an invalid name or a name already
+    /// used.</returns>
     function AddType(AName, ADefinition: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Declares an integer constant; a nil type name means integer.
+    /// </summary>
     function AddConstantInteger(AName: PAnsiChar; AValue: Int64;
       ATypeName: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Declares a floating point constant (extended) in the current unit.
+    /// </summary>
     function AddConstantDouble(AName: PAnsiChar; AValue: Double): Integer; stdcall;
+    /// <summary>
+    /// Declares a string constant in the current unit.
+    /// </summary>
     function AddConstantString(AName, AValue: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Turns the source preprocessor on or off for the next compilations.
+    /// </summary>
     function SetPreprocessor(AEnabled: LongBool): Integer; stdcall;
+    /// <summary>
+    /// Defines a symbol (stored upper case) for the preprocessor.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT if the name is nil or not an identifier.</returns>
     function AddDefine(AName: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Registers the text of an include file under a name compared without case; the disk is never
+    /// read.
+    /// </summary>
     function AddInclude(AName, AText: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Compiles the source and copies the bytecode to ADest when it fits.
+    /// </summary>
+    /// <remarks>
+    /// When ADest is nil or too small it returns SCRIPT_ERROR_BUFFER with the needed size and keeps the
+    /// result, so a second
+    /// call with the same source does not compile again. An empty source or one over 2 GB is an
+    /// argument error.
+    /// </remarks>
     function Compile(ASource: Pointer; ASourceSize: Cardinal; ADest: Pointer;
       var ADestSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Number of messages of the last compilation; always SCRIPT_OK.
+    /// </summary>
     function GetMessageCount(out ACount: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Kind, position, row and column of a message and its text copied to AText.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT for an index past the last message, SCRIPT_ERROR_BUFFER if AText
+    /// is too small.</returns>
     function GetMessageInfo(AIndex: Cardinal; out AInfo: TScriptMessageInfo;
       AText: PAnsiChar; var ATextSize: Cardinal): Integer; stdcall;
   end;

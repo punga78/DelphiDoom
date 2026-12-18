@@ -40,6 +40,9 @@ type
     /// </summary>
     function ChannelCount: Integer;
 
+    /// <summary>
+    /// Bits taken by one pixel: channel count times bit depth.
+    /// </summary>
     function BitsPerPixel: Integer;
 
     /// <summary>

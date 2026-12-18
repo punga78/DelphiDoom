@@ -37,6 +37,10 @@ type
   public
     /// <summary>The hash of a name: from 0 to SCRIPT_VARIABLES_HASH_SIZE - 1</summary>
     class function HashOf(const AName: string): Integer; static;
+    /// <summary>
+    /// Creates a table that is not yet attached to any list; Insert does nothing until
+    /// AssignStringList is called.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Forgets the chains and indexes the list: from then on the table is about that list</summary>
@@ -47,6 +51,9 @@ type
     procedure Clear;
     /// <summary>The position of the name in the list (case sensitive), -1 if it is not there</summary>
     function CheckPos(const AName: string): Integer;
+    /// <summary>
+    /// The string list the table currently indexes, nil before AssignStringList.
+    /// </summary>
     property List: TStringList read FList;
   end;
 

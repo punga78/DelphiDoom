@@ -27,6 +27,9 @@ type
   protected
     procedure InsertItem(AIndex: Integer; const AString: string; AObject: TObject); override;
   public
+    /// <summary>
+    /// Creates an empty list together with its hash table.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     function IndexOf(const AString: string): Integer; override;

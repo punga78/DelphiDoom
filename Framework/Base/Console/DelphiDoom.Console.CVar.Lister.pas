@@ -35,6 +35,11 @@ type
     class function PadRight(const AText: AnsiString; const AWidth: Integer): string; static;
     class function Mark(const AFlags: Integer; const AFlag: Integer; const AOn, AOff: string): string; static;
   public
+    /// <summary>
+    /// Creates the lister.
+    /// </summary>
+    /// <param name="ACVars">Cvar system whose variables are listed.</param>
+    /// <param name="ALog">Log that receives the listing; may be nil.</param>
     constructor Create(const ACVars: ICVarSystem; const ALog: IIdLibLog);
     /// <summary>
     ///   idCVarSystemLocal::ListByFlags: argv(1) can be "-" or "/" followed by help, ?, type, range or

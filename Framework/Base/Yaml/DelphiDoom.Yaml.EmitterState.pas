@@ -41,10 +41,22 @@ type
     FChanges: TList<TChange>;
     FValues: ^TArray<Int64>;
   public
+    /// <summary>
+    /// Creates the change list over AValues, the setting array that Restore writes back into.
+    /// </summary>
     constructor Create(AValues: Pointer);
     destructor Destroy; override;
+    /// <summary>
+    /// Records that setting AId was changed and had AOldValue before.
+    /// </summary>
     procedure Push(AId: TYamlSettingId; AOldValue: Int64);
+    /// <summary>
+    /// Writes the recorded old values back, in the order they were pushed; the list is kept.
+    /// </summary>
     procedure Restore;
+    /// <summary>
+    /// Restores the recorded old values and then forgets them.
+    /// </summary>
     procedure Clear;
     /// <summary>operator=(SettingChanges&amp;&amp;): clear this one, take the changes of AOther</summary>
     procedure MoveFrom(AOther: TYamlSettingChanges);
@@ -83,66 +95,250 @@ type
     function GetManip(AId: TYamlSettingId): TYamlManip;
     procedure StartedNode;
   public
+    /// <summary>
+    /// Creates the state with the yaml-cpp defaults: indent 2, comment indents 2 and 1, block style,
+    /// float precision 9, double precision 17, "true/false" booleans, "~" for null.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// False once SetError has been called.
+    /// </summary>
     function Good: Boolean;
+    /// <summary>
+    /// The message of the error that made Good false; empty before any error.
+    /// </summary>
     function GetLastError: TYamlText;
+    /// <summary>
+    /// Marks the emitter as failed and keeps AError as its message (a later call overwrites it).
+    /// </summary>
     procedure SetError(const AError: TYamlText);
+    /// <summary>
+    /// Records that an anchor was written for the node being started.
+    /// </summary>
     procedure SetAnchor;
+    /// <summary>
+    /// Records that an alias was written for the node being started.
+    /// </summary>
     procedure SetAlias;
+    /// <summary>
+    /// Records that a tag was written for the node being started.
+    /// </summary>
     procedure SetTag;
+    /// <summary>
+    /// Records that something that is not content (for example a comment) was written for the node.
+    /// </summary>
     procedure SetNonContent;
+    /// <summary>
+    /// Marks the innermost group as having a long (explicit "?") key; no effect outside a group.
+    /// </summary>
     procedure SetLongKey;
+    /// <summary>
+    /// Makes the innermost group a flow group; no effect outside a group.
+    /// </summary>
     procedure ForceFlow;
+    /// <summary>
+    /// Clears the anchor, tag and non-content flags at the start of a document.
+    /// </summary>
     procedure StartedDoc;
+    /// <summary>
+    /// Clears the anchor, tag and non-content flags at the end of a document.
+    /// </summary>
     procedure EndedDoc;
+    /// <summary>
+    /// Counts a scalar as a child of the current group (or document) and drops the local settings.
+    /// </summary>
     procedure StartedScalar;
+    /// <summary>
+    /// Opens a group of AType: counts it as a child, adds the parent indent to the current one and
+    /// adopts the local settings. Its style comes from the current flow setting.
+    /// </summary>
     procedure StartedGroup(AType: TYamlGroupType);
+    /// <summary>
+    /// Closes the innermost group and restores the indent and the settings it had changed.
+    /// Sets an error when there is no group, the type differs, or an anchor or tag is still pending.
+    /// </summary>
     procedure EndedGroup(AType: TYamlGroupType);
+    /// <summary>
+    /// The node type a new group of AType would have: flow if the parent is flow or the setting says so.
+    /// </summary>
     function NextGroupType(AType: TYamlGroupType): TYamlEmitterNodeType;
+    /// <summary>
+    /// Node type of the innermost group; entNoType outside any group.
+    /// </summary>
     function CurGroupNodeType: TYamlEmitterNodeType;
+    /// <summary>
+    /// Type of the innermost group; gtNoType outside any group.
+    /// </summary>
     function CurGroupType: TYamlGroupType;
+    /// <summary>
+    /// Style of the innermost group; ftNoType outside any group.
+    /// </summary>
     function CurGroupFlowType: TYamlFlowType;
+    /// <summary>
+    /// Indent step of the innermost group in spaces; 0 outside any group.
+    /// </summary>
     function CurGroupIndent: Integer;
+    /// <summary>
+    /// Children written so far in the innermost group (documents at top level).
+    /// </summary>
     function CurGroupChildCount: Integer;
+    /// <summary>
+    /// True when the innermost group is writing a long key; False outside any group.
+    /// </summary>
     function CurGroupLongKey: Boolean;
+    /// <summary>
+    /// Indent of the enclosing group's content: the current indent minus the parent's step; 0 at top level.
+    /// </summary>
     function LastIndent: Integer;
+    /// <summary>
+    /// Current indent in spaces.
+    /// </summary>
     function CurIndent: Integer;
+    /// <summary>
+    /// True when an anchor was written for the node being started.
+    /// </summary>
     function HasAnchor: Boolean;
+    /// <summary>
+    /// True when an alias was written for the node being started.
+    /// </summary>
     function HasAlias: Boolean;
+    /// <summary>
+    /// True when a tag was written for the node being started.
+    /// </summary>
     function HasTag: Boolean;
+    /// <summary>
+    /// True when an anchor, a tag or other non-content text has been written for the node.
+    /// </summary>
     function HasBegunNode: Boolean;
+    /// <summary>
+    /// True when an anchor or tag has been written, so the node content has begun.
+    /// </summary>
     function HasBegunContent: Boolean;
+    /// <summary>
+    /// Restores and forgets the settings changed locally for one node.
+    /// </summary>
     procedure ClearModifiedSettings;
+    /// <summary>
+    /// Restores the settings changed globally, in the order they were changed.
+    /// </summary>
+    /// <remarks>As in yaml-cpp the stored old value is the new one, so this does not undo a global change.</remarks>
     procedure RestoreGlobalModifiedSettings;
+    /// <summary>
+    /// Applies AValue as a local change to whichever setting it belongs to; unrelated settings ignore it.
+    /// </summary>
     procedure SetLocalValue(AValue: TYamlManip);
+    /// <summary>
+    /// Sets the non-ASCII policy; False and no change unless AValue is a charset manipulator.
+    /// </summary>
     function SetOutputCharset(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current non-ASCII policy (emit, escape or JSON escape).
+    /// </summary>
     function GetOutputCharset: TYamlManip;
+    /// <summary>
+    /// Sets the string quoting; False and no change unless AValue is auto, single, double or literal.
+    /// </summary>
     function SetStringFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current string quoting manipulator.
+    /// </summary>
     function GetStringFormat: TYamlManip;
+    /// <summary>
+    /// Sets the boolean words; False and no change unless AValue is on/off, true/false or yes/no.
+    /// </summary>
     function SetBoolFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current boolean word set.
+    /// </summary>
     function GetBoolFormat: TYamlManip;
+    /// <summary>
+    /// Sets long or short booleans (true or t); False and no change otherwise.
+    /// </summary>
     function SetBoolLengthFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current boolean length manipulator.
+    /// </summary>
     function GetBoolLengthFormat: TYamlManip;
+    /// <summary>
+    /// Sets the case of booleans (upper, lower, camel); False and no change otherwise.
+    /// </summary>
     function SetBoolCaseFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current boolean case manipulator.
+    /// </summary>
     function GetBoolCaseFormat: TYamlManip;
+    /// <summary>
+    /// Sets the null spelling (lower, upper, camel or tilde); False and no change otherwise.
+    /// </summary>
     function SetNullFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current null spelling manipulator.
+    /// </summary>
     function GetNullFormat: TYamlManip;
+    /// <summary>
+    /// Sets the integer base (decimal, hex or octal); False and no change otherwise.
+    /// </summary>
     function SetIntFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current integer base manipulator.
+    /// </summary>
     function GetIntFormat: TYamlManip;
+    /// <summary>
+    /// Sets the indent step; False and no change when AValue is 0 or 1.
+    /// </summary>
     function SetIndent(AValue: NativeUInt; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current indent step in spaces.
+    /// </summary>
     function GetIndent: Integer;
+    /// <summary>
+    /// Sets the spaces before a trailing comment; False and no change when AValue is 0.
+    /// </summary>
     function SetPreCommentIndent(AValue: NativeUInt; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current spaces before a trailing comment.
+    /// </summary>
     function GetPreCommentIndent: Integer;
+    /// <summary>
+    /// Sets the spaces after the comment mark; False and no change when AValue is 0.
+    /// </summary>
     function SetPostCommentIndent(AValue: NativeUInt; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current spaces after the comment mark.
+    /// </summary>
     function GetPostCommentIndent: Integer;
+    /// <summary>
+    /// Sets block or flow for sequences or maps; False and no change unless AValue is block or flow.
+    /// </summary>
     function SetFlowType(AGroupType: TYamlGroupType; AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The effective style for a new group: flow inside a flow group, else the setting for AGroupType.
+    /// </summary>
     function GetFlowType(AGroupType: TYamlGroupType): TYamlManip;
+    /// <summary>
+    /// Sets the map key format (auto or long key); False and no change otherwise.
+    /// </summary>
     function SetMapKeyFormat(AValue: TYamlManip; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current map key format manipulator.
+    /// </summary>
     function GetMapKeyFormat: TYamlManip;
+    /// <summary>
+    /// Sets the single precision in significant digits; False and no change when AValue is above 9.
+    /// </summary>
     function SetFloatPrecision(AValue: NativeUInt; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current single precision in significant digits.
+    /// </summary>
     function GetFloatPrecision: Integer;
+    /// <summary>
+    /// Sets the double precision in significant digits; False and no change when AValue is above 17.
+    /// </summary>
     function SetDoublePrecision(AValue: NativeUInt; AScope: TYamlFormatScope): Boolean;
+    /// <summary>
+    /// The current double precision in significant digits.
+    /// </summary>
     function GetDoublePrecision: Integer;
   end;
 

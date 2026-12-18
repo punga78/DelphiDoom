@@ -40,6 +40,10 @@ type
     procedure Decode(ASource: Pointer; ASourceSize: Cardinal; ATarget: TTarget;
       ADest: Pointer; ADestSize: Cardinal; APalette: Pointer);
   public
+    /// <summary>
+    /// Creates a decoder that inflates the IDAT data with the given zlib.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AZlib is nil.</exception>
     constructor Create(const AZlib: IZlib);
 
     /// <summary>

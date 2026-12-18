@@ -19,8 +19,17 @@ type
   /// </summary>
   TPngByteOrder = class sealed
   public
+    /// <summary>
+    /// Reads a 16-bit big-endian value byte by byte, so the address need not be aligned.
+    /// </summary>
     class function ReadWord(AData: PByte): Cardinal; static;
+    /// <summary>
+    /// Reads a 32-bit big-endian value, so the address need not be aligned.
+    /// </summary>
     class function ReadCardinal(AData: PByte): Cardinal; static;
+    /// <summary>
+    /// Writes a 32-bit value as four big-endian bytes.
+    /// </summary>
     class procedure WriteCardinal(AData: PByte; AValue: Cardinal); static;
   end;
 

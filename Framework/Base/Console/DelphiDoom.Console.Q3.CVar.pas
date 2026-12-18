@@ -31,15 +31,34 @@ type
     FIntegerValue: Integer;
     FRemoved: Boolean;
   public
+    /// <summary>
+    /// Name of the variable; empty after cvar_restart removed it.
+    /// </summary>
     property Name: AnsiString read FName write FName;
     /// <summary>cvar_t.string</summary>
     property StringValue: AnsiString read FStringValue write FStringValue;
+    /// <summary>
+    /// Initial value that reset and cvar_restart restore.
+    /// </summary>
     property ResetString: AnsiString read FResetString write FResetString;
     /// <summary>latchedString; valid only when <c>HasLatched</c> (the original has a nil pointer)</summary>
     property LatchedString: AnsiString read FLatchedString write FLatchedString;
+    /// <summary>
+    /// True when a latched value waits for the next Get; LatchedString is meaningful only then.
+    /// </summary>
     property HasLatched: Boolean read FHasLatched write FHasLatched;
+    /// <summary>
+    /// Q3_CVAR_ flags (archive, userinfo, serverinfo, rom, init, latch, cheat, user created, ...).
+    /// </summary>
     property Flags: Integer read FFlags write FFlags;
+    /// <summary>
+    /// Set on every change of the value; cleared by the code that consumed the change.
+    /// </summary>
     property Modified: Boolean read FModified write FModified;
+    /// <summary>
+    /// Counter incremented on each change, used by Update to detect that a VM copy is stale. Starts
+    /// at 1.
+    /// </summary>
     property ModificationCount: Integer read FModificationCount write FModificationCount;
     /// <summary>atof of the string</summary>
     property Value: Single read FValue write FValue;

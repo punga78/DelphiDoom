@@ -47,6 +47,11 @@ type
   ///   the interpreter calls
   /// </summary>
   IScriptFunctionSection = interface
+    /// <summary>
+    /// Writes the functions of this section into the table of its script unit, in the order scripts
+    /// see them.
+    /// </summary>
+    /// <param name="ATable">Table that receives the declarations and code addresses.</param>
     ['{3E8F6B24-D1A7-4C95-B0E3-7A52C9D84F16}']
     procedure Describe(const ATable: IScriptFunctionTable);
   end;

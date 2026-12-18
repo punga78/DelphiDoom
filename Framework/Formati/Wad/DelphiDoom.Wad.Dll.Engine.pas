@@ -23,13 +23,40 @@ type
   private
     FLastMessage: string;
   public
+    /// <summary>
+    /// Stores the exception message and maps the class: EWadException gives WADDLL_ERR_MALFORMED,
+    /// EOutOfMemory WADDLL_ERR_OUT_OF_MEMORY, anything else WADDLL_ERR_UNEXPECTED.
+    /// </summary>
     function Failed(AException: Exception): Integer;
+    /// <summary>
+    /// Returns the constant text DelphiDoom.Wad.
+    /// </summary>
     function GetVersion: PAnsiChar; stdcall;
+    /// <summary>
+    /// Copies the message stored by the last failure as UTF-8, with the buffer protocol of the DLL
+    /// texts; empty if nothing failed.
+    /// </summary>
     function GetLastMessage(ABuffer: PAnsiChar; ABufferSize: Cardinal; out ALength: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Opens a file or folder through the library's factory, which recognizes WAD, PAK, ZIP and
+    /// folders from the content.
+    /// </summary>
+    /// <returns>WADDLL_ERR_INVALID_ARGUMENT for a nil path, WADDLL_ERR_NOT_FOUND if the path does not exist, or a mapped error.</returns>
     function OpenPath(APath: PAnsiChar; out ASource: IWadDllSource): Integer; stdcall;
+    /// <summary>
+    /// Copies the bytes and opens them as a source named AName.
+    /// </summary>
+    /// <returns>WADDLL_ERR_INVALID_ARGUMENT for nil or empty data, or a mapped error if the bytes are not a known container.</returns>
     function OpenMemory(AName: PAnsiChar; AData: Pointer; ASize: Cardinal;
       out ASource: IWadDllSource): Integer; stdcall;
+    /// <summary>
+    /// Creates a directory and wraps it, with its finder and reader, in an adapter.
+    /// </summary>
     function CreateDirectory(out ADirectory: IWadDllDirectory): Integer; stdcall;
+    /// <summary>
+    /// Creates a builder of the given kind wrapped in an adapter.
+    /// </summary>
+    /// <returns>WADDLL_ERR_INVALID_ARGUMENT if AKind is not a known kind.</returns>
     function CreateBuilder(AKind: Integer; out ABuilder: IWadDllBuilder): Integer; stdcall;
   end;
 

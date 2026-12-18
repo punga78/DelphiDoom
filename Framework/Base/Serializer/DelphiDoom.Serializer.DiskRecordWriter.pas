@@ -34,6 +34,9 @@ type
     FPending: TList<TPending>;
     function GetPendingCount: Integer;
   public
+    /// <summary>
+    /// Creates a writer with no pending copies.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -43,6 +46,9 @@ type
     function Reserve(const ALayout: IDiskLayout; const ASource: Pointer; var ADisk: Pointer): Pointer;
     /// <summary>Writes the copies to their places and frees them</summary>
     procedure Commit;
+    /// <summary>
+    /// Number of copies reserved and not yet committed.
+    /// </summary>
     property PendingCount: Integer read GetPendingCount;
   end;
 

@@ -58,6 +58,10 @@ type
     FSize: Cardinal;
     FPosition: Cardinal;
   public
+    /// <summary>
+    /// Creates a reader over a PNG file in memory; the buffer is not copied and must stay valid while
+    /// chunks are used.
+    /// </summary>
     constructor Create(ASource: Pointer; ASize: Cardinal);
 
     /// <summary>
@@ -80,6 +84,9 @@ type
     /// </returns>
     function Next(AVerifyImageData: Boolean): TPngChunk;
 
+    /// <summary>
+    /// True when no byte is left after the last chunk read.
+    /// </summary>
     function AtEnd: Boolean;
 
     /// <summary>

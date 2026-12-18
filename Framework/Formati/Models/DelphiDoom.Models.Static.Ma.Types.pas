@@ -107,15 +107,22 @@ type
     FMaterialNodes: TDictionary<AnsiString, TMaMaterialNode>;
     FOwned: TObjectList<TObject>;
   public
+    /// <summary>Makes an empty model with its lists and case sensitive node tables, all owned by it.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Gives a node to the model: it frees it with the model (a node that is replaced in a table stays alive, as in the original)</summary>
     function Own<T: class>(const AItem: T): T;
+    /// <summary>Time stamp of the file as read by the parser; the static model does not keep it.</summary>
     property TimeStamp: Int64 read FTimeStamp write FTimeStamp;
+    /// <summary>Picture paths of the materials found, in discovery order.</summary>
     property Materials: TList<AnsiString> read FMaterials;
+    /// <summary>The mesh objects; the list owns them and frees them with the model.</summary>
     property Objects: TObjectList<TMaObject> read FObjects;
+    /// <summary>Transform nodes by name; keys are compared case sensitively.</summary>
     property Transforms: TDictionary<AnsiString, TMaTransform> read FTransforms;
+    /// <summary>File texture nodes by name (case sensitive); they point to picture paths.</summary>
     property FileNodes: TDictionary<AnsiString, TMaFileNode> read FFileNodes;
+    /// <summary>Material (shading) nodes by name (case sensitive), linked to file nodes by connections.</summary>
     property MaterialNodes: TDictionary<AnsiString, TMaMaterialNode> read FMaterialNodes;
   end;
 

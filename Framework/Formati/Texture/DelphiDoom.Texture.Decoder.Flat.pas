@@ -27,7 +27,17 @@ type
     FPalette: ITexturePaletteSource;
     function GetExtension: string;
   public
+    /// <summary>
+    /// Creates the decoder with the source of the 256-color palette of the game.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">APalette is nil.</exception>
     constructor Create(const APalette: ITexturePaletteSource);
+    /// <summary>
+    /// Decodes a flat lump to a 32-bit image of 64 up to 4096 pixels square, with alpha set and red and
+    /// blue swapped.
+    /// </summary>
+    /// <returns>False if the lump length is not that of a flat or the palette has under 256
+    /// colors.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
     /// <summary>True when a lump of that length is a flat (64x64, 64x128, 128x128 ... 4096x4096)</summary>
     class function IsFlatLength(ALength: Integer): Boolean; static;

@@ -55,8 +55,20 @@ type
     /// </summary>
     procedure AddCommand(const ACommandName: AnsiString; const AFunction: TCmdFunction; const AFlags: Integer;
       const ADescription: AnsiString); overload;
+    /// <summary>
+    /// Registers a command without argument completion; see the overload with completion.
+    /// </summary>
+    /// <param name="ACommandName">Name of the command, matched without regard to case when it is
+    /// executed.</param>
+    /// <param name="AFunction">Method that runs the command.</param>
+    /// <param name="AFlags">CMD_FL_ flags.</param>
+    /// <param name="ADescription">One line of help.</param>
     procedure AddCommand(const ACommandName: AnsiString; const AFunction: TCmdFunction; const AFlags: Integer;
       const ADescription: AnsiString; const AArgCompletion: TCmdArgCompletion); overload;
+    /// <summary>
+    /// Removes the command with that name; the name is compared with case. Does nothing if there is
+    /// none.
+    /// </summary>
     procedure RemoveCommand(const ACommandName: AnsiString);
     /// <summary>Removes all commands with one of the flags set</summary>
     procedure RemoveFlaggedCommands(const AFlags: Integer);

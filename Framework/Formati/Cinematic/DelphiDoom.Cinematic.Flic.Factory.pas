@@ -25,6 +25,9 @@ type
     /// </summary>
     class function CreateDecoder(const ABytes: TBytes;
       AIncludeRingFrame: Boolean = False): IFlicDecoder; static;
+    /// <summary>
+    /// Creates a player on a FLI/FLC decoder; with ALooping the animation restarts at the end.
+    /// </summary>
     class function CreatePlayer(const ADecoder: IFlicDecoder; ALooping: Boolean): IFlicPlayer; static;
   end;
 

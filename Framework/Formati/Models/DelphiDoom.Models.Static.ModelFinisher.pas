@@ -33,6 +33,15 @@ type
   /// </summary>
   TStaticModelFinisher = class
   public
+    /// <summary>
+    /// Builds a new model from the loaded one: every surface is cleaned up (unless AFastLoad), then a
+    /// reversed copy of each surface whose material asks for back sides is appended as an extra
+    /// surface. The bounds are recomputed. The input model is not modified.
+    /// </summary>
+    /// <param name="AModel">Model made by a loader; every surface must have geometry.</param>
+    /// <param name="AMaterials">Answers per material name; nil means no back sides and smooth tangents.</param>
+    /// <param name="AFastLoad">True copies the geometry as it is, with no cleanup and no back sides.</param>
+    /// <remarks>Raises EStaticModelException when a surface has no geometry.</remarks>
     class function Finish(const AModel: IStaticModel; const AMaterials: IStaticMaterialInfo;
       const AFastLoad: Boolean): IStaticModel; static;
   end;
@@ -40,7 +49,9 @@ type
   /// <summary>The materials of a game that has none: nothing is two sided and the tangents are smooth</summary>
   TStaticMaterialInfoNone = class(TInterfacedObject, IStaticMaterialInfo)
   public
+    /// <summary>Always False: with no material data no surface is two sided.</summary>
     function ShouldCreateBackSides(const AMaterialName: AnsiString): Boolean;
+    /// <summary>Always False: tangents are smoothed across shared vertexes.</summary>
     function UseUnsmoothedTangents(const AMaterialName: AnsiString): Boolean;
   end;
 

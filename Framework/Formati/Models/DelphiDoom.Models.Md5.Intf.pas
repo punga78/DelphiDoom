@@ -54,7 +54,13 @@ type
     /// <summary>BlendJoints: joints[j] becomes the slerp/lerp to blend[j] for the indexes given</summary>
     procedure BlendJoints(var AJoints: TArray<TMd5JointQuat>; const ABlend: TArray<TMd5JointQuat>;
       const ALerp: Single; const AIndexes: TArray<Integer>);
+    /// <summary>
+    /// How many joints the hierarchy has; the pose arrays passed to the other methods must match it.
+    /// </summary>
     property NumJoints: Integer read GetNumJoints;
+    /// <summary>
+    /// Parent index of AJoint, -1 for the root. An index out of range raises EModelsException.
+    /// </summary>
     property Parent[const AJoint: Integer]: Integer read GetParent;
   end;
 
@@ -66,10 +72,26 @@ type
     function GetNumVerts: Integer;
     function GetNumTris: Integer;
     function GetNumWeights: Integer;
+    /// <summary>
+    /// The (s, t) pair of the vertex AVertex. The index is not checked by the mesh.
+    /// </summary>
     function GetTexCoord(const AVertex: Integer): TIdVec2;
+    /// <summary>
+    /// The stored index array, three vertex indexes per triangle; it is not a copy.
+    /// </summary>
     function GetTriangles: TArray<Integer>;
+    /// <summary>
+    /// Index of the joint that weight AWeight is attached to.
+    /// </summary>
     function GetWeightJoint(const AWeight: Integer): Integer;
+    /// <summary>
+    /// The weight AWeight as a 4 vector: joint space offset times the weight in X, Y, Z and the
+    /// weight itself in W.
+    /// </summary>
     function GetScaledWeight(const AWeight: Integer): TIdVec4;
+    /// <summary>
+    /// True when AWeight is the last weight of its vertex; the weights of a vertex are consecutive.
+    /// </summary>
     function GetWeightEndsVertex(const AWeight: Integer): Boolean;
     /// <summary>The positions of the vertexes for the absolute matrices of the joints (TransformVerts)</summary>
     function TransformVerts(const AJoints: TArray<TMd5JointMat>): TArray<TIdVec3>;
@@ -79,11 +101,29 @@ type
     function CalcBounds(const AJoints: TArray<TMd5JointMat>): TGeoBounds;
     /// <summary>The joint of the largest weight of a vertex of a triangle (NearestJoint)</summary>
     function NearestJoint(const A, B, C: Integer): Integer;
+    /// <summary>
+    /// The name of the mesh as written in the md5mesh file.
+    /// </summary>
     property Name: AnsiString read GetName;
+    /// <summary>
+    /// The material name of the mesh; only a name here, the material is not loaded.
+    /// </summary>
     property ShaderName: AnsiString read GetShaderName;
+    /// <summary>
+    /// Number of vertexes of the mesh (the length of the texture coordinate list).
+    /// </summary>
     property NumVerts: Integer read GetNumVerts;
+    /// <summary>
+    /// Number of triangles: the triangle index array length divided by three.
+    /// </summary>
     property NumTris: Integer read GetNumTris;
+    /// <summary>
+    /// Number of weights in the mesh; each vertex owns one or more of them.
+    /// </summary>
     property NumWeights: Integer read GetNumWeights;
+    /// <summary>
+    /// Texture coordinate of vertex AVertex (zero based, no range check).
+    /// </summary>
     property TexCoords[const AVertex: Integer]: TIdVec2 read GetTexCoord;
     /// <summary>Three vertex indexes for each triangle</summary>
     property Triangles: TArray<Integer> read GetTriangles;
@@ -100,12 +140,30 @@ type
     ['{B7F30A52-3E18-4C6D-9A41-0D8E5B27C3F9}']
     function GetName: AnsiString;
     function GetNumJoints: Integer;
+    /// <summary>
+    /// The name and parent index of joint AIndex (zero based, not range checked).
+    /// </summary>
     function GetJoint(const AIndex: Integer): TMd5Joint;
+    /// <summary>
+    /// The stored default pose array, joint relative to parent, returned without copying.
+    /// </summary>
     function GetDefaultPose: TArray<TMd5JointQuat>;
+    /// <summary>
+    /// The stored absolute matrices of the pose in the file, returned without copying.
+    /// </summary>
     function GetReferenceMatrices: TArray<TMd5JointMat>;
     function GetNumMeshes: Integer;
+    /// <summary>
+    /// Mesh number AIndex (zero based); the index is not range checked.
+    /// </summary>
     function GetMesh(const AIndex: Integer): IMd5Mesh;
+    /// <summary>
+    /// The bounds computed once at construction from every mesh in the reference pose.
+    /// </summary>
     function GetBounds: TGeoBounds;
+    /// <summary>
+    /// The skeleton object that was given to the model; it holds only the parent table.
+    /// </summary>
     function GetSkeleton: IMd5Skeleton;
     /// <summary>The index of the joint with that name (ASCII, case insensitive) or MD5_INVALID_JOINT</summary>
     function GetJointHandle(const AName: AnsiString): Integer;
@@ -113,17 +171,35 @@ type
     function GetJointName(const AHandle: Integer): AnsiString;
     /// <summary>The joint index of the mesh's nearest joint (idRenderModelMD5::NearestJoint)</summary>
     function NearestJoint(const AMesh, A, B, C: Integer): Integer;
+    /// <summary>
+    /// The name of the model, as given to the parser (normally the md5mesh file name).
+    /// </summary>
     property Name: AnsiString read GetName;
+    /// <summary>
+    /// Number of joints of the skeleton.
+    /// </summary>
     property NumJoints: Integer read GetNumJoints;
+    /// <summary>
+    /// Name and parent index of joint AIndex; the parent is -1 for the root.
+    /// </summary>
     property Joints[const AIndex: Integer]: TMd5Joint read GetJoint;
     /// <summary>The pose of the joints relative to their parents (defaultPose)</summary>
     property DefaultPose: TArray<TMd5JointQuat> read GetDefaultPose;
     /// <summary>The absolute matrices of the pose of the file (the poseMat3 of LoadModel)</summary>
     property ReferenceMatrices: TArray<TMd5JointMat> read GetReferenceMatrices;
+    /// <summary>
+    /// Number of meshes (surfaces) in the model.
+    /// </summary>
     property NumMeshes: Integer read GetNumMeshes;
+    /// <summary>
+    /// Mesh AIndex, zero based. The index is not range checked here.
+    /// </summary>
     property Meshes[const AIndex: Integer]: IMd5Mesh read GetMesh;
     /// <summary>The bounds of all the meshes in the reference pose (CalculateBounds)</summary>
     property Bounds: TGeoBounds read GetBounds;
+    /// <summary>
+    /// The joint hierarchy of the model (parent table) with the pose operations; set at construction.
+    /// </summary>
     property Skeleton: IMd5Skeleton read GetSkeleton;
   end;
 
@@ -136,8 +212,18 @@ type
     function GetFrameRate: Integer;
     function GetLength: Integer;
     function GetTotalMovementDelta: TIdVec3;
+    /// <summary>
+    /// Name, parent, animation bits and first component of joint AIndex (zero based, unchecked).
+    /// </summary>
     function GetJointInfo(const AIndex: Integer): TMd5AnimJointInfo;
+    /// <summary>
+    /// A copy of the base frame; the root translation is zero because the parser moved it away.
+    /// </summary>
     function GetBaseFrame: TArray<TMd5JointQuat>;
+    /// <summary>
+    /// The bounds stored for frame AFrame (zero based).
+    /// </summary>
+    /// <exception cref="EModelsException">AFrame is outside 0..NumFrames - 1.</exception>
     function GetFrameBounds(const AFrame: Integer): TGeoBounds;
     /// <summary>GetFrameBlend: a frame number (1 is the first) clamped, no interpolation</summary>
     function GetFrameBlend(const AFrameNumber: Integer): TMd5FrameBlend;
@@ -157,15 +243,41 @@ type
       const AIndexes: TArray<Integer>): TArray<TMd5JointQuat>;
     /// <summary>GetSingleFrame: the pose of one frame (0 is the base frame); nil indexes compute all the joints</summary>
     function GetSingleFrame(const AFrame: Integer; const AIndexes: TArray<Integer>): TArray<TMd5JointQuat>;
+    /// <summary>
+    /// The name (file name) the anim was loaded under.
+    /// </summary>
     property Name: AnsiString read GetName;
+    /// <summary>
+    /// Number of frames, including frame 0; at least 1.
+    /// </summary>
     property NumFrames: Integer read GetNumFrames;
+    /// <summary>
+    /// Number of joints in the hierarchy of the anim.
+    /// </summary>
     property NumJoints: Integer read GetNumJoints;
+    /// <summary>
+    /// Frames per second as written in the md5anim; always greater than zero.
+    /// </summary>
     property FrameRate: Integer read GetFrameRate;
     /// <summary>The length in milliseconds (the last frame is not counted)</summary>
     property Length: Integer read GetLength;
+    /// <summary>
+    /// Root translation gained over a whole pass, taken from the last frame; zero if the root does
+    /// not animate its translation.
+    /// </summary>
     property TotalMovementDelta: TIdVec3 read GetTotalMovementDelta;
+    /// <summary>
+    /// Hierarchy entry of joint AIndex: name, parent, which components animate, and where they
+    /// start inside a frame.
+    /// </summary>
     property JointInfo[const AIndex: Integer]: TMd5AnimJointInfo read GetJointInfo;
+    /// <summary>
+    /// Fresh copy of the base pose (per joint translation and rotation) on every read.
+    /// </summary>
     property BaseFrame: TArray<TMd5JointQuat> read GetBaseFrame;
+    /// <summary>
+    /// Bounds of frame AFrame, zero based; an out of range frame raises EModelsException.
+    /// </summary>
     property FrameBounds[const AFrame: Integer]: TGeoBounds read GetFrameBounds;
   end;
 
@@ -181,6 +293,14 @@ type
 
   /// <summary>The reader of md5anim files</summary>
   IMd5AnimParser = interface
+    /// <summary>
+    /// Reads the text of an md5anim called AName. Checks the version, positive frame, joint and
+    /// frame rate counts, the hierarchy (one root, parents first, valid bits and components), the
+    /// bounds, base frame and frames. The root translation of every frame is rewritten relative to
+    /// the base frame, the last frame's value becomes the movement delta, and the base root
+    /// translation is cleared.
+    /// </summary>
+    /// <exception cref="EIdLexerException">The text is malformed; the message has the file and line.</exception>
     ['{2F6B0E94-D7A3-4185-9C5E-83B1A4F60D27}']
     function Parse(const AText, AName: AnsiString): IMd5Anim;
   end;

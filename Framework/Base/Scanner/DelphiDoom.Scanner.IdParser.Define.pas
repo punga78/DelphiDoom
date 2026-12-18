@@ -35,6 +35,9 @@ type
     FParms: TArray<TIdToken>;
     FTokens: TArray<TIdToken>;
   public
+    /// <summary>
+    /// Creates a macro with no parameters and no tokens.
+    /// </summary>
     constructor Create(const AName: AnsiString);
     /// <summary>idParser::CopyDefine: an unlinked copy with its own tokens</summary>
     function Copy: TIdParserDefine;
@@ -42,12 +45,33 @@ type
     function FindParm(const AName: AnsiString): Integer;
     /// <summary>Appends a parameter and counts it</summary>
     procedure AddParm(const AToken: TIdToken);
+    /// <summary>
+    /// Appends a token to the body of the macro.
+    /// </summary>
     procedure AddToken(const AToken: TIdToken);
+    /// <summary>
+    /// Name of the macro.
+    /// </summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    /// DEFINE_ flags of the macro.
+    /// </summary>
     property Flags: Integer read FFlags write FFlags;
+    /// <summary>
+    /// Id of the builtin (such as the line or file macros), 0 for an ordinary macro.
+    /// </summary>
     property Builtin: Integer read FBuiltin write FBuiltin;
+    /// <summary>
+    /// Number of parameters; counts only parameters added with AddParm.
+    /// </summary>
     property NumParms: Integer read FNumParms;
+    /// <summary>
+    /// The parameter tokens, in order.
+    /// </summary>
     property Parms: TArray<TIdToken> read FParms;
+    /// <summary>
+    /// The tokens of the macro body, in order.
+    /// </summary>
     property Tokens: TArray<TIdToken> read FTokens;
   end;
 

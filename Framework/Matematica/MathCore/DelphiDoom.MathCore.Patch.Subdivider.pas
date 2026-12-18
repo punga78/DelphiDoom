@@ -31,7 +31,20 @@ type
   strict private
     FSubdivisions: Single;
   public
+    /// <summary>
+    /// Creates a subdivider with a given tolerance.
+    /// </summary>
+    /// <param name="ASubdivisions">Maximum distance from the straight line that is not subdivided (the cvar r_subdivisions, usually 4).</param>
     constructor Create(const ASubdivisions: Single);
+    /// <summary>
+    /// Subdivides a patch of biquadratic control points into a grid. A span whose curve is
+    /// farther from its straight line than the tolerance is split; collinear columns and rows are
+    /// removed; the result may be transposed so that it is wider than high.
+    /// </summary>
+    /// <param name="AWidth">Number of control points per row, odd, from MIN_PATCH_SIZE to MAX_PATCH_SIZE.</param>
+    /// <param name="AHeight">Number of rows of control points, with the same limits.</param>
+    /// <param name="APoints">AWidth x AHeight vertices, row by row.</param>
+    /// <returns>The grid. A wrong size or too few points raises EPatchException.</returns>
     function SubdividePatchToGrid(const AWidth, AHeight: Integer;
       const APoints: TArray<TPatchVertex>): IPatchGrid;
     /// <summary>r_subdivisions</summary>

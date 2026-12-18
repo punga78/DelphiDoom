@@ -46,7 +46,13 @@ type
     constructor Create(const ADimension: Integer; const ADerive: TIdOdeDeriveProc);
     function Evaluate(const AState: TArray<Single>; var ANewState: TArray<Single>;
       const AT0, AT1: Single): Single; virtual; abstract;
+    /// <summary>
+    /// Returns the number of components of the state.
+    /// </summary>
     function GetDimension: Integer;
+    /// <summary>
+    /// Number of components of the state, fixed at creation.
+    /// </summary>
     property Dimension: Integer read FDimension;
   end;
 

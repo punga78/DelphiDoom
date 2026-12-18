@@ -34,9 +34,24 @@ type
     class procedure FlushTallPost(AStream: TStream; const ARun: TBytes; var ARunLength: Integer;
       AEndRow: Integer; var ALastDelta: Integer); static;
   public
+    /// <summary>
+    /// Builds a Doom patch lump from 8-bit pixels; index 0 is transparent unless ASolid is set.
+    /// </summary>
+    /// <exception cref="EImagingException">The picture is wider than 32767 or taller than 255 or has
+    /// too few pixels.</exception>
     function Build(const APixels: TBytes; AWidth, AHeight: Integer; ASolid: Boolean; ALeftOffset,
       ATopOffset: Integer): TBytes; overload;
+    /// <summary>
+    /// As the longer overload, with the left offset at half the width and the top offset equal to the
+    /// height.
+    /// </summary>
     function Build(const APixels: TBytes; AWidth, AHeight: Integer; ASolid: Boolean): TBytes; overload;
+    /// <summary>
+    /// Builds a patch from a picture with an opaque mask, with posts of at most AMaxPostLength pixels,
+    /// tall format.
+    /// </summary>
+    /// <exception cref="EImagingException">A size is invalid, AMaxPostLength is outside 1..255 or the
+    /// arrays are too short.</exception>
     function BuildTall(const AImage: TImagingPatchImage; AMaxPostLength: Integer): TBytes;
   end;
 

@@ -50,50 +50,184 @@ type
     function GetUpperWord: string;
     procedure Reset;
   public
+    /// <summary>
+    /// Creates a scanner over the text, read as 8 bit characters, and positions it at the start.
+    /// </summary>
+    /// <param name="ALog">Receives the warnings; may be nil.</param>
     constructor Create(const AText: string; const ALog: ILog);
     /// <summary>Another text: the position, the line and the levels start again; the ignored words and the aliases stay</summary>
     procedure SetText(const AText: string);
     /// <summary>The words that GetString skips (case does not matter)</summary>
     procedure AddIgnoreToken(const AWord: string);
+    /// <summary>
+    /// Makes a word read as another one: after this, a word equal to the source (ignoring ASCII
+    /// case) is returned by AsString and compared as the destination, in upper case.
+    /// </summary>
+    /// <param name="ASource">Word to replace.</param>
+    /// <param name="ADestination">Word it becomes.</param>
     procedure AddAlias(const ASource, ADestination: string);
+    /// <summary>
+    /// Removes every alias.
+    /// </summary>
     procedure ClearAliases;
 
+    /// <summary>
+    /// Writes the message to the log as a warning, followed by a line break; does nothing without a
+    /// log.
+    /// </summary>
     procedure Warn(const AMessage: string); overload;
+    /// <summary>
+    /// Formats the message and writes it as a warning, as the other overload does.
+    /// </summary>
     procedure Warn(const AFormat: string; const AArguments: array of const); overload;
     /// <summary>Writes the lines around ALine (AOffset lines before and after)</summary>
     procedure PrintLineError(ALine, AOffset: Integer);
 
+    /// <summary>
+    /// Reads the next word into AsString. White space and the characters { } ( ) , separate words
+    /// (the brackets and parentheses are counted in BracketLevel and ParenthesisLevel), "//" starts
+    /// a comment to the end of the line, and a word in double quotes keeps everything up to the
+    /// closing quote (QuotedToken is True). Words of the ignore list are skipped. A word is cut at
+    /// 1023 characters. After UnGet the previous word is returned again.
+    /// </summary>
+    /// <returns>False at the end of the text, which also sets Finished.</returns>
     function GetString: Boolean;
+    /// <summary>
+    /// Like GetString, but the end of the text is reported as a warning ("Missing string") with the
+    /// lines around the current one.
+    /// </summary>
+    /// <returns>False at the end of the text.</returns>
     function MustGetString: Boolean;
+    /// <summary>
+    /// Reads a word that must equal AName (ignoring ASCII case, aliases applied). Warns and returns
+    /// False if the text ends or the word is different.
+    /// </summary>
     function MustGetStringName(const AName: string): Boolean;
+    /// <summary>
+    /// Reads the words up to the end of the line and joins them with single spaces. If the next
+    /// word is already on a new line the result is empty and that word is left to be read again.
+    /// </summary>
     function GetStringEOL: string;
+    /// <summary>
+    /// Like GetStringEOL, but each word is put in double quotes in the result.
+    /// </summary>
     function GetStringEOLWithQuotes: string;
+    /// <summary>
+    /// Reads the words up to the end of the line and returns them separately. If the next word is
+    /// already on a new line the result is empty and that word is left to be read again.
+    /// </summary>
     function GetTokensEOL: TArray<string>;
+    /// <summary>
+    /// Returns the rest of the current line as it is in the text, without carriage returns and line
+    /// feeds, without splitting it into words. Sets Finished if the text ends first.
+    /// </summary>
     function GetStringEOLUnchanged: string;
+    /// <summary>
+    /// Reads a word as an integer into AsInteger. A word that is not a valid integer is a warning
+    /// with the lines around it.
+    /// </summary>
+    /// <returns>False at the end of the text or on a bad number.</returns>
     function GetInteger: Boolean;
+    /// <summary>
+    /// Like GetInteger, with an extra "Missing integer" warning when it fails.
+    /// </summary>
+    /// <returns>False if there is no valid integer.</returns>
     function MustGetInteger: Boolean;
+    /// <summary>
+    /// Reads a word as a float into AsFloat; both "." and "," are accepted as the decimal point. A
+    /// bad number is a warning with the lines around it.
+    /// </summary>
+    /// <returns>False at the end of the text or on a bad number.</returns>
     function GetFloat: Boolean;
+    /// <summary>
+    /// Like GetFloat, with an extra "Missing float" warning when it fails.
+    /// </summary>
+    /// <returns>False if there is no valid float.</returns>
     function MustGetFloat: Boolean;
+    /// <summary>
+    /// Reads a word that must be TRUE or FALSE (ignoring case) and stores it in AsBoolean.
+    /// </summary>
+    /// <returns>False at the end of the text or if the word is neither; no warning is
+    /// written.</returns>
     function GetBoolean: Boolean;
+    /// <summary>
+    /// Like GetBoolean, with a "Missing boolean" warning when it fails.
+    /// </summary>
+    /// <returns>False if there is no TRUE or FALSE.</returns>
     function MustGetBoolean: Boolean;
+    /// <summary>
+    /// Makes the next GetString return the current word again. There must be a current word.
+    /// </summary>
     procedure UnGet;
     /// <summary>Index of the first of AWords that is the current word, or -1</summary>
     function MatchString(const AWords: TArray<string>): Integer; overload;
+    /// <summary>
+    /// True if the current word equals AWord, ignoring ASCII case and applying aliases.
+    /// </summary>
     function MatchString(const AWord: string): Boolean; overload;
+    /// <summary>
+    /// True if the current word contains AWord as a substring, ignoring ASCII case; aliases are not
+    /// applied.
+    /// </summary>
     function MatchPosString(const AWord: string): Boolean;
+    /// <summary>
+    /// Like MatchString with a list, but warns with the expected words and the lines around the
+    /// current one when there is no match.
+    /// </summary>
+    /// <returns>Index of the matching word, -1 if none.</returns>
     function MustMatchString(const AWords: TArray<string>): Integer;
+    /// <summary>
+    /// True if the upper-case AWord equals the current word in upper case, with aliases applied.
+    /// </summary>
     function Compare(const AWord: string): Boolean; overload;
+    /// <summary>
+    /// Faster form of Compare when the upper-case current word is already known.
+    /// </summary>
+    /// <param name="AUpperCurrent">The current word in upper case, as given by MatchString
+    /// internally.</param>
     function Compare(const AWord: string; const AUpperCurrent: string): Boolean; overload;
 
+    /// <summary>
+    /// The current word, replaced by its alias if there is one.
+    /// </summary>
     property AsString: string read GetWord;
+    /// <summary>
+    /// Value read by the last successful GetInteger.
+    /// </summary>
     property AsInteger: Integer read FInteger;
+    /// <summary>
+    /// Value read by the last successful GetFloat.
+    /// </summary>
     property AsFloat: Single read FFloat;
+    /// <summary>
+    /// Value read by the last GetBoolean; True only for the word TRUE.
+    /// </summary>
     property AsBoolean: Boolean read FBoolean;
+    /// <summary>
+    /// True once a read reached the end of the text.
+    /// </summary>
     property Finished: Boolean read FFinished;
+    /// <summary>
+    /// Current line, counted from 1; line feeds and the end of a comment advance it.
+    /// </summary>
     property Line: Integer read FLine;
+    /// <summary>
+    /// True if the last word read is the first one on its line.
+    /// </summary>
     property NewLine: Boolean read FNewLine;
+    /// <summary>
+    /// Depth of curly brackets seen so far; a closing bracket without an opening one is a warning
+    /// and resets it to 0.
+    /// </summary>
     property BracketLevel: Integer read FBracketLevel;
+    /// <summary>
+    /// Depth of parentheses seen so far; a closing one without an opening one is a warning and
+    /// resets it to 0.
+    /// </summary>
     property ParenthesisLevel: Integer read FParenthesisLevel;
+    /// <summary>
+    /// True if the last word was written between double quotes.
+    /// </summary>
     property QuotedToken: Boolean read FQuoted;
   end;
 

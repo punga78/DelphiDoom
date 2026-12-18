@@ -30,6 +30,9 @@ type
   TScriptStringValue = class(TObject)
   public
     Value: string;
+    /// <summary>
+    /// Creates a string value holder.
+    /// </summary>
     constructor Create(const AValue: string);
   end;
 
@@ -37,6 +40,9 @@ type
   TScriptIntegerValue = class(TObject)
   public
     Value: Integer;
+    /// <summary>
+    /// Creates an integer value holder.
+    /// </summary>
     constructor Create(const AValue: Integer);
   end;
 
@@ -44,6 +50,9 @@ type
   TScriptFloatValue = class(TObject)
   public
     Value: Single;
+    /// <summary>
+    /// Creates a single precision float value holder.
+    /// </summary>
     constructor Create(const AValue: Single);
   end;
 

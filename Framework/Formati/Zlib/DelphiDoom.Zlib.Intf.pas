@@ -166,8 +166,18 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>
+    /// Creates the exception for a zlib result code; the message holds the code and its text.
+    /// </summary>
     constructor CreateCode(ACode: Integer);
+    /// <summary>
+    /// Short English text of a ZLIB_ code, for example Data error or Buffer error; unknown codes give
+    /// Unknown error.
+    /// </summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>
+    /// The ZLIB_ result code that caused the exception.
+    /// </summary>
     property Code: Integer read FCode;
   end;
 

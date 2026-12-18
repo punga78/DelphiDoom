@@ -41,11 +41,45 @@ type
       const AOffset: Integer = 0): Boolean; static;
     class function UpdateRowColumn(const AMatrix: TIdMatX; const AV: TIdVecX;
       const ARow: Integer): Boolean; static;
+    /// <summary>
+    /// Grows the factored matrix by one row and one column: solves for the new row of L and
+    /// computes its diagonal as the square root of the remainder.
+    /// </summary>
+    /// <param name="AMatrix">Factored matrix, square; it becomes one size larger.</param>
+    /// <param name="AV">New column of the original matrix, with the diagonal entry in the last position.</param>
+    /// <returns>False if the new diagonal would not be positive (the matrix is then not positive definite).</returns>
     class function UpdateIncrement(const AMatrix: TIdMatX; const AV: TIdVecX): Boolean; static;
+    /// <summary>
+    /// Removes row and column r from the factored matrix: it first updates the factor with a row
+    /// and column update and then drops the row and column.
+    /// </summary>
+    /// <param name="AMatrix">Factored matrix, square.</param>
+    /// <param name="AV">Row r of the original matrix.</param>
+    /// <param name="ARow">Index of the row and column to remove.</param>
+    /// <returns>False if the intermediate update fails.</returns>
     class function UpdateDecrement(const AMatrix: TIdMatX; const AV: TIdVecX;
       const ARow: Integer): Boolean; static;
+    /// <summary>
+    /// Solves A x = b with A already factored by Factor: a forward substitution with L and then a
+    /// backward one with its transpose.
+    /// </summary>
+    /// <param name="AMatrix">Factored matrix, square.</param>
+    /// <param name="AX">Receives the solution; at least as many elements as rows.</param>
+    /// <param name="AB">Right side.</param>
     class procedure Solve(const AMatrix: TIdMatX; const AX, AB: TIdVecX); static;
+    /// <summary>
+    /// Writes the inverse of the original matrix by solving for every column of the identity with
+    /// the factors.
+    /// </summary>
+    /// <param name="AMatrix">Factored matrix, square.</param>
+    /// <param name="AInverse">Receives the inverse; it is resized.</param>
     class procedure Inverse(const AMatrix: TIdMatX; const AInverse: TIdMatX); static;
+    /// <summary>
+    /// Rebuilds the original matrix as L times its transpose from the factor in the lower
+    /// triangle.
+    /// </summary>
+    /// <param name="AMatrix">Factored matrix.</param>
+    /// <param name="AResult">Receives the product; it is resized.</param>
     class procedure MultiplyFactors(const AMatrix: TIdMatX; const AResult: TIdMatX); static;
     /// <summary>idMatX::IsSymmetricPositiveDefinite: symmetric and Cholesky succeeds on a copy</summary>
     class function IsSymmetricPositiveDefinite(const AMatrix: TIdMatX;

@@ -21,11 +21,29 @@ type
   /// </summary>
   TModelDefPermissiveLookup = class(TInterfacedObject, IModelDefGameLookup)
   public
+    /// <summary>
+    /// Always True: every script function is accepted.
+    /// </summary>
     function FindScriptFunction(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// Always True, and AArgumentCount is set to 0, so every event passes as one without arguments.
+    /// </summary>
     function FindEvent(const AName: AnsiString; out AArgumentCount: Integer): Boolean;
+    /// <summary>
+    /// Always True: any skin name is accepted.
+    /// </summary>
     function FindSkin(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// Always True: any fx name is accepted.
+    /// </summary>
     function FindFx(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// Always True: any entityDef name is accepted.
+    /// </summary>
     function FindEntityDef(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// Always False: no sound shader is reported as missing, so no sound warning is ever logged.
+    /// </summary>
     function IsSoundDefaulted(const AName: AnsiString): Boolean;
   end;
 

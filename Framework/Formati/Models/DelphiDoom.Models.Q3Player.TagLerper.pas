@@ -36,6 +36,16 @@ type
     function FindTag(const AModel: IMd3Model; const AFrame: Integer; const ATagName: AnsiString;
       out AClampedFrame: Integer): Integer;
   public
+    /// <summary>
+    /// Interpolates the origin and the three axes of a named tag between two frames of AModel, then
+    /// normalises each axis.
+    /// </summary>
+    /// <param name="AStartFrame">First frame; clamped to the last frame of the model.</param>
+    /// <param name="AEndFrame">Second frame; clamped like AStartFrame.</param>
+    /// <param name="AFraction">Weight of AEndFrame, from 0 (start) to 1 (end).</param>
+    /// <param name="ATag">Always set: identity axes and zero origin if the result is False.</param>
+    /// <exception cref="EQ3PlayerException">A frame is negative.</exception>
+    /// <returns>False if AModel is nil or either frame lacks the tag.</returns>
     function LerpTag(const AModel: IMd3Model; const AStartFrame, AEndFrame: Integer; const AFraction: Single;
       const ATagName: AnsiString; out ATag: TQ3Orientation): Boolean;
   end;

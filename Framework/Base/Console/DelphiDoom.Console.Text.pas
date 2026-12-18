@@ -17,7 +17,13 @@ type
   /// </summary>
   TConsoleText = class
   public
+    /// <summary>
+    /// Upper-cases only the ASCII letters a to z.
+    /// </summary>
     class function UpperCase(const AText: string): string; static;
+    /// <summary>
+    /// Lower-cases only the ASCII letters A to Z.
+    /// </summary>
     class function LowerCase(const AText: string): string; static;
     /// <summary>Removes the characters up to the space from both ends</summary>
     class function Trim(const AText: string): string; static;
@@ -26,6 +32,9 @@ type
     ///   first part is AText as it is (not trimmed) and the second is empty
     /// </summary>
     class procedure Split(const AText: string; ASeparator: Char; out AFirst, ASecond: string); static;
+    /// <summary>
+    /// True if AText begins with APrefix; the comparison is case sensitive.
+    /// </summary>
     class function StartsWith(const APrefix, AText: string): Boolean; static;
   end;
 

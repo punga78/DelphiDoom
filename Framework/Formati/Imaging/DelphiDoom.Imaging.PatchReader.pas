@@ -24,7 +24,16 @@ type
   private
     FPainter: IImagingColumnPainter;
   public
+    /// <summary>
+    /// Creates the reader around the painter that draws each column.
+    /// </summary>
     constructor Create(const APainter: IImagingColumnPainter);
+    /// <summary>
+    /// Decodes a Doom patch lump to palette indices and an opaque mask, one byte per pixel, rows from
+    /// the top.
+    /// </summary>
+    /// <exception cref="EImagingException">The lump is shorter than its header or column table, or a
+    /// column offset is invalid.</exception>
     function Read(const ALump: TBytes): TImagingPatchImage;
   end;
 

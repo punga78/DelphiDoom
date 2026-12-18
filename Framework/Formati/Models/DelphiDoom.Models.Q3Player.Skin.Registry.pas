@@ -43,10 +43,27 @@ type
     FEntries: TList<TEntry>;
     procedure Warn(const AMessage: string);
   public
+    /// <summary>Creates the registry with the default skin already at handle 0 (one surface, empty shader).</summary>
+    /// <exception cref="EArgumentNilException">ASource or AParser is nil.</exception>
     constructor Create(const ASource: IQ3TextSource; const AParser: IQ3SkinParser; const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>Number of entries: the default skin plus every name registered so far, failed ones too.</summary>
     function GetSkinCount: Integer;
+    /// <summary>
+    /// Returns the handle of a skin, loading it on first use. A name that does not end in ".skin"
+    /// (case counts) is taken as a single shader name; otherwise the file is read and parsed.
+    /// </summary>
+    /// <remarks>
+    /// A name already registered (case ignored) gives its handle, or 0 if it failed before. A new
+    /// name takes a handle even when the load fails. Empty, overlong names and a full registry give
+    /// 0 with a warning.
+    /// </remarks>
+    /// <returns>A handle of 1 or more, or 0 on failure.</returns>
     function RegisterSkin(const AName: AnsiString): Integer;
+    /// <summary>
+    /// Returns the skin for a handle; handle 0, a handle out of range and the handle of a failed
+    /// registration all answer with the default skin, so the result is never nil.
+    /// </summary>
     function GetSkin(const AHandle: Integer): IQ3Skin;
   end;
 

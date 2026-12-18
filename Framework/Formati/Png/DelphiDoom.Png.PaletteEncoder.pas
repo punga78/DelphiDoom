@@ -26,6 +26,16 @@ type
   public
     /// <param name="AZlib">The compressor; not owned</param>
     constructor Create(AZlib: TZlibClient);
+    /// <summary>
+    /// Writes an 8-bit palette PNG: IHDR, PLTE, an optional tRNS, a single IDAT with unfiltered rows,
+    /// IEND.
+    /// </summary>
+    /// <param name="ATransparentIndex">Index of the transparent color; any color before it is written
+    /// opaque.</param>
+    /// <exception cref="EPngPaletteEncoderException">
+    /// The image size does not match, the palette is empty, over 768 bytes or not a multiple of 3, or a
+    /// pixel index has no color.
+    /// </exception>
     function Encode(const AImage: TIndexedImage; const APalette: TBytes;
       ATransparentIndex: Integer = PNG_PALETTE_OPAQUE): TBytes;
   end;

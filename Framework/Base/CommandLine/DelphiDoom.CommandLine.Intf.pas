@@ -16,14 +16,25 @@ type
   ///   engine reads them: upper case, the name of the program at position 0
   /// </summary>
   ICommandLine = interface
+    /// <summary>
+    /// Reads the number of arguments; the standard implementation counts the program name at position
+    /// 0.
+    /// </summary>
     ['{B7C25E91-3D08-4A6F-9E14-0F8A6D2C73B5}']
     function GetCount: Integer;
+    /// <summary>
+    /// Reads one argument by position; the standard implementations raise ECommandLineException for an
+    /// invalid index.
+    /// </summary>
     function GetItem(AIndex: Integer): string;
     /// <summary>
     ///   The position of a parameter (case insensitive) after the name of the program, or 0 when
     ///   it is not there: what M_CheckParm answers
     /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// True when IndexOf finds the parameter, that is, it appears after the program name.
+    /// </summary>
     function Has(const AName: string): Boolean;
     /// <summary>
     ///   The arguments after a parameter, up to the end or to the next one that starts with '-'
@@ -34,6 +45,10 @@ type
     function Text: string;
     /// <summary>The number of arguments, the name of the program included</summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    /// Default array property that gives the argument at a position; the case is upper in TCommandLine,
+    /// as typed in the verbatim one.
+    /// </summary>
     property Items[AIndex: Integer]: string read GetItem; default;
   end;
 
@@ -80,8 +95,18 @@ type
     ['{5B8E2D41-7C03-4F96-A1E8-0D3B92C46F57}']
     /// <summary>ParamCount: the argument 0 is the program</summary>
     function ArgumentCount: Integer;
+    /// <summary>
+    /// The process argument at the given index as ParamStr returns it; index 0 is the program path.
+    /// </summary>
     function Argument(AIndex: Integer): string;
+    /// <summary>
+    /// True if a file with this name exists; the engine asks the file routines of d_delphi.
+    /// </summary>
     function FileExists(const AFileName: string): Boolean;
+    /// <summary>
+    /// The full path of the name, resolved against the current folder, as the engine does for existing
+    /// file arguments.
+    /// </summary>
     function ExpandFileName(const AFileName: string): string;
     /// <summary>The name of the file without its folder</summary>
     function FileNameOf(const APath: string): string;
@@ -97,6 +122,10 @@ type
 
   /// <summary>Builds the command line of the start of the program (M_InitArgv)</summary>
   ICommandLineStartup = interface
+    /// <summary>
+    /// Builds the command line of the start: process arguments, then the default file, then the one of
+    /// the CD-ROM.
+    /// </summary>
     ['{E04A7C92-31B6-4D5F-8A27-96C1F3D0B84E}']
     function Collect: ICommandLine;
   end;
@@ -112,6 +141,9 @@ type
     ///   of the file: comments, arguments separated by spaces)
     /// </summary>
     procedure AddDefaultFile(const AText: string);
+    /// <summary>
+    /// How many arguments are queued, which is also the position the next one gets.
+    /// </summary>
     function Count: Integer;
     /// <summary>The command line of what was added; the builder starts again from nothing</summary>
     function Build: ICommandLine;

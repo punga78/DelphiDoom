@@ -27,6 +27,15 @@ type
   /// </remarks>
   TImagingColumnPainter = class(TInterfacedObject, IImagingColumnPainter)
   public
+    /// <summary>
+    /// Draws the posts of a column of a Doom patch into the cache column, clipped to the cache height,
+    /// and sets marks.
+    /// </summary>
+    /// <param name="AOriginY">Row of the cache where the top of the patch lies; posts above row 0 are
+    /// clipped.</param>
+    /// <param name="AMarks">Optional; each pixel written is set to 255. It may be empty.</param>
+    /// <exception cref="EImagingException">The column has no end, a post runs past the data or the
+    /// cache is too small.</exception>
     procedure Paint(const ASource: TBytes; ASourceOffset: Integer; var ACache: TBytes;
       ACacheOffset, AOriginY, ACacheHeight: Integer; const AMarks: TBytes;
       AMarksOffset: Integer);

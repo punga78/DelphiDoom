@@ -36,12 +36,33 @@ type
     /// <param name="ASpecials">The gateway to the specials of the map (shared by the classes)</param>
     constructor Create(const ASpecials: IScriptSectorSpecials);
     destructor Destroy; override;
+    /// <summary>
+    /// Gives the door specials, owned by this object.
+    /// </summary>
     function Doors: TScriptDoorSpecials;
+    /// <summary>
+    /// Gives the ceiling specials, owned by this object.
+    /// </summary>
     function Ceilings: TScriptCeilingSpecials;
+    /// <summary>
+    /// Gives the floor specials, owned by this object.
+    /// </summary>
     function Floors: TScriptFloorSpecials;
+    /// <summary>
+    /// Gives the light specials, owned by this object.
+    /// </summary>
     function Lights: TScriptLightSpecials;
+    /// <summary>
+    /// Gives the platform specials, owned by this object.
+    /// </summary>
     function Plats: TScriptPlatSpecials;
+    /// <summary>
+    /// Gives the pillar specials, owned by this object.
+    /// </summary>
     function Pillars: TScriptPillarSpecials;
+    /// <summary>
+    /// Gives the polyobject specials, owned by this object.
+    /// </summary>
     function Polyobjects: TScriptPolyobjectSpecials;
   end;
 

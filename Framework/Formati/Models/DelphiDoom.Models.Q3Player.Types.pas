@@ -174,7 +174,10 @@ type
   strict private
     FLine: Integer;
   public
+    /// <summary>Creates the exception with its message and the line of the text it refers to.</summary>
+    /// <param name="ALine">One-based line, or 0 when the error is not about a text.</param>
     constructor CreateAtLine(const AMessage: string; const ALine: Integer);
+    /// <summary>The line given to CreateAtLine; 0 if none.</summary>
     property Line: Integer read FLine;
   end;
 

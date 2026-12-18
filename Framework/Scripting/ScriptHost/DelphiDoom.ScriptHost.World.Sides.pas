@@ -25,37 +25,134 @@ type
   public
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld);
+    /// <summary>
+    /// Registers the side functions in the script unit table.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Turns a side index into a script handle (index plus one), SCRIPT_INVALID_ID if the index is
+    /// out of range.
+    /// </summary>
     function TSide(const AId: Integer): Integer;
+    /// <summary>
+    /// Reads an offset from the world. The mid row offset is read from the bottom row, a defect of
+    /// the old code that is kept. Gives 0 for an invalid side.
+    /// </summary>
     function GetOffset(const ASide: Integer; const AKind: TScriptSideOffset): Integer;
+    /// <summary>
+    /// Writes an offset to the world, with the same mid row to bottom row substitution; ignored for
+    /// an invalid side.
+    /// </summary>
     procedure SetOffset(const ASide: Integer; const AKind: TScriptSideOffset; const AValue: Integer);
+    /// <summary>
+    /// Reads a texture name from the world; empty for an invalid side.
+    /// </summary>
     function GetTexture(const ASide: Integer; const APart: TScriptSidePart): string;
+    /// <summary>
+    /// Writes a texture name to the world; ignored for an invalid side.
+    /// </summary>
     procedure SetTexture(const ASide: Integer; const APart: TScriptSidePart; const AName: string);
+    /// <summary>
+    /// Gives the sector index of a side, SCRIPT_INVALID_ID for an invalid side.
+    /// </summary>
     function GetSideSector(const ASide: Integer): Integer;
+    /// <summary>
+    /// Checks the index against the side count of the world.
+    /// </summary>
     function IsValidSide(const ASide: Integer): Boolean;
+    /// <summary>
+    /// Gives the side count of the world.
+    /// </summary>
     function GetSideCount: Integer;
     // the methods below are the ones that scripts call: the names of the scripts are in Describe
+    /// <summary>
+    /// Script property: the texture offset of the side.
+    /// </summary>
     function GetSideTextureOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the texture offset of the side.
+    /// </summary>
     procedure SetSideTextureOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the offset of the top texture of the side.
+    /// </summary>
     function GetSideTopTextureOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the offset of the top texture of the side.
+    /// </summary>
     procedure SetSideTopTextureOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the offset of the bottom texture of the side.
+    /// </summary>
     function GetSideBottomTextureOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the offset of the bottom texture of the side.
+    /// </summary>
     procedure SetSideBottomTextureOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the offset of the middle texture of the side.
+    /// </summary>
     function GetSideMidTextureOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the offset of the middle texture of the side.
+    /// </summary>
     procedure SetSideMidTextureOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the row offset of the side.
+    /// </summary>
     function GetSideRowOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the row offset of the side.
+    /// </summary>
     procedure SetSideRowOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the row offset of the top part of the side.
+    /// </summary>
     function GetSideTopRowOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the row offset of the top part of the side.
+    /// </summary>
     procedure SetSideTopRowOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the row offset of the bottom part of the side.
+    /// </summary>
     function GetSideBottomRowOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the row offset of the bottom part of the side.
+    /// </summary>
     procedure SetSideBottomRowOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the mid row offset, which in fact reads the bottom row offset (kept defect).
+    /// </summary>
     function GetSideMidRowOffset(const ASide: Integer): Integer;
+    /// <summary>
+    /// Script property: sets the mid row offset, which in fact writes the bottom row offset (kept
+    /// defect).
+    /// </summary>
     procedure SetSideMidRowOffset(const ASide: Integer; const AValue: Integer);
+    /// <summary>
+    /// Script property: the name of the top texture of the side.
+    /// </summary>
     function GetSideTopTexture(const ASide: Integer): string;
+    /// <summary>
+    /// Script property: sets the top texture of the side by name.
+    /// </summary>
     procedure SetSideTopTexture(const ASide: Integer; const AName: string);
+    /// <summary>
+    /// Script property: the name of the bottom texture of the side.
+    /// </summary>
     function GetSideBottomTexture(const ASide: Integer): string;
+    /// <summary>
+    /// Script property: sets the bottom texture of the side by name.
+    /// </summary>
     procedure SetSideBottomTexture(const ASide: Integer; const AName: string);
+    /// <summary>
+    /// Script property: the name of the middle texture of the side.
+    /// </summary>
     function GetSideMiddleTexture(const ASide: Integer): string;
+    /// <summary>
+    /// Script property: sets the middle texture of the side by name.
+    /// </summary>
     procedure SetSideMiddleTexture(const ASide: Integer; const AName: string);
   end;
 

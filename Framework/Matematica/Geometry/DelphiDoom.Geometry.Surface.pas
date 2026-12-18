@@ -70,26 +70,65 @@ type
     /// <summary>The edge between the two vertices, negative when reversed, 0 when none</summary>
     function FindEdge(AVertex1, AVertex2: Integer): Integer;
   public
+    /// <summary>
+    /// Creates an empty surface with no vertices or triangles.
+    /// </summary>
     constructor Create; overload;
     /// <summary>A surface with a copy of the vertices and the indexes</summary>
     constructor Create(const AVerts: array of TGeoDrawVert; const AIndexes: array of Integer); overload;
     /// <summary>Copies the arrays of another surface (the copy constructor of the original)</summary>
     procedure Assign(const ASurface: TGeoSurface); virtual;
+    /// <summary>
+    /// Returns a new surface owned by the caller with a copy of the arrays.
+    /// </summary>
     function Copy: TGeoSurface;
 
+    /// <summary>
+    /// Number of vertices.
+    /// </summary>
     property NumVertices: Integer read GetNumVertices;
+    /// <summary>
+    /// Number of triangle corner indexes, three per triangle.
+    /// </summary>
     property NumIndexes: Integer read GetNumIndexes;
+    /// <summary>
+    /// Number of edges, counting the dummy edge 0 that exists only so a reversed edge can be negative.
+    /// </summary>
     property NumEdges: Integer read GetNumEdges;
+    /// <summary>
+    /// Vertex by position; no range check, so AIndex must be below NumVertices.
+    /// </summary>
     property Vertices[AIndex: Integer]: TGeoDrawVert read GetVertex write SetVertex; default;
+    /// <summary>
+    /// Vertex number of triangle corner AIndex; no range check.
+    /// </summary>
     property Indexes[AIndex: Integer]: Integer read GetIndex;
+    /// <summary>
+    /// Edge reference of triangle edge AIndex: negative when the edge is used in reverse; no range check.
+    /// </summary>
     property EdgeIndexes[AIndex: Integer]: Integer read GetEdgeIndex;
+    /// <summary>
+    /// Edge by number: its two vertices and the two triangles that use it (-1 when absent); no range check.
+    /// </summary>
     property Edges[AIndex: Integer]: TGeoSurfaceEdge read GetEdge;
 
     /// <summary>Appends another surface (operator+=)</summary>
     procedure Append(const ASurface: TGeoSurface);
+    /// <summary>
+    /// Empties vertices, indexes and edges, leaving no triangles.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Exchanges all four arrays with another surface without copying.
+    /// </summary>
     procedure SwapTriangles(const ASurface: TGeoSurface);
+    /// <summary>
+    /// Moves every vertex position by ATranslation; normals and tangents are not changed.
+    /// </summary>
     procedure TranslateSelf(const ATranslation: TGeoVec3);
+    /// <summary>
+    /// Rotates positions, normals and both tangents of every vertex by ARotation (v * M convention).
+    /// </summary>
     procedure RotateSelf(const ARotation: TGeoMat3);
     /// <summary>
     ///   Splits into a front and a back surface (new objects owned by the caller; nil when empty);
@@ -105,10 +144,21 @@ type
     function ClipInPlace(const APlane: TGeoPlane; AEpsilon: Single = 0.1; AKeepOn: Boolean = False): Boolean;
     /// <summary>True when each triangle can be reached from any other one</summary>
     function IsConnected: Boolean;
+    /// <summary>
+    /// True when every edge is shared by two triangles. An empty surface is closed.
+    /// </summary>
     function IsClosed: Boolean;
     /// <summary>True when the surface is closed and no vertex is in front of a triangle plane</summary>
     function IsPolytope(AEpsilon: Single = 0.1): Boolean;
+    /// <summary>
+    /// Signed distance from the plane to the nearest vertex: positive in front, negative behind, 0 when
+    /// the vertices lie on both sides.
+    /// </summary>
     function PlaneDistance(const APlane: TGeoPlane): Single;
+    /// <summary>
+    /// PLANESIDE_FRONT or _BACK when every vertex is beyond AEpsilon on that side, _CROSS when vertices
+    /// lie on both sides, _ON when all are within AEpsilon of the plane.
+    /// </summary>
     function PlaneSide(const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
     /// <summary>True when the segment meets a triangle (the back face flag is ignored, as in the original)</summary>
     function LineIntersection(const AStart, AEnd: TGeoVec3; ABackFaceCull: Boolean = False): Boolean;

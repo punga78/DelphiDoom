@@ -27,9 +27,16 @@ type
     FHeight: Integer;
     procedure RecurseQuad(AStartX, AStartY, ASize: Integer);
   public
+    /// <summary>
+    /// Computes the buffer offsets of every 16x16, 8x8 and 4x4 block of a frame of the given size, in
+    /// data order.
+    /// </summary>
     constructor Create(AWidth, AHeight: Integer);
     /// <summary>Offset in pixels of the block with this number (from the start of the buffer of one frame)</summary>
     function Offset(AIndex: Integer): Integer; inline;
+    /// <summary>
+    /// Number of block offsets in the map.
+    /// </summary>
     property Count: Integer read FCount;
   end;
 

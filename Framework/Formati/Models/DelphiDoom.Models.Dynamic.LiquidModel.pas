@@ -86,26 +86,59 @@ type
     function Instantiate(const ATime: Integer): TStaticTriangles;
     /// <summary>IntersectBounds: a solid in the water pushes it down (not below the solid's lowest z)</summary>
     procedure IntersectBounds(const ABounds: TGeoBounds; const ADisplacement: Single);
+    /// <summary>Name given to InitFromText (used in the parser warnings); empty before it runs.</summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    /// Material name from the <c>shader</c> keyword. It is only a name: the model does not look it
+    /// up. Empty when the file has no shader line.
+    /// </summary>
     property ShaderName: AnsiString read FShaderName;
+    /// <summary>
+    /// True when InitFromText rejected the text (empty file, bad verts, liquid_type, update_rate or an
+    /// unknown keyword). The caller then shows the default model; Instantiate has no surface.
+    /// </summary>
     property Defaulted: Boolean read FDefaulted;
+    /// <summary>Grid vertexes along x: 32 by default, never below 2 in a model that is not defaulted.</summary>
     property VertsX: Integer read FVertsX;
+    /// <summary>Grid vertexes along y: 32 by default, never below 2 in a model that is not defaulted.</summary>
     property VertsY: Integer read FVertsY;
     /// <summary>Bounds: the grid and ten times the height of a drop either way</summary>
     property Bounds: TGeoBounds read FBounds;
+    /// <summary>
+    /// Time of the simulation in milliseconds: it grows by UpdateTics at every simulation step and
+    /// is 0 after Reset. It trails the time given to Instantiate by less than one step.
+    /// </summary>
     property Time: Integer read FTime;
+    /// <summary>
+    /// Milliseconds of one simulation step: 33 by default, or 1000 / update_rate cut to an integer.
+    /// </summary>
     property UpdateTics: Integer read FUpdateTics;
     /// <summary>The time of the next drop (nextDropTime)</summary>
     property NextDropTime: Integer read FNextDropTime;
     /// <summary>The simulation of the file, 0 to 2 (the file says 1 to 3)</summary>
     property LiquidType: Integer read FLiquidType;
+    /// <summary>
+    /// Distance between two grid vertexes along x, in model units. After InitFromText it is
+    /// size_x / (VertsX - 1).
+    /// </summary>
     property ScaleX: Single read FScaleX;
+    /// <summary>
+    /// Distance between two grid vertexes along y, in model units. After InitFromText it is
+    /// size_y / (VertsY - 1).
+    /// </summary>
     property ScaleY: Single read FScaleY;
+    /// <summary>Damping factor of the wave simulation from the <c>density</c> keyword (default 0.97).</summary>
     property Density: Single read FDensity;
+    /// <summary>
+    /// Depth of a water drop in model units (default 4); Bounds extends ten times this value above
+    /// and below the plane.
+    /// </summary>
     property DropHeight: Single read FDropHeight;
+    /// <summary>Radius of a drop in grid cells (default 4); drops are clipped at the grid edges.</summary>
     property DropRadius: Integer read FDropRadius;
     /// <summary>The delay between two drops in milliseconds (drop_delay, a float with an integer value)</summary>
     property DropDelay: Single read FDropDelay;
+    /// <summary>Seed of the random generator from the <c>seed</c> keyword; Reset reseeds with it.</summary>
     property Seed: Integer read FSeed;
   end;
 

@@ -30,6 +30,9 @@ type
   private
     FEntries: TList<TEntry>;
   public
+    /// <summary>
+    /// Creates an empty cheat table.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>

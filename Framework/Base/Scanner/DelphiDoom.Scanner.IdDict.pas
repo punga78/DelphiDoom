@@ -65,14 +65,42 @@ type
     function Parse(const ASource: IIdTokenSource): Boolean;
     /// <summary>Copies the pairs of the other dictionary whose key is not here</summary>
     procedure SetDefaults(const ADefaults: TIdDict);
+    /// <summary>
+    /// Removes every pair.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Writes each pair as "key = value" to the log, one per line; does nothing without a log.
+    /// </summary>
     procedure Print;
+    /// <summary>
+    /// Sets the value of a key, ignoring case; an existing key keeps its spelling and position, a
+    /// new key goes at the end. An empty key is ignored.
+    /// </summary>
     procedure SetValue(const AKey, AValue: AnsiString);
+    /// <summary>
+    /// Stores the float as text with six decimals.
+    /// </summary>
     procedure SetFloat(const AKey: AnsiString; const AValue: Single);
+    /// <summary>
+    /// Stores the integer as text.
+    /// </summary>
     procedure SetInt(const AKey: AnsiString; const AValue: Integer);
+    /// <summary>
+    /// Stores "1" for True and "0" for False.
+    /// </summary>
     procedure SetBool(const AKey: AnsiString; const AValue: Boolean);
+    /// <summary>
+    /// Stores the vector in its text form.
+    /// </summary>
     procedure SetVector(const AKey: AnsiString; const AValue: TIdVec3);
+    /// <summary>
+    /// Stores the vector in its text form.
+    /// </summary>
     procedure SetVec2(const AKey: AnsiString; const AValue: TIdVec2);
+    /// <summary>
+    /// Stores the vector in its text form.
+    /// </summary>
     procedure SetVec4(const AKey: AnsiString; const AValue: TIdVec4);
     /// <summary>idDict::SetAngles: the angles as text (<c>TIdAngles.ToString</c>)</summary>
     procedure SetAngles(const AKey: AnsiString; const AValue: TIdAngles);
@@ -80,26 +108,83 @@ type
     procedure SetMatrix(const AKey: AnsiString; const AValue: TIdMat3);
     /// <summary>The value, or the default when the key is missing</summary>
     function GetString(const AKey: AnsiString; const ADefault: AnsiString = ''): AnsiString; overload;
+    /// <summary>
+    /// Looks the key up.
+    /// </summary>
+    /// <param name="ADefault">Put in AValue when the key is missing.</param>
+    /// <returns>True if the key exists.</returns>
     function GetString(const AKey, ADefault: AnsiString; out AValue: AnsiString): Boolean; overload;
+    /// <summary>
+    /// The value read as C atof; a missing key reads ADefault.
+    /// </summary>
     function GetFloat(const AKey: AnsiString; const ADefault: AnsiString = '0'): Single; overload;
+    /// <summary>
+    /// Like the other overload, and tells whether the key exists.
+    /// </summary>
+    /// <returns>True if the key exists; AValue is always set.</returns>
     function GetFloat(const AKey, ADefault: AnsiString; out AValue: Single): Boolean; overload;
+    /// <summary>
+    /// The value read as C atoi; a missing key reads ADefault.
+    /// </summary>
     function GetInt(const AKey: AnsiString; const ADefault: AnsiString = '0'): Integer; overload;
+    /// <summary>
+    /// Like the other overload, and tells whether the key exists.
+    /// </summary>
+    /// <returns>True if the key exists; AValue is always set.</returns>
     function GetInt(const AKey, ADefault: AnsiString; out AValue: Integer): Boolean; overload;
+    /// <summary>
+    /// True when the value read as C atoi is not zero; a missing key reads ADefault.
+    /// </summary>
     function GetBool(const AKey: AnsiString; const ADefault: AnsiString = '0'): Boolean; overload;
+    /// <summary>
+    /// Like the other overload, and tells whether the key exists.
+    /// </summary>
+    /// <returns>True if the key exists; AValue is always set.</returns>
     function GetBool(const AKey, ADefault: AnsiString; out AValue: Boolean): Boolean; overload;
     /// <summary>An empty default means "0 0 0"; a text that does not hold three numbers leaves the others at 0</summary>
     function GetVector(const AKey: AnsiString; const ADefault: AnsiString = ''): TIdVec3; overload;
+    /// <summary>
+    /// Reads three floats from the value as sscanf does; numbers that are missing stay 0. An empty
+    /// default means "0 0 0".
+    /// </summary>
+    /// <returns>True if the key exists.</returns>
     function GetVector(const AKey, ADefault: AnsiString; out AValue: TIdVec3): Boolean; overload;
+    /// <summary>
+    /// Reads two floats from the value; an empty default means "0 0".
+    /// </summary>
     function GetVec2(const AKey: AnsiString; const ADefault: AnsiString = ''): TIdVec2; overload;
+    /// <summary>
+    /// Like the other overload, and tells whether the key exists.
+    /// </summary>
+    /// <returns>True if the key exists.</returns>
     function GetVec2(const AKey, ADefault: AnsiString; out AValue: TIdVec2): Boolean; overload;
+    /// <summary>
+    /// Reads four floats from the value; an empty default means "0 0 0 0".
+    /// </summary>
     function GetVec4(const AKey: AnsiString; const ADefault: AnsiString = ''): TIdVec4; overload;
+    /// <summary>
+    /// Like the other overload, and tells whether the key exists.
+    /// </summary>
+    /// <returns>True if the key exists.</returns>
     function GetVec4(const AKey, ADefault: AnsiString; out AValue: TIdVec4): Boolean; overload;
     /// <summary>idDict::GetAngles: an empty default means "0 0 0"; numbers missing from the text stay 0</summary>
     function GetAngles(const AKey: AnsiString; const ADefault: AnsiString = ''): TIdAngles; overload;
+    /// <summary>
+    /// Reads three floats from the value; an empty default means "0 0 0".
+    /// </summary>
+    /// <returns>True if the key exists.</returns>
     function GetAngles(const AKey, ADefault: AnsiString; out AValue: TIdAngles): Boolean; overload;
     /// <summary>idDict::GetMatrix: an empty default means the identity; numbers missing from the text stay as the identity has them</summary>
     function GetMatrix(const AKey: AnsiString; const ADefault: AnsiString = ''): TIdMat3; overload;
+    /// <summary>
+    /// Reads nine floats from the value; an empty default is the identity matrix and numbers that
+    /// are missing keep the identity values.
+    /// </summary>
+    /// <returns>True if the key exists.</returns>
     function GetMatrix(const AKey, ADefault: AnsiString; out AValue: TIdMat3): Boolean; overload;
+    /// <summary>
+    /// Number of pairs.
+    /// </summary>
     function GetNumKeyVals: Integer;
     /// <summary>The pair at the index; a key and value of #0 text when out of range (the original returns NULL)</summary>
     function TryGetKeyVal(const AIndex: Integer; out AKeyValue: TIdKeyValue): Boolean;
@@ -107,6 +192,10 @@ type
     function FindKeyIndex(const AKey: AnsiString): Integer;
     /// <summary>Like FindKeyIndex but false if it does not exist and a warning for an empty key (idDict::FindKey)</summary>
     function FindKey(const AKey: AnsiString; out AKeyValue: TIdKeyValue): Boolean;
+    /// <summary>
+    /// Removes the pair with that key (ignoring case) and keeps the order of the others; does
+    /// nothing if there is none.
+    /// </summary>
     procedure Delete(const AKey: AnsiString);
     /// <summary>
     ///   The index of the next pair whose key starts with the prefix (without regard to case), after

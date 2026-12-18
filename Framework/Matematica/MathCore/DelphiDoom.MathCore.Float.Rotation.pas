@@ -40,35 +40,103 @@ type
     FAxis: TIdMat3;
     FAxisValid: Boolean;
   public
+    /// <summary>
+    /// Creates a rotation; the cached matrix is marked as not computed.
+    /// </summary>
+    /// <param name="AOrigin">Point that the axis passes through.</param>
+    /// <param name="AVector">Axis of the rotation, which has to be normalized.</param>
+    /// <param name="AAngle">Angle in degrees.</param>
     class function Create(const AOrigin, AVector: TIdVec3; const AAngle: Single): TIdRotation; static;
+    /// <summary>
+    /// Sets origin, axis and angle together and invalidates the cached matrix.
+    /// </summary>
+    /// <param name="AAngle">Angle in degrees.</param>
     procedure SetValues(const AOrigin, AVector: TIdVec3; const AAngle: Single);
+    /// <summary>
+    /// Changes the origin. The cached matrix stays valid because it does not depend on the
+    /// origin.
+    /// </summary>
     procedure SetOrigin(const AOrigin: TIdVec3);
+    /// <summary>
+    /// Changes the axis, which has to be normalized, and invalidates the cached matrix.
+    /// </summary>
     procedure SetVector(const AVector: TIdVec3); overload;
+    /// <summary>
+    /// Changes the axis from its components, which have to be normalized, and invalidates the
+    /// cached matrix.
+    /// </summary>
     procedure SetVector(const AX, AY, AZ: Single); overload;
+    /// <summary>
+    /// Changes the angle in degrees and invalidates the cached matrix.
+    /// </summary>
+    /// <param name="AAngle">Angle in degrees.</param>
     procedure SetAngle(const AAngle: Single);
     /// <summary>Stores a matrix as the cache (used by the conversion from a matrix)</summary>
     procedure SetCachedAxis(const AAxis: TIdMat3);
+    /// <summary>
+    /// Multiplies the angle by a factor and invalidates the cached matrix.
+    /// </summary>
     procedure Scale(const AScale: Single);
+    /// <summary>
+    /// Discards the cached matrix and computes it again from the axis and the angle.
+    /// </summary>
     procedure ReCalculateMatrix;
+    /// <summary>
+    /// Point that the axis passes through.
+    /// </summary>
     property Origin: TIdVec3 read FOrigin;
+    /// <summary>
+    /// Axis of the rotation, normalized.
+    /// </summary>
     property Vector: TIdVec3 read FVector;
+    /// <summary>
+    /// Rotation angle in degrees.
+    /// </summary>
     property Angle: Single read FAngle;
+    /// <summary>
+    /// True when the cached rotation matrix is up to date.
+    /// </summary>
     property AxisValid: Boolean read FAxisValid;
     /// <summary>Flips the rotation (negates the angle)</summary>
     class operator Negative(const A: TIdRotation): TIdRotation;
+    /// <summary>
+    /// Multiplies the angle by a factor. Origin and axis do not change.
+    /// </summary>
     class operator Multiply(const A: TIdRotation; const B: Single): TIdRotation;
+    /// <summary>
+    /// Multiplies the angle by a factor. Origin and axis do not change.
+    /// </summary>
     class operator Multiply(const A: Single; const B: TIdRotation): TIdRotation;
+    /// <summary>
+    /// Divides the angle by a factor; no check for zero.
+    /// </summary>
     class operator Divide(const A: TIdRotation; const B: Single): TIdRotation;
     /// <summary>Rotates the vector; the cache is not updated (use <c>Rotate</c> in a loop)</summary>
     class operator Multiply(const A: TIdRotation; const B: TIdVec3): TIdVec3;
     /// <summary>The rotation matrix, computed and cached</summary>
     function ToMat3: TIdMat3;
+    /// <summary>
+    /// Converts to a quaternion from the half angle: the axis times the sine, and W the cosine.
+    /// </summary>
     function ToQuat: TIdQuat;
+    /// <summary>
+    /// Returns the axis times the angle converted to radians.
+    /// </summary>
     function ToAngularVelocity: TIdVec3;
     /// <summary>Rotates a point about the origin of the rotation, using the cached matrix</summary>
     function Rotate(const APoint: TIdVec3): TIdVec3;
+    /// <summary>
+    /// Rotates a point in place about the origin of the rotation, using the cached matrix, which
+    /// is computed if needed.
+    /// </summary>
     procedure RotatePoint(var APoint: TIdVec3);
+    /// <summary>
+    /// Brings the angle into the range -180 to 180 degrees.
+    /// </summary>
     procedure Normalize180;
+    /// <summary>
+    /// Brings the angle into the range 0 to 360 degrees.
+    /// </summary>
     procedure Normalize360;
   end;
 

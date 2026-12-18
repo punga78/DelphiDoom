@@ -22,23 +22,79 @@ type
     FDll: IWadDll;
     FBuilder: IWadDllBuilder;
   public
+    /// <summary>
+    /// Wraps a DLL builder.
+    /// </summary>
     constructor Create(const ADll: IWadDll; const ABuilder: IWadDllBuilder);
+    /// <summary>
+    /// Asks the DLL for the kind.
+    /// </summary>
     function GetKind: TWadKind;
+    /// <summary>
+    /// Sets the kind in the DLL; raises EWadException if the DLL refuses it.
+    /// </summary>
     procedure SetKind(AValue: TWadKind);
+    /// <summary>
+    /// Asks the DLL for the lump count.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Fetches the name from the DLL with the two-step length and copy protocol.
+    /// </summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>
+    /// Asks the DLL for the lump size and then copies the bytes into a new array.
+    /// </summary>
     function GetLumpData(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Passes the name as UTF-8 and the bytes to the DLL.
+    /// </summary>
+    /// <returns>The index of the new lump.</returns>
     function AddLump(const AName: string; const AData: TBytes): Integer;
+    /// <summary>
+    /// Passes the name and bytes to the DLL to insert before AIndex.
+    /// </summary>
     procedure InsertLump(AIndex: Integer; const AName: string; const AData: TBytes);
+    /// <summary>
+    /// Passes the new bytes to the DLL.
+    /// </summary>
     procedure ReplaceLump(AIndex: Integer; const AData: TBytes);
+    /// <summary>
+    /// Passes the new name as UTF-8 to the DLL.
+    /// </summary>
     procedure RenameLump(AIndex: Integer; const AName: string);
+    /// <summary>
+    /// Asks the DLL to remove the lump.
+    /// </summary>
     procedure DeleteLump(AIndex: Integer);
+    /// <summary>
+    /// Asks the DLL to move the lump.
+    /// </summary>
     procedure MoveLump(AFromIndex, AToIndex: Integer);
+    /// <summary>
+    /// Asks the DLL for the index; -1 means not found.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// Loads the lumps of a source into the DLL builder.
+    /// </summary>
+    /// <remarks>Raises EWadException if the source was not made by the DLL client.</remarks>
     procedure LoadFrom(const ASource: IWadSource);
+    /// <summary>
+    /// Asks the DLL to remove every lump.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Asks the DLL for the serialized size, then for the bytes, and trims to what was written.
+    /// </summary>
     function ToBytes: TBytes;
+    /// <summary>
+    /// Serializes in the DLL and writes the bytes to the stream.
+    /// </summary>
     procedure SaveToStream(AStream: TStream);
+    /// <summary>
+    /// Asks the DLL to write the file, passing the path as UTF-8.
+    /// </summary>
     procedure SaveToFile(const AFileName: string);
   end;
 

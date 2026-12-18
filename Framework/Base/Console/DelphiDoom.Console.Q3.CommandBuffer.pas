@@ -34,11 +34,35 @@ type
   public
     /// <summary>The registry runs the lines; the log gets the overflow messages (nil = silence)</summary>
     constructor Create(const ARegistry: IQ3CommandRegistry; const ALog: IQ3ConsoleLog = nil);
+    /// <summary>
+    /// The frames the rest of the buffer will still wait.
+    /// </summary>
     function GetWait: Integer;
+    /// <summary>
+    /// Sets the frames the buffer waits; each Execute call that finds a wait pending decrements it
+    /// and stops.
+    /// </summary>
     procedure SetWait(AValue: Integer);
+    /// <summary>
+    /// Appends the text (cut at the first NUL) at the end. If the buffer would reach the maximum
+    /// size the text is dropped with an overflow message.
+    /// </summary>
     procedure AddText(const AText: AnsiString);
+    /// <summary>
+    /// Puts the text and a line feed at the start of the buffer, so it runs before the pending
+    /// lines. Dropped with a message on overflow.
+    /// </summary>
     procedure InsertText(const AText: AnsiString);
+    /// <summary>
+    /// Cbuf_ExecuteText: runs the text now (an empty text runs the buffer), inserts it, or appends
+    /// it. Raises EQ3ConsoleException for any other execution mode.
+    /// </summary>
     procedure ExecuteText(AWhen: TQ3Execution; const AText: AnsiString);
+    /// <summary>
+    /// Runs the lines of the buffer one by one until it is empty or a wait is pending. A line ends
+    /// at a line feed, a carriage return or a semicolon outside quotes; each line is removed before
+    /// it runs.
+    /// </summary>
     procedure Execute;
     /// <summary>The characters still in the buffer</summary>
     function Pending: AnsiString;

@@ -16,6 +16,9 @@ uses
 type
   /// <summary>Reads the files of one image format into a TTextureImage</summary>
   ITextureDecoder = interface
+    /// <summary>
+    /// The extension the decoder handles, in capitals with the dot, for example .BMP.
+    /// </summary>
     ['{4E1B7C92-6A35-4D08-B3F1-9C20D5A87E46}']
     function GetExtension: string;
     /// <summary>

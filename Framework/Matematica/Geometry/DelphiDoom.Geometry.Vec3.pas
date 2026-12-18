@@ -26,26 +26,68 @@ type
     function GetItem(AIndex: Integer): Single;
     procedure SetItem(AIndex: Integer; AValue: Single);
   public
+    /// <summary>
+    /// Builds a vector from three components.
+    /// </summary>
     class function Make(AX, AY, AZ: Single): TGeoVec3; static;
+    /// <summary>
+    /// The zero vector.
+    /// </summary>
     class function Origin: TGeoVec3; static;
 
     /// <summary>Component 0, 1 or 2 (idVec3::operator[])</summary>
     property Items[AIndex: Integer]: Single read GetItem write SetItem; default;
 
+    /// <summary>
+    /// Component-wise sum.
+    /// </summary>
     class operator Add(const A, B: TGeoVec3): TGeoVec3;
+    /// <summary>
+    /// Component-wise difference A - B.
+    /// </summary>
     class operator Subtract(const A, B: TGeoVec3): TGeoVec3;
+    /// <summary>
+    /// All components negated.
+    /// </summary>
     class operator Negative(const A: TGeoVec3): TGeoVec3;
+    /// <summary>
+    /// Every component multiplied by AScale.
+    /// </summary>
     class operator Multiply(const A: TGeoVec3; AScale: Single): TGeoVec3;
+    /// <summary>
+    /// Every component multiplied by AScale.
+    /// </summary>
     class operator Multiply(AScale: Single; const A: TGeoVec3): TGeoVec3;
 
+    /// <summary>
+    /// Sets the three components.
+    /// </summary>
     procedure SetValues(AX, AY, AZ: Single);
+    /// <summary>
+    /// Sets the three components to zero.
+    /// </summary>
     procedure Zero;
     /// <summary>Exact comparison, no epsilon (idVec3::Compare)</summary>
     function Compare(const A: TGeoVec3): Boolean; overload;
+    /// <summary>
+    /// True when each component differs from A by at most AEpsilon.
+    /// </summary>
     function Compare(const A: TGeoVec3; AEpsilon: Single): Boolean; overload;
+    /// <summary>
+    /// Dot product, delegated to TIdVec3.
+    /// </summary>
     function Dot(const A: TGeoVec3): Single;
+    /// <summary>
+    /// Cross product Self x A, delegated to TIdVec3.
+    /// </summary>
     function Cross(const A: TGeoVec3): TGeoVec3;
+    /// <summary>
+    /// Euclidean length, delegated to TIdVec3.
+    /// </summary>
     function Length: Single;
+    /// <summary>
+    /// Squared length, without the square root.
+    /// </summary>
     function LengthSqr: Single;
     /// <summary>Normalises in place and returns the old length (idVec3::Normalize)</summary>
     function NormalizeSelf: Single;

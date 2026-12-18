@@ -63,10 +63,19 @@ type
     ///   none. With the same name twice in the ZIP the last one wins
     /// </summary>
     function FindEntry(const ARelativePath: string): Integer;
+    /// <summary>
+    /// Uncompressed size of the entry at a zero-based index.
+    /// </summary>
     function EntrySize(AIndex: Integer): Int64;
+    /// <summary>
+    /// Uncompressed bytes of the entry at a zero-based index.
+    /// </summary>
     function ReadEntry(AIndex: Integer): TBytes;
     /// <summary>c:\doom\base\pak0.pk4</summary>
     property FileName: string read GetFileName;
+    /// <summary>
+    /// Number of entries in the pak, folder entries included.
+    /// </summary>
     property EntryCount: Integer read GetEntryCount;
     /// <summary>
     ///   pack_t.checksum: MD4_BlockChecksum of the CRC-32 of the files that are not empty, in the order
@@ -98,6 +107,10 @@ type
 
   /// <summary>LoadZipFile: makes a pak out of a file; nil when it cannot be opened or is not a ZIP</summary>
   IGamePackLoader = interface
+    /// <summary>
+    /// Opens the pak file and builds its index.
+    /// </summary>
+    /// <returns>The pak, or nil when the file cannot be opened or is not a ZIP.</returns>
     ['{C8E3A5F1-4D72-4B90-8A16-F07B2E9D3C45}']
     function Load(const AFileName: string): IGamePack;
   end;
@@ -116,6 +129,9 @@ type
     property Name: string read GetName;
     /// <summary>A file in a folder: its OS path; in a pak: the file of the pak, a slash and the name</summary>
     property FullPath: string read GetFullPath;
+    /// <summary>
+    /// Size of the file in bytes.
+    /// </summary>
     property Length: Integer read GetLength;
     /// <summary>The write time of a file in a folder; 0 inside a pak (as idFile_InZip)</summary>
     property Timestamp: Int64 read GetTimestamp;
@@ -135,6 +151,10 @@ type
     procedure Restart;
     /// <summary>Forgets the search list and the addon paks (Shutdown)</summary>
     procedure Shutdown;
+    /// <summary>
+    /// True after Startup and before Shutdown; the other calls raise EGameFsException when it is
+    /// false.
+    /// </summary>
     function IsInitialized: Boolean;
     /// <summary>
     ///   OpenFileRead / OpenFileReadFlags: the first file with that relative path in the search list (a
@@ -172,6 +192,10 @@ type
   ///   the game folder that writes go to, and the packs of the search list
   /// </summary>
   IGameFileSystemInspector = interface
+    /// <summary>
+    /// True when the file system has been started; the inspector members that read the search list
+    /// need it.
+    /// </summary>
     ['{9D3E5B71-8A64-4C0F-A2D5-47E0B91C6F38}']
     function IsInitialized: Boolean;
     /// <summary>gameFolder: a single name without separators, the last game folder that was added to the search list</summary>

@@ -31,8 +31,24 @@ type
     FManager: IRenderModelManager;
     FFinder: TModelDefFinder;
   public
+    /// <summary>
+    /// Creates the source over a model manager. AFinder may be nil, in which case no model
+    /// definition is ever found.
+    /// </summary>
     constructor Create(const AManager: IRenderModelManager; const AFinder: TModelDefFinder);
+    /// <summary>
+    /// Asks the manager for the model of that name (loading it if needed) and returns its md5 data.
+    /// </summary>
+    /// <param name="AName">Model file name, as FindModel takes it.</param>
+    /// <param name="ADefaulted">True if the manager answered with its default cube.</param>
+    /// <returns>The md5 model; nil for an empty name or when ADefaulted is True.</returns>
     function FindMd5Model(const AName: AnsiString; out ADefaulted: Boolean): IMd5Model;
+    /// <summary>
+    /// Looks the definition up with the finder given to the constructor.
+    /// </summary>
+    /// <param name="AName">Name of the model definition.</param>
+    /// <param name="ADefaulted">Set by the finder; always False when there is no finder.</param>
+    /// <returns>The definition, or nil if there is no finder or it finds nothing.</returns>
     function FindModelDef(const AName: AnsiString; out ADefaulted: Boolean): IModelDef;
   end;
 

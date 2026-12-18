@@ -26,20 +26,53 @@ type
     procedure BeginNode;
     procedure EmitProps(const ATag: TYamlText; AAnchor: TYamlAnchor);
   public
+    /// <summary>
+    /// Creates a handler that writes every event to AEmitter, which is not owned.
+    /// </summary>
     constructor Create(const AEmitter: IYamlEmitter);
     destructor Destroy; override;
+    /// <summary>
+    /// Ignored: a document start produces no output.
+    /// </summary>
     procedure OnDocumentStart(const AMark: TYamlMark);
+    /// <summary>
+    /// Ignored: a document end produces no output.
+    /// </summary>
     procedure OnDocumentEnd;
+    /// <summary>
+    /// Writes a null node, preceded by its anchor if it has one.
+    /// </summary>
     procedure OnNull(const AMark: TYamlMark; AAnchor: TYamlAnchor);
+    /// <summary>
+    /// Writes an alias; the anchor number is used as the alias name.
+    /// </summary>
     procedure OnAlias(const AMark: TYamlMark; AAnchor: TYamlAnchor);
+    /// <summary>
+    /// Writes a scalar with its tag (unless empty, "?" or "!") and anchor.
+    /// </summary>
     procedure OnScalar(const AMark: TYamlMark; const ATag: TYamlText; AAnchor: TYamlAnchor;
       const AValue: TYamlText);
+    /// <summary>
+    /// Starts a sequence in the given style, with tag and anchor, and expects its entries.
+    /// </summary>
     procedure OnSequenceStart(const AMark: TYamlMark; const ATag: TYamlText; AAnchor: TYamlAnchor;
       AStyle: TYamlEmitterStyle);
+    /// <summary>
+    /// Ends the current sequence.
+    /// </summary>
     procedure OnSequenceEnd;
+    /// <summary>
+    /// Starts a map in the given style, with tag and anchor, and expects its keys.
+    /// </summary>
     procedure OnMapStart(const AMark: TYamlMark; const ATag: TYamlText; AAnchor: TYamlAnchor;
       AStyle: TYamlEmitterStyle);
+    /// <summary>
+    /// Ends the current map.
+    /// </summary>
     procedure OnMapEnd;
+    /// <summary>
+    /// Ignored: anchors are written from the anchor number carried by the other events.
+    /// </summary>
     procedure OnAnchor(const AMark: TYamlMark; const AAnchorName: TYamlText);
   end;
 

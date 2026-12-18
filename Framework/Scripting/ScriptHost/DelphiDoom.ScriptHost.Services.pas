@@ -42,13 +42,39 @@ type
       const AConstants: IScriptConstantProvider; const ASources: IScriptSourceProvider;
       const AGameName: string; const AGame: TScriptGame; const ADefines: TFunc<TArray<string>>;
       const ALog: ILog = nil);
+    /// <summary>
+    /// Gives the registry of functions by script unit.
+    /// </summary>
     function Registry: IScriptFunctionRegistry;
+    /// <summary>
+    /// Gives the catalog of classes that scripts see.
+    /// </summary>
     function Classes: IScriptClassCatalog;
+    /// <summary>
+    /// Gives the provider of the constants of the SYSTEM unit.
+    /// </summary>
     function Constants: IScriptConstantProvider;
+    /// <summary>
+    /// Gives the provider of included files and map scripts.
+    /// </summary>
     function Sources: IScriptSourceProvider;
+    /// <summary>
+    /// Gives the game name as given at construction.
+    /// </summary>
     function GameName: string;
+    /// <summary>
+    /// Gives the game the scripts run in.
+    /// </summary>
     function Game: TScriptGame;
+    /// <summary>
+    /// Gives the names scripts can test with IFDEF, computed at each call.
+    /// </summary>
+    /// <returns>The names the callback returns, or nil if no callback was given.</returns>
     function Defines: TArray<string>;
+    /// <summary>
+    /// Gives the log for warnings of the compiler and the interpreter.
+    /// </summary>
+    /// <returns>The log, nil if none was given.</returns>
     function Log: ILog;
   end;
 
