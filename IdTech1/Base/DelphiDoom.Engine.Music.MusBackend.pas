@@ -141,9 +141,9 @@ end;
 // The old I_InitMus
 procedure TMusMusicBackend.Open;
 var
-  rc: MMRESULT;
-  numdev: Cardinal;
-  i: integer;
+  LRc: MMRESULT;
+  LNumdev: Cardinal;
+  LI: integer;
 begin
   if FCommandLine.IndexOf('-nomusic') <> 0 then
     exit;
@@ -155,27 +155,27 @@ begin
   FDevice := TMidiRoutines.I_SelectDefaultMidiDevice;
 
   // First try midi mapper
-  rc := midiOutGetDevCaps(FDevice, @FCapabilities, SizeOf(FCapabilities));
-  if rc <> MMSYSERR_NOERROR then
-    FShutdown.Fail(Format('I_InitMusic(): midiOutGetDevCaps failed, return value = %d', [rc]));
+  LRc := midiOutGetDevCaps(FDevice, @FCapabilities, SizeOf(FCapabilities));
+  if LRc <> MMSYSERR_NOERROR then
+    FShutdown.Fail(Format('I_InitMusic(): midiOutGetDevCaps failed, return value = %d', [LRc]));
 
   // midiStreamOut not supported (should not happen with MIDI MAPPER...)
   // Try to enumurate all midi devices
   if FCapabilities.dwSupport and MIDICAPS_STREAM = 0 then
   begin
-    numdev := midiOutGetNumDevs;
-    if numdev = 0 then // fatal
+    LNumdev := midiOutGetNumDevs;
+    if LNumdev = 0 then // fatal
       exit;
 
-    for i := -1 to numdev - 1 do
+    for LI := -1 to LNumdev - 1 do
     begin
-      rc := midiOutGetDevCaps(i, @FCapabilities, SizeOf(FCapabilities));
-      if rc <> MMSYSERR_NOERROR then
-        FShutdown.Fail(Format('I_InitMusic(): midiOutGetDevCaps failed, return value = %d', [rc]));
+      LRc := midiOutGetDevCaps(LI, @FCapabilities, SizeOf(FCapabilities));
+      if LRc <> MMSYSERR_NOERROR then
+        FShutdown.Fail(Format('I_InitMusic(): midiOutGetDevCaps failed, return value = %d', [LRc]));
 
       if FCapabilities.dwSupport and MIDICAPS_STREAM <> 0 then
       begin
-        FDevice := i;
+        FDevice := LI;
         break;
       end;
     end;
@@ -186,11 +186,11 @@ begin
   else
     TDelphiRoutines.printf(' Using midi device %d'#13#10, [FDevice]);
 
-  rc := midiStreamOpen(@FStream, @FDevice, 1, 0, 0, CALLBACK_NULL);
-  if rc <> MMSYSERR_NOERROR then
+  LRc := midiStreamOpen(@FStream, @FDevice, 1, 0, 0, CALLBACK_NULL);
+  if LRc <> MMSYSERR_NOERROR then
   begin
     FStream := 0;
-    FLog.Warning(Format('I_InitMusic(): midiStreamOpen failed, result = %d'#13#10, [rc]));
+    FLog.Warning(Format('I_InitMusic(): midiStreamOpen failed, result = %d'#13#10, [LRc]));
   end;
 
   FStarted := false;
@@ -199,18 +199,18 @@ end;
 // The old I_StopMus
 procedure TMusMusicBackend.Close;
 var
-  rc: MMRESULT;
+  LRc: MMRESULT;
 begin
   if FStream <> 0 then
   begin
-    rc := midiStreamStop(FStream);
-    if rc <> MMSYSERR_NOERROR then
-      FLog.Warning(Format('I_ShutDownMusic(): midiStreamStop failed, result = %d'#13#10, [rc]));
+    LRc := midiStreamStop(FStream);
+    if LRc <> MMSYSERR_NOERROR then
+      FLog.Warning(Format('I_ShutDownMusic(): midiStreamStop failed, result = %d'#13#10, [LRc]));
 
     FStarted := false;
-    rc := midiStreamClose(FStream);
-    if rc <> MMSYSERR_NOERROR then
-      FLog.Warning(Format('I_ShutDownMusic(): midiStreamClose failed, result = %d'#13#10, [rc]));
+    LRc := midiStreamClose(FStream);
+    if LRc <> MMSYSERR_NOERROR then
+      FLog.Warning(Format('I_ShutDownMusic(): midiStreamClose failed, result = %d'#13#10, [LRc]));
 
     FStream := 0;
   end;
@@ -219,28 +219,28 @@ end;
 // The old I_StopMusicMus
 procedure TMusMusicBackend.StopSong(ASong: PMusSong);
 var
-  i: integer;
-  rc: MMRESULT;
+  LI: integer;
+  LRc: MMRESULT;
 begin
   if not ((ASong <> nil) and (FStream <> 0)) then
     exit;
 
-  rc := midiOutReset(HMIDIOUT(FStream));
-  if rc <> MMSYSERR_NOERROR then
-    FLog.Warning(Format('I_StopMusic(): midiOutReset failed, result = %d'#13#10, [rc]));
+  LRc := midiOutReset(HMIDIOUT(FStream));
+  if LRc <> MMSYSERR_NOERROR then
+    FLog.Warning(Format('I_StopMusic(): midiOutReset failed, result = %d'#13#10, [LRc]));
 
   FStarted := false;
 
-  for i := 0 to HEADER_COUNT - 1 do
+  for LI := 0 to HEADER_COUNT - 1 do
   begin
-    if ASong.Headers[i].lpData <> nil then
+    if ASong.Headers[LI].lpData <> nil then
     begin
-      rc := midiOutUnprepareHeader(HMIDIOUT(FStream), @ASong.Headers[i], SizeOf(TMidiHdr));
-      if rc <> MMSYSERR_NOERROR then
-        FLog.Warning(Format('I_StopMusic(): midiOutUnprepareHeader failed, result = %d'#13#10, [rc]));
+      LRc := midiOutUnprepareHeader(HMIDIOUT(FStream), @ASong.Headers[LI], SizeOf(TMidiHdr));
+      if LRc <> MMSYSERR_NOERROR then
+        FLog.Warning(Format('I_StopMusic(): midiOutUnprepareHeader failed, result = %d'#13#10, [LRc]));
 
-      ASong.Headers[i].lpData := nil;
-      ASong.Headers[i].dwFlags := MHDR_DONE or MHDR_ISSTRM;
+      ASong.Headers[LI].lpData := nil;
+      ASong.Headers[LI].dwFlags := MHDR_DONE or MHDR_ISSTRM;
     end;
   end;
   ASong.NextEvent := 0;
@@ -292,7 +292,7 @@ function TMusMusicBackend.Register(AData: Pointer; ASize: Integer;
   out AContext: NativeInt): TMusicRegisterResult;
 var
   LSong: PMusSong;
-  i: integer;
+  LI: integer;
 begin
   AContext := 0;
   New(LSong);
@@ -321,10 +321,10 @@ begin
     exit;
   end;
 
-  for i := 0 to HEADER_COUNT - 1 do
+  for LI := 0 to HEADER_COUNT - 1 do
   begin
-    LSong.Headers[i].lpData := nil;
-    LSong.Headers[i].dwFlags := MHDR_ISSTRM or MHDR_DONE;
+    LSong.Headers[LI].lpData := nil;
+    LSong.Headers[LI].dwFlags := MHDR_ISSTRM or MHDR_DONE;
   end;
 
   AContext := NativeInt(LSong);
@@ -351,26 +351,26 @@ end;
 
 procedure TMusMusicBackend.Pause(AContext: NativeInt);
 var
-  rc: MMRESULT;
+  LRc: MMRESULT;
 begin
   if FStream = 0 then
     exit;
 
-  rc := midiStreamPause(FStream);
-  if rc <> MMSYSERR_NOERROR then
-    FShutdown.Fail(Format('I_PauseSong(): midiStreamRestart failed, return value = %d', [rc]));
+  LRc := midiStreamPause(FStream);
+  if LRc <> MMSYSERR_NOERROR then
+    FShutdown.Fail(Format('I_PauseSong(): midiStreamRestart failed, return value = %d', [LRc]));
 end;
 
 procedure TMusMusicBackend.Resume(AContext: NativeInt);
 var
-  rc: MMRESULT;
+  LRc: MMRESULT;
 begin
   if FStream = 0 then
     exit;
 
-  rc := midiStreamRestart(FStream);
-  if rc <> MMSYSERR_NOERROR then
-    FShutdown.Fail(Format('I_ResumeSong(): midiStreamRestart failed, return value = %d', [rc]));
+  LRc := midiStreamRestart(FStream);
+  if LRc <> MMSYSERR_NOERROR then
+    FShutdown.Fail(Format('I_ResumeSong(): midiStreamRestart failed, return value = %d', [LRc]));
 end;
 
 procedure TMusMusicBackend.Unregister(AContext: NativeInt);
@@ -390,9 +390,9 @@ end;
 // only one that sets the volume, writes it at once after
 procedure TMusMusicBackend.SetVolume(AVolume: Integer);
 var
-  rc: MMRESULT;
-  vol100: integer;
-  ch: DWORD;
+  LRc: MMRESULT;
+  LVol100: integer;
+  LCh: DWORD;
 begin
 // Set volume on output device.
   if (FCurrent <> nil) and (AVolume = 0) and FStarted then
@@ -400,24 +400,24 @@ begin
 
   if TSystemRoutines.win_vista_or_newer and (FCurrent <> nil) then
   begin
-    vol100 := TMidiVolume.PercentOfLevel(AVolume);
+    LVol100 := TMidiVolume.PercentOfLevel(AVolume);
 
-    for ch := 0 to 15 do
-      midiOutShortMsg(HMIDIOUT(FStream), TMidiVolume.ControlChangeMessage(ch, Cardinal(vol100)));
+    for LCh := 0 to 15 do
+      midiOutShortMsg(HMIDIOUT(FStream), TMidiVolume.ControlChangeMessage(LCh, Cardinal(LVol100)));
 
     // the events of the song are the original ones with the new volume
     if Length(FCurrent.Events) > 0 then
       TMidiVolume.ApplyToEvents(PMidiStreamEvent(@FCurrent.Events[0]),
-        PMidiStreamEvent(@FCurrent.OriginalEvents[0]), Length(FCurrent.Events), Cardinal(vol100));
+        PMidiStreamEvent(@FCurrent.OriginalEvents[0]), Length(FCurrent.Events), Cardinal(LVol100));
   end
   else
   begin
     if FCapabilities.dwSupport and MIDICAPS_VOLUME <> 0 then
     begin
-      rc := midiOutSetVolume(HMIDIOUT(FStream),
+      LRc := midiOutSetVolume(HMIDIOUT(FStream),
         TDelphiRoutines._SHLW($FFFF * AVolume div 16, 16) or TDelphiRoutines._SHLW(($FFFF * AVolume div 16), 0));
-      if rc <> MMSYSERR_NOERROR then
-        FLog.Warning(Format('I_SetMusicVolume(): midiOutSetVolume failed, return value = %d'#13#10, [rc]));
+      if LRc <> MMSYSERR_NOERROR then
+        FLog.Warning(Format('I_SetMusicVolume(): midiOutSetVolume failed, return value = %d'#13#10, [LRc]));
     end
     else
       FLog.Warning('I_SetMusicVolume(): Midi device dos not support volume control'#13#10);
@@ -427,25 +427,25 @@ end;
 // The old I_ProcessMusicMus: the headers that the stream has played get the next events
 procedure TMusMusicBackend.Process;
 var
-  header: PMidiHdr;
-  length: integer;
-  first: integer;
-  i: integer;
-  rc: MMRESULT;
+  LHeader: PMidiHdr;
+  LLength: integer;
+  LFirst: integer;
+  LI: integer;
+  LRc: MMRESULT;
 begin
   if (snd_MusicVolume = 0) or (FCurrent = nil) then
     exit;
 
-  for i := 0 to HEADER_COUNT - 1 do
+  for LI := 0 to HEADER_COUNT - 1 do
   begin
-    header := @FCurrent.Headers[i];
-    if header.dwFlags and MHDR_DONE <> 0 then
+    LHeader := @FCurrent.Headers[LI];
+    if LHeader.dwFlags and MHDR_DONE <> 0 then
     begin
-      if header.lpData <> nil then
+      if LHeader.lpData <> nil then
       begin
-        rc := midiOutUnprepareHeader(HMIDIOUT(FStream), header, SizeOf(TMidiHdr));
-        if rc <> MMSYSERR_NOERROR then
-          FLog.Warning(Format('I_ProcessMusic(): midiOutUnprepareHeader failed, result = %d'#13#10, [rc]));
+        LRc := midiOutUnprepareHeader(HMIDIOUT(FStream), LHeader, SizeOf(TMidiHdr));
+        if LRc <> MMSYSERR_NOERROR then
+          FLog.Warning(Format('I_ProcessMusic(): midiOutUnprepareHeader failed, result = %d'#13#10, [LRc]));
       end;
 
       if FVolumeSet <> snd_MusicVolume then
@@ -456,25 +456,25 @@ begin
 
       // the piece of the song that goes next: at most MAX_MIDI_EVENTS events, then from the start
       TMidiEventFeeder.NextPiece(System.Length(FCurrent.Events), MAX_MIDI_EVENTS,
-        FCurrent.NextEvent, first, length);
-      header.lpData := PAnsiChar(@FCurrent.Events[first]);
-      length := length * SizeOf(TMusMidiEvent);
-      header.dwBufferLength := length;
-      header.dwBytesRecorded := length;
-      header.dwFlags := MHDR_ISSTRM;
-      rc := midiOutPrepareHeader(HMIDIOUT(FStream), header, SizeOf(TMidiHdr));
-      if rc <> MMSYSERR_NOERROR then
-        FShutdown.Fail(Format('I_ProcessMusic(): midiOutPrepareHeader failed, return value = %d', [rc]));
+        FCurrent.NextEvent, LFirst, LLength);
+      LHeader.lpData := PAnsiChar(@FCurrent.Events[LFirst]);
+      LLength := LLength * SizeOf(TMusMidiEvent);
+      LHeader.dwBufferLength := LLength;
+      LHeader.dwBytesRecorded := LLength;
+      LHeader.dwFlags := MHDR_ISSTRM;
+      LRc := midiOutPrepareHeader(HMIDIOUT(FStream), LHeader, SizeOf(TMidiHdr));
+      if LRc <> MMSYSERR_NOERROR then
+        FShutdown.Fail(Format('I_ProcessMusic(): midiOutPrepareHeader failed, return value = %d', [LRc]));
       if not FStarted then
       begin
-        rc := midiStreamRestart(FStream);
-        if rc <> MMSYSERR_NOERROR then
-          FShutdown.Fail(Format('I_ProcessMusic(): midiStreamRestart failed, return value = %d', [rc]));
+        LRc := midiStreamRestart(FStream);
+        if LRc <> MMSYSERR_NOERROR then
+          FShutdown.Fail(Format('I_ProcessMusic(): midiStreamRestart failed, return value = %d', [LRc]));
         FStarted := true;
       end;
-      rc := midiStreamOut(FStream, header, SizeOf(TMidiHdr));
-      if rc <> MMSYSERR_NOERROR then
-        FShutdown.Fail(Format('I_ProcessMusic(): midiStreamOut failed, return value = %d', [rc]));
+      LRc := midiStreamOut(FStream, LHeader, SizeOf(TMidiHdr));
+      if LRc <> MMSYSERR_NOERROR then
+        FShutdown.Fail(Format('I_ProcessMusic(): midiStreamOut failed, return value = %d', [LRc]));
     end;
   end;
 end;

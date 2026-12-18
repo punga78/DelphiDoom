@@ -50,51 +50,51 @@ uses
 
 procedure TEngineScriptGameConstants.Describe(const ATable: IScriptConstantTable);
 var
-  M: Integer;
+  LM: Integer;
 begin
   // consts doomdef
   ATable.AddInteger('MAXPLAYERS', MAXPLAYERS);
 
-  for M := 0 to Ord(sk_nightmare) do
-    ATable.AddInteger(GetENumName(TypeInfo(skill_t), M), M);
+  for LM := 0 to Ord(sk_nightmare) do
+    ATable.AddInteger(GetENumName(TypeInfo(skill_t), LM), LM);
 
 {$IFDEF DOOM_OR_STRIFE}
-  for M := 0 to Ord(NUMCARDS) do
-    ATable.AddInteger(GetENumName(TypeInfo(card_t), M), M);
+  for LM := 0 to Ord(NUMCARDS) do
+    ATable.AddInteger(GetENumName(TypeInfo(card_t), LM), LM);
 {$ELSE}
-  for M := 0 to Ord(NUMKEYCARDS) do
-    ATable.AddInteger(GetENumName(TypeInfo(keytype_t), M), M);
+  for LM := 0 to Ord(NUMKEYCARDS) do
+    ATable.AddInteger(GetENumName(TypeInfo(keytype_t), LM), LM);
 {$ENDIF}
 
 {$IFDEF HEXEN}
-  for M := 0 to Ord(NUMCLASSES) do
-    ATable.AddInteger(GetENumName(TypeInfo(pclass_t), M), M);
+  for LM := 0 to Ord(NUMCLASSES) do
+    ATable.AddInteger(GetENumName(TypeInfo(pclass_t), LM), LM);
 {$ENDIF}
 
-  for M := 0 to Ord(NUMWEAPONS) do
-    ATable.AddInteger(GetENumName(TypeInfo(weapontype_t), M), M);
+  for LM := 0 to Ord(NUMWEAPONS) do
+    ATable.AddInteger(GetENumName(TypeInfo(weapontype_t), LM), LM);
 
-  for M := 0 to Ord(NUMMOBJRENDERSTYLES) do
-    ATable.AddInteger(GetENumName(TypeInfo(mobjrenderstyle_t), M), M);
+  for LM := 0 to Ord(NUMMOBJRENDERSTYLES) do
+    ATable.AddInteger(GetENumName(TypeInfo(mobjrenderstyle_t), LM), LM);
 
-  for M := 0 to Ord(NUMGENDERS) do
-    ATable.AddInteger(GetENumName(TypeInfo(gender_t), M), M);
+  for LM := 0 to Ord(NUMGENDERS) do
+    ATable.AddInteger(GetENumName(TypeInfo(gender_t), LM), LM);
 
 {$IFDEF HEXEN}
-  for M := 0 to Ord(NUMMANA) do
-    ATable.AddInteger(GetENumName(TypeInfo(manatype_t), M), M);
+  for LM := 0 to Ord(NUMMANA) do
+    ATable.AddInteger(GetENumName(TypeInfo(manatype_t), LM), LM);
   ATable.AddInteger('MAX_MANA', TGameDefState.MAX_MANA);
 {$ELSE}
-  for M := 0 to Ord(NUMAMMO) do
-    ATable.AddInteger(GetENumName(TypeInfo(ammotype_t), M), M);
+  for LM := 0 to Ord(NUMAMMO) do
+    ATable.AddInteger(GetENumName(TypeInfo(ammotype_t), LM), LM);
 {$ENDIF}
 
-  for M := 0 to Ord(NUMPOWERS) do
-    ATable.AddInteger(GetENumName(TypeInfo(powertype_t), M), M);
+  for LM := 0 to Ord(NUMPOWERS) do
+    ATable.AddInteger(GetENumName(TypeInfo(powertype_t), LM), LM);
 
 {$IFDEF HERETIC_OR_HEXEN}
-  for M := 0 to Ord(NUMARTIFACTS) do
-    ATable.AddInteger(GetENumName(TypeInfo(artitype_t), M), M);
+  for LM := 0 to Ord(NUMARTIFACTS) do
+    ATable.AddInteger(GetENumName(TypeInfo(artitype_t), LM), LM);
 {$ENDIF}
 
 {$IFDEF HEXEN}
@@ -102,8 +102,8 @@ begin
 {$ENDIF}
 
 {$IFDEF STRIFE}
-  for M := 0 to Ord(tk_numquests) do
-    ATable.AddInteger(GetENumName(TypeInfo(questtype_t), M), M);
+  for LM := 0 to Ord(tk_numquests) do
+    ATable.AddInteger(GetENumName(TypeInfo(questtype_t), LM), LM);
 
   ATable.AddLongWord('QF_QUEST1', QF_QUEST1);
   ATable.AddLongWord('QF_QUEST2', QF_QUEST2);

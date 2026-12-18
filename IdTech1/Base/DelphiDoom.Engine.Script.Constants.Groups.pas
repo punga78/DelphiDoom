@@ -46,26 +46,26 @@ uses
 
 procedure TEngineScriptGroupConstants.Describe(const ATable: IScriptConstantTable);
 var
-  I: Integer;
+  LI: Integer;
 begin
   // MBF21 groups
   // infighting groups
   ATable.AddInteger('IG_INVALID', IG_INVALID);
-  for I := 0 to TDehMainRoutines.infighting_groups.Count - 1 do
-    ATable.AddInteger(TDehMainRoutines.infighting_groups.Strings[I], I);
+  for LI := 0 to TDehMainRoutines.infighting_groups.Count - 1 do
+    ATable.AddInteger(TDehMainRoutines.infighting_groups.Strings[LI], LI);
   ATable.AddInteger('IG_END', IG_END);
 
   // projectile groups
   ATable.AddInteger('PG_INVALID', PG_INVALID);
   ATable.AddInteger('PG_GROUPLESS', PG_GROUPLESS);
-  for I := 0 to TDehMainRoutines.projectile_groups.Count - 1 do
-    ATable.AddInteger(TDehMainRoutines.projectile_groups.Strings[I], I);
+  for LI := 0 to TDehMainRoutines.projectile_groups.Count - 1 do
+    ATable.AddInteger(TDehMainRoutines.projectile_groups.Strings[LI], LI);
   ATable.AddInteger('PG_END', PG_END);
 
   // Splash groups
   ATable.AddInteger('SG_INVALID', SG_INVALID);
-  for I := 0 to TDehMainRoutines.splash_groups.Count - 1 do
-    ATable.AddInteger(TDehMainRoutines.splash_groups.Strings[I], I);
+  for LI := 0 to TDehMainRoutines.splash_groups.Count - 1 do
+    ATable.AddInteger(TDehMainRoutines.splash_groups.Strings[LI], LI);
   ATable.AddInteger('SG_END', SG_END);
 
   // MBF21 Weapon Flags
