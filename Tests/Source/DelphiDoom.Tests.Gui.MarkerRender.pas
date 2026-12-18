@@ -30,6 +30,8 @@ type
     [Test]
     procedure IlMouseSuiMarcatoriCambiaLAnteprima;
     [Test]
+    procedure IlMouseSuiMarcatoriUsaLeCoordinateDelCursoreInvertiteComeLOriginale;
+    [Test]
     procedure LaFinestraDiRenderCreaLuceEModelloAlPrimoDisegno;
     [Test]
     procedure LaFinestraDiRenderAggiornaLAnimazioneEIlCampoVisivo;
@@ -43,7 +45,7 @@ uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Gui.Window, DelphiDoom.Gui.Window.Marker, DelphiDoom.Gui.Window.Render, DelphiDoom.Gui.Window.Hosts,
   DelphiDoom.Gui.Window.Keys, DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.Window.Types, DelphiDoom.Gui.DrawContext,
-  DelphiDoom.Tests.Gui.DrawFakes, DelphiDoom.Tests.Gui.WindowFakes, DelphiDoom.Gui.UserInterface;
+  DelphiDoom.Gui.Rectangle, DelphiDoom.Tests.Gui.DrawFakes, DelphiDoom.Tests.Gui.WindowFakes, DelphiDoom.Gui.UserInterface;
 
 type
   TFakeLister = class(TInterfacedObject, IGuiFileLister)
@@ -344,6 +346,38 @@ begin
     Assert.AreEqual('', string(LRig.World.UserInterface.Desktop.FindDrawWindow('markerBackground', LSimple).Text.AsText));
     LRig.World.UserInterface.Redraw(30);
     Assert.IsTrue(LRig.Marker.StopTime = 120);
+  finally
+    LRig.Free;
+  end;
+end;
+
+procedure TTestGuiMarkerRender.IlMouseSuiMarcatoriUsaLeCoordinateDelCursoreInvertiteComeLOriginale;
+var
+  LRig: TMarkerRig;
+  LSimple: Boolean;
+  LRect: TGuiRectangle;
+  LPreview: TGuiWindow;
+begin
+  // idMarkerWindow::RouteMouseCoords calls md.rect.Contains(CursorY, CursorX): the original is kept (issue #282, point 2)
+  LRig := TMarkerRig.Create(30);
+  try
+    LRig.World.UserInterface.SetStateString('statData', 'demos/m/stats.dat');
+    LRig.World.UserInterface.SetStateInt('loadLength', 1000);
+    LRig.World.UserInterface.Activate(True, 10);
+    LRig.World.UserInterface.Redraw(20);
+    LRect := LRig.Marker.Markers[0].Rect;
+    Assert.IsTrue(Abs(LRect.X - LRect.Y) > 8, 'the marker is not on the diagonal, so swapping the coordinates matters');
+    LPreview := LRig.World.UserInterface.Desktop.FindDrawWindow('markerBackground', LSimple);
+    // the cursor over the marker is not found
+    LRig.World.UserInterface.Context.CursorX := LRect.X + LRect.W / 2;
+    LRig.World.UserInterface.Context.CursorY := LRect.Y + LRect.H / 2;
+    LRig.Marker.RouteMouseCoords(0, 0);
+    Assert.AreEqual('No Preview', string(LPreview.Text.AsText));
+    // the cursor with X and Y swapped is
+    LRig.World.UserInterface.Context.CursorX := LRect.Y + LRect.H / 2;
+    LRig.World.UserInterface.Context.CursorY := LRect.X + LRect.W / 2;
+    LRig.Marker.RouteMouseCoords(0, 0);
+    Assert.AreEqual('', string(LPreview.Text.AsText));
   finally
     LRig.Free;
   end;
