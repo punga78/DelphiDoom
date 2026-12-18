@@ -36,8 +36,27 @@ type
   public
     /// <summary>The file system is needed by Parse (not by ParseText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Reads a .map file through the injected file system; unless told to ignore regions it tries the .reg
+    ///   file with the same base name first. The version line, entities and directives of the worldspawn are
+    ///   processed (idMapFile::Parse).
+    /// </summary>
+    /// <param name="AFileName">With or without extension; the extension is replaced.</param>
+    /// <param name="AIgnoreRegion">True to skip the .reg file.</param>
+    /// <param name="AIsOsPath">True if the name is an operating system path rather than a file system one.</param>
+    /// <returns>
+    ///   The map owned by the caller, or nil if neither file exists. Raises <c>EMapFileException</c> (with the line)
+    ///   if the text is invalid.
+    /// </returns>
     function Parse(const AFileName: AnsiString; const AIgnoreRegion: Boolean = False;
       const AIsOsPath: Boolean = False): TMapFile;
+    /// <summary>
+    ///   Parses the text of a map held in memory instead of reading a file.
+    /// </summary>
+    /// <param name="AName">Name given to the map and used in error messages.</param>
+    /// <returns>
+    ///   The map owned by the caller. Raises <c>EMapFileException</c> if the text cannot be loaded or is invalid.
+    /// </returns>
     function ParseText(const AText, AName: AnsiString): TMapFile;
   end;
 

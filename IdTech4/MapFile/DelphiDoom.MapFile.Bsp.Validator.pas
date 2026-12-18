@@ -43,6 +43,11 @@ type
     procedure CheckSurfaces(const AFile: IBspFile);
     procedure CheckVisibility(const AFile: IBspFile);
   public
+    /// <summary>
+    ///   Checks every index of the file against the lump it points into (see the class description) and
+    ///   collects a message for each problem; it does not raise.
+    /// </summary>
+    /// <returns>The messages; empty if the file is consistent.</returns>
     function Validate(const AFile: IBspFile): TArray<string>;
   end;
 

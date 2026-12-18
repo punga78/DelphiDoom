@@ -23,6 +23,10 @@ uses
 type
   TProcPortalWriter = class
   public
+    /// <summary>
+    ///   Writes the "interAreaPortals" section: the area and portal counts, the format comment, then one line
+    ///   per portal with its point count, its two areas and its points.
+    /// </summary>
     class procedure Write(const AOutput: TMapTextWriter; const AFile: TProcFile); static;
   end;
 

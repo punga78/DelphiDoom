@@ -34,7 +34,16 @@ type
   public
     /// <summary>The file system is needed by Write (not by ToText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Writes the map as a version 2 file through the injected file system (idMapFile::Write), logging the
+    ///   path first.
+    /// </summary>
+    /// <param name="AExtension">Replaces the extension of the name.</param>
+    /// <returns>
+    ///   False, with a warning in the log, if there is no file system or the file could not be written.
+    /// </returns>
     function Write(const AMap: TMapFile; const AFileName, AExtension: AnsiString): Boolean;
+    /// <summary>The text that <c>Write</c> would write, without touching any file.</summary>
     function ToText(const AMap: TMapFile): AnsiString;
   end;
 

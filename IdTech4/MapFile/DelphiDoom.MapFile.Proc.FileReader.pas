@@ -38,7 +38,22 @@ type
   public
     /// <summary>The file system is needed by Parse (not by ParseText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Reads a .proc file through the injected file system; the extension of the name is replaced by .proc.
+    /// </summary>
+    /// <returns>
+    ///   The file owned by the caller, or nil if it cannot be loaded. Raises <c>EProcFileException</c> (with the
+    ///   line) if the text is not valid.
+    /// </returns>
     function Parse(const AFileName: AnsiString): TProcFile;
+    /// <summary>
+    ///   Parses the text of a .proc file held in memory.
+    /// </summary>
+    /// <param name="AName">Name given to the file and used in error messages.</param>
+    /// <returns>
+    ///   The file owned by the caller. Raises <c>EProcFileException</c> if the text cannot be loaded or is not valid
+    ///   (bad id, unknown section).
+    /// </returns>
     function ParseText(const AText, AName: AnsiString): TProcFile;
   end;
 

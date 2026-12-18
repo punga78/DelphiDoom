@@ -63,7 +63,12 @@ type
   strict private
     FLine: Integer;
   public
+    /// <summary>
+    ///   Creates the exception with the message and the line of the text where the error was found.
+    /// </summary>
+    /// <param name="ALine">Line number, 0 if the error does not come from the text.</param>
     constructor Create(const AMessage: string; const ALine: Integer = 0);
+    /// <summary>Line of the text where the error occurred; 0 if not applicable.</summary>
     property Line: Integer read FLine;
   end;
 

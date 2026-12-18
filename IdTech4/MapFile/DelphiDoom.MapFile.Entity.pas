@@ -30,11 +30,17 @@ type
     FEpairs: TIdDict;
     FPrimitives: TObjectList<TMapPrimitive>;
   public
+    /// <summary>Creates an entity with no pairs and no primitives.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a primitive; the entity owns it from now on (AddPrimitive)</summary>
     procedure AddPrimitive(const APrimitive: TMapPrimitive);
+    /// <summary>Number of brushes and patches in the entity (idMapEntity::GetNumPrimitives).</summary>
     function GetNumPrimitives: Integer;
+    /// <summary>
+    ///   The primitive at the given index in file order, owned by the entity; an index out of range raises an
+    ///   exception of the list.
+    /// </summary>
     function GetPrimitive(const AIndex: Integer): TMapPrimitive;
     /// <summary>The exclusive or of the checksums of the primitives (idMapEntity::GetGeometryCRC)</summary>
     function GetGeometryCrc: Cardinal;
@@ -45,6 +51,7 @@ type
     ///   (<c>entities[0]->primitives.Append( mapEnt->primitives ); mapEnt->primitives.Clear()</c>)
     /// </summary>
     procedure MovePrimitivesTo(const ATarget: TMapEntity);
+    /// <summary>The key/value pairs of the entity (classname, origin, ...), owned by the entity.</summary>
     property Epairs: TIdDict read FEpairs;
   end;
 

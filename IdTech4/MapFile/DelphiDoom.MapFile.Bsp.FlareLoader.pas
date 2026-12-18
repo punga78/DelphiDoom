@@ -23,6 +23,14 @@ type
   /// </summary>
   TBspFlareLoader = class(TInterfacedObject, IBspFlareLoader)
   public
+    /// <summary>
+    ///   Turns a flare surface into its record: no vertices; the origin is the lightmap origin, the colour
+    ///   the first lightmap vector and the normal the third.
+    /// </summary>
+    /// <param name="ASurface">The surface record.</param>
+    /// <param name="AShaderCount">
+    ///   Number of shaders in the file; a shader number outside raises <c>EBspFileException</c>.
+    /// </param>
     function Parse(const ASurface: TBspSurface; const AShaderCount: Integer): TBspFlareSurface;
   end;
 

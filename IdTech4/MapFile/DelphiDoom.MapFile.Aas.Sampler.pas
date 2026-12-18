@@ -44,14 +44,79 @@ type
     procedure FailOnStackOverflow(const ATop: Integer);
     class function FloatLength(const AVector: TGeoVec3): Single; static;
   public
+    /// <summary>
+    ///   Creates a sampler over a loaded file; the file is borrowed, so it must stay alive and unchanged
+    ///   while the sampler is used.
+    /// </summary>
     constructor Create(const AFile: TAasFile);
+    /// <summary>
+    ///   Walks the tree from node 1 to the leaf that contains the point.
+    /// </summary>
+    /// <returns>
+    ///   The area number, or 0 when the point is in solid. Raises <c>EAasFileException</c> if a node or plane number
+    ///   of the tree is out of range.
+    /// </returns>
     function PointAreaNum(const AOrigin: TGeoVec3): Integer;
+    /// <summary>
+    ///   Finds a usable area for a point: the area that contains it if it fits the flags, otherwise the area
+    ///   found by tracing 32 units up (when in solid) and then 32 units down, and finally the area closest to
+    ///   growing boxes around the point, from 1/12 to the whole of the search bounds in 12 steps.
+    /// </summary>
+    /// <param name="AOrigin">The point, in world units.</param>
+    /// <param name="ASearchBounds">Box relative to the point; the biggest box tried at the end.</param>
+    /// <param name="AAreaFlags">AREA_ flags of which the area must have at least one.</param>
+    /// <param name="AExcludeTravelFlags">TFL_ flags the area must have none of.</param>
+    /// <returns>
+    ///   The area number, or 0 if no suitable area was found. Keeps the defect of the original: after the trace up
+    ///   the flags tested are those of area 0, not of the area found.
+    /// </returns>
     function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags: Integer): Integer;
+    /// <summary>
+    ///   Walks the tree with a box, trying both sides of a node that the box straddles (back side first), and
+    ///   gives the first area that has one of the flags wanted and none of the travel flags excluded.
+    /// </summary>
+    /// <param name="ABounds">The box in world units.</param>
+    /// <param name="AAreaFlags">AREA_ flags of which the area must have at least one.</param>
+    /// <param name="AExcludeTravelFlags">TFL_ flags the area must have none of.</param>
+    /// <returns>
+    ///   The area number, or 0 if there is none. Raises <c>EAasFileException</c> if the tree is corrupt (index out of
+    ///   range, or deeper than its number of nodes).
+    /// </returns>
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags,
       AExcludeTravelFlags: Integer): Integer;
+    /// <summary>
+    ///   Moves a point that is behind a face plane of the area onto that plane (along the normal), plane
+    ///   after plane; a point already inside is unchanged.
+    /// </summary>
+    /// <param name="AAreaNum">
+    ///   The area; raises <c>EAasFileException</c> if it, or a face or plane it uses, is out of range.
+    /// </param>
+    /// <param name="APoint">The point, changed in place.</param>
     procedure PushPointIntoAreaNum(const AAreaNum: Integer; var APoint: TGeoVec3);
+    /// <summary>
+    ///   Gives the point a bot should go to for an area: the mean of the centres of its floor faces, raised 1
+    ///   unit and dropped onto the floor with a trace of 1024 units. An area that cannot be walked or flown
+    ///   to, or that is liquid, gives its centre instead.
+    /// </summary>
+    /// <param name="AAreaNum">The area; raises <c>EAasFileException</c> if out of range.</param>
     function AreaReachableGoal(const AAreaNum: Integer): TGeoVec3;
+    /// <summary>
+    ///   Traces a line through the tree and fills the trace with the areas crossed, the end position, the
+    ///   fraction of the line travelled, the blocking area and the plane that stopped it
+    ///   (idAASFileLocal::Trace). The areas and flags that stop the trace are in the trace itself.
+    /// </summary>
+    /// <param name="ATrace">
+    ///   In: the flags and travel flags that stop the trace, the capacity for areas and points, <c>GetOutOfSolid</c>.
+    ///   Out: the result.
+    /// </param>
+    /// <param name="AStart">Start of the line.</param>
+    /// <param name="AEnd">End of the line.</param>
+    /// <returns>
+    ///   True if the line was stopped by solid or by an area that cannot be entered; False if it reached the end (or
+    ///   started in solid with nothing found). Raises <c>EAasFileException</c> for an index outside the lists or a
+    ///   stack overflow.
+    /// </returns>
     function Trace(var ATrace: TAasTrace; const AStart, AEnd: TGeoVec3): Boolean;
   end;
 

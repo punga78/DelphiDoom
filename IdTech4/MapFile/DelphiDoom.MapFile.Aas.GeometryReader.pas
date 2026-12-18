@@ -32,11 +32,31 @@ type
   /// </summary>
   TAasGeometryReader = class
   public
+    /// <summary>
+    ///   Reads the body of the <c>planes</c> section, one line "N ( a b c d )" per plane; the leading number
+    ///   is ignored.
+    /// </summary>
+    /// <returns>
+    ///   The planes in file order. The distance in the file is converted with the sign of <c>idPlane::SetDist</c>, so
+    ///   <c>D</c> is -d.
+    /// </returns>
     class function ReadPlanes(const ALexer: TIdLexer): TArray<TGeoPlane>; static;
+    /// <summary>
+    ///   Reads the body of the <c>vertices</c> section, one line "N ( x y z )" per vertex; the leading number
+    ///   is ignored.
+    /// </summary>
     class function ReadVertices(const ALexer: TIdLexer): TArray<TGeoVec3>; static;
+    /// <summary>
+    ///   Reads the body of the <c>edges</c> section, one line "N ( v0 v1 )" per edge (two vertex numbers).
+    /// </summary>
     class function ReadEdges(const ALexer: TIdLexer): TArray<TAasEdge>; static;
     /// <summary>An index section: one integer in parentheses on each line</summary>
     class function ReadIndex(const ALexer: TIdLexer; const AWhat: string): TArray<Integer>; static;
+    /// <summary>
+    ///   Reads the body of the <c>faces</c> section, one line "N ( planeNum flags area0 area1 firstEdge
+    ///   numEdges )" per face. Plane number and flags wrap to 16 bits and the areas to 16 bits signed, as in
+    ///   the original.
+    /// </summary>
     class function ReadFaces(const ALexer: TIdLexer): TArray<TAasFace>; static;
   end;
 

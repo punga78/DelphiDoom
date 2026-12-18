@@ -29,11 +29,16 @@ type
   protected
     function GetPrimitiveType: TMapPrimitiveType; override;
   public
+    /// <summary>Creates a brush with no sides.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a side; the brush owns it from now on and the index is returned (AddSide)</summary>
     function AddSide(const ASide: TMapBrushSide): Integer;
+    /// <summary>Number of sides added so far.</summary>
     function GetNumSides: Integer;
+    /// <summary>
+    ///   The side at the index (owned by the brush). Raises the list's range exception if out of range.
+    /// </summary>
     function GetSide(const AIndex: Integer): TMapBrushSide;
     /// <summary>
     ///   The planes and materials combined with exclusive or; texture coordinates and key/value

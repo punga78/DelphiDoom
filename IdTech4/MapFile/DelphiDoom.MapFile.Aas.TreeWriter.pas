@@ -29,6 +29,7 @@ type
     class procedure AddLine(const AOutput: TMapTextWriter; const AIndex: Integer; const AValues: array of Integer);
       static;
   public
+    /// <summary>Writes the <c>nodes</c> section, one line "N ( planeNum child0 child1 )" per node.</summary>
     class procedure WriteNodes(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
     /// <summary><c>MaxAreaTravelTime</c> is not written: the routing computes it after the load</summary>
     class procedure WritePortals(const AOutput: TMapTextWriter; const AFile: TAasFile); static;

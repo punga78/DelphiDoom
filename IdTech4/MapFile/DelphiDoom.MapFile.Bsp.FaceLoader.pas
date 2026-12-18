@@ -35,9 +35,29 @@ type
     FColorShift: Integer;
     FLog: IIdLibLog;
   public
+    /// <summary>
+    ///   Creates the loader that parses planar surfaces.
+    /// </summary>
+    /// <param name="AColorShift">
+    ///   The shift applied to the vertex colours (r_mapOverBrightBits minus overbrightBits).
+    /// </param>
+    /// <param name="ALog">Receives the MAX_FACE_POINTS warning; may be nil.</param>
     /// <param name="AColorShift">r_mapOverBrightBits - overbrightBits (see TBspColorShift)</param>
     /// <param name="ALog">gets the MAX_FACE_POINTS warning; may be nil</param>
     constructor Create(const AColorShift: Integer; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Turns a planar surface into a face: copies its vertices with the shifted colour (at most 64), its
+    ///   indexes, and takes the plane from the third lightmap vector, with the distance, sign bits and axial
+    ///   type of <c>SetPlaneSignbits</c> and <c>PlaneTypeForNormal</c>.
+    /// </summary>
+    /// <param name="ASurface">The surface record.</param>
+    /// <param name="AVerts">All the draw vertices of the file.</param>
+    /// <param name="AIndexes">All the draw indexes of the file.</param>
+    /// <param name="AShaderCount">Number of shaders in the file, to check the shader number.</param>
+    /// <returns>
+    ///   The face. <c>UsesDefaultShader</c> is True for a surface of more than 64 vertices (warns, keeps 64). Raises
+    ///   <c>EBspFileException</c> for a shader number or a run of vertices or indexes outside the file.
+    /// </returns>
     function Parse(const ASurface: TBspSurface; const AVerts: TArray<TBspDrawVert>;
       const AIndexes: TArray<Integer>; const AShaderCount: Integer): TBspFaceSurface;
   end;

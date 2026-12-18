@@ -42,19 +42,28 @@ type
     FHasPortalSection: Boolean;
     FHasNodeSection: Boolean;
   public
+    /// <summary>Creates an empty file with no sections and no areas.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Name of the file without extension.</summary>
     property Name: AnsiString read FName write FName;
+    /// <summary>The models in file order; the file owns them.</summary>
     property Models: TObjectList<TProcModel> read FModels;
+    /// <summary>The shadow models in file order, apart from the models; the file owns them.</summary>
     property ShadowModels: TObjectList<TProcShadowModel> read FShadowModels;
+    /// <summary>The inter-area portals in file order; the file owns them.</summary>
     property Portals: TObjectList<TProcPortal> read FPortals;
+    /// <summary>The nodes of the area tree, indexed by node number (the root is 0); the file owns them.</summary>
     property Nodes: TList<TProcNode> read FNodes;
     /// <summary>numPortalAreas</summary>
     property NumAreas: Integer read FNumAreas write FNumAreas;
+    /// <summary>True if the "interAreaPortals" section is present (read) or must be written.</summary>
     property HasPortalSection: Boolean read FHasPortalSection write FHasPortalSection;
+    /// <summary>True if the "nodes" section is present (read) or must be written.</summary>
     property HasNodeSection: Boolean read FHasNodeSection write FHasNodeSection;
     /// <summary>The model with the name, compared without regard to case (the model manager does so); nil if none</summary>
     function FindModel(const AName: AnsiString): TProcModel;
+    /// <summary>The shadow model with the given name, compared without regard to case; nil if none.</summary>
     function FindShadowModel(const AName: AnsiString): TProcShadowModel;
   end;
 

@@ -36,9 +36,15 @@ type
     FName: AnsiString;
     FHasPrimitiveData: Boolean;
   public
+    /// <summary>Creates an empty map of the current version.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Number of entities of the map; the first is the worldspawn.</summary>
     function GetNumEntities: Integer;
+    /// <summary>
+    ///   The entity at the given index in file order, owned by the map; an index out of range raises an
+    ///   exception of the list.
+    /// </summary>
     function GetEntity(const AIndex: Integer): TMapEntity;
     /// <summary>Adds an entity, which the map owns from now on, and returns its index (AddEntity)</summary>
     function AddEntity(const AEntity: TMapEntity): Integer;
@@ -48,7 +54,12 @@ type
     procedure RemoveEntity(const AEntity: TMapEntity);
     /// <summary>Removes the entities whose "classname" is the given one (without regard to case)</summary>
     procedure RemoveEntities(const AClassName: AnsiString);
+    /// <summary>Frees every entity and marks the map as having no primitive data.</summary>
     procedure RemoveAllEntities;
+    /// <summary>
+    ///   Frees the brushes and patches of every entity, keeping their key/value pairs, and marks the map as
+    ///   having no primitive data.
+    /// </summary>
     procedure RemovePrimitiveData;
     /// <summary>The exclusive or of the checksums of the entities; the reader stores it after the parse (SetGeometryCRC)</summary>
     procedure UpdateGeometryCrc;
@@ -60,11 +71,16 @@ type
     function NeedsReload(const AFileSystem: IIdLibFileSystem): Boolean;
     /// <summary>The version of the "Version" line, <c>OLD_MAP_VERSION</c> if the file has none</summary>
     property Version: Single read FVersion write FVersion;
+    /// <summary>
+    ///   Timestamp of the file when it was read, in the units of the file system; compared by
+    ///   <c>NeedsReload</c>.
+    /// </summary>
     property FileTime: Int64 read FFileTime write FFileTime;
     /// <summary>The checksum of the geometry: texture coordinates and key/value pairs do not count</summary>
     property GeometryCrc: Cardinal read FGeometryCrc;
     /// <summary>The name without file extension</summary>
     property Name: AnsiString read FName write FName;
+    /// <summary>False after <c>RemovePrimitiveData</c> or <c>RemoveAllEntities</c>, true after a parse.</summary>
     property HasPrimitiveData: Boolean read FHasPrimitiveData write FHasPrimitiveData;
   end;
 

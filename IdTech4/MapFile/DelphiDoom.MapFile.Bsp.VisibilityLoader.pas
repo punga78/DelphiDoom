@@ -37,6 +37,14 @@ type
     ///   file uses <c>LoadFromFile</c>, which decodes nothing
     /// </summary>
     function Load(const ALump: TBytes; const ATreeClusters: Integer): TBspVisibility;
+    /// <summary>
+    ///   Takes the visibility data from a file that already decoded it (port of R_LoadVisibility): the
+    ///   cluster count and row size of the file and the same rows, without copying; an empty lump gives the
+    ///   cluster count of the tree and no rows.
+    /// </summary>
+    /// <param name="ATreeClusters">
+    ///   Cluster count of the renderer tree, used for the novis row and for an empty lump.
+    /// </param>
     function LoadFromFile(const AFile: IBspFile; const ATreeClusters: Integer): TBspVisibility;
   end;
 

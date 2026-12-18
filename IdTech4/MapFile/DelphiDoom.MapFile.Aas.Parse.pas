@@ -35,7 +35,14 @@ type
     class function BeginSection(const ALexer: TIdLexer; const AWhat: string): Integer; static;
     /// <summary>Reads the number that starts an element and, if <c>AOpen</c>, the opening parenthesis</summary>
     class procedure BeginElement(const ALexer: TIdLexer; const AOpen: Boolean = True); static;
+    /// <summary>
+    ///   Expects the closing parenthesis of an element; raises the lexer exception if the next token is not
+    ///   ")".
+    /// </summary>
     class procedure EndElement(const ALexer: TIdLexer); static;
+    /// <summary>
+    ///   Expects the closing brace of a section; raises the lexer exception if the next token is not "}".
+    /// </summary>
     class procedure EndSection(const ALexer: TIdLexer); static;
   end;
 

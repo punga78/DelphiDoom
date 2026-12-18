@@ -37,11 +37,33 @@ type
     FStitchCount: Integer;
     function ParseMesh(const AFile: IBspFile; const AIndex: Integer): IPatchGrid;
   public
+    /// <summary>
+    ///   Creates a loader that builds grids with the given subdivider and optionally stitches and LOD-fixes
+    ///   them.
+    /// </summary>
+    /// <param name="ASubdivider">Required; subdivides the control points of a patch into a grid.</param>
+    /// <param name="AStitcher">May be nil to skip the stitching (R_StitchAllPatches).</param>
+    /// <param name="ALodFixer">May be nil to skip the fixing of the shared LOD errors.</param>
+    /// <param name="AColorShift">Overbright shift applied to the vertex colours.</param>
     /// <param name="AColorShift">r_mapOverBrightBits - overbrightBits (see TBspColorShift)</param>
     /// <param name="AStitcher">nil to leave out R_StitchAllPatches</param>
     constructor Create(const ASubdivider: IPatchSubdivider; const AStitcher: IBspPatchStitcher;
       const ALodFixer: IBspLodFixer; const AColorShift: Integer);
+    /// <summary>
+    ///   Turns every patch surface of the file into a subdivided grid (port of the patch part of
+    ///   R_LoadSurfaces), then stitches and LOD-fixes the grids.
+    /// </summary>
+    /// <param name="AFile">The BSP; its surface types and shader numbers are checked.</param>
+    /// <returns>
+    ///   One slot per surface of the file: nil for triangle soups, planar surfaces, flares and patches whose shader
+    ///   is SURF_NODRAW. Raises <c>EBspFileException</c> for an unknown surface type, a bad shader number, a patch
+    ///   whose vertices are outside the lump or that cannot be subdivided.
+    /// </returns>
     function LoadGrids(const AFile: IBspFile): TArray<IPatchGrid>;
+    /// <summary>
+    ///   Number of vertices that the last call to <c>LoadGrids</c> added by stitching; 0 before the first
+    ///   call or when no stitcher was given.
+    /// </summary>
     function GetStitchCount: Integer;
   end;
 

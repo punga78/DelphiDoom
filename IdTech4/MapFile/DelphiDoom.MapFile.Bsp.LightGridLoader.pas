@@ -33,6 +33,19 @@ type
   public
     /// <summary>The log may be nil</summary>
     constructor Create(const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Builds the light grid of the world from the light grid lump (port of R_LoadLightGrid): origin and
+    ///   cell counts come from the bounds of model 0 and the cell size, and the two colours of every 8-byte
+    ///   cell are passed through the overbright shift.
+    /// </summary>
+    /// <param name="AWorldBounds">Bounds of model 0.</param>
+    /// <param name="AGridSize">Size of a cell on each axis; every component must be positive.</param>
+    /// <param name="ALump">Raw lump, 8 bytes per cell.</param>
+    /// <param name="AShift">Overbright colour shift (see <c>TBspColorShift</c>).</param>
+    /// <returns>
+    ///   The grid; if the lump length does not match the cell count a warning goes to the log and <c>Data</c> stays
+    ///   empty. Raises <c>EBspFileException</c> if a size is not positive or the cell counts overflow.
+    /// </returns>
     function Load(const AWorldBounds: TGeoBounds; const AGridSize: TGeoVec3; const ALump: TBytes;
       const AShift: Integer): TBspLightGrid;
   end;

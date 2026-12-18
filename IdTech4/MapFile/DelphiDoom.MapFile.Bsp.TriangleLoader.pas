@@ -28,8 +28,24 @@ type
   strict private
     FColorShift: Integer;
   public
+    /// <summary>
+    ///   Creates a loader of triangle soups that shifts the vertex colours by the given overbright amount.
+    /// </summary>
+    /// <param name="AColorShift">Overbright shift applied to the vertex colours.</param>
     /// <param name="AColorShift">r_mapOverBrightBits - overbrightBits (see TBspColorShift)</param>
     constructor Create(const AColorShift: Integer);
+    /// <summary>
+    ///   Copies the vertices and indexes of a triangle soup surface and computes its bounds (port of
+    ///   ParseTriSurf); a negative count in the surface counts as zero.
+    /// </summary>
+    /// <param name="ASurface">The surface record.</param>
+    /// <param name="AVerts">All draw vertices of the file.</param>
+    /// <param name="AIndexes">All draw indexes of the file.</param>
+    /// <param name="AShaderCount">Number of shaders of the file; the surface shader number must be below it.</param>
+    /// <returns>
+    ///   The surface, with the fog index one past the fog number. Raises <c>EBspFileException</c> if the shader, the
+    ///   vertex range or the index range is outside the lumps.
+    /// </returns>
     function Parse(const ASurface: TBspSurface; const AVerts: TArray<TBspDrawVert>;
       const AIndexes: TArray<Integer>; const AShaderCount: Integer): TBspTriangleSurface;
   end;

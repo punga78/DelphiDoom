@@ -34,6 +34,13 @@ type
     procedure FixRecursive(const AGrids: TArray<IPatchGrid>; const AStart: Integer;
       const AGrid1: IPatchGrid);
   public
+    /// <summary>
+    ///   Makes the grids of one LOD group agree on the error of the vertices they share on their edges (port
+    ///   of R_FixSharedVertexLodError); the errors are written into the grids in place.
+    /// </summary>
+    /// <param name="AGrids">
+    ///   One slot per surface of the world; nil slots (surfaces that are not grids) are skipped.
+    /// </param>
     procedure Fix(const AGrids: TArray<IPatchGrid>);
   end;
 

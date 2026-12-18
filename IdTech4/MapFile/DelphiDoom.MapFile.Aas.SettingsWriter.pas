@@ -33,6 +33,10 @@ type
     class procedure AddIntegerLine(const AOutput: TMapTextWriter; const AName: AnsiString;
       const AValue: Integer); static;
   public
+    /// <summary>
+    ///   Writes the settings block: the boxes, then flags (as 0 or 1), file extension, gravity, heights,
+    ///   floor cosine and travel times, one "name = value" per line.
+    /// </summary>
     class procedure Write(const AOutput: TMapTextWriter; const ASettings: TAasSettings); static;
   end;
 

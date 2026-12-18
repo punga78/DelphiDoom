@@ -37,7 +37,24 @@ type
   public
     /// <summary>The file system is needed by Write (not by ToText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Writes the file through the injected file system, and sets <c>Name</c> and <c>Crc</c> of the model
+    ///   to the values it was written with.
+    /// </summary>
+    /// <param name="AFile">The model to write.</param>
+    /// <param name="AFileName">Name of the file to create.</param>
+    /// <param name="ACrc">The CRC of the map written in the header.</param>
+    /// <returns>
+    ///   True when the file was written. Raises <c>EAasFileException</c> instead of returning False if there is no
+    ///   file system or it cannot write the file.
+    /// </returns>
     function Write(const AFile: TAasFile; const AFileName: AnsiString; const ACrc: Cardinal): Boolean;
+    /// <summary>
+    ///   Gives the text that <c>Write</c> would put in the file, without touching the file system,
+    ///   <c>Name</c> or <c>Crc</c> of the model.
+    /// </summary>
+    /// <param name="AFile">The model to write.</param>
+    /// <param name="ACrc">The CRC of the map written in the header.</param>
     function ToText(const AFile: TAasFile; const ACrc: Cardinal): AnsiString;
   end;
 

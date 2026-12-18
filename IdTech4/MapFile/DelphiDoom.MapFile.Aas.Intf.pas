@@ -52,6 +52,13 @@ type
     /// </summary>
     function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags: Integer): Integer;
+    /// <summary>
+    ///   The area closest to the box that has the flags wanted and none of the travel flags excluded; 0 if
+    ///   there is none. The search box is the bounds themselves.
+    /// </summary>
+    /// <param name="ABounds">The box to look for an area around, in world units.</param>
+    /// <param name="AAreaFlags">AREA_ flags the area must have.</param>
+    /// <param name="AExcludeTravelFlags">TFL_ flags the area must not have.</param>
     function BoundsReachableAreaNum(const ABounds: TGeoBounds; const AAreaFlags,
       AExcludeTravelFlags: Integer): Integer;
     /// <summary>Moves the point to the front side of every face plane of the area</summary>

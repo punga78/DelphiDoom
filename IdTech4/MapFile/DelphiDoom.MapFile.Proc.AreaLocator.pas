@@ -37,8 +37,27 @@ type
     procedure CollectAreas(const ANodeNum: Integer; const ABounds: TGeoBounds; var AAreas: TArray<Integer>;
       var ANumAreas: Integer; const AMaxAreas, ADepth: Integer);
   public
+    /// <summary>Creates a locator over the file, which is borrowed and must outlive it.</summary>
     constructor Create(const AFile: TProcFile);
+    /// <summary>
+    ///   Walks the node tree with the point (port of idRenderWorldLocal::PointInArea): a distance above zero
+    ///   from the node plane goes to the positive child, anything else to the negative.
+    /// </summary>
+    /// <returns>
+    ///   The area number, or -1 if the point is in solid (child 0) or the file has no nodes. Raises
+    ///   <c>EProcFileException</c> for a child that is not a node, an area out of range or a tree with a cycle.
+    /// </returns>
     function PointInArea(const APoint: TGeoVec3): Integer;
+    /// <summary>
+    ///   Collects the areas that a box touches, descending both sides of the nodes that it straddles (port of
+    ///   idRenderWorldLocal::BoundsInAreas_r), each area once.
+    /// </summary>
+    /// <param name="AAreas">Receives the area numbers; it is grown to <c>AMaxAreas</c> if shorter.</param>
+    /// <param name="AMaxAreas">Capacity; the search stops when this many areas are found.</param>
+    /// <returns>
+    ///   The number of areas written (0 if the file has no nodes). Raises <c>EProcFileException</c> as
+    ///   <c>PointInArea</c> does.
+    /// </returns>
     function BoundsInAreas(const ABounds: TGeoBounds; var AAreas: TArray<Integer>; const AMaxAreas: Integer): Integer;
   end;
 

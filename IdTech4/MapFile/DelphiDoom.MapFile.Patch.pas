@@ -51,12 +51,23 @@ type
     /// <summary>The number of control points, Width * Height</summary>
     function GetNumVertices: Integer;
     function GetGeometryCrc: Cardinal; override;
+    /// <summary>Name of the material of the patch, as written in the file.</summary>
     property Material: AnsiString read FMaterial write FMaterial;
+    /// <summary>Number of control points in a row; fixed when the patch is created.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Number of rows of control points; fixed when the patch is created.</summary>
     property Height: Integer read FHeight;
     /// <summary>Control point by index (row * Width + column)</summary>
     property Vertices[const AIndex: Integer]: TMapPatchVertex read GetVertex write SetVertex;
+    /// <summary>
+    ///   Explicit horizontal subdivisions of patchDef3; meaningful only if <c>ExplicitlySubdivided</c>, and
+    ///   part of the geometry checksum.
+    /// </summary>
     property HorzSubdivisions: Integer read FHorzSubdivisions write FHorzSubdivisions;
+    /// <summary>
+    ///   Explicit vertical subdivisions of patchDef3; meaningful only if <c>ExplicitlySubdivided</c>, and
+    ///   part of the geometry checksum.
+    /// </summary>
     property VertSubdivisions: Integer read FVertSubdivisions write FVertSubdivisions;
     /// <summary>True for patchDef3 (the subdivisions are in the file), false for patchDef2</summary>
     property ExplicitlySubdivided: Boolean read FExplicitlySubdivided write FExplicitlySubdivided;

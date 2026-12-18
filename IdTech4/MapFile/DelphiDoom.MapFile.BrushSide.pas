@@ -41,10 +41,16 @@ type
     ///   (idMapBrushSide::GetTextureVectors): x, y and z, then the offset in w
     /// </summary>
     procedure GetTextureVectors(out AVectorS, AVectorT: TIdVec4);
+    /// <summary>Name of the material of the side, as in the map file.</summary>
     property Material: AnsiString read FMaterial write FMaterial;
+    /// <summary>The plane of the side, relative to the origin of the entity.</summary>
     property Plane: TGeoPlane read FPlane write FPlane;
     /// <summary>Row 0 or 1 of the 2 x 3 texture matrix</summary>
     property TextureMatrix[const AIndex: Integer]: TGeoVec3 read GetTextureMatrix write SetTextureMatrix;
+    /// <summary>
+    ///   The origin of the entity the brush belongs to, in world units; used to turn the texture matrix into
+    ///   texture vectors.
+    /// </summary>
     property Origin: TGeoVec3 read FOrigin write FOrigin;
   end;
 

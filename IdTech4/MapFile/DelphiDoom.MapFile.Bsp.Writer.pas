@@ -34,7 +34,15 @@ type
   public
     /// <summary>The file system is needed by Write (not by ToBytes)</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem = nil);
+    /// <summary>
+    ///   Encodes the file as the bytes of a .bsp: the 144-byte header, then the lumps in header order, each
+    ///   starting at a multiple of 4.
+    /// </summary>
     function ToBytes(const AFile: IBspFile): TBytes;
+    /// <summary>
+    ///   Encodes the file and writes it through the injected file system.
+    /// </summary>
+    /// <returns>False if there is no file system or it could not write the file.</returns>
     function Write(const AFile: IBspFile; const AFileName: AnsiString): Boolean;
   end;
 

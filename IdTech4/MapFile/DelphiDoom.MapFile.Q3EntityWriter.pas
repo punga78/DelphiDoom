@@ -27,6 +27,11 @@ type
   /// </summary>
   TMapQ3EntityWriter = class
   public
+    /// <summary>
+    ///   Writes the entity as a "// entity N" block with its pairs, then its brushes and patches numbered
+    ///   from 0, the patches relative to the origin of the entity.
+    /// </summary>
+    /// <param name="AEntityNumber">Index of the entity in the map, written in the comment.</param>
     class procedure Write(const AOutput: TMapTextWriter; const AEntity: TMapEntity;
       const AEntityNumber: Integer); static;
   end;

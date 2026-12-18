@@ -33,9 +33,19 @@ type
     class procedure BeginLine(const AOutput: TMapTextWriter; const AIndex: Integer); static;
     class procedure EndSection(const AOutput: TMapTextWriter); static;
   public
+    /// <summary>
+    ///   Writes the <c>planes</c> section: one line per plane with the normal and the distance (the opposite
+    ///   of <c>D</c>, as the original writes it).
+    /// </summary>
     class procedure WritePlanes(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
+    /// <summary>Writes the <c>vertices</c> section, one line "N ( x y z )" per vertex.</summary>
     class procedure WriteVertices(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
+    /// <summary>Writes the <c>edges</c> section, one line "N ( v0 v1 )" per edge.</summary>
     class procedure WriteEdges(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
+    /// <summary>
+    ///   Writes the <c>faces</c> section, one line per face in the order of the file format: plane number,
+    ///   flags, the two areas, first edge, number of edges.
+    /// </summary>
     class procedure WriteFaces(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
     /// <summary>One of edgeIndex, faceIndex and portalIndex: a list of integers</summary>
     class procedure WriteIndex(const AOutput: TMapTextWriter; const AName: AnsiString;

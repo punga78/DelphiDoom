@@ -26,7 +26,19 @@ type
   /// </summary>
   TBspLightmapLoader = class(TInterfacedObject, IBspLightmapLoader)
   public
+    /// <summary>
+    ///   Number of 128x128 lightmap images that a lump of the given length gives: 0 for an empty lump, the
+    ///   lump length divided by the image size otherwise, with a single image counted as two (a hack of the
+    ///   original).
+    /// </summary>
     function LightmapCount(const ALumpLength: Integer): Integer;
+    /// <summary>
+    ///   Expands the 24 bit lightmap lump to one 32 bit RGBA image per lightmap (128x128 texels, colour
+    ///   shifted, alpha 255); texels past the end of the lump (the duplicated image of the one-lightmap hack)
+    ///   are black.
+    /// </summary>
+    /// <param name="ALightmaps">Raw lump, 3 bytes per texel.</param>
+    /// <param name="AShift">Overbright colour shift (see <c>TBspColorShift</c>).</param>
     function Load(const ALightmaps: TBytes; const AShift: Integer): TArray<TBytes>;
   end;
 
