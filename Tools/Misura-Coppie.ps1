@@ -19,6 +19,9 @@
     powershell -NoProfile -File Tools\Misura-Coppie.ps1 -Vecchio <exe> -Nuovo <exe> [-Demo demo1] [-Coppie 5]
       (gli exe stanno in bin\<Piattaforma>\<Configurazione>\<Gioco>, es. bin\Win32\Release\Doom\Doom32.exe)
       [-Iwad DOOM1.WAD] [-Modo 8|32] [-MaxDispersione 3] [-Soglia 5] [-WorkRoot <cartella>] [-DataRoot <bin con i WAD>]
+      [-Lmp <file .lmp>] [-ExtraArgs '-devparm']
+  -Lmp: una demo registrata (Tests\Data\Parity\<Gioco>\*.lmp, issue #276) copiata nella cartella di lavoro col nome
+  di -Demo; -ExtraArgs: argomenti in piu' del gioco (Hexen shareware vuole -devparm per una demo esterna).
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Vecchio,
@@ -31,7 +34,9 @@ param(
   [double]$Soglia = 5,
   [string]$Game = '',
   [string]$WorkRoot = 'C:\ddparity',
-  [string]$DataRoot = ''
+  [string]$DataRoot = '',
+  [string]$Lmp = '',
+  [string]$ExtraArgs = ''
 )
 . (Join-Path $PSScriptRoot 'Verifica\185\Parity-Common.ps1')
 $games = Get-ParityGames
@@ -75,10 +80,11 @@ function Get-Stats {
 $oldName = 'mis_old_' + $games[$Game].Exe
 $newName = 'mis_new_' + $games[$Game].Exe
 $dir = Initialize-ParityRunDir -Game $Game -WorkRoot $WorkRoot -DataRoot $DataRoot -Executables @{ $oldName = $Vecchio; $newName = $Nuovo }
+if ($Lmp -ne '') { Copy-Item $Lmp (Join-Path $dir ($Demo + '.lmp')) -Force }
 
 function Invoke-Timed {
   param([string]$ExeName)
-  $arguments = "-iwad $Iwad -config p$Modo.ini -dontsavedefaults -nomusic -nosound -noblit -timedemo $Demo"
+  $arguments = "-iwad $Iwad -config p$Modo.ini -dontsavedefaults -nomusic -nosound -noblit -timedemo $Demo $ExtraArgs"
   $run = Invoke-ParityGame -Exe (Join-Path $dir $ExeName) -Arguments $arguments -WorkDir $dir -TimeoutSeconds 900
   $log = Join-Path $dir ("DATA\LOGS\{0}32_stdout.txt" -f $Game)
   $hit = Select-String -Path $log -Pattern 'timed (\d+) gametics in (\d+) realtics' | Select-Object -Last 1
