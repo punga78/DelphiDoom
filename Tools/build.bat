@@ -41,9 +41,12 @@ rem  I DATI dei giochi (WAD, *.swd, .ini, DATA, salvataggi, log di gioco) restan
 rem  il gioco avviato da bin\<Piattaforma>\<Configurazione>\<Gioco> li cerca li' da solo (o con -data <cartella>).
 rem  Codice di uscita: errori di Win32 -> 1; i progetti che non compilano a 64 bit non lo alzano.
 rem
-rem  Variabile opzionale:
+rem  Variabili opzionali:
 rem    BDS_DIR  cartella di installazione di Delphi, es.
 rem             C:\Program Files (x86)\Embarcadero\Studio\22.0
+rem    DD_MSBUILD_ARGS     argomenti in piu' per msbuild (le uscite di una variante, issue #276); le da'
+rem                        Tools\Compila-Interbloccato.ps1 -Define/-Etichetta, non si impostano a mano
+rem    DD_BUILD_ETICHETTA  i log vanno in logs\<etichetta> (logs\Win64\<etichetta>) invece che in logs
 rem ---------------------------------------------------------------------------
 setlocal EnableDelayedExpansion
 
@@ -161,6 +164,7 @@ for %%Q in (%PLATS%) do (
   ) else (
     set "PLOG=logs"
   )
+  if defined DD_BUILD_ETICHETTA set "PLOG=!PLOG!\!DD_BUILD_ETICHETTA!"
   if not exist "!PLOG!" mkdir "!PLOG!"
   if exist "!PLOG!\_riepilogo_errori.txt" del "!PLOG!\_riepilogo_errori.txt"
   echo ################ %%Q ################
@@ -173,7 +177,7 @@ for %%Q in (%PLATS%) do (
       set "RCTOT=1"
     ) else (
       echo ===== %%~nxP ^(%%Q^) =====
-      msbuild "%%P.dproj" /t:Build /p:Config=%CONFIG% /p:Platform=%%Q /nologo /v:n /nr:false > "!PLOG!\%%~nxP.log" 2>&1
+      msbuild "%%P.dproj" /t:Build /p:Config=%CONFIG% /p:Platform=%%Q /nologo /v:n /nr:false !DD_MSBUILD_ARGS! > "!PLOG!\%%~nxP.log" 2>&1
       if errorlevel 1 (
         findstr /R /B /C:"[A-Za-z].*: error [A-Z][0-9]" "!PLOG!\%%~nxP.log" | sort /unique
         echo [%%~nxP] FALLITA ^(%%Q^) - log: !PLOG!\%%~nxP.log
