@@ -1,4 +1,4 @@
-﻿# Doom3 (senza renderer)
+# Doom3 (senza renderer)
 
 Programma console che avvia il motore di Doom 3 portato (issue #255), carica una mappa, fa girare N fotogrammi del
 gioco e stampa un riepilogo (`-headless`): senza finestra, suono, rete ne' input. C'e' anche `-viewmap`, un
@@ -48,12 +48,19 @@ render world calls: entities <aggiunte> added, <aggiornate> updated, <liberate> 
 render, 8 views from the player: <superfici ambiente>, <luci> (<proiettate>, <nebbia>, <fusione>), <superfici di luce> (<con triangoli>, <indici illuminati>; <di luci proiettate>), <ombre> (<volumi>: <turbo>, <statici>, <prelight>; <di modelli md5>, <di luci proiettate>), <interazioni>
 render lights and passes: <luci> lights, <riferimenti alle aree> area references; <luci passate dal flusso dei portali> flowed through the portals (<loro riferimenti>, <con un'area due volte>); <modelli con skin> models with a skin; <passate di disegno delle viste> draw passes in the views (<luci disegnate>, <nebbia>, <fusione>)
 render guis and subviews: <gui sulle superfici> gui surfaces (<dell'entita'> of an entity), <sottoviste> subviews (<specchi> mirrors), <superfici di decalcomanie> decal surfaces in the views
+render decals: the game projected <decalcomanie> decals and <overlay> overlays; <entita'> entities with <blocchi> decal blocks (<triangoli> triangles), <con overlay> with overlays; <viste delle sottoviste> subview scenes, depth <profondita'>
 ```
 
 L'ultima riga (settima fetta, in coda: le righe di prima non cambiano) conta nelle 8 viste le gui decise sulle superfici
 disegnate (chiavi `gui`, `gui2`, `gui3` presentate dal gioco), le sottoviste decise (non fatte) e le superfici delle
 decalcomanie. Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `2 gui surfaces (2 of an entity), 0 subviews
-(0 mirrors), 0 decal surfaces` (il gioco non proietta ancora decalcomanie); le altre righe sono quelle della sesta fetta.
+(0 mirrors), 0 decal surfaces`; le altre righe sono quelle della sesta fetta.
+
+L'ultima riga (ottava fetta, in coda) conta le decalcomanie e gli overlay proiettati dal gioco (`idGameLocal::ProjectDecal`,
+`idEntity::ProjectOverlay`), le definizioni con decalcomanie e overlay nel mondo e le viste fatte per le sottoviste
+nelle 8 viste (ricorsive, con la profondita' massima). Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali):
+`the game projected 0 decals and 0 overlays; 0 entities with 0 decal blocks (0 triangles), 0 with overlays; 0
+subview scenes, depth 0` (nessun `func_splat` nella mappa e nessun `func_fx` con decalcomania nei primi 9,6 s).
 
 Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
 (`IdTech4\D3Game`, collegato da `TD3GameComposition` con le `ID3RenderModels` di `TD3Md5RenderModels`) presenta al

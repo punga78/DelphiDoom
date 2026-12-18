@@ -1,6 +1,6 @@
-﻿# IdTech4\D3Render — note per Claude
+# IdTech4\D3Render — note per Claude
 
-Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla settima fetta). Descrizione, classi, differenze dal C++ e
+Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima all'ottava fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
 mover), creato da `TD3GameComposition`.
 
@@ -207,8 +207,8 @@ mover), creato da `TD3GameComposition`.
   altrimenti per stadio (`TD3MaterialInfo.SubviewStages`) remoto, specchio o xray, ogni stadio **una volta per
   fotogramma** (`dynamicFrameCount`). Il remoto non ha la camera (`remoteRenderView` non e' nei parametri: `HasView`
   falso). Il comando di disegno di ogni sottovista con una vista e' una passata `SubviewView` in testa al piano
-  (`TD3DrawViewPlan`, `SubviewIndex`); le gui non sono passate (servono `idUserInterface` e `R_RenderGuiSurf`). **Ci si ferma qui**: le viste delle sottoviste non si fanno (`RenderScene` comincia un fotogramma, l'originale
-  tiene lo stesso `frameCount`; niente ricorsione, niente `CropRenderSize`/`CaptureRenderToImage`).
+  (`TD3DrawViewPlan`, `SubviewIndex`); le gui non sono passate (servono `idUserInterface` e `R_RenderGuiSurf`). Le viste delle
+  sottoviste: ottava fetta (sotto).
 - **Parita'**: `Tools\Verifica\255\Build-Harness-Decal.ps1` (+ `harness_decal.cpp`; cartelle `%TEMP%\dd255decal*`,
   circa 3 minuti, `-NoBuild` rifa solo i golden) compila **interi** `ModelDecal.h/.cpp` e `ModelOverlay.h/.cpp` veri
   (con `#define private public` per stampare `vertDepthFade`, `indexStartTime`, `materials`), `R_BoundTriSurf`,
@@ -223,15 +223,56 @@ mover), creato da `TD3GameComposition`.
   sorgente di Doom 3 (GPL v3 o successiva con gli Additional Terms); `DecalMaterial.Intf`, `Decals.Intf`,
   `OverlaidModel(.Intf)`, `Geometry.TexturedPoint`, i test e `harness_decal.cpp` sono GPL v2 o successiva.
 
+## Il gioco che proietta, viste delle sottoviste (ottava fetta, #255)
+
+- **Un fotogramma, piu' viste**: `RenderScene` = `BeginFrame` (una volta) + `RenderViewDef` (`R_RenderView`:
+  `BeginView`, `sortOffset` 0, ..., `MakeResult`, poi `GenerateSubviews`). Le viste delle sottoviste si fanno **dopo**
+  che il risultato della vista padre e' pronto (come il C++: `R_GenerateSubViews` viene dopo l'ordinamento perche'
+  cambia `tr.viewCount`); i campi per vista (finder, costruttore delle interazioni) si possono quindi riusare. Le gui
+  sono ora di `TD3FrontendView` (prima un campo del frontend, che una vista annidata avrebbe svuotato).
+  `isMirror` della vista principale viene dagli assi (`RenderWorld.cpp`: `cross(left, up) . forward <= 0`).
+- **Ricorsione e limite**: il limite del C++ e' la catena `superView` (una superficie gia' attraversata non fa
+  sottoviste: chiave entita', superficie, decalcomania; `TD3SubviewPlanner.Plan(..., AChain)`) piu', per gli stadi,
+  `MAX_RENDER_CROPS` (otto crop spinti, il nono e' `ED3RenderException`: `TD3RenderCrops`, del frontend). Nessun
+  contatore di profondita' esplicito, come l'originale.
+- **`dynamicFrameCount` per stadio** sta in `TD3RenderState` (chiave `materiale#indice dello stadio`) ed e' segnato
+  **dopo** la vista dello stadio: una vista figlia rifa' lo stesso stadio per un'altra superficie (provato), due
+  superfici nella stessa vista no. Un remoto senza `remoteRenderView` non segna lo stadio.
+- **Viste**: specchio di superficie (`SS_SUBVIEW`) = vista del padre con occhio e assi riflessi, `viewID` 0,
+  `isMirror` = non quello del padre, piano di taglio, scissor della superficie, stesso viewport; stadio `mirror` =
+  lo stesso con il viewport del crop e lo scissor intero; `remote` = `renderView` della camera (occhio, assi, fov,
+  tempo, `InitialViewAreaOrigin` = occhio) sul resto della vista padre (piano di taglio e xray compresi, come la copia
+  `*tr.viewDef`), `isMirror` falso; `xray` = copia della vista con `IsXraySubview`, `isMirror` sempre falso
+  (l'originale fa lo xor del flag con se stesso). Crop: `RenderViewToViewport` e `CropRenderSize` (potenza di due
+  inferiore, dimezzata finche' entra nella finestra; finestra = viewport della vista principale, headless).
+- **`xrayIndex`** (`TD3RenderEntityParms.XrayIndex`, confrontato in `SameParms`): 1 fuori dalle viste xray, 2 fuori
+  dalle altre; in una vista xray solo le entita' con 2 aggiungono le interazioni.
+- **`remoteRenderView`**: `HasRemoteView`/`RemoteView` dei parametri; `SameParms` confronta solo `HasRemoteView`
+  (l'originale confronta il puntatore, che resta lo stesso mentre la camera si muove) e `UpdateEntityDef` copia la
+  vista anche quando il resto e' uguale. Il gioco la presenta per le entita' con `cameraTarget` (`IdTech4\D3Game`).
+- **Risultato**: `TD3SceneResult.SubviewScenes` (albero: ogni scena ha le sue), `Subviews[i].SceneIndex` (-1 se nessuna
+  vista: remoto senza camera, stadio gia' fatto nel fotogramma, viewport vuoto), `RenderView` (la vista con scissor,
+  flag e piano di taglio); `TD3DrawViewPlan` mette una passata `SubviewView` per ogni richiesta con `SceneIndex` >= 0.
+  `TD3MaterialInfo.SubviewStages` e' ora `TArray<TD3SubviewStage>` (tipo, indice dello stadio, dimensione
+  dell'immagine di `remoteRenderMap`/`mirrorRenderMap`/`xrayRenderMap`; 0 = la dimensione del crop corrente).
+- **Il gioco che proietta** e i suoi numeri: `IdTech4\D3Game\CLAUDE.md` (ottava fetta). Su mars_city1 il test
+  `MarsCityFrontend` usa ora la geometria del gioco (`TD3DecalWinding`, che il progetto dei test compila dal suo
+  percorso). In `Doom3 -headless` il gioco non proietta nulla in 600 fotogrammi (nessun `func_fx` con decalcomania
+  parte, nessun `func_splat` nella mappa).
+- **Non portato**: `CaptureRenderToImage` e le immagini degli stadi (backend), `r_subviewOnly`, `r_skipSubviews`, il
+  `globalMaterial` e gli `shaderParms` della vista remota, la mira a un `target_null` di `Event_UpdateCameraTarget`.
+- **Licenza**: `RenderCrops` (da `RenderSystem.cpp`) GPL v3 o successiva con gli Additional Terms; i test GPL v2 o
+  successiva.
+
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
-  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (ottava fetta):
-  il gioco che proietta (`idGameLocal::ProjectDecal`: winding da origine, direzione, profondita', dimensione e angolo;
-  oggi `TD3FuncSplat`/`TD3EntityFx` estraggono solo l'angolo; `idPlayer`/proiettili/`AddDamageEffect` per gli overlay),
-  le viste delle sottoviste (un `RenderScene` senza `BeginFrame`, ricorsione con `superView`, `remoteRenderView`
-  dell'entita'), il disegno delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
+  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (nona fetta): il
+  backend ARB2 secondo [docs/DOOM3_BACKEND_ARB2.md](../../docs/DOOM3_BACKEND_ARB2.md) (fetta 0: registratore esteso;
+  fetta 1: `ID3GlDevice` e harness degli stub `qgl*`), prima i registri per superficie e le tangenti degli MD5; poi
+  `AddDamageEffect`/proiettili (i chiamanti di `ProjectOverlay` e di `ProjectDecal` nel combattimento), il disegno
+  delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
   `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (i lettori
   di `Framework\Formati\Models` ci sono: manca l'adattatore e il collegamento al presentatore, 562 entita' di
   mars_city1) e particelle (`TParticleModelBuilder` di `IdTech4\Decl` come modello continuo: serve il tempo della vista

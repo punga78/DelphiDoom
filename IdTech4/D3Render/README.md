@@ -1,6 +1,6 @@
-﻿# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
+# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
 
-Dalla prima alla sesta fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
+Dalla prima all'ottava fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
 gioco e al futuro renderer, **senza disegnare nulla**. Legge il `.proc` di una mappa (con i lettori di
 `IdTech4\MapFile`), costruisce l'albero delle aree, i portali e il loro stato, tiene le definizioni di entita' e luci
 con le aree in cui stanno e dice quali aree, entita' e luci vede una vista attraverso i portali aperti.
@@ -74,13 +74,27 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
 Settima fetta: **decalcomanie** (`idRenderModelDecal`: proiezione, taglio dei triangoli dei modelli statici, dissolvenza
 per profondita' e nel tempo, catena di blocchi da 40/60) e **overlay** (`idRenderModelOverlay` sulle istantanee dei
 modelli animati) con parita' sul C++ vero; la **gui** di ogni superficie disegnata (dell'entita' o globale, con il cull
-preciso) e le **sottoviste** che una vista chiede (specchi, camere remote, xray) come decisione, senza farle.
+preciso) e le **sottoviste** che una vista chiede (specchi, camere remote, xray) come decisione.
 
 ```pascal
 Supports(LWorld, ID3RenderDecals, LDecals);
 LDecals.ProjectDecalOntoWorld(Winding4Punti, Origine, True, 8, 'textures/decals/ballburn01', Tempo);
 LDecals.ProjectOverlay(LHandle, Assi, 'textures/decals/blood');   // modello fatto per entita' (MD5)
 LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Subviews
+```
+
+Ottava fetta: le **viste delle sottoviste** si fanno nello stesso fotogramma (`R_RenderView` ricorsivo dopo
+l'ordinamento della vista padre: specchio di una superficie `SS_SUBVIEW`, stadi `mirrorRenderMap`, `remoteRenderMap`
+con il `remoteRenderView` dell'entita', `xrayRenderMap` con `xrayIndex`), con la catena `superView`, uno stadio per
+fotogramma e i crop di `CropRenderSize`; il **gioco proietta** decalcomanie e overlay (`idGameLocal::ProjectDecal`,
+`idEntity::ProjectOverlay` in `IdTech4\D3Game`). Il progetto del backend ARB2 e' in
+[docs/DOOM3_BACKEND_ARB2.md](../../docs/DOOM3_BACKEND_ARB2.md).
+
+```pascal
+LScena := LScenes.RenderScene(Vista);
+LSpecchio := LScena.SubviewScenes[LScena.Subviews[0].SceneIndex];  // RenderView.IsMirror, HasClipPlane, Scissor
+LParametri.HasRemoteView := True;                                   // camera remota di un'entita'
+LParametri.RemoteView := VistaDellaCamera;
 ```
 
 ## Contratti (interfacce piccole, un solo oggetto dietro)
@@ -147,7 +161,8 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
 | `RenderModelDecal` | `idRenderModelDecal` (`AddWinding`, `AddDepthFadedWinding`, `CreateDecal`, `RemoveFadedDecals`, `AddDecalDrawSurf` senza cache) e `DecalPointCull` |
 | `RenderModelOverlay`, `OverlaidModel` | `idRenderModelOverlay` (`CreateOverlay`, `AddOverlaySurfacesToModel` come record) e `OverlayPointCull`; l'istantanea decorata con le superfici degli overlay |
 | `DecalProjector` | `ProjectDecalOntoWorld`, `ProjectDecal`, `ProjectOverlay`, `RemoveDecals` di `idRenderWorldLocal` |
-| `PreciseCull`, `SubviewPlanner` | `R_PreciseCullSurface`; `R_GenerateSubViews`, `R_GenerateSurfaceSubview`, `R_MirrorViewBySurface` (decisioni) |
+| `PreciseCull`, `SubviewPlanner` | `R_PreciseCullSurface`; `R_GenerateSubViews`, `R_GenerateSurfaceSubview` (con la catena `superView`), `R_MirrorViewBySurface` (decisioni; le viste le fa `Frontend`: `R_RemoteRender`, `R_MirrorRender`, `R_XrayRender`) |
+| `RenderCrops` | `RenderViewToViewport`, `CropRenderSize`, `UnCrop`, `RoundDownToPowerOfTwo` (ottava fetta, senza finestra) |
 | `Framework\Matematica\Geometry`: `TexturedWinding`, `TexturedPoint` | `idFixedWinding` di `idVec5` (`ClipInPlace` e `Split` con s e t) |
 | `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti con i triangoli della posa, `ParseMesh` per il deform info), un modello di superfici con i triangoli facoltativi, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
 
@@ -186,7 +201,8 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
   contrario era sbagliata, e nessuna ombra creata dal frontend viene tagliata dai suoi limiti (solo il prelight).
   Il rettangolo dell'interazione usa `FloodFrustumAreas` (`r_useInteractionScissors` 2). Profondita' dei rettangoli
   (`r_useDepthBoundsTest`), registri delle superfici, deform, gui, `R_GlobalShaderOverride`, gruppi di tempo, xray,
-  sotto-viste e cache dei vertici non ci sono. Ogni `RenderScene` e' un fotogramma nuovo (`tr.frameCount`).
+  cache dei vertici non ci sono. Ogni `RenderScene` e' un fotogramma nuovo (`tr.frameCount`); le viste delle sue
+  sottoviste sono nello stesso fotogramma (ottava fetta).
 - **Ordinamento**: `qsort` dell'originale non e' stabile; qui l'ordinamento e' stabile per ordine di aggiunta. Con
   `tr.sortOffset` (singola precisione, provato bit per bit contro `Tools\Verifica\255\sort_offset.c` compilato con
   bcc32c) due superfici hanno lo stesso `sort` solo quando l'offset si perde nella precisione di un `sort` grande: li'
@@ -203,8 +219,14 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (128 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (139 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
 
+- **Viste delle sottoviste** (ottava fetta, `DelphiDoom.Tests.D3Render.Subviews`, 6, attesi ricavati a mano): vista
+  dello specchio nello stesso fotogramma (occhio riflesso, piano di taglio, scissor della superficie, area del flusso
+  davanti allo specchio), due specchi affacciati fermati dalla catena `superView` alla seconda vista (occhio a -96),
+  uno stadio fatto una volta nella vista e di nuovo nella vista figlia, crop dell'immagine di 256 (256x256, poi 64x128
+  nella vista figlia), camera remota solo con `remoteRenderView`, entita' `xrayIndex` 1 e 2. `RenderCrops` (5):
+  viewport della finestra, potenza di due, dimezzamento, nono crop e `UnCrop` di troppo.
 - **Decalcomanie e overlay, parita' col C++ vero** (settima fetta, `DelphiDoom.Tests.D3Render.DecalParity`, 4 scenari):
   `Tools\Verifica\255\Build-Harness-Decal.ps1` compila interi i veri `ModelDecal.cpp` e `ModelOverlay.cpp`; scenari e
   golden in `Tests\Data\D3Render\decal` (proiezione parallela e da un punto, rampa nei piani di dissolvenza, triangolo
@@ -215,12 +237,14 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
   muro, dissolta a 13 s (colore 64) e tolta a 14,001 s, tenuta se il modello non cambia, doppia su un'entita' in due
   aree, ignorata dai modelli dinamici, overlay visibile dopo l'aggiornamento dell'entita', gui dell'entita' e globale,
   specchio (occhio riflesso a (136, 64, 32), piano -x + 100) e specchio girato dall'altra parte (nessuna sottovista).
-- **mars_city1** (`MarsCityFrontend.DovrebbeMettereDecalcomanieEDecidereGuiESottoviste`): tre proiezioni (un
-  quadrato di 32 e uno di 1024 sotto i piedi di `info_player_start`, paralleli dall'occhio; uno di 64 a 512 unita'
-  lungo +y, dall'occhio) prendono **11 entita'**, **144 blocchi**, **2160 triangoli**, disegnati in 702 superfici nelle
-  8 viste; 0 entita' con piu' triangoli dalla proiezione sul mondo che da `ProjectDecal` (nessuna entita' toccata sta in
+- **mars_city1** (`MarsCityFrontend.DovrebbeMettereDecalcomanieEDecidereGuiESottoviste`, dall'ottava fetta con la
+  geometria di `idGameLocal::ProjectDecal`: `TD3DecalWinding` di `IdTech4\D3Game`, angolo fisso 1): quattro proiezioni
+  del gioco (`func_fx` ai piedi di `info_player_start`, 8 di profondita' e 32 di lato; proiettile a 512 unita' lungo +y,
+  64, non parallelo; macchia di un oggetto che cade, 128 e 96; una di 1024 ai piedi) prendono **6 entita'**, **108
+  blocchi**, **1463 triangoli**, disegnati in 492 superfici nelle 8 viste (con le proiezioni sintetiche della settima
+  fetta erano 11, 144, 2160 e 702); 0 entita' con piu' triangoli dalla proiezione sul mondo che da `ProjectDecal` (nessuna entita' toccata sta in
   due aree della proiezione: il caso dei doppi e' provato solo dal test sintetico); nelle 8 viste **2 gui** (con e senza
-  geometria) e **0 sottoviste**. Invarianti e valori osservati, uguali a Win32 e Win64.
+  geometria) e **0 sottoviste** (0 viste fatte). Invarianti e valori osservati, uguali a Win32 e Win64.
 
 - **Flusso delle luci nei portali, parita' col C++ vero** (sesta fetta, `DelphiDoom.Tests.D3Render.LightFlowParity`):
   `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,
@@ -300,7 +324,7 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
 - **Geometria su mars_city1 vero**: un secondo mondo con `TD3RenderModelFactory.CreateSurfaceCleanup`, nelle 8
   direzioni: 1360 superfici di luce (2170 senza geometria; 1203 e 1999 prima dei lati posteriori) con 52776 dei 156015 indici delle loro superfici, 90
   ombre (273 senza geometria): 18 volumi turbo, tutti chiusi per posizione, 0 statici, 72 prelight con il volume del
-  file; 945 interazioni come senza geometria; 1 modello d'area su 56 e' largo oltre 3000 unita' (percorso statico),
+  file; 929 interazioni come senza geometria; 1 modello d'area su 56 e' largo oltre 3000 unita' (percorso statico),
   ma non fa ombre nelle viste provate. Uscita uguale a Win32 e a Win64. Invarianti, non un oracolo.
 
 - **Parita' col C++**: i piani dei due lati di ogni portale e le liste dei portali per area, bit per bit, contro
@@ -329,8 +353,8 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
   `ParseSpawnArgsToRenderLight`, 259 con un `_prelight_`, il materiale `texture` solo se dichiarato come
   `FindMaterial(texture, false)`; le 6 proiettate restano fuori; le 412 entita' il cui `model` e' un modello inline del
   `.proc`, con `origin` e `rotation`/`angle`): dall'occhio di `info_player_start` verso 90 gradi 3 aree, 35 entita' di
-  vista (16 disegnate, 19 solo per le ombre), 148 superfici ambiente (132 prima dei lati posteriori), 32 luci, 945
-  interazioni; chiudendo il portale 51 restano 2 aree, 29 entita' (13 e 16), 98 superfici (84), 30 luci. Nelle 8 direzioni 71 entita' non-area disegnate e 31
+  vista (16 disegnate, 19 solo per le ombre), 148 superfici ambiente (132 prima dei lati posteriori), 32 luci, 929
+  interazioni (il 945 scritto prima era vecchio: il codice della settima fetta da' gia' 929, verificato); chiudendo il portale 51 restano 2 aree, 29 entita' (13 e 16), 98 superfici (84), 30 luci. Nelle 8 direzioni 71 entita' non-area disegnate e 31
   loro ombre con rettangolo, tutte dentro il rettangolo della loro luce (il ramo dei modelli non statici:
   `CullInteractionByViewFrustum`, `FloodFrustumAreas`, `CalcInteractionScissorRectangle`). Ordinamento non
   decrescente, ogni superficie di un'entita' con rettangolo, ogni luce del frontend trovata dal flusso, nessuna ombra
@@ -341,7 +365,8 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
 
 Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
 `Model_md5.cpp`, `tr_polytope.cpp`, `RenderWorld_portals.cpp` (`LightProjection`, `LightPolytope`, `PortalFog`,
-`LightPortalFlow`), `draw_common.cpp`/`draw_arb2.cpp` (`DrawViewPlan`, `DrawPass.Types`) e `SkinRemap` sono
+`LightPortalFlow`), `draw_common.cpp`/`draw_arb2.cpp` (`DrawViewPlan`, `DrawPass.Types`), `SkinRemap` e
+`RenderSystem.cpp` (`RenderCrops`, ottava fetta) sono
 **GPL v3 o successiva con gli Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in
 `docs\LICENZE.md`), come `DeformedSurface` (da `Model_md5.cpp`/`tr_trisurf.cpp`); le interfacce `*.Intf`, `FixedMaterial`, `DefaultMaterials`, `DeclMaterials`, `SurfaceModel`,
 `ProcShadowModel`, i test e `Tools\Verifica\255\sort_offset.c` sono GPL v2 o successiva; `Factory` e `ModelFactory`
