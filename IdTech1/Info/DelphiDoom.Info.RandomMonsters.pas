@@ -57,6 +57,11 @@ uses
   System.SysUtils,
   DelphiDoom.Info.Types;
 
+const
+  STheRulesOfTheRandomMonstersMustGiveFourThresholds = 'The rules of the random monsters must give four thresholds';
+  STheRandomMonstersWereNotInitialized = 'The random monsters were not initialized';
+  SThereIsNoMonsterInTheClassOfTheThing = 'There is no monster in the class of the thing';
+
 { TInfoRandomMonsters }
 
 constructor TInfoRandomMonsters.Create(const AMobjs: IInfoMobjSource; const ARules: IInfoRandomRules;
@@ -97,7 +102,7 @@ begin
     Exit;
   LThresholds := FRules.Thresholds;
   if Length(LThresholds) <> ClassCount - 1 then
-    raise EInfoException.Create('The rules of the random monsters must give four thresholds');
+    raise EInfoException.Create(STheRulesOfTheRandomMonstersMustGiveFourThresholds);
   for LIndex := 0 to ClassCount - 2 do
     FLimits[LIndex] := LThresholds[LIndex];
   FLimits[ClassCount - 1] := MaxInt;
@@ -131,12 +136,12 @@ var
   LIndex: Integer;
 begin
   if not FReady then
-    raise EInfoException.Create('The random monsters were not initialized');
+    raise EInfoException.Create(STheRandomMonstersWereNotInitialized);
   LPool := ClassOf(FMobjs.Get(AType).SpawnHealth);
   for LIndex := 1 to FRules.DiscardCount do
     FRandom.Next;
   if FPools[LPool].Count = 0 then
-    raise EInfoException.Create('There is no monster in the class of the thing');
+    raise EInfoException.Create(SThereIsNoMonsterInTheClassOfTheThing);
   Result := FPools[LPool][FRandom.Next mod FPools[LPool].Count];
 end;
 

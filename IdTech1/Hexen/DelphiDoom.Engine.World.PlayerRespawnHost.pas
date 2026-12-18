@@ -80,6 +80,12 @@ uses
   s_sound,
   sounddata;
 
+const
+  SReloadLevelGDoRebornOfHexenIsNotInTheClass = 'ReloadLevel: G_DoReborn of Hexen is not in the class';
+  SDetachCorpseGDoRebornOfHexenIsNotInTheClass = 'DetachCorpse: G_DoReborn of Hexen is not in the class';
+  SCheckSpotThePlayerStartsOfHexenAreNotInTheClass = 'CheckSpot: the player starts of Hexen are not in the class';
+  SSetSpotTypeThePlayerStartsOfHexenAreNotInTheClass = 'SetSpotType: the player starts of Hexen are not in the class';
+
 { TPlayerRespawnHost }
 
 constructor TPlayerRespawnHost.Create(const AConsolePlayer: PInteger);
@@ -92,12 +98,12 @@ end;
 
 procedure TPlayerRespawnHost.ReloadLevel;
 begin
-  raise ENotSupportedException.Create('ReloadLevel: G_DoReborn of Hexen is not in the class');
+  raise ENotSupportedException.Create(SReloadLevelGDoRebornOfHexenIsNotInTheClass);
 end;
 
 procedure TPlayerRespawnHost.DetachCorpse(const APlayer: Integer);
 begin
-  raise ENotSupportedException.Create('DetachCorpse: G_DoReborn of Hexen is not in the class');
+  raise ENotSupportedException.Create(SDetachCorpseGDoRebornOfHexenIsNotInTheClass);
 end;
 
 function TPlayerRespawnHost.CheckSpot(const APlayer: Integer; const AKind: TPlayerSpotKind;
@@ -106,7 +112,7 @@ var
   LThing: Pmapthing_t;
 begin
   if AKind = pskPlayerStart then
-    raise ENotSupportedException.Create('CheckSpot: the player starts of Hexen are not in the class');
+    raise ENotSupportedException.Create(SCheckSpotThePlayerStartsOfHexenAreNotInTheClass);
   LThing := @TSetupBaseRoutines.deathmatchstarts[AIndex];
   Result := TSpawnSpot.Check(Self, APlayer, LThing.x * FRACUNIT, LThing.y * FRACUNIT, LThing.angle);
 end;
@@ -122,7 +128,7 @@ end;
 procedure TPlayerRespawnHost.SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
 begin
   if AKind = pskPlayerStart then
-    raise ENotSupportedException.Create('SetSpotType: the player starts of Hexen are not in the class');
+    raise ENotSupportedException.Create(SSetSpotTypeThePlayerStartsOfHexenAreNotInTheClass);
   TSetupBaseRoutines.deathmatchstarts[AIndex]._type := AType;
 end;
 

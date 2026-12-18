@@ -111,6 +111,9 @@ const
   BLOCKMAP_HEADER_WORDS = 4;
   // ... and the offset that all the empty blocks share
   DUMMY_DUP = -1;
+  SBlockAddBadBlockNumberD = 'BlockAdd: bad block number %d';
+  SWriteBlockmapOffsetDNotSet = 'WriteBlockmap: offset %d not set.';
+  SWriteBlockmapBlockDIsNULL = 'WriteBlockmap: block %d is NULL !';
 
 { TGlbspBlockmapBuilder.TBlock }
 
@@ -248,7 +251,7 @@ var
   LBlock: TBlock;
 begin
   if (ABlockNumber < 0) or (ABlockNumber >= FBlockCount) then
-    raise EGlbspLevelException.CreateFmt('BlockAdd: bad block number %d', [ABlockNumber]);
+    raise EGlbspLevelException.CreateFmt(SBlockAddBadBlockNumberD, [ABlockNumber]);
 
   LBlock := FBlocks[ABlockNumber];
   if not Assigned(LBlock) then
@@ -483,7 +486,7 @@ begin
   begin
     LWord := FBlockPtrs[LIndex];
     if LWord = 0 then
-      raise EGlbspLevelException.CreateFmt('WriteBlockmap: offset %d not set.', [LIndex]);
+      raise EGlbspLevelException.CreateFmt(SWriteBlockmapOffsetDNotSet, [LIndex]);
     AppendWord(LWord);
   end;
 
@@ -502,7 +505,7 @@ begin
 
     LBlock := FBlocks[LBlockNumber];
     if not Assigned(LBlock) then
-      raise EGlbspLevelException.CreateFmt('WriteBlockmap: block %d is NULL !', [LIndex]);
+      raise EGlbspLevelException.CreateFmt(SWriteBlockmapBlockDIsNULL, [LIndex]);
 
     AppendWord($0000);
     for LLine := 0 to LBlock.Lines.Count - 1 do
