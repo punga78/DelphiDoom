@@ -19,11 +19,29 @@ type
   private
     FItems: TList<string>;
   public
+    /// <summary>
+    /// Creates an empty builder.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Appends an argument converted to upper case.
+    /// </summary>
+    /// <returns>False if the argument is empty or the engine limit on the number of arguments is
+    /// reached.</returns>
     function Add(const AArgument: string): Boolean;
+    /// <summary>
+    /// Appends the default-file marker followed by the arguments parsed from the text of the file.
+    /// </summary>
+    /// <remarks>Stops silently when the argument limit is reached.</remarks>
     procedure AddDefaultFile(const AText: string);
+    /// <summary>
+    /// Number of arguments collected so far.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// Makes the command line from the collected arguments and empties the builder.
+    /// </summary>
     function Build: ICommandLine;
   end;
 

@@ -33,12 +33,44 @@ type
     /// <summary>AFields are the lines that Describe tells after the first one</summary>
     constructor Create(const AName: string; ANativeSize, ADiskSize: Integer;
       const ASegments: TArray<TDiskLayoutSegment>; const AFields: TArray<string>);
+    /// <summary>
+    /// Name of the record type this layout describes, used as the first word of the Describe lines.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    /// Size in bytes of the record in the memory of the running program (32 or 64 bit).
+    /// </summary>
     function GetNativeSize: Integer;
+    /// <summary>
+    /// Size in bytes of the record in the saved game, which is the size the 32 bit compiler gives it.
+    /// </summary>
     function GetDiskSize: Integer;
+    /// <summary>
+    /// Copies the record from memory to its disk form.
+    /// </summary>
+    /// <remarks>
+    /// When the layouts are identical the whole record is copied; otherwise the disk bytes are zeroed
+    /// first and each run
+    /// is moved, narrowing references to 32 bits.
+    /// </remarks>
     procedure Pack(const ANative: Pointer; const ADisk: Pointer);
+    /// <summary>
+    /// Copies the record from its disk form to memory, widening each 4-byte reference with its sign.
+    /// </summary>
     procedure Unpack(const ADisk: Pointer; const ANative: Pointer);
+    /// <summary>
+    /// Copies into memory only the runs that lie inside the first ADiskBytes bytes of the disk form.
+    /// </summary>
+    /// <remarks>
+    /// ADiskBytes is capped to DiskSize. A run cut by the end of the prefix is truncated, except
+    /// references, which
+    /// are skipped unless all 4 bytes fit.
+    /// </remarks>
     procedure UnpackPrefix(const ADisk: Pointer; const ANative: Pointer; ADiskBytes: Integer);
+    /// <summary>
+    /// The textual description of the disk layout: a header with the disk size, one line per field and
+    /// a references line.
+    /// </summary>
     function Describe: TArray<string>;
     /// <summary>True when memory and disk are the same bytes</summary>
     property Identity: Boolean read FIdentity;

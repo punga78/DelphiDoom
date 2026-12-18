@@ -27,15 +27,45 @@ type
     FNames: TList<string>;
     procedure Remember(const AName: string);
   public
+    /// <summary>
+    /// Creates the object with no command line attached, so that every parameter is absent.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Number of arguments of the attached command line, or 0 before Attach.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// The argument of the attached command line.
+    /// </summary>
+    /// <exception cref="ECommandLineException">No command line is attached yet.</exception>
     function GetItem(AIndex: Integer): string;
+    /// <summary>
+    /// Records the name as queried and returns its position in the attached command line.
+    /// </summary>
+    /// <returns>0 if the parameter is absent or no command line is attached.</returns>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// Records the name as queried and tells whether the parameter is present.
+    /// </summary>
     function Has(const AName: string): Boolean;
+    /// <summary>
+    /// Records the name as queried and returns the values that follow it; nil if absent or not
+    /// attached.
+    /// </summary>
     function ValuesAfter(const AName: string): TArray<string>;
+    /// <summary>
+    /// The text of the attached command line, or an empty string before Attach.
+    /// </summary>
     function Text: string;
+    /// <summary>
+    /// Sets the command line that answers from now on; it may be called again to replace it.
+    /// </summary>
     procedure Attach(const ACommandLine: ICommandLine);
+    /// <summary>
+    /// Parameter names asked for so far, one per name ignoring case, in order of first query.
+    /// </summary>
     function QueriedNames: TArray<string>;
   end;
 

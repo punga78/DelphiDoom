@@ -42,12 +42,24 @@ type
     function EvaluateBoolean(const AText: string; ADefault: Boolean): Boolean;
     /// <summary>Each Try gives false if the variable is not of that type</summary>
     function TrySetBoolean(const AName: string; AValue: Boolean): Boolean;
+    /// <summary>
+    /// Sets an integer cvar.
+    /// </summary>
+    /// <returns>False if the cvar does not exist or is not an integer.</returns>
     function TrySetInteger(const AName: string; AValue: Integer): Boolean;
+    /// <summary>
+    /// Sets a string cvar.
+    /// </summary>
+    /// <returns>False if the cvar does not exist or is not a string.</returns>
     function TrySetString(const AName: string; const AValue: string): Boolean;
   end;
 
   /// <summary>What #CREATEPALETTE needs from the engine</summary>
   IPaletteGenerator = interface
+    /// <summary>
+    /// Makes the palettes asked by a #CREATEPALETTE line.
+    /// </summary>
+    /// <param name="AArgument">The text after the keyword.</param>
     ['{B58E0A73-92D1-4C6F-8F34-D7A1C60E5B28}']
     procedure Generate(const AArgument: string);
   end;

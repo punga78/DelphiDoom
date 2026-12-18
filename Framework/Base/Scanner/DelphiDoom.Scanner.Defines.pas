@@ -35,8 +35,15 @@ type
     function IsPreviousWriting: Boolean;
     procedure Report(ALines: TStringList; ALine: Integer; const AMessage: string);
   public
+    /// <summary>
+    /// Creates the preprocessor with an empty list of defines.
+    /// </summary>
+    /// <param name="ALog">Receives the warnings; may be nil.</param>
     constructor Create(const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds a name to the defines, in upper case; a name already there is not added twice.
+    /// </summary>
     procedure AddDefine(const ADefine: string);
     /// <summary>The text without the directives and without the lines that the conditions leave out</summary>
     function Preprocess(const AText: string): string;

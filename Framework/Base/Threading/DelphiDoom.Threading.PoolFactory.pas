@@ -21,6 +21,10 @@ type
   public
     /// <summary>EArgumentNilException if AThreadFactory is nil</summary>
     constructor Create(const AThreadFactory: IWorkerThreadFactory);
+    /// <summary>
+    /// Makes a pool of ACount workers built by the thread factory.
+    /// </summary>
+    /// <exception cref="EArgumentOutOfRangeException">ACount is negative.</exception>
     function CreatePool(ACount: Integer): IWorkerPool;
   end;
 

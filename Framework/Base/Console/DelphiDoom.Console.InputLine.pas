@@ -35,11 +35,24 @@ type
     destructor Destroy; override;
     /// <summary>Back to the prompt alone</summary>
     procedure Reset;
+    /// <summary>
+    /// True when nothing was typed after the prompt.
+    /// </summary>
     function IsEmpty: Boolean;
+    /// <summary>
+    /// Adds a character to the end of the buffer and flags it for redraw.
+    /// </summary>
     procedure AppendChar(AChar: Char);
+    /// <summary>
+    /// Removes the last typed character; does nothing when only the prompt is left.
+    /// </summary>
     procedure Backspace;
     /// <summary>The previous line of the history in the buffer. False if there is none</summary>
     function HistoryPrevious: Boolean;
+    /// <summary>
+    /// Puts the next line of the history in the buffer.
+    /// </summary>
+    /// <returns>False if there is no later line (the buffer is left as it is).</returns>
     function HistoryNext: Boolean;
     /// <summary>
     ///   The line is written on the console, goes in the history and runs; if it is not a
@@ -51,6 +64,9 @@ type
     ///   there are many the console lists them. Gives how many names fit
     /// </summary>
     function Complete: Integer;
+    /// <summary>
+    /// The whole line including the prompt.
+    /// </summary>
     property Buffer: string read FBuffer;
     /// <summary>What was typed, without the prompt</summary>
     property CommandText: string read GetCommandText;

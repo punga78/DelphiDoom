@@ -20,6 +20,11 @@ type
     FRegistry: ICommandRegistry;
     FOutput: IConsoleOutput;
   public
+    /// <summary>
+    /// Creates the lister. Raises EArgumentNilException if either parameter is nil.
+    /// </summary>
+    /// <param name="ARegistry">Registry whose command names are listed.</param>
+    /// <param name="AOutput">Console that receives the list.</param>
     constructor Create(const ARegistry: ICommandRegistry; const AOutput: IConsoleOutput);
     /// <summary>An empty mask lists them all. The names are sorted</summary>
     procedure List(const AMask: string);

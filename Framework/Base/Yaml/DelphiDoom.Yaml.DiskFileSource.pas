@@ -17,6 +17,10 @@ type
   /// <summary>IYamlFileSource over the files of the disk</summary>
   TYamlDiskFileSource = class(TInterfacedObject, IYamlFileSource)
   public
+    /// <summary>
+    /// Reads the whole file into ABytes, sharing it for reading with other processes.
+    /// </summary>
+    /// <returns>False when the file does not exist or cannot be opened or read; ABytes is then nil.</returns>
     function TryReadAllBytes(const AFileName: string; out ABytes: TBytes): Boolean;
   end;
 

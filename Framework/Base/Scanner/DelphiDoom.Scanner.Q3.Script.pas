@@ -110,16 +110,39 @@ type
     ///   address of the script, which a script freed and a new one can share: a number cannot)
     /// </summary>
     property Tag: Integer read FTag write FTag;
+    /// <summary>
+    /// Name of the script file, used in the error and warning messages.
+    /// </summary>
     property FileName: AnsiString read FFileName write FFileName;
+    /// <summary>
+    /// SCFL_ flags: no errors, no warnings, no string whitespace, no string escapes, primitive
+    /// mode, no binary numbers, no number values.
+    /// </summary>
     property Flags: Integer read FFlags write FFlags;
+    /// <summary>
+    /// Current line, counted from 1; it can be written, for instance by a source that restores a
+    /// position.
+    /// </summary>
     property Line: Integer read FLine write FLine;
+    /// <summary>
+    /// The line where the last token started, from 1.
+    /// </summary>
     property LastLine: Integer read FLastLine;
     /// <summary>script_p: the offset of the next byte to read</summary>
     property Position: Integer read FScriptP write FScriptP;
+    /// <summary>
+    /// Offset where the last token read started; UnreadLastToken goes back to it.
+    /// </summary>
     property LastPosition: Integer read FLastScriptP;
+    /// <summary>
+    /// Length in bytes of the script text.
+    /// </summary>
     property TextLength: Integer read FLength;
     /// <summary>The script that included this one (the stack of a source)</summary>
     property Next: TQ3Script read FNext write FNext;
+    /// <summary>
+    /// The last token that was read.
+    /// </summary>
     property LastToken: TQ3Token read FToken;
   end;
 

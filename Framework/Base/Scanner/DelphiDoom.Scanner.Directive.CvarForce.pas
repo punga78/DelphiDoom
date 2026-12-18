@@ -24,7 +24,18 @@ type
     FLog: ILog;
     procedure Warn(const AMessage: string);
   public
+    /// <summary>
+    /// Creates the directive.
+    /// </summary>
+    /// <param name="ASetter">Sets console variables by type.</param>
+    /// <param name="ALog">Receives the warnings; may be nil.</param>
     constructor Create(const ASetter: ICvarSetter; const ALog: ILog);
+    /// <summary>
+    /// Takes a line that starts with "#CVARFORCE " and forces the named cvar. The value is tried as
+    /// a boolean first, then an integer, then a string; each Try is refused if the cvar has another
+    /// type. A missing name, a missing value or a value no type accepts is a warning.
+    /// </summary>
+    /// <returns>True when the line was a #CVARFORCE line, even if it was invalid.</returns>
     function Execute(const AUpperLine: string): Boolean;
   end;
 

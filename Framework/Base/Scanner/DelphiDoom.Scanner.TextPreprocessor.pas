@@ -29,6 +29,14 @@ type
     /// <summary>ALog receives the warnings; it may be nil</summary>
     constructor Create(const ASource: IScriptIncludeSource; const ADirectives: TArray<IScriptDirective>;
       const ADefines: IScriptDefinesSource; const ALog: ILog);
+    /// <summary>
+    /// Expands the includes of the text, runs the directives and applies the #define/#ifdef
+    /// conditions with the defines of the moment. A fresh preprocessor is used for each call, so
+    /// nothing carries over.
+    /// </summary>
+    /// <param name="AText">Script text.</param>
+    /// <param name="AAddComment">Writes a "//" comment before and after each included text.</param>
+    /// <returns>The text ready for the scanner.</returns>
     function Preprocess(const AText: string; AAddComment: Boolean): string;
   end;
 

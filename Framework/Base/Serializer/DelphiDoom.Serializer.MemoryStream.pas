@@ -21,6 +21,10 @@ type
   /// </summary>
   TSerializerMemoryStream = class(TCustomMemoryStream)
   public
+    /// <summary>
+    /// Creates a fixed-size stream over the caller memory at position 0; the block is neither copied
+    /// nor freed.
+    /// </summary>
     constructor Create(const AMemory: Pointer; ASize: Integer);
     function Write(const Buffer; Count: Integer): Integer; override;
   end;

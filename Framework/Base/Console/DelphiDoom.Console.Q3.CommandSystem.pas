@@ -44,9 +44,26 @@ type
     constructor Create(const AArguments: IQ3CommandArguments; const ALog: IQ3ConsoleLog = nil;
       const AUnhandled: IQ3UnhandledCommands = nil);
     destructor Destroy; override;
+    /// <summary>
+    /// Cmd_AddCommand: registers a command at the head of the list. A name already present
+    /// (compared with case) is left unchanged, with an "already defined" message when a function is
+    /// given.
+    /// </summary>
     procedure AddCommand(const AName: AnsiString; const AFunction: TQ3CommandFunction);
+    /// <summary>
+    /// Removes the command with that name (compared with case); does nothing if there is none.
+    /// </summary>
     procedure RemoveCommand(const AName: AnsiString);
+    /// <summary>
+    /// Tokenizes the line and runs the command named by the first token (letters compared in ASCII
+    /// without case); the command moves to the head of the list. A line with no tokens does
+    /// nothing. A name that is not a command goes to the cvar handler, then to the unhandled
+    /// commands.
+    /// </summary>
     procedure ExecuteString(const AText: AnsiString);
+    /// <summary>
+    /// The names of the commands in list order, the last added or used first.
+    /// </summary>
     function CommandNames: TArray<AnsiString>;
     /// <summary>
     ///   Who handles a line that is not a command (Cvar_Command). Set once the variable commands exist;

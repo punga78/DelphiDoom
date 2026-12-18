@@ -27,12 +27,33 @@ type
     FLayouts: TDictionary<Pointer, IDiskLayout>;
     FDeclared: TList<Pointer>;
   public
+    /// <summary>
+    /// Creates the registry with no declared records and no cached layouts.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Tells the builder that a field with an unnamed type is an array of ACount elements, and drops
+    /// the cached layouts.
+    /// </summary>
     procedure DescribeArray(const ARecord: Pointer; const AField: string; const AElement: Pointer;
       ACount: Integer);
+    /// <summary>
+    /// Adds the record type to the list that DescribeAll reports; declaring it twice has no effect.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">ATypeInfo is nil.</exception>
     procedure Declare(const ATypeInfo: Pointer);
+    /// <summary>
+    /// Returns the layout of the record, building it on the first request and caching it.
+    /// </summary>
+    /// <exception cref="ESerializerException">The record cannot be understood (for example an unnamed
+    /// array field).</exception>
     function LayoutOf(const ATypeInfo: Pointer): IDiskLayout;
+    /// <summary>
+    /// The Describe lines of every declared record in declaration order.
+    /// </summary>
+    /// <remarks>A record that cannot be understood contributes one line starting with ERROR instead of
+    /// raising.</remarks>
     function DescribeAll: TArray<string>;
   end;
 

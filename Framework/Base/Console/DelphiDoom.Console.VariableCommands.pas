@@ -31,12 +31,25 @@ type
     procedure WriteNames(const ANames: TArray<string>; const AIndent: string);
     procedure UnknownCommand;
   public
+    /// <summary>
+    /// Creates the commands. Raises EArgumentNilException if any parameter is nil.
+    /// </summary>
+    /// <param name="ANetGame">Tells whether a network game is running, to pick which variables may
+    /// be set.</param>
     constructor Create(const ARegistry: ICommandRegistry; const AVariables: IConsoleVariableSource;
       const AOutput: IConsoleOutput; const ALog: ILog;
       const ANetGame: TConsoleNetGameQuery);
+    /// <summary>
+    /// "get name": prints the value of the variable. A name with "*" prints every matching
+    /// variable; an empty name prints the usage and the names of all variables.
+    /// </summary>
     procedure GetVariable(const AName: string);
     /// <summary>AValue is the rest of the line: it may have spaces</summary>
     procedure SetVariable(const AName, AValue: string);
+    /// <summary>
+    /// "typeof name": prints whether the variable is integer, boolean or string. A name with "*"
+    /// does it for every match; an unknown name prints "Unknown variable".
+    /// </summary>
     procedure TypeOfVariable(const AName: string);
     /// <summary>Registers "get", "set" and "typeof"</summary>
     procedure Register;

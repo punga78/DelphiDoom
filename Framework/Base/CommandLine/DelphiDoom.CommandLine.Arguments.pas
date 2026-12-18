@@ -19,12 +19,37 @@ type
   private
     FItems: TArray<string>;
   public
+    /// <summary>
+    /// Copies the arguments and converts each to upper case; item 0 is the program name.
+    /// </summary>
     constructor Create(const AItems: TArray<string>);
+    /// <summary>
+    /// Number of arguments, program name included.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// The upper case argument at the given position (0 is the program name).
+    /// </summary>
+    /// <exception cref="ECommandLineException">The index is outside the arguments.</exception>
     function GetItem(AIndex: Integer): string;
+    /// <summary>
+    /// Position of a parameter, compared case-insensitively, searching from position 1; 0 if it is
+    /// absent.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// True if the parameter is present after the program name.
+    /// </summary>
     function Has(const AName: string): Boolean;
+    /// <summary>
+    /// Arguments that follow the parameter, up to the end or to the next one starting with a minus
+    /// sign.
+    /// </summary>
+    /// <returns>The values, or nil if the parameter is absent.</returns>
     function ValuesAfter(const AName: string): TArray<string>;
+    /// <summary>
+    /// Arguments after the program name joined with single spaces.
+    /// </summary>
     function Text: string;
   end;
 

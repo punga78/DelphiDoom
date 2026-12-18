@@ -53,14 +53,26 @@ type
     ///   if a parameter is nil
     /// </summary>
     constructor Create(const APool: IWorkerPool; const AOps: IWorkerMemoryOps);
+    /// <summary>
+    /// Sets ACount bytes to zero, splitting big blocks among the workers.
+    /// </summary>
+    /// <param name="AThreadsUse">Threads to use; below 2 the number is chosen from the size.</param>
     procedure ZeroMemory(ADest: Pointer; ACount: Integer; AThreadsUse: Integer = 0);
     /// <summary>ACount bytes set to AValue</summary>
     procedure Fill(ADest: Pointer; AValue, ACount: Integer; AThreadsUse: Integer = 0);
     /// <summary>ACount 32 bit integers set to AValue</summary>
     procedure FillInteger(ADest: Pointer; AValue, ACount: Integer; AThreadsUse: Integer = 0);
+    /// <summary>
+    /// Copies ACount bytes from ASource to ADest, splitting big blocks among the workers.
+    /// </summary>
+    /// <param name="AThreadsUse">Threads to use; below 2 the number is chosen from the size.</param>
+    /// <remarks>The blocks must not overlap: the chunks are copied independently.</remarks>
     procedure Copy(ADest, ASource: Pointer; ACount: Integer; AThreadsUse: Integer = 0);
     /// <summary>Does one chunk (the job of the workers; do not call it)</summary>
     procedure RunChunk(const AChunk: TWorkerMemoryChunk);
+    /// <summary>
+    /// Most threads the runner uses: the workers of the pool, capped at 16.
+    /// </summary>
     property ThreadCount: Integer read FThreadCount;
   end;
 

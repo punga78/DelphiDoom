@@ -26,9 +26,24 @@ type
   public
     /// <summary>AIsDeveloperMode may be nil: the program is never in developer mode</summary>
     constructor Create(const ASinks: TArray<ILogSink>; const AIsDeveloperMode: TFunc<Boolean>);
+    /// <summary>
+    /// Sends the text unchanged to the output channel of every sink.
+    /// </summary>
     procedure Info(const AText: string);
+    /// <summary>
+    /// Sends the text, with the warning prefix, to the error-file channel and then to the output
+    /// channel.
+    /// </summary>
     procedure Warning(const AText: string);
+    /// <summary>
+    /// Logs a warning only while developer mode is on; the mode is queried at each call.
+    /// </summary>
     procedure DevWarning(const AText: string);
+    /// <summary>
+    /// Sends the text with the error prefix to the error file, the plain text to the dialog and then to
+    /// the output.
+    /// </summary>
+    /// <remarks>It only reports: the log does not stop the program.</remarks>
     procedure Error(const AText: string);
   end;
 

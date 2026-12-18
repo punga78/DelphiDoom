@@ -37,22 +37,55 @@ type
     procedure Pop;
     procedure RegisterAnchor(AAnchor: TYamlAnchor; ANode: TYamlDetailNode);
   public
+    /// <summary>
+    /// Creates a builder with its own node memory and an empty stack.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The root of the document (a null node that is not stored if there was none)</summary>
     function Root: IYamlNode;
+    /// <summary>
+    /// Ignored.
+    /// </summary>
     procedure OnDocumentStart(const AMark: TYamlMark);
+    /// <summary>
+    /// Ignored.
+    /// </summary>
     procedure OnDocumentEnd;
+    /// <summary>
+    /// Adds a null node, registering its anchor if any.
+    /// </summary>
     procedure OnNull(const AMark: TYamlMark; AAnchor: TYamlAnchor);
+    /// <summary>
+    /// Adds the node registered under AAnchor, shared (not copied).
+    /// </summary>
     procedure OnAlias(const AMark: TYamlMark; AAnchor: TYamlAnchor);
+    /// <summary>
+    /// Adds a scalar node with its tag, registering its anchor if any.
+    /// </summary>
     procedure OnScalar(const AMark: TYamlMark; const ATag: TYamlText; AAnchor: TYamlAnchor;
       const AValue: TYamlText);
+    /// <summary>
+    /// Opens a sequence node; children are added until OnSequenceEnd.
+    /// </summary>
     procedure OnSequenceStart(const AMark: TYamlMark; const ATag: TYamlText; AAnchor: TYamlAnchor;
       AStyle: TYamlEmitterStyle);
+    /// <summary>
+    /// Closes the current sequence and attaches it to its parent (or makes it the root).
+    /// </summary>
     procedure OnSequenceEnd;
+    /// <summary>
+    /// Opens a map node; keys and values alternate until OnMapEnd.
+    /// </summary>
     procedure OnMapStart(const AMark: TYamlMark; const ATag: TYamlText; AAnchor: TYamlAnchor;
       AStyle: TYamlEmitterStyle);
+    /// <summary>
+    /// Closes the current map and attaches it to its parent (or makes it the root).
+    /// </summary>
     procedure OnMapEnd;
+    /// <summary>
+    /// Ignored: anchors are identified by number, not by name.
+    /// </summary>
     procedure OnAnchor(const AMark: TYamlMark; const AAnchorName: TYamlText);
   end;
 

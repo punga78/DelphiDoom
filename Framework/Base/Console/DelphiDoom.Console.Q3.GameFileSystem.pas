@@ -26,7 +26,16 @@ type
   strict private
     FFileSystem: IGameFileSystem;
   public
+    /// <summary>
+    /// Creates the adapter. The file system must be started before TryReadFile is used.
+    /// </summary>
     constructor Create(const AFileSystem: IGameFileSystem);
+    /// <summary>
+    /// Reads the whole file through the game file system and returns its bytes as the characters of
+    /// the text, one to one.
+    /// </summary>
+    /// <returns>False if the file cannot be read; an empty file gives True and an empty
+    /// text.</returns>
     function TryReadFile(const AName: AnsiString; out AText: AnsiString): Boolean;
   end;
 

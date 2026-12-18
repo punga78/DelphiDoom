@@ -58,45 +58,167 @@ type
     function EscapingStyle: TYamlStringEscaping;
     procedure WriteIntegral(AValue: UInt64; ANegative: Boolean; ABits: Integer);
   public
+    /// <summary>
+    /// Creates an emitter with default settings and an empty buffer.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// All the bytes written so far, including any zero byte.
+    /// </summary>
     function Text: TYamlText;
+    /// <summary>
+    /// Number of bytes written so far.
+    /// </summary>
     function Size: Integer;
+    /// <summary>
+    /// False after the first error; from then on every write is ignored.
+    /// </summary>
     function Good: Boolean;
+    /// <summary>
+    /// Message of the first error, or an empty string when Good is True.
+    /// </summary>
     function LastError: TYamlText;
+    /// <summary>
+    /// Sets the non-ASCII output policy; False if AValue is not a charset manipulator.
+    /// </summary>
     function SetOutputCharset(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets the default string quoting; False if AValue is not a string format manipulator.
+    /// </summary>
     function SetStringFormat(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets the boolean words (on/off, true/false, yes/no); False for any other manipulator.
+    /// </summary>
     function SetBoolFormat(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets how null is written; False if AValue is not a null format manipulator.
+    /// </summary>
     function SetNullFormat(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets the integer base (decimal, hex, octal); False if AValue is not a base manipulator.
+    /// </summary>
     function SetIntBase(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets block or flow for sequences; False for any other manipulator.
+    /// </summary>
     function SetSeqFormat(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets block or flow for maps; False for any other manipulator.
+    /// </summary>
     function SetMapFormat(AValue: TYamlManip): Boolean;
+    /// <summary>
+    /// Sets the indent step in spaces; False (unchanged) when AValue is 0 or 1.
+    /// </summary>
     function SetIndent(AValue: NativeUInt): Boolean;
+    /// <summary>
+    /// Sets the spaces before a trailing comment; False when AValue is 0.
+    /// </summary>
     function SetPreCommentIndent(AValue: NativeUInt): Boolean;
+    /// <summary>
+    /// Sets the spaces after the comment mark; False when AValue is 0.
+    /// </summary>
     function SetPostCommentIndent(AValue: NativeUInt): Boolean;
+    /// <summary>
+    /// Sets the significant digits for singles; False when AValue is above 9.
+    /// </summary>
     function SetFloatPrecision(AValue: NativeUInt): Boolean;
+    /// <summary>
+    /// Sets the significant digits for doubles; False when AValue is above 17.
+    /// </summary>
     function SetDoublePrecision(AValue: NativeUInt): Boolean;
+    /// <summary>
+    /// Restores the settings changed through the Set* methods.
+    /// </summary>
     procedure RestoreGlobalModifiedSettings;
+    /// <summary>
+    /// Applies a manipulator: structure markers (documents, sequences, maps, newline) act directly.
+    /// Format manipulators change the setting for the next node only; ignored after an error.
+    /// </summary>
     procedure Manip(AValue: TYamlManip);
+    /// <summary>
+    /// Sets the indent step for the next group only; a value below 2 is rejected silently.
+    /// </summary>
     procedure LocalIndent(AValue: Integer);
+    /// <summary>
+    /// Sets the local float and double digits; a negative argument leaves that precision unchanged.
+    /// </summary>
     procedure LocalPrecision(AFloatPrecision, ADoublePrecision: Integer);
+    /// <summary>
+    /// Writes a string scalar. The style (plain, single, double quoted or literal) follows the
+    /// current string format and the content; a literal or a string over 1024 bytes forces a long key.
+    /// </summary>
     procedure WriteString(const AValue: TYamlText);
+    /// <summary>
+    /// Writes a boolean with the current word, length and case settings.
+    /// </summary>
     procedure WriteBool(AValue: Boolean);
+    /// <summary>
+    /// Writes AValue as a one-character scalar, escaped when the charset policy requires it.
+    /// </summary>
     procedure WriteChar(AValue: Byte);
+    /// <summary>
+    /// Writes "*AContent".
+    /// </summary>
+    /// <remarks>Sets an error (invalid alias) when an anchor or tag is pending or the name is invalid.</remarks>
     procedure WriteAlias(const AContent: TYamlText);
+    /// <summary>
+    /// Writes "&amp;AContent" before the next node.
+    /// </summary>
+    /// <remarks>Sets an error (invalid anchor) when the name is invalid or one is already pending.</remarks>
     procedure WriteAnchor(const AContent: TYamlText);
+    /// <summary>
+    /// Writes a tag of the given kind before the next node.
+    /// </summary>
+    /// <remarks>Sets an error (invalid tag) when a tag is already pending or the text is invalid.</remarks>
     procedure WriteTag(AKind: TYamlEmitterTagKind; const APrefix, AContent: TYamlText);
+    /// <summary>
+    /// Writes a comment; after text already on the line it is preceded by the pre-comment indent spaces.
+    /// </summary>
     procedure WriteComment(const AContent: TYamlText);
+    /// <summary>
+    /// Writes a null with the current null format.
+    /// </summary>
     procedure WriteNull;
+    /// <summary>
+    /// Writes AData in base 64 as a "!!binary" scalar.
+    /// </summary>
     procedure WriteBinary(const AData: TBytes);
+    /// <summary>
+    /// Writes AValue in the current integer base.
+    /// </summary>
     procedure WriteInteger(AValue: Integer);
+    /// <summary>
+    /// Writes AValue in the current integer base.
+    /// </summary>
     procedure WriteCardinal(AValue: Cardinal);
+    /// <summary>
+    /// Writes AValue in the current integer base, as a 16-bit value.
+    /// </summary>
     procedure WriteSmallInt(AValue: SmallInt);
+    /// <summary>
+    /// Writes AValue in the current integer base, as an unsigned 16-bit value.
+    /// </summary>
     procedure WriteWord(AValue: Word);
+    /// <summary>
+    /// Writes AValue in the current integer base.
+    /// </summary>
     procedure WriteInt64(AValue: Int64);
+    /// <summary>
+    /// Writes AValue in the current integer base.
+    /// </summary>
     procedure WriteUInt64(AValue: UInt64);
+    /// <summary>
+    /// Writes AValue with the current double precision; NaN and infinities become ".nan", ".inf", "-.inf".
+    /// </summary>
     procedure WriteDouble(AValue: Double);
+    /// <summary>
+    /// Writes AValue with the current float precision; NaN and infinities become ".nan", ".inf", "-.inf".
+    /// </summary>
     procedure WriteSingle(AValue: Single);
+    /// <summary>
+    /// Writes a whole node tree. Nodes shared in the tree get an anchor on first use and an alias after.
+    /// </summary>
     procedure WriteNode(const ANode: IYamlNode);
   end;
 

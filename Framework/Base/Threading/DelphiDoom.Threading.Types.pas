@@ -57,6 +57,9 @@ type
     FOriginalClassName: string;
     FOriginalMessage: string;
   public
+    /// <summary>
+    /// Creates the exception from the class name and the message of the exception the job raised.
+    /// </summary>
     constructor Create(const AOriginalClassName, AOriginalMessage: string);
     /// <summary>The class name of the exception raised by the job</summary>
     property OriginalClassName: string read FOriginalClassName;

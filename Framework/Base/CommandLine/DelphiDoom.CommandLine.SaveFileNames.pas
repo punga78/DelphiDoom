@@ -36,7 +36,14 @@ type
     /// <param name="AWorkingFolder">The folder of the files in CD-ROM mode, with the trailing backslash</param>
     constructor Create(const ACommandLine: ICommandLine; const AIsProgramOnCdRom: TFunc<Boolean>;
       const AEnsureDirectory: TProc<string>; const AWorkingFolder: string);
+    /// <summary>
+    /// True if the program runs from a CD-ROM or -cdrom is given; the answer is computed once.
+    /// </summary>
+    /// <remarks>On the first call in CD-ROM mode the working folder is created.</remarks>
     function IsCdRomMode: Boolean;
+    /// <summary>
+    /// The file name placed in the working folder in CD-ROM mode, otherwise the name unchanged.
+    /// </summary>
     function ResolveName(const AFileName: string): string;
   end;
 

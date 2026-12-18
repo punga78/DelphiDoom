@@ -17,6 +17,10 @@ type
   /// <summary>Makes the real worker threads (one Windows thread each)</summary>
   TWorkerThreadFactory = class(TInterfacedObject, IWorkerThreadFactory)
   public
+    /// <summary>
+    /// Starts a new Windows thread that waits for jobs and returns its worker.
+    /// </summary>
+    /// <exception cref="EThreadingException">The thread could not be started.</exception>
     function CreateWorker: IWorkerThread;
   end;
 

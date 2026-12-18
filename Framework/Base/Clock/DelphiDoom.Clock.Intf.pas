@@ -21,7 +21,14 @@ type
     function GetFrequency: Int64;
     /// <summary>The counter now</summary>
     function Read: Int64;
+    /// <summary>
+    /// Rests the thread through the counters of the system; the real source calls the Sleep of Windows.
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
+    /// <summary>
+    /// Counter steps per second: the performance frequency, or 1000 once the source has fallen back to
+    /// milliseconds.
+    /// </summary>
     property Frequency: Int64 read GetFrequency;
   end;
 
@@ -37,6 +44,10 @@ type
     function QueryCounter(out ACounter: Int64): Boolean;
     /// <summary>Milliseconds since the system started</summary>
     function TickCount: Cardinal;
+    /// <summary>
+    /// Passes the wait to the Sleep of Windows; the real resolution depends on the timer period in
+    /// force.
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
   end;
 
@@ -51,8 +62,15 @@ type
 
   /// <summary>What a request for a finer timer gives back: the timer stays fine until the last reference goes</summary>
   ITimerResolutionLease = interface
+    /// <summary>
+    /// True if the system accepted the request when the lease was made, so a period is held until it is
+    /// released.
+    /// </summary>
     ['{5E91D7B2-0C34-48A6-B2F5-1A8C60E39D74}']
     function IsGranted: Boolean;
+    /// <summary>
+    /// The timer period that was asked for, in milliseconds (at least 1).
+    /// </summary>
     function Milliseconds: Integer;
   end;
 
@@ -65,6 +83,9 @@ type
     function Steps(ARate: Integer): Integer;
     /// <summary>Steps of a rate with a fixed point part: Seconds * ARate * AScale, truncated</summary>
     function ScaledSteps(ARate, AScale: Integer): Integer;
+    /// <summary>
+    /// Rests the thread through the source; the manual clock only advances its time instead.
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
     /// <summary>Waits for a number of milliseconds, giving the processor back all the time</summary>
     procedure Wait(AMilliseconds: Integer);

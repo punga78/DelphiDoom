@@ -24,10 +24,29 @@ type
     FPosition: Integer;
     FName: string;
   public
+    /// <summary>
+    /// Creates a cursor that starts at the first argument after the program name.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">The command line is nil.</exception>
     constructor Create(const ACommandLine: ICommandLine);
+    /// <summary>
+    /// Moves to the next argument and returns its name in lower case.
+    /// </summary>
+    /// <returns>False, with an empty name, when no arguments are left.</returns>
     function Next(out AName: string): Boolean;
+    /// <summary>
+    /// Number of arguments not yet read, never negative.
+    /// </summary>
     function Remaining: Integer;
+    /// <summary>
+    /// Reads the next argument as the value of the last parameter, keeping its original case.
+    /// </summary>
+    /// <exception cref="ECommandLineException">No arguments are left.</exception>
     function Value: string;
+    /// <summary>
+    /// Reads the next argument as a whole number.
+    /// </summary>
+    /// <exception cref="ECommandLineException">The value is missing or is not a number.</exception>
     function IntegerValue: Integer;
   end;
 

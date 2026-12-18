@@ -49,29 +49,123 @@ type
     /// <summary>The log and the info string writer are optional</summary>
     constructor Create(const ALog: IQ3ConsoleLog = nil; const AInfoWriter: IQ3InfoStringWriter = nil);
     destructor Destroy; override;
+    /// <summary>
+    /// The OR of the flags of every cvar changed since the flags were last cleared.
+    /// </summary>
     function GetModifiedFlags: Integer;
+    /// <summary>
+    /// Replaces the modified flags; pass 0 to clear them.
+    /// </summary>
     procedure SetModifiedFlags(AValue: Integer);
+    /// <summary>
+    /// Creates the read only "sv_cheats" cvar that cheat protection reads.
+    /// </summary>
     procedure Init;
+    /// <summary>
+    /// Cvar_Get: finds the variable or creates it. An existing variable keeps its value and ORs in
+    /// the flags; a pending latched value is applied. A name containing a backslash, a double quote
+    /// or a semicolon is replaced by BADNAME. Raises EQ3ConsoleException when the table of 1024
+    /// variables is full.
+    /// </summary>
+    /// <param name="AName">Name, matched without regard to case.</param>
+    /// <param name="AValue">Initial value, also the reset value.</param>
+    /// <param name="AFlags">Q3_CVAR_ flags.</param>
+    /// <returns>The cvar, owned by the system.</returns>
     function Get(const AName, AValue: AnsiString; AFlags: Integer): TQ3CVar;
+    /// <summary>
+    /// Cvar_FindVar: finds a variable by name, ignoring case.
+    /// </summary>
+    /// <returns>The cvar, or nil if there is none.</returns>
     function Find(const AName: AnsiString): TQ3CVar;
+    /// <summary>
+    /// Cvar_Set2: sets the value. Without AForce a ROM or INIT variable refuses, a LATCH variable
+    /// keeps the value as latched, and a CHEAT variable refuses while sv_cheats is 0. A missing
+    /// variable is created (flagged user created when not forced).
+    /// </summary>
+    /// <param name="AForce">Ignores the protections and discards any latched value.</param>
+    /// <returns>The variable, or nil if it was not found and was not created.</returns>
     function Set2(const AName, AValue: AnsiString; AForce: Boolean): TQ3CVar;
+    /// <summary>
+    /// Cvar_Set: forced set by name.
+    /// </summary>
     procedure SetValueText(const AName, AValue: AnsiString);
+    /// <summary>
+    /// Cvar_SetLatched: unforced set, so a latch variable stores the value for the next restart.
+    /// </summary>
     procedure SetLatched(const AName, AValue: AnsiString);
+    /// <summary>
+    /// Cvar_SetValue: sets a number, written as an integer when it is whole and otherwise with six
+    /// decimals; forced.
+    /// </summary>
     procedure SetNumber(const AName: AnsiString; AValue: Single);
+    /// <summary>
+    /// Cvar_Reset: sets the variable back to its reset value, unforced.
+    /// </summary>
     procedure Reset(const AName: AnsiString);
+    /// <summary>
+    /// Cvar_SetCheatState: puts every CHEAT variable back to its reset value and drops its latched
+    /// value.
+    /// </summary>
     procedure SetCheatState;
+    /// <summary>
+    /// Cvar_Restart_f: variables with ROM, INIT or NORESTART are kept, user created ones are thrown
+    /// out (the slot is marked Removed), the others get their reset value.
+    /// </summary>
     procedure Restart;
+    /// <summary>
+    /// The float value of the variable; 0 if it does not exist.
+    /// </summary>
     function VariableValue(const AName: AnsiString): Single;
+    /// <summary>
+    /// The integer value of the variable; 0 if it does not exist.
+    /// </summary>
     function VariableIntegerValue(const AName: AnsiString): Integer;
+    /// <summary>
+    /// The text value of the variable; empty if it does not exist.
+    /// </summary>
     function VariableString(const AName: AnsiString): AnsiString;
+    /// <summary>
+    /// The text value cut to fit a buffer of ASize bytes including the terminator (ASize - 1
+    /// characters).
+    /// </summary>
     function VariableStringBuffer(const AName: AnsiString; ASize: Integer): AnsiString;
+    /// <summary>
+    /// The "seta name value" lines of the ARCHIVE variables (CL_CDKEY excluded), one per line; a
+    /// latched value is written in place of the current one.
+    /// </summary>
     function WriteVariables: AnsiString;
+    /// <summary>
+    /// The info string of the variables with the flag bit set, built by the info string writer.
+    /// Raises EQ3ConsoleException if no writer was given.
+    /// </summary>
     function InfoString(ABit: Integer): AnsiString;
+    /// <summary>
+    /// Like InfoString, with the larger limit of the big info string.
+    /// </summary>
     function InfoStringBig(ABit: Integer): AnsiString;
+    /// <summary>
+    /// InfoString cut to fit a buffer of ASize bytes including the terminator.
+    /// </summary>
     function InfoStringBuffer(ABit: Integer; ASize: Integer): AnsiString;
+    /// <summary>
+    /// Cvar_Register: makes or finds the variable and fills the VM cvar with its handle (the index
+    /// in creation order) and current values.
+    /// </summary>
     procedure Register(var AVmCvar: TQ3VmCvar; const AName, ADefault: AnsiString; AFlags: Integer);
+    /// <summary>
+    /// Cvar_Update: copies the value into the VM cvar only if its modification count differs;
+    /// removed variables are skipped. Raises EQ3ConsoleException on a bad handle or a value longer
+    /// than the VM limit.
+    /// </summary>
     procedure Update(var AVmCvar: TQ3VmCvar);
+    /// <summary>
+    /// A snapshot of the live variables, the most recently created first (the order of the original
+    /// linked list).
+    /// </summary>
     function Variables: TArray<TQ3CVar>;
+    /// <summary>
+    /// Number of slots ever created, removed ones included; the limit is 1024.
+    /// </summary>
     function IndexCount: Integer;
   end;
 

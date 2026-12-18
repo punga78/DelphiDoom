@@ -25,7 +25,13 @@ type
     FHead: Integer;
     FCurrent: Integer;
   public
+    /// <summary>
+    /// Creates an empty history.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Forgets every line and goes back to the start.
+    /// </summary>
     procedure Clear;
     /// <summary>The line becomes the most recent one and the walk starts again from it</summary>
     procedure Add(const ALine: string);

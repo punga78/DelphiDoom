@@ -36,6 +36,13 @@ type
     function ExpandIncludes(const AText: string): string;
     function TryDirectives(const AUpperLine: string): Boolean;
   public
+    /// <summary>
+    /// Creates the preprocessor.
+    /// </summary>
+    /// <param name="ASource">Gives the text of included files and lumps.</param>
+    /// <param name="ADirectives">Directives tried, in order, on each line that is not an
+    /// include.</param>
+    /// <param name="ALog">Receives the warnings; may be nil.</param>
     constructor Create(const ASource: IScriptIncludeSource; const ADirectives: TArray<IScriptDirective>;
       const ALog: ILog);
     /// <summary>

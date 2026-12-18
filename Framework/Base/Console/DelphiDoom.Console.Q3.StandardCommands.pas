@@ -35,6 +35,14 @@ type
     procedure Print(const AText: string);
     function WithDefaultExtension(const APath: AnsiString): AnsiString;
   public
+    /// <summary>
+    /// Creates the standard commands. Raises EArgumentNilException if the registry, buffer or
+    /// arguments are nil.
+    /// </summary>
+    /// <param name="ACVars">Reader of variables for vstr; may be nil, then vstr has nothing to
+    /// read.</param>
+    /// <param name="ALog">Log for printed text; may be nil.</param>
+    /// <param name="AFiles">File system for exec; may be nil.</param>
     constructor Create(const ARegistry: IQ3CommandRegistry; const ABuffer: IQ3CommandBuffer;
       const AArguments: IQ3CommandArguments; const ACVars: IQ3CVarReader = nil; const ALog: IQ3ConsoleLog = nil;
       const AFiles: IQ3FileSystem = nil);

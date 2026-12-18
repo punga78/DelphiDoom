@@ -43,6 +43,15 @@ type
     FForward: TProc<AnsiString>;
     class function Takes(const ACondition: TFunc<Boolean>; const AHandler: TQ3GameCommandHandler): Boolean; static;
   public
+    /// <summary>
+    /// Creates the dispatcher. Any condition or handler may be nil and then counts as "no".
+    /// </summary>
+    /// <param name="AIsClientRunning">Tells whether the client is running.</param>
+    /// <param name="AIsServerRunning">Tells whether the server is running.</param>
+    /// <param name="AClientGame">Client game command handler.</param>
+    /// <param name="AServerGame">Server game command handler.</param>
+    /// <param name="AUserInterface">UI command handler; tried while the client is running.</param>
+    /// <param name="AForward">Receives the line when no handler took it.</param>
     constructor Create(const AIsClientRunning, AIsServerRunning: TFunc<Boolean>;
       const AClientGame, AServerGame, AUserInterface: TQ3GameCommandHandler; const AForward: TProc<AnsiString>);
     /// <summary>The result is True when a game handler took the line; a forwarded line gives False</summary>

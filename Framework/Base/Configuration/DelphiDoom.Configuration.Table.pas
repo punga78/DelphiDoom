@@ -24,9 +24,22 @@ type
   public
     /// <remarks>Raises EArgumentNilException if one of the rows is nil</remarks>
     constructor Create(const AItems: TArray<IConfigurationItem>);
+    /// <summary>
+    /// Number of rows, groups included.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// Returns the row at AIndex (zero-based).
+    /// </summary>
+    /// <exception cref="EConfigurationException">AIndex is outside the table.</exception>
     function Item(AIndex: Integer): IConfigurationItem;
+    /// <summary>
+    /// Position of the first row named AName (case sensitive, groups included); -1 when absent.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// First non-group row named AName (case sensitive); nil when there is none.
+    /// </summary>
     function FindValue(const AName: string): IConfigurationItem;
   end;
 

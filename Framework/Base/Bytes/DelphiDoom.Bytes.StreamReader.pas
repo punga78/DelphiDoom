@@ -28,6 +28,9 @@ type
     FFailed: Boolean;
     function GetSize: Integer;
   public
+    /// <summary>
+    /// Creates a reader at position 0 over the given bytes; the array is not copied.
+    /// </summary>
     constructor Create(const ABytes: TBytes);
     /// <summary>Reads a byte; on false AValue is the same as before</summary>
     function ReadByte(var AValue: Byte): Boolean;
@@ -39,7 +42,13 @@ type
     function Peek: Integer;
     /// <summary>Moves to a position (seekg); after a failure nothing changes</summary>
     procedure Seek(APosition: Integer);
+    /// <summary>
+    /// Index of the next byte to read. After a short read it is the end of the data.
+    /// </summary>
     property Position: Integer read FPosition;
+    /// <summary>
+    /// Total length of the data in bytes.
+    /// </summary>
     property Size: Integer read GetSize;
     /// <summary>True after a read that could not give everything it was asked for</summary>
     property Failed: Boolean read FFailed;

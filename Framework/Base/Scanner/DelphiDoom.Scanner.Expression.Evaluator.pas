@@ -66,6 +66,12 @@ type
     function OpLess(const ALeft, ARight: string): string;
     function OpGreater(const ALeft, ARight: string): string;
   public
+    /// <summary>
+    /// Creates the evaluator and registers the builtin functions.
+    /// </summary>
+    /// <param name="ALog">Receives the warnings of the expressions; may be nil.</param>
+    /// <param name="AVariables">Looks variables up by name; may be nil, then there are
+    /// none.</param>
     constructor Create(const ALog: ILog; const AVariables: IExpressionVariables);
     destructor Destroy; override;
     /// <summary>Adds a function; the name is read in upper case. A name already used is an error</summary>
@@ -74,9 +80,23 @@ type
     function Value: string;
     /// <summary>Sets the expression and gives its value</summary>
     function Evaluate(const AExpression: string): string;
+    /// <summary>
+    /// The expression text. Setting it validates the text and builds the tree that Value evaluates;
+    /// reading it gives the validated text.
+    /// </summary>
     property Expression: string read FExpression write SetExpression;
+    /// <summary>
+    /// True if the text is TRUE or FALSE, ignoring ASCII case.
+    /// </summary>
     class function IsBoolean(const AText: string): Boolean; static;
+    /// <summary>
+    /// The text TRUE or FALSE.
+    /// </summary>
     class function BooleanToText(AValue: Boolean): string; static;
+    /// <summary>
+    /// True only if the text is TRUE (ignoring ASCII case); any other text, including a number, is
+    /// False.
+    /// </summary>
     class function TextToBoolean(const AText: string): Boolean; static;
   end;
 

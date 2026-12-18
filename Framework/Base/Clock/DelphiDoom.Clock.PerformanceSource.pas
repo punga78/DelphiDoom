@@ -25,8 +25,19 @@ type
   public
     /// <summary>ACounters are the counters of the system (a fake one, in the tests)</summary>
     constructor Create(const ACounters: IClockCounters);
+    /// <summary>
+    /// Steps per second of the current counter: the performance frequency, or 1000 after falling back
+    /// to milliseconds.
+    /// </summary>
     function GetFrequency: Int64;
+    /// <summary>
+    /// The counter now. If the high resolution counter fails it switches to the millisecond tick count
+    /// for good.
+    /// </summary>
     function Read: Int64;
+    /// <summary>
+    /// Delegates the rest to the counters of the system.
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
   end;
 

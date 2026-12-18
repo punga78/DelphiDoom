@@ -43,7 +43,13 @@ type
     function GetNextId: Integer;
     procedure Append(const AKey, AValue: AnsiString);
   public
+    /// <summary>
+    /// Creates an empty table; the log and the file system may be nil.
+    /// </summary>
     constructor Create(const ALog: IIdLibLog = nil; const AFileSystem: IIdLibFileSystem = nil);
+    /// <summary>
+    /// Removes every pair.
+    /// </summary>
     procedure Clear;
     /// <summary>
     ///   Reads a language file (idLangDict::Load): false if it cannot be read or is empty (the caller
@@ -61,6 +67,9 @@ type
     function GetString(const AText: AnsiString): AnsiString;
     /// <summary>Adds the pair as passed (no key is generated and nothing is checked)</summary>
     procedure AddKeyVal(const AKey, AValue: AnsiString);
+    /// <summary>
+    /// Number of pairs.
+    /// </summary>
     function GetNumKeyVals: Integer;
     /// <summary>The pair at the index (false out of range)</summary>
     function TryGetKeyVal(const AIndex: Integer; out AKeyValue: TIdKeyValue): Boolean;

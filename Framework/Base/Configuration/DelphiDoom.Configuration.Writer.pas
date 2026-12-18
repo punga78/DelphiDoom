@@ -19,10 +19,22 @@ type
   private
     FLines: TList<string>;
   public
+    /// <summary>
+    /// Creates a writer whose first line is AHeader.
+    /// </summary>
     constructor Create(const AHeader: string);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds a blank line followed by "[AName]".
+    /// </summary>
     procedure AddGroup(const AName: string);
+    /// <summary>
+    /// Adds the line "AName=AValue".
+    /// </summary>
     procedure AddValue(const AName, AValue: string);
+    /// <summary>
+    /// Returns a copy of the lines collected so far, header first.
+    /// </summary>
     function Lines: TArray<string>;
   end;
 

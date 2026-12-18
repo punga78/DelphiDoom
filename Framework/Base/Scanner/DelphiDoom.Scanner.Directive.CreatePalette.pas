@@ -20,7 +20,19 @@ type
     FGenerator: IPaletteGenerator;
     FLog: ILog;
   public
+    /// <summary>
+    /// Creates the directive.
+    /// </summary>
+    /// <param name="AGenerator">Makes the palettes when the directive runs.</param>
+    /// <param name="ALog">Receives the unknown directive warning; may be nil.</param>
     constructor Create(const AGenerator: IPaletteGenerator; const ALog: ILog);
+    /// <summary>
+    /// Takes a line that starts with "#CREATEPALETTE" and passes the text after the keyword to the
+    /// palette generator. A line like "#CREATEPALETTEX" is taken but only warned about as an
+    /// unknown directive.
+    /// </summary>
+    /// <returns>True when the line starts with #CREATEPALETTE (it is not copied to the output),
+    /// False otherwise.</returns>
     function Execute(const AUpperLine: string): Boolean;
   end;
 

@@ -27,7 +27,19 @@ type
     FLog: ILog;
     procedure AddTokens(const AText: string; const AItems: TList<string>);
   public
+    /// <summary>
+    /// Creates the expander with the source of the file texts and the log for its messages.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">The source or the log is nil.</exception>
     constructor Create(const ASource: IResponseFileSource; const ALog: ILog);
+    /// <summary>
+    /// Replaces each argument starting with an at sign (except the program name) by the arguments in
+    /// the file it names.
+    /// </summary>
+    /// <returns>The expanded arguments without empty ones, at most AMaxArguments; unreadable files are
+    /// logged and dropped.</returns>
+    /// <remarks>Arguments in a file are split on spaces and line breaks only; the files are not
+    /// expanded recursively.</remarks>
     function Expand(const AArguments: TArray<string>; AMaxArguments: Integer): TArray<string>;
   end;
 

@@ -24,15 +24,28 @@ type
     FPending: TList<string>;
     FEnabled: Boolean;
   public
+    /// <summary>
+    /// Creates the queue. Raises EArgumentNilException if the interpreter is nil.
+    /// </summary>
+    /// <param name="AInterpreter">Interpreter that runs the queued lines.</param>
     constructor Create(const AInterpreter: IConsoleInterpreter);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds a command line to the queue. The line is dropped while Enabled is False.
+    /// </summary>
     procedure Enqueue(const ACommand: string);
     /// <summary>
     ///   Runs what is waiting, in order. A command that asks for another one does not run it
     ///   now: it waits for the next call
     /// </summary>
     procedure ExecutePending;
+    /// <summary>
+    /// Number of commands waiting.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// True once the console accepts commands; commands enqueued before are dropped.
+    /// </summary>
     property Enabled: Boolean read FEnabled write FEnabled;
   end;
 

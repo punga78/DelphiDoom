@@ -30,7 +30,14 @@ type
   public
     /// <summary>AIsDeveloperMode may be nil: <c>DevPrint</c> is then always silent</summary>
     constructor Create(const ALog: ILog; const AIsDeveloperMode: TFunc<Boolean> = nil);
+    /// <summary>
+    /// Writes the text as it is to the info channel of the log; does nothing without a log.
+    /// </summary>
     procedure Print(const AText: string);
+    /// <summary>
+    /// Writes the text to the info channel only while the developer-mode function returns True; it
+    /// is called at each call. Silent without a log or a function.
+    /// </summary>
     procedure DevPrint(const AText: string);
   end;
 

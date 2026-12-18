@@ -38,14 +38,35 @@ type
     FStandardCommands: TQ3StandardCommands;
     FCVarCommands: TQ3CVarCommands;
   public
+    /// <summary>
+    /// Builds the arguments, command system, buffer, cvar system and the two groups of commands and
+    /// links them. Nothing is registered until Init.
+    /// </summary>
+    /// <param name="ALog">Log for messages; nil means silent.</param>
+    /// <param name="AFiles">Reads files for exec; nil means exec finds none.</param>
+    /// <param name="AUnhandled">Takes lines that are neither commands nor variables; may be
+    /// nil.</param>
+    /// <param name="AInfoWriter">Builds info strings; may be nil, then InfoString raises.</param>
     constructor Create(const ALog: IQ3ConsoleLog = nil; const AFiles: IQ3FileSystem = nil;
       const AUnhandled: IQ3UnhandledCommands = nil; const AInfoWriter: IQ3InfoStringWriter = nil);
     destructor Destroy; override;
     /// <summary>Cmd_Init and Cvar_Init: the commands of both, sv_cheats</summary>
     procedure Init;
+    /// <summary>
+    /// The tokenized arguments of the line being run.
+    /// </summary>
     property Arguments: IQ3CommandArguments read FArguments;
+    /// <summary>
+    /// The command registry (command list and executor).
+    /// </summary>
     property Commands: IQ3CommandRegistry read FRegistry;
+    /// <summary>
+    /// The command text buffer.
+    /// </summary>
     property Buffer: IQ3CommandBuffer read FBuffer;
+    /// <summary>
+    /// The cvar system.
+    /// </summary>
     property CVars: IQ3CVarSystem read FCVars;
   end;
 

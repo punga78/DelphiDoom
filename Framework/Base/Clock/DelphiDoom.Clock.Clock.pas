@@ -28,10 +28,28 @@ type
   public
     /// <summary>ALog may be nil</summary>
     constructor Create(const ASource: IClockSource; const ALog: ILog);
+    /// <summary>
+    /// Seconds since the first reading of the clock (the first call returns 0).
+    /// </summary>
+    /// <remarks>If the frequency of the source changed, the time restarts from 0 and a warning is
+    /// logged.</remarks>
     function Seconds: Double;
+    /// <summary>
+    /// Whole steps of ARate per second elapsed since the first reading, truncated.
+    /// </summary>
     function Steps(ARate: Integer): Integer;
+    /// <summary>
+    /// Seconds multiplied by ARate and AScale and truncated, computed in floating point.
+    /// </summary>
     function ScaledSteps(ARate, AScale: Integer): Integer;
+    /// <summary>
+    /// Lets the source rest the thread for the given milliseconds.
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
+    /// <summary>
+    /// Waits until the given milliseconds have passed on this clock, yielding the processor with
+    /// Sleep(0) in between.
+    /// </summary>
     procedure Wait(AMilliseconds: Integer);
   end;
 

@@ -25,11 +25,37 @@ type
   public
     /// <summary>AFiles is only needed for LoadFile and LoadAllFromFile (nil: they raise EYamlBadFile)</summary>
     constructor Create(const AFiles: IYamlFileSource);
+    /// <summary>
+    /// Parses the first document of AText.
+    /// </summary>
+    /// <returns>The root node; a null node when the text holds no document.</returns>
+    /// <exception cref="EYamlParserException">The text is not valid YAML.</exception>
     function Load(const AText: TYamlText): IYamlNode; overload;
+    /// <summary>
+    /// Parses the first document of ABytes (raw bytes, normally UTF-8).
+    /// </summary>
+    /// <returns>The root node; a null node when the input holds no document.</returns>
+    /// <exception cref="EYamlParserException">The input is not valid YAML.</exception>
     function Load(const ABytes: TBytes): IYamlNode; overload;
+    /// <summary>
+    /// Parses every document of AText, in order.
+    /// </summary>
+    /// <exception cref="EYamlEndlessDocumentsException">A document consumes no token (yaml-cpp loops forever).</exception>
     function LoadAll(const AText: TYamlText): TArray<IYamlNode>; overload;
+    /// <summary>
+    /// Parses every document of ABytes, in order.
+    /// </summary>
+    /// <exception cref="EYamlEndlessDocumentsException">A document consumes no token (yaml-cpp loops forever).</exception>
     function LoadAll(const ABytes: TBytes): TArray<IYamlNode>; overload;
+    /// <summary>
+    /// Reads the file through the file source and parses its first document.
+    /// </summary>
+    /// <exception cref="EYamlBadFile">There is no file source or the file cannot be read.</exception>
     function LoadFile(const AFileName: string): IYamlNode;
+    /// <summary>
+    /// Reads the file through the file source and parses every document.
+    /// </summary>
+    /// <exception cref="EYamlBadFile">There is no file source or the file cannot be read.</exception>
     function LoadAllFromFile(const AFileName: string): TArray<IYamlNode>;
   end;
 

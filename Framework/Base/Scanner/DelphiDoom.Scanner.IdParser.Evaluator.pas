@@ -57,6 +57,12 @@ type
     class function SarInteger(const AValue, ACount: Integer): Integer; static;
     procedure Error(const AText: string);
   public
+    /// <summary>
+    /// Creates the evaluator.
+    /// </summary>
+    /// <param name="AIsDefined">Answers the defined(name) operator.</param>
+    /// <param name="AOnError">Receives the error texts; it decides whether they raise or are only
+    /// logged.</param>
     constructor Create(const AIsDefined: TIdParserDefinedFunc; const AOnError: TIdParserMessageProc);
     /// <summary>PC_OperatorPriority: 0 for an operator it does not know</summary>
     class function OperatorPriority(const AOp: Integer): Integer; static;

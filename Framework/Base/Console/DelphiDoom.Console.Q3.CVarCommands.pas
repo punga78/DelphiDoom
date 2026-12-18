@@ -36,18 +36,61 @@ type
     procedure Print(const AText: string);
     procedure SetAndFlag(const AUsage: string; AFlag: Integer);
   public
+    /// <summary>
+    /// Creates the handler. Raises EArgumentNilException if the registry, cvars or arguments are
+    /// nil.
+    /// </summary>
+    /// <param name="ARegistry">Registry where Init adds the commands.</param>
+    /// <param name="ACVars">Cvar system the commands act on.</param>
+    /// <param name="AArguments">Tokenized arguments of the command being run.</param>
+    /// <param name="ALog">Log for printed text; may be nil.</param>
     constructor Create(const ARegistry: IQ3CommandRegistry; const ACVars: IQ3CVarSystem;
       const AArguments: IQ3CommandArguments; const ALog: IQ3ConsoleLog = nil);
     /// <summary>The registration of Cvar_Init (after the variable system's own Init)</summary>
     procedure Init;
+    /// <summary>
+    /// Handles a line whose first word may be a cvar. With one word prints "name is:value
+    /// default:value" (and the latched value if any); with more sets the second word unforced.
+    /// </summary>
+    /// <returns>True if the first word names a cvar, False otherwise.</returns>
     function Command: Boolean;
+    /// <summary>
+    /// "toggle name": switches a numeric cvar between 0 and 1. Prints the usage unless there is
+    /// exactly one argument.
+    /// </summary>
     procedure Toggle;
+    /// <summary>
+    /// "set name value": joins the arguments from the third with spaces and sets the cvar,
+    /// unforced. Prints the usage with fewer than three arguments.
+    /// </summary>
     procedure SetCommand;
+    /// <summary>
+    /// "sets name value": set, then flag the cvar as server info. Needs exactly three arguments.
+    /// </summary>
     procedure SetServerInfo;
+    /// <summary>
+    /// "setu name value": set, then flag the cvar as user info. Needs exactly three arguments.
+    /// </summary>
     procedure SetUserInfo;
+    /// <summary>
+    /// "seta name value": set, then flag the cvar to be saved to the config file. Needs exactly
+    /// three arguments.
+    /// </summary>
     procedure SetArchive;
+    /// <summary>
+    /// "reset name": puts the cvar back to its reset value. Prints the usage unless there is
+    /// exactly one argument.
+    /// </summary>
     procedure ResetCommand;
+    /// <summary>
+    /// "cvarlist [mask]": prints one line per matching cvar with a column of flag letters (S U R I
+    /// A L C), then the totals. The total counts every variable, not only the matches, as the
+    /// original does.
+    /// </summary>
     procedure List;
+    /// <summary>
+    /// "cvar_restart": calls Restart of the cvar system.
+    /// </summary>
     procedure RestartCommand;
   end;
 

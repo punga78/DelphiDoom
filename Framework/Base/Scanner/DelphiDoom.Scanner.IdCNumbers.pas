@@ -21,7 +21,15 @@ type
   /// </summary>
   TIdCNumbers = class
   public
+    /// <summary>
+    /// Reads an integer as C atoi does: skips white space, takes an optional sign and the leading
+    /// digits, ignores the rest; no digits gives 0. A value over 32 bits saturates.
+    /// </summary>
     class function Atoi(const AText: AnsiString): Integer; static;
+    /// <summary>
+    /// Reads a number as C atof does: skips white space, takes sign, digits, a point and an
+    /// exponent that has digits; no digits gives 0. The point is always the decimal separator.
+    /// </summary>
     class function Atof(const AText: AnsiString): Double; static;
     /// <summary>
     ///   sscanf of up to <c>Length(AValues)</c> floats separated by white space: how many were read; the

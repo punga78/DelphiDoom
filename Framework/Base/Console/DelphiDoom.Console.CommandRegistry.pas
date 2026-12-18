@@ -19,11 +19,29 @@ type
   private
     FHandlers: TDictionary<string, TConsoleCommandHandler>;
   public
+    /// <summary>
+    /// Creates an empty registry.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Registers a handler. The name is stored in upper case; a comma separated list registers
+    /// every name. An empty name is ignored, an existing name gets the new handler. Raises
+    /// EConsoleException if the handler is not assigned.
+    /// </summary>
     procedure Add(const AName: string; const AHandler: TConsoleCommandHandler);
+    /// <summary>
+    /// Looks the name up without regard to case.
+    /// </summary>
+    /// <returns>True and the handler in AHandler when found, False otherwise.</returns>
     function Find(const AName: string; out AHandler: TConsoleCommandHandler): Boolean;
+    /// <summary>
+    /// True if a command with that name (any case) is registered.
+    /// </summary>
     function Contains(const AName: string): Boolean;
+    /// <summary>
+    /// The registered names in upper case, sorted ordinally.
+    /// </summary>
     function Names: TArray<string>;
   end;
 

@@ -42,7 +42,15 @@ type
     function Power(const AParams: TArray<string>): string;
     function AbsoluteValue(const AParams: TArray<string>): string;
   public
+    /// <summary>
+    /// Creates the builtin functions; the log receives the warnings and may be nil.
+    /// </summary>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Gives the registrar the string functions (STRCAT, STRLEN, STRINS, STRDEF, STRPOS, IF, IFF),
+    /// the math functions (VAL, ABS, MIN, MAX, EXP, LOG, LOG10, LOG2, CEIL, FLOOR, ROUND, TRUNC,
+    /// INT, SQR, SQRT, FRAC, POWER) and the trigonometric ones, with their argument counts.
+    /// </summary>
     procedure RegisterAll(const ARegistrar: TExpressionRegistrar);
     /// <summary>Removes the first and the last character (the quotes of a text)</summary>
     class function StripQuotes(const AText: string): string; static;

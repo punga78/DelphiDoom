@@ -25,9 +25,24 @@ type
     /// </summary>
     constructor Create(ACount: Integer; const AFactory: IWorkerThreadFactory);
     destructor Destroy; override;
+    /// <summary>
+    /// Number of workers in the pool.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// The worker at the given index.
+    /// </summary>
+    /// <exception cref="EArgumentOutOfRangeException">The index is outside 0..Count-1.</exception>
     function GetWorker(AIndex: Integer): IWorkerThread;
+    /// <summary>
+    /// Waits for every worker to become idle, then raises the first job failure found, if any.
+    /// </summary>
+    /// <exception cref="EWorkerJobException">At least one job raised; only the first failure is
+    /// reported.</exception>
     procedure WaitAll;
+    /// <summary>
+    /// Closes every worker, waiting for the running jobs first.
+    /// </summary>
     procedure Shutdown;
   end;
 

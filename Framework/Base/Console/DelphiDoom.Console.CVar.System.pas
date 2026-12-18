@@ -52,36 +52,135 @@ type
     destructor Destroy; override;
 
     // ICVarSystem
+    /// <summary>
+    /// See ICVarSystem.Init.
+    /// </summary>
     procedure Init;
+    /// <summary>
+    /// See ICVarSystem.Shutdown.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    /// See ICVarSystem.IsInitialized.
+    /// </summary>
     function IsInitialized: Boolean;
+    /// <summary>
+    /// Registers a declaration: merges it into the existing cvar of that name or makes a new one. A
+    /// boolean cvar without value completion receives the "0"/"1" completion.
+    /// </summary>
+    /// <param name="ADefinition">Declaration of the cvar.</param>
+    /// <returns>The cvar, owned by the system.</returns>
     function Register(const ADefinition: TCVarDefinition): TCVar;
+    /// <summary>
+    /// Finds a cvar by name, ignoring case.
+    /// </summary>
+    /// <returns>The cvar, or nil if there is none.</returns>
     function Find(const AName: AnsiString): TCVar;
+    /// <summary>
+    /// Sets an existing cvar to the value, or creates a cvar with that value; AFlags are added
+    /// without CVAR_STATIC. Setting an existing cvar goes through its value rules (range, cheat
+    /// check).
+    /// </summary>
     procedure SetCVarString(const AName, AValue: AnsiString; const AFlags: Integer = 0);
+    /// <summary>
+    /// Sets a cvar to "1" or "0"; see SetCVarString.
+    /// </summary>
     procedure SetCVarBool(const AName: AnsiString; const AValue: Boolean; const AFlags: Integer = 0);
+    /// <summary>
+    /// Sets a cvar from an integer; see SetCVarString.
+    /// </summary>
     procedure SetCVarInteger(const AName: AnsiString; const AValue: Integer; const AFlags: Integer = 0);
+    /// <summary>
+    /// Sets a cvar from a float written with the engine float format; see SetCVarString.
+    /// </summary>
     procedure SetCVarFloat(const AName: AnsiString; const AValue: Single; const AFlags: Integer = 0);
+    /// <summary>
+    /// See ICVarSystem.CommandCompletion.
+    /// </summary>
     procedure CommandCompletion(const ACallback: TCmdCompletionCallback);
+    /// <summary>
+    /// Tokenizes the command string and, if its first word names a cvar that has value completion,
+    /// runs that completion with the callback.
+    /// </summary>
     procedure ArgCompletion(const ACommandString: AnsiString; const ACallback: TCmdCompletionCallback);
+    /// <summary>
+    /// See ICVarSystem.SetModifiedFlags.
+    /// </summary>
     procedure SetModifiedFlags(const AFlags: Integer);
+    /// <summary>
+    /// See ICVarSystem.GetModifiedFlags.
+    /// </summary>
     function GetModifiedFlags: Integer;
+    /// <summary>
+    /// See ICVarSystem.ClearModifiedFlags.
+    /// </summary>
     procedure ClearModifiedFlags(const AFlags: Integer);
+    /// <summary>
+    /// Sets every cvar that has one of the flags back to its reset value, forced (read only and
+    /// init cvars included).
+    /// </summary>
     procedure ResetFlaggedVariables(const AFlags: Integer);
+    /// <summary>
+    /// Drops the value completion of every cvar that has one of the flags.
+    /// </summary>
     procedure RemoveFlaggedAutoCompletion(const AFlags: Integer);
+    /// <summary>
+    /// Builds one line per cvar with one of the flags, in creation order.
+    /// </summary>
+    /// <param name="ASetCommand">Command word written at the start of each line, for example
+    /// "seta".</param>
+    /// <returns>Lines of the form: command name "value", each ended by a line feed.</returns>
     function WriteFlaggedVariables(const AFlags: Integer; const ASetCommand: AnsiString): AnsiString;
+    /// <summary>
+    /// Copies name and value of every cvar with one of the flags into a dictionary owned by the
+    /// system.
+    /// </summary>
+    /// <returns>The dictionary; the next call empties it, so the caller must not keep it.</returns>
     function MoveCVarsToDict(const AFlags: Integer): TIdDict;
+    /// <summary>
+    /// Gives every cvar named in the dictionary the value there, as a server update; names with no
+    /// cvar are skipped.
+    /// </summary>
     procedure SetCVarsFromDict(const ADict: TIdDict);
+    /// <summary>
+    /// See ICVarSystem.Count.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// The cvar at the index, in creation order; no range check beyond the list's own.
+    /// </summary>
     function Item(const AIndex: Integer): TCVar;
+    /// <summary>
+    /// Implements cvar_restart: read only and init cvars are kept, cvars made by the user (not
+    /// static) are removed, the others go back to the reset value.
+    /// </summary>
     procedure Restart;
 
     // ICVarReader (and IIdLibCVars)
+    /// <summary>
+    /// The text value of the cvar; an empty string when it does not exist.
+    /// </summary>
     function GetCVarString(const AName: AnsiString): AnsiString;
+    /// <summary>
+    /// The boolean value of the cvar; False when it does not exist.
+    /// </summary>
     function GetCVarBool(const AName: AnsiString): Boolean;
+    /// <summary>
+    /// The integer value of the cvar; 0 when it does not exist.
+    /// </summary>
     function GetCVarInteger(const AName: AnsiString): Integer;
+    /// <summary>
+    /// The float value of the cvar; 0 when it does not exist.
+    /// </summary>
     function GetCVarFloat(const AName: AnsiString): Single;
 
     // ICVarCommand
+    /// <summary>
+    /// Handles a console line whose first word may be a cvar name. With one word prints the value,
+    /// the reset value and the description; with more words sets the value to the rest of the line.
+    /// </summary>
+    /// <returns>True when the first word is a cvar (the line was handled), False
+    /// otherwise.</returns>
     function Command(const AArgs: TIdCmdArgs): Boolean;
   end;
 

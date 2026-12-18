@@ -63,6 +63,10 @@ type
 
     /// <summary>Merges a second declaration of the variable (idInternalCVar::Update)</summary>
     procedure Update(const ADefinition: TCVarDefinition);
+    /// <summary>
+    /// Recomputes CVAR_CHEAT: a cvar is a cheat unless it has CVAR_NOCHEAT, init, rom, archive,
+    /// userinfo, serverinfo or networksync.
+    /// </summary>
     procedure UpdateCheat;
     /// <summary>
     ///   The value rules (idInternalCVar::Set). With AForce the read only and init protection is
@@ -75,31 +79,94 @@ type
     procedure Reset;
 
     // idCVar::SetString and the others: forced, not from the server
+    /// <summary>
+    /// Sets the text value, forced and not from the server (read only and init protection is
+    /// ignored).
+    /// </summary>
     procedure SetString(const AValue: AnsiString);
+    /// <summary>
+    /// Sets the value to "1" or "0", forced and not from the server.
+    /// </summary>
     procedure SetBool(const AValue: Boolean);
+    /// <summary>
+    /// Sets the value from an integer, forced and not from the server.
+    /// </summary>
     procedure SetInteger(const AValue: Integer);
+    /// <summary>
+    /// Sets the value from a float, forced and not from the server.
+    /// </summary>
     procedure SetFloat(const AValue: Single);
     /// <summary>InternalServerSetString: forced, from the server</summary>
     procedure ServerSetString(const AValue: AnsiString);
 
+    /// <summary>
+    /// The text of the value, after normalization (booleans are "0"/"1", clamped numbers are
+    /// rewritten).
+    /// </summary>
     function GetString: AnsiString;
+    /// <summary>
+    /// True when the integer reading of the value is not zero.
+    /// </summary>
     function GetBool: Boolean;
+    /// <summary>
+    /// The integer reading of the value, clamped to the range when the cvar has one.
+    /// </summary>
     function GetInteger: Integer;
+    /// <summary>
+    /// The float reading of the value, clamped to the range when the cvar has one.
+    /// </summary>
     function GetFloat: Single;
+    /// <summary>
+    /// True while CVAR_MODIFIED is set; it is set at creation and by every change.
+    /// </summary>
     function IsModified: Boolean;
+    /// <summary>
+    /// Sets CVAR_MODIFIED.
+    /// </summary>
     procedure SetModified;
+    /// <summary>
+    /// Clears CVAR_MODIFIED.
+    /// </summary>
     procedure ClearModified;
     /// <summary>flags := flags or AFlags (the commands "sets", "setu", "sett" do it)</summary>
     procedure AddFlags(const AFlags: Integer);
+    /// <summary>
+    /// Removes the value completion callback of the cvar.
+    /// </summary>
     procedure ClearValueCompletion;
 
+    /// <summary>
+    /// Name of the cvar as it was first declared; lookups ignore case.
+    /// </summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    /// Help text shown by "listCvars" and when the cvar is printed; may be empty.
+    /// </summary>
     property Description: AnsiString read FDescription;
+    /// <summary>
+    /// Value the cvar takes on Reset and cvar_restart.
+    /// </summary>
     property ResetString: AnsiString read FResetString;
+    /// <summary>
+    /// CVAR_ flags, including the type bits and CVAR_MODIFIED.
+    /// </summary>
     property Flags: Integer read FFlags;
+    /// <summary>
+    /// Lower bound of a numeric cvar; the range is active only when ValueMin is less than ValueMax.
+    /// </summary>
     property ValueMin: Single read FValueMin;
+    /// <summary>
+    /// Upper bound of a numeric cvar; see ValueMin.
+    /// </summary>
     property ValueMax: Single read FValueMax;
+    /// <summary>
+    /// Valid strings of a string cvar; the value is forced to one of them and the integer reading
+    /// is its index.
+    /// </summary>
     property ValueStrings: TArray<AnsiString> read FValueStrings;
+    /// <summary>
+    /// Callback that completes the value of the cvar on the console; nil when there is none.
+    /// </summary>
     property ValueCompletion: TCmdArgCompletion read FValueCompletion;
   end;
 

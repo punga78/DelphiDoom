@@ -38,10 +38,34 @@ type
     FLister: TCVarLister;
     procedure Print(const AText: string);
   public
+    /// <summary>
+    /// Creates the cvar commands and the lister used by "listCvars".
+    /// </summary>
+    /// <param name="ACommands">Command system the commands are registered in by Register.</param>
+    /// <param name="ACVars">Cvar system the commands act on.</param>
+    /// <param name="ALog">Log for the usage and warning messages; may be nil, then nothing is
+    /// printed.</param>
     constructor Create(const ACommands: ICmdCommands; const ACVars: ICVarSystem; const ALog: IIdLibLog);
     destructor Destroy; override;
+    /// <summary>
+    /// Registers toggle, set, sets, setu, sett, seta, reset, listCvars and cvar_restart in the
+    /// command system, all with the system flag.
+    /// </summary>
     procedure Register;
+    /// <summary>
+    /// The "toggle" command: with one argument switches the cvar between 0 and 1, with a second
+    /// numeric argument between 0 and that value, with more than two values cycles through the
+    /// given strings. Prints the usage when called without arguments and logs a warning when the
+    /// cvar does not exist. The new value is printed as "set name = value". (idCVarSystemLocal
+    /// Toggle_f)
+    /// </summary>
+    /// <param name="AArgs">Command arguments: toggle name [value or strings].</param>
     procedure Toggle(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// The "set" command: sets the cvar named by the first argument to the rest of the line,
+    /// creating it if it does not exist.
+    /// </summary>
+    /// <param name="AArgs">Command arguments: set name value.</param>
     procedure SetCommand(const AArgs: TIdCmdArgs);
     /// <summary>sets: set and flag as server info and archive</summary>
     procedure SetServerInfo(const AArgs: TIdCmdArgs);
@@ -51,8 +75,24 @@ type
     procedure SetTool(const AArgs: TIdCmdArgs);
     /// <summary>seta: set (the original does not flag it as archive: it is commented out)</summary>
     procedure SetArchive(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// The "reset" command: puts one cvar back to its reset value without the usual checks. Prints
+    /// the usage when the argument count is not exactly one; does nothing when the cvar does not
+    /// exist.
+    /// </summary>
+    /// <param name="AArgs">Command arguments: reset name.</param>
     procedure ResetCommand(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// The "listCvars" command: lists every cvar, optionally with a mode switch and a name mask
+    /// (see TCVarLister.ListByFlags).
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListCvars(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// The "cvar_restart" command: calls ICVarSystem.Restart, which resets the cvars and removes
+    /// the ones the user created.
+    /// </summary>
+    /// <param name="AArgs">Not used.</param>
     procedure Restart(const AArgs: TIdCmdArgs);
   end;
 

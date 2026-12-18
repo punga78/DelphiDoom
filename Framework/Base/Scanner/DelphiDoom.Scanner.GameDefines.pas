@@ -25,6 +25,9 @@ type
   strict private
     FNames: TList<string>;
   public
+    /// <summary>
+    /// Creates an empty list of defines.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a name in upper case; a name that is already there is not added again</summary>

@@ -53,16 +53,66 @@ type
       const AFolderCompletion: TCmdFolderCompletion = nil);
     /// <summary>The body of idCmdSystemLocal::Init: adds the eleven commands</summary>
     procedure Register;
+    /// <summary>
+    /// "listCmds": lists every command, sorted by name, with its description and a final count. An
+    /// optional argument is a mask.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListCommands(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "listSystemCmds": like listCmds, limited to the commands with CMD_FL_SYSTEM.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListSystemCommands(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "listRendererCmds": like listCmds, limited to the commands with CMD_FL_RENDERER.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListRendererCommands(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "listSoundCmds": like listCmds, limited to the commands with CMD_FL_SOUND.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListSoundCommands(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "listGameCmds": like listCmds, limited to the commands with CMD_FL_GAME.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListGameCommands(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "listToolCmds": like listCmds, limited to the commands with CMD_FL_TOOL.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure ListToolCommands(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "exec filename": reads a config file (default extension .cfg) and inserts its text at the
+    /// start of the command buffer. Prints the usage when the argument count is wrong and "couldn't
+    /// exec" when there is no file system or the file cannot be read.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure Exec(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "vstr name": appends the current value of a cvar to the command buffer as command text. An
+    /// unknown cvar gives an empty line. Prints the usage when the argument count is wrong.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure Vstr(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "echo": prints its arguments separated by spaces, then a line feed.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure Echo(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "parse": prints each token of the command line with its index, to show how the line was
+    /// tokenized.
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure Parse(const AArgs: TIdCmdArgs);
+    /// <summary>
+    /// "wait [frames]": makes the command buffer wait the given number of frames (one without an
+    /// argument).
+    /// </summary>
+    /// <param name="AArgs">Command arguments.</param>
     procedure Wait(const AArgs: TIdCmdArgs);
   end;
 

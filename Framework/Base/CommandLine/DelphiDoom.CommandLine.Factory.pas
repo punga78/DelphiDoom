@@ -17,6 +17,9 @@ type
   /// <summary>The only place that knows the classes behind the interfaces of the library</summary>
   TCommandLineFactory = class
   public
+    /// <summary>
+    /// Creates an empty builder of command lines.
+    /// </summary>
     class function CreateBuilder: ICommandLineBuilder; static;
     /// <summary>The command line of the start: the process, the default file of the program</summary>
     class function CreateStartup(const ABuilder: ICommandLineBuilder; const ASaveFileNames: ISaveFileNames;

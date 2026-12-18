@@ -31,9 +31,25 @@ type
     /// <summary>ALog receives the warnings of the expressions and may be nil; AVariables may be nil (no variables)</summary>
     constructor Create(const ALog: ILog; const AVariables: IExpressionVariables);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds a function that receives the evaluation context. A function with zero parameters is
+    /// also remembered as a single token. Raises EArgumentNilException if the function is nil.
+    /// </summary>
+    /// <param name="AName">Function name, read in upper case.</param>
+    /// <param name="AFunction">Body; receives the context given to Evaluate and the argument
+    /// texts.</param>
+    /// <param name="AParams">Number of arguments, or -1 for any.</param>
     procedure AddFunction(const AName: string; const AFunction: TContextExpressionFunction;
       AParams: Integer);
+    /// <summary>
+    /// Evaluates the expression with AContext handed to the functions.
+    /// </summary>
+    /// <returns>The result as text; if the evaluation raises any exception the expression text is
+    /// returned unchanged.</returns>
     function Evaluate(AContext: Pointer; const AExpression: string): string;
+    /// <summary>
+    /// True if the name was added with zero parameters (compared without regard to ASCII case).
+    /// </summary>
     function IsSingleToken(const AToken: string): Boolean;
   end;
 
