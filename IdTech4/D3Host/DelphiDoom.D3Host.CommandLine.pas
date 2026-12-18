@@ -40,6 +40,11 @@ type
     class function SameIgnoringCase(const ALeft, ARight: AnsiString): Boolean; static;
     procedure SetStartupVariable(const AHasMatch: Boolean; const AMatch: AnsiString; const AOnce: Boolean);
   public
+    /// <summary>
+    ///   Creates the command line holder with 32 empty argument lines. <c>ACVars</c> and <c>ABuffer</c> are
+    ///   used by the startup variable and startup command steps, <c>AState</c> receives the editor flags of
+    ///   <c>CheckToolMode</c>.
+    /// </summary>
     constructor Create(const ACVars: ID3CommonCVars; const ABuffer: ICmdBuffer; const AState: TD3CommonState);
     destructor Destroy; override;
     /// <summary>idCommonLocal::ParseCommandLine: the arguments without the path of the program</summary>
@@ -65,6 +70,10 @@ type
     ///   line other than a "set..." was added, which keeps the demo loop from starting
     /// </summary>
     function AddStartupCommands: Boolean;
+    /// <summary>
+    ///   Number of console lines kept by <c>ParseCommandLine</c> (the pieces of the command line separated by
+    ///   +).
+    /// </summary>
     function LineCount: Integer;
     /// <summary>The line at the index (com_consoleLines): never nil, owned by this object</summary>
     function Line(const AIndex: Integer): TIdCmdArgs;

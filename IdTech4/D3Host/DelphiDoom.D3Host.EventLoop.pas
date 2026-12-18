@@ -52,6 +52,10 @@ type
     procedure ProcessEvent(const AEvent: TD3SysEvent);
     procedure FatalJournal(const AText: AnsiString);
   public
+    /// <summary>
+    ///   Creates an event loop that reads events from <c>ASource</c> and sends them to the session, the key
+    ///   tracker and the command buffer. The journal files are not opened until <c>Init</c>.
+    /// </summary>
     constructor Create(const ASource: ID3EventSource; const ASession: ID3CommonSession; const AKeys: ID3KeyTracker;
       const ABuffer: ICmdBuffer; const AFiles: ID3CommonFileSystem; const ASystem: ID3CommonSystem;
       const APrinter: ID3Printer; const AStartup: ID3StartupVariables; const AJournal: ID3JournalSettings;

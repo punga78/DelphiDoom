@@ -50,6 +50,10 @@ type
     FRedirectFlush: TD3RedirectFlush;
     procedure WriteToLog(const AText: AnsiString);
   public
+    /// <summary>
+    ///   Creates the printer. The log file is opened on the first print when <c>logFile</c> is on; a failure
+    ///   to open it is reported through the fatal error sink set with <c>SetFatalErrorSink</c>.
+    /// </summary>
     constructor Create(const AState: TD3CommonState; const ACVars: ID3CommonCVars; const ASettings: ID3CommonSettings;
       const ASystem: ID3CommonSystem; const AConsole: ID3CommonConsole; const ASession: ID3CommonSession;
       const AFiles: ID3CommonFileSystem; const ACalendar: ID3CommonCalendar);

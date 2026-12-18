@@ -89,6 +89,7 @@ type
     EvValue: Integer;
     EvValue2: Integer;
     EvData: TBytes;
+    /// <summary>Builds an event with no data (<c>EvData</c> is nil).</summary>
     class function Make(AType, AValue, AValue2: Integer): TD3SysEvent; static;
   end;
 
@@ -110,8 +111,14 @@ type
   public
     /// <summary>time_gameFrame, time_gameDraw, time_frontend, time_backend: set by the game and the renderer, shown by com_speeds</summary>
     property TimeGameFrame: Integer read FTimeGameFrame write FTimeGameFrame;
+    /// <summary>
+    ///   Milliseconds spent drawing the game (<c>time_gameDraw</c>), set by the game and shown by
+    ///   <c>com_speeds</c>.
+    /// </summary>
     property TimeGameDraw: Integer read FTimeGameDraw write FTimeGameDraw;
+    /// <summary>Milliseconds spent in the renderer front end (<c>time_frontend</c>), set by the renderer.</summary>
     property TimeFrontend: Integer read FTimeFrontend write FTimeFrontend;
+    /// <summary>Milliseconds spent in the renderer back end (<c>time_backend</c>), set by the renderer.</summary>
     property TimeBackend: Integer read FTimeBackend write FTimeBackend;
     /// <summary>com_ticNumber: the async tics so far</summary>
     property TicNumber: Integer read FTicNumber write FTicNumber;

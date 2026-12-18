@@ -46,6 +46,10 @@ type
     FErrorCount: Integer;
     procedure LeaveForRestart;
   public
+    /// <summary>
+    ///   Creates the handler. The diagnostics are owned by the caller and must outlive the handler; the other
+    ///   dependencies are interfaces.
+    /// </summary>
     constructor Create(const AState: TD3CommonState; const ACVars: ID3CommonCVars; const ASystem: ID3CommonSystem;
       const ASession: ID3CommonSession; const ARender: ID3CommonRenderState; const ABuffer: ICmdBuffer;
       const ALifecycle: ID3CommonLifecycle; const APrinter: ID3Printer; const ADiagnostics: TD3Diagnostics);
