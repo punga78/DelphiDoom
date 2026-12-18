@@ -42,13 +42,17 @@ type
       var AEmitter: TD3EmitterSpace);
     function PortalSource(const APortal: TD3ExitPortal; const AOrigin: TIdVec3): TIdVec3;
   public
+    /// <summary>AWorld gives the portals between the areas and may be nil (then the straight distance is used); ACvars are the sound cvars read by <c>Spatialize</c>. The listener starts in no area (-1)</summary>
     constructor Create(const AWorld: ID3PortalWorld; const ACvars: TD3SoundCvars);
     /// <summary>The listener: its origin in Doom units (<c>listenerQU</c>) and its area (<c>listenerArea</c>); the origin in meters is derived</summary>
     procedure SetListener(const AOriginQU: TIdVec3; AArea: Integer);
     /// <summary>idSoundEmitterLocal::Spatialize: fills RealDistance, Distance and SpatializedOrigin of the emitter</summary>
     procedure Spatialize(var AEmitter: TD3EmitterSpace);
+    /// <summary>The listener origin in Doom units, as given to <c>SetListener</c></summary>
     property ListenerQU: TIdVec3 read FListenerQU;
+    /// <summary>The listener origin in meters (Doom units times the Doom to meters factor), derived by <c>SetListener</c></summary>
     property ListenerMeters: TIdVec3 read FListenerMeters;
+    /// <summary>The index of the area of the world where the listener is; -1 until <c>SetListener</c> is called</summary>
     property ListenerArea: Integer read FListenerArea;
   end;
 

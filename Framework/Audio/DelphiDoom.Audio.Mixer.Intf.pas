@@ -27,10 +27,13 @@ type
   /// </summary>
   ISfxVoiceScheduler = interface
     ['{4B7E1D93-2A5C-4F08-B6D1-9E3A70C58F24}']
+    /// <summary>The critical section that protects the list of the playing voices</summary>
     function GetLock: TCriticalSection;
     /// <summary>Puts the voice at the end of the list; gives its handle</summary>
     function Start(const AVoice: IPcmVoice): Integer;
+    /// <summary>Takes the voice of that handle out of the list of the voices that play</summary>
     procedure Remove(AHandle: Integer);
+    /// <summary>The lock of the list, to be taken while the state of a voice is changed (the audio thread takes it to mix)</summary>
     property Lock: TCriticalSection read GetLock;
   end;
 

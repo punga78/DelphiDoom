@@ -39,6 +39,7 @@ type
     function Allocate: Integer;
     function StealChannel(ASfx: TQ3Sfx; AEntityNumber: Integer): Integer;
   public
+    /// <summary>The pool works on the shared sound state, takes the time from AClock and the position of the listener from AListener (for the start of a sound); every channel starts free</summary>
     constructor Create(AState: TQ3SoundState; const AClock: IQ3SoundClock;
       AListener: TQ3Listener);
     /// <summary>S_ChannelSetup: every channel free, the last one is the first given</summary>

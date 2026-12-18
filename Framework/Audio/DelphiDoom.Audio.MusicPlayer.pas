@@ -32,16 +32,26 @@ type
       FActive: IMusicBackend;
       FNextHandle: Integer;
   public
+    /// <summary>ABackends are asked in order to recognize a song; the list is copied</summary>
     constructor Create(const ABackends: TArray<IMusicBackend>);
     destructor Destroy; override;
+    /// <summary>Initializes every backend</summary>
     procedure Initialize;
+    /// <summary>Shuts every backend down and forgets the active one</summary>
     procedure Shutdown;
+    /// <summary>Tells the active backend that a new song is coming, then offers the bytes to the backends in order until one registers them; gives a new handle (never 0) or 0 if a backend failed. A song that nobody recognizes still gets a handle but cannot be played</summary>
     function Register(AData: Pointer; ASize: Integer): Integer;
+    /// <summary>Plays the song of the handle with the backend that registered it; unknown handles and songs without a backend are ignored</summary>
     procedure Play(AHandle: Integer; ALooping: Boolean);
+    /// <summary>Pauses the active backend with the context of the song (0 if the handle is unknown); nothing happens without an active backend</summary>
     procedure Pause(AHandle: Integer);
+    /// <summary>Resumes the active backend with the context of the song (0 if the handle is unknown); nothing happens without an active backend</summary>
     procedure Resume(AHandle: Integer);
+    /// <summary>Forgets the handle, stops the song and lets its backend release it; an unknown handle is ignored</summary>
     procedure Unregister(AHandle: Integer);
+    /// <summary>Passes the volume to the active backend, if there is one</summary>
     procedure SetVolume(AVolume: Integer);
+    /// <summary>Lets the active backend do its work for this tic, if there is one</summary>
     procedure Process;
   end;
 

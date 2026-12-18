@@ -35,7 +35,9 @@ type
     /// <summary>EArgumentNilException if a dependency is missing</summary>
     constructor Create(const ATable: ISfxTable; const AAliases: TSoundNameResolver;
       const ALog: ILog);
+    /// <summary>The number of the sound in the table: a number as text, an alias of SNDINFO or a name with or without "DS"; a new name takes an empty slot or is added to the table. A warning is logged and the default sound given when the name is empty or the table is full</summary>
     function NumberForName(const AName: string): Integer;
+    /// <summary>The name of the sound with that number in the table</summary>
     function NameForNumber(ANumber: Integer): string;
   end;
 

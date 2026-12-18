@@ -38,6 +38,7 @@ type
     FData: TBytes;
     FIsDefault: Boolean;
   public
+    /// <summary>Keeps what was loaded: the name of the sound, its wave format, the size in 16-bit samples and in bytes, the bytes of the samples (copied by reference) and whether it is the default beep</summary>
     constructor Create(const AName: string; const AFormat: TWaveFormat; ASizeInSamples, AMemorySize: Integer;
       const AData: TBytes; AIsDefault: Boolean);
     /// <summary>The name: slashes forward, lower case</summary>

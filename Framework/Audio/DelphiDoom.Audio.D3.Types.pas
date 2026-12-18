@@ -79,6 +79,7 @@ type
     PlayDefaultSound: Boolean;
     /// <summary>s_slowAttenuate</summary>
     SlowAttenuate: Boolean;
+    /// <summary>The values the original engine gives to the cvars at start up (quadratic falloff, occlusion on, door distance 150, ...)</summary>
     class function Defaults: TD3SoundCvars; static;
   end;
 
@@ -109,6 +110,7 @@ type
     SpatializedOrigin: TIdVec3;
     /// <summary>lastValidPortalArea</summary>
     LastValidPortalArea: Integer;
+    /// <summary>An emitter at AOrigin (Doom units) with AMaxDistance (meters); every other field is zero and the last valid portal area is -1</summary>
     class function Init(const AOrigin: TIdVec3; AMaxDistance: Single): TD3EmitterSpace; static;
   end;
 

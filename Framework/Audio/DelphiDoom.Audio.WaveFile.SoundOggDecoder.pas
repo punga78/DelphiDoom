@@ -20,6 +20,7 @@ type
   /// </summary>
   TWaveSoundOggDecoder = class(TInterfacedObject, IWaveOggDecoder)
   public
+    /// <summary>Decodes an Ogg Vorbis file in memory to 16-bit samples (little endian bytes, all channels interleaved) with the channels and the rate of the file; false if it is not a valid Ogg, has no channel, or is larger than 256 million samples</summary>
     function TryDecode(const AData: TBytes; out AChannels: Integer; out ASamplesPerSecond: Cardinal;
       out APcm: TBytes): Boolean;
   end;

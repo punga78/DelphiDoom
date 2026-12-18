@@ -22,9 +22,13 @@ type
   strict private
     FFileSystem: IGameFileSystem;
   public
+    /// <summary>AFileSystem is the search list of folders and paks of the game; it must be started before the other methods are used</summary>
     constructor Create(const AFileSystem: IGameFileSystem);
+    /// <summary>The length in bytes of the file found in the search list, as the game file system reports it</summary>
     function FileLength(const AName: string): Integer;
+    /// <summary>Reads the whole file from the search list into AData; false if it is not found or cannot be read</summary>
     function TryReadFile(const AName: string; out AData: TBytes): Boolean;
+    /// <summary>The time stamp of the file in the search list, 0 if it cannot be opened</summary>
     function Timestamp(const AName: string): Int64;
   end;
 

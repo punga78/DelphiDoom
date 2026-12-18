@@ -26,6 +26,7 @@ type
   public
     /// <summary>The stream is not owned; AVolume is the volume of S_RawSamples (1.0 = the samples as they are)</summary>
     constructor Create(AStream: TQ3RawStream; AVolume: Single = 1.0);
+    /// <summary>Passes the samples of the video to the raw stream with the rate and the number of channels of the decoder, at the volume of the sink</summary>
     procedure AudioReceived(const ASamples: TArray<SmallInt>; AChannels,
       ASampleRate: Integer);
   end;

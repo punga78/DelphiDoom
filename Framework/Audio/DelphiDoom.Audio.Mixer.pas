@@ -33,13 +33,20 @@ type
     FSums: TArray<Integer>;
   public
     /// <param name="AOutputRate">Frames per second of the buffers given to Render</param>
+    /// <summary>Raises EArgumentOutOfRangeException if AOutputRate is not positive</summary>
     constructor Create(AOutputRate: Integer);
     destructor Destroy; override;
+    /// <summary>Makes a voice for the sample if it is PCM (tag 1), 8 or 16 bit, with one or two channels and a rate; else AVoice is nil and the answer is <c>SFX_MIXER_BAD_FORMAT</c></summary>
     function CreateVoice(const ASample: TSfxSample; out AVoice: IAudioVoice): Integer;
+    /// <summary>Fills ABuffer with AByteCount div 4 frames of 16 bit stereo: the voices that play are summed in 32 bits and the sum is cut to 16 bits. Meant to be called by the audio output thread</summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
+    /// <summary>Stops every voice: the list of the voices that play is emptied</summary>
     procedure Clear;
+    /// <summary>The lock of the list of the voices, shared by the voices and by <c>Render</c></summary>
     function GetLock: TCriticalSection;
+    /// <summary>Adds the voice to the list of the voices that play and gives its handle</summary>
     function Start(const AVoice: IPcmVoice): Integer;
+    /// <summary>Takes the voice of that handle out of the list</summary>
     procedure Remove(AHandle: Integer);
     /// <summary>How many voices play now</summary>
     function ActiveVoiceCount: Integer;
