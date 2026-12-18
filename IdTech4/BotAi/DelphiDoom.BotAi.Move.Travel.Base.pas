@@ -39,8 +39,20 @@ type
     /// <summary>The direction of the first minus the second without the height: <c>{a[0] - b[0], a[1] - b[1], 0}</c></summary>
     class function HorizontalDelta(const AFirst, ASecond: TVec3): TVec3; static;
   public
+    /// <summary>
+    ///   Takes the move context, the shared tests and moves, and the movers; none is owned nor checked
+    ///   for nil.
+    /// </summary>
     constructor Create(const AContext: TBotMoveContext; const ABasics: TBotMoveBasics; const AMovers: TBotMovers);
+    /// <summary>
+    ///   The travel of the type; the base does nothing and returns an empty result, descendants send the
+    ///   actions of the frame.
+    /// </summary>
     function Travel(const AState: TBotMoveState; const AReach: TAasReachability): TBotMoveResult; virtual;
+    /// <summary>
+    ///   The travel of the type while the bot is in the air; the base does nothing and returns an empty
+    ///   result.
+    /// </summary>
     function FinishTravel(const AState: TBotMoveState; const AReach: TAasReachability): TBotMoveResult; virtual;
   end;
 

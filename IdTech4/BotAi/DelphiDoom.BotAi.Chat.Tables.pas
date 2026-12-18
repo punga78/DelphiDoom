@@ -24,11 +24,16 @@ type
     FTemplates: TList<TBotMatchTemplate>;
     FReplyChats: TObjectList<TBotReplyChat>;
   public
+    /// <summary>Creates the four tables empty; the tables own their items.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The synonym lists loaded from the synonym file.</summary>
     property Synonyms: TObjectList<TBotSynonymList> read FSynonyms;
+    /// <summary>The random string lists loaded from the random string file.</summary>
     property RandomLists: TObjectList<TBotRandomList> read FRandomLists;
+    /// <summary>The match templates loaded from the match file.</summary>
     property Templates: TList<TBotMatchTemplate> read FTemplates;
+    /// <summary>The reply chats loaded from the reply chat file.</summary>
     property ReplyChats: TObjectList<TBotReplyChat> read FReplyChats;
   end;
 

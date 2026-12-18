@@ -28,6 +28,7 @@ type
     function TryAllocate: Boolean;
     /// <summary>FreeConsoleMessage</summary>
     procedure Release;
+    /// <summary>How many console messages can still be allocated.</summary>
     property FreeCount: Integer read FFree;
   end;
 

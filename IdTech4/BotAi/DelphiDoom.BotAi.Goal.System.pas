@@ -51,45 +51,144 @@ type
     procedure AddToAvoid(const AState: TBotGoalState; const ANumber: Integer; const AAvoidTime: Single);
     function ItemWeightIndex(const AWeights: TBotWeightConfig; const AConfig: TBotItemConfig): TArray<Integer>;
   public
+    /// <summary>
+    ///   Takes the import, file source, library variables, weight cache, AAS world, reachability locator,
+    ///   random generator and the developer flag; builds its own context, loader, chooser, initializer,
+    ///   updater and breeder. None is checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVarStore;
       const AWeights: IBotWeightCache; const AWorld: IBotAasWorld; const ALocator: IBotReachabilityLocator;
       const ARandom: IBotRandom; const ADeveloper: Boolean);
     destructor Destroy; override;
+    /// <summary>
+    ///   BotSetupGoalAI: reads g_gametype, loads the item config (itemconfig, items.c) and sets
+    ///   droppedweight. BLERR_CANNOTLOADITEMCONFIG if the config cannot be read, else BLERR_NOERROR.
+    /// </summary>
     function Setup: Integer;
+    /// <summary>
+    ///   BotShutdownGoalAI: frees the item config, the level items and the info entities, and every goal
+    ///   state.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   BotAllocGoalState: the lowest free handle (1..BOT_MAX_CLIENTS) with a new state for the client,
+    ///   0 if all are used.
+    /// </summary>
     function AllocGoalState(const AClient: Integer): Integer;
+    /// <summary>
+    ///   BotFreeGoalState: frees the item weights and the state; an invalid handle is printed as fatal.
+    /// </summary>
     procedure FreeGoalState(const AHandle: Integer);
+    /// <summary>BotResetGoalState: empties the goal stack and the avoid goals, keeps the item weights.</summary>
     procedure ResetGoalState(const AHandle: Integer);
+    /// <summary>BotResetAvoidGoals: forgets the goals the bot avoids.</summary>
     procedure ResetAvoidGoals(const AHandle: Integer);
+    /// <summary>BotRemoveFromAvoidGoals: stops avoiding the goal with the number.</summary>
     procedure RemoveFromAvoidGoals(const AHandle, ANumber: Integer);
+    /// <summary>
+    ///   BotPushGoal: puts the goal on top of the stack; with a full stack "goal heap overflow" is
+    ///   printed, the stack is dumped to the log and the goal is dropped.
+    /// </summary>
     procedure PushGoal(const AHandle: Integer; const AGoal: TBotGoal);
+    /// <summary>BotPopGoal: removes the top goal; nothing happens if the stack is empty.</summary>
     procedure PopGoal(const AHandle: Integer);
+    /// <summary>BotEmptyGoalStack: removes every goal from the stack.</summary>
     procedure EmptyGoalStack(const AHandle: Integer);
+    /// <summary>BotDumpAvoidGoals: writes the goals still avoided, with the seconds left, to the log.</summary>
     procedure DumpAvoidGoals(const AHandle: Integer);
+    /// <summary>BotDumpGoalStack: writes the goals of the stack, from the bottom, to the log.</summary>
     procedure DumpGoalStack(const AHandle: Integer);
+    /// <summary>
+    ///   BotGoalName: the name of the item of the level item with the number, cut to ASize - 1
+    ///   characters; empty if there is none.
+    /// </summary>
     function GoalName(const ANumber, ASize: Integer): AnsiString;
+    /// <summary>
+    ///   BotGetTopGoal: the goal on top of the stack; false (and an empty goal) if the stack is empty.
+    /// </summary>
     function GetTopGoal(const AHandle: Integer; out AGoal: TBotGoal): Boolean;
+    /// <summary>
+    ///   BotGetSecondGoal: the goal below the top one; false (and an empty goal) with fewer than two
+    ///   goals.
+    /// </summary>
     function GetSecondGoal(const AHandle: Integer; out AGoal: TBotGoal): Boolean;
+    /// <summary>
+    ///   BotChooseLTGItem: chooses the best long term goal item and pushes it on the stack; false if
+    ///   there is none.
+    /// </summary>
     function ChooseLTGItem(const AHandle: Integer; const AOrigin: TVec3; const AInventory: TArray<Integer>;
       const ATravelFlags: Integer): Boolean;
+    /// <summary>
+    ///   BotChooseNBGItem: chooses the best nearby goal item (within AMaxTime of travel, and not taking
+    ///   the bot away from the long term goal ALtg, which may be nil) and pushes it; false if there is
+    ///   none.
+    /// </summary>
     function ChooseNBGItem(const AHandle: Integer; const AOrigin: TVec3; const AInventory: TArray<Integer>;
       const ATravelFlags: Integer; const ALtg: PBotGoal; const AMaxTime: Single): Boolean;
+    /// <summary>BotTouchingGoal: true if the origin of a standing bot is inside the box of the goal.</summary>
     function TouchingGoal(const AOrigin: TVec3; const AGoal: TBotGoal): Boolean;
+    /// <summary>
+    ///   BotItemGoalInVisButNotVisible: true if the goal is an item whose middle is visible from the eye
+    ///   but its entity was not updated for 0.5 s (it is gone).
+    /// </summary>
     function ItemGoalInVisButNotVisible(const AViewer: Integer; const AEye, AViewAngles: TVec3;
       const AGoal: TBotGoal): Boolean;
+    /// <summary>
+    ///   BotGetLevelItemGoal: the goal of the first usable level item with the name after the item
+    ///   numbered AIndex (from the start if negative); the item number, or -1.
+    /// </summary>
     function GetLevelItemGoal(const AIndex: Integer; const AName: AnsiString; var AGoal: TBotGoal): Integer;
+    /// <summary>
+    ///   BotGetNextCampSpotGoal: the goal of the camp spot with the number; the number to ask for the
+    ///   next one, 0 at the end.
+    /// </summary>
     function GetNextCampSpotGoal(const ANum: Integer; var AGoal: TBotGoal): Integer;
+    /// <summary>
+    ///   BotGetMapLocationGoal: the goal of the target_location with the name (case does not matter);
+    ///   false if there is none.
+    /// </summary>
     function GetMapLocationGoal(const AName: AnsiString; var AGoal: TBotGoal): Boolean;
+    /// <summary>BotAvoidGoalTime: the seconds left for which the bot avoids the goal; 0 if it does not.</summary>
     function AvoidGoalTime(const AHandle, ANumber: Integer): Single;
+    /// <summary>
+    ///   BotSetAvoidGoalTime: avoids the goal for AAvoidTime seconds; a negative time means the respawn
+    ///   time of the item (at least AVOID_MINIMUM_TIME, AVOID_DEFAULT_TIME if the item has none).
+    /// </summary>
     procedure SetAvoidGoalTime(const AHandle, ANumber: Integer; const AAvoidTime: Single);
+    /// <summary>BotInitLevelItems: makes the level items from the entities of the loaded map.</summary>
     procedure InitLevelItems;
+    /// <summary>
+    ///   BotUpdateEntityItems: updates the items that are entities (dropped items); to call every frame.
+    /// </summary>
     procedure UpdateEntityItems;
+    /// <summary>
+    ///   BotInterbreedGoalFuzzyLogic: mixes the item weights of the two parents into the child; nothing
+    ///   happens if a state has no weights.
+    /// </summary>
     procedure InterbreedGoalFuzzyLogic(const AParent1, AParent2, AChild: Integer);
+    /// <summary>
+    ///   BotSaveGoalFuzzyLogic: only checks the handle; the original has the call that writes the file
+    ///   commented out.
+    /// </summary>
     procedure SaveGoalFuzzyLogic(const AHandle: Integer; const AFileName: AnsiString);
+    /// <summary>
+    ///   BotMutateGoalFuzzyLogic: evolves the item weights of the bot; ARange is not used, as in the
+    ///   original.
+    /// </summary>
     procedure MutateGoalFuzzyLogic(const AHandle: Integer; const ARange: Single);
+    /// <summary>
+    ///   BotLoadItemWeights: reads the weight file for the bot and indexes the items in it.
+    ///   BLERR_CANNOTLOADITEMWEIGHTS if the file or the item config is missing.
+    /// </summary>
     function LoadItemWeights(const AHandle: Integer; const AFileName: AnsiString): Integer;
+    /// <summary>BotFreeItemWeights: gives the weights back to the cache and leaves the state without them.</summary>
     procedure FreeItemWeights(const AHandle: Integer);
+    /// <summary>
+    ///   The item config loaded by Setup (owned by the context), nil before it or if it could not be
+    ///   read.
+    /// </summary>
     function ItemConfig: TBotItemConfig;
+    /// <summary>numlevelitems: how many level items InitLevelItems made.</summary>
     function LevelItemCount: Integer;
     /// <summary>What the goal AI shares (the level items, the camp spots ...), for the tools and the tests</summary>
     function Context: TBotGoalContext;

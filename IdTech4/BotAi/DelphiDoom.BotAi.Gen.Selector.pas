@@ -30,8 +30,20 @@ type
     FImport: IBotImport;
     FRandom: IBotRandom;
   public
+    /// <summary>
+    ///   Takes the import (warnings) and the random generator; neither is owned nor checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const ARandom: IBotRandom);
+    /// <summary>
+    ///   GeneticSelection: the index of a bot, ignoring the negative rankings (see the class comment for
+    ///   the defect kept); 0 if nothing can be chosen.
+    /// </summary>
     function Selection(const ARankings: TArray<Single>): Integer;
+    /// <summary>
+    ///   GeneticParentsAndChildSelection: two parents chosen by ranking, then the child chosen on the
+    ///   reversed rankings. False, with the three numbers 0 and a warning, if there are more than 256
+    ///   bots or fewer than three valid ones.
+    /// </summary>
     function ParentsAndChildSelection(const ARanks: TArray<Single>; out AParent1, AParent2, AChild: Integer): Boolean;
   end;
 

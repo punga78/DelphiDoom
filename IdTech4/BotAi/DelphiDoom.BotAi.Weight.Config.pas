@@ -28,6 +28,7 @@ type
     function GetName(const AIndex: Integer): AnsiString;
     function GetFirstSeparator(const AIndex: Integer): TBotFuzzySeparator;
   public
+    /// <summary>Creates an empty configuration for the file name.</summary>
     constructor Create(const AFileName: AnsiString);
     destructor Destroy; override;
     /// <summary>Adds a weight; the configuration owns the separator</summary>
@@ -36,8 +37,11 @@ type
     function FindFuzzyWeight(const AName: AnsiString): Integer;
     /// <summary>numweights</summary>
     property Count: Integer read GetCount;
+    /// <summary>The name of the file the weights were read from.</summary>
     property FileName: AnsiString read FFileName;
+    /// <summary>The name of the weight with the number (0-based, in the order of the file).</summary>
     property Names[const AIndex: Integer]: AnsiString read GetName;
+    /// <summary>The first case of the switch of the weight with the number.</summary>
     property FirstSeparator[const AIndex: Integer]: TBotFuzzySeparator read GetFirstSeparator;
   end;
 

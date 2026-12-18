@@ -21,8 +21,10 @@ type
     FName: AnsiString;
     FMessages: TObjectList<TBotChatMessage>;
   public
+    /// <summary>Creates the type with the given name and an empty list of messages that it owns.</summary>
     constructor Create(const AName: AnsiString);
     destructor Destroy; override;
+    /// <summary>The name of the type as written in the chat file ("game_enter", "death_insult"...).</summary>
     property Name: AnsiString read FName;
     /// <summary>The messages in list order: the last one read from the file is the first (the original prepends)</summary>
     property Messages: TObjectList<TBotChatMessage> read FMessages;

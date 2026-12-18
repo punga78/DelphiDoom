@@ -32,6 +32,10 @@ type
     class procedure SkipLevel(const ASource: TBotChatSource); static;
     function ReadFile(const ASource: TBotChatSource; const ACharacter: TBotCharacter; const ASkill: Integer): Boolean;
   public
+    /// <summary>
+    ///   Takes the import (messages) and the file source of the bot files; both are kept, not owned and
+    ///   not checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource);
     /// <summary>
     ///   The character of the file for the skill level (a negative skill takes the first level);

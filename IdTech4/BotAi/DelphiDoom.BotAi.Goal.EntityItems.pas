@@ -38,6 +38,10 @@ type
     procedure RemoveTimedOut;
     class function SameOrigin(const AFirst, ASecond: TVec3): Boolean; static;
   public
+    /// <summary>
+    ///   Takes the AAS world (the entities and the time) and the goal context (the level items); neither
+    ///   is owned nor checked for nil.
+    /// </summary>
     constructor Create(const AWorld: IBotAasWorld; const AContext: TBotGoalContext);
     /// <summary>BotUpdateEntityItems</summary>
     procedure Update;

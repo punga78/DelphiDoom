@@ -67,34 +67,118 @@ type
     class function BuildMatch(const ABase: AnsiString; const AVariables: TBotChatVariables): TBotMatch; static;
     function IsFuture(const AMessage: TBotChatMessage): Boolean;
   public
+    /// <summary>
+    ///   Takes the import, the file source, the library variables and the random generator; builds its
+    ///   tables, loaders and builder. None is checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVars;
       const ARandom: IBotRandom);
     destructor Destroy; override;
+    /// <summary>
+    ///   BotSetupChatAI: reads bot_developer and loads synfile, rndfile, matchfile and (unless nochat)
+    ///   rchatfile, then sizes the console message heap from max_messages. Returns BLERR_NOERROR.
+    /// </summary>
     function Setup: Integer;
+    /// <summary>
+    ///   BotShutdownChatAI: frees every state, the cached chats and the tables, and empties the console
+    ///   message heap.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   BotAllocChatState: the lowest free handle (1..BOT_MAX_CLIENTS) with a new state, 0 if all are
+    ///   used.
+    /// </summary>
     function AllocChatState: Integer;
+    /// <summary>
+    ///   BotFreeChatState: frees the chat of the state when bot_reloadcharacters is set, gives its
+    ///   console messages back to the heap and frees the state; an invalid handle is printed as fatal.
+    /// </summary>
     procedure FreeChatState(const AHandle: Integer);
+    /// <summary>
+    ///   BotQueueConsoleMessage: appends the message (cut to MAX_MESSAGE_SIZE - 1) with a new handle and
+    ///   the current time; an error is printed if the heap is empty.
+    /// </summary>
     procedure QueueConsoleMessage(const AChatState, AMessageType: Integer; const AMessage: AnsiString);
+    /// <summary>
+    ///   BotRemoveConsoleMessage: removes the first message with the handle and gives it back to the
+    ///   heap; nothing happens if it is not found.
+    /// </summary>
     procedure RemoveConsoleMessage(const AChatState, AHandle: Integer);
+    /// <summary>
+    ///   BotNextConsoleMessage: copies the oldest message to AMessage and returns its handle; 0 (and an
+    ///   empty message) if there is none.
+    /// </summary>
     function NextConsoleMessage(const AChatState: Integer; out AMessage: TBotConsoleMessage): Integer;
+    /// <summary>BotNumConsoleMessages: how many console messages the state holds; 0 for an invalid handle.</summary>
     function NumConsoleMessages(const AChatState: Integer): Integer;
+    /// <summary>
+    ///   BotInitialChat: chooses a message of the type among those not used recently (the oldest one if
+    ///   all are recent) and builds it into the state; nothing happens if there is no chat or no message
+    ///   of the type.
+    /// </summary>
     procedure InitialChat(const AChatState: Integer; const AType: AnsiString; const AMessageContext: Integer;
       const AVariables: TBotChatVariables);
+    /// <summary>
+    ///   BotNumInitialChats: how many messages the chat of the state has for the type; 0 if the state has
+    ///   no chat or no such type.
+    /// </summary>
     function NumInitialChats(const AChatState: Integer; const AType: AnsiString): Integer;
+    /// <summary>
+    ///   BotReplyChat: finds the reply chat whose keys match the message with the highest priority,
+    ///   builds one of its messages into the state and marks it as used. False if none matches.
+    /// </summary>
     function ReplyChat(const AChatState: Integer; const AMessage: AnsiString; const AMessageContext,
       AVariableContext: Integer; const AVariables: TBotChatVariables): Boolean;
+    /// <summary>BotChatLength: the length of the message of the state; 0 for an invalid handle.</summary>
     function ChatLength(const AChatState: Integer): Integer;
+    /// <summary>
+    ///   BotEnterChat: sends the message of the state with say, say_team or tell (or prints it with
+    ///   bot_testichat) and clears it; nothing happens if it is empty.
+    /// </summary>
     procedure EnterChat(const AChatState, AClientTo, ASendTo: Integer);
+    /// <summary>
+    ///   BotGetChatMessage: the message of the state without tildes, at most ASize - 1 characters; the
+    ///   message of the state is cleared.
+    /// </summary>
     function GetChatMessage(const AChatState, ASize: Integer): AnsiString;
+    /// <summary>
+    ///   BotSetChatGender: sets the gender of the state; any value other than female or male becomes
+    ///   "it".
+    /// </summary>
     procedure SetChatGender(const AChatState, AGender: Integer);
+    /// <summary>BotSetChatName: sets the name (cut to 31 characters) and the client number of the state.</summary>
     procedure SetChatName(const AChatState: Integer; const AName: AnsiString; const AClient: Integer);
+    /// <summary>
+    ///   BotLoadChatFile: gives the state the chat with the name from the file, taken from the cache when
+    ///   it was already loaded (unless bot_reloadcharacters). BLERR_NOERROR or BLERR_CANNOTLOADICHAT.
+    /// </summary>
     function LoadChatFile(const AChatState: Integer; const AChatFile, AChatName: AnsiString): Integer;
+    /// <summary>
+    ///   BotResetChatAI: sets the last use time of every reply message to 0 so that all can be chosen
+    ///   again.
+    /// </summary>
     procedure ResetChatAI;
+    /// <summary>
+    ///   BotFindMatch: the first match template of the context that matches the text; false if none does.
+    /// </summary>
     function FindMatch(const AText: AnsiString; var AMatch: TBotMatch; const AContext: Cardinal): Boolean;
+    /// <summary>
+    ///   BotMatchVariable: the text of the variable in the match (at most ASize - 1 characters), empty if
+    ///   it is not set.
+    /// </summary>
     function MatchVariable(const AMatch: TBotMatch; const AVariable, ASize: Integer): AnsiString;
+    /// <summary>BotReplaceSynonyms: every synonym of a list in the text becomes the first one of the list.</summary>
     function ReplaceSynonyms(const AText: AnsiString; const AContext: Cardinal): AnsiString;
+    /// <summary>
+    ///   BotReplaceWeightedSynonyms: every synonym of a list in the text becomes one chosen by weight.
+    /// </summary>
     function ReplaceWeightedSynonyms(const AText: AnsiString; const AContext: Cardinal): AnsiString;
+    /// <summary>BotReplaceReplySynonyms: replaces the words at the start of a word of the text, once each.</summary>
     function ReplaceReplySynonyms(const AText: AnsiString; const AContext: Cardinal): AnsiString;
+    /// <summary>
+    ///   BotConstructChatMessage: builds the compiled message with the match into the message of the
+    ///   state.
+    /// </summary>
     procedure ConstructChatMessage(const AChatState: Integer; const AMessage: AnsiString; const AMessageContext,
       AVariableContext: Cardinal; const AMatch: TBotMatch; const AReply: Boolean);
   end;

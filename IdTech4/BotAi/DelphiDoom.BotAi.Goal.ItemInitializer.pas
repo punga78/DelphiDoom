@@ -33,6 +33,10 @@ type
     FDeveloper: Boolean;
     function InitEntity(const AEntity: Integer; const ANames: TArray<AnsiString>): Boolean;
   public
+    /// <summary>
+    ///   Takes the import, the library variables (max_levelitems), the AAS world, the goal context and
+    ///   the developer flag (bot_developer); none is owned nor checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const ALibVars: IBotLibVars; const AWorld: IBotAasWorld;
       const AContext: TBotGoalContext; const ADeveloper: Boolean);
     /// <summary>BotInitLevelItems</summary>

@@ -23,6 +23,10 @@ type
     FChecker: TBotChatIntegrityChecker;
     function ParsePass(const AChatFile, AChatName: AnsiString; const ABuild: Boolean; var AFound: Boolean): TBotChat;
   public
+    /// <summary>
+    ///   Takes the import (messages), the file source and the integrity checker (used only in developer
+    ///   mode); none is owned or checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const AChecker: TBotChatIntegrityChecker);
     /// <summary>
     ///   BotLoadInitialChat: the chat with the name (compared without case) or nil, the reason printed.

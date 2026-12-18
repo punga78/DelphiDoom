@@ -32,6 +32,7 @@ type
   /// <summary>The grapple hook is put away when the bot is not using its reachability any more (BotResetGrapple)</summary>
   IBotGrappleReset = interface
     ['{4F0C1A52-7B63-4C57-9E2D-3A6B8D1E0F98}']
+    /// <summary>BotResetGrapple: puts the grapple hook away for the bot of the state.</summary>
     procedure ResetGrapple(const AState: TBotMoveState);
   end;
 

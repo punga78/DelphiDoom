@@ -31,6 +31,7 @@ type
     FCampSpots: TList<TBotCampSpot>;
     class procedure SetBoxGoal(var AGoal: TBotGoal); static;
   public
+    /// <summary>Takes the import (messages) and creates the empty lists of locations and camp spots.</summary>
     constructor Create(const AImport: IBotImport);
     destructor Destroy; override;
     /// <summary>BotFreeInfoEntities</summary>
@@ -44,7 +45,9 @@ type
     function GetMapLocationGoal(const AName: AnsiString; var AGoal: TBotGoal): Boolean;
     /// <summary>BotGetNextCampSpotGoal: the number to ask for the next one, 0 at the end</summary>
     function GetNextCampSpotGoal(const ANum: Integer; var AGoal: TBotGoal): Integer;
+    /// <summary>How many target_location entities were found.</summary>
     function LocationCount: Integer;
+    /// <summary>How many info_camp entities were found.</summary>
     function CampSpotCount: Integer;
   end;
 

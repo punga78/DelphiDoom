@@ -26,6 +26,10 @@ type
     FRandomStrings: TBotRandomStrings;
     procedure CheckMessage(const AMessage: AnsiString; const AMissing: TList<AnsiString>);
   public
+    /// <summary>
+    ///   Takes the import (the log) and the random strings the messages are checked against; neither is
+    ///   owned nor checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const ARandomStrings: TBotRandomStrings);
     /// <summary>BotCheckInitialChatIntegrety</summary>
     procedure CheckInitialChat(const AChat: TBotChat);

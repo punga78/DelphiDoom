@@ -29,6 +29,9 @@ type
     FImport: IBotImport;
     FTypes: array[0..BOT_MAX_MODELS - 1] of Integer;
   public
+    /// <summary>
+    ///   Takes the import used to print messages; all the types start as 0 (none) until <c>Find</c>.
+    /// </summary>
     constructor Create(const AImport: IBotImport);
     /// <summary>BotSetBrushModelTypes</summary>
     procedure Find(const AWorld: IBotAasWorld);

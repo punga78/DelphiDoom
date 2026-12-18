@@ -22,11 +22,17 @@ type
     FMessages: TObjectList<TBotChatMessage>;
     FPriority: Single;
   public
+    /// <summary>Creates a reply chat with empty lists of keys and messages that it owns and priority 0.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The keys in list order: the last one read is the first (the original prepends)</summary>
     property Keys: TList<TBotReplyChatKey> read FKeys;
+    /// <summary>
+    ///   The messages the bot can answer with, in list order (the last one read from the file is the
+    ///   first).
+    /// </summary>
     property Messages: TObjectList<TBotChatMessage> read FMessages;
+    /// <summary>The priority written after the keys; the reply chat with the highest one wins.</summary>
     property Priority: Single read FPriority write FPriority;
   end;
 

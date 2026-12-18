@@ -28,14 +28,27 @@ type
     FRandom: IBotRandom;
     FDeveloper: Boolean;
   public
+    /// <summary>
+    ///   Takes the import, the AAS world, the elementary actions, the random generator and the developer
+    ///   flag, plus the variables and the model types, which the context owns and frees. None is checked
+    ///   for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AWorld: IBotAasWorld; const AActions: IBotElementaryActions;
       const AVars: TBotMoveVars; const AModelTypes: TBotBrushModelTypes; const ARandom: IBotRandom;
       const ADeveloper: Boolean);
     destructor Destroy; override;
+    /// <summary>The import the library prints and runs commands through.</summary>
     property Import: IBotImport read FImport;
+    /// <summary>The AAS world the movement queries (areas, routing, prediction, entities).</summary>
     property World: IBotAasWorld read FWorld;
+    /// <summary>The elementary actions the movement sends its commands to.</summary>
     property Actions: IBotElementaryActions read FActions;
+    /// <summary>
+    ///   The library variables of the movement (sv_step, sv_gravity, weapon indexes ...), owned by the
+    ///   context.
+    /// </summary>
     property Vars: TBotMoveVars read FVars;
+    /// <summary>The types of the brush models of the map (plat, bobbing, door ...), owned by the context.</summary>
     property ModelTypes: TBotBrushModelTypes read FModelTypes;
     /// <summary>bot_developer</summary>
     property Developer: Boolean read FDeveloper;

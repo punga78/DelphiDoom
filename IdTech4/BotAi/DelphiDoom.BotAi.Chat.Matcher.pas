@@ -25,6 +25,10 @@ type
     FTables: TBotChatTables;
     FImport: IBotImport;
   public
+    /// <summary>
+    ///   Takes the tables that hold the match templates and the import (messages); neither is owned nor
+    ///   checked for nil.
+    /// </summary>
     constructor Create(const ATables: TBotChatTables; const AImport: IBotImport);
     /// <summary>
     ///   StringsMatch: tries the pieces on the text of the match and sets the offset and the length of

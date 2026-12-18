@@ -132,8 +132,14 @@ type
     FFileName: string;
     FLine: Integer;
   public
+    /// <summary>
+    ///   Creates the exception with the message, the name of the file and the line where the error was
+    ///   found.
+    /// </summary>
     constructor Create(const AMessage, AFileName: string; const ALine: Integer);
+    /// <summary>The file of the bots that could not be read.</summary>
     property FileName: string read FFileName;
+    /// <summary>The line of the file where the error was found.</summary>
     property Line: Integer read FLine;
   end;
 

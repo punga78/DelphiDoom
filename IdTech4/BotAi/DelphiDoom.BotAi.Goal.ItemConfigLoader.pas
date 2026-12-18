@@ -28,6 +28,10 @@ type
     FDefinitions: TBotItemDefinitions;
     function ReadItems(const ASource: TBotChatSource; const AConfig: TBotItemConfig; const AMaxItems: Integer): Boolean;
   public
+    /// <summary>
+    ///   Takes the import, the file source, the library variables (max_iteminfo) and the structure
+    ///   definitions of an item; none is owned nor checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVarStore;
       const ADefinitions: TBotItemDefinitions);
     /// <summary>

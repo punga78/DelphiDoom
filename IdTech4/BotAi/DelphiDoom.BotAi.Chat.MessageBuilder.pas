@@ -33,6 +33,10 @@ type
     class function StrLen(const ABuffer: TBotMessageBuffer): Integer; static;
     class procedure SetText(var ABuffer: TBotMessageBuffer; const AText: AnsiString); static;
   public
+    /// <summary>
+    ///   Takes the import (errors), the random strings and the synonym replacer used to expand a message;
+    ///   none is owned or checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const ARandomStrings: TBotRandomStrings;
       const AReplacer: TBotSynonymReplacer);
     /// <summary>The characters of the buffer up to the first zero (strlen of the C string)</summary>

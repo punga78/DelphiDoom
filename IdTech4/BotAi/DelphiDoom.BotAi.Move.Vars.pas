@@ -25,6 +25,10 @@ type
   strict private
     FLibVars: IBotLibVarStore;
   public
+    /// <summary>
+    ///   Takes the table of library variables the values are read from; it is not owned nor checked for
+    ///   nil.
+    /// </summary>
     constructor Create(const ALibVars: IBotLibVarStore);
     /// <summary>The LibVar calls of BotSetupMoveAI: the variables with their defaults</summary>
     procedure Setup;

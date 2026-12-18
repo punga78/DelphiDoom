@@ -26,6 +26,10 @@ type
     NumProjectiles: Integer;
     Weapons: TArray<TBotWeaponInfo>;
     Projectiles: TArray<TBotProjectileInfo>;
+    /// <summary>
+    ///   Creates the table of AMaxWeapons weapons (all invalid) and room for AMaxProjectiles projectiles;
+    ///   NumProjectiles starts at 0.
+    /// </summary>
     constructor Create(const AMaxWeapons, AMaxProjectiles: Integer);
   end;
 

@@ -26,6 +26,9 @@ type
     FMessageBuffer: TBotMessageBuffer;
     FConsoleMessages: TList<TBotConsoleMessage>;
   public
+    /// <summary>
+    ///   Creates a state with no chat, no name, gender 0 ("it") and an empty list of console messages.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The selected message (strlen of chatmessage)</summary>
@@ -38,12 +41,15 @@ type
     function BufferPointer: PBotMessageBuffer;
     /// <summary>0 = it, 1 = female, 2 = male</summary>
     property Gender: Integer read FGender write FGender;
+    /// <summary>The client number of the bot, used to send its chat commands.</summary>
     property Client: Integer read FClient write FClient;
+    /// <summary>The name of the bot, matched by the reply chat keys.</summary>
     property Name: AnsiString read FName write FName;
     /// <summary>The last handle given to a console message</summary>
     property Handle: Integer read FHandle write FHandle;
     /// <summary>The chat of the bot, not owned: the chat system owns the loaded chats</summary>
     property Chat: TBotChat read FChat write FChat;
+    /// <summary>The console messages queued for the bot, oldest first; the state owns them.</summary>
     property ConsoleMessages: TList<TBotConsoleMessage> read FConsoleMessages;
   end;
 

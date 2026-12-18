@@ -18,6 +18,7 @@ type
     FText: AnsiString;
     FTime: Single;
   public
+    /// <summary>Creates the message from its compiled text and the time it was last used.</summary>
     constructor Create(const AText: AnsiString; const ATime: Single);
     /// <summary>chatmessage</summary>
     property Text: AnsiString read FText;
