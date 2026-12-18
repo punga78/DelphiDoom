@@ -1039,6 +1039,7 @@ uses
   DelphiDoom.Console.Factory in '..\..\Framework\Base\Console\DelphiDoom.Console.Factory.pas',
   DelphiDoom.Console.UtilityCommands in '..\..\Framework\Base\Console\DelphiDoom.Console.UtilityCommands.pas',
   DelphiDoom.Console.LumpCommands in '..\..\Framework\Base\Console\DelphiDoom.Console.LumpCommands.pas',
+  DelphiDoom.Console.SlotCommand in '..\..\Framework\Base\Console\DelphiDoom.Console.SlotCommand.pas',
   DelphiDoom.Imaging.Types in '..\..\Framework\Formati\Imaging\DelphiDoom.Imaging.Types.pas',
   DelphiDoom.Imaging.Intf in '..\..\Framework\Formati\Imaging\DelphiDoom.Imaging.Intf.pas',
   DelphiDoom.Imaging.ColorMath in '..\..\Framework\Formati\Imaging\DelphiDoom.Imaging.ColorMath.pas',

@@ -130,6 +130,10 @@ uses
 {$ENDIF}
   doomdef,
   DelphiDoom.Console.MaskMatcher,
+{$IFDEF HEXEN}
+  DelphiDoom.Console.SlotCommand,
+  DelphiDoom.Engine.Console.Output,
+{$ENDIF}
   c_cmds,
   c_con,
   c_utils,
@@ -382,7 +386,20 @@ begin
 {$IFDEF DOOM}
   TConsoleCommandRoutines.C_AddCmd('testmap,test', @TGameRoutines.G_CmdTestMap);
 {$ENDIF}
+{$IFDEF HEXEN}
+  // G_LoadGame of Hexen wants a slot number, not the two strings of the console (issue #274)
+  FRegistry.Add('load, loadgame',
+    procedure(const AParam1, AParam2: string)
+    begin
+      TConsoleSlotCommand.Run(AParam1, Ord(load_end), TEngineConsoleOutput.Create,
+        procedure(ASlot: Integer)
+        begin
+          TGameRoutines.G_LoadGame(ASlot);
+        end);
+    end);
+{$ELSE}
   TConsoleCommandRoutines.C_AddCmd('load, loadgame', @TGameRoutines.G_LoadGame);
+{$ENDIF}
   TConsoleCommandRoutines.C_AddCmd('save, savegame', @TGameRoutines.G_CmdSaveGame);
   FStandard.Register; // cmdlist, exec and printf
   FVariables.Register; // set, get and typeof
