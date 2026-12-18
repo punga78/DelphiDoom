@@ -21,8 +21,20 @@ type
   strict private
     FClock: IClock;
   public
+    /// <summary>
+    ///   Uses AClock as the source of time and sleep; it must not be nil (it is dereferenced on every
+    ///   call).
+    /// </summary>
     constructor Create(const AClock: IClock);
+    /// <summary>
+    ///   The milliseconds of the underlying clock (its counter read in 1/1000 s steps); wraps as an
+    ///   Integer.
+    /// </summary>
     function Milliseconds: Integer;
+    /// <summary>
+    ///   Waits AMilliseconds on the underlying clock (the manual clock of the tests moves its time
+    ///   forward instead).
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
   end;
 
