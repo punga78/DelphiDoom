@@ -25,7 +25,22 @@ type
     FWriter: IImagingPatchWriter;
     FColors: IImagingColorIndex;
   public
+    /// <summary>
+    /// Creates the builder from a patch writer and a nearest-color index.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">The writer or the color index is nil.</exception>
     constructor Create(const AWriter: IImagingPatchWriter; const AColors: IImagingColorIndex);
+    /// <summary>
+    /// Converts a true-color picture to a Doom patch: each pixel becomes the nearest of the 256 palette
+    /// colors.
+    /// </summary>
+    /// <remarks>
+    /// A pixel whose red, green and blue are all zero is transparent, whatever its alpha. Posts are
+    /// limited to
+    /// AMaxPostLength pixels and use the tall-patch layout.
+    /// </remarks>
+    /// <exception cref="EImagingException">The picture holds fewer than Width x Height pixels or the
+    /// palette has under 256.</exception>
     function Build(const AColors: TImagingPixels; AWidth, AHeight, ALeftOffset,
       ATopOffset: Integer; const APalette: TImagingPixels; AMaxPostLength: Integer): TBytes;
   end;

@@ -30,7 +30,16 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>Creates a skin parser; ALog receives the too-many-surfaces warning and may be nil.</summary>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Reads "surface,shader" pairs from the text of a .skin file.
+    /// </summary>
+    /// <remarks>
+    /// Surface names are cut to the Quake path limit and lower-cased; pairs whose name contains
+    /// "tag_" are skipped. Surfaces beyond Q3_MD3_MAX_SURFACES are dropped with one warning.
+    /// </remarks>
+    /// <returns>The skin, or nil if no surface was read.</returns>
     function Parse(const AName, AText: AnsiString): IQ3Skin;
   end;
 

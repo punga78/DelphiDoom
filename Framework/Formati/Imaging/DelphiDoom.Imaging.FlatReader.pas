@@ -29,6 +29,13 @@ type
   private
     class function IndexFromLength(ALength: Integer): Integer; static;
   public
+    /// <summary>
+    /// Converts the bytes of a flat to 32-bit pixels through the palette, as R_ReadDS32Cache does.
+    /// </summary>
+    /// <param name="AInfoSizeIndex">Size index from FLATINFO (side = 64 shl index); 0 means choose by
+    /// the lump length.</param>
+    /// <exception cref="EImagingException">The palette has under 256 entries or the index is out of
+    /// range.</exception>
     function Read(const ALump: TBytes; const APalette: TImagingPixels;
       AInfoSizeIndex: Integer): TImagingFlatImage;
   end;

@@ -54,10 +54,20 @@ type
     /// </summary>
     procedure DecodeBlocks(const ABlocks: TJpegBlockPointers); virtual; abstract;
   public
+    /// <summary>
+    /// Stores the frame, the marker reader (to resynchronize at restart markers) and the bit reader.
+    /// </summary>
     constructor Create(AFrame: TJpegFrame; AMarkers: TJpegMarkerReader;
       ABits: TJpegBitReader);
 
+    /// <summary>
+    /// Prepares the tables and state for the scan whose header was just read.
+    /// </summary>
     procedure StartScan; virtual; abstract;
+    /// <summary>
+    /// Decodes one MCU into the blocks, first handling a restart marker when the restart interval has
+    /// run out.
+    /// </summary>
     procedure DecodeMcu(const ABlocks: TJpegBlockPointers);
   end;
 

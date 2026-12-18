@@ -32,6 +32,13 @@ type
   public
     /// <summary>ANoPlayerAnimations is cg_noPlayerAnims: every frame is 0</summary>
     constructor Create(const ARunner: IQ3LerpFrameRunner; const ANoPlayerAnimations: Boolean = False);
+    /// <summary>
+    /// Runs the legs frame and then the torso frame and copies old frame, frame and back lerp into
+    /// AFrames. A standing player who is turning in place plays the turn animation on the legs.
+    /// </summary>
+    /// <param name="ATime">Current time in milliseconds.</param>
+    /// <param name="AHaste">True plays at speed 1.5.</param>
+    /// <remarks>When player animations are disabled by the animator's flag, AFrames is all zero and APlayer is untouched.</remarks>
     procedure Animate(var APlayer: TQ3PlayerEntity; const ATime, ALegsAnim, ATorsoAnim: Integer;
       const AHaste: Boolean; out AFrames: TQ3PlayerFrames);
   end;

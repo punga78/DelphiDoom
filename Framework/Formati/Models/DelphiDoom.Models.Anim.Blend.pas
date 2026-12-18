@@ -69,36 +69,148 @@ type
     ///   (nil: always 0) the starts at a random time
     /// </summary>
     class function Create(const ALog: IIdLibLog; const ARandom: TAnimRandomFloat): TAnimBlend; static;
+    /// <summary>
+    /// Puts the blend back to its idle state for AModelDef (nil is allowed): looks once, rate 1,
+    /// no anim (AnimNum 0), no single frame, movement and frame commands allowed, all weights 0.
+    /// The log and the random source given to Create are kept.
+    /// </summary>
     procedure Reset(const AModelDef: IModelDef);
+    /// <summary>
+    /// The anim being played, looked up in ModelDef by AnimNum. Nil without a model definition or
+    /// when AnimNum is 0 (no anim) or out of range.
+    /// </summary>
     function Anim: IAnim;
+    /// <summary>
+    /// Name of the current anim without suffix; the empty string when there is no anim.
+    /// </summary>
     function AnimName: AnsiString;
+    /// <summary>
+    /// Full name of the current anim with its suffix; the empty string when there is no anim.
+    /// </summary>
     function AnimFullName: AnsiString;
+    /// <summary>
+    /// The weight of this blend at ACurrentTime (ms): BlendStartValue up to BlendStartTime, a linear
+    /// ramp to BlendEndValue over BlendDuration, then BlendEndValue.
+    /// </summary>
     function GetWeight(const ACurrentTime: Integer): Single;
+    /// <summary>
+    /// The weight the blend is heading to (BlendEndValue), whatever the current time.
+    /// </summary>
     function GetFinalWeight: Single;
+    /// <summary>
+    /// Starts a ramp from the weight at ACurrentTime to ANewWeight lasting ABlendTime ms. A new
+    /// weight of exactly 0 also sets EndTime to ACurrentTime + ABlendTime so the anim can finish.
+    /// </summary>
     procedure SetWeight(const ANewWeight: Single; const ACurrentTime, ABlendTime: Integer);
+    /// <summary>
+    /// How many md5anims the current anim plays together; 0 without an anim.
+    /// </summary>
     function NumSyncedAnims: Integer;
+    /// <summary>
+    /// Sets the mix weight of the synced md5anim ANumber. Returns False, changing nothing, without an
+    /// anim or when ANumber is negative, above NumAnims or not below ANIM_MAX_SYNCED_ANIMS.
+    /// ANumber = NumAnims is accepted on purpose, as the original writes one past the anims.
+    /// </summary>
     function SetSyncedAnimWeight(const ANumber: Integer; const AWeight: Single): Boolean;
+    /// <summary>
+    /// Shows one still frame of anim AAnimNum, fading in over ABlendTime ms. AFrame is one based and
+    /// is clamped to 1..NumFrames. The blend loops (Cycle -1) and has no end time.
+    /// If the anim is missing or its joint count differs from the model (a warning is logged) the
+    /// blend is left reset.
+    /// </summary>
     procedure SetFrame(const AModelDef: IModelDef; const AAnimNum, AFrame, ACurrentTime, ABlendTime: Integer);
+    /// <summary>
+    /// Plays anim AAnimNum in a loop with no end time, fading in over ABlendTime ms. With the
+    /// RandomCycleStart flag the start time is moved back by a random part of the anim length so
+    /// that characters do not walk in sync (the offset is 0 when no random source was given).
+    /// A missing or mismatching anim leaves the blend reset.
+    /// </summary>
     procedure CycleAnim(const AModelDef: IModelDef; const AAnimNum, ACurrentTime, ABlendTime: Integer);
+    /// <summary>
+    /// Plays anim AAnimNum once from ACurrentTime: EndTime is the start plus the anim length, Cycle
+    /// is 1. A missing or mismatching anim leaves the blend reset.
+    /// </summary>
     procedure PlayAnim(const AModelDef: IModelDef; const AAnimNum, ACurrentTime, ABlendTime: Integer);
+    /// <summary>
+    /// Removes the anim: with AClearTime 0 the blend is reset at once (keeping ModelDef), otherwise
+    /// its weight fades to 0 over AClearTime ms and IsDone becomes true afterwards.
+    /// </summary>
     procedure Clear(const ACurrentTime, AClearTime: Integer);
+    /// <summary>
+    /// True when a non single frame blend with a positive EndTime has reached it, or when the target
+    /// weight is 0 or less and its fade out has ended.
+    /// </summary>
     function IsDone(const ACurrentTime: Integer): Boolean;
+    /// <summary>
+    /// Whether the pose needs recomputing at ACurrentTime. False without an anim, after EndTime, or
+    /// for a still frame (or a one frame anim) once past its start time; True while the weight
+    /// is still changing and in every other case.
+    /// </summary>
     function FrameHasChanged(const ACurrentTime: Integer): Boolean;
+    /// <summary>
+    /// The Cycle field: -1 loops for ever, a positive number is how many times the anim plays.
+    /// </summary>
     function GetCycleCount: Integer;
+    /// <summary>
+    /// Sets how many times the anim plays and recomputes EndTime from StartTime, TimeOffset, the
+    /// anim length and Rate. A negative count loops (EndTime -1); 0 counts as 1; a Rate of 0 gives
+    /// EndTime -1. Without an anim Cycle becomes -1 and EndTime 0.
+    /// </summary>
     procedure SetCycleCount(const ACount: Integer);
+    /// <summary>
+    /// Changes the speed factor (1 is normal) without a visible jump: TimeOffset is rebased so the
+    /// anim time at ACurrentTime stays the same, then EndTime is recomputed. Does nothing if the
+    /// rate is already ANewRate.
+    /// </summary>
     procedure SetPlaybackRate(const ACurrentTime: Integer; const ANewRate: Single);
+    /// <summary>
+    /// The speed factor of the anim (1 is normal speed).
+    /// </summary>
     function GetPlaybackRate: Single;
+    /// <summary>
+    /// Moves the start of the anim to AStartTime (ms) and recomputes EndTime from the current cycle
+    /// count.
+    /// </summary>
     procedure SetStartTime(const AStartTime: Integer);
+    /// <summary>
+    /// The start time in ms; 0 when there is no anim.
+    /// </summary>
     function GetStartTime: Integer;
+    /// <summary>
+    /// The end time in ms; 0 when there is no anim and -1 for an anim that never ends.
+    /// </summary>
     function GetEndTime: Integer;
+    /// <summary>
+    /// Total play time in ms: EndTime - StartTime + TimeOffset. 0 without an anim, -1 when EndTime is
+    /// negative (looping).
+    /// </summary>
     function PlayLength: Integer;
+    /// <summary>
+    /// Frame count of the current anim; 0 when there is none.
+    /// </summary>
     function NumFrames: Integer;
+    /// <summary>
+    /// Length in ms of one pass of the current anim; 0 when there is none.
+    /// </summary>
     function Length: Integer;
+    /// <summary>
+    /// Enables or disables the root movement of the anim (the AllowMove field); the animator reads it.
+    /// </summary>
     procedure SetAllowMovement(const AAllow: Boolean);
+    /// <summary>
+    /// Enables or disables the frame commands of the anim; CallFrameCommands does nothing while off.
+    /// </summary>
     procedure SetAllowFrameCommands(const AAllow: Boolean);
+    /// <summary>
+    /// The index of the current anim in the model definition; 0 means no anim.
+    /// </summary>
     function GetAnimNum: Integer;
     /// <summary>The time inside the anim: the frame of a single frame blend, the time scaled by the rate and wrapped for a cycle</summary>
     function AnimTime(const ACurrentTime: Integer): Integer;
+    /// <summary>
+    /// The one based frame shown at ACurrentTime: 1 without an anim, Frame for a still frame blend,
+    /// otherwise the first of the two frames that ConvertTimeToFrame gives, plus one.
+    /// </summary>
     function GetFrameNumber(const ACurrentTime: Integer): Integer;
     /// <summary>
     ///   idAnimBlend::CallFrameCommands: the commands of the frames between two times go to the
@@ -114,12 +226,28 @@ type
     /// </summary>
     function BlendAnim(const ACurrentTime, AChannel: Integer; var ABlendFrame: TArray<TMd5JointQuat>;
       var ABlendWeight: Single; const ARemoveOriginOffset, AOverrideBlend, APrintInfo: Boolean): Boolean;
+    /// <summary>
+    /// Mixes the weighted root position of this anim into ABlendPos, for the case where the root is
+    /// not removed from the pose. Nothing happens for a still frame, past EndTime, without an anim,
+    /// when movement is allowed and ARemoveOriginOffset is set, or at weight 0. With
+    /// ABlendWeight 0 the position is copied, otherwise lerped; ABlendWeight accumulates.
+    /// </summary>
     procedure BlendOrigin(const ACurrentTime: Integer; var ABlendPos: TIdVec3; var ABlendWeight: Single;
       const ARemoveOriginOffset: Boolean);
+    /// <summary>
+    /// Mixes into ABlendDelta the root movement between AFromTime and AToTime (ms), weighted by the
+    /// synced anim weights. Skipped for a still frame, with movement disallowed, past EndTime, with
+    /// no anim or at weight 0. A wrap of the loop is handled by adding the anim length to the end.
+    /// </summary>
     procedure BlendDelta(const AFromTime, AToTime: Integer; var ABlendDelta: TIdVec3; var ABlendWeight: Single);
     /// <summary>BlendDeltaRotation, with the original's slerp of the second quaternion from the first one</summary>
     procedure BlendDeltaRotation(const AFromTime, AToTime: Integer; var ABlendDelta: TIdQuat;
       var ABlendWeight: Single);
+    /// <summary>
+    /// Adds the bounds of every synced md5anim at ACurrentTime to ABounds, shifted by the root
+    /// origin unless movement is allowed and ARemoveOriginOffset is set. Returns False, adding
+    /// nothing, past EndTime, without an anim or at weight 0.
+    /// </summary>
     function AddBounds(const ACurrentTime: Integer; var ABounds: TGeoBounds;
       const ARemoveOriginOffset: Boolean): Boolean;
   end;

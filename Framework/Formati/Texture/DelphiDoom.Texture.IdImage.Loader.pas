@@ -46,8 +46,25 @@ type
     /// <summary>EArgumentNilException when the source is nil; the JPEG decoder may be nil (.jpg files are not read)</summary>
     constructor Create(const ASource: IIdImageSource; const AJpeg: IIdImageJpegDecoder = nil;
       const ARoundDown: Boolean = False);
+    /// <summary>
+    /// Loads a TGA, PCX, BMP or JPG by name to RGBA, as R_LoadImage of Doom 3 does; the extension
+    /// defaults to .tga.
+    /// </summary>
+    /// <remarks>
+    /// A .tga that fails to load is tried as .jpg; with AMakePowerOf2 the sides are resampled to a
+    /// power of two (up or down
+    /// according to the round-down setting).
+    /// </remarks>
+    /// <returns>False when nothing was loaded; the timestamp is then the no-timestamp value if the file
+    /// is missing.</returns>
+    /// <exception cref="ETextureException">The file exists but is not a valid image of the kind its
+    /// name says.</exception>
     function Load(const AName: string; AMakePowerOf2: Boolean; out AImage: TImagingRgbaImage;
       out ATimestamp: Int64): Boolean;
+    /// <summary>
+    /// Timestamp of the file that Load would read, without decoding it; the .jpg is used when the .tga
+    /// is missing.
+    /// </summary>
     function Timestamp(const AName: string): Int64;
   end;
 

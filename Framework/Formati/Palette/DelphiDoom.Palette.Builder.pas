@@ -33,7 +33,22 @@ type
     function BuildColormap(const APalette: TBytes): TBytes;
     function BuildFogmap(const APalette: TBytes): TBytes;
   public
+    /// <summary>
+    /// Creates a builder that uses the given color matcher and game profile (shifts, palette count,
+    /// Hexen/Strife quirks).
+    /// </summary>
+    /// <param name="AMatcher">Nearest-color search used to build the colormap and fogmap.</param>
+    /// <param name="AProfile">Per-game parameters of the palette set.</param>
     constructor Create(const AMatcher: IColorMatcher; const AProfile: TPaletteProfile);
+    /// <summary>
+    /// Builds the PLAYPAL set from the base palette: the shifted palettes of the profile, plus
+    /// optionally the generated COLORMAP and FOGMAP.
+    /// </summary>
+    /// <param name="ABasePalette">At least 768 bytes (RGB); a 6-bit-per-channel palette is scaled to 8 bits.</param>
+    /// <param name="AWithColormap">Also generate the light colormap, 32 light rows plus the gray row.</param>
+    /// <param name="AWithFogmap">Also generate the fog map, computed on the negative of the colors.</param>
+    /// <returns>The base palette, the PLAYPAL, and Colormap/Fogmap (nil when not requested).</returns>
+    /// <remarks>Raises EPaletteException if the base palette is shorter than 768 bytes.</remarks>
     function Build(const ABasePalette: TBytes; AWithColormap, AWithFogmap: Boolean): TPaletteSet;
   end;
 

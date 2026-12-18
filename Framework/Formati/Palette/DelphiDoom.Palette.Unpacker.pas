@@ -24,7 +24,15 @@ type
     FConverter: IPaletteConverter;
     FIdentityGamma: TBytes;
   public
+    /// <summary>
+    /// Creates an unpacker that uses the converter with an identity gamma.
+    /// </summary>
     constructor Create(const AConverter: IPaletteConverter);
+    /// <summary>
+    /// Converts a 768-byte RGB palette into 256 colors, without gamma correction.
+    /// </summary>
+    /// <returns>256 colors in $00RRGGBB form.</returns>
+    /// <remarks>Raises EPaletteException if the palette is shorter than 768 bytes.</remarks>
     function Unpack(const APalette: TBytes): TArray<Cardinal>;
   end;
 

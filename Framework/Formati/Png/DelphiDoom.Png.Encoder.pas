@@ -40,6 +40,10 @@ type
     procedure Finish(const ADeflater: IZlibDeflater;
       var ABuffers: TZlibStreamBuffers);
   public
+    /// <summary>
+    /// Creates an encoder that deflates the image data with the given zlib.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AZlib is nil.</exception>
     constructor Create(const AZlib: IZlib);
 
     /// <summary>

@@ -47,6 +47,12 @@ type
     /// </summary>
     constructor Create(const ADisk: IGameDisk; const ASettings: TGameFsSettings; AHasExpansion: Boolean = False;
       const ABaseDescription: string = 'Doom 3');
+    /// <summary>
+    /// Scans the save, dev, base and cd paths for game folders that contain at least one pak (base,
+    /// pb, and d3xp without its expansion are skipped), sorts them without case, and reads each
+    /// description.txt.
+    /// </summary>
+    /// <returns>Mods and descriptions in parallel arrays; entry 0 is the base game with an empty folder name and the base description. A folder without a readable description uses its own name.</returns>
     function ListMods: TGameModList;
   end;
 

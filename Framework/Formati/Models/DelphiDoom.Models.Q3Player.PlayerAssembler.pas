@@ -31,10 +31,21 @@ type
   strict private
     FPositioner: IQ3TagPositioner;
   public
+    /// <summary>Creates an assembler that places torso and head with APositioner.</summary>
     constructor Create(const APositioner: IQ3TagPositioner);
+    /// <summary>
+    /// Fills the three entities of a player: legs at AOrigin with ALegsAxis, torso on the "tag_torso"
+    /// tag of the legs model and head on the "tag_head" tag of the torso model. Frames and back
+    /// lerps come from AFrames; head has no frame data.
+    /// </summary>
+    /// <remarks>If a tag is missing the entity keeps the parent's origin.</remarks>
     procedure Assemble(const ALegsModel, ATorsoModel: IMd3Model; const AOrigin: TIdVec3;
       const ALegsAxis, ATorsoAxis, AHeadAxis: TQ3Axis; const AFrames: TQ3PlayerFrames;
       out ALegs, ATorso, AHead: TQ3Entity);
+    /// <summary>
+    /// Builds the gun entity on the "tag_weapon" tag of the torso model, with an identity axis before
+    /// the tag is applied; the gun takes the torso's back lerp.
+    /// </summary>
     procedure PositionWeapon(const ATorso: TQ3Entity; const ATorsoModel: IMd3Model; out AGun: TQ3Entity);
   end;
 

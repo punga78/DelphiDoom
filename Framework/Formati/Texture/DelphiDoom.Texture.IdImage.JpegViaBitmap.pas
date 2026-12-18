@@ -35,7 +35,16 @@ type
   strict private
     FConverter: ITextureJpegConverter;
   public
+    /// <summary>
+    /// Creates the decoder over the converter that turns JPEG bytes into BMP bytes.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AConverter is nil.</exception>
     constructor Create(const AConverter: ITextureJpegConverter);
+    /// <summary>
+    /// Converts the JPEG to a BMP and reads it as RGBA with the rows padded to 4 bytes.
+    /// </summary>
+    /// <returns>False if the converter or the BMP reader refuses the data with
+    /// ETextureException.</returns>
     function Decode(const ABytes: TBytes; out AImage: TImagingRgbaImage): Boolean;
   end;
 

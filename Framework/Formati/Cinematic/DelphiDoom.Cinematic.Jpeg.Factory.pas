@@ -20,6 +20,10 @@ type
   /// </summary>
   TRoqJpegFactory = class
   public
+    /// <summary>
+    /// Creates the JPEG decoder for RoQ frames; kept apart so that other programs do not link the JPEG
+    /// library.
+    /// </summary>
     class function CreateDecoder: IRoqJpegDecoder; static;
   end;
 

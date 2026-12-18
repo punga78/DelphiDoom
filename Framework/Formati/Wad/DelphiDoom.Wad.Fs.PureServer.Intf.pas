@@ -45,6 +45,9 @@ type
     function GetPackForChecksum(AChecksum: Cardinal; ASearchAddons: Boolean = False): IGamePack;
     /// <summary>gamePakChecksum: the checksum of the pak with the game code that is loaded now (0: none)</summary>
     function GetGamePakChecksum: Cardinal;
+    /// <summary>
+    /// Records the checksum of the pak that holds the loaded game code; 0 means none.
+    /// </summary>
     procedure SetGamePakChecksum(AChecksum: Cardinal);
     /// <summary>gamePakForOS[]: the pak with the game code for each operating system, by number</summary>
     procedure SetGamePakForOS(const AChecksums: TArray<Cardinal>);
@@ -70,9 +73,23 @@ type
     ///   is added to <c>RestartAddonChecksums</c> (it has to be searched to be marked pure)
     /// </summary>
     procedure SetRestartChecksums(const AChecksums: TArray<Cardinal>; AGamePakChecksum: Cardinal);
+    /// <summary>
+    /// Checksums stored by SetRestartChecksums, in order.
+    /// </summary>
     function RestartChecksums: TArray<Cardinal>;
+    /// <summary>
+    /// Checksums of the addon paks among the restart list, which must be searched to be marked
+    /// pure.
+    /// </summary>
     function RestartAddonChecksums: TArray<Cardinal>;
+    /// <summary>
+    /// Game code pak checksum stored by SetRestartChecksums.
+    /// </summary>
     function RestartGamePakChecksum: Cardinal;    /// <summary>GetPackStatus: how the pak counts (computed once)</summary>
+    /// <summary>
+    /// Classifies a pak as Never, Always or Neutral for pure servers; the result is computed once
+    /// per pak.
+    /// </summary>
     function GetPackStatus(const APack: IGamePack): TGamePureStatus;
   end;
 

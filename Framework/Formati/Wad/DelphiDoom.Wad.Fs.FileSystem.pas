@@ -71,26 +71,107 @@ type
     function PackAllowed(const APack: IGamePack): Boolean;
     function DirectoriesListed: Boolean;
   public
+    /// <summary>
+    /// Creates a file system that has not been started: nothing is searched until Startup is
+    /// called.
+    /// </summary>
+    /// <param name="ADisk">Source of folder listings, streams and time stamps.</param>
+    /// <param name="ALoader">Opens a pak file as an IGamePack.</param>
+    /// <param name="ASettings">Paths, game folders and options (the cvars of the original).</param>
     constructor Create(const ADisk: IGameDisk; const ALoader: IGamePackLoader; const ASettings: TGameFsSettings);
     destructor Destroy; override;
+    /// <summary>
+    /// Builds the search list: the base game folder in the cd, base, dev and save paths, then the
+    /// game base and game folders if they differ; then moves addon paks out of the list unless
+    /// addons are searched.
+    /// </summary>
+    /// <remarks>Clears the previous list first and marks the file system as initialized.</remarks>
     procedure Startup;
+    /// <summary>
+    /// Calls Shutdown and then Startup, so folders and paks are read from disk again.
+    /// </summary>
     procedure Restart;
+    /// <summary>
+    /// Empties the search list and the addon list, forgets the game folder and marks the file
+    /// system as not initialized.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    /// True between Startup and Shutdown.
+    /// </summary>
     function IsInitialized: Boolean;
+    /// <summary>
+    /// Opens the first file with the relative path, scanning the search list from the front:
+    /// folders when SearchDirs is set, paks when SearchPaks is set, then the addon paks when
+    /// SearchAddons is set.
+    /// </summary>
+    /// <param name="AFlags">Which kinds of search path to look in; NoReference stops the pak from being marked referenced.</param>
+    /// <param name="AGameDir">Skips folders of other game folders; paks are not filtered.</param>
+    /// <returns>The file, or nil if the path is empty, contains '..' or '::', or is not found.</returns>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     function OpenFileRead(const ARelativePath: string; AFlags: TGameSearchFlags = [TGameSearchFlag.SearchDirs, TGameSearchFlag.SearchPaks];
       const AGameDir: string = ''): IGameFile;
+    /// <summary>
+    /// Opens a file with the default flags and reads all its bytes.
+    /// </summary>
+    /// <returns>True if the file was found; AData is nil otherwise.</returns>
+    /// <remarks>Raises EGameFsException for an empty name or before Startup.</remarks>
     function ReadFile(const ARelativePath: string; out AData: TBytes): Boolean;
+    /// <summary>
+    /// Length of a file found as OpenFileRead would find it, without reading its bytes.
+    /// </summary>
+    /// <returns>The size in bytes, or -1 if the file is not found.</returns>
+    /// <remarks>Raises EGameFsException for an empty name or before Startup.</remarks>
     function FileLength(const ARelativePath: string): Integer;
+    /// <summary>
+    /// Checks every pak of the search list that the search filter allows; folders and addon paks
+    /// are not considered.
+    /// </summary>
+    /// <returns>True if one of them holds the path; False for an unusable path ('..' or '::').</returns>
     function FileIsInPak(const ARelativePath: string): Boolean;
+    /// <summary>
+    /// Merges the files of a relative folder from every search folder and pak, keeping each name
+    /// once (compared without case).
+    /// </summary>
+    /// <param name="AExtension">Extensions separated by a vertical bar; a slash lists folders.</param>
+    /// <param name="ASort">Sort the result with the path order of the original.</param>
+    /// <param name="AFullRelativePath">Prefix each name with the relative folder.</param>
+    /// <param name="AGameDir">Skips search folders of other game folders.</param>
     function ListFiles(const ARelativePath, AExtension: string; ASort: Boolean = False;
       AFullRelativePath: Boolean = False; const AGameDir: string = ''): TArray<string>;
+    /// <summary>
+    /// Like ListFiles but also descends into sub-folders; names always carry the full relative
+    /// path.
+    /// </summary>
     function ListFilesTree(const ARelativePath, AExtension: string; ASort: Boolean = False;
       const AGameDir: string = ''): TArray<string>;
+    /// <summary>
+    /// Describes the search list in search order: a folder (path and game folder) or a pak (file
+    /// name, checksum and addon flag).
+    /// </summary>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     function SearchPaths: TArray<TGameSearchPath>;
+    /// <summary>
+    /// Checksums of the paks of the search list, in search order; folders are skipped.
+    /// </summary>
     function PackChecksums: TArray<Cardinal>;
+    /// <summary>
+    /// File names of the addon paks that Startup removed from the search list, last removed first.
+    /// </summary>
     function AddonPackFileNames: TArray<string>;
+    /// <summary>
+    /// Name of the game folder added last during Startup, where writes go; empty before Startup.
+    /// </summary>
     function GameFolder: string;
+    /// <summary>
+    /// The paks of the search list in search order, without the folders.
+    /// </summary>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     function Packs: TArray<IGamePack>;
+    /// <summary>
+    /// The addon paks that were left out of the search list.
+    /// </summary>
+    /// <remarks>Raises EGameFsException before Startup.</remarks>
     function AddonPacks: TArray<IGamePack>;
     /// <summary>IGameSearchControl.SetFilter</summary>
     procedure SetFilter(const AFilter: IGameSearchFilter);

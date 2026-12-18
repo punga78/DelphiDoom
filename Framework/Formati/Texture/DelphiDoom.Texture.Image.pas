@@ -63,13 +63,25 @@ type
     procedure SetLeftOffset(AValue: Integer);
     procedure SetTopOffset(AValue: Integer);
   public
+    /// <summary>
+    /// Creates an empty image that still needs its red and blue channels swapped (NeedsSwapRGB is
+    /// True).
+    /// </summary>
     constructor Create;
     /// <summary>
     ///   Frees the pixels and the palettes and sets the size to 0. The number of bytes
     ///   per pixel stays (the old Empty did not change it either)
     /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Changes the width, keeping the pixels that still fit in each row and zeroing the new ones;
+    /// negative becomes 0.
+    /// </summary>
     procedure SetWidth(AValue: Integer);
+    /// <summary>
+    /// Changes the height, keeping the rows that still fit and zeroing the new ones; negative becomes
+    /// 0.
+    /// </summary>
     procedure SetHeight(AValue: Integer);
     /// <summary>
     ///   Changes the number of bytes per pixel (1, 2 or 4; any other value is ignored): the
@@ -116,6 +128,11 @@ type
     procedure SetColumn32(AColumn: Integer; const AColors: PCardinal);
     /// <summary>Converts the image to 32 bit and sets a row</summary>
     procedure SetRow32(ARow: Integer; const AColors: PCardinal);
+    /// <summary>
+    /// Converts a 1 or 2 byte per pixel image to 32 bit through the palette; does nothing if it is
+    /// already 32 bit.
+    /// </summary>
+    /// <remarks>An image with no pixels gets a blank 32-bit buffer if it has a size.</remarks>
     procedure ConvertTo32bit;
     /// <summary>1 byte per pixel with a palette of grays; the gray is the mean of the channels</summary>
     procedure ConvertToGrayScale;
@@ -136,24 +153,58 @@ type
     function PalettePointer: PCardinal;
     /// <summary>The palette with the added color, or the web safe one when the image has none</summary>
     function TransformedPalettePointer: PCardinal;
+    /// <summary>
+    /// Width in pixels.
+    /// </summary>
     property Width: Integer read FWidth;
+    /// <summary>
+    /// Height in pixels.
+    /// </summary>
     property Height: Integer read FHeight;
+    /// <summary>
+    /// Bytes of a pixel: 1 (palette index), 2 (15 bit) or 4 ($00RRGGBB with alpha in the top byte); 0
+    /// until set.
+    /// </summary>
     property BytesPerPixel: Integer read FBytesPerPixel;
+    /// <summary>
+    /// Raw pixel bytes, rows from top to bottom without padding, in the format BytesPerPixel gives.
+    /// </summary>
     property Pixels: TBytes read FPixels;
+    /// <summary>
+    /// The 256 palette colors as $00RRGGBB; empty for an image with no palette.
+    /// </summary>
     property Palette: TTexturePixels read FPalette;
+    /// <summary>
+    /// True when the image has a palette.
+    /// </summary>
     property HasPalette: Boolean read GetHasPalette;
     /// <summary>True when the image has a size and a format, so there are pixels to read</summary>
     property HasPixels: Boolean read GetHasPixels;
+    /// <summary>
+    /// First color that counts as transparent in the source file, as $00RRGGBB; 0 if none.
+    /// </summary>
     property TransparentColor: Cardinal read FTransparentColor write FTransparentColor;
+    /// <summary>
+    /// Second transparent color from the settings, with red and blue swapped to the internal order.
+    /// </summary>
     property TransparentColor2: Cardinal read FTransparentColor2 write FTransparentColor2;
+    /// <summary>
+    /// Third transparent color from the settings, with red and blue swapped to the internal order.
+    /// </summary>
     property TransparentColor3: Cardinal read FTransparentColor3 write FTransparentColor3;
     /// <summary>True until SwapRGB is done: the decoders that already swap the channels clear it</summary>
     property NeedsSwapRGB: Boolean read FNeedsSwapRGB write FNeedsSwapRGB;
+    /// <summary>
+    /// True when the alpha channel came from a separate image, as a material with an alpha line gives.
+    /// </summary>
     property ExternalAlphaPresent: Boolean read FExternalAlphaPresent write FExternalAlphaPresent;
     /// <summary>The offset of the image (half of the width until it is set)</summary>
     property LeftOffset: Integer read GetLeftOffset write SetLeftOffset;
     /// <summary>The offset of the image (the height until it is set)</summary>
     property TopOffset: Integer read GetTopOffset write SetTopOffset;
+    /// <summary>
+    /// True only when both the left and the top offset were set explicitly.
+    /// </summary>
     property HasOffsets: Boolean read GetHasOffsets;
   end;
 

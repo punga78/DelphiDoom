@@ -40,7 +40,16 @@ type
   public
     /// <summary>The log is optional</summary>
     constructor Create(const ASource: IModelFileSource; const AParser: IMd5ModelParser; const ALog: IIdLibLog);
+    /// <summary>Always rmkMd5.</summary>
     function GetKind: TRenderModelKind;
+    /// <summary>
+    /// Reads the md5mesh through the file source and parses it.
+    /// </summary>
+    /// <remarks>
+    /// A missing file, or a parse error (EIdLibException, EModelsException) is not raised: a warning
+    /// is logged and the result is the default cube with Defaulted set to True.
+    /// </remarks>
+    /// <returns>Md5 and TimeStamp filled on success; Static is nil then.</returns>
     function Load(const AName: AnsiString): TRenderModelData;
   end;
 

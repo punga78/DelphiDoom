@@ -23,7 +23,15 @@ type
   private
     FValues: TArray<Integer>;
   public
+    /// <summary>
+    /// Computes the table of 16.16 sines once, at the half-step of each index.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// The value at the index: round of $FFFF times the sine of the angle (index + 0.5) of 65536 per
+    /// turn.
+    /// </summary>
+    /// <exception cref="EImagingException">The index is outside the table.</exception>
     function Sine(AIndex: Integer): Integer;
   end;
 

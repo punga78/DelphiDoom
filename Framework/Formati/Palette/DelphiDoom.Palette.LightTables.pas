@@ -25,8 +25,26 @@ type
     class function StartMap(const AConfig: TLightTableConfig; ALevel: Integer): Integer; static;
     class function ClampLevel(ALevel, AMaximum: Integer): Integer; static;
   public
+    /// <summary>
+    /// Computes the zlight table: for each light level and distance step, the colormap row to use
+    /// (walls and flats).
+    /// </summary>
+    /// <returns>LightLevels * MaxLightZ colormap indexes, clamped to 0..NumColorMaps - 1; row-major by light level.</returns>
     function ZLight(const AConfig: TLightTableConfig): TArray<Integer>;
+    /// <summary>
+    /// Computes the scalelight table: for each light level and projection step, the colormap row to
+    /// use (sprites and walls by scale).
+    /// </summary>
+    /// <param name="AViewWidth">Width of the 3D view in pixels; must be positive.</param>
+    /// <param name="AScreenWidth">Width of the screen in pixels.</param>
+    /// <returns>LightLevels * MaxLightScale colormap indexes, clamped to 0..NumColorMaps - 1.</returns>
+    /// <remarks>Raises EPaletteException if AViewWidth is not positive.</remarks>
     function ScaleLight(const AConfig: TLightTableConfig; AViewWidth, AScreenWidth: Integer): TArray<Integer>;
+    /// <summary>
+    /// Computes the high-resolution zlight table, with a colormap index expressed in FracUnit
+    /// steps.
+    /// </summary>
+    /// <returns>LightLevels * HiResMaxLightZ indexes, clamped to 0..FracUnit - 1.</returns>
     function HiResZLight(const AConfig: TLightTableConfig): TArray<Integer>;
   end;
 

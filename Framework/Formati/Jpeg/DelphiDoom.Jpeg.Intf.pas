@@ -132,8 +132,17 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>
+    /// Creates the exception for a DDJPEG error code; the message includes the code and its text.
+    /// </summary>
     constructor CreateCode(ACode: Integer);
+    /// <summary>
+    /// Short English description of a DDJPEG code; unknown codes give Unknown error.
+    /// </summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>
+    /// The DDJPEG_ code that caused the exception (negative for errors).
+    /// </summary>
     property Code: Integer read FCode;
   end;
 

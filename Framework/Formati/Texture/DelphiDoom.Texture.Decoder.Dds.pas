@@ -21,6 +21,10 @@ type
   strict private
     function GetExtension: string;
   public
+    /// <summary>
+    /// Decodes the first level of a DDS file into a 32-bit image, swapping red and blue.
+    /// </summary>
+    /// <returns>False if the file cannot be read or the result has no pixels.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
   end;
 

@@ -52,8 +52,20 @@ type
     constructor Create(const AName: AnsiString; const AJoints: TArray<TMd5Joint>;
       const ADefaultPose: TArray<TMd5JointQuat>; const AReference: TArray<TMd5JointMat>;
       const AMeshes: TArray<IMd5Mesh>; const ASkeleton: IMd5Skeleton);
+    /// <summary>
+    /// Linear search of the joint table for AName, ignoring case; returns MD5_INVALID_JOINT (-1) if
+    /// there is no such joint.
+    /// </summary>
     function GetJointHandle(const AName: AnsiString): Integer;
+    /// <summary>
+    /// Name of joint AHandle. A handle out of range is not an error: MD5_INVALID_JOINT_NAME
+    /// ('&lt;invalid joint&gt;') comes back.
+    /// </summary>
     function GetJointName(const AHandle: Integer): AnsiString;
+    /// <summary>
+    /// Forwards to the mesh number AMesh: the joint of the largest weight among vertexes A, B, C.
+    /// </summary>
+    /// <exception cref="EModelsException">AMesh is not a mesh of the model.</exception>
     function NearestJoint(const AMesh, A, B, C: Integer): Integer;
   end;
 

@@ -37,32 +37,105 @@ type
     procedure Rebuild;
     procedure CheckLump(ALump: Integer);
   public
+    /// <summary>
+    /// Creates an empty directory with no sources.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
     { IWadDirectory }
+    /// <summary>
+    /// Returns the total number of lumps.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Returns the number of sources.
+    /// </summary>
     function GetSourceCount: Integer;
+    /// <summary>
+    /// Returns the source at AIndex; no range check beyond the list's own.
+    /// </summary>
     function GetSource(AIndex: Integer): IWadSource;
+    /// <summary>
+    /// Appends the source, numbers its lumps after the existing ones and rebuilds the name index
+    /// and marker flags.
+    /// </summary>
+    /// <remarks>Raises EWadException if ASource is nil.</remarks>
     procedure AddSource(const ASource: IWadSource);
+    /// <summary>
+    /// Removes every source after the first ASourceCount, with their lumps, and rebuilds the index.
+    /// </summary>
+    /// <remarks>Raises EWadException if ASourceCount is negative or above the number of sources.</remarks>
     procedure Truncate(ASourceCount: Integer);
+    /// <summary>
+    /// Swaps the source at AIndex with another one, keeping lump numbers stable.
+    /// </summary>
+    /// <remarks>Raises EWadException if the index is invalid, ASource is nil or its lump count differs.</remarks>
     procedure ReplaceSource(AIndex: Integer; const ASource: IWadSource);
+    /// <summary>
+    /// Upper-case name of the lump; raises EWadException if the lump number does not exist.
+    /// </summary>
     function LumpName(ALump: Integer): string;
+    /// <summary>
+    /// Size in bytes of the lump; raises EWadException if the lump number does not exist.
+    /// </summary>
     function LumpSize(ALump: Integer): Integer;
+    /// <summary>
+    /// Offset of the lump in its source file; raises EWadException if the lump number does not
+    /// exist.
+    /// </summary>
     function LumpOffset(ALump: Integer): Integer;
+    /// <summary>
+    /// TYPE_* bits of the marker pairs (F_START/F_END and so on) that enclose the lump, computed on
+    /// the names.
+    /// </summary>
+    /// <remarks>Raises EWadException if the lump number does not exist.</remarks>
     function LumpFlags(ALump: Integer): Cardinal;
+    /// <summary>
+    /// Index of the source of the lump; raises EWadException if the lump number does not exist.
+    /// </summary>
     function LumpSourceIndex(ALump: Integer): Integer;
 
     { IWadFinder }
+    /// <summary>
+    /// Finds the last lump with the name (upper-cased first), optionally only inside marker pairs
+    /// of the kinds in AFlags.
+    /// </summary>
+    /// <param name="AFlags">TYPE_* mask; 0 accepts any lump.</param>
+    /// <returns>The lump number, or -1.</returns>
     function CheckNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    /// <summary>
+    /// Finds the first lump with the name, ignoring case; -1 if none.
+    /// </summary>
     function CheckFirstNumForName(const AName: string): Integer;
+    /// <summary>
+    /// Finds the last lump with the name whose number is between AFirst and ALast, both included;
+    /// -1 if none.
+    /// </summary>
     function CheckNumForNameInRange(const AName: string; AFirst, ALast: Integer): Integer;
+    /// <summary>
+    /// Like CheckNumForName, but raises EWadException when the lump is not found.
+    /// </summary>
     function GetNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    /// <summary>
+    /// Like CheckFirstNumForName, but raises EWadException when the lump is not found.
+    /// </summary>
     function GetFirstNumForName(const AName: string): Integer;
 
     { ILumpReader }
+    /// <summary>
+    /// Reads a lump from its source into a new array.
+    /// </summary>
+    /// <remarks>Raises EWadException if the lump does not exist or lies outside its file.</remarks>
     function ReadLump(ALump: Integer): TBytes;
+    /// <summary>
+    /// Reads a lump from its source straight into ADestination, which must hold LumpSize bytes.
+    /// </summary>
     procedure ReadLumpInto(ALump: Integer; ADestination: Pointer);
+    /// <summary>
+    /// Reads a lump and returns it as a string, one character per byte (Latin-1 style, no
+    /// decoding).
+    /// </summary>
     function TextLump(ALump: Integer): string;
   end;
 

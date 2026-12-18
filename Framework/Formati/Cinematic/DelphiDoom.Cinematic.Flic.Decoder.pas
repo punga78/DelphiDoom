@@ -71,7 +71,14 @@ type
     /// <summary>EFlicInvalidDataException if the bytes are not a usable FLI/FLC</summary>
     constructor Create(const ABytes: TBytes; AIncludeRingFrame: Boolean = False);
     destructor Destroy; override;
+    /// <summary>
+    /// Decodes the next frame of the animation into the index and palette buffers.
+    /// </summary>
+    /// <returns>False when there is no frame left.</returns>
     function NextFrame: Boolean;
+    /// <summary>
+    /// Goes back to the start of the file so the next NextFrame decodes frame 0.
+    /// </summary>
     procedure Reset;
   end;
 

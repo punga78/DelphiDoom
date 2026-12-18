@@ -57,9 +57,13 @@ type
       const ANormalsParsed: Boolean; const ANormalEpsilon: Single): Integer;
     /// <summary>How many different vertexes were created (tri->numVerts)</summary>
     property Count: Integer read FCount;
+    /// <summary>Position index stored when the welded vertex was created; no range check.</summary>
     function Position(const AVertex: Integer): Integer;
+    /// <summary>Texture coordinate index stored with the welded vertex; no range check.</summary>
     function TexCoord(const AVertex: Integer): Integer;
+    /// <summary>Packed color of the welded vertex (R in the lowest byte); no range check.</summary>
     function Color(const AVertex: Integer): Cardinal;
+    /// <summary>Normal kept for the welded vertex, the one of the first combination that created it.</summary>
     function Normal(const AVertex: Integer): TIdVec3;
   end;
 

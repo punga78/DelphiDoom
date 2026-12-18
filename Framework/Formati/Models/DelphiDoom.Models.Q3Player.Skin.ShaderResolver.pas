@@ -29,6 +29,14 @@ type
   /// </summary>
   TQ3SkinShaderResolver = class(TInterfacedObject, IQ3SkinShaderResolver)
   public
+    /// <summary>
+    /// Names the shader of each surface of AModel, in surface order.
+    /// </summary>
+    /// <param name="ASkin">If given, the shader is that of the skin surface with the same name, or an
+    /// empty string if the skin has none. If nil, the model's own shaders are used.</param>
+    /// <param name="ASkinNumber">Selects among the model's shaders by modulo when ASkin is nil.</param>
+    /// <exception cref="EArgumentNilException">AModel is nil.</exception>
+    /// <exception cref="EArgumentOutOfRangeException">ASkinNumber is negative.</exception>
     function Resolve(const AModel: IMd3Model; const ASkin: IQ3Skin; const ASkinNumber: Integer): TArray<AnsiString>;
   end;
 

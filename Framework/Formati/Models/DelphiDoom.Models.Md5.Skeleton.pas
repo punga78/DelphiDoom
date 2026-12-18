@@ -41,11 +41,41 @@ type
   public
     /// <summary>The parents (-1 for the root); each one must be less than its joint</summary>
     constructor Create(const AParents: TArray<Integer>);
+    /// <summary>
+    /// One matrix per joint from the rotation quaternion and translation; no parent is applied, so the
+    /// matrices stay relative.
+    /// </summary>
+    /// <exception cref="EModelsException">The array length differs from the joint count.</exception>
     function ConvertToMatrices(const AJoints: TArray<TMd5JointQuat>): TArray<TMd5JointMat>;
+    /// <summary>
+    /// Converts each matrix back to a rotation quaternion plus translation.
+    /// </summary>
+    /// <exception cref="EModelsException">The array length differs from the joint count.</exception>
     function ConvertToQuats(const AMatrices: TArray<TMd5JointMat>): TArray<TMd5JointQuat>;
+    /// <summary>
+    /// For AFirst up to ALast (inclusive) multiplies each matrix by its parent's, in order, so parents
+    /// must already be absolute. The root has no parent: start at 1 to leave it alone.
+    /// </summary>
+    /// <exception cref="EModelsException">The length is wrong or AFirst, ALast are out of range.</exception>
     procedure TransformJoints(var AMatrices: TArray<TMd5JointMat>; const AFirst, ALast: Integer);
+    /// <summary>
+    /// The inverse of TransformJoints: walks from ALast down to AFirst, so each joint is made relative
+    /// to its parent before the parent itself changes.
+    /// </summary>
+    /// <exception cref="EModelsException">The length is wrong or AFirst, ALast are out of range.</exception>
     procedure UntransformJoints(var AMatrices: TArray<TMd5JointMat>; const AFirst, ALast: Integer);
+    /// <summary>
+    /// ConvertToMatrices followed by TransformJoints over joints 1 to the last; a one joint skeleton
+    /// is only converted.
+    /// </summary>
+    /// <exception cref="EModelsException">The array length differs from the joint count.</exception>
     function ToAbsolute(const AJoints: TArray<TMd5JointQuat>): TArray<TMd5JointMat>;
+    /// <summary>
+    /// For each joint listed in AIndexes (others are untouched) sets the rotation to the slerp from
+    /// the current one to ABlend, and the translation to the lerp, both by ALerp (0 keeps the
+    /// current pose, 1 takes ABlend).
+    /// </summary>
+    /// <exception cref="EModelsException">A length differs from the joint count or an index is bad.</exception>
     procedure BlendJoints(var AJoints: TArray<TMd5JointQuat>; const ABlend: TArray<TMd5JointQuat>;
       const ALerp: Single; const AIndexes: TArray<Integer>);
   end;

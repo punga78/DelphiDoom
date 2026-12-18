@@ -82,7 +82,13 @@ type
     ///   <c>Decompress</c>. The default is the accurate DCT and the smooth upsampling
     /// </summary>
     property Options: TJpegDecodeOptions read FOptions write FOptions;
+    /// <summary>
+    /// Image width in pixels, from the frame header (valid after ReadHeader).
+    /// </summary>
     property Width: Integer read GetWidth;
+    /// <summary>
+    /// Image height in pixels, from the frame header (valid after ReadHeader).
+    /// </summary>
     property Height: Integer read GetHeight;
 
     /// <summary>

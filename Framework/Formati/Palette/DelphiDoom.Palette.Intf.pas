@@ -71,6 +71,9 @@ type
 
   /// <summary>Gamma ramps</summary>
   IGammaTables = interface
+    /// <summary>
+    /// Number of gamma levels.
+    /// </summary>
     ['{19B7D3E6-52C0-4A8F-96D4-E07A18F3B259}']
     function LevelCount: Integer;
     /// <summary>The 256 bytes of a level; EPaletteException if it does not exist</summary>
@@ -158,6 +161,13 @@ type
 
   /// <summary>V_FixBufferPalette: the reserved colors of a strip take the color on the left</summary>
   IPaletteBufferFixer = interface
+    /// <summary>
+    /// Replaces reserved colors (index below 16 or above 239) in AFrom..ATo with the color on their
+    /// left.
+    /// </summary>
+    /// <param name="ABuffer">Buffer modified in place.</param>
+    /// <param name="AFrom">First index to check.</param>
+    /// <param name="ATo">Last index to check, inclusive.</param>
     ['{F2A4693B-8D05-4E71-B9C6-3E18D70A5B94}']
     procedure Fix(var ABuffer: TBytes; AFrom, ATo: Integer);
   end;

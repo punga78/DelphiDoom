@@ -33,7 +33,17 @@ type
     FLog: ILog;
     procedure Warn(const AMessage: string);
   public
+    /// <summary>Creates a source that reads file bytes from ASource and decodes them with AReader; ALog may be nil.</summary>
+    /// <exception cref="EArgumentNilException">ASource or AReader is nil.</exception>
     constructor Create(const ASource: IQ3TextSource; const AReader: IMd3Reader; const ALog: ILog);
+    /// <summary>
+    /// Reads and decodes an MD3 file.
+    /// </summary>
+    /// <remarks>
+    /// Failures are warnings, not exceptions: an empty name, a name at or above the Quake path limit,
+    /// a missing or empty file and a malformed MD3 (EStaticModelException) all give nil.
+    /// </remarks>
+    /// <returns>The model, or nil if it could not be loaded.</returns>
     function RegisterModel(const AFileName: AnsiString): IMd3Model;
   end;
 

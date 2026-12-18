@@ -48,7 +48,18 @@ type
     /// </summary>
     constructor Create(const ASource: IModelFileSource; const AOptions: TStaticLoadOptions;
       const AResolver: TStaticPathResolver; const AMaterials: IStaticMaterialInfo; const ALog: IIdLibLog);
+    /// <summary>Always rmkStatic.</summary>
     function GetKind: TRenderModelKind;
+    /// <summary>
+    /// Reads the file and builds a static model with the loader chosen by extension (.ase and .ma
+    /// have their own loaders, other names go through the static factory), then finishes it with
+    /// the material info.
+    /// </summary>
+    /// <remarks>
+    /// A missing file, an unknown extension or a load error (EStaticModelException, EIdLibException)
+    /// is logged as a warning and answered with the default cube (Defaulted True), never raised.
+    /// The warnings collected by the model loader are forwarded to the log.
+    /// </remarks>
     function Load(const AName: AnsiString): TRenderModelData;
   end;
 

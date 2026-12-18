@@ -38,6 +38,10 @@ type
 
   /// <summary>LoadJPG: the bytes of a JPEG file as an RGBA image (alpha 255)</summary>
   IIdImageJpegDecoder = interface
+    /// <summary>
+    /// Decodes JPEG bytes to an RGBA image with alpha 255.
+    /// </summary>
+    /// <returns>False if the data cannot be decoded.</returns>
     ['{7D41B0A2-3C58-4E9F-A6D1-5B2E90C7F315}']
     function Decode(const ABytes: TBytes; out AImage: TImagingRgbaImage): Boolean;
   end;

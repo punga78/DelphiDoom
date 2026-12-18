@@ -28,22 +28,43 @@ type
   ///   vertexes of every frame, and the instance for a frame or between two frames
   /// </summary>
   IMd3Model = interface
+    /// <summary>Name passed to the reader, normally the file name (the name inside the file is ignored).</summary>
     ['{5D2B8F10-7A43-4E96-B1C7-3F8A0E6D9C52}']
     function GetName: string;
+    /// <summary>Number of frames of the model; the reader guarantees at least 1.</summary>
     function GetNumFrames: Integer;
+    /// <summary>Tags in each frame; every frame has the same number.</summary>
     function GetNumTags: Integer;
+    /// <summary>Number of surfaces (meshes) of the model.</summary>
     function GetNumSurfaces: Integer;
+    /// <summary>Bounds, local origin, radius and name of one frame.</summary>
+    /// <param name="AIndex">Zero based frame number.</param>
+    /// <remarks>Raises EStaticModelException when the frame does not exist.</remarks>
     function GetFrame(const AIndex: Integer): TMd3Frame;
+    /// <summary>Tag ATag of frame AFrame: name, origin and the three axis vectors.</summary>
+    /// <param name="AFrame">Zero based frame number.</param>
+    /// <param name="ATag">Zero based tag number, 0 to NumTags - 1.</param>
+    /// <remarks>
+    /// Raises EStaticModelException for a bad frame and EArgumentOutOfRangeException for a bad tag.
+    /// </remarks>
     function GetTag(const AFrame, ATag: Integer): TMd3Tag;
+    /// <summary>Surface record with all frames of vertexes, triangles, texture points and shader names.</summary>
+    /// <param name="AIndex">Zero based surface number.</param>
+    /// <remarks>Raises EArgumentOutOfRangeException when out of range.</remarks>
     function GetSurface(const AIndex: Integer): TMd3Surface;
+    /// <summary>Model name as given to Read.</summary>
     property Name: string read GetName;
+    /// <summary>Frames in the file; Frames accepts 0 to NumFrames - 1.</summary>
     property NumFrames: Integer read GetNumFrames;
     /// <summary>The tags of every frame</summary>
     property NumTags: Integer read GetNumTags;
+    /// <summary>Surfaces in the file; Surfaces accepts 0 to NumSurfaces - 1.</summary>
     property NumSurfaces: Integer read GetNumSurfaces;
+    /// <summary>Frame by position; EStaticModelException for a bad index.</summary>
     property Frames[const AIndex: Integer]: TMd3Frame read GetFrame;
     /// <summary>The tag ATag of the frame AFrame</summary>
     property Tags[const AFrame, ATag: Integer]: TMd3Tag read GetTag;
+    /// <summary>Surface by position; EArgumentOutOfRangeException for a bad index.</summary>
     property Surfaces[const AIndex: Integer]: TMd3Surface read GetSurface;
     /// <summary>idRenderModelMD3::Bounds with an entity: the box of the first frame</summary>
     function Bounds: TGeoBounds;

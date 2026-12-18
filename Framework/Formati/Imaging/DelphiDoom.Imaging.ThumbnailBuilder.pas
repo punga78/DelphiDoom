@@ -27,7 +27,18 @@ type
     FColors: IImagingColorIndex;
     class function Clamp(AValue, ALow, AHigh: Integer): Integer; static;
   public
+    /// <summary>
+    /// Creates the builder with the index that finds the nearest palette color.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AColors is nil.</exception>
     constructor Create(const AColors: IImagingColorIndex);
+    /// <summary>
+    /// Samples the 4-byte pixels of the screen over its view window, with no filter, into palette
+    /// indices.
+    /// </summary>
+    /// <returns>Width x Height bytes of palette indices.</returns>
+    /// <exception cref="EImagingException">The pixels are nil, the palette is short or a size is below
+    /// 1.</exception>
     function Build(const ASettings: TImagingThumbnailSettings; APixels: Pointer;
       const APalette: TImagingPixels): TBytes;
   end;

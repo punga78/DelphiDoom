@@ -28,8 +28,15 @@ type
 
     procedure Reserve(ACount: Int64);
   public
+    /// <summary>
+    /// Creates a writer over the buffer ADest of ACapacity bytes, positioned at its start.
+    /// </summary>
     constructor Create(ADest: Pointer; ACapacity: Cardinal);
 
+    /// <summary>
+    /// Writes the 8-byte PNG signature.
+    /// </summary>
+    /// <exception cref="EPngException">DDPNG_ERR_BUFFER_TOO_SMALL if it does not fit.</exception>
     procedure WriteSignature;
 
     /// <summary>

@@ -28,9 +28,20 @@ type
     FHandle: HMODULE;
     FZlib: IZlib;
   public
+    /// <summary>
+    /// Loads the DLL by name, finds its create export and gets the IZlib from it.
+    /// </summary>
+    /// <exception cref="EZlibException">The DLL cannot be loaded, lacks the export or the export
+    /// fails.</exception>
     constructor Create(const ALibraryName: string = DDZLIB_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    /// Name of the zlib DLL passed to the constructor, DDZlib.dll by default.
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    /// The interface from the DLL; the loader releases it before freeing the library.
+    /// </summary>
     property Zlib: IZlib read FZlib;
   end;
 

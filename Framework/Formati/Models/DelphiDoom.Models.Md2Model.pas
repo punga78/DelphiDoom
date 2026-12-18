@@ -41,15 +41,40 @@ type
     /// </summary>
     constructor Create(const AFrames: TArray<TArray<TModelVertex>>;
       const ATexCoords: TArray<TModelTexCoord>; const AGroupNames: TArray<string>);
+    /// <summary>Length of the frame list, including frames added by MergeFrames.</summary>
     function GetFrameCount: Integer;
+    /// <summary>Vertexes per frame, taken from the first frame (all the frames have the same count).</summary>
     function GetVertexCount: Integer;
+    /// <summary>
+    /// Pointer to the first vertex of a frame. Each frame is a separate array, so the pointer survives
+    /// MergeFrames; it is nil when the model has no triangles.
+    /// </summary>
+    /// <param name="AFrame">Zero based frame number.</param>
+    /// <remarks>Raises EModelsException (SModelsInvalidFrame) when the frame does not exist.</remarks>
     function GetFrameVertices(const AFrame: Integer): PModelVertex;
+    /// <summary>Pointer to the first texture point (U and V in 0..1 of the skin); nil when empty.</summary>
     function GetTexCoords: PModelTexCoord;
+    /// <summary>Number of groups; names are compared without case when frames are grouped.</summary>
     function GetGroupCount: Integer;
+    /// <summary>Name of a group, or an empty string when the index is out of range (no exception).</summary>
+    /// <param name="AIndex">Zero based group number.</param>
     function GetGroupName(const AIndex: Integer): string;
+    /// <summary>First frame of the group (the frame where its name first appeared), or -1 for a bad index.</summary>
     function GetGroupStartFrame(const AIndex: Integer): Integer;
+    /// <summary>
+    /// Last frame that carried the name of the group, or -1 for a bad index. It is not checked that the
+    /// frames between start and end all belong to the group.
+    /// </summary>
     function GetGroupEndFrame(const AIndex: Integer): Integer;
+    /// <summary>First group whose name equals AName ignoring case (AnsiCompareText), or -1.</summary>
+    /// <param name="AName">Group name, for example STAND.</param>
     function FindGroup(const AName: string): Integer;
+    /// <summary>
+    /// Appends copies of the frames of another model and appends its groups with their frame numbers
+    /// moved by the old frame count. Groups with a name already present are added again, not joined.
+    /// </summary>
+    /// <param name="AOther">Model to take frames from; the texture points of this model are kept.</param>
+    /// <returns>False, with nothing changed, when AOther is nil or has another vertex count.</returns>
     function MergeFrames(const AOther: IMd2Model): Boolean;
   end;
 

@@ -26,6 +26,10 @@ type
   /// </remarks>
   TImagingFlatShrinker = class(TInterfacedObject, IImagingFlatShrinker)
   public
+    /// <summary>
+    /// Reduces a flat of 64x64 up to 4096x4096 bytes to 64x64, taking one pixel every Side/64.
+    /// </summary>
+    /// <returns>False, with AResult nil, if the length is not a known flat size.</returns>
     function Shrink(const AFlat: TBytes; out AResult: TBytes): Boolean;
   end;
 

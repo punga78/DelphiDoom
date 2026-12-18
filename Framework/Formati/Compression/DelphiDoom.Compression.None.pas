@@ -37,16 +37,56 @@ type
     /// </summary>
     class function Percent(ANumerator, ADenominator: Integer): Single; static;
   public
+    /// <summary>
+    /// Creates the compressor in compress mode with no stream; Init must be called before any read or
+    /// write.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    /// Sets the stream and the direction; the word length is ignored by this compressor.
+    /// </summary>
+    /// <exception cref="ECompressionException">AStream is nil.</exception>
     procedure Init(const AStream: TStream; ACompress: Boolean; AWordLength: Integer); virtual;
+    /// <summary>
+    /// Does nothing: nothing is buffered here.
+    /// </summary>
     procedure FinishCompress; virtual;
+    /// <summary>
+    /// Always 0, since the data is not compressed.
+    /// </summary>
     function GetCompressionRatio: Single; virtual;
+    /// <summary>
+    /// Reads ALength bytes from the stream into AData when in decompress mode.
+    /// </summary>
+    /// <returns>The bytes read; 0 in compress mode or for a non-positive length.</returns>
+    /// <exception cref="ECompressionException">There is no stream.</exception>
     function Read(AData: PByte; ALength: Integer): Integer; overload; virtual;
+    /// <summary>
+    /// Writes ALength bytes of AData to the stream when in compress mode.
+    /// </summary>
+    /// <returns>The bytes written; 0 in decompress mode or for a non-positive length.</returns>
+    /// <exception cref="ECompressionException">There is no stream.</exception>
     function Write(AData: PByte; ALength: Integer): Integer; overload; virtual;
+    /// <summary>
+    /// Reads into a byte array, extending it to ALength bytes first if it is shorter.
+    /// </summary>
     function Read(var AData: TBytes; ALength: Integer): Integer; overload;
+    /// <summary>
+    /// Writes a whole byte array; an empty array gives 0.
+    /// </summary>
     function Write(const AData: TBytes): Integer; overload;
+    /// <summary>
+    /// Size of the underlying stream, or 0 before Init.
+    /// </summary>
     function Length: Integer;
+    /// <summary>
+    /// Position of the underlying stream, or 0 before Init.
+    /// </summary>
     function Tell: Integer;
+    /// <summary>
+    /// Always fails: a compressor cannot seek.
+    /// </summary>
+    /// <exception cref="ECompressionException">Always.</exception>
     function Seek(AOffset: Integer; AOrigin: TSeekOrigin): Integer;
   end;
 

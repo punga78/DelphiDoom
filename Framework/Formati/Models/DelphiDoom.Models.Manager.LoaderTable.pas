@@ -27,9 +27,17 @@ type
     FLoaders: TDictionary<string, IRenderModelLoader>;
     class function Normalize(const AExtension: string): string; static;
   public
+    /// <summary>Creates an empty table; every Find answers nil until a loader is registered.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Stores the loader under the extension, lower-cased and without a leading dot, so ".MD5mesh"
+    /// and "md5mesh" are the same key. A loader already registered for it is replaced.
+    /// </summary>
     procedure Register(const AExtension: string; const ALoader: IRenderModelLoader);
+    /// <summary>
+    /// The loader registered for the extension (case and leading dot ignored), or nil if none.
+    /// </summary>
     function Find(const AExtension: string): IRenderModelLoader;
   end;
 

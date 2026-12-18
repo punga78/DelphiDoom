@@ -32,12 +32,30 @@ type
     FZlib: IZlib;
     class procedure Check(ACode: Integer); static;
   public
+    /// <summary>
+    /// Creates the client over a DLL interface or an in-process engine; the interface is kept for the
+    /// life of the client.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AZlib is nil.</exception>
     constructor Create(const AZlib: IZlib);
 
+    /// <summary>
+    /// Name of the zlib code behind the interface; the in-process engine reports System.ZLib.
+    /// </summary>
     function Version: string;
 
+    /// <summary>
+    /// Compresses a byte array into the zlib format at the given level.
+    /// </summary>
+    /// <exception cref="EZlibException">The level is invalid or compression fails.</exception>
     function Compress(const ASource: TBytes;
       ALevel: Integer = ZLIB_DEFAULT_LEVEL): TBytes; overload;
+    /// <summary>
+    /// Compresses ASourceSize bytes at ASource into the zlib format, sizing the output with the
+    /// compress bound.
+    /// </summary>
+    /// <returns>The compressed bytes, trimmed to their real size.</returns>
+    /// <exception cref="EZlibException">The level is invalid or compression fails.</exception>
     function Compress(ASource: Pointer; ASourceSize: Cardinal;
       ALevel: Integer = ZLIB_DEFAULT_LEVEL): TBytes; overload;
 
@@ -46,6 +64,13 @@ type
     /// </summary>
     function Uncompress(const ASource: TBytes; AExpectedSize: Cardinal;
       AFormat: TZlibFormat = TZlibFormat.Zlib): TBytes; overload;
+    /// <summary>
+    /// Decompresses data whose original size is known; the output buffer is exactly AExpectedSize bytes
+    /// at most.
+    /// </summary>
+    /// <exception cref="EZlibException">
+    /// The data is corrupt, truncated, or larger than AExpectedSize (buffer error).
+    /// </exception>
     function Uncompress(ASource: Pointer; ASourceSize, AExpectedSize: Cardinal;
       AFormat: TZlibFormat = TZlibFormat.Zlib): TBytes; overload;
 
@@ -55,6 +80,13 @@ type
     /// </summary>
     function Uncompress(const ASource: TBytes;
       AFormat: TZlibFormat = TZlibFormat.Zlib): TBytes; overload;
+    /// <summary>
+    /// Decompresses data of unknown size, retrying with a buffer twice as large each time it fills up.
+    /// </summary>
+    /// <remarks>The buffer starts at four times the input (at least 4096 bytes) and is capped at 256
+    /// MB.</remarks>
+    /// <exception cref="EZlibException">The data is corrupt or truncated, or the output would pass the
+    /// cap.</exception>
     function Uncompress(ASource: Pointer; ASourceSize: Cardinal;
       AFormat: TZlibFormat = TZlibFormat.Zlib): TBytes; overload;
 
@@ -63,6 +95,10 @@ type
     ///   EZlibException if the stream cannot be started
     /// </summary>
     function CreateInflater(AFormat: TZlibFormat = TZlibFormat.Zlib): IZlibInflater;
+    /// <summary>
+    /// Starts an incremental compression in the zlib format at the given level.
+    /// </summary>
+    /// <exception cref="EZlibException">The level is invalid or the stream cannot start.</exception>
     function CreateDeflater(ALevel: Integer = ZLIB_DEFAULT_LEVEL): IZlibDeflater;
   end;
 

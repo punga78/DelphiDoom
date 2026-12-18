@@ -23,10 +23,19 @@ type
     ['{4E9A1C73-D2B8-4F05-A6C1-93E7B0D5F248}']
     /// <summary>The name of the file the archive was read from</summary>
     function ArchiveName: string;
+    /// <summary>
+    /// Number of entries in the central directory, folder entries included.
+    /// </summary>
     function ArchiveEntryCount: Integer;
     /// <summary>The name as stored (a folder entry ends with a slash); raises EWadException if out of range</summary>
     function ArchiveEntryName(AIndex: Integer): string;
+    /// <summary>
+    /// CRC-32 of the entry as stored in the central directory.
+    /// </summary>
     function ArchiveEntryCrc(AIndex: Integer): Cardinal;
+    /// <summary>
+    /// Uncompressed size of the entry in bytes.
+    /// </summary>
     function ArchiveEntrySize(AIndex: Integer): Int64;
     /// <summary>The uncompressed bytes of an entry</summary>
     function ReadArchiveEntry(AIndex: Integer): TBytes;

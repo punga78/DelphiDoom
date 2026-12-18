@@ -29,6 +29,12 @@ type
   public
     /// <summary>The resolver turns the paths of the pictures into material names (nil keeps the path)</summary>
     constructor Create(const AOptions: TStaticLoadOptions; const AResolver: TStaticPathResolver = nil);
+    /// <summary>
+    /// Reads the bytes as 8 bit Maya ASCII text, parses and converts them. The parsed model is freed
+    /// before returning. Errors of the lexer become EStaticModelException without a line number.
+    /// </summary>
+    /// <param name="AData">Raw bytes of the .ma file.</param>
+    /// <param name="AName">Name given to the model.</param>
     function Load(const AData: TBytes; const AName: string): IStaticModel;
   end;
 

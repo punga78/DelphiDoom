@@ -66,6 +66,9 @@ type
       var AImage: TImagingRgbaImage; var ATimestamp: Int64; var AIsBump: Boolean;
       const AKeyword: AnsiString): Boolean;
   public
+    /// <summary>
+    /// Creates the interpreter over the source of images and files; ALog may be nil.
+    /// </summary>
     constructor Create(const ASource: IImagingProgramSource; const ALog: IIdLibLog = nil);
     /// <summary>R_LoadImageProgram with pixels: false when an image is missing or the program is wrong</summary>
     function Load(const AProgramText: string; out AResult: TImagingProgramResult): Boolean;

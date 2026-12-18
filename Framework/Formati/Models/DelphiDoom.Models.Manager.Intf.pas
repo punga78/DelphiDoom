@@ -49,6 +49,10 @@ type
 
   /// <summary>Reads the file of a model: one loader per kind of file, chosen by the extension</summary>
   IRenderModelLoader = interface
+    /// <summary>
+    /// The kind of model this loader produces (rmkStatic or rmkMd5); a model created from the loader
+    /// takes it as its own kind.
+    /// </summary>
     ['{B2D7F450-1E83-4A69-9C14-6A0E58D3B7F1}']
     function GetKind: TRenderModelKind;
     /// <summary>
@@ -56,6 +60,7 @@ type
     ///   the default cube (<c>Defaulted</c> True) and a warning goes to the log, as the original does.
     /// </summary>
     function Load(const AName: AnsiString): TRenderModelData;
+    /// <summary>The kind of model the loader builds, fixed for the life of the loader.</summary>
     property Kind: TRenderModelKind read GetKind;
   end;
 
@@ -70,18 +75,30 @@ type
 
   /// <summary>A model in the manager (idRenderModel as the manager sees it)</summary>
   IRenderModel = interface
+    /// <summary>Getter of Name: the file name the model was created with, case as given.</summary>
     ['{4C9E1A83-7D50-4B26-A3F8-E15B02D96C74}']
     function GetName: AnsiString;
+    /// <summary>Getter of Kind: fixed at creation, the built-in models report rmkDefault, rmkBeam or rmkSprite.</summary>
     function GetKind: TRenderModelKind;
+    /// <summary>Getter of Static: nil when the model is purged or has no surfaces (md5 data).</summary>
     function GetStatic: IStaticModel;
+    /// <summary>Getter of Md5: nil when the model is purged or does not come from a loader.</summary>
     function GetMd5: IMd5Model;
+    /// <summary>Getter of IsDefaultModel: True for the default cube, also when it stands for a failed load.</summary>
     function GetIsDefaultModel: Boolean;
+    /// <summary>Getter of IsLoaded: False only between PurgeModel and the next LoadModel.</summary>
     function GetIsLoaded: Boolean;
+    /// <summary>Getter of IsReloadable: True when a loader is attached; the built-in models are not.</summary>
     function GetIsReloadable: Boolean;
+    /// <summary>Getter of TimeStamp: the time stamp of the last file read, 0 if there is no loader.</summary>
     function GetTimeStamp: Int64;
+    /// <summary>Getter of LevelLoadReferenced.</summary>
     function GetLevelLoadReferenced: Boolean;
+    /// <summary>Setter of LevelLoadReferenced: the manager clears it on BeginLevelLoad and sets it on lookup.</summary>
     procedure SetLevelLoadReferenced(const AValue: Boolean);
+    /// <summary>The name the model was registered under; the manager matches it ignoring case.</summary>
     property Name: AnsiString read GetName;
+    /// <summary>Which of the model kinds this is; decides which of Static and Md5 can be non-nil.</summary>
     property Kind: TRenderModelKind read GetKind;
     /// <summary>The surfaces of a static model or of the default cube, nil otherwise or when purged</summary>
     property Static: IStaticModel read GetStatic;
@@ -93,6 +110,10 @@ type
     property IsLoaded: Boolean read GetIsLoaded;
     /// <summary>The model comes from a file that can be read again</summary>
     property IsReloadable: Boolean read GetIsReloadable;
+    /// <summary>
+    /// Time stamp reported by the file source when the data was last read; 0 for models without a
+    /// loader. ReloadModels compares it with the current stamp of the file.
+    /// </summary>
     property TimeStamp: Int64 read GetTimeStamp;
     /// <summary>IsLevelLoadReferenced: the level that is loading uses the model</summary>
     property LevelLoadReferenced: Boolean read GetLevelLoadReferenced write SetLevelLoadReferenced;
@@ -126,6 +147,7 @@ type
     function FindModel(const AName: AnsiString): IRenderModel;
     /// <summary>CheckModel: as FindModel but nil if the model would be a default one</summary>
     function CheckModel(const AName: AnsiString): IRenderModel;
+    /// <summary>The built-in default cube created by Init; nil before Init and after Shutdown.</summary>
     function DefaultModel: IRenderModel;
     /// <summary>AddModel: puts a model of the caller in the list (a second one with the same name is searched after the first)</summary>
     procedure AddModel(const AModel: IRenderModel);
@@ -145,8 +167,14 @@ type
     procedure BeginLevelLoad(const APurgeAll: Boolean);
     /// <summary>EndLevelLoad: the models that the level did not touch are purged, the ones it did and are purged are loaded</summary>
     function EndLevelLoad: TLevelLoadCounts;
+    /// <summary>How many models are in the list, the three built-in ones included once Init has run.</summary>
     function NumModels: Integer;
+    /// <summary>
+    /// The model at a position of the list, in insertion order.
+    /// </summary>
+    /// <param name="AIndex">Zero-based, below NumModels; otherwise the list raises a range exception.</param>
     function GetModelAt(const AIndex: Integer): IRenderModel;
+    /// <summary>True from BeginLevelLoad until EndLevelLoad (or Init) clears it.</summary>
     function InsideLevelLoad: Boolean;
   end;
 

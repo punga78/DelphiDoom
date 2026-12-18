@@ -47,6 +47,12 @@ type
     /// <summary>The log is optional (nil is silent)</summary>
     constructor Create(const ASource: IModelDefSource; const AAnims: IAnimManager;
       const ALookup: IModelDefGameLookup; const ALog: IIdLibLog);
+    /// <summary>
+    /// Reads the body of one MODELDEF named AName from AText (it skips up to the first brace).
+    /// Tokens: inherit, skin, mesh, remove, anim, offset and channel. The first problem, or an
+    /// unknown token, is logged as a warning, stops the parse and makes the result defaulted
+    /// (empty, Defaulted True) instead of raising. A text with no tokens gives an empty definition.
+    /// </summary>
     function Parse(const AName, AText: AnsiString): IModelDef;
   end;
 

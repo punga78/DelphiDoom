@@ -24,13 +24,19 @@ uses
 type
   /// <summary>skin_t: the shader of each surface of a model, by the (lowercase) name of the surface</summary>
   IQ3Skin = interface
+    /// <summary>Getter of Name: the path the skin was registered with, as given.</summary>
     ['{3A7D5C19-E804-4B62-9F31-C60B1D8A7E25}']
     function GetName: AnsiString;
+    /// <summary>Getter of SurfaceCount: how many surface entries the skin holds.</summary>
     function GetSurfaceCount: Integer;
+    /// <summary>Getter of Surfaces.</summary>
+    /// <exception cref="EArgumentOutOfRangeException">AIndex is outside 0 to SurfaceCount - 1.</exception>
     function GetSurface(const AIndex: Integer): TQ3SkinSurface;
     /// <summary>The game path of the skin, with the extension</summary>
     property Name: AnsiString read GetName;
+    /// <summary>Number of surfaces; a skin built from a single shader name has one, with an empty surface name.</summary>
     property SurfaceCount: Integer read GetSurfaceCount;
+    /// <summary>The surface (lowercase name and shader) at a zero-based index, in file order.</summary>
     property Surfaces[const AIndex: Integer]: TQ3SkinSurface read GetSurface;
     /// <summary>The first surface with exactly that name (strcmp); False if there is none</summary>
     function FindShader(const ASurfaceName: AnsiString; out AShader: AnsiString): Boolean;
@@ -45,6 +51,7 @@ type
 
   /// <summary>RE_RegisterSkin and R_GetSkinByHandle: the skins of the renderer, by handle</summary>
   IQ3SkinRegistry = interface
+    /// <summary>Getter of SkinCount: always at least 1 because of the default skin at handle 0.</summary>
     ['{C5F09A3E-6B21-47D8-8E14-D93A7B0F2C56}']
     function GetSkinCount: Integer;
     /// <summary>tr.numSkins: the default skin and the ones registered, the failed ones too</summary>
@@ -78,6 +85,10 @@ type
 
   /// <summary>RE_RegisterModel of an MD3: the model of a file, nil if there is none</summary>
   IQ3ModelSource = interface
+    /// <summary>
+    /// Loads the MD3 of a game path.
+    /// </summary>
+    /// <returns>The model, or nil (with a warning) for an empty or overlong name, a missing file or a damaged MD3.</returns>
     ['{F2C61B85-9E40-4D37-A1B8-0C5D3E7A9246}']
     function RegisterModel(const AFileName: AnsiString): IMd3Model;
   end;
@@ -96,21 +107,36 @@ type
 
   /// <summary>The parts of a player as CG_RegisterClientModelname leaves them in the clientInfo_t</summary>
   IQ3PlayerModel = interface
+    /// <summary>Getter of LegsModel.</summary>
     ['{B1D75E02-8F36-4A49-9C61-E7A04F3D2B85}']
     function GetLegsModel: IMd3Model;
+    /// <summary>Getter of TorsoModel.</summary>
     function GetTorsoModel: IMd3Model;
+    /// <summary>Getter of HeadModel.</summary>
     function GetHeadModel: IMd3Model;
+    /// <summary>Getter of LegsSkin.</summary>
     function GetLegsSkin: IQ3Skin;
+    /// <summary>Getter of TorsoSkin.</summary>
     function GetTorsoSkin: IQ3Skin;
+    /// <summary>Getter of HeadSkin.</summary>
     function GetHeadSkin: IQ3Skin;
+    /// <summary>Getter of Animation.</summary>
     function GetAnimation: IQ3AnimationConfig;
+    /// <summary>Getter of IconFile.</summary>
     function GetIconFile: AnsiString;
+    /// <summary>The lower.md3 model; never nil in a model the loader returned.</summary>
     property LegsModel: IMd3Model read GetLegsModel;
+    /// <summary>The upper.md3 model; never nil in a model the loader returned.</summary>
     property TorsoModel: IMd3Model read GetTorsoModel;
+    /// <summary>The head MD3, from the player folder or from heads/; never nil in a loaded model.</summary>
     property HeadModel: IMd3Model read GetHeadModel;
+    /// <summary>Skin of the legs; the registry's default skin if the handle was not valid.</summary>
     property LegsSkin: IQ3Skin read GetLegsSkin;
+    /// <summary>Skin of the torso, with the same default-skin fallback as LegsSkin.</summary>
     property TorsoSkin: IQ3Skin read GetTorsoSkin;
+    /// <summary>Skin of the head, with the same default-skin fallback as LegsSkin.</summary>
     property HeadSkin: IQ3Skin read GetHeadSkin;
+    /// <summary>The parsed animation.cfg of the model.</summary>
     property Animation: IQ3AnimationConfig read GetAnimation;
     /// <summary>The file of the icon of the model</summary>
     property IconFile: AnsiString read GetIconFile;

@@ -17,8 +17,21 @@ type
   /// <summary>IGameDiskWriter on the disk of the machine (System.IOUtils)</summary>
   TGameDiskWriter = class(TInterfacedObject, IGameDiskWriter)
   public
+    /// <summary>
+    /// Creates a folder, with its missing parents, on the real disk.
+    /// </summary>
+    /// <returns>True if the folder exists afterwards (it may already have existed), False if the system refused.</returns>
     function CreateDirectory(const ADirectory: string): Boolean;
+    /// <summary>
+    /// Opens a file for writing, denying other writers.
+    /// </summary>
+    /// <param name="AAppend">When true and the file exists, it is opened and positioned at its end; otherwise it is created or truncated.</param>
+    /// <returns>A stream owned by the caller, or nil if the file cannot be opened or created.</returns>
     function OpenWrite(const AFileName: string; AAppend: Boolean): TStream;
+    /// <summary>
+    /// Deletes a file from the disk.
+    /// </summary>
+    /// <returns>False if the file does not exist or the deletion fails.</returns>
     function RemoveFile(const AFileName: string): Boolean;
   end;
 

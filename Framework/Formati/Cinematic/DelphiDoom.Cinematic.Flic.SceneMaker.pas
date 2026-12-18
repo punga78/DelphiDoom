@@ -20,7 +20,16 @@ type
   strict private
     FSource: IFlicSource;
   public
+    /// <summary>
+    /// Creates the maker over a source of animation files.
+    /// </summary>
+    /// <exception cref="ECinematicException">ASource is nil.</exception>
     constructor Create(const ASource: IFlicSource);
+    /// <summary>
+    /// Reads the animation by name and makes its scene.
+    /// </summary>
+    /// <returns>nil if the source has no such animation; a file that is not a valid FLIC raises
+    /// EFlicInvalidDataException.</returns>
     function TryCreateScene(const AName: string; const AOptions: TFlicSceneOptions;
       const AAudio: IFlicSceneAudio): IFlicScene;
   end;

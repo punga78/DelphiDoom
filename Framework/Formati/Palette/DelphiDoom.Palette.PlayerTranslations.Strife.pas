@@ -22,7 +22,15 @@ type
   strict private
     class procedure SetAll(var ATables: TBytes; AIndex: Integer; const AValues: array of Integer); static;
   public
+    /// <summary>
+    /// Number of translation tables of Strife (7).
+    /// </summary>
     function TableCount: Integer;
+    /// <summary>
+    /// Builds the seven Strife tables, recoloring the ranges of the original
+    /// R_InitTranslationTables and leaving the other colors unchanged.
+    /// </summary>
+    /// <returns>7 * 256 bytes.</returns>
     function Build: TBytes;
   end;
 

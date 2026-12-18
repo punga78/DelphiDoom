@@ -19,12 +19,29 @@ type
   /// </summary>
   TImagingColorMath = class sealed
   public
+    /// <summary>
+    /// Adds two colors channel by channel, each channel capped at 255.
+    /// </summary>
     class function Add(AFirst, ASecond: Cardinal): Cardinal; static;
+    /// <summary>
+    /// Subtracts the second color from the first per channel, with each channel floored at 0.
+    /// </summary>
     class function Subtract(AFirst, ASecond: Cardinal): Cardinal; static;
+    /// <summary>
+    /// Per-channel mean of two colors, rounded down.
+    /// </summary>
     class function Mean(AFirst, ASecond: Cardinal): Cardinal; static;
     /// <summary>The first color for a factor of 0, the second one for FRACUNIT</summary>
     class function Average(AFirst, ASecond: Cardinal; AFactor: Integer): Cardinal; static;
+    /// <summary>
+    /// Blends two colors with a 16.16 factor and scales the result by a 16.16 light factor, per
+    /// channel.
+    /// </summary>
     class function LightAverage(AFirst, ASecond: Cardinal; AFactor, ALightFactor: Integer): Cardinal; static;
+    /// <summary>
+    /// Blends the colors with a 16.16 factor and returns a gray: 255 minus the mean of the three
+    /// blended channels.
+    /// </summary>
     class function InverseLightAverage(AFirst, ASecond: Cardinal; AFactor: Integer): Cardinal; static;
     /// <summary>The mean of the three channels, one by one</summary>
     class function MidAverage(AFirst, ASecond: Cardinal): Cardinal; static;
@@ -32,7 +49,14 @@ type
     class function Light(AColor: Cardinal; ALightFactor: Integer): Cardinal; static;
     /// <summary>As Light, but the channels are limited to 255 so the factor can exceed FRACUNIT</summary>
     class function Boost(AColor: Cardinal; ALightFactor: Integer): Cardinal; static;
+    /// <summary>
+    /// Gray equal to 255 minus the integer mean of the three channels of the color.
+    /// </summary>
     class function InverseLight(AColor: Cardinal): Cardinal; static;
+    /// <summary>
+    /// Darkens the color for the fuzz effect: each channel is divided by 8, rounded down, then
+    /// multiplied by 7.
+    /// </summary>
     class function FuzzLight(AColor: Cardinal): Cardinal; static;
     /// <summary>Adds to the color what is left up to 255, for each channel, in 256ths</summary>
     class function LightAdd(AColor, ARed, AGreen, ABlue: Cardinal): Cardinal; static;

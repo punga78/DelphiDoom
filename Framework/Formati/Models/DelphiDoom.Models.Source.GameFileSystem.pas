@@ -24,7 +24,14 @@ type
   strict private
     FFileSystem: IGameFileSystem;
   public
+    /// <summary>Creates a source over the game file system.</summary>
     constructor Create(const AFileSystem: IGameFileSystem);
+    /// <summary>
+    /// Reads the whole file into AData (bytes as AnsiString) and looks up its time stamp.
+    /// </summary>
+    /// <param name="AData">Empty when the result is False or the file is empty.</param>
+    /// <param name="ATimeStamp">The file's time stamp; 0 when the file could not be read or opened.</param>
+    /// <returns>False if the game file system cannot read the file.</returns>
     function ReadFile(const AName: AnsiString; out AData: AnsiString; out ATimeStamp: Int64): Boolean;
   end;
 

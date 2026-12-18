@@ -40,7 +40,15 @@ type
   strict private
     FOptions: TStaticLoadOptions;
   public
+    /// <summary>Keeps the merge and weld options used for every Convert call.</summary>
     constructor Create(const AOptions: TStaticLoadOptions);
+    /// <summary>
+    /// Builds the surfaces of a model from the Maya objects, welding positions, texture points, colors
+    /// and normals into vertexes. A model with no objects gives an empty model.
+    /// </summary>
+    /// <param name="AModel">Parsed Maya file; it is not freed here.</param>
+    /// <param name="AName">Name given to the model.</param>
+    /// <remarks>Raises EStaticModelException when an index of the file is out of range.</remarks>
     function Convert(const AModel: TMaModel; const AName: string): IStaticModel;
   end;
 

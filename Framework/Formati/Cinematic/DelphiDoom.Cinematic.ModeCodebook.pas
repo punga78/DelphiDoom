@@ -64,12 +64,28 @@ type
     procedure Decode(const AData: TBytes; AFlags: Word);
     /// <summary>Back to the zeroed buffers of a new video</summary>
     procedure Clear;
+    /// <summary>
+    /// The 2x2 vectors as the bytes that the C buffer holds, little endian; the buffer has the size of
+    /// the original (32 KB).
+    /// </summary>
     function Vq2Bytes: TBytes;
+    /// <summary>
+    /// The 4x4 vectors as the bytes of the original buffer (128 KB), little endian.
+    /// </summary>
     function Vq4Bytes: TBytes;
+    /// <summary>
+    /// The 8x8 vectors as the bytes of the original buffer (512 KB), little endian.
+    /// </summary>
     function Vq8Bytes: TBytes;
+    /// <summary>
+    /// The display mode the vectors are built for: pixel format, half size or double height.
+    /// </summary>
     property Mode: TRoqCodebookMode read FMode;
     /// <summary>The bytes of one pixel: 4, 2 or 1</summary>
     property PixelSize: Integer read FUnitSize;
+    /// <summary>
+    /// False until a codebook chunk has been decoded; Clear resets it.
+    /// </summary>
     property Loaded: Boolean read FLoaded;
   end;
 

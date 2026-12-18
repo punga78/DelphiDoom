@@ -28,12 +28,40 @@ type
   private
     FDll: IWadDll;
   public
+    /// <summary>
+    /// Creates a client over a DLL entry point.
+    /// </summary>
+    /// <remarks>Raises EArgumentNilException if ADll is nil.</remarks>
     constructor Create(const ADll: IWadDll);
+    /// <summary>
+    /// Opens a path through the DLL and wraps the result as an IWadSource whose entries are read at
+    /// once.
+    /// </summary>
+    /// <remarks>Raises EWadException with the DLL message if the call fails.</remarks>
     function OpenPath(const APath: string): IWadSource;
+    /// <summary>
+    /// Gives the bytes to the DLL, which copies them, and wraps the result as a source.
+    /// </summary>
+    /// <remarks>Raises EWadException if ABytes is empty or the DLL refuses it.</remarks>
     function OpenBytes(const AName: string; const ABytes: TBytes): IWadSource;
+    /// <summary>
+    /// Creates a directory in the DLL and wraps it as an IWadDirectory that also searches and
+    /// reads.
+    /// </summary>
     function CreateDirectory: IWadDirectory;
+    /// <summary>
+    /// Returns the directory as an IWadFinder.
+    /// </summary>
+    /// <remarks>Raises EWadException if the directory does not support searching by name.</remarks>
     function CreateFinder(const ADirectory: IWadDirectory): IWadFinder;
+    /// <summary>
+    /// Returns the directory as an ILumpReader.
+    /// </summary>
+    /// <remarks>Raises EWadException if the directory cannot read lumps.</remarks>
     function CreateReader(const ADirectory: IWadDirectory): ILumpReader;
+    /// <summary>
+    /// Creates a builder in the DLL and wraps it as an IWadBuilder.
+    /// </summary>
     function CreateBuilder(AKind: TWadKind = TWadKind.PWad): IWadBuilder;
   end;
 

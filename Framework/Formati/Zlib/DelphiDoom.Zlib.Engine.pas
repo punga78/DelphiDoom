@@ -22,14 +22,43 @@ type
   private
     class function WindowBitsOf(AFormat: TZlibFormat): Integer; static;
   public
+    /// <summary>
+    /// Always the text System.ZLib: the engine uses the zlib in the Delphi runtime.
+    /// </summary>
     function GetVersion: PAnsiChar; stdcall;
+    /// <summary>
+    /// Upper bound of the compressed size, with the compressBound formula of zlib: size plus size/4096,
+    /// /16384, /2^25 plus 13.
+    /// </summary>
     function CompressBound(ASourceSize: Cardinal): Cardinal; stdcall;
+    /// <summary>
+    /// One-shot zlib compression into ADest; ADestSize receives the compressed size.
+    /// </summary>
+    /// <returns>
+    /// ZLIB_STREAM_ERROR for a nil buffer, ZLIB_BUF_ERROR if ADest is too small or a size passes 2 GB.
+    /// </returns>
     function Compress(ASource: Pointer; ASourceSize: Cardinal; ADest: Pointer;
       var ADestSize: Cardinal; ALevel: Integer): Integer; stdcall;
+    /// <summary>
+    /// One-shot decompression in the given container format into ADest; ADestSize receives the
+    /// decompressed size.
+    /// </summary>
+    /// <returns>
+    /// ZLIB_OK on a complete stream; ZLIB_BUF_ERROR if the output is full or the input cut;
+    /// ZLIB_DATA_ERROR if corrupt or
+    /// a dictionary is needed.
+    /// </returns>
     function Uncompress(ASource: Pointer; ASourceSize: Cardinal; ADest: Pointer;
       var ADestSize: Cardinal; AFormat: TZlibFormat): Integer; stdcall;
+    /// <summary>
+    /// Starts an incremental decompression for the container format; AInflater is nil if the result is
+    /// not ZLIB_OK.
+    /// </summary>
     function CreateInflater(AFormat: TZlibFormat;
       out AInflater: IZlibInflater): Integer; stdcall;
+    /// <summary>
+    /// Starts an incremental zlib compression at ALevel; ADeflater is nil if the result is not ZLIB_OK.
+    /// </summary>
     function CreateDeflater(ALevel: Integer;
       out ADeflater: IZlibDeflater): Integer; stdcall;
   end;

@@ -47,7 +47,22 @@ type
     /// <summary>The word STATE; true if the text ends there and the parse is over</summary>
     function ParseState: Boolean;
   public
+    /// <summary>
+    /// Creates a parser of MODELDEF-style text that resolves state names through ALookup and
+    /// reports problems as warnings to ALog.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">ALookup or ALog is nil.</exception>
     constructor Create(const ALookup: IModelDefinitionLookup; const ALog: ILog);
+    /// <summary>
+    /// Scans AText and feeds every MODELDEF block (offset, scale, framemerge, proc) and every STATE
+    /// block (model, texture, frame range, transparency) to ASink.
+    /// </summary>
+    /// <remarks>
+    /// Unknown top-level words and unknown state names only log a warning (an unknown state maps to
+    /// state 0). A block still open at the end of the text is flushed to the sink. A missing name
+    /// after MODELDEF or STATE logs a warning and stops parsing without raising.
+    /// </remarks>
+    /// <exception cref="EArgumentNilException">ASink is nil.</exception>
     procedure Parse(const AText: string; const ASink: IModelDefinitionSink);
   end;
 

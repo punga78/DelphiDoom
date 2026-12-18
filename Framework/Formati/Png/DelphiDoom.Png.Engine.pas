@@ -28,17 +28,53 @@ type
     FZlib: IZlib;
     class function ResultOfException(AException: TObject): Integer; static;
   public
+    /// <summary>
+    /// Creates the engine; every call gets its own decoder or encoder built on the zlib passed here.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">AZlib is nil.</exception>
     constructor Create(const AZlib: IZlib);
 
+    /// <summary>
+    /// Version string of the PNG code, DDPng 1.0.
+    /// </summary>
     function GetVersion: PAnsiChar; stdcall;
+    /// <summary>
+    /// Reads the header of the PNG; AInfo is zeroed on failure.
+    /// </summary>
+    /// <returns>DDPNG_OK, or DDPNG_ERR_INVALID_ARGUMENT for a nil or empty source, or the code of the
+    /// failure.</returns>
     function GetInfo(ASource: Pointer; ASourceSize: Cardinal;
       out AInfo: TPngInfo): Integer; stdcall;
+    /// <summary>
+    /// Decodes to BGRA pixels in ADest; AInfo is filled as soon as the header is read, so it survives a
+    /// failure.
+    /// </summary>
+    /// <returns>
+    /// DDPNG_OK, DDPNG_ERR_INVALID_ARGUMENT for a nil buffer, or the code of the failure (never an
+    /// exception).
+    /// </returns>
     function Decode(ASource: Pointer; ASourceSize: Cardinal; ADest: Pointer;
       ADestSize: Cardinal; out AInfo: TPngInfo): Integer; stdcall;
+    /// <summary>
+    /// Decodes a palette image into APixels (indices) and APalette (256 entries of B, G, R, A).
+    /// </summary>
+    /// <returns>The decode codes, or DDPNG_ERR_UNSUPPORTED if the file is not a palette
+    /// image.</returns>
     function DecodeIndexed(ASource: Pointer; ASourceSize: Cardinal;
       APixels: Pointer; APixelsSize: Cardinal; APalette: Pointer;
       out AInfo: TPngInfo): Integer; stdcall;
+    /// <summary>
+    /// Upper bound of the encoded file size for an image; 0 if the arguments are invalid.
+    /// </summary>
     function EncodeBound(AWidth, AHeight, AFormat: Integer): Cardinal; stdcall;
+    /// <summary>
+    /// Encodes the pixels in the layout AFormat into ADest; ADestSize is the capacity in and the file
+    /// size out.
+    /// </summary>
+    /// <returns>
+    /// DDPNG_OK, DDPNG_ERR_INVALID_ARGUMENT, DDPNG_ERR_BUFFER_TOO_SMALL (ADestSize unchanged), or
+    /// another failure code.
+    /// </returns>
     function Encode(APixels: Pointer; AWidth, AHeight, AFormat, AStride,
       ALevel: Integer; ADest: Pointer; var ADestSize: Cardinal): Integer; stdcall;
   end;

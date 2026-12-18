@@ -59,6 +59,9 @@ type
     function WriteChain(ACode: Integer): Integer;
     procedure DecompressBlock;
   public
+    /// <summary>
+    /// Creates the compressor with its dictionary hash index and a zeroed block buffer.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     procedure Init(const AStream: TStream; ACompress: Boolean; AWordLength: Integer); override;

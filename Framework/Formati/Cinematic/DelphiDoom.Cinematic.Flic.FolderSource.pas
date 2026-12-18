@@ -25,7 +25,15 @@ type
     FFolder: string;
     FExtension: string;
   public
+    /// <summary>
+    /// Creates a source over a folder; an animation name gets the extension appended to find its file.
+    /// </summary>
     constructor Create(const AFolder, AExtension: string);
+    /// <summary>
+    /// Reads the file Folder\Name+Extension into ABytes.
+    /// </summary>
+    /// <returns>False for an empty name, a name with path or reserved characters or two dots, or a
+    /// missing file.</returns>
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
   end;
 

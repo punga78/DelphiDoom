@@ -36,7 +36,23 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>Creates a parser; ALog receives the warnings and may be nil to discard them.</summary>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Parses animation.cfg: optional header keywords (footsteps, headoffset, sex, fixedlegs,
+    /// fixedtorso), then Q3_MAX_ANIMATIONS lines of first frame, frame count, looping frames and
+    /// frames per second.
+    /// </summary>
+    /// <remarks>
+    /// A negative frame count makes the animation reversed; the frame time is 1000 / fps in ms (0 fps
+    /// is taken as 1). Leg animations are shifted by the torso-only frames, the missing flag
+    /// gestures copy the gesture animation, and the backward, flag-run, flag-stand and flag-speed-up
+    /// entries are derived. Unknown header words only log a warning.
+    /// </remarks>
+    /// <param name="AFileName">Used only in messages.</param>
+    /// <exception cref="EQ3AnimationMissingException">AText is empty.</exception>
+    /// <exception cref="EQ3PlayerException">AText is too long, has no animations after the header, or
+    /// ends before all the animations are read.</exception>
     function Parse(const AText: AnsiString; const AFileName: string): IQ3AnimationConfig;
   end;
 

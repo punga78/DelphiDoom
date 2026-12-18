@@ -57,30 +57,81 @@ type
     function CurrentBatch: Integer;
     procedure AddTriangle(ABatch, AFirst, ASecond, AThird: Integer);
   public
+    /// <summary>Makes a builder in the cleared state: identity matrix, white, no texture, no batches.</summary>
     constructor Create;
     // IModelRenderer
+    /// <summary>
+    /// Starts collecting vertexes for one primitive, dropping any that were collected before.
+    /// </summary>
+    /// <param name="AMode">GL number: 4 triangles, 5 strip, 6 fan, 7 quads, 9 polygon.</param>
     procedure BeginPrimitive(const AMode: Integer);
+    /// <summary>
+    /// Turns the collected vertexes into triangles of the batch for the current texture and color.
+    /// A primitive with fewer than 3 vertexes, an unsupported mode (lines, points) or a call
+    /// without BeginPrimitive adds nothing. Strips flip every other triangle; fans and polygons
+    /// start at the first vertex; incomplete trailing triangles or quads are dropped.
+    /// </summary>
     procedure EndPrimitive;
+    /// <summary>Sets the texture point stored with the vertexes that follow, until the next call.</summary>
     procedure TexCoord2f(const AU, AV: Single);
+    /// <summary>
+    /// Adds a vertex to the open primitive after multiplying it by the current matrix, with the
+    /// current texture point. Ignored outside BeginPrimitive/EndPrimitive.
+    /// </summary>
     procedure Vertex3f(const AX, AY, AZ: Single);
+    /// <summary>Sets the batch color with alpha 1.0.</summary>
     procedure Color3f(const AR, AG, AB: Single);
+    /// <summary>
+    /// Sets the color (components 0..1) used when a primitive ends; it is part of the key that
+    /// chooses the batch, so each different color opens its own batch.
+    /// </summary>
     procedure Color4f(const AR, AG, AB, AA: Single);
+    /// <summary>Does nothing: normals are not kept because I3D models are drawn without lighting.</summary>
     procedure Normal3f(const ANX, ANY, ANZ: Single);
+    /// <summary>Does nothing: there is a single matrix stack, so the mode is not tracked.</summary>
     procedure MatrixMode(const AMode: Integer);
+    /// <summary>Saves a copy of the current matrix; the stack has no depth limit.</summary>
     procedure PushMatrix;
+    /// <summary>Restores the last pushed matrix.</summary>
+    /// <remarks>Raises EModelsException (SModelsI3dMeshStackEmpty) when nothing was pushed.</remarks>
     procedure PopMatrix;
+    /// <summary>
+    /// Post-multiplies the current matrix by a translation, as glTranslatef does: the move is
+    /// applied to a vertex before the transformations already in the matrix.
+    /// </summary>
     procedure Translatef(const AX, AY, AZ: Single);
+    /// <summary>
+    /// Post-multiplies the current matrix by a rotation around an axis (normalized here) like
+    /// glRotatef. The matrix is computed in Double. A zero length axis changes nothing.
+    /// </summary>
+    /// <param name="AAngle">Angle in degrees, counter clockwise looking down the axis.</param>
     procedure Rotatef(const AAngle, AX, AY, AZ: Single);
+    /// <summary>Replaces the current matrix with the identity; the saved stack is not touched.</summary>
     procedure LoadIdentity;
+    /// <summary>Post-multiplies the current matrix by a scale along the three axes.</summary>
     procedure Scalef(const AX, AY, AZ: Single);
     // II3dRenderTarget
+    /// <summary>
+    /// Turns texturing on or off for the next primitives. While off, batches are untextured
+    /// (TextureIndex -1) whatever BindTexture said.
+    /// </summary>
     procedure SetTexturing(const AEnabled: Boolean);
+    /// <summary>Remembers the model texture position that textured batches will use; not validated.</summary>
     procedure BindTexture(const ATextureIndex: Integer);
+    /// <summary>Forgets the bound texture (back to -1); it does not change texturing on or off.</summary>
     procedure ResetTextureCache;
     // II3dMeshBuilder
+    /// <summary>Number of batches; a batch exists only after a primitive made triangles in it.</summary>
     function GetBatchCount: Integer;
+    /// <summary>Copy of the batch at a position, in the order the batches were created.</summary>
+    /// <remarks>Raises EModelsException (SModelsI3dInvalidIndex) for an index outside the list.</remarks>
     function GetBatch(const AIndex: Integer): TI3dMeshBatch;
+    /// <summary>Triangles in all batches (vertex count divided by three, summed).</summary>
     function GetTriangleCount: Integer;
+    /// <summary>
+    /// Back to the initial state: no batches, empty matrix stack, identity matrix, texturing off,
+    /// white opaque color, no texture bound.
+    /// </summary>
     procedure Clear;
   end;
 

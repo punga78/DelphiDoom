@@ -53,17 +53,64 @@ type
     /// <summary>The log is optional (nil is silent)</summary>
     constructor Create(const ASource: IModelFileSource; const AParser: IMd5AnimParser; const ALog: IIdLibLog);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the cached anim for AName. A name already tried returns its cached result, nil if it
+    /// failed before. A new name must have the extension 'md5anim' (case sensitive, else nil and
+    /// nothing cached); it is read from the file source and parsed. A missing file or a parse
+    /// error gives nil, one warning, and a nil entry that is remembered.
+    /// </summary>
     function GetAnim(const AName: AnsiString): IMd5Anim;
+    /// <summary>
+    /// Rereads every cached anim from the file source. A file that now loads replaces the entry (the
+    /// reference count is kept); one that fails to load leaves the old anim in place. Entries that
+    /// failed earlier are not retried.
+    /// </summary>
     procedure ReloadAnims;
+    /// <summary>
+    /// Position of AName in the pool of joint names, appended at the end the first time it is seen.
+    /// The comparison is case sensitive.
+    /// </summary>
     function JointIndex(const AName: AnsiString): Integer;
+    /// <summary>
+    /// The pooled joint name at AIndex.
+    /// </summary>
+    /// <exception cref="EAnimException">AIndex is negative or not below the pool size.</exception>
     function JointName(const AIndex: Integer): AnsiString;
+    /// <summary>
+    /// Size of the joint name pool.
+    /// </summary>
     function NumJointNames: Integer;
+    /// <summary>
+    /// Current reference count of AAnim in the cache, 0 when AAnim is nil or not cached.
+    /// </summary>
     function NumRefs(const AAnim: IMd5Anim): Integer;
+    /// <summary>
+    /// Adds one reference to the cache entry named like AAnim; nil and unknown anims are ignored.
+    /// </summary>
     procedure IncreaseRefs(const AAnim: IMd5Anim);
+    /// <summary>
+    /// Removes one reference from the cache entry named like AAnim. The count is not clamped, and
+    /// nil or unknown anims are ignored.
+    /// </summary>
     procedure DecreaseRefs(const AAnim: IMd5Anim);
+    /// <summary>
+    /// Drops the loaded anims whose reference count is 0 or less. The remembered failures (nil
+    /// entries) stay. Returns True if at least one anim was dropped.
+    /// </summary>
     function FlushUnusedAnims: Boolean;
+    /// <summary>
+    /// Counts the cache entries that hold a loaded anim, ignoring the remembered failures.
+    /// </summary>
     function NumAnims: Integer;
+    /// <summary>
+    /// Empties the anim cache (failures included) and the joint name pool.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    /// Verifies that the anim fits the model: same joint count, then for every joint the same name
+    /// (case sensitive) and the same parent index.
+    /// </summary>
+    /// <exception cref="EAnimException">The count, a name or a parent differs.</exception>
     procedure CheckModelHierarchy(const AAnim: IMd5Anim; const AModel: IMd5Model);
   end;
 

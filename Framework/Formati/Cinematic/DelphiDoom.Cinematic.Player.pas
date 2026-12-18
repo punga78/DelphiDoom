@@ -39,7 +39,19 @@ type
   public
     /// <param name="ALooping">At the end of the file it starts again; otherwise the last frame stays</param>
     constructor Create(const ADecoder: IRoqDecoder; ALooping: Boolean);
+    /// <summary>
+    /// Returns the frame for a time on the caller clock: frame number (time since first call) x fps div
+    /// 1000.
+    /// </summary>
+    /// <remarks>
+    /// A time before the current frame rewinds the file. At the end the video loops if the player was
+    /// created looping,
+    /// otherwise the last frame stays and the status is rpsEnded.
+    /// </remarks>
     function ImageForTime(AMilliseconds: Integer): TRoqPlayerImage;
+    /// <summary>
+    /// Makes the next ImageForTime the start of the cinematic and rewinds the decoder.
+    /// </summary>
     procedure ResetTime;
   end;
 

@@ -36,9 +36,16 @@ type
   protected
     procedure RaiseOverrun(ACount: Integer); override;
   public
+    /// <summary>Reads one unsigned byte.</summary>
     function ReadU1: Byte;
+    /// <summary>Reads an unsigned 16 bit number, big endian (IFF order).</summary>
     function ReadU2: Word;
+    /// <summary>Reads an unsigned 32 bit number, big endian (IFF order).</summary>
     function ReadU4: Cardinal;
+    /// <summary>
+    /// Reads a big endian IEEE single. A denormal (zero exponent, non zero mantissa) is returned as 0,
+    /// as the original does.
+    /// </summary>
     function ReadF4: Single;
     /// <summary>getVX: an index of 2 bytes, or 4 bytes after $FF; Size gets the bytes read</summary>
     function ReadVX(out ASize: Integer): Integer;
@@ -49,7 +56,9 @@ type
     function ReadS0(out ASize: Integer): AnsiString;
     /// <summary>The little endian readers of the MD3 format (the engine reads them with LittleLong, LittleShort, LittleFloat)</summary>
     function ReadLeInt16: SmallInt;
+    /// <summary>Reads a little endian signed 32 bit number (MD3 order).</summary>
     function ReadLeInt32: Integer;
+    /// <summary>Reads a little endian IEEE single; unlike ReadF4 a denormal is kept as it is.</summary>
     function ReadLeSingle: Single;
     /// <summary>A string in a field of ACount bytes (char name[64]): up to the first zero byte or the end of the field</summary>
     function ReadFixedString(const ACount: Integer): AnsiString;

@@ -36,7 +36,14 @@ type
     /// <summary>ARgbOrder writes red, green, blue (libjpeg order) instead of blue, green, red (a Windows bitmap)</summary>
     constructor Create(ARgbOrder: Boolean = False);
 
+    /// <summary>
+    /// Converts a row of Y, Cb, Cr samples to pixels with 16-bit fixed point tables; B,G,R unless RGB
+    /// order was requested.
+    /// </summary>
     procedure ConvertRow(const ARows: array of PByte; AOutput: PByte; AWidth: Integer);
+    /// <summary>
+    /// Three bytes per pixel, in B,G,R or R,G,B order as chosen at creation.
+    /// </summary>
     function OutputComponents: Integer;
   end;
 

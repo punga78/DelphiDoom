@@ -42,6 +42,16 @@ type
     procedure RebuildTall(var ABlock: TBytes; AColumnOffset: Integer; const ASource,
       AMarks: TBytes; AMarksOffset, AHeight: Integer);
   public
+    /// <summary>
+    /// Rewrites a composite column as posts from its transparency marks, over the pixels it already
+    /// holds.
+    /// </summary>
+    /// <remarks>
+    /// Heights below 255 use short posts; from 255 the tall variant splits runs into posts of at most
+    /// 254 pixels.
+    /// </remarks>
+    /// <exception cref="EImagingException">The height is not positive, the marks are too short or the
+    /// block overflows.</exception>
     procedure Rebuild(var ABlock: TBytes; AColumnOffset: Integer; const AMarks: TBytes;
       AMarksOffset, AHeight: Integer);
   end;

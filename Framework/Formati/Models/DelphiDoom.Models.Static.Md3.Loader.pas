@@ -28,7 +28,15 @@ type
   /// </summary>
   TMd3ModelLoader = class(TInterfacedObject, IStaticModelLoader, IMd3Reader)
   public
+    /// <summary>Parses an MD3 file with TMd3Reader and wraps the data; every frame is kept.</summary>
+    /// <param name="AData">Raw bytes of the .md3 file.</param>
+    /// <param name="AName">Name stored in the model.</param>
+    /// <remarks>Raises EStaticModelException when the file cannot be read.</remarks>
     function Read(const AData: TBytes; const AName: string): IMd3Model;
+    /// <summary>Reads the file and instantiates frame 0 with no interpolation as a static model.</summary>
+    /// <param name="AData">Raw bytes of the .md3 file.</param>
+    /// <param name="AName">Name given to the model.</param>
+    /// <remarks>Raises EStaticModelException when the file cannot be read.</remarks>
     function Load(const AData: TBytes; const AName: string): IStaticModel;
   end;
 

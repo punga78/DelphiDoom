@@ -45,17 +45,35 @@ type
       const ADefaulted: Boolean);
     /// <summary>A model read from a file: it is loaded at once (InitFromFile)</summary>
     constructor Create(const AName: AnsiString; const ALoader: IRenderModelLoader);
+    /// <summary>Returns the name given to the constructor.</summary>
     function GetName: AnsiString;
+    /// <summary>The kind passed to CreateFixed, or the kind of the loader for a loaded model.</summary>
     function GetKind: TRenderModelKind;
+    /// <summary>nil when purged; the loader's surfaces for a loaded model, the fixed model otherwise.</summary>
     function GetStatic: IStaticModel;
+    /// <summary>The loader's md5 data; nil for a purged model or one without a loader.</summary>
     function GetMd5: IMd5Model;
+    /// <summary>Defaulted flag of the last load, or the flag given to CreateFixed.</summary>
     function GetIsDefaultModel: Boolean;
+    /// <summary>False only after PurgeModel; True from creation otherwise.</summary>
     function GetIsLoaded: Boolean;
+    /// <summary>True exactly when the model was created with a loader.</summary>
     function GetIsReloadable: Boolean;
+    /// <summary>Time stamp stored by the last load; 0 for a fixed model.</summary>
     function GetTimeStamp: Int64;
+    /// <summary>Returns the flag stored by SetLevelLoadReferenced; False on a new model.</summary>
     function GetLevelLoadReferenced: Boolean;
+    /// <summary>Stores the flag as given; no other state changes.</summary>
     procedure SetLevelLoadReferenced(const AValue: Boolean);
+    /// <summary>
+    /// Runs the loader again with the model name, replaces the data and marks the model loaded.
+    /// Does nothing for a model without a loader.
+    /// </summary>
     procedure LoadModel;
+    /// <summary>
+    /// Discards the loaded data and marks the model not loaded; the name and loader are kept so
+    /// LoadModel can bring it back. Does nothing for a model without a loader.
+    /// </summary>
     procedure PurgeModel;
   end;
 

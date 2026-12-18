@@ -60,6 +60,10 @@ type
     function Compare(ASource1: PByte; ABitPtr1: Integer; ASource2: PByte; ABitPtr2: Integer;
       AMaxBits: Integer): Integer;
   public
+    /// <summary>
+    /// Creates a compressor with its own 64 KiB bit buffer, zeroed (the original leaves it
+    /// uninitialised).
+    /// </summary>
     constructor Create;
     procedure Init(const AStream: TStream; ACompress: Boolean; AWordLength: Integer); override;
     procedure FinishCompress; override;

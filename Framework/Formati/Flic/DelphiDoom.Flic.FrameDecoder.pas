@@ -105,19 +105,49 @@ type
     procedure Stop;
     /// <summary>The color of the palette of the animation</summary>
     function Color(AIndex: Integer): TFlicColor;
+    /// <summary>
+    /// Callback called when the decoder changes a range of colors of its palette.
+    /// </summary>
     property OnPalette: TFlicPaletteHandler read FOnPalette write FOnPalette;
+    /// <summary>
+    /// True if the header type is the FLI one.
+    /// </summary>
     function IsFli: Boolean;
+    /// <summary>
+    /// Magic type word of the file header, which tells FLI from FLC.
+    /// </summary>
     property HeaderType: Word read FHeaderType;
+    /// <summary>
+    /// Frame count the header declares.
+    /// </summary>
     property Frames: Word read FHeaderFrames;
+    /// <summary>
+    /// Picture width in pixels from the header.
+    /// </summary>
     property Width: Word read FHeaderWidth;
+    /// <summary>
+    /// Picture height in pixels from the header.
+    /// </summary>
     property Height: Word read FHeaderHeight;
+    /// <summary>
+    /// Bits per pixel from the header, normally 8.
+    /// </summary>
     property Depth: Word read FHeaderDepth;
+    /// <summary>
+    /// Frame delay from the header: in 1/70 s for FLI, in milliseconds for FLC.
+    /// </summary>
     property Speed: Word read FHeaderSpeed;
     /// <summary>FlcPlayer::getFrameCount: the frames found so far (also the last one when it is not drawn)</summary>
     property FrameCount: Integer read FFrameCount;
+    /// <summary>
+    /// True once the last frame was found or what follows is not a frame.
+    /// </summary>
     property Finished: Boolean read FFinished;
     /// <summary>The file has audio chunks and one was read (the rate of the first one)</summary>
     property HasAudio: Boolean read FHasAudio;
+    /// <summary>
+    /// Audio sample rate of the first audio chunk read; 0 if the file has none.
+    /// </summary>
     property SampleRate: Integer read FSampleRate;
     /// <summary>1000 / (sample rate / samples of the first audio chunk), with the integer divisions of the C++</summary>
     property VideoDelay: Integer read FVideoDelay;

@@ -35,6 +35,10 @@ type
     class function LastUsableIndex(APalette: TGamePalette): Integer; static;
     /// <summary>The first and the last color of a palette that is not one of the games (a file, or the gray ramp)</summary>
     class function FirstUsableIndexOfOther: Integer; static;
+    /// <summary>
+    /// Last palette index that the nearest-color searches may use for a palette that is not one of
+    /// the known game palettes (always 255).
+    /// </summary>
     class function LastUsableIndexOfOther: Integer; static;
     /// <summary>The gray ramp: the color i is (i, i, i). What a missing or unreadable palette file gives</summary>
     class function GrayscaleColors: TBytes; static;

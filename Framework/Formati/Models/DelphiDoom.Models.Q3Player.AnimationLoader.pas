@@ -27,7 +27,11 @@ type
     FSource: IQ3TextSource;
     FParser: IQ3AnimationParser;
   public
+    /// <summary>Creates a loader that reads text from ASource and hands it to AParser.</summary>
     constructor Create(const ASource: IQ3TextSource; const AParser: IQ3AnimationParser);
+    /// <summary>Reads the file as text and parses it.</summary>
+    /// <exception cref="EQ3AnimationMissingException">The source returned no text (file missing or empty).</exception>
+    /// <exception cref="EQ3PlayerException">The parser rejects the text.</exception>
     function Load(const AFileName: string): IQ3AnimationConfig;
   end;
 

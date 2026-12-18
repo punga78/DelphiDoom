@@ -25,14 +25,38 @@ type
     FName: string;
     FEntries: TArray<TWadEntry>;
   public
+    /// <summary>
+    /// Reads the name and every entry (name, offset, size) from the DLL source at once, so later
+    /// queries do not cross the boundary.
+    /// </summary>
     constructor Create(const ADll: IWadDll; const ASource: IWadDllSource);
     /// <summary>The object of the DLL behind this one</summary>
     property DllSource: IWadDllSource read FSource;
+    /// <summary>
+    /// Returns the name read at creation.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    /// Asks the DLL for the kind each time.
+    /// </summary>
     function GetKind: TWadSourceKind;
+    /// <summary>
+    /// Returns the number of entries read at creation.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Returns the cached entry.
+    /// </summary>
+    /// <remarks>Raises EWadException if the index does not exist.</remarks>
     function GetEntry(AIndex: Integer): TWadEntry;
+    /// <summary>
+    /// Allocates an array of the entry size and reads the entry into it.
+    /// </summary>
     function ReadEntry(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Asks the DLL to copy the entry into ADestination, sized to the entry size.
+    /// </summary>
+    /// <remarks>Raises EWadException with the DLL message on failure.</remarks>
     procedure ReadEntryInto(AIndex: Integer; ADestination: Pointer);
   end;
 

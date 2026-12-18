@@ -25,11 +25,18 @@ type
     FName: AnsiString;
     FSurfaces: TArray<TQ3SkinSurface>;
   public
+    /// <summary>Creates a skin; the array is stored as given, not copied or checked.</summary>
     constructor Create(const AName: AnsiString; const ASurfaces: TArray<TQ3SkinSurface>);
+    /// <summary>The name passed to the constructor.</summary>
     function GetName: AnsiString;
+    /// <summary>The length of the surface array given to the constructor.</summary>
     function GetSurfaceCount: Integer;
     /// <summary>Raises EArgumentOutOfRangeException for an index that does not exist</summary>
     function GetSurface(const AIndex: Integer): TQ3SkinSurface;
+    /// <summary>
+    /// Linear search by exact, case-sensitive surface name; the first match wins.
+    /// </summary>
+    /// <param name="AShader">The shader found, or an empty string when the result is False.</param>
     function FindShader(const ASurfaceName: AnsiString; out AShader: AnsiString): Boolean;
   end;
 

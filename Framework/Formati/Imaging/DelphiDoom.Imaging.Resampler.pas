@@ -45,6 +45,12 @@ type
     class function Filter(AValue: Single): Single; static;
     class function BuildMappingTable(ASourceSize, ADestinationSize: Integer): TMappingTable; static;
   public
+    /// <summary>
+    /// Resizes 32-bit pixels with a Lanczos kernel of 3 lobes, rows first and then columns.
+    /// </summary>
+    /// <returns>Destination width x height pixels, row by row.</returns>
+    /// <exception cref="EImagingException">A size is below 1 or the source length is not width x
+    /// height.</exception>
     function Resample(const ASource: TArray<Cardinal>; ASourceWidth, ASourceHeight,
       ADestinationWidth, ADestinationHeight: Integer): TArray<Cardinal>;
   end;

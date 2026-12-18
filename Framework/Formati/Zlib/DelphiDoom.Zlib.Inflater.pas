@@ -29,6 +29,12 @@ type
     /// </summary>
     function Start(AWindowBits: Integer): Integer;
 
+    /// <summary>
+    /// Runs inflate of System.ZLib on the buffers and writes the updated pointers, counts and totals
+    /// back.
+    /// </summary>
+    /// <returns>The zlib result, except that a request for a preset dictionary becomes
+    /// ZLIB_DATA_ERROR.</returns>
     function Inflate(var ABuffers: TZlibStreamBuffers; AFlush: Integer): Integer; stdcall;
   end;
 

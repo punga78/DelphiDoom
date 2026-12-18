@@ -23,12 +23,37 @@ type
   private
     class function ResultOfException(AException: TObject): Integer; static;
   public
+    /// <summary>
+    /// Version of the decoder, as a zero-terminated ANSI string owned by the DLL.
+    /// </summary>
     function GetVersion: PAnsiChar; stdcall;
+    /// <summary>
+    /// Reads width, height and component count; on failure AInfo is zeroed and a DDJPEG error code
+    /// returned.
+    /// </summary>
+    /// <remarks>No exception leaves the call: out of memory maps to DDJPEG_ERR_MEMORY, anything else to
+    /// DDJPEG_ERR_INTERNAL.</remarks>
     function GetInfo(ASource: Pointer; ASourceSize: Cardinal;
       out AInfo: TJpegInfo): Integer; stdcall;
+    /// <summary>
+    /// Decodes the stream into ADest, which holds ADestSize bytes; returns a DDJPEG code and never
+    /// raises.
+    /// </summary>
+    /// <remarks>An unexpected exception zeroes AInfo and becomes DDJPEG_ERR_MEMORY or
+    /// DDJPEG_ERR_INTERNAL.</remarks>
     function Decode(ASource: Pointer; ASourceSize: Cardinal; ADest: Pointer;
       ADestSize: Cardinal; out AInfo: TJpegInfo): Integer; stdcall;
+    /// <summary>
+    /// Worst-case size of the stream Encode makes for this image; 0 if the dimensions or components are
+    /// invalid.
+    /// </summary>
     function EncodeBound(AWidth, AHeight, AComponents: Integer): Cardinal; stdcall;
+    /// <summary>
+    /// Encodes the pixels at the given quality into ADest; ADestSize is the capacity on input and the
+    /// size on output.
+    /// </summary>
+    /// <returns>DDJPEG_ERR_INVALID_ARGUMENT for nil buffers or an invalid format; other failures map as
+    /// in Decode.</returns>
     function Encode(APixels: Pointer; AWidth, AHeight, AComponents,
       AQuality: Integer; ADest: Pointer; var ADestSize: Cardinal): Integer; stdcall;
   end;

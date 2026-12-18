@@ -27,11 +27,30 @@ type
   public
     /// <summary>Raises EWadException when the folder does not exist</summary>
     constructor Create(const APath: string);
+    /// <summary>
+    /// Returns the path of the folder.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    /// Returns Folder.
+    /// </summary>
     function GetKind: TWadSourceKind;
+    /// <summary>
+    /// Returns the number of files found in the folder tree.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    /// Returns the entry (relative path with '/', upper case, offset 0); raises EWadException if
+    /// out of range.
+    /// </summary>
     function GetEntry(AIndex: Integer): TWadEntry;
+    /// <summary>
+    /// Reads the whole file of the entry from disk.
+    /// </summary>
     function ReadEntry(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Reads the file of the entry and copies it to ADestination.
+    /// </summary>
     procedure ReadEntryInto(AIndex: Integer; ADestination: Pointer);
   end;
 

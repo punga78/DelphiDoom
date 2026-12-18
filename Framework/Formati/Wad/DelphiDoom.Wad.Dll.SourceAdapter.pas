@@ -16,6 +16,10 @@ uses
 type
   /// <summary>Gives back the source of the library behind an object of the DLL</summary>
   IWadDllSourceAccess = interface
+    /// <summary>
+    /// Returns the library source behind the DLL object, so that the DLL's own directory and
+    /// builder can use it directly.
+    /// </summary>
     ['{91C3F5A0-6B2D-4E78-A4F1-0D7E8B3C5A26}']
     function Inner: IWadSource;
   end;
@@ -27,14 +31,39 @@ type
     FSink: IWadDllErrorSink;
     function CheckIndex(AIndex: Integer): Integer;
   public
+    /// <summary>
+    /// Wraps a source; failures are reported to the sink.
+    /// </summary>
     constructor Create(const ASource: IWadSource; const ASink: IWadDllErrorSink);
+    /// <summary>
+    /// Returns the wrapped source.
+    /// </summary>
     function Inner: IWadSource;
+    /// <summary>
+    /// Returns the ordinal of the source kind.
+    /// </summary>
     function GetKind: Integer; stdcall;
+    /// <summary>
+    /// Returns the lump count of the wrapped source.
+    /// </summary>
     function GetCount: Integer; stdcall;
+    /// <summary>
+    /// Copies the source name as UTF-8; exceptions go to the sink.
+    /// </summary>
     function GetName(ABuffer: PAnsiChar; ABufferSize: Cardinal; out ALength: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Copies the entry name as UTF-8; WADDLL_ERR_RANGE for a bad index, ALength is 0 on failure.
+    /// </summary>
     function GetEntryName(AIndex: Integer; ABuffer: PAnsiChar; ABufferSize: Cardinal;
       out ALength: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Gives offset and size of the entry, both 0 on failure; WADDLL_ERR_RANGE for a bad index.
+    /// </summary>
     function GetEntryInfo(AIndex: Integer; out AOffset, ASize: Integer): Integer; stdcall;
+    /// <summary>
+    /// Reads the entry straight into the caller's buffer.
+    /// </summary>
+    /// <returns>WADDLL_ERR_RANGE for a bad index, WADDLL_ERR_BUFFER_TOO_SMALL if the buffer is shorter than the entry, WADDLL_ERR_INVALID_ARGUMENT for a nil buffer with a non-empty entry.</returns>
     function ReadEntry(AIndex: Integer; ADestination: Pointer; ADestinationSize: Cardinal): Integer; stdcall;
   end;
 

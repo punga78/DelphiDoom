@@ -29,6 +29,9 @@ type
     /// <summary>The scene of the bytes of an animation</summary>
     class function CreateSceneFromBytes(const AName: string; const ABytes: TBytes; const AOptions: TFlicSceneOptions;
       const AAudio: IFlicSceneAudio): IFlicScene; static;
+    /// <summary>
+    /// Creates a source that finds animations as Folder\Name+Extension.
+    /// </summary>
     class function CreateFolderSource(const AFolder, AExtension: string): IFlicSource; static;
     /// <summary>The maker of the scenes of a source</summary>
     class function CreateMaker(const ASource: IFlicSource): IFlicSceneMaker; static;

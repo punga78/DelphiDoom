@@ -32,16 +32,25 @@ type
     FAnimation: IQ3AnimationConfig;
     FIconFile: AnsiString;
   public
+    /// <summary>Stores the parts of a loaded player model; nothing is validated and nothing is copied.</summary>
     constructor Create(const ALegsModel, ATorsoModel, AHeadModel: IMd3Model;
       const ALegsSkin, ATorsoSkin, AHeadSkin: IQ3Skin; const AAnimation: IQ3AnimationConfig;
       const AIconFile: AnsiString);
+    /// <summary>The MD3 given to the constructor as legs (lower.md3).</summary>
     function GetLegsModel: IMd3Model;
+    /// <summary>The MD3 given to the constructor as torso (upper.md3).</summary>
     function GetTorsoModel: IMd3Model;
+    /// <summary>The MD3 given to the constructor as head.</summary>
     function GetHeadModel: IMd3Model;
+    /// <summary>The skin stored for the legs.</summary>
     function GetLegsSkin: IQ3Skin;
+    /// <summary>The skin stored for the torso.</summary>
     function GetTorsoSkin: IQ3Skin;
+    /// <summary>The skin stored for the head.</summary>
     function GetHeadSkin: IQ3Skin;
+    /// <summary>The animation configuration read from animation.cfg.</summary>
     function GetAnimation: IQ3AnimationConfig;
+    /// <summary>The file name of the icon, as the file finder produced it.</summary>
     function GetIconFile: AnsiString;
   end;
 

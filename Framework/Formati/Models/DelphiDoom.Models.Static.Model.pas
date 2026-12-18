@@ -42,6 +42,7 @@ type
     function GetBounds: TGeoBounds;
     function GetWarnings: TArray<string>;
   public
+    /// <summary>Makes a model with no surfaces and a cleared box; the name is returned by Name.</summary>
     constructor Create(const AName: string);
     /// <summary>idRenderModelStatic::AddSurface: the new surface gets the next id; returns its index</summary>
     function AddSurface(const AMaterialName: AnsiString): Integer;
@@ -49,10 +50,13 @@ type
     function MaterialName(const AIndex: Integer): AnsiString;
     /// <summary>The first geometry of a surface is kept, the next ones are merged after it (R_MergeTriangles)</summary>
     procedure AddGeometry(const AIndex: Integer; const ATriangles: TStaticTriangles);
+    /// <summary>Appends a message to Warnings; nothing is printed or raised.</summary>
     procedure AddWarning(const AText: string);
     /// <summary>Computes the box of the surfaces that have geometry</summary>
     procedure Finish;
+    /// <summary>Sum of NumVerts over all surfaces; surfaces without geometry contribute 0.</summary>
     function TotalVerts: Integer;
+    /// <summary>Sum of NumIndexes over all surfaces; surfaces without geometry contribute 0.</summary>
     function TotalIndexes: Integer;
     /// <summary>The surfaces added so far (the same as IStaticModel.NumSurfaces, usable on the class)</summary>
     property NumSurfaces: Integer read GetNumSurfaces;

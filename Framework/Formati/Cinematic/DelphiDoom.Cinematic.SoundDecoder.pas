@@ -29,6 +29,10 @@ type
     FSquares: array[0..255] of SmallInt;
     class procedure RequireBytes(const AData: TBytes; ANeeded: Integer); static;
   public
+    /// <summary>
+    /// Builds the table of 256 signed squares used by the delta coding: i squared for 0..127, its
+    /// negative for 128..255.
+    /// </summary>
     constructor Create;
     /// <summary>RllDecodeMonoToMono: one sample per byte; the flags are the first sample</summary>
     function DecodeMonoToMono(const AData: TBytes; ASize: Integer; AFlags: Word): TArray<SmallInt>;

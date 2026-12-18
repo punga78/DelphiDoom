@@ -32,6 +32,13 @@ type
   public
     /// <summary>The resolver turns the bitmap paths into material names (nil keeps the path)</summary>
     constructor Create(const AOptions: TStaticLoadOptions; const AResolver: TStaticPathResolver = nil);
+    /// <summary>
+    /// Reads the bytes as 8 bit ASE text, parses it and converts it to a model. Bitmap paths become
+    /// material names through the resolver given to the constructor, or stay as written.
+    /// </summary>
+    /// <param name="AData">Raw bytes of the .ase file.</param>
+    /// <param name="AName">Name given to the model.</param>
+    /// <remarks>Raises EStaticModelException (with the line number) when the text is not valid ASE.</remarks>
     function Load(const AData: TBytes; const AName: string): IStaticModel;
   end;
 

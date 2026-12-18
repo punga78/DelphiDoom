@@ -61,8 +61,11 @@ type
     DupVerts: TArray<Integer>;
     /// <summary>One for each vertex when the tangents are not smoothed, else empty</summary>
     DominantTris: TArray<TStaticDominantTri>;
+    /// <summary>Length of Indexes (three per triangle).</summary>
     function NumIndexes: Integer;
+    /// <summary>Number of vertexes duplicated for mirrored texture polarity (length of MirroredVerts).</summary>
     function NumMirroredVerts: Integer;
+    /// <summary>Number of pairs in DupVerts, which stores two integers for each pair.</summary>
     function NumDupVerts: Integer;
   end;
 

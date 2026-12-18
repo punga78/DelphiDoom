@@ -42,7 +42,20 @@ type
     class function WalkColumn(const ASource: TBytes; AColumnOffset, AColumn, AWidth, AHeight: Integer;
       const AColors: TTexturePixels; APixels: PTextureColorArray): Boolean; static;
   public
+    /// <summary>
+    /// Creates the decoder with the source of the palette of the game.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">APalette is nil.</exception>
     constructor Create(const APalette: ITexturePaletteSource);
+    /// <summary>
+    /// Decodes a Doom patch into a 32-bit image, keeping its offsets; posts get palette colors with
+    /// full alpha.
+    /// </summary>
+    /// <returns>
+    /// False if the header is invalid (width or height not in 1..8192 and 1..1024), a column or post
+    /// leaves the lump, or
+    /// the palette is short.
+    /// </returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
   end;
 

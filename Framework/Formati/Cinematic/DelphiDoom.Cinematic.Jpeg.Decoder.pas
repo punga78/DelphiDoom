@@ -24,6 +24,13 @@ type
   /// </summary>
   TRoqJpegDecoder = class(TInterfacedObject, IRoqJpegDecoder)
   public
+    /// <summary>
+    /// Decodes a JPEG chunk with the settings of Doom 3 (float IDCT, simple upsampling) to RGB bytes;
+    /// gray is expanded to RGB.
+    /// </summary>
+    /// <returns>Width x Height x 3 bytes, rows top to bottom.</returns>
+    /// <exception cref="ERoqInvalidDataException">The chunk is empty, cannot be decoded or has other
+    /// than 1 or 3 components.</exception>
     function Decode(const AData: TBytes; out AWidth, AHeight: Integer): TBytes;
   end;
 

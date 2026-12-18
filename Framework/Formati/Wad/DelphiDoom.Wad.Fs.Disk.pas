@@ -30,8 +30,23 @@ type
   /// </summary>
   TGameDisk = class(TInterfacedObject, IGameDisk)
   public
+    /// <summary>
+    /// Lists the direct children of a folder: sub-folder names when AExtension is a slash,
+    /// otherwise the names of the files that end with the extension, ignoring case.
+    /// </summary>
+    /// <param name="ADirectory">Folder to read.</param>
+    /// <param name="AExtension">File name suffix such as .pk4, or a slash to list folders.</param>
+    /// <returns>Bare names without the path; an empty array if the folder does not exist.</returns>
     function ListFiles(const ADirectory, AExtension: string): TArray<string>;
+    /// <summary>
+    /// Opens a file for reading with shared access.
+    /// </summary>
+    /// <returns>A stream owned by the caller, or nil if the file does not exist or cannot be opened.</returns>
     function OpenRead(const AFileName: string): TStream;
+    /// <summary>
+    /// Last write time of the file in UTC.
+    /// </summary>
+    /// <returns>Seconds since 1970-01-01, or 0 if the file does not exist.</returns>
     function FileTimestamp(const AFileName: string): Int64;
   end;
 

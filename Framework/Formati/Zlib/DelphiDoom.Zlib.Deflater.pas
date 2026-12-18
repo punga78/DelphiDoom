@@ -29,6 +29,11 @@ type
     /// </summary>
     function Start(ALevel: Integer): Integer;
 
+    /// <summary>
+    /// Runs the deflate of System.ZLib on the buffers and copies the updated pointers and totals back
+    /// into ABuffers.
+    /// </summary>
+    /// <returns>The zlib result; ZLIB_STREAM_ERROR if the stream never started.</returns>
     function Deflate(var ABuffers: TZlibStreamBuffers; AFlush: Integer): Integer; stdcall;
   end;
 

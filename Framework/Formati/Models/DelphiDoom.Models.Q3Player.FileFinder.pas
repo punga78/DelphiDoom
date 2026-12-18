@@ -36,9 +36,28 @@ type
     function MakePath(const APath: string): AnsiString;
     function Exists(const AFileName: AnsiString): Boolean;
   public
+    /// <summary>Creates a finder; ALog may be nil.</summary>
+    /// <exception cref="EArgumentNilException">AProbe is nil.</exception>
     constructor Create(const AProbe: IQ3FileProbe; const ALog: ILog);
+    /// <summary>
+    /// Tries, under models/players/ and then models/players/characters/, the names
+    /// [team]base_skin_team.ext, then [team]base_team.ext (team games) or [team]base_skin.ext
+    /// (otherwise); the team-name variant is tried before the plain one.
+    /// </summary>
+    /// <remarks>
+    /// The team word is blue or red in team games (red for any non-blue team) and default otherwise.
+    /// A file exists if the probe reports a length above zero. Paths longer than the Quake path limit
+    /// are cut with a warning.
+    /// </remarks>
+    /// <returns>True with the first existing name in AFileName; False with the last name tried.</returns>
     function FindModelFile(const AContext: TQ3TeamContext; const ATeamName, AModelName, ASkinName,
       ABase, AExtension: AnsiString; out AFileName: AnsiString): Boolean;
+    /// <summary>
+    /// Looks for a head skin or icon file under the head model folder and then under the other one
+    /// (heads/ first when the model name starts with an asterisk, which is dropped from the path),
+    /// trying the skin sub-folder and the folder itself, with and without the team name.
+    /// </summary>
+    /// <returns>True with the first existing name in AFileName; False with the last name tried.</returns>
     function FindHeadFile(const AContext: TQ3TeamContext; const ATeamName, AHeadModelName,
       AHeadSkinName, ABase, AExtension: AnsiString; out AFileName: AnsiString): Boolean;
   end;

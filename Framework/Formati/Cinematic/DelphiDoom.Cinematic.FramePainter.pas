@@ -75,7 +75,13 @@ type
     function FrameCopy(AFrameNumber: Integer): TImagingPixels;
     /// <summary>Pixels of a frame (Width * Height): the distance between the two halves</summary>
     property Delta: Integer read FDelta;
+    /// <summary>
+    /// Width of the video in pixels, a multiple of 16.
+    /// </summary>
     property Width: Integer read FWidth;
+    /// <summary>
+    /// Height of the video in pixels, a multiple of 16.
+    /// </summary>
     property Height: Integer read FHeight;
   end;
 

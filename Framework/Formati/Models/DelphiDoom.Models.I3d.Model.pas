@@ -35,19 +35,54 @@ type
     procedure MeasureTires;
     procedure ApplyCorrection(const ACorrection: TI3dCorrection);
   public
+    /// <summary>
+    /// Keeps the parts read by TI3dParser and measures the tires. The arrays are used as given, not
+    /// copied, so the caller must not change them afterwards.
+    /// </summary>
     constructor Create(const AHeader: TI3dHeader; const AFaces: TArray<TI3dFace>;
       const AMaterials: TArray<TI3dMaterial>; const ATextures: TArray<TI3dTexture>);
+    /// <summary>Returns the header record given to the constructor.</summary>
     function GetHeader: TI3dHeader;
+    /// <summary>Length of the face array, whatever Header.FaceCount says.</summary>
     function GetFaceCount: Integer;
+    /// <summary>
+    /// The face array itself, not a copy: ApplyCorrections edits it in place, so a renderer must not
+    /// keep it across corrections.
+    /// </summary>
     function GetFaces: TArray<TI3dFace>;
+    /// <summary>Length of the material array.</summary>
     function GetMaterialCount: Integer;
+    /// <summary>Material by position; raises EModelsException (SModelsI3dInvalidIndex) when out of range.</summary>
     function GetMaterial(const AIndex: Integer): TI3dMaterial;
+    /// <summary>Length of the texture array.</summary>
     function GetTextureCount: Integer;
+    /// <summary>Texture by position; raises EModelsException (SModelsI3dInvalidIndex) when out of range.</summary>
     function GetTexture(const AIndex: Integer): TI3dTexture;
+    /// <summary>Tests the I3D_OBJECT_HAS_TIRES bit of the header flags.</summary>
     function GetHasTires: Boolean;
+    /// <summary>
+    /// Box computed by MeasureTires: center and Y extent (Perimeter) of the 16 faces of each tire.
+    /// Zero for a model without the flag or with fewer than 64 faces.
+    /// </summary>
+    /// <remarks>Raises EModelsException (SModelsI3dInvalidIndex) unless the index is 0..3.</remarks>
     function GetTire(const AIndex: Integer): TI3dTireBox;
+    /// <summary>
+    /// Converts the palette indexes of a texture to 32 bit colors through TI3dPalette.ColorLong,
+    /// with the alpha byte forced to $FF (opaque).
+    /// </summary>
+    /// <param name="AIndex">Texture number; EModelsException when out of range.</param>
     function TextureToRgba(const AIndex: Integer): TArray<Cardinal>;
+    /// <summary>
+    /// Compares the texture name of each material (up to 8 characters, ended by a zero byte) with
+    /// the name, case sensitive, and gives the first match.
+    /// </summary>
+    /// <returns>The material position, or -1 when none matches.</returns>
     function FindMaterialByTextureName(const AName: string): Integer;
+    /// <summary>
+    /// Edits the vertexes in place, one correction after the other, then measures the tires again.
+    /// A correction sets the visibility, the position and the texture point of one vertex, and the
+    /// face color only if the face has a material. Faces or vertexes out of range are ignored.
+    /// </summary>
     procedure ApplyCorrections(const ACorrections: TArray<TI3dCorrection>);
   end;
 

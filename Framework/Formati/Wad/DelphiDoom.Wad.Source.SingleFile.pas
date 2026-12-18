@@ -20,6 +20,11 @@ type
   /// </summary>
   TSingleFileSource = class(TWadStreamSource)
   public
+    /// <summary>
+    /// Creates a source with a single lump that spans the whole stream; its name is derived from
+    /// the file name.
+    /// </summary>
+    /// <param name="AOwnsStream">True to free the stream with the source.</param>
     constructor Create(const AFileName: string; AStream: TStream; AOwnsStream: Boolean);
   end;
 

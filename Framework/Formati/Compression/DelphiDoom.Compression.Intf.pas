@@ -43,7 +43,16 @@ type
     function Read(AData: PByte; ALength: Integer): Integer; overload;
     /// <summary>Compresses ALength bytes of AData; returns the count</summary>
     function Write(AData: PByte; ALength: Integer): Integer; overload;
+    /// <summary>
+    /// Decompresses up to ALength bytes into AData, growing the array to ALength if it is shorter.
+    /// </summary>
+    /// <returns>The number of bytes read; 0 if the compressor is in compress mode or ALength is not
+    /// positive.</returns>
     function Read(var AData: TBytes; ALength: Integer): Integer; overload;
+    /// <summary>
+    /// Compresses all the bytes of AData.
+    /// </summary>
+    /// <returns>The number of bytes taken; 0 for an empty array or in decompress mode.</returns>
     function Write(const AData: TBytes): Integer; overload;
     /// <summary>The length of the stream underneath</summary>
     function Length: Integer;

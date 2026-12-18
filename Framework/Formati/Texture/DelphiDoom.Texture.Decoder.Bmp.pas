@@ -65,6 +65,12 @@ type
       const AImage: TTextureImage);
     function GetExtension: string;
   public
+    /// <summary>
+    /// Reads a BMP of 1, 4 or 8 bits with a palette (8 bit also RLE) or 24 bits; rows are stored from
+    /// the bottom.
+    /// </summary>
+    /// <returns>False for a size of zero or above the maximum, 32-bit files, RLE of 4 bit, or other
+    /// compressions.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
   end;
 

@@ -19,8 +19,21 @@ type
   strict private
     FMatcher: IColorMatcher;
   public
+    /// <summary>
+    /// Creates a builder that uses the given color matcher.
+    /// </summary>
     constructor Create(const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Builds a 256-byte table that maps each color of AToPalette to its nearest color in
+    /// AFromPalette.
+    /// </summary>
+    /// <param name="AFromPalette">Palette in which the nearest color is searched.</param>
+    /// <param name="AToPalette">Palette that provides the colors to match; at least 768 bytes.</param>
+    /// <remarks>Raises EPaletteException if AToPalette is shorter than 768 bytes.</remarks>
     function Build(const AFromPalette, AToPalette: TBytes): TBytes;
+    /// <summary>
+    /// Returns the 256-byte table in which every index maps to itself.
+    /// </summary>
     function Identity: TBytes;
   end;
 

@@ -17,7 +17,15 @@ type
   /// <summary>The five gamma ramps of the game (gammatable of v_video.pas)</summary>
   TGammaTables = class(TInterfacedObject, IGammaTables)
   public
+    /// <summary>
+    /// Number of gamma ramps available.
+    /// </summary>
     function LevelCount: Integer;
+    /// <summary>
+    /// Returns a copy of the 256-byte gamma ramp of a level.
+    /// </summary>
+    /// <param name="ALevel">Zero-based gamma level.</param>
+    /// <remarks>Raises EPaletteException if the level does not exist.</remarks>
     function Table(ALevel: Integer): TBytes;
   end;
 

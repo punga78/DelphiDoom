@@ -26,16 +26,34 @@ type
     FOverrun: Boolean;
     function GetSize: Integer;
   public
+    /// <summary>
+    /// Creates a reader at position 0 over the bytes of an image file; the array is not copied.
+    /// </summary>
     constructor Create(const ASource: TBytes);
     /// <summary>Copies ACount bytes to ADest; the missing ones are zeros</summary>
     /// <returns>How many bytes were really there</returns>
     function Read(var ADest; ACount: Integer): Integer;
+    /// <summary>
+    /// Reads one byte; past the end it returns 0 and sets Overrun.
+    /// </summary>
     function ReadByte: Byte;
+    /// <summary>
+    /// Reads a 16-bit little-endian value; missing bytes read as 0 and set Overrun.
+    /// </summary>
     function ReadWord: Word;
+    /// <summary>
+    /// Moves the cursor to an absolute position; a position beyond the data is allowed and reads zeros.
+    /// </summary>
     procedure Seek(APosition: Integer);
     /// <summary>The bytes from APosition, ACount of them (zeros past the end)</summary>
     function ReadBytes(ACount: Integer): TBytes;
+    /// <summary>
+    /// Index of the next byte to read.
+    /// </summary>
     property Position: Integer read FPosition;
+    /// <summary>
+    /// Length of the data in bytes.
+    /// </summary>
     property Size: Integer read GetSize;
     /// <summary>True as soon as a read asked for a byte that the source does not have</summary>
     property Overrun: Boolean read FOverrun;

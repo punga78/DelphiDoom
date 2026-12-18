@@ -67,9 +67,29 @@ type
     constructor Create(const AName, AShaderName: AnsiString; const ATexCoords: TArray<TIdVec2>;
       const ATriangles: TArray<Integer>; const AScaledWeights: TArray<TIdVec4>;
       const AWeightJoints: TArray<Integer>; const AEndsVertex: TArray<Boolean>);
+    /// <summary>
+    /// Skins every vertex: the sum, over its weights, of the weight vector transformed by the matrix
+    /// of the weight's joint. Returns one position per vertex.
+    /// </summary>
+    /// <exception cref="EModelsException">A weight uses a joint index not present in AJoints.</exception>
     function TransformVerts(const AJoints: TArray<TMd5JointMat>): TArray<TIdVec3>;
+    /// <summary>
+    /// Like TransformVerts but with every weight vector (offset and weight) multiplied by AScale
+    /// first, giving the 'fat' or 'skinny' version of the mesh. This is the intended result, not the
+    /// uninitialised multiplication of the original.
+    /// </summary>
+    /// <exception cref="EModelsException">A weight uses a joint index not present in AJoints.</exception>
     function TransformScaledVerts(const AJoints: TArray<TMd5JointMat>; const AScale: Single): TArray<TIdVec3>;
+    /// <summary>
+    /// The box around the skinned vertexes of AJoints, starting from the cleared (empty) bounds, so
+    /// a mesh without vertexes yields the empty bounds.
+    /// </summary>
     function CalcBounds(const AJoints: TArray<TMd5JointMat>): TGeoBounds;
+    /// <summary>
+    /// The joint carrying the largest weight of the first of A, B, C that is a valid vertex index
+    /// (duplicated vertexes may be out of range); 0 if none is. The last weight of a vertex is never
+    /// compared, as in the original, and on a tie the earlier weight wins.
+    /// </summary>
     function NearestJoint(const A, B, C: Integer): Integer;
   end;
 

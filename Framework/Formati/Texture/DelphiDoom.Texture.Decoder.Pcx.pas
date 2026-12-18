@@ -74,7 +74,15 @@ type
       out APixels: TTexturePixels; out AMessage: string): Boolean;
     function GetExtension: string;
   public
+    /// <summary>
+    /// Creates the decoder; the log receives a warning when a file cannot be read.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">ALog is nil.</exception>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Reads a PCX into a 32-bit image, trying the standard reader first and then the legacy one.
+    /// </summary>
+    /// <returns>False, after a warning in the log, when neither reader can decode the file.</returns>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
     /// <summary>
     ///   True when the first 128 bytes look like the header of a PCX file that this

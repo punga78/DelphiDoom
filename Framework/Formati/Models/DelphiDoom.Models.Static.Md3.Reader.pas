@@ -34,6 +34,20 @@ type
   /// </summary>
   TMd3Reader = class
   public
+    /// <summary>
+    /// Decodes an MD3 file, all little endian. Only the version (15) is checked, not the identifier.
+    /// Frames hold bounds, origin, radius and a 16 byte name; tags hold a name, an origin and three
+    /// axis vectors for each frame; surfaces hold shader names, triangle indexes, texture points and,
+    /// for each frame, vertexes as four 16 bit values (x, y, z fixed point 1/64 and a packed normal).
+    /// Surface names are lowercased and lose a trailing _1 or _2; at most 1000 vertexes and 2000
+    /// triangles per surface. The name stored in the file is ignored.
+    /// </summary>
+    /// <param name="AData">Raw bytes of the file.</param>
+    /// <param name="AName">Name to store in the model.</param>
+    /// <remarks>
+    /// Raises EStaticModelException (with the offset) for a short file, a wrong version, no frames, a
+    /// negative count, too many vertexes or triangles, or any table that leaves the file.
+    /// </remarks>
     function Read(const AData: TBytes; const AName: AnsiString): TMd3Model;
   end;
 

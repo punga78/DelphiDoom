@@ -40,7 +40,18 @@ type
   public
     /// <param name="ALooping">At the end the animation starts again; otherwise the last frame stays</param>
     constructor Create(const ADecoder: IFlicDecoder; ALooping: Boolean);
+    /// <summary>
+    /// Returns the frame on screen at a time of the caller clock, each frame lasting its own delay.
+    /// </summary>
+    /// <remarks>
+    /// A time earlier than the current frame rewinds. At the end a looping player restarts, otherwise
+    /// the last frame
+    /// stays and the status becomes fpsEnded.
+    /// </remarks>
     function ImageForTime(AMilliseconds: Integer): TFlicPlayerImage;
+    /// <summary>
+    /// Makes the next ImageForTime the start of the animation.
+    /// </summary>
     procedure ResetTime;
   end;
 

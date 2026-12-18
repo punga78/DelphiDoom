@@ -49,24 +49,91 @@ type
     /// <summary>EArgumentNilException when the file system is nil</summary>
     constructor Create(const AState: IGameFileSystemInspector);
     destructor Destroy; override;
+    /// <summary>
+    /// Copy of the locked list of paks, in order; empty when there is no lock.
+    /// </summary>
     function ServerPacks: TArray<IGamePack>;
+    /// <summary>
+    /// Rebuilds the lock from the paks of the search list, skipping Never paks and Neutral ones
+    /// that were not referenced.
+    /// </summary>
+    /// <remarks>Raises EGameFsException when the list reaches 128 paks.</remarks>
     procedure UpdatePureServerChecksums;
+    /// <summary>
+    /// Empties the locked list.
+    /// </summary>
     procedure ClearPureChecksums;
+    /// <summary>
+    /// Checksums of the locked paks, in order.
+    /// </summary>
     function GetPureServerChecksums: TArray<Cardinal>;
+    /// <summary>
+    /// Matches the server's checksum list against the locked list, locking to the current paks
+    /// first if there was no lock.
+    /// </summary>
+    /// <param name="AChecksums">Checksums wanted by the server; the list ends at the first 0.</param>
+    /// <param name="AMissing">Receives the checksums for which no pak is installed.</param>
+    /// <param name="ALoadedFileFromDir">A file was already read from a folder, which forces a restart.</param>
+    /// <returns>Ok for an empty list or an exact match, Missing if any pak is absent, otherwise Restart.</returns>
     function SetPureServerChecksums(const AChecksums: TArray<Cardinal>; out AMissing: TArray<Cardinal>;
       ALoadedFileFromDir: Boolean = False): TGamePureReply;
+    /// <summary>
+    /// Searches the search list, then the addon paks if asked.
+    /// </summary>
+    /// <returns>The first pak with that checksum, or nil.</returns>
     function GetPackForChecksum(AChecksum: Cardinal; ASearchAddons: Boolean = False): IGamePack;
+    /// <summary>
+    /// Classifies the pak with TGamePackStatus.Classify and remembers the result in a dictionary,
+    /// so each pak is classified once.
+    /// </summary>
     function GetPackStatus(const APack: IGamePack): TGamePureStatus;
+    /// <summary>
+    /// Returns the checksum of the loaded game code pak, 0 until it is set.
+    /// </summary>
     function GetGamePakChecksum: Cardinal;
+    /// <summary>
+    /// Stores the checksum of the loaded game code pak.
+    /// </summary>
     procedure SetGamePakChecksum(AChecksum: Cardinal);
+    /// <summary>
+    /// Stores a copy of the game code pak checksums, indexed by operating system number.
+    /// </summary>
     procedure SetGamePakForOS(const AChecksums: TArray<Cardinal>);
+    /// <summary>
+    /// Matches the checksum list like SetPureServerChecksums, then validates the game code pak
+    /// asked for by the server.
+    /// </summary>
+    /// <param name="AGamePakChecksum">Code pak wanted by the server; 0 means it has no usable code.</param>
+    /// <param name="ADllName">Entry that the code pak must contain.</param>
+    /// <param name="AMissingGamePak">Receives the code pak checksum when it is not installed.</param>
+    /// <returns>Ok for an empty list; NoDll for no code or a pak without the DLL; Missing for absent paks; Restart when the pak differs from the loaded one and holds the DLL (it becomes the loaded one).</returns>
     function SetPureServerChecksumsWithGamePak(const AChecksums: TArray<Cardinal>; AGamePakChecksum: Cardinal;
       const ADllName: string; out AMissing: TArray<Cardinal>; out AMissingGamePak: Cardinal;
       ALoadedFileFromDir: Boolean = False): TGamePureReply;
+    /// <summary>
+    /// Returns the locked checksums and reports the code pak of an operating system.
+    /// </summary>
+    /// <param name="AOS">Operating system number; negative selects the loaded code pak.</param>
+    /// <param name="AGamePakChecksum">Receives the code pak, or 0 if AOS is beyond the stored list.</param>
     function GetPureServerChecksumsForOS(AOS: Integer; out AGamePakChecksum: Cardinal): TArray<Cardinal>;
+    /// <summary>
+    /// Replaces the restart list with the checksums up to the first 0, and stores the code pak;
+    /// addon paks are also recorded in the addon restart list.
+    /// </summary>
+    /// <remarks>Raises EGameFsException if a checksum matches no installed pak.</remarks>
     procedure SetRestartChecksums(const AChecksums: TArray<Cardinal>; AGamePakChecksum: Cardinal);
+    /// <summary>
+    /// Returns a copy of the restart checksums.
+    /// </summary>
     function RestartChecksums: TArray<Cardinal>;
+    /// <summary>
+    /// Returns a copy of the addon checksums collected by SetRestartChecksums; they accumulate
+    /// between calls without duplicates.
+    /// </summary>
     function RestartAddonChecksums: TArray<Cardinal>;
+    /// <summary>
+    /// Returns the code pak checksum given to the last SetRestartChecksums.
+    /// </summary>
     function RestartGamePakChecksum: Cardinal;
   end;
 

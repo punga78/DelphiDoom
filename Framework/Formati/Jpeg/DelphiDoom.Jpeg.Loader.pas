@@ -28,9 +28,20 @@ type
     FHandle: HMODULE;
     FJpeg: IJpeg;
   public
+    /// <summary>
+    /// Loads the DLL and its create export and gets the IJpeg from it.
+    /// </summary>
+    /// <exception cref="EJpegException">The DLL cannot be loaded, lacks the export or the export
+    /// fails.</exception>
     constructor Create(const ALibraryName: string = DDJPEG_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>
+    /// Name of the JPEG DLL passed to the constructor, DDJpeg.dll by default (DDJpeg64.dll on 64 bit).
+    /// </summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>
+    /// The interface obtained from the DLL; it is released before the library is freed.
+    /// </summary>
     property Jpeg: IJpeg read FJpeg;
   end;
 

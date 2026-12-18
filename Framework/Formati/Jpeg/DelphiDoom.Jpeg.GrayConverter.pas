@@ -21,7 +21,13 @@ type
   /// </summary>
   TJpegGrayConverter = class(TInterfacedObject, IJpegColorConverter)
   public
+    /// <summary>
+    /// Copies AWidth gray samples from the first input row to the output.
+    /// </summary>
     procedure ConvertRow(const ARows: array of PByte; AOutput: PByte; AWidth: Integer);
+    /// <summary>
+    /// Always 1: one byte per pixel.
+    /// </summary>
     function OutputComponents: Integer;
   end;
 

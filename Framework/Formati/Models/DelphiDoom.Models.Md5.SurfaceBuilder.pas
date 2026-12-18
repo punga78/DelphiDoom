@@ -51,6 +51,10 @@ type
       const ADeriveTangents: Boolean = True): TStaticTriangles;
     /// <summary>The name of the material of the mesh (the shader of the md5mesh)</summary>
     function MaterialName: AnsiString;
+    /// <summary>
+    /// The deform info computed once by the constructor from the mesh in the reference pose (output
+    /// vertex count, mirrored vertexes, indexes, duplicates, dominant triangles); read only.
+    /// </summary>
     property DeformInfo: TStaticDeformInfo read FDeformInfo;
   end;
 

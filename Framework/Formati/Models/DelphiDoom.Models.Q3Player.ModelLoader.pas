@@ -39,8 +39,20 @@ type
     function RegisterSkins(const ARequest: TQ3PlayerModelRequest; const ATeamName, AHeadName: AnsiString;
       var ALegs, ATorso, AHead: Integer): Boolean;
   public
+    /// <summary>Creates the loader over its five collaborators; ALog may be nil.</summary>
+    /// <exception cref="EArgumentNilException">AModels, ASkins, AFinder or AAnimations is nil.</exception>
     constructor Create(const AModels: IQ3ModelSource; const ASkins: IQ3SkinRegistry;
       const AFinder: IQ3PlayerFileFinder; const AAnimations: IQ3AnimationLoader; const ALog: ILog);
+    /// <summary>
+    /// Loads lower, upper and head MD3 files (models/players/ first, then characters/ or heads/), their
+    /// three skins, animation.cfg and the icon file name.
+    /// </summary>
+    /// <remarks>
+    /// When the skins of a team model are missing it retries with the default red or blue team name.
+    /// Each failure logs a warning and returns False with AModel nil; the animation file raising
+    /// EQ3PlayerException for a malformed file is not caught here.
+    /// </remarks>
+    /// <returns>True when every part was found and AModel is set.</returns>
     function Load(const ARequest: TQ3PlayerModelRequest; out AModel: IQ3PlayerModel): Boolean;
   end;
 

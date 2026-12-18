@@ -27,8 +27,19 @@ type
     FBitmapDecoder: ITextureDecoder;
     function GetExtension: string;
   public
+    /// <summary>
+    /// Creates the decoder for one extension (JPG or JPEG) from a JPEG to BMP converter and a BMP
+    /// decoder.
+    /// </summary>
+    /// <exception cref="EArgumentNilException">The converter or the BMP decoder is nil.</exception>
     constructor Create(const AExtension: string; const AConverter: ITextureJpegConverter;
       const ABitmapDecoder: ITextureDecoder);
+    /// <summary>
+    /// Converts the JPEG to a BMP file, decodes it with the BMP decoder and mirrors the image
+    /// horizontally.
+    /// </summary>
+    /// <remarks>The converter raises ETextureException for a bad JPEG; the exception is not caught
+    /// here.</remarks>
     function Decode(const ASource: TBytes; const AImage: TTextureImage): Boolean;
   end;
 

@@ -23,13 +23,51 @@ type
     class function MultiplyRed(ALight, AColor: Integer): Integer; static;
     class function FogRed(ALight, AColor: Integer): Integer; static;
   public
+    /// <summary>
+    /// Builds the light-times-color table of one channel (256 lights by 256 colors).
+    /// </summary>
+    /// <param name="AChannel">0 for the blue/low byte, 1 for green, 2 for red.</param>
+    /// <returns>65536 entries, index Light * 256 + Color, already shifted into the channel position.</returns>
+    /// <remarks>Raises EPaletteException for a channel outside 0..2.</remarks>
     function Multiply(AChannel: Integer): TArray<Integer>;
+    /// <summary>
+    /// Builds the fog-blend table of one channel (256 lights by 256 colors).
+    /// </summary>
+    /// <param name="AChannel">0, 1 or 2; the value is shifted left by 8 * AChannel.</param>
+    /// <returns>65536 entries, index Light * 256 + Color.</returns>
+    /// <remarks>Raises EPaletteException for a channel outside 0..2.</remarks>
     function Fog(AChannel: Integer): TArray<Integer>;
+    /// <summary>
+    /// Converts a 16-bit light value to a row of the 256-light tables.
+    /// </summary>
+    /// <returns>ALight shifted right by 8, capped at 255.</returns>
     function LightIndex(ALight: Integer): Integer;
+    /// <summary>
+    /// Table that replicates a byte into the four bytes of a 32-bit value.
+    /// </summary>
+    /// <returns>256 entries, value * $01010101.</returns>
     function ByteToLong: TArray<Cardinal>;
+    /// <summary>
+    /// Table that replicates a byte into the two bytes of a 16-bit value.
+    /// </summary>
+    /// <returns>256 entries, value * $0101.</returns>
     function ByteToWord: TArray<Cardinal>;
+    /// <summary>
+    /// Table of the inverse colormap in gray levels.
+    /// </summary>
+    /// <returns>768 entries in $00RRGGBB form with equal channels, 255 - Index div 6.</returns>
     function InverseColor: TArray<Cardinal>;
+    /// <summary>
+    /// Table that halves a sum of two channel values, placed in the position of the channel.
+    /// </summary>
+    /// <param name="AChannel">0 or 1 for the plain value, 2 for green (shift 8), 3 for red (shift 16).</param>
+    /// <returns>512 entries, Index div 2 shifted by the channel.</returns>
+    /// <remarks>Raises EPaletteException for a channel outside 0..3.</remarks>
     function Average(AChannel: Integer): TArray<Cardinal>;
+    /// <summary>
+    /// Table for the saturated sum of two bytes.
+    /// </summary>
+    /// <returns>512 entries: the index up to 255, then 255.</returns>
     function AddClamp: TBytes;
   end;
 

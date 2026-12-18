@@ -26,8 +26,19 @@ type
     function GetSize: Int64;
     function GetPosition: Int64;
   public
+    /// <summary>
+    /// Creates a source over a stream, taking its current position as the start of the file; the stream
+    /// stays the caller's.
+    /// </summary>
     constructor Create(const AStream: TStream);
+    /// <summary>
+    /// Reads up to ACount bytes from the stream.
+    /// </summary>
+    /// <returns>The bytes read, fewer at the end of the stream.</returns>
     function Read(var ABuffer; ACount: Integer): Integer;
+    /// <summary>
+    /// Moves to a position counted from where the source started.
+    /// </summary>
     procedure Seek(APosition: Int64);
   end;
 
