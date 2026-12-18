@@ -5,7 +5,7 @@
 {  Port of Doom 3 (id Software): game\Entity.h, Entity.cpp (idAnimatedEntity:  }
 {  Think, UpdateAnimation, SetModel, GetJointWorldTransform, the joint events) }
 {  and the parts of idEntity::UpdateVisuals and Present that decide who thinks.}
-{  Save, Restore, the damage effects and the render model are not ported.      }
+{  AddDamageEffect. Save, Restore and the render model are not ported.         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +28,7 @@ uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Models.Anim.Types,
   DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.Animation.Intf;
+  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.Collision.Types;
 
 type
   /// <summary>
@@ -59,6 +59,11 @@ type
     function BeginBindPose(const AAnimName: AnsiString): Boolean; override;
     /// <inheritdoc/>
     procedure EndBindPose; override;
+    /// <summary>
+    ///   The entity with its joints (<c>renderEntity.joints</c>: the animator at the time of the game; none without a
+    ///   model) and the default surface type of idAnimatedEntity, metal
+    /// </summary>
+    function DamageEffectTarget: TD3DamageEffectTarget; override;
   public
     /// <summary>An animator with no model</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
@@ -69,6 +74,12 @@ type
     procedure SetModel(const AModelName: AnsiString); override;
     /// <summary>idAnimatedEntity::Think: physics, animation, presentation</summary>
     procedure Think; override;
+    /// <summary>
+    ///   idAnimatedEntity::AddDamageEffect: the effect follows the joint of the clip model that was hit (the network
+    ///   message of the server is not ported)
+    /// </summary>
+    procedure AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
+      const ADamageDefName: AnsiString); override;
     /// <inheritdoc/>
     function HasSkeleton: Boolean; override;
     /// <inheritdoc/>
@@ -201,6 +212,34 @@ begin
   FAnimator.GetBounds(Game.GetTime, FModelBounds);
   UpdateVisuals;
   FAnimator.ClearForceUpdate;
+end;
+
+function TD3AnimatedEntity.DamageEffectTarget: TD3DamageEffectTarget;
+var
+  LSelf: TD3AnimatedEntity;
+  LModelDef: IModelDef;
+begin
+  Result := inherited DamageEffectTarget;
+  if not Assigned(FAnimator) then
+    Exit;
+  LModelDef := FAnimator.ModelDef;
+  if not Assigned(LModelDef) then
+    Exit;
+  LSelf := Self;
+  Result.Joint :=
+    function(const AJoint: Integer; out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean
+    begin
+      AOrigin.Zero;
+      AAxis := TIdMat3.Identity;
+      Result := LSelf.GetJointTransform(AJoint, LSelf.GameTime, AOrigin, AAxis);
+    end;
+end;
+
+procedure TD3AnimatedEntity.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
+  const ADamageDefName: AnsiString);
+begin
+  if Assigned(Game) then
+    Game.GetDamageEffects.AnimatedEffect(DamageEffectTarget, ACollision, AVelocity, ADamageDefName);
 end;
 
 function TD3AnimatedEntity.HasSkeleton: Boolean;

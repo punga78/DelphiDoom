@@ -92,3 +92,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Ondata 47**: i personaggi camminano (`moveToEntity`, `moveStatus`): fisica dei mostri (`TD3PhysicsMonster`), movimento dall'animazione lungo il percorso AAS della mappa (`TD3AIMovement`, `TD3AasMaps`). Nessun aggiramento degli ostacoli (fatto nell'ondata 48); nessuna parita' col C++. Dettagli in `CLAUDE.md`.
 
 **Ondata 48**: aggiramento degli ostacoli (`TD3AvoidBody`, `TD3AIAvoidance`, unit `AI.AvoidBody` e `AI.Avoidance`, sopra `TAvoidPathFinder` di `IdTech4\Aas`; chiave `ignore_obstacles`), eventi `moveToPosition`, `waitMove`, `getMoveType`, `setMoveType`, `saveMove`, `restoreMove`, `getObstacle`. I volanti e chi scivola camminano; `kickObstacles` non e' portato; nessuna parita' col C++.
+
+**Fase 8, nona fetta**: gli effetti del danno (`TD3DamageEffects`: suono, ferita, schizzo di sangue e decalcomania del tipo di superficie, con parita' bit per bit sul C++ vero, `Tools\Verifica\255\Build-Harness-Damage.ps1`) e `idProjectile` (`TD3Projectile`: lancio, urto, esplosione, miccia), che li chiama; nessuna arma o IA lancia ancora un proiettile. Dettagli in `CLAUDE.md`.

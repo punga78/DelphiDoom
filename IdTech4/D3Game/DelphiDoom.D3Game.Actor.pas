@@ -31,7 +31,7 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
   DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.AF;
+  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf;
 
 type
   /// <summary>
@@ -123,6 +123,8 @@ type
     procedure ScriptDoneProcessing;
     /// <summary>idActor::Gib: the gibs are not ported, a warning the first time</summary>
     procedure Gib(const ADamageDefName: AnsiString); virtual;
+    /// <summary>The entity with its joints and the default surface type of idActor, flesh</summary>
+    function DamageEffectTarget: TD3DamageEffectTarget; override;
   public
     /// <summary>An actor with idle animation states and no script</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
@@ -165,6 +167,11 @@ type
     ///   scale; at zero health the actor is killed, else it feels pain; no damage puts the figure to rest
     /// </summary>
     procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>
+    ///   idActor::ProjectOverlay: on the actor, then on every entity bound to it that takes damage and bleeds (its
+    ///   head, its attachments)
+    /// </summary>
+    procedure ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString); override;
     /// <summary>idActor::Pain: only the rest of the figure (the pain itself is not ported)</summary>
     function Pain(const ADamage: Integer): Boolean; override;
     /// <summary>The figure of the <c>ragdoll</c> key; nil without one</summary>
@@ -209,7 +216,8 @@ uses
   System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
-  DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types;
+  DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types,
+  DelphiDoom.Decl.Material.Types;
 
 const
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
@@ -749,6 +757,28 @@ begin
     LEntity := FAttachments[LIndex].GetEntity(Game);
     if Assigned(LEntity) and LEntity.SpawnArgs.GetBool('remove') then
       LEntity.PostEventMS(Game.GetEvents.Remove, 0);
+  end;
+end;
+
+function TD3Actor.DamageEffectTarget: TD3DamageEffectTarget;
+begin
+  Result := inherited DamageEffectTarget;
+  Result.DefaultSurfaceType := SURFTYPE_FLESH;
+end;
+
+procedure TD3Actor.ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString);
+var
+  LEntity, LNext: TD3Entity;
+begin
+  inherited ProjectOverlay(AOrigin, ADir, ASize, AMaterial);
+
+  LEntity := GetNextTeamEntity;
+  while Assigned(LEntity) do
+  begin
+    LNext := LEntity.GetNextTeamEntity;
+    if (LEntity.GetBindMaster = Self) and LEntity.TakeDamage and LEntity.SpawnArgs.GetBool('bleed') then
+      LEntity.ProjectOverlay(AOrigin, ADir, ASize, AMaterial);
+    LEntity := LNext;
   end;
 end;
 

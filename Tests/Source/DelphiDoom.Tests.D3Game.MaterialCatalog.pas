@@ -37,13 +37,15 @@ type
     procedure SenzaTraceModelDovrebbeDareErrore;
     [Test]
     procedure SoloIlMaterialeCollisionDovrebbeEssereUnaSuperficieDiCollisione;
+    [Test]
+    procedure IFlagDiSuperficieDovrebberoVenireDalMateriale;
   end;
 
 implementation
 
 uses
   DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Collision.Types,
-  DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.Types;
+  DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.Types;
 
 { TTestD3GameMaterialCatalog }
 
@@ -103,6 +105,18 @@ begin
   Build('textures/hull { collision }'#10'textures/plain { playerclip }'#10);
   Assert.IsTrue(FCatalog.FindMaterial('textures/hull').CollisionSurface);
   Assert.IsFalse(FCatalog.FindMaterial('textures/plain').CollisionSurface);
+end;
+
+procedure TTestD3GameMaterialCatalog.IFlagDiSuperficieDovrebberoVenireDalMateriale;
+var
+  LMaterial: TCollisionMaterial;
+begin
+  // the surface type and SURF_NOIMPACT reach the game through the collision material (idProjectile::Collide)
+  Build('textures/metal { metal noimpact }'#10'textures/plain { playerclip }'#10);
+  LMaterial := FCatalog.FindMaterial('textures/metal');
+  Assert.AreEqual(SURFTYPE_METAL, LMaterial.SurfaceFlags and SURF_TYPE_MASK);
+  Assert.IsTrue((LMaterial.SurfaceFlags and SURF_NOIMPACT) <> 0);
+  Assert.AreEqual(0, FCatalog.FindMaterial('textures/plain').SurfaceFlags and SURF_TYPE_MASK);
 end;
 
 procedure TTestD3GameMaterialCatalog.SenzaTraceModelDovrebbeDareErrore;

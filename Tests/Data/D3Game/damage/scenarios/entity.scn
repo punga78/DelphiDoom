@@ -1,0 +1,55 @@
+# idEntity::AddDamageEffect: the impact sound and the wound overlay of the surface type (scenario written for the test)
+seed 7
+time 1000
+def damage_none
+def damage_bullet snd_metal sounds/def_metal mtr_wound_metal textures/decals/def_hole snd_flesh sounds/def_flesh
+def damage_many mtr_wound_flesh1 wound/a mtr_wound_flesh2 wound/b mtr_wound_flesh3 wound/c mtr_wound_fleshy wound/d
+kind entity
+render 10 20 30 1 0 0 0 1 0 0 0 1
+model 5 1
+hit 1 0 12 20 30 -1 0 0
+# no def: nothing
+effect damage_unknown 100 0 0
+# the def gives the sound and the wound
+effect damage_bullet 100 0 0
+# the target gives its own sound first
+target snd_metal sounds/own_metal
+effect damage_bullet 0 100 0
+# a type with nothing in the def: no sound, no wound
+hit 3 0 12 20 30 -1 0 0
+effect damage_none 0 0 -50
+# flesh: the sound of the def, four wounds to draw from
+effect damage_many 30 40 0
+effect damage_many 30 40 0
+effect damage_many -30 40 10
+effect damage_bullet 1 2 3
+# the target's wounds win over the def's
+target mtr_wound_flesh1 wound/own1 mtr_wound_flesh2 wound/own2
+effect damage_many 5 0 -5
+# a model that is not made per change: the overlay is asked, nothing is drawn
+model 5 0
+effect damage_many 5 0 -5
+# no model
+model -1 1
+effect damage_many 5 0 -5
+# a turned entity
+model 9 1
+render -40 8 2 0 1 0 -1 0 0 0 0 1
+hit 3 0 -38 9 3 0.6 0.8 0
+effect damage_many 2 -7 1
+render 0 0 0 0.8 0.6 0 -0.6 0.8 0 0 0 1
+effect damage_many -2 -7 1
+# ricochet and the last type
+hit 9 0 1 1 1 0 0 1
+clear
+target snd_ricochet sounds/ric mtr_wound_ricochet wound/ric
+effect damage_none 0 0 -1
+hit 15 0 1 1 1 0 0 1
+target snd_surftype15 sounds/s15 mtr_wound_surftype15 wound/s15
+effect damage_none 0 0 -1
+# the surface flags above the type do not change it
+hit 257 0 1 1 1 0 0 1
+effect damage_bullet 0 0 -1
+# ProjectOverlay alone, two sizes
+overlay 3 4 5 0 0 -1 20 wound/x
+overlay 3 4 5 1 1 1 7.5 wound/y
