@@ -762,3 +762,5 @@ del renderer nel riepilogo li fa la sonda di `IdTech4\Doom3`.
 `customShader`), la confronta in `SameModel` e la conta (`TD3RenderPresentStats.SkinnedModels`: 5 in mars_city1). Il
 mondo la applica con `R_RemapShaderBySkin` (`IdTech4\D3Render`). Nessun golden cambia; D3Game 161 e D3Host 561 verdi a
 Win32 e Win64.
+
+**Fase 8, settima fetta (#255)**: `TD3RenderPresenter` presenta anche le chiavi `gui`, `gui2`, `gui3` dell'entita' (`TD3RenderEntityParms.Guis`, per nome: `idEntity::Spawn` le da' a `renderEntity.gui`) e le confronta in `SameModel`; il mondo decide la gui di ogni superficie disegnata (`IdTech4\D3Render`). Le decalcomanie e gli overlay del mondo (`ID3RenderDecals`) non hanno ancora un chiamante nel gioco: `idGameLocal::ProjectDecal` (winding da origine, direzione, profondita', dimensione e angolo) resta da portare, `TD3FuncSplat` e `TD3EntityFx` estraggono solo l'angolo. Nessun golden cambia.

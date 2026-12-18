@@ -42,7 +42,7 @@ uses
 
 const
   KIND_NAMES: array[TD3DrawPassKind] of string = ('depth', 'light', 'stencil', 'inter', 'transl', 'scale',
-    'shader', 'fog', 'blend');
+    'shader', 'fog', 'blend', 'subview');
   LIST_NAMES: array[TD3DrawPassList] of string = ('', 'local', 'global', 'transl', 'lshadow', 'gshadow', 'fb');
 
 function TTestD3RenderDrawViewPlan.Surfaces(const ASorts: array of Single): TArray<TD3DrawSurf>;

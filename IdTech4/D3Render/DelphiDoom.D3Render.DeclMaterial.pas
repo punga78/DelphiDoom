@@ -20,8 +20,9 @@ unit DelphiDoom.D3Render.DeclMaterial;
 interface
 
 uses
-  DelphiDoom.Decl.Material.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.FogMaterial.Intf;
+  DelphiDoom.Decl.Material.Intf, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.FogMaterial.Intf,
+  DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.DecalMaterial.Intf;
 
 type
   /// <summary>
@@ -29,12 +30,15 @@ type
   ///   <c>AddsLight</c> evaluates the registers at every call (the global shader parameters of the view and the
   ///   sound are 0: the view has none)
   /// </summary>
-  TD3DeclMaterial = class(TInterfacedObject, ID3RenderMaterial, ID3RenderFogMaterial)
+  TD3DeclMaterial = class(TInterfacedObject, ID3RenderMaterial, ID3RenderFogMaterial, ID3RenderDecalMaterial)
   strict private
     FMaterial: IDeclMaterial;
     FRegisters: IMaterialRegisters;
     FInfo: TD3MaterialInfo;
+    FDecalInfo: TD3DecalInfo;
     function EvaluateRegisters(const AShaderParms: TD3ShaderParms; const ATime: Single): TArray<Single>;
+    class function SubviewStages(const AMaterial: IDeclMaterial): TArray<TD3SubviewKind>; static;
+    class function DecalInfoOf(const AInfo: TMaterialDecalInfo): TD3DecalInfo; static;
   public
     /// <summary>The frontend view of the material <c>AName</c>; the registers may be nil (no stage test)</summary>
     constructor Create(const AName: AnsiString; const AMaterial: IDeclMaterial; const ARegisters: IMaterialRegisters);
@@ -44,12 +48,11 @@ type
     function AddsLight(const AShaderParms: TD3ShaderParms; const ATime: Single): Boolean;
     /// <summary>The alpha of the color of stage 0 (PortalIsFoggedOut); 1 without registers or stages</summary>
     function FogAlpha(const AShaderParms: TD3ShaderParms; const ATime: Single): Single;
+    /// <summary>GetDecalInfo</summary>
+    function DecalInfo: TD3DecalInfo;
   end;
 
 implementation
-
-uses
-  DelphiDoom.Decl.Material.Types;
 
 const
   // snap tiny values to zero to avoid lights showing up with the wrong color
@@ -89,6 +92,48 @@ begin
   FInfo.LightEffectsBackSides := AMaterial.IsFogLight or AMaterial.IsAmbientLight or AMaterial.IsBlendLight;
   FInfo.ShouldCreateBackSides := AMaterial.ShouldCreateBackSides;
   FInfo.HasDeform := AMaterial.Deform <> TMaterialDeform.None;
+  FInfo.AllowOverlays := AMaterial.AllowOverlays;
+  FInfo.EntityGui := AMaterial.GetEntityGui;
+  FInfo.HasGlobalGui := AMaterial.HasGui and (AMaterial.GetEntityGui = 0);
+  if FInfo.HasGlobalGui then
+    FInfo.GlobalGuiName := AMaterial.GetGuiName;
+  FInfo.HasSubview := AMaterial.HasSubview;
+  FInfo.SubviewStages := SubviewStages(AMaterial);
+  FDecalInfo := DecalInfoOf(AMaterial.GetDecalInfo);
+end;
+
+class function TD3DeclMaterial.SubviewStages(const AMaterial: IDeclMaterial): TArray<TD3SubviewKind>;
+var
+  LIndex: Integer;
+begin
+  Result := nil;
+  for LIndex := 0 to AMaterial.GetNumStages - 1 do
+    case AMaterial.GetStage(LIndex).Texture.Dynamic of
+      TMaterialDynamicImage.RemoteRender:
+        Result := Result + [TD3SubviewKind.RemoteRender];
+      TMaterialDynamicImage.MirrorRender:
+        Result := Result + [TD3SubviewKind.MirrorRender];
+      TMaterialDynamicImage.XRayRender:
+        Result := Result + [TD3SubviewKind.XRayRender];
+    end;
+end;
+
+class function TD3DeclMaterial.DecalInfoOf(const AInfo: TMaterialDecalInfo): TD3DecalInfo;
+var
+  LIndex: Integer;
+begin
+  Result.StayTime := AInfo.StayTime;
+  Result.FadeTime := AInfo.FadeTime;
+  for LIndex := 0 to 3 do
+  begin
+    Result.Start[LIndex] := AInfo.Start[LIndex];
+    Result.Finish[LIndex] := AInfo.Finish[LIndex];
+  end;
+end;
+
+function TD3DeclMaterial.DecalInfo: TD3DecalInfo;
+begin
+  Result := FDecalInfo;
 end;
 
 function TD3DeclMaterial.Info: TD3MaterialInfo;

@@ -39,6 +39,11 @@ type
     ///   fog and blend passes
     /// </summary>
     DrawPasses, LightPasses, FogPasses, BlendPasses: Integer;
+    /// <summary>
+    ///   Summed over the views (seventh slice): the guis drawn on surfaces, those that are guis of the entity, the
+    ///   subviews, those that are mirrors, and the decal surfaces
+    /// </summary>
+    GuiSurfaces, EntityGuiSurfaces, Subviews, MirrorSubviews, DecalSurfaces: Integer;
   end;
 
 implementation

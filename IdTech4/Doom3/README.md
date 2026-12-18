@@ -47,7 +47,13 @@ render world (presented by the game): <luci puntiformi> point lights (<con preli
 render world calls: entities <aggiunte> added, <aggiornate> updated, <liberate> freed; lights <aggiunte> added, <aggiornate> updated, <liberate> freed
 render, 8 views from the player: <superfici ambiente>, <luci> (<proiettate>, <nebbia>, <fusione>), <superfici di luce> (<con triangoli>, <indici illuminati>; <di luci proiettate>), <ombre> (<volumi>: <turbo>, <statici>, <prelight>; <di modelli md5>, <di luci proiettate>), <interazioni>
 render lights and passes: <luci> lights, <riferimenti alle aree> area references; <luci passate dal flusso dei portali> flowed through the portals (<loro riferimenti>, <con un'area due volte>); <modelli con skin> models with a skin; <passate di disegno delle viste> draw passes in the views (<luci disegnate>, <nebbia>, <fusione>)
+render guis and subviews: <gui sulle superfici> gui surfaces (<dell'entita'> of an entity), <sottoviste> subviews (<specchi> mirrors), <superfici di decalcomanie> decal surfaces in the views
 ```
+
+L'ultima riga (settima fetta, in coda: le righe di prima non cambiano) conta nelle 8 viste le gui decise sulle superfici
+disegnate (chiavi `gui`, `gui2`, `gui3` presentate dal gioco), le sottoviste decise (non fatte) e le superfici delle
+decalcomanie. Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `2 gui surfaces (2 of an entity), 0 subviews
+(0 mirrors), 0 decal surfaces` (il gioco non proietta ancora decalcomanie); le altre righe sono quelle della sesta fetta.
 
 Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
 (`IdTech4\D3Game`, collegato da `TD3GameComposition` con le `ID3RenderModels` di `TD3Md5RenderModels`) presenta al

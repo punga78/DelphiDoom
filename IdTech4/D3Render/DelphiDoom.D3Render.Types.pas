@@ -49,6 +49,8 @@ const
   D3_DEFAULT_ZNEAR = 3.0;
   /// <summary>Number of shader parameters of an entity or a light (MAX_ENTITY_SHADER_PARMS)</summary>
   D3_MAX_ENTITY_SHADER_PARMS = 12;
+  /// <summary>The guis an entity can have (MAX_RENDERENTITY_GUI)</summary>
+  D3_MAX_RENDERENTITY_GUI = 3;
 
 type
   /// <summary>An error of the render world (common->Error of the original)</summary>
@@ -115,6 +117,11 @@ type
     CustomSkin: AnsiString;
     /// <summary>The material of every drawn surface (customShader: a name; '' none); it wins over the skin</summary>
     CustomShader: AnsiString;
+    /// <summary>
+    ///   The guis of the entity (gui[MAX_RENDERENTITY_GUI]) by name, '' none: a surface whose material has
+    ///   guisurf entity, entity2 or entity3 draws the first, second or third (seventh slice)
+    /// </summary>
+    Guis: array[0..D3_MAX_RENDERENTITY_GUI - 1] of AnsiString;
   end;
 
   /// <summary>
