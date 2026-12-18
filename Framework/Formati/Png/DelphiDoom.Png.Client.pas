@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Client;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.ImageProgram.Interpreter;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses

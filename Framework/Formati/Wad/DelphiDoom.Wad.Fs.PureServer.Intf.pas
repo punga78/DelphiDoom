@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.PureServer.Intf;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

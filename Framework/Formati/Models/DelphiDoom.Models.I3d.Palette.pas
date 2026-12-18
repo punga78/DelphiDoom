@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.Palette;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 

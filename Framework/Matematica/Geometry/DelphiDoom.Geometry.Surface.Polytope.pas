@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Surface.Polytope;
 
+{$I DelphiDoom.Geometry.inc}
+
 {$Q-}
 {$R-}
 

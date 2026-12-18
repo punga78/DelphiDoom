@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Source.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 type

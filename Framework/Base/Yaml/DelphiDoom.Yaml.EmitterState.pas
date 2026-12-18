@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.EmitterState;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

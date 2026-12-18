@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Math.Random;
 
+{$I DelphiDoom.IdLib.Math.inc}
+
 {$Q-}
 {$R-}
 

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.FileBase;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

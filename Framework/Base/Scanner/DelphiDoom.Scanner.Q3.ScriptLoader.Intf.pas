@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Q3.ScriptLoader.Intf;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

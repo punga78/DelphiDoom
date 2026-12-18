@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.McuTarget;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

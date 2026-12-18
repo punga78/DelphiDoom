@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.ByteOrder;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

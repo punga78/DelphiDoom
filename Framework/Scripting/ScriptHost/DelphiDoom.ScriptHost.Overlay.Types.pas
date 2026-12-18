@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Overlay.Types;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 const

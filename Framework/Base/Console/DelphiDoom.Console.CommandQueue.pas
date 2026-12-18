@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CommandQueue;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

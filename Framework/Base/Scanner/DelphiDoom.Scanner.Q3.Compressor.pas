@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Q3.Compressor;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 type

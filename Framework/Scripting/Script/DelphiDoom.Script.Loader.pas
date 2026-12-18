@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Script.Loader;
 
+{$I DelphiDoom.Script.inc}
+
 interface
 
 uses

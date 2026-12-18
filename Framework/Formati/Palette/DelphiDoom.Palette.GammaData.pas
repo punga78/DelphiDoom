@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.GammaData;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 const

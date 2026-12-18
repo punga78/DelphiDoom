@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.BlockSmoother;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

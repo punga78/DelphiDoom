@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.Token;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

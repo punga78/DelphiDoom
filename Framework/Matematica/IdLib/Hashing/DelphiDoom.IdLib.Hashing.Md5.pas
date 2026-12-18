@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Hashing.Md5;
 
+{$I DelphiDoom.IdLib.Hashing.inc}
+
 {$Q-}
 {$R-}
 

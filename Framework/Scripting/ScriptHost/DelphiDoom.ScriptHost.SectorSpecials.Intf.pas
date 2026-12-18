@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.SectorSpecials.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

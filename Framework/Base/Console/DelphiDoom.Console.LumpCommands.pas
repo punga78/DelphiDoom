@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.LumpCommands;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

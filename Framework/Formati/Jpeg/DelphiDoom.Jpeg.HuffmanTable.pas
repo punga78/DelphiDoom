@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.HuffmanTable;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

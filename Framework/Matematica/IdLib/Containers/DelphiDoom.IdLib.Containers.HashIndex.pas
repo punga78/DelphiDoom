@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Containers.HashIndex;
 
+{$I DelphiDoom.IdLib.Containers.inc}
+
 {$Q-}
 {$R-}
 

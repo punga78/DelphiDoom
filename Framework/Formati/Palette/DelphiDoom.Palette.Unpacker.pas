@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.Unpacker;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

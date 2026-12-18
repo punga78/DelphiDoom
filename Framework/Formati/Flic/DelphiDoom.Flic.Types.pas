@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Flic.Types;
 
+{$I DelphiDoom.Flic.inc}
+
 interface
 
 uses

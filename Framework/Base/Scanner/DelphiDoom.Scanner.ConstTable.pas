@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.ConstTable;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.PureServer;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

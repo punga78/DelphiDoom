@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.Field.Editor;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

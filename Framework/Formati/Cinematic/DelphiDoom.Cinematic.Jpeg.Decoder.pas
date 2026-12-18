@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Jpeg.Decoder;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

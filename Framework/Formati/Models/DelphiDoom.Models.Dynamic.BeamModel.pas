@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Dynamic.BeamModel;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

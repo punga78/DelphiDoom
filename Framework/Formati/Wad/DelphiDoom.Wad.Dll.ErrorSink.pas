@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Dll.ErrorSink;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

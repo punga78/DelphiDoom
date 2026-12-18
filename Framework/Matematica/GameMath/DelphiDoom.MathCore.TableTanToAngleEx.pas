@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.TableTanToAngleEx;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 const

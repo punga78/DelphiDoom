@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Configuration.Types;
 
+{$I DelphiDoom.Configuration.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.MaskMatcher;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 type

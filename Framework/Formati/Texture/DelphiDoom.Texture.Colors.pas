@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Colors;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

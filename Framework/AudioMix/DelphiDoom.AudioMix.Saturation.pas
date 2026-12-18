@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.AudioMix.Saturation;
 
+{$I DelphiDoom.AudioMix.inc}
+
 {$Q-}
 {$R-}
 // the sums are done in 32 bits and cut back to 16: nothing here depends on the overflow checks

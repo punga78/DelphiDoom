@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Bytes.Archive.Intf;
 
+{$I DelphiDoom.Bytes.inc}
+
 interface
 
 uses

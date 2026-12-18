@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Source.GameFileSystem;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

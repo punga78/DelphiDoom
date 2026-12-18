@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Containers.LinkList;
 
+{$I DelphiDoom.IdLib.Containers.inc}
+
 interface
 
 type

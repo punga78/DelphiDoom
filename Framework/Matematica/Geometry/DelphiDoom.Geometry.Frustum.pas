@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Frustum;
 
+{$I DelphiDoom.Geometry.inc}
+
 {$Q-}
 {$R-}
 

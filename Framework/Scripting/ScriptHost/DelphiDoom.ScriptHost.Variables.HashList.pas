@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Variables.HashList;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

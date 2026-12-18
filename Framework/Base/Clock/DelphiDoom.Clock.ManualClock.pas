@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Clock.ManualClock;
 
+{$I DelphiDoom.Clock.inc}
+
 // the milliseconds are a 32 bit counter that wraps around, as the one of the system: no overflow checks
 {$Q-}
 {$R-}

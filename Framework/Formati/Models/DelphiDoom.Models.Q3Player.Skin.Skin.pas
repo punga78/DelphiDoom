@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Skin.Skin;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

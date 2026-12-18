@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Loader;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

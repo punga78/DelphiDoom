@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Compiled;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 const

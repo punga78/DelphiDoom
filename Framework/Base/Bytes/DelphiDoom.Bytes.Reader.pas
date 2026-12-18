@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Bytes.Reader;
 
+{$I DelphiDoom.Bytes.inc}
+
 // The numbers are built from single bytes (shifts that drop the high bits on purpose)
 {$Q-}
 {$R-}

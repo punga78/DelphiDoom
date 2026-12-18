@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.Coordinates;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

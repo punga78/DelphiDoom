@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.SaveGameName;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 type

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CheatScrambler;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 type

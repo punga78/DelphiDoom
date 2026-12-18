@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.InverseDct;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

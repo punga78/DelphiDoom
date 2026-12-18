@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.SurfacePlanner;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

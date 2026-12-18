@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Crc;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.SaveGameSessionBlock;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 type

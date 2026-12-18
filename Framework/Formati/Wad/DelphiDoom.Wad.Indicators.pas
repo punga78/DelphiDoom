@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Indicators;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

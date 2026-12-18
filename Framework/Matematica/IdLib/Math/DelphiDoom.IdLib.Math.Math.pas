@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Math.Math;
 
+{$I DelphiDoom.IdLib.Math.inc}
+
 {$Q-}
 {$R-}
 

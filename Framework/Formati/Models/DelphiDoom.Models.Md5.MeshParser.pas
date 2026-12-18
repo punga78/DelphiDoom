@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Md5.MeshParser;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

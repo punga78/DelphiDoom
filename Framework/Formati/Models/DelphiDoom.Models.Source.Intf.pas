@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Source.Intf;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 type

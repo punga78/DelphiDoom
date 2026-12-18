@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Unfilter;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

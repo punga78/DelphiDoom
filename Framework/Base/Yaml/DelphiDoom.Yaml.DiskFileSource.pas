@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.DiskFileSource;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Classes.Catalog;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

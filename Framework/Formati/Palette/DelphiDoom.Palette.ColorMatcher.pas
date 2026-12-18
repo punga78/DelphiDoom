@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.ColorMatcher;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

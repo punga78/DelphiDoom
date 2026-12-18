@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.Factory;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

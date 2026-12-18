@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Name;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

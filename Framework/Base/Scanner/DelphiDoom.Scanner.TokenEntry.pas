@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.TokenEntry;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 type

@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Md5.Skeleton;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

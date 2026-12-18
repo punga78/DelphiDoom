@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.Lzw;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 

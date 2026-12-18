@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.PackStatus;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

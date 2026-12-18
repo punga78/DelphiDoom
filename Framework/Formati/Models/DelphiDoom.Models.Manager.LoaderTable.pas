@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Manager.LoaderTable;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

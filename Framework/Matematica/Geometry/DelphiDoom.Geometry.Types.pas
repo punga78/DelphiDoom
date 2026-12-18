@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Types;
 
+{$I DelphiDoom.Geometry.inc}
+
 interface
 
 uses

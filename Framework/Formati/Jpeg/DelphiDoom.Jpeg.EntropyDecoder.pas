@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.EntropyDecoder;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

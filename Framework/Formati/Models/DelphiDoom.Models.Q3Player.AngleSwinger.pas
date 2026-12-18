@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.AngleSwinger;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 

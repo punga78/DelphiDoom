@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.RowRenderer;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

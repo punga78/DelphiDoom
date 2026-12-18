@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.SectorSpecials.Doors;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

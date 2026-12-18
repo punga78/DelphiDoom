@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.SaveGameHeader;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 type

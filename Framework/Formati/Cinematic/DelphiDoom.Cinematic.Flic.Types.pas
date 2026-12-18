@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.Types;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

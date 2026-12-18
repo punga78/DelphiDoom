@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.ModLister;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

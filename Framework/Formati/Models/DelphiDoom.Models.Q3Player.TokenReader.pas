@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.TokenReader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

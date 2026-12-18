@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.ByteReader;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

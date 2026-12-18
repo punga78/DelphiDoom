@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Manager.Factory;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

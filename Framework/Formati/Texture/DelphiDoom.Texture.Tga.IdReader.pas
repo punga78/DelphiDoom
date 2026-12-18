@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Tga.IdReader;
 
+{$I DelphiDoom.Texture.inc}
+
 {$Q-}
 {$R-}
 

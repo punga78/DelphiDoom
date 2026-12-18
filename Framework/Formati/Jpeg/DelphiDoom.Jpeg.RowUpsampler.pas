@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.RowUpsampler;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 type

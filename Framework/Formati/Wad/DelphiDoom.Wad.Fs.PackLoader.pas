@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.PackLoader;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

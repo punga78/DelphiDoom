@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.SectorSpecials.Ceilings;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

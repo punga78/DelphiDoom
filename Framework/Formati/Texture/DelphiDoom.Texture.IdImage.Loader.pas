@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.IdImage.Loader;
 
+{$I DelphiDoom.Texture.inc}
+
 {$Q-}
 {$R-}
 

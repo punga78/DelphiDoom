@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Flic.FrameDecoder;
 
+{$I DelphiDoom.Flic.inc}
+
 interface
 
 uses

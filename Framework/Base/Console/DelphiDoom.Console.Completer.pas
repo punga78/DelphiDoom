@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Completer;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

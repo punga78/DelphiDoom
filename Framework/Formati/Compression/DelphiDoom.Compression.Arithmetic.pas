@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.Arithmetic;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 

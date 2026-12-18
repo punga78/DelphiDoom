@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CVar.Context;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

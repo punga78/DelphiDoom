@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Winding2D;
 
+{$I DelphiDoom.Geometry.inc}
+
 {$Q-}
 {$R-}
 

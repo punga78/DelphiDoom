@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.BoundingBox;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 uses

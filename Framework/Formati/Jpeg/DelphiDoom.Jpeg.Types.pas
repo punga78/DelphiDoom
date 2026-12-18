@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.Types;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Text.Types;
 
+{$I DelphiDoom.IdLib.Text.inc}
+
 interface
 
 const

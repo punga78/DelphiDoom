@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdDict;
 
+{$I DelphiDoom.Scanner.inc}
+
 {$Q-}
 {$R-}
 

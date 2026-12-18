@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.SaveThumbnail;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses

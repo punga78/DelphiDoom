@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.QuadMap;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 type

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.SlotCommand;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

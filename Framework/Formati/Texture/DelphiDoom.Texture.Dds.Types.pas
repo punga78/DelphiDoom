@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Dds.Types;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

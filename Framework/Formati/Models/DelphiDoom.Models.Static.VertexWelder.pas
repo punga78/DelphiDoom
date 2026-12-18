@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.VertexWelder;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

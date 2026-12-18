@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.ChunkReader;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

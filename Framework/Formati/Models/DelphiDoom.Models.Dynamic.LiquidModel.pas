@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Dynamic.LiquidModel;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

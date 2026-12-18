@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.Types;
 
+{$I DelphiDoom.GameMath.inc}
+
 interface
 
 uses

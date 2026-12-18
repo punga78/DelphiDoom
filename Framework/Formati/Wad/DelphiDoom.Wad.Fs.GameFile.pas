@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.GameFile;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

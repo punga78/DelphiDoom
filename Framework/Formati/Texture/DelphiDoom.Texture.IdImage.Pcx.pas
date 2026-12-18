@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.IdImage.Pcx;
 
+{$I DelphiDoom.Texture.inc}
+
 {$Q-}
 {$R-}
 

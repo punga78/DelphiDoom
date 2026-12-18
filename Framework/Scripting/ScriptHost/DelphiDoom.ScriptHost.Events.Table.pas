@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Events.Table;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

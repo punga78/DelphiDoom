@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CheatSequenceReader;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 type

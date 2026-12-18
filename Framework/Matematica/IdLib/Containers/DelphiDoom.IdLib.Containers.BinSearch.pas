@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Containers.BinSearch;
 
+{$I DelphiDoom.IdLib.Containers.inc}
+
 interface
 
 uses

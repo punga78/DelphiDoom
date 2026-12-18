@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.YccConverter;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

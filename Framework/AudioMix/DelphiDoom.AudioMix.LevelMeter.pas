@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.AudioMix.LevelMeter;
 
+{$I DelphiDoom.AudioMix.inc}
+
 {$Q-}
 {$R-}
 // the sum of the squares is a Double and the counters are Int64: nothing here depends on the overflow checks

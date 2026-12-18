@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Md5.SurfaceBuilder;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

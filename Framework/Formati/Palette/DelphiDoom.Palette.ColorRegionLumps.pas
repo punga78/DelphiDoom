@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.ColorRegionLumps;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

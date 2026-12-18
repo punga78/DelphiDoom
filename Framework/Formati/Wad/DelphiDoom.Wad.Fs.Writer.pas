@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.Writer;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

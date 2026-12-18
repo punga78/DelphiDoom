@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.SurfaceFinisher;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

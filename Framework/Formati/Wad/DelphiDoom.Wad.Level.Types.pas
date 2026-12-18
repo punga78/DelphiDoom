@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Level.Types;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 {$ALIGN 1}

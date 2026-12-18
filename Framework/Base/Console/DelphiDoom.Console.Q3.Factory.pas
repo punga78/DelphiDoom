@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.Factory;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

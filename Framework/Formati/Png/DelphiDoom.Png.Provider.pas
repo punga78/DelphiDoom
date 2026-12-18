@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Provider;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

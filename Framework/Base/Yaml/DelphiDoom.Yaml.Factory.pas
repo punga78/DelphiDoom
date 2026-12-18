@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.Factory;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

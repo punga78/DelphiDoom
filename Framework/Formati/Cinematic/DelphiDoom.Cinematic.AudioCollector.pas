@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.AudioCollector;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

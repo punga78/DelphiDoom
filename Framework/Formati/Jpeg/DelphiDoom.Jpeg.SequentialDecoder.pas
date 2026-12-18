@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.SequentialDecoder;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.Types;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

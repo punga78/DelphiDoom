@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Md3.Model;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 

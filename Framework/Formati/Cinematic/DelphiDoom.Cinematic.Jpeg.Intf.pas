@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Jpeg.Intf;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses

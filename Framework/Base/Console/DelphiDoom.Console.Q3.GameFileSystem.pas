@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.GameFileSystem;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

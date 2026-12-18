@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.EntropyDecoderBase;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.TireAnimator;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

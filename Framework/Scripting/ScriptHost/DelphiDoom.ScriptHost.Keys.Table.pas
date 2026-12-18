@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Keys.Table;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses

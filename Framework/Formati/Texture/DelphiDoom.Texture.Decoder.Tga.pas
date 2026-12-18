@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Decoder.Tga;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

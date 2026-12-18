@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.Verbatim;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses

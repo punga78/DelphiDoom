@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Source.Folder;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

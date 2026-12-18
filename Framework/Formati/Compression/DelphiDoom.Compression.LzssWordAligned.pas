@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.LzssWordAligned;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 

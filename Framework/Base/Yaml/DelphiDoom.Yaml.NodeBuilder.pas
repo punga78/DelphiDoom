@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.NodeBuilder;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

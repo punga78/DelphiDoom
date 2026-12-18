@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CommandRegistry;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.Frame;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

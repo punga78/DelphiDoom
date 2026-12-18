@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Expression.Intf;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses

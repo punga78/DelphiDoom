@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CmdSystem.Types;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

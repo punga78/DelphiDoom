@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Dll.Loader;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

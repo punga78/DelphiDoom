@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.LogAdapter;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

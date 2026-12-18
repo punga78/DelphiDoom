@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Hashing.Types;
 
+{$I DelphiDoom.IdLib.Hashing.inc}
+
 interface
 
 type

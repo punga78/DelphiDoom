@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.RecordSerializer;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 uses

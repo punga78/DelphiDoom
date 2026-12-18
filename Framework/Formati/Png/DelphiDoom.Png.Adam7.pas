@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.Adam7;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 type

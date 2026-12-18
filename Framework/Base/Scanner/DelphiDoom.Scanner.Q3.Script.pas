@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Q3.Script;
 
+{$I DelphiDoom.Scanner.inc}
+
 {$Q-}
 {$R-}
 

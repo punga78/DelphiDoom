@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.IndexedImage;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 uses

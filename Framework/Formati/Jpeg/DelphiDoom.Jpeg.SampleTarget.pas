@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Jpeg.SampleTarget;
 
+{$I DelphiDoom.Jpeg.inc}
+
 interface
 
 uses

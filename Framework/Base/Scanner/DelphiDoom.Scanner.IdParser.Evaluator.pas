@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdParser.Evaluator;
 
+{$I DelphiDoom.Scanner.inc}
+
 {$Q-}
 {$R-}
 

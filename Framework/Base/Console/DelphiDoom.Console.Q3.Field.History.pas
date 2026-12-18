@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.Field.History;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

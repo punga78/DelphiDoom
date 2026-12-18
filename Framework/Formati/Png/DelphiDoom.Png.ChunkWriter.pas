@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Png.ChunkWriter;
 
+{$I DelphiDoom.Png.inc}
+
 interface
 
 {$POINTERMATH ON}

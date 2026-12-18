@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Decoder.Pcx;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

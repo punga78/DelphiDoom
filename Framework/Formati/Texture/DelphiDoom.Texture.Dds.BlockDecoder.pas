@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Dds.BlockDecoder;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

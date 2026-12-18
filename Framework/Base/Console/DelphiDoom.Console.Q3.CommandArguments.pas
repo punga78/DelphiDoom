@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Q3.CommandArguments;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

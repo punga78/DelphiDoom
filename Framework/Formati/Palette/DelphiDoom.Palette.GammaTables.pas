@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.GammaTables;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses

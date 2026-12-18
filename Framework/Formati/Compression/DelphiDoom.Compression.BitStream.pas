@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Compression.BitStream;
 
+{$I DelphiDoom.Compression.inc}
+
 {$Q-}
 {$R-}
 {$POINTERMATH ON}

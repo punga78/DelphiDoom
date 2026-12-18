@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Yaml.Intf;
 
+{$I DelphiDoom.Yaml.inc}
+
 interface
 
 uses

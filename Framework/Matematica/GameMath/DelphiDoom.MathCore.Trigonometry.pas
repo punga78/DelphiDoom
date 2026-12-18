@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.Trigonometry;
 
+{$I DelphiDoom.GameMath.inc}
+
 {$Q-}
 {$R-}
 

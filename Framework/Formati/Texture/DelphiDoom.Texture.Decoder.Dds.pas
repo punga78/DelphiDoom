@@ -6,6 +6,8 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Decoder.Dds;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses

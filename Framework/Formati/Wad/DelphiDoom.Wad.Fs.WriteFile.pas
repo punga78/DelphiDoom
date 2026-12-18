@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Fs.WriteFile;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses

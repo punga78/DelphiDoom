@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Actors.KeyList;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 type

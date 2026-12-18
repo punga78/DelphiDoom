@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.Interpreter;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses

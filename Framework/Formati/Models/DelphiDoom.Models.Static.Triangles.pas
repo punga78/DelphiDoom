@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Triangles;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

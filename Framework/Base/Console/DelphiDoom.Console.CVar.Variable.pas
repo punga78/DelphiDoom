@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CVar.Variable;
 
+{$I DelphiDoom.Console.inc}
+
 {$Q-}
 {$R-}
 

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Palette.GamePalettes;
 
+{$I DelphiDoom.Palette.inc}
+
 interface
 
 uses
