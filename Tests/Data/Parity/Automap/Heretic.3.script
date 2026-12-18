@@ -1,0 +1,104 @@
+# Third automap script of the software renderer (issue #271): another map of each game, then the keys that the first two do not press.
+# E1M2 (key doors)
+hold 30 forward 25
+hold 25 forward 25 turn 4
+key 9
+hold 3
+shot 1
+# idbeholda: the all-map power (the lines the player has not seen)
+key 105
+hold 2
+key 100
+hold 2
+key 98
+hold 2
+key 101
+hold 2
+key 104
+hold 2
+key 111
+hold 2
+key 108
+hold 2
+key 100
+hold 2
+key 97
+hold 2
+hold 3
+shot 2
+hold 25 forward 25 turn -3
+shot 3
+# iddt once: the cheat of the lines (secret doors, teleporters, locked doors, floor and ceiling steps)
+key 105
+hold 2
+key 100
+hold 2
+key 100
+hold 2
+key 116
+hold 2
+hold 3
+shot 4
+hold 30 forward 25 turn 2
+shot 5
+# iddt again: the things
+key 105
+hold 2
+key 100
+hold 2
+key 100
+hold 2
+key 116
+hold 2
+hold 3
+shot 6
+# big: the whole level
+key 111
+hold 3
+shot 7
+key 111
+hold 3
+# rotate on, follow
+key 114
+hold 3
+hold 30 forward 25 turn 3
+shot 8
+# TAB: overlay, then off
+key 9
+hold 3
+shot 9
+key 9
+hold 3
+hold 20 forward 25 turn 2
+# Third round (issue #271): follow off, zoom in and out, pan, marks, grid, clear the marks
+key 102
+hold 3
+key 61
+hold 2
+key 61
+hold 2
+shot 10
+key 172
+hold 2
+key 175
+hold 2
+key 173
+hold 2
+key 174
+hold 2
+key 109
+hold 2
+key 109
+hold 2
+shot 11
+key 103
+hold 2
+shot 12
+key 45
+hold 2
+key 48
+hold 2
+key 99
+hold 2
+shot 13
+hold 10

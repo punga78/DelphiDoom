@@ -28,7 +28,7 @@ param(
   [string]$DataRoot = '',
   [object]$Exe = @{},
   [object]$RefExe = @{},
-  [string[]]$Script = @('', '.2'),
+  [string[]]$Script = @('', '.2', '.3'),
   [switch]$Record,
   [switch]$Noise
 )
@@ -54,6 +54,8 @@ $setup2 = @{
   Hexen   = '-warp 2 -skill 3 -class 0'
   Strife  = '-warp 15 -skill 3'
 }
+# terzo copione (<Gioco>.3.script, issue #271): un'altra mappa per gioco e i tasti che i primi due non premono
+$setup3 = @{ Doom = '-warp 1 3 -skill 3'; Heretic = '-warp 1 3 -skill 3'; Hexen = '-warp 3 -skill 1 -class 0'; Strife = '-warp 33 -skill 3' }
 $variants = @($Script | ForEach-Object { $_ -split ',' })
 if ($env:DD_GAME_PRIORITY -eq $null) { $env:DD_GAME_PRIORITY = 'Normal' }
 if (-not $env:DD_PARITY_TIMEOUT) { $env:DD_PARITY_TIMEOUT = '1800' }
@@ -65,7 +67,7 @@ function Invoke-AutomapRun {
   param([string]$Dir, [string]$ExeName, [string]$GameName, [int]$Mode, [string]$StateFile, [string]$FrameFile, [string]$Variant = '')
   Remove-Item $StateFile, $FrameFile, (Join-Path $Dir 'ps.txt'), (Join-Path $Dir 'pf.txt') -ErrorAction SilentlyContinue
   $arguments = "-iwad $(if ($Variant -eq '.2' -and $GameName -eq 'Doom') { 'FREEDOOM2.WAD' } else { $setup[$GameName].Iwad }) -config p$Mode$Variant.ini -dontsavedefaults -nomusic -nosound -noblit " +
-    "$(if ($Variant -eq '.2') { $setup2[$GameName] } else { $setup[$GameName].Args }) -autoscript am.script -statehash ps.txt -framehash pf.txt"
+    "$(if ($Variant -eq '.3') { $setup3[$GameName] } elseif ($Variant -eq '.2') { $setup2[$GameName] } else { $setup[$GameName].Args }) -autoscript am.script -statehash ps.txt -framehash pf.txt"
   $run = Invoke-ParityGame -Exe (Join-Path $Dir $ExeName) -Arguments $arguments -WorkDir $Dir -TimeoutSeconds ([int]$env:DD_PARITY_TIMEOUT)
   if (Test-Path (Join-Path $Dir 'ps.txt')) { Move-Item (Join-Path $Dir 'ps.txt') $StateFile -Force }
   if (Test-Path (Join-Path $Dir 'pf.txt')) { Move-Item (Join-Path $Dir 'pf.txt') $FrameFile -Force }
