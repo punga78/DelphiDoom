@@ -11,7 +11,7 @@ interface
 
 uses
   DUnitX.TestFramework, System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Quake3.DedicatedServer,
-  DelphiDoom.Tests.Quake3.UdpFake;
+  DelphiDoom.Tests.Quake3.UdpFake, DelphiDoom.Tests.Q3Host.HttpFake;
 
 type
   /// <summary>
@@ -30,6 +30,8 @@ type
     FServerOutput: TStringBuilder;
     FClientOutput: TStringBuilder;
     FHome: string;
+    FHttp: TFakeHttp;
+    FHttpIntf: IInterface;
     function OpenArenaFolder: string;
     function CreateProgram(const AArguments: array of string; const AOutput: TStringBuilder;
       AHost: Byte): TQ3DedicatedServer;
@@ -96,6 +98,8 @@ type
     procedure UnClientSenzaDownloadDovrebbeSoloAvvisareDelPk3MancanteESenzaScriverlo;
     [Test]
     procedure UnClientCheHaGiaIlPk3NonDovrebbeScaricareNulla;
+    [Test]
+    procedure ConSvDlURLIlClientDovrebbeScaricareIlPk3DalWebEdEntrare;
   end;
 
 implementation
@@ -112,6 +116,9 @@ begin
   FClock := TManualClock.Create;
   FServerOutput := TStringBuilder.Create;
   FClientOutput := TStringBuilder.Create;
+  // the web of the machines: empty unless a test puts a file in it
+  FHttp := TFakeHttp.Create;
+  FHttpIntf := FHttp;
   // qagame writes its files (games.log): never in the folder of the machine
   FHome := TPath.Combine(TPath.GetTempPath, 'ddq3net_' + TGUID.NewGuid.ToString.Substring(1, 8));
 end;
@@ -120,6 +127,7 @@ procedure TTestQ3NetPlay.TearDown;
 begin
   FreeAndNil(FClient);
   FreeAndNil(FServer);
+  FHttpIntf := nil;
   FClientOutput.Free;
   FServerOutput.Free;
   FClock := nil;
@@ -154,7 +162,7 @@ begin
     procedure(AText: string)
     begin
       AOutput.Append(AText);
-    end, nil, nil, nil, FNetwork.Machine(AHost));
+    end, nil, nil, nil, FNetwork.Machine(AHost), FHttp);
 end;
 
 // a pak with a cgame of its own in the home folder of the client (host 2): it is searched first
@@ -646,6 +654,38 @@ begin
   Assert.DoesNotContain(FClientOutput.ToString, 'Need paks');
   Assert.IsFalse(TFile.Exists(TPath.Combine(FHome, '2\baseoa\zzz-dl.pk3')));
   Assert.DoesNotContain(FServerOutput.ToString, 'begining');
+end;
+
+// ioquake3: a server with sv_dlURL sends the client to the web; the file never goes in band
+procedure TTestQ3NetPlay.ConSvDlURLIlClientDovrebbeScaricareIlPk3DalWebEdEntrare;
+var
+  LFolder, LServerFile, LClientFile: string;
+  LBytes: TBytes;
+begin
+  LFolder := OpenArenaFolder;
+  MakeServerPak;
+  LServerFile := TPath.Combine(FHome, '1\baseoa\zzz-dl.pk3');
+  // the web serves the same file the server has
+  FHttp.Put('http://10.0.0.1/oa/baseoa/zzz-dl.pk3', TFile.ReadAllBytes(LServerFile));
+  // the address in quotes: Cmd_TokenizeString takes "//" for a comment, as in the C
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'sv_pure', '1', '+set',
+    'sv_allowDownload', '1', '+set', 'sv_dlURL', '"http://10.0.0.1/oa"', '+set', 'g_gametype', '0', '+map', 'oa_dm1'],
+    FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+set', 'cl_allowDownload', '1', '+connect', '10.0.0.1'],
+    FClientOutput, 2);
+  StepUntilPlaying;
+  Step(20);
+  Assert.AreEqual<Integer>(1, Length(FHttp.Asked), FClientOutput.ToString);
+  Assert.Contains(FClientOutput.ToString, 'URL: http://10.0.0.1/oa/baseoa/zzz-dl.pk3');
+  // nothing in band
+  Assert.DoesNotContain(FServerOutput.ToString, 'begining');
+  LClientFile := TPath.Combine(FHome, '2\baseoa\zzz-dl.pk3');
+  Assert.IsTrue(TFile.Exists(LClientFile), FClientOutput.ToString);
+  LBytes := TFile.ReadAllBytes(LClientFile);
+  Assert.AreEqual<Integer>(Length(TFile.ReadAllBytes(LServerFile)), Length(LBytes));
+  Assert.IsTrue(FClient.Parts.Files.FileIsInPak('dl/hello.txt'), FClientOutput.ToString);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
 end;
 
 procedure TTestQ3NetPlay.UnClientCheHaGiaIlPk3NonDovrebbeScaricareNulla;

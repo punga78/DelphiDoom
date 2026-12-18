@@ -22,7 +22,8 @@ uses
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
   DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
-  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf;
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
+  DelphiDoom.Net.Http.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -40,7 +41,8 @@ type
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil;
-      const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil): TQ3DedicatedServer; static;
+      const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil;
+      const AHttp: INetHttp = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AOutput: IGameHostPcmOutput); static;
@@ -58,7 +60,7 @@ type
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
     class function DownloadCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
     class function PrintOf(const APrint: IQ3HostConsole): TProc<AnsiString>; static;
-    class function FlagCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Boolean>; static;
+    class function ServerInfoOf(const AServer: TQ3DedicatedServer): TFunc<AnsiString>; static;
     class procedure AddDownloads(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AFiles: IQ3DownloadFiles; const ACVars: IQ3CVarSystem; const AIdPakFolders: TArray<string>); static;
     class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
@@ -245,12 +247,13 @@ begin
     end;
 end;
 
-class function TQuake3Factory.FlagCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Boolean>;
+// CS_SERVERINFO of the last gamestate; a function of its own: the closure holds the program and nothing else
+class function TQuake3Factory.ServerInfoOf(const AServer: TQ3DedicatedServer): TFunc<AnsiString>;
 begin
   Result :=
-    function: Boolean
+    function: AnsiString
     begin
-      Result := ACVars.VariableIntegerValue(AName) <> 0;
+      Result := AServer.Parts.Dummy.State.ConfigString(0);
     end;
 end;
 
@@ -267,7 +270,10 @@ begin
   LSettings.Pure := AServer.Parts.PureClient;
   LSettings.Paks := AServer.Parts.Paks;
   LSettings.PackLoader := TZipPackLoader.Create(TGameDisk.Create);
-  LSettings.AllowDownload := FlagCVarOf(ACVars, 'cl_allowDownload');
+  LSettings.AllowDownload := IntegerCVarOf(ACVars, 'cl_allowDownload');
+  // sv_allowDownload and sv_dlURL of the server: HTTP with the web the program was given
+  LSettings.ServerInfo := ServerInfoOf(AServer);
+  LSettings.Http := AServer.Parts.Http;
   LSettings.SendCommand := DownloadCommandOf(AServer);
   LSettings.Print := PrintOf(APrint);
   LSettings.IdPakFolders := AIdPakFolders;
@@ -1031,7 +1037,7 @@ end;
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
   const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput;
-  const AUdp: INetUdp): TQ3DedicatedServer;
+  const AUdp: INetUdp; const AHttp: INetHttp): TQ3DedicatedServer;
 var
   LServerName: string;
   LDemoName: string;
@@ -1096,6 +1102,7 @@ begin
     LServer.Parts.Print := LOutput;
     LServer.Parts.Clock := AClock;
     LServer.Parts.Udp := AUdp;
+    LServer.Parts.Http := AHttp;
 
     // Cmd_ExecuteString ends here for a line that is not a command: the game of the server may take it ("addbot")
     LUnhandled := TQ3UnhandledCommands.Create(nil,

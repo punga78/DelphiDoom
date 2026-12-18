@@ -77,7 +77,7 @@ type
     FPureIntf: IInterface;
     FDownloads: TQ3ClientDownloads;
     FDownloadsIntf: IQ3ClientDownloads;
-    FAllowed: Boolean;
+    FAllowed: Integer;
     FCommands: TList<string>;
     FPrints: string;
     FPak: TBytes;
@@ -236,7 +236,7 @@ begin
   FControlIntf := FControl;
   FPure := TQ3PureClientPaks.Create(FControlIntf, nil);
   FPureIntf := FPure;
-  FAllowed := True;
+  FAllowed := 1;
   FCommands := TList<string>.Create;
   FPrints := '';
   SetLength(FPak, 250);
@@ -267,7 +267,7 @@ begin
   LSettings.Pure := FPure;
   LSettings.PackLoader := FLoaderIntf;
   LSettings.AllowDownload :=
-    function: Boolean
+    function: Integer
     begin
       Result := FAllowed;
     end;
@@ -354,7 +354,7 @@ end;
 
 procedure TTestQ3ClientDownloads.ConIlDownloadSpentoDovrebbeSoloAvvisareDeiPakMancanti;
 begin
-  FAllowed := False;
+  FAllowed := 0;
   Tell(AnsiString(IntToStr(CHECKSUM)), 'baseoa/zzz-extra');
   Assert.IsFalse(FDownloads.Start);
   Assert.AreEqual(0, FCommands.Count);

@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Screen.Intf,
-  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Net.Datagram.Intf;
+  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Http.Intf;
 
 type
   /// <summary>
@@ -25,13 +25,14 @@ type
     ///   Exit codes in DelphiDoom.Quake3.Types (Q3_EXIT_*). AScreenOpener serves "-glwindow": without it the
     ///   option fails. AClipboard serves the paste of its console: without it nothing is pasted. ASoundOutput
     ///   plays the sound effects of "-glwindow": without it nothing is heard. AUdp is the network of "-listen"
-    ///   and "connect": without it no socket is ever opened. A "vid_restart" that changes fs_game ends the program and
+    ///   and "connect": without it no socket is ever opened. AHttp is the web the paks are fetched from when a server gives
+    ///   sv_dlURL: without it they come only from the server. A "vid_restart" that changes fs_game ends the program and
     ///   starts it again with the "set" lines of the command line and the new fs_game (TQ3CommandLine.RestartCommands)
     /// </summary>
     class function Run(const AArguments: array of string; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil; const ASoundOutput: IGameHostPcmOutput = nil;
-      const AUdp: INetUdp = nil): Integer; static;
+      const AUdp: INetUdp = nil; const AHttp: INetHttp = nil): Integer; static;
   end;
 
 implementation
@@ -43,7 +44,7 @@ uses
 
 class function TQ3Application.Run(const AArguments: array of string; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener; const AClipboard: IClipboardText;
-  const ASoundOutput: IGameHostPcmOutput; const AUdp: INetUdp): Integer;
+  const ASoundOutput: IGameHostPcmOutput; const AUdp: INetUdp; const AHttp: INetHttp): Integer;
 var
   LOptions: TQ3ProgramOptions;
   LError, LLine: string;
@@ -68,7 +69,7 @@ begin
     LRestart := False;
     try
       LServer := TQuake3Factory.CreateDedicatedServer(LOptions, AClock, AWriter, AScreenOpener, AClipboard,
-        ASoundOutput, AUdp);
+        ASoundOutput, AUdp, AHttp);
     except
       on E: Exception do
       begin

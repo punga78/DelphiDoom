@@ -24,7 +24,7 @@ uses
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
-  DelphiDoom.Q3Host.PureClient.Intf;
+  DelphiDoom.Q3Host.PureClient.Intf, DelphiDoom.Net.Http.Intf;
 
 type
   /// <summary>
@@ -55,6 +55,8 @@ type
     ServerNetworkIntf: IQ3ServerOutput;
     /// <summary>The network of the machine; nil: the program cannot open sockets</summary>
     Udp: INetUdp;
+    /// <summary>The web the paks are fetched from when a server gives sv_dlURL; nil: only in band</summary>
+    Http: INetHttp;
     /// <summary>With -listen: the socket of the server</summary>
     ListenSocket: INetDatagramSocket;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
@@ -230,6 +232,7 @@ begin
   Parts.Wire.Free;
   Parts.ListenSocket := nil;
   Parts.Udp := nil;
+  Parts.Http := nil;
   Parts.Loop.Free;
   Parts.Commands.Free;
   Parts.Server.Free;

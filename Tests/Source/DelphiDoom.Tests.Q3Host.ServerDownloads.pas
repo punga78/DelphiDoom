@@ -25,7 +25,7 @@ type
     FDiskIntf: IInterface;
     FCoder: IQ3HuffmanCoder;
     FDownloads: TQ3ServerDownloads;
-    FAllowed: Boolean;
+    FAllowed: Integer;
     FPure: Boolean;
     FReferenced: AnsiString;
     FMaxRate: Integer;
@@ -48,6 +48,10 @@ type
     procedure ConIlDownloadSpentoDovrebbeRifiutareConIlTestoDelC;
     [Test]
     procedure ConIlDownloadSpentoSuUnServerPuroDovrebbeDirloNelTesto;
+    [TestCase('solo HTTP (bit 4)', '5,True')]
+    [TestCase('bit 2 senza il bit 1', '2,True')]
+    [TestCase('HTTP vietato, in banda si', '3,False')]
+    procedure IBitDiSvAllowDownloadDovrebberoDecidereIlDownloadInBanda(AFlags: Integer; ARefused: Boolean);
     [Test]
     procedure UnPakDelGiocoNonDovrebbeEssereMandato;
     [Test]
@@ -104,7 +108,7 @@ begin
   FDisk := TFakeDownloadDisk.Create;
   FDiskIntf := FDisk;
   FCoder := TQ3NetFactory.CreateMessageHuffman;
-  FAllowed := True;
+  FAllowed := 1;
   FPure := False;
   FReferenced := AnsiString(PAK_NAME + ' baseoa/pak0 missionpack/pak0');
   FMaxRate := 0;
@@ -128,7 +132,7 @@ begin
   LSettings.Window := AWindow;
   LSettings.IdPakFolders := ['baseq3', 'missionpack', 'baseoa'];
   LSettings.AllowDownload :=
-    function: Boolean
+    function: Integer
     begin
       Result := FAllowed;
     end;
@@ -237,7 +241,7 @@ var
   LText: AnsiString;
 begin
   MakePak(250);
-  FAllowed := False;
+  FAllowed := 0;
   FDownloads.Request(0, PAK_NAME + '.pk3');
   LMessage := NewMessage;
   try
@@ -264,7 +268,7 @@ var
   LText: AnsiString;
 begin
   MakePak(250);
-  FAllowed := False;
+  FAllowed := 0;
   FPure := True;
   FDownloads.Request(0, PAK_NAME + '.pk3');
   LMessage := NewMessage;
@@ -277,6 +281,30 @@ begin
     LText := LMessage.ReadString;
     Assert.IsTrue(Pos('You will need to get this file elsewhere before you can connect to this pure server.', string(LText)) > 0,
       string(LText));
+  finally
+    LMessage.Free;
+  end;
+end;
+
+// ioquake3: the file goes in band only with DLF_ENABLE and without DLF_NO_UDP
+procedure TTestQ3ServerDownloads.IBitDiSvAllowDownloadDovrebberoDecidereIlDownloadInBanda(AFlags: Integer;
+  ARefused: Boolean);
+var
+  LMessage: TQ3Message;
+begin
+  MakePak(250);
+  FAllowed := AFlags;
+  FDownloads.Request(0, PAK_NAME + '.pk3');
+  LMessage := NewMessage;
+  try
+    Write(LMessage, 1000, RATE_ONE_BLOCK);
+    LMessage.BeginReading;
+    Assert.AreEqual<Integer>(Q3_SVC_DOWNLOAD, LMessage.ReadByte);
+    Assert.AreEqual(0, LMessage.ReadShort);
+    if ARefused then
+      Assert.AreEqual(-1, LMessage.ReadLong)
+    else
+      Assert.AreEqual(250, LMessage.ReadLong);
   finally
     LMessage.Free;
   end;
