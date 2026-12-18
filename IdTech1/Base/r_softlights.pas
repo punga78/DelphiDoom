@@ -245,10 +245,9 @@ type
     class procedure R_SortDlights; static;
     class procedure calc_precalc32op1; static;
     class function R_FastZBufferAt(const x, y: integer; const pfdb: Pfastzbuf_t): Pzbufferitem_t; static;
-{$IFNDEF CPUX86}
-    class function ASM_CalcFactor(const a, b: Cardinal): Cardinal; static;
-{$ELSE}
-    class function ASM_CalcFactor(const a, b: Cardinal): Cardinal; static;
+    class function ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal; static;
+{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+      inline;
 {$ENDIF}
     class procedure R_DrawColumnLightmap8(const parms: Plightparams_t); static;
     class procedure R_DrawColumnLightmap8FF(const parms: Plightparams_t); static;
@@ -693,16 +692,23 @@ end;
 //==============================================================================
 //
 // ASM_CalcFactor
-//  Calculate  FRACUNIT - FixedDivLW(a, b)
+//  Calculate  FRACUNIT - FixedDivLW(ADividend, ADivisor)
+//  DD_PASCAL_FIXED (issue #276, see m_fixed): Pascal also at Win32
 //
 //==============================================================================
-{$IFNDEF CPUX86}
-class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: Cardinal): Cardinal;
+{$IF NOT DEFINED(CPUX86)}
+class function TRendererSoftLightsLocal.ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
-  result := TFixedMath.OneMinusDivideUnsigned(a, b);
+  result := TFixedMath.OneMinusDivideUnsigned(ADividend, ADivisor);
+end;
+{$ELSEIF DEFINED(DD_PASCAL_FIXED)}
+class function TRendererSoftLightsLocal.ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal;
+begin
+  // sub eax, FRACUNIT; neg eax: FRACUNIT - quotient, modulo 2^32
+  result := Cardinal(FRACUNIT) - TEngineFixedRoutines.FixedDivLW(ADividend, ADivisor);
 end;
 {$ELSE}
-class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: Cardinal): Cardinal; assembler;
+class function TRendererSoftLightsLocal.ASM_CalcFactor(const ADividend, ADivisor: Cardinal): Cardinal; assembler;
 asm
   push ebx
   mov ebx, eax

@@ -525,3 +525,5 @@ gradiente radiale, gradiente lineare, area sotto una parabola, curva dritta, arc
 opacita' di gruppo, viewBox, coordinate relative, impronta 32/64; decoder SVG con la cache per scala); XcomEngine 1315 -> 1326
 (opzione, PNG HD sintetico creato nel test, composizione col compositore vero: sprite alla risoluzione vera, resto del
 gioco, finestra sopra la mappa, senza pacchetto).
+
+**Metodo ricostruito (2026-12-18)**: `Tools\Verifica\211\Misura-Xcom.ps1` rifa' le misure di questo paragrafo e del par. 12 (CPU di `Xcom32 -script -truecolor`, `g03_2`, corse base `wait:1200`, ferma `wait:7200`, in movimento 120 frecce sinistra/destra in 6 s; costo = scena - base su 360 fotogrammi; opzioni spente, `smoothLight`, luce completa, pacchetto HD sintetico di 574 PNG 128x160 generato dallo script, sempre uguale; `options.cfg` di partenza in `Tools\Verifica\211\options.base.cfg`), alternando vecchio e nuovo, con mediana e minimo-massimo; la misura rumorosa e' etichettata. Si esegue sull'ospite con il pacchetto di `Tools\Verifica\Prepara-Pacchetto-Misure.ps1` (`docs\PARITA_MOTORE.md`, par. 4).

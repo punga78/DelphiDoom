@@ -22,6 +22,9 @@
 //
 // DESCRIPTION:
 //  Fixed point arithemtics, implementation.
+//  DD_PASCAL_FIXED (issue #276, given only to measure: Tools\Compila-Interbloccato.ps1 -Define): at Win32 the
+//  divisions, FixedMulDiv8/16/256 and FixedInt are Pascal instead of asm, with the same results and the same
+//  exceptions (Tests\DelphiDoom.Tests.AsmParity); without it the code is the one of before, byte for byte.
 //
 //------------------------------------------------------------------------------
 //  Site  : https://sourceforge.net/projects/delphidoom/
@@ -124,14 +127,23 @@ type
     ///   (ALeft * ARight) shr 19
     /// </summary>
     class function FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t; static;
+{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+      inline;
+{$ENDIF}
     /// <summary>
     ///   (ALeft * ARight) shr 20
     /// </summary>
     class function FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t; static;
+{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+      inline;
+{$ENDIF}
     /// <summary>
     ///   (ALeft * ARight) shr 24
     /// </summary>
     class function FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t; static;
+{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+      inline;
+{$ENDIF}
     /// <summary>
     ///   The product rounded to the nearest, halves to the even one
     /// </summary>
@@ -188,6 +200,9 @@ type
     ///   The integer part of a 16.16 number
     /// </summary>
     class function FixedInt(const AValue: integer): integer; static;
+{$IF DEFINED(CPUX86) AND DEFINED(DD_PASCAL_FIXED)}
+      inline;
+{$ENDIF}
     /// <summary>
     ///   The fixed point number nearest to AValue
     /// </summary>
@@ -246,7 +261,7 @@ implementation
 
 uses
   doomtype
-{$IFNDEF CPUX86}
+{$IF NOT DEFINED(CPUX86) OR DEFINED(DD_PASCAL_FIXED)}
   , DelphiDoom.MathCore.FixedMath
 {$ENDIF}
   ;
@@ -382,11 +397,33 @@ end;
 // FixedMulDiv8
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t; assembler;
 asm
   imul ARight
   shrd eax, edx, 19
+end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t;
+var
+  LLeftHigh, LLeftLow, LRightHigh, LRightLow: integer;
+  LCrossLeft, LCrossRight: integer;
+begin
+  // bits 19..50 of the 64 bit product with four 32 bit multiplications (issue #276): an Int64 product calls
+  // System.__llmul at Win32. With ALeft = LLeftHigh * 65536 + LLeftLow (the same for ARight), the product shifted by
+  // 16 is LLeftHigh * LRightHigh * 65536 + LCrossLeft + LCrossRight, where both cross terms fit in 32 bits; each is
+  // shifted by the remaining 3 bits on its own (sar written as shr of the biased value) and the carry of the two
+  // remainders is added back. Everything modulo 2^32, as the low 32 bits of shrd
+  LLeftHigh := SmallInt(Cardinal(ALeft) shr 16);
+  LLeftLow := Word(ALeft);
+  LRightHigh := SmallInt(Cardinal(ARight) shr 16);
+  LRightLow := Word(ARight);
+  LCrossLeft := LLeftHigh * LRightLow;
+  LCrossRight := LLeftLow * LRightHigh + integer(Cardinal(LLeftLow) * Cardinal(LRightLow) shr 16);
+  result := (LLeftHigh * LRightHigh) shl 13 +
+    (integer((Cardinal(LCrossLeft) xor $80000000) shr 3) - integer($80000000 shr 3)) +
+    (integer((Cardinal(LCrossRight) xor $80000000) shr 3) - integer($80000000 shr 3)) +
+    ((LCrossLeft and 7) + (LCrossRight and 7)) shr 3;
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t;
@@ -400,11 +437,29 @@ end;
 // FixedMulDiv16
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t; assembler;
 asm
   imul ARight
   shrd eax, edx, 20
+end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t;
+var
+  LLeftHigh, LLeftLow, LRightHigh, LRightLow: integer;
+  LCrossLeft, LCrossRight: integer;
+begin
+  // as FixedMulDiv8, with 4 bits left to shift after the first 16
+  LLeftHigh := SmallInt(Cardinal(ALeft) shr 16);
+  LLeftLow := Word(ALeft);
+  LRightHigh := SmallInt(Cardinal(ARight) shr 16);
+  LRightLow := Word(ARight);
+  LCrossLeft := LLeftHigh * LRightLow;
+  LCrossRight := LLeftLow * LRightHigh + integer(Cardinal(LLeftLow) * Cardinal(LRightLow) shr 16);
+  result := (LLeftHigh * LRightHigh) shl 12 +
+    (integer((Cardinal(LCrossLeft) xor $80000000) shr 4) - integer($80000000 shr 4)) +
+    (integer((Cardinal(LCrossRight) xor $80000000) shr 4) - integer($80000000 shr 4)) +
+    ((LCrossLeft and 15) + (LCrossRight and 15)) shr 4;
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t;
@@ -418,11 +473,29 @@ end;
 // FixedMulDiv256
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t; assembler;
 asm
   imul ARight
   shrd eax, edx, 24
+end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t;
+var
+  LLeftHigh, LLeftLow, LRightHigh, LRightLow: integer;
+  LCrossLeft, LCrossRight: integer;
+begin
+  // as FixedMulDiv8, with 8 bits left to shift after the first 16
+  LLeftHigh := SmallInt(Cardinal(ALeft) shr 16);
+  LLeftLow := Word(ALeft);
+  LRightHigh := SmallInt(Cardinal(ARight) shr 16);
+  LRightLow := Word(ARight);
+  LCrossLeft := LLeftHigh * LRightLow;
+  LCrossRight := LLeftLow * LRightHigh + integer(Cardinal(LLeftLow) * Cardinal(LRightLow) shr 16);
+  result := (LLeftHigh * LRightHigh) shl 8 +
+    (integer((Cardinal(LCrossLeft) xor $80000000) shr 8) - integer($80000000 shr 8)) +
+    (integer((Cardinal(LCrossRight) xor $80000000) shr 8) - integer($80000000 shr 8)) +
+    ((LCrossLeft and 255) + (LCrossRight and 255)) shr 8;
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t;
@@ -539,7 +612,7 @@ end;
 // FixedDivLW
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal; assembler;
 asm
   push ebx
@@ -561,6 +634,17 @@ asm
 @@exit:
   pop ebx
 end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal;
+begin
+  // the processor divides the values as signed ones, as FixedDiv2
+  if (ADivisor <= ADividend shr 14) or (ADivisor = 0) then
+    result := MAXINT
+  else if Cardinal(integer(ADividend) + $8000) < $10000 then
+    result := Cardinal((integer(ADividend) shl 16) div integer(ADivisor))
+  else
+    result := Cardinal(TFixedMath.DivideRaw(integer(ADividend), integer(ADivisor)));
+end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
@@ -573,7 +657,7 @@ end;
 // FixedDiv_fast
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t; assembler;
 asm
   mov ebx, ADivisor
@@ -589,6 +673,16 @@ asm
   sar edx, 16
   idiv ebx
 @@exit:
+end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t;
+begin
+  if ADivisor = 0 then
+    result := MAXINT
+  else if Cardinal(ADividend + $8000) < $10000 then
+    result := (ADividend shl 16) div ADivisor
+  else
+    result := TFixedMath.DivideRaw(ADividend, ADivisor);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t;
@@ -640,7 +734,7 @@ end;
 // FixedDiv2
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t;  register; assembler;
 asm
   mov ebx, ADivisor
@@ -648,6 +742,17 @@ asm
   sal eax, 16
   sar edx, 16
   idiv ebx
+end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register;
+begin
+  // a dividend in -32768..32767 shifted by 16 fits in 32 bits: one 32 bit idiv gives the quotient of the 64 bit one
+  // (truncated towards zero) and raises in the same cases (zero divisor, MININT div -1). The other dividends take the
+  // Int64 division (System.__lldiv at Win32), which raises EMathCoreException where idiv raised
+  if Cardinal(ADividend + $8000) < $10000 then
+    result := (ADividend shl 16) div ADivisor
+  else
+    result := TFixedMath.DivideRaw(ADividend, ADivisor);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register;
@@ -661,10 +766,16 @@ end;
 // FixedInt
 //
 //==============================================================================
-{$IFDEF CPUX86}
+{$IF DEFINED(CPUX86) AND NOT DEFINED(DD_PASCAL_FIXED)}
 class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer; assembler;
 asm
   sar eax, FRACBITS
+end;
+{$ELSEIF DEFINED(CPUX86)}
+class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer;
+begin
+  // sar 16: the high half read as a signed 16 bit number
+  result := SmallInt(Cardinal(AValue) shr FRACBITS);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer;
