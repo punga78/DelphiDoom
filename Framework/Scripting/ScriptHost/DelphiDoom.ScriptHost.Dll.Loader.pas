@@ -33,11 +33,29 @@ type
       FLog: ILog;
       FLoaded: TDictionary<string, TLoadedDll>;
   public
+    /// <summary>
+    /// Creates a loader that keeps one handle per DLL and counts its users.
+    /// </summary>
+    /// <param name="ASource">Finds and extracts DLL files.</param>
+    /// <param name="ALibrary">Loads and unloads libraries.</param>
+    /// <param name="ALog">Receives a warning when Unload finds a zero count.</param>
     constructor Create(const ASource: IScriptDllSource; const ALibrary: IScriptDllLibrary;
       const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Loads a DLL, or counts one more user of a DLL already loaded. DLLs are identified by the key
+    /// the source gives.
+    /// </summary>
+    /// <returns>The library handle, 0 if the DLL cannot be found or loaded.</returns>
     function Load(const AName: string): NativeUInt;
+    /// <summary>
+    /// Releases one use of a DLL; at the last use the library is unloaded.
+    /// </summary>
+    /// <returns>False if the DLL was not loaded.</returns>
     function Unload(const AName: string): Boolean;
+    /// <summary>
+    /// Forgets all DLLs without unloading them, since the process is about to end.
+    /// </summary>
     procedure Shutdown;
   end;
 

@@ -52,9 +52,25 @@ type
   public
     /// <exception cref="EScriptHostException">If another compiler is active: there can be only one</exception>
     constructor CreateDoomCompiler(const AServices: IScriptHostServices); virtual;
+    /// <summary>
+    /// Services this compiler reads functions, defines and included sources from.
+    /// </summary>
     property Services: IScriptHostServices read FServices;
+    /// <summary>
+    /// Preprocesses and compiles a script, then wraps the result in the header the interpreter
+    /// expects.
+    /// </summary>
+    /// <param name="source">Script text.</param>
+    /// <param name="pcode">
+    ///   Receives the compiled image: a header (id, version, length), the game name and the used
+    ///   units, then the bytecode. Not empty only if the call succeeds.
+    /// </param>
+    /// <returns>True if the script compiled without errors.</returns>
     function CompileDoomScript(const source: TbtString; var pcode: TbtString): Boolean; virtual;
     destructor Destroy; override;
+    /// <summary>
+    /// Names of the script units the last compilation used.
+    /// </summary>
     property unitnames: TStringList read funitnames;
   end;
 

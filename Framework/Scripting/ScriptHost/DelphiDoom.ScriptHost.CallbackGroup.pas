@@ -28,7 +28,15 @@ type
   public
     /// <exception cref="EArgumentNilException">If the procedure is nil</exception>
     constructor Create(const AUnitName: string; const ADescribe: TScriptDescribeProcedure);
+    /// <summary>
+    /// Gives the name of the script unit this group stands for.
+    /// </summary>
+    /// <returns>The unit name passed to the constructor.</returns>
     function UnitName: string;
+    /// <summary>
+    /// Runs the callback so that it writes the functions of the unit into the table.
+    /// </summary>
+    /// <param name="ATable">Table that receives the declarations and code addresses.</param>
     procedure Describe(const ATable: IScriptFunctionTable);
   end;
 

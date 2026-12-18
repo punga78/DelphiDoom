@@ -17,7 +17,14 @@ type
   /// <summary>LoadLibrary and FreeLibrary</summary>
   TScriptDllWindowsLibrary = class(TInterfacedObject, IScriptDllLibrary)
   public
+    /// <summary>
+    /// Loads a library through LoadLibrary.
+    /// </summary>
+    /// <returns>The module handle, 0 on failure.</returns>
     function Load(const APath: string): NativeUInt;
+    /// <summary>
+    /// Frees a library through FreeLibrary.
+    /// </summary>
     procedure Unload(const AHandle: NativeUInt);
   end;
 

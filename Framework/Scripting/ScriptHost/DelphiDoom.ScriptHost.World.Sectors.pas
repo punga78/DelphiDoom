@@ -29,73 +29,249 @@ type
   public
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld; const AGame: TScriptGame);
+    /// <summary>
+    /// Registers the sector functions in the script unit table.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Turns a sector index into a script handle (index plus one), SCRIPT_INVALID_ID if the index is
+    /// out of range.
+    /// </summary>
     function TSector(const AId: Integer): Integer;
+    /// <summary>
+    /// Reads the floor height from the world, 0 for an invalid sector.
+    /// </summary>
     function GetSectorFloorHeight(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the floor height through the world, which lets the engine react.
+    /// </summary>
     procedure SetSectorFloorHeight(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the ceiling height from the world, 0 for an invalid sector.
+    /// </summary>
     function GetSectorCeilingHeight(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the ceiling height through the world, which lets the engine react.
+    /// </summary>
     procedure SetSectorCeilingHeight(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the floor flat name, empty for an invalid sector.
+    /// </summary>
     function GetSectorFloorPicture(const ASector: Integer): string;
+    /// <summary>
+    /// Sets the floor flat by name; unknown names are left to the world to reject.
+    /// </summary>
     procedure SetSectorFloorPicture(const ASector: Integer; const AName: string);
+    /// <summary>
+    /// Reads the ceiling flat name, empty for an invalid sector.
+    /// </summary>
     function GetSectorCeilingPicture(const ASector: Integer): string;
+    /// <summary>
+    /// Sets the ceiling flat by name; unknown names are left to the world to reject.
+    /// </summary>
     procedure SetSectorCeilingPicture(const ASector: Integer; const AName: string);
+    /// <summary>
+    /// Reads the light level, SCRIPT_INVALID_ID for an invalid sector.
+    /// </summary>
     function GetSectorLightLevel(const ASector: Integer): Integer;
     /// <summary>Takes 0 to 255, and 256 as 255; any other value changes nothing</summary>
     procedure SetSectorLightLevel(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the special of the sector, 0 for an invalid sector.
+    /// </summary>
     function GetSectorSpecial(const ASector: Integer): Integer;
+    /// <summary>
+    /// Reads the tag of the sector, 0 for an invalid sector.
+    /// </summary>
     function GetSectorTag(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the tag of the sector.
+    /// </summary>
     procedure SetSectorTag(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Lists the actor keys in the sector; empty for an invalid sector.
+    /// </summary>
     function GetSectorActors(const ASector: Integer): TArray<Cardinal>;
+    /// <summary>
+    /// Counts the actors in the sector.
+    /// </summary>
     function GetSectorNumActors(const ASector: Integer): Integer;
+    /// <summary>
+    /// Lists the line indexes of the sector, one for each of its lines; empty for an invalid sector.
+    /// </summary>
     function GetSectorLines(const ASector: Integer): TArray<Integer>;
+    /// <summary>
+    /// Counts the lines of the sector.
+    /// </summary>
     function GetSectorNumLines(const ASector: Integer): Integer;
+    /// <summary>
+    /// Reads the floor texture X offset.
+    /// </summary>
     function GetSectorFloorXOffset(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the floor texture X offset.
+    /// </summary>
     procedure SetSectorFloorXOffset(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the floor texture Y offset.
+    /// </summary>
     function GetSectorFloorYOffset(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the floor texture Y offset.
+    /// </summary>
     procedure SetSectorFloorYOffset(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the ceiling texture X offset.
+    /// </summary>
     function GetSectorCeilingXOffset(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the ceiling texture X offset.
+    /// </summary>
     procedure SetSectorCeilingXOffset(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the ceiling texture Y offset.
+    /// </summary>
     function GetSectorCeilingYOffset(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the ceiling texture Y offset.
+    /// </summary>
     procedure SetSectorCeilingYOffset(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the floor texture rotation angle, as the unsigned value of the world's 32 bit bits.
+    /// </summary>
     function GetSectorFloorAngle(const ASector: Integer): Cardinal;
+    /// <summary>
+    /// Sets the floor texture rotation angle.
+    /// </summary>
     procedure SetSectorFloorAngle(const ASector: Integer; const AValue: Cardinal);
+    /// <summary>
+    /// Reads the X of the floor texture rotation centre.
+    /// </summary>
     function GetSectorFloorAngleX(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the X of the floor texture rotation centre.
+    /// </summary>
     procedure SetSectorFloorAngleX(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the Y of the floor texture rotation centre.
+    /// </summary>
     function GetSectorFloorAngleY(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the Y of the floor texture rotation centre.
+    /// </summary>
     procedure SetSectorFloorAngleY(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the ceiling texture rotation angle, as the unsigned value of the world's 32 bit bits.
+    /// </summary>
     function GetSectorCeilingAngle(const ASector: Integer): Cardinal;
+    /// <summary>
+    /// Sets the ceiling texture rotation angle.
+    /// </summary>
     procedure SetSectorCeilingAngle(const ASector: Integer; const AValue: Cardinal);
+    /// <summary>
+    /// Reads the X of the ceiling texture rotation centre.
+    /// </summary>
     function GetSectorCeilingAngleX(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the X of the ceiling texture rotation centre.
+    /// </summary>
     procedure SetSectorCeilingAngleX(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the Y of the ceiling texture rotation centre.
+    /// </summary>
     function GetSectorCeilingAngleY(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the Y of the ceiling texture rotation centre.
+    /// </summary>
     procedure SetSectorCeilingAngleY(const ASector: Integer; const AValue: Integer);
+    /// <summary>
+    /// Tells whether the floor ripple flag is set, False for an invalid sector.
+    /// </summary>
     function GetSectorRippleFloor(const ASector: Integer): Boolean;
+    /// <summary>
+    /// Sets the floor ripple flag.
+    /// </summary>
     procedure SetSectorRippleFloor(const ASector: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Tells whether the ceiling ripple flag is set, False for an invalid sector.
+    /// </summary>
     function GetSectorRippleCeiling(const ASector: Integer): Boolean;
+    /// <summary>
+    /// Sets the ceiling ripple flag.
+    /// </summary>
     procedure SetSectorRippleCeiling(const ASector: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Tells whether the sector is interpolated, False for an invalid sector.
+    /// </summary>
     function GetSectorInterpolate(const ASector: Integer): Boolean;
+    /// <summary>
+    /// Sets the interpolate flag of the sector.
+    /// </summary>
     procedure SetSectorInterpolate(const ASector: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Tells whether the sector has fog, False for an invalid sector.
+    /// </summary>
     function GetSectorFog(const ASector: Integer): Boolean;
+    /// <summary>
+    /// Sets the fog flag of the sector.
+    /// </summary>
     procedure SetSectorFog(const ASector: Integer; const AValue: Boolean);
     /// <summary>The gravity of the sector; a sector that is not there gives the normal gravity (FRACUNIT)</summary>
     function GetSectorGravity(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the gravity of the sector; ignored for an invalid sector.
+    /// </summary>
     procedure SetSectorGravity(const ASector: Integer; const AValue: Integer);
     /// <summary>The old code gave the normal gravity (not 0) for a sector that is not there, and it is kept</summary>
     function GetSectorWindThrust(const ASector: Integer): Integer;
+    /// <summary>
+    /// Sets the wind thrust of the sector; ignored for an invalid sector.
+    /// </summary>
     procedure SetSectorWindThrust(const ASector: Integer; const AValue: Integer);
     /// <summary>The old code gave the normal gravity (not 0) for a sector that is not there, and it is kept</summary>
     function GetSectorWindAngle(const ASector: Integer): Cardinal;
+    /// <summary>
+    /// Sets the wind angle of the sector; ignored for an invalid sector.
+    /// </summary>
     procedure SetSectorWindAngle(const ASector: Integer; const AValue: Cardinal);
+    /// <summary>
+    /// Reads the 3D floor (mid) sector, SCRIPT_INVALID_ID if the world's value is outside the sector
+    /// range or the sector is invalid.
+    /// </summary>
     function GetSectorMidSector(const ASector: Integer): Integer;
+    /// <summary>
+    /// Reads the slope sector, SCRIPT_INVALID_ID if the world has none or the sector is invalid.
+    /// </summary>
     function GetSectorSlopeSector(const ASector: Integer): Integer;
+    /// <summary>
+    /// Gives the name of the sky flat from the world.
+    /// </summary>
     function SkyPicture: string;
+    /// <summary>
+    /// Checks the index against the sector count of the world.
+    /// </summary>
     function IsValidSector(const ASector: Integer): Boolean;
+    /// <summary>
+    /// Gives the sector count of the world.
+    /// </summary>
     function GetSectorCount: Integer;
     /// <summary>The numbers of the sectors that have the tag, in the order of the level</summary>
     function FindSectorsFromTag(const ATag: Integer): TArray<Integer>;
+    /// <summary>
+    /// Plays a sound from the sector; does nothing for an invalid sector or an empty name.
+    /// </summary>
     procedure SectorPlaySound(const ASector: Integer; const AName: string);
+    /// <summary>
+    /// Moves the sector floor and ceiling together by a delta; ignored for an invalid sector.
+    /// </summary>
     procedure SectorMoveZ(const ASector: Integer; const ADelta: Integer);
+    /// <summary>
+    /// Gives the sector floor a slope through three points; ignored for an invalid sector.
+    /// </summary>
     procedure SetSectorFloorSlope(const ASector: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    /// <summary>
+    /// Gives the sector ceiling a slope through three points; ignored for an invalid sector.
+    /// </summary>
     procedure SetSectorCeilingSlope(const ASector: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
   end;
 

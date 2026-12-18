@@ -22,6 +22,9 @@ type
   public
     /// <summary>How many constants there are</summary>
     class function Count: Integer; static;
+    /// <summary>
+    /// Adds the Boom generalized linedef masks, shifts and bits as integer constants.
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 

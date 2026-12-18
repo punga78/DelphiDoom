@@ -20,9 +20,21 @@ type
   /// </summary>
   TScriptEngine = class(TInterfacedObject, IScriptLibrary)
   public
+    /// <summary>
+    /// Creates a compiler with the standard keywords.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_MEMORY on out of memory, SCRIPT_ERROR_INTERNAL for any other
+    /// exception.</returns>
     function CreateCompiler(out ACompiler: IScriptCompiler): Integer; stdcall;
+    /// <summary>
+    /// Creates a compiler with the keyword table chosen (standard or model).
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT for another keyword value.</returns>
     function CreateCompilerEx(AKeywords: Integer;
       out ACompiler: IScriptCompiler): Integer; stdcall;
+    /// <summary>
+    /// Creates an executor ready to take host functions and bytecode.
+    /// </summary>
     function CreateExecutor(out AExecutor: IScriptExecutor): Integer; stdcall;
   end;
 

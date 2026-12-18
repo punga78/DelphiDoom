@@ -71,6 +71,9 @@ type
     function RuntimeErrorText: TbtString;
     procedure Unload;
   public
+    /// <summary>
+    /// Creates an executor with no bytecode loaded.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
@@ -84,24 +87,65 @@ type
     ///   Loads ABytecode (replacing the one loaded before)
     /// </summary>
     function Load(const ABytecode: TbtString): Integer;
+    /// <summary>
+    /// Runs the main block; the error text is cleared first.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_STATE if nothing is loaded; SCRIPT_ERROR_RUNTIME if it fails or has no
+    /// main block.</returns>
     function RunMain: Integer;
+    /// <summary>
+    /// Calls an exported procedure or function by name, building each argument from its exported type.
+    /// </summary>
+    /// <returns>
+    /// SCRIPT_ERROR_NOTFOUND for an unknown or non-script procedure; SCRIPT_ERROR_TYPE for a wrong
+    /// argument count or
+    /// type; SCRIPT_ERROR_RUNTIME if the script stops with an error.
+    /// </returns>
     function Call(const AName: TbtString;
       const AArguments: TArray<TScriptNativeValue>;
       out AResult: TScriptNativeValue): Integer;
+    /// <summary>
+    /// Reads an integer global by name as Int64.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_NOTFOUND for an unknown name, SCRIPT_ERROR_TYPE if it is not an
+    /// integer.</returns>
     function GetGlobalInteger(const AName: TbtString; out AValue: Int64): Integer;
+    /// <summary>
+    /// Writes an integer global by name from an Int64.
+    /// </summary>
     function SetGlobalInteger(const AName: TbtString; AValue: Int64): Integer;
+    /// <summary>
+    /// Reads a floating point global by name.
+    /// </summary>
     function GetGlobalDouble(const AName: TbtString; out AValue: Double): Integer;
+    /// <summary>
+    /// Writes a floating point global by name.
+    /// </summary>
     function SetGlobalDouble(const AName: TbtString; AValue: Double): Integer;
+    /// <summary>
+    /// Reads a string global by name; SCRIPT_ERROR_TYPE if the variable is not a text one.
+    /// </summary>
     function GetGlobalText(const AName: TbtString; out AValue: TbtString): Integer;
+    /// <summary>
+    /// Writes a string global by name.
+    /// </summary>
     function SetGlobalText(const AName, AValue: TbtString): Integer;
 
     /// <summary>
     ///   The globals reachable by name, in the order of declaration
     /// </summary>
     function GetGlobalCount(out ACount: Cardinal): Integer;
+    /// <summary>
+    /// Name and kind of an exported global by index.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_STATE if nothing is loaded, SCRIPT_ERROR_NOTFOUND for an index past the
+    /// last global.</returns>
     function GetGlobalInfo(AIndex: Cardinal; out AKind: Integer;
       out AName: TbtString): Integer;
 
+    /// <summary>
+    /// Stores the callbacks and attaches them to the interpreter; they survive a new Load.
+    /// </summary>
     procedure SetEventHandlers(ARunLine: TScriptRunLineHandler;
       AException: TScriptExceptionHandler; AUserData: Pointer);
 

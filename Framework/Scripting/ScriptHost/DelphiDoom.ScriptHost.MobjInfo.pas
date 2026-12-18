@@ -35,14 +35,42 @@ type
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptMobjInfoSource; const AGame: TScriptGame);
     destructor Destroy; override;
+    /// <summary>
+    /// Registers the GetMobjInfo* functions for the game, sharing one bound object for each field.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Tells whether a type index is between 0 and the type count minus one.
+    /// </summary>
     function IsValidMobjType(const AType: Integer): Boolean;
     /// <summary>The type of an editor number, SCRIPT_INVALID_ID for a negative one or for a number that is no type</summary>
     function GetMobjTypeFromEditorNumber(const ANumber: Integer): Integer;
+    /// <summary>
+    /// Gives the editor (doomednum) number of a mobj type.
+    /// </summary>
+    /// <returns>The number; for an invalid type the fallback defined for that field.</returns>
     function GetEditorNumberFromMobjType(const AType: Integer): Integer;
+    /// <summary>
+    /// Gives the number of mobj types.
+    /// </summary>
     function GetMobjInfoCount: Integer;
+    /// <summary>
+    /// Reads a numeric field of a mobj type.
+    /// </summary>
+    /// <returns>
+    ///   The stored value; a negative inheritance (parent type) becomes SCRIPT_INVALID_ID; for an
+    ///   invalid type the fallback defined for the field.
+    /// </returns>
     function GetNumber(const AField: TScriptMobjInfoField; const AType: Integer): Integer;
+    /// <summary>
+    /// Reads a text or sound-name field of a mobj type.
+    /// </summary>
+    /// <returns>The text, empty for an invalid type.</returns>
     function GetText(const AField: TScriptMobjInfoField; const AType: Integer): string;
+    /// <summary>
+    /// Tests one flag of a mobj type.
+    /// </summary>
+    /// <returns>False for an invalid type.</returns>
     function GetMobjInfoFlag(const AType: Integer; const AFlag: Integer): Boolean;
   end;
 

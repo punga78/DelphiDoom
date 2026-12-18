@@ -26,13 +26,34 @@ type
   ///   as it does
   /// </summary>
   IScriptSectorSpecialFunctions = interface
+    /// <summary>
+    /// The door specials class.
+    /// </summary>
     ['{B7A31E60-4D95-4F28-8C1B-62E0D9A57F34}']
     function Doors: TScriptDoorSpecials;
+    /// <summary>
+    /// The ceiling specials class.
+    /// </summary>
     function Ceilings: TScriptCeilingSpecials;
+    /// <summary>
+    /// The floor specials class.
+    /// </summary>
     function Floors: TScriptFloorSpecials;
+    /// <summary>
+    /// The light specials class.
+    /// </summary>
     function Lights: TScriptLightSpecials;
+    /// <summary>
+    /// The platform specials class.
+    /// </summary>
     function Plats: TScriptPlatSpecials;
+    /// <summary>
+    /// The pillar specials class.
+    /// </summary>
     function Pillars: TScriptPillarSpecials;
+    /// <summary>
+    /// The polyobject specials class.
+    /// </summary>
     function Polyobjects: TScriptPolyobjectSpecials;
   end;
 

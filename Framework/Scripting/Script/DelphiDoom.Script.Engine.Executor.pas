@@ -26,28 +26,93 @@ type
     function CallLocked(AName: PAnsiChar; AArguments: PScriptValue;
       AArgumentCount: Cardinal; var AResult: TScriptValue): Integer;
   public
+    /// <summary>
+    /// Creates an executor with an empty interpreter.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
+    /// <summary>
+    /// Registers a host function before the bytecode is loaded.
+    /// </summary>
+    /// <returns>
+    /// SCRIPT_ERROR_ARGUMENT for a nil text or address, or inside the DLL a function that passes
+    /// strings in a way that needs
+    /// a shared memory manager.
+    /// </returns>
     function AddHostFunction(ADeclaration: PAnsiChar; AAddress: Pointer;
       AConvention: Integer): Integer; stdcall;
+    /// <summary>
+    /// Copies the bytes as binary data and loads them, replacing the previous bytecode.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT for nil, empty or over 2 GB; SCRIPT_ERROR_LOAD for invalid
+    /// bytecode.</returns>
     function LoadBytecode(ABytecode: Pointer; ABytecodeSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Runs the main block of the loaded script, which initializes its global variables.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_STATE if nothing is loaded; SCRIPT_ERROR_RUNTIME if the script
+    /// fails.</returns>
     function RunMain: Integer; stdcall;
+    /// <summary>
+    /// Calls a script procedure or function by name with up to 256 arguments of integer, double or text
+    /// kind.
+    /// </summary>
+    /// <returns>
+    /// SCRIPT_ERROR_ARGUMENT for a bad name or arguments; SCRIPT_ERROR_BUFFER if the text result does
+    /// not fit, although
+    /// the call ran.
+    /// </returns>
     function CallProcedure(AName: PAnsiChar; AArguments: PScriptValue;
       AArgumentCount: Cardinal; var AResult: TScriptValue): Integer; stdcall;
+    /// <summary>
+    /// Copies the text result of the last call into ABuffer, with the zero terminator, updating
+    /// ABufferSize.
+    /// </summary>
     function GetResultText(ABuffer: PAnsiChar; var ABufferSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Reads a global integer variable by name; AValue is 0 on failure.
+    /// </summary>
     function GetGlobalInteger(AName: PAnsiChar; out AValue: Int64): Integer; stdcall;
+    /// <summary>
+    /// Writes a global integer variable by name.
+    /// </summary>
     function SetGlobalInteger(AName: PAnsiChar; AValue: Int64): Integer; stdcall;
+    /// <summary>
+    /// Number of global variables reachable by name, which is every global of the source.
+    /// </summary>
     function GetGlobalCount(out ACount: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Kind and name (upper case) of global variable AIndex, copied to AName with a zero terminator.
+    /// </summary>
     function GetGlobalInfo(AIndex: Cardinal; out AKind: Integer;
       AName: PAnsiChar; var ANameSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Reads a global floating point variable by name; AValue is 0 on failure.
+    /// </summary>
     function GetGlobalDouble(AName: PAnsiChar; out AValue: Double): Integer; stdcall;
+    /// <summary>
+    /// Writes a global floating point variable; the name must not be empty.
+    /// </summary>
     function SetGlobalDouble(AName: PAnsiChar; AValue: Double): Integer; stdcall;
+    /// <summary>
+    /// Reads a global string or char variable by name into ABuffer, with the zero terminator.
+    /// </summary>
     function GetGlobalText(AName: PAnsiChar; ABuffer: PAnsiChar;
       var ABufferSize: Cardinal): Integer; stdcall;
+    /// <summary>
+    /// Writes a global string or char variable by name.
+    /// </summary>
     function SetGlobalText(AName, AValue: PAnsiChar): Integer; stdcall;
+    /// <summary>
+    /// Sets the line and exception callbacks, with the user data given back to them; nil removes a
+    /// handler.
+    /// </summary>
     function SetEventHandlers(ARunLine: TScriptRunLineHandler;
       AException: TScriptExceptionHandler; AUserData: Pointer): Integer; stdcall;
+    /// <summary>
+    /// Copies the text of the last load, run or call error into ABuffer.
+    /// </summary>
     function GetLastErrorText(ABuffer: PAnsiChar; var ABufferSize: Cardinal): Integer; stdcall;
   end;
 

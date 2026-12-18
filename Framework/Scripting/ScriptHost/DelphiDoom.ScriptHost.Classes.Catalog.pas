@@ -29,15 +29,53 @@ type
     FClasses: TList<IScriptClassDescriptor>;
     FRuntimeClasses: TList<TClass>;
   public
+    /// <summary>
+    /// Creates an empty catalog of script classes for one game.
+    /// </summary>
+    /// <param name="AGame">Game whose members will be registered.</param>
     constructor Create(const AGame: TScriptGame);
     destructor Destroy; override;
+    /// <summary>
+    /// The game this catalog registers members for.
+    /// </summary>
     function Game: TScriptGame;
+    /// <summary>
+    /// Adds a class to the catalog.
+    /// </summary>
+    /// <param name="AScriptName">Name the compiler knows the class by; compared case-insensitively.</param>
+    /// <param name="ARuntimeClass">Delphi class the interpreter calls into; must not be nil.</param>
+    /// <returns>The descriptor to which members are added.</returns>
     function AddClass(const AScriptName: string; const ARuntimeClass: TClass): IScriptClassDescriptor;
+    /// <summary>
+    /// Number of classes in the catalog.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// Gets a class by its position, in the order the classes were added.
+    /// </summary>
+    /// <param name="AIndex">Zero-based position; not range-checked here.</param>
     function ClassAt(const AIndex: Integer): IScriptClassDescriptor;
+    /// <summary>
+    /// Finds a class by its script name, ignoring case.
+    /// </summary>
+    /// <returns>The descriptor, or nil when no class has that name.</returns>
     function FindClass(const AScriptName: string): IScriptClassDescriptor;
+    /// <summary>
+    /// Writes every class into a compiler: first all the class types, then their members, so a
+    /// property can name a class added later.
+    /// </summary>
+    /// <param name="ACompiler">Compiler that must already know the !TOBJECT class.</param>
     procedure RegisterCompiler(const ACompiler: TPSPascalCompiler);
+    /// <summary>
+    /// Writes every class into the class importer of an interpreter, under the upper-cased script
+    /// name.
+    /// </summary>
+    /// <param name="AImporter">Importer that receives the runtime classes.</param>
     procedure RegisterRuntime(const AImporter: TPSRuntimeClassImporter);
+    /// <summary>
+    /// Binds each class variable to its instance in an interpreter that has loaded a script.
+    /// </summary>
+    /// <param name="AExec">Interpreter holding the loaded script.</param>
     procedure BindVariables(const AExec: TPSExec);
   end;
 

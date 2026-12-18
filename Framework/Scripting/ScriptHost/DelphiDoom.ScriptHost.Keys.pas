@@ -32,6 +32,12 @@ type
     FKey: TScriptKey;
     FGuarded: Boolean;
   public
+    /// <summary>
+    /// Creates the binding of one key action.
+    /// </summary>
+    /// <param name="ASource">Keyboard source.</param>
+    /// <param name="AKey">Action whose key number is read.</param>
+    /// <param name="AGuarded">If true, the value is 0 while the input is blocked.</param>
     constructor Create(const ASource: IScriptKeyboardSource; const AKey: TScriptKey;
       const AGuarded: Boolean);
     /// <summary>The key of the action; 0 while the input is not the one of the player (demo, network game)</summary>
@@ -48,9 +54,28 @@ type
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptKeyboardSource; const AGame: TScriptGame);
     destructor Destroy; override;
+    /// <summary>
+    /// Registers one function per key action of the game; any bindings from an earlier call are
+    /// discarded first.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Tells whether a keyboard key is held down.
+    /// </summary>
+    /// <returns>
+    ///   False while the input is blocked (demo, network game) or when the index is outside the key
+    ///   range.
+    /// </returns>
     function GameKeyDown(const AKey: Integer): Boolean;
+    /// <summary>
+    /// Tells whether a mouse button is held down.
+    /// </summary>
+    /// <returns>False while the input is blocked or when the button is not 0, 1 or 2.</returns>
     function MouseButtons(const AButton: Integer): Boolean;
+    /// <summary>
+    /// Tells whether a joystick button is held down.
+    /// </summary>
+    /// <returns>False while the input is blocked or when the button is outside the joystick range.</returns>
     function JoyButtons(const AButton: Integer): Boolean;
   end;
 

@@ -21,16 +21,49 @@ type
   /// </summary>
   TOverlayNullCanvas = class(TInterfacedObject, IOverlayCanvas)
   public
+    /// <summary>
+    /// Gives the overlay width of 320.
+    /// </summary>
     function ScreenWidth: Integer;
+    /// <summary>
+    /// Gives the overlay height of 200.
+    /// </summary>
     function ScreenHeight: Integer;
+    /// <summary>
+    /// Always 0: the null canvas has no level clock.
+    /// </summary>
     function LevelTime: Integer;
+    /// <summary>
+    /// Always palette index 0 (transparent) whatever the color.
+    /// </summary>
     function FindColorIndex(const ARed, AGreen, ABlue: Byte): Byte;
+    /// <summary>
+    /// Always -1: no patch can be found.
+    /// </summary>
     function FindPatchLump(const AName: string): Integer;
+    /// <summary>
+    /// Always nil: there are no patches.
+    /// </summary>
     function CachePatch(const ALump: Integer): Pointer;
+    /// <summary>
+    /// Always nil: there is no font.
+    /// </summary>
     function FontPatch(const AChar: Char): Pointer;
+    /// <summary>
+    /// Always False, so drawers are never redrawn by the frame interpolation.
+    /// </summary>
     function IsFirstInterpolation: Boolean;
+    /// <summary>
+    /// Ignores the warning.
+    /// </summary>
     procedure Warning(const AText: string);
+    /// <summary>
+    /// Does nothing.
+    /// </summary>
     procedure MarkScreenDirty;
+    /// <summary>
+    /// Does nothing: the overlay stays in its own buffer.
+    /// </summary>
     procedure Flash(const AData: TOverlayFlashData);
   end;
 

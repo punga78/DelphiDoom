@@ -108,8 +108,18 @@ type
     /// </summary>
     function FindInclude(const AName: TbtString; out AText: TbtString): Boolean;
 
+    /// <summary>
+    /// Turns the preprocessor on or off; always SCRIPT_OK.
+    /// </summary>
     function SetPreprocessor(AEnabled: Boolean): Integer;
+    /// <summary>
+    /// Adds an upper case symbol to the defines; adding it twice has no effect.
+    /// </summary>
     function AddDefine(const AName: TbtString): Integer;
+    /// <summary>
+    /// Stores the text of an include file under its upper case name, replacing an earlier one; an empty
+    /// name is rejected.
+    /// </summary>
     function AddInclude(const AName, AText: TbtString): Integer;
 
     /// <summary>
@@ -125,16 +135,33 @@ type
     /// </summary>
     /// <returns>SCRIPT_OK, or SCRIPT_ERROR_ARGUMENT if invalid or duplicate</returns>
     function AddHostFunction(const ADeclaration: TbtString): Integer;
+    /// <summary>
+    /// Frees every declaration and reserved name and returns to the SYSTEM unit.
+    /// </summary>
     procedure ClearHostFunctions;
 
     /// <summary>
     ///   Chooses the unit of the following declarations
     /// </summary>
     function SelectUnit(const AUnitName: TbtString): Integer;
+    /// <summary>
+    /// Keeps a type declaration for the current unit; it is registered when a compilation starts.
+    /// </summary>
+    /// <returns>SCRIPT_ERROR_ARGUMENT for an empty definition, an invalid name or a name already
+    /// used.</returns>
     function AddType(const AName, ADefinition: TbtString): Integer;
+    /// <summary>
+    /// Keeps an integer constant of the named type, or integer, for the current unit.
+    /// </summary>
     function AddConstantInteger(const AName: TbtString; AValue: Int64;
       const ATypeName: TbtString): Integer;
+    /// <summary>
+    /// Keeps a floating point constant of type extended for the current unit.
+    /// </summary>
     function AddConstantDouble(const AName: TbtString; AValue: Double): Integer;
+    /// <summary>
+    /// Keeps a string constant for the current unit.
+    /// </summary>
     function AddConstantString(const AName, AValue: TbtString): Integer;
 
     /// <summary>
@@ -143,8 +170,18 @@ type
     /// </summary>
     function Compile(const ASource: TbtString): Boolean;
 
+    /// <summary>
+    /// Bytecode of the last successful compilation; empty after a failure.
+    /// </summary>
     property Bytecode: TbtString read FBytecode;
+    /// <summary>
+    /// Number of messages of the last compilation, including one added for a failure the compiler did
+    /// not explain.
+    /// </summary>
     property MessageCount: Integer read GetMessageCount;
+    /// <summary>
+    /// Message at the index, copied out of the compiler, with kind, position, row, column and text.
+    /// </summary>
     property Messages[AIndex: Integer]: TScriptNativeMessage read GetMessage;
   end;
 

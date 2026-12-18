@@ -25,11 +25,30 @@ type
   public
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld);
+    /// <summary>
+    /// Registers the vertex functions in the script unit table.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Turns a vertex index into a script handle (index plus one), SCRIPT_INVALID_ID if the index is
+    /// out of range.
+    /// </summary>
     function TVertex(const AId: Integer): Integer;
+    /// <summary>
+    /// Gives X of a vertex through the world; 0 if the index is out of range.
+    /// </summary>
     function GetVertexX(const AVertex: Integer): Integer;
+    /// <summary>
+    /// Gives Y of a vertex through the world; 0 if the index is out of range.
+    /// </summary>
     function GetVertexY(const AVertex: Integer): Integer;
+    /// <summary>
+    /// Checks the index against the vertex count of the world.
+    /// </summary>
     function IsValidVertex(const AVertex: Integer): Boolean;
+    /// <summary>
+    /// Gives the vertex count of the world.
+    /// </summary>
     function GetVertexCount: Integer;
   end;
 

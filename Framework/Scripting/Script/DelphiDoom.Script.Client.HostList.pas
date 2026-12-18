@@ -41,6 +41,9 @@ type
     function GetCount: Integer;
     function GetFunction(AIndex: Integer): TScriptHostFunction;
   public
+    /// <summary>
+    /// Creates an empty list of host functions.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
@@ -60,7 +63,14 @@ type
     /// </summary>
     procedure Register(const AExecutor: TScriptExecutorClient);
 
+    /// <summary>
+    /// Number of functions added.
+    /// </summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    /// Declaration text, address and calling convention of the function at the index, in the order they
+    /// were added.
+    /// </summary>
     property Functions[AIndex: Integer]: TScriptHostFunction read GetFunction; default;
   end;
 

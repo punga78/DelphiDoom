@@ -30,33 +30,106 @@ type
   public
     /// <exception cref="EArgumentNilException">If the source is nil</exception>
     constructor Create(const ASource: IScriptPlayerSource; const AGame: TScriptGame);
+    /// <summary>
+    /// Registers the player functions in the script unit table.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Tells whether the player number is valid and the player is in the game.
+    /// </summary>
     function PlayerInGame(const APlayer: Integer): Boolean;
+    /// <summary>
+    /// Turns the player towards an actor; ignored if the player is absent or ATicks is not positive.
+    /// </summary>
     procedure PlayerFaceMobj(const APlayer: Integer; const AActor: Cardinal; const ATicks: Integer);
     /// <summary>The key (Heretic, Hexen) or card (Doom, Strife): scripts have both names for it</summary>
     procedure SetPlayerHasKey(const APlayer: Integer; const AKey: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Tells whether the player holds a key; False for an invalid player or index.
+    /// </summary>
     function GetPlayerHasKey(const APlayer: Integer; const AKey: Integer): Boolean;
+    /// <summary>
+    /// Uses an artifact; ignored for an invalid player or artifact index.
+    /// </summary>
     procedure PlayerUseArtifact(const APlayer: Integer; const AArtifact: Integer);
+    /// <summary>
+    /// Gives an artifact; False for an invalid player or index.
+    /// </summary>
     function GiveArtifactToPlayer(const APlayer: Integer; const AArtifact: Integer): Boolean;
+    /// <summary>
+    /// Amount of an artifact in the inventory; 0 for an invalid player or index.
+    /// </summary>
     function CheckPlayerArtifact(const APlayer: Integer; const AArtifact: Integer): Integer;
+    /// <summary>
+    /// Gives the weapon to the player; the value is ignored, a weapon is never taken away.
+    /// </summary>
     procedure SetPlayerHasWeapon(const APlayer: Integer; const AWeapon: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Tells whether the player owns a weapon; False for an invalid player or index.
+    /// </summary>
     function GetPlayerHasWeapon(const APlayer: Integer; const AWeapon: Integer): Boolean;
     /// <summary>The ammunition (SetPlayerAmmo) or, in Hexen, the mana (SetPlayerMana)</summary>
     procedure SetPlayerReserve(const APlayer: Integer; const AKind: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the ammunition or mana of a kind; 0 for an invalid player or kind.
+    /// </summary>
     function GetPlayerReserve(const APlayer: Integer; const AKind: Integer): Integer;
+    /// <summary>
+    /// Reads the class of the player (Hexen); 0 if the player is absent.
+    /// </summary>
     function GetPlayerClass(const APlayer: Integer): Integer;
+    /// <summary>
+    /// Sets the message of the player; ignored if the player is absent.
+    /// </summary>
     procedure SetPlayerMessage(const APlayer: Integer; const AText: string);
+    /// <summary>
+    /// Reads the message of the player; empty if the player is absent.
+    /// </summary>
     function GetPlayerMessage(const APlayer: Integer): string;
+    /// <summary>
+    /// Sets the extra light of the player; ignored if the player is absent.
+    /// </summary>
     procedure SetPlayerExtraLight(const APlayer: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads the extra light of the player; 0 if the player is absent.
+    /// </summary>
     function GetPlayerExtraLight(const APlayer: Integer): Integer;
+    /// <summary>
+    /// Sets the remaining tics of a power; ignored for an invalid player or power.
+    /// </summary>
     procedure SetPlayerPowerTicks(const APlayer: Integer; const APower: Integer; const ATicks: Integer);
+    /// <summary>
+    /// Reads the message text currently set for the player.
+    /// </summary>
+    /// <param name="APlayer">Player number, already checked to be in the game.</param>
     function GetPlayerPowerTicks(const APlayer: Integer; const APower: Integer): Integer;
+    /// <summary>
+    /// Reads the view Z of the player; 0 if the player is absent.
+    /// </summary>
     function GetPlayerViewZ(const APlayer: Integer): Integer;
+    /// <summary>
+    /// Reads the view height of the player; 0 if the player is absent.
+    /// </summary>
     function GetPlayerViewHeight(const APlayer: Integer): Integer;
+    /// <summary>
+    /// Gives the key of the actor of the player; SCRIPT_INVALID_ID if the player is absent.
+    /// </summary>
     function GetPlayerActor(const APlayer: Integer): Cardinal;
+    /// <summary>
+    /// Gives the number of the console player.
+    /// </summary>
     function ConsolePlayer: Integer;
+    /// <summary>
+    /// Tells whether a quest flag is set for the player (Strife).
+    /// </summary>
     function CheckPlayerQuest(const APlayer: Integer; const AQuest: Cardinal): Boolean;
+    /// <summary>
+    /// Sets quest flags of the player (Strife).
+    /// </summary>
     procedure SetPlayerQuest(const APlayer: Integer; const AQuest: Cardinal);
+    /// <summary>
+    /// Reads the view Z (eye position) of the player in fixed point 16.16.
+    /// </summary>
     procedure UnSetPlayerQuest(const APlayer: Integer; const AQuest: Cardinal);
   end;
 

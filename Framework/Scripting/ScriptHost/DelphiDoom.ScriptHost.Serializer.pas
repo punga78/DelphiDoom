@@ -36,12 +36,44 @@ type
   public
     /// <summary>The interpreter is not owned: it must live as long as the serializer</summary>
     constructor Create(const AExec: TPSExec; const ALog: ILog);
+    /// <summary>
+    /// Writes the state to a new file (fmCreate); any exception becomes False.
+    /// </summary>
     function SaveToFile(const AName: string): Boolean;
+    /// <summary>
+    /// Opens an existing file and writes the state after its last byte; any exception, such as a
+    /// missing file, becomes False.
+    /// </summary>
     function AppendToFile(const AName: string): Boolean;
+    /// <summary>
+    /// Reads the state from the start of a file opened for reading; any exception becomes False.
+    /// </summary>
     function LoadFromFile(const AName: string): Boolean;
+    /// <summary>
+    /// Reads the state from a file at a given offset.
+    /// </summary>
+    /// <param name="APosition">
+    ///   Offset to start from; on return it is the position after the state that was read.
+    /// </param>
+    /// <returns>False on any failure; APosition is updated also when the load fails inside the stream.</returns>
     function LoadFromFilePos(const AName: string; var APosition: Integer): Boolean;
+    /// <summary>
+    /// Writes a 4 byte length, the number of variables and every variable of the interpreter.
+    /// Extended values are always stored as 80 bit images so 32 and 64 bit builds read each other's
+    /// files.
+    /// </summary>
+    /// <returns>False if a variable cannot be written.</returns>
     function SaveToStream(const AStream: TStream): Boolean;
+    /// <summary>
+    /// Reads the state back into the variables of the interpreter. The variable count must match the
+    /// script loaded.
+    /// </summary>
+    /// <returns>False, with a warning, on a count mismatch or a size mismatch.</returns>
     function LoadFromStream(const AStream: TStream): Boolean;
+    /// <summary>
+    /// Measures the state by writing it to a memory stream.
+    /// </summary>
+    /// <returns>The byte count, 0 if saving fails.</returns>
     function SaveSize: Integer;
   end;
 

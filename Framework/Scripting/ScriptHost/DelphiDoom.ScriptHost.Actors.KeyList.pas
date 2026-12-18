@@ -28,6 +28,9 @@ type
     procedure SetKey(const AIndex: Integer; const AValue: Cardinal);
     procedure SetAllowDuplicates(const AValue: Boolean);
   public
+    /// <summary>
+    /// Creates an empty list that does not allow duplicate keys.
+    /// </summary>
     constructor Create;
     /// <summary>Adds a key; with no duplicates a key that is already there is not added twice</summary>
     procedure Add(const AKey: Cardinal);
@@ -35,9 +38,15 @@ type
     function Delete(const AKey: Cardinal): Boolean;
     /// <summary>True if the key is in the list; the key found goes to the front (a swap with the first key)</summary>
     function Exists(const AKey: Cardinal): Boolean;
+    /// <summary>
+    /// Removes every key from the list.
+    /// </summary>
     procedure Clear;
     /// <summary>The keys, in the order of the list</summary>
     function ToArray: TArray<Cardinal>;
+    /// <summary>
+    /// Number of keys currently in the list.
+    /// </summary>
     property Count: Integer read GetCount;
     /// <summary>The key at the index, SCRIPT_INVALID_ID outside of the list (setting it outside does nothing)</summary>
     property Keys[const AIndex: Integer]: Cardinal read GetKey write SetKey; default;

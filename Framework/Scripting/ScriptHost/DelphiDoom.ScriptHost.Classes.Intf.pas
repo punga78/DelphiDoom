@@ -85,7 +85,13 @@ type
     ///   instances are the ones of the variables)
     /// </summary>
     function AddClass(const AScriptName: string; const ARuntimeClass: TClass): IScriptClassDescriptor;
+    /// <summary>
+    /// Number of classes in the catalog.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    /// Gets a class descriptor by position, in the order of insertion.
+    /// </summary>
     function ClassAt(const AIndex: Integer): IScriptClassDescriptor;
     /// <summary>Finds a class by its name for the compiler (nil if it is not there)</summary>
     function FindClass(const AScriptName: string): IScriptClassDescriptor;

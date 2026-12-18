@@ -79,18 +79,86 @@ type
     function SaveSize: Integer;
     /// <summary>Forgets every drawer and clears the buffer</summary>
     procedure Clear; virtual;
+    /// <summary>
+    /// Queues a patch to be drawn at a position in the 320x200 overlay.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
+    /// <param name="APatchName">Patch or sprite lump name; if no lump is found the call is ignored.</param>
+    /// <param name="X">Horizontal position in overlay pixels.</param>
+    /// <param name="Y">Vertical position in overlay pixels.</param>
     procedure AddPatch(const ATicks: Integer; const APatchName: string; const X, Y: Integer);
+    /// <summary>
+    /// Queues a patch scaled to fill a rectangle of the overlay.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
+    /// <param name="APatchName">Patch or sprite lump name; if no lump is found the call is ignored.</param>
+    /// <param name="X1">Left edge.</param>
+    /// <param name="Y1">Top edge.</param>
+    /// <param name="X2">Right edge.</param>
+    /// <param name="Y2">Bottom edge.</param>
     procedure AddPatchStretched(const ATicks: Integer; const APatchName: string;
       const X1, Y1, X2, Y2: Integer);
+    /// <summary>
+    /// Queues a single pixel of a given color.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
+    /// <param name="ARed">Red component.</param>
+    /// <param name="AGreen">Green component.</param>
+    /// <param name="ABlue">Blue component.</param>
+    /// <param name="X">Horizontal position.</param>
+    /// <param name="Y">Vertical position.</param>
     procedure AddPixel(const ATicks: Integer; const ARed, AGreen, ABlue: Byte; const X, Y: Integer);
+    /// <summary>
+    /// Queues a rectangle of a given color given by two corners.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
+    /// <param name="ARed">Red component.</param>
+    /// <param name="AGreen">Green component.</param>
+    /// <param name="ABlue">Blue component.</param>
+    /// <param name="X1">First corner X.</param>
+    /// <param name="Y1">First corner Y.</param>
+    /// <param name="X2">Second corner X.</param>
+    /// <param name="Y2">Second corner Y.</param>
     procedure AddRect(const ATicks: Integer; const ARed, AGreen, ABlue: Byte;
       const X1, Y1, X2, Y2: Integer);
+    /// <summary>
+    /// Queues a line of a given color between two points.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
+    /// <param name="ARed">Red component.</param>
+    /// <param name="AGreen">Green component.</param>
+    /// <param name="ABlue">Blue component.</param>
+    /// <param name="X1">Start X.</param>
+    /// <param name="Y1">Start Y.</param>
+    /// <param name="X2">End X.</param>
+    /// <param name="Y2">End Y.</param>
     procedure AddLine(const ATicks: Integer; const ARed, AGreen, ABlue: Byte;
       const X1, Y1, X2, Y2: Integer);
+    /// <summary>
+    /// Queues a text using the font of the canvas. Only a to z are turned into upper case before it
+    /// is stored.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
+    /// <param name="AText">Text to draw.</param>
+    /// <param name="AAlign">0 for left, 1 for right, 2 for center.</param>
+    /// <param name="X">Anchor X.</param>
+    /// <param name="Y">Top Y.</param>
     procedure AddText(const ATicks: Integer; const AText: string; const AAlign: Integer;
       const X, Y: Integer);
+    /// <summary>
+    /// Queues a text that starts at X.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
     procedure AddLeftText(const ATicks: Integer; const AText: string; const X, Y: Integer);
+    /// <summary>
+    /// Queues a text that ends at X.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
     procedure AddRightText(const ATicks: Integer; const AText: string; const X, Y: Integer);
+    /// <summary>
+    /// Queues a text centered on X.
+    /// </summary>
+    /// <param name="ATicks">How many tics it stays; a negative value ignores the call.</param>
     procedure AddCenterText(const ATicks: Integer; const AText: string; const X, Y: Integer);
     /// <summary>Puts the overlay over the frame (nothing if no drawer is alive or nothing was drawn)</summary>
     procedure FlashToScreen;
@@ -104,6 +172,9 @@ type
     property Modified: Boolean read FModified;
     /// <summary>The 320x200 buffer of palette indexes (0 is transparent)</summary>
     property OverlayScreen: POverlayBuffer read FOverlayScreen;
+    /// <summary>
+    /// Number of drawers currently queued.
+    /// </summary>
     property NumDrawers: Integer read FNumDrawers;
   end;
 

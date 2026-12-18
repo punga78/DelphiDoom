@@ -51,12 +51,20 @@ type
     FMessages: TArray<TScriptMessage>;
     procedure ReadMessages;
   public
+    /// <summary>
+    /// Creates the client over a compiler interface (the DLL, an in-process engine or a fake).
+    /// </summary>
+    /// <exception cref="EArgumentNilException">ACompiler is nil.</exception>
     constructor Create(const ACompiler: IScriptCompiler);
 
     /// <summary>
     ///   Declares a function of the application the sources can call
     /// </summary>
     procedure AddHostFunction(const ADeclaration: AnsiString);
+    /// <summary>
+    /// Forgets every function, type and constant declared so far, in all units, and returns to the
+    /// SYSTEM unit.
+    /// </summary>
     procedure ClearHostFunctions;
 
     /// <summary>
@@ -77,7 +85,13 @@ type
     /// </summary>
     procedure AddConstant(const AName: AnsiString; AValue: Int64;
       const ATypeName: AnsiString = 'integer'); overload;
+    /// <summary>
+    /// Declares a floating point constant, of type extended, in the current unit.
+    /// </summary>
     procedure AddConstant(const AName: AnsiString; AValue: Double); overload;
+    /// <summary>
+    /// Declares a string constant in the current unit.
+    /// </summary>
     procedure AddConstant(const AName, AValue: AnsiString); overload;
 
     /// <summary>
@@ -108,6 +122,9 @@ type
     /// </summary>
     function HasErrors: Boolean;
 
+    /// <summary>
+    /// Errors, warnings and hints of the last compilation, with 1-based position, row and column.
+    /// </summary>
     property Messages: TArray<TScriptMessage> read FMessages;
   end;
 

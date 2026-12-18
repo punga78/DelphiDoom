@@ -30,48 +30,164 @@ type
   public
     /// <exception cref="EArgumentNilException">If the world is nil</exception>
     constructor Create(const AWorld: IScriptWorld; const AGame: TScriptGame);
+    /// <summary>
+    /// Registers the line functions in the script unit table; the tag, transparent and find-by-tag
+    /// functions are skipped for Hexen.
+    /// </summary>
     procedure Describe(const ATable: IScriptFunctionTable);
+    /// <summary>
+    /// Turns a line index into a script handle (index plus one), SCRIPT_INVALID_ID if the index is
+    /// out of range.
+    /// </summary>
     function TLine(const AId: Integer): Integer;
+    /// <summary>
+    /// Gives the first vertex of a line; SCRIPT_INVALID_ID for an invalid line.
+    /// </summary>
     function GetLineVertex1(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives the second vertex of a line; SCRIPT_INVALID_ID for an invalid line.
+    /// </summary>
     function GetLineVertex2(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives the special of a line; 0 for an invalid line.
+    /// </summary>
     function GetLineSpecial(const ALine: Integer): Integer;
+    /// <summary>
+    /// Sets the special of a line; ignored for an invalid line.
+    /// </summary>
     procedure SetLineSpecial(const ALine: Integer; const ASpecial: Integer);
+    /// <summary>
+    /// Gives the dx of a line; 0 for an invalid line.
+    /// </summary>
     function GetLineDX(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives the dy of a line; 0 for an invalid line.
+    /// </summary>
     function GetLineDY(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives one argument of a line, cut to its low byte; 0 for an invalid line.
+    /// </summary>
     function GetLineArgument(const ALine: Integer; const AArgument: Integer): Byte;
+    /// <summary>
+    /// Sets one argument of a line; ignored for an invalid line.
+    /// </summary>
     procedure SetLineArgument(const ALine: Integer; const AArgument: Integer; const AValue: Byte);
+    /// <summary>
+    /// Gives the tag of a line; 0 for an invalid line.
+    /// </summary>
     function GetLineTag(const ALine: Integer): Integer;
+    /// <summary>
+    /// Sets the tag of a line; ignored for an invalid line.
+    /// </summary>
     procedure SetLineTag(const ALine: Integer; const ATag: Integer);
     /// <summary>
     ///   The state of a flag; the flags that change the line only when it has two sides
     ///   (blocking, blocking monsters, transparent) are read always
     /// </summary>
     function GetLineFlag(const ALine: Integer; const AFlag: TScriptLineFlag): Boolean;
+    /// <summary>
+    /// Sets a line flag. Only the trigger-scripts flag can be changed on a line that does not have
+    /// both sides; for the others such a line is left alone.
+    /// </summary>
     procedure SetLineFlag(const ALine: Integer; const AFlag: TScriptLineFlag; const AValue: Boolean);
+    /// <summary>
+    /// Gives the front side number of a line; SCRIPT_INVALID_ID for an invalid line, -1 when there is
+    /// no side.
+    /// </summary>
     function GetLineFrontSide(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives the back side number of a line; SCRIPT_INVALID_ID for an invalid line, -1 when there is
+    /// no side.
+    /// </summary>
     function GetLineBackSide(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives the front sector of a line, SCRIPT_INVALID_ID when the line is invalid or has none.
+    /// </summary>
     function GetLineFrontSector(const ALine: Integer): Integer;
+    /// <summary>
+    /// Gives the back sector of a line, SCRIPT_INVALID_ID when the line is invalid or has none.
+    /// </summary>
     function GetLineBackSector(const ALine: Integer): Integer;
+    /// <summary>
+    /// Checks the index against the line count of the world.
+    /// </summary>
     function IsValidLine(const ALine: Integer): Boolean;
+    /// <summary>
+    /// Gives the line count of the world.
+    /// </summary>
     function GetLineCount: Integer;
     // the methods below are the ones that scripts call: the names of the scripts are in Describe
+    /// <summary>
+    /// Script property: the first argument of the line.
+    /// </summary>
     function GetLineArg1(const ALine: Integer): Byte;
+    /// <summary>
+    /// Script property: sets the first argument of the line.
+    /// </summary>
     procedure SetLineArg1(const ALine: Integer; const AValue: Byte);
+    /// <summary>
+    /// Script property: the second argument of the line.
+    /// </summary>
     function GetLineArg2(const ALine: Integer): Byte;
+    /// <summary>
+    /// Script property: sets the second argument of the line.
+    /// </summary>
     procedure SetLineArg2(const ALine: Integer; const AValue: Byte);
+    /// <summary>
+    /// Script property: the third argument of the line.
+    /// </summary>
     function GetLineArg3(const ALine: Integer): Byte;
+    /// <summary>
+    /// Script property: sets the third argument of the line.
+    /// </summary>
     procedure SetLineArg3(const ALine: Integer; const AValue: Byte);
+    /// <summary>
+    /// Script property: the fourth argument of the line.
+    /// </summary>
     function GetLineArg4(const ALine: Integer): Byte;
+    /// <summary>
+    /// Script property: sets the fourth argument of the line.
+    /// </summary>
     procedure SetLineArg4(const ALine: Integer; const AValue: Byte);
+    /// <summary>
+    /// Script property: the fifth argument of the line.
+    /// </summary>
     function GetLineArg5(const ALine: Integer): Byte;
+    /// <summary>
+    /// Script property: sets the fifth argument of the line.
+    /// </summary>
     procedure SetLineArg5(const ALine: Integer; const AValue: Byte);
+    /// <summary>
+    /// Script property: tells whether the line is transparent.
+    /// </summary>
     function GetLineTransparent(const ALine: Integer): Boolean;
+    /// <summary>
+    /// Script property: sets the transparent flag of the line (needs two sides).
+    /// </summary>
     procedure SetLineTransparent(const ALine: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Script property: tells whether the line blocks.
+    /// </summary>
     function GetLineIsBlocking(const ALine: Integer): Boolean;
+    /// <summary>
+    /// Script property: sets the blocking flag of the line (needs two sides).
+    /// </summary>
     procedure SetLineIsBlocking(const ALine: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Script property: tells whether the line blocks monsters.
+    /// </summary>
     function GetLineIsBlockingMonsters(const ALine: Integer): Boolean;
+    /// <summary>
+    /// Script property: sets the monster-blocking flag of the line (needs two sides).
+    /// </summary>
     procedure SetLineIsBlockingMonsters(const ALine: Integer; const AValue: Boolean);
+    /// <summary>
+    /// Script property: tells whether crossing the line triggers scripts.
+    /// </summary>
     function GetLineTriggerScripts(const ALine: Integer): Boolean;
+    /// <summary>
+    /// Script property: sets whether crossing the line triggers scripts.
+    /// </summary>
     procedure SetLineTriggerScripts(const ALine: Integer; const AValue: Boolean);
     /// <summary>The numbers of the lines that have a tag, in the order of the level</summary>
     function FindLinesFromTag(const ATag: Integer): TArray<Integer>;

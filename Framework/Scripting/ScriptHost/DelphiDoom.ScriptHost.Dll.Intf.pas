@@ -35,6 +35,9 @@ type
     ['{9C41E7D2-0B58-4E13-A6F9-3D2B85C07A14}']
     /// <summary>The handle of the loaded library, 0 if it could not be loaded</summary>
     function Load(const APath: string): NativeUInt;
+    /// <summary>
+    /// Releases a library handle obtained from Load.
+    /// </summary>
     procedure Unload(const AHandle: NativeUInt);
   end;
 

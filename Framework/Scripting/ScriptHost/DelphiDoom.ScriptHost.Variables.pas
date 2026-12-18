@@ -36,35 +36,141 @@ type
     function AddNewInteger(const AName: string; const AValue: Integer): Integer;
     function AddNewFloat(const AName: string; const AValue: Single): Integer;
   public
+    /// <summary>
+    /// Creates empty variable lists.
+    /// </summary>
+    /// <param name="AFiles">Reads and writes files; nil raises EArgumentNilException.</param>
+    /// <param name="AFailure">Receives file failures; nil raises EArgumentNilException.</param>
     constructor Create(const AFiles: IScriptVariablesFiles; const AFailure: IScriptVariablesFailure);
     destructor Destroy; override;
+    /// <summary>
+    /// Reads an integer variable (name is case-insensitive); falls back to the rounded float of the
+    /// same name, 0 if neither exists.
+    /// </summary>
     function GetInteger(const AName: string): Integer;
+    /// <summary>
+    /// Sets an integer variable under the upper-cased name, creating it if needed.
+    /// </summary>
     procedure PutInteger(const AName: string; const AValue: Integer);
+    /// <summary>
+    /// Reads element AIndex of an integer array, i.e. the variable NAME[INDEX].
+    /// </summary>
     function GetIntegerArray(const AName: string; const AIndex: Integer): Integer;
+    /// <summary>
+    /// Sets element AIndex of an integer array, i.e. the variable NAME[INDEX].
+    /// </summary>
     procedure PutIntegerArray(const AName: string; const AIndex: Integer; const AValue: Integer);
+    /// <summary>
+    /// Reads a float variable; falls back to the integer of the same name converted to float, 0 if
+    /// neither exists.
+    /// </summary>
     function GetFloat(const AName: string): Single;
+    /// <summary>
+    /// Sets a float variable under the upper-cased name, creating it if needed.
+    /// </summary>
     procedure PutFloat(const AName: string; const AValue: Single);
+    /// <summary>
+    /// Reads element AIndex of a float array, i.e. the variable NAME[INDEX].
+    /// </summary>
     function GetFloatArray(const AName: string; const AIndex: Integer): Single;
+    /// <summary>
+    /// Sets element AIndex of a float array, i.e. the variable NAME[INDEX].
+    /// </summary>
     procedure PutFloatArray(const AName: string; const AIndex: Integer; const AValue: Single);
+    /// <summary>
+    /// Reads a string variable, empty if it does not exist.
+    /// </summary>
     function GetString(const AName: string): string;
+    /// <summary>
+    /// Sets a string variable under the upper-cased name, creating it if needed.
+    /// </summary>
     procedure PutString(const AName: string; const AValue: string);
+    /// <summary>
+    /// Reads element AIndex of a string array, i.e. the variable NAME[INDEX].
+    /// </summary>
     function GetStringArray(const AName: string; const AIndex: Integer): string;
+    /// <summary>
+    /// Sets element AIndex of a string array, i.e. the variable NAME[INDEX].
+    /// </summary>
     procedure PutStringArray(const AName: string; const AIndex: Integer; const AValue: string);
+    /// <summary>
+    /// Creates or updates a string variable and returns its position in the string list.
+    /// </summary>
     function AddString(const AName: string; const AValue: string): Integer;
+    /// <summary>
+    /// Creates or updates an integer variable and returns its position in the integer list.
+    /// </summary>
     function AddInteger(const AName: string; const AValue: Integer): Integer;
+    /// <summary>
+    /// Creates or updates a float variable and returns its position in the float list.
+    /// </summary>
     function AddFloat(const AName: string; const AValue: Single): Integer;
+    /// <summary>
+    /// Tells whether the exact name, without case folding, is in the string list.
+    /// </summary>
     function HasString(const AName: string): Boolean;
+    /// <summary>
+    /// Tells whether the exact name, without case folding, is in the integer list.
+    /// </summary>
     function HasInteger(const AName: string): Boolean;
+    /// <summary>
+    /// Tells whether the exact name, without case folding, is in the float list.
+    /// </summary>
     function HasFloat(const AName: string): Boolean;
+    /// <summary>
+    /// Number of string variables.
+    /// </summary>
     function StringCount: Integer;
+    /// <summary>
+    /// Number of integer variables.
+    /// </summary>
     function IntegerCount: Integer;
+    /// <summary>
+    /// Number of float variables.
+    /// </summary>
     function FloatCount: Integer;
+    /// <summary>
+    /// Frees every variable and starts with three empty lists.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    /// Replaces all variables with those in a buffer, without a length check; the buffer must be well
+    /// formed.
+    /// </summary>
+    /// <param name="ABuffer">Data as written by SaveToBuffer.</param>
+    /// <returns>Number of bytes read.</returns>
     function LoadFromBuffer(const ABuffer: Pointer): Integer;
+    /// <summary>
+    /// Replaces all variables with those in a buffer, checking that no read goes past the length.
+    /// Raises EScriptVariablesException if the buffer ends too soon or has a negative count or
+    /// length.
+    /// </summary>
+    /// <param name="ABuffer">Data as written by SaveToBuffer.</param>
+    /// <param name="ALength">Size of the buffer in bytes.</param>
+    /// <returns>Number of bytes read.</returns>
     function LoadFromBufferBounded(const ABuffer: Pointer; const ALength: Integer): Integer;
+    /// <summary>
+    /// Writes strings, integers and floats into the buffer: for each kind the count, then each name
+    /// and value. A character takes 2 bytes.
+    /// </summary>
+    /// <param name="ABuffer">Buffer of at least StructureSize bytes.</param>
+    /// <returns>Number of bytes written.</returns>
     function SaveToBuffer(const ABuffer: Pointer): Integer;
+    /// <summary>
+    /// Computes the byte size SaveToBuffer needs.
+    /// </summary>
     function StructureSize: Integer;
+    /// <summary>
+    /// Loads the variables from a file made of a 4 byte length and the data. A short file, a
+    /// malformed buffer or a length that disagrees with the size read is reported through the failure
+    /// service.
+    /// </summary>
+    /// <param name="AName">File path.</param>
     procedure LoadFromFile(const AName: string);
+    /// <summary>
+    /// Saves the variables as a 4 byte data length followed by the data of SaveToBuffer.
+    /// </summary>
+    /// <param name="AName">File path.</param>
     procedure SaveToFile(const AName: string);
   end;
 
