@@ -33,9 +33,9 @@ type
       AMode: TPakLookupMode; const APreferred: TArray<string>; const ADirectory: string); overload;
     constructor CreateEntry(const AFileSystem: IPakFileSystem; AIndex: Integer);
     destructor Destroy; override;
-    function Read(var Buffer; Count: Integer): Integer; override;
-    function Write(const Buffer; Count: Integer): Integer; override;
-    function Seek(Offset: Integer; Origin: Word): Integer; override;
+    function Read(var ABuffer; ACount: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
+    function Seek(AOffset: Integer; AOrigin: Word): Integer; override;
     function Size: Integer; override;
     function Position: Integer; override;
   end;
@@ -100,39 +100,39 @@ begin
   inherited;
 end;
 
-function TPakFileStream.Read(var Buffer; Count: Integer): Integer;
+function TPakFileStream.Read(var ABuffer; ACount: Integer): Integer;
 begin
   if Assigned(FReader) then
-    Result := FReader.Read(Buffer, Count)
+    Result := FReader.Read(ABuffer, ACount)
   else
   begin
     {$I-}
-    BlockRead(FDiskFile, Buffer, Count, Result);
+    BlockRead(FDiskFile, ABuffer, ACount, Result);
     {$I+}
   end;
   if System.IOResult <> 0 then
     Inc(FIOResult);
 end;
 
-function TPakFileStream.Write(const Buffer; Count: Integer): Integer;
+function TPakFileStream.Write(const ABuffer; ACount: Integer): Integer;
 begin
   I_Warning('TPakStream::Write(): Pak managment is read-only'#13#10);
   Inc(FIOResult);
   Result := 0;
 end;
 
-function TPakFileStream.Seek(Offset: Integer; Origin: Word): Integer;
+function TPakFileStream.Seek(AOffset: Integer; AOrigin: Word): Integer;
 var
   LPosition: Integer;
   LDone: Boolean;
 begin
-  if Origin = sFromBeginning then
-    LPosition := Offset
-  else if Origin = sFromCurrent then
-    LPosition := Position + Offset
+  if AOrigin = sFromBeginning then
+    LPosition := AOffset
+  else if AOrigin = sFromCurrent then
+    LPosition := Position + AOffset
   else
     // sFromEnd: the old code subtracted the offset from the size
-    LPosition := Size - Offset;
+    LPosition := Size - AOffset;
 
   if Assigned(FReader) then
     LDone := FReader.Seek(LPosition)

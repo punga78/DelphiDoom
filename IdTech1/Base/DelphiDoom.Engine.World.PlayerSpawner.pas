@@ -33,7 +33,7 @@ type
     ///   Called when a player is spawned on the level. Most of the player structure stays
     ///   unchanged between levels. Gives nil when the player is not in the game
     /// </summary>
-    class function Spawn(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t; static;
+    class function Spawn(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t; static;
   end;
 
 implementation
@@ -57,121 +57,121 @@ uses
   DelphiDoom.Engine.World.MapRules,
   DelphiDoom.Engine.World.MobjRules;
 
-class function TMobjPlayerSpawner.Spawn(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t;
+class function TMobjPlayerSpawner.Spawn(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t;
 var
-  p: Pplayer_t;
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
-  plnum: integer;
-  ss: Psector_t;
+  LP: Pplayer_t;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
+  LPlnum: integer;
+  LSs: Psector_t;
 begin
   // not playing?
-  if not TGameSession.PlayerInGame[mthing._type - 1] then
+  if not TGameSession.PlayerInGame[AMthing._type - 1] then
   begin
     result := nil;
     exit;
   end;
 
-  plnum := mthing._type - 1;
-  p := @TGameSession.Players[plnum];
+  LPlnum := AMthing._type - 1;
+  LP := @TGameSession.Players[LPlnum];
 
-  if p.playerstate = PST_REBORN then
-    TGameRoutines.G_PlayerReborn(plnum);
+  if LP.playerstate = PST_REBORN then
+    TGameRoutines.G_PlayerReborn(LPlnum);
 
-  if uthing <> nil then
+  if AUthing <> nil then
   begin
-    x := uthing.x;
-    y := uthing.y;
-    if uthing.extraflags and UDMF_TF_HASZ <> 0 then
-      z := uthing.z
+    LX := AUthing.x;
+    LY := AUthing.y;
+    if AUthing.extraflags and UDMF_TF_HASZ <> 0 then
+      LZ := AUthing.z
     else
-      z := ONFLOORZ;
+      LZ := ONFLOORZ;
   end
   else
   begin
-    x := mthing.x * FRACUNIT;
-    y := mthing.y * FRACUNIT;
-    z := ONFLOORZ;
+    LX := AMthing.x * FRACUNIT;
+    LY := AMthing.y * FRACUNIT;
+    LZ := ONFLOORZ;
   end;
 
   // JVAL: 20191209 - 3d floors - Fixed Player spawned in 3d floor
-  ss := TMapGameRules.PointInSector(x, y);
-  if ss.midsec >= 0 then
-    if mthing.options and MTF_ONMIDSECTOR <> 0 then
-      z := TSetupBaseRoutines.sectors[ss.midsec].ceilingheight;
+  LSs := TMapGameRules.PointInSector(LX, LY);
+  if LSs.midsec >= 0 then
+    if AMthing.options and MTF_ONMIDSECTOR <> 0 then
+      LZ := TSetupBaseRoutines.sectors[LSs.midsec].ceilingheight;
 
-  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER), @mthing);
+  result := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_PLAYER), @AMthing);
 
   // set color translations for player sprites
-  if mthing._type > 1 then
-    result.flags := result.flags or TMobjGameRules.PlayerTranslation(plnum);
+  if AMthing._type > 1 then
+    result.flags := result.flags or TMobjGameRules.PlayerTranslation(LPlnum);
 
   if result.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-    result.angle := ANG1 * mthing.angle
+    result.angle := ANG1 * AMthing.angle
   else
-    result.angle := ANG45 * (mthing.angle div 45);
-  result.player := p;
-  result.health := p.health;
+    result.angle := ANG45 * (AMthing.angle div 45);
+  result.player := LP;
+  result.health := LP.health;
   result.customparams := nil; // JVAL: Should keep the old params!
 
-  p.mo := result;
-  p.playerstate := PST_LIVE;
-  p.refire := 0;
-  p._message := '';
-  p.damagecount := 0;
-  p.bonuscount := 0;
-  p.extralight := 0;
-  p.fixedcolormap := 0;
-  p.viewheight := PVIEWHEIGHT;
+  LP.mo := result;
+  LP.playerstate := PST_LIVE;
+  LP.refire := 0;
+  LP._message := '';
+  LP.damagecount := 0;
+  LP.bonuscount := 0;
+  LP.extralight := 0;
+  LP.fixedcolormap := 0;
+  LP.viewheight := PVIEWHEIGHT;
   // JVAL: 20211117 - Reset extra player fields when spawning player
-  TMobjGameRules.ResetBreath(p);
-  p.laddertics := 0;
-  p.slopetics := 0;
-  p.teleporttics := 0;
-  p.nextoof := 0;
-  p.quakeintensity := 0;
-  p.quaketics := 0;
-  p.oldcrouch := 0;
-  p.lastongroundtime := 0;
-  p.lastautocrouchtime := 0;
-  p.crouchheight := 0;
-  p.plinetarget := nil;
-  p.pcrosstic := TTickState.LevelTime;
+  TMobjGameRules.ResetBreath(LP);
+  LP.laddertics := 0;
+  LP.slopetics := 0;
+  LP.teleporttics := 0;
+  LP.nextoof := 0;
+  LP.quakeintensity := 0;
+  LP.quaketics := 0;
+  LP.oldcrouch := 0;
+  LP.lastongroundtime := 0;
+  LP.lastautocrouchtime := 0;
+  LP.crouchheight := 0;
+  LP.plinetarget := nil;
+  LP.pcrosstic := TTickState.LevelTime;
   // JVAL: 20211224 - Clear player history
-  TPlayerTraceRoutines.P_ClearPlayerHistory(p);
-  p.nextfire := 0;
+  TPlayerTraceRoutines.P_ClearPlayerHistory(LP);
+  LP.nextfire := 0;
 
   // JVAL: 20220123 - Gravity & Health from UDMF
-  if uthing <> nil then
+  if AUthing <> nil then
   begin
-    if uthing.extraflags and UDMF_TF_HASGRAVITY <> 0 then
+    if AUthing.extraflags and UDMF_TF_HASGRAVITY <> 0 then
     begin
-      if uthing.gravity < 0.0 then
-        p.mo.gravity := -Round(uthing.gravity * FRACUNIT)
+      if AUthing.gravity < 0.0 then
+        LP.mo.gravity := -Round(AUthing.gravity * FRACUNIT)
       else
-        p.mo.gravity := Round(p.mo.gravity * uthing.gravity);
+        LP.mo.gravity := Round(LP.mo.gravity * AUthing.gravity);
     end;
-    if uthing.extraflags and UDMF_TF_HASHEALTH <> 0 then
+    if AUthing.extraflags and UDMF_TF_HASHEALTH <> 0 then
     begin
-      if uthing.health < 0.0 then
+      if AUthing.health < 0.0 then
       begin
-        p.health := -Round(uthing.health);
-        p.mo.health := p.health;
+        LP.health := -Round(AUthing.health);
+        LP.mo.health := LP.health;
       end
       else
       begin
-        p.health := Round(p.health * uthing.health);
-        p.mo.health := p.health;
+        LP.health := Round(LP.health * AUthing.health);
+        LP.mo.health := LP.health;
       end
     end;
-    p.mo.tid := uthing.id;
+    LP.mo.tid := AUthing.id;
   end;
 
   // setup gun psprite
-  TPspriteRoutines.P_SetupPsprites(p);
+  TPspriteRoutines.P_SetupPsprites(LP);
 
-  TMobjGameRules.FinishPlayerSpawn(p, plnum);
+  TMobjGameRules.FinishPlayerSpawn(LP, LPlnum);
 end;
 
 end.

@@ -29,7 +29,7 @@ type
   TMobjRespawner = class sealed
   public
     /// <summary>Respawns the monster at its spawn point, with the fogs, and removes the old body</summary>
-    class procedure Respawn(mobj: Pmobj_t); static;
+    class procedure Respawn(AMobj: Pmobj_t); static;
   end;
 
 implementation
@@ -51,69 +51,69 @@ uses
   DelphiDoom.Engine.World.MapRules,
   DelphiDoom.Engine.World.MobjRules;
 
-class procedure TMobjRespawner.Respawn(mobj: Pmobj_t);
+class procedure TMobjRespawner.Respawn(AMobj: Pmobj_t);
 var
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
-  ss: Psector_t;
-  mo: Pmobj_t;
-  mthing: Pmapthing_t;
-  h: fixed_t; // JVAL: 3d floors
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
+  LSs: Psector_t;
+  LMo: Pmobj_t;
+  LMthing: Pmapthing_t;
+  LH: fixed_t; // JVAL: 3d floors
 begin
-  x := mobj.spawnpoint.x * FRACUNIT;
-  y := mobj.spawnpoint.y * FRACUNIT;
+  LX := AMobj.spawnpoint.x * FRACUNIT;
+  LY := AMobj.spawnpoint.y * FRACUNIT;
 
   // somthing is occupying it's position?
-  if not TMapBaseRoutines.P_CheckPosition(mobj, x, y) then
+  if not TMapBaseRoutines.P_CheckPosition(AMobj, LX, LY) then
     exit; // no respwan
 
   // spawn a teleport fog at old spot
   // because of removal of the body?
-  mo := TMobjGameRules.RespawnOldFog(mobj);
+  LMo := TMobjGameRules.RespawnOldFog(AMobj);
 
   // initiate teleport sound
-  TSoundRoutines.S_StartSound(mo, Ord(sfx_telept));
+  TSoundRoutines.S_StartSound(LMo, Ord(sfx_telept));
 
   // spawn a teleport fog at the new spot
-  ss := TMapGameRules.PointInSector(x, y);
+  LSs := TMapGameRules.PointInSector(LX, LY);
 
 // JVAL: 3d floors
-  h := TMobjGameRules.RespawnFogFloor(ss, mo);
-  if ss.midsec >= 0 then
-    if mobj.spawnpoint.options and MTF_ONMIDSECTOR <> 0 then
-      h := TSetupBaseRoutines.sectors[ss.midsec].ceilingheight;
+  LH := TMobjGameRules.RespawnFogFloor(LSs, LMo);
+  if LSs.midsec >= 0 then
+    if AMobj.spawnpoint.options and MTF_ONMIDSECTOR <> 0 then
+      LH := TSetupBaseRoutines.sectors[LSs.midsec].ceilingheight;
 
-  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, h, Ord(MT_TFOG));
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LH, Ord(MT_TFOG));
 
-  TSoundRoutines.S_StartSound(mo, Ord(sfx_telept));
+  TSoundRoutines.S_StartSound(LMo, Ord(sfx_telept));
 
   // spawn the new monster
-  mthing := @(mobj.spawnpoint);
+  LMthing := @(AMobj.spawnpoint);
 
   // spawn it
-  z := TMobjGameRules.RespawnSpawnZ(mobj);
+  LZ := TMobjGameRules.RespawnSpawnZ(AMobj);
 
   // inherit attributes from deceased one
-  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(mobj._type), mthing);
-  mo.spawnpoint := mobj.spawnpoint;
-  if mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-    mo.angle := ANG1 * mthing.angle
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(AMobj._type), LMthing);
+  LMo.spawnpoint := AMobj.spawnpoint;
+  if LMo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
+    LMo.angle := ANG1 * LMthing.angle
   else
-    mo.angle := ANG45 * (mthing.angle div 45);
+    LMo.angle := ANG45 * (LMthing.angle div 45);
 
-  if mthing.options and MTF_DONOTTRIGGERSCRIPTS <> 0 then
-    mobj.flags2_ex := mobj.flags2_ex or MF2_EX_DONTRUNSCRIPTS;
+  if LMthing.options and MTF_DONOTTRIGGERSCRIPTS <> 0 then
+    AMobj.flags2_ex := AMobj.flags2_ex or MF2_EX_DONTRUNSCRIPTS;
 
-  if mthing.options and MTF_AMBUSH <> 0 then
-    mo.flags := mo.flags or MF_AMBUSH;
+  if LMthing.options and MTF_AMBUSH <> 0 then
+    LMo.flags := LMo.flags or MF_AMBUSH;
 
-  TMobjGameRules.RespawnInherit(mo, mobj, mthing);
+  TMobjGameRules.RespawnInherit(LMo, AMobj, LMthing);
 
-  mo.reactiontime := 18;
+  LMo.reactiontime := 18;
 
   // remove the old monster,
-  TMobjBaseRoutines.P_RemoveMobj(mobj);
+  TMobjBaseRoutines.P_RemoveMobj(AMobj);
 end;
 
 end.

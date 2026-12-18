@@ -33,7 +33,7 @@ type
     ///   Spawns a missile of this type in front of the player, aimed at the target the player
     ///   can see (up, down or in front of him). Gives nil when the missile explodes at once
     /// </summary>
-    class function Spawn(source: Pmobj_t; _type: integer): Pmobj_t; static;
+    class function Spawn(ASource: Pmobj_t; AType: integer): Pmobj_t; static;
   end;
 
 implementation
@@ -52,61 +52,61 @@ uses
   p_mobj,
   DelphiDoom.Engine.World.MobjRules;
 
-class function TMobjPlayerMissileSpawner.Spawn(source: Pmobj_t; _type: integer): Pmobj_t;
+class function TMobjPlayerMissileSpawner.Spawn(ASource: Pmobj_t; AType: integer): Pmobj_t;
 var
-  th: Pmobj_t;
-  an: angle_t;
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
-  slope: fixed_t;
-  speed: fixed_t;
+  LTh: Pmobj_t;
+  LAn: angle_t;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
+  LSlope: fixed_t;
+  LSpeed: fixed_t;
 begin
   // see which target is to be aimed at
-  an := source.angle;
-  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  LAn := ASource.angle;
+  LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
   if TMapAim.LineTarget = nil then
   begin
-    an := an + $4000000;
-    slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    LAn := LAn + $4000000;
+    LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
     if TMapAim.LineTarget = nil then
     begin
-      an := an - $8000000;
-      slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      LAn := LAn - $8000000;
+      LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
-      TMobjGameRules.AimWithoutTarget(source, an, slope);
+      TMobjGameRules.AimWithoutTarget(ASource, LAn, LSlope);
 
     end;
   end;
 
-  TMobjGameRules.AfterAim(source);
+  TMobjGameRules.AfterAim(ASource);
 
-  x := source.x;
-  y := source.y;
+  LX := ASource.x;
+  LY := ASource.y;
   // Also z axis shift calculation
   if TGameDefState.zaxisshift then
-    z := source.z + 4 * 8 * FRACUNIT + (Pplayer_t(source.player).lookdir * FRACUNIT) div 173
+    LZ := ASource.z + 4 * 8 * FRACUNIT + (Pplayer_t(ASource.player).lookdir * FRACUNIT) div 173
   else
-    z := source.z + 4 * 8 * FRACUNIT;
+    LZ := ASource.z + 4 * 8 * FRACUNIT;
 
-  TMobjGameRules.AdjustMissileZ(source, z);
+  TMobjGameRules.AdjustMissileZ(ASource, LZ);
 
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
+  LTh := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, AType);
 
-  TMobjGameRules.MissileSeeSound(th);
+  TMobjGameRules.MissileSeeSound(LTh);
 
-  th.target := source;
-  th.angle := an;
-  an := an shr ANGLETOFINESHIFT;
-  speed := th.info.speed;
-  th.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
-  th.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
-  th.momz := TEngineFixedRoutines.FixedMul(speed, slope);
+  LTh.target := ASource;
+  LTh.angle := LAn;
+  LAn := LAn shr ANGLETOFINESHIFT;
+  LSpeed := LTh.info.speed;
+  LTh.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LAn]);
+  LTh.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LAn]);
+  LTh.momz := TEngineFixedRoutines.FixedMul(LSpeed, LSlope);
 
-  if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
-    result := th
+  if TMobjBaseRoutines.P_CheckMissileSpawn(LTh) then
+    result := LTh
   else
     result := nil;
 end;

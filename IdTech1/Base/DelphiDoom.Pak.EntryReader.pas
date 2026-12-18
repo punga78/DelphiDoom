@@ -27,7 +27,7 @@ type
     /// <summary>Raises EWadException when the entry cannot be read</summary>
     constructor Create(const ASource: IWadSource; AIndex: Integer);
     /// <summary>Copies up to Count bytes; returns how many (0 at the end)</summary>
-    function Read(var Buffer; Count: Integer): Integer;
+    function Read(var ABuffer; ACount: Integer): Integer;
     /// <summary>False when APosition is outside the entry</summary>
     function Seek(APosition: Integer): Boolean;
     function Size: Integer;
@@ -45,16 +45,16 @@ begin
   FPosition := 0;
 end;
 
-function TPakEntryReader.Read(var Buffer; Count: Integer): Integer;
+function TPakEntryReader.Read(var ABuffer; ACount: Integer): Integer;
 begin
   Result := Length(FData) - FPosition;
-  if Count < Result then
-    Result := Count;
+  if ACount < Result then
+    Result := ACount;
   if Result < 0 then
     Result := 0;
   if Result > 0 then
   begin
-    Move(FData[FPosition], Buffer, Result);
+    Move(FData[FPosition], ABuffer, Result);
     Inc(FPosition, Result);
   end;
 end;
