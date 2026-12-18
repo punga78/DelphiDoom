@@ -26,9 +26,9 @@ type
     function GetSize: Int64; override;
   public
     constructor Create(const AStream: TDStream);
-    function Read(var Buffer; Count: Integer): Integer; override;
-    function Write(const Buffer; Count: Integer): Integer; override;
-    function Seek(const Offset: Int64; Origin: TSeekOrigin): Int64; override;
+    function Read(var ABuffer; ACount: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
+    function Seek(const AOffset: Int64; AOrigin: TSeekOrigin): Int64; override;
   end;
 
 implementation
@@ -51,23 +51,23 @@ begin
   Result := FStream.Size;
 end;
 
-function TEngineSerializerStream.Read(var Buffer; Count: Integer): Integer;
+function TEngineSerializerStream.Read(var ABuffer; ACount: Integer): Integer;
 begin
-  Result := FStream.Read(Buffer, Count);
+  Result := FStream.Read(ABuffer, ACount);
 end;
 
-function TEngineSerializerStream.Write(const Buffer; Count: Integer): Integer;
+function TEngineSerializerStream.Write(const ABuffer; ACount: Integer): Integer;
 begin
-  Result := FStream.Write(Buffer, Count);
+  Result := FStream.Write(ABuffer, ACount);
 end;
 
-function TEngineSerializerStream.Seek(const Offset: Int64; Origin: TSeekOrigin): Int64;
+function TEngineSerializerStream.Seek(const AOffset: Int64; AOrigin: TSeekOrigin): Int64;
 begin
   // TStream asks for the position with Seek(0, soCurrent): the engine stream has Position
-  if (Origin = soCurrent) and (Offset = 0) then
+  if (AOrigin = soCurrent) and (AOffset = 0) then
     Exit(FStream.Position);
   // sFromBeginning, sFromCurrent and sFromEnd have the values of TSeekOrigin
-  Result := FStream.Seek(Integer(Offset), Word(Ord(Origin)));
+  Result := FStream.Seek(Integer(AOffset), Word(Ord(AOrigin)));
 end;
 
 end.

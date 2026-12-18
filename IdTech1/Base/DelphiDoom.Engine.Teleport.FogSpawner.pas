@@ -37,14 +37,14 @@ uses
 
 procedure TEngineTeleportFogSpawner.SpawnFog(AX, AY, AZ: Integer; ASound: Boolean);
 var
-  fog: Pmobj_t;
+  LFog: Pmobj_t;
 begin
-  fog := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, Ord(MT_TFOG));
+  LFog := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, Ord(MT_TFOG));
   if ASound then
 {$IFDEF HEXEN}
-    TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));
+    TSoundRoutines.S_StartSound(LFog, Ord(SFX_TELEPORT));
 {$ELSE}
-    TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
+    TSoundRoutines.S_StartSound(LFog, Ord(sfx_telept));
 {$ENDIF}
 end;
 

@@ -31,7 +31,7 @@ uses
 // than the current armor.
 //
 //==============================================================================
-function P_GiveArmor(player: Pplayer_t; armortype: integer): boolean;
+function P_GiveArmor(APlayer: Pplayer_t; AArmortype: integer): boolean;
 
 //==============================================================================
 // P_SpawnDroppedMobj
@@ -39,7 +39,7 @@ function P_GiveArmor(player: Pplayer_t; armortype: integer): boolean;
 // KillMobj
 //
 //==============================================================================
-function P_SpawnDroppedMobj(x, y, z: fixed_t; _type: integer): Pmobj_t;
+function P_SpawnDroppedMobj(AX, AY, AZ: fixed_t; AType: integer): Pmobj_t;
 
 implementation
 
@@ -56,31 +56,31 @@ uses
 // than the current armor.
 //
 //==============================================================================
-function P_GiveArmor(player: Pplayer_t; armortype: integer): boolean;
+function P_GiveArmor(APlayer: Pplayer_t; AArmortype: integer): boolean;
 var
-  hits: integer;
+  LHits: integer;
 begin
   // villsa [STRIFE]
-  if TInterGameRules.AllowsNegativeArmor and (armortype < 0) then
+  if TInterGameRules.AllowsNegativeArmor and (AArmortype < 0) then
   begin
-    if player.armorpoints <> 0 then
+    if APlayer.armorpoints <> 0 then
     begin
       result := false;
       exit;
     end;
 
-    armortype := -armortype;
+    AArmortype := -AArmortype;
   end;
 
-  hits := armortype * 100;
-  if player.armorpoints >= hits then
+  LHits := AArmortype * 100;
+  if APlayer.armorpoints >= LHits then
   begin
     result := false;  // don't pick up
     exit;
   end;
 
-  player.armortype := armortype;
-  player.armorpoints := hits;
+  APlayer.armortype := AArmortype;
+  APlayer.armorpoints := LHits;
 
   result := true;
 end;
@@ -91,9 +91,9 @@ end;
 // KillMobj
 //
 //==============================================================================
-function P_SpawnDroppedMobj(x, y, z: fixed_t; _type: integer): Pmobj_t;
+function P_SpawnDroppedMobj(AX, AY, AZ: fixed_t; AType: integer): Pmobj_t;
 begin
-  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
+  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, AType);
   result.flags := result.flags or MF_DROPPED; // special versions of items
   // JVAL Dropped items fall down to floor.
   if not TInterGameRules.NeedsCompatibility then

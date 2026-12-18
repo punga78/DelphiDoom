@@ -68,7 +68,7 @@ type
 // the 8 bit screen: the pixels of the overlay that are not 0 replace those of the frame
 function OverlayFlashThread8(AParameter: Pointer): Integer; stdcall;
 var
-  AParameters: POverlayFlashPart;
+  LAParameters: POverlayFlashPart;
   LDestination: PByte;
   LSource: PByte;
   LStart, LFinish: Integer;
@@ -76,14 +76,14 @@ var
   LLookup: POverlayLookup;
 begin
   Result := 0;
-  AParameters := AParameter;
+  LAParameters := AParameter;
   // read once: the loop runs for every pixel of the screen that the overlay covers
-  LLookup := AParameters.Data.Lookup;
+  LLookup := LAParameters.Data.Lookup;
 
-  LStart := AParameters.Data.FirstLookup[AParameters.Start];
+  LStart := LAParameters.Data.FirstLookup[LAParameters.Start];
   LDestination := @screens[SCN_FG][LStart];
 
-  LFinish := AParameters.Data.LastLookup[AParameters.Finish];
+  LFinish := LAParameters.Data.LastLookup[LAParameters.Finish];
 
   repeat
     LSource := LLookup[LStart];
@@ -107,7 +107,7 @@ end;
 // the 32 bit screen: the colors of the palette for the pixels of the overlay that are not 0
 function OverlayFlashThread32(AParameter: Pointer): Integer; stdcall;
 var
-  AParameters: POverlayFlashPart;
+  LAParameters: POverlayFlashPart;
   LDestination: PCardinal;
   LSource: PByte;
   LStart, LFinish: Integer;
@@ -115,14 +115,14 @@ var
   LLookup: POverlayLookup;
 begin
   Result := 0;
-  AParameters := AParameter;
+  LAParameters := AParameter;
   // read once: the loop runs for every pixel of the screen that the overlay covers
-  LLookup := AParameters.Data.Lookup;
+  LLookup := LAParameters.Data.Lookup;
 
-  LStart := AParameters.Data.FirstLookup[AParameters.Start];
+  LStart := LAParameters.Data.FirstLookup[LAParameters.Start];
   LDestination := @TVideoDataRoutines.screen32[LStart];
 
-  LFinish := AParameters.Data.LastLookup[AParameters.Finish];
+  LFinish := LAParameters.Data.LastLookup[LAParameters.Finish];
 
   repeat
     LSource := LLookup[LStart];

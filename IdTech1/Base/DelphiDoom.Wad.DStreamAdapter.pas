@@ -26,9 +26,9 @@ type
     function GetSize: Int64; override;
   public
     constructor Create(AStream: TDStream);
-    function Read(var Buffer; Count: Integer): Integer; override;
-    function Write(const Buffer; Count: Integer): Integer; override;
-    function Seek(const Offset: Int64; Origin: TSeekOrigin): Int64; override;
+    function Read(var ABuffer; ACount: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
+    function Seek(const AOffset: Int64; AOrigin: TSeekOrigin): Int64; override;
   end;
 
 implementation
@@ -49,20 +49,20 @@ begin
   Result := FStream.Size;
 end;
 
-function TDStreamAdapter.Read(var Buffer; Count: Integer): Integer;
+function TDStreamAdapter.Read(var ABuffer; ACount: Integer): Integer;
 begin
-  Result := FStream.Read(Buffer, Count);
+  Result := FStream.Read(ABuffer, ACount);
 end;
 
-function TDStreamAdapter.Write(const Buffer; Count: Integer): Integer;
+function TDStreamAdapter.Write(const ABuffer; ACount: Integer): Integer;
 begin
   raise EStreamError.Create(SReadOnly);
 end;
 
-function TDStreamAdapter.Seek(const Offset: Int64; Origin: TSeekOrigin): Int64;
+function TDStreamAdapter.Seek(const AOffset: Int64; AOrigin: TSeekOrigin): Int64;
 begin
   // sFromBeginning, sFromCurrent and sFromEnd have the values of TSeekOrigin
-  Result := FStream.Seek(Integer(Offset), Word(Ord(Origin)));
+  Result := FStream.Seek(Integer(AOffset), Word(Ord(AOrigin)));
 end;
 
 end.

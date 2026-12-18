@@ -27,7 +27,7 @@ type
     ///   Uses the lines in TMapCheck.SpecHit (TMapCheck.NumSpecHit goes down to 0). True if the last of them was
     ///   activated or used (a door that opens)
     /// </summary>
-    class function UseHitLines(actor: Pmobj_t): boolean; static;
+    class function UseHitLines(AActor: Pmobj_t): boolean; static;
   end;
 
 implementation
@@ -50,27 +50,27 @@ uses
 // TEnemyMoveSpecials.UseHitLines
 //
 //==============================================================================
-class function TEnemyMoveSpecials.UseHitLines(actor: Pmobj_t): boolean;
+class function TEnemyMoveSpecials.UseHitLines(AActor: Pmobj_t): boolean;
 var
-  ld: Pline_t;
-  ret1, ret2: boolean;
+  LLd: Pline_t;
+  LRet1, LRet2: boolean;
 begin
   result := false;
   while TMapCheck.NumSpecHit > 0 do
   begin
     dec(TMapCheck.NumSpecHit);
-    ld := TMapCheck.SpecHit[TMapCheck.NumSpecHit];
+    LLd := TMapCheck.SpecHit[TMapCheck.NumSpecHit];
 
-    if ld.flags and ML_TRIGGERSCRIPTS <> 0 then
-      if actor.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-        TScriptMainRoutines.PS_EventUseLine(actor, TDelphiRoutines.pDiff(ld, TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
+    if LLd.flags and ML_TRIGGERSCRIPTS <> 0 then
+      if AActor.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
+        TScriptMainRoutines.PS_EventUseLine(AActor, TDelphiRoutines.pDiff(LLd, TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(AActor.x, AActor.y, LLd));
 
     // if the special is not a door
     // that can be opened,
     // return false
-    ret1 := TUdmfSpecRoutines.P_ActivateLine(ld, actor, 0, ULAC_USE);
-    ret2 := TSwitchRoutines.P_UseSpecialLine(actor, ld, 0);
-    result := ret1 or ret2;
+    LRet1 := TUdmfSpecRoutines.P_ActivateLine(LLd, AActor, 0, ULAC_USE);
+    LRet2 := TSwitchRoutines.P_UseSpecialLine(AActor, LLd, 0);
+    result := LRet1 or LRet2;
   end;
 end;
 

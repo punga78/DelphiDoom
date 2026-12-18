@@ -51,8 +51,8 @@ uses
 
 procedure TEngineScriptMobjConstants.Describe(const ATable: IScriptConstantTable);
 var
-  I: Integer;
-  M: Integer;
+  LI: Integer;
+  LM: Integer;
   LFlagCount: Cardinal;
   LStates: TDStringList;
 begin
@@ -63,82 +63,82 @@ begin
 
   // mobj flags
   LFlagCount := 0;
-  for I := 0 to TDehMainRoutines.mobj_flags.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
 {$IFDEF HERETIC_OR_HEXEN}
   // mobj flags2
   LFlagCount := 32;
-  for I := 0 to TDehMainRoutines.mobj_flags2.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags2.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags2[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags2[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 {$ENDIF}
 
   // mobj flags_ex
   LFlagCount := 64;
-  for I := 0 to TDehMainRoutines.mobj_flags_ex.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags_ex.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags_ex[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags_ex[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
   // mobj flags2_ex
   LFlagCount := 96;
-  for I := 0 to TDehMainRoutines.mobj_flags2_ex.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags2_ex.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags2_ex[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags2_ex[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
   // mobj flags3_ex
   LFlagCount := 128;
-  for I := 0 to TDehMainRoutines.mobj_flags3_ex.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags3_ex.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags3_ex[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags3_ex[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
   // mobj flags4_ex
   LFlagCount := 160;
-  for I := 0 to TDehMainRoutines.mobj_flags4_ex.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags4_ex.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags4_ex[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags4_ex[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
   // mobj flags5_ex
   LFlagCount := 192;
-  for I := 0 to TDehMainRoutines.mobj_flags5_ex.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags5_ex.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags5_ex[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags5_ex[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
   // mobj flags6_ex
   LFlagCount := 224;
-  for I := 0 to TDehMainRoutines.mobj_flags6_ex.Count - 1 do
+  for LI := 0 to TDehMainRoutines.mobj_flags6_ex.Count - 1 do
   begin
-    ATable.AddLongWord(TDehMainRoutines.mobj_flags6_ex[I], LFlagCount);
+    ATable.AddLongWord(TDehMainRoutines.mobj_flags6_ex[LI], LFlagCount);
     Inc(LFlagCount);
   end;
 
   // states
   LStates := TStateNamesRoutines.statenames.AllTokensWithIndex;
-  for I := 0 to LStates.Count - 1 do
+  for LI := 0 to LStates.Count - 1 do
   begin
-    ATable.AddInteger(LStates[I], (LStates.Objects[I] as TInteger).intnum);
-    (LStates.Objects[I] as TInteger).Free;
+    ATable.AddInteger(LStates[LI], (LStates.Objects[LI] as TInteger).intnum);
+    (LStates.Objects[LI] as TInteger).Free;
   end;
   LStates.Free;
 
   // mobj types
-  for M := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
-    ATable.AddInteger(GetENumName(TypeInfo(mobjtype_t), M), M);
+  for LM := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
+    ATable.AddInteger(GetENumName(TypeInfo(mobjtype_t), LM), LM);
 end;
 
 end.

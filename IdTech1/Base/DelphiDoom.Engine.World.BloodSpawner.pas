@@ -27,9 +27,9 @@ type
   TBloodSpawner = class sealed
   public
     /// <summary>A drop of red blood at the point of a hit; the color comes from the thing that bleeds</summary>
-    /// <param name="damage">The damage of the hit: a small one gives a smaller drop</param>
-    /// <param name="originator">The thing that bleeds; it cannot be nil</param>
-    class procedure SpawnRed(x, y, z: fixed_t; damage: integer; const originator: Pmobj_t); static;
+    /// <param name="ADamage">The damage of the hit: a small one gives a smaller drop</param>
+    /// <param name="AOriginator">The thing that bleeds; it cannot be nil</param>
+    class procedure SpawnRed(AX, AY, AZ: fixed_t; ADamage: integer; const AOriginator: Pmobj_t); static;
   end;
 
 implementation
@@ -43,28 +43,28 @@ uses
 
 { TBloodSpawner }
 
-class procedure TBloodSpawner.SpawnRed(x, y, z: fixed_t; damage: integer; const originator: Pmobj_t);
+class procedure TBloodSpawner.SpawnRed(AX, AY, AZ: fixed_t; ADamage: integer; const AOriginator: Pmobj_t);
 var
-  th: Pmobj_t;
+  LTh: Pmobj_t;
 begin
-  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
+  AZ := AZ + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
+  LTh := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, Ord(MT_BLOOD));
 
-  if originator.bloodcolor <> 0 then
-    TRendererTranslations.R_SetMobjBloodTranslation(th, originator.bloodcolor);
+  if AOriginator.bloodcolor <> 0 then
+    TRendererTranslations.R_SetMobjBloodTranslation(LTh, AOriginator.bloodcolor);
 
-  th.momz := FRACUNIT * 2;
-  th.tics := th.tics - (TEngineRandomRoutines.P_Random and 3);
+  LTh.momz := FRACUNIT * 2;
+  LTh.tics := LTh.tics - (TEngineRandomRoutines.P_Random and 3);
 
-  if th.tics < 1 then
-    th.tics := 1;
+  if LTh.tics < 1 then
+    LTh.tics := 1;
 
-  if th.flags3_ex and MF3_EX_BLOODIGNOREDAMAGE = 0 then
+  if LTh.flags3_ex and MF3_EX_BLOODIGNOREDAMAGE = 0 then
   begin
-    if (damage <= 12) and (damage >= 9) then
-      TMobjBaseRoutines.P_SetMobjState(th, S_BLOOD2)
-    else if damage < 9 then
-      TMobjBaseRoutines.P_SetMobjState(th, S_BLOOD3);
+    if (ADamage <= 12) and (ADamage >= 9) then
+      TMobjBaseRoutines.P_SetMobjState(LTh, S_BLOOD2)
+    else if ADamage < 9 then
+      TMobjBaseRoutines.P_SetMobjState(LTh, S_BLOOD3);
   end;
 end;
 

@@ -27,7 +27,7 @@ type
     function MapNumber: Integer;
     function Episode: Integer;
     procedure GlobalEarthQuake(const ATics: Integer);
-    procedure LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer; const AIntensity: Integer;
+    procedure LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer; const AIntensity: Integer;
       const AMaxDistance: Integer);
   end;
 
@@ -82,7 +82,7 @@ begin
     end;
 end;
 
-procedure TEngineScriptGameInfo.LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer;
+procedure TEngineScriptGameInfo.LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer;
   const AIntensity: Integer; const AMaxDistance: Integer);
 var
   LPlayer: Integer;
@@ -93,8 +93,8 @@ begin
   for LPlayer := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[LPlayer] then
     begin
-      LDistance := TMapUtilRoutines.P_AproxDistance(X - TGameSession.Players[LPlayer].mo.x, Y - TGameSession.Players[LPlayer].mo.y);
-      LDistance := TMapUtilRoutines.P_AproxDistance(Z - TGameSession.Players[LPlayer].mo.z, LDistance); // 3d distance
+      LDistance := TMapUtilRoutines.P_AproxDistance(AX - TGameSession.Players[LPlayer].mo.x, AY - TGameSession.Players[LPlayer].mo.y);
+      LDistance := TMapUtilRoutines.P_AproxDistance(AZ - TGameSession.Players[LPlayer].mo.z, LDistance); // 3d distance
       if LDistance <= AMaxDistance then
       begin
         if TGameSession.Players[LPlayer].quaketics < ATics then

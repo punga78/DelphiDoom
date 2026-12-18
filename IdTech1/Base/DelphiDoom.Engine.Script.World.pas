@@ -76,8 +76,8 @@ type
     function SkyPicture: string;
     procedure MoveSectorZ(const AIndex: Integer; const ADelta: Integer);
     procedure PlaySectorSound(const AIndex: Integer; const AName: string);
-    procedure SetFloorSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
-    procedure SetCeilingSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    procedure SetFloorSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
+    procedure SetCeilingSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
   end;
 
 implementation
@@ -596,14 +596,14 @@ begin
   TEngineScriptActors.PlaySoundAt(@TSetupBaseRoutines.sectors[AIndex].soundorg, AName);
 end;
 
-procedure TEngineScriptWorld.SetFloorSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+procedure TEngineScriptWorld.SetFloorSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
 begin
-  TSlopeRoutines.PS_SetFloorSlope(AIndex, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3);
+  TSlopeRoutines.PS_SetFloorSlope(AIndex, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
 end;
 
-procedure TEngineScriptWorld.SetCeilingSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+procedure TEngineScriptWorld.SetCeilingSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
 begin
-  TSlopeRoutines.PS_SetCeilingSlope(AIndex, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3);
+  TSlopeRoutines.PS_SetCeilingSlope(AIndex, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
 end;
 
 end.
