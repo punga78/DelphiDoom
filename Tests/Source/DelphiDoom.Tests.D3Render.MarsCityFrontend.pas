@@ -709,7 +709,8 @@ var
       SDecalMaterial, 0);
   end;
 
-  procedure ProjectBoth;  begin
+  procedure ProjectBoth;
+  begin
     // a square of 32 under the feet, from the eye down (the winding plane faces up, toward the eye)
     LCenter := FStart;
     LDecals.ProjectDecalOntoWorld([
