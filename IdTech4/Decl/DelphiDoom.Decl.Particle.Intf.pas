@@ -33,7 +33,7 @@ type
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0103}']
     /// <summary>idDeclParticle::RebuildTextSource: the text as the editor writes it; it also becomes the text of the declaration</summary>
     function RebuildTextSource: AnsiString;
-    /// <summary>idDeclParticle::Save without a file name: rebuilds the text and replaces it in the source file</summary>
+    /// <summary>idDeclParticle::Save without a file name: rebuilds the text and replaces it in the source file; like the original it always gives true, even if the file could not be replaced</summary>
     function Save: Boolean;
   end;
 
