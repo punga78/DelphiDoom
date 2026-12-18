@@ -105,6 +105,7 @@ begin
     AMaterial.TestMaterialFlag(MF_NOSHADOWS);
   FInfo.LightEffectsBackSides := AMaterial.IsFogLight or AMaterial.IsAmbientLight or AMaterial.IsBlendLight;
   FInfo.ShouldCreateBackSides := AMaterial.ShouldCreateBackSides;
+  FInfo.UseUnsmoothedTangents := AMaterial.UseUnsmoothedTangents;
   FInfo.HasDeform := AMaterial.Deform <> TMaterialDeform.None;
   FInfo.AllowOverlays := AMaterial.AllowOverlays;
   FInfo.EntityGui := AMaterial.GetEntityGui;

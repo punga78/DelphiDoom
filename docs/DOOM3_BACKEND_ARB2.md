@@ -139,7 +139,7 @@ Additional Terms; `ID3GlDevice`, il finto e i test GPL v2 o successiva.
   `ID3RenderMaterialRegisters`; vedi `IdTech4\D3Render\CLAUDE.md`); mancano i gruppi di tempo e l'ampiezza del suono.
 - **Cache dei vertici**: il frontend da' i vertici per superficie (`ID3TriSurface`); il backend li copia; con i VBO la
   vita della cache per fotogramma va progettata (il C++ usa `R_FrameAlloc` e la cache temporanea).
-- **Tangenti**: gli MD5 posati non le derivano (`r_useDeferredTangents`): `R_DeriveTangents` serve prima della fetta 5.
+- **Tangenti**: fatte nella nona fetta per gli MD5 posati (`ID3SurfaceVertexes`, derivate alla prima richiesta come `R_CreateAmbientCache`; parita' sul vero `R_DeriveTangents` nell'harness delle ombre); le superfici del `.proc` non danno ancora i loro vertici interi (`ID3TriSurface` ha solo le posizioni): serve prima della fetta 2.
 - **Precisione**: le matrici dei parametri dei programmi sono `float` del C++ calcolate in x87: golden con 4 ULP.
 - **Gui**: `R_RenderGuiSurf` e `idUserInterface` (2D) restano fuori; la superficie della gui si disegna come le altre
   solo se il materiale ha stadi.

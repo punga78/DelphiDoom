@@ -70,7 +70,9 @@ if (-not $NoBuild) {
 		(Get-Function (Read-Text (Join-Path $neo 'renderer\tr_lightrun.cpp')) 'R_SetLightFrustum')
 
 	$tris = Read-Text (Join-Path $neo 'renderer\tr_trisurf.cpp')
-	$triSurf = (Get-Match $tris '(?s)const int MAX_SIL_EDGES.*?static int\s+numPlanes;' 'the silhouette edge statics') + "`n" +
+	# the two defines at the top of tr_trisurf.cpp (DERIVE_UNSMOOTHED_BITANGENT decides the bitangent scale of R_BuildDominantTris)
+	$triSurf = (Get-Match $tris '(?m)^#define USE_INVA[^\n]*' 'USE_INVA') + "`n" + (Get-Match $tris '(?m)^#define DERIVE_UNSMOOTHED_BITANGENT[^\n]*' 'DERIVE_UNSMOOTHED_BITANGENT') + "`n" +
+		(Get-Match $tris '(?s)const int MAX_SIL_EDGES.*?static int\s+numPlanes;' 'the silhouette edge statics') + "`n" +
 		(Get-Function $tris 'R_BoundTriSurf') + "`n" + (Get-Function $tris 'R_CreateSilRemap') + "`n" +
 		(Get-Function $tris 'R_CreateSilIndexes') + "`n" + (Get-Function $tris 'R_DeriveFacePlanes') + "`n" +
 		(Get-Match $tris '(?m)^static int c_duplicatedEdges, c_tripledEdges;' 'c_duplicatedEdges') + "`n" +
@@ -82,7 +84,11 @@ if (-not $NoBuild) {
 		(Get-Function $tris 'R_FaceNegativePolarity') + "`n" +
 		(Get-Match $tris '(?s)typedef struct \{\s*bool\s+polarityUsed\[2\];.*?\} tangentVert_t;' 'tangentVert_t') + "`n" +
 		(Get-Function $tris 'R_DuplicateMirroredVertexes') + "`n" + (Get-Function $tris 'R_ReverseTriangles') + "`n" +
-		(Get-Function $tris 'R_BuildDeformInfo')
+		(Get-Function $tris 'R_BuildDeformInfo') + "`n" +
+		# ninth slice: the tangents of the deformed surfaces (R_DeriveTangents as R_CreateAmbientCache calls it)
+		(Get-Match $tris '(?s)typedef struct \{\s*int\s+vertexNum;\s*int\s+faceNum;\s*\} indexSort_t;' 'indexSort_t') + "`n" +
+		(Get-Function $tris 'IndexSort') + "`n" + (Get-Function $tris 'R_BuildDominantTris') + "`n" +
+		(Get-Function $tris 'R_DeriveUnsmoothedTangents') + "`n" + (Get-Function $tris 'R_DeriveTangents')
 	$deformTypes = Get-Match $local '(?s)typedef struct deformInfo_s \{.*?\} deformInfo_t;' 'deformInfo_t'
 
 	$inter = Read-Text (Join-Path $neo 'renderer\Interaction.cpp')

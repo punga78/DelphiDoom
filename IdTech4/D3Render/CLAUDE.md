@@ -264,7 +264,7 @@ mover), creato da `TD3GameComposition`.
 - **Licenza**: `RenderCrops` (da `RenderSystem.cpp`) GPL v3 o successiva con gli Additional Terms; i test GPL v2 o
   successiva.
 
-## Registri delle superfici e delle luci (nona fetta, #255)
+## Registri delle superfici e delle luci, tangenti degli MD5 (nona fetta, #255)
 
 - **Ogni superficie ha i suoi registri** (`TD3DrawSurf.ShaderRegisters`): `R_AddDrawSurf` per le superfici ambiente e
   le decalcomanie (parametri dell'entita', o quelli del suo `referenceShader`), `R_LinkLightSurf` per le superfici di
@@ -279,6 +279,18 @@ mover), creato da `TD3GameComposition`.
   (`timeGroup`) non sono portati. `TD3RenderEntityParms.ReferenceShader` (nome, nuovo, confrontato in `SameParms`): i
   parametri 0, 1 e 2 diventano i colori dello stadio 0 del materiale di riferimento (solo tre, come il C++; senza
   stadi i parametri restano). Il gioco non presenta ancora `referenceShader`.
+- **Tangenti degli MD5** (nona fetta): un MD5 posato e' un `TD3DeformedTriSurface` (`DeformedTriSurface`, GPL v3), che
+  oltre a `ID3TriSurface` da' `ID3SurfaceVertexes.DrawVerts` (`SurfaceVertexes.Intf`): coordinate di texture della
+  mesh, posizioni della posa, cucitura replicata, poi `R_DeriveTangents` con `TStaticTangentDeriver` di
+  `Framework\Formati\Models` (normali sommate sui vertici doppi, o triangolo dominante di ogni vertice), **alla prima
+  richiesta** e poi tenuti (il C++ le fa in `R_CreateAmbientCache` se la superficie e' illuminata). Il deform info ha
+  i triangoli dominanti quando il materiale ha `UseUnsmoothedTangents` (`TD3MaterialInfo.UseUnsmoothedTangents`, nuovo).
+  **Parita'**: `Build-Harness-Shadow.ps1` compila anche i veri `R_DeriveTangents`, `R_DeriveUnsmoothedTangents`,
+  `R_BuildDominantTris` (con le due `#define` in testa a `tr_trisurf.cpp`: senza `DERIVE_UNSMOOTHED_BITANGENT` il
+  bitangente del harness era scalato di 1/lunghezza, un difetto **del harness** trovato con questo confronto); le righe
+  `TANGENT` sono in coda ai golden dei tre scenari MD5 (le righe di prima sono identiche) e nel nuovo
+  `md5_unsmoothed` (`deform 2`); `ShadowParity` 14 scenari, zero differenze entro 4 ULP a Win32 e Win64. Nessuno chiede
+  ancora i vertici in `Doom3 -headless` (non c'e' il backend): le tangenti di mars_city1 non sono state derivate.
 - **Prove**: `Tests.D3Render.SurfaceRegisters` (7, attesi ricavati a mano; la valutazione e' quella di `IdTech4\Decl`,
   con la sua parita' sul vero `Material.cpp`): registri di ogni superficie della scena con parametri, tempo e globale;
   riferimento; tempo a singola precisione bit per bit; espressioni `parm0 * 2`, `time`, `global1`; colori dello stadio

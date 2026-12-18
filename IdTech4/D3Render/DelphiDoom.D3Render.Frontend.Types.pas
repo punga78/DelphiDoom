@@ -112,6 +112,11 @@ type
     ///   surface with it (idRenderModelStatic::FinishSurfaces)
     /// </summary>
     ShouldCreateBackSides: Boolean;
+    /// <summary>
+    ///   UseUnsmoothedTangents (ninth slice): the tangents of a deformed surface come from the dominant triangle of
+    ///   each vertex (R_BuildDeformInfo makes them on the reference pose)
+    /// </summary>
+    UseUnsmoothedTangents: Boolean;
     /// <summary>Deform: the material deforms its surfaces (a custom shader then maps them to nothing)</summary>
     HasDeform: Boolean;
     /// <summary>

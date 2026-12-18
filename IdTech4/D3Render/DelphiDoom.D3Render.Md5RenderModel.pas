@@ -22,7 +22,7 @@ unit DelphiDoom.D3Render.Md5RenderModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Models.Md5.Intf,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Models.Md5.Intf,
   DelphiDoom.Models.Static.Deform.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.DynamicModel.Intf;
 
@@ -32,7 +32,8 @@ type
   ///   model made from the joints of its parameters (the pose the animator of the game made), with one surface for
   ///   each mesh whose material is drawn or casts shadows (skins are not ported), and the triangles of the pose
   ///   (UpdateSurface: the deform info of the mesh, made once on the reference pose as ParseMesh does, with the
-  ///   positions of the pose, scaled by the shader parameter 8 when it is not zero). Without joints, or with a
+  ///   positions of the pose, scaled by the shader parameter 8 when it is not zero; the whole vertexes with their
+  ///   tangents when they are asked, TD3DeformedTriSurface). Without joints, or with a
   ///   different number of joints, the model is not made and a message is printed (the log may be nil)
   /// </summary>
   TD3Md5RenderModel = class(TInterfacedObject, ID3RenderModel, ID3DynamicRenderModel)
@@ -42,6 +43,7 @@ type
       TMeshDeform = record
         Info: TStaticDeformInfo;
         SilEdges: TArray<TD3SilEdge>;
+        TexCoords: TArray<TIdVec2>;
       end;
     var
       FModel: IMd5Model;
@@ -102,21 +104,27 @@ end;
 
 procedure TD3Md5RenderModel.BuildDeforms;
 var
-  LIndex: Integer;
+  LIndex, LVertex: Integer;
   LBuilder: TMd5SurfaceBuilder;
+  LMesh: IMd5Mesh;
 begin
-  // ParseMesh: the deform info of every mesh, on the vertexes of the reference pose. UseUnsmoothedTangents only
-  // adds the dominant triangles, which serve the tangents: the frontend does not make them
+  // ParseMesh: the deform info of every mesh, on the vertexes of the reference pose, with the dominant triangles
+  // when the material asks for unsmoothed tangents; the texture coordinates of the mesh for the tangents
   SetLength(FDeforms, FModel.NumMeshes);
   for LIndex := 0 to FModel.NumMeshes - 1 do
   begin
-    LBuilder := TMd5SurfaceBuilder.Create(FModel.Meshes[LIndex], FModel.ReferenceMatrices, False);
+    LMesh := FModel.Meshes[LIndex];
+    LBuilder := TMd5SurfaceBuilder.Create(LMesh, FModel.ReferenceMatrices,
+      FMaterials.FindMaterial(LMesh.ShaderName).Info.UseUnsmoothedTangents);
     try
       FDeforms[LIndex].Info := LBuilder.DeformInfo;
     finally
       LBuilder.Free;
     end;
     FDeforms[LIndex].SilEdges := TD3DeformedSurface.SilEdges(FDeforms[LIndex].Info);
+    SetLength(FDeforms[LIndex].TexCoords, LMesh.NumVerts);
+    for LVertex := 0 to LMesh.NumVerts - 1 do
+      FDeforms[LIndex].TexCoords[LVertex] := LMesh.TexCoords[LVertex];
   end;
 end;
 
@@ -196,7 +204,8 @@ begin
     SetLength(LPositions, Length(LPosed));
     for LElement := 0 to High(LPosed) do
       LPositions[LElement] := TGeoVec3.Make(LPosed[LElement].X, LPosed[LElement].Y, LPosed[LElement].Z);
-    LTri := TD3DeformedSurface.Make(FDeforms[LIndex].Info, FDeforms[LIndex].SilEdges, LPositions);
+    LTri := TD3DeformedSurface.Make(FDeforms[LIndex].Info, FDeforms[LIndex].SilEdges, LPositions,
+      FDeforms[LIndex].TexCoords);
     LSurfaces[LCount].MaterialName := LMesh.ShaderName;
     LSurfaces[LCount].Bounds := LTri.Bounds;
     LSurfaces[LCount].NumIndexes := LTri.NumIndexes;

@@ -180,8 +180,9 @@ LParametri.RemoteView := VistaDellaCamera;
   il modello e' quello dei parametri e i giunti di un MD5 arrivano in `Parms.Joints`. Skin e `customShader` per
   nome (`CustomSkin`, `CustomShader`, sesta fetta); decalcomanie e overlay dalla settima fetta; niente demo. I lati posteriori di `ShouldCreateBackSides`
   si fanno per i modelli del `.proc` (con e senza pulizia delle superfici, quando il mondo ha i materiali), non per
-  gli MD5, come nell'originale ("won't work with animated models"). Un MD5 posato non deriva le tangenti
-  (`r_useDeferredTangents` 1: le fa il backend) ne' i triangoli dominanti (`UseUnsmoothedTangents` serve solo a loro).
+  gli MD5, come nell'originale ("won't work with animated models"). Un MD5 posato deriva normali e tangenti solo quando
+  gli si chiedono i vertici interi (`ID3SurfaceVertexes.DrawVerts`, `TD3DeformedTriSurface`: `r_useDeferredTangents` 1,
+  le chiede il backend), con i triangoli dominanti se il materiale ha `UseUnsmoothedTangents` (nona fetta).
 - **Luci**: i piani del volume sono quelli di `R_SetLightFrustum` per ogni luce; una proiettata ha vertici e facce di
   `R_PolytopeSurface` (una faccia degenere ha il winding nil), una puntiforme tiene gli 8 spigoli della sua scatola e
   le 4 per faccia (l'originale passa ad aree e limiti i 24 vertici del poliedro: stessi punti, a meno del rumore del
