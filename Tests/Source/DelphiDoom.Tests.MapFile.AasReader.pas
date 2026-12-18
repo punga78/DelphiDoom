@@ -60,6 +60,8 @@ type
     [Test]
     procedure DovrebbeCalcolareIlCentroDelleAree;
     [Test]
+    procedure DovrebbeRifiutareUnIndiceDiEdgeNegativoNelCentroEAccettarloNeiLimiti;
+    [Test]
     procedure DovrebbeCalcolareLaProfonditaDellAlbero;
     [Test]
     procedure DovrebbeRifiutareUnAlberoConUnCiclo;
@@ -383,6 +385,26 @@ begin
     Assert.IsTrue(LFile.Areas[0].Bounds.IsCleared or (LFile.Areas[0].Bounds.Mins.X > LFile.Areas[0].Bounds.Maxs.X));
     Assert.AreEqual(TFL_AIR, LFile.Areas[1].TravelFlags);
     Assert.AreEqual(TFL_WATER, LFile.Areas[2].TravelFlags);
+  finally
+    LFile.Free;
+  end;
+end;
+
+procedure TTestAasFileReader.DovrebbeRifiutareUnIndiceDiEdgeNegativoNelCentroEAccettarloNeiLimiti;
+var
+  LFile: TAasFile;
+begin
+  // idAASFileLocal::EdgeCenter reads edges[edgeNum] and EdgeBounds edges[abs(edgeNum)]: the original is kept
+  // (issue #282, point 5), and an index below zero is an error here where the C++ reads outside of the array
+  LFile := Parse(SHAPES + 'areas 2 {'#10'0 ( 0 1 0 0 0 0 ) 0 {'#10'}'#10'1 ( 0 0 1 1 1 1 ) 0 {'#10'}'#10'}'#10);
+  try
+    Assert.WillRaise(
+      procedure
+      begin
+        TAasGeometry.EdgeCenter(LFile, -2);
+      end, EAasFileException);
+    // EdgeBounds ignores the sign
+    Assert.AreEqual(TAasGeometry.EdgeBounds(LFile, 2).Maxs.X, TAasGeometry.EdgeBounds(LFile, -2).Maxs.X, 0);
   finally
     LFile.Free;
   end;

@@ -132,6 +132,11 @@ type
     ///   FindFont: the number of a font by name (without distinction of case); a font that is not in the list is
     ///   read from <c>fonts/&lt;language&gt;/...</c> and -1 if it cannot be read
     /// </summary>
+    /// <remarks>
+    ///   As in <c>idDeviceContext::FindFont</c>, the font is appended to the list before it is read: when the
+    ///   reading fails the empty font stays in the list (with no name, so a second request appends another) and
+    ///   <c>FontCount</c> counts it. Kept for parity (issue #282, point 1).
+    /// </remarks>
     function FindFont(const AName: AnsiString): Integer;
     /// <summary>SetFont: a number outside the list is the first font</summary>
     procedure SetFont(const ANumber: Integer);

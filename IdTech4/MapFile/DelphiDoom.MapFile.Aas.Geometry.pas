@@ -35,11 +35,12 @@ type
     class procedure CheckIndex(const AWhat: string; const AIndex, ACount: Integer); static;
   public
     /// <summary>
-    ///   The midpoint of an edge, with the sign of the edge number ignored by the caller: the vertices of
-    ///   side 0 and side 1 are averaged.
+    ///   The midpoint of an edge: the vertices of side 0 and side 1 are averaged. Unlike <c>EdgeBounds</c> it does not
+    ///   take the absolute value of the number (the original does not either: <c>edges[edgeNum]</c>), so a negative
+    ///   number, an edge walked backwards, is not an edge here.
     /// </summary>
     /// <param name="AEdgeNum">
-    ///   Index into <c>Edges</c> (not a signed edge-index entry); raises <c>EAasFileException</c> if it or one of its
+    ///   Index into <c>Edges</c> (not a signed edge-index entry); raises <c>EAasFileException</c> if it (negative too) or one of its
     ///   vertex numbers is out of range.
     /// </param>
     class function EdgeCenter(const AFile: TAasFile; const AEdgeNum: Integer): TGeoVec3; static;

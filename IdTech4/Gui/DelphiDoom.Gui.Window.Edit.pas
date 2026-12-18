@@ -87,7 +87,7 @@ type
     ///   Maximum length of the text from the <c>maxchars</c> key: 128 by default, 10 if the file says 0.
     /// </summary>
     property MaxChars: Integer read FMaxChars;
-    /// <summary>The <c>numeric</c> key: True if only digits are meant to be typed.</summary>
+    /// <summary>The <c>numeric</c> key: True if only digits and the decimal point are accepted (as in <c>idEditWindow::HandleEvent</c>).</summary>
     property Numeric: Boolean read FNumeric;
     /// <summary>The <c>wrap</c> key: True if the text is broken into lines instead of scrolling sideways.</summary>
     property Wrap: Boolean read FWrap;
