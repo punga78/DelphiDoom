@@ -17,6 +17,10 @@ type
   /// <summary>Registers <c>fx</c> (DECL_FX) with the real class</summary>
   TDeclFxRegistration = class sealed
   public
+    /// <summary>
+    ///   Adds the <c>fx</c> type (<c>DECL_FX</c>) to the registry with a factory that makes a <c>TDeclFx</c>
+    /// </summary>
+    /// <param name="ARegistry">The registry of the declaration manager.</param>
     class procedure Register(const ARegistry: IDeclRegistry); static;
   end;
 

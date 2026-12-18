@@ -38,6 +38,10 @@ type
     class function VectorToMat3(const AVector: TIdVec3): TIdMat3; static;
     procedure ExpectComma(const ASource: TIdLexer);
   public
+    /// <summary>
+    ///   Makes a parser that looks up the materials, sounds and entity definitions that an action names
+    /// </summary>
+    /// <param name="AFinder">Finds declarations; if it is nil an <c>EDeclFxException</c> is raised.</param>
     constructor Create(const AFinder: IDeclFinder);
     /// <summary>
     ///   idDeclFX::ParseSingleFXAction: <c>ASource</c> is just after the opening brace. <c>AEvents</c> are the actions

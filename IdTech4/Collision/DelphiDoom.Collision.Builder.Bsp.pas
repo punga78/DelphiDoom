@@ -36,6 +36,10 @@ type
     function InsideAllChildren(ANode: TCmNode; const ABounds: TGeoBounds): Boolean;
     function CreateTree(ANode: TCmNode; const ABounds: TGeoBounds): TCmNode;
   public
+    /// <summary>
+    ///   Creates a builder that links polygons and brushes into the nodes of <c>AModel</c>; the model is
+    ///   used, not owned, so it must outlive the builder.
+    /// </summary>
     constructor Create(AModel: TCollisionModel);
     /// <summary>
     ///   Links the polygon in the tree below ANode (R_FilterPolygonIntoTree). AMoved is true
@@ -44,6 +48,12 @@ type
     ///   of the model does not grow
     /// </summary>
     procedure FilterPolygonIntoTree(ANode: TCmNode; APolygon: TCmPolygon; AMoved: Boolean = False);
+    /// <summary>
+    ///   Links the brush in the tree below <c>ANode</c>, in the node closest to the root that still holds it
+    ///   (<c>R_FilterBrushIntoTree</c>), splitting it into both children when it straddles a plane.
+    ///   <c>AMoved</c> is True when the brush is only moved down from a node that already holds it, so the
+    ///   model reference counter does not grow.
+    /// </summary>
     procedure FilterBrushIntoTree(ANode: TCmNode; ABrush: TCmBrush; AMoved: Boolean = False);
     /// <summary>Splits the head node of the model until the leaves are small (CreateAxialBSPTree)</summary>
     function CreateAxialBSPTree(ANode: TCmNode): TCmNode;

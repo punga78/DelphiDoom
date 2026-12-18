@@ -87,15 +87,30 @@ type
     class function ClampChar(const AValue: Integer): ShortInt; static;
     class function AngleToShort(const AAngle: Single): SmallInt; static;
   public
+    /// <summary>
+    ///   Creates the generator, not yet initialized: call <c>Init</c> before <c>UsercmdInterrupt</c>.
+    ///   Toggles, flags and the view angles start at 0.
+    /// </summary>
     constructor Create(const AState: TD3CommonState; const ACVars: ID3CVarValues; const AActions: ID3UsercmdActions;
       const ADevices: ID3InputDevices; const AAsync: ID3AsyncState; const AErrors: ID3ErrorReporter;
       const ADebug: ID3DebugOutput);
+    /// <summary>Enables the sampling: <c>UsercmdInterrupt</c> does nothing before it.</summary>
     procedure Init;
+    /// <summary>
+    ///   Resets flags, impulse, toggles, key states and view angles for a new map; run starts on when
+    ///   <c>in_alwaysRun</c> is set.
+    /// </summary>
     procedure InitForNewMap;
+    /// <summary>Disables the sampling.</summary>
     procedure Shutdown;
     /// <summary>idUsercmdGenLocal::Clear: all the key and button states, the inhibit mask and the mouse state</summary>
     procedure Clear;
+    /// <summary>Sets the pitch, yaw and roll of the view to 0.</summary>
     procedure ClearAngles;
+    /// <summary>
+    ///   Sets or clears the bit of subsystem <c>ASubsystem</c> in the inhibit mask; while the mask is
+    ///   non-zero the commands are empty.
+    /// </summary>
     procedure InhibitUsercmd(const ASubsystem: Integer; const AInhibit: Boolean);
     /// <summary>The buffered command of a tic; asking for a tic after the next one is an Error of the engine</summary>
     function TicCmd(const ATicNumber: Integer): TD3Usercmd;
@@ -107,23 +122,43 @@ type
     function GetNumUserCommands: Integer;
     /// <summary>The name of a user command; empty for the terminator and for an index out of range</summary>
     function GetUserCommandName(const AIndex: Integer): AnsiString;
+    /// <summary>
+    ///   Gives the accumulated mouse position, the last mouse button action and whether it was a press.
+    /// </summary>
     procedure MouseState(out AX, AY, AButton: Integer; out ADown: Boolean);
+    /// <summary>1 when the button (UB_*) is held, 0 when it is not, -1 for a value out of range.</summary>
     function ButtonState(const AKey: Integer): Integer;
+    /// <summary>1 when the key is held, 0 when it is not, -1 for a key code out of range.</summary>
     function KeyState(const AKey: Integer): Integer;
+    /// <summary>
+    ///   Reads the devices now and builds a command with no duplicate count, without using the tic buffer.
+    /// </summary>
     function GetDirectUsercmd: TD3Usercmd;
     /// <summary>The view angles (pitch, yaw, roll) in degrees</summary>
     function ViewAngle(const AIndex: Integer): Single;
+    /// <summary>The flags of the last command built (<c>usercmd flags</c>).</summary>
     function Flags: Integer;
+    /// <summary>The impulse number of the last command built.</summary>
     function Impulse: Integer;
+    /// <summary>Bit mask of the subsystems that inhibit the commands; 0 when none does.</summary>
     function InhibitMask: Integer;
+    /// <summary>True between <c>Init</c> and <c>Shutdown</c>.</summary>
     function IsInitialized: Boolean;
+    /// <summary>State of the run toggle: 1 on, 0 off. With the toggle off it follows the key.</summary>
     function ToggledRun: Integer;
+    /// <summary>True while the run toggle key is held after it flipped the state.</summary>
     function ToggledRunHeld: Boolean;
+    /// <summary>State of the crouch toggle: 1 on, 0 off.</summary>
     function ToggledCrouch: Integer;
+    /// <summary>True while the crouch toggle key is held after it flipped the state.</summary>
     function ToggledCrouchHeld: Boolean;
+    /// <summary>State of the zoom toggle: 1 on, 0 off.</summary>
     function ToggledZoom: Integer;
+    /// <summary>True while the zoom toggle key is held after it flipped the state.</summary>
     function ToggledZoomHeld: Boolean;
+    /// <summary>Horizontal mouse movement counted since the last mouse step, in raw mouse units.</summary>
     function MouseDeltaX: Integer;
+    /// <summary>Vertical mouse movement counted since the last mouse step, in raw mouse units.</summary>
     function MouseDeltaY: Integer;
   end;
 

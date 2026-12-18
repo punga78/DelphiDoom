@@ -32,8 +32,11 @@ type
     function GetRoq: AnsiString;
     /// <summary>The sound shader (the "audio" key)</summary>
     function GetWave: AnsiString;
+    /// <summary>Value of the <c>name</c> key (the title shown, not the declaration name), '' if absent</summary>
     function GetVideoName: AnsiString;
+    /// <summary>Value of the <c>info</c> key (the description text), '' if absent</summary>
     function GetInfo: AnsiString;
+    /// <summary>Value of the <c>preview</c> key (the name of an image), '' if absent</summary>
     function GetPreview: AnsiString;
   end;
 
@@ -49,10 +52,15 @@ type
     FInfo: AnsiString;
     FAudio: AnsiString;
   public
+    /// <summary>Name of the material from the <c>video</c> key, '' if absent</summary>
     function GetRoq: AnsiString;
+    /// <summary>Name of the sound shader from the <c>audio</c> key, '' if absent</summary>
     function GetWave: AnsiString;
+    /// <summary>Text of the <c>name</c> key, '' if absent</summary>
     function GetVideoName: AnsiString;
+    /// <summary>Text of the <c>info</c> key, '' if absent</summary>
     function GetInfo: AnsiString;
+    /// <summary>Text of the <c>preview</c> key (an image name), '' if absent</summary>
     function GetPreview: AnsiString;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

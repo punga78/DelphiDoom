@@ -32,7 +32,15 @@ type
   /// </summary>
   TProcMatrixWriter = class
   public
+    /// <summary>
+    ///   Writes one number followed by a space: as an integer if it is within 0.001 of one, otherwise with
+    ///   ten decimals and the trailing zeros removed.
+    /// </summary>
     class procedure WriteFloat(const AOutput: TMapTextWriter; const AValue: Single); static;
+    /// <summary>
+    ///   Writes the values as "( v v v ) " (idMatrix 1D format), each number followed by a space as
+    ///   <c>WriteFloat</c> writes it.
+    /// </summary>
     class procedure Write1DMatrix(const AOutput: TMapTextWriter; const AValues: array of Single); static;
     /// <summary>The run of indexes, each followed by a space, then a line break if the last line is not full</summary>
     class procedure WriteIndexes(const AOutput: TMapTextWriter; const AIndexes: TArray<Integer>); static;

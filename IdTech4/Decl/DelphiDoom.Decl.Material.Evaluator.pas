@@ -33,6 +33,10 @@ type
     class function TruncateToInteger(const AValue: Single): Integer; static;
     class function FlagToValue(const AFlag: Boolean): Single; static; inline;
   public
+    /// <summary>
+    ///   Makes an evaluator that reads the tables of <c>table</c> declarations through the finder
+    /// </summary>
+    /// <param name="AFinder">Finds the table declarations used by the table operations.</param>
     constructor Create(const AFinder: IDeclFinder);
     /// <summary>
     ///   <c>ARegisters</c> is resized to the number of the constants and filled; <c>AConstants</c> holds the

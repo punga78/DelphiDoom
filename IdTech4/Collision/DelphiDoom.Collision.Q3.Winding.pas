@@ -46,7 +46,9 @@ type
     function ChopInPlace(const ANormal: TQ3Vec3; ADist, AEpsilon: Single): Boolean;
     /// <summary>WindingBounds</summary>
     procedure Bounds(out AMins, AMaxs: TQ3Vec3);
+    /// <summary>Number of points of the winding.</summary>
     property NumPoints: Integer read FCount;
+    /// <summary>The point at <c>AIndex</c>; the default property, with no range check beyond the array.</summary>
     property Points[AIndex: Integer]: TQ3Vec3 read GetPoint; default;
   end;
 

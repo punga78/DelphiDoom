@@ -37,6 +37,7 @@ type
     function Register(const AFontName: AnsiString; const APointSize: Integer; const AFont: TGuiFont): Boolean;
     /// <summary>R_InitFreeType / R_DoneFreeType: forgets the fonts</summary>
     procedure Clear;
+    /// <summary>The number of distinct fonts read so far, never more than the maximum of six.</summary>
     function Count: Integer;
   end;
 

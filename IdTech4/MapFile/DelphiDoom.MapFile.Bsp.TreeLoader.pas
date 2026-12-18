@@ -33,6 +33,15 @@ type
   strict private
     procedure SetParents(var ATree: TBspRenderTree);
   public
+    /// <summary>
+    ///   Builds the renderer tree from the node and leaf lumps (port of R_LoadNodesAndLeafs and R_SetParent),
+    ///   counting the clusters and linking every node to its parent.
+    /// </summary>
+    /// <param name="APlaneCount">Number of planes of the file; every node plane number must be below it.</param>
+    /// <returns>
+    ///   The tree. Raises <c>EBspFileException</c> if a plane or a child is out of range or a node is reachable from
+    ///   two parents.
+    /// </returns>
     function Load(const ANodes: TArray<TBspNode>; const ALeafs: TArray<TBspLeaf>;
       const APlaneCount: Integer): TBspRenderTree;
   end;

@@ -35,6 +35,10 @@ type
     function X: Single; override;
     /// <summary>Sets the vector to zero (and the dictionary if bound)</summary>
     procedure Zero;
+    /// <summary>
+    ///   The four-component vector (a color, or a rectangle seen as x, y, w, h); setting it also writes the
+    ///   bound key of the dictionary.
+    /// </summary>
     property Value: TIdVec4 read FData write SetData;
   end;
 

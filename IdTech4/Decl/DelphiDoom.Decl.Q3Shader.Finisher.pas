@@ -29,6 +29,14 @@ type
   /// </summary>
   TQ3ShaderFinisher = class sealed
   public
+    /// <summary>
+    ///   Completes a parsed shader in place (<c>FinishShader</c>): sky and polygon offset sort orders, and
+    ///   per stage the default texture coordinate generation, the sort order and the fog colour adjustment
+    ///   from the blend; a stage with no image is deactivated and a detail stage is dropped when detail
+    ///   textures are off. The vertex light and multitexture collapses run as the options ask; the fog pass
+    ///   and the renderer tables are not part of it
+    /// </summary>
+    /// <param name="AContext">The working shader to finish; its options pick the collapses</param>
     class procedure FinishShader(const AContext: TQ3ShaderContext); static;
   end;
 

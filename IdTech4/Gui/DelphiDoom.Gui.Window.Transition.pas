@@ -28,9 +28,15 @@ type
     FVariable: TGuiWinVar;
     FInterpolator: TGuiInterpolator;
   public
+    /// <summary>
+    ///   Creates a transition for a variable, with an interpolator that the caller then initialises.
+    /// </summary>
+    /// <param name="AVariable">The variable that receives the values; it is not owned.</param>
     constructor Create(const AVariable: TGuiWinVar);
     destructor Destroy; override;
+    /// <summary>The variable that the transition drives.</summary>
     property Variable: TGuiWinVar read FVariable;
+    /// <summary>The values and the timing of the transition; owned by it.</summary>
     property Interpolator: TGuiInterpolator read FInterpolator;
   end;
 

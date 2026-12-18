@@ -26,6 +26,12 @@ type
   /// </summary>
   TQ3ShaderFileScanner = class sealed
   public
+    /// <summary>
+    ///   Finds the <c>name { ... }</c> blocks of a <c>.shader</c> text, after compressing it; each block
+    ///   carries the compressed text and the offset, length and line it has in the file
+    /// </summary>
+    /// <param name="ATypeId">Type number given to every block</param>
+    /// <param name="ANumLines">Number of lines of the file</param>
     class function Scan(const AText: AnsiString; const ATypeId: Integer;
       out ANumLines: Integer): TArray<TDeclScannedBlock>; static;
   end;

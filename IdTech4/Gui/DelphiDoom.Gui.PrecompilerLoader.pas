@@ -19,7 +19,12 @@ type
     FFileSystem: IIdLibFileSystem;
     FLog: IIdLibLog;
   public
+    /// <summary>
+    ///   Creates a loader that opens menu files through <c>AFileSystem</c>; <c>ALog</c> receives the parser
+    ///   messages and may be nil.
+    /// </summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>Opens the menu file and returns a token source over it; nil if the file cannot be read.</summary>
     function Load(const AFileName: AnsiString): IGuiTokenSource;
   end;
 

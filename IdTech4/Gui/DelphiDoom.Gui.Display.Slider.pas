@@ -28,6 +28,7 @@ type
     function CvarValue(const AName: AnsiString): Single;
     procedure SetCvarValue(const AItem: TGuiItem; const AValue: Single);
   public
+    /// <summary>Creates the slider logic over the shared display state, which is not owned.</summary>
     constructor Create(const AState: TGuiDisplayState);
     /// <summary>Item_Slider_ThumbPosition: the x of the thumb</summary>
     function ThumbPosition(const AItem: TGuiItem): Single;

@@ -38,12 +38,16 @@ type
     Parent: TCmNode;
     /// <summary>child 0 is in front of the plane, child 1 behind it</summary>
     Children: array[0..1] of TCmNode;
+    /// <summary>
+    ///   Creates an empty leaf node: no plane (<c>PlaneType</c> is -1), no parent, no polygons and no brushes.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Polygons in the node, head of the chain first</summary>
     property Polygons: TList<TCmPolygon> read FPolygons;
     /// <summary>Brushes in the node, head of the chain first</summary>
     property Brushes: TList<TCmBrush> read FBrushes;
+    /// <summary>True when the node has no splitting plane (<c>PlaneType</c> is -1) and so no children.</summary>
     function IsLeaf: Boolean;
   end;
 

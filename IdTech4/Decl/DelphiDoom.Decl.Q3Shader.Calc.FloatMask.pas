@@ -23,6 +23,10 @@ type
   strict private
     FSaved: TArithmeticExceptionMask;
   public
+    /// <summary>
+    ///   Saves the current FPU exception mask and masks every arithmetic exception; the destructor puts the
+    ///   saved mask back. Prefer <c>Enter</c>, which hides the object behind an interface
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Starts the masking: keep the result in a local variable of the method</summary>

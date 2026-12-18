@@ -35,7 +35,15 @@ type
   public
     /// <summary>The file system is needed by Write (not by ToText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Writes the file as a .proc through the injected file system, forcing the .proc extension and logging
+    ///   the path first.
+    /// </summary>
+    /// <returns>
+    ///   False, with a warning in the log, if there is no file system or the file could not be written.
+    /// </returns>
     function Write(const AFile: TProcFile; const AFileName: AnsiString): Boolean;
+    /// <summary>The text that <c>Write</c> would write, without touching any file.</summary>
     function ToText(const AFile: TProcFile): AnsiString;
   end;
 

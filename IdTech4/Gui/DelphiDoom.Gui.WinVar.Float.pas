@@ -34,6 +34,7 @@ type
     /// <summary>va("%f")</summary>
     function AsText: AnsiString; override;
     function X: Single; override;
+    /// <summary>The value; setting it also writes the bound key of the dictionary (six decimals).</summary>
     property Value: Single read FData write SetData;
   end;
 

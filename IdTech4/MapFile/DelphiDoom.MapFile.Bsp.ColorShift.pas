@@ -28,6 +28,14 @@ type
   /// </summary>
   TBspColorShift = class
   public
+    /// <summary>
+    ///   Shifts the colour channels left by <c>AShift</c> bits (right if negative) and, if a channel goes
+    ///   over 255, scales all three so that the largest is 255 (the colour is kept, not saturated to white);
+    ///   the alpha is copied unchanged.
+    /// </summary>
+    /// <param name="AShift">r_mapOverBrightBits minus overbrightBits.</param>
+    /// <param name="AColor">The colour as red, green, blue, alpha bytes.</param>
+    /// <param name="AResult">The shifted colour.</param>
     class procedure Apply(const AShift: Integer; const AColor: TBspColor;
       out AResult: TBspColor); static;
   end;

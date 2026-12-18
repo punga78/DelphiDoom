@@ -50,6 +50,10 @@ type
     ParmSize: TArray<Integer>;
     /// <summary>The position in the function table of the program (idProgram::GetFunctionIndex)</summary>
     Index: Integer;
+    /// <summary>
+    ///   Resets the function to the empty state of a new one: no def, type or event, no statements, no
+    ///   parameters, and an empty name.
+    /// </summary>
     procedure Clear;
   end;
 
@@ -70,38 +74,110 @@ type
   public
     /// <summary>A def that points to this type</summary>
     Def: TDoomScriptVarDef;
+    /// <summary>
+    ///   Creates a type of the given kind. <c>AAux</c> is the type it refers to, whose meaning depends on the
+    ///   kind: the return type of a function, the type of a field, the pointed type of a pointer or the super
+    ///   type of an object. A new type has no parameters and no functions.
+    /// </summary>
     constructor Create(const AKind: TDoomScriptEType; const ADef: TDoomScriptVarDef; const AName: AnsiString;
       const ASize: Integer; const AAux: TDoomScriptTypeDef);
+    /// <summary>
+    ///   Creates a type with the same kind, size, name and lists as another one (<c>Assign</c> after
+    ///   <c>Create</c>).
+    /// </summary>
     constructor CreateCopy(const AOther: TDoomScriptTypeDef);
     destructor Destroy; override;
+    /// <summary>
+    ///   Copies kind, def, name, size, auxiliary type and the parameter and function lists of another type
+    ///   into this one. The functions and parameter types are shared, not duplicated.
+    /// </summary>
     procedure Assign(const AOther: TDoomScriptTypeDef);
     /// <summary>True if <c>ABaseType</c> is this type or an ancestor of this object type</summary>
     function Inherits(const ABaseType: TDoomScriptTypeDef): Boolean;
     /// <summary>True for an object type (<c>Inherits( &amp;type_object )</c> of the original)</summary>
     function IsObject: Boolean; inline;
+    /// <summary>
+    ///   True if the other type is this one or has the same kind, the same auxiliary type and the same
+    ///   parameter types in the same order (idTypeDef::Matches); the names of the parameters do not matter.
+    /// </summary>
     function MatchesType(const AOther: TDoomScriptTypeDef): Boolean;
+    /// <summary>
+    ///   True if the other function type is the same, or has the same kind, return type and parameter count,
+    ///   the same parameters but the first one, and a first parameter (<c>self</c>) that inherits the other's
+    ///   (idTypeDef::MatchesVirtualFunction). It decides whether a method overrides an inherited one.
+    /// </summary>
     function MatchesVirtualFunction(const AOther: TDoomScriptTypeDef): Boolean;
+    /// <summary>
+    ///   Adds a parameter to a function type. Raises EDoomScriptCompileError if the type is not a function.
+    /// </summary>
     procedure AddFunctionParm(const AParmType: TDoomScriptTypeDef; const AName: AnsiString);
     /// <summary>Adds a field to an object type and grows the object; an object field takes 4 bytes</summary>
     procedure AddField(const AFieldType: TDoomScriptTypeDef; const AName: AnsiString);
+    /// <summary>
+    ///   The type this object type derives from. Raises EDoomScriptCompileError if the type is not an object.
+    /// </summary>
     function SuperClass: TDoomScriptTypeDef;
+    /// <summary>
+    ///   The type a function type returns. Raises EDoomScriptCompileError if the type is not a function.
+    /// </summary>
     function ReturnType: TDoomScriptTypeDef;
+    /// <summary>
+    ///   Sets the return type of a function type. Raises EDoomScriptCompileError if the type is not a function.
+    /// </summary>
     procedure SetReturnType(const AType: TDoomScriptTypeDef);
+    /// <summary>
+    ///   The type of the value of a field type (the type of the field). Raises EDoomScriptCompileError if the
+    ///   type is not a field.
+    /// </summary>
     function FieldType: TDoomScriptTypeDef;
+    /// <summary>
+    ///   Sets the type of the value of a field type. Raises EDoomScriptCompileError if the type is not a field.
+    /// </summary>
     procedure SetFieldType(const AType: TDoomScriptTypeDef);
+    /// <summary>
+    ///   The type a pointer type points to. Raises EDoomScriptCompileError if the type is not a pointer.
+    /// </summary>
     function PointerType: TDoomScriptTypeDef;
+    /// <summary>
+    ///   Sets the type a pointer type points to. Raises EDoomScriptCompileError if the type is not a pointer.
+    /// </summary>
     procedure SetPointerType(const AType: TDoomScriptTypeDef);
+    /// <summary>
+    ///   The number of parameters of a function type, or of fields of an object type (both are kept in the
+    ///   same list).
+    /// </summary>
     function NumParameters: Integer;
+    /// <summary>
+    ///   The type of a parameter of a function type, or of a field of an object type. Raises
+    ///   EDoomScriptMemoryError for an index out of range.
+    /// </summary>
     function GetParmType(const AIndex: Integer): TDoomScriptTypeDef;
+    /// <summary>
+    ///   The name of a parameter of a function type, or of a field of an object type. Raises
+    ///   EDoomScriptMemoryError for an index out of range.
+    /// </summary>
     function GetParmName(const AIndex: Integer): AnsiString;
+    /// <summary>The number of functions in the virtual table of an object type.</summary>
     function NumFunctions: Integer;
     /// <summary>-1 if the function is not in the virtual table of this object type</summary>
     function GetFunctionNumber(const AFunction: TDoomScriptFunction): Integer;
+    /// <summary>
+    ///   A function of the virtual table of an object type by position. Raises EDoomScriptMemoryError for an
+    ///   index out of range.
+    /// </summary>
     function GetFunction(const AIndex: Integer): TDoomScriptFunction;
     /// <summary>Adds a method, replacing the inherited one with the same name and matching signature</summary>
     procedure AddFunction(const AFunction: TDoomScriptFunction);
+    /// <summary>The basic kind of the type (string, float, function, object, ...).</summary>
     property Kind: TDoomScriptEType read FKind;
+    /// <summary>
+    ///   The name of the type as scripts write it; settable because the compiler names an object type after
+    ///   it is created.
+    /// </summary>
     property Name: AnsiString read FName write FName;
+    /// <summary>
+    ///   The size in bytes of a value of the type; for an object type it grows with each field added.
+    /// </summary>
     property Size: Integer read FSize;
     /// <summary>The raw auxiliary type (return, field, pointer or super type), without the kind check</summary>
     property AuxType: TDoomScriptTypeDef read FAuxType;
@@ -113,10 +189,21 @@ type
     FName: AnsiString;
     FDefs: TDoomScriptVarDef;
   public
+    /// <summary>Creates the list of the defs that share this name; it starts empty.</summary>
     constructor Create(const AName: AnsiString);
+    /// <summary>
+    ///   Puts a def at the head of the list, so that the most recent definition is found first; the def now
+    ///   knows its name and the next def with it.
+    /// </summary>
     procedure AddDef(const ADef: TDoomScriptVarDef);
+    /// <summary>
+    ///   Takes a def out of the list; the def forgets its name and its next def. Nothing is done to the list
+    ///   if the def is not in it.
+    /// </summary>
     procedure RemoveDef(const ADef: TDoomScriptVarDef);
+    /// <summary>The name the defs of this list share.</summary>
     property Name: AnsiString read FName;
+    /// <summary>The most recent def with this name; the others follow through the <c>Next</c> of each def.</summary>
     property Defs: TDoomScriptVarDef read FDefs;
   end;
 
@@ -142,14 +229,32 @@ type
     Scope: TDoomScriptVarDef;
     NumUsers: Integer;
     Initialized: TDoomScriptInitialized;
+    /// <summary>
+    ///   Creates a def of the given type; it is uninitialized and has no name until it is added to a
+    ///   <c>TDoomScriptVarDefName</c>. A built-in def is one of the simple types of the program and never has
+    ///   a name.
+    /// </summary>
     constructor Create(const ATypeDef: TDoomScriptTypeDef; const ABuiltin: Boolean = False);
     destructor Destroy; override;
     /// <summary>Raises EDoomScriptError for a built-in def, which has no name (a crash in the original)</summary>
     function Name: AnsiString;
+    /// <summary>
+    ///   The name with the scopes in front of it, separated by <c>::</c> (idVarDef::GlobalName); the global
+    ///   namespace is left out. Raises EDoomScriptError if the def has no name.
+    /// </summary>
     function GlobalName: AnsiString;
+    /// <summary>The basic kind of the type of the def; evVoid if it has no type.</summary>
     function Kind: TDoomScriptEType; inline;
+    /// <summary>
+    ///   idVarDef::DepthOfScope: the depth at which the scope of this def is found going up from another
+    ///   scope: 1 if it is that scope itself, 2 if its parent, and so on; 0 if it is not among them.
+    /// </summary>
     function DepthOfScope(const AOtherScope: TDoomScriptVarDef): Integer;
+    /// <summary>
+    ///   Makes the def a function constant: stores the function and marks the def as an initialized constant.
+    /// </summary>
     procedure SetFunction(const AFunction: TDoomScriptFunction);
+    /// <summary>The type of the def; settable because the compiler completes it after the def is created.</summary>
     property TypeDef: TDoomScriptTypeDef read FTypeDef write FTypeDef;
     /// <summary>The next def with the same name</summary>
     property Next: TDoomScriptVarDef read FNext;

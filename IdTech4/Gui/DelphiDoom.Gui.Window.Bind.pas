@@ -42,7 +42,15 @@ type
     function HandleEvent(const AEvent: TGuiSysEvent; var AUpdateVisuals: Boolean): AnsiString; override;
     procedure Draw(const ATime: Integer; const AX, AY: Single); override;
     procedure Activate(const AActivate: Boolean; var AAct: AnsiString); override;
+    /// <summary>
+    ///   The name of the binding (the value of the <c>bind</c> key of the file), as a variable bound to the
+    ///   state of the gui.
+    /// </summary>
     property BindName: TGuiWinStr read FBindName;
+    /// <summary>
+    ///   True after a left click, until the next key (or escape) arrives; the window is drawn highlighted
+    ///   meanwhile.
+    /// </summary>
     property WaitingOnKey: Boolean read FWaitingOnKey;
   end;
 

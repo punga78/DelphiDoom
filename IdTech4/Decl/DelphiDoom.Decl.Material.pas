@@ -39,67 +39,272 @@ type
     FData: TMaterialData;
     function FirstStageImageName(const AStage: TMaterialStage): AnsiString;
   public
+    /// <summary>
+    ///   Makes an empty material that names its images through the given namer
+    /// </summary>
+    /// <param name="ANamer">
+    ///   Reads image programs from the lexer; if it is nil an <c>EDeclMaterialException</c> is raised.
+    /// </param>
+    /// <param name="AOptions">Engine switches that change the parse, such as <c>UseConstantMaterials</c>.</param>
     constructor Create(const ANamer: IMaterialImageNamer; const AOptions: TMaterialOptions);
     destructor Destroy; override;
+    /// <summary>
+    ///   The number of stages (idMaterial::GetNumStages), 0 for a material that only has a gui or nothing
+    /// </summary>
     function GetNumStages: Integer;
+    /// <summary>
+    ///   A copy of the stage at the index; an <c>EDeclMaterialException</c> naming the material when the
+    ///   index is out of range
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the stage.</param>
     function GetStage(const AIndex: Integer): TMaterialStage;
+    /// <summary>The index of the first stage that is a bump (normal map) stage, -1 if there is none</summary>
     function GetBumpStageIndex: Integer;
+    /// <summary>True if the material draws anything: it has stages, a per-entity gui or a global gui</summary>
     function IsDrawn: Boolean;
+    /// <summary>True if at least one stage is an ambient (unlit) stage</summary>
     function HasAmbient: Boolean;
+    /// <summary>
+    ///   True if the material has a gui, either per entity (<c>guisurf entity</c>) or global (<c>guisurf
+    ///   name</c>)
+    /// </summary>
     function HasGui: Boolean;
+    /// <summary>
+    ///   True if the sort is <c>SS_SUBVIEW</c> or a stage uses a dynamic image (mirror, remote render or xray
+    ///   view)
+    /// </summary>
     function HasSubview: Boolean;
+    /// <summary>
+    ///   True if a surface of this material casts shadows: <c>MF_FORCESHADOWS</c> is set or
+    ///   <c>MF_NOSHADOWS</c> is not
+    /// </summary>
     function SurfaceCastsShadow: Boolean;
+    /// <summary>True if the material is drawn, has no <c>noFog</c> and is not translucent</summary>
     function ReceivesFog: Boolean;
+    /// <summary>True if at least one stage is not ambient, i.e. lights can add to the surface</summary>
     function ReceivesLighting: Boolean;
+    /// <summary>True if <c>MF_NOSELFSHADOW</c> or <c>MF_NOSHADOWS</c> is set, so the back side can be lit</summary>
     function ReceivesLightingOnBackSides: Boolean;
+    /// <summary>
+    ///   True if a two-sided material had lit or texgen stages: its culling was changed to front sided and
+    ///   the back sides must be created as geometry, so both get proper tangents
+    /// </summary>
     function ShouldCreateBackSides: Boolean;
+    /// <summary>
+    ///   True if the <c>unsmoothedTangents</c> keyword was given: tangents are not averaged between triangles
+    /// </summary>
     function UseUnsmoothedTangents: Boolean;
+    /// <summary>
+    ///   True if decals and damage overlays may be drawn on the surface: forced by <c>forceOverlays</c>, else
+    ///   only for a drawn, opaque material without the impact-less surface flag; <c>noOverlays</c> turns it
+    ///   off
+    /// </summary>
     function AllowOverlays: Boolean;
+    /// <summary>
+    ///   How much of the surface the material hides: opaque, perforated or translucent; <c>Bad</c> for a
+    ///   material that has not been parsed
+    /// </summary>
     function Coverage: TMaterialCoverage;
+    /// <summary>
+    ///   True if this material wins over the other when the map compiler merges coincident surfaces: it is
+    ///   drawn and the other is not, or its coverage is lower (more opaque)
+    /// </summary>
+    /// <param name="AOther">The material to compare with.</param>
     function HasHigherDmapPriority(const AOther: IDeclMaterial): Boolean;
+    /// <summary>
+    ///   True if the surface is not to be merged with others by the map compiler: it has a gui, a deform, the
+    ///   subview sort or <c>SURF_DISCRETE</c>
+    /// </summary>
     function IsDiscrete: Boolean;
+    /// <summary>True if <c>SURF_NOFRAGMENT</c> is set (the <c>nofragment</c> surface parameter)</summary>
     function NoFragment: Boolean;
+    /// <summary>True for a fog light (<c>fogLight</c>)</summary>
     function IsFogLight: Boolean;
+    /// <summary>True for a blend light (<c>blendLight</c>)</summary>
     function IsBlendLight: Boolean;
+    /// <summary>True for an ambient light (<c>ambientLight</c>)</summary>
     function IsAmbientLight: Boolean;
+    /// <summary>
+    ///   True if a light of this material casts shadows: <c>MF_FORCESHADOWS</c> is set, or it is neither a
+    ///   fog, ambient nor blend light and <c>MF_NOSHADOWS</c> is not set
+    /// </summary>
     function LightCastsShadows: Boolean;
+    /// <summary>True for a fog, ambient or blend light: it also lights the back sides of surfaces</summary>
     function LightEffectsBackSides: Boolean;
+    /// <summary>
+    ///   The image of the <c>lightFalloffImage</c> keyword as the canonical text of its image program, '' if
+    ///   none
+    /// </summary>
     function GetLightFalloffImageName: AnsiString;
+    /// <summary>
+    ///   The arguments of the <c>renderbump</c> keyword (the map compiler's normal map job), '' if none
+    /// </summary>
     function GetRenderBump: AnsiString;
+    /// <summary>
+    ///   Sets the bits of an <c>MF_*</c> mask in the material flags
+    /// </summary>
+    /// <param name="AFlag">One or more <c>MF_*</c> bits.</param>
     procedure SetMaterialFlag(const AFlag: Integer);
+    /// <summary>
+    ///   Clears the bits of an <c>MF_*</c> mask in the material flags
+    /// </summary>
+    /// <param name="AFlag">One or more <c>MF_*</c> bits.</param>
     procedure ClearMaterialFlag(const AFlag: Integer);
+    /// <summary>
+    ///   True if any of the <c>MF_*</c> bits is set
+    /// </summary>
+    /// <param name="AFlag">One or more <c>MF_*</c> bits.</param>
     function TestMaterialFlag(const AFlag: Integer): Boolean;
+    /// <summary>
+    ///   The <c>CONTENTS_*</c> mask of the surface parameters (solid, water, ...); <c>CONTENTS_SOLID</c> by
+    ///   default
+    /// </summary>
     function GetContentFlags: Integer;
+    /// <summary>
+    ///   The <c>SURF_*</c> mask of the surface parameters, with the surface type in the bits of
+    ///   <c>SURF_TYPE_MASK</c>
+    /// </summary>
     function GetSurfaceFlags: Integer;
+    /// <summary>
+    ///   The <c>SURFTYPE_*</c> value (what the surface is made of, for footsteps and impacts): the surface
+    ///   flags masked with <c>SURF_TYPE_MASK</c>
+    /// </summary>
     function GetSurfaceType: Integer;
+    /// <summary>The text of the <c>description</c> keyword, <c>&lt;none&gt;</c> by default</summary>
     function GetDescription: AnsiString;
+    /// <summary>
+    ///   The draw order: <c>SS_*</c> value (negative for the special ones, <c>SS_BAD</c> = -1 before the
+    ///   parse); lower is drawn first
+    /// </summary>
     function GetSort: Single;
+    /// <summary>
+    ///   Overrides the draw order (idMaterial::SetSort)
+    /// </summary>
+    /// <param name="ASort">The new <c>SS_*</c> value.</param>
     procedure SetSort(const ASort: Single);
+    /// <summary>
+    ///   The kind of vertex deformation (sprite, tube, flare, expand, move, turbulent, eyeball, particle);
+    ///   <c>None</c> if there is none
+    /// </summary>
     function Deform: TMaterialDeform;
+    /// <summary>
+    ///   The expression register of a parameter of the deform (the size, amount or turbulence terms); the
+    ///   index is not range checked
+    /// </summary>
+    /// <param name="AIndex">0..3.</param>
     function GetDeformRegister(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   The table of a turbulent deform (or the particle of a particle deform); nil for the other deforms
+    /// </summary>
     function GetDeformDecl: IDecl;
+    /// <summary>
+    ///   The texgen of the first stage that is not explicit; <c>Explicit</c> if no stage has one (a surface
+    ///   can only have one texgen for all its stages)
+    /// </summary>
     function Texgen: TMaterialTexgen;
+    /// <summary>
+    ///   The expression register of a parameter of the first texgen stage (the wobbleSky terms); the index is
+    ///   not range checked
+    /// </summary>
+    /// <param name="AIndex">0..<c>MAX_TEXGEN_REGISTERS</c> - 1.</param>
     function GetTexGenRegister(const AIndex: Integer): Integer;
+    /// <summary>Which faces are culled: front sided (the default), back sided or two sided</summary>
     function GetCullType: TMaterialCullType;
+    /// <summary>The opacity of the surface in the map editor (<c>qer_editoralpha</c>), 1 by default</summary>
     function GetEditorAlpha: Single;
+    /// <summary>
+    ///   The image the map editor shows: the name from <c>qer_editorimage</c> if given, else the image of the
+    ///   first diffuse stage, else that of the first stage, else <c>_default</c>
+    /// </summary>
     function GetEditorImageName: AnsiString;
+    /// <summary>
+    ///   0 if the material has no per-entity gui, else 1, 2 or 3 for <c>guisurf entity</c>, <c>entity2</c> or
+    ///   <c>entity3</c>
+    /// </summary>
     function GetEntityGui: Integer;
+    /// <summary>
+    ///   The gui named by a global <c>guisurf</c>, '' for <c>guisurf entity</c> or no gui; the gui is not
+    ///   loaded
+    /// </summary>
     function GetGuiName: AnsiString;
+    /// <summary>
+    ///   The <c>decalInfo</c> record: the stay and fade times in milliseconds and the start and end colors
+    /// </summary>
     function GetDecalInfo: TMaterialDecalInfo;
+    /// <summary>
+    ///   The number given to <c>spectrum</c>, 0 by default: the surface is only visible to lights of the same
+    ///   spectrum (0 is seen by every light)
+    /// </summary>
     function Spectrum: Integer;
+    /// <summary>
+    ///   The offset of the <c>polygonOffset</c> keyword: 1 if no value was given, 0 if the keyword is not
+    ///   present
+    /// </summary>
     function GetPolygonOffset: Single;
+    /// <summary>
+    ///   The total area of the surfaces that use the material, in square units; it feeds the
+    ///   <c>listSurfaceAreas</c> command
+    /// </summary>
     function GetSurfaceArea: Single;
+    /// <summary>
+    ///   Adds to the total area of the surfaces that use the material
+    /// </summary>
+    /// <param name="AArea">The area to add, in square units.</param>
     procedure AddToSurfaceArea(const AArea: Single);
+    /// <summary>
+    ///   True if the <c>suppressInSubview</c> keyword was given: the surface is not drawn in a mirror or
+    ///   remote view
+    /// </summary>
     function SuppressInSubview: Boolean;
+    /// <summary>True if the <c>portalSky</c> keyword was given: the surface shows the sky portal</summary>
     function IsPortalSky: Boolean;
+    /// <summary>
+    ///   The image of stage 0 for the renderer: the canonical name, or <c>_scratch</c> when there are no
+    ///   stages or the first stage has no image
+    /// </summary>
     function ImageName: AnsiString;
+    /// <summary>The number of expression registers, constants and temporaries included; 0 before the parse</summary>
     function GetNumRegisters: Integer;
+    /// <summary>The number of operations that compute the registers, in the order they run</summary>
     function GetNumOps: Integer;
+    /// <summary>
+    ///   A copy of the operation at the index; the index is not range checked
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the operation.</param>
     function GetOp(const AIndex: Integer): TMaterialOp;
+    /// <summary>
+    ///   The value the parse gave to a register: the constants as written, 0 for the predefined registers and
+    ///   the temporaries; the index is not range checked
+    /// </summary>
+    /// <param name="AIndex">Zero-based register index.</param>
     function GetParsedRegister(const AIndex: Integer): Single;
+    /// <summary>
+    ///   Resizes <c>ARegisters</c> and fills it by running the operations over the parsed constants and
+    ///   <c>AInput</c>; makes a <c>TMaterialExpressionEvaluator</c> for the call, so table operations use the
+    ///   finder of the manager
+    /// </summary>
+    /// <param name="ARegisters">The registers to fill.</param>
+    /// <param name="AInput">The time, parameters and sound level that the expressions read.</param>
     procedure EvaluateRegisters(var ARegisters: TArray<Single>; const AInput: TMaterialEvaluationInput);
+    /// <summary>
+    ///   The registers already computed when the material reads no time, parameter, global or sound; nil when
+    ///   it does or when <c>UseConstantMaterials</c> is off
+    /// </summary>
     function ConstantRegisters: TArray<Single>;
+    /// <summary>
+    ///   idMaterial::Save: writes the text of the material to its source file with
+    ///   <c>ReplaceSourceFileText</c>; the file name is ignored (as the original does not use it either)
+    /// </summary>
+    /// <param name="AFileName">Unused.</param>
+    /// <returns>False if the file could not be written.</returns>
     function Save(const AFileName: string = ''): Boolean;
+    /// <summary>
+    ///   idMaterial::ReloadImages: for each stage in order, hands the fragment program images (if the stage
+    ///   has a program) or the texture image (if it has one) to the reloader; an <c>EArgumentNilException</c>
+    ///   when the reloader is nil
+    /// </summary>
+    /// <param name="AReloader">Loads the images.</param>
+    /// <param name="AForce">True to reload even if the file did not change.</param>
     procedure ReloadImages(const AReloader: IMaterialImageReloader; const AForce: Boolean);
     function SetDefaultText: Boolean; override;
     function DefaultDefinition: AnsiString; override;

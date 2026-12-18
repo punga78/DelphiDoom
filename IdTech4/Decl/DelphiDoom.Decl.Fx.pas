@@ -36,8 +36,16 @@ type
     FEvents: TArray<TFxAction>;
     FJoint: AnsiString;
   public
+    /// <summary>The number of actions of the effect, in the order of the file; 0 after <c>FreeData</c></summary>
     function GetNumEvents: Integer;
+    /// <summary>
+    ///   A copy of the action at the index; an <c>EDeclFxException</c> when the index is out of range
+    /// </summary>
+    /// <param name="AIndex">Zero-based index of the action.</param>
     function GetEvent(const AIndex: Integer): TFxAction;
+    /// <summary>
+    ///   The joint the effect binds to (the <c>bindto</c> key), '' if none; <c>FreeData</c> does not clear it
+    /// </summary>
     function GetJoint: AnsiString;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

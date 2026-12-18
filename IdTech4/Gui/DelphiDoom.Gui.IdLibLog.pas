@@ -18,8 +18,16 @@ type
   strict private
     FLog: IGuiLog;
   public
+    /// <summary>Wraps <c>ALog</c>, which may be nil: every message is then dropped.</summary>
     constructor Create(const ALog: IGuiLog);
+    /// <summary>
+    ///   Sends the message of the parser to the log as an information line; dropped if there is no log.
+    /// </summary>
     procedure Printf(const AMessage: string);
+    /// <summary>
+    ///   Sends the warning of the parser to the log as an information line (<c>IGuiLog</c> has no separate
+    ///   level for warnings); dropped if there is no log.
+    /// </summary>
     procedure Warning(const AMessage: string);
   end;
 

@@ -36,6 +36,7 @@ type
     function GetCount: Integer;
     function GetItems(const AIndex: Integer): TGuiRegister;
   public
+    /// <summary>Creates an empty list.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -48,11 +49,23 @@ type
     /// <summary>AddReg from constants: only if the name is new</summary>
     procedure AddReg(const AName: AnsiString; const AType: TGuiRegisterType; const AData: TIdVec4;
       const AOwner: IGuiRegisterOwner; const AVariable: TGuiWinVar); overload;
+    /// <summary>The register of that name (case ignored); nil if there is none.</summary>
     function FindReg(const AName: AnsiString): TGuiRegister;
+    /// <summary>Copies every active variable into its registers, before the expressions are evaluated.</summary>
     procedure SetToRegs(var ARegisters: TGuiRegisters);
+    /// <summary>
+    ///   Copies the evaluated registers back into every active variable; an int variable takes the truncated
+    ///   value.
+    /// </summary>
     procedure GetFromRegs(const ARegisters: TGuiRegisters);
+    /// <summary>Frees all the registers and forgets their names.</summary>
     procedure Reset;
+    /// <summary>The number of registers in the list.</summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    ///   The register at an index in the order they were added, 0 to <c>Count</c> - 1; owned by the list (the
+    ///   default property).
+    /// </summary>
     property Items[const AIndex: Integer]: TGuiRegister read GetItems; default;
   end;
 

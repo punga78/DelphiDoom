@@ -36,6 +36,11 @@ type
     class function Apply(const AWord: AnsiString; var ASurfaceFlags, AContentFlags: Integer): Boolean; static;
     /// <summary>The number of words in the table</summary>
     class function Count: Integer; static;
+    /// <summary>
+    ///   The word of the table at the index, in the order of <c>infoParms</c>; use it with <c>Count</c> to
+    ///   list every word the material parser understands
+    /// </summary>
+    /// <param name="AIndex">0 to <c>Count</c> - 1; no range check</param>
     class function WordAt(const AIndex: Integer): AnsiString; static;
   end;
 

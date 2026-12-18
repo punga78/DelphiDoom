@@ -21,6 +21,7 @@ type
   public
     /// <summary>A reader; the file system is only needed to read files by name</summary>
     class function CreateReader(const AFileSystem: IIdLibFileSystem = nil): IBspReader; static;
+    /// <summary>Creates the checker of the references between the lumps of a file.</summary>
     class function CreateValidator: IBspValidator; static;
     /// <summary>
     ///   The loader of the patches as the engine uses it: r_subdivisions 4, stitching on
@@ -29,7 +30,11 @@ type
     /// </summary>
     class function CreatePatchLoader(const AColorShift: Integer = 1;
       const ASubdivisions: Single = 4.0; const AStitch: Boolean = True): IBspPatchLoader; static;
+    /// <summary>Creates the stitcher of patch grids, on top of the grid editor of MathCore.</summary>
     class function CreatePatchStitcher: IBspPatchStitcher; static;
+    /// <summary>
+    ///   Creates the fixer that gives the shared vertices of the grids of a LOD group the same error.
+    /// </summary>
     class function CreateLodFixer: IBspLodFixer; static;
     /// <summary>R_LoadLightmaps without the textures: the images as bytes</summary>
     class function CreateLightmapLoader: IBspLightmapLoader; static;

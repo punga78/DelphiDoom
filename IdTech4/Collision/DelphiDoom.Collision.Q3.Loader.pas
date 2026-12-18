@@ -47,6 +47,10 @@ type
     procedure LoadPatches(const AFile: IBspFile; const AMap: TQ3ClipMap);
     procedure BoundBrush(const AMap: TQ3ClipMap; const ABrush: Integer);
   public
+    /// <summary>
+    ///   Creates a loader. A map is loaded in the order of <c>CM_LoadMap</c>; the patches are only built when
+    ///   a builder is given.
+    /// </summary>
     /// <param name="AValidator">checks the references between the lumps (nil: no check)</param>
     /// <param name="APatchBuilder">makes the collision geometry of a patch (nil: the patches do not collide)</param>
     constructor Create(const AValidator: IBspValidator; const APatchBuilder: IQ3PatchCollideBuilder);

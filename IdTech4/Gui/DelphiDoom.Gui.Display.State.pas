@@ -78,6 +78,10 @@ type
     function MenuScriptItem(const AMenu: TGuiMenu): TGuiItem;
     /// <summary>The cursor of the host as floats (the original passes the ints to float parameters)</summary>
     function CursorX: Single;
+    /// <summary>
+    ///   The vertical position of the pointer, read from the input host on every call and widened to a single
+    ///   as the original does with its integer cursor.
+    /// </summary>
     function CursorY: Single;
   end;
 

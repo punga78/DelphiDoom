@@ -62,14 +62,40 @@ type
     procedure Draw(const ATime: Integer; const AX, AY: Single); override;
     function GetWinVarByName(const AName: AnsiString; const AFixup: Boolean;
       out AOwner: IGuiWindowNode): TGuiWinVar; override;
+    /// <summary>
+    ///   The <c>animClass</c> key: the name of the entity definition that the animation is looked up in.
+    /// </summary>
     property AnimClass: AnsiString read FAnimClass;
+    /// <summary>
+    ///   The <c>model</c> variable: the name of the model to draw; empty gives a warning when the window is
+    ///   first drawn.
+    /// </summary>
     property ModelName: TGuiWinStr read FModelName;
+    /// <summary>The <c>anim</c> variable: the name of the animation played on the model, empty for none.</summary>
     property AnimName: TGuiWinStr read FAnimName;
+    /// <summary>
+    ///   The <c>lightOrigin</c> variable: the position of the light, as x, y, z (the fourth component is not
+    ///   used).
+    /// </summary>
     property LightOrigin: TGuiWinVec4 read FLightOrigin;
+    /// <summary>
+    ///   The <c>lightColor</c> variable: the red, green and blue of the light (the fourth component is not
+    ///   used).
+    /// </summary>
     property LightColor: TGuiWinVec4 read FLightColor;
+    /// <summary>
+    ///   The <c>modelOrigin</c> variable: the position of the model, as the text that the host parses into
+    ///   the entity.
+    /// </summary>
     property ModelOrigin: TGuiWinVec4 read FModelOrigin;
+    /// <summary>The <c>modelRotate</c> variable: pitch, yaw and roll of the model in degrees (x, y, z).</summary>
     property ModelRotate: TGuiWinVec4 read FModelRotate;
+    /// <summary>The <c>viewOffset</c> variable: the position of the viewer, as x, y, z.</summary>
     property ViewOffset: TGuiWinVec4 read FViewOffset;
+    /// <summary>
+    ///   The <c>needsRender</c> variable: while True (the default) the next draw rebuilds the light and the
+    ///   model; the draw sets it back to False.
+    /// </summary>
     property NeedsRender: TGuiWinBool read FNeedsRender;
   end;
 

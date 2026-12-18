@@ -30,6 +30,10 @@ type
   strict private
     FOwner: IGuiRegisterOwner;
   public
+    /// <summary>
+    ///   Creates a parser whose <c>if</c> conditions are expressions compiled by <c>AOwner</c>, the window
+    ///   that will own the script.
+    /// </summary>
     constructor Create(const AOwner: IGuiRegisterOwner);
     /// <summary>
     ///   ParseScript: False on a syntax error (the parser has reported it). <c>AElseBlock</c> is the

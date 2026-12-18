@@ -46,6 +46,9 @@ type
     class function FloatText(AValue: Single): string; static;
     class function Vec3Text(const AVector: TGeoVec3): string; static;
   public
+    /// <summary>
+    ///   Creates a writer with an empty output buffer; <c>WriteHeader</c> and <c>WriteModel</c> append to it.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The file id, the version and the map file crc: CM "1.00" and the crc as unsigned</summary>
@@ -56,6 +59,10 @@ type
     function Text: string;
     /// <summary>The whole file in one call (WriteCollisionModelsToFile): header and the models</summary>
     class function ToText(const AModels: array of TCollisionModel; AMapFileCrc: Cardinal): string; static;
+    /// <summary>
+    ///   Writes the whole file (see <c>ToText</c>) to <c>AStream</c> as UTF-8 without a byte order mark;
+    ///   nothing is written for an empty text.
+    /// </summary>
     class procedure ToStream(AStream: TStream; const AModels: array of TCollisionModel;
       AMapFileCrc: Cardinal); static;
   end;

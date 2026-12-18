@@ -59,6 +59,10 @@ type
     FGenerator: IParticleGenerator;
     FSkipParticles: Boolean;
   public
+    /// <summary>
+    ///   Binds the builder to the generator that makes every particle
+    /// </summary>
+    /// <param name="AGenerator">Stateless; not owned</param>
     constructor Create(const AGenerator: IParticleGenerator);
     /// <summary>
     ///   The surfaces at a time: one for each stage that has a material, a cycle and is not hidden, in

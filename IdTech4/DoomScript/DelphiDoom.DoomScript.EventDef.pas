@@ -41,12 +41,27 @@ type
   public
     /// <summary>Raises EDoomScriptError with the text of the original for a bad format</summary>
     constructor Create(const AName, AFormat: AnsiString; const AReturnType: AnsiChar; const AEventNum: Integer);
+    /// <summary>
+    ///   The number of arguments of the event, which is the length of its format string (0 for no arguments).
+    /// </summary>
     function GetNumArgs: Integer;
     /// <summary>The byte offset of an argument in the data of a queued event (as in the original)</summary>
     function GetArgOffset(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   The name of the event as scripts and save games refer to it (for example <c>&lt;execute&gt;</c>);
+    ///   compared case sensitive.
+    /// </summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    ///   The format string of the arguments: one character per argument among <c>d f v s e E t</c> (integer,
+    ///   float, vector, string, entity, entity that may be null, trace); empty if the event has none.
+    /// </summary>
     property ArgFormat: AnsiString read FFormat;
+    /// <summary>
+    ///   The kind of value the event returns, one of the same format characters, or DS_EVENT_VOID for none.
+    /// </summary>
     property ReturnType: AnsiChar read FReturnType;
+    /// <summary>The index of the definition in its registry; handlers and queued events are keyed on it.</summary>
     property EventNum: Integer read FEventNum;
     /// <summary>The bytes of the arguments of a queued event (idEventDef::GetArgSize, 32 bit layout)</summary>
     property ArgSize: Integer read FArgSize;

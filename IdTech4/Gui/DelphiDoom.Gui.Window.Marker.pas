@@ -32,7 +32,8 @@ type
 
   /// <summary>
   ///   idMarkerWindow: the keys <c>markerMat</c>, <c>markerStop</c> (material names) and <c>markerColor</c>.
-  ///   It reads the logged statistics of a demo (<c>statData</c>), draws the markers and the position of the cursor in\n  ///   time, and asks the game to go to a marker. The picture of the statistics goes to <c>IGuiScratchImages</c>.
+  ///   It reads the logged statistics of a demo (<c>statData</c>), draws the markers and the position of the cursor in
+  ///   time, and asks the game to go to a marker. The picture of the statistics goes to <c>IGuiScratchImages</c>.
   /// </summary>
   TGuiMarkerWindow = class(TGuiWindow)
   strict private
@@ -60,13 +61,36 @@ type
     function RouteMouseCoords(const AX, AY: Single): AnsiString; override;
     procedure Draw(const ATime: Integer; const AX, AY: Single); override;
     procedure Activate(const AActivate: Boolean; var AAct: AnsiString); override;
+    /// <summary>
+    ///   The markers of the demo, one for each .tga image found next to the stats file; each has the time
+    ///   (taken from the file name), its picture and the rectangle where it is drawn. Empty until the
+    ///   statistics have been read.
+    /// </summary>
     property Markers: TList<TGuiMarkerData> read FMarkers;
+    /// <summary>
+    ///   Index in <c>Markers</c> of the marker chosen with the left mouse button, -1 when none is chosen.
+    /// </summary>
     property CurrentMarker: Integer read FCurrentMarker;
+    /// <summary>
+    ///   Time of the demo under the mouse cursor on the time line, in the units of <c>loadLength</c>; -1
+    ///   until the cursor has been over the line.
+    /// </summary>
     property CurrentTime: Integer read FCurrentTime;
+    /// <summary>Time chosen with a click, to which the demo is asked to go; -1 when no stop time is set.</summary>
     property StopTime: Integer read FStopTime;
+    /// <summary>
+    ///   Number of records of the stats file named by the <c>statData</c> state key (the file starts with
+    ///   this count, then 16 bytes per record); 0 if the file is missing.
+    /// </summary>
     property NumStats: Integer read FNumStats;
+    /// <summary>The <c>markerMat</c> key: the name of the material drawn for each marker.</summary>
     property MarkerMaterial: AnsiString read FMarkerMaterial;
+    /// <summary>The <c>markerStop</c> key: the name of the material drawn at the stop time.</summary>
     property MarkerStopMaterial: AnsiString read FMarkerStopMaterial;
+    /// <summary>
+    ///   The <c>markerColor</c> key: the color the marker pictures are drawn with (zero, that is transparent
+    ///   black, until the file sets it).
+    /// </summary>
     property MarkerColor: TIdVec4 read FMarkerColor;
   end;
 

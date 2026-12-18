@@ -24,33 +24,116 @@ type
   /// </summary>
   IBspFile = interface
     ['{7A41C0D2-3E58-4B9A-A6F1-0D52E8B7C913}']
+    /// <summary>
+    ///   The version number of the file header (46 for the engine this was made for, <c>BSP_VERSION</c>).
+    /// </summary>
     function GetVersion: Integer;
+    /// <summary>
+    ///   The header entry of one lump (offset and length in the file); <c>AIndex</c> is one of the LUMP_
+    ///   constants, which must be in 0..16.
+    /// </summary>
     function GetLump(const AIndex: Integer): TBspLump;
+    /// <summary>
+    ///   The raw bytes of one lump, as read from the file; <c>AIndex</c> is one of the LUMP_ constants, which
+    ///   must be in 0..16; an empty array means the lump has length 0.
+    /// </summary>
     function GetLumpData(const AIndex: Integer): TBytes;
+    /// <summary>The entity text (key/value pairs of the map entities) cut at the first NUL byte.</summary>
     function GetEntityText: AnsiString;
+    /// <summary>
+    ///   The records of the shaders lump (<c>dshader_t</c>: name, surface flags, content flags); surfaces and
+    ///   brushes refer to them by index.
+    /// </summary>
     function GetShaders: TArray<TBspShader>;
+    /// <summary>
+    ///   The records of the planes lump (<c>dplane_t</c>: normal and distance); nodes and brush sides refer
+    ///   to them by index.
+    /// </summary>
     function GetPlanes: TArray<TBspPlane>;
+    /// <summary>
+    ///   The records of the nodes lump (<c>dnode_t</c>): a plane, two children (a negative child is -(leaf +
+    ///   1)) and an integer box.
+    /// </summary>
     function GetNodes: TArray<TBspNode>;
+    /// <summary>
+    ///   The records of the leafs lump (<c>dleaf_t</c>): cluster, area, integer box and the runs in the leaf
+    ///   surface and leaf brush lists.
+    /// </summary>
     function GetLeafs: TArray<TBspLeaf>;
+    /// <summary>
+    ///   The leaf-surface list: surface numbers that the leafs select with <c>FirstLeafSurface</c> and
+    ///   <c>NumLeafSurfaces</c>.
+    /// </summary>
     function GetLeafSurfaces: TArray<Integer>;
+    /// <summary>
+    ///   The leaf-brush list: brush numbers that the leafs select with <c>FirstLeafBrush</c> and
+    ///   <c>NumLeafBrushes</c>.
+    /// </summary>
     function GetLeafBrushes: TArray<Integer>;
+    /// <summary>
+    ///   The records of the models lump (<c>dmodel_t</c>): the world model (index 0) and the submodels, each
+    ///   with a box and runs of surfaces and brushes.
+    /// </summary>
     function GetModels: TArray<TBspModel>;
+    /// <summary>
+    ///   The records of the brushes lump (<c>dbrush_t</c>): a run of brush sides and the shader that gives
+    ///   its contents.
+    /// </summary>
     function GetBrushes: TArray<TBspBrush>;
+    /// <summary>
+    ///   The records of the brush sides lump (<c>dbrushside_t</c>): the plane number and the shader number of
+    ///   each side.
+    /// </summary>
     function GetBrushSides: TArray<TBspBrushSide>;
+    /// <summary>
+    ///   The vertices of the draw-vertex lump (<c>drawVert_t</c>: position, texture and lightmap coordinates,
+    ///   normal, colour).
+    /// </summary>
     function GetDrawVerts: TArray<TBspDrawVert>;
+    /// <summary>
+    ///   The draw-index lump: vertex numbers, relative to the first vertex of a surface, that make up the
+    ///   triangles.
+    /// </summary>
     function GetDrawIndexes: TArray<Integer>;
+    /// <summary>The records of the fogs lump (<c>dfog_t</c>: shader name, brush number and visible side).</summary>
     function GetFogs: TArray<TBspFog>;
+    /// <summary>
+    ///   The records of the surfaces lump (<c>dsurface_t</c>): type, shader, fog, runs in the vertex and
+    ///   index lists, lightmap placement and patch size.
+    /// </summary>
     function GetSurfaces: TArray<TBspSurface>;
+    /// <summary>
+    ///   The lightmap lump as it is in the file: the images one after the other, 128 x 128 x 3 bytes each.
+    /// </summary>
     function GetLightmaps: TBytes;
+    /// <summary>The light grid lump as it is in the file, 8 bytes per cell; its size is not checked here.</summary>
     function GetLightGrid: TBytes;
+    /// <summary>
+    ///   The cluster count, the first integer of the visibility lump; 0 if the lump has fewer than 8 bytes.
+    /// </summary>
     function GetNumClusters: Integer;
+    /// <summary>
+    ///   The size in bytes of the visibility row of one cluster, the second integer of the visibility lump; 0
+    ///   if the lump is shorter than 8 bytes.
+    /// </summary>
     function GetClusterBytes: Integer;
+    /// <summary>
+    ///   The visibility bit rows that follow the two header integers (<c>NumClusters</c> rows of
+    ///   <c>ClusterBytes</c> bytes); empty if the lump is shorter than 8 bytes.
+    /// </summary>
     function GetVisibility: TBytes;
     /// <summary>The name in a shader or fog record (up to the first NUL)</summary>
     function ShaderName(const AIndex: Integer): AnsiString;
+    /// <summary>
+    ///   The name in a fog record (up to the first NUL); <c>AIndex</c> must be a valid index into <c>Fogs</c>.
+    /// </summary>
     function FogShaderName(const AIndex: Integer): AnsiString;
     /// <summary>The number of lightmaps (the lump length divided by 128 x 128 x 3)</summary>
     function LightmapCount: Integer;
+    /// <summary>
+    ///   The version number of the file header (46 for the Quake 3 Arena files this reader accepts, see
+    ///   <c>BSP_VERSION</c>).
+    /// </summary>
     property Version: Integer read GetVersion;
     /// <summary>The header entry of lump AIndex (LUMP_ENTITIES ... LUMP_VISIBILITY)</summary>
     property Lumps[const AIndex: Integer]: TBspLump read GetLump;
@@ -58,18 +141,58 @@ type
     property LumpData[const AIndex: Integer]: TBytes read GetLumpData;
     /// <summary>The entities lump up to the first NUL: key/value text, see TBspEntityReader</summary>
     property EntityText: AnsiString read GetEntityText;
+    /// <summary>
+    ///   The shader records (name, surface flags, content flags); brushes, brush sides and surfaces refer to
+    ///   them by index.
+    /// </summary>
     property Shaders: TArray<TBspShader> read GetShaders;
+    /// <summary>The plane records (normal and distance); nodes and brush sides refer to them by index.</summary>
     property Planes: TArray<TBspPlane> read GetPlanes;
+    /// <summary>
+    ///   The inner nodes of the tree: a plane, two children (a negative child is -(leaf + 1)) and an integer
+    ///   box.
+    /// </summary>
     property Nodes: TArray<TBspNode> read GetNodes;
+    /// <summary>
+    ///   The leafs of the tree: cluster, area, integer box and the runs they select in <c>LeafSurfaces</c>
+    ///   and <c>LeafBrushes</c>.
+    /// </summary>
     property Leafs: TArray<TBspLeaf> read GetLeafs;
+    /// <summary>
+    ///   The list of surface numbers that the leafs select with <c>FirstLeafSurface</c> and
+    ///   <c>NumLeafSurfaces</c>.
+    /// </summary>
     property LeafSurfaces: TArray<Integer> read GetLeafSurfaces;
+    /// <summary>
+    ///   The list of brush numbers that the leafs select with <c>FirstLeafBrush</c> and <c>NumLeafBrushes</c>.
+    /// </summary>
     property LeafBrushes: TArray<Integer> read GetLeafBrushes;
+    /// <summary>
+    ///   The models: index 0 is the world, the others are the submodels (doors, platforms); each has a box
+    ///   and runs of surfaces and brushes.
+    /// </summary>
     property Models: TArray<TBspModel> read GetModels;
+    /// <summary>
+    ///   The brushes: a run in <c>BrushSides</c> and the shader that gives the contents of the brush.
+    /// </summary>
     property Brushes: TArray<TBspBrush> read GetBrushes;
+    /// <summary>The brush sides: for each the plane number and the shader number.</summary>
     property BrushSides: TArray<TBspBrushSide> read GetBrushSides;
+    /// <summary>
+    ///   The vertices of the drawn surfaces: position, texture and lightmap coordinates, normal and colour.
+    /// </summary>
     property DrawVerts: TArray<TBspDrawVert> read GetDrawVerts;
+    /// <summary>
+    ///   The triangle indexes of the drawn surfaces, relative to the first vertex of the surface that uses
+    ///   them.
+    /// </summary>
     property DrawIndexes: TArray<Integer> read GetDrawIndexes;
+    /// <summary>The fog volumes: shader name, brush number and visible side.</summary>
     property Fogs: TArray<TBspFog> read GetFogs;
+    /// <summary>
+    ///   The drawn surfaces: type (planar, patch, triangle soup, flare), shader, fog, runs in
+    ///   <c>DrawVerts</c> and <c>DrawIndexes</c>, lightmap placement and the patch size.
+    /// </summary>
     property Surfaces: TArray<TBspSurface> read GetSurfaces;
     /// <summary>The lightmaps, 49152 bytes each, one after the other</summary>
     property Lightmaps: TBytes read GetLightmaps;
@@ -145,6 +268,7 @@ type
     function LoadGrids(const AFile: IBspFile): TArray<IPatchGrid>;
     /// <summary>The stitches done by the last LoadGrids</summary>
     function GetStitchCount: Integer;
+    /// <summary>The number of stitches the last <c>LoadGrids</c> made; 0 before any call.</summary>
     property StitchCount: Integer read GetStitchCount;
   end;
 

@@ -134,10 +134,18 @@ type
     class function FloatLe(const AFirst, ASecond: Single): Boolean; static; inline;
     /// <summary><c>a != 0</c> of C: true for a NaN</summary>
     class function FloatNonZero(const AValue: Single): Boolean; static; inline;
+    /// <summary>
+    ///   Builds an event argument of kind 'e' holding an entity handle. The handle is the number of the
+    ///   entity in the table, -1 for none.
+    /// </summary>
     class function EntityArg(const ANumber: Integer): TDoomScriptEventArg; static;
+    /// <summary>Builds an event argument of kind 'd' with an integer value.</summary>
     class function IntArg(const AValue: Integer): TDoomScriptEventArg; static;
+    /// <summary>Builds an event argument of kind 'f' with a float value.</summary>
     class function FloatArg(const AValue: Single): TDoomScriptEventArg; static;
+    /// <summary>Builds an event argument of kind 's' holding a string.</summary>
     class function StringArg(const AValue: AnsiString): TDoomScriptEventArg; static;
+    /// <summary>Builds an event argument of kind 'v' holding a vector.</summary>
     class function VectorArg(const AValue: TIdVec3): TDoomScriptEventArg; static;
   end;
 

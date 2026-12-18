@@ -33,14 +33,28 @@ type
     function IndexOf(const AName: AnsiString): Integer;
     class function Normalize(const AName: AnsiString): AnsiString; static;
   public
+    /// <summary>Makes an empty source; the clock of the times starts at 1000</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds or replaces a file</summary>
     procedure Add(const AName, AText: AnsiString);
+    /// <summary>Drops the file; nothing happens if it is not there</summary>
     procedure Remove(const AName: AnsiString);
+    /// <summary>
+    ///   Names below the folder whose end matches the extension (case ignored), relative to the folder, sorted
+    /// </summary>
     function ListFiles(const AFolder, AExtension: AnsiString): TArray<AnsiString>;
+    /// <summary>
+    ///   Text and time of the file; False, with empty text and time 0, if it is missing. Counts in
+    ///   <c>ReadCount</c>
+    /// </summary>
     function TryReadFile(const AName: AnsiString; out AText: AnsiString; out ATimestamp: Int64): Boolean;
+    /// <summary>
+    ///   Length of the text and time of the file; False, with length -1, if it is missing. Not counted in
+    ///   <c>ReadCount</c>
+    /// </summary>
     function TryGetFileInfo(const AName: AnsiString; out ALength: Integer; out ATimestamp: Int64): Boolean;
+    /// <summary>Adds the file or replaces it, giving it a new time; always True</summary>
     function WriteFile(const AName, AText: AnsiString): Boolean;
     /// <summary>How many times <c>TryReadFile</c> was called (a read on demand must not read a file twice)</summary>
     property ReadCount: Integer read FReads;

@@ -29,10 +29,17 @@ type
     FScript: TGuiScriptList;
     FPending: Boolean;
   public
+    /// <summary>Creates the event with time 0, an empty script and not pending.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The time in milliseconds of the window clock at which the script runs.</summary>
     property Time: Integer read FTime write FTime;
+    /// <summary>The commands run at <c>Time</c>; owned by the event.</summary>
     property Script: TGuiScriptList read FScript;
+    /// <summary>
+    ///   True while the script has still to run; set again by <c>ResetTime</c> for the events at or after the
+    ///   new time, cleared once the script has run.
+    /// </summary>
     property Pending: Boolean read FPending write FPending;
   end;
 

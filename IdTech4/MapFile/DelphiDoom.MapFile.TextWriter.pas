@@ -30,13 +30,18 @@ type
   strict private
     FBuffer: TMemoryStream;
   public
+    /// <summary>Creates a writer with an empty buffer.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Appends 8-bit text to the buffer.</summary>
     procedure Add(const AText: AnsiString);
+    /// <summary>Appends a float with up to ten decimals and no trailing zeros (see the class description).</summary>
     procedure AddFloat(const AValue: Single);
+    /// <summary>Appends the integer in decimal.</summary>
     procedure AddInteger(const AValue: Integer);
     /// <summary>The text written so far</summary>
     function GetText: AnsiString;
+    /// <summary>A copy of the bytes written so far.</summary>
     function GetBytes: TBytes;
   end;
 

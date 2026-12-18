@@ -77,9 +77,15 @@ type
     /// <summary>The registers of the last evaluation and the window that made it (idWindow::EvalRegs statics)</summary>
     EvalRegisters: TGuiRegisters;
     LastEvalWindow: TObject;
+    /// <summary>
+    ///   Creates the shared state with a default console key pair (the grave accent and tilde, 96 and 126), a
+    ///   4096-byte edit buffer and an empty state dictionary that logs to <c>ALog</c>.
+    /// </summary>
     constructor Create(const ALog: IIdLibLog);
     destructor Destroy; override;
+    /// <summary>The dictionary behind the <c>gui::name</c> variables of this gui, owned by the context.</summary>
     property StateDict: TIdDict read FStateDict;
+    /// <summary>The log the context was created with; it is also passed to the state dictionary.</summary>
     property Log: IIdLibLog read FLog;
   end;
 

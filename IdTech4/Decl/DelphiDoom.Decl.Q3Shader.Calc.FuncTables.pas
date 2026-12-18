@@ -32,6 +32,10 @@ type
     FSawTooth: TQ3FuncTable;
     FInverseSawTooth: TQ3FuncTable;
   public
+    /// <summary>
+    ///   Computes the five waveform tables (sin, square, triangle, saw tooth, inverse saw tooth), 1024 floats
+    ///   each, with the float rounding steps of the original
+    /// </summary>
     constructor Create;
     /// <summary>
     ///   TableForFunc: the table of a waveform function. <c>gfNone</c> and <c>gfNoise</c> have none (the noise

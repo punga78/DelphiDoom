@@ -27,11 +27,25 @@ type
     FOptions: TQ3ShaderOptions;
     FFromImage: Boolean;
   public
+    /// <summary>Makes an empty shader that keeps the options for every parse</summary>
     constructor Create(const AOptions: TQ3ShaderOptions);
+    /// <summary>A copy of the whole parsed shader data</summary>
     function GetData: TQ3ShaderData;
+    /// <summary>Number of stages that are not fog passes (<c>numUnfoggedPasses</c>)</summary>
     function GetStageCount: Integer;
+    /// <summary>
+    ///   A copy of the stage at the index
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetStageCount</c> - 1; <c>ERangeError</c> otherwise</param>
     function GetStage(const AIndex: Integer): TQ3ShaderStage;
+    /// <summary>
+    ///   True when the text had an error: the data read before the error stay and the shader is flagged as
+    ///   the default one
+    /// </summary>
     function IsDefaultShader: Boolean;
+    /// <summary>
+    ///   True when the shader comes from a <c>.shader</c> file; False for the one made from an image name
+    /// </summary>
     function IsExplicitlyDefined: Boolean;
     /// <summary>
     ///   No text for the name: the shader R_FindShader makes from an image with that name, for

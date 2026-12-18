@@ -41,6 +41,10 @@ type
     class function AddUnique(const AList: TList<AnsiString>; const AText: AnsiString): Boolean; static;
     procedure WriteText(const AFile: ID3CommonFile; const AText: AnsiString);
   public
+    /// <summary>
+    ///   Creates the lists. The printer writes the warning texts, the file system and the settings are used
+    ///   by <c>DumpWarnings</c>.
+    /// </summary>
     constructor Create(const APrinter: ID3Printer; const AFiles: ID3CommonFileSystem;
       const ASettings: ID3CommonSettings);
     destructor Destroy; override;
@@ -56,10 +60,18 @@ type
     procedure DumpWarnings;
     /// <summary>errorList.AddUnique( errorMessage ), what Error does</summary>
     procedure AddError(const AText: AnsiString);
+    /// <summary>Number of warnings kept (at most 256).</summary>
     function WarningCount: Integer;
+    /// <summary>
+    ///   The warning at <c>AIndex</c> (0-based); the list is sorted by <c>PrintWarnings</c> and
+    ///   <c>DumpWarnings</c>.
+    /// </summary>
     function WarningAt(const AIndex: Integer): AnsiString;
+    /// <summary>Number of different errors kept for warnings.txt.</summary>
     function ErrorCount: Integer;
+    /// <summary>The error at <c>AIndex</c> (0-based).</summary>
     function ErrorAt(const AIndex: Integer): AnsiString;
+    /// <summary>The text set by <c>ClearWarnings</c>, "during ...", printed with the list of warnings.</summary>
     function Caption: AnsiString;
   end;
 

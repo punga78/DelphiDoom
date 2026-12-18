@@ -51,6 +51,16 @@ type
   public
     /// <summary>The calculation classes are not owned</summary>
     constructor Create(const AColors: TQ3ColorCalc; const AFog: TQ3FogCalc);
+    /// <summary>
+    ///   Fills <c>AColors</c> (four bytes per vertex) for the stage: <c>rgbGen</c>, then <c>alphaGen</c>,
+    ///   then the fade by the fog when the surface is in one. Masks the FPU exceptions while it runs. Bytes a
+    ///   generation does not write keep their old value
+    /// </summary>
+    /// <param name="AColors">Resized to the vertex count if shorter</param>
+    /// <remarks>
+    ///   Raises <c>EDeclQ3ShaderCalcException</c> when the stage reads vertex colours and the surface has fewer than
+    ///   4 bytes per vertex.
+    /// </remarks>
     procedure Compute(const AStage: TQ3ShaderStage; const ATess: TQ3ShaderTess;
       const ALighting: TQ3StageLighting; var AColors: TBytes);
   end;

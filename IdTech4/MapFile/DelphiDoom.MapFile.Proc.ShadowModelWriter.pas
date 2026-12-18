@@ -25,6 +25,10 @@ type
   /// <summary>Writes a shadow model as dmap does (five vertices and eighteen indexes on a line)</summary>
   TProcShadowModelWriter = class
   public
+    /// <summary>
+    ///   Writes the model as a "shadowModel" section: the name, the five counts, then the vertices (five to a
+    ///   line) and the indexes.
+    /// </summary>
     class procedure Write(const AOutput: TMapTextWriter; const AModel: TProcShadowModel); static;
   end;
 

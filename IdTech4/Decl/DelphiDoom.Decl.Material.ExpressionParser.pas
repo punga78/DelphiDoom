@@ -43,6 +43,17 @@ type
       const APriority: Integer): Integer;
     function ParseExpressionPriority(const ASource: TIdLexer; const APriority: Integer): Integer;
   public
+    /// <summary>
+    ///   Makes a parser that writes into a register table
+    /// </summary>
+    /// <param name="ARegisters">The table that receives constants, operations and the result registers.</param>
+    /// <param name="AFinder">Finds the <c>table</c> declarations an expression indexes.</param>
+    /// <param name="ALog">Receives the warnings; may be nil.</param>
+    /// <param name="AMaterialName">The material, for the warnings.</param>
+    /// <param name="AFragmentProgramsAvailable">
+    ///   True if the renderer has fragment programs (the <c>fragmentPrograms</c> term is then the constant 1, else
+    ///   0).
+    /// </param>
     constructor Create(const ARegisters: TMaterialRegisterTable; const AFinder: IDeclFinder;
       const ALog: IIdLibLog; const AMaterialName: AnsiString; const AFragmentProgramsAvailable: Boolean);
     /// <summary>MatchToken: expects a token; if it is not there the material is defaulted</summary>

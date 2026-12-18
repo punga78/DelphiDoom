@@ -46,19 +46,46 @@ type
     constructor Create(const AMaterialName: AnsiString; const ALog: IIdLibLog; const AInitiallyConstant: Boolean);
     /// <summary>The register that holds the constant (shared); 0 and a warning when the table is full</summary>
     function GetConstant(const AValue: Single): Integer;
+    /// <summary>
+    ///   Allocates a new temporary register (one that holds a computed value, never folded as a constant);
+    ///   returns 0 and warns, and marks the material defaulted, when the table already has
+    ///   <c>MAX_EXPRESSION_REGISTERS</c> registers (<c>idMaterial::GetExpressionTemporary</c>)
+    /// </summary>
     function GetTemporary: Integer;
     /// <summary>EmitOp: the register of <c>A op B</c>, folding the identities of add and multiply</summary>
     function EmitOp(const AA, AB: Integer; const AOpType: TMaterialOpType): Integer;
+    /// <summary>
+    ///   Flags the material as defaulted (<c>MF_DEFAULTED</c>), so the parser falls back to the default
+    ///   material; sticky, never cleared
+    /// </summary>
     procedure MarkDefaulted;
     /// <summary>True if the register holds a constant that can be folded (it is not a temporary)</summary>
     function IsConstant(const ARegister: Integer): Boolean;
+    /// <summary>
+    ///   Value held by a register: the constant itself, or the initial value (not yet computed) of a
+    ///   temporary
+    /// </summary>
+    /// <param name="ARegister">Register number, 0 to <c>NumRegisters</c> - 1; no range check</param>
     function GetValue(const ARegister: Integer): Single;
+    /// <summary>
+    ///   The expression operation at the index, in the order <c>EmitOp</c> created them
+    /// </summary>
+    /// <param name="AIndex">Operation number, 0 to <c>NumOps</c> - 1; no range check</param>
     function GetOp(const AIndex: Integer): TMaterialOp;
     /// <summary>Copies what the parse made</summary>
     function CopyValues: TArray<Single>;
+    /// <summary>
+    ///   A copy of the <c>NumOps</c> operations built so far, in creation order; the table keeps its own and
+    ///   stays usable
+    /// </summary>
     function CopyOps: TArray<TMaterialOp>;
+    /// <summary>
+    ///   Registers allocated so far: the predefined parameters, the shared constants and the temporaries
+    /// </summary>
     property NumRegisters: Integer read FNumRegisters;
+    /// <summary>Expression operations emitted so far (folded identities do not count)</summary>
     property NumOps: Integer read FNumOps;
+    /// <summary>True once a limit was hit (registers or operations) or <c>MarkDefaulted</c> was called</summary>
     property Defaulted: Boolean read FDefaulted;
     /// <summary>False as soon as an expression reads time, a parameter, a global or the sound</summary>
     property RegistersAreConstant: Boolean read FRegistersAreConstant write FRegistersAreConstant;

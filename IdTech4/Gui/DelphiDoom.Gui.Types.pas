@@ -95,7 +95,9 @@ type
   strict private
     FFileName: AnsiString;
   public
+    /// <summary>Builds the message "menu file not found" with the name of the file.</summary>
     constructor Create(const AFileName: AnsiString);
+    /// <summary>The name of the file that was not found, as it was asked for.</summary>
     property FileName: AnsiString read FFileName;
   end;
 
@@ -105,8 +107,14 @@ type
     FFileName: AnsiString;
     FLine: Integer;
   public
+    /// <summary>
+    ///   Builds the exception for a syntax error of a menu file; the message reads "file, line N: text".
+    /// </summary>
+    /// <param name="AText">The message of the parser.</param>
     constructor Create(const AFileName: AnsiString; const ALine: Integer; const AText: string);
+    /// <summary>The menu file where the error was found.</summary>
     property FileName: AnsiString read FFileName;
+    /// <summary>The line of the error as the parser counted it.</summary>
     property Line: Integer read FLine;
   end;
 

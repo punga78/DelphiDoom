@@ -66,6 +66,9 @@ type
     NumRemovedPolys: Integer;
     NumMergedPolys: Integer;
 
+    /// <summary>
+    ///   Creates an empty model with cleared bounds and no vertices, edges, polygons, brushes or nodes.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
@@ -73,6 +76,10 @@ type
     function CreateNode(AParent: TCmNode): TCmNode;
     /// <summary>A new polygon owned by the model, with ANumEdges edge slots and a unique Id</summary>
     function CreatePolygon(ANumEdges: Integer): TCmPolygon;
+    /// <summary>
+    ///   Creates a brush owned by the model, with <c>ANumPlanes</c> plane slots to fill, and counts it in
+    ///   <c>NumBrushes</c>.
+    /// </summary>
     function CreateBrush(ANumPlanes: Integer): TCmBrush;
     /// <summary>
     ///   FreePolygon: a polygon that was merged into another one is not counted any more. The object stays
@@ -81,12 +88,20 @@ type
     procedure ReleasePolygon(APolygon: TCmPolygon);
     /// <summary>Links the polygon at the head of the node chain (AddPolygonToNode)</summary>
     procedure AddPolygonToNode(ANode: TCmNode; APolygon: TCmPolygon);
+    /// <summary>
+    ///   Links the brush at the head of the node chain and counts the reference in <c>NumBrushRefs</c>
+    ///   (<c>AddBrushToNode</c>).
+    /// </summary>
     procedure AddBrushToNode(ANode: TCmNode; ABrush: TCmBrush);
 
     /// <summary>The polygon with that Id (the contact "modelFeature" of a polygon hit), or nil</summary>
     function PolygonById(AId: Integer): TCmPolygon;
     /// <summary>Every polygon once, in the order the C++ tree walks visit them</summary>
     function TreePolygons: TArray<TCmPolygon>;
+    /// <summary>
+    ///   Every brush of the tree once, even when it is linked into several nodes, in the order the C++ tree
+    ///   walks visit them (back child first, then front child).
+    /// </summary>
     function TreeBrushes: TArray<TCmBrush>;
     /// <summary>Bounds from the bounds of brushes and polygons (CM_GetNodeBounds)</summary>
     procedure CalculateBounds;
@@ -96,6 +111,10 @@ type
     procedure ResetCheckCounts;
     /// <summary>Makes room for at least ACount vertices (the array grows by 1.5 plus 1 like the C++ code)</summary>
     procedure EnsureVertexCapacity(ACount: Integer);
+    /// <summary>
+    ///   Makes room for at least <c>ACount</c> edges; the array grows by 1.5 plus 1 like the C++ code, or to
+    ///   <c>ACount</c> if that is bigger. Does nothing when the capacity is enough.
+    /// </summary>
     procedure EnsureEdgeCapacity(ACount: Integer);
   end;
 

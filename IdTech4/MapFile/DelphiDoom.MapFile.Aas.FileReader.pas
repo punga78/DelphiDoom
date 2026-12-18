@@ -40,7 +40,28 @@ type
   public
     /// <summary>The file system is needed by Parse (not by ParseText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Reads an .aas file through the injected file system.
+    /// </summary>
+    /// <param name="AFileName">Name of the file to load.</param>
+    /// <param name="ACrc">The CRC the file must carry (the CRC of the map); 0 skips the check.</param>
+    /// <returns>
+    ///   The new model (owned by the caller), or nil if the file cannot be loaded. Raises
+    ///   <c>EAasFileOutOfDateException</c> when the CRC differs and <c>EAasFileException</c> (with the line) when the
+    ///   text is malformed.
+    /// </returns>
     function Parse(const AFileName: AnsiString; const ACrc: Cardinal = 0): TAasFile;
+    /// <summary>
+    ///   Reads an .aas file from text already in memory; same checks as <c>Parse</c>, and the file system is
+    ///   not used.
+    /// </summary>
+    /// <param name="AText">The complete text of the file.</param>
+    /// <param name="AName">The name given to the model and used in the error messages.</param>
+    /// <param name="ACrc">The CRC the file must carry; 0 skips the check.</param>
+    /// <returns>
+    ///   The new model, owned by the caller. Raises <c>EAasFileException</c> if the text cannot be loaded or is
+    ///   malformed, <c>EAasFileOutOfDateException</c> if the CRC differs.
+    /// </returns>
     function ParseText(const AText, AName: AnsiString; const ACrc: Cardinal = 0): TAasFile;
   end;
 

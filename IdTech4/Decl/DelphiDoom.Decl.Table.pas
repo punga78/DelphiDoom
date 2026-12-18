@@ -34,10 +34,19 @@ type
     ///   one value (or none) gives 1 (as the original does).
     /// </summary>
     function TableLookup(const AIndex: Single): Single;
+    /// <summary>True if the table is read without interpolation (the <c>snap</c> keyword)</summary>
     function GetSnap: Boolean;
+    /// <summary>
+    ///   True if a position outside 0..1 sticks to the first or last value (the <c>clamp</c> keyword), False
+    ///   if it wraps
+    /// </summary>
     function GetClamp: Boolean;
     /// <summary>The number of values including the copy of the first one that is appended after the last</summary>
     function GetNumValues: Integer;
+    /// <summary>
+    ///   Value stored at the index, the copy of the first value after the last included
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetNumValues</c> - 1; no range check</param>
     function GetValue(const AIndex: Integer): Single;
   end;
 
@@ -51,10 +60,21 @@ type
     FClamp: Boolean;
     FValues: TArray<Single>;
   public
+    /// <summary>
+    ///   Reads the table at a position, 0 to 1 over its domain: interpolates, or takes the nearest value with
+    ///   <c>snap</c>; clamps or wraps by <c>clamp</c>. 1 when the table has 0 or 1 values
+    /// </summary>
     function TableLookup(const AIndex: Single): Single;
+    /// <summary>True when <c>snap</c> was in the text</summary>
     function GetSnap: Boolean;
+    /// <summary>True when <c>clamp</c> was in the text</summary>
     function GetClamp: Boolean;
+    /// <summary>Number of stored values: the ones of the text plus the copy of the first, 0 before a parse</summary>
     function GetNumValues: Integer;
+    /// <summary>
+    ///   Stored value at the index
+    /// </summary>
+    /// <param name="AIndex">0 to <c>GetNumValues</c> - 1; no range check</param>
     function GetValue(const AIndex: Integer): Single;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

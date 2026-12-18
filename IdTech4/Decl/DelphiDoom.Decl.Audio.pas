@@ -28,10 +28,13 @@ type
   /// <summary>An audio log of a PDA (idDeclAudio)</summary>
   IDeclAudio = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0016}']
+    /// <summary>The display name from the <c>name</c> key of the block (not the name of the declaration)</summary>
     function GetAudioName: AnsiString;
     /// <summary>The sound shader (the "audio" key)</summary>
     function GetWave: AnsiString;
+    /// <summary>The text of the <c>info</c> key, '' if absent</summary>
     function GetInfo: AnsiString;
+    /// <summary>The text of the <c>preview</c> key, '' if absent</summary>
     function GetPreview: AnsiString;
   end;
 
@@ -46,9 +49,18 @@ type
     FInfo: AnsiString;
     FPreview: AnsiString;
   public
+    /// <summary>
+    ///   The display name from the <c>name</c> key of the block (not the name of the declaration), '' if absent
+    /// </summary>
     function GetAudioName: AnsiString;
+    /// <summary>
+    ///   The sound shader named by the <c>audio</c> key, '' if absent; parsing looks it up as a
+    ///   <c>DECL_SOUND</c> declaration
+    /// </summary>
     function GetWave: AnsiString;
+    /// <summary>The text of the <c>info</c> key, '' if absent</summary>
     function GetInfo: AnsiString;
+    /// <summary>The text of the <c>preview</c> key, '' if absent</summary>
     function GetPreview: AnsiString;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

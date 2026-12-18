@@ -35,13 +35,23 @@ type
     FFog: TQ3FogCalc;
     FStageColors: TQ3StageColors;
   public
+    /// <summary>
+    ///   Makes the tables, the noise and every calculation class and wires them to each other; the kit owns
+    ///   them all
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The five waveform tables (<c>tr.sinTable</c> and the others)</summary>
     property Tables: TQ3FuncTables read FTables;
+    /// <summary>The noise table and noise function (<c>s_noise_table</c>, <c>R_NoiseGet4f</c>)</summary>
     property Noise: TQ3Noise read FNoise;
+    /// <summary>Evaluator of a waveform at a time (WAVEVALUE, <c>EvalWaveForm</c>)</summary>
     property Waves: TQ3WaveEvaluator read FWaves;
+    /// <summary>The colour generations of a stage (<c>rgbGen</c> and <c>alphaGen</c> functions)</summary>
     property Colors: TQ3ColorCalc read FColors;
+    /// <summary>The texture coordinate generation and modification (<c>tcGen</c>, <c>tcMod</c>)</summary>
     property TexCoords: TQ3TexCoordCalc read FTexCoords;
+    /// <summary>The vertex deformations of a shader (<c>deformVertexes</c>)</summary>
     property Deforms: TQ3DeformCalc read FDeforms;
     /// <summary>The fog of the world: density table, texture coordinates and the modulation of colors</summary>
     property Fog: TQ3FogCalc read FFog;

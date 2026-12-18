@@ -43,6 +43,10 @@ type
     function Trace(const AStart, AEnd, AMins, AMaxs: TQ3Vec3; const AModel: Integer; const AOrigin: TQ3Vec3;
       const ABrushMask: Integer; const ACapsule: Boolean; const ASphere: PQ3Sphere): TQ3Trace;
   public
+    /// <summary>
+    ///   Creates the tracer over <c>AMap</c>, using <c>APositionTester</c> when the start of a trace is
+    ///   inside something; neither is owned.
+    /// </summary>
     constructor Create(const AMap: TQ3ClipMap; const APositionTester: TQ3PositionTester);
     /// <summary>CM_BoxTrace</summary>
     function BoxTrace(const AStart, AEnd, AMins, AMaxs: TQ3Vec3; const AModel, ABrushMask: Integer;

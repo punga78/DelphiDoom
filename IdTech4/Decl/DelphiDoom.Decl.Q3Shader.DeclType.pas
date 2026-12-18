@@ -21,7 +21,17 @@ type
   /// </summary>
   TQ3ShaderDeclType = class(TDeclTypeInfo, IDeclFileScanner)
   public
+    /// <summary>
+    ///   Registers the type name "shader" with the number <c>DECL_Q3SHADER</c>; every declaration made gets a
+    ///   copy of <c>AOptions</c>
+    /// </summary>
     constructor Create(const AOptions: TQ3ShaderOptions);
+    /// <summary>
+    ///   Splits a <c>.shader</c> file into declaration blocks with the shader syntax; <c>AFileName</c>,
+    ///   <c>ADefaultType</c> and <c>ALog</c> do not change the result except that the type number is the one
+    ///   given
+    /// </summary>
+    /// <param name="ANumLines">Number of lines of the file</param>
     function ScanFile(const AText, AFileName: AnsiString; const ADefaultType: Integer; const ALog: IIdLibLog;
       out ANumLines: Integer): TArray<TDeclScannedBlock>;
   end;

@@ -37,7 +37,24 @@ type
   public
     /// <summary>The file system is needed by Parse (not by ParseBytes)</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem = nil);
+    /// <summary>
+    ///   Reads a .bsp file through the injected file system and parses it.
+    /// </summary>
+    /// <returns>
+    ///   The parsed file, or nil if no file system was given or the file cannot be read; a file that is read but
+    ///   invalid raises <c>EBspFileException</c> as <c>ParseBytes</c> does.
+    /// </returns>
     function Parse(const AFileName: AnsiString): IBspFile;
+    /// <summary>
+    ///   Parses the bytes of a .bsp file, checking the identifier, the version, that every lump lies inside
+    ///   the data and the record sizes and minimum counts of the lumps the engine requires.
+    /// </summary>
+    /// <param name="AData">The whole file.</param>
+    /// <param name="AName">Used only in error messages.</param>
+    /// <returns>
+    ///   The file with a private copy of each lump. Raises <c>EBspFileException</c> for any inconsistency listed
+    ///   above.
+    /// </returns>
     function ParseBytes(const AData: TBytes; const AName: AnsiString): IBspFile;
   end;
 

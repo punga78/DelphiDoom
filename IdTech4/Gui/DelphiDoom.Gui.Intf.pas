@@ -51,8 +51,17 @@ type
   /// </summary>
   IGuiAssetRegistry = interface
     ['{5D2B8C0E-2C61-4E43-9F52-6B7A1D0C4A14}']
+    /// <summary>
+    ///   Loads the shader or picture of that name without mip maps (<c>registerShaderNoMip</c>) and returns
+    ///   the handle the model keeps; the meaning of a failure value is the host's.
+    /// </summary>
     function RegisterShader(const AName: AnsiString): Integer;
+    /// <summary>Loads the model of that name (<c>registerModel</c>) and returns its handle.</summary>
     function RegisterModel(const AName: AnsiString): Integer;
+    /// <summary>
+    ///   Loads the sound of that name (<c>registerSound</c>) and returns its handle. <c>ACompressed</c> is
+    ///   the flag of the original (the menu files always pass false).
+    /// </summary>
     function RegisterSound(const AName: AnsiString; const ACompressed: Boolean): Integer;
   end;
 
@@ -72,7 +81,12 @@ type
     procedure OpenMenu(const AName: AnsiString);
     /// <summary>close (Menus_CloseByName)</summary>
     procedure CloseMenu(const AName: AnsiString);
+    /// <summary>
+    ///   The numeric value of the console variable (<c>getCVarValue</c>); the host decides the value of a
+    ///   variable it does not know.
+    /// </summary>
     function GetCvarValue(const AName: AnsiString): Single;
+    /// <summary>Sets the console variable to the text (<c>setCVar</c>).</summary>
     procedure SetCvar(const AName, AValue: AnsiString);
     /// <summary>exec</summary>
     procedure ExecuteText(const AWhen: Integer; const AText: AnsiString);
@@ -83,9 +97,18 @@ type
   /// <summary>Sound and cinematics (startLocalSound, startBackgroundTrack, stopCinematic...)</summary>
   IGuiMediaHost = interface
     ['{5D2B8C0E-2C61-4E43-9F52-6B7A1D0C4A17}']
+    /// <summary>Plays a sound handle for the local player on <c>AChannel</c> (<c>startLocalSound</c>).</summary>
     procedure StartLocalSound(const ASound, AChannel: Integer);
+    /// <summary>
+    ///   Starts the music: <c>AIntro</c> plays once, then <c>ALoop</c> repeats (<c>startBackgroundTrack</c>).
+    /// </summary>
     procedure StartBackgroundTrack(const AIntro, ALoop: AnsiString);
+    /// <summary>Stops the music started by <c>StartBackgroundTrack</c>.</summary>
     procedure StopBackgroundTrack;
+    /// <summary>
+    ///   Stops the cinematic with that handle (<c>stopCinematic</c>) (the handle is the one the window holds
+    ///   for it).
+    /// </summary>
     procedure StopCinematic(const AHandle: Integer);
   end;
 

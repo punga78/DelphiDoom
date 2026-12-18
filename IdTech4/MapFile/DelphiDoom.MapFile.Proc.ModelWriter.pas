@@ -27,6 +27,10 @@ type
   /// </summary>
   TProcModelWriter = class
   public
+    /// <summary>
+    ///   Writes the model as a "model" section: the header with name and surface count, then each surface
+    ///   with its vertices (three to a line) and indexes.
+    /// </summary>
     class procedure Write(const AOutput: TMapTextWriter; const AModel: TProcModel); static;
   end;
 

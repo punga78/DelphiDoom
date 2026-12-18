@@ -43,13 +43,22 @@ type
     procedure Reset;
     /// <summary>Menu_Count</summary>
     function Count: Integer;
+    /// <summary>The menu at an index, 0 to <c>Count</c> - 1, in the order they were read; the set owns it.</summary>
     function GetMenu(const AIndex: Integer): TGuiMenu;
     /// <summary>Menus_FindByName: the first menu with this name (without case), nil if none</summary>
     function FindByName(const AName: AnsiString): TGuiMenu;
+    /// <summary>The menu at an index, the default property; same as <c>GetMenu</c>.</summary>
     property Menus[const AIndex: Integer]: TGuiMenu read GetMenu; default;
+    /// <summary>The pool of strings that the menus and their items share; it survives <c>Reset</c>.</summary>
     property Strings: TGuiStringPool read FStrings;
+    /// <summary>
+    ///   The fonts, sounds and fade values set by the <c>assetGlobalDef</c> block; every menu read afterwards
+    ///   starts from the fade values it has then.
+    /// </summary>
     property Assets: TGuiAssets read FAssets;
+    /// <summary>The font registry given to the constructor (not owned).</summary>
     property Fonts: TGuiFontRegistry read FFonts;
+    /// <summary>The asset registry given to the constructor, used to load shaders, models and sounds.</summary>
     property Registry: IGuiAssetRegistry read FRegistry;
   end;
 

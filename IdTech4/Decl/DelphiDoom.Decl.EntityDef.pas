@@ -42,9 +42,17 @@ type
   strict private
     FDict: TIdDict;
   public
+    /// <summary>
+    ///   Makes an entity definition with an empty dictionary; <c>SetBase</c> later replaces it with one that
+    ///   logs to the manager
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     procedure SetBase(const ABase: IDeclBase); override;
+    /// <summary>
+    ///   The dictionary of the definition, with the inherited keys already merged in; owned by the
+    ///   declaration and valid until it is destroyed
+    /// </summary>
     function GetDict: TIdDict;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

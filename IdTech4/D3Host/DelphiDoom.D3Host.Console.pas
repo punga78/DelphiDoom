@@ -85,6 +85,10 @@ type
     procedure SetDisplayFraction(const AFraction: Single);
     function ColorCell(const AColor: Integer; const AChar: Integer): SmallInt;
   public
+    /// <summary>
+    ///   Creates the console with its text buffer (<c>CON_TEXTSIZE</c> cells, all zero), the edit field and
+    ///   the 64 history fields. Nothing is registered or printed until <c>Init</c>.
+    /// </summary>
     constructor Create(const AState: TD3CommonState; const ACommands: ICmdCommands; const ABuffer: ICmdBuffer;
       const APrinter: ID3Printer; const AWarnings: ID3WarningSink; const AKeys: ID3KeyStates;
       const ABindings: ID3KeyBindingExecutor; const ACVars: ID3CommonCVars; const ACVarValues: ID3CVarValues;
@@ -93,14 +97,26 @@ type
     destructor Destroy; override;
     /// <summary>idConsoleLocal::Init: the key catching off, the fields cleared (78 wide), the commands clear and conDump</summary>
     procedure Init;
+    /// <summary>
+    ///   Removes the <c>clear</c> and <c>conDump</c> commands registered by <c>Init</c>
+    ///   (<c>idConsoleLocal::Shutdown</c>).
+    /// </summary>
     procedure Shutdown;
     /// <summary>
     ///   idConsoleLocal::ProcessEvent: the console key opens and closes it; while it is open characters and keys
     ///   edit the line; true if the event was used
     /// </summary>
     function ProcessEvent(const AEvent: TD3SysEvent; const AForceAccept: Boolean): Boolean;
+    /// <summary>True while the console is open and taking the keys.</summary>
     function Active: Boolean;
+    /// <summary>
+    ///   Zeroes the display times of the notify lines, so none of the recent lines is shown over the game.
+    /// </summary>
     procedure ClearNotifyLines;
+    /// <summary>
+    ///   Closes the console at once: key catching off, the displayed fraction set to 0 with no sliding, and
+    ///   the notify lines cleared.
+    /// </summary>
     procedure Close;
     /// <summary>idConsoleLocal::Print: color codes, word wrap at 78 columns, tabs to a multiple of 4, carriage return</summary>
     procedure Print(const AText: AnsiString);
@@ -112,20 +128,52 @@ type
     procedure Scroll;
     /// <summary>idConsoleLocal::UpdateDisplayFraction: moves the fraction towards its target at con_speed</summary>
     procedure UpdateDisplayFraction;
+    /// <summary>
+    ///   The cell of the text at the line and column (a line index is taken modulo <c>TOTAL_LINES</c>): the
+    ///   character in the low byte, the color index in the high byte.
+    /// </summary>
     function Cell(const ALine, AColumn: Integer): Integer;
+    /// <summary>
+    ///   Index of the line being written, <c>current</c> in the C++ code. It grows without wrapping,
+    ///   <c>Cell</c> applies the modulo.
+    /// </summary>
     function CurrentLine: Integer;
+    /// <summary>Column of the next character to print on the current line (<c>x</c>).</summary>
     function Column: Integer;
+    /// <summary>Index of the last line shown when scrolled back (<c>display</c>).</summary>
     function DisplayLine: Integer;
+    /// <summary>Same as <c>Active</c>: True while the console is open.</summary>
     function KeyCatching: Boolean;
+    /// <summary>
+    ///   Event time in milliseconds of the last scroll key press, -1 when none; used to start the key repeat.
+    /// </summary>
     function LastKeyEvent: Integer;
+    /// <summary>
+    ///   Delay in milliseconds before the held scroll key repeats; starts at the first repeat delay and drops
+    ///   to the repeat delay.
+    /// </summary>
     function NextKeyEvent: Integer;
+    /// <summary>
+    ///   Fraction of the screen the console covers now, from 0 (closed) to 1; it slides towards
+    ///   <c>FinalFraction</c> at <c>con_speed</c>.
+    /// </summary>
     function DisplayFraction: Single;
+    /// <summary>Fraction of the screen the console is moving to.</summary>
     function FinalFraction: Single;
+    /// <summary>Frame time in milliseconds of the last step of the slide of the console.</summary>
     function FractionTime: Integer;
+    /// <summary>Time stamp of the notify line at <c>AIndex</c> (0..3); 0 means the line is not shown.</summary>
     function NotifyTime(const AIndex: Integer): Integer;
+    /// <summary>Number of lines ever pushed in the command history; the slot used is this number modulo 64.</summary>
     function NextHistory: Integer;
+    /// <summary>
+    ///   Number of the history line shown while browsing the history; equal to <c>NextHistory</c> when not
+    ///   browsing.
+    /// </summary>
     function HistoryLine: Integer;
+    /// <summary>Text of the history slot at <c>AIndex</c> (0..63), not the n-th oldest line.</summary>
     function HistoryText(const AIndex: Integer): AnsiString;
+    /// <summary>The edit field of the line being typed.</summary>
     property Field: TD3EditField read FConsoleField;
   end;
 

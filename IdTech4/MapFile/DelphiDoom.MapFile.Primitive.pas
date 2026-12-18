@@ -31,11 +31,14 @@ type
   protected
     function GetPrimitiveType: TMapPrimitiveType; virtual; abstract;
   public
+    /// <summary>Creates the primitive with an empty dictionary of pairs.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The checksum of the geometry of the primitive (GetGeometryCRC)</summary>
     function GetGeometryCrc: Cardinal; virtual; abstract;
+    /// <summary>Whether the primitive is a brush or a patch.</summary>
     property PrimitiveType: TMapPrimitiveType read GetPrimitiveType;
+    /// <summary>The key/value pairs that the editor stores on the brush or patch, owned by the primitive.</summary>
     property Epairs: TIdDict read FEpairs;
   end;
 

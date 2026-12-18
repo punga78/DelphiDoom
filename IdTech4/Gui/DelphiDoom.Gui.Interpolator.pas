@@ -53,18 +53,36 @@ type
     function ExtrapolateValue(ATime: Single): TIdVec4;
     procedure SetPhase(const ATime: Single);
   public
+    /// <summary>
+    ///   Creates an interpolator with zero values and no extrapolation; call <c>Init</c> before reading it.
+    /// </summary>
     constructor Create;
     /// <summary>Init: a duration of zero or less leaves the times as given and no extrapolation</summary>
     procedure Init(const AStartTime, AAccelTime, ADecelTime, ADuration: Single; const AStartValue,
       AEndValue: TIdVec4);
+    /// <summary>
+    ///   The value at <c>ATime</c> (milliseconds, the same clock as <c>Init</c>): the start value before the
+    ///   start, the end value after the end. It moves to the phase (accelerate, linear, decelerate) that
+    ///   contains the time and caches the last answer, so it is not a pure function of time.
+    /// </summary>
     function GetCurrentValue(const ATime: Single): TIdVec4;
+    /// <summary>
+    ///   True when <c>ATime</c> has reached the start time plus the acceleration, linear and deceleration
+    ///   times.
+    /// </summary>
     function IsDone(const ATime: Single): Boolean;
     /// <summary>The state of the interpolation (the interpolator and the extrapolation inside it) to the save game</summary>
     procedure WriteToSaveGame(const AWriter: TGuiSaveWriter);
+    /// <summary>
+    ///   Reads the state written by <c>WriteToSaveGame</c>, in the same order. Raises
+    ///   <c>EGuiSaveException</c> if the extrapolation mode is not one of the four known.
+    /// </summary>
     procedure ReadFromSaveGame(const AReader: TGuiSaveReader);
     /// <summary>Copies the whole state of another interpolator</summary>
     procedure Assign(const AOther: TGuiInterpolator);
+    /// <summary>The value the interpolation ends at, as passed to <c>Init</c>.</summary>
     property EndValue: TIdVec4 read FEndValue;
+    /// <summary>The value the interpolation starts from, as passed to <c>Init</c>.</summary>
     property StartValue: TIdVec4 read FStartValue;
   end;
 

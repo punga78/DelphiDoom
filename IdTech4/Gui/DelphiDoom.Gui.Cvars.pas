@@ -29,21 +29,40 @@ type
   strict private
     FValues: TDictionary<string, AnsiString>;
   public
+    /// <summary>
+    ///   Creates the table with the gui variables of idWindow and idDeviceContext registered at their
+    ///   defaults (<c>gui_debug</c>, <c>gui_edit</c>, <c>gui_smallFontLimit</c>, <c>gui_mediumFontLimit</c>,
+    ///   <c>r_skipGuiShaders</c>, <c>sys_lang</c>).
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>idCVar construction: the variable exists with the default, and an existing one keeps its value</summary>
     procedure Register(const AName, AValue: AnsiString);
     /// <summary>Sets a value without any notification (a subclass that watches SetString does not see it)</summary>
     procedure SetQuiet(const AName, AValue: AnsiString);
+    /// <summary>True if the name was registered or set; names are compared without distinction of case.</summary>
     function Exists(const AName: AnsiString): Boolean;
+    /// <summary>The stored text of the variable, an empty string if it does not exist.</summary>
     function GetString(const AName: AnsiString): AnsiString;
+    /// <summary>The value as the C <c>atoi</c> reads the stored text; 0 if the variable does not exist.</summary>
     function GetInteger(const AName: AnsiString): Integer;
+    /// <summary>
+    ///   The value as the C <c>atof</c> reads the stored text, narrowed to a single; 0 if the variable does
+    ///   not exist.
+    /// </summary>
     function GetFloat(const AName: AnsiString): Single;
+    /// <summary>True if the integer value of the variable is not zero; false if it does not exist.</summary>
     function GetBool(const AName: AnsiString): Boolean;
+    /// <summary>
+    ///   Stores the text, creating the variable if it is new. Virtual: every other setter goes through it, so
+    ///   a subclass that overrides it sees all the writes.
+    /// </summary>
     procedure SetString(const AName, AValue: AnsiString); virtual;
+    /// <summary>Stores the integer as decimal text through <c>SetString</c>.</summary>
     procedure SetInteger(const AName: AnsiString; const AValue: Integer);
     /// <summary>The value is text as printf("%f") writes it (six decimals)</summary>
     procedure SetFloat(const AName: AnsiString; const AValue: Single);
+    /// <summary>Stores <c>'1'</c> or <c>'0'</c> through <c>SetString</c>.</summary>
     procedure SetBool(const AName: AnsiString; const AValue: Boolean);
   end;
 

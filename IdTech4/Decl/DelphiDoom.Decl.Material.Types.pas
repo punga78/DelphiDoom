@@ -298,6 +298,10 @@ type
     ///   a material that never reads time, a parameter, a global or the sound gets its registers evaluated once.
     /// </summary>
     FixConstantRegisters: Boolean;
+    /// <summary>
+    ///   Default options: high quality images honoured, fragment programs available, constant materials on,
+    ///   and the original's never-constant registers (<c>FixConstantRegisters</c> False)
+    /// </summary>
     class function Standard: TMaterialOptions; static;
   end;
 

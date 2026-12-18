@@ -34,12 +34,47 @@ type
     class function VertexOfEdge(const AFile: TAasFile; const AEdgeEntry: Integer): TGeoVec3; static;
     class procedure CheckIndex(const AWhat: string; const AIndex, ACount: Integer); static;
   public
+    /// <summary>
+    ///   The midpoint of an edge, with the sign of the edge number ignored by the caller: the vertices of
+    ///   side 0 and side 1 are averaged.
+    /// </summary>
+    /// <param name="AEdgeNum">
+    ///   Index into <c>Edges</c> (not a signed edge-index entry); raises <c>EAasFileException</c> if it or one of its
+    ///   vertex numbers is out of range.
+    /// </param>
     class function EdgeCenter(const AFile: TAasFile; const AEdgeNum: Integer): TGeoVec3; static;
+    /// <summary>
+    ///   The mean of the vertices on the boundary of a face, following its run in the edge index (a negative
+    ///   entry uses the second vertex of the edge); the origin if the face has no edges.
+    /// </summary>
+    /// <param name="AFaceNum">
+    ///   Index into <c>Faces</c>; raises <c>EAasFileException</c> for an index outside the lists.
+    /// </param>
     class function FaceCenter(const AFile: TAasFile; const AFaceNum: Integer): TGeoVec3; static;
     /// <summary>The mean of the centres of the faces (not the reachable goal, which needs a trace)</summary>
     class function AreaCenter(const AFile: TAasFile; const AAreaNum: Integer): TGeoVec3; static;
+    /// <summary>
+    ///   The box that contains both vertices of an edge.
+    /// </summary>
+    /// <param name="AEdgeNum">
+    ///   An edge number; the sign is dropped, so a negative edge-index entry can be passed as it is. Raises
+    ///   <c>EAasFileException</c> if out of range.
+    /// </param>
     class function EdgeBounds(const AFile: TAasFile; const AEdgeNum: Integer): TGeoBounds; static;
+    /// <summary>
+    ///   The box of the vertices on the boundary of a face; an empty (cleared) box if the face has no edges.
+    /// </summary>
+    /// <param name="AFaceNum">
+    ///   Index into <c>Faces</c>; raises <c>EAasFileException</c> for an index outside the lists.
+    /// </param>
     class function FaceBounds(const AFile: TAasFile; const AFaceNum: Integer): TGeoBounds; static;
+    /// <summary>
+    ///   The box of the faces of an area, as the reader computes it for <c>TAasArea.Bounds</c> (a face-index
+    ///   entry may be negative: its sign is ignored); an empty (cleared) box if the area has no faces.
+    /// </summary>
+    /// <param name="AAreaNum">
+    ///   Index into <c>Areas</c>; raises <c>EAasFileException</c> for an index outside the lists.
+    /// </param>
     class function AreaBounds(const AFile: TAasFile; const AAreaNum: Integer): TGeoBounds; static;
     /// <summary>TFL_WATER if the contents have AREACONTENTS_WATER, TFL_AIR otherwise</summary>
     class function AreaContentsTravelFlags(const AContents: Integer): Integer; static;

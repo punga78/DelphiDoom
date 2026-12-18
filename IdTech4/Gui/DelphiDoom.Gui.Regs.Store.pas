@@ -42,23 +42,44 @@ type
     function GetOpCount: Integer;
     function GetRegisterValue(const AIndex: Integer): Single;
   public
+    /// <summary>
+    ///   Creates an empty store for the expressions of one window; <c>ASourceFile</c> names the gui in the
+    ///   warnings and <c>ALog</c> may be nil.
+    /// </summary>
     constructor Create(const ASourceFile: AnsiString; const ALog: IIdLibLog);
     destructor Destroy; override;
+    /// <summary>Removes all the registers and operations.</summary>
     procedure Clear;
     /// <summary>
     ///   A register with the constant (shared with an equal one). The first constant is preceded by a filler
     ///   in register 0 (-9999999). At the limit: a warning and register 0.
     /// </summary>
     function ExpressionConstant(const AValue: Single): Integer;
+    /// <summary>
+    ///   Adds a register for the result of an operation and returns its index; 0 with a warning if the
+    ///   register table is full. The register is marked temporary, so <c>ExpressionConstant</c> never shares
+    ///   it.
+    /// </summary>
     function ExpressionTemporary: Integer;
     /// <summary>EmitOp: a new operation and its temporary; <c>AOpIndex</c> is where the operation is</summary>
     function EmitOp(const AA, AB: Integer; const AOpType: TGuiOpType; out AOpIndex: Integer): Integer; overload;
+    /// <summary>
+    ///   Same as the overload with <c>AOpIndex</c>, for a caller that does not need to know where the
+    ///   operation is stored.
+    /// </summary>
     function EmitOp(const AA, AB: Integer; const AOpType: TGuiOpType): Integer; overload;
     /// <summary>The operation that EmitOp of a full table returns (the first one, as the original does)</summary>
     property Ops[const AIndex: Integer]: TGuiOp read GetOps write SetOps;
+    /// <summary>The number of operations emitted so far.</summary>
     property OpCount: Integer read GetOpCount;
+    /// <summary>The number of registers in use, constants and temporaries together.</summary>
     property RegisterCount: Integer read GetRegisterCount;
+    /// <summary>
+    ///   The initial value of a register, as <c>Evaluate</c> copies it at the start of every evaluation; the
+    ///   value of a temporary is 0.
+    /// </summary>
     property RegisterValue[const AIndex: Integer]: Single read GetRegisterValue;
+    /// <summary>True if the register holds the result of an operation, false if it holds a constant.</summary>
     function RegisterIsTemporary(const AIndex: Integer): Boolean;
   end;
 

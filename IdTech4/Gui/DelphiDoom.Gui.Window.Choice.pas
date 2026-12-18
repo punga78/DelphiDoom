@@ -67,9 +67,25 @@ type
     procedure RunNamedEvent(const AEventName: AnsiString); override;
     /// <summary>UpdateChoicesAndVals: cuts the strings at ";" when they changed since the last time</summary>
     procedure UpdateChoicesAndVals;
+    /// <summary>
+    ///   Index of the selected entry of <c>Choices</c>, from the <c>currentchoice</c> key (0 by default).
+    ///   Brought back to 0 when it is outside the list.
+    /// </summary>
     property CurrentChoice: Integer read FCurrentChoice;
+    /// <summary>
+    ///   The <c>choicetype</c> key: 0 means that the cvar or gui variable holds the index of the choice, any
+    ///   other value that it holds the text of the choice (compared with <c>Values</c>, or with
+    ///   <c>Choices</c> when there are no values).
+    /// </summary>
     property ChoiceType: Integer read FChoiceType;
+    /// <summary>
+    ///   The texts shown, cut at ";" from the <c>choices</c> string; refreshed by <c>UpdateChoicesAndVals</c>.
+    /// </summary>
     property Choices: TList<AnsiString> read FChoices;
+    /// <summary>
+    ///   The values that go with the choices, cut at ";" from the <c>values</c> string; empty when the window
+    ///   has no <c>values</c>.
+    /// </summary>
     property Values: TList<AnsiString> read FValues;
   end;
 

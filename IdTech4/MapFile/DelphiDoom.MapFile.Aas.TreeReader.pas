@@ -31,8 +31,21 @@ type
   /// </summary>
   TAasTreeReader = class
   public
+    /// <summary>
+    ///   Reads the body of the <c>nodes</c> section, one line "N ( planeNum child0 child1 )" per node; a
+    ///   child that is negative is an area and 0 is solid.
+    /// </summary>
     class function ReadNodes(const ALexer: TIdLexer): TArray<TAasNode>; static;
+    /// <summary>
+    ///   Reads the body of the <c>portals</c> section, one line "N ( areaNum cluster0 cluster1
+    ///   clusterAreaNum0 clusterAreaNum1 )" per portal; <c>MaxAreaTravelTime</c> is left 0 (the routing
+    ///   computes it).
+    /// </summary>
     class function ReadPortals(const ALexer: TIdLexer): TArray<TAasPortal>; static;
+    /// <summary>
+    ///   Reads the body of the <c>clusters</c> section, one line "N ( numAreas numReachableAreas firstPortal
+    ///   numPortals )" per cluster.
+    /// </summary>
     class function ReadClusters(const ALexer: TIdLexer): TArray<TAasCluster>; static;
   end;
 

@@ -48,6 +48,10 @@ type
   /// <summary>declManager->FindMaterial(name): never nil (a missing material is the default one)</summary>
   IGuiMaterialLookup = interface
     ['{4C8E2B71-9D35-4F0A-B6E4-71A3D05C8F22}']
+    /// <summary>
+    ///   The material of that name (<c>declManager-&gt;FindMaterial</c>); never nil: a name that cannot be
+    ///   found gives the default material, for which <c>IsDefaulted</c> is true.
+    /// </summary>
     function FindMaterial(const AName: AnsiString): IGuiMaterial;
   end;
 

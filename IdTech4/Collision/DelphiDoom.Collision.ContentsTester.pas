@@ -27,6 +27,10 @@ type
   private
     FCounter: TCollisionCheckCounter;
   public
+    /// <summary>
+    ///   Creates a tester that stamps the polygons it visits with the value of <c>ACounter</c>; the counter
+    ///   is shared with the other query objects and not owned.
+    /// </summary>
     constructor Create(ACounter: TCollisionCheckCounter);
     /// <summary>True if any of the trm vertices is inside the brush (TestTrmVertsInBrush)</summary>
     function TestTrmVertsInBrush(ATraceWork: TCmTraceWork; ABrush: TCmBrush): Boolean;

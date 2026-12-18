@@ -34,6 +34,7 @@ type
   strict private
     FDefs: TObjectList<TDoomScriptEventDef>;
   public
+    /// <summary>Creates an empty registry; definitions are added with <c>Define</c>.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>idEventDef::idEventDef: defines an event or returns the one already defined</summary>

@@ -35,6 +35,12 @@ type
     class procedure WriteReachability(const AOutput: TMapTextWriter; const AReach: TAasReachability); static;
     class procedure WriteSpecial(const AOutput: TMapTextWriter; const AReach: TAasReachability); static;
   public
+    /// <summary>
+    ///   Writes the <c>areas</c> section: for every area its flags, contents, face run, cluster numbers and
+    ///   reachability count, then each reachability on a line of its own.
+    /// </summary>
+    /// <param name="AOutput">The text writer the section is appended to.</param>
+    /// <param name="AFile">The file whose areas are written.</param>
     class procedure Write(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
   end;
 

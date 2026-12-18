@@ -27,6 +27,10 @@ type
   /// </summary>
   TProcNodeWriter = class
   public
+    /// <summary>
+    ///   Writes the "nodes" section: the count, the format comments, then one line per node with its plane
+    ///   and its positive and negative child numbers.
+    /// </summary>
     class procedure Write(const AOutput: TMapTextWriter; const AFile: TProcFile); static;
   end;
 

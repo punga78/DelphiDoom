@@ -38,10 +38,20 @@ type
     ShadowFadeClamp: Single;
     /// <summary>A menu "font" keyword registers the text font once, if no asset block did it</summary>
     FontRegistered: Boolean;
+    /// <summary>
+    ///   Creates the three fonts empty; the cursor, sound and shader handles start at 0 until an asset block
+    ///   sets them.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   The font of the <c>font</c> keyword (normal text), owned by the assets. It is a placeholder object
+    ///   that the registry fills in.
+    /// </summary>
     property TextFont: TGuiFont read FTextFont;
+    /// <summary>The font of the <c>smallFont</c> keyword, owned by the assets.</summary>
     property SmallFont: TGuiFont read FSmallFont;
+    /// <summary>The font of the <c>bigFont</c> keyword, owned by the assets.</summary>
     property BigFont: TGuiFont read FBigFont;
   end;
 

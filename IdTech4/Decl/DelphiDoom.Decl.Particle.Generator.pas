@@ -49,17 +49,62 @@ type
     function AimedVerts(const AStage: TParticleStage; var AGen: TParticleGen; const AOrigin: TIdVec3;
       var AVerts: TArray<TParticleVertex>): Integer;
   public
+    /// <summary>
+    ///   Makes a stateless generator; the optional log gets the message of a table that cannot be integrated
+    /// </summary>
+    /// <param name="ALog">May be nil: such messages are then dropped</param>
     constructor Create(const ALog: IIdLibLog = nil);
+    /// <summary>
+    ///   Quads one particle needs: 1, times 1 + the trail count for an aimed stage
+    ///   (<c>OrientationParms[0]</c>), doubled for a strip animation that cross fades two frames
+    ///   (<c>idParticleStage::NumQuadsPerParticle</c>)
+    /// </summary>
     function NumQuadsPerParticle(const AStage: TParticleStage): Integer;
+    /// <summary>
+    ///   Computes where the particle is for the time in <c>AGen</c> (path, entity axis rotation, then
+    ///   gravity); it consumes <c>AGen.Random</c>
+    /// </summary>
+    /// <param name="AOrigin">
+    ///   In and out: only the <c>orbit</c> custom path reads the incoming value, as the original reads an
+    ///   uninitialised variable
+    /// </param>
     procedure ParticleOrigin(const AStage: TParticleStage; var AGen: TParticleGen; var AOrigin: TIdVec3);
+    /// <summary>
+    ///   Fills the vertex positions of the quad(s) for the particle at <c>AOrigin</c>: size, aspect and
+    ///   rotation (half of the particles turn each way), oriented in entity or view space; an aimed stage
+    ///   builds its trail quads instead. Returns the number of vertices written (4 per quad)
+    /// </summary>
+    /// <param name="AVerts">Must already have the room for the quads of the stage</param>
+    /// <returns>Vertices made, 4 for a plain quad</returns>
     function ParticleVerts(const AStage: TParticleStage; var AGen: TParticleGen; const AOrigin: TIdVec3;
       var AVerts: TArray<TParticleVertex>): Integer;
+    /// <summary>
+    ///   Fills the four texture coordinates: the whole image, or the current frame of a strip animation
+    ///   (frame from the age with an explicit rate, or over the life of the particle). Stores the cross fade
+    ///   fraction in <c>AGen.AnimationFrameFrac</c>
+    /// </summary>
     procedure ParticleTexCoords(const AStage: TParticleStage; var AGen: TParticleGen;
       var AVerts: TArray<TParticleVertex>);
+    /// <summary>
+    ///   Fills the colour bytes of the quad: the stage colour (or the entity shader parms) faded in, out and
+    ///   by particle index towards the fade colour, scaled to 0..255 and clamped
+    /// </summary>
     procedure ParticleColors(const AStage: TParticleStage; const AGen: TParticleGen;
       var AVerts: TArray<TParticleVertex>);
+    /// <summary>
+    ///   Builds a complete particle: colours, origin, texture coordinates and vertices; a strip animation
+    ///   gets its cross faded second quad. Returns 0, with nothing else computed, when the particle is
+    ///   completely faded out
+    /// </summary>
+    /// <param name="AVerts">Grown to <c>4 * NumQuadsPerParticle</c> if shorter</param>
+    /// <returns>Vertices made: 0, 4, 8 or more with trails</returns>
     function CreateParticle(const AStage: TParticleStage; var AGen: TParticleGen;
       var AVerts: TArray<TParticleVertex>): Integer;
+    /// <summary>
+    ///   Samples the origin of particles every 16 ms of their life, 1000 passes, adds the largest size
+    ///   (growing it by 8 and by <c>BoundsExpansion</c>) and stores the result in <c>AStage.Bounds</c>
+    ///   (<c>idDeclParticle::GetStageBounds</c>)
+    /// </summary>
     procedure CalculateStageBounds(var AStage: TParticleStage);
   end;
 

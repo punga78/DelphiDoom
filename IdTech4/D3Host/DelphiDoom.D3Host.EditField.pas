@@ -66,26 +66,61 @@ type
     function GetText: AnsiString;
     procedure SetTextRaw(const AText: AnsiString);
   public
+    /// <summary>
+    ///   Creates an empty field with width 0 that uses <c>AEnvironment</c> for keys, clipboard, printing and
+    ///   completion.
+    /// </summary>
     constructor Create(const AEnvironment: TD3EditFieldEnvironment);
     /// <summary>The whole state of another field: buffer, cursor, scroll, width and the completion</summary>
     procedure Assign(const AOther: TD3EditField);
+    /// <summary>
+    ///   Empties the text, puts the cursor and the scroll at 0 and drops the completion state
+    ///   (<c>idEditField::Clear</c>).
+    /// </summary>
     procedure Clear;
+    /// <summary>Sets the width of the field in characters, used to scroll it.</summary>
     procedure SetWidthInChars(const AWidth: Integer);
+    /// <summary>Sets the cursor position in characters; the value is not clamped.</summary>
     procedure SetCursor(const ACursor: Integer);
+    /// <summary>Cursor position in characters, 0 at the start of the text.</summary>
     function GetCursor: Integer;
+    /// <summary>
+    ///   Cuts the text back to the length before the completion and moves the cursor there if it was beyond,
+    ///   then clears the completion state.
+    /// </summary>
     procedure ClearAutoComplete;
+    /// <summary>
+    ///   Length of the text typed before the completion added to it; 0 when no completion is in progress.
+    /// </summary>
     function GetAutoCompleteLength: Integer;
+    /// <summary>
+    ///   Completes the text with the next matching command or variable name (tab); prints the list of matches
+    ///   the first time more than one is found.
+    /// </summary>
     procedure AutoComplete;
     /// <summary>idEditField::CharEvent: ctrl-v paste, ctrl-c clear, backspace, ctrl-a home, ctrl-e end, printable characters</summary>
     procedure CharEvent(const ACharacter: Integer);
+    /// <summary>
+    ///   Handles the editing keys: Del, the arrows (with ctrl by word), Home and End (or ctrl-A and ctrl-E),
+    ///   Ins and shift-Ins for paste; the keys that only change the shift state are ignored.
+    /// </summary>
     procedure KeyDownEvent(const AKey: Integer);
+    /// <summary>
+    ///   Inserts the text of the clipboard one character at a time as if typed; nothing happens when the
+    ///   clipboard has no text.
+    /// </summary>
     procedure Paste;
     /// <summary>idEditField::SetBuffer: clears, copies at most 255 characters and puts the cursor at the end</summary>
     procedure SetBuffer(const AText: AnsiString);
+    /// <summary>The text typed so far, up to the terminator (at most 255 characters).</summary>
     property Text: AnsiString read GetText;
+    /// <summary>Cursor position in characters.</summary>
     property Cursor: Integer read FCursor;
+    /// <summary>Index of the first visible character when the text is wider than the field.</summary>
     property Scroll: Integer read FScroll;
+    /// <summary>Width of the field in characters (0 until <c>SetWidthInChars</c>).</summary>
     property WidthInChars: Integer read FWidthInChars;
+    /// <summary>The state of the completion in progress, copied by value.</summary>
     property CompletionState: TD3AutoComplete read FAutoComplete;
   end;
 

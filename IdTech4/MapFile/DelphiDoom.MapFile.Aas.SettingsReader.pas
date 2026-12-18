@@ -34,6 +34,19 @@ type
     class function ReadFloat(const ALexer: TIdLexer): Single; static;
     class function ReadInt(const ALexer: TIdLexer): Integer; static;
   public
+    /// <summary>
+    ///   Reads the block after "settings" into the settings object, starting at its opening brace: boxes as
+    ///   "(x y z)-(x y z)", flags, the extension string, the gravity vector, the heights, the floor cosine
+    ///   and the <c>tt_</c> travel times.
+    /// </summary>
+    /// <param name="ALexer">The lexer positioned just after the keyword "settings".</param>
+    /// <param name="ASettings">
+    ///   The object that receives the values; the names that are not in the block keep their current value.
+    /// </param>
+    /// <remarks>
+    ///   An unknown name, a missing box or the end of the file raises the lexer exception, where the original only
+    ///   warns.
+    /// </remarks>
     class procedure Parse(const ALexer: TIdLexer; const ASettings: TAasSettings); static;
   end;
 

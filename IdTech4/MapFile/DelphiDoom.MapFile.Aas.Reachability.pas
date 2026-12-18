@@ -45,15 +45,21 @@ type
     destructor Destroy; override;
     /// <summary>Type of travel required to get to the area</summary>
     property TravelType: Integer read FTravelType write FTravelType;
+    /// <summary>The number of the area this movement leads to.</summary>
     property ToAreaNum: SmallInt read FToAreaNum write FToAreaNum;
+    /// <summary>The number of the area this movement starts in (the area that owns the reachability).</summary>
     property FromAreaNum: SmallInt read FFromAreaNum write FFromAreaNum;
     /// <summary>Start point of the inter area movement (start)</summary>
     property StartPoint: TGeoVec3 read FStart write FStart;
+    /// <summary>End point of the inter-area movement, in world units.</summary>
     property EndPoint: TGeoVec3 read FEnd write FEnd;
     /// <summary>The edge crossed by this reachability</summary>
     property EdgeNum: Integer read FEdgeNum write FEdgeNum;
+    /// <summary>Travel time of the movement, in hundredths of a second.</summary>
     property TravelTime: Word read FTravelTime write FTravelTime;
+    /// <summary>Number of the reachability within its <c>FromAreaNum</c> (must be below 256).</summary>
     property Number: Byte read FNumber write FNumber;
+    /// <summary>How many times the reachability has been disabled at run time; 0 means it is usable.</summary>
     property DisableCount: Byte read FDisableCount write FDisableCount;
     /// <summary>The pairs of a special reachability (owned); nil for the others</summary>
     property Special: TIdDict read FSpecial;

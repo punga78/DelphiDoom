@@ -31,11 +31,17 @@ type
     FVertices: TArray<TProcVertex>;
     FIndexes: TArray<Integer>;
   public
+    /// <summary>Name of the material of the surface.</summary>
     property Material: AnsiString read FMaterial write FMaterial;
+    /// <summary>
+    ///   The vertices of the surface as the file gives them (position, texture coordinates and normal).
+    /// </summary>
     property Vertices: TArray<TProcVertex> read FVertices write FVertices;
     /// <summary>Three indexes into <c>Vertices</c> for every triangle</summary>
     property Indexes: TArray<Integer> read FIndexes write FIndexes;
+    /// <summary>Number of vertices of the surface.</summary>
     function NumVertices: Integer;
+    /// <summary>Number of indexes of the surface, three for every triangle.</summary>
     function NumIndexes: Integer;
   end;
 

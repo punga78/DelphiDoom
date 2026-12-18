@@ -31,24 +31,53 @@ type
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0013}']
     /// <summary>Adds a video by name if it exists (a message to the log otherwise); with <c>AUnique</c> not twice</summary>
     procedure AddVideo(const AName: AnsiString; const AUnique: Boolean = True);
+    /// <summary>
+    ///   Adds an audio log by name if its declaration exists (otherwise "Audio log %s not found" goes to the
+    ///   log and nothing is added); with <c>AUnique</c> a name already in the list is skipped
+    /// </summary>
     procedure AddAudio(const AName: AnsiString; const AUnique: Boolean = True);
+    /// <summary>
+    ///   Adds an e-mail by name if its declaration exists (otherwise "Email %s not found" goes to the log and
+    ///   nothing is added); with <c>AUnique</c> a name already in the list is skipped
+    /// </summary>
     procedure AddEmail(const AName: AnsiString; const AUnique: Boolean = True);
     /// <summary>Drops the e-mails and videos added after the parse (the audio logs are not dropped: as the original)</summary>
     procedure RemoveAddedEmailsAndVideos;
+    /// <summary>Number of videos in the PDA, the ones of the declaration plus the ones added later</summary>
     function GetNumVideos: Integer;
+    /// <summary>Number of audio logs in the PDA, the ones of the declaration plus the ones added later</summary>
     function GetNumAudios: Integer;
+    /// <summary>Number of e-mails in the PDA, the ones of the declaration plus the ones added later</summary>
     function GetNumEmails: Integer;
     /// <summary>The video declaration (not created if it does not exist), nil if the index is out of range</summary>
     function GetVideoByIndex(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   The audio declaration at the index, found without creating it; nil if the index is out of range or
+    ///   the declaration has gone
+    /// </summary>
     function GetAudioByIndex(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   The e-mail declaration at the index, found without creating it; nil if the index is out of range or
+    ///   the declaration has gone
+    /// </summary>
     function GetEmailByIndex(const AIndex: Integer): IDecl;
+    /// <summary>Replaces the security text; it is the only field the game changes after the parse</summary>
     procedure SetSecurity(const ASecurity: AnsiString);
+    /// <summary>
+    ///   Value of the <c>name</c> key (the name of the PDA, not the one of the declaration), '' if absent
+    /// </summary>
     function GetPdaName: AnsiString;
+    /// <summary>Value of the <c>security</c> key, or what <c>SetSecurity</c> stored last; '' if none</summary>
     function GetSecurity: AnsiString;
+    /// <summary>Value of the <c>fullname</c> key, '' if absent</summary>
     function GetFullName: AnsiString;
+    /// <summary>Value of the <c>icon</c> key (the name of the image), '' if absent</summary>
     function GetIcon: AnsiString;
+    /// <summary>Value of the <c>post</c> key (the job of the owner), '' if absent</summary>
     function GetPost: AnsiString;
+    /// <summary>Value of the <c>id</c> key, '' if absent</summary>
     function GetID: AnsiString;
+    /// <summary>Value of the <c>title</c> key, '' if absent</summary>
     function GetTitle: AnsiString;
   end;
 
@@ -74,25 +103,65 @@ type
       const AUnique: Boolean; const AMissing: string);
     function ByIndex(const AList: TList<AnsiString>; const AType, AIndex: Integer): IDecl;
   public
+    /// <summary>Makes an empty PDA with three empty lists (videos, audio logs, e-mails)</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Adds a video by name if its declaration exists (otherwise "Video %s not found" goes to the log and
+    ///   nothing is added); with <c>AUnique</c> a name already in the list is skipped
+    /// </summary>
     procedure AddVideo(const AName: AnsiString; const AUnique: Boolean = True);
+    /// <summary>
+    ///   Adds an audio log by name if its declaration exists (otherwise "Audio log %s not found" goes to the
+    ///   log and nothing is added); with <c>AUnique</c> a name already in the list is skipped
+    /// </summary>
     procedure AddAudio(const AName: AnsiString; const AUnique: Boolean = True);
+    /// <summary>
+    ///   Adds an e-mail by name if its declaration exists (otherwise "Email %s not found" goes to the log and
+    ///   nothing is added); with <c>AUnique</c> a name already in the list is skipped
+    /// </summary>
     procedure AddEmail(const AName: AnsiString; const AUnique: Boolean = True);
+    /// <summary>
+    ///   Cuts the e-mail and video lists back to the length they had after the parse; the audio logs are left
+    ///   alone, as in the original
+    /// </summary>
     procedure RemoveAddedEmailsAndVideos;
+    /// <summary>Number of video names held</summary>
     function GetNumVideos: Integer;
+    /// <summary>Number of audio log names held</summary>
     function GetNumAudios: Integer;
+    /// <summary>Number of e-mail names held</summary>
     function GetNumEmails: Integer;
+    /// <summary>
+    ///   Looks up the video declaration of the name at the index without creating it; nil if the index is out
+    ///   of range or the declaration does not exist
+    /// </summary>
     function GetVideoByIndex(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   Looks up the audio declaration of the name at the index without creating it; nil if the index is out
+    ///   of range or the declaration does not exist
+    /// </summary>
     function GetAudioByIndex(const AIndex: Integer): IDecl;
+    /// <summary>
+    ///   Looks up the e-mail declaration of the name at the index without creating it; nil if the index is
+    ///   out of range or the declaration does not exist
+    /// </summary>
     function GetEmailByIndex(const AIndex: Integer): IDecl;
+    /// <summary>Stores the security text, replacing the one from the <c>security</c> key</summary>
     procedure SetSecurity(const ASecurity: AnsiString);
+    /// <summary>Text of the <c>name</c> key, '' if the declaration has none</summary>
     function GetPdaName: AnsiString;
+    /// <summary>Text of the <c>security</c> key or of the last <c>SetSecurity</c>, '' if none</summary>
     function GetSecurity: AnsiString;
+    /// <summary>Text of the <c>fullname</c> key, '' if none</summary>
     function GetFullName: AnsiString;
+    /// <summary>Text of the <c>icon</c> key (an image name), '' if none</summary>
     function GetIcon: AnsiString;
+    /// <summary>Text of the <c>post</c> key, '' if none</summary>
     function GetPost: AnsiString;
+    /// <summary>Text of the <c>id</c> key, '' if none</summary>
     function GetID: AnsiString;
+    /// <summary>Text of the <c>title</c> key, '' if none</summary>
     function GetTitle: AnsiString;
     function DefaultDefinition: AnsiString; override;
     function Parse(const AText: AnsiString): Boolean; override;

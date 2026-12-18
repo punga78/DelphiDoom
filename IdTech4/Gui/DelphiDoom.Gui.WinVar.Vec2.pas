@@ -33,6 +33,7 @@ type
     procedure Update; override;
     function AsText: AnsiString; override;
     function X: Single; override;
+    /// <summary>The two-component vector; setting it also writes the bound key of the dictionary.</summary>
     property Value: TIdVec2 read FData write SetData;
   end;
 

@@ -44,6 +44,7 @@ type
     /// <summary>sscanf of floats separated by commas or by blanks (the comma form of idWinVec4::Set)</summary>
     class function ScanFloats(const AText: AnsiString; var AValues: array of Single): Integer; static;
   public
+    /// <summary>Creates an unbound variable whose <c>Eval</c> is True.</summary>
     constructor Create;
     /// <summary>
     ///   idWinVar::Init: a name of more than 5 characters that starts with "gui:" binds the variable to the
@@ -52,15 +53,30 @@ type
     ///   (<c>SetFromText</c>). The subclasses read the dictionary after this.
     /// </summary>
     function Init(const AName: AnsiString; const AStateDict: TIdDict): Boolean; virtual;
+    /// <summary>
+    ///   Binds the variable to a dictionary: from now on <c>Update</c> reads the key <c>AName</c> and setting
+    ///   the value writes it.
+    /// </summary>
+    /// <param name="ADict">The state dictionary, not owned.</param>
+    /// <param name="AName">The key; see <c>GetName</c> for the leading "*".</param>
     procedure SetGuiInfo(const ADict: TIdDict; const AName: AnsiString);
     /// <summary>The key of the dictionary; a name that starts with '*' is the key that the dictionary holds under that name</summary>
     function GetName: AnsiString;
+    /// <summary>Sets the key of the dictionary without changing the binding.</summary>
     procedure SetName(const AName: AnsiString);
     /// <summary>idWinVar::operator=: the binding and the name (the subclasses copy their value too)</summary>
     procedure AssignVar(const AOther: TGuiWinVar); virtual;
+    /// <summary>
+    ///   True if the variable is bound to a dictionary, so its value can change behind its back and the
+    ///   window must call <c>Update</c>.
+    /// </summary>
     function NeedsUpdate: Boolean;
     /// <summary>idWinVar::Set(const char *)</summary>
     procedure SetFromText(const AValue: AnsiString); virtual; abstract;
+    /// <summary>
+    ///   Re-reads the bound key of the dictionary into the value; does nothing if the variable is not bound
+    ///   or the key name is empty.
+    /// </summary>
     procedure Update; virtual; abstract;
     /// <summary>c_str()</summary>
     function AsText: AnsiString; virtual; abstract;
@@ -68,6 +84,7 @@ type
     function X: Single; virtual; abstract;
     /// <summary>False once a script or a transition has set the variable: the registers no longer drive it</summary>
     property Eval: Boolean read FEval write FEval;
+    /// <summary>The state dictionary the variable is bound to, nil if it is not bound.</summary>
     property BoundDict: TIdDict read FDict;
   end;
 

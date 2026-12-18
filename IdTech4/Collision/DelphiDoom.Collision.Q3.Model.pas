@@ -33,42 +33,124 @@ type
     FTracer: TQ3Tracer;
     FFlood: TQ3AreaFlood;
   public
+    /// <summary>
+    ///   Creates the collision model over <c>AMap</c> and the objects that query it (leaf lister, point
+    ///   locator, position tester, tracer, area flood); the model owns the map and frees it.
+    /// </summary>
     /// <param name="AMap">the model takes it and frees it</param>
     constructor Create(const AMap: TQ3ClipMap);
     destructor Destroy; override;
+    /// <summary>Number of visibility clusters of the map.</summary>
     function GetNumClusters: Integer;
+    /// <summary>Number of inline models: the sub models of the clip map, the world included.</summary>
     function GetNumInlineModels: Integer;
+    /// <summary>Number of areas of the map.</summary>
     function GetNumAreas: Integer;
+    /// <summary>The entity lump of the map as text.</summary>
     function GetEntityString: AnsiString;
+    /// <summary>Reads the <c>cm_noAreas</c> switch stored on the clip map.</summary>
     function GetNoAreas: Boolean;
+    /// <summary>Writes the <c>cm_noAreas</c> switch on the clip map.</summary>
     procedure SetNoAreas(const AValue: Boolean);
+    /// <summary>Reads the <c>cm_noCurves</c> switch stored on the clip map.</summary>
     function GetNoCurves: Boolean;
+    /// <summary>Writes the <c>cm_noCurves</c> switch on the clip map.</summary>
     procedure SetNoCurves(const AValue: Boolean);
+    /// <summary>
+    ///   True when point traces are clipped by patches; the clip map stores the opposite
+    ///   (<c>PlayerCurveClipOff</c>).
+    /// </summary>
     function GetPlayerCurveClip: Boolean;
+    /// <summary>Turns the clipping of point traces by patches on or off.</summary>
     procedure SetPlayerCurveClip(const AValue: Boolean);
+    /// <summary>Number of box traces counted on the clip map.</summary>
     function GetTraceCount: Integer;
+    /// <summary>Number of traces that went through a brush, counted on the clip map.</summary>
     function GetBrushTraceCount: Integer;
+    /// <summary>Number of traces that went through a patch, counted on the clip map.</summary>
     function GetPatchTraceCount: Integer;
+    /// <summary>Number of point contents queries counted on the clip map.</summary>
     function GetPointContentsCount: Integer;
+    /// <summary>
+    ///   Checks the index and gives it back as the handle (<c>CM_InlineModel</c>). Raises
+    ///   <c>EQ3CollisionException</c> when it is not below the number of inline models.
+    /// </summary>
     function InlineModel(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Sets up the box hull of the map for the given box and returns its handle (<c>CM_TempBoxModel</c>).
+    ///   Raises <c>EQ3CollisionException</c> when the map has no room for the box hull planes.
+    /// </summary>
     function TempBoxModel(const AMins, AMaxs: TQ3Vec3; const ACapsule: Boolean): Integer;
+    /// <summary>
+    ///   Gives the bounds of the model of <c>AModel</c> (<c>CM_ModelBounds</c>); a bad handle raises
+    ///   <c>EQ3CollisionException</c>.
+    /// </summary>
     procedure ModelBounds(const AModel: Integer; out AMins, AMaxs: TQ3Vec3);
+    /// <summary>Index of the leaf that contains the point, 0 when the map is not loaded.</summary>
     function PointLeafnum(const APoint: TQ3Vec3): Integer;
+    /// <summary>
+    ///   Contents mask at the point, taken from the world tree or from the brushes of an inline model
+    ///   (<c>CM_PointContents</c>).
+    /// </summary>
     function PointContents(const APoint: TQ3Vec3; const AModel: Integer): Integer;
+    /// <summary>
+    ///   Contents mask at the point for a model moved by <c>AOrigin</c> and turned by <c>AAngles</c>
+    ///   (<c>CM_TransformedPointContents</c>).
+    /// </summary>
     function TransformedPointContents(const APoint: TQ3Vec3; const AModel: Integer;
       const AOrigin, AAngles: TQ3Vec3): Integer;
+    /// <summary>
+    ///   Lists the leaves touched by the box, at most <c>AMaxCount</c>; returns how many and fills
+    ///   <c>ALastLeaf</c> with the last leaf that is not solid, also after an overflow
+    ///   (<c>CM_BoxLeafnums</c>).
+    /// </summary>
     function BoxLeafnums(const AMins, AMaxs: TQ3Vec3; const AMaxCount: Integer; out ALeafs: TArray<Integer>;
       out ALastLeaf: Integer): Integer;
+    /// <summary>
+    ///   Lists the numbers of the brushes whose bounds touch the box, at most <c>AMaxCount</c>
+    ///   (<c>CM_BoxBrushes</c>).
+    /// </summary>
     function BoxBrushes(const AMins, AMaxs: TQ3Vec3; const AMaxCount: Integer): TArray<Integer>;
+    /// <summary>
+    ///   Sweeps a point, a box or a capsule from <c>AStart</c> to <c>AEnd</c> through the model and returns
+    ///   the trace (<c>CM_BoxTrace</c>); the trace counter of the map grows by one.
+    /// </summary>
     function BoxTrace(const AStart, AEnd, AMins, AMaxs: TQ3Vec3; const AModel, ABrushMask: Integer;
       const ACapsule: Boolean): TQ3Trace;
+    /// <summary>
+    ///   Same as <c>BoxTrace</c> for a model placed at <c>AOrigin</c> with angles <c>AAngles</c>
+    ///   (<c>CM_TransformedBoxTrace</c>).
+    /// </summary>
     function TransformedBoxTrace(const AStart, AEnd, AMins, AMaxs: TQ3Vec3; const AModel, ABrushMask: Integer;
       const AOrigin, AAngles: TQ3Vec3; const ACapsule: Boolean): TQ3Trace;
+    /// <summary>
+    ///   Cluster number of the leaf (-1 for a leaf outside the visibility data); raises
+    ///   <c>EQ3CollisionException</c> when the leaf is not in the map.
+    /// </summary>
     function LeafCluster(const ALeaf: Integer): Integer;
+    /// <summary>
+    ///   Area number of the leaf; raises <c>EQ3CollisionException</c> when the leaf is not in the map.
+    /// </summary>
     function LeafArea(const ALeaf: Integer): Integer;
+    /// <summary>
+    ///   Copy of the visibility row of the cluster. For a cluster that is not valid, or a map without
+    ///   visibility, the first row is returned.
+    /// </summary>
     function ClusterPVS(const ACluster: Integer): TBytes;
+    /// <summary>
+    ///   Opens or closes the area portal between the two areas by changing the portal reference count
+    ///   (<c>CM_AdjustAreaPortalState</c>).
+    /// </summary>
     procedure AdjustAreaPortalState(const AArea1, AArea2: Integer; const AOpen: Boolean);
+    /// <summary>
+    ///   True when the two areas are joined through open portals; always True with <c>NoAreas</c> set
+    ///   (<c>CM_AreasConnected</c>).
+    /// </summary>
     function AreasConnected(const AArea1, AArea2: Integer): Boolean;
+    /// <summary>
+    ///   Ors the areas reachable from <c>AArea</c> into <c>ABuffer</c> and returns the number of bytes that
+    ///   make the bit set (<c>CM_WriteAreaBits</c>).
+    /// </summary>
     function WriteAreaBits(var ABuffer: TBytes; const AArea: Integer): Integer;
   end;
 

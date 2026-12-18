@@ -33,9 +33,13 @@ type
     FNegativeArea: Integer;
     FPoints: TArray<TGeoVec3>;
   public
+    /// <summary>Number of the area on the positive side of the portal.</summary>
     property PositiveArea: Integer read FPositiveArea write FPositiveArea;
+    /// <summary>Number of the area on the negative side of the portal.</summary>
     property NegativeArea: Integer read FNegativeArea write FNegativeArea;
+    /// <summary>The points of the portal polygon in file order, in world units.</summary>
     property Points: TArray<TGeoVec3> read FPoints write FPoints;
+    /// <summary>Number of points of the polygon.</summary>
     function NumPoints: Integer;
   end;
 

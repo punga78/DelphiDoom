@@ -41,6 +41,11 @@ type
     /// <summary>The sample of a word that names a .wav or an .ogg, in the language folder if there is one</summary>
     function FindSample(const AToken: AnsiString): TSoundSampleInfo;
   public
+    /// <summary>
+    ///   Makes a parser with the sources of its lookups
+    /// </summary>
+    /// <param name="AFiles">May be nil: no file then exists</param>
+    /// <param name="AOptions">Cvars and language that change the reading</param>
     constructor Create(const AFinder: IDeclFinder; const ACatalog: ISoundSampleCatalog;
       const AFiles: ISoundFileProbe; const AOptions: TSoundShaderOptions);
     /// <summary>

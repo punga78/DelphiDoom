@@ -43,6 +43,7 @@ type
     ///   the contact "modelFeature" of a polygon hit
     /// </summary>
     Id: Integer;
+    /// <summary>Number of edges of the polygon, which is also its number of corners.</summary>
     function NumEdges: Integer;
   end;
 

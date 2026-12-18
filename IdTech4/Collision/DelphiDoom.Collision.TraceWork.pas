@@ -145,6 +145,7 @@ type
     /// <summary>one more than the edges of a polygon, the first is repeated at the end</summary>
     PolygonRotationOriginCache: array[0..CM_MAX_POLYGON_EDGES] of TGeoVec3;
 
+    /// <summary>Creates the working state of a trace with the bounds and the size cleared.</summary>
     constructor Create;
     /// <summary>Copies the vertices, edges and polygons of the trace model (SetupTrm)</summary>
     procedure SetupTrm(ATrm: TTraceModel);

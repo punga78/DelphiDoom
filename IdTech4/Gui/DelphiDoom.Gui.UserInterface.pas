@@ -76,40 +76,110 @@ type
     procedure Redraw(const ATime: Integer);
     /// <summary>idUserInterfaceLocal::HandleEvent: the mouse moves the cursor of the gui, then the desktop handles the event</summary>
     function HandleEvent(const AEvent: TGuiSysEvent; const ATime: Integer; var AUpdateVisuals: Boolean): AnsiString;
+    /// <summary>
+    ///   Runs the <c>namedEvent</c> scripts called <c>AEventName</c> (compared without case) in the desktop
+    ///   and in every window below it; an unknown name does nothing.
+    /// </summary>
     procedure HandleNamedEvent(const AEventName: AnsiString);
+    /// <summary>
+    ///   Tells the desktop that the state dictionary changed: sets the gui time to <c>ATime</c>, lets the
+    ///   windows re-read their bound variables, then recomputes <c>Interactive</c> (False if the state has
+    ///   <c>noninteractive</c> set).
+    /// </summary>
+    /// <param name="ATime">The time in milliseconds.</param>
+    /// <param name="ARedraw">True when the change must also redraw the windows.</param>
     procedure StateChanged(const ATime: Integer; const ARedraw: Boolean);
     /// <summary>Activate: the commands that the windows left for the game</summary>
     function Activate(const AActivate: Boolean; const ATime: Integer): AnsiString;
+    /// <summary>
+    ///   Sets the gui time to <c>ATime</c>, runs the <c>onTrigger</c> script of the desktop and of every
+    ///   window below it, then refreshes the windows as <c>StateChanged</c> does, with redraw.
+    /// </summary>
     procedure Trigger(const ATime: Integer);
+    /// <summary>Sets a key of the state dictionary (the <c>gui::</c> variables) to a string.</summary>
     procedure SetStateString(const AName, AValue: AnsiString);
+    /// <summary>Sets a key of the state dictionary to a boolean, stored as "1" or "0".</summary>
     procedure SetStateBool(const AName: AnsiString; const AValue: Boolean);
+    /// <summary>Sets a key of the state dictionary to an integer, stored as its decimal text.</summary>
     procedure SetStateInt(const AName: AnsiString; const AValue: Integer);
+    /// <summary>Sets a key of the state dictionary to a float, stored as text with six decimals.</summary>
     procedure SetStateFloat(const AName: AnsiString; const AValue: Single);
+    /// <summary>
+    ///   Reads a key of the state dictionary as text.
+    /// </summary>
+    /// <param name="ADefault">Returned if the key is not in the dictionary.</param>
     function GetStateString(const AName: AnsiString; const ADefault: AnsiString = ''): AnsiString;
+    /// <summary>
+    ///   Reads a key of the state dictionary as a boolean (a non-zero number is True).
+    /// </summary>
+    /// <param name="ADefault">Text parsed when the key is missing; "0" by default, so False.</param>
     function GetStateBool(const AName: AnsiString; const ADefault: AnsiString = '0'): Boolean;
+    /// <summary>
+    ///   Reads a key of the state dictionary as an integer, with the atoi rules of the original.
+    /// </summary>
+    /// <param name="ADefault">Text parsed when the key is missing; "0" by default.</param>
     function GetStateInt(const AName: AnsiString; const ADefault: AnsiString = '0'): Integer;
+    /// <summary>
+    ///   Reads a key of the state dictionary as a float, with the atof rules of the original.
+    /// </summary>
+    /// <param name="ADefault">Text parsed when the key is missing; "0" by default.</param>
     function GetStateFloat(const AName: AnsiString; const ADefault: AnsiString = '0'): Single;
+    /// <summary>Removes a key from the state dictionary; a key that is not there is ignored.</summary>
     procedure DeleteStateVar(const AName: AnsiString);
-    /// <summary>The count of the users of the gui (the manager shares a gui that is not interactive)</summary>
     /// <summary>idUserInterfaceLocal::WriteToSaveGame: the state of the gui and of its windows (the .gui is read again before a load)</summary>
     procedure WriteToSaveGame(const AWriter: TGuiSaveWriter);
+    /// <summary>
+    ///   Reads what <c>WriteToSaveGame</c> wrote: the state dictionary (replaced), the active, interactive
+    ///   and uniqued flags, the time, the pending and return commands, the cursor and then the windows. The
+    ///   .gui file must already have been read with <c>InitFromFile</c>.
+    /// </summary>
+    /// <param name="AReader">Positioned at the start of the gui.</param>
+    /// <exception cref="EGuiSaveException">The number of state keys is negative or over one million.</exception>
     procedure ReadFromSaveGame(const AReader: TGuiSaveReader);
     /// <summary>SetKeyBindingNames: the state of each bind window gets the names of the keys bound to it</summary>
     procedure SetKeyBindingNames;
+    /// <summary>
+    ///   Counts one more user of the gui (not a COM reference: nothing is freed when the count falls).
+    /// </summary>
     procedure AddRef;
+    /// <summary>Sets the count of the users to zero.</summary>
     procedure ClearRefs;
     /// <summary>The time of the file when the gui was read (idUserInterfaceLocal::GetTimeStamp): Reload compares it</summary>
     property TimeStamp: Int64 read FTimeStamp;
+    /// <summary>
+    ///   Notification called once the file has been read by <c>InitFromFile</c>; nil if nobody listens.
+    /// </summary>
     property OnRead: TGuiReadNotify read FOnRead write FOnRead;
+    /// <summary>Number of users counted with <c>AddRef</c>.</summary>
     property Refs: Integer read FRefs;
+    /// <summary>True if the gui is private to its user and is not shared by the manager.</summary>
     property Uniqued: Boolean read FUniqued write FUniqued;
+    /// <summary>The root window, created by <c>InitFromFile</c> (nil before). The gui owns it.</summary>
     property Desktop: TGuiWindow read FDesktop;
+    /// <summary>
+    ///   The shared state of the gui: state dictionary, time, services, pending command. The gui owns it.
+    /// </summary>
     property Context: TGuiContext read FContext;
+    /// <summary>True if the desktop wants the mouse and the keys; recomputed by <c>StateChanged</c>.</summary>
     property Interactive: Boolean read FInteractive;
+    /// <summary>
+    ///   If True, a window that does not parse raises <c>EGuiWindowParseException</c> instead of only
+    ///   reporting the error; used by the tests.
+    /// </summary>
     property StrictParsing: Boolean read FStrict write SetStrict;
+    /// <summary>Name of the .gui file given to <c>InitFromFile</c>.</summary>
     property SourceFile: AnsiString read GetSourceFile;
+    /// <summary>
+    ///   The time of the last call that set it (<c>StateChanged</c>, <c>Trigger</c>, <c>Activate</c>), in
+    ///   milliseconds.
+    /// </summary>
     property Time: Integer read GetTime;
+    /// <summary>True between an <c>Activate(True)</c> and the next <c>Activate(False)</c>.</summary>
     property Active: Boolean read GetActive;
+    /// <summary>
+    ///   Console commands that the windows left for the game to run, joined with " ; "; <c>Activate</c> also
+    ///   returns them.
+    /// </summary>
     property PendingCommand: AnsiString read GetPendingCommand write SetPendingCommand;
   end;
 

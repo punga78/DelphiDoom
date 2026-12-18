@@ -88,16 +88,51 @@ type
     procedure StateChanged(const ARedraw: Boolean); override;
     /// <summary>idListWindow::UpdateList: the items come from the state of the gui (<c>name_item_N</c>)</summary>
     procedure UpdateList;
+    /// <summary>
+    ///   Makes <c>ASel</c> the only selected item (clears the previous selection).
+    /// </summary>
+    /// <param name="ASel">Index in <c>ListItems</c>; not checked against the list.</param>
     procedure SetCurrentSel(const ASel: Integer);
+    /// <summary>
+    ///   Adds an item to the selection (multiple selection with the control key) without clearing it; the
+    ///   index is not checked or tested for duplicates.
+    /// </summary>
     procedure AddCurrentSel(const ASel: Integer);
+    /// <summary>
+    ///   The first selected item.
+    /// </summary>
+    /// <returns>The index of the first entry of <c>CurrentSel</c>, 0 when nothing is selected.</returns>
     function GetCurrentSel: Integer;
+    /// <summary>
+    ///   The texts of the rows, read from the state of the gui keys <c>listname_item_N</c> by
+    ///   <c>UpdateList</c>; at most <c>GUI_MAX_LIST_ITEMS</c>.
+    /// </summary>
     property ListItems: TList<AnsiString> read FListItems;
+    /// <summary>Indexes of the selected rows; one entry unless <c>MultipleSel</c> allows more.</summary>
     property CurrentSel: TList<Integer> read FCurrentSel;
+    /// <summary>Index of the first row shown (the scroll position).</summary>
     property Top: Integer read FTop;
+    /// <summary>
+    ///   The scroll bar window of the list, created with it and added as a child after the parse; the window
+    ///   frees it.
+    /// </summary>
     property Scroller: TGuiSliderWindow read FScroller;
+    /// <summary>
+    ///   The <c>horizontal</c> key: True if the rows are laid out in a line instead of a column, and the
+    ///   scroll bar is horizontal.
+    /// </summary>
     property Horizontal: Boolean read FHorizontal;
+    /// <summary>The <c>multipleSel</c> key: True if the control key lets the user select more than one row.</summary>
     property MultipleSel: Boolean read FMultipleSel;
+    /// <summary>
+    ///   The <c>listname</c> key: the prefix of the state keys that hold the rows (<c>name_item_N</c>) and
+    ///   the selection (<c>name_sel_N</c>).
+    /// </summary>
     property ListName: AnsiString read FListName;
+    /// <summary>
+    ///   The columns (tab stops) cut from the <c>tabstops</c>, <c>tabaligns</c> and the other tab strings
+    ///   after the parse; empty if the list has no tabs.
+    /// </summary>
     property TabInfo: TList<TGuiTabRect> read FTabInfo;
     /// <summary>The material names of the keys <c>mtr_...</c> by key (lower case)</summary>
     property IconMaterials: TDictionary<AnsiString, AnsiString> read FIconMaterials;

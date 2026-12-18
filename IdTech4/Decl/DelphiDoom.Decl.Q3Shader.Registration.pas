@@ -19,6 +19,12 @@ type
   public
     /// <summary>Registers the type "shader" (number <c>DECL_Q3SHADER</c>); the number in <c>ASkip</c> is left to the caller</summary>
     class procedure RegisterType(const ARegistry: IDeclRegistry; const ASkip: array of Integer); overload; static;
+    /// <summary>
+    ///   Same as the overload without options, with the renderer options the declarations will use
+    /// </summary>
+    /// <param name="ASkip">
+    ///   Type numbers the caller handles itself; nothing is registered when <c>DECL_Q3SHADER</c> is among them
+    /// </param>
     class procedure RegisterType(const ARegistry: IDeclRegistry; const ASkip: array of Integer;
       const AOptions: TQ3ShaderOptions); overload; static;
     /// <summary>

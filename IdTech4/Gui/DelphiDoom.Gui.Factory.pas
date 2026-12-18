@@ -20,12 +20,28 @@ type
     /// <summary>The loader of menu files over idParser; the messages of the parser go to the log (nil: silence)</summary>
     class function CreateSourceLoader(const AFileSystem: IIdLibFileSystem; const ALog: IGuiLog = nil): IGuiSourceLoader;
       static;
+    /// <summary>
+    ///   Creates the registry of the <c>fonts/fontImage_N.dat</c> files. The caller owns the result;
+    ///   <c>ALog</c> may be nil to stay silent.
+    /// </summary>
     class function CreateFontRegistry(const AFileSystem: IIdLibFileSystem; const AAssets: IGuiAssetRegistry;
       const ALog: IGuiLog = nil): TGuiFontRegistry; static;
+    /// <summary>
+    ///   Creates the set that holds the menus, their strings and the assets. The caller owns the result.
+    ///   <c>ARandom</c> may be nil.
+    /// </summary>
     class function CreateMenuSet(const AAssets: IGuiAssetRegistry; const AFonts: TGuiFontRegistry;
       const ARandom: IGuiRandom = nil): TGuiMenuSet; static;
+    /// <summary>
+    ///   Creates the reader that parses menu files through <c>ALoader</c> into <c>AMenus</c>. The caller owns
+    ///   the result; <c>ALog</c> may be nil.
+    /// </summary>
     class function CreateMenuFileReader(const ALoader: IGuiSourceLoader; const AMenus: TGuiMenuSet;
       const ALog: IGuiLog = nil): TGuiMenuFileReader; static;
+    /// <summary>
+    ///   Creates the runner of the menu scripts; it takes the assets, registry and strings of <c>AMenus</c>,
+    ///   so the set must outlive it. The caller owns the result.
+    /// </summary>
     class function CreateScriptRunner(const AMenus: TGuiMenuSet; const AHost: IGuiScriptHost;
       const AMedia: IGuiMediaHost): TGuiScriptRunner; static;
     /// <summary>The stack of the open menus, the focus, the pointer and the keys (the caller owns the result)</summary>

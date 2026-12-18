@@ -25,8 +25,16 @@ type
   strict private
     FProgram: TImagingImageProgram;
   public
+    /// <summary>
+    ///   Makes a namer with an image program that only skips: no image source is given because none is read
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Skips the image program that starts at the next token of the lexer and returns its canonical text
+    ///   (R_ParsePastImageProgram); no image is loaded
+    /// </summary>
+    /// <param name="ALexer">A lexer positioned before the program.</param>
     function ParsePastImageProgram(const ALexer: TIdLexer): AnsiString;
   end;
 

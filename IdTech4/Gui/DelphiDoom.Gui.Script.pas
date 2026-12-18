@@ -58,6 +58,10 @@ type
     function GetParmCount: Integer;
     function GetParms(const AIndex: Integer): TGuiScriptParm;
   public
+    /// <summary>
+    ///   Creates an empty script line: no condition (register -1), no if/else lists, no parameters, command
+    ///   <c>scUnknown</c>.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -66,13 +70,50 @@ type
     ///   flags of the gui); the line is kept.
     /// </summary>
     function Parse(const ASource: TIdParser): Boolean;
+    /// <summary>
+    ///   Runs the command of this line on <c>AWindow</c> (set, setFocus, transition, runScript, ...). Does
+    ///   nothing for <c>scUnknown</c> and for a parameter that is missing or is not a string; the <c>if</c>
+    ///   lists are run by <c>TGuiScriptList.Execute</c>, not here.
+    /// </summary>
+    /// <param name="AWindow">
+    ///   The window the script belongs to; it gives access to the desktop and to the game host.
+    /// </param>
     procedure Execute(const AWindow: IGuiWindowNode);
+    /// <summary>
+    ///   Turns the string parameters read by <c>Parse</c> into variables. For <c>set</c> and
+    ///   <c>transition</c> the names are looked up in the window (and "$name" and "gui::name" forms are
+    ///   resolved); for the other commands each parameter becomes a window variable initialised from its own
+    ///   text. A destination that is not found is kept as a string (a warning is given for a transition).
+    /// </summary>
+    /// <param name="AWindow">The window that resolves the variable names.</param>
     procedure FixupParms(const AWindow: IGuiWindowNode);
+    /// <summary>
+    ///   Index of the register that holds the condition of an <c>if</c> line, -1 for a plain command.
+    /// </summary>
     property ConditionReg: Integer read FConditionReg write FConditionReg;
+    /// <summary>
+    ///   Commands run when the condition is true; nil if the line is not an <c>if</c>. The line owns the list
+    ///   and frees it.
+    /// </summary>
     property IfList: TGuiScriptList read FIfList write FIfList;
+    /// <summary>
+    ///   Commands run when the condition is false; nil if there is no <c>else</c>. The line owns the list and
+    ///   frees it.
+    /// </summary>
     property ElseList: TGuiScriptList read FElseList write FElseList;
+    /// <summary>
+    ///   The command named on the line, <c>scUnknown</c> if the name was not one of the ten known commands.
+    /// </summary>
     property Command: TGuiScriptCommand read FCommand;
+    /// <summary>Number of parameters read on the line.</summary>
     property ParmCount: Integer read GetParmCount;
+    /// <summary>
+    ///   A parameter of the line, with a flag that says whether the script owns the variable (a variable of a
+    ///   window is not owned).
+    /// </summary>
+    /// <param name="AIndex">
+    ///   Zero-based position; outside <c>0..ParmCount - 1</c> the list raises an exception.
+    /// </param>
     property Parms[const AIndex: Integer]: TGuiScriptParm read GetParms;
   end;
 
@@ -83,16 +124,28 @@ type
     function GetCount: Integer;
     function GetItems(const AIndex: Integer): TGuiScript;
   public
+    /// <summary>Creates an empty list that owns the commands appended to it.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds a line at the end of the list; the list takes ownership and frees it with itself.</summary>
     procedure Append(const AScript: TGuiScript);
     /// <summary>
     ///   Execute: a line with a condition evaluates the registers of the window (only if it has
     ///   operations) and runs the if or the else list, then the command of the line itself
     /// </summary>
     procedure Execute(const AWindow: IGuiWindowNode);
+    /// <summary>
+    ///   Calls <c>FixupParms</c> on every line of the list, and on the if and else lists of the lines that
+    ///   have them.
+    /// </summary>
+    /// <param name="AWindow">The window that resolves the variable names.</param>
     procedure FixupParms(const AWindow: IGuiWindowNode);
+    /// <summary>Number of lines in the list, not counting the lines of nested if/else lists.</summary>
     property Count: Integer read GetCount;
+    /// <summary>
+    ///   The line at a position; the default property of the list.
+    /// </summary>
+    /// <param name="AIndex">Zero-based position.</param>
     property Items[const AIndex: Integer]: TGuiScript read GetItems; default;
   end;
 

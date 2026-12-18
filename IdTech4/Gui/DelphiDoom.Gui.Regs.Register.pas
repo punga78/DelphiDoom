@@ -38,17 +38,42 @@ type
     procedure SetRegs(const AIndex: Integer; const AValue: Word);
     function IsActive: Boolean;
   public
+    /// <summary>
+    ///   Creates the register of the named variable of that type. It has as many register slots as the type
+    ///   has components (<c>GUI_REGISTER_COUNT</c>) and is enabled unless it is a string register.
+    /// </summary>
     constructor Create(const AName: AnsiString; const AType: TGuiRegisterType);
     /// <summary>The variable to the registers (nothing if disabled, bound to the state or no longer evaluated)</summary>
     procedure SetToRegs(var ARegisters: TGuiRegisters);
     /// <summary>The registers to the variable (same conditions)</summary>
     procedure GetFromRegs(const ARegisters: TGuiRegisters);
+    /// <summary>
+    ///   Copies the four register indexes of another register, so that both read the same expressions; the
+    ///   variable and the type are not copied.
+    /// </summary>
     procedure CopyRegs(const ASource: TGuiRegister);
+    /// <summary>
+    ///   Whether the register takes part in <c>SetToRegs</c> and <c>GetFromRegs</c>; true by default except
+    ///   for a string register. A window disables the register of a variable that a script addresses by name.
+    /// </summary>
     property Enabled: Boolean read FEnabled write FEnabled;
+    /// <summary>
+    ///   The kind of variable the register holds (vec4, rectangle, vec2, vec3, float, int, bool or string);
+    ///   it fixes the number of components.
+    /// </summary>
     property RegisterType: TGuiRegisterType read FRegisterType;
+    /// <summary>The name of the variable, as it was written in the gui file.</summary>
     property Name: AnsiString read FName;
+    /// <summary>
+    ///   The number of components of the type: 4 for vec4 and rectangle, 3 for vec3, 2 for vec2, 1 for float,
+    ///   int and bool, 0 for a string.
+    /// </summary>
     property RegCount: Integer read FRegCount;
+    /// <summary>
+    ///   The index into the register array of the expression for a component, 0 to <c>RegCount</c> - 1.
+    /// </summary>
     property Regs[const AIndex: Integer]: Word read GetRegs write SetRegs;
+    /// <summary>The variable the register reads and writes; not owned (the window owns it).</summary>
     property Variable: TGuiWinVar read FVariable write FVariable;
   end;
 

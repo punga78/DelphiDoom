@@ -47,8 +47,30 @@ type
       const AVertexA, AVertexB, AMiddle: TIdVec3; const ALodError: Single): Boolean;
     function TryStitchingPatch(var AGrids: TArray<IPatchGrid>; const AFirst: Integer): Integer;
   public
+    /// <summary>
+    ///   Creates a stitcher that edits grids with the given grid editor (insertion of a column or row).
+    /// </summary>
+    /// <param name="AEditor">Required.</param>
     constructor Create(const AEditor: IPatchGridEditor);
+    /// <summary>
+    ///   Repeats the stitching of every grid against every grid of its LOD group until nothing changes (port
+    ///   of R_StitchAllPatches).
+    /// </summary>
+    /// <param name="AGrids">
+    ///   One slot per surface; nil slots are skipped, and a stitched grid replaces its slot.
+    /// </param>
+    /// <returns>The number of columns and rows added.</returns>
     function StitchAll(var AGrids: TArray<IPatchGrid>): Integer;
+    /// <summary>
+    ///   Looks for a vertex on an edge of the first grid that is missing on the second one, and if there is
+    ///   one replaces the second grid by a copy with that column or row added (port of R_StitchPatches).
+    /// </summary>
+    /// <param name="AFirst">Index of the grid that provides the vertices.</param>
+    /// <param name="ASecond">Index of the grid that receives them.</param>
+    /// <returns>
+    ///   True if a vertex was added, so the caller may try the same pair again; False if the grids are already
+    ///   consistent.
+    /// </returns>
     function StitchPair(var AGrids: TArray<IPatchGrid>; const AFirst, ASecond: Integer): Boolean;
   end;
 

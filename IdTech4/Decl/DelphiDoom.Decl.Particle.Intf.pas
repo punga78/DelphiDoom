@@ -18,11 +18,13 @@ type
   /// <summary>The data of a particle declaration (idDeclParticle): the stages, the bounds and the depth hack</summary>
   IDeclParticle = interface
     ['{5E0C1A52-7B1E-4C0B-9D4B-4C6E3D0A0101}']
+    /// <summary>Number of stages the particle system has</summary>
     function GetNumStages: Integer;
     /// <summary>A copy of the stage at the index; an <c>EDeclParticleException</c> when out of range</summary>
     function GetStage(const AIndex: Integer): TParticleStage;
     /// <summary>The bounds of all the stages (at least 8 units around the origin)</summary>
     function GetBounds: TGeoBounds;
+    /// <summary>Value of the <c>depthHack</c> key, 0 if absent</summary>
     function GetDepthHack: Single;
   end;
 
@@ -52,8 +54,16 @@ type
     /// <summary>The four vertices of the quad(s) at <c>AOrigin</c>; returns the number of vertices made</summary>
     function ParticleVerts(const AStage: TParticleStage; var AGen: TParticleGen; const AOrigin: TIdVec3;
       var AVerts: TArray<TParticleVertex>): Integer;
+    /// <summary>
+    ///   Fills the texture coordinates of the quad: the whole image, or one frame of a strip animation
+    ///   (<c>AGen.AnimationFrameFrac</c> is set for the cross fade)
+    /// </summary>
     procedure ParticleTexCoords(const AStage: TParticleStage; var AGen: TParticleGen;
       var AVerts: TArray<TParticleVertex>);
+    /// <summary>
+    ///   Fills the vertex colours (bytes, 0..255): stage colour or entity colour faded by fade in, fade out
+    ///   and particle index
+    /// </summary>
     procedure ParticleColors(const AStage: TParticleStage; const AGen: TParticleGen;
       var AVerts: TArray<TParticleVertex>);
     /// <summary>

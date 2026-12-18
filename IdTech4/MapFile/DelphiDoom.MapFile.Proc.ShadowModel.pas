@@ -36,13 +36,22 @@ type
     FVertices: TArray<TGeoVec3>;
     FIndexes: TArray<Integer>;
   public
+    /// <summary>Creates a shadow model with the given name and no vertices or indexes.</summary>
     constructor Create(const AName: AnsiString);
+    /// <summary>Name of the shadow model, "_prelight_NAME" for the light NAME.</summary>
     property Name: AnsiString read FName write FName;
+    /// <summary>Number of indexes that draw the volume without its caps.</summary>
     property NumShadowIndexesNoCaps: Integer read FNumShadowIndexesNoCaps write FNumShadowIndexesNoCaps;
+    /// <summary>Number of indexes that draw the volume without the front caps.</summary>
     property NumShadowIndexesNoFrontCaps: Integer read FNumShadowIndexesNoFrontCaps
       write FNumShadowIndexesNoFrontCaps;
+    /// <summary>Bit mask of the planes whose caps are in the volume, as the file gives it.</summary>
     property ShadowCapPlaneBits: Integer read FShadowCapPlaneBits write FShadowCapPlaneBits;
+    /// <summary>
+    ///   Positions of the vertices of the volume in world units; the fourth coordinate is not stored.
+    /// </summary>
     property Vertices: TArray<TGeoVec3> read FVertices write FVertices;
+    /// <summary>Indexes into <c>Vertices</c>, three for every triangle.</summary>
     property Indexes: TArray<Integer> read FIndexes write FIndexes;
     /// <summary>The bounds of the vertices (cleared, as idBounds::Clear, when there are none)</summary>
     function Bounds: TGeoBounds;

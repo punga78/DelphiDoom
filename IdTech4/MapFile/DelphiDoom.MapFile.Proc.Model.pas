@@ -31,12 +31,19 @@ type
     FName: AnsiString;
     FSurfaces: TObjectList<TProcSurface>;
   public
+    /// <summary>Creates a model with the given name and no surfaces.</summary>
     constructor Create(const AName: AnsiString);
     destructor Destroy; override;
+    /// <summary>
+    ///   Name of the model: "_areaN" for the world, the name of the entity for the others; looked up without
+    ///   regard to case by <c>TProcFile.FindModel</c>.
+    /// </summary>
     property Name: AnsiString read FName write FName;
+    /// <summary>The surfaces of the model in file order; the list owns them.</summary>
     property Surfaces: TObjectList<TProcSurface> read FSurfaces;
     /// <summary>The model takes the surface</summary>
     procedure AddSurface(const ASurface: TProcSurface);
+    /// <summary>Number of surfaces of the model.</summary>
     function NumSurfaces: Integer;
   end;
 

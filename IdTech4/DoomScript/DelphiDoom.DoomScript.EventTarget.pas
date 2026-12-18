@@ -33,6 +33,10 @@ type
   strict private
     FClassInfo: TDoomScriptClassInfo;
   public
+    /// <summary>
+    ///   Creates a target of the given class, which decides the events it responds to. Raises
+    ///   EDoomScriptError if the class is nil.
+    /// </summary>
     constructor Create(const AClassInfo: TDoomScriptClassInfo);
     /// <summary>idClass::RespondsTo</summary>
     function RespondsTo(const AEvent: TDoomScriptEventDef): Boolean;

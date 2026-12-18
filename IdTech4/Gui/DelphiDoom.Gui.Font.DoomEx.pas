@@ -45,8 +45,17 @@ type
     /// <summary>A font of zeros (what a font that fails to load leaves in the list)</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   The glyph table used for small text, below <c>gui_smallFontLimit</c> (0.30 by default); owned by
+    ///   this object.
+    /// </summary>
     property FontSmall: TGuiDoomFont read FSmall;
+    /// <summary>
+    ///   The glyph table used for medium text, up to <c>gui_mediumFontLimit</c> (0.60 by default); owned by
+    ///   this object.
+    /// </summary>
     property FontMedium: TGuiDoomFont read FMedium;
+    /// <summary>The glyph table used for text larger than the medium limit; owned by this object.</summary>
     property FontLarge: TGuiDoomFont read FLarge;
   end;
 
