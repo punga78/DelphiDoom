@@ -20,8 +20,13 @@ type
   strict private
     FImport: IBotImport;
   public
+    /// <summary>
+    ///   Takes the import the messages are printed to; it is kept, not owned and not checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport);
+    /// <summary>Prints the message to botimport.Print as PRT_MESSAGE.</summary>
     procedure Printf(const AMessage: string);
+    /// <summary>Prints the message to botimport.Print as PRT_WARNING, followed by a newline.</summary>
     procedure Warning(const AMessage: string);
   end;
 

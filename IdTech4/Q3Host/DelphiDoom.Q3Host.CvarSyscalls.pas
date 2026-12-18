@@ -32,6 +32,10 @@ type
   /// </summary>
   TQ3CvarSyscalls = class
   public
+    /// <summary>
+    ///   Registers the cvar, command argument and command buffer calls that AModule has in the C, working
+    ///   on the given systems.
+    /// </summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry; const ACVars: IQ3CVarSystem;
       const AArguments: IQ3CommandArguments; const ABuffer: IQ3CommandBuffer;
       const ACommands: IQ3CommandRegistry); static;

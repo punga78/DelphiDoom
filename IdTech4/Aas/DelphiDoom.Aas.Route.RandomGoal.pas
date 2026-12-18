@@ -35,6 +35,7 @@ type
     FGeometry: IAasReachGeometry;
     FRandom: IBotRandom;
   public
+    /// <summary>Takes file, sampler, tracer, router, area query, geometry and the generator; none is owned</summary>
     constructor Create(const AFile: IAasFile; const ASampler: IAasSampler; const ATracer: IAasTracer;
       const ARouter: IAasRouter; const AAreas: IAasAreaQuery; const AGeometry: IAasReachGeometry;
       const ARandom: IBotRandom);

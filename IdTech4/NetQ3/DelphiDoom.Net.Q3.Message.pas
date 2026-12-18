@@ -53,7 +53,9 @@ type
 
     /// <summary>(int)f of a 32 bit x86 compiler: a value out of range (or a NaN) is $80000000</summary>
     class function TruncToInteger(AValue: Single): Integer; static;
+    /// <summary>The 32 bits of a Single as an Integer (the cast of the C union, no conversion).</summary>
     class function FloatToBits(AValue: Single): Integer; static; inline;
+    /// <summary>The Single that has these 32 bits (inverse of FloatToBits).</summary>
     class function BitsToFloat(AValue: Integer): Single; static; inline;
     /// <summary>The comparison of the floats of the original (a NaN is different from everything, -0 equals 0)</summary>
     class function FloatsEqual(AValue1, AValue2: Single): Boolean; static;
@@ -85,11 +87,17 @@ type
     /// <summary>MSG_ReadBits</summary>
     function ReadBits(ABits: Integer): Integer;
 
+    /// <summary>MSG_WriteChar: writes the low 8 bits of AValue.</summary>
     procedure WriteChar(AValue: Integer);
+    /// <summary>MSG_WriteByte: writes the low 8 bits of AValue.</summary>
     procedure WriteByte(AValue: Integer);
+    /// <summary>MSG_WriteData: writes the first ALength bytes of AData one byte at a time.</summary>
     procedure WriteData(const AData: TBytes; ALength: Integer);
+    /// <summary>MSG_WriteShort: writes the low 16 bits of AValue.</summary>
     procedure WriteShort(AValue: Integer);
+    /// <summary>MSG_WriteLong: writes the 32 bits of AValue.</summary>
     procedure WriteLong(AValue: Integer);
+    /// <summary>MSG_WriteFloat: writes the 32 bits of the Single (see FloatToBits).</summary>
     procedure WriteFloat(AValue: Single);
     /// <summary>
     ///   MSG_WriteString: stops at the first NUL, writes the terminator, turns every byte above 127 into a
@@ -105,9 +113,15 @@ type
 
     /// <summary>-1 once the read position is past the used bytes (as the Read functions of the original)</summary>
     function ReadChar: Integer;
+    /// <summary>
+    ///   MSG_ReadByte: an 8 bit value from 0 to 255, or -1 once the read position is past the used bytes.
+    /// </summary>
     function ReadByte: Integer;
+    /// <summary>MSG_ReadShort: a signed 16 bit value, or -1 once the read position is past the used bytes.</summary>
     function ReadShort: Integer;
+    /// <summary>MSG_ReadLong: a 32 bit value, or -1 once the read position is past the used bytes.</summary>
     function ReadLong: Integer;
+    /// <summary>MSG_ReadFloat: a Single from 32 bits, or -1 once the read position is past the used bytes.</summary>
     function ReadFloat: Single;
     /// <summary>
     ///   MSG_ReadString: up to 1023 characters (the rest of a longer string is left in the message), '%' and
@@ -118,14 +132,25 @@ type
     function ReadBigString: AnsiString;
     /// <summary>MSG_ReadStringLine: as ReadString but also ends at a newline and keeps bytes above 127</summary>
     function ReadStringLine: AnsiString;
+    /// <summary>MSG_ReadAngle16: a 16 bit short converted to degrees (ShortToAngle).</summary>
     function ReadAngle16: Single;
     /// <summary>MSG_ReadData: ALength bytes (-1 where the message has no more)</summary>
     procedure ReadData(var AData: TBytes; ALength: Integer);
 
     /// <summary>MSG_WriteDelta: one bit, and the new value if it changed</summary>
     procedure WriteDelta(AOldValue, ANewValue, ABits: Integer);
+    /// <summary>
+    ///   MSG_ReadDelta: reads the change bit; if set the new value of ABits bits, otherwise AOldValue.
+    /// </summary>
     function ReadDelta(AOldValue, ABits: Integer): Integer;
+    /// <summary>
+    ///   MSG_WriteDeltaFloat: one bit, and the 32 bits of ANewValue only if it differs from AOldValue (-0
+    ///   equals 0).
+    /// </summary>
     procedure WriteDeltaFloat(AOldValue, ANewValue: Single);
+    /// <summary>
+    ///   MSG_ReadDeltaFloat: reads the change bit; if set the new 32 bit float, otherwise AOldValue.
+    /// </summary>
     function ReadDeltaFloat(AOldValue: Single): Single;
     /// <summary>MSG_WriteDeltaKey: the new value goes out xored with the key</summary>
     procedure WriteDeltaKey(AKey, AOldValue, ANewValue, ABits: Integer);
@@ -134,18 +159,35 @@ type
     ///   bits + 1 bits (a 16 bit value is xored with 17 bits of the key)
     /// </summary>
     function ReadDeltaKey(AKey, AOldValue, ABits: Integer): Integer;
+    /// <summary>
+    ///   MSG_WriteDeltaKeyFloat: as WriteDeltaFloat with the 32 bits of the new value xored with AKey.
+    /// </summary>
     procedure WriteDeltaKeyFloat(AKey: Integer; AOldValue, ANewValue: Single);
+    /// <summary>
+    ///   MSG_ReadDeltaKeyFloat: as ReadDeltaFloat, the 32 bits read are xored with AKey before becoming a
+    ///   float.
+    /// </summary>
     function ReadDeltaKeyFloat(AKey: Integer; AOldValue: Single): Single;
 
     /// <summary>The buffer (shared with the caller)</summary>
     property Data: TBytes read FData;
+    /// <summary>
+    ///   allowoverflow of msg_t: set by a caller that tolerates a full message (it is cleared by Init and
+    ///   copied by CopyFrom); WriteBits itself only sets Overflowed.
+    /// </summary>
     property AllowOverflow: Boolean read FAllowOverflow write FAllowOverflow;
     /// <summary>A write found the message full</summary>
     property Overflowed: Boolean read FOverflowed write FOverflowed;
+    /// <summary>
+    ///   True in out-of-band mode, where bytes, shorts and longs are plain little endian instead of
+    ///   Huffman coded.
+    /// </summary>
     property Oob: Boolean read FOob write FOob;
+    /// <summary>The size of the buffer in bytes: the most the message may hold.</summary>
     property MaxSize: Integer read FMaxSize write FMaxSize;
     /// <summary>The bytes in the message</summary>
     property CurSize: Integer read FCurSize write FCurSize;
+    /// <summary>The read position, in bytes (the readcount of msg_t).</summary>
     property ReadCount: Integer read FReadCount write FReadCount;
     /// <summary>The bit position (in bit stream mode the next bit to write or read)</summary>
     property Bit: Integer read FBit write FBit;

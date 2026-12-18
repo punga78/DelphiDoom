@@ -37,9 +37,18 @@ type
     ///   (not part of this library): without it the reachability index is always 0
     /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport; const AInitialized: Boolean = False);
+    /// <summary>AAS_PointAreaNum: the area the point is in, 0 in solid</summary>
     function PointAreaNum(const APoint: TVec3): Integer;
+    /// <summary>
+    ///   AAS_PointPresenceType: the presence types of the area the point is in, PRESENCE_NONE in solid
+    /// </summary>
     function PointPresenceType(const APoint: TVec3): Integer;
+    /// <summary>
+    ///   AAS_PointReachabilityAreaIndex: the index of the area among the ones with reachabilities; 0 if
+    ///   none
+    /// </summary>
     function PointReachabilityAreaIndex(const APoint: TVec3): Integer;
+    /// <summary>AAS_PointReachabilityAreaIndex(NULL): the number of areas with reachabilities</summary>
     function ReachabilityAreaCount: Integer;
   end;
 

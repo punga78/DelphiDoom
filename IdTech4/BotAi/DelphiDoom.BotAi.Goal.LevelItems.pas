@@ -36,6 +36,7 @@ type
   public
     const
       NoItem = -1;
+    /// <summary>Takes the import used to print "out of level items"; the heap is empty until Init.</summary>
     constructor Create(const AImport: IBotImport);
     /// <summary>
     ///   InitLevelItemHeap: AMaxItems entries, all free (the original with 0 entries writes before the heap: here

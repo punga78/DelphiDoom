@@ -25,11 +25,18 @@ type
     /// </summary>
     class function CreateReader(const AImport: IBotImport; const AFiles: IBotFileSource;
       const ALibVars: IBotLibVars; const ASwapBytes: Boolean = False): IAasReader; static;
+    /// <summary>
+    ///   A sampler for the file; AInitialized is aasworld.initialized (needed for the reachability index)
+    /// </summary>
     class function CreateSampler(const AFile: IAasFile; const AImport: IBotImport;
       const AInitialized: Boolean = False): IAasSampler; static;
+    /// <summary>A tracer for the file; the import gets the messages</summary>
     class function CreateTracer(const AFile: IAasFile; const AImport: IBotImport): IAasTracer; static;
+    /// <summary>A face tester for the file; the import gets the messages</summary>
     class function CreateFaceTester(const AFile: IAasFile; const AImport: IBotImport): IAasFaceTester; static;
+    /// <summary>A finder of the areas touched by a box on the file; the import gets the messages</summary>
     class function CreateBoxAreas(const AFile: IAasFile; const AImport: IBotImport): IAasBoxAreas; static;
+    /// <summary>An area query on the file; the import gets the messages</summary>
     class function CreateAreaQuery(const AFile: IAasFile; const AImport: IBotImport): IAasAreaQuery; static;
     /// <summary>
     ///   The routing of the bots on a file (AAS_InitRouting): travel times, routes, route prediction and alternative

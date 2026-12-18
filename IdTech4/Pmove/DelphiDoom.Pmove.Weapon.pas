@@ -34,6 +34,9 @@ type
     procedure BeginWeaponChange(const AWeapon: Integer);
     procedure FinishWeaponChange;
   public
+    /// <summary>
+    ///   Keeps the shared state and the event writer (fire and change events); the caller owns them.
+    /// </summary>
     constructor Create(const AState: TPmoveState; const AEvents: TPmoveEvents);
     /// <summary>PM_Weapon: generates weapon events and modifies the weapon counter</summary>
     procedure Weapon;

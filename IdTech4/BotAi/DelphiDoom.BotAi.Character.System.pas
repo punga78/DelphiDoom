@@ -43,16 +43,56 @@ type
     function CheckCharacteristicIndex(const AHandle, AIndex: Integer): Boolean;
     class function FloatToInteger(const AValue: Single): Integer; static;
   public
+    /// <summary>
+    ///   Takes the import (messages), the file source and the library variables (bot_reloadcharacters);
+    ///   builds its own loader. None is checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVars);
     destructor Destroy; override;
+    /// <summary>
+    ///   BotLoadCharacter: the skill is limited to [1, 5]; skills other than 1, 4 and 5 are interpolated
+    ///   between two loaded levels. Returns the handle (1..64), 0 if nothing could be loaded.
+    /// </summary>
     function LoadCharacter(const AFileName: AnsiString; const ASkill: Single): Integer;
+    /// <summary>
+    ///   BotFreeCharacter: frees the character only when bot_reloadcharacters is set, otherwise it stays
+    ///   cached.
+    /// </summary>
     procedure FreeCharacter(const AHandle: Integer);
+    /// <summary>
+    ///   Characteristic_Float: the value as a float (an integer is converted); 0 and an error message if
+    ///   the handle, the index or the type is wrong.
+    /// </summary>
     function CharacteristicFloat(const AHandle, AIndex: Integer): Single;
+    /// <summary>
+    ///   Characteristic_BFloat: the float characteristic clamped to [AMin, AMax]; 0 and an error message
+    ///   if AMin is above AMax.
+    /// </summary>
     function CharacteristicBoundedFloat(const AHandle, AIndex: Integer; const AMin, AMax: Single): Single;
+    /// <summary>
+    ///   Characteristic_Integer: the value as an integer (a float is truncated); 0 and an error message
+    ///   if it is a string or invalid.
+    /// </summary>
     function CharacteristicInteger(const AHandle, AIndex: Integer): Integer;
+    /// <summary>
+    ///   Characteristic_BInteger: the integer characteristic clamped to [AMin, AMax]; 0 and an error
+    ///   message if AMin is above AMax.
+    /// </summary>
     function CharacteristicBoundedInteger(const AHandle, AIndex, AMin, AMax: Integer): Integer;
+    /// <summary>
+    ///   Characteristic_String: the string characteristic cut to ASize - 1 characters; empty and an error
+    ///   message if it is not a string.
+    /// </summary>
     function CharacteristicString(const AHandle, AIndex, ASize: Integer): AnsiString;
+    /// <summary>
+    ///   BotShutdownCharacters: frees every character that is still loaded, whatever bot_reloadcharacters
+    ///   says.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   The character of a handle, nil (nothing printed) if the handle is out of range or free; for
+    ///   tests and tools.
+    /// </summary>
     function FindCharacter(const AHandle: Integer): TBotCharacter;
   end;
 

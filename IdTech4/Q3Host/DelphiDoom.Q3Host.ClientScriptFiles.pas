@@ -23,7 +23,11 @@ type
   strict private
     FFiles: IGameFileSystem;
   public
+    /// <summary>AFiles is the file system of the game that the scripts are read from.</summary>
     constructor Create(const AFiles: IGameFileSystem);
+    /// <summary>
+    ///   Reads the whole file at the path from the folders and the paks; False when it is not found.
+    /// </summary>
     function TryRead(const APath: AnsiString; out AData: TBytes): Boolean;
   end;
 

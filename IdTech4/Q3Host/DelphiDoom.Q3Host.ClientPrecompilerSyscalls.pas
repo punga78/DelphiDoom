@@ -31,6 +31,10 @@ type
   /// </summary>
   TQ3PrecompilerSyscalls = class
   public
+    /// <summary>
+    ///   Registers the precompiler calls of the module (CG_PC_* or UI_PC_*) on the shared table of
+    ///   sources ASources.
+    /// </summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       ASources: TQ3SourceHandles); static;
   end;

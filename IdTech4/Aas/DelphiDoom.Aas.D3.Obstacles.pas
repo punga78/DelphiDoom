@@ -52,6 +52,10 @@ type
     procedure SetObstacleState(const AObstacle: TAasRoutingObstacle; const AEnable: Boolean);
     function ExpandBounds(const ABounds: TGeoBounds): TGeoBounds;
   public
+    /// <summary>
+    ///   Takes the topology and the cache store (not owned); the store drops the caches of the areas
+    ///   whose state changes
+    /// </summary>
     constructor Create(const ATopology: TAasTopology; const AStore: TAasCacheStore);
     destructor Destroy; override;
     /// <summary>
@@ -61,7 +65,12 @@ type
     function SetAreaState(const ABounds: TGeoBounds; const AAreaContents: Integer; const ADisabled: Boolean): Boolean;
     /// <summary>Returns the handle: the index of the obstacle in the list, which changes when one is removed</summary>
     function AddObstacle(const ABounds: TGeoBounds): Integer;
+    /// <summary>
+    ///   Enables again the areas of the obstacle with the handle and forgets it; an unknown handle is
+    ///   ignored
+    /// </summary>
     procedure RemoveObstacle(const AHandle: Integer);
+    /// <summary>Enables again the areas of every obstacle and forgets them all</summary>
     procedure RemoveAllObstacles;
   end;
 

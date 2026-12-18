@@ -32,6 +32,10 @@ type
     FLast: TIdToken;
     FFileName: string;
   public
+    /// <summary>
+    ///   Takes the parser (owned, freed with the source), the import for the messages and the name of the
+    ///   file used in the messages; use <c>Open</c> instead to load a file.
+    /// </summary>
     constructor Create(const AParser: TIdParser; const AImport: IBotImport; const AFileName: string);
     destructor Destroy; override;
     /// <summary>LoadSourceFile of a file of the base folder; nil if it cannot be read (nothing is printed)</summary>
@@ -41,16 +45,40 @@ type
     class function CText(const AToken: TIdToken): AnsiString; static;
     /// <summary>PC_ReadToken: false at the end of the file or after an error of the scanner (which is printed)</summary>
     function ReadToken(out AToken: TIdToken): Boolean;
+    /// <summary>
+    ///   PC_ExpectTokenString: reads a token that must have the text (strings with their quotes);
+    ///   otherwise the error is reported and EBotChatParseException is raised.
+    /// </summary>
     function ExpectTokenString(const AText: AnsiString): Boolean;
+    /// <summary>
+    ///   PC_ExpectTokenType: reads a token that must be of the type and, for numbers and punctuation, the
+    ///   subtype; otherwise the error is reported and EBotChatParseException is raised.
+    /// </summary>
     function ExpectTokenType(const AType, ASubType: Integer; out AToken: TIdToken): Boolean;
+    /// <summary>
+    ///   PC_ExpectAnyToken: reads any token; if there is none the error is reported and
+    ///   EBotChatParseException is raised.
+    /// </summary>
     function ExpectAnyToken(out AToken: TIdToken): Boolean;
+    /// <summary>
+    ///   PC_CheckTokenString: true and the token is consumed if the next one has the text; otherwise
+    ///   false and it is pushed back.
+    /// </summary>
     function CheckTokenString(const AText: AnsiString): Boolean;
+    /// <summary>
+    ///   PC_CheckTokenType: true and the token is returned and consumed if it has the type and the
+    ///   subtype bits; otherwise false and it is pushed back.
+    /// </summary>
     function CheckTokenType(const AType, ASubType: Integer; out AToken: TIdToken): Boolean;
+    /// <summary>
+    ///   PC_UnreadLastToken: pushes the last token read back so that the next read returns it again.
+    /// </summary>
     procedure UnreadLastToken;
     /// <summary>SourceError: prints "file F, line N: text" at PRT_ERROR and raises</summary>
     procedure Fail(const AText: string);
     /// <summary>SourceWarning: prints "file F, line N: text" at PRT_WARNING</summary>
     procedure Warning(const AText: string);
+    /// <summary>The name of the file as it was asked for, used in the messages.</summary>
     property FileName: string read FFileName;
   end;
 

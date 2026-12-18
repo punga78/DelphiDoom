@@ -34,16 +34,34 @@ type
     FRouter: IAasRouter;
     FCalculating: Boolean;
   public
+    /// <summary>
+    ///   Takes the file, the variables, the reachability, clustering and optimize steps and a function
+    ///   that makes the router
+    /// </summary>
     constructor Create(const AFile: IAasFile; const ALibVars: IBotLibVars; const AReach: IAasReachInitializer;
       const ACluster: IAasClusterInitializer; const AOptimizer: IAasOptimizer; const ARouterFactory: TFunc<IAasRouter>);
+    /// <summary>AAS_InitSettings: nothing to do, the settings were read when the map was made</summary>
     procedure InitSettings;
+    /// <summary>
+    ///   AAS_InitReachability: starts the reachability step and records whether the reachabilities must
+    ///   still be calculated
+    /// </summary>
     procedure InitReachability;
+    /// <summary>
+    ///   AAS_ContinueInitReachability: one more step of the calculation; True while it is not finished
+    /// </summary>
     function ContinueInitReachability(const ATime: Single): Boolean;
+    /// <summary>AAS_InitClustering: makes the portals and the clusters</summary>
     procedure InitClustering;
+    /// <summary>AAS_Optimize: optimizes the geometry of the file</summary>
     procedure Optimize;
+    /// <summary>AAS_InitRouting: makes the router with the function given to the constructor</summary>
     procedure InitRouting;
+    /// <summary>AAS_InitAlternativeRouting: done together with the router, nothing more to do here</summary>
     procedure InitAlternativeRouting;
+    /// <summary>True if the reachabilities were calculated, not read, so the file should be saved</summary>
     function SaveFile: Boolean;
+    /// <summary>Drops the router and its caches</summary>
     procedure FreeRouting;
     /// <summary>The router of the map, nil until InitRouting</summary>
     property Router: IAasRouter read FRouter;

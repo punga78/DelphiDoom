@@ -28,6 +28,9 @@ type
   /// </summary>
   TQ3BotMoveSyscalls = class
   public
+    /// <summary>
+    ///   Registers the BOTLIB_AI_* movement, weapon and genetic selection system calls in ARegistrar.
+    /// </summary>
     class procedure Register(const ARegistrar: TQ3BotRegistrar); static;
   end;
 

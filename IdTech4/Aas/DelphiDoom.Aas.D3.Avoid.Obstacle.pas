@@ -33,8 +33,10 @@ type
     BoundsMin: TIdVec2;
     BoundsMax: TIdVec2;
     EntityId: Integer;
+    /// <summary>Makes an obstacle with an empty 2D winding; the caller fills the winding and EntityId</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The 2D polygon of the obstacle, owned by it; UpdateBounds refreshes the bounds from it</summary>
     property Winding: TGeoWinding2D read FWinding;
     /// <summary>Sets the bounds from the winding (idWinding2D::GetBounds)</summary>
     procedure UpdateBounds;

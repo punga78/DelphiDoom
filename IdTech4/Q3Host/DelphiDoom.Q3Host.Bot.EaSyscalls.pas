@@ -29,6 +29,7 @@ type
   /// </summary>
   TQ3BotEaSyscalls = class
   public
+    /// <summary>Registers the BOTLIB_EA_* system calls (the ea_export_t table) in ARegistrar.</summary>
     class procedure Register(const ARegistrar: TQ3BotRegistrar); static;
   end;
 

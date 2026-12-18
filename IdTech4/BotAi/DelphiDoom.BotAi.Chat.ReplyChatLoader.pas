@@ -24,6 +24,10 @@ type
     FChecker: TBotChatIntegrityChecker;
     procedure ParseFile(const AFileName: AnsiString; const AList: TObjectList<TBotReplyChat>);
   public
+    /// <summary>
+    ///   Takes the import (messages), the file source and the integrity checker (used only in developer
+    ///   mode); none is owned or checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const AChecker: TBotChatIntegrityChecker);
     /// <summary>
     ///   BotLoadReplyChat; with <c>ADeveloper</c> (bot_developer) the messages are checked afterwards.

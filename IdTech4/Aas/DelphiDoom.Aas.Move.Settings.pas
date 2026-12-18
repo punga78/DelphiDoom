@@ -20,6 +20,7 @@ type
   /// <summary>Reads aassettings from the library variables, with the defaults of the original</summary>
   TAasMoveSettingsReader = class sealed
   public
+    /// <summary>Reads the phys_ and rs_ variables, creating them with the defaults of the original</summary>
     class function Read(const ALibVars: IBotLibVars): TAasMoveSettings; static;
   end;
 

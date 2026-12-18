@@ -26,6 +26,7 @@ type
   strict private
     FState: TPmoveState;
   public
+    /// <summary>Keeps the shared state it reads and writes (player box, water level); the caller owns it.</summary>
     constructor Create(const AState: TPmoveState);
     /// <summary>PM_SetWaterLevel: the water level (0 to 3) and type, accounting for ducking</summary>
     procedure SetWaterLevel;

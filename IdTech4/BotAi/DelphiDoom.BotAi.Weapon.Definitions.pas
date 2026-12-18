@@ -26,6 +26,10 @@ type
     FWeapon: TBotStructDefinition;
     FProjectile: TBotStructDefinition;
   public
+    /// <summary>
+    ///   Builds the field tables of weaponinfo_t and projectileinfo_t (offsets of the C structures) for
+    ///   the structure reader.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>weaponinfo_struct</summary>

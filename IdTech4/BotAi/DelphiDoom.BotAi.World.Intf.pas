@@ -68,6 +68,7 @@ type
     function BspModels: IAasBspModels;
     /// <summary>AAS_NextBSPEntity, AAS_ValueForBSPEpairKey ...</summary>
     function BspEntities: IAasBspEntities;
+    /// <summary>The entities of the game as the AAS sees them (be_aas_entity.c).</summary>
     function Entities: IBotEntitySource;
   end;
 

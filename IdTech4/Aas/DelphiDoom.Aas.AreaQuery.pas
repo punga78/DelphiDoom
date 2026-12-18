@@ -36,21 +36,42 @@ type
     function HasContents(const AAreaNum, AMask: Integer): Boolean;
     function HasFlags(const AAreaNum, AMask: Integer): Boolean;
   public
+    /// <summary>
+    ///   Takes the file the areas are read from and the import that gets the messages; neither is owned
+    /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport);
+    /// <summary>AAS_AreaCluster: the cluster of the area, negative for a cluster portal; 0 if out of range</summary>
     function AreaCluster(const AAreaNum: Integer): Integer;
+    /// <summary>AAS_AreaPresenceType: the presence types the area allows; 0 if out of range</summary>
     function AreaPresenceType(const AAreaNum: Integer): Integer;
+    /// <summary>
+    ///   AAS_AreaInfo: fills AInfo (contents, flags, presence, cluster, bounds, center); 52 or 0 if out
+    ///   of range
+    /// </summary>
     function AreaInfo(const AAreaNum: Integer; out AInfo: TAasAreaInfo): Integer;
+    /// <summary>AAS_AreaReachability: the number of reachabilities that leave the area</summary>
     function AreaReachability(const AAreaNum: Integer): Integer;
+    /// <summary>The contents of the area (areasettings.contents); 0 if out of range</summary>
     function AreaContents(const AAreaNum: Integer): Integer;
+    /// <summary>The flags of the area (areasettings.areaflags); 0 if out of range</summary>
     function AreaFlags(const AAreaNum: Integer): Integer;
+    /// <summary>AAS_AreaGrounded: True if the area has AREA_GROUNDED</summary>
     function AreaGrounded(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaLadder: True if the area has AREA_LADDER</summary>
     function AreaLadder(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaLiquid (AAS_AreaSwim): True if the area has AREA_LIQUID</summary>
     function AreaLiquid(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaLava: True if the contents of the area include lava</summary>
     function AreaLava(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaSlime: True if the contents of the area include slime</summary>
     function AreaSlime(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaJumpPad: True if the contents of the area include a jump pad</summary>
     function AreaJumpPad(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaTeleporter: True if the contents of the area include a teleporter</summary>
     function AreaTeleporter(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaClusterPortal: True if the contents of the area include a cluster portal</summary>
     function AreaClusterPortal(const AAreaNum: Integer): Boolean;
+    /// <summary>AAS_AreaDoNotEnter: True if the contents of the area include do-not-enter</summary>
     function AreaDoNotEnter(const AAreaNum: Integer): Boolean;
   end;
 

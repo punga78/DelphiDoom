@@ -28,11 +28,17 @@ type
     GameType: Integer;
     /// <summary>numlevelitems</summary>
     NumLevelItems: Integer;
+    /// <summary>
+    ///   Creates the empty level items and info entities, which use the import to print; the item config
+    ///   is nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport);
     destructor Destroy; override;
     /// <summary>itemconfig (the context owns it; nil if none)</summary>
     property ItemConfig: TBotItemConfig read FItemConfig;
+    /// <summary>The heap and the list of the items of the level (owned by the context).</summary>
     property LevelItems: TBotLevelItems read FLevelItems;
+    /// <summary>The target_location and info_camp entities of the map (owned by the context).</summary>
     property InfoEntities: TBotInfoEntities read FInfoEntities;
     /// <summary>Frees the item config and takes the new one (nil is allowed)</summary>
     procedure ReplaceItemConfig(const AConfig: TBotItemConfig);

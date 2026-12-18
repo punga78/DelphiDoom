@@ -30,6 +30,10 @@ type
     class function ReadSeparators(const ASource: TBotChatSource): TBotFuzzySeparator; static;
     function ReadConfig(const ASource: TBotChatSource; const AFileName: AnsiString): TBotWeightConfig;
   public
+    /// <summary>
+    ///   Takes the import (messages) and the file source; both are kept, not owned and not checked for
+    ///   nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource);
     /// <summary>
     ///   The reading of ReadWeightConfig (the file read from the base folder): nil if the file cannot be

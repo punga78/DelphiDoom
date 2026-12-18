@@ -32,7 +32,9 @@ type
     MinWeight: Single;
     MaxWeight: Single;
     destructor Destroy; override;
+    /// <summary>The nested switch of the case, nil if the case has a weight; the separator owns it.</summary>
     property Child: TBotFuzzySeparator read FChild write FChild;
+    /// <summary>The next case of the same switch, nil at the end; the separator owns it.</summary>
     property Next: TBotFuzzySeparator read FNext write FNext;
   end;
 

@@ -52,11 +52,29 @@ type
     FCompressor: TQ3AdaptiveHuffman;
     FDecompressor: TQ3AdaptiveHuffman;
   public
+    /// <summary>
+    ///   Builds both trees (compressor and decompressor) by counting every byte value as many times as
+    ///   its Q3_MESSAGE_HUFFMAN_WEIGHTS entry. Slow (about 1.1 million updates per tree): make one and
+    ///   share it.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Huff_putBit: writes one bit at the bit offset AOffset and advances it; a new byte is cleared
+    ///   first.
+    /// </summary>
     procedure PutBit(ABit: Integer; var AData: TBytes; var AOffset: Integer);
+    /// <summary>Huff_getBit: reads the bit at the bit offset AOffset and advances it.</summary>
     function GetBit(const AData: TBytes; var AOffset: Integer): Integer;
+    /// <summary>
+    ///   Huff_offsetTransmit with the compressor tree: writes the code of byte AValue and advances
+    ///   AOffset by its bits.
+    /// </summary>
     procedure Transmit(AValue: Integer; var AData: TBytes; var AOffset: Integer);
+    /// <summary>
+    ///   Huff_offsetReceive with the decompressor tree: reads one symbol, advancing AOffset by the bits
+    ///   of its code.
+    /// </summary>
     function Receive(const AData: TBytes; var AOffset: Integer): Integer;
   end;
 

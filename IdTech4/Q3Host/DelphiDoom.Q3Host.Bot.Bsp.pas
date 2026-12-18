@@ -39,13 +39,28 @@ type
     constructor Create(const AWorld: TQ3GameWorld; const AClipMap: IQ3HostClipMap);
     /// <summary>The memory of the module that makes the call that is being answered</summary>
     procedure Attach(const AMemory: IQvmMemory);
+    /// <summary>
+    ///   SV_PointContents( point, -1 ): the contents of the point against the world and every entity of
+    ///   the module.
+    /// </summary>
     function PointContents(const APoint: TVec3): Integer;
+    /// <summary>
+    ///   SV_Trace of the box from AStart to AEnd; a nil AMins or AMaxs is a point. APassEnt is skipped.
+    ///   The result keeps Contents at 0, as BotImport_Trace does.
+    /// </summary>
     function Trace(const AStart: TVec3; const AMins, AMaxs: PVec3; const AEnd: TVec3; const APassEnt,
       AContentMask: Integer): TAasBspTrace;
+    /// <summary>The entity string of the loaded map; raises EQ3HostException when no map is loaded.</summary>
     function EntityData: AnsiString;
+    /// <summary>SV_ClipToEntity: the trace of the box against the one entity AEntNum.</summary>
     function EntityTrace(const AStart: TVec3; const AMins, AMaxs: PVec3; const AEnd: TVec3; const AEntNum,
       AContentMask: Integer): TAasBspTrace;
+    /// <summary>SV_inPVS: True when the second point is in the potentially visible set of the first.</summary>
     function InPVS(const AFirst, ASecond: TVec3): Boolean;
+    /// <summary>
+    ///   The bounds and the origin of the brush model AModelNum seen with AAngles; raises
+    ///   EQ3HostException when no map is loaded.
+    /// </summary>
     procedure ModelMinsMaxsOrigin(const AModelNum: Integer; const AAngles: TVec3; out AMins, AMaxs, AOrigin: TVec3);
   end;
 

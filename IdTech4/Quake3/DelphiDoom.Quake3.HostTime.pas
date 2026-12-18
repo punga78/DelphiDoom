@@ -18,7 +18,9 @@ type
   strict private
     FClock: IQ3Clock;
   public
+    /// <summary>Uses AClock, the clock of the loop, as the source of time; it must not be nil.</summary>
     constructor Create(const AClock: IQ3Clock);
+    /// <summary>The current time of the clock in milliseconds (G_MILLISECONDS for the modules).</summary>
     function Milliseconds: Integer;
   end;
 

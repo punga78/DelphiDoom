@@ -29,6 +29,7 @@ type
   /// </summary>
   TQ3CdKeySyscalls = class
   public
+    /// <summary>Registers the UI_*_CDKEY calls and UI_SET_PBCLSTATUS, working on AKey and the cvars.</summary>
     class procedure Register(const ARegistry: IQ3SyscallRegistry; const AKey: TQ3ClientCdKey;
       const ACVars: IQ3CVarSystem); static;
   end;

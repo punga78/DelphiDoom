@@ -29,6 +29,10 @@ type
       var ATarget: TVec3): Boolean; static;
     function Visible(const AEntity: Integer; const AEye, ATarget: TVec3): Boolean;
   public
+    /// <summary>
+    ///   Takes the move context and the reachability chooser used to follow the way to the goal; neither
+    ///   is owned nor checked for nil.
+    /// </summary>
     constructor Create(const AContext: TBotMoveContext; const AChooser: TBotReachabilityChooser);
     /// <summary>
     ///   BotMovementViewTarget: follows the reachabilities from the last one the bot used towards the goal for

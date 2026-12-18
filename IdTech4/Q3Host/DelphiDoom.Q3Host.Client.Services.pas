@@ -41,6 +41,10 @@ type
   /// <summary>Registers the groups of calls of cgame and ui that have their services</summary>
   TQ3ClientGroups = class sealed
   public
+    /// <summary>
+    ///   Registers the groups of calls that the module has and AServices gives: none for the game module;
+    ///   the lan and CD key calls only for the ui.
+    /// </summary>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const AServices: TQ3HostClientServices; const ACVars: IQ3CVarSystem); static;
   end;

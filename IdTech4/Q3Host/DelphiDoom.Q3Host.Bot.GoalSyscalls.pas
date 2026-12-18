@@ -29,6 +29,7 @@ type
   /// </summary>
   TQ3BotGoalSyscalls = class
   public
+    /// <summary>Registers the BOTLIB_AI_* goal system calls in ARegistrar.</summary>
     class procedure Register(const ARegistrar: TQ3BotRegistrar); static;
   end;
 

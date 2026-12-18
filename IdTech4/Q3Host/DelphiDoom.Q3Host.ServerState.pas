@@ -46,14 +46,40 @@ type
       FOnConfigstringChanged: TQ3ConfigstringChanged;
     procedure CheckClient(AClient: Integer; const AWhat: string);
   public
+    /// <summary>ACVars is where sv_maxclients is read from; it must not be nil.</summary>
     constructor Create(const ACVars: IQ3CVarSystem);
+    /// <summary>sv_maxclients->integer, limited to the 64 slots of the state.</summary>
     function MaxClients: Integer;
+    /// <summary>
+    ///   SV_SetConfigstring: stores the string and calls OnConfigstringChanged; the same text does
+    ///   nothing and an index out of 0..1023 raises EQ3HostException.
+    /// </summary>
     procedure SetConfigstring(AIndex: Integer; const AValue: AnsiString);
+    /// <summary>
+    ///   SV_GetConfigstring: the string, empty when never set; an index out of 0..1023 raises
+    ///   EQ3HostException.
+    /// </summary>
     function GetConfigstring(AIndex: Integer): AnsiString;
+    /// <summary>
+    ///   SV_SetUserinfo: stores the info string of the client, cut to 1023 characters; a client out of
+    ///   range raises EQ3HostException.
+    /// </summary>
     procedure SetUserinfo(AClient: Integer; const AValue: AnsiString);
+    /// <summary>
+    ///   SV_GetUserinfo: the info string of the client; a client out of range raises EQ3HostException.
+    /// </summary>
     function GetUserinfo(AClient: Integer): AnsiString;
+    /// <summary>
+    ///   SV_GetUsercmd: a copy of the 24 bytes of the last command of the client; a client out of range
+    ///   raises EQ3HostException.
+    /// </summary>
     function GetUsercmd(AClient: Integer): TBytes;
+    /// <summary>
+    ///   SV_BotAllocateClient: takes the first free slot, makes it active and gives its number; -1 when
+    ///   all are in use.
+    /// </summary>
     function BotAllocateClient: Integer;
+    /// <summary>SV_BotFreeClient: frees the slot; False when it never had a game entity.</summary>
     function BotFreeClient(AClient: Integer): Boolean;
     /// <summary>The last command a client sent (24 bytes)</summary>
     procedure SetUsercmd(AClient: Integer; const ACommand: TBytes);
@@ -61,6 +87,7 @@ type
     procedure SetClientActive(AClient: Integer; AActive: Boolean);
     /// <summary>cl->state == CS_ACTIVE (a slot in use)</summary>
     function IsClientActive(AClient: Integer): Boolean;
+    /// <summary>Called with the index and the new text whenever a configstring really changes.</summary>
     property OnConfigstringChanged: TQ3ConfigstringChanged read FOnConfigstringChanged
       write FOnConfigstringChanged;
   end;

@@ -35,6 +35,9 @@ type
     FNumClusterAreas: Integer;
     procedure FloodCluster(const AAreaNum: Integer);
   public
+    /// <summary>
+    ///   Takes the file whose areas, faces and clusters the alternative route search floods; not owned
+    /// </summary>
     constructor Create(const AFile: IAasFile);
     /// <summary>
     ///   The goals go in <c>AGoals</c>, which is made as long as <c>AMaxGoals</c>; the result is how many there are

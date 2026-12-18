@@ -26,6 +26,7 @@ type
   /// </summary>
   TQ3BotAasSyscalls = class
   public
+    /// <summary>Registers the BOTLIB_AAS_* system calls (the aas_export_t table) in ARegistrar.</summary>
     class procedure Register(const ARegistrar: TQ3BotRegistrar); static;
   end;
 

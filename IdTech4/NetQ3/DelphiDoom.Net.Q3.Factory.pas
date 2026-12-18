@@ -26,11 +26,27 @@ type
     ///   one for the program and give it to every message
     /// </summary>
     class function CreateMessageHuffman: IQ3HuffmanCoder; static;
+    /// <summary>
+    ///   Makes an empty message that codes its bits with ACoder (nil for an out-of-band only message);
+    ///   ALog gets the warnings. The caller owns the result.
+    /// </summary>
     class function CreateMessage(const ACoder: IQ3HuffmanCoder; const ALog: ILog = nil): TQ3Message; static;
+    /// <summary>Returns the table of the 51 fields of entityState_t (entityStateFields), in wire order.</summary>
     class function CreateEntityStateTable: IQ3NetFieldTable; static;
+    /// <summary>Returns the table of the 48 fields of playerState_t (playerStateFields), in wire order.</summary>
     class function CreatePlayerStateTable: IQ3NetFieldTable; static;
+    /// <summary>
+    ///   Makes the delta codec of entity states over a new entityState table. The caller owns the result.
+    /// </summary>
     class function CreateEntityStateCodec: TQ3EntityStateCodec; static;
+    /// <summary>
+    ///   Makes the delta codec of player states over a new playerState table. The caller owns the result.
+    /// </summary>
     class function CreatePlayerStateCodec: TQ3PlayerStateCodec; static;
+    /// <summary>
+    ///   Makes a network channel that sends its datagrams through ATransport (it must not be nil); ALog
+    ///   gets the diagnostics. The caller owns the result.
+    /// </summary>
     class function CreateNetchan(const ATransport: IQ3NetTransport; const ALog: ILog = nil): TQ3Netchan; static;
     /// <summary>The parser of server messages; it uses (does not own) the two codecs</summary>
     class function CreateServerMessageParser(const ACoder: IQ3HuffmanCoder; AEntityCodec: TQ3EntityStateCodec;

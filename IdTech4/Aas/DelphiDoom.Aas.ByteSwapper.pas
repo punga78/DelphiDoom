@@ -32,7 +32,9 @@ type
   strict private
     class procedure SwapLongs(const AData: Pointer; const ACount: Integer); static;
   public
+    /// <summary>Reverses the four bytes of AValue (LittleLong on a big endian machine)</summary>
     class function SwapLong(const AValue: Cardinal): Cardinal; static;
+    /// <summary>Reverses the two bytes of AValue (LittleShort on a big endian machine)</summary>
     class function SwapShort(const AValue: Word): Word; static;
     /// <summary>The lumps in place (not the header: the reader does it as it reads it)</summary>
     class procedure Swap(var AData: TAasFileData); static;

@@ -21,6 +21,10 @@ type
   public
     /// <summary>The same decoding for any moment (the tests ask for a known one)</summary>
     class function Decode(AMoment: TDateTime; out ATime: TQ3HostRealTime): Integer; static;
+    /// <summary>
+    ///   Fills ATime from the local time now (see Decode) and returns time( NULL ), the seconds since
+    ///   1970.
+    /// </summary>
     function RealTime(out ATime: TQ3HostRealTime): Integer;
   end;
 

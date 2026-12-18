@@ -45,7 +45,9 @@ type
     constructor Create(const ACode: TBytes; AInstructionCount: Integer; const AName: string);
     /// <summary>A program counter where an instruction starts (what a return address must be)</summary>
     function IsInstructionStart(AProgramCounter: Integer): Boolean; inline;
+    /// <summary>The length of the code segment in bytes: the number of slots of Image.</summary>
     property CodeLength: Integer read FCodeLength;
+    /// <summary>The number of instructions of the program (vm->instructionCount).</summary>
     property InstructionCount: Integer read FInstructionCount;
     /// <summary>CodeLength slots and some sentinels</summary>
     property Image: TArray<Integer> read FImage;

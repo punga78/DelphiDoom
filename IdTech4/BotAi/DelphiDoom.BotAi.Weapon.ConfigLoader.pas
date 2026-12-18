@@ -30,6 +30,10 @@ type
       const AMaxWeapons, AMaxProjectiles: Integer): Boolean;
     function FixUp(const AConfig: TBotWeaponConfig; const APath: AnsiString): Boolean;
   public
+    /// <summary>
+    ///   Takes the import, the file source, the library variables (max_weaponinfo, max_projectileinfo)
+    ///   and the structure definitions; none is owned nor checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVarStore;
       const ADefinitions: TBotWeaponDefinitions);
     /// <summary>

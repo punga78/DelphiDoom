@@ -21,6 +21,10 @@ type
     FTables: TBotChatTables;
     FRandom: IBotRandom;
   public
+    /// <summary>
+    ///   Takes the tables that hold the random lists and the generator used to choose a string; neither
+    ///   is owned nor checked for nil.
+    /// </summary>
     constructor Create(const ATables: TBotChatTables; const ARandom: IBotRandom);
     /// <summary>
     ///   RandomString: false if no list has the name (compared with case). The generator is called once

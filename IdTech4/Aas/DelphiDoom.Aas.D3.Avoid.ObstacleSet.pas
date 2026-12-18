@@ -40,8 +40,11 @@ type
     destructor Destroy; override;
     /// <summary>Adds an empty obstacle that the caller fills; an EAasAvoidException if there are already AVOID_MAX_OBSTACLES</summary>
     function Add: TAvoidObstacle;
+    /// <summary>Removes and frees every obstacle</summary>
     procedure Clear;
+    /// <summary>The number of obstacles in the set</summary>
     property Count: Integer read GetCount;
+    /// <summary>The obstacle at AIndex; the set owns it</summary>
     property Items[const AIndex: Integer]: TAvoidObstacle read GetItem; default;
     /// <summary>The first obstacle that contains the point (with a margin of 0.1), -1 if none</summary>
     function PointInsideObstacle(const APoint: TIdVec2): Integer;

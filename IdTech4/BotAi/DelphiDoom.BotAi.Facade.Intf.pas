@@ -24,13 +24,23 @@ type
   /// </summary>
   IBotAi = interface
     ['{3A8D5C61-7B24-4E0F-9C13-5D6E21F0A7B4}']
+    /// <summary>The characters of the bots (be_ai_char.c).</summary>
     function Characters: IBotCharacterSystem;
+    /// <summary>The chat AI (be_ai_chat.c).</summary>
     function Chat: IBotChatSystem;
+    /// <summary>
+    ///   The cache of the weight configurations (be_ai_weight.c) shared by the weapon and goal systems.
+    /// </summary>
     function Weights: IBotWeightCache;
+    /// <summary>The weapon AI (be_ai_weap.c).</summary>
     function Weapons: IBotWeaponSystem;
+    /// <summary>The goal AI (be_ai_goal.c).</summary>
     function Goals: IBotGoalSystem;
+    /// <summary>The movement AI (be_ai_move.c).</summary>
     function Moves: IBotMoveSystem;
+    /// <summary>The genetic selection (be_ai_gen.c).</summary>
     function Genetics: IBotGenetics;
+    /// <summary>The elementary actions that make the input of the bots (be_ea.c).</summary>
     function Actions: IBotElementaryActions;
   end;
 

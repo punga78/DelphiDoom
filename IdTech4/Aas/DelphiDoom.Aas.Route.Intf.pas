@@ -24,6 +24,7 @@ type
   /// </summary>
   IAasRoutingMemory = interface
     ['{5B3E2A10-7C94-4E61-A8D5-1F0B6C93D207}']
+    /// <summary>The bytes the game has left (AvailableMemory of l_memory.c)</summary>
     function AvailableMemory: Integer;
   end;
 
@@ -55,9 +56,11 @@ type
     ///   are dropped. Returns whether it was enabled
     /// </summary>
     function EnableRoutingArea(const AAreaNum, AEnable: Integer): Integer;
+    /// <summary>AAS_AreaContentsTravelFlags: the travel flags that the contents of the area imply</summary>
     function AreaContentsTravelFlags(const AAreaNum: Integer): Integer;
     /// <summary>AAS_AreaTravelTime: the time to cross the area from the start to the end (at least 1, hundredths of a second)</summary>
     function AreaTravelTime(const AAreaNum: Integer; const AStart, AEnd: TVec3): Integer;
+    /// <summary>AAS_TravelFlagForType: the travel flag of a travel type</summary>
     function TravelFlagForType(const ATravelType: Integer): Integer;
     /// <summary>A copy of the reachability; zeros if the number is not in the file</summary>
     procedure ReachabilityFromNum(const ANum: Integer; var AReach: TAasReachability);

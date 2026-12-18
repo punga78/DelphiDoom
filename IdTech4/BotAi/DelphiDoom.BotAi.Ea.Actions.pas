@@ -31,34 +31,75 @@ type
   public
     /// <summary>EA_Setup: the inputs of AMaxClients clients, all zero</summary>
     constructor Create(const AImport: IBotImport; const AMaxClients: Integer);
+    /// <summary>EA_Say: sends the command "say text" for the client through botimport.Command.</summary>
     procedure Say(const AClient: Integer; const AText: AnsiString);
+    /// <summary>EA_SayTeam: sends the command "say_team text" for the client.</summary>
     procedure SayTeam(const AClient: Integer; const AText: AnsiString);
+    /// <summary>
+    ///   EA_Tell: sends the command "tell client, text" for the client; AClientTo is the number of the
+    ///   receiver.
+    /// </summary>
     procedure Tell(const AClient, AClientTo: Integer; const AText: AnsiString);
+    /// <summary>EA_UseItem: sends the command "use item" for the client.</summary>
     procedure UseItem(const AClient: Integer; const AItem: AnsiString);
+    /// <summary>EA_DropItem: sends the command "drop item" for the client.</summary>
     procedure DropItem(const AClient: Integer; const AItem: AnsiString);
+    /// <summary>EA_UseInv: sends the command "invuse inv" for the client.</summary>
     procedure UseInv(const AClient: Integer; const AInventory: AnsiString);
+    /// <summary>EA_DropInv: sends the command "invdrop inv" for the client.</summary>
     procedure DropInv(const AClient: Integer; const AInventory: AnsiString);
+    /// <summary>EA_Command: sends any command line for the client through botimport.Command.</summary>
     procedure Command(const AClient: Integer; const ACommand: AnsiString);
+    /// <summary>EA_Gesture: sets ACTION_GESTURE in the input of the client.</summary>
     procedure Gesture(const AClient: Integer);
+    /// <summary>EA_SelectWeapon: stores the weapon number in the input of the client.</summary>
     procedure SelectWeapon(const AClient, AWeapon: Integer);
+    /// <summary>EA_Attack: sets ACTION_ATTACK in the input of the client.</summary>
     procedure Attack(const AClient: Integer);
+    /// <summary>EA_Talk: sets ACTION_TALK in the input of the client.</summary>
     procedure Talk(const AClient: Integer);
+    /// <summary>EA_Use: sets ACTION_USE in the input of the client.</summary>
     procedure Use(const AClient: Integer);
+    /// <summary>EA_Respawn: sets ACTION_RESPAWN in the input of the client.</summary>
     procedure Respawn(const AClient: Integer);
+    /// <summary>
+    ///   EA_Jump: sets ACTION_JUMP, or clears it if the client jumped in the last frame (the key must be
+    ///   released).
+    /// </summary>
     procedure Jump(const AClient: Integer);
+    /// <summary>EA_DelayedJump: like Jump, with ACTION_DELAYEDJUMP.</summary>
     procedure DelayedJump(const AClient: Integer);
+    /// <summary>EA_Crouch: sets ACTION_CROUCH in the input of the client.</summary>
     procedure Crouch(const AClient: Integer);
+    /// <summary>EA_Walk: sets ACTION_WALK in the input of the client.</summary>
     procedure Walk(const AClient: Integer);
+    /// <summary>EA_Action: adds the action flags to the input of the client.</summary>
     procedure Action(const AClient, AAction: Integer);
+    /// <summary>EA_MoveUp: sets ACTION_MOVEUP in the input of the client.</summary>
     procedure MoveUp(const AClient: Integer);
+    /// <summary>EA_MoveDown: sets ACTION_MOVEDOWN in the input of the client.</summary>
     procedure MoveDown(const AClient: Integer);
+    /// <summary>EA_MoveForward: sets ACTION_MOVEFORWARD in the input of the client.</summary>
     procedure MoveForward(const AClient: Integer);
+    /// <summary>EA_MoveBack: sets ACTION_MOVEBACK in the input of the client.</summary>
     procedure MoveBack(const AClient: Integer);
+    /// <summary>EA_MoveLeft: sets ACTION_MOVELEFT in the input of the client.</summary>
     procedure MoveLeft(const AClient: Integer);
+    /// <summary>EA_MoveRight: sets ACTION_MOVERIGHT in the input of the client.</summary>
     procedure MoveRight(const AClient: Integer);
+    /// <summary>
+    ///   EA_Move: stores the direction and the speed, limited to plus or minus MAX_USERMOVE, in the input
+    ///   of the client.
+    /// </summary>
     procedure Move(const AClient: Integer; const ADir: TVec3; const ASpeed: Single);
+    /// <summary>EA_View: stores the view angles in the input of the client.</summary>
     procedure View(const AClient: Integer; const AViewAngles: TVec3);
+    /// <summary>EA_GetInput: sets the think time and returns a copy of the input of the client.</summary>
     function GetInput(const AClient: Integer; const AThinkTime: Single): TBotInput;
+    /// <summary>
+    ///   EA_ResetInput: clears the input of the client for the next frame; only ACTION_JUMPEDLASTFRAME is
+    ///   kept, if it jumped.
+    /// </summary>
     procedure ResetInput(const AClient: Integer);
   end;
 

@@ -31,6 +31,10 @@ type
     FSlider: TPmoveSlider;
     function CheckWaterJump: Boolean;
   public
+    /// <summary>
+    ///   Keeps the shared state, the physics rules and the slider; the caller owns them and none is
+    ///   checked for nil.
+    /// </summary>
     constructor Create(const AState: TPmoveState; const APhysics: TPmovePhysics; const ASlider: TPmoveSlider);
     /// <summary>PM_WaterMove</summary>
     procedure Move;

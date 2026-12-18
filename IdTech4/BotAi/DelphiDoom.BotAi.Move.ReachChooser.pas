@@ -29,6 +29,7 @@ type
   strict private
     FContext: TBotMoveContext;
   public
+    /// <summary>Takes the move context (the world and the variables); it is not owned nor checked for nil.</summary>
     constructor Create(const AContext: TBotMoveContext);
     /// <summary>
     ///   BotValidTravel: the travel type and the contents of the area of the reachability are all allowed

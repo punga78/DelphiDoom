@@ -30,7 +30,12 @@ type
   /// </summary>
   TQ3ClientStateSyscalls = class
   public
+    /// <summary>
+    ///   Registers the client state calls of cgame (game state, snapshots, server commands, user
+    ///   commands) on AState.
+    /// </summary>
     class procedure RegisterCGame(const ARegistry: IQ3SyscallRegistry; const AState: IQ3HostClientState); static;
+    /// <summary>Registers UI_GETCONFIGSTRING on AState and UI_GETCLIENTSTATE on AConnection.</summary>
     class procedure RegisterUi(const ARegistry: IQ3SyscallRegistry; const AState: IQ3HostClientState;
       const AConnection: IQ3HostUiConnection); static;
     /// <summary>

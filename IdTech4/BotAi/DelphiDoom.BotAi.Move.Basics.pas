@@ -28,6 +28,9 @@ type
   strict private
     FContext: TBotMoveContext;
   public
+    /// <summary>
+    ///   Takes the move context that every test and move works with; it is not owned nor checked for nil.
+    /// </summary>
     constructor Create(const AContext: TBotMoveContext);
     /// <summary>AngleDiff: the signed difference of two angles in degrees (between -180 and 180)</summary>
     class function AngleDiff(const AAngle1, AAngle2: Single): Single; static;

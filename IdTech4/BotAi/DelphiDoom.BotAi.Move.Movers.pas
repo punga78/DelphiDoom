@@ -28,6 +28,9 @@ type
   strict private
     FContext: TBotMoveContext;
   public
+    /// <summary>
+    ///   Takes the move context (the world and the model types); it is not owned nor checked for nil.
+    /// </summary>
     constructor Create(const AContext: TBotMoveContext);
     /// <summary>BotOnMover: the bot is on the mover of the reachability</summary>
     function OnMover(const AOrigin: TVec3; const AEntityNum: Integer; const AReach: TAasReachability): Boolean;

@@ -29,8 +29,18 @@ type
     FBaseFolder: AnsiString;
     class function ConvertPath(const AName: AnsiString): AnsiString; static;
   public
+    /// <summary>
+    ///   Takes the file source and the folder ("botfiles/") that every path is read from; the source is
+    ///   not owned nor checked for nil.
+    /// </summary>
     constructor Create(const AFiles: IBotFileSource; const ABaseFolder: AnsiString);
+    /// <summary>
+    ///   Reads the file from the base folder through the file source and gives its text compressed as
+    ///   LoadScriptFile does; false if the name is empty, starts with a separator, or the file is
+    ///   missing.
+    /// </summary>
     function TryReadFile(const AName: AnsiString; const AIsOsPath: Boolean; out AFile: TIdLibFileData): Boolean;
+    /// <summary>Always false: the bot library only reads files.</summary>
     function WriteFile(const AName: AnsiString; const AData: TBytes): Boolean;
   end;
 

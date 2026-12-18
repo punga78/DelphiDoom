@@ -33,6 +33,7 @@ type
     procedure EvolveSeparator(const ASeparator: TBotFuzzySeparator);
     function InterbreedSeparator(const AFirst, ASecond, AOutput: TBotFuzzySeparator): Boolean;
   public
+    /// <summary>Takes the import (errors) and the random generator; neither is owned nor checked for nil.</summary>
     constructor Create(const AImport: IBotImport; const ARandom: IBotRandom);
     /// <summary>EvolveWeightConfig: mutates every balance weight (crandom() is 2 * (random() - 0.5), a double)</summary>
     procedure Evolve(const AConfig: TBotWeightConfig);

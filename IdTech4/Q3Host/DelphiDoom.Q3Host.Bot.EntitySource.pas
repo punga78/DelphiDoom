@@ -27,12 +27,27 @@ type
   strict private
     FTable: TFunc<TAasEntityTable>;
   public
+    /// <summary>
+    ///   ATable gives the entity table of the AAS system when called; it may answer nil before AAS_Setup.
+    /// </summary>
     constructor Create(const ATable: TFunc<TAasEntityTable>);
+    /// <summary>The type of the entity from the table; 0 without a table.</summary>
     function EntityType(const AEntity: Integer): Integer;
+    /// <summary>The model index of the entity from the table; 0 without a table.</summary>
     function EntityModelIndex(const AEntity: Integer): Integer;
+    /// <summary>The brush model number of the entity from the table; 0 without a table.</summary>
     function EntityModelNum(const AEntity: Integer): Integer;
+    /// <summary>The aas_entityinfo_t of the entity from the table; zeroed without a table.</summary>
     function EntityInfo(const AEntity: Integer): TAasEntityInfo;
+    /// <summary>
+    ///   AAS_NextEntity: the entity in use after AEntity (0 starts the walk); 0 at the end or without a
+    ///   table.
+    /// </summary>
     function NextEntity(const AEntity: Integer): Integer;
+    /// <summary>
+    ///   AAS_OriginOfMoverWithModelNum: the origin of the mover entity that has the model; False (zero
+    ///   origin) when there is none or no table.
+    /// </summary>
     function OriginOfMoverWithModelNum(const AModelNum: Integer; out AOrigin: TVec3): Boolean;
   end;
 

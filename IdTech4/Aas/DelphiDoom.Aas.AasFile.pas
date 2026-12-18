@@ -27,28 +27,72 @@ type
     FData: TAasFileData;
     class function Raw(const ASource: Pointer; const ASize: Integer): TBytes; static;
   public
+    /// <summary>Wraps the lumps already read (header and the 14 arrays); the arrays are kept, not copied</summary>
     constructor Create(const AData: TAasFileData);
+    /// <summary>The version of the file (4 or 5) taken from the header</summary>
     function GetVersion: Integer;
+    /// <summary>The checksum of the BSP the file was built for, taken from the header</summary>
     function GetBspChecksum: Integer;
+    /// <summary>The header as stored, with the version 5 scrambling already undone</summary>
     function GetHeader: TAasFileHeader;
+    /// <summary>The bounding box lump (one entry per presence type); the array is shared with the file</summary>
     function GetBBoxes: TArray<TAasBBox>;
+    /// <summary>The vertex lump; the array is shared with the file</summary>
     function GetVertexes: TArray<TVec3>;
+    /// <summary>The plane lump; the array is shared with the file</summary>
     function GetPlanes: TArray<TAasPlane>;
+    /// <summary>The edge lump (index 0 is a dummy); the array is shared with the file</summary>
     function GetEdges: TArray<TAasEdge>;
+    /// <summary>
+    ///   The edge index lump (signed edge numbers used by the faces); the array is shared with the file
+    /// </summary>
     function GetEdgeIndex: TArray<Integer>;
+    /// <summary>The face lump (index 0 is a dummy); the array is shared with the file</summary>
     function GetFaces: TArray<TAasFace>;
+    /// <summary>
+    ///   The face index lump (signed face numbers used by the areas); the array is shared with the file
+    /// </summary>
     function GetFaceIndex: TArray<Integer>;
+    /// <summary>The area lump (index 0 is a dummy); the array is shared with the file</summary>
     function GetAreas: TArray<TAasArea>;
+    /// <summary>
+    ///   The area settings lump (contents, flags, cluster, presence type); the array is shared with the
+    ///   file
+    /// </summary>
     function GetAreaSettings: TArray<TAasAreaSettings>;
+    /// <summary>The reachability lump; the array is shared with the file</summary>
     function GetReachability: TArray<TAasReachability>;
+    /// <summary>
+    ///   The node lump of the tree that locates points (index 0 is a dummy); the array is shared with the
+    ///   file
+    /// </summary>
     function GetNodes: TArray<TAasNode>;
+    /// <summary>The cluster portal lump; the array is shared with the file</summary>
     function GetPortals: TArray<TAasPortal>;
+    /// <summary>The portal index lump (portal numbers of each cluster); the array is shared with the file</summary>
     function GetPortalIndex: TArray<Integer>;
+    /// <summary>The cluster lump; the array is shared with the file</summary>
     function GetClusters: TArray<TAasCluster>;
+    /// <summary>
+    ///   The bytes of lump AIndex (AASLUMP_*) as a copy: record count times record size; nil for an
+    ///   unknown lump
+    /// </summary>
     function LumpBytes(const AIndex: Integer): TBytes;
+    /// <summary>
+    ///   Replaces the cluster, portal and portal index lumps with the ones the clustering made
+    ///   (IAasFileEditor)
+    /// </summary>
     procedure ReplaceClusterData(const AClusters: TArray<TAasCluster>; const APortals: TArray<TAasPortal>;
       const APortalIndex: TArray<Integer>);
+    /// <summary>
+    ///   Replaces the reachability lump with the table that the calculation stored
+    ///   (IAasReachabilityEditor)
+    /// </summary>
     procedure ReplaceReachability(const AReachability: TArray<TAasReachability>);
+    /// <summary>
+    ///   Replaces vertexes, edges, edge index, faces, face index and areas with the optimized tables
+    ///   (IAasFileEditor)
+    /// </summary>
     procedure ReplaceGeometry(const AVertexes: TArray<TVec3>; const AEdges: TArray<TAasEdge>;
       const AEdgeIndex: TArray<Integer>; const AFaces: TArray<TAasFace>; const AFaceIndex: TArray<Integer>;
       const AAreas: TArray<TAasArea>);

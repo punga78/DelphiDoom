@@ -23,6 +23,10 @@ type
     /// <param name="AHost">Who answers the system calls of the program</param>
     class function CreateMachine(const AName: AnsiString; const AFileData: TBytes;
       const AHost: IQvmHost): IQvmMachine; overload; static;
+    /// <summary>
+    ///   As the first overload, with explicit ALimits (instruction budget, block copy alignment, image
+    ///   sizes).
+    /// </summary>
     class function CreateMachine(const AName: AnsiString; const AFileData: TBytes; const AHost: IQvmHost;
       const ALimits: TQvmLimits): IQvmMachine; overload; static;
     /// <summary>The table of the machines, loaded by name from 'vm/name.qvm' of AFiles</summary>

@@ -51,6 +51,7 @@ type
   /// <summary>CM_LoadMap by name: the bytes of 'maps/name.bsp' become a collision model; nil if the file is not there</summary>
   IQ3HostMapLoader = interface
     ['{18F3D6B7-4A92-4C05-8E71-D0B5A3926F4C}']
+    /// <summary>Reads and builds the collision model of the map; nil when the file is not there.</summary>
     function Load(const AName: AnsiString): IQ3CollisionModel;
   end;
 
@@ -60,10 +61,13 @@ type
   /// </summary>
   IQ3HostClipMap = interface
     ['{7B4C09E5-D1A8-4326-9F5E-A8C2E7013B6D}']
+    /// <summary>The collision model of the loaded map; nil when none is loaded.</summary>
     function GetModel: IQ3CollisionModel;
+    /// <summary>The name the loaded map was loaded with.</summary>
     function GetName: AnsiString;
     /// <summary>The map as the server or the client loaded it; nil when none is loaded</summary>
     property Model: IQ3CollisionModel read GetModel;
+    /// <summary>The name the loaded map was loaded with; empty when none is loaded.</summary>
     property Name: AnsiString read GetName;
     /// <summary>CM_LoadMap( name, qtrue ): the same name again does nothing; a map that is not there raises EQ3HostException</summary>
     procedure Load(const AName: AnsiString);
@@ -80,7 +84,9 @@ type
     procedure SetConfigstring(AIndex: Integer; const AValue: AnsiString);
     /// <summary>SV_GetConfigstring: empty for a string that was never set</summary>
     function GetConfigstring(AIndex: Integer): AnsiString;
+    /// <summary>SV_SetUserinfo: stores the info string of the client.</summary>
     procedure SetUserinfo(AClient: Integer; const AValue: AnsiString);
+    /// <summary>SV_GetUserinfo: the info string of the client.</summary>
     function GetUserinfo(AClient: Integer): AnsiString;
     /// <summary>SV_GetUsercmd: the 24 bytes of usercmd_t of the last command of the client</summary>
     function GetUsercmd(AClient: Integer): TBytes;
@@ -95,6 +101,7 @@ type
     ['{A60D3B94-5E17-4F28-B9C3-71E4F8A2D056}']
     /// <summary>AClient -1: all the clients; any other number is a valid client</summary>
     procedure Send(AClient: Integer; const AText: AnsiString);
+    /// <summary>SV_DropClient: disconnects the client with the reason.</summary>
     procedure Drop(AClient: Integer; const AReason: AnsiString);
   end;
 

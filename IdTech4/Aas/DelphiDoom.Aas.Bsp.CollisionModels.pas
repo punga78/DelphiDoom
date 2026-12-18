@@ -25,11 +25,22 @@ type
   strict private
     FCollision: IQ3CollisionModel;
   public
+    /// <summary>
+    ///   Takes the collision model that answers for the BSP (entity text, PVS, model bounds); not owned
+    /// </summary>
     constructor Create(const ACollision: IQ3CollisionModel);
+    /// <summary>The entity text of the map, taken from the collision model</summary>
     function EntityData: AnsiString;
+    /// <summary>
+    ///   There are no entities in a collision model: always a trace with fraction 1 that does not collide
+    /// </summary>
     function EntityTrace(const AStart: TVec3; const AMins, AMaxs: PVec3; const AEnd: TVec3; const AEntNum,
       AContentMask: Integer): TAasBspTrace;
+    /// <summary>True if the two points are in the potentially visible set of the collision model</summary>
     function InPVS(const AFirst, ASecond: TVec3): Boolean;
+    /// <summary>
+    ///   The bounds of inline model AModelNum seen with AAngles, and its origin, from the collision model
+    /// </summary>
     procedure ModelMinsMaxsOrigin(const AModelNum: Integer; const AAngles: TVec3; out AMins, AMaxs, AOrigin: TVec3);
   end;
 

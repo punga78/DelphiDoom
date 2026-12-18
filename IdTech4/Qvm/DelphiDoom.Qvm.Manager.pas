@@ -35,14 +35,35 @@ type
   public
     /// <param name="ALog">May be nil</param>
     /// <param name="ALoadSymbols">The com_developer of the original: read the .map of every module</param>
+    /// <summary>
+    ///   Keeps the file source (vm/name.qvm and vm/name.map are read from it; not nil), the log (may be
+    ///   nil), the limits for every machine, and whether to read the .map files.
+    /// </summary>
     constructor Create(const AFiles: IBotFileSource; const ALog: ILog; const ALimits: TQvmLimits;
       ALoadSymbols: Boolean);
+    /// <summary>The number of machines in the table.</summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   VM_Create: returns the machine already in the table, else reads vm/name.qvm, makes it (and loads
+    ///   its .map if asked) and adds it. nil if the file is missing; raises EQvmException for an empty
+    ///   name, nil host or a full table.
+    /// </summary>
     function Load(const AModule: AnsiString; const AHost: IQvmHost): IQvmMachine;
+    /// <summary>The machine whose name equals AModule (case insensitive, as Q_stricmp), or nil.</summary>
     function Find(const AModule: AnsiString): IQvmMachine;
+    /// <summary>
+    ///   VM_Restart: re-reads vm/name.qvm and reloads the data of AMachine; raises EQvmException if the
+    ///   machine is not in the table or the file is gone.
+    /// </summary>
     procedure Restart(const AMachine: IQvmMachine);
+    /// <summary>
+    ///   VM_Free: removes AMachine from the table; nothing happens if it is not there. The object lives
+    ///   while others hold it.
+    /// </summary>
     procedure Unload(const AMachine: IQvmMachine);
+    /// <summary>VM_Clear: forgets every machine in the table.</summary>
     procedure Clear;
+    /// <summary>VM_VmInfo_f as data: the Info of every machine in the table, in table order.</summary>
     function Info: TArray<TQvmInfo>;
   end;
 

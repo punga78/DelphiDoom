@@ -20,6 +20,7 @@ type
   strict private
     FTypes: TObjectList<TBotChatType>;
   public
+    /// <summary>Creates an empty chat with a list of types that it owns.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The type with the name, compared without case (Q_stricmp); nil if missing</summary>

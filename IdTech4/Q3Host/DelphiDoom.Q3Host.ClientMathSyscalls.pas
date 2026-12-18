@@ -25,6 +25,7 @@ type
   /// </summary>
   TQ3ClientMathSyscalls = class
   public
+    /// <summary>Registers CG_ACOS in ARegistry.</summary>
     class procedure Register(const ARegistry: IQ3SyscallRegistry); static;
     /// <summary>Q_acos</summary>
     class function Acos(AValue: Single): Single; static;

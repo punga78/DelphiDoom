@@ -38,15 +38,29 @@ type
     FWeapon: TPmoveWeapon;
     FFootsteps: TPmoveFootsteps;
   public
+    /// <summary>
+    ///   Builds every part of the movement on AState and wires them together (events, physics, slider,
+    ///   mover kinds, weapon, footsteps).
+    /// </summary>
     constructor Create(const AState: TPmoveState);
     destructor Destroy; override;
+    /// <summary>Water level and size of the player box (PM_SetWaterLevel, PM_CheckDuck).</summary>
     property Body: TPmoveBody read FBody;
+    /// <summary>Ground trace and landing (PM_GroundTrace).</summary>
     property Ground: TPmoveGround read FGround;
+    /// <summary>Movement while not on the ground, and the grapple pull.</summary>
     property Air: TPmoveAirMover read FAir;
+    /// <summary>Swimming and the water jump.</summary>
     property Water: TPmoveWaterMover read FWater;
+    /// <summary>Flight, spectator and noclip movement.</summary>
     property Fly: TPmoveFlyMover read FFly;
+    /// <summary>
+    ///   Movement on the ground (jumps, walking, ducking), choosing water or air movement when needed.
+    /// </summary>
     property Walk: TPmoveWalkMover read FWalk;
+    /// <summary>Weapon change, firing times, ammo and holdable items.</summary>
     property Weapon: TPmoveWeapon read FWeapon;
+    /// <summary>The step cycle, step sounds and water enter/leave events.</summary>
     property Footsteps: TPmoveFootsteps read FFootsteps;
   end;
 

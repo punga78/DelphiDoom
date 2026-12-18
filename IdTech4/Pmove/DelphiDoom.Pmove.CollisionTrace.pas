@@ -28,8 +28,17 @@ type
   strict private
     FModel: IQ3CollisionModel;
   public
+    /// <summary>
+    ///   Uses AModel (not nil, asserted) as the world to trace against; the model stays owned by the
+    ///   caller reference.
+    /// </summary>
     constructor Create(const AModel: IQ3CollisionModel);
+    /// <summary>
+    ///   Sweeps the box through model 0 (the world, not a capsule); a hit has entity ENTITYNUM_WORLD, a
+    ///   miss ENTITYNUM_NONE. AEntityToSkip is ignored.
+    /// </summary>
     function Trace(const AStart, AMins, AMaxs, AEnd: TQ3Vec3; const AEntityToSkip, AContentMask: Integer): TQ3Trace;
+    /// <summary>The contents of APoint in the world model; AEntityToSkip is ignored (no entities here).</summary>
     function PointContents(const APoint: TQ3Vec3; const AEntityToSkip: Integer): Integer;
   end;
 

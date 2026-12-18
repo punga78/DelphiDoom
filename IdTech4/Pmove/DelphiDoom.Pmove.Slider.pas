@@ -32,6 +32,10 @@ type
     FState: TPmoveState;
     FEvents: TPmoveEvents;
   public
+    /// <summary>
+    ///   Keeps the shared state and the event writer (touched entities and step events); the caller owns
+    ///   them.
+    /// </summary>
     constructor Create(const AState: TPmoveState; const AEvents: TPmoveEvents);
     /// <summary>PM_SlideMove: True if the velocity was clipped in some way</summary>
     function SlideMove(const AGravity: Boolean): Boolean;

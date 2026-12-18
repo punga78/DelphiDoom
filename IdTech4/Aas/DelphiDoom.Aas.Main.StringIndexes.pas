@@ -37,6 +37,7 @@ type
     function IndexFromString(const AIndexName: AnsiString; const AFirst, ACount: Integer;
       const AText: AnsiString): Integer;
   public
+    /// <summary>Takes the import that gets the error messages; not owned</summary>
     constructor Create(const AImport: IBotImport);
     /// <summary>AAS_UpdateStringIndexes: the strings beyond the 1024 of the table are not kept</summary>
     procedure Update(const AConfigStrings: TArray<AnsiString>);

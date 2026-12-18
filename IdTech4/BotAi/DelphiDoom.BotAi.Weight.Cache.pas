@@ -32,10 +32,24 @@ type
     FRetained: array of TBotWeightConfig;
     procedure Forget(const AConfig: TBotWeightConfig);
   public
+    /// <summary>
+    ///   Takes the import, the file source and the library variables (bot_reloadcharacters); none is
+    ///   checked for nil. The cache owns the configurations it reads.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVars);
     destructor Destroy; override;
+    /// <summary>
+    ///   ReadWeightConfig: the configuration of the file, the one already read if it is retained (unless
+    ///   bot_reloadcharacters); nil, with the reason printed, if it cannot be read or the cache of 128
+    ///   files is full.
+    /// </summary>
     function ReadWeightConfig(const AFileName: AnsiString): TBotWeightConfig;
+    /// <summary>
+    ///   FreeWeightConfig: releases the configuration only when bot_reloadcharacters is set; otherwise it
+    ///   stays retained.
+    /// </summary>
     procedure FreeWeightConfig(const AConfig: TBotWeightConfig);
+    /// <summary>BotShutdownWeights: releases every configuration.</summary>
     procedure Shutdown;
   end;
 

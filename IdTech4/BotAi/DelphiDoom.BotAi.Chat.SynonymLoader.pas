@@ -26,6 +26,10 @@ type
     FFiles: IBotFileSource;
     procedure ParseFile(const AFileName: AnsiString; const AList: TObjectList<TBotSynonymList>; const ABuild: Boolean);
   public
+    /// <summary>
+    ///   Takes the import (messages) and the file source; both are kept, not owned and not checked for
+    ///   nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource);
     /// <summary>BotLoadSynonyms: fills the list; false (list empty, the reason printed) if the file cannot be loaded</summary>
     function Load(const AFileName: AnsiString; const AList: TObjectList<TBotSynonymList>): Boolean;

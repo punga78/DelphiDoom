@@ -39,43 +39,91 @@ type
       const ALimits: TQvmLimits);
     destructor Destroy; override;
     // IQvmMachine
+    /// <summary>IQvmMachine.Name: the module name given at creation.</summary>
     function GetName: AnsiString;
+    /// <summary>IQvmMachine.Memory: the machine itself, which implements IQvmMemory.</summary>
     function GetMemory: IQvmMemory;
+    /// <summary>IQvmMachine.Symbols: the machine itself, which implements IQvmSymbols.</summary>
     function GetSymbols: IQvmSymbols;
+    /// <summary>
+    ///   VM_VmInfo_f as data: name, code length, instruction table size in bytes and data image size.
+    /// </summary>
     function GetInfo: TQvmInfo;
+    /// <summary>The instruction count of the prepared code.</summary>
     function GetInstructionCount: Integer;
+    /// <summary>The jump table of a version 2 file (empty otherwise).</summary>
     function GetJumpTargets: TArray<Integer>;
+    /// <summary>The program stack pointer of the interpreter.</summary>
     function GetProgramStack: Integer;
+    /// <summary>The stack bottom of the interpreter.</summary>
     function GetStackBottom: Integer;
+    /// <summary>The number of calls running now in the interpreter.</summary>
     function GetCallDepth: Integer;
+    /// <summary>The instructions counted by the interpreter.</summary>
     function GetInstructionsExecuted: Int64;
+    /// <summary>The system calls counted by the interpreter.</summary>
     function GetSystemCallCount: Int64;
+    /// <summary>The OP_BREAK instructions counted by the interpreter.</summary>
     function GetBreakCount: Integer;
+    /// <summary>True while the interpreter counts instructions on the symbols.</summary>
     function GetProfiling: Boolean;
+    /// <summary>Starts or stops counting instructions on the symbols.</summary>
     procedure SetProfiling(AValue: Boolean);
+    /// <summary>VM_Call: runs the program through the interpreter (see IQvmMachine.Call for the rules).</summary>
     function Call(ACommand: Integer; const AArguments: array of Integer): Integer;
+    /// <summary>
+    ///   VM_Restart: validates the new file and reloads only the data image from it; code, symbols and
+    ///   stack are kept.
+    /// </summary>
     procedure Restart(const AFileData: TBytes);
+    /// <summary>
+    ///   VM_StackTrace: the symbol of AProgramCounter, then of each caller walking the frames from
+    ///   AProgramStack, until a return address of -1 or 32 entries.
+    /// </summary>
     function StackTrace(AProgramCounter, AProgramStack: Integer): TArray<AnsiString>;
     // IQvmMemory
+    /// <summary>The size of the data image (see IQvmMemory).</summary>
     function GetSize: Integer;
+    /// <summary>The address mask of the data image (see IQvmMemory).</summary>
     function GetMask: Integer;
+    /// <summary>VM_ArgPtr on the data image: nil for address 0, otherwise the checked host pointer.</summary>
     function ArgPtr(AAddress: Integer; ALength: NativeInt): Pointer;
+    /// <summary>
+    ///   As ArgPtr but address 0 is a normal address; raises EQvmExecutionException outside the image.
+    /// </summary>
     function Range(AAddress: Integer; ALength: NativeInt): Pointer;
+    /// <summary>Reads one byte of the data image (checked).</summary>
     function ReadByte(AAddress: Integer): Byte;
+    /// <summary>Writes one byte of the data image (checked).</summary>
     procedure WriteByte(AAddress: Integer; AValue: Byte);
+    /// <summary>Reads an integer of the data image (checked).</summary>
     function ReadInt32(AAddress: Integer): Integer;
+    /// <summary>Writes an integer of the data image (checked).</summary>
     procedure WriteInt32(AAddress: Integer; AValue: Integer);
+    /// <summary>Reads the zero terminated string at AAddress of the data image.</summary>
     function ReadString(AAddress: Integer): AnsiString;
+    /// <summary>Writes AText as Q_strncpyz does, padding with zeroes up to ABufferSize.</summary>
     procedure WriteString(AAddress: Integer; const AText: AnsiString; ABufferSize: Integer);
+    /// <summary>Copies ALength bytes out of the data image (checked).</summary>
     function ReadBytes(AAddress: Integer; ALength: NativeInt): TBytes;
+    /// <summary>Copies ABytes into the data image (checked).</summary>
     procedure WriteBytes(AAddress: Integer; const ABytes: TBytes);
+    /// <summary>memset on the data image (checked).</summary>
     procedure Fill(AAddress: Integer; AValue: Byte; ALength: NativeInt);
+    /// <summary>memmove inside the data image (checked).</summary>
     procedure Copy(ADestination, ASource: Integer; ALength: NativeInt);
     // IQvmSymbols
+    /// <summary>The number of symbols loaded (IQvmSymbols.Count).</summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   VM_LoadSymbols: replaces the symbols with those of the .map text AText and returns how many.
+    /// </summary>
     function Load(const AText: AnsiString): Integer;
+    /// <summary>VM_ValueToSymbol of a program counter: 'name', 'name+offset' or 'NO SYMBOLS'.</summary>
     function ValueToSymbol(AValue: Integer): AnsiString;
+    /// <summary>VM_SymbolToValue: the value of the named symbol, 0 when there is none.</summary>
     function SymbolToValue(const AName: AnsiString): Integer;
+    /// <summary>Returns the instruction counts per symbol, least executed first, and resets them to zero.</summary>
     function TakeProfile: TQvmProfile;
   end;
 

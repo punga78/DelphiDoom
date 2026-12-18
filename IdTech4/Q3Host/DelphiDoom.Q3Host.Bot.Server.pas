@@ -51,9 +51,19 @@ type
   public
     /// <summary>The state is not owned; AOnCommand may be nil (the commands of the bots are ignored)</summary>
     constructor Create(const AState: TQ3HostServerState; const AOnCommand: TQ3BotClientCommand);
+    /// <summary>Hands the command to the callback given at construction; ignored when it is nil.</summary>
     procedure ClientCommand(const AMachine: IQvmMachine; AClient: Integer; const ACommand: AnsiString);
+    /// <summary>
+    ///   SV_BotGetConsoleMessage: takes the next reliable command of the client from its ring; False when
+    ///   there is none.
+    /// </summary>
     function ConsoleMessage(AClient: Integer; out AText: AnsiString): Boolean;
+    /// <summary>The entity number at the position of the snapshot given with SetSnapshot; -1 past the end.</summary>
     function SnapshotEntity(AClient, ASequence: Integer): Integer;
+    /// <summary>
+    ///   Stores the 24 bytes as the last user command of the client and answers whether the client is
+    ///   active.
+    /// </summary>
     function UserCommand(AClient: Integer; const ACommand: TBytes): Boolean;
     /// <summary>SV_SendServerCommand: -1 is every client that is in use</summary>
     procedure Send(AClient: Integer; const AText: AnsiString);

@@ -47,14 +47,20 @@ type
     property Pm: PPmove read GetPm;
     /// <summary>pml: zeroed at the start of each step</summary>
     property Pml: PPmoveLocals read GetPml;
+    /// <summary>
+    ///   The movement parameters (pm_stopspeed ... pm_spectatorfriction) this mover was created with.
+    /// </summary>
     property Tuning: TPmoveTuning read GetTuning;
     /// <summary>
     ///   ps->origin, ps->velocity, ps->viewangles and ps->grapplePoint as vectors of the collision library (the
     ///   player state record has array types of its own, which do not convert)
     /// </summary>
     property Origin: PQ3Vec3 read GetOrigin;
+    /// <summary>ps->velocity of the player state as a collision-library vector pointer.</summary>
     property Velocity: PQ3Vec3 read GetVelocity;
+    /// <summary>ps->viewangles of the player state as a collision-library vector pointer.</summary>
     property ViewAngles: PQ3Vec3 read GetViewAngles;
+    /// <summary>ps->grapplePoint of the player state as a collision-library vector pointer.</summary>
     property GrapplePoint: PQ3Vec3 read GetGrapplePoint;
     /// <summary>c_pmove</summary>
     property Counter: Integer read FCounter write FCounter;

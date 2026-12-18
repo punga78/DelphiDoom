@@ -25,6 +25,10 @@ type
     FTables: TBotChatTables;
     FRandom: IBotRandom;
   public
+    /// <summary>
+    ///   Takes the tables that hold the synonyms and the generator used for the weighted choice; neither
+    ///   is owned nor checked for nil.
+    /// </summary>
     constructor Create(const ATables: TBotChatTables; const ARandom: IBotRandom);
     /// <summary>BotReplaceSynonyms: every other synonym of a list becomes the first</summary>
     function ReplaceSynonyms(const AText: AnsiString; const AContext: Cardinal): AnsiString;

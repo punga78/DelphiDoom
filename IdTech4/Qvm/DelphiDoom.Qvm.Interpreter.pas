@@ -65,6 +65,10 @@ type
     function Run(ACommand: Integer; const AArguments: array of Integer): Integer;
   public
     /// <param name="AMachine">The machine the host is told about; it must outlive this object</param>
+    /// <summary>
+    ///   Keeps the prepared code, the data image and the symbols (the caller owns them and keeps them
+    ///   alive), the host and the limits. The program stack starts at the end of the image.
+    /// </summary>
     constructor Create(ACode: TQvmCode; AMemory: TQvmMemory; ASymbols: TQvmSymbols; const AHost: IQvmHost;
       const AMachine: IQvmMachine; const ALimits: TQvmLimits);
     /// <summary>VM_Call on an interpreted module: see IQvmMachine.Call</summary>
@@ -73,10 +77,18 @@ type
     property ProgramStack: Integer read FProgramStack;
     /// <summary>vm->stackBottom: the image size less QVM_STACK_SIZE (negative for a small image)</summary>
     property StackBottom: Integer read FStackBottom;
+    /// <summary>How many calls (Call, including re-entrant ones from a system call) are running now.</summary>
     property CallDepth: Integer read FDepth;
+    /// <summary>The instructions run since the machine was made, over all calls.</summary>
     property InstructionsExecuted: Int64 read FExecuted;
+    /// <summary>How many calls to a negative address (system calls to the host) the program made.</summary>
     property SystemCallCount: Int64 read FSystemCalls;
+    /// <summary>vm->breakCount: how many OP_BREAK instructions were executed.</summary>
     property BreakCount: Integer read FBreakCount;
+    /// <summary>
+    ///   When True the executed instructions are counted on the symbol they belong to (read by
+    ///   TakeProfile).
+    /// </summary>
     property Profiling: Boolean read FProfiling write FProfiling;
   end;
 

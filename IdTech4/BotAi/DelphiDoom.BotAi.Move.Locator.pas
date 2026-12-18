@@ -27,9 +27,23 @@ type
     FWorld: IBotAasWorld;
     FModelTypes: TBotBrushModelTypes;
   public
+    /// <summary>
+    ///   Takes the import, the AAS world and the brush model types (to know the movers); none is owned
+    ///   nor checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AWorld: IBotAasWorld;
       const AModelTypes: TBotBrushModelTypes);
+    /// <summary>
+    ///   BotFuzzyPointReachabilityArea: the area of the point with reachabilities, looking at the areas
+    ///   through the point and then at the ones around it (offsets of 8 and 12 units); the first area
+    ///   found if none has any, 0 if there is none.
+    /// </summary>
     function FuzzyPointReachabilityArea(const AOrigin: TVec3): Integer;
+    /// <summary>
+    ///   BotReachabilityArea: the area the bot at the origin is in; on a func_plat or func_bobbing the
+    ///   area its reachability points to; if it stands on another entity it traces down to the ground
+    ///   first.
+    /// </summary>
     function ReachabilityArea(const AOrigin: TVec3; const AClient: Integer): Integer;
   end;
 

@@ -32,6 +32,10 @@ type
     function FloodClusterAreasUsingReachabilities(const AClusterNum: Integer): Boolean;
     procedure NumberClusterAreas(const AClusterNum: Integer);
   public
+    /// <summary>
+    ///   Takes the cluster world whose areas are flooded into clusters; not owned. NoFaceFlood starts
+    ///   True
+    /// </summary>
     constructor Create(const AWorld: TAasClusterWorld);
     /// <summary>aasworld.areasettings[i].cluster = 0 for every area</summary>
     procedure RemoveClusterAreas;

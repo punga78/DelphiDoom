@@ -33,7 +33,9 @@ type
     class function ForEntityState: IQ3NetFieldTable; static;
     /// <summary>The table of playerState_t (48 fields)</summary>
     class function ForPlayerState: IQ3NetFieldTable; static;
+    /// <summary>The number of fields of the table (51 for an entity state, 48 for a player state).</summary>
     function Count: Integer;
+    /// <summary>The field at AIndex, in wire order; read accessor of the Fields property.</summary>
     function GetField(AIndex: Integer): TQ3NetField;
   end;
 

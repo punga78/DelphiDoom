@@ -31,6 +31,9 @@ type
   TQ3CollisionSyscalls = class
   public
     /// <param name="ATokens">The entity tokens of the cgame (the renderer's entity string); may be nil</param>
+    /// <summary>
+    ///   Registers the CG_CM_* calls and CG_GET_ENTITY_TOKEN (the last only with ATokens) on ARegistry.
+    /// </summary>
     class procedure RegisterCGame(const ARegistry: IQ3SyscallRegistry; const AClipMap: IQ3HostClipMap;
       const ATokens: TQ3EntityTokens); static;
   end;

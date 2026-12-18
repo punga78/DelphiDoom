@@ -50,29 +50,46 @@ type
       MAX_MESSAGE_SIZE = 256;
       /// <summary>MAX_ITEMS of the game: the inventory is passed as a pointer to this many integers</summary>
       INVENTORY_ITEMS = 256;
+    /// <summary>FloatAsInt: the 32 bits of the float as an integer.</summary>
     class function Bits(AValue: Single): Integer; static; inline;
+    /// <summary>IntAsFloat: the integer read as the 32 bits of a float.</summary>
     class function Float(AValue: Integer): Single; static; inline;
+    /// <summary>Reads a vec3_t (three floats) at the address of the module memory.</summary>
     class function ReadVec3(const AMemory: IQvmMemory; AAddress: Integer): TVec3; static;
+    /// <summary>Writes a vec3_t (three floats) at the address of the module memory.</summary>
     class procedure WriteVec3(const AMemory: IQvmMemory; AAddress: Integer; const AValue: TVec3); static;
     /// <summary>A string that may be NULL (VMA of a NULL pointer): the empty text</summary>
     class function OptionalText(const AMemory: IQvmMemory; AAddress: Integer): AnsiString; static;
+    /// <summary>Reads the inventory of the game: INVENTORY_ITEMS integers at the address.</summary>
     class function ReadInventory(const AMemory: IQvmMemory; AAddress: Integer): TArray<Integer>; static;
+    /// <summary>Reads a bot_goal_t (SIZE_GOAL bytes) at the address.</summary>
     class function ReadGoal(const AMemory: IQvmMemory; AAddress: Integer): TBotGoal; static;
+    /// <summary>Writes a bot_goal_t (SIZE_GOAL bytes) at the address.</summary>
     class procedure WriteGoal(const AMemory: IQvmMemory; AAddress: Integer; const AGoal: TBotGoal); static;
+    /// <summary>Reads a bot_initmove_t (SIZE_INITMOVE bytes) at the address.</summary>
     class function ReadInitMove(const AMemory: IQvmMemory; AAddress: Integer): TBotInitMove; static;
+    /// <summary>Reads a bot_entitystate_t (SIZE_ENTITYSTATE bytes) at the address.</summary>
     class function ReadEntityState(const AMemory: IQvmMemory; AAddress: Integer): TBotEntityState; static;
+    /// <summary>Writes a bot_input_t (SIZE_INPUT bytes) at the address.</summary>
     class procedure WriteInput(const AMemory: IQvmMemory; AAddress: Integer; const AInput: TBotInput); static;
+    /// <summary>Writes a bot_moveresult_t (SIZE_MOVERESULT bytes) at the address.</summary>
     class procedure WriteMoveResult(const AMemory: IQvmMemory; AAddress: Integer;
       const AResult: TBotMoveResult); static;
+    /// <summary>Writes an aas_entityinfo_t (SIZE_ENTITYINFO bytes) at the address.</summary>
     class procedure WriteEntityInfo(const AMemory: IQvmMemory; AAddress: Integer;
       const AInfo: TAasEntityInfo); static;
+    /// <summary>Writes an aas_areainfo_t (SIZE_AREAINFO bytes) at the address.</summary>
     class procedure WriteAreaInfo(const AMemory: IQvmMemory; AAddress: Integer; const AInfo: TAasAreaInfo); static;
+    /// <summary>Writes an aas_clientmove_t (SIZE_CLIENTMOVE bytes) at the address.</summary>
     class procedure WriteClientMove(const AMemory: IQvmMemory; AAddress: Integer;
       const AMove: TAasClientMove); static;
+    /// <summary>Writes an aas_predictroute_t (SIZE_PREDICTROUTE bytes) at the address.</summary>
     class procedure WritePredictRoute(const AMemory: IQvmMemory; AAddress: Integer;
       const ARoute: TAasPredictRoute); static;
+    /// <summary>Writes an aas_altroutegoal_t (SIZE_ALTROUTEGOAL bytes) at the address.</summary>
     class procedure WriteAltRouteGoal(const AMemory: IQvmMemory; AAddress: Integer;
       const AGoal: TAasAltRouteGoal); static;
+    /// <summary>Writes a weaponinfo_t (SIZE_WEAPONINFO bytes) at the address.</summary>
     class procedure WriteWeaponInfo(const AMemory: IQvmMemory; AAddress: Integer;
       const AInfo: TBotWeaponInfo); static;
     /// <summary>
@@ -81,7 +98,9 @@ type
     /// </summary>
     class procedure WriteConsoleMessage(const AMemory: IQvmMemory; AAddress: Integer;
       const AMessage: TBotConsoleMessage); static;
+    /// <summary>Reads a bot_match_t (SIZE_MATCH bytes) at the address.</summary>
     class function ReadMatch(const AMemory: IQvmMemory; AAddress: Integer): TBotMatch; static;
+    /// <summary>Writes a bot_match_t (SIZE_MATCH bytes) at the address.</summary>
     class procedure WriteMatch(const AMemory: IQvmMemory; AAddress: Integer; const AMatch: TBotMatch); static;
   end;
 

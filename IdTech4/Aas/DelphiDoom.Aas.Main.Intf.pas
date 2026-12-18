@@ -19,9 +19,13 @@ type
   /// <summary>The flags and the clock of aasworld that the entities and the initialization read</summary>
   IAasFrameState = interface
     ['{6C4F1B33-2D70-4A96-B1E5-8F03A7D26C20}']
+    /// <summary>Getter of Loaded</summary>
     function GetLoaded: Boolean;
+    /// <summary>Getter of Initialized</summary>
     function GetInitialized: Boolean;
+    /// <summary>Getter of Time</summary>
     function GetTime: Single;
+    /// <summary>Getter of NumFrames</summary>
     function GetNumFrames: Integer;
     /// <summary>aasworld.loaded: an AAS file is in memory</summary>
     property Loaded: Boolean read GetLoaded;
@@ -65,11 +69,17 @@ type
   /// <summary>What is made of a loaded file: the file, its entity links and the steps of the initialization</summary>
   IAasMap = interface
     ['{6C4F1B33-2D70-4A96-B1E5-8F03A7D26C22}']
+    /// <summary>Getter of AasFile</summary>
     function GetFile: IAasFile;
+    /// <summary>Getter of Links</summary>
     function GetLinks: TAasEntityLinks;
+    /// <summary>Getter of Steps</summary>
     function GetSteps: IAasInitSteps;
+    /// <summary>The AAS file of the map</summary>
     property AasFile: IAasFile read GetFile;
+    /// <summary>The links between entities and areas of the map; owned by the map</summary>
     property Links: TAasEntityLinks read GetLinks;
+    /// <summary>The steps that initialize the file of the map</summary>
     property Steps: IAasInitSteps read GetSteps;
   end;
 

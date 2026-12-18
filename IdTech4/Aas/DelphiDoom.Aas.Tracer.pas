@@ -44,9 +44,20 @@ type
     class function Same(const AFirst, ASecond: TVec3): Boolean; static;
     class procedure MidPoint(const AStart, AEnd: TVec3; const AFraction: Single; var AMid: TVec3); static;
   public
+    /// <summary>
+    ///   Takes the file the tree is read from and the import that gets the messages; neither is owned
+    /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport);
+    /// <summary>
+    ///   AAS_TraceAreas: the areas a line goes through and where each is entered; returns the count, at
+    ///   most AMaxAreas
+    /// </summary>
     function TraceAreas(const AStart, AEnd: TVec3; const AMaxAreas: Integer; out AAreas: TArray<Integer>;
       out APoints: TArray<TVec3>): Integer;
+    /// <summary>
+    ///   AAS_TraceClientBBox: moves a client box through the areas of the presence type; returns the
+    ///   trace
+    /// </summary>
     function TraceClientBBox(const AStart, AEnd: TVec3; const APresenceType, APassEntity: Integer): TAasTrace;
   end;
 

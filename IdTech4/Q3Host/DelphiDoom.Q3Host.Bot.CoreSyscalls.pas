@@ -31,6 +31,10 @@ type
   /// </summary>
   TQ3BotCoreSyscalls = class
   public
+    /// <summary>
+    ///   Registers the core BOTLIB_* system calls in ARegistrar; with ABotEnabled False (bot_enable was
+    ///   0) BOTLIB_SETUP does nothing.
+    /// </summary>
     class procedure Register(const ARegistrar: TQ3BotRegistrar; ABotEnabled: Boolean); static;
   end;
 

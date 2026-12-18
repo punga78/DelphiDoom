@@ -28,6 +28,10 @@ type
   /// </summary>
   TAasHeaderCipher = class
   public
+    /// <summary>
+    ///   Applies the version 5 scrambling to the header after the start offset; the same call also undoes
+    ///   it
+    /// </summary>
     class procedure Apply(var AHeader: TAasFileHeader); static;
   end;
 

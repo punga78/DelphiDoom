@@ -32,19 +32,34 @@ type
     FFallback: IQvmHost;
     FOwned: TObjectList<TObject>;
   public
+    /// <summary>
+    ///   AModule is the module whose system calls the host answers; it names the table of calls and the
+    ///   messages.
+    /// </summary>
     constructor Create(AModule: TQ3Module);
     destructor Destroy; override;
     /// <summary>The host frees the object when it goes away, after its handlers (the world of the server game)</summary>
     procedure Own(AObject: TObject);
+    /// <summary>
+    ///   Runs the handler registered for AArguments[0]. Without one: EQ3UnknownSyscallException for a
+    ///   number the module has no call for, the fallback host if set, else EQ3UnhandledSyscallException.
+    /// </summary>
     function SystemCall(const AMachine: IQvmMachine; const AArguments: TQvmSystemCallArguments): Integer;
+    /// <summary>Registers the handler of the number, replacing the previous one.</summary>
     procedure Register(ANumber: Integer; const AHandler: TQ3SyscallHandler);
+    /// <summary>True when a handler is registered for the number.</summary>
     function IsRegistered(ANumber: Integer): Boolean;
+    /// <summary>The number of registered handlers.</summary>
     function RegisteredCount: Integer;
+    /// <summary>The module whose calls this host answers.</summary>
     property Module: TQ3Module read FModule;
     /// <summary>Asked for the numbers that are system calls of the module and have no handler; may be nil</summary>
     function GetRegistry: IQ3SyscallRegistry;
+    /// <summary>The host asked for the calls that nobody registered; nil when there is none.</summary>
     function GetFallback: IQvmHost;
+    /// <summary>Sets the host asked for the calls that nobody registered; nil removes it.</summary>
     procedure SetFallback(const AValue: IQvmHost);
+    /// <summary>The host asked for the calls that nobody registered; may be nil.</summary>
     property Fallback: IQvmHost read GetFallback write SetFallback;
   end;
 

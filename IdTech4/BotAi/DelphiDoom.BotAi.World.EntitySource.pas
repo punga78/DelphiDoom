@@ -22,12 +22,25 @@ type
   strict private
     FTable: TAasEntityTable;
   public
+    /// <summary>Takes the entity table to adapt; it is not owned and not checked for nil.</summary>
     constructor Create(const ATable: TAasEntityTable);
+    /// <summary>AAS_EntityType: the type of the entity, from the table.</summary>
     function EntityType(const AEntity: Integer): Integer;
+    /// <summary>AAS_EntityModelindex: the model index of the entity, from the table.</summary>
     function EntityModelIndex(const AEntity: Integer): Integer;
+    /// <summary>AAS_EntityModelNum: the model number of the entity, from the table.</summary>
     function EntityModelNum(const AEntity: Integer): Integer;
+    /// <summary>
+    ///   AAS_EntityInfo: the information (origin, mins, maxs, local time ...) of the entity, from the
+    ///   table.
+    /// </summary>
     function EntityInfo(const AEntity: Integer): TAasEntityInfo;
+    /// <summary>AAS_NextEntity: the next valid entity after the one given, 0 at the end.</summary>
     function NextEntity(const AEntity: Integer): Integer;
+    /// <summary>
+    ///   AAS_OriginOfMoverWithModelNum: the origin of the mover that has the model number; false if there
+    ///   is none.
+    /// </summary>
     function OriginOfMoverWithModelNum(const AModelNum: Integer; out AOrigin: TVec3): Boolean;
   end;
 

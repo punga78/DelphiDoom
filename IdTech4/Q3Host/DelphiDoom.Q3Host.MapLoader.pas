@@ -25,7 +25,12 @@ type
   strict private
     FFiles: IGameFileSystem;
   public
+    /// <summary>AFiles is the file system of the game that the .bsp files are read from.</summary>
     constructor Create(const AFiles: IGameFileSystem);
+    /// <summary>
+    ///   Reads the file at the name, builds the collision model from its bytes, and gives nil when the
+    ///   file is not there.
+    /// </summary>
     function Load(const AName: AnsiString): IQ3CollisionModel;
   end;
 

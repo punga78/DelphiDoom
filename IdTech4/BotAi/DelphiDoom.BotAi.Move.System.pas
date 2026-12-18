@@ -52,29 +52,84 @@ type
     procedure TravelInAir(const AState: TBotMoveState; const AGoal: TBotGoal; const ATravelFlags: Integer;
       var AResult: TBotMoveResult);
   public
+    /// <summary>
+    ///   Takes the context, the building blocks, the locator, the grapple reset and the table of the
+    ///   travel types. It frees the context, the blocks, the predictor and the travel table, but not the
+    ///   interfaces. None is checked for nil.
+    /// </summary>
     constructor Create(const AContext: TBotMoveContext; const ABasics: TBotMoveBasics; const AMovers: TBotMovers;
       const AChooser: TBotReachabilityChooser; const APredictor: TBotMovePredictor;
       const ALocator: IBotReachabilityLocator; const AGrapple: IBotGrappleReset;
       const ATravelTypes: TDictionary<Integer, IBotTravelType>);
     destructor Destroy; override;
+    /// <summary>
+    ///   BotSetupMoveAI: finds the types of the brush models of the map and makes the movement library
+    ///   variables. Returns BLERR_NOERROR.
+    /// </summary>
     function Setup: Integer;
+    /// <summary>BotShutdownMoveAI: frees every move state.</summary>
     procedure Shutdown;
+    /// <summary>
+    ///   BotSetBrushModelTypes: reads the types of the brush models from the entities of the loaded map;
+    ///   to call at every map change.
+    /// </summary>
     procedure SetBrushModelTypes;
+    /// <summary>
+    ///   BotAllocMoveState: the lowest free handle (1..BOT_MAX_CLIENTS) with a new state, 0 if all are
+    ///   used.
+    /// </summary>
     function AllocMoveState: Integer;
+    /// <summary>BotFreeMoveState: frees the state; an invalid handle is printed as fatal.</summary>
     procedure FreeMoveState(const AHandle: Integer);
+    /// <summary>
+    ///   BotInitMoveState: copies the origin, velocity, view and think time of the bot into its state and
+    ///   replaces the five move flags taken from the player state; to call before any movement of the
+    ///   frame.
+    /// </summary>
     procedure InitMoveState(const AHandle: Integer; const AInit: TBotInitMove);
+    /// <summary>
+    ///   BotResetMoveState: clears the state of the bot (position, areas, flags, avoided reachabilities
+    ///   and spots).
+    /// </summary>
     procedure ResetMoveState(const AHandle: Integer);
+    /// <summary>BotResetAvoidReach: forgets all the reachabilities the bot avoids.</summary>
     procedure ResetAvoidReach(const AHandle: Integer);
+    /// <summary>
+    ///   BotResetLastAvoidReach: forgets the most recently avoided reachability and gives back one of its
+    ///   tries. Defect corrected: the original reads one entry after the array for the tries.
+    /// </summary>
     procedure ResetLastAvoidReach(const AHandle: Integer);
+    /// <summary>
+    ///   BotAddAvoidSpot: adds a spot to avoid (origin, radius, type); AVOID_CLEAR removes all the spots,
+    ///   a full table ignores the new one.
+    /// </summary>
     procedure AddAvoidSpot(const AHandle: Integer; const AOrigin: TVec3; const ARadius: Single; const AType: Integer);
+    /// <summary>
+    ///   BotMoveToGoal: moves the bot one frame along the way to the goal sending the elementary actions,
+    ///   and returns what happened (blocked, failure, the travel type ...). A nil goal is a failure.
+    /// </summary>
     function MoveToGoal(const AHandle: Integer; const AGoal: PBotGoal; const ATravelFlags: Integer): TBotMoveResult;
+    /// <summary>
+    ///   BotMoveInDirection: moves in the direction with the speed, swimming or walking depending on the
+    ///   type MOVE_*; false if the move is not possible.
+    /// </summary>
     function MoveInDirection(const AHandle: Integer; const ADir: TVec3; const ASpeed: Single;
       const AType: Integer): Boolean;
+    /// <summary>
+    ///   BotMovementViewTarget: the point the bot should look at while it moves to the goal, ALookAhead
+    ///   units ahead on the way; false if there is none.
+    /// </summary>
     function MovementViewTarget(const AHandle: Integer; const AGoal: PBotGoal; const ATravelFlags: Integer;
       const ALookAhead: Single; out ATarget: TVec3): Boolean;
+    /// <summary>
+    ///   BotPredictVisiblePosition: a point on the way from the area to the goal that the goal can see;
+    ///   false if there is none.
+    /// </summary>
     function PredictVisiblePosition(const AOrigin: TVec3; const AAreaNum: Integer; const AGoal: PBotGoal;
       const ATravelFlags: Integer; out ATarget: TVec3): Boolean;
+    /// <summary>BotReachabilityArea: the area the bot at the origin is in, asked to the locator.</summary>
     function ReachabilityArea(const AOrigin: TVec3; const AClient: Integer): Integer;
+    /// <summary>The locator of the areas the system works with, for the goal AI.</summary>
     function Locator: IBotReachabilityLocator;
   end;
 

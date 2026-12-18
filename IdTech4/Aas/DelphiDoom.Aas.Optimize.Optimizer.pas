@@ -53,6 +53,9 @@ type
     function OptimizeFace(const AFaceNum: Integer): Integer;
     procedure OptimizeArea(const AAreaNum: Integer);
   public
+    /// <summary>
+    ///   Takes the file whose geometry is optimized (it must allow editing) and the import; not owned
+    /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport);
     /// <summary>AAS_Optimize; an index that is outside the tables of the file is an EAasClusterException</summary>
     procedure Optimize;

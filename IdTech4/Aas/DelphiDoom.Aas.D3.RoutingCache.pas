@@ -45,6 +45,7 @@ type
     Reachabilities: TArray<Byte>;
     /// <summary>The travel time for every area (or portal); 0 if the goal is not reachable from it</summary>
     TravelTimes: TArray<Word>;
+    /// <summary>Makes the reachability and travel time arrays of the cache with ASize entries</summary>
     constructor Create(const ASize: Integer);
     /// <summary>
     ///   Size(): the memory the original counts for the entry, with the size of its 32 bit class (see

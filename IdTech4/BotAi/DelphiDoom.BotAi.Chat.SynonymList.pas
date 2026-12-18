@@ -25,11 +25,16 @@ type
     FTotalWeight: Single;
     FSynonyms: TList<TBotSynonym>;
   public
+    /// <summary>Creates an empty list for the contexts (a bit mask).</summary>
     constructor Create(const AContext: Cardinal);
     destructor Destroy; override;
+    /// <summary>Appends the synonym with its weight and adds the weight to <c>TotalWeight</c>.</summary>
     procedure Add(const AText: AnsiString; const AWeight: Single);
+    /// <summary>The bit mask of the contexts the list applies to.</summary>
     property Context: Cardinal read FContext;
+    /// <summary>The sum of the weights of the synonyms added so far.</summary>
     property TotalWeight: Single read FTotalWeight;
+    /// <summary>The synonyms in the order they were added; the first one is the replacement of the others.</summary>
     property Synonyms: TList<TBotSynonym> read FSynonyms;
   end;
 

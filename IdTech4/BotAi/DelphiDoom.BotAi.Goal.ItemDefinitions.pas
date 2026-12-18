@@ -20,8 +20,10 @@ type
   strict private
     FItem: TBotStructDefinition;
   public
+    /// <summary>Builds the table of the fields of iteminfo_t (offset and type) for the structure reader.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The structure definition of iteminfo_t, owned by this object.</summary>
     property Item: TBotStructDefinition read FItem;
   end;
 

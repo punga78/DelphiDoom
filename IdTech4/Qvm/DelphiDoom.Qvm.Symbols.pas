@@ -33,18 +33,29 @@ type
     function GetCount: Integer;
   public
     /// <param name="AInstructionPointers">The offset of every instruction: a symbol is an instruction number in the file</param>
+    /// <summary>
+    ///   Keeps the offsets of the instructions (not copied): the symbols of a .map file are instruction
+    ///   numbers, translated through them.
+    /// </summary>
     constructor Create(const AInstructionPointers: TArray<Integer>);
     /// <summary>ParseHex: the hexadecimal digits of a word, anything else is skipped; wraps at 32 bit</summary>
     class function ParseHex(const AText: AnsiString): Integer; static;
     /// <summary>VM_LoadSymbols: returns how many symbols the text has</summary>
     function Load(const AText: AnsiString): Integer;
+    /// <summary>
+    ///   VM_ValueToSymbol: 'name' or 'name+offset' of the symbol before the program counter, 'NO SYMBOLS'
+    ///   when there are none.
+    /// </summary>
     function ValueToSymbol(AValue: Integer): AnsiString;
     /// <summary>VM_ValueToFunctionSymbol: the index of the symbol a program counter belongs to, -1 without symbols</summary>
     function FunctionIndex(AValue: Integer): Integer;
+    /// <summary>VM_SymbolToValue: the program counter of the named symbol, 0 when there is none.</summary>
     function SymbolToValue(const AName: AnsiString): Integer;
     /// <summary>Adds instructions to the count of a symbol; the index -1 (no symbols) is ignored</summary>
     procedure AddCount(AIndex: Integer; ACount: Int64);
+    /// <summary>The profile counts per symbol, least executed first; the counts go back to zero.</summary>
     function TakeProfile: TQvmProfile;
+    /// <summary>The number of symbols kept by the last Load.</summary>
     property Count: Integer read GetCount;
     /// <summary>The last Load met a line without its value or its name ("incomplete line at end of file")</summary>
     property IncompleteLine: Boolean read FIncompleteLine;

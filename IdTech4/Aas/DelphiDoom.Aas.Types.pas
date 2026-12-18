@@ -277,6 +277,7 @@ type
   strict private
     FErrorCode: Integer;
   public
+    /// <summary>Makes the exception with the BLERR_ code of the original and its message</summary>
     constructor Create(const AErrorCode: Integer; const AMessage: string);
     /// <summary>BLERR_WRONGAASFILEID, BLERR_WRONGAASFILEVERSION, BLERR_CANNOTREADAASLUMP</summary>
     property ErrorCode: Integer read FErrorCode;

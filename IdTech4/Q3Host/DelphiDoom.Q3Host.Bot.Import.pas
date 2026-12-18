@@ -35,9 +35,19 @@ type
     /// <summary>AMachine gives the game that is calling (the library attaches it to every call)</summary>
     constructor Create(const AConsole: IQ3HostConsole; const AServer: IQ3HostBotServer; const ATime: TFunc<Single>;
       const AMachine: TFunc<IQvmMachine>);
+    /// <summary>
+    ///   BotImport_Print: prints AMessage with the prefix of its level; PRT_EXIT raises
+    ///   EQ3ModuleErrorException and an unknown level prints a message.
+    /// </summary>
     procedure Print(const ALevel: Integer; const AMessage: AnsiString);
+    /// <summary>Does nothing: the engine keeps no botlib.log.</summary>
     procedure LogWrite(const AMessage: AnsiString);
+    /// <summary>AAS_Time from the clock the library gave; 0 without one.</summary>
     function Time: Single;
+    /// <summary>
+    ///   BotClientCommand: runs the command as the client in the game that is calling; ignored without a
+    ///   server or a calling game.
+    /// </summary>
     procedure Command(const AClient: Integer; const ACommand: AnsiString);
   end;
 

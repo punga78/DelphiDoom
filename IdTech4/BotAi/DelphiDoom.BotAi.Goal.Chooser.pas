@@ -40,6 +40,10 @@ type
     function BotArea(const AState: TBotGoalState; const AOrigin: TVec3): Integer;
     procedure MakeGoal(const AState: TBotGoalState; const AItem: PBotLevelItem; out AGoal: TBotGoal);
   public
+    /// <summary>
+    ///   Takes the AAS world, the library variables, the reachability locator and the goal context; none
+    ///   is owned nor checked for nil. Makes its own fuzzy evaluator.
+    /// </summary>
     constructor Create(const AWorld: IBotAasWorld; const ALibVars: IBotLibVars;
       const ALocator: IBotReachabilityLocator; const AContext: TBotGoalContext);
     destructor Destroy; override;

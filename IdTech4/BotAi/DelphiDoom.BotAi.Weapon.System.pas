@@ -44,17 +44,45 @@ type
     procedure FreeWeaponWeights(const AHandle: Integer);
     function WeaponWeightIndex(const AWeights: TBotWeightConfig): TArray<Integer>;
   public
+    /// <summary>
+    ///   Takes the import, the file source, the library variables and the weight cache; builds its own
+    ///   definitions, loader and fuzzy evaluator. None is checked for nil.
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AFiles: IBotFileSource; const ALibVars: IBotLibVarStore;
       const AWeights: IBotWeightCache);
     destructor Destroy; override;
+    /// <summary>
+    ///   BotSetupWeaponAI: loads the weapon file of the variable weaponconfig (weapons.c). BLERR_NOERROR
+    ///   or BLERR_CANNOTLOADWEAPONCONFIG.
+    /// </summary>
     function Setup: Integer;
+    /// <summary>BotShutdownWeaponAI: frees every weapon state and the weapon configuration.</summary>
     procedure Shutdown;
+    /// <summary>BotAllocWeaponState: the lowest free handle (1..64) with a new state, 0 if all are used.</summary>
     function AllocWeaponState: Integer;
+    /// <summary>
+    ///   BotFreeWeaponState: frees the weights of the state and the state; an invalid handle is printed
+    ///   as fatal.
+    /// </summary>
     procedure FreeWeaponState(const AHandle: Integer);
+    /// <summary>BotResetWeaponState: only checks the handle; the original keeps the weights.</summary>
     procedure ResetWeaponState(const AHandle: Integer);
+    /// <summary>
+    ///   BotLoadWeaponWeights: reads the weight file for the bot and indexes the weapons in it.
+    ///   BLERR_NOERROR, BLERR_CANNOTLOADWEAPONWEIGHTS or BLERR_CANNOTLOADWEAPONCONFIG.
+    /// </summary>
     function LoadWeaponWeights(const AHandle: Integer; const AFileName: AnsiString): Integer;
+    /// <summary>
+    ///   BotGetWeaponInfo: the information of the weapon number; false, with an error printed, if the
+    ///   number or the state is wrong.
+    /// </summary>
     function GetWeaponInfo(const AHandle, AWeapon: Integer; out AInfo: TBotWeaponInfo): Boolean;
+    /// <summary>
+    ///   BotChooseBestFightWeapon: the number of the weapon with the highest weight (above 0) for the
+    ///   inventory; 0 if there is none.
+    /// </summary>
     function ChooseBestFightWeapon(const AHandle: Integer; const AInventory: TArray<Integer>): Integer;
+    /// <summary>The weapon configuration loaded by Setup (owned by the system), nil before it succeeds.</summary>
     function Config: TBotWeaponConfig;
   end;
 

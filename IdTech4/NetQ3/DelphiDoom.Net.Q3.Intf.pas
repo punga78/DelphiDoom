@@ -38,14 +38,21 @@ type
   /// </summary>
   IQ3NetTransport = interface
     ['{7B0D5A39-1C6E-4F82-A9D4-3E8F2B61C705}']
+    /// <summary>
+    ///   Sends one datagram of AData to AAddress; ASource says whether it leaves the client or the server
+    ///   (NET_SendPacket).
+    /// </summary>
     procedure SendPacket(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; const AData: TBytes);
   end;
 
   /// <summary>The table of the fields that a state sends (entityStateFields, playerStateFields)</summary>
   IQ3NetFieldTable = interface
     ['{C41A8E27-5D93-4B06-87F2-0A6E9D31B5C8}']
+    /// <summary>The number of fields of the table.</summary>
     function Count: Integer;
+    /// <summary>The field at AIndex (0 is the first on the wire); read accessor of Fields.</summary>
     function GetField(AIndex: Integer): TQ3NetField;
+    /// <summary>The fields in wire order: name, offset in the Delphi record, and number of bits.</summary>
     property Fields[AIndex: Integer]: TQ3NetField read GetField; default;
   end;
 

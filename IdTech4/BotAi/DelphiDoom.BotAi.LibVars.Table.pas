@@ -34,6 +34,7 @@ type
     FVariables: TDictionary<string, TBotLibVar>;
     class function Key(const AName: AnsiString): string; static;
   public
+    /// <summary>Creates an empty table of variables.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -45,11 +46,31 @@ type
     class function StringValue(const AText: AnsiString): Single; static;
     /// <summary>LibVarSet: creates or changes the variable</summary>
     procedure SetText(const AName, AText: AnsiString);
+    /// <summary>
+    ///   LibVarGetValue: the float value of the text of the variable, 0 if it does not exist; the name is
+    ///   compared without case.
+    /// </summary>
     function GetValue(const AName: AnsiString): Single;
+    /// <summary>
+    ///   LibVarValue: creates the variable with the default text if it is missing and returns its float
+    ///   value.
+    /// </summary>
     function GetValueOrCreate(const AName, ADefault: AnsiString): Single;
+    /// <summary>
+    ///   LibVarString: creates the variable with the default text if it is missing and returns its text.
+    /// </summary>
     function GetStringOrCreate(const AName, ADefault: AnsiString): AnsiString;
+    /// <summary>LibVarGetString: the text of the variable, empty if it does not exist.</summary>
     function GetString(const AName: AnsiString): AnsiString;
+    /// <summary>
+    ///   LibVarChanged: true if the variable exists and was set or created since the last
+    ///   <c>SetNotModified</c>.
+    /// </summary>
     function Changed(const AName: AnsiString): Boolean;
+    /// <summary>
+    ///   LibVarSetNotModified: clears the "modified" flag of the variable; nothing happens if it does not
+    ///   exist.
+    /// </summary>
     procedure SetNotModified(const AName: AnsiString);
   end;
 

@@ -26,10 +26,15 @@ type
   strict private
     FFile: IAasFile;
   public
+    /// <summary>Takes the file the faces and areas are read from; not owned</summary>
     constructor Create(const AFile: IAasFile);
+    /// <summary>AAS_FaceArea: the surface area of the face</summary>
     function FaceArea(const AFaceNum: Integer): Single;
+    /// <summary>AAS_AreaVolume: the volume of the area</summary>
     function AreaVolume(const AAreaNum: Integer): Single;
+    /// <summary>AAS_AreaGroundFaceArea: the total surface area of the ground faces of the area</summary>
     function AreaGroundFaceArea(const AAreaNum: Integer): Single;
+    /// <summary>AAS_FaceCenter: the average of the vertexes of the face</summary>
     procedure FaceCenter(const AFaceNum: Integer; out ACenter: TVec3);
   end;
 

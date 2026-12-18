@@ -57,10 +57,16 @@ type
     FSize: Integer;
     FFields: TArray<TBotFieldDefinition>;
   public
+    /// <summary>
+    ///   Creates the description of a structure with its size in bytes and its fields (copied by
+    ///   reference, not owned).
+    /// </summary>
     constructor Create(const ASize: Integer; const AFields: TArray<TBotFieldDefinition>);
     /// <summary>FindField: the field with the name, nil if there is none</summary>
     function FindField(const AName: AnsiString; out AField: TBotFieldDefinition): Boolean;
+    /// <summary>The size in bytes of the C structure.</summary>
     property Size: Integer read FSize;
+    /// <summary>The fields of the structure in the order they are declared.</summary>
     property Fields: TArray<TBotFieldDefinition> read FFields;
   end;
 

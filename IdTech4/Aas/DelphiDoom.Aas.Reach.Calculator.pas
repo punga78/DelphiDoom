@@ -80,12 +80,25 @@ type
       const AImport: IBotImport; const ALibVars: IBotLibVars; const AGeometry: IAasReachGeometry;
       const APhysics: IAasReachPhysics; const AClock: TAasMilliseconds = nil);
     destructor Destroy; override;
+    /// <summary>
+    ///   AAS_InitReachability: starts the calculation; nothing if the file has reachabilities and they
+    ///   are not forced
+    /// </summary>
     procedure InitReachability;
+    /// <summary>AAS_ContinueInitReachability: calculates the next area; True while it is not finished</summary>
     function ContinueInitReachability(const ATime: Single): Boolean;
+    /// <summary>
+    ///   AAS_BestReachableArea: the area for a goal at AOrigin with the box; AGoalOrigin gets the point
+    ///   to go to
+    /// </summary>
     function BestReachableArea(const AOrigin, AMins, AMaxs: TVec3; var AGoalOrigin: TVec3): Integer;
+    /// <summary>AAS_BestReachableLinkArea: the grounded or swimmable area in the list of links; 0 if none</summary>
     function BestReachableLinkArea(const ALinkHead: Integer): Integer;
+    /// <summary>AAS_BestReachableFromJumpPadArea: the best area reached by a jump pad at the origin</summary>
     function BestReachableFromJumpPadArea(const AOrigin, AMins, AMaxs: TVec3): Integer;
+    /// <summary>numreachabilityareas: 1 at the start, numareas + 2 when all is done</summary>
     property NumReachabilityAreas: Integer read GetNumReachabilityAreas;
+    /// <summary>The numbers of reachabilities calculated of each type</summary>
     property Counters: TAasReachCounters read GetCounters;
   end;
 

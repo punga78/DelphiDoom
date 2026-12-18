@@ -35,11 +35,22 @@ type
     function Inside(const AFace: TAasFace; const ANormal, APoint: TVec3; const AEpsilon: Single): Boolean;
     function FaceByNumber(const AFaceNum: Integer; out AFace: TAasFace): Boolean;
   public
+    /// <summary>
+    ///   Takes the file the faces are read from and the import that gets the messages; neither is owned
+    /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport);
+    /// <summary>
+    ///   AAS_InsideFace: True if APoint is inside the boundary of the face seen along ANormal, with
+    ///   AEpsilon
+    /// </summary>
     function InsideFace(const AFaceNum: Integer; const ANormal, APoint: TVec3; const AEpsilon: Single): Boolean;
+    /// <summary>AAS_PointInsideFace: the same test with the normal of the plane of the face</summary>
     function PointInsideFace(const AFaceNum: Integer; const APoint: TVec3; const AEpsilon: Single): Boolean;
+    /// <summary>AAS_AreaGroundFace: the ground face of the area that APoint is above; 0 if none</summary>
     function AreaGroundFace(const AAreaNum: Integer; const APoint: TVec3): Integer;
+    /// <summary>AAS_TraceEndFace: the face where the trace ended; 0 if none</summary>
     function TraceEndFace(const ATrace: TAasTrace): Integer;
+    /// <summary>AAS_FacePlane: the normal and the distance of the plane of the face</summary>
     procedure FacePlane(const AFaceNum: Integer; out ANormal: TVec3; out ADist: Single);
   end;
 

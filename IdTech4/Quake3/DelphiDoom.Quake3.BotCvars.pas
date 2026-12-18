@@ -23,6 +23,10 @@ type
   /// </summary>
   TQ3BotCvars = class sealed
   public
+    /// <summary>
+    ///   Creates the 31 bot_* variables (bot_enable, bot_thinktime ...) with their SV_BotInitCvars
+    ///   defaults; one the command line already set keeps its value. ACVars must not be nil.
+    /// </summary>
     class procedure Register(const ACVars: IQ3CVarSystem); static;
   end;
 

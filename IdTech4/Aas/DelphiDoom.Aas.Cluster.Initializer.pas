@@ -34,6 +34,9 @@ type
     ///   forcereachability and may be nil (nothing is forced)
     /// </summary>
     constructor Create(const AFile: IAasFile; const AImport: IBotImport; const ALibVars: IBotLibVars);
+    /// <summary>
+    ///   AAS_InitClustering: makes portals and clusters on the file; False if there is nothing to do
+    /// </summary>
     function InitClustering: Boolean;
     /// <summary>nofaceflood of the original (True): the flood goes through reachabilities only</summary>
     property NoFaceFlood: Boolean read FNoFaceFlood write FNoFaceFlood;

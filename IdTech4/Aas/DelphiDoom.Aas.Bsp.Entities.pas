@@ -40,15 +40,33 @@ type
     procedure Parse(const AText: AnsiString);
     procedure Clear;
   public
+    /// <summary>
+    ///   Parses AEntityText once; a text that is not well formed leaves no entities and prints to AImport
+    /// </summary>
     constructor Create(const AImport: IBotImport; const AEntityText: AnsiString);
     destructor Destroy; override;
+    /// <summary>Getter of Count: the number of entities plus one (entity 0 does not exist)</summary>
     function GetCount: Integer;
+    /// <summary>AAS_NextBSPEntity: the entity after AEntity (0 starts), 0 when there are no more</summary>
     function NextEntity(const AEntity: Integer): Integer;
+    /// <summary>
+    ///   AAS_BSPEntityInRange: True if the entity exists; otherwise prints a message and gives False
+    /// </summary>
     function EntityInRange(const AEntity: Integer): Boolean;
+    /// <summary>
+    ///   AAS_ValueForBSPEpairKey: the value of AKey cut to ASize - 1 characters; empty and False if not
+    ///   found
+    /// </summary>
     function ValueForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: AnsiString;
       const ASize: Integer = 128): Boolean;
+    /// <summary>
+    ///   AAS_VectorForBSPEpairKey: the key read as three numbers; zero and False if missing or not a
+    ///   vector
+    /// </summary>
     function VectorForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: TVec3): Boolean;
+    /// <summary>AAS_FloatForBSPEpairKey: the key read as a number; 0 and False if the key is not found</summary>
     function FloatForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: Single): Boolean;
+    /// <summary>AAS_IntForBSPEpairKey: the key read as an integer; 0 and False if the key is not found</summary>
     function IntForKey(const AEntity: Integer; const AKey: AnsiString; out AValue: Integer): Boolean;
   end;
 

@@ -23,10 +23,14 @@ type
     FLinks: TAasEntityLinks;
     FSteps: IAasInitSteps;
   public
+    /// <summary>Keeps the file, the links (the map owns and frees them) and the initialization steps</summary>
     constructor Create(const AFile: IAasFile; const ALinks: TAasEntityLinks; const ASteps: IAasInitSteps);
     destructor Destroy; override;
+    /// <summary>The file of the map</summary>
     function GetFile: IAasFile;
+    /// <summary>The entity links of the map</summary>
     function GetLinks: TAasEntityLinks;
+    /// <summary>The initialization steps of the map</summary>
     function GetSteps: IAasInitSteps;
   end;
 

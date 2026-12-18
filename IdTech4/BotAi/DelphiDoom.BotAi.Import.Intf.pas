@@ -41,6 +41,7 @@ type
   /// <summary>random() of q_shared.h: a number in [0, 1] as a float, injected so the tests are repeatable</summary>
   IBotRandom = interface
     ['{4F0C1A52-7B63-4C57-9E2D-3A6B8D1E0F73}']
+    /// <summary>random(): the next number in [0, 1] as a float; the test fakes return a fixed sequence.</summary>
     function NextFloat: Single;
   end;
 

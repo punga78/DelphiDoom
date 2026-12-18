@@ -31,6 +31,7 @@ type
     function GetAdjacentAreasWithLessPresenceTypes(var AAreaNums: TArray<Integer>; const ANumAreas,
       ACurAreaNum: Integer): Integer;
   public
+    /// <summary>Takes the cluster world in which the cluster portals are searched; not owned</summary>
     constructor Create(const AWorld: TAasClusterWorld);
     /// <summary>
     ///   The number of areas that became cluster portals for the area (0 if none): AAS_CheckAreaForPossiblePortals.

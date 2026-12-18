@@ -51,17 +51,31 @@ type
     procedure ClearMap;
     /// <summary>AAS_StartFrame sets the time of the world</summary>
     procedure SetTime(const ATime: Single);
+    /// <summary>AAS_Loaded: true between <c>SetMap</c> and <c>ClearMap</c>.</summary>
     function Loaded: Boolean;
+    /// <summary>AAS_Time: the time set by <c>SetTime</c>, in seconds.</summary>
     function Time: Single;
+    /// <summary>The area query of the loaded map; raises EBotAiException if no map is loaded.</summary>
     function Areas: IAasAreaQuery;
+    /// <summary>The point sampler of the loaded map; raises EBotAiException if no map is loaded.</summary>
     function Sampler: IAasSampler;
+    /// <summary>The tracer of the loaded map; raises EBotAiException if no map is loaded.</summary>
     function Tracer: IAasTracer;
+    /// <summary>The router of the loaded map; raises EBotAiException if no map is loaded.</summary>
     function Router: IAasRouter;
+    /// <summary>The movement prediction of the loaded map; raises EBotAiException if no map is loaded.</summary>
     function Movement: IAasMovement;
+    /// <summary>
+    ///   The best reachable area query of the loaded map; raises EBotAiException if no map is loaded.
+    /// </summary>
     function BestReachable: IAasBestReachable;
+    /// <summary>The BSP world given to the constructor; raises EBotAiException if it was nil.</summary>
     function Bsp: IAasBspWorld;
+    /// <summary>The BSP models given to the constructor; raises EBotAiException if it was nil.</summary>
     function BspModels: IAasBspModels;
+    /// <summary>The BSP entities of the loaded map; raises EBotAiException if no map is loaded.</summary>
     function BspEntities: IAasBspEntities;
+    /// <summary>The entity source given to the constructor; raises EBotAiException if it was nil.</summary>
     function Entities: IBotEntitySource;
   end;
 
