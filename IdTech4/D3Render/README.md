@@ -201,8 +201,8 @@ LParametri.RemoteView := VistaDellaCamera;
   hanno limiti vuoti **anche nell'originale** (`newTri->bounds.Clear()`): la frase della seconda fetta che diceva il
   contrario era sbagliata, e nessuna ombra creata dal frontend viene tagliata dai suoi limiti (solo il prelight).
   Il rettangolo dell'interazione usa `FloodFrustumAreas` (`r_useInteractionScissors` 2). Profondita' dei rettangoli
-  (`r_useDepthBoundsTest`), registri delle superfici, deform, disegno delle gui (decise dalla settima fetta),
-  `R_GlobalShaderOverride`, gruppi di tempo e cache dei vertici non ci sono (`xrayIndex` c'e' dall'ottava fetta). Ogni `RenderScene` e' un fotogramma nuovo (`tr.frameCount`); le viste delle sue
+  (`r_useDepthBoundsTest`), deform, disegno delle gui (decise dalla settima fetta),
+  `R_GlobalShaderOverride`, gruppi di tempo e cache dei vertici non ci sono (i registri delle superfici e delle luci ci sono dalla nona fetta: `TD3DrawSurf.ShaderRegisters`) (`xrayIndex` c'e' dall'ottava fetta). Ogni `RenderScene` e' un fotogramma nuovo (`tr.frameCount`); le viste delle sue
   sottoviste sono nello stesso fotogramma (ottava fetta).
 - **Ordinamento**: `qsort` dell'originale non e' stabile; qui l'ordinamento e' stabile per ordine di aggiunta. Con
   `tr.sortOffset` (singola precisione, provato bit per bit contro `Tools\Verifica\255\sort_offset.c` compilato con

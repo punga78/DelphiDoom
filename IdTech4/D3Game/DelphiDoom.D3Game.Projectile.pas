@@ -378,7 +378,8 @@ begin
     World.Error(AnsiString(Format(SInvalidMass, [string(GetEntityDefName)])));
 
   FThrust := FThrust * LMass;
-  FThrustEnd := Trunc(LEndThrust * D3_SEC2MS) + Game.GetTime;
+  // SEC2MS is idMath::FtoiFast: round to nearest
+  FThrustEnd := TIdMath.FtoiFast(LEndThrust * D3_SEC2MS) + Game.GetTime;
 
   FLightStartTime := 0;
   FLightEndTime := 0;
@@ -581,6 +582,7 @@ begin
   if SpawnArgs.GetBool('detonate_on_death') then
   begin
     Explode(ZeroCollision, nil);
+    // the ClearContacts of the original is private to the rigid body here: PutToRest only
     if Assigned(FBody) then
       FBody.PutToRest;
   end
@@ -684,7 +686,7 @@ begin
   if LLightShader <> '' then
   begin
     FLightStartTime := Game.GetTime;
-    FLightEndTime := Game.GetTime + Trunc(SpawnArgs.GetFloat('explode_light_fadetime', '0.5') * D3_SEC2MS);
+    FLightEndTime := Game.GetTime + TIdMath.FtoiFast(SpawnArgs.GetFloat('explode_light_fadetime', '0.5') * D3_SEC2MS);
     BecomeActive(D3_TH_THINK);
   end;
 
