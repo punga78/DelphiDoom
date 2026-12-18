@@ -61,6 +61,7 @@ type
     function PcmChannel(AChannel: Integer): PSingle;
     /// <summary>Takes ACount samples out of those available</summary>
     function Read(ACount: Integer): Integer;
+    /// <summary>True when the decoding could be prepared with the setup of the info</summary>
     property Ready: Boolean read FReady;
   end;
 

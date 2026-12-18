@@ -32,7 +32,12 @@ type
     /// </summary>
     constructor Create(const AFormats: TArray<ISoundFormat>);
 
+    /// <summary>The version string of this decoder, 'DelphiDoom.Sound'</summary>
     function GetVersion: PAnsiChar; stdcall;
+    /// <summary>
+    ///   Opens the sound in the ASourceSize bytes at ASource: copies them, skips one ID3v2 tag and gives each format in turn the data until one recognises it
+    ///   Sets ASoundFile and returns SNDFILE_OK, or an error code (ASoundFile is nil) and never raises
+    /// </summary>
     function OpenMemory(ASource: Pointer; ASourceSize: Cardinal;
       out ASoundFile: ISoundFile): Integer; stdcall;
   end;

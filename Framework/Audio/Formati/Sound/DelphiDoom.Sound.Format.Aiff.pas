@@ -45,6 +45,9 @@ type
       class function DecodeDwvw(const ASource: TBytes; const ALayout: TSoundPcmLayout;
         ADataOffset, ADataLength: Int64; ACommFrames: Cardinal; out ASamples: TSoundSamples): Integer; static;
   public
+    /// <summary>
+    ///   Decodes a AIFF or AIFF-C file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

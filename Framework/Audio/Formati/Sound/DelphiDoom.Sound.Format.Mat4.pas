@@ -25,6 +25,9 @@ type
       class function ReadFileMarker(var AReader: TSoundByteReader): Cardinal; static;
       class function ReadDouble(var AReader: TSoundByteReader): Double; static;
   public
+    /// <summary>
+    ///   Decodes a MATLAB level 4 file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

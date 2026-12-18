@@ -27,6 +27,9 @@ type
       class function ReadArrayHead(var AReader: TSoundByteReader; out ARows, ACols: Integer): Boolean; static;
       class function ReadName(var AReader: TSoundByteReader): Boolean; static;
   public
+    /// <summary>
+    ///   Decodes a MATLAB level 5 file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

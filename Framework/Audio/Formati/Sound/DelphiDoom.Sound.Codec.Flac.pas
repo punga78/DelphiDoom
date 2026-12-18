@@ -77,6 +77,7 @@ type
     // private e non strict private: la chiama la sezione initialization
     class procedure InitCrcTables; static;
   public
+    /// <summary>Prepares a decoder over the FLAC stream AData</summary>
     constructor Create(const AData: TBytes);
     /// <summary>
     ///   Decodes the stream. AData receives the samples interleaved and

@@ -35,7 +35,11 @@ type
     class function TakePacket(const AState: POggStreamState; const APacket: POggPacket;
       const AAdvance: Boolean): Integer; static;
   public
+    /// <summary>
+    ///   Prepares AState for a logical stream with ASerialNumber and allocates its body, lacing and granule arrays; -1 on error
+    /// </summary>
     class function Init(const AState: POggStreamState; const ASerialNumber: Integer): Integer; static;
+    /// <summary>Tells whether AState can work</summary>
     /// <returns>0 for a state that can work, -1 for a state that was cleared after an error</returns>
     class function Check(const AState: POggStreamState): Integer; static;
     /// <summary>Gives back what the state holds; the state itself is not freed</summary>
@@ -46,25 +50,39 @@ type
     /// <summary>Submits a packet made of several blocks</summary>
     class function IoVecIn(const AState: POggStreamState; const AVectors: POggIoVec; const ACount: Integer;
       const AEndOfStream: Integer; const AGranulePosition: Int64): Integer; static;
+    /// <summary>Submits one packet to be written into pages; the data is copied. 0 is good, -1 an error</summary>
     class function PacketIn(const AState: POggStreamState; const APacket: POggPacket): Integer; static;
 
     /// <summary>A page, even a short one, if there is any data</summary>
     class function Flush(const AState: POggStreamState; const APage: POggPage): Integer; static;
+    /// <summary>Like Flush, but AFill is the size in bytes that a page may reach</summary>
     class function FlushFill(const AState: POggStreamState; const APage: POggPage;
       const AFill: Integer): Integer; static;
     /// <summary>A page, when enough data has gathered for a normal one</summary>
     class function PageOut(const AState: POggStreamState; const APage: POggPage): Integer; static;
+    /// <summary>Like PageOut, but AFill is the size in bytes that a page must reach before it comes out</summary>
     class function PageOutFill(const AState: POggStreamState; const APage: POggPage;
       const AFill: Integer): Integer; static;
+    /// <summary>
+    ///   Tells whether the last page of the stream has been submitted; 1 also for a state that is not valid
+    /// </summary>
     /// <returns>1 when the last page of the stream has been submitted</returns>
     class function EndOfStream(const AState: POggStreamState): Integer; static;
 
+    /// <summary>
+    ///   Submits a page to the stream it belongs to, to decode its packets; 0 is good, -1 for a wrong serial number or version
+    /// </summary>
     class function PageIn(const AState: POggStreamState; const APage: POggPage): Integer; static;
+    /// <summary>
+    ///   Takes the next packet out of the submitted pages; 1 for a packet, 0 for none yet, -1 for a hole in the data
+    /// </summary>
     class function PacketOut(const AState: POggStreamState; const APacket: POggPacket): Integer; static;
     /// <summary>Like PacketOut, but the packet stays; APacket can be nil to ask if there is one</summary>
     class function PacketPeek(const AState: POggStreamState; const APacket: POggPacket): Integer; static;
 
+    /// <summary>Goes back to the state of a new stream, keeping the serial number and the storage</summary>
     class function Reset(const AState: POggStreamState): Integer; static;
+    /// <summary>Resets the stream as Reset does and gives it a new serial number</summary>
     class function ResetSerialNumber(const AState: POggStreamState; const ASerialNumber: Integer): Integer; static;
 
     /// <summary>Frees the data of a packet, which the caller owns, and clears the packet</summary>

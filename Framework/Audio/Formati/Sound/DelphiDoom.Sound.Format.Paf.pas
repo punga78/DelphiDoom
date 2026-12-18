@@ -25,6 +25,9 @@ type
     function Decode24(const ASource: TBytes; AChannels, ASampleRate: Integer;
       ALittleEndian: Boolean; out ASamples: TSoundSamples): Integer;
   public
+    /// <summary>
+    ///   Decodes a PARIS (PAF) file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

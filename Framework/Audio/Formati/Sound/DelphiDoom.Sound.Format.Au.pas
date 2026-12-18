@@ -22,6 +22,9 @@ type
   /// </summary>
   TAuFormat = class(TInterfacedObject, ISoundFormat)
   public
+    /// <summary>
+    ///   Decodes a AU file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

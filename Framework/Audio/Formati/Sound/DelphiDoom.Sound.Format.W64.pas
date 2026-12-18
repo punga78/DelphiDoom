@@ -30,6 +30,9 @@ type
       class function ReadHash(var AReader: TSoundByteReader): Integer; static;
       class function ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64; static;
   public
+    /// <summary>
+    ///   Decodes a Sonic Foundry Wave64 file into samples; SNDFILE_ERR_UNRECOGNISED_FORMAT, with no samples, when ASource is not of this format
+    /// </summary>
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
 

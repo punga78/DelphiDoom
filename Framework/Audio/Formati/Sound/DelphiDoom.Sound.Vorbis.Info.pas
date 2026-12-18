@@ -51,6 +51,7 @@ type
     function UnpackBooks(const AOpb: POggPackBuffer): Integer;
     function GetBlockSize(AIndex: Integer): Integer;
   public
+    /// <summary>Creates an info with nothing read yet</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -61,14 +62,23 @@ type
     function HeaderIn(const APacket: POggPacket): Integer;
     /// <summary>Forgets everything that was read</summary>
     procedure Clear;
+    /// <summary>The number of audio channels, from the identification header</summary>
     property Channels: Integer read FChannels;
+    /// <summary>The sample rate in Hz, from the identification header</summary>
     property Rate: Integer read FRate;
+    /// <summary>True once the setup header (codebooks, floors, residues, mappings, modes) has been read</summary>
     property HasSetup: Boolean read FHasSetup;
+    /// <summary>The short (index 0) and the long (index 1) block size, in samples</summary>
     property BlockSizes[AIndex: Integer]: Integer read GetBlockSize;
+    /// <summary>The codebooks of the setup header</summary>
     property Books: TArray<TVorbisCodebook> read FBooks;
+    /// <summary>The floor curves of the setup header</summary>
     property Floors: TArray<TVorbisFloor1> read FFloors;
+    /// <summary>The residue definitions of the setup header</summary>
     property Residues: TArray<TVorbisResidue> read FResidues;
+    /// <summary>The mappings of the setup header, which tie floors and residues to channels</summary>
     property Mappings: TArray<TVorbisMapping> read FMappings;
+    /// <summary>The modes of the setup header, each with its block size and mapping</summary>
     property Modes: TArray<TVorbisMode> read FModes;
   end;
 

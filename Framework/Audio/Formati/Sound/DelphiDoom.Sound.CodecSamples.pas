@@ -21,6 +21,9 @@ type
   /// </summary>
   TSoundCodecSamples = class
   public
+    /// <summary>
+    ///   Wraps AData, 16 bit samples of AFrames frames, as a sound of AFormat; with AZeroAll the reads past the end are cleared in full
+    /// </summary>
     class function Wrap(AFormat, AChannels, ASampleRate: Integer; AFrames: Int64;
       const AData: TBytes; AZeroAll: Boolean = False): TSoundSamples; static;
     /// <summary>
@@ -31,6 +34,9 @@ type
     /// <summary>G.721 / G.723: cannot be seeked, reads are cleared to the end</summary>
     class function WrapG72x(AFormat, AChannels, ASampleRate: Integer; AFrames: Int64;
       const AData: TBytes): TSoundSamples; static;
+    /// <summary>
+    ///   Wraps the samples decoded from GSM 6.10: AData is padded with zeros to AFrames frames of AChannels channels; the sound cannot be seeked
+    /// </summary>
     class function WrapGsm(AFormat, AChannels, ASampleRate: Integer; AFrames: Int64;
       const AData: TBytes): TSoundSamples; static;
   end;

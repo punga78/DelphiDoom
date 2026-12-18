@@ -67,10 +67,14 @@ type
     /// <summary>Changes the description, for what only the codec knows (can the sound be seeked)</summary>
     procedure ReplaceInfo(const AInfo: TSoundFileInfo);
 
+    /// <summary>The size in bytes of one sample of AKind</summary>
     class function BytesPerSample(AKind: TSoundSampleKind): Integer; static;
 
+    /// <summary>The description of the sound: frames, rate, channels and format</summary>
     property Info: TSoundFileInfo read FInfo;
+    /// <summary>How the samples in Data are stored (see TSoundSampleKind)</summary>
     property Kind: TSoundSampleKind read FKind;
+    /// <summary>All the samples, interleaved, of the Kind given</summary>
     property Data: TBytes read FData;
     /// <summary>
     ///   Samples that the source holds after the end of the sound (padding,
@@ -136,6 +140,7 @@ type
     ///   after the last sample of the sound (DWVW); see ZeroFillChunk -4
     /// </summary>
     property TrailingItem: Integer read FTrailingItem write FTrailingItem;
+    /// <summary>True when TrailingItem holds an item to leave after the last sample</summary>
     property HasTrailingItem: Boolean read FHasTrailingItem write FHasTrailingItem;
     /// <summary>
     ///   The sound opens but libsndfile has no function to read it (12 bit

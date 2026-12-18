@@ -27,13 +27,20 @@ type
     FOverrun: Boolean;
     function Take(ACount: Integer): Boolean;
   public
+    /// <summary>Starts reading AData at position 0, little endian, with no overrun</summary>
     constructor Create(const AData: TBytes);
 
+    /// <summary>Reads one byte; 0 and Overrun when past the end</summary>
     function ReadByte: Byte;
+    /// <summary>Reads 16 bits in the byte order of BigEndian; 0 and Overrun when past the end</summary>
     function ReadUInt16: Word;
+    /// <summary>Reads 32 bits in the byte order of BigEndian; 0 and Overrun when past the end</summary>
     function ReadUInt32: Cardinal;
     /// <summary>Four characters as an integer, first character on top</summary>
     function ReadMarker: Cardinal;
+    /// <summary>
+    ///   Moves the position forward by ACount bytes, without checking the limits (a later read sees the overrun)
+    /// </summary>
     procedure Skip(ACount: Int64);
 
     /// <summary>The integer of a marker such as 'RIFF'</summary>
@@ -41,9 +48,13 @@ type
     /// <summary>True for the characters libsndfile accepts in a chunk name: 32 to 126</summary>
     class function IsPrintable(AValue: Cardinal): Boolean; static;
 
+    /// <summary>True to read the multi-byte numbers most significant byte first; the default is little endian</summary>
     property BigEndian: Boolean read FBigEndian write FBigEndian;
+    /// <summary>True once a read went past the end of the data; it stays set</summary>
     property Overrun: Boolean read FOverrun;
+    /// <summary>The index of the next byte to read; can be set to jump</summary>
     property Position: Int64 read FPosition write FPosition;
+    /// <summary>The buffer being read</summary>
     property Data: TBytes read FData;
   end;
 

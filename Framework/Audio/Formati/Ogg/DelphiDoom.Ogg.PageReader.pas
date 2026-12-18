@@ -20,15 +20,22 @@ type
   /// </summary>
   TOggPageReader = class
   public
+    /// <summary>The version of the stream format that the page header declares</summary>
     class function Version(const APage: POggPage): Integer; static;
+    /// <summary>Tells whether the first packet of the page began on the page before</summary>
     /// <returns>1 when the first packet of the page began on the page before, 0 if not</returns>
     class function Continued(const APage: POggPage): Integer; static;
+    /// <summary>Tells whether this is the first page of a logical stream</summary>
     /// <returns>2 for the first page of a logical stream, 0 if not (the value of the flag bit)</returns>
     class function BeginningOfStream(const APage: POggPage): Integer; static;
+    /// <summary>Tells whether this is the last page of a logical stream</summary>
     /// <returns>4 for the last page of a logical stream, 0 if not (the value of the flag bit)</returns>
     class function EndOfStream(const APage: POggPage): Integer; static;
+    /// <summary>The granule position of the page, in the units of the codec; -1 when no packet ends on it</summary>
     class function GranulePosition(const APage: POggPage): Int64; static;
+    /// <summary>The serial number of the logical stream that the page belongs to</summary>
     class function SerialNumber(const APage: POggPage): Integer; static;
+    /// <summary>The sequence number of the page in its logical stream, used to find lost pages</summary>
     class function PageNumber(const APage: POggPage): Integer; static;
     /// <summary>
     ///   The packets that end on the page, counting the first one even if it began on

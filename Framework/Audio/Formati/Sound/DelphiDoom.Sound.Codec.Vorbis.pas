@@ -37,6 +37,7 @@ type
     procedure Release;
     procedure ProcessPackets(var AData: TArray<Single>; var AFill: Int64);
   public
+    /// <summary>Prepares a decoder over the Ogg file ASource; the data is not copied</summary>
     constructor Create(const ASource: TBytes);
     destructor Destroy; override;
     /// <summary>
@@ -49,7 +50,9 @@ type
     ///   channels one frame after the other
     /// </summary>
     procedure Decode(out AData: TArray<Single>; out AFrames: Int64);
+    /// <summary>The number of channels of the stream; 0 until ReadHeaders has succeeded</summary>
     function Channels: Integer;
+    /// <summary>The sample rate of the stream in Hz; 0 until ReadHeaders has succeeded</summary>
     function Rate: Integer;
   end;
 

@@ -28,9 +28,14 @@ type
     FHandle: HMODULE;
     FSndfile: ISndfile;
   public
+    /// <summary>
+    ///   Loads ALibraryName, looks up the create export and gets the ISndfile from it; raises ESndfileException if the DLL, the export or the interface cannot be had
+    /// </summary>
     constructor Create(const ALibraryName: string = DDSNDFILE_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>The name of the DLL that was loaded</summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>The interface that the DLL gave; valid until the loader is destroyed</summary>
     property Sndfile: ISndfile read FSndfile;
   end;
 

@@ -19,6 +19,7 @@ type
   /// </summary>
   TSoundEngineFactory = class(TInterfacedObject, ISndfileFactory)
   public
+    /// <summary>Builds the Pascal engine with all the formats, through TSoundFactory</summary>
     function CreateEngine: ISndfile;
   end;
 
