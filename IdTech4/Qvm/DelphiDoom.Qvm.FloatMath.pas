@@ -31,6 +31,7 @@ type
     class function SortKey(ABits: Integer): Integer; static; inline;
     /// <summary>An infinite or a NaN: the operands Special must handle</summary>
     class function IsSpecial(ABits: Integer): Boolean; static; inline;
+    /// <summary>True when the 32 bit pattern is a NaN: exponent all ones and a non zero mantissa.</summary>
     class function IsNaN(ABits: Integer): Boolean; static; inline;
     /// <summary>a == b: false with a NaN, +0 equals -0</summary>
     class function Equal(AFirst, ASecond: Integer): Boolean; static; inline;

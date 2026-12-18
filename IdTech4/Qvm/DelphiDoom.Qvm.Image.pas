@@ -41,13 +41,17 @@ type
     constructor Create(const AData: TBytes; const ALimits: TQvmLimits; const AName: string);
     /// <summary>The file has the header of ioquake3 (QVM_MAGIC_VER2)</summary>
     property Version2: Boolean read FVersion2;
+    /// <summary>The number of instructions the header declares (checked against the code length).</summary>
     property InstructionCount: Integer read FInstructionCount;
     /// <summary>The code segment as it is in the file</summary>
     property Code: TBytes read FCode;
     /// <summary>Data and literals, the part of the image that is not zero at the start</summary>
     property InitialData: TBytes read FInitialData;
+    /// <summary>The size in bytes of the data segment stored in the file.</summary>
     property DataLength: Integer read FDataLength;
+    /// <summary>The size in bytes of the literals segment stored in the file.</summary>
     property LitLength: Integer read FLitLength;
+    /// <summary>The size in bytes of the bss segment (zero filled at load, not stored in the file).</summary>
     property BssLength: Integer read FBssLength;
     /// <summary>The size of the data image: the power of two that holds data, literals and bss</summary>
     property DataSize: Integer read FDataSize;

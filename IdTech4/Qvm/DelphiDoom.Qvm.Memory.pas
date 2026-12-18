@@ -35,6 +35,10 @@ type
     function GetBase: PByte; inline;
     procedure RaiseOutOfRange(AAddress: Integer; ALength: NativeInt);
   public
+    /// <summary>
+    ///   Allocates the image buffer (the power of two size of AImage plus QVM_DATA_PADDING) and loads
+    ///   data and literals into it.
+    /// </summary>
     constructor Create(const AImage: TQvmImage);
     /// <summary>Zero everywhere, then data and literals of the image (which must have the same data size)</summary>
     procedure Load(const AImage: TQvmImage);
@@ -42,15 +46,48 @@ type
     function ArgPtr(AAddress: Integer; ALength: NativeInt): Pointer;
     /// <summary>The masked address as a pointer good for ALength bytes; raises EQvmExecutionException</summary>
     function Range(AAddress: Integer; ALength: NativeInt): Pointer;
+    /// <summary>The byte at the masked AAddress; raises EQvmExecutionException outside the image.</summary>
     function ReadByte(AAddress: Integer): Byte;
+    /// <summary>Stores AValue at the masked AAddress; raises EQvmExecutionException outside the image.</summary>
     procedure WriteByte(AAddress: Integer; AValue: Byte);
+    /// <summary>
+    ///   The little endian integer at the masked AAddress; raises EQvmExecutionException outside the
+    ///   image.
+    /// </summary>
     function ReadInt32(AAddress: Integer): Integer;
+    /// <summary>
+    ///   Stores a little endian integer at the masked AAddress; raises EQvmExecutionException outside the
+    ///   image.
+    /// </summary>
     procedure WriteInt32(AAddress: Integer; AValue: Integer);
+    /// <summary>
+    ///   The bytes from the masked AAddress up to the first zero; raises if there is none before the end
+    ///   of the image.
+    /// </summary>
     function ReadString(AAddress: Integer): AnsiString;
+    /// <summary>
+    ///   Q_strncpyz into the image: at most ABufferSize - 1 bytes of AText, zero padded to ABufferSize;
+    ///   nothing if ABufferSize < 1.
+    /// </summary>
     procedure WriteString(AAddress: Integer; const AText: AnsiString; ABufferSize: Integer);
+    /// <summary>
+    ///   A copy of ALength bytes from the masked AAddress; raises EQvmExecutionException when the range
+    ///   leaves the image.
+    /// </summary>
     function ReadBytes(AAddress: Integer; ALength: NativeInt): TBytes;
+    /// <summary>
+    ///   Copies ABytes at the masked AAddress; raises EQvmExecutionException when the range leaves the
+    ///   image.
+    /// </summary>
     procedure WriteBytes(AAddress: Integer; const ABytes: TBytes);
+    /// <summary>
+    ///   memset: ALength bytes from the masked AAddress set to AValue; raises when the range leaves the
+    ///   image.
+    /// </summary>
     procedure Fill(AAddress: Integer; AValue: Byte; ALength: NativeInt);
+    /// <summary>
+    ///   memmove inside the image; raises EQvmExecutionException when either range leaves the image.
+    /// </summary>
     procedure Copy(ADestination, ASource: Integer; ALength: NativeInt);
     /// <summary>
     ///   OP_BLOCK_COPY with the range check of the original ("MrE: copy range check"): the count is cut
@@ -61,7 +98,9 @@ type
     function BlockCopy(ADestination, ASource, ACount: Integer): TQvmBlockCopyResult;
     /// <summary>The first byte of the image; valid as long as the object lives</summary>
     property Base: PByte read GetBase;
+    /// <summary>The size of the image in bytes (a power of two), without the padding.</summary>
     property Size: Integer read FSize;
+    /// <summary>Size - 1: what the interpreter ands with every address.</summary>
     property Mask: Integer read FMask;
     /// <summary>True: OP_BLOCK_COPY copies bytes whatever the alignment (ioquake3); see TQvmLimits</summary>
     property UnalignedBlockCopy: Boolean read FUnalignedBlockCopy write FUnalignedBlockCopy;
