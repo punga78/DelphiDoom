@@ -13,7 +13,7 @@ interface
 
 uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Console.Q3.Factory,
-  DelphiDoom.Quake3.VideoRestart;
+  DelphiDoom.Quake3.VideoRestart, DelphiDoom.Quake3.Restart.Intf, DelphiDoom.Tests.Quake3.RestartFakes;
 
 type
   [TestFixture]
@@ -24,7 +24,9 @@ type
     FCalls: TStringList;
     FInGame: Boolean;
     FRestart: TQ3VideoRestart;
-    procedure CreateRestart(const ACurrentGame: string);
+    FRegistry: IQ3RestartRegistry;
+    FClient: TQ3FakeRestartClient;
+    procedure CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean = False);
     function Calls: string;
   public
     [Setup]
@@ -43,12 +45,23 @@ type
     procedure InPartitaNonDovrebbeRipartire;
     [Test]
     procedure LaRigaDiComandoDovrebbeTenereSoloSetESafeEAggiungereFsGame;
+    [Test]
+    procedure ConIlRegistroVidRestartDovrebbeAspettareIlGiroERiavviareComeIlC;
+    [Test]
+    procedure SndRestartDovrebbeRiavviarePrimaIlSuono;
+    [Test]
+    procedure FuoriPartitaCgameEIlFileSystemNonDovrebberoRipartire;
+    [Test]
+    procedure UnaModNuovaConIlRegistroDovrebbeAncoraFarRipartireIlProgramma;
+    [Test]
+    procedure DopoDetachVidRestartNonDovrebbeRiavviareNulla;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Quake3.CommandLine, DelphiDoom.Tests.Quake3.CommandForwarder;
+  DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Quake3.CommandLine, DelphiDoom.Tests.Quake3.CommandForwarder,
+  DelphiDoom.Quake3.Restart.Registry;
 
 procedure TTestQ3VideoRestart.Setup;
 begin
@@ -63,16 +76,34 @@ begin
   // the fixture lives for all its tests: a test that makes no restart must not free the one of the test before
   FreeAndNil(FConsole);
   FreeAndNil(FRestart);
+  FRegistry := nil;
+  FClient := nil;
   FreeAndNil(FCalls);
 end;
 
-procedure TTestQ3VideoRestart.CreateRestart(const ACurrentGame: string);
+procedure TTestQ3VideoRestart.CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean);
 var
   LSettings: TQ3VideoRestartSettings;
   LCalls: TStringList;
 begin
   LCalls := FCalls;
   LSettings := Default(TQ3VideoRestartSettings);
+  if AWithRegistry then
+  begin
+    FRegistry := TQ3RestartRegistry.Create;
+    FRegistry.Add(TQ3RestartStage.Ui, TQ3FakeRestartable.Create('ui', FCalls));
+    FRegistry.Add(TQ3RestartStage.ClientGame, TQ3FakeRestartable.Create('cgame', FCalls));
+    FRegistry.Add(TQ3RestartStage.Renderer, TQ3FakeRestartable.Create('renderer', FCalls));
+    FRegistry.Add(TQ3RestartStage.Sound, TQ3FakeRestartable.Create('sound', FCalls));
+    FRegistry.Add(TQ3RestartStage.FileSystem, TQ3FakeRestartable.Create('fs', FCalls));
+    // the settings keep the client alive; the test reads and sets it through FClient
+    FClient := TQ3FakeRestartClient.Create(FCalls);
+    FClient.InGame := True;
+    FClient.Feed := 7;
+    LSettings.Registry := FRegistry;
+    LSettings.Client := FClient;
+    LSettings.FileSystem := TQ3FakeFileSystemRestarter.Create(FCalls);
+  end;
   LSettings.CVars := FConsole.CVars;
   LSettings.CurrentGame := ACurrentGame;
   LSettings.BaseGame := 'baseoa';
@@ -152,6 +183,69 @@ begin
   Assert.AreEqual('set fs_basepath c:\oa|safe|seta r_gamma 1.5|set fs_game baseoa|set fs_game missionpack|', LText);
   LLines := TQ3CommandLine.RestartCommands(nil, '');
   Assert.AreEqual('set fs_game ""', string(LLines[0]), 'the base game is an empty fs_game');
+end;
+
+procedure TTestQ3VideoRestart.ConIlRegistroVidRestartDovrebbeAspettareIlGiroERiavviareComeIlC;
+begin
+  CreateRestart('', True);
+  FConsole.CVars.Get('cl_paused', '1', 0);
+  FConsole.Commands.ExecuteString('vid_restart');
+  // the command may come from cgame or ui while they run: nothing happens until the stage of the loop
+  Assert.AreEqual('', Calls);
+  Assert.IsTrue(FRestart.IsPending);
+  FRestart.Frame;
+  // CL_Vid_Restart_f: ui, cgame, the renderer, vdr, FS_ConditionalRestart( clc.checksumFeed ), CL_InitRef,
+  // CL_StartHunkUsers (ui), CL_InitCGame, CL_SendPureChecksums; the sound only stops its sounds
+  Assert.AreEqual('down ui,down cgame,down renderer,vdr,fs 7,up renderer,up ui,up cgame,cp', Calls);
+  Assert.AreEqual<Integer>(0, FConsole.CVars.VariableIntegerValue('cl_paused'));
+  Assert.IsFalse(FRestart.IsPending);
+  Assert.AreEqual<Integer>(0, FRegistry.Startups(TQ3RestartStage.Sound));
+  FCalls.Clear;
+  FRestart.Frame;
+  Assert.AreEqual('', Calls, 'one command, one restart');
+end;
+
+procedure TTestQ3VideoRestart.SndRestartDovrebbeRiavviarePrimaIlSuono;
+begin
+  CreateRestart('', True);
+  FConsole.Commands.ExecuteString('snd_restart');
+  FRestart.Frame;
+  // CL_Snd_Restart_f: S_Shutdown, S_Init, then CL_Vid_Restart_f
+  Assert.AreEqual('down sound,up sound,down ui,down cgame,down renderer,vdr,fs 7,up renderer,up ui,up cgame,cp',
+    Calls);
+  Assert.AreEqual<Integer>(1, FRegistry.Shutdowns(TQ3RestartStage.Sound));
+  Assert.AreEqual<Integer>(1, FRegistry.Startups(TQ3RestartStage.Sound));
+end;
+
+procedure TTestQ3VideoRestart.FuoriPartitaCgameEIlFileSystemNonDovrebberoRipartire;
+begin
+  CreateRestart('', True);
+  FClient.InGame := False;
+  FConsole.Commands.ExecuteString('vid_restart');
+  FRestart.Frame;
+  // the cgame service is started and decides by itself (it is told the client is not in a game): no checksums
+  Assert.AreEqual('down ui,down cgame,down renderer,vdr,up renderer,up ui,up cgame', Calls);
+end;
+
+procedure TTestQ3VideoRestart.UnaModNuovaConIlRegistroDovrebbeAncoraFarRipartireIlProgramma;
+begin
+  CreateRestart('', True);
+  FConsole.CVars.SetValueText('fs_game', 'missionpack');
+  FConsole.Commands.ExecuteString('vid_restart');
+  Assert.AreEqual('vid_restart: fs_game "missionpack", the program starts again,restart missionpack', Calls);
+  Assert.IsFalse(FRestart.IsPending);
+end;
+
+procedure TTestQ3VideoRestart.DopoDetachVidRestartNonDovrebbeRiavviareNulla;
+begin
+  CreateRestart('', True);
+  FConsole.Commands.ExecuteString('vid_restart');
+  FRestart.Detach;
+  Assert.IsFalse(FRestart.IsPending);
+  FRestart.Frame;
+  FConsole.Commands.ExecuteString('vid_restart');
+  Assert.AreEqual<Integer>(1, FCalls.Count, FCalls.Text);
+  Assert.StartsWith('vid_restart: the renderer is not started again', FCalls[0]);
 end;
 
 end.

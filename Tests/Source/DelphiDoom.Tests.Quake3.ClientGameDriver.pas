@@ -102,6 +102,8 @@ type
     procedure Update;
     /// <inheritdoc/>
     procedure Shutdown;
+    /// <inheritdoc/>
+    function Startup: Boolean;
   end;
 
   /// <summary>A local game that is where the test says</summary>
@@ -305,6 +307,12 @@ end;
 procedure TQ3FakeClientSound.Shutdown;
 begin
   FCalls.Add('shutdown');
+end;
+
+function TQ3FakeClientSound.Startup: Boolean;
+begin
+  FCalls.Add('startup');
+  Result := True;
 end;
 
 { TQ3FakeLocalGame }

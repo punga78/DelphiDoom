@@ -104,6 +104,8 @@ type
     class function ModuleCinematicsOf(const AServer: TQ3DedicatedServer): IQ3HostCinematics; static;
     class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AGame, ABaseGame: string); static;
+    class procedure AddRestarts(const AServer: TQ3DedicatedServer; const AFiles: IGameFileSystem); static;
+    class procedure AddRestartServices(const AServer: TQ3DedicatedServer); static;
   end;
 
 implementation
@@ -151,7 +153,10 @@ uses
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
   DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart, DelphiDoom.Wad.Fs.PackLoader,
-  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads;
+  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads, DelphiDoom.Quake3.Restart.Intf,
+  DelphiDoom.Quake3.Restart.Registry, DelphiDoom.Quake3.Restart.Client, DelphiDoom.Quake3.Restart.Condition,
+  DelphiDoom.Quake3.Restart.FileSystem, DelphiDoom.Quake3.Restart.Ui, DelphiDoom.Quake3.Restart.ClientGame,
+  DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -825,8 +830,41 @@ begin
       AServer.Parts.RestartRequested := True;
       AServer.Parts.Loop.Quit;
     end;
+  // the same fs_game: ui, cgame, the renderer (and with snd_restart the sound) start again in place
+  LSettings.Registry := AServer.Parts.Restarts;
+  LSettings.Client := AServer.Parts.RestartClient;
+  LSettings.FileSystem := AServer.Parts.FileSystemRestarter;
+  LSettings.Paks := AServer.Parts.Paks;
+  LSettings.Sound := AServer.Parts.Sound;
   AServer.Parts.VideoRestart := TQ3VideoRestart.Create(LSettings);
   AServer.Parts.VideoRestart.Register(AServer.Parts.ClientConsole.Commands);
+end;
+
+// the registry of the services that restart, with the one file system of the program (AFiles: the one every piece
+// reads from) and FS_ConditionalRestart, which the client calls after each gamestate
+class procedure TQuake3Factory.AddRestarts(const AServer: TQ3DedicatedServer; const AFiles: IGameFileSystem);
+begin
+  AServer.Parts.Restarts := TQ3RestartRegistry.Create;
+  AServer.Parts.Restarts.Add(TQ3RestartStage.FileSystem, TQ3FileSystemRestart.Create(AFiles, AServer.Parts.Paks,
+    AServer.Parts.PureClient));
+  AServer.Parts.FileSystemRestarter := TQ3FileSystemCondition.Create(AServer.Parts.Restarts, AServer.Parts.Paks);
+  AServer.Parts.RestartClient := TQ3DummyRestartClient.Create(AServer.Parts.Dummy);
+  AServer.Parts.Dummy.FileSystemRestarter := AServer.Parts.FileSystemRestarter;
+end;
+
+// ui, cgame, the renderer and the sound of the client, when they are there, on the same objects
+class procedure TQuake3Factory.AddRestartServices(const AServer: TQ3DedicatedServer);
+begin
+  if Assigned(AServer.Parts.ClientUi) then
+    AServer.Parts.Restarts.Add(TQ3RestartStage.Ui, TQ3UiRestart.Create(AServer.Parts.ClientUi,
+      AServer.Parts.RestartClient));
+  if Assigned(AServer.Parts.ClientGame) then
+    AServer.Parts.Restarts.Add(TQ3RestartStage.ClientGame, TQ3ClientGameRestart.Create(AServer.Parts.ClientGame,
+      AServer.Parts.RestartClient));
+  if Assigned(AServer.Parts.CgameRendererIntf) then
+    AServer.Parts.Restarts.Add(TQ3RestartStage.Renderer, TQ3RendererRestart.Create(AServer.Parts.CgameFrames));
+  if Assigned(AServer.Parts.Sound) then
+    AServer.Parts.Restarts.Add(TQ3RestartStage.Sound, TQ3SoundRestart.Create(AServer.Parts.Sound));
 end;
 
 // CL_InitUI: the module starts with the first gamestate (TQ3ClientGameDriver)
@@ -1347,6 +1385,8 @@ begin
       // CL_SendPureChecksums after every gamestate
       LServer.Parts.Dummy.Paks := LServer.Parts.Paks;
       LServer.Parts.Dummy.PureClient := LServer.Parts.PureClient;
+      // FS_ConditionalRestart after every gamestate, on the one file system of the program
+      AddRestarts(LServer, LServer.Parts.Files);
       // CL_InitDownloads after every gamestate; cl_allowDownload is a variable of the client
       LClientCVars := LServer.Parts.Console.CVars;
       if Assigned(LServer.Parts.ClientConsole) then
@@ -1393,6 +1433,8 @@ begin
         AddLocalGame(LServer, LSettings, LCoder, LOutput);
       if AOptions.Cgame then
         AddClientGame(LServer, LOutput, LSettings.Limits);
+      // vid_restart and snd_restart start them again in place
+      AddRestartServices(LServer);
     end;
 
     AddServerCommands(LServer, LOutput);
@@ -1457,6 +1499,19 @@ begin
             LMask := TQ3FloatMask.Enter;
             LServer.Parts.ClientConsole.Buffer.Execute;
           end;
+        end);
+    // vid_restart and snd_restart asked while the commands ran (cgame and ui may have asked from their own call):
+    // before the command of the client, so that "vdr" and "cp" leave with it
+    if Assigned(LServer.Parts.VideoRestart) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        var
+          LMask: IInterface;
+        begin
+          if not LServer.Parts.VideoRestart.IsPending then
+            Exit;
+          LMask := TQ3FloatMask.Enter;
+          LServer.Parts.VideoRestart.Frame;
         end);
     // "disconnect" asked while the commands ran
     if Assigned(LServer.Parts.LocalGame) then

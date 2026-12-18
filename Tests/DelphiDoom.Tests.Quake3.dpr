@@ -78,7 +78,11 @@ uses
   DelphiDoom.Tests.Quake3.WindowSound in 'Source\DelphiDoom.Tests.Quake3.WindowSound.pas',
   DelphiDoom.Tests.Quake3.CinematicSession in 'Source\DelphiDoom.Tests.Quake3.CinematicSession.pas',
   DelphiDoom.Tests.Quake3.CinematicDriver in 'Source\DelphiDoom.Tests.Quake3.CinematicDriver.pas',
-  DelphiDoom.Tests.Quake3.VideoRestart in 'Source\DelphiDoom.Tests.Quake3.VideoRestart.pas';
+  DelphiDoom.Tests.Quake3.VideoRestart in 'Source\DelphiDoom.Tests.Quake3.VideoRestart.pas',
+  DelphiDoom.Tests.Quake3.RestartFakes in 'Source\DelphiDoom.Tests.Quake3.RestartFakes.pas',
+  DelphiDoom.Tests.Quake3.RestartRegistry in 'Source\DelphiDoom.Tests.Quake3.RestartRegistry.pas',
+  DelphiDoom.Tests.Quake3.FileSystemCondition in 'Source\DelphiDoom.Tests.Quake3.FileSystemCondition.pas',
+  DelphiDoom.Tests.Quake3.NetRestart in 'Source\DelphiDoom.Tests.Quake3.NetRestart.pas';
 
 var
   Runner: ITestRunner;
