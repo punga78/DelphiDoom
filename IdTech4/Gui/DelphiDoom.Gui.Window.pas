@@ -188,6 +188,13 @@ type
     procedure ParseVec4(const ASource: TIdParser; var AOutput: TIdVec4);
     procedure AddDefinedVarOwned(const AVariable: TGuiWinVar);
   public
+    /// <summary>
+    ///   Makes an empty window: the built-in variables (<c>notime</c>, <c>visible</c>, <c>rect</c>, the colors,
+    ///   <c>text</c>...), the register store, the expression and script parsers and the lists of children, events
+    ///   and transitions
+    /// </summary>
+    /// <param name="AContext">The state shared by every window of the gui (time, log, tables, draw context)</param>
+    /// <param name="ACreator">Makes the window of a keyword found while parsing (<c>editDef</c>, <c>listDef</c>...)</param>
     constructor Create(const AContext: TGuiContext; const ACreator: TGuiWindowCreator); virtual;
     destructor Destroy; override;
     /// <summary>
@@ -202,51 +209,149 @@ type
     ///   desktop then calculates the rectangles
     /// </summary>
     procedure FixupParms;
+    /// <summary>
+    ///   Names the window and gives the defaults of idWindow::SetInitialState: visible, time running, a 640x480
+    ///   virtual screen and no flags
+    /// </summary>
     procedure SetInitialState(const AName: AnsiString);
+    /// <summary>
+    ///   After the parse: a border size turns on WIN_BORDER, a <c>rotate</c> or <c>shear</c> register turns on
+    ///   WIN_TRANSFORM, the rectangles are calculated, and an <c>onAction</c> script makes the window focusable with
+    ///   the hand cursor
+    /// </summary>
     procedure SetupFromState;
+    /// <summary>
+    ///   idWindow::CalcClientRect: from the <c>rect</c> variable computes the draw rectangle (moved to the parent
+    ///   center with WIN_HCENTER or WIN_VCENTER, back by its size with WIN_INVERTRECT), the client rectangle (inside
+    ///   the border), the text rectangle (2 pixels in, plus the text alignment) and the origin used for rotation
+    /// </summary>
     procedure CalcClientRect(const AXOffset, AYOffset: Single);
+    /// <summary>
+    ///   idWindow::CalcRects: calculates the rectangles of this window and, recursively, of the draw windows that
+    ///   are not simple, in screen coordinates (the offset of the parent plus the scroll offset); the rectangles are
+    ///   stored relative again afterwards, only the actual position stays absolute
+    /// </summary>
     procedure CalcRects(const AX, AY: Single);
+    /// <summary>Turns on bits of the window flags (WIN_*)</summary>
     procedure SetFlag(const AFlag: Cardinal);
+    /// <summary>Turns off bits of the window flags (WIN_*)</summary>
     procedure ClearFlag(const AFlag: Cardinal);
+    /// <summary>Sets the parent window; the parent does not own it (see <c>AddChild</c>)</summary>
     procedure SetParent(const AWindow: TGuiWindow);
+    /// <summary>
+    ///   Appends a child, remembers its index as its child id (used by the save game) and takes ownership of it
+    /// </summary>
     procedure AddChild(const AWindow: TGuiWindow);
+    /// <summary>
+    ///   Registers a variable that is bound to the gui state dictionary so <c>UpdateWinVars</c> refreshes it; adding
+    ///   it twice has no effect
+    /// </summary>
     procedure AddUpdateVar(const AVariable: TGuiWinVar);
+    /// <summary>
+    ///   Adds a variable made by <c>definefloat</c>, <c>definevec4</c> or a <c>gui::</c> name, found later by
+    ///   <c>GetWinVarByName</c>; adding it twice has no effect
+    /// </summary>
     procedure AddDefinedVar(const AVariable: TGuiWinVar);
+    /// <summary>
+    ///   idWindow::IsSimple: true for a window that has nothing but its look (no operations, no centering flags, no
+    ///   children or draw windows, no scripts, no time line or named events); such a window is only drawn and gets
+    ///   no events
+    /// </summary>
     function IsSimple: Boolean;
+    /// <summary>True if this window or a child has an <c>onAction</c> script</summary>
     function Interactive: Boolean;
+    /// <summary>True if this window or a child has variables bound to the gui state</summary>
     function ContainsStateVars: Boolean;
+    /// <summary>The transitions running in this window and in its children</summary>
     function NumTransitions: Integer;
     /// <summary>idWindow::FindChildByName: this window, a window of <c>DrawWindows</c> or one under them, case-insensitive</summary>
     function FindDrawWindow(const AName: AnsiString; out AIsSimple: Boolean): TGuiWindow;
+    /// <summary>
+    ///   idWindow::GetWinVarByName: the variable with this name: a built-in one, one defined in the window, a new
+    ///   string variable for a name that starts with the gui prefix, or with <c>AFixup</c> a variable of another
+    ///   window written <c>window::variable</c>; nil if there is none. <c>AOwner</c> receives the window that owns
+    ///   it. With <c>AFixup</c> the register of that name is turned off, since the script now drives it
+    /// </summary>
     function GetWinVarByName(const AName: AnsiString; const AFixup: Boolean;
       out AOwner: IGuiWindowNode): TGuiWinVar; virtual;
+    /// <summary>
+    ///   idWindow::SetFocus: the window gets the focus if it has WIN_CANFOCUS; the desktop remembers it and the
+    ///   window that had it is told it lost it. Returns the window that lost the focus, nil if none
+    /// </summary>
     function SetFocus(const AWindow: TGuiWindow; const AScripts: Boolean = True): TGuiWindow;
+    /// <summary>
+    ///   Names a variable and binds it to the state dictionary; if the name asks for it the variable is refreshed by
+    ///   <c>UpdateWinVars</c>
+    /// </summary>
     procedure InitVar(const AVar: TGuiWinVar; const AName: AnsiString);
+    /// <summary>Reads an expression from the source and returns the register that holds its result</summary>
     function ParseExpression(const ASource: TIdParser): Integer;
+    /// <summary>The register that holds a constant, shared with an equal constant already in the store</summary>
     function ExpressionConstant(const AValue: Single): Integer;
+    /// <summary>
+    ///   The text in the language of the context (the string table entry), or the text itself when there is no
+    ///   language
+    /// </summary>
     function TranslateString(const AText: AnsiString): AnsiString;
+    /// <summary>True if the window has register operations (expressions) to evaluate</summary>
     function HasOps: Boolean;
+    /// <summary>
+    ///   idWindow::EvalRegs: evaluates the register operations at the current time and returns the register
+    ///   <c>ATest</c> (0 if out of range). The result is reused if the same window was the last evaluated, unless
+    ///   <c>AForce</c>
+    /// </summary>
     function EvalRegs(const ATest: Integer = -1; const AForce: Boolean = False): Single;
+    /// <summary>Appends a command for the game to the pending ones, separated by ' ; '</summary>
     procedure AddCommand(const ACommand: AnsiString);
+    /// <summary>
+    ///   Starts a transition of a variable from one value to another over <c>ATime</c> ms; the acceleration and
+    ///   deceleration times are fractions of it
+    /// </summary>
+    /// <param name="AAccelTime">The fraction of <c>ATime</c> spent accelerating</param>
+    /// <param name="ADecelTime">The fraction of <c>ATime</c> spent decelerating</param>
     procedure AddTransition(const AVariable: TGuiWinVar; const AFrom, ATo: TIdVec4; const ATime: Integer;
       const AAccelTime, ADecelTime: Single);
+    /// <summary>Marks the window as running a transition (WIN_INTRANSITION)</summary>
     procedure StartTransition;
+    /// <summary>
+    ///   idWindow::ResetTime: restarts the time line of the window at <c>ATime</c> ms, makes the time events at or
+    ///   after it pending again, turns notime off and drops the finished transitions
+    /// </summary>
     procedure ResetTime(const ATime: Integer);
+    /// <summary>Restarts the cinematic of the background material at the current time</summary>
     procedure ResetCinematics;
+    /// <summary>Runs the script of an event; false if the window has none</summary>
     function RunScript(const AEvent: TGuiScriptEvent): Boolean;
+    /// <summary>Runs a script list on this window; false if the list is nil</summary>
     function RunScriptList(const AList: TGuiScriptList): Boolean;
     /// <summary>
     ///   RunTimeEvents: at most once per USERCMD_MSEC; updates the gui variables, evaluates the registers,
     ///   moves the transitions, runs the time line and the onEvent script, then the children
     /// </summary>
     function RunTimeEvents(const ATime: Integer): Boolean;
+    /// <summary>
+    ///   idWindow::RunNamedEvent: runs the script of every named event with this name (ignoring case) in this
+    ///   window, after refreshing its variables and registers, then does the same in the children
+    /// </summary>
     procedure RunNamedEvent(const AEventName: AnsiString); virtual;
+    /// <summary>
+    ///   Runs the <c>onActivate</c> or <c>onDeactivate</c> script of the window and of its children; <c>AAct</c>
+    ///   collects the commands separated by ' ; '
+    /// </summary>
     procedure Activate(const AActivate: Boolean; var AAct: AnsiString); virtual;
     /// <summary>idWindow::SetBuddy: a slider tells its buddy window (a list or an edit window) who it is</summary>
     procedure SetBuddy(const ABuddy: TGuiWindow); virtual;
     /// <summary>idWindow::HandleBuddyUpdate: the buddy slider changed its value</summary>
     procedure HandleBuddyUpdate(const ABuddy: TGuiWindow); virtual;
+    /// <summary>
+    ///   Runs the <c>onTrigger</c> script of the window and of its children, then redraws state
+    ///   (<c>StateChanged</c>)
+    /// </summary>
     procedure Trigger;
+    /// <summary>
+    ///   idWindow::StateChanged: refreshes the variables, evaluates the registers and does the same in the draw
+    ///   windows; with <c>ARedraw</c> the desktop is drawn and the background cinematics are advanced
+    /// </summary>
     procedure StateChanged(const ARedraw: Boolean); virtual;
     /// <summary>idWindow::Redraw: the window and its children, with time events (the desktop), clipping and the transform</summary>
     procedure Redraw(const AX, AY: Single); virtual;
@@ -256,6 +361,7 @@ type
     procedure DrawBackground(const ARect: TGuiRectangle); virtual;
     /// <summary>The rectangles move by an offset (drawRect, clientRect and textRect of Redraw)</summary>
     procedure OffsetRects(const AX, AY: Single);
+    /// <summary>Advances the cinematic of the background material to the current time, if it has one</summary>
     procedure UpdateBackgroundCinematic;
     /// <summary>
     ///   idWindow::HandleEvent: a key, a character or a movement of the mouse; the keys go to the child under the
@@ -265,11 +371,19 @@ type
     function HandleEvent(const AEvent: TGuiSysEvent; var AUpdateVisuals: Boolean): AnsiString; virtual;
     /// <summary>idWindow::RouteMouseCoords: the window under the cursor gets MouseEnter and the one it left MouseExit</summary>
     function RouteMouseCoords(const AX, AY: Single): AnsiString; virtual;
+    /// <summary>Runs the <c>onMouseEnter</c> script, unless the window takes no events</summary>
     procedure MouseEnter; virtual;
+    /// <summary>Runs the <c>onMouseExit</c> script, unless the window takes no events</summary>
     procedure MouseExit; virtual;
+    /// <summary>
+    ///   The window got the focus; nothing to do in the base window (types such as edit and list override it)
+    /// </summary>
     procedure GainFocus; virtual;
+    /// <summary>The window lost the focus; nothing to do in the base window</summary>
     procedure LoseFocus; virtual;
+    /// <summary>The window captured the mouse; nothing to do in the base window</summary>
     procedure GainCapture; virtual;
+    /// <summary>The window lost the mouse capture: WIN_CAPTURE is cleared</summary>
     procedure LoseCapture; virtual;
     /// <summary>idWindow::SetCapture: the window takes the mouse; the desktop remembers it</summary>
     function SetCapture(const AWindow: TGuiWindow): TGuiWindow;
@@ -281,7 +395,11 @@ type
     function GetFocusedChild: TGuiWindow;
     /// <summary>idWindow::Contains(rect, x, y): the rectangle moved to where the window is on the screen</summary>
     function ContainsRect(const ARect: TGuiRectangle; const AX, AY: Single): Boolean;
+    /// <summary>
+    ///   True if the point is inside the draw rectangle placed at the actual (screen) position of the window
+    /// </summary>
     function ContainsPoint(const AX, AY: Single): Boolean;
+    /// <summary>The index of a child in the list of children, -1 if it is not one</summary>
     function GetChildIndex(const AWindow: TGuiWindow): Integer;
     /// <summary>idWindow::SetChildWinVarVal: sets a variable of a window by names and stops the registers from driving it</summary>
     procedure SetChildWinVarVal(const AName, AVariable, AValue: AnsiString);
@@ -289,78 +407,150 @@ type
     function InsertChild(const AWindow: TGuiWindow; const ABefore: TGuiWindow = nil): Boolean;
     /// <summary>idWindow::SetFont, GetMaxCharHeight and GetMaxCharWidth: sizes of the font of the window at its text scale</summary>
     procedure SetFont;
+    /// <summary>The tallest character of the window font at its text scale</summary>
     function GetMaxCharHeight: Single;
+    /// <summary>The widest character of the window font at its text scale</summary>
     function GetMaxCharWidth: Single;
     /// <summary>idWindow::WriteToSaveGame: the state that changes at run time (the text of the .gui is read again first)</summary>
     procedure WriteToSaveGame(const AWriter: TGuiSaveWriter);
+    /// <summary>
+    ///   Reads what <c>WriteToSaveGame</c> wrote, in the same order, for this window and its draw windows; an
+    ///   impossible count of transitions or registers is an <c>EGuiSaveException</c>. Transitions find their
+    ///   variables later in <c>FixupTransitions</c> (run by the desktop)
+    /// </summary>
     procedure ReadFromSaveGame(const AReader: TGuiSaveReader);
     /// <summary>idWindow::FixupTransitions: the transitions read from a save game find their variables by window name</summary>
     procedure FixupTransitions;
+    /// <summary>The child under the mouse</summary>
     property OverChild: TGuiWindow read FOverChild write FOverChild;
+    /// <summary>True while the mouse is over the window</summary>
     property Hover: Boolean read FHover write FHover;
+    /// <summary>The child that captured the mouse, set without any notification (for the desktop)</summary>
     property CaptureChildRaw: TGuiWindow read FCaptureChild write FCaptureChild;
     /// <summary>The material of the background: found by name when the name changed, nil for an empty name</summary>
     function GetBackground: IGuiMaterial;
     /// <summary>The background material set directly, not by name (idWindow::background of a scroll bar made by its owner)</summary>
     procedure SetBackgroundMaterial(const AMaterial: IGuiMaterial);
+    /// <summary>The state shared by every window of the gui</summary>
     property Context: TGuiContext read FContext;
+    /// <summary>The x of the window on the screen, set by <c>CalcRects</c></summary>
     property ActualX: Single read FActualX write FActualX;
+    /// <summary>The y of the window on the screen, set by <c>CalcRects</c></summary>
     property ActualY: Single read FActualY write FActualY;
+    /// <summary>The scroll offset of the children, x</summary>
     property XOffset: Single read FXOffset;
+    /// <summary>The scroll offset of the children, y</summary>
     property YOffset: Single read FYOffset;
+    /// <summary>
+    ///   idWindow::ClientToScreen: adds the position of the window and of its parents to the rectangle (the sums are
+    ///   whole numbers, as in the original)
+    /// </summary>
     procedure ClientToScreen(var ARect: TGuiRectangle);
+    /// <summary>idWindow::ScreenToClient: the reverse of <c>ClientToScreen</c></summary>
     procedure ScreenToClient(var ARect: TGuiRectangle);
+    /// <summary>Writes a warning to the log of the context, if there is one</summary>
     procedure Warning(const AText: string);
+    /// <summary>The name after the keyword (<c>windowDef Name</c>)</summary>
     property Name: AnsiString read FName;
+    /// <summary>The text of the <c>comment</c> key</summary>
     property Comment: AnsiString read FComment;
+    /// <summary>The window flags (WIN_*)</summary>
     property Flags: Cardinal read FFlags;
+    /// <summary>The parent window, nil for the desktop</summary>
     property Parent: TGuiWindow read FParent;
+    /// <summary>How many children (windows that get events)</summary>
     property ChildCount: Integer read GetChildCount;
+    /// <summary>The child at an index</summary>
     property Children[const AIndex: Integer]: TGuiWindow read GetChildren;
+    /// <summary>How many windows are drawn: the children and the simple windows</summary>
     property DrawWindowCount: Integer read GetDrawWindowCount;
+    /// <summary>The window drawn at an index and whether it is a simple one</summary>
     property DrawWindows[const AIndex: Integer]: TGuiDrawWindow read GetDrawWindows;
+    /// <summary>The script list of an event, nil if none</summary>
     property Scripts[const AEvent: TGuiScriptEvent]: TGuiScriptList read GetScripts;
+    /// <summary>How many <c>onTime</c> events</summary>
     property TimeLineEventCount: Integer read GetTimeLineEventCount;
+    /// <summary>The <c>onTime</c> event at an index</summary>
     property TimeLineEvents[const AIndex: Integer]: TGuiTimeLineEvent read GetTimeLineEvents;
+    /// <summary>How many <c>onNamedEvent</c> events</summary>
     property NamedEventCount: Integer read GetNamedEventCount;
+    /// <summary>How many transitions run in this window (not its children)</summary>
     property TransitionCount: Integer read GetTransitionCount;
+    /// <summary>How many variables are refreshed from the state dictionary</summary>
     property UpdateVarCount: Integer read GetUpdateVarCount;
+    /// <summary>How many variables were defined in the window</summary>
     property DefinedVarCount: Integer read GetDefinedVarCount;
+    /// <summary>The defined variable at an index</summary>
     property DefinedVars[const AIndex: Integer]: TGuiWinVar read GetDefinedVars;
+    /// <summary>The expression store: operations and registers of the window</summary>
     property Store: TGuiExpressionStore read FStore;
+    /// <summary>The named registers of the window (the ones <c>rotate</c>, <c>shear</c>, the colors... use)</summary>
     property RegList: TGuiRegisterList read FRegList;
+    /// <summary>The commands for the game that the window collected and the desktop has not taken yet</summary>
     property Command: AnsiString read FCommand write FCommand;
+    /// <summary>The child that has the focus (only meaningful on the desktop)</summary>
     property FocusedChild: TGuiWindow read FFocusedChild;
+    /// <summary>The time at which the time line of the window started</summary>
     property TimeLine: Integer read FTimeLine;
+    /// <summary>The rectangle the window is drawn in, relative to its parent</summary>
     property DrawRect: TGuiRectangle read FDrawRect;
+    /// <summary>The draw rectangle without the border</summary>
     property ClientRect: TGuiRectangle read FClientRect;
+    /// <summary>The client rectangle moved 2 pixels in and by the text alignment</summary>
     property TextRect: TGuiRectangle read FTextRect;
+    /// <summary>The center of the rectangle, the point rotation turns around</summary>
     property Origin: TIdVec2 read FOrigin;
+    /// <summary>The <c>shear</c> factors</summary>
     property Shear: TIdVec2 read FShear;
+    /// <summary>The font number</summary>
     property FontNum: Integer read FFontNum;
+    /// <summary>The cursor shown over the window (GUI_CURSOR_*)</summary>
     property Cursor: Integer read FCursor;
+    /// <summary>The text alignment (left, center, right)</summary>
     property TextAlign: Integer read FTextAlign write FTextAlign;
+    /// <summary>The x offset added to the text rectangle</summary>
     property TextAlignX: Single read FTextAlignX;
+    /// <summary>The y offset added to the text rectangle</summary>
     property TextAlignY: Single read FTextAlignY;
+    /// <summary>The text shadow setting</summary>
     property TextShadow: Integer read FTextShadow;
+    /// <summary>The width of the border, 0 for none</summary>
     property BorderSize: Single read FBorderSize;
+    /// <summary>The horizontal scale of the background material</summary>
     property MatScaleX: Single read FMatScaleX;
+    /// <summary>The vertical scale of the background material</summary>
     property MatScaleY: Single read FMatScaleY;
+    /// <summary>The width of the virtual screen used to keep the aspect (default 640)</summary>
     property ForceAspectWidth: Single read FForceAspectWidth;
+    /// <summary>The height of the virtual screen used to keep the aspect (default 480)</summary>
     property ForceAspectHeight: Single read FForceAspectHeight;
+    /// <summary>The <c>notime</c> variable: while true the time line does not run</summary>
     property NoTime: TGuiWinBool read FNoTime;
+    /// <summary>The <c>visible</c> variable: an invisible window is not drawn</summary>
     property Visible: TGuiWinBool read FVisible;
+    /// <summary>The <c>noevents</c> variable: while true the window gets no mouse events</summary>
     property NoEvents: TGuiWinBool read FNoEvents;
+    /// <summary>The <c>hidecursor</c> variable</summary>
     property HideCursor: TGuiWinBool read FHideCursor;
+    /// <summary>The <c>rect</c> variable: x, y, width and height</summary>
     property Rect: TGuiWinRectangle read FRect;
+    /// <summary>The <c>backcolor</c> variable</summary>
     property BackColor: TGuiWinVec4 read FBackColor;
+    /// <summary>The <c>matcolor</c> variable: the color the background material is drawn with</summary>
     property MatColor: TGuiWinVec4 read FMatColor;
+    /// <summary>The <c>forecolor</c> variable: the text color</summary>
     property ForeColor: TGuiWinVec4 read FForeColor;
+    /// <summary>The <c>hovercolor</c> variable: the text color under the mouse</summary>
     property HoverColor: TGuiWinVec4 read FHoverColor;
+    /// <summary>The <c>bordercolor</c> variable</summary>
     property BorderColor: TGuiWinVec4 read FBorderColor;
+    /// <summary>The <c>textscale</c> variable</summary>
     property TextScale: TGuiWinFloat read FTextScale;
+    /// <summary>The <c>rotate</c> variable, in degrees</summary>
     property Rotate: TGuiWinFloat read FRotate;
+    /// <summary>The <c>text</c> variable</summary>
     property Text: TGuiWinStr read FText;
+    /// <summary>The <c>background</c> variable: the name of the material</summary>
     property BackgroundName: TGuiWinBackground read FBackgroundName;
   private
     // the interfaces; the methods that have another name in the class than in the interface
