@@ -38,7 +38,7 @@ type
     ///   it (deathmatch starts, player starts, polyobjects). The fields of the mapthing should
     ///   already be in host byte order. Gives nil when nothing is spawned
     /// </summary>
-    class function Spawn(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t; static;
+    class function Spawn(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t; static;
   end;
 
 implementation
@@ -71,190 +71,190 @@ uses
   DelphiDoom.Engine.World.MapRules,
   DelphiDoom.Engine.World.MobjRules;
 
-class function TMobjMapThingSpawner.Spawn(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t;
+class function TMobjMapThingSpawner.Spawn(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t;
 var
-  i: integer;
-  bit: integer;
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
-  ss: Psector_t; // JVAL: 3d floors
-  msec: Psector_t;  // JVAL: 3d floors
-  musinfoparam: integer;
+  LI: integer;
+  LBit: integer;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
+  LSs: Psector_t; // JVAL: 3d floors
+  LMsec: Psector_t;  // JVAL: 3d floors
+  LMusinfoparam: integer;
 begin
   result := nil;
 
-  TMobjGameRules.MapThingPrologue(mthing);
+  TMobjGameRules.MapThingPrologue(AMthing);
 
   // Count deathmatch start positions
-  if mthing._type = 11 then
+  if AMthing._type = 11 then
   begin
     if TSetupBaseRoutines.deathmatch_p < MAX_DEATHMATCH_STARTS then
     begin
-      TDelphiRoutines.memcpy(@TSetupBaseRoutines.deathmatchstarts[TSetupBaseRoutines.deathmatch_p], mthing, SizeOf(mthing^));
-      if uthing <> nil then
-        TDelphiRoutines.memcpy(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], uthing, SizeOf(uthing^))
+      TDelphiRoutines.memcpy(@TSetupBaseRoutines.deathmatchstarts[TSetupBaseRoutines.deathmatch_p], AMthing, SizeOf(AMthing^));
+      if AUthing <> nil then
+        TDelphiRoutines.memcpy(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], AUthing, SizeOf(AUthing^))
       else
       begin
-        TDelphiRoutines.ZeroMemory(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], SizeOf(uthing^));
-        if mthing.options and 1 <> 0 then
+        TDelphiRoutines.ZeroMemory(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], SizeOf(AUthing^));
+        if AMthing.options and 1 <> 0 then
           TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags :=
             TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags or UDMF_TF_SKILL1 or UDMF_TF_SKILL2;
-        if mthing.options and 2 <> 0 then
+        if AMthing.options and 2 <> 0 then
           TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags :=
             TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags or UDMF_TF_SKILL3;
-        if mthing.options and 4 <> 0 then
+        if AMthing.options and 4 <> 0 then
           TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags :=
             TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags or UDMF_TF_SKILL4 or UDMF_TF_SKILL5;
-        TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].x := mthing.x * FRACUNIT;
-        TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].y := mthing.y * FRACUNIT;
+        TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].x := AMthing.x * FRACUNIT;
+        TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].y := AMthing.y * FRACUNIT;
       end;
       inc(TSetupBaseRoutines.deathmatch_p);
     end;
     exit;
   end;
 
-  if TMobjGameRules.IgnoresMapThing(mthing) then
+  if TMobjGameRules.IgnoresMapThing(AMthing) then
     exit;
 
-  if mthing._type = PO_ANCHOR_TYPE then
+  if AMthing._type = PO_ANCHOR_TYPE then
   begin // Polyobj Anchor Pt.
     exit;
   end
-  else if (mthing._type = PO_SPAWN_TYPE) or
-          (mthing._type = PO_SPAWNCRUSH_TYPE) then
+  else if (AMthing._type = PO_SPAWN_TYPE) or
+          (AMthing._type = PO_SPAWNCRUSH_TYPE) then
   begin // Polyobj Anchor Pt.
     inc(TPolyobjRoutines.po_NumPolyobjs);
     exit;
   end;
 
-  if TMobjGameRules.SpawnStartSpot(mthing, uthing, result) then
+  if TMobjGameRules.SpawnStartSpot(AMthing, AUthing, result) then
     exit;
 
-  if uthing <> nil then
+  if AUthing <> nil then
   begin
     if not TGameSession.NetGame then
-      if uthing.extraflags and UDMF_TF_SINGLE = 0 then
+      if AUthing.extraflags and UDMF_TF_SINGLE = 0 then
         exit;
 
     if TGameSession.NetGame and (TGameSession.DeathMatch <> 0) then
-      if uthing.extraflags and UDMF_TF_DM = 0 then
+      if AUthing.extraflags and UDMF_TF_DM = 0 then
         exit;
 
     if TGameSession.NetGame and (TGameSession.DeathMatch = 0) then
-      if uthing.extraflags and UDMF_TF_COOP = 0 then
+      if AUthing.extraflags and UDMF_TF_COOP = 0 then
         exit;
   end
   else
   begin
     // check for apropriate skill level
-    if not TGameSession.NetGame and (mthing.options and 16 <> 0) then
+    if not TGameSession.NetGame and (AMthing.options and 16 <> 0) then
       exit;
 
-    if TMobjGameRules.ExcludedByNetOptions(mthing) then
+    if TMobjGameRules.ExcludedByNetOptions(AMthing) then
       exit;
   end;
 
-  if uthing <> nil then
+  if AUthing <> nil then
   begin
-    bit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill));
-    if bit and uthing.extraflags = 0 then
+    LBit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill));
+    if LBit and AUthing.extraflags = 0 then
       exit;
   end
   else
   begin
     if TGameSession.GameSkill = sk_baby then
-      bit := 1
+      LBit := 1
     else if TGameSession.GameSkill = sk_nightmare then
-      bit := 4
+      LBit := 4
     else
-      bit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill) - 1);
+      LBit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill) - 1);
 
-    if mthing.options and bit = 0 then
+    if AMthing.options and LBit = 0 then
       exit;
   end;
 
-  musinfoparam := -1;
-  if (mthing._type >= MUSICCHANGER_LO) and (mthing._type <= MUSICCHANGER_HI) then
+  LMusinfoparam := -1;
+  if (AMthing._type >= MUSICCHANGER_LO) and (AMthing._type <= MUSICCHANGER_HI) then
   begin
-    musinfoparam := mthing._type - MUSICCHANGER_LO;
-    mthing._type := MUSICCHANGER;
+    LMusinfoparam := AMthing._type - MUSICCHANGER_LO;
+    AMthing._type := MUSICCHANGER;
   end;
 
   // find which type to spawn
-  i := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(mthing._type);
-  if i < 0 then
+  LI := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(AMthing._type);
+  if LI < 0 then
   begin
     I_Warning('P_SpawnMapThing(): Unknown type %d at (%d, %d)'#13#10,
-      [mthing._type, mthing.x, mthing.y]);
-    i := TInfoCommonRoutines.Info_GetMobjNumForName('UNKNOWN');
-    if i < 0 then
+      [AMthing._type, AMthing.x, AMthing.y]);
+    LI := TInfoCommonRoutines.Info_GetMobjNumForName('UNKNOWN');
+    if LI < 0 then
       exit;
   end;
 
   // don't spawn keycards and players in deathmatch
-  if (TGameSession.DeathMatch <> 0) and (TInfoRoutines.mobjinfo[i].flags and MF_NOTDMATCH <> 0) then
+  if (TGameSession.DeathMatch <> 0) and (TInfoRoutines.mobjinfo[LI].flags and MF_NOTDMATCH <> 0) then
     exit;
 
   // don't spawn any monsters if -nomonsters
-  if TGameSession.NoMonsters and TMobjGameRules.SkipsMonster(i) then
+  if TGameSession.NoMonsters and TMobjGameRules.SkipsMonster(LI) then
     exit;
 
-  if TMobjGameRules.KeepsMapThingOff(i, mthing) then
+  if TMobjGameRules.KeepsMapThingOff(LI, AMthing) then
     exit;
 
   // spawn it
-  if uthing <> nil then
+  if AUthing <> nil then
   begin
-    x := uthing.x;
-    y := uthing.y;
+    LX := AUthing.x;
+    LY := AUthing.y;
   end
   else
   begin
-    x := mthing.x * FRACUNIT;
-    y := mthing.y * FRACUNIT;
+    LX := AMthing.x * FRACUNIT;
+    LY := AMthing.y * FRACUNIT;
   end;
 
   // JVAL
   // Random map enemies
-  if spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(i) then
-    i := TInfoRandomRoutines.Info_SelectRandomMonster(i);
+  if spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(LI) then
+    LI := TInfoRandomRoutines.Info_SelectRandomMonster(LI);
 
-  z := TMobjGameRules.SpawnHeightOfType(i);
+  LZ := TMobjGameRules.SpawnHeightOfType(LI);
 
-  if uthing <> nil then
-    if uthing.extraflags and UDMF_TF_HASZ <> 0 then
-      z := uthing.z;
+  if AUthing <> nil then
+    if AUthing.extraflags and UDMF_TF_HASZ <> 0 then
+      LZ := AUthing.z;
 
 // JVAL: 3d floors
-  ss := TMapGameRules.PointInSector(x, y);
-  if ss.midsec >= 0 then
+  LSs := TMapGameRules.PointInSector(LX, LY);
+  if LSs.midsec >= 0 then
   begin
-    msec := @TSetupBaseRoutines.sectors[ss.midsec];
-    if mthing.options and MTF_ONMIDSECTOR <> 0 then
+    LMsec := @TSetupBaseRoutines.sectors[LSs.midsec];
+    if AMthing.options and MTF_ONMIDSECTOR <> 0 then
     begin
-      if z = ONFLOATZ then
-        z := (msec.ceilingheight + TSlopeRoutines.P_CeilingHeight(ss, x, y)) div 2
-      else if z = ONFLOORZ then
-        z := msec.ceilingheight;
+      if LZ = ONFLOATZ then
+        LZ := (LMsec.ceilingheight + TSlopeRoutines.P_CeilingHeight(LSs, LX, LY)) div 2
+      else if LZ = ONFLOORZ then
+        LZ := LMsec.ceilingheight;
     end
     else
     begin
-      if z = ONFLOATZ then
-        z := (TSlopeRoutines.P_FloorHeight(ss, x, y) + msec.floorheight) div 2
-      else if z = ONCEILINGZ then
-        z := msec.floorheight;
+      if LZ = ONFLOATZ then
+        LZ := (TSlopeRoutines.P_FloorHeight(LSs, LX, LY) + LMsec.floorheight) div 2
+      else if LZ = ONCEILINGZ then
+        LZ := LMsec.floorheight;
     end;
   end;
 
-  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, i, mthing);
-  result.spawnpoint := mthing^;
+  result := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LI, AMthing);
+  result.spawnpoint := AMthing^;
 
-  if mthing.options and MTF_FRIEND <> 0 then
+  if AMthing.options and MTF_FRIEND <> 0 then
     result.flags2_ex := result.flags2_ex or MF2_EX_FRIEND;
 
-  if musinfoparam >= 0 then
-    TMobjParamRoutines.P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
+  if LMusinfoparam >= 0 then
+    TMobjParamRoutines.P_SetMobjCustomParam(result, S_MUSINFO_PARAM, LMusinfoparam);
 
   if result.tics > 0 then
     result.tics := 1 + (TEngineRandomRoutines.P_Random mod result.tics);
@@ -263,42 +263,42 @@ begin
   TMobjGameRules.CountItem(result);
 
   if result.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-    result.angle := ANG1 * mthing.angle
+    result.angle := ANG1 * AMthing.angle
   else
-    result.angle := ANG45 * (mthing.angle div 45);
+    result.angle := ANG45 * (AMthing.angle div 45);
 
-  if mthing.options and MTF_DONOTTRIGGERSCRIPTS <> 0 then
+  if AMthing.options and MTF_DONOTTRIGGERSCRIPTS <> 0 then
     result.flags2_ex := result.flags2_ex or MF2_EX_DONTRUNSCRIPTS;
 
-  if mthing.options and MTF_AMBUSH <> 0 then
+  if AMthing.options and MTF_AMBUSH <> 0 then
     result.flags := result.flags or MF_AMBUSH;
 
-  TMobjGameRules.MapThingFlags(result, mthing);
+  TMobjGameRules.MapThingFlags(result, AMthing);
 
   // JVAL: 20220123 - Gravity & Health from UDMF
-  if uthing <> nil then
+  if AUthing <> nil then
   begin
-    if uthing.extraflags and UDMF_TF_HASGRAVITY <> 0 then
+    if AUthing.extraflags and UDMF_TF_HASGRAVITY <> 0 then
     begin
-      if uthing.gravity < 0.0 then
-        result.gravity := -Round(uthing.gravity * FRACUNIT)
+      if AUthing.gravity < 0.0 then
+        result.gravity := -Round(AUthing.gravity * FRACUNIT)
       else
-        result.gravity := Round(result.gravity * uthing.gravity);
+        result.gravity := Round(result.gravity * AUthing.gravity);
     end;
-    if uthing.extraflags and UDMF_TF_HASHEALTH <> 0 then
+    if AUthing.extraflags and UDMF_TF_HASHEALTH <> 0 then
     begin
-      if uthing.health < 0.0 then
-        result.health := -Round(uthing.health)
+      if AUthing.health < 0.0 then
+        result.health := -Round(AUthing.health)
       else
-        result.health := Round(result.health * uthing.health);
+        result.health := Round(result.health * AUthing.health);
     end;
-    result.special := uthing.special;
-    result.args[0] := uthing.arg1;
-    result.args[1] := uthing.arg2;
-    result.args[2] := uthing.arg3;
-    result.args[3] := uthing.arg4;
-    result.args[4] := uthing.arg5;
-    result.tid := uthing.id;
+    result.special := AUthing.special;
+    result.args[0] := AUthing.arg1;
+    result.args[1] := AUthing.arg2;
+    result.args[2] := AUthing.arg3;
+    result.args[3] := AUthing.arg4;
+    result.args[4] := AUthing.arg5;
+    result.tid := AUthing.id;
   end;
 end;
 

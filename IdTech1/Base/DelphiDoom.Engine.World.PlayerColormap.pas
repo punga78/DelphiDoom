@@ -23,7 +23,7 @@ type
   TPlayerColormap = class sealed
   public
     /// <summary>Sets fixedcolormap of the player from its powers (called every tic)</summary>
-    class procedure Standard(player: Pplayer_t); static;
+    class procedure Standard(APlayer: Pplayer_t); static;
   end;
 
 implementation
@@ -37,28 +37,28 @@ uses
 // TPlayerColormap.Standard
 //
 //==============================================================================
-class procedure TPlayerColormap.Standard(player: Pplayer_t);
+class procedure TPlayerColormap.Standard(APlayer: Pplayer_t);
 begin
   // Handling colormaps.
-  if player.powers[Ord(pw_invulnerability)] <> 0 then
+  if APlayer.powers[Ord(pw_invulnerability)] <> 0 then
   begin
-    if (player.powers[Ord(pw_invulnerability)] > 4 * 32) or
-       (player.powers[Ord(pw_invulnerability)] and 8 <> 0) then
-      player.fixedcolormap := INVERSECOLORMAP
+    if (APlayer.powers[Ord(pw_invulnerability)] > 4 * 32) or
+       (APlayer.powers[Ord(pw_invulnerability)] and 8 <> 0) then
+      APlayer.fixedcolormap := INVERSECOLORMAP
     else
-      player.fixedcolormap := 0;
+      APlayer.fixedcolormap := 0;
   end
-  else if player.powers[Ord(pw_infrared)] <> 0 then
+  else if APlayer.powers[Ord(pw_infrared)] <> 0 then
   begin
-    if (player.powers[Ord(pw_infrared)] > 4 * 32) or
-       (player.powers[Ord(pw_infrared)] and 8 <> 0) then
+    if (APlayer.powers[Ord(pw_infrared)] > 4 * 32) or
+       (APlayer.powers[Ord(pw_infrared)] and 8 <> 0) then
       // almost full bright
-      player.fixedcolormap := 1
+      APlayer.fixedcolormap := 1
     else
-      player.fixedcolormap := 0;
+      APlayer.fixedcolormap := 0;
   end
   else
-    player.fixedcolormap := 0;
+    APlayer.fixedcolormap := 0;
 end;
 
 end.

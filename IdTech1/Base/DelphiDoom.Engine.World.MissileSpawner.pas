@@ -31,9 +31,9 @@ type
   TMobjMissileSpawner = class sealed
   public
     /// <summary>Spawns a missile of this type at the source and throws it at the destination</summary>
-    class function SpawnMissile(source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t; static;
+    class function SpawnMissile(ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t; static;
     /// <summary>Spawns a missile at x, y, z, with the velocity that reaches the destination in a straight line</summary>
-    class function SpawnMissileXYZ(x, y, z: fixed_t; source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t; static;
+    class function SpawnMissileXYZ(AX, AY, AZ: fixed_t; ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t; static;
   end;
 
 implementation
@@ -53,64 +53,64 @@ uses
   DelphiDoom.Engine.World.MapRules,
   DelphiDoom.Engine.World.MobjRules;
 
-class function TMobjMissileSpawner.SpawnMissile(source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t;
+class function TMobjMissileSpawner.SpawnMissile(ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t;
 var
-  th: Pmobj_t;
-  an: angle_t;
-  dist: integer;
+  LTh: Pmobj_t;
+  LAn: angle_t;
+  LDist: integer;
 begin
   // JVAL: Prevent savegame bug
-  if dest = nil then
+  if ADest = nil then
   begin
     result := nil;
     exit;
   end;
 
-  th := TMobjGameRules.MissileOrigin(source, _type);
+  LTh := TMobjGameRules.MissileOrigin(ASource, AType);
 
-  TMobjGameRules.MissileSeeSound(th);
+  TMobjGameRules.MissileSeeSound(LTh);
 
-  th.target := source;  // where it came from
-  an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
+  LTh.target := ASource;  // where it came from
+  LAn := TRendererMain.R_PointToAngle2(ASource.x, ASource.y, ADest.x, ADest.y);
 
   // fuzzy player
-  an := TMobjGameRules.FuzzyAim(source, dest, an);
+  LAn := TMobjGameRules.FuzzyAim(ASource, ADest, LAn);
 
-  th.angle := an;
+  LTh.angle := LAn;
 {$IFDEF FPC}
-  an := TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT);
+  LAn := TDelphiRoutines._SHRW(LAn, ANGLETOFINESHIFT);
 {$ELSE}
-  an := an shr ANGLETOFINESHIFT;
+  LAn := LAn shr ANGLETOFINESHIFT;
 {$ENDIF}
-  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
-  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
+  LTh.momx := TEngineFixedRoutines.FixedMul(LTh.info.speed, finecosine[LAn]);
+  LTh.momy := TEngineFixedRoutines.FixedMul(LTh.info.speed, finesine[LAn]);
 
-  dist := TMapUtilRoutines.P_AproxDistance(dest.x - source.x, dest.y - source.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(ADest.x - ASource.x, ADest.y - ASource.y);
   // JVAL: If forgot to set custom missile speed we use default (12 * FRACUNIT)
-  if th.info.speed = 0 then
-    dist := dist div (12 * FRACUNIT)
+  if LTh.info.speed = 0 then
+    LDist := LDist div (12 * FRACUNIT)
   else
-    dist := dist div th.info.speed;
+    LDist := LDist div LTh.info.speed;
 
-  if dist < 1 then
-    dist := 1;
+  if LDist < 1 then
+    LDist := 1;
 
-  th.momz := (dest.z - source.z) div dist;
-  TMobjBaseRoutines.P_CheckMissileSpawn(th);
+  LTh.momz := (ADest.z - ASource.z) div LDist;
+  TMobjBaseRoutines.P_CheckMissileSpawn(LTh);
 
-  result := th;
+  result := LTh;
 end;
 
-class function TMobjMissileSpawner.SpawnMissileXYZ(x, y, z: fixed_t; source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t;
+class function TMobjMissileSpawner.SpawnMissileXYZ(AX, AY, AZ: fixed_t; ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t;
 var
-  flags_ex: integer;
-  th: Pmobj_t;
-  velocity: TVec3;
-  speed: float;
-  an: angle_t;
+  LFlags_ex: integer;
+  LTh: Pmobj_t;
+  LVelocity: TVec3;
+  LSpeed: float;
+  LAn: angle_t;
 begin
   // JVAL: Prevent savegame bug
-  if dest = nil then
+  if ADest = nil then
   begin
     result := nil;
     exit;
@@ -118,64 +118,64 @@ begin
 
   TMobjGameRules.SaveRandom;
 
-  flags_ex := TInfoRoutines.mobjinfo[Ord(_type)].flags_ex;
+  LFlags_ex := TInfoRoutines.mobjinfo[Ord(AType)].flags_ex;
 
-  if flags_ex and MF_EX_FLOORHUGGER <> 0 then
+  if LFlags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
     if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
-      z := source.floorz
+      AZ := ASource.floorz
     else
-      z := ONFLOORZ;
+      AZ := ONFLOORZ;
   end
-  else if flags_ex and MF_EX_CEILINGHUGGER <> 0 then
+  else if LFlags_ex and MF_EX_CEILINGHUGGER <> 0 then
   begin
     if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
-      z := source.ceilingz
+      AZ := ASource.ceilingz
     else
-      z := ONCEILINGZ;
+      AZ := ONCEILINGZ;
   end
-  else if z <> ONFLOORZ then
-    z := z - source.floorz;
+  else if AZ <> ONFLOORZ then
+    AZ := AZ - ASource.floorz;
 
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
+  LTh := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, AType);
 
-  TMobjGameRules.MissileSeeSound(th);
+  TMobjGameRules.MissileSeeSound(LTh);
 
-  th.target := source;  // record missile's originator
+  LTh.target := ASource;  // record missile's originator
 
-  speed := th.info.speed;
+  LSpeed := LTh.info.speed;
 
-  velocity[0] := dest.x - source.x;
-  velocity[1] := dest.y - source.y;
+  LVelocity[0] := ADest.x - ASource.x;
+  LVelocity[1] := ADest.y - ASource.y;
   // Floor and ceiling huggers should never have a vertical component to their velocity
-  if flags_ex and (MF_EX_FLOORHUGGER or MF_EX_CEILINGHUGGER) <> 0 then
-    velocity[2] := 0.0
+  if LFlags_ex and (MF_EX_FLOORHUGGER or MF_EX_CEILINGHUGGER) <> 0 then
+    LVelocity[2] := 0.0
   else
   begin
-    velocity[2] := dest.z - source.z;
-    if dest.height <= z - source.z then
-      velocity[2] := velocity[2] + dest.height - z + source.z;
+    LVelocity[2] := ADest.z - ASource.z;
+    if ADest.height <= AZ - ASource.z then
+      LVelocity[2] := LVelocity[2] + ADest.height - AZ + ASource.z;
   end;
 
-  TVectorMath.Normalize3(velocity);
-  th.momx := round(velocity[0] * speed);
-  th.momy := round(velocity[1] * speed);
-  th.momz := round(velocity[2] * speed);
+  TVectorMath.Normalize3(LVelocity);
+  LTh.momx := round(LVelocity[0] * LSpeed);
+  LTh.momy := round(LVelocity[1] * LSpeed);
+  LTh.momz := round(LVelocity[2] * LSpeed);
 
   // fuzzy player
-  if dest.flags and MF_SHADOW <> 0 then
-    if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
+  if ADest.flags and MF_SHADOW <> 0 then
+    if ASource.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
     begin
-      an := TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
-      an := an shr ANGLETOFINESHIFT;
-      th.momx := th.momx + TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
-      th.momy := th.momy + TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
+      LAn := TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+      LAn := LAn shr ANGLETOFINESHIFT;
+      LTh.momx := LTh.momx + TEngineFixedRoutines.FixedMul(LTh.info.speed, finecosine[LAn]);
+      LTh.momy := LTh.momy + TEngineFixedRoutines.FixedMul(LTh.info.speed, finesine[LAn]);
     end;
 
-  th.angle := TRendererMain.R_PointToAngle2(0, 0, th.momx, th.momy);
+  LTh.angle := TRendererMain.R_PointToAngle2(0, 0, LTh.momx, LTh.momy);
 
-  if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
-    result := th
+  if TMobjBaseRoutines.P_CheckMissileSpawn(LTh) then
+    result := LTh
   else
     result := nil;
 

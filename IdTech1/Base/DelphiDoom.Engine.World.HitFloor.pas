@@ -32,7 +32,7 @@ type
     ///   Called when a thing lands on the floor: splashes on water, lava, sludge and nukage.
     ///   Gives the type of floor (FLOOR_SOLID when there is no splash)
     /// </summary>
-    class function Hit(thing: Pmobj_t): integer; static;
+    class function Hit(AThing: Pmobj_t): integer; static;
   end;
 
 implementation
@@ -51,17 +51,17 @@ uses
   sounddata,
   DelphiDoom.Engine.World.MobjRules;
 
-class function TMobjHitFloor.Hit(thing: Pmobj_t): integer;
+class function TMobjHitFloor.Hit(AThing: Pmobj_t): integer;
 var
-  mo: Pmobj_t;
-  sec: Psector_t;
-  z: fixed_t; // JVAL: 3d Floors
-  ss: Psubsector_t;
+  LMo: Pmobj_t;
+  LSec: Psector_t;
+  LZ: fixed_t; // JVAL: 3d Floors
+  LSs: Psubsector_t;
 begin
   result := FLOOR_SOLID;
 
   // don't splash if has MF2_EX_NOHITFLOOR flag
-  if thing.flags2_ex and MF2_EX_NOHITFLOOR <> 0 then
+  if AThing.flags2_ex and MF2_EX_NOHITFLOOR <> 0 then
     exit;
 
   // Exit if playing old engine demo or in compatibility mode
@@ -71,27 +71,27 @@ begin
   if TMobjGameRules.HitFloorIgnoredByVersion then
     exit;
 
-  ss := thing.subsector;
+  LSs := AThing.subsector;
 
-  if ss.flags and SSF_BRIDGE <> 0 then
+  if LSs.flags and SSF_BRIDGE <> 0 then
     if TGameRoutines.G_PlayingEngineVersion >= VERSION204 then
       exit;
 
-  sec := ss.sector;
+  LSec := LSs.sector;
   // don't splash if landing on the edge above water/lava/etc....
-  if thing.floorz <> sec.floorheight then
+  if AThing.floorz <> LSec.floorheight then
     exit;
 
-  if sec.heightsec <> -1 then
+  if LSec.heightsec <> -1 then
     exit;
 
   // JVAL: 3d Floors
   if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
-    z := thing.floorz
+    LZ := AThing.floorz
   else
-    z := ONFLOORZ;
+    LZ := ONFLOORZ;
 
-  case TMobjBaseRoutines.P_GetThingFloorType(thing) of
+  case TMobjBaseRoutines.P_GetThingFloorType(AThing) of
     FLOOR_WATER:
       begin
       // JVAL
@@ -99,13 +99,13 @@ begin
       // then we force splashes
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASHBASE));
-          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASH));
-          mo.target := thing;
-          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
-          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
-          mo.momz := 2 * FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
-          TSoundRoutines.S_StartSound(mo, Ord(sfx_gloop));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SPLASHBASE));
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SPLASH));
+          LMo.target := AThing;
+          LMo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          LMo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          LMo.momz := 2 * FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
+          TSoundRoutines.S_StartSound(LMo, Ord(sfx_gloop));
         end;
         result := FLOOR_WATER;
         exit;
@@ -114,10 +114,10 @@ begin
       begin
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASPLASH));
-          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASMOKE));
-          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
-          TSoundRoutines.S_StartSound(mo, Ord(sfx_burn));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_LAVASPLASH));
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_LAVASMOKE));
+          LMo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
+          TSoundRoutines.S_StartSound(LMo, Ord(sfx_burn));
         end;
         result := FLOOR_LAVA;
         exit;
@@ -126,13 +126,13 @@ begin
       begin
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGESPLASH));
-          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGECHUNK));
-          mo.target := thing;
-          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
-          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
-          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
-          TSoundRoutines.S_StartSound(mo, Ord(sfx_sgloop));
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SLUDGESPLASH));
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SLUDGECHUNK));
+          LMo.target := AThing;
+          LMo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          LMo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          LMo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
+          TSoundRoutines.S_StartSound(LMo, Ord(sfx_sgloop));
         end;
         result := FLOOR_SLUDGE;
         exit;
@@ -141,13 +141,13 @@ begin
       begin
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGESPLASH));
-          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGECHUNK));
-          mo.target := thing;
-          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
-          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
-          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
-          TSoundRoutines.S_StartSound(mo, TMobjGameRules.NukageSplashSound);
+          TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), Ord(MT_NUKAGESPLASH));
+          LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), Ord(MT_NUKAGECHUNK));
+          LMo.target := AThing;
+          LMo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          LMo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          LMo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
+          TSoundRoutines.S_StartSound(LMo, TMobjGameRules.NukageSplashSound);
         end;
         result := FLOOR_NUKAGE;
         exit;

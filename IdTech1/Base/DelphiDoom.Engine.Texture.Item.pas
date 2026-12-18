@@ -47,18 +47,18 @@ type
     function GetWidth: integer;
     function GetHeight: integer;
     function HasPalette: boolean;
-    procedure GetColumn32(col: integer; size: integer; dest: pointer);
-    procedure SetColumn32(col: integer; data: PLongWordArray);
-    function GetPalettedColumn32(col: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
-    procedure GetRow32(row: integer; size: integer; dest: pointer);
-    procedure SetRow32(row: integer; data: PLongWordArray);
-    function GetPalettedRow32(row: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
+    procedure GetColumn32(ACol: integer; ASize: integer; ADest: pointer);
+    procedure SetColumn32(ACol: integer; AData: PLongWordArray);
+    function GetPalettedColumn32(ACol: integer; ASize: integer; ADest: pointer; APalColor: Cardinal): boolean;
+    procedure GetRow32(ARow: integer; ASize: integer; ADest: pointer);
+    procedure SetRow32(ARow: integer; AData: PLongWordArray);
+    function GetPalettedRow32(ARow: integer; ASize: integer; ADest: pointer; APalColor: Cardinal): boolean;
     procedure ScaleTo(AWidth, AHeight: word);
-    procedure SetWidth(Value: word);
-    procedure SetHeight(Value: word);
-    procedure SetBytesPerPixel(Value: word);
+    procedure SetWidth(AValue: word);
+    procedure SetHeight(AValue: word);
+    procedure SetBytesPerPixel(AValue: word);
     procedure SwapRGB;
-    procedure SetAlphaChannel(Value: byte);
+    procedure SetAlphaChannel(AValue: byte);
     procedure SetDefaultAlphaChannel;
     procedure RemoveTransparency;
     function ExternalAlphaPresent: boolean;
@@ -69,9 +69,9 @@ type
     procedure Adjust32bitTransparency;
     procedure Mirror;
     function GetLeftOffset: integer;
-    procedure SetLeftOffset(const offs: integer);
+    procedure SetLeftOffset(const AOffs: integer);
     function GetTopOffset: integer;
-    procedure SetTopOffset(const offs: integer);
+    procedure SetTopOffset(const AOffs: integer);
     function GetHasOffsets: boolean;
     property LeftOffset: integer read GetLeftOffset write SetLeftOffset;
     property TopOffset: integer read GetTopOffset write SetTopOffset;
@@ -192,9 +192,9 @@ end;
 // TTexture.GetColumn32
 //
 //==============================================================================
-procedure TTexture.GetColumn32(col: integer; size: integer; dest: pointer);
+procedure TTexture.GetColumn32(ACol: integer; ASize: integer; ADest: pointer);
 begin
-  FImage.GetColumn32(col, size, dest);
+  FImage.GetColumn32(ACol, ASize, ADest);
 end;
 
 //==============================================================================
@@ -202,9 +202,9 @@ end;
 // TTexture.SetColumn32
 //
 //==============================================================================
-procedure TTexture.SetColumn32(col: integer; data: PLongWordArray);
+procedure TTexture.SetColumn32(ACol: integer; AData: PLongWordArray);
 begin
-  FImage.SetColumn32(col, PCardinal(data));
+  FImage.SetColumn32(ACol, PCardinal(AData));
 end;
 
 //==============================================================================
@@ -212,9 +212,9 @@ end;
 // TTexture.GetPalettedColumn32
 //
 //==============================================================================
-function TTexture.GetPalettedColumn32(col: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
+function TTexture.GetPalettedColumn32(ACol: integer; ASize: integer; ADest: pointer; APalColor: Cardinal): boolean;
 begin
-  result := FImage.GetPalettedColumn32(col, size, dest, APalColor);
+  result := FImage.GetPalettedColumn32(ACol, ASize, ADest, APalColor);
 end;
 
 //==============================================================================
@@ -222,9 +222,9 @@ end;
 // TTexture.GetRow32
 //
 //==============================================================================
-procedure TTexture.GetRow32(row: integer; size: integer; dest: pointer);
+procedure TTexture.GetRow32(ARow: integer; ASize: integer; ADest: pointer);
 begin
-  FImage.GetRow32(row, size, dest);
+  FImage.GetRow32(ARow, ASize, ADest);
 end;
 
 //==============================================================================
@@ -232,9 +232,9 @@ end;
 // TTexture.SetRow32
 //
 //==============================================================================
-procedure TTexture.SetRow32(row: integer; data: PLongWordArray);
+procedure TTexture.SetRow32(ARow: integer; AData: PLongWordArray);
 begin
-  FImage.SetRow32(row, PCardinal(data));
+  FImage.SetRow32(ARow, PCardinal(AData));
 end;
 
 //==============================================================================
@@ -242,9 +242,9 @@ end;
 // TTexture.GetPalettedRow32
 //
 //==============================================================================
-function TTexture.GetPalettedRow32(row: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
+function TTexture.GetPalettedRow32(ARow: integer; ASize: integer; ADest: pointer; APalColor: Cardinal): boolean;
 begin
-  result := FImage.GetPalettedRow32(row, size, dest, APalColor);
+  result := FImage.GetPalettedRow32(ARow, ASize, ADest, APalColor);
 end;
 
 //==============================================================================
@@ -262,9 +262,9 @@ end;
 // TTexture.SetWidth
 //
 //==============================================================================
-procedure TTexture.SetWidth(Value: word);
+procedure TTexture.SetWidth(AValue: word);
 begin
-  FImage.SetWidth(Value);
+  FImage.SetWidth(AValue);
 end;
 
 //==============================================================================
@@ -272,9 +272,9 @@ end;
 // TTexture.SetHeight
 //
 //==============================================================================
-procedure TTexture.SetHeight(Value: word);
+procedure TTexture.SetHeight(AValue: word);
 begin
-  FImage.SetHeight(Value);
+  FImage.SetHeight(AValue);
 end;
 
 //==============================================================================
@@ -282,9 +282,9 @@ end;
 // TTexture.SetBytesPerPixel
 //
 //==============================================================================
-procedure TTexture.SetBytesPerPixel(Value: word);
+procedure TTexture.SetBytesPerPixel(AValue: word);
 begin
-  FImage.SetBytesPerPixel(Value);
+  FImage.SetBytesPerPixel(AValue);
 end;
 
 //==============================================================================
@@ -302,9 +302,9 @@ end;
 // TTexture.SetAlphaChannel
 //
 //==============================================================================
-procedure TTexture.SetAlphaChannel(Value: byte);
+procedure TTexture.SetAlphaChannel(AValue: byte);
 begin
-  TTextureAlpha.SetChannel(FImage, Value);
+  TTextureAlpha.SetChannel(FImage, AValue);
 end;
 
 //==============================================================================
@@ -413,9 +413,9 @@ end;
 // TTexture.SetLeftOffset
 //
 //==============================================================================
-procedure TTexture.SetLeftOffset(const offs: integer);
+procedure TTexture.SetLeftOffset(const AOffs: integer);
 begin
-  FImage.LeftOffset := offs;
+  FImage.LeftOffset := AOffs;
 end;
 
 //==============================================================================
@@ -433,9 +433,9 @@ end;
 // TTexture.SetTopOffset
 //
 //==============================================================================
-procedure TTexture.SetTopOffset(const offs: integer);
+procedure TTexture.SetTopOffset(const AOffs: integer);
 begin
-  FImage.TopOffset := offs;
+  FImage.TopOffset := AOffs;
 end;
 
 //==============================================================================
