@@ -67,8 +67,8 @@ type
     /// <param name="AAreaFlags">AREA_ flags of which the area must have at least one.</param>
     /// <param name="AExcludeTravelFlags">TFL_ flags the area must have none of.</param>
     /// <returns>
-    ///   The area number, or 0 if no suitable area was found. Keeps the defect of the original: after the trace up
-    ///   the flags tested are those of area 0, not of the area found.
+    ///   The area number, or 0 if no suitable area was found. Keeps the defect of the original (<c>AASFile_sample.cpp</c>, kept for parity and fixed by a test):
+    ///   after the trace up the flags tested are those of area 0, not of the area found.
     /// </returns>
     function PointReachableAreaNum(const AOrigin: TGeoVec3; const ASearchBounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags: Integer): Integer;

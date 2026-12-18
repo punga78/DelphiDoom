@@ -58,6 +58,8 @@ type
     [Test]
     procedure DovrebbeCercareUnAreaRaggiungibileAttornoAlPunto;
     [Test]
+    procedure DovrebbeTestareICampiDellAreaZeroDopoLaTracciaInSuComeLOriginale;
+    [Test]
     procedure DovrebbeRifiutareUnNodoCheNonEsiste;
     [Test]
     procedure DovrebbeRifiutareUnAreaCheNonEsiste;
@@ -397,6 +399,34 @@ begin
     AREA_REACHABLE_WALK, 0));
   // nothing has the flag: no area
   Assert.AreEqual<Integer>(0, FSampler.PointReachableAreaNum(TGeoVec3.Make(96, 32, 32), LSearch, $8000, 0));
+end;
+
+procedure TTestAasSampler.DovrebbeTestareICampiDellAreaZeroDopoLaTracciaInSuComeLOriginale;
+var
+  LSearch: TGeoBounds;
+  LPoint: TGeoVec3;
+  LWithZeroFlags, LWithFlagsOnAreaZero: Integer;
+  LNodes: TArray<TAasNode>;
+begin
+  // idAASFileLocal::PointReachableAreaNum, "trace up": the original tests areas[0].flags, not the flags of the area it
+  // found. Kept for parity (issue #282, point 6, golden aas_query): the result depends on the flags of area 0
+  Use('aas_walk.aas');
+  // the first node splits on the floor (z = 0) instead of x = 192: below it is solid, above it is the rest of the tree
+  LNodes := FFile.Nodes;
+  LNodes[1].PlaneNum := 7;
+  LNodes[1].Children[0] := 2;
+  LNodes[1].Children[1] := 0;
+  FFile.Nodes := LNodes;
+  LSearch := TGeoBounds.Make(TGeoVec3.Make(0, 0, 0), TGeoVec3.Make(0, 0, 0));
+  LPoint := TGeoVec3.Make(96, 32, -10);
+  Assert.AreEqual<Integer>(0, FSampler.PointAreaNum(LPoint), 'the point is in solid, under an area');
+  // nothing has the flag $8000, so no area is suitable
+  LWithZeroFlags := FSampler.PointReachableAreaNum(LPoint, LSearch, $8000, 0);
+  Assert.AreEqual<Integer>(0, LWithZeroFlags);
+  FFile.Areas[0].Flags := $FFFF;
+  LWithFlagsOnAreaZero := FSampler.PointReachableAreaNum(LPoint, LSearch, $8000, 0);
+  Assert.AreNotEqual<Integer>(0, LWithFlagsOnAreaZero,
+    'the flags of area 0 make the trace up return the area it crossed, whatever its own flags');
 end;
 
 procedure TTestAasSampler.DovrebbeRifiutareUnNodoCheNonEsiste;
