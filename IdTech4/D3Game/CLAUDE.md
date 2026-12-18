@@ -370,7 +370,7 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - Licenza: `Sound`, `SoundEmitter`, `RefSound` e `SysGameEvents` derivano da `Sound.cpp`, `snd_emitter.cpp`, `Entity.cpp` e `Script_Thread.cpp` (GPL v3 o successiva con gli Additional Terms); `SoundShaders.Intf`, `DeclSoundShaders` e i test sono GPL v2 o successiva.
 - Test (progetto `Tests.D3Host`): `D3Game.Sound`, `D3Game.SoundEmitter`, `D3Game.SysGameEvents`; nessuna parita' col C++.
 
-**Ondata 34**: `TD3FuncEmitter` (`idFuncEmitter`) e `TD3FuncSplat` (`idFuncSplat`), le sottoclassi di `idStaticEntity`: stato dei parametri `PARTICLE_STOPTIME` e `TIMEOFFSET` (`start_off`, `cycleTrigger`); lo splat sceglie dopo `splatDelay` un materiale `mtr_splat*` per ciascuno degli `splatCount` (`ID3EntityGame.RandomPrefix`, una estrazione per materiale) senza proiettare la decalcomania. Lo `Spawn` di `idStaticEntity` gira prima: un emitter con un modello `.prt` **estrae `RandomInt( 32767 )` allo spawn**, quindi nelle mappe con molti `func_emitter` la sequenza casuale cambia rispetto a prima (come nel C++). Si dichiarano con `Declare` (composition root e rig delle mappe). Test `D3Game.FuncEmitter` e `D3Game.FuncSplat` (progetto `Tests.D3Host`); nessuna parita' col C++.
+**Ondata 34**: `TD3FuncEmitter` (`idFuncEmitter`) e `TD3FuncSplat` (`idFuncSplat`), le sottoclassi di `idStaticEntity`: stato dei parametri `PARTICLE_STOPTIME` e `TIMEOFFSET` (`start_off`, `cycleTrigger`); lo splat sceglie dopo `splatDelay` un materiale `mtr_splat*` per ciascuno degli `splatCount` (`ID3EntityGame.RandomPrefix`, una estrazione per materiale) senza proiettare la decalcomania (la proietta dall'ottava fetta della fase 8: `ProjectDecal`, in fondo). Lo `Spawn` di `idStaticEntity` gira prima: un emitter con un modello `.prt` **estrae `RandomInt( 32767 )` allo spawn**, quindi nelle mappe con molti `func_emitter` la sequenza casuale cambia rispetto a prima (come nel C++). Si dichiarano con `Declare` (composition root e rig delle mappe). Test `D3Game.FuncEmitter` e `D3Game.FuncSplat` (progetto `Tests.D3Host`); nessuna parita' col C++.
 
 **Ondata 35**: i suoni di porte, mover, oggetti e luci, senza audio (stessa regola di `idSound`: ogni avvio senza `s_diversity` estrae un numero del gioco, quindi le sequenze casuali delle mappe cambiano come nel C++). `TD3Entity` ha `EmitSound`, `AddSoundFlags`, `StartOnEmitter` (senza estrazione) e `FreeSoundEmitter`.
 
@@ -399,7 +399,7 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 
 **Ondata 38**: `TD3EntityFx` (`idEntityFx`, `func_fx`; `EntityFx`), sopra `ID3FxDecls` (`TD3DeclFxDecls`). Sono portati i tempi, `restart`, `fire`, `sibling`, il suono e **le estrazioni casuali** allo stesso punto del C++: il ritardo `random` in `Setup` (**allo spawn** se non `triggered`), quello di `restart`, quello di `_killfx`, l'angolo della decalcomania (`idGameLocal::ProjectDecal` senza angolo, `g_decals` acceso) e i suoni. La stessa estrazione dell'angolo mancava in `TD3FuncSplat` (ora c'e' se `splatAngle` e' 0).
 
-- **Non portati**: luci, modelli, particelle, decalcomanie, scossa della vista, `RadiusPush`, i proiettili di `launch` (nel C++ generano un'entita'), `idEntityFx::StartFx` (quindi `<respawnFx>` degli oggetti resta vuoto), `idTeleporter`, `Save`/`Restore`, `g_skipFX`.
+- **Non portati**: luci, modelli, particelle, decalcomanie (proiettate dall'ottava fetta della fase 8, in fondo), scossa della vista, `RadiusPush`, i proiettili di `launch` (nel C++ generano un'entita'), `idEntityFx::StartFx` (quindi `<respawnFx>` degli oggetti resta vuoto), `idTeleporter`, `Save`/`Restore`, `g_skipFX`.
 - **Effetto in `mars_city1`**: la sequenza casuale si sposta per gli `func_fx` (come nel C++). **Golden**: nessuna riga deve cambiare.
 - Test `D3Game.EntityFx` (progetto `Tests.D3Host`); nessuna parita' col C++.
 
@@ -762,3 +762,35 @@ del renderer nel riepilogo li fa la sonda di `IdTech4\Doom3`.
 `customShader`), la confronta in `SameModel` e la conta (`TD3RenderPresentStats.SkinnedModels`: 5 in mars_city1). Il
 mondo la applica con `R_RemapShaderBySkin` (`IdTech4\D3Render`). Nessun golden cambia; D3Game 161 e D3Host 561 verdi a
 Win32 e Win64.
+
+**Fase 8, settima fetta (#255)**: `TD3RenderPresenter` presenta anche le chiavi `gui`, `gui2`, `gui3` dell'entita' (`TD3RenderEntityParms.Guis`, per nome: `idEntity::Spawn` le da' a `renderEntity.gui`) e le confronta in `SameModel`; il mondo decide la gui di ogni superficie disegnata (`IdTech4\D3Render`). Le decalcomanie e gli overlay del mondo (`ID3RenderDecals`) hanno un chiamante nel gioco dall'ottava fetta (sotto). Nessun golden cambia.
+
+**Fase 8, ottava fetta (#255): il gioco che proietta.**
+
+| C++ | Pascal |
+|---|---|
+| la geometria di `idGameLocal::ProjectDecal` (assi girati di `SinCos16`, quadrato con s e t, origine della proiezione, `depth * 0.5`) e di `idEntity::ProjectOverlay` (piani delle coordinate di texture nello spazio dell'entita') | `TD3DecalWinding` (`DecalWinding`, GPL v3, classe pura) |
+| `idGameLocal::ProjectDecal`, `idEntity::ProjectOverlay` | `TD3GameLocal.ProjectDecal`, `TD3GameLocal.ProjectOverlay` (anche in `ID3EntityGame`) |
+| `modelDefHandle` e `renderEntity` dell'entita' | `ID3EntityRenderModels` (`EntityRenderModels.Intf`, GPL v2), implementata da `TD3RenderPresenter`; `TD3GameLocal.EntityRenderModels` la riceve dal composition root |
+
+- **Sequenza casuale invariata**: `ProjectDecal` estrae `RandomFloat` solo se l'angolo e' 0, anche senza mondo di
+  rendering (come prima facevano `TD3FuncSplat` e `TD3EntityFx` da soli: l'estrazione si e' spostata, non duplicata);
+  `ProjectOverlay` estrae solo dopo i due controlli (definizione dell'entita', modello fatto per cambio). `g_decals` e'
+  sempre acceso. Nessun golden cambia; `Doom3 -headless` su mars_city1 da' gli stessi numeri di prima (21232/21215
+  aggiornamenti a Win32/Win64).
+- **Chiamanti**: `TD3FuncSplat.EventSplat` (`GetAxis()[2]`, `splatDistance`, `splatSize`, `splatAngle`) e
+  `TD3EntityFx.PerformAction` `FX_DECAL` (la gravita' della fisica statica, cioe' giu', profondita' 8, `size` dell'azione).
+  `ProjectOverlay` non ha chiamanti: `AddDamageEffect`, `idActor`/`idAFEntity_WithAttachedHead::ProjectOverlay` e i
+  proiettili non sono portati. Il `UpdateVisuals` dopo l'overlay e' il confronto dei parametri del presentatore (un
+  overlay su un modello che non cambia si vede solo quando l'istantanea si rifa, come nel mondo).
+- **Camere remote**: il presentatore da' `remoteRenderView` alle entita' con `cameraTarget` (occhio e assi della fisica
+  del bersaglio, fov 120, tempo del gioco; `SameRemoteView` aggiorna la definizione quando la camera si muove).
+  Scostamenti: a ogni fotogramma (l'originale solo con l'entita' nel PVS del giocatore); `Event_UpdateCameraTarget`
+  (la mira a un `target_null`, che gira anche l'entita') non e' portato. mars_city1 non ha `cameraTarget`.
+- **Numeri su mars_city1**: in 600 fotogrammi il gioco proietta **0 decalcomanie e 0 overlay** (la mappa non ha
+  `func_splat`; nessuno dei 9 `func_fx` fa una decalcomania in quel tempo); la riga `render decals` di `Doom3
+  -headless` lo dice. La geometria del gioco sui dati veri e' provata dal test `MarsCityFrontend` di `D3Render`.
+- **Test** (progetto `Tests.D3Host`, 569): `D3Game.DecalWinding` (4, attesi ricavati a mano con le approssimazioni di
+  `SinCos16` e `InvSqrt` nella tolleranza), `D3Game.GameDecals` (4: decalcomania del gioco su un muro del mondo, una
+  sola estrazione quando l'angolo manca, nessuna estrazione senza modello fatto per cambio, overlay sul modello
+  dell'entita'). Nessuna parita' col C++.

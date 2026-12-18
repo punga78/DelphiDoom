@@ -53,6 +53,7 @@ type
     FLightMap: TDictionary<TD3RenderLightLocal, TD3ViewLight>;
     FDrawnSurfaces: TDictionary<TSurfaceKey, Boolean>;
     FDrawSurfs: TList<TD3DrawSurf>;
+    FGuiSurfaces: TList<TD3GuiSurface>;
     class function MakeKey(const AModel: ID3RenderModel; const AIndex: Integer): TSurfaceKey; static;
     function TestPointInViewLight(const ALight: TD3RenderLightLocal): Boolean;
     function PointInFrustum(const ALight: TD3RenderLightLocal): Boolean;
@@ -91,6 +92,8 @@ type
     property LightAt[AIndex: Integer]: TD3ViewLight read GetLightAt;
     /// <summary>The ambient surfaces in the order they were added (drawSurfs)</summary>
     property DrawSurfs: TList<TD3DrawSurf> read FDrawSurfs;
+    /// <summary>The guis of the drawn surfaces of this view, in the order of R_AddDrawSurf</summary>
+    property GuiSurfaces: TList<TD3GuiSurface> read FGuiSurfaces;
     /// <summary>A surface of a model was drawn in this view (tri->ambientViewCount = tr.viewCount)</summary>
     procedure MarkSurfaceDrawn(const AModel: ID3RenderModel; const AIndex: Integer);
     /// <summary>The surface of the model was drawn in this view</summary>
@@ -117,10 +120,12 @@ begin
   FLightMap := TDictionary<TD3RenderLightLocal, TD3ViewLight>.Create;
   FDrawnSurfaces := TDictionary<TSurfaceKey, Boolean>.Create;
   FDrawSurfs := TList<TD3DrawSurf>.Create;
+  FGuiSurfaces := TList<TD3GuiSurface>.Create;
 end;
 
 destructor TD3FrontendView.Destroy;
 begin
+  FGuiSurfaces.Free;
   FDrawSurfs.Free;
   FDrawnSurfaces.Free;
   FLightMap.Free;

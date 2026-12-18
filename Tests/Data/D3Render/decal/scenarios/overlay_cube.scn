@@ -1,0 +1,62 @@
+# Issue #255, seventh slice: overlays on a cube (texture axes s = x / 32 + 0.5, t = z / 32 + 0.5), a surface out of the axes, a surface
+# that does not allow overlays, the overlay surfaces added to the model, another pose (the positions follow the pose), and more than
+# MAX_OVERLAY_SURFACES surfaces of one material (the oldest go). Written for the test (no Doom 3 data).
+material skin 1 2000 1000 1 1 1 1 0 0 0 0
+material far 1 2000 1000 1 1 1 1 0 0 0 0
+material noov 0 2000 1000 1 1 1 1 0 0 0 0
+material wound 1 2000 1000 1 1 1 1 0 0 0 0
+material burn 1 2000 1000 1 1 1 1 0 0 0 0
+surface skin
+v -24 -10 -24
+v 24 -10 -24
+v 24 10 -24
+v -24 10 -24
+v -24 -10 24
+v 24 -10 24
+v 24 10 24
+v -24 10 24
+t 0 2 1
+t 0 3 2
+t 4 5 6
+t 4 6 7
+t 0 1 5
+t 0 5 4
+t 1 2 6
+t 1 6 5
+t 2 3 7
+t 2 7 6
+t 3 0 4
+t 3 4 7
+surface far
+v 100 0 0
+v 120 0 0
+v 100 0 20
+t 0 1 2
+surface noov
+v -4 12 -4
+v 4 12 -4
+v -4 12 4
+t 0 1 2
+surface skin
+v -5 -12 -6
+v 7 -12 -6
+v -5 -12 9
+v 7 -12 9
+t 0 1 2
+t 2 1 3
+overlay 0.03125 0 0 0.5 0 0 0.03125 0.5 wound
+addoverlay
+pose 0 4 -26 -10 25
+pose 3 3 9 -13 11
+addoverlay
+overlay 0.0625 0 0 0.25 0 0 0.0625 0.25 burn
+addoverlay
+overlay 0.03125 0 0 0.375 0 0 0.03125 0.5 wound
+overlay 0.03125 0 0 0.5 0 0 0.03125 0.375 wound
+overlay 0.03125 0 0 0.25 0 0 0.03125 0.5 wound
+overlay 0.03125 0 0 0.5 0 0 0.03125 0.25 wound
+overlay 0.03125 0 0 0.625 0 0 0.03125 0.5 wound
+overlay 0.03125 0 0 0.5 0 0 0.03125 0.625 wound
+overlay 0.03125 0 0 0.4375 0 0 0.03125 0.5 wound
+overlay 0.03125 0 0 0.5 0 0 0.03125 0.4375 wound
+addoverlay

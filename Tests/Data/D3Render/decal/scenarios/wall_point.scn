@@ -1,0 +1,33 @@
+# Issue #255, seventh slice: a projection from a point (not parallel) on the wall and the ramp, with a forced decal on a surface that
+# does not allow overlays, and a winding with three points (refused). Written for the test (no Doom 3 data).
+material scorch 1 2000 1000 1 0.75 0.25 1 0 0 0 0
+material noov 0 2000 1000 1 1 1 1 0 0 0 0
+surface scorch
+v -64 64 0
+v -64 64 128
+v 64 64 0
+v 64 64 128
+t 0 1 2
+t 2 1 3
+surface scorch
+v -8 3 64
+v 0 93 64
+v 8 3 64
+t 0 1 2
+surface noov
+v -40 30 40
+v -40 30 90
+v 40 30 40
+t 0 1 2
+winding 16 96 48 0 0
+winding -16 96 48 1 0
+winding -16 96 80 1 1
+project 0 0 0 64 8 500 scorch
+force 1
+winding 20 96 44 0 0
+winding -20 96 44 1 0
+winding -20 96 84 1 1
+winding 20 96 84 0 1
+project 0 1 -3 63 8 500 scorch
+draw 2900
+remove 3000

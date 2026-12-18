@@ -15,7 +15,8 @@ unit DelphiDoom.Doom3.RenderSummary;
 interface
 
 uses
-  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.Local,
+  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf,
+  DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.RenderPresentation.Intf, DelphiDoom.Doom3.RenderSummary.Types;
 
 type
@@ -30,6 +31,9 @@ type
     FPresenter: ID3RenderPresentation;
     FMaterials: ID3RenderMaterials;
     procedure CountDefinitions(var AResult: TD3RenderSummaryResult);
+    procedure CountDecals(var AResult: TD3RenderSummaryResult);
+    procedure CountSubviews(const AScene: TD3SceneResult; const ADepth: Integer;
+      var AResult: TD3RenderSummaryResult);
     class function LightShaderName(const AParms: TD3RenderLightParms): AnsiString; static;
   public
     /// <summary>
@@ -46,9 +50,10 @@ implementation
 
 uses
   System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
-  DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan;
+  DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.D3Render.Decals.Intf;
 
 const
   // pm_normalviewheight of the player
@@ -75,6 +80,8 @@ var
   LScene: TD3SceneResult;
   LLight: TD3SceneLight;
   LSurface: TD3DrawSurf;
+  LGui: TD3GuiSurface;
+  LSubview: TD3SubviewRequest;
   LPass: TD3DrawPass;
   LStep: Integer;
   LYaw, LSin, LCos: Single;
@@ -115,6 +122,18 @@ begin
       end;
     end;
     Inc(Result.AmbientSurfaces, Length(LScene.DrawSurfs));
+    for LSurface in LScene.DrawSurfs do
+      if LSurface.IsDecal then
+        Inc(Result.DecalSurfaces);
+    Inc(Result.GuiSurfaces, Length(LScene.GuiSurfaces));
+    for LGui in LScene.GuiSurfaces do
+      if LGui.EntityGui > 0 then
+        Inc(Result.EntityGuiSurfaces);
+    Inc(Result.Subviews, Length(LScene.Subviews));
+    CountSubviews(LScene, 0, Result);
+    for LSubview in LScene.Subviews do
+      if LSubview.Kind in [TD3SubviewKind.MirrorRender, TD3SubviewKind.MirrorSurface] then
+        Inc(Result.MirrorSubviews);
     Inc(Result.ViewLights, Length(LScene.ViewLights));
     for LLight in LScene.ViewLights do
     begin
@@ -157,6 +176,49 @@ begin
   end;
   Result.Interactions := LScenes.NumInteractions;
   CountDefinitions(Result);
+  CountDecals(Result);
+end;
+
+procedure TD3RenderSummary.CountDecals(var AResult: TD3RenderSummaryResult);
+var
+  LDecals: ID3RenderDecals;
+  LDefs: ID3RenderDefs;
+  LParms: TD3RenderEntityParms;
+  LStats: TD3DecalStats;
+  LHandle: Integer;
+begin
+  AResult.GameDecals := FGame.ProjectedDecals;
+  AResult.GameOverlays := FGame.ProjectedOverlays;
+  if not Supports(FGame.RenderWorld, ID3RenderDecals, LDecals) then
+    Exit;
+  LDefs := FGame.RenderWorld.Defs;
+  for LHandle := 0 to LDefs.NumEntityDefs - 1 do
+  begin
+    if not LDefs.GetRenderEntity(LHandle, LParms) then
+      Continue;
+    LStats := LDecals.DecalStats(LHandle);
+    if LStats.Indexes > 0 then
+    begin
+      Inc(AResult.DecalEntities);
+      Inc(AResult.DecalBlocks, LStats.Blocks);
+      Inc(AResult.DecalTriangles, LStats.Indexes div 3);
+    end;
+    if LStats.OverlaySurfaces > 0 then
+      Inc(AResult.OverlayEntities);
+  end;
+end;
+
+procedure TD3RenderSummary.CountSubviews(const AScene: TD3SceneResult; const ADepth: Integer;
+  var AResult: TD3RenderSummaryResult);
+var
+  LSubScene: TD3SceneResult;
+begin
+  for LSubScene in AScene.SubviewScenes do
+  begin
+    Inc(AResult.SubviewScenes);
+    AResult.SubviewDepth := Max(AResult.SubviewDepth, ADepth + 1);
+    CountSubviews(LSubScene, ADepth + 1, AResult);
+  end;
 end;
 
 procedure TD3RenderSummary.CountDefinitions(var AResult: TD3RenderSummaryResult);

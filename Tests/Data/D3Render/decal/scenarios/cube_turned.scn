@@ -1,0 +1,31 @@
+# Issue #255, seventh slice: a decal on a cube of an entity moved and turned a quarter about z (GlobalProjectionInfoToLocal), from
+# a point. The cube is -16 .. 16 in its own space, the entity at (200, 40, 8). Written for the test (no Doom 3 data).
+material scorch 1 2000 1000 1 0.5 0.25 1 0 0 0 0
+surface scorch
+v -16 -16 -16
+v 16 -16 -16
+v 16 16 -16
+v -16 16 -16
+v -16 -16 16
+v 16 -16 16
+v 16 16 16
+v -16 16 16
+t 0 2 1
+t 0 3 2
+t 4 5 6
+t 4 6 7
+t 0 1 5
+t 0 5 4
+t 1 2 6
+t 1 6 5
+t 2 3 7
+t 2 7 6
+t 3 0 4
+t 3 4 7
+entity 200 40 8 1
+winding 236 21 -5 0 0
+winding 236 61 -5 1 0
+winding 236 61 23 1 1
+winding 236 21 23 0 1
+project 0 170 43 11 6 100 scorch
+draw 2600

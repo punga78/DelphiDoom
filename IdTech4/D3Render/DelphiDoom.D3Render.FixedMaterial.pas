@@ -59,6 +59,7 @@ begin
   Result.ReceivesLighting := True;
   Result.SurfaceCastsShadow := True;
   Result.LightCastsShadows := True;
+  Result.AllowOverlays := True;
 end;
 
 function TD3FixedMaterial.Info: TD3MaterialInfo;

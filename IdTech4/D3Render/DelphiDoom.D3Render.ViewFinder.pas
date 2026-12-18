@@ -66,7 +66,7 @@ implementation
 
 uses
   DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding, DelphiDoom.D3Render.ScreenRect,
-  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.PortalFlood;
+  DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.PortalFlood, DelphiDoom.D3Render.RenderModelDecal;
 
 { TD3ViewFinder }
 
@@ -101,6 +101,9 @@ var
 begin
   for LEntity in FRefs.EntitiesOf(AAreaNum) do
   begin
+    // remove decals that are completely faded away (R_FreeEntityDefFadedDecals, seventh slice)
+    LEntity.Decals := TD3RenderModelDecal.RemoveFadedDecals(LEntity.Decals, FSetup.View.Time);
+
     // check for completely suppressing the model
     if (LEntity.Parms.SuppressSurfaceInViewId <> 0) and
       (LEntity.Parms.SuppressSurfaceInViewId = FSetup.View.ViewId) then

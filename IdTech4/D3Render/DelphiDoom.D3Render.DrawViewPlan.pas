@@ -35,6 +35,9 @@ type
   ///   the first post processing surface (sort 100 or more; all of them if the first one is), every fog and blend
   ///   light in the order of the view (even without surfaces: a fog light also draws its volume), and the post
   ///   processing passes left.</para>
+  ///   <para>The subviews of the view (seventh slice) come first, one pass each, in their order; their own passes are
+  ///   not planned (the views of the subviews are not made). The guis (R_RenderGuiSurf adds the surfaces of the gui
+  ///   to the view) are not passes: they need idUserInterface.</para>
   ///   <para>Not decided here (per surface, in the backend): <c>SuppressInSubview</c>, the stages of a material,
   ///   the xray views, r_skip* cvars.</para>
   /// </summary>
@@ -67,6 +70,7 @@ begin
   APasses[ACount].ClearStencil := False;
   APasses[ACount].FirstSurface := AFirst;
   APasses[ACount].NumSurfaces := ANumber;
+  APasses[ACount].SubviewIndex := -1;
   Inc(ACount);
 end;
 
@@ -92,6 +96,16 @@ begin
   Result := nil;
   LCount := 0;
   LTotal := Length(AScene.DrawSurfs);
+
+  // the subviews are rendered first (R_GenerateSubViews before R_AddDrawViewCmd): one draw command each, for those
+  // whose view was made (SubviewScenes: not a remote camera without a remoteRenderView, nor a stage already rendered
+  // in the frame); the guis are not passes here
+  for LIndex := 0 to High(AScene.Subviews) do
+    if AScene.Subviews[LIndex].SceneIndex >= 0 then
+    begin
+      Add(Result, LCount, TD3DrawPassKind.SubviewView, -1, TD3DrawPassList.None, 0, 0);
+      Result[LCount - 1].SubviewIndex := LIndex;
+    end;
 
   // fill the depth buffer and clear color buffer to black except on subviews
   if Length(AScene.ViewEntities) > 0 then

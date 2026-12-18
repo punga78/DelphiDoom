@@ -397,6 +397,8 @@ begin
   begin
     LPresenter := TD3RenderPresenter.Create(FGame, FRenderModels, FRenderMaterials);
     FPresenter := LPresenter;
+    // the modelDefHandle of the entities, for idEntity::ProjectOverlay
+    FGame.EntityRenderModels := LPresenter;
     LPresent := TD3RenderPresentRunner.Create(FRunner, FLoader, LPresenter);
     FRunner := LPresent;
     FLoader := LPresent;

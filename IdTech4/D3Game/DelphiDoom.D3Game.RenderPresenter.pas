@@ -25,7 +25,8 @@ uses
   System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.FramePresenter.Intf,
-  DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Game.RenderPresentation.Intf;
+  DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Game.RenderPresentation.Intf,
+  DelphiDoom.D3Game.EntityRenderModels.Intf;
 
 type
   /// <summary>
@@ -40,10 +41,13 @@ type
   ///   change is found by comparing the parameters (an animated entity changes when its animator makes a new frame);
   ///   the animator makes the frame of every animated entity at every frame (the original only for those in view);
   ///   the player (its own view) and models that are not of the .proc or MD5 (LWO, ASE, particles) are not presented.
-  ///   The game is not owned and must outlive the presenter; the presenter is counted by reference (its two
-  ///   contracts are the same object).</para>
+  ///   The remote view of an entity with <c>cameraTarget</c> is the eye and axis of the physics of the target (fov
+  ///   120, the time of the game) in every frame (the original only while the entity is in the PVS of the player);
+  ///   the aim at a <c>target_null</c> of Event_UpdateCameraTarget is not ported.
+  ///   The game is not owned and must outlive the presenter; the presenter is counted by reference (its three
+  ///   contracts are the same object; the game holds it as ID3EntityRenderModels).</para>
   /// </summary>
-  TD3RenderPresenter = class(TInterfacedObject, ID3FramePresenter, ID3RenderPresentation)
+  TD3RenderPresenter = class(TInterfacedObject, ID3FramePresenter, ID3RenderPresentation, ID3EntityRenderModels)
   strict private
     type
       TSlot = record
@@ -68,6 +72,8 @@ type
       ANewFrame: Boolean): Boolean;
     class function SameLight(const AOld, ANew: TD3RenderLightParms): Boolean; static;
     class function SameModel(const AOld, ANew: TD3RenderEntityParms): Boolean; static;
+    class function SameRemoteView(const AOld, ANew: TD3RenderEntityParms): Boolean; static;
+    function RemoteView(const AEntity: TD3Entity; out AView: TD3RenderView): Boolean;
     class function SameShaderParms(const AOld, ANew: TD3ShaderParms): Boolean; static;
   public
     /// <summary>
@@ -86,6 +92,11 @@ type
     function IsMd5Handle(const AHandle: Integer): Boolean;
     /// <summary>What the presentation put in the world (counted at the last frame) and the calls it made</summary>
     function Stats: TD3RenderPresentStats;
+    /// <summary>
+    ///   The entity definition of an entity number (modelDefHandle, the origin and axis presented, an MD5 model is
+    ///   made per change); false if there is none
+    /// </summary>
+    function FindEntityModel(const AEntityNumber: Integer; out AModel: TD3EntityRenderModel): Boolean;
   end;
 
 implementation
@@ -94,7 +105,7 @@ uses
   System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity,
-  DelphiDoom.D3Render.Scenes.Intf;
+  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf;
 
 const
   SPrelightPrefix = '_prelight_';
@@ -150,6 +161,20 @@ begin
   FStats := Default(TD3RenderPresentStats);
 end;
 
+function TD3RenderPresenter.FindEntityModel(const AEntityNumber: Integer;
+  out AModel: TD3EntityRenderModel): Boolean;
+begin
+  AModel := Default(TD3EntityRenderModel);
+  AModel.Handle := -1;
+  if (AEntityNumber < 0) or (AEntityNumber > High(FSlots)) or (FSlots[AEntityNumber].ModelHandle < 0) then
+    Exit(False);
+  AModel.Handle := FSlots[AEntityNumber].ModelHandle;
+  AModel.Origin := FSlots[AEntityNumber].ModelParms.Origin;
+  AModel.Axis := FSlots[AEntityNumber].ModelParms.Axis;
+  AModel.Cached := FSlots[AEntityNumber].Md5;
+  Result := True;
+end;
+
 procedure TD3RenderPresenter.FreeSlot(const ANumber: Integer);
 begin
   if FSlots[ANumber].LightHandle >= 0 then
@@ -203,7 +228,8 @@ begin
   Result := (AOld.Model = ANew.Model) and (AOld.HasCallback = ANew.HasCallback) and
     AOld.Bounds.Compare(ANew.Bounds) and AOld.Origin.Compare(ANew.Origin) and AOld.Axis.Compare(ANew.Axis) and
     SameShaderParms(AOld.ShaderParms, ANew.ShaderParms) and (AOld.CustomSkin = ANew.CustomSkin) and
-    (AOld.CustomShader = ANew.CustomShader);
+    (AOld.CustomShader = ANew.CustomShader) and (AOld.Guis[0] = ANew.Guis[0]) and (AOld.Guis[1] = ANew.Guis[1]) and
+    (AOld.Guis[2] = ANew.Guis[2]);
 end;
 
 function TD3RenderPresenter.LightParms(const AEntity: TD3Entity; out AParms: TD3RenderLightParms): Boolean;
@@ -306,6 +332,45 @@ begin
     AParms.ShaderParms[LElement] := AEntity.GetShaderParm(LElement);
   // ParseSpawnArgsToRenderEntity: the skin of the spawn args (the default skin of a model def is not ported)
   AParms.CustomSkin := AEntity.SpawnArgs.GetString('skin');
+  // the guis of the entity by name (idEntity::Spawn: gui, gui2, gui3), seventh slice
+  AParms.Guis[0] := AEntity.SpawnArgs.GetString('gui');
+  AParms.Guis[1] := AEntity.SpawnArgs.GetString('gui2');
+  AParms.Guis[2] := AEntity.SpawnArgs.GetString('gui3');
+  // the camera target for remote render views (eighth slice)
+  AParms.HasRemoteView := RemoteView(AEntity, AParms.RemoteView);
+end;
+
+function TD3RenderPresenter.RemoteView(const AEntity: TD3Entity; out AView: TD3RenderView): Boolean;
+var
+  LName: AnsiString;
+  LTarget: TD3Entity;
+  LPhysics: ID3Physics;
+begin
+  AView := Default(TD3RenderView);
+  LName := AEntity.SpawnArgs.GetString('cameraTarget');
+  if LName = '' then
+    Exit(False);
+  LTarget := FGame.FindEntity(LName);
+  if not Assigned(LTarget) then
+    Exit(False);
+  LPhysics := LTarget.GetPhysics;
+  if not Assigned(LPhysics) then
+    Exit(False);
+  // idEntity::GetRenderView of the camera target
+  AView.ViewOrigin := ToGeo(LPhysics.GetOrigin);
+  AView.ViewAxis := ToGeoAxis(LPhysics.GetAxis);
+  AView.FovX := 120;
+  AView.FovY := 120;
+  AView.ZNear := D3_DEFAULT_ZNEAR;
+  AView.Time := FGame.GetTime;
+  Result := True;
+end;
+
+class function TD3RenderPresenter.SameRemoteView(const AOld, ANew: TD3RenderEntityParms): Boolean;
+begin
+  Result := (AOld.HasRemoteView = ANew.HasRemoteView) and
+    (not ANew.HasRemoteView or (AOld.RemoteView.ViewOrigin.Compare(ANew.RemoteView.ViewOrigin) and
+    AOld.RemoteView.ViewAxis.Compare(ANew.RemoteView.ViewAxis) and (AOld.RemoteView.Time = ANew.RemoteView.Time)));
 end;
 
 procedure TD3RenderPresenter.PresentLight(const ANumber: Integer; const AEntity: TD3Entity);
@@ -373,7 +438,8 @@ begin
     FSlots[ANumber].ModelHandle := FGame.RenderWorld.Defs.AddEntityDef(LParms);
     Inc(FStats.EntityAdds);
   end
-  else if LNewFrame or not SameModel(FSlots[ANumber].ModelParms, LParms) then
+  else if LNewFrame or not SameModel(FSlots[ANumber].ModelParms, LParms) or
+    not SameRemoteView(FSlots[ANumber].ModelParms, LParms) then
   begin
     FGame.RenderWorld.Defs.UpdateEntityDef(FSlots[ANumber].ModelHandle, LParms);
     Inc(FStats.EntityUpdates);

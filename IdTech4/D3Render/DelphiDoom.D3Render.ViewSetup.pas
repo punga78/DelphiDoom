@@ -82,7 +82,12 @@ constructor TD3ViewSetup.Create(const AView: TD3RenderView);
 begin
   inherited Create;
   FView := AView;
-  FScissor := TD3ScreenRect.Make(0, 0, FView.Viewport.X2 - FView.Viewport.X1, FView.Viewport.Y2 - FView.Viewport.Y1);
+  // the scissor of a subview may be smaller than its viewport (a mirror seen through part of the screen)
+  if FView.HasScissor then
+    FScissor := FView.Scissor
+  else
+    FScissor := TD3ScreenRect.Make(0, 0, FView.Viewport.X2 - FView.Viewport.X1,
+      FView.Viewport.Y2 - FView.Viewport.Y1);
   SetViewMatrix;
   SetupViewFrustum;
   SetupProjection;

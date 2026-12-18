@@ -31,7 +31,9 @@ uses
   DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.Frontend, DelphiDoom.D3Render.Areas.Intf,
   DelphiDoom.D3Render.Portals.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Views.Intf,
   DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.PortalFog, DelphiDoom.D3Render.LightPortalFlow,
-  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.World.Intf,
+  DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf,
+  DelphiDoom.D3Render.DecalProjector;
 
 type
   /// <summary>
@@ -44,7 +46,7 @@ type
   ///   it is counted by reference (all its contracts are the same object).</para>
   /// </summary>
   TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
-    ID3RenderViews, ID3RenderScenes, ID3RenderSettings)
+    ID3RenderViews, ID3RenderScenes, ID3RenderSettings, ID3RenderDecals)
   strict private
     FReader: IProcFileReader;
     FLog: IIdLibLog;
@@ -66,6 +68,7 @@ type
     FDynamicModels: TD3DynamicModels;
     FBuilder: TD3InteractionBuilder;
     FFrontend: TD3RenderFrontend;
+    FDecalProjector: TD3DecalProjector;
     FProcModels: TDictionary<AnsiString, ID3RenderModel>;
     procedure Printf(const AMessage: string);
     procedure Build(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph);
@@ -127,6 +130,16 @@ type
     // ID3RenderSettings
     function UseLightPortalFlow: Boolean;
     procedure SetUseLightPortalFlow(const AValue: Boolean);
+    // ID3RenderDecals
+    procedure ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint; const AProjectionOrigin: TGeoVec3;
+      const AParallel: Boolean; const AFadeDepth: Single; const AMaterialName: AnsiString; const AStartTime: Integer);
+    procedure ProjectDecal(const AEntityHandle: Integer; const AWinding: array of TGeoTexturedPoint;
+      const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+      const AMaterialName: AnsiString; const AStartTime: Integer);
+    procedure ProjectOverlay(const AEntityHandle: Integer; const ALocalTextureAxis: TD3OverlayAxes;
+      const AMaterialName: AnsiString);
+    procedure RemoveDecals(const AEntityHandle: Integer);
+    function DecalStats(const AEntityHandle: Integer): TD3DecalStats;
   end;
 
 implementation
@@ -193,10 +206,12 @@ begin
   FBuilder := TD3InteractionBuilder.Create(FRefs, FInteractions, FMaterials, FDynamicModels, FFrustumAreas);
   FFrontend := TD3RenderFrontend.Create(FFinder, FEntities, FLights, FInteractions, FMaterials, FState,
     FDynamicModels, FBuilder);
+  FDecalProjector := TD3DecalProjector.Create(FTree, FRefs, FEntities, FMaterials, FDynamicModels);
 end;
 
 procedure TD3RenderWorld.FreeWorld;
 begin
+  FreeAndNil(FDecalProjector);
   FreeAndNil(FFrontend);
   FreeAndNil(FBuilder);
   FreeAndNil(FDynamicModels);
@@ -515,6 +530,38 @@ begin
     FLights.Flow := FFlow
   else
     FLights.Flow := nil;
+end;
+
+procedure TD3RenderWorld.ProjectDecalOntoWorld(const AWinding: array of TGeoTexturedPoint;
+  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AMaterialName: AnsiString; const AStartTime: Integer);
+begin
+  FDecalProjector.ProjectDecalOntoWorld(AWinding, AProjectionOrigin, AParallel, AFadeDepth, AMaterialName,
+    AStartTime);
+end;
+
+procedure TD3RenderWorld.ProjectDecal(const AEntityHandle: Integer; const AWinding: array of TGeoTexturedPoint;
+  const AProjectionOrigin: TGeoVec3; const AParallel: Boolean; const AFadeDepth: Single;
+  const AMaterialName: AnsiString; const AStartTime: Integer);
+begin
+  FDecalProjector.ProjectDecal(AEntityHandle, AWinding, AProjectionOrigin, AParallel, AFadeDepth, AMaterialName,
+    AStartTime);
+end;
+
+procedure TD3RenderWorld.ProjectOverlay(const AEntityHandle: Integer; const ALocalTextureAxis: TD3OverlayAxes;
+  const AMaterialName: AnsiString);
+begin
+  FDecalProjector.ProjectOverlay(AEntityHandle, ALocalTextureAxis, AMaterialName);
+end;
+
+procedure TD3RenderWorld.RemoveDecals(const AEntityHandle: Integer);
+begin
+  FDecalProjector.RemoveDecals(AEntityHandle);
+end;
+
+function TD3RenderWorld.DecalStats(const AEntityHandle: Integer): TD3DecalStats;
+begin
+  Result := FDecalProjector.DecalStats(AEntityHandle);
 end;
 
 end.

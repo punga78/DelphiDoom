@@ -6,7 +6,10 @@
 {  R_AddLightSurfaces, R_AddModelSurfaces, R_AddAmbientDrawsurfs,              }
 {  R_AddDrawSurf and R_RemoveUnecessaryViewLights (tr_light.cpp) of the Doom 3 }
 {  GPL Source Code, up to the sorted list of the surfaces to draw: no vertex   }
-{  cache, registers, deforms, guis, subviews or backend. Copyright (C)         }
+{  cache, registers, deforms or backend; guis as decisions; the views of the   }
+{  subviews (R_GenerateSubViews, R_RemoteRender, R_MirrorRender,               }
+{  R_XrayRender of tr_subview.cpp) in the same frame.                          }
+{  Copyright (C)                                                               }
 {  1999-2011 id Software LLC, a ZeniMax Media company. This unit is derived    }
 {  from the Doom 3 GPL source code and is therefore available under the GNU    }
 {  General Public License, version 3 or (at your option) any later version,    }
@@ -23,10 +26,12 @@ unit DelphiDoom.D3Render.Frontend;
 interface
 
 uses
-  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf,
+  System.Generics.Collections, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.Materials.Intf,
   DelphiDoom.D3Render.RenderState, DelphiDoom.D3Render.EntityDefs, DelphiDoom.D3Render.LightDefs,
   DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.ViewFinder, DelphiDoom.D3Render.DynamicModels,
-  DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.FrontendView, DelphiDoom.D3Render.ViewEntity;
+  DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.FrontendView, DelphiDoom.D3Render.ViewEntity,
+  DelphiDoom.D3Render.RenderCrops;
 
 type
   /// <summary>
@@ -36,10 +41,13 @@ type
   ///   surfaces (with their sort), links the light and shadow surfaces of the interactions in the lists of their
   ///   lights, drops the shadows of the lights with no lit surface, shrinks the shadow scissors and sorts the
   ///   ambient surfaces.
-  ///   <para>Every call is a frame and a view (tr.frameCount and tr.viewCount go up). Cvars at their defaults:
+  ///   <para>Every call is a frame (tr.frameCount goes up once) and a view; the subviews its surfaces need (mirrors,
+  ///   remote cameras, xray) are views of the same frame, made after the surfaces of their parent are sorted and
+  ///   before its result is given (R_GenerateSubViews, recursively; a surface the view is already seen through makes
+  ///   none, a stage renders once per frame, a stage pushes a render crop). Cvars at their defaults:
   ///   r_useEntityScissors 0, r_useLightScissors 1, r_useShadowSurfaceScissor 1, r_skipSuppress 0,
-  ///   r_lightSourceRadius 0; no xray subview, time group, decal, overlay, gui, deform or vertex cache. Nothing
-  ///   is owned.</para>
+  ///   r_lightSourceRadius 0, r_skipSubviews 0, r_subviewOnly 0; no time group, deform or vertex cache; decals drawn,
+  ///   guis decided. Owns only the render crops.</para>
   /// </summary>
   TD3RenderFrontend = class
   strict private
@@ -51,6 +59,12 @@ type
     FState: TD3RenderState;
     FDynamicModels: TD3DynamicModels;
     FBuilder: TD3InteractionBuilder;
+    FCrops: TD3RenderCrops;
+    procedure AddDrawSurf(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+      const AInfo: TD3MaterialInfo; var ADrawSurf: TD3DrawSurf);
+    procedure AddGuiSurface(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+      const AInfo: TD3MaterialInfo; const ADrawSurf: TD3DrawSurf);
+    procedure AddDecalDrawSurfs(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity);
     procedure FindViewLightsAndEntities(const AView: TD3FrontendView; const ARenderView: TD3RenderView);
     procedure ConstrainViewFrustum(const AView: TD3FrontendView);
     procedure AddLightSurfaces(const AView: TD3FrontendView);
@@ -58,12 +72,20 @@ type
     procedure AddAmbientDrawsurfs(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
       const AModel: ID3RenderModel);
     procedure RemoveUnecessaryViewLights(const AView: TD3FrontendView);
-    function MakeResult(const AView: TD3FrontendView; const ACounters: TD3SceneResult): TD3SceneResult;
+    function MakeResult(const AView: TD3FrontendView; const ACounters: TD3SceneResult;
+      const AChain: TArray<TD3SubviewSurfaceKey>): TD3SceneResult;
+    function SubviewOf(const AParent: TD3RenderView; const ARequest: TD3SubviewRequest;
+      out AView: TD3RenderView): Boolean;
+    procedure GenerateSubviews(const AParent: TD3RenderView; const AChain: TArray<TD3SubviewSurfaceKey>;
+      var AResult: TD3SceneResult);
+    function RenderViewDef(const AView: TD3RenderView; const AChain: TArray<TD3SubviewSurfaceKey>;
+      out AResult: TD3SceneResult): Boolean;
   public
     /// <summary>A frontend over the parts of a world (not owned)</summary>
     constructor Create(const AFinder: TD3ViewFinder; const AEntities: TD3EntityDefList;
       const ALights: TD3LightDefList; const AInteractions: TD3InteractionTable; const AMaterials: ID3RenderMaterials;
       const AState: TD3RenderState; const ADynamicModels: TD3DynamicModels; const ABuilder: TD3InteractionBuilder);
+    destructor Destroy; override;
     /// <summary>
     ///   R_RenderView without the backend: what the view draws. A viewport without width or height gives an empty
     ///   result and changes nothing
@@ -79,7 +101,8 @@ uses
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.ViewLight, DelphiDoom.D3Render.Transform,
   DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.ShadowModel.Intf,
-  DelphiDoom.D3Render.SkinRemap;
+  DelphiDoom.D3Render.SkinRemap, DelphiDoom.D3Render.ModelGeometry.Intf, DelphiDoom.D3Render.TriSurface.Intf,
+  DelphiDoom.D3Render.RenderModelDecal, DelphiDoom.D3Render.PreciseCull, DelphiDoom.D3Render.SubviewPlanner;
 
 { TD3RenderFrontend }
 
@@ -96,6 +119,13 @@ begin
   FState := AState;
   FDynamicModels := ADynamicModels;
   FBuilder := ABuilder;
+  FCrops := TD3RenderCrops.Create;
+end;
+
+destructor TD3RenderFrontend.Destroy;
+begin
+  FCrops.Free;
+  inherited Destroy;
 end;
 
 procedure TD3RenderFrontend.FindViewLightsAndEntities(const AView: TD3FrontendView;
@@ -191,10 +221,91 @@ begin
   end;
 end;
 
+procedure TD3RenderFrontend.AddGuiSurface(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+  const AInfo: TD3MaterialInfo; const ADrawSurf: TD3DrawSurf);
+var
+  LGui: TD3GuiSurface;
+  LGuiNum, LVertex: Integer;
+  LVerts: TArray<TGeoVec3>;
+  LIndexes: TArray<Integer>;
+begin
+  // check for gui surfaces: the gui of the entity the material names, otherwise the global gui of the material
+  LGui := Default(TD3GuiSurface);
+  LGuiNum := AInfo.EntityGui - 1;
+  if (LGuiNum >= 0) and (LGuiNum < D3_MAX_RENDERENTITY_GUI) and (AViewEntity.Def.Parms.Guis[LGuiNum] <> '') then
+  begin
+    LGui.EntityGui := LGuiNum + 1;
+    LGui.GuiName := AViewEntity.Def.Parms.Guis[LGuiNum];
+  end
+  else if AInfo.HasGlobalGui then
+    LGui.GuiName := AInfo.GlobalGuiName
+  else
+    Exit;
+
+  // the gui is drawn (R_RenderGuiSurf) only when the surface is not culled triangle by triangle; a surface decided
+  // without its triangles keeps the gui with cleared bounds
+  LGui.NdcBounds.Clear;
+  if ADrawSurf.IsDecal then
+  begin
+    SetLength(LVerts, Length(ADrawSurf.DecalVerts));
+    for LVertex := 0 to High(LVerts) do
+      LVerts[LVertex] := ADrawSurf.DecalVerts[LVertex].Xyz;
+    LIndexes := ADrawSurf.DecalIndexes;
+  end
+  else if Assigned(ADrawSurf.Ambient) then
+  begin
+    LVerts := ADrawSurf.Ambient.Verts;
+    LIndexes := ADrawSurf.Ambient.Indexes;
+  end;
+  if (Length(LIndexes) > 0) and TD3PreciseCull.CullSurface(AView.Setup, AViewEntity.ModelMatrix, LVerts, LIndexes,
+    LGui.NdcBounds) then
+    Exit;
+  LGui.EntityHandle := ADrawSurf.EntityHandle;
+  LGui.SurfaceIndex := ADrawSurf.SurfaceIndex;
+  LGui.MaterialName := ADrawSurf.MaterialName;
+  AView.GuiSurfaces.Add(LGui);
+end;
+
+procedure TD3RenderFrontend.AddDrawSurf(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+  const AInfo: TD3MaterialInfo; var ADrawSurf: TD3DrawSurf);
+begin
+  // R_AddDrawSurf: the sort, the scissor of the entity, then the gui of the surface
+  ADrawSurf.EntityHandle := AViewEntity.Def.Index;
+  ADrawSurf.MaterialName := AInfo.Name;
+  ADrawSurf.Sort := FState.NextSort(AInfo.Sort);
+  ADrawSurf.ScissorRect := AViewEntity.ScissorRect;
+  AView.DrawSurfs.Add(ADrawSurf);
+  if (AInfo.EntityGui <> 0) or AInfo.HasGlobalGui then
+    AddGuiSurface(AView, AViewEntity, AInfo, ADrawSurf);
+end;
+
+procedure TD3RenderFrontend.AddDecalDrawSurfs(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity);
+var
+  LDecal: TD3RenderModelDecal;
+  LDrawSurf: TD3DrawSurf;
+  LBlock: Integer;
+begin
+  // add the lightweight decal surfaces (idRenderModelDecal::AddDecalDrawSurf)
+  LBlock := 0;
+  LDecal := AViewEntity.Def.Decals;
+  while Assigned(LDecal) do
+  begin
+    LDrawSurf := Default(TD3DrawSurf);
+    if LDecal.MakeDrawSurf(AView.Setup.View.Time, LDrawSurf) then
+    begin
+      LDrawSurf.SurfaceIndex := LBlock;
+      AddDrawSurf(AView, AViewEntity, FMaterials.FindMaterial(LDecal.MaterialName).Info, LDrawSurf);
+    end;
+    Inc(LBlock);
+    LDecal := LDecal.Next;
+  end;
+end;
+
 procedure TD3RenderFrontend.AddAmbientDrawsurfs(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
   const AModel: ID3RenderModel);
 var
   LSurfaces: ID3RenderModelSurfaces;
+  LGeometry: ID3RenderModelGeometry;
   LIndex: Integer;
   LSurface: TD3ModelSurface;
   LInfo: TD3MaterialInfo;
@@ -204,6 +315,8 @@ var
 begin
   if not Supports(AModel, ID3RenderModelSurfaces, LSurfaces) then
     Exit;
+  if not Supports(AModel, ID3RenderModelGeometry, LGeometry) then
+    LGeometry := nil;
   LFrustum := AView.Setup.FrustumPlaneArray;
   // add all the surfaces
   for LIndex := 0 to LSurfaces.NumSurfaces - 1 do
@@ -222,17 +335,17 @@ begin
       Continue;
 
     AViewEntity.Def.VisibleCount := AView.ViewCount;
-    // add the surface for drawing (R_AddDrawSurf)
+    // add the surface for drawing (R_AddDrawSurf); its triangles, when the model has them (precise cull)
     LDrawSurf := Default(TD3DrawSurf);
-    LDrawSurf.EntityHandle := AViewEntity.Def.Index;
     LDrawSurf.SurfaceIndex := LIndex;
-    LDrawSurf.MaterialName := LInfo.Name;
-    LDrawSurf.Sort := FState.NextSort(LInfo.Sort);
-    LDrawSurf.ScissorRect := AViewEntity.ScissorRect;
-    AView.DrawSurfs.Add(LDrawSurf);
+    if Assigned(LGeometry) then
+      LDrawSurf.Ambient := LGeometry.SurfaceGeometry(LIndex);
+    AddDrawSurf(AView, AViewEntity, LInfo, LDrawSurf);
     // ambientViewCount is used to allow light interactions to be rejected if the ambient surface isn't visible
     AView.MarkSurfaceDrawn(AModel, LIndex);
   end;
+
+  AddDecalDrawSurfs(AView, AViewEntity);
 end;
 
 procedure TD3RenderFrontend.AddModelSurfaces(const AView: TD3FrontendView; var AResult: TD3SceneResult);
@@ -242,12 +355,19 @@ var
   LModel: ID3RenderModel;
   LSurfaces: ID3RenderModelSurfaces;
   LInteraction, LNext: TD3Interaction;
+  LXray: Boolean;
 begin
   // go through each entity that is either visible to the view, or to any light that intersects the view (for
   // shadows)
+  LXray := AView.Setup.View.IsXraySubview;
   for LIndex := 0 to AView.NumEntities - 1 do
   begin
     LViewEntity := AView.EntityAt[LIndex];
+
+    // xrayIndex 1 is not in an xray view, 2 not in a normal one
+    if (LXray and (LViewEntity.Def.Parms.XrayIndex = 1)) or
+      (not LXray and (LViewEntity.Def.Parms.XrayIndex = 2)) then
+      Continue;
 
     // add the ambient surface if it has a visible rectangle
     if not LViewEntity.ScissorRect.IsEmpty then
@@ -261,6 +381,10 @@ begin
     end
     else
       Inc(AResult.NumShadowEntities);
+
+    // in an xray view only the entities with xrayIndex 2 add their interactions
+    if LXray and (LViewEntity.Def.Parms.XrayIndex <> 2) then
+      Continue;
 
     // all empty interactions are at the end of the list so once the first is encountered all the remaining
     // interactions are empty
@@ -327,12 +451,14 @@ begin
   end;
 end;
 
-function TD3RenderFrontend.MakeResult(const AView: TD3FrontendView; const ACounters: TD3SceneResult): TD3SceneResult;
+function TD3RenderFrontend.MakeResult(const AView: TD3FrontendView; const ACounters: TD3SceneResult;
+  const AChain: TArray<TD3SubviewSurfaceKey>): TD3SceneResult;
 var
   LIndex, LCount: Integer;
   LViewLight: TD3ViewLight;
 begin
   Result := ACounters;
+  Result.RenderView := AView.Setup.View;
   Result.View := AView.FindResult;
   SetLength(Result.ViewEntities, AView.NumEntities);
   for LIndex := 0 to AView.NumEntities - 1 do
@@ -353,18 +479,138 @@ begin
   SetLength(Result.ViewLights, LCount);
   // sort all the ambient surfaces for translucency ordering
   Result.DrawSurfs := TD3DrawSurfSorter.Sort(AView.DrawSurfs.ToArray);
+  Result.GuiSurfaces := AView.GuiSurfaces.ToArray;
+  // the subviews come after all the surfaces of the view (R_GenerateSubViews), because a subview changes the view
+  // count; GenerateSubviews renders them
+  Result.Subviews := TD3SubviewPlanner.Plan(AView.Setup, Result.DrawSurfs, FMaterials, FEntities, AChain);
+end;
+
+function TD3RenderFrontend.SubviewOf(const AParent: TD3RenderView; const ARequest: TD3SubviewRequest;
+  out AView: TD3RenderView): Boolean;
+var
+  LDef: TD3RenderEntityLocal;
+begin
+  // a copy of the view (*tr.viewDef), shown to the player bodies (viewID 0)
+  AView := AParent;
+  AView.ViewId := 0;
+  AView.IsSubview := True;
+  AView.IsMirror := ARequest.IsMirror;
+  case ARequest.Kind of
+    TD3SubviewKind.RemoteRender:
+      begin
+        // the renderView of the camera replaces the one of the view; the rest of the viewDef stays the parent's
+        LDef := FEntities.Find(ARequest.EntityHandle);
+        if not Assigned(LDef) or not LDef.Parms.HasRemoteView then
+          Exit(False);
+        AView.ViewOrigin := LDef.Parms.RemoteView.ViewOrigin;
+        AView.ViewAxis := LDef.Parms.RemoteView.ViewAxis;
+        AView.FovX := LDef.Parms.RemoteView.FovX;
+        AView.FovY := LDef.Parms.RemoteView.FovY;
+        AView.Time := LDef.Parms.RemoteView.Time;
+        AView.ZNear := LDef.Parms.RemoteView.ZNear;
+        AView.CramZNear := LDef.Parms.RemoteView.CramZNear;
+        AView.NoPortals := LDef.Parms.RemoteView.NoPortals;
+        AView.InitialViewAreaOrigin := AView.ViewOrigin;
+      end;
+    TD3SubviewKind.XRayRender:
+      AView.IsXraySubview := True;
+  else
+    begin
+      // a mirror: the mirrored eye and axis, the flood from in front of the surface, the clip plane
+      AView.ViewOrigin := ARequest.ViewOrigin;
+      AView.ViewAxis := ARequest.ViewAxis;
+      AView.InitialViewAreaOrigin := ARequest.InitialViewAreaOrigin;
+      AView.HasClipPlane := True;
+      AView.ClipPlane := ARequest.ClipPlane;
+    end;
+  end;
+  Result := True;
+end;
+
+procedure TD3RenderFrontend.GenerateSubviews(const AParent: TD3RenderView;
+  const AChain: TArray<TD3SubviewSurfaceKey>; var AResult: TD3SceneResult);
+var
+  LIndex: Integer;
+  LRequest: TD3SubviewRequest;
+  LView: TD3RenderView;
+  LStageKey: AnsiString;
+  LChain: TArray<TD3SubviewSurfaceKey>;
+  LScene: TD3SceneResult;
+  LMade: Boolean;
+begin
+  for LIndex := 0 to High(AResult.Subviews) do
+  begin
+    LRequest := AResult.Subviews[LIndex];
+    if not LRequest.HasView or not SubviewOf(AParent, LRequest, LView) then
+      Continue;
+    LChain := AChain + [LRequest.Surface];
+    if LRequest.Kind = TD3SubviewKind.MirrorSurface then
+    begin
+      // the view is drawn in the scissor of the surface, in the viewport of the parent
+      LView.HasScissor := True;
+      LView.Scissor := LRequest.ScissorRect;
+      LMade := RenderViewDef(LView, LChain, LScene);
+    end
+    else
+    begin
+      // remote views can be reused in a single frame
+      LStageKey := TD3SubviewPlanner.StageKey(LRequest.MaterialName, LRequest.Stage.StageIndex);
+      if FState.StageRenderedThisFrame(LStageKey) then
+        Continue;
+      // a view of the whole virtual screen in a crop of the size of the image of the stage
+      if (LRequest.Stage.Width > 0) and (LRequest.Stage.Height > 0) then
+        FCrops.Push(LRequest.Stage.Width, LRequest.Stage.Height)
+      else
+        FCrops.Push(D3_SCREEN_WIDTH, D3_SCREEN_HEIGHT);
+      try
+        LView.Viewport := FCrops.FullViewport;
+        LView.HasScissor := False;
+        LMade := RenderViewDef(LView, LChain, LScene);
+        // copy this rendering to the image (the capture is the backend's)
+        FState.MarkStageRendered(LStageKey);
+      finally
+        FCrops.Pop;
+      end;
+    end;
+    // a view whose viewport is empty is not made (R_RenderView returns)
+    if not LMade then
+      Continue;
+    AResult.SubviewScenes := AResult.SubviewScenes + [LScene];
+    AResult.Subviews[LIndex].SceneIndex := High(AResult.SubviewScenes);
+  end;
 end;
 
 function TD3RenderFrontend.RenderView(const AView: TD3RenderView): TD3SceneResult;
 var
-  LView: TD3FrontendView;
-  LCounters: TD3SceneResult;
+  LView: TD3RenderView;
+  LCross: TGeoVec3;
 begin
   Result := Default(TD3SceneResult);
   if (AView.Viewport.X2 - AView.Viewport.X1 <= 0) or (AView.Viewport.Y2 - AView.Viewport.Y1 <= 0) then
     Exit;
 
   FState.BeginFrame;
+  LView := AView;
+  LView.IsSubview := False;
+  // see if the view needs to reverse the culling sense in mirrors or environment cube sides
+  LCross := LView.ViewAxis.Rows[1].Cross(LView.ViewAxis.Rows[2]);
+  LView.IsMirror := not (LCross.Dot(LView.ViewAxis.Rows[0]) > 0);
+  // the window is the viewport of the view (headless: no glConfig)
+  FCrops.Reset(AView.Viewport.X2 - AView.Viewport.X1 + 1, AView.Viewport.Y2 - AView.Viewport.Y1 + 1);
+  RenderViewDef(LView, nil, Result);
+end;
+
+function TD3RenderFrontend.RenderViewDef(const AView: TD3RenderView; const AChain: TArray<TD3SubviewSurfaceKey>;
+  out AResult: TD3SceneResult): Boolean;
+var
+  LView: TD3FrontendView;
+  LCounters: TD3SceneResult;
+begin
+  AResult := Default(TD3SceneResult);
+  AResult.RenderView := AView;
+  if (AView.Viewport.X2 - AView.Viewport.X1 <= 0) or (AView.Viewport.Y2 - AView.Viewport.Y1 <= 0) then
+    Exit(False);
+
   FState.BeginView;
   LView := TD3FrontendView.Create(AView, FState.ViewCount);
   try
@@ -380,10 +626,14 @@ begin
     AddModelSurfaces(LView, LCounters);
     // any viewLight that didn't have visible surfaces can have it's shadows removed
     RemoveUnecessaryViewLights(LView);
-    Result := MakeResult(LView, LCounters);
+    // sort all the ambient surfaces for translucency ordering, decide the subviews
+    AResult := MakeResult(LView, LCounters, AChain);
   finally
     LView.Free;
   end;
+  // generate any subviews (mirrors, cameras, etc) before adding this view
+  GenerateSubviews(AView, AChain, AResult);
+  Result := True;
 end;
 
 end.

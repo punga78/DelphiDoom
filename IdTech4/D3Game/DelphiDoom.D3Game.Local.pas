@@ -33,7 +33,8 @@ uses
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
   DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Portals.Intf,
-  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf;
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf,
+  DelphiDoom.D3Game.EntityRenderModels.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -153,6 +154,9 @@ type
     FObjects: TObjectList<TD3Class>;
     FDisposing: Boolean;
     FClearing: Boolean;
+    FEntityRenderModels: ID3EntityRenderModels;
+    FProjectedDecals: Integer;
+    FProjectedOverlays: Integer;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -302,6 +306,19 @@ type
     function GetActorScripts: ID3ActorScripts;
     /// <summary>idGameLocal::GetAAS( name ); nil with no navigation</summary>
     function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>
+    ///   idGameLocal::ProjectDecal (g_decals is on): the angle (a random one if 0, drawn even with no render world),
+    ///   then the square of TD3DecalWinding projected on the world at the time of the game
+    /// </summary>
+    procedure ProjectDecal(const AOrigin, ADir: TIdVec3; const ADepth: Single; const AParallel: Boolean;
+      const ASize: Single; const AMaterial: AnsiString; const AAngle: Single);
+    /// <summary>
+    ///   idEntity::ProjectOverlay through the presentation (<c>EntityRenderModels</c>): nothing without it, without an
+    ///   entity definition for the entity or with a model that is not made per change; otherwise a random angle and
+    ///   the planes of TD3DecalWinding. The UpdateVisuals of the original is the presentation's comparison
+    /// </summary>
+    procedure ProjectOverlay(const AEntity: TD3Entity; const AOrigin, ADir: TIdVec3; const ASize: Single;
+      const AMaterial: AnsiString);
     /// <summary>gameLocal.aasList; may be nil</summary>
     function GetAasMaps: ID3AasMaps;
     /// <summary>A render world is there</summary>
@@ -472,14 +489,24 @@ type
     property AasMaps: ID3AasMaps read GetAasMaps;
     /// <summary>gameRenderWorld; may be nil</summary>
     property RenderWorld: ID3RenderWorld read FServices.RenderWorld;
+    /// <summary>
+    ///   The entity definitions the presentation made (the modelDefHandle of the entities); nil until the composition
+    ///   root sets it (no overlay is then projected). Not owned
+    /// </summary>
+    property EntityRenderModels: ID3EntityRenderModels read FEntityRenderModels write FEntityRenderModels;
+    /// <summary>The calls of ProjectDecal since the game was made (g_decals is on: all of them)</summary>
+    property ProjectedDecals: Integer read FProjectedDecals;
+    /// <summary>The overlays given to the render world since the game was made</summary>
+    property ProjectedOverlays: Integer read FProjectedOverlays;
   end;
 
 implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
+  DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
+  DelphiDoom.D3Game.DecalWinding;
 
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
@@ -666,6 +693,51 @@ end;
 function TD3GameLocal.CRandomFloat: Single;
 begin
   Result := FRandom.CRandomFloat;
+end;
+
+function ToGeoVector(const AVector: TIdVec3): TGeoVec3;
+begin
+  Result := TGeoVec3.Make(AVector.X, AVector.Y, AVector.Z);
+end;
+
+procedure TD3GameLocal.ProjectDecal(const AOrigin, ADir: TIdVec3; const ADepth: Single; const AParallel: Boolean;
+  const ASize: Single; const AMaterial: AnsiString; const AAngle: Single);
+var
+  LAngle: Single;
+  LDecals: ID3RenderDecals;
+  LProjection: TD3DecalProjection;
+begin
+  // randomly rotate the decal winding (g_decals is on: the number is drawn with or without a render world)
+  if AAngle <> 0 then
+    LAngle := AAngle
+  else
+    LAngle := RandomFloat * ID_TWO_PI;
+  Inc(FProjectedDecals);
+  if not Supports(FServices.RenderWorld, ID3RenderDecals, LDecals) then
+    Exit;
+  LProjection := TD3DecalWinding.Decal(ToGeoVector(AOrigin), ToGeoVector(ADir), ADepth, AParallel, ASize, LAngle);
+  LDecals.ProjectDecalOntoWorld(LProjection.Winding, LProjection.ProjectionOrigin, AParallel, LProjection.FadeDepth,
+    AMaterial, FTime);
+end;
+
+procedure TD3GameLocal.ProjectOverlay(const AEntity: TD3Entity; const AOrigin, ADir: TIdVec3; const ASize: Single;
+  const AMaterial: AnsiString);
+var
+  LModel: TD3EntityRenderModel;
+  LDecals: ID3RenderDecals;
+  LAxes: TD3OverlayAxes;
+begin
+  // make sure the entity has a valid model handle, and only do this on dynamic md5 models
+  if not Assigned(AEntity) or not Assigned(FEntityRenderModels) or
+    not FEntityRenderModels.FindEntityModel(AEntity.EntityNumber, LModel) or not LModel.Cached then
+    Exit;
+  LAxes := TD3DecalWinding.OverlayAxes(ToGeoVector(AOrigin), ToGeoVector(ADir), ASize, RandomFloat * ID_TWO_PI,
+    LModel.Origin, LModel.Axis);
+  if not Supports(FServices.RenderWorld, ID3RenderDecals, LDecals) then
+    Exit;
+  // project an overlay onto the model
+  LDecals.ProjectOverlay(LModel.Handle, LAxes, AMaterial);
+  Inc(FProjectedOverlays);
 end;
 
 function TD3GameLocal.RandomInt(const AMax: Integer): Integer;

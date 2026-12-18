@@ -22,7 +22,8 @@ unit DelphiDoom.D3Render.Frontend.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect,
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
 const
@@ -35,9 +36,50 @@ const
   /// <summary>The handle of the world space: a draw surface without an entity (the prelight shadows)</summary>
   D3_WORLD_SPACE = -1;
 
+  /// <summary>The sort of a mirror material (SS_SUBVIEW)</summary>
+  D3_SS_SUBVIEW = -3;
+
 type
   /// <summary>materialCoverage_t: what the surface hides behind it</summary>
   TD3MaterialCoverage = (Bad, Opaque, Perforated, Translucent);
+
+  /// <summary>
+  ///   The view a subview stage renders (dynamicidImage_t without DI_STATIC, DI_SCRATCH and DI_CUBE_RENDER, which make
+  ///   no view): DI_REMOTE_RENDER, DI_MIRROR_RENDER, DI_XRAY_RENDER; MirrorSurface is the mirror of a material with
+  ///   SS_SUBVIEW (R_MirrorViewBySurface without a stage)
+  /// </summary>
+  TD3SubviewKind = (RemoteRender, MirrorRender, XRayRender, MirrorSurface);
+
+  /// <summary>
+  ///   A stage that renders a view (textureStage_t of a remoteRenderMap, mirrorRenderMap or xrayRenderMap): the
+  ///   kind, the index of the stage in the material and the size of its image (width and height of the map; 0 when
+  ///   not known: the view keeps the size of the crop it is in)
+  /// </summary>
+  TD3SubviewStage = record
+    Kind: TD3SubviewKind;
+    StageIndex: Integer;
+    Width, Height: Integer;
+    /// <summary>A stage of the kind, with the size of its image</summary>
+    class function Make(const AKind: TD3SubviewKind; const AStageIndex, AWidth, AHeight: Integer): TD3SubviewStage;
+      static;
+  end;
+
+  /// <summary>
+  ///   A surface a view is made through (subviewSurface: the geometry and the entity): the entity, the surface (the
+  ///   block for a decal) and whether it is a decal block
+  /// </summary>
+  TD3SubviewSurfaceKey = record
+    EntityHandle: Integer;
+    SurfaceIndex: Integer;
+    IsDecal: Boolean;
+  end;
+
+  /// <summary>A vertex of a decal (idDrawVert as the decal fills it: position, texture coordinates, color)</summary>
+  TD3DecalVertex = record
+    Xyz: TGeoVec3;
+    S, T: Single;
+    Color: array[0..3] of Byte;
+  end;
 
   /// <summary>The flags and the sort of a material, as the frontend reads them (idMaterial)</summary>
   TD3MaterialInfo = record
@@ -72,6 +114,24 @@ type
     ShouldCreateBackSides: Boolean;
     /// <summary>Deform: the material deforms its surfaces (a custom shader then maps them to nothing)</summary>
     HasDeform: Boolean;
+    /// <summary>
+    ///   AllowOverlays: decals and overlays may be put on surfaces of this material (seventh slice: false for a
+    ///   material that is not drawn, a translucent one or one with MF_NOOVERLAYS)
+    /// </summary>
+    AllowOverlays: Boolean;
+    /// <summary>GetEntityGui: 1 .. 3 draws the gui of the entity with that number (guisurf entity .. entity3)</summary>
+    EntityGui: Integer;
+    /// <summary>GlobalGui: the material names a gui of its own (guisurf with a file name)</summary>
+    HasGlobalGui: Boolean;
+    /// <summary>The name of the global gui (GlobalGui of a material with HasGlobalGui)</summary>
+    GlobalGuiName: AnsiString;
+    /// <summary>
+    ///   HasSubview: the sort is SS_SUBVIEW (a mirror) or a stage renders a dynamic image (remote camera, mirror or
+    ///   xray render map)
+    /// </summary>
+    HasSubview: Boolean;
+    /// <summary>Every stage that renders a view (its dynamic image and size), in the order of the stages</summary>
+    SubviewStages: TArray<TD3SubviewStage>;
   end;
 
   /// <summary>
@@ -122,6 +182,63 @@ type
     LightTris: TD3LightTriangles;
     /// <summary>The shadow volume, for a shadow (also the prelight shadows, which have it from the file)</summary>
     ShadowVolume: TD3ShadowVolume;
+    /// <summary>
+    ///   A decal surface of the entity (idRenderModelDecal::AddDecalDrawSurf, seventh slice): SurfaceIndex is the
+    ///   number of the decal in the chain of the entity, the triangles are those below with the colors of the time
+    ///   of the view
+    /// </summary>
+    IsDecal: Boolean;
+    DecalVerts: TArray<TD3DecalVertex>;
+    DecalIndexes: TArray<Integer>;
+  end;
+
+  /// <summary>
+  ///   A gui drawn on a surface of the view (the gui part of R_AddDrawSurf, seventh slice, without drawing it): the
+  ///   draw surface (its index in the order of R_AddDrawSurf, before the sort), the gui of the entity (1 .. 3) or 0
+  ///   for the global gui of the material, its name, and the bounds of the visible triangles in normalized device
+  ///   coordinates (R_PreciseCullSurface)
+  /// </summary>
+  TD3GuiSurface = record
+    EntityHandle: Integer;
+    SurfaceIndex: Integer;
+    MaterialName: AnsiString;
+    EntityGui: Integer;
+    GuiName: AnsiString;
+    NdcBounds: TGeoBounds;
+  end;
+
+  /// <summary>
+  ///   A view that a surface of the view needs (R_GenerateSurfaceSubview, seventh slice, decided and not rendered):
+  ///   the surface, the kind of view, the scissor cropped by the precise cull and, for a mirror, the mirrored eye,
+  ///   axis, clip plane and the origin the portal flow starts from (initialViewAreaOrigin); a remote view has the
+  ///   camera of the entity (RemoteViewOrigin, RemoteViewAxis), when it has one
+  /// </summary>
+  TD3SubviewRequest = record
+    EntityHandle: Integer;
+    SurfaceIndex: Integer;
+    MaterialName: AnsiString;
+    Kind: TD3SubviewKind;
+    ScissorRect: TD3ScreenRect;
+    ViewOrigin: TGeoVec3;
+    ViewAxis: TGeoMat3;
+    ClipPlane: TGeoPlane;
+    InitialViewAreaOrigin: TGeoVec3;
+    /// <summary>The mirror flag of the subview (isMirror of the parent xor the subview's own)</summary>
+    IsMirror: Boolean;
+    /// <summary>
+    ///   The view fields are set (false for a remote camera of an entity without remoteRenderView: the original then
+    ///   makes no view; for a remote camera with one, the fields are those of the camera)
+    /// </summary>
+    HasView: Boolean;
+    /// <summary>The surface the view is made through (the key of the superView chain)</summary>
+    Surface: TD3SubviewSurfaceKey;
+    /// <summary>For a stage: the stage (kind, index, size of the image); for MirrorSurface the kind only</summary>
+    Stage: TD3SubviewStage;
+    /// <summary>
+    ///   The index of the view made for it in <c>TD3SceneResult.SubviewScenes</c> (eighth slice); -1 if none was made
+    ///   (no view, the stage was already rendered in this frame, the viewport is empty)
+    /// </summary>
+    SceneIndex: Integer;
   end;
 
   /// <summary>
@@ -167,8 +284,30 @@ type
     DrawSurfs: TArray<TD3DrawSurf>;
     NumVisibleEntities: Integer;
     NumShadowEntities: Integer;
+    /// <summary>The guis on the drawn surfaces, in the order of R_AddDrawSurf (seventh slice)</summary>
+    GuiSurfaces: TArray<TD3GuiSurface>;
+    /// <summary>The subviews the sorted surfaces need, in their order (R_GenerateSubViews, seventh slice)</summary>
+    Subviews: TArray<TD3SubviewRequest>;
+    /// <summary>
+    ///   The views made for the subviews (R_RenderView of a subview, eighth slice), in the order they were made (the
+    ///   draw command of each comes before the one of this view); each has its own subviews
+    /// </summary>
+    SubviewScenes: TArray<TD3SceneResult>;
+    /// <summary>The view this result is of (eye, axis, viewport, scissor, subview, mirror, xray, clip plane)</summary>
+    RenderView: TD3RenderView;
   end;
 
 implementation
+
+{ TD3SubviewStage }
+
+class function TD3SubviewStage.Make(const AKind: TD3SubviewKind; const AStageIndex, AWidth,
+  AHeight: Integer): TD3SubviewStage;
+begin
+  Result.Kind := AKind;
+  Result.StageIndex := AStageIndex;
+  Result.Width := AWidth;
+  Result.Height := AHeight;
+end;
 
 end.

@@ -3,9 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idFuncSplat (func_splat)                  }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idFuncSplat: Spawn,    }
-{  Event_Activate, Event_Splat). The decal (idGameLocal::ProjectDecal) is the  }
-{  renderer's and is not drawn; the material is chosen all the same, because   }
-{  the choice draws a random number.                                           }
+{  Event_Activate, Event_Splat). The decal goes to idGameLocal::ProjectDecal   }
+{  (the render world of the game, when there is one).                          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -30,8 +29,9 @@ uses
 
 type
   /// <summary>
-  ///   idFuncSplat: an emitter that, a moment after every <c>activate</c> (<c>splatDelay</c>), chooses
-  ///   <c>splatCount</c> materials among the <c>mtr_splat*</c> keys for its decals.
+  ///   idFuncSplat: an emitter that, a moment after every <c>activate</c> (<c>splatDelay</c>), projects
+  ///   <c>splatCount</c> decals, each with a material chosen among the <c>mtr_splat*</c> keys, along the third axis
+  ///   of its physics (<c>splatDistance</c>, <c>splatSize</c>, <c>splatAngle</c>).
   /// </summary>
   TD3FuncSplat = class(TD3FuncEmitter)
   strict private
@@ -52,14 +52,14 @@ type
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const ARegistry: TDoomScriptEventRegistry;
       const AGame: TD3GameLocal); static;
-    /// <summary>The decals that would have been projected since the spawn</summary>
+    /// <summary>The decals projected since the spawn (idGameLocal::ProjectDecal calls)</summary>
     property SplatCount: Integer read FSplatCount;
   end;
 
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types;
+  DelphiDoom.DoomScript.Types, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Types;
 
 const
   SSplatClass = 'idFuncSplat';
@@ -110,16 +110,22 @@ end;
 procedure TD3FuncSplat.EventSplat;
 var
   LCount, LIndex, LLength: Integer;
+  LSplat: AnsiString;
+  LAxis: TIdMat3;
 begin
   LCount := SpawnArgs.GetInt('splatCount', '1');
   for LIndex := 0 to LCount - 1 do
-    if Assigned(Game) and (Length(Game.RandomPrefix(SpawnArgs, 'mtr_splat')) > 0) then
-    begin
-      Inc(FSplatCount);
-      // idGameLocal::ProjectDecal with no angle turns the decal by a random one (g_decals is on)
-      if SpawnArgs.GetFloat('splatAngle', '0') = 0 then
-        Game.RandomFloat;
-    end;
+  begin
+    if not Assigned(Game) then
+      Continue;
+    LSplat := Game.RandomPrefix(SpawnArgs, 'mtr_splat');
+    if Length(LSplat) = 0 then
+      Continue;
+    Inc(FSplatCount);
+    LAxis := GetPhysics.GetAxis;
+    Game.ProjectDecal(GetPhysics.GetOrigin, LAxis.Rows[2], SpawnArgs.GetFloat('splatDistance', '128'), True,
+      SpawnArgs.GetFloat('splatSize', '128'), LSplat, SpawnArgs.GetFloat('splatAngle', '0'));
+  end;
   StartSound('snd_splat', D3_SND_CHANNEL_ANY, 0, LLength);
 end;
 

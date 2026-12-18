@@ -21,7 +21,8 @@ unit DelphiDoom.D3Render.EntityDef;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types;
+  System.Generics.Collections, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Render.RenderModelDecal, DelphiDoom.D3Render.RenderModelOverlay;
 
 type
   /// <summary>
@@ -42,6 +43,8 @@ type
     FVisibleCount: Integer;
     FDynamicModel: ID3RenderModel;
     FDynamicModelFrameCount: Integer;
+    FDecals: TD3RenderModelDecal;
+    FOverlay: TD3RenderModelOverlay;
   public
     /// <summary>A definition with this handle</summary>
     constructor Create(const AIndex: Integer);
@@ -68,9 +71,18 @@ type
     property DynamicModel: ID3RenderModel read FDynamicModel write FDynamicModel;
     /// <summary>The frame the dynamic model was made in (dynamicModelFrameCount)</summary>
     property DynamicModelFrameCount: Integer read FDynamicModelFrameCount write FDynamicModelFrameCount;
+    /// <summary>The head of the chain of decal blocks (decals), nil without; owned (seventh slice)</summary>
+    property Decals: TD3RenderModelDecal read FDecals write FDecals;
+    /// <summary>The overlays of the entity (overlay), nil without; owned (seventh slice)</summary>
+    property Overlay: TD3RenderModelOverlay read FOverlay write FOverlay;
+    /// <summary>R_FreeEntityDefDecals and R_FreeEntityDefOverlay</summary>
+    procedure FreeDecalsAndOverlay;
   end;
 
 implementation
+
+uses
+  System.SysUtils;
 
 { TD3RenderEntityLocal }
 
@@ -84,8 +96,15 @@ end;
 
 destructor TD3RenderEntityLocal.Destroy;
 begin
+  FreeDecalsAndOverlay;
   FAreas.Free;
   inherited Destroy;
+end;
+
+procedure TD3RenderEntityLocal.FreeDecalsAndOverlay;
+begin
+  TD3RenderModelDecal.FreeChain(FDecals);
+  FreeAndNil(FOverlay);
 end;
 
 end.

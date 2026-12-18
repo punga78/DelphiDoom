@@ -45,7 +45,7 @@ type
     procedure Printf(const AMessage: string);
     function FindNull: Integer;
     procedure CreateEntityRefs(const ADef: TD3RenderEntityLocal);
-    procedure FreeDerivedData(const ADef: TD3RenderEntityLocal);
+    procedure FreeDerivedData(const ADef: TD3RenderEntityLocal; const AKeepDecals: Boolean);
     function SameParms(const AOld, ANew: TD3RenderEntityParms): Boolean;
   public
     /// <summary>
@@ -107,12 +107,14 @@ begin
   FLog := ALog;
 end;
 
-procedure TD3EntityDefList.FreeDerivedData(const ADef: TD3RenderEntityLocal);
+procedure TD3EntityDefList.FreeDerivedData(const ADef: TD3RenderEntityLocal; const AKeepDecals: Boolean);
 begin
   // free all the interactions
   FInteractions.FreeEntityInteractions(ADef);
   // clear the dynamic model if present
   ADef.DynamicModel := nil;
+  if not AKeepDecals then
+    ADef.FreeDecalsAndOverlay;
   // free the entityRefs from the areas
   FRefs.RemoveEntityRefs(ADef);
 end;
@@ -172,17 +174,23 @@ begin
     (AOld.AllowSurfaceInViewId = ANew.AllowSurfaceInViewId) and (AOld.ForceUpdate = ANew.ForceUpdate) and
     (AOld.NoShadow = ANew.NoShadow) and (AOld.SuppressShadowInViewId = ANew.SuppressShadowInViewId) and
     (AOld.SuppressShadowInLightId = ANew.SuppressShadowInLightId) and (AOld.CustomSkin = ANew.CustomSkin) and
-    (AOld.CustomShader = ANew.CustomShader);
+    (AOld.CustomShader = ANew.CustomShader) and (AOld.XrayIndex = ANew.XrayIndex) and
+    // the original compares the pointer to the camera's renderView, which stays the same while it moves
+    (AOld.HasRemoteView = ANew.HasRemoteView);
   if not Result then
     Exit;
   for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
     if AOld.ShaderParms[LIndex] <> ANew.ShaderParms[LIndex] then
+      Exit(False);
+  for LIndex := 0 to D3_MAX_RENDERENTITY_GUI - 1 do
+    if AOld.Guis[LIndex] <> ANew.Guis[LIndex] then
       Exit(False);
 end;
 
 procedure TD3EntityDefList.Update(const AHandle: Integer; const AParms: TD3RenderEntityParms);
 var
   LDef: TD3RenderEntityLocal;
+  LParms: TD3RenderEntityParms;
 begin
   if not Assigned(AParms.Model) and not AParms.HasCallback then
     raise ED3RenderException.Create(SNullModel);
@@ -199,7 +207,13 @@ begin
     begin
       // check for exact match
       if not Assigned(LDef.DynamicModel) and SameParms(LDef.Parms, AParms) then
+      begin
+        // the camera the original points to has moved all the same
+        LParms := LDef.Parms;
+        LParms.RemoteView := AParms.RemoteView;
+        LDef.Parms := LParms;
         Exit;
+      end;
       // with a callback, the same bounds, origin, axis and model leave the references as they are
       if AParms.HasCallback and AParms.Axis.Compare(LDef.Parms.Axis) and AParms.Origin.Compare(LDef.Parms.Origin) and
         AParms.Bounds.Compare(LDef.ReferenceBounds) and (AParms.Model = LDef.Parms.Model) then
@@ -211,7 +225,8 @@ begin
         Exit;
       end;
     end;
-    FreeDerivedData(LDef);
+    // save any decals if the model is the same, allowing marks to move with entities
+    FreeDerivedData(LDef, LDef.Parms.Model = AParms.Model);
   end
   else
   begin
@@ -270,7 +285,7 @@ begin
     Printf(Format(SFreeNull, [AHandle]));
     Exit;
   end;
-  FreeDerivedData(LDef);
+  FreeDerivedData(LDef, False);
   FDefs[AHandle] := nil;
   LDef.Free;
 end;

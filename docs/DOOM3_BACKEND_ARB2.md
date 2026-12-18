@@ -1,0 +1,147 @@
+# Doom 3: progetto del backend ARB2 (issue #255, fase 8)
+
+Documento di progetto, **nessun codice scritto**. Descrive che cosa serve per disegnare con OpenGL cio' che il
+frontend di `IdTech4\D3Render` gia' decide (`TD3SceneResult`, `TD3DrawViewPlan`), come provarlo senza finestra e in
+quali fette farlo. Riferimenti: `Reference\doom3\neo\renderer\` (`tr_backend.cpp`, `tr_render.cpp`,
+`draw_common.cpp`, `draw_arb2.cpp`, `Image_*.cpp`, `VertexCache.cpp`, `tr_local.h`), solo lettura.
+
+## 1. Punto di partenza
+
+| Gia' fatto (frontend, fette 1-8) | Dove |
+|---|---|
+| Viste, aree, entita' e luci visibili, superfici ambiente ordinate per `sort` (`R_SortDrawSurfs`) | `TD3RenderFrontend.RenderView`, `TD3SceneResult.DrawSurfs` |
+| Le cinque liste di ogni luce (interazioni local/global/translucent, ombre local/global), scissor di luci e superfici | `TD3SceneLight` |
+| Triangoli delle superfici di luce (`R_CreateLightTris`), volumi d'ombra turbo/statici/prelight, frustum d'ombra | `TD3DrawSurf.LightTris`, `ShadowVolume` |
+| L'ordine delle passate di `RB_STD_DrawView` con ARB2 e `r_useShadowVertexProgram` | `TD3DrawViewPlan.Plan` (`TD3DrawPassKind`) |
+| Decalcomanie e overlay come superfici, gui decise, sottoviste come viste annidate dello stesso fotogramma | `TD3DrawSurf.IsDecal`, `GuiSurfaces`, `SubviewScenes` (ottava fetta) |
+| Materiali: stadi, registri, espressioni, programmi nominati, immagini nominate (non caricate) | `IdTech4\Decl` (`IDeclMaterial`, `TMaterialStage`, `IMaterialRegisters`) |
+| Lettura delle immagini TGA, DDS (con blocchi DXT), JPG, PNG; programmi delle immagini (`addnormals`, `heightmap`...) | `Framework\Formati\Texture`, `Framework\Formati\Imaging` (`TImagingImageProgram`) |
+| Binding OpenGL con le estensioni ARB/EXT necessarie (vedi sotto) | `Framework\Sistema\OpenGlBinding\dglOpenGL.pas` |
+| Registratore delle chiamate GL (81 funzioni, righe con bit dei float e impronte FNV-1a dei buffer) | `Framework\Sistema\OpenGlBinding\Recorder` |
+| Un contesto WGL e una finestra (visualizzatore `-viewmap`, immediate mode e liste) | `IdTech4\Doom3` (`View.Gl.Context`, `View.Gl.Renderer`) |
+
+Manca tutto cio' che e' dopo `R_AddDrawViewCmd`: la cache dei vertici, le immagini come texture, la valutazione dei
+registri per superficie, i programmi ARB e lo stato GL.
+
+## 2. Cosa serve da OpenGL
+
+Funzioni chiamate dal backend ARB2 (conteggio delle chiamate nel sorgente di `draw_arb2.cpp` e `draw_common.cpp`),
+tutte presenti in `dglOpenGL.pas`:
+
+| Gruppo | Funzioni | Nel registratore oggi |
+|---|---|---|
+| Programmi ARB | `glGenProgramsARB`, `glBindProgramARB`, `glProgramStringARB`, `glProgramEnvParameter4fvARB` (32 chiamate), `glProgramLocalParameter4fvARB`, `GL_VERTEX_PROGRAM_ARB`/`GL_FRAGMENT_PROGRAM_ARB` | **no** |
+| Attributi dei vertici | `glVertexAttribPointerARB`, `glEnable/DisableVertexAttribArrayARB`, `glVertexPointer`, `glTexCoordPointer`, `glNormalPointer`, `glColorPointer`, `glClientActiveTextureARB`, `glDrawElements` | in parte (`glVertexPointer`, `glTexCoordPointer`); **no** `glDrawElements` |
+| Stencil delle ombre | `glStencilFunc`, `glStencilOp`, `glStencilMask`, `glActiveStencilFaceEXT` (`r_useTwoSidedStencil`, `GL_EXT_stencil_two_side`), `GL_INCR_WRAP`/`GL_DECR_WRAP` (`EXT_stencil_wrap`), `glPolygonOffset` (`r_shadowPolygonOffset`) | in parte (`glStencilFunc`, `glStencilOp`) |
+| Profondita' e taglio | `glDepthFunc`, `glDepthMask`, `glDepthBoundsEXT` (`r_useDepthBoundsTest`), `glScissor`, `glColorMask`; il piano di taglio degli specchi (`numClipPlanes`) non usa `glClipPlane`: e' un texgen sulla seconda unita' con l'immagine `_alphaNotch` (alpha test) in `RB_STD_FillDepthBuffer` e `RB_T_FillDepthBuffer` | in parte; **no** `glDepthBoundsEXT` |
+| Texture | `glActiveTextureARB`, `glBindTexture`, `glTexImage2D`, `glCompressedTexImage2DARB` (DXT), `glTexImage3D` (immagini di falloff), cubi (`GL_TEXTURE_CUBE_MAP_ARB`), `glTexParameteri`, `glCopyTexSubImage2D` (`CaptureRenderToImage`, `_currentRender` per heat haze), `glTexGenfv` (stadi non programmabili), `glTexEnvi` | in parte; **no** `glCompressedTexImage2DARB`, `glTexImage3D`, `glCopyTexSubImage2D` |
+| Matrici e stato fisso | `glMatrixMode`, `glLoadMatrixf`, `glLoadIdentity`, `glBlendFunc`, `glAlphaFunc`, `glEnable/glDisable`, `glColor4fv`, `glClear` | quasi tutte; **no** `glLoadMatrixf` |
+| Interrogazione | `glGetString(GL_EXTENSIONS)`, `glGetIntegerv`, `glGetError` | - |
+
+Estensioni richieste dal percorso ARB2 (`R_ARB2_Init`, `R_CheckPortableExtensions`): `GL_ARB_vertex_program`,
+`GL_ARB_fragment_program`, `GL_ARB_multitexture`, `GL_ARB_texture_cube_map`, `GL_ARB_texture_compression` con
+`GL_EXT_texture_compression_s3tc`, `GL_EXT_stencil_wrap`, facoltative `GL_EXT_stencil_two_side`/
+`GL_ATI_separate_stencil` e `GL_EXT_depth_bounds_test`. Non serve un contesto core: tutto e' profilo di
+compatibilita' (stato fisso piu' programmi ARB).
+
+## 3. Le passate (mappa su `TD3DrawViewPlan`)
+
+| `TD3DrawPassKind` | Funzioni C++ | Programmi | Cosa disegna |
+|---|---|---|---|
+| `SubviewView` | `R_AddDrawViewCmd` della sottovista prima della vista; per gli stadi `CropRenderSize`, `CaptureRenderToImage` (`glCopyTexSubImage2D` nell'immagine dello stadio, `_scratch`/`_scratch2`), `UnCrop` | quelli della sottovista | una vista intera (ricorsiva: `SubviewScenes`) |
+| `FillDepth` | `RB_STD_FillDepthBuffer`, `RB_T_FillDepthBuffer` (colore nero, `GL_State(GLS_DEPTHFUNC_LESS)`, alpha test per i perforati, `polygonOffset` delle superfici) | nessuno (stato fisso) | le superfici ambiente con `sort` < `SS_POST_PROCESS`, solo profondita' |
+| `BeginLight` | `RB_ARB2_DrawInteractions` (inizio luce: `glScissor` della luce, `glClear(GL_STENCIL_BUFFER_BIT)` a 128 se ha ombre, `glDepthBoundsEXT` se acceso) | - | stato |
+| `StencilShadows` | `RB_StencilShadowPass`, `RB_T_Shadow` (z-fail o z-pass secondo `ViewInsideShadow`/`R_PotentiallyInsideInfiniteShadow`, due facce con `glActiveStencilFaceEXT` o due passate, `RB_DrawShadowElementsWithCounters`) | `shadow.vp` (vertex program: proietta i vertici con W 0 all'infinito) | `GlobalShadows`/`LocalShadows`, nessun colore |
+| `Interactions`, `TranslucentInteractions` | `RB_ARB2_CreateDrawInteractions`, `RB_CreateSingleDrawInteractions`, `RB_SubmittInteraction`, `RB_ARB2_DrawInteraction` (32 `glProgramEnvParameter4fvARB`: `PP_LIGHT_ORIGIN`, `PP_VIEW_ORIGIN`, `PP_LIGHT_PROJECT_S/T/Q`, `PP_LIGHT_FALLOFF_S`, matrici di bump, diffuse, specular, `PP_COLOR_MODULATE/ADD`), `GL_State(GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE | GLS_DEPTHMASK | GLS_DEPTHFUNC_EQUAL)`, stencil `GL_GEQUAL 128` | `interaction.vfp` (vertex e fragment) | le superfici di luce con le loro tre immagini (bump, diffuse, specular) piu' falloff e proiezione della luce |
+| `LightScale` | `RB_STD_LightScale` (`r_lightScale` con `tr.overBright`) | - | rettangoli moltiplicativi |
+| `ShaderPasses` | `RB_STD_DrawShaderPasses`, `RB_STD_T_RenderShaderPasses`, `RB_PrepareStageTexturing`/`RB_FinishStageTexturing` (texgen di schermo, riflessi a cubo, skybox, `glTexGenfv`), `RB_SetProgramEnvironment` per gli stadi con `vertexProgram`/`fragmentProgram` | per stadio (`heatHaze*.vfp`, `environment.vfp`, `bumpyEnvironment.vfp`, `ambientLight.vfp`, `colorProcess.vfp`...) | ogni stadio non di luce delle superfici fino al primo `sort` >= `SS_POST_PROCESS`, poi il resto dopo nebbia e fusione |
+| `FogLight` | `RB_STD_FogAllLights`, `RB_FogPass`, `RB_T_BasicFog` (immagini `_fog` e `_fogEnter`, texgen dal piano della nebbia, tappo del volume `frustumTris`) | - | superfici globali e locali della luce di nebbia |
+| `BlendLight` | `RB_BlendLight`, `RB_T_BlendLight` (texgen dalla proiezione della luce) | - | superfici globali e locali della luce di fusione |
+
+Contorno di ogni vista: `RB_BeginDrawingView` (viewport, scissor, matrice di proiezione, `glClear`, `GL_Cull`
+invertito con `isMirror`; il piano di taglio degli specchi e' il texgen `_alphaNotch` della passata di profondita'), `RB_DrawView` per la vista, `RB_SetDefaultGLState` all'inizio del
+fotogramma, `GL_State` come macchina a stati con il delta (`GL_ClearStateDelta`). Le gui (`R_RenderGuiSurf`) sono una
+superficie 2D a parte e non sono in questo backend: servono `idUserInterface` (fuori da questo documento).
+
+Programmi: i file `glprogs/*.vfp` e `*.vp` di `pak000.pk4` (ambientLight, bumpyEnvironment, colorProcess,
+environment, heatHaze, heatHazeWithMask, heatHazeWithMaskAndVertex, interaction, shadow, test e i `nv20_*`/`R200_*`
+che il percorso ARB2 non usa) si **leggono come testo** dal file system di id Tech 4 e si danno a
+`glProgramStringARB` cosi' come sono (`R_LoadARBProgram`: taglia il testo da `!!ARBvp`/`!!ARBfp` a `END`). Nessun
+programma va nel repository; i test usano programmi minimi scritti per il test.
+
+## 4. Classi proposte (una per unit, `DelphiDoom.D3Backend.*` in una cartella nuova `IdTech4\D3Backend`)
+
+- `ID3GlDevice` (interfaccia piccola delle chiamate GL usate, con tipi Delphi; **nessuna** chiamata diretta a
+  `dglOpenGL` fuori da un'unica classe): `TD3GlDevice` sopra `dglOpenGL`, `TD3RecordingGlDevice` (finto: scrive le
+  righe del registratore senza contesto, con lo stesso `TGlCallEncoder`), cosi' i test girano senza finestra e senza
+  driver. Strato: `IdTech4` (modulo) che usa `Framework\Sistema\OpenGlBinding` (L3): ammesso.
+- `TD3GlState` (`GL_State`, `GL_Cull`, `GL_SelectTexture`, `GL_TexEnv`, `GL_ClearStateDelta`: la macchina a stati
+  con i bit `GLS_*` di `IdTech4\Decl`).
+- `TD3VertexCache` (`idVertexCache` senza VBO al primo passo: array client; con `GL_ARB_vertex_buffer_object` dopo),
+  `TD3ShadowCache` (`R_CreateShadowCache`/`R_CreateVertexProgramShadowCache`: i vertici raddoppiati con W 0/1 del
+  volume turbo).
+- `TD3ImageManager` (`idImageManager`: nome -> texture, immagini generate `_white`, `_black`, `_flat`, `_fog`,
+  `_fogEnter`, `_noFalloff`, `_quadratic`, `_scratch`, `_currentRender`, cubi; caricamento con
+  `Framework\Formati\Texture` e `TImagingImageProgram`; DDS gia' compresse con `glCompressedTexImage2DARB`).
+- `TD3ArbPrograms` (`R_ARB2_Init`, `R_LoadARBProgram`, tabella `progs[]`; la sorgente e' un'interfaccia
+  `ID3ProgramSource` sul file system).
+- `TD3StageEvaluator` (`R_AddDrawSurf`: registri valutati per superficie con `IMaterialRegisters`, `shaderParms`
+  dell'entita' e della vista; oggi il frontend non li valuta).
+- `TD3InteractionPass` (`RB_ARB2_DrawInteractions`, `RB_CreateSingleDrawInteractions`, `RB_SubmittInteraction`,
+  `RB_ARB2_DrawInteraction`), `TD3ShadowPass` (`RB_StencilShadowPass`), `TD3DepthPass`, `TD3ShaderPass`,
+  `TD3FogBlendPass`, `TD3LightScalePass`: una classe per gruppo di passate, chiamate nell'ordine di
+  `TD3DrawViewPlan` (che resta la sola fonte dell'ordine).
+- `TD3Backend` (`RB_DrawView`, `RB_BeginDrawingView`, `RB_ExecuteBackEndCommands` per le viste di un fotogramma:
+  prima le `SubviewScenes`, in profondita', poi la vista); `TD3BackendFactory` come composition root.
+
+## 5. Come si prova senza finestra (parita')
+
+1. **Golden del C++ vero**: come per le ombre e le decalcomanie (`Tools\Verifica\255\Build-Harness-*.ps1`), un harness
+   bcc32c compila **interi** `draw_common.cpp`, `draw_arb2.cpp`, `tr_render.cpp` e `tr_backend.cpp` con `qgl*` che
+   puntano a stub: ogni stub scrive la riga che scriverebbe `TGlCallEncoder` (stesso formato: nome, interi, enum in
+   esadecimale, float con i bit, impronta FNV-1a dei buffer di vertici e indici al momento di `glDrawElements`). Il
+   driver costruisce `viewDef_t`/`drawSurf_t`/`viewLight_t` da scenari scritti per il test (gli stessi formati delle
+   golden delle ombre: cubi, stanze, luci puntiformi e proiettate) e chiama `RB_DrawView`.
+2. **Lato Delphi**: `TD3Backend` con `TD3RecordingGlDevice` sugli stessi scenari (via `TD3SceneResult` costruito dal
+   frontend sugli stessi dati); confronto riga per riga, float entro 4 ULP dove l'x87 conta (matrici
+   `PP_LIGHT_PROJECT_*`), interi e impronte uguali. Nessun contesto, nessun driver: gira nella suite DUnitX a Win32 e
+   Win64.
+3. **Con un contesto vero** (prova a mano, finestra nascosta come in `Tools\Verifica\opengl`): `Doom3 -viewmap` (o un
+   `-render` nuovo) con il registratore agganciato (`GLRECORD`) per controllare che `TD3GlDevice` emetta lo stesso
+   flusso del finto; immagini a schermo confrontate a occhio con il gioco originale. **Da verificare**: il GL software di
+   Windows (GDI, OpenGL 1.1) non ha i programmi ARB; nella VM serve un driver che li abbia (per esempio Mesa
+   `llvmpipe` accanto all'eseguibile) o una scheda vera.
+4. **Prerequisito (fetta 0)**: estendere il registratore (`Genera-Thunks.ps1`) alle funzioni marcate "no" in tabella
+   e `TGlCallEncoder` all'impronta di `glDrawElements` (indici e array client attivi, come fa gia' per
+   `glDrawArrays` in `ClientArrays`).
+
+## 6. Fette, in ordine (stime in giorni di lavoro di un agente)
+
+| Fetta | Contenuto | Prova | Stima |
+|---|---|---|---|
+| 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 |
+| 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 |
+| 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 |
+| 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 |
+| 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 |
+| 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
+| 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 |
+| 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 |
+| 8 | Sottoviste: crop, `CaptureRenderToImage`, piano di taglio (`_alphaNotch`), `GL_Cull` invertito | golden di uno specchio e di uno stadio | 2 |
+| 9 | Collegamento: `Doom3 -render` (finestra) e mars_city1 a occhio; misure solo dopo | prova a mano (`docs\PROVE_A_MANO.md`) | 3 |
+
+Totale indicativo: 25-30 giorni. Licenza: le unit derivate dai `.cpp` del renderer sono GPL v3 o successiva con gli
+Additional Terms; `ID3GlDevice`, il finto e i test GPL v2 o successiva.
+
+## 7. Rischi e decisioni aperte
+
+- **Registri per superficie**: oggi il frontend non valuta i registri di `R_AddDrawSurf` (decisione per superficie,
+  non per materiale): va fatto prima della fetta 5 e cambia `TD3DrawSurf` (un array di float per superficie).
+- **Cache dei vertici**: il frontend da' i vertici per superficie (`ID3TriSurface`); il backend li copia; con i VBO la
+  vita della cache per fotogramma va progettata (il C++ usa `R_FrameAlloc` e la cache temporanea).
+- **Tangenti**: gli MD5 posati non le derivano (`r_useDeferredTangents`): `R_DeriveTangents` serve prima della fetta 5.
+- **Precisione**: le matrici dei parametri dei programmi sono `float` del C++ calcolate in x87: golden con 4 ULP.
+- **Gui**: `R_RenderGuiSurf` e `idUserInterface` (2D) restano fuori; la superficie della gui si disegna come le altre
+  solo se il materiale ha stadi.
+- **Non si fa**: i percorsi NV10, NV20, R200, CG (`draw_nv10.cpp`, `draw_nv20.cpp`, `draw_r200.cpp`, `draw_exp.cpp`),
+  `r_useShadowVertexProgram 0` (volumi CPU: gia' fatti nel frontend, non serve un secondo backend).
