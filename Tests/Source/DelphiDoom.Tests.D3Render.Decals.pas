@@ -67,7 +67,7 @@ uses
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Render.Decal.Types,
-  DelphiDoom.Tests.D3Render.Sample;
+  DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.Tests.D3Render.Sample;
 
 const
   SWall = 'textures/wall';
@@ -423,6 +423,7 @@ end;
 
 procedure TTestD3RenderDecals.DovrebbeDecidereLoSpecchioConLOcchioRiflesso;
 var
+  LPasses: TArray<TD3DrawPass>;
   LMirror: Integer;
   LScene: TD3SceneResult;
   LRequest: TD3SubviewRequest;
@@ -445,6 +446,11 @@ begin
   // the clip plane: -x + 100
   Assert.AreEqual(-1, LRequest.ClipPlane.A, 0.001);
   Assert.AreEqual(100, LRequest.ClipPlane.D, 0.001);
+  // the draw command of the subview comes before the passes of the view
+  LPasses := TD3DrawViewPlan.Plan(LScene);
+  Assert.IsTrue(LPasses[0].Kind = TD3DrawPassKind.SubviewView);
+  Assert.AreEqual(0, LPasses[0].SubviewIndex);
+  Assert.IsTrue(LPasses[1].Kind <> TD3DrawPassKind.SubviewView);
 end;
 
 procedure TTestD3RenderDecals.DovrebbeNonFareLoSpecchioGiratoDallaParteOpposta;

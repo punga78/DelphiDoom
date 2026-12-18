@@ -28,10 +28,10 @@ type
   /// <summary>
   ///   A pass of RB_STD_DrawView: the depth fill, the light passes of a light (stencil shadows, the interactions
   ///   with and without self shadows, the translucent interactions), the light scale, the ambient shader passes,
-  ///   the fog and blend lights
+  ///   the fog and blend lights; SubviewView is the draw command of a subview, issued before the view (seventh slice)
   /// </summary>
   TD3DrawPassKind = (FillDepth, BeginLight, StencilShadows, Interactions, TranslucentInteractions, LightScale,
-    ShaderPasses, FogLight, BlendLight);
+    ShaderPasses, FogLight, BlendLight, SubviewView);
 
   /// <summary>Which list of a light a pass draws</summary>
   TD3DrawPassList = (None, LocalInteractions, GlobalInteractions, TranslucentInteractions, LocalShadows,
@@ -50,6 +50,8 @@ type
     ClearStencil: Boolean;
     FirstSurface: Integer;
     NumSurfaces: Integer;
+    /// <summary>For SubviewView: the index in <c>TD3SceneResult.Subviews</c> (-1 for the other passes)</summary>
+    SubviewIndex: Integer;
   end;
 
 implementation

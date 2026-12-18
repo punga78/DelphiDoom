@@ -1,4 +1,4 @@
-# IdTech4\D3Render — note per Claude
+﻿# IdTech4\D3Render — note per Claude
 
 Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla settima fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
@@ -206,7 +206,8 @@ mover), creato da `TD3GameComposition`.
   (`R_MirrorViewBySurface`: occhio e assi riflessi, piano di taglio, `initialViewAreaOrigin` a 16 unita' dal centro);
   altrimenti per stadio (`TD3MaterialInfo.SubviewStages`) remoto, specchio o xray, ogni stadio **una volta per
   fotogramma** (`dynamicFrameCount`). Il remoto non ha la camera (`remoteRenderView` non e' nei parametri: `HasView`
-  falso). **Ci si ferma qui**: le viste delle sottoviste non si fanno (`RenderScene` comincia un fotogramma, l'originale
+  falso). Il comando di disegno di ogni sottovista con una vista e' una passata `SubviewView` in testa al piano
+  (`TD3DrawViewPlan`, `SubviewIndex`); le gui non sono passate (servono `idUserInterface` e `R_RenderGuiSurf`). **Ci si ferma qui**: le viste delle sottoviste non si fanno (`RenderScene` comincia un fotogramma, l'originale
   tiene lo stesso `frameCount`; niente ricorsione, niente `CropRenderSize`/`CaptureRenderToImage`).
 - **Parita'**: `Tools\Verifica\255\Build-Harness-Decal.ps1` (+ `harness_decal.cpp`; cartelle `%TEMP%\dd255decal*`,
   circa 3 minuti, `-NoBuild` rifa solo i golden) compila **interi** `ModelDecal.h/.cpp` e `ModelOverlay.h/.cpp` veri

@@ -215,11 +215,12 @@ LScena := LScenes.RenderScene(Vista);  // DrawSurfs[i].IsDecal, GuiSurfaces, Sub
   muro, dissolta a 13 s (colore 64) e tolta a 14,001 s, tenuta se il modello non cambia, doppia su un'entita' in due
   aree, ignorata dai modelli dinamici, overlay visibile dopo l'aggiornamento dell'entita', gui dell'entita' e globale,
   specchio (occhio riflesso a (136, 64, 32), piano -x + 100) e specchio girato dall'altra parte (nessuna sottovista).
-- **mars_city1** (`MarsCityFrontend.DovrebbeMettereDecalcomanieEDecidereGuiESottoviste`): due proiezioni (sotto i piedi
-  di `info_player_start` e a 512 unita' lungo +y) prendono **1 entita'** (il modello dell'area dei piedi), **2 blocchi**
-  (uno e' una testa vuota), **2 triangoli**, disegnati in 8 superfici nelle 8 viste; 0 entita' con piu' triangoli dalla
-  proiezione sul mondo che da `ProjectDecal`; nelle 8 viste **2 gui** (con e senza geometria) e **0 sottoviste**.
-  Invarianti e valori osservati, uguali a Win32 e Win64.
+- **mars_city1** (`MarsCityFrontend.DovrebbeMettereDecalcomanieEDecidereGuiESottoviste`): tre proiezioni (un
+  quadrato di 32 e uno di 1024 sotto i piedi di `info_player_start`, paralleli dall'occhio; uno di 64 a 512 unita'
+  lungo +y, dall'occhio) prendono **11 entita'**, **144 blocchi**, **2160 triangoli**, disegnati in 702 superfici nelle
+  8 viste; 0 entita' con piu' triangoli dalla proiezione sul mondo che da `ProjectDecal` (nessuna entita' toccata sta in
+  due aree della proiezione: il caso dei doppi e' provato solo dal test sintetico); nelle 8 viste **2 gui** (con e senza
+  geometria) e **0 sottoviste**. Invarianti e valori osservati, uguali a Win32 e Win64.
 
 - **Flusso delle luci nei portali, parita' col C++ vero** (sesta fetta, `DelphiDoom.Tests.D3Render.LightFlowParity`):
   `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,

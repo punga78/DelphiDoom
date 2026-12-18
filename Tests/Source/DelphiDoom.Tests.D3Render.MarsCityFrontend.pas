@@ -696,8 +696,20 @@ var
   LKinds: array[TD3SubviewKind] of Integer;
   LKind: TD3SubviewKind;
 
-  procedure ProjectBoth;
+  procedure ProjectWide;
   begin
+    // a square of 1024 under the feet: wide enough to reach the areas around the start (an entity in two of them gets
+    // the decal twice)
+    LCenter := FStart;
+    LDecals.ProjectDecalOntoWorld([
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y + 512, LCenter.Z - 24), 0, 0),
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y - 512, LCenter.Z - 24), 1, 0),
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y - 512, LCenter.Z - 24), 1, 1),
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y + 512, LCenter.Z - 24), 0, 1)], LEye, True, 8,
+      SDecalMaterial, 0);
+  end;
+
+  procedure ProjectBoth;  begin
     // a square of 32 under the feet, from the eye down (the winding plane faces up, toward the eye)
     LCenter := FStart;
     LDecals.ProjectDecalOntoWorld([
@@ -706,14 +718,15 @@ var
       TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 16, LCenter.Y - 16, LCenter.Z - 24), 1, 1),
       TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 16, LCenter.Y + 16, LCenter.Z - 24), 0, 1)], LEye, True, 8,
       SDecalMaterial, 0);
-    // a square of 64 at 512 units along +y, from the eye (its plane faces -y), from a point
+    // a square of 64 at 512 units along +y, from the eye (its plane faces -y, toward the eye), from a point
     LCenter := TGeoVec3.Make(LEye.X, LEye.Y + 512, LEye.Z);
     LDecals.ProjectDecalOntoWorld([
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z - 32), 0, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z - 32), 1, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z + 32), 1, 1),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z + 32), 0, 1)], LEye, False, 8,
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z - 32), 0, 0),
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z - 32), 1, 0),
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z + 32), 1, 1),
+      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z + 32), 0, 1)], LEye, False, 8,
       SDecalMaterial, 0);
+    ProjectWide;
   end;
 
 begin
@@ -780,10 +793,17 @@ begin
         SDecalMaterial, 0);
       LCenter := TGeoVec3.Make(LEye.X, LEye.Y + 512, LEye.Z);
       LDecals.ProjectDecal(LPair.Key, [
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z - 32), 0, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z - 32), 1, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z + 32), 1, 1),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z + 32), 0, 1)], LEye, False, 8,
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z - 32), 0, 0),
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z - 32), 1, 0),
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z + 32), 1, 1),
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z + 32), 0, 1)], LEye, False, 8,
+        SDecalMaterial, 0);
+      LCenter := FStart;
+      LDecals.ProjectDecal(LPair.Key, [
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y + 512, LCenter.Z - 24), 0, 0),
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y - 512, LCenter.Z - 24), 1, 0),
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y - 512, LCenter.Z - 24), 1, 1),
+        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y + 512, LCenter.Z - 24), 0, 1)], LEye, True, 8,
         SDecalMaterial, 0);
       if LDecals.DecalStats(LPair.Key).Indexes < LPair.Value then
         Inc(LDuplicates);
