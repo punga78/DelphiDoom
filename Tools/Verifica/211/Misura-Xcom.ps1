@@ -24,7 +24,8 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\211\Misura-Xcom.ps1 -Riferimento <Xcom32.exe>
       -Variante <Xcom32.exe> -DataRoot <bin> [-WorkRoot <cartella>] [-Ripetizioni 3] [-Scale 2,4]
       [-Scene ferma,movimento] [-Opzioni spente,smoothLight,luce,hd] [-MaxDispersione 5] [-Uscita <file .txt>] [-Prova]
-  -Prova: una corsa per eseguibile e opzione (solo base, 2x) per vedere che il programma parte e finisce; nessun numero.
+  -Prova: una corsa per eseguibile e opzione (solo base, 2x) e le scene ferma e movimento a 4x con il pacchetto HD, per
+  vedere che il programma parte e finisce; nessuna tabella.
   Esce con 0 se tutte le corse sono finite con codice 0, 1 altrimenti.
 #>
 param(
@@ -44,17 +45,18 @@ param(
   [switch]$Prova
 )
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+# Convert-Path: su una cartella di rete Resolve-Path da' il percorso col prefisso del provider, che .NET non legge
+$root = Convert-Path (Join-Path $PSScriptRoot '..\..\..')
 if ($WorkRoot -eq '') { $WorkRoot = Join-Path $root 'lavoro\xcom' }
 $Scale = @($Scale | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Scene = @($Scene | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Opzioni = @($Opzioni | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Prova) { $Ripetizioni = 1; $Scale = @('2'); $Scene = @() }
 New-Item -ItemType Directory -Force $WorkRoot | Out-Null
-$WorkRoot = (Resolve-Path $WorkRoot).Path
+$WorkRoot = Convert-Path $WorkRoot
 
 # --- dati del gioco -----------------------------------------------------------------------------------------------
-$DataRoot = (Resolve-Path $DataRoot).Path
+$DataRoot = Convert-Path $DataRoot
 if (Test-Path (Join-Path $DataRoot 'OpenXcom\common')) { $dataDir = Join-Path $DataRoot 'OpenXcom'; $gameDir = Join-Path $dataDir 'TFTD' }
 elseif (Test-Path (Join-Path $DataRoot 'common')) { $dataDir = $DataRoot; $gameDir = Join-Path $DataRoot 'TFTD' }
 elseif (Test-Path (Join-Path $DataRoot 'openxcom\common')) { $dataDir = Join-Path $DataRoot 'openxcom'; $gameDir = Join-Path $DataRoot 'TFTD' }
@@ -228,7 +230,16 @@ function Get-Stats([double[]]$Values) {
 }
 
 $lines = New-Object System.Collections.Generic.List[string]
-function Write-Line([string]$Text) { Write-Output $Text; $lines.Add($Text) }
+# ogni riga va subito anche nel file: un errore a meta' di una corsa lunga non perde le righe gia' scritte
+if ($Uscita -ne '') {
+  New-Item -ItemType Directory -Force (Split-Path -Parent $Uscita) | Out-Null
+  [IO.File]::WriteAllText($Uscita, '', (New-Object Text.UTF8Encoding($true)))
+}
+function Write-Line([string]$Text) {
+  Write-Output $Text
+  $lines.Add($Text)
+  if ($Uscita -ne '') { [IO.File]::AppendAllText($Uscita, $Text + "`r`n", (New-Object Text.UTF8Encoding($false))) }
+}
 $inv = [Globalization.CultureInfo]::InvariantCulture
 
 if ($Opzioni -contains 'hd') {
@@ -262,7 +273,16 @@ for ($rep = 1; $rep -le $Ripetizioni; $rep++) {
     }
   }
 }
-$busyAfter = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $heavy -contains $_.ProcessName } | ForEach-Object { $_.ProcessName })
+if ($Prova) {
+  # anche le scene vere, una volta: ferma e in movimento (le 120 frecce) a 4x con il pacchetto HD, per ogni eseguibile
+  foreach ($label in $exes.Keys) {
+    foreach ($kind in 'ferma', 'movimento') {
+      $run = Invoke-Xcom $exes[$label] $kind 'hd' 4
+      if (-not $run.Ok) { $failed++ }
+      Write-Line ("prova {0,-8} 4x hd          {1,-9} {2}" -f $label, $kind, $(if ($run.Ok) { 'finita' } else { 'FALLITA: ' + $run.Text }))
+    }
+  }
+}$busyAfter = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $heavy -contains $_.ProcessName } | ForEach-Object { $_.ProcessName })
 
 if (-not $Prova) {
   Write-Line ''
@@ -305,9 +325,5 @@ if (-not $Prova) {
 }
 Write-Line ("Corse fallite: {0}" -f $failed)
 $mutex.Dispose()
-if ($Uscita -ne '') {
-  New-Item -ItemType Directory -Force (Split-Path -Parent $Uscita) | Out-Null
-  [IO.File]::WriteAllLines($Uscita, $lines, (New-Object Text.UTF8Encoding($true)))
-}
 if ($failed -gt 0) { exit 1 }
 exit 0

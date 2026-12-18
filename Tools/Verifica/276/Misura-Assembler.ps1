@@ -33,7 +33,8 @@ param(
   [string]$EtichettaVariante = 'pascal'
 )
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+# Convert-Path: su una cartella di rete Resolve-Path da' il percorso col prefisso del provider
+$root = Convert-Path (Join-Path $PSScriptRoot '..\..\..')
 $coppieScript = Join-Path $root 'Tools\Misura-Coppie.ps1'
 if ($WorkRoot -eq '') { $WorkRoot = Join-Path $root 'lavoro' }
 # powershell -File passa "a,b" come una stringa sola
@@ -48,9 +49,15 @@ $demo = @{
 }
 
 $righe = New-Object System.Collections.Generic.List[string]
+# ogni riga va subito anche nel file: un errore a meta' di una corsa lunga non perde le righe gia' scritte
+if ($Uscita -ne '') {
+  New-Item -ItemType Directory -Force (Split-Path -Parent $Uscita) | Out-Null
+  [IO.File]::WriteAllText($Uscita, '', (New-Object Text.UTF8Encoding($true)))
+}
 function Write-Riga([string]$Testo) {
   Write-Output $Testo
   $righe.Add($Testo)
+  if ($Uscita -ne '') { [IO.File]::AppendAllText($Uscita, $Testo + "`r`n", (New-Object Text.UTF8Encoding($false))) }
 }
 
 Write-Riga ("Misura a coppie: {0} contro {1}, {2} coppie per misura, {3}" -f $EtichettaRiferimento, $EtichettaVariante, $Coppie,
@@ -106,9 +113,5 @@ foreach ($gioco in $Giochi) {
 Write-Riga ''
 Write-Riga ("Riepilogo ({0} contro {1}; tic reali di -timedemo, piu' bassi = piu' veloce):" -f $EtichettaRiferimento, $EtichettaVariante)
 foreach ($riga in $tabella) { Write-Riga $riga }
-if ($Uscita -ne '') {
-  New-Item -ItemType Directory -Force (Split-Path -Parent $Uscita) | Out-Null
-  [IO.File]::WriteAllLines($Uscita, $righe, (New-Object Text.UTF8Encoding($true)))
-}
 if ($fallite -gt 0) { exit 1 }
 exit 0

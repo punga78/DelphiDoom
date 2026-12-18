@@ -21,11 +21,15 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $Salta = @($Salta | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
-foreach ($file in 'Doom\DOOM1.WAD', 'Heretic\HERETIC1.WAD', 'Hexen\HEXEN.WAD', 'Strife\STRIFE0.WAD', 'OpenXcom\TFTD\TERRAIN') {
+foreach ($file in 'Doom\DOOM1.WAD', 'Doom\Doom32.ini', 'Doom\Doom32.swd', 'Heretic\HERETIC1.WAD', 'Heretic\Heretic32.ini',
+  'Heretic\Heretic32.swd', 'Hexen\HEXEN.WAD', 'Hexen\Hexen32.ini', 'Hexen\Hexen32.swd', 'Strife\STRIFE0.WAD', 'Strife\Strife32.ini',
+  'Strife\Strife32.swd', 'OpenXcom\common', 'OpenXcom\standard\xcom2', 'OpenXcom\TFTD\TERRAIN') {
   if (-not (Test-Path (Join-Path $DataRoot $file))) { throw "Dati non trovati: $(Join-Path $DataRoot $file) (passare -DataRoot)" }
 }
 $out = Join-Path $root ('risultati\' + (Get-Date -Format 'yyyy-MM-dd_HHmm'))
 New-Item -ItemType Directory -Force $out | Out-Null
+# tutto cio' che passa sulla console, anche se lo script si ferma a meta' di una corsa di ore
+Start-Transcript -Path (Join-Path $out 'console.txt') | Out-Null
 $env:DD_GAME_PRIORITY = 'Normal'
 $exe = Join-Path $root 'exe'
 $started = Get-Date
@@ -84,3 +88,4 @@ $md.Add('')
 $md.Add('Rallentamento positivo = la seconda colonna (variante) e'' piu'' lenta. "rumorosa" = la misura c''e'' ma la macchina non era quieta o le corse variano piu'' della soglia: va ripetuta prima di decidere.')
 [IO.File]::WriteAllLines((Join-Path $out 'riepilogo.md'), $md, (New-Object Text.UTF8Encoding($true)))
 Write-Output "Riepilogo: $(Join-Path $out 'riepilogo.md')"
+Stop-Transcript | Out-Null

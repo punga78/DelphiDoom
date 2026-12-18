@@ -35,7 +35,7 @@ $compila = Join-Path $root 'Tools\Compila-Interbloccato.ps1'
 $giochi = [ordered]@{ Doom = 'Doom32'; Heretic = 'Heretic32'; Hexen = 'Hexen32'; Strife = 'Strife32' }
 $progettiGiochi = ($giochi.Values -join ',')
 New-Item -ItemType Directory -Force $Destinazione | Out-Null
-$Destinazione = (Resolve-Path $Destinazione).Path
+# Convert-Path: con una cartella di rete Resolve-Path da' il percorso con il prefisso del provider, che .NET non legge
 
 function Invoke-Build([string]$Script, [string[]]$Argomenti) {
   & powershell -NoProfile -ExecutionPolicy Bypass -File $Script @Argomenti | ForEach-Object { if ($_ -match '\[interblocco\]') { Write-Output "  $_" } }
@@ -153,8 +153,12 @@ if ($DataRoot -eq '') {
   # la cartella bin del repository principale, quella con i WAD (un worktree non li ha)
   $DataRoot = Join-Path (Split-Path -Parent ((& git -C $root rev-parse --path-format=absolute --git-common-dir).Replace('/', '\'))) 'bin'
 }
-. (Join-Path $Destinazione 'Tools\Verifica\185\Parity-Common.ps1')
 $lavoro = Join-Path ([IO.Path]::GetTempPath()) ('dd-prova-pacchetto-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+# la prova gira su una copia locale del pacchetto, come sull'ospite (la destinazione puo' essere una cartella di rete)
+$locale = Join-Path $lavoro 'pacchetto'
+New-Item -ItemType Directory -Force $locale | Out-Null
+Copy-Item -Recurse -Force (Join-Path $Destinazione '*') $locale
+. (Join-Path $locale 'Tools\Verifica\185\Parity-Common.ps1')
 $demo = @{
   Doom = @('DOOM1.WAD', 'demo1', '', ''); Heretic = @('HERETIC1.WAD', 'pdmisura', 'a_h_e1m1', '')
   Hexen = @('HEXEN.WAD', 'pdmisura', 'a_x_map01_m', '-devparm'); Strife = @('STRIFE0.WAD', 'pdmisura', 'a_s_map32', '')
@@ -164,10 +168,10 @@ try {
   foreach ($gioco in $giochi.Keys) {
     $exe = $giochi[$gioco] + '.exe'
     $tabella = @{}
-    foreach ($variante in 'vecchio', 'nuovo', 'pascal') { $tabella["prova_${variante}_$exe"] = Join-Path $Destinazione "exe\$variante\$gioco\$exe" }
+    foreach ($variante in 'vecchio', 'nuovo', 'pascal') { $tabella["prova_${variante}_$exe"] = Join-Path $locale "exe\$variante\$gioco\$exe" }
     $dir = Initialize-ParityRunDir -Game $gioco -WorkRoot $lavoro -DataRoot $DataRoot -Executables $tabella
     $d = $demo[$gioco]
-    if ($d[2] -ne '') { Copy-Item (Join-Path $Destinazione "Tests\Data\Parity\$gioco\$($d[2]).lmp") (Join-Path $dir ($d[1] + '.lmp')) -Force }
+    if ($d[2] -ne '') { Copy-Item (Join-Path $locale "Tests\Data\Parity\$gioco\$($d[2]).lmp") (Join-Path $dir ($d[1] + '.lmp')) -Force }
     $gametic = @{}
     foreach ($variante in 'vecchio', 'nuovo', 'pascal') {
       $log = Join-Path $dir ("DATA\LOGS\{0}32_stdout.txt" -f $gioco)
@@ -181,9 +185,9 @@ try {
     }
     if (@($gametic.Values | Sort-Object -Unique).Count -gt 1) { $falliti++; Write-Output "  $gioco ATTENZIONE: gametic diversi tra le varianti" }
   }
-  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Destinazione 'Tools\Verifica\211\Misura-Xcom.ps1') `
-    -Riferimento (Join-Path $Destinazione 'exe\xcom-vecchio\Xcom32.exe') -Variante (Join-Path $Destinazione 'exe\xcom-nuovo\Xcom32.exe') `
-    -DataRoot $DataRoot -WorkRoot (Join-Path $lavoro 'xcom') -Prova | Where-Object { $_ -match 'ripetizione|fallite|FALLITA' } |
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $locale 'Tools\Verifica\211\Misura-Xcom.ps1') `
+    -Riferimento (Join-Path $locale 'exe\xcom-vecchio\Xcom32.exe') -Variante (Join-Path $locale 'exe\xcom-nuovo\Xcom32.exe') `
+    -DataRoot $DataRoot -WorkRoot (Join-Path $lavoro 'xcom') -Prova | Where-Object { $_ -match 'ripetizione|^prova|fallite|FALLITA' } |
     ForEach-Object { Write-Output ('  ' + ($_ -replace 'cpu \S+ s', '').Trim()) }
   if ($LASTEXITCODE -ne 0) { $falliti++ }
 }
