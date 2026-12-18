@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.Resampler;
 
+{$I DelphiDoom.Imaging.inc}
+
 {$OVERFLOWCHECKS OFF}
 {$RANGECHECKS OFF}
 
@@ -19,7 +21,8 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.Imaging.Types,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingResampler.Intf;
 
 type
   /// <summary>

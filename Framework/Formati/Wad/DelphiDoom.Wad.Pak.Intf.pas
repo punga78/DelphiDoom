@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Pak.Intf;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
@@ -60,20 +62,6 @@ type
     ///   the cache files of the PK3 textures carry it in their names
     /// </summary>
     function GlobalHash: Cardinal;
-  end;
-
-  /// <summary>
-  ///   The rules of TPakStream to open a name: a file on disk wins over the PAK file system,
-  ///   then the mode, then the folder given apart
-  /// </summary>
-  IPakPathResolver = interface
-    ['{2E86F4A9-5D17-4B60-A3C8-90F2B6D17E45}']
-    /// <summary>
-    ///   Tries the disk and the entries of the index in the order of the old code: ADisk opens a
-    ///   path on disk, AEntry an entry of the index. True when one of them answered True
-    /// </summary>
-    function Resolve(const AName: string; AMode: TPakLookupMode; const APreferred: TArray<string>;
-      const ADirectory: string; const ADisk: TPakDiskOpener; const AEntry: TPakEntryOpener): Boolean;
   end;
 
 implementation

@@ -9,11 +9,14 @@
 {******************************************************************************}
 unit DelphiDoom.Texture.Decoder.PngSprite;
 
+{$I DelphiDoom.Texture.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Texture.Types, DelphiDoom.Texture.Image,
-  DelphiDoom.Texture.Intf, DelphiDoom.Texture.Decoder.PngBase;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePngData, DelphiDoom.Texture.Decoder.PngBase;
 
 type
   /// <summary>

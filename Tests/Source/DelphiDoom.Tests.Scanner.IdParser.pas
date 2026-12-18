@@ -14,7 +14,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Token, DelphiDoom.Scanner.IdParser,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Token, DelphiDoom.Scanner.IdParser,
   DelphiDoom.Tests.Scanner.IdFakes;
 
 type

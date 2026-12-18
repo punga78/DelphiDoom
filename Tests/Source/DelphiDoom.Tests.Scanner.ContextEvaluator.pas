@@ -12,6 +12,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework,
   DelphiDoom.Scanner.Expression.Intf, DelphiDoom.Scanner.ContextEvaluator.Intf,
+  DelphiDoom.Scanner.ContextFunctionRegistry.Intf,
   DelphiDoom.Scanner.ContextEvaluator;
 
 type

@@ -37,7 +37,8 @@ interface
 uses
   d_delphi,
   dglOpenGL,
-  DelphiDoom.Models.Intf;
+  DelphiDoom.Models.Intf,
+  DelphiDoom.Models.ModelCommandStream.Intf;
 
 type
   /// <summary>

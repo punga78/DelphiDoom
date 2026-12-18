@@ -13,10 +13,13 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.MobjInfo.Intf;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
-  DelphiDoom.ScriptHost.Intf;
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf;
 
 type
   /// <summary>The fields of a mobjinfo that scripts can read (one for each GetMobjInfo* function)</summary>
@@ -46,21 +49,6 @@ type
     /// <summary>The name of a sound (the engine turns the number of the sound into its name)</summary>
     mikSound
   );
-
-  /// <summary>What the library needs of mobjinfo[], mobjtypes (the engine knows how a field is stored)</summary>
-  IScriptMobjInfoSource = interface
-    ['{6D2B7E41-93A8-4C05-B1F7-0E58A9D3C426}']
-    /// <summary>The number of mobj types</summary>
-    function Count: Integer;
-    /// <summary>A field of kind mikNumber or mikInheritance of a type that exists, as stored (an enum gives its ordinal)</summary>
-    function Number(const AType: Integer; const AField: TScriptMobjInfoField): Integer;
-    /// <summary>A field of kind mikText or mikSound of a type that exists (a sound by name, empty for no sound)</summary>
-    function Text(const AType: Integer; const AField: TScriptMobjInfoField): string;
-    /// <summary>One of the flags of a type that exists (the number is the one of the flags of the scripts)</summary>
-    function Flag(const AType: Integer; const AFlag: Integer): Boolean;
-    /// <summary>The mobj type of an editor number (doomednum); a number that is no type can give any value</summary>
-    function TypeFromEditorNumber(const ANumber: Integer): Integer;
-  end;
 
   /// <summary>
   ///   The mobjinfo functions of the scripts (the names are the ones of the old PS_* without the

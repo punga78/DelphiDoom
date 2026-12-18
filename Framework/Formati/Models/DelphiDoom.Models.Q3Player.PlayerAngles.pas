@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.PlayerAngles;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -22,7 +24,8 @@ uses
   System.SysUtils,
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3PlayerAngles.Intf;
 
 type
   /// <summary>

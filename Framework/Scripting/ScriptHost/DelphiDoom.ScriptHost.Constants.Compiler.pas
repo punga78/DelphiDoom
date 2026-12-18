@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Constants.Compiler;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
   ps_defs,
   ps_compiler,
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>The table of constants that writes in a compiler of scripts (AddConstant)</summary>

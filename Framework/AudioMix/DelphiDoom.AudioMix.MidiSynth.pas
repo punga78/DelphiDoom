@@ -15,7 +15,8 @@ unit DelphiDoom.AudioMix.MidiSynth;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.AudioMix.Intf;
+  System.SysUtils, DelphiDoom.AudioMix.Intf,
+  DelphiDoom.AudioMix.PcmMidiSynth.Intf;
 
 type
   /// <summary>

@@ -12,6 +12,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.AudioMix.Types, DelphiDoom.AudioMix.Intf,
+  DelphiDoom.AudioMix.PcmResampler.Intf,
   DelphiDoom.AudioMix.FramePositionResampler, DelphiDoom.Tests.AudioMix.LegacyFramePositionResampler;
 
 type

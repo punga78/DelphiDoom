@@ -18,6 +18,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Logging.Types in '..\Framework\Base\Logging\DelphiDoom.Logging.Types.pas',
   DelphiDoom.Logging.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.Intf.pas',
+  DelphiDoom.Logging.LogSink.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.LogSink.Intf.pas',
   DelphiDoom.GameHost.Types in '..\Framework\Sistema\GameHost\DelphiDoom.GameHost.Types.pas',
   DelphiDoom.GameHost.Video.Intf in '..\Framework\Sistema\GameHost\DelphiDoom.GameHost.Video.Intf.pas',
   DelphiDoom.GameHost.Events.Intf in '..\Framework\Sistema\GameHost\DelphiDoom.GameHost.Events.Intf.pas',

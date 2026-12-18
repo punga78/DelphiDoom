@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.ProgramFactory;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.CommandLine.Intf;
+  System.SysUtils, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineCursor.Intf;
 
 type
   /// <summary>

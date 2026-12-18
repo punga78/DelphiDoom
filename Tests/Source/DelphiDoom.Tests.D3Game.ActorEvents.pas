@@ -14,7 +14,8 @@ unit DelphiDoom.Tests.D3Game.ActorEvents;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Intf,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
   DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.Tests.IdLib.Fakes;
 
 type

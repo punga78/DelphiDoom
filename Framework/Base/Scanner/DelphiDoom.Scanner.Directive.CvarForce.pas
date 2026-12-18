@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Directive.CvarForce;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf;
+  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.CvarSetter.Intf, DelphiDoom.Scanner.ScriptDirective.Intf;
 
 type
   /// <summary>

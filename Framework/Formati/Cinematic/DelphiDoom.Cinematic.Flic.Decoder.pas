@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.Decoder;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
@@ -22,7 +24,8 @@ uses
   DelphiDoom.Flic.Types,
   DelphiDoom.Flic.FrameDecoder,
   DelphiDoom.Cinematic.Flic.Types,
-  DelphiDoom.Cinematic.Flic.Intf;
+  DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicDecoder.Intf;
 
 type
   /// <summary>

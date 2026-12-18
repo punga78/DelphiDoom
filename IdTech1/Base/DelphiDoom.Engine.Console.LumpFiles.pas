@@ -13,7 +13,8 @@ unit DelphiDoom.Engine.Console.LumpFiles;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.CommandLine.Intf, DelphiDoom.Console.Intf,
+  System.SysUtils, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf, DelphiDoom.Console.Intf,
   DelphiDoom.Engine.Platform.Intf;
 
 type

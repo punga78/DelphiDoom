@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.LerpFrameRunner;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -21,7 +23,8 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3LerpFrameRunner.Intf;
 
 type
   /// <summary>

@@ -15,7 +15,8 @@ unit DelphiDoom.Tests.Threading.Legacy;
 interface
 
 uses
-  System.Classes, DelphiDoom.Threading.Intf, DelphiDoom.Threading.Types;
+  System.Classes, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf, DelphiDoom.Threading.WorkerMessages.Intf, DelphiDoom.Threading.Types;
 
 const
   LEGACY_MAXGPTHREADS = 16;

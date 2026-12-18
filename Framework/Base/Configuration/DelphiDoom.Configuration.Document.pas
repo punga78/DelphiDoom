@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Configuration.Document;
 
+{$I DelphiDoom.Configuration.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Configuration.Intf;
+  System.SysUtils, DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationDocument.Intf;
 
 type
   /// <summary>The lines of a configuration file: the header and "name=value" lines</summary>

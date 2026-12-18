@@ -19,7 +19,9 @@ interface
 uses
   System.Generics.Collections,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.MobjInfo.Intf,
+  DelphiDoom.ScriptHost.ScriptMobjInfoSource.Intf,
   DelphiDoom.ScriptHost.Types;
 
 type

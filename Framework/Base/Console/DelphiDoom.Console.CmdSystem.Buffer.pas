@@ -17,10 +17,13 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CmdSystem.Buffer;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibCVars.Intf, DelphiDoom.IdLib.Text.CmdArgs;
 
 type
   /// <summary>What the buffer does with each line it pulled: tokenized and ready to run</summary>

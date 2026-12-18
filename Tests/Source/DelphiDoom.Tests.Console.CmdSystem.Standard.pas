@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.Console.CmdSystem.Standard;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Console.CmdSystem.Types,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Console.CmdSystem.Types,
   DelphiDoom.Console.CmdSystem.Intf, DelphiDoom.Console.IdTech4.Factory, DelphiDoom.Tests.Console.IdTech4.Fakes;
 
 type

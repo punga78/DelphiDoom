@@ -39,7 +39,8 @@ uses
   d_delphi,
   mdl_base,
   gl_types,
-  DelphiDoom.Models.Intf;
+  DelphiDoom.Models.Intf,
+  DelphiDoom.Models.Md2Model.Intf;
 
 type
   TMD2Model = class(TBaseModel)

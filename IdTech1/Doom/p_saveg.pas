@@ -112,6 +112,7 @@ uses
   p_playertrace,
   p_pspr_h,
   DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayouts.Intf,
   p_serializer,
   p_setup,
   p_mobj,

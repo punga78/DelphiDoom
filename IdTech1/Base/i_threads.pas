@@ -32,7 +32,8 @@ interface
 
 uses
   DelphiDoom.Threading.Types,
-  DelphiDoom.Threading.Intf;
+  DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf;
 
 type
   // The job of a thread: the same type as TWorkerProc of Framework\Base\Threading

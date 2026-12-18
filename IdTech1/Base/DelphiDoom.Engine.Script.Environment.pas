@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Script.Environment;
 interface
 
 uses
-  DelphiDoom.ScriptHost.System.Intf;
+  DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemEnvironment.Intf;
 
 type
   /// <summary>

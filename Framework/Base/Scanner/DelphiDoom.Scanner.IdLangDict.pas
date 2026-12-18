@@ -15,13 +15,16 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.IdLangDict;
 
+{$I DelphiDoom.Scanner.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Scanner.IdDict;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Scanner.IdDict;
 
 type
   /// <summary>

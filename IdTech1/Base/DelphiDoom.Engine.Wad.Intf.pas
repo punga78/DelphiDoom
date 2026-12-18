@@ -11,7 +11,8 @@ unit DelphiDoom.Engine.Wad.Intf;
 interface
 
 uses
-  d_delphi, DelphiDoom.Wad.Types, DelphiDoom.Wad.Intf, DelphiDoom.Wad.Pak.Intf;
+  d_delphi, DelphiDoom.Wad.Types, DelphiDoom.Wad.Intf, DelphiDoom.Wad.Pak.Intf,
+  DelphiDoom.Wad.PakPathResolver.Intf;
 
 type
   /// <summary>

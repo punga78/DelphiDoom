@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Configuration.Factory;
 
+{$I DelphiDoom.Configuration.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Configuration.Types,
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationTable.Intf, DelphiDoom.Configuration.ConfigurationValueAccess.Intf, DelphiDoom.Configuration.ConfigurationTableStore.Intf, DelphiDoom.Configuration.ConfigurationItem.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the contracts of the library</summary>

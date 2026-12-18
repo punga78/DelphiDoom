@@ -15,6 +15,7 @@ interface
 
 uses
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.World.Intf;
 
 type

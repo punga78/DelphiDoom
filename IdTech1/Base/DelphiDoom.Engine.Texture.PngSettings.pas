@@ -19,7 +19,8 @@ unit DelphiDoom.Engine.Texture.PngSettings;
 interface
 
 uses
-  DelphiDoom.Texture.Intf;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePngSettings.Intf;
 
 type
   /// <summary>

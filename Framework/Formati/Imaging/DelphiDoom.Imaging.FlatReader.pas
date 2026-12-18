@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.FlatReader;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf;
+  System.SysUtils, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingFlatReader.Intf;
 
 type
   /// <summary>

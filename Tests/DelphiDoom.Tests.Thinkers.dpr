@@ -17,6 +17,8 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.MathCore.Types in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.Types.pas',
   DelphiDoom.MathCore.Intf in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.Intf.pas',
+  DelphiDoom.MathCore.EntropySource.Intf in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.EntropySource.Intf.pas',
+  DelphiDoom.MathCore.StringHashTable.Intf in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.StringHashTable.Intf.pas',
   DelphiDoom.MathCore.TableFineSine in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFineSine.pas',
   DelphiDoom.MathCore.TableFineTangent in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.TableFineTangent.pas',
   DelphiDoom.MathCore.TableTanToAngle in '..\Framework\Matematica\GameMath\DelphiDoom.MathCore.TableTanToAngle.pas',

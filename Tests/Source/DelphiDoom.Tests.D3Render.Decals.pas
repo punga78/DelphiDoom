@@ -64,7 +64,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.TexturedPoint, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Factory,
+  DelphiDoom.Geometry.TexturedPoint, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.TriSurface, DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.Tests.D3Render.Sample;

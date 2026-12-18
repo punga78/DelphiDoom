@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.SceneMaker;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   DelphiDoom.Cinematic.Flic.Scene.Types,
-  DelphiDoom.Cinematic.Flic.Scene.Intf;
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.Cinematic.FlicSource.Intf, DelphiDoom.Cinematic.FlicSceneAudio.Intf;
 
 type
   /// <summary>IFlicSceneMaker that reads the animations from an IFlicSource and decodes them with the FLIC decoder</summary>

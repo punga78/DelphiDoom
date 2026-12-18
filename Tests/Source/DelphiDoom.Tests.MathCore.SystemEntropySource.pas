@@ -38,7 +38,8 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Intf, DelphiDoom.MathCore.SystemEntropySource;
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.EntropySource.Intf, DelphiDoom.MathCore.SystemEntropySource;
 
 { TTestMathCoreSystemEntropySource }
 

@@ -12,12 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.PlayerAnimator;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3PlayerAnimator.Intf, DelphiDoom.Models.Q3LerpFrameRunner.Intf;
 
 type
   /// <summary>

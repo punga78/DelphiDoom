@@ -11,7 +11,8 @@ interface
 
 uses
   DelphiDoom.Gui.Intf, DelphiDoom.Gui.MenuSet, DelphiDoom.Gui.FontRegistry, DelphiDoom.Gui.MenuFileReader,
-  DelphiDoom.Gui.ScriptRunner, DelphiDoom.Gui.Display, DelphiDoom.Gui.Display.Intf, DelphiDoom.IdLib.Core.Intf;
+  DelphiDoom.Gui.ScriptRunner, DelphiDoom.Gui.Display, DelphiDoom.Gui.Display.Intf, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf;
 
 type
   /// <summary>Builds the objects of the library from the services the caller owns</summary>

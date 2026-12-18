@@ -20,7 +20,8 @@ interface
 
 uses
   DelphiDoom.Models.Definition.Types,
-  DelphiDoom.Models.Definition.Intf;
+  DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionSink.Intf;
 
 type
   /// <summary>

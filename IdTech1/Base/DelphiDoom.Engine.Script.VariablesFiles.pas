@@ -14,7 +14,8 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.Engine.Platform.Intf,
-  DelphiDoom.ScriptHost.Variables.Intf;
+  DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf;
 
 type
   /// <summary>

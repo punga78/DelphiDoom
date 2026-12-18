@@ -14,6 +14,7 @@ interface
 
 uses
   DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationTable.Intf, DelphiDoom.Configuration.ConfigurationValueAccess.Intf, DelphiDoom.Configuration.ConfigurationItem.Intf,
   DelphiDoom.Engine.Configuration.Defs.Types,
   DelphiDoom.Engine.Configuration.Locations.Intf;
 

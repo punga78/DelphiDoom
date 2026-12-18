@@ -83,7 +83,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory,
   DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory, DelphiDoom.Collision.Factory,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,

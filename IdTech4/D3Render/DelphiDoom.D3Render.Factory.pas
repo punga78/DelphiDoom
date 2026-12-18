@@ -15,7 +15,8 @@ unit DelphiDoom.D3Render.Factory;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.Intf, DelphiDoom.Decl.Intf, DelphiDoom.D3Render.Materials.Intf,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Proc.Intf, DelphiDoom.Decl.Intf, DelphiDoom.D3Render.Materials.Intf,
   DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.World.Intf;
 
 type

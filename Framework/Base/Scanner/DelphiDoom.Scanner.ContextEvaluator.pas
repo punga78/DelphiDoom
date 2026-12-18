@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.ContextEvaluator;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf,
   DelphiDoom.Scanner.Expression.Intf, DelphiDoom.Scanner.Expression.Evaluator,
-  DelphiDoom.Scanner.ContextEvaluator.Intf;
+  DelphiDoom.Scanner.ContextEvaluator.Intf,
+  DelphiDoom.Scanner.ContextFunctionRegistry.Intf;
 
 type
   /// <summary>

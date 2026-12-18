@@ -13,6 +13,7 @@ uses
   System.SysUtils, System.Classes, DUnitX.TestFramework,
   DelphiDoom.Imaging.Types,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingColorPatchBuilder.Intf,
   DelphiDoom.Imaging.PatchWriter,
   DelphiDoom.Imaging.ColorPatchBuilder;
 

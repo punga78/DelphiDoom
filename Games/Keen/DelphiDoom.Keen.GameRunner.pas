@@ -91,7 +91,8 @@ uses
   DelphiDoom.Keen.UserFiles, DelphiDoom.Keen.ScreenPicture, DelphiDoom.Keen.Script, DelphiDoom.Keen.ScriptedHost,
   DelphiDoom.Keen.PngEncoder, DelphiDoom.Keen.HostClock, DelphiDoom.Keen.HostEvents, DelphiDoom.Keen.LoopProfile,
   DelphiDoom.Keen.ScriptedDevices, DelphiDoom.GameHost.MouseState, DelphiDoom.GameHost.EventFanOut,
-  DelphiDoom.GameHost.Events.Intf, DelphiDoom.Keen.UserTypes, DelphiDoom.Clock.Intf, DelphiDoom.GameHost.Types,
+  DelphiDoom.GameHost.Events.Intf, DelphiDoom.Keen.UserTypes, DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionLease.Intf, DelphiDoom.GameHost.Types,
   DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.Factory, DelphiDoom.GameHost.Win.Window, DelphiDoom.Platform.Intf,
   DelphiDoom.Platform.Factory, DelphiDoom.Png.Provider, DelphiDoom.Png.IndexedEncoder;
 

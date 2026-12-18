@@ -125,6 +125,7 @@ implementation
 
 uses
   DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.MapFile.Types, DelphiDoom.MapFile.GeometryCrc, DelphiDoom.MapFile.Primitive, DelphiDoom.MapFile.Brush,
   DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.Entity, DelphiDoom.MapFile.Map,
   DelphiDoom.Tests.IdLib.Fakes;

@@ -21,7 +21,8 @@ unit DelphiDoom.D3Game.Camera.Classes;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
 
 type

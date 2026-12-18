@@ -12,7 +12,8 @@ interface
 {$ALIGN 8}
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Serializer.Types, DelphiDoom.Serializer.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Serializer.Types, DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf, DelphiDoom.Serializer.DiskRecordWriter.Intf;
 
 type
   // like a thinker of a sector: 12 bytes for the 32 bit compiler, 24 for the other one

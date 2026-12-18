@@ -12,6 +12,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Logging.Intf,
   DelphiDoom.Texture.Types, DelphiDoom.Texture.Image, DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePaletteSource.Intf, DelphiDoom.Texture.TexturePngData, DelphiDoom.Texture.TextureResolver.Intf, DelphiDoom.Texture.TextureJpegConverter.Intf, DelphiDoom.Texture.TexturePngReader.Intf, DelphiDoom.Texture.TexturePngSettings.Intf,
   DelphiDoom.Texture.Factory, DelphiDoom.Tests.Texture.Samples;
 
 type

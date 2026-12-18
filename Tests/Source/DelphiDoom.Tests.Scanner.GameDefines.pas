@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework,
-  DelphiDoom.Scanner.Preprocessor.Intf;
+  DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptIncludeSource.Intf, DelphiDoom.Scanner.ScriptGameDefines.Intf, DelphiDoom.Scanner.ScriptDefinesSource.Intf;
 
 type
   [TestFixture]

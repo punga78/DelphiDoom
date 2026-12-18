@@ -11,7 +11,8 @@ unit DelphiDoom.Engine.Log.Sink;
 interface
 
 uses
-  d_delphi, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf;
+  d_delphi, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf;
 
 type
   /// <summary>

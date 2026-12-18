@@ -12,6 +12,7 @@ interface
 uses
   DUnitX.TestFramework,
   DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf,
   DelphiDoom.Tests.ScriptHost.ConstantFakes;
 
 type

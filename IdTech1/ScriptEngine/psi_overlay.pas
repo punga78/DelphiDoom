@@ -36,6 +36,7 @@ uses
   p_mobj_h,
   DelphiDoom.ScriptHost.Classes.Intf,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.Overlay.Drawer,
   DelphiDoom.ScriptHost.Overlay.Intf;
 

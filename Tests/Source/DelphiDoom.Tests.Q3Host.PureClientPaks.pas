@@ -15,7 +15,8 @@ interface
 
 uses
   DUnitX.TestFramework, System.SysUtils, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf,
-  DelphiDoom.Wad.Fs.Search.Intf, DelphiDoom.Q3Host.PureClientPaks;
+  DelphiDoom.Wad.Fs.Search.Intf,
+  DelphiDoom.Wad.GameSearchFilter.Intf, DelphiDoom.Q3Host.PureClientPaks;
 
 type
   /// <summary>The control of a file system that only notes the lists it was asked for</summary>

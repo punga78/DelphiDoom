@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.TagLerper;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -22,7 +24,8 @@ uses
   DelphiDoom.Models.Static.Md3.Types,
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TagLerper.Intf;
 
 type
   /// <summary>

@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingResampler.Intf;
 
 type
   /// <summary>

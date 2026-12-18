@@ -11,7 +11,8 @@ unit DelphiDoom.CommandLine.Startup;
 interface
 
 uses
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineStartup.Intf, DelphiDoom.CommandLine.ProgramEnvironment.Intf, DelphiDoom.CommandLine.SaveFileNames.Intf, DelphiDoom.CommandLine.CommandLineBuilder.Intf;
 
 type
   /// <summary>

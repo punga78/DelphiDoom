@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.D3Game.Bind;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Decl.Intf, DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.Actor,
   DelphiDoom.Tests.IdLib.Fakes;

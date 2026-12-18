@@ -20,7 +20,8 @@ interface
 
 uses
   System.SysUtils,
-  DelphiDoom.Texture.Intf;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TexturePngData, DelphiDoom.Texture.TexturePngReader.Intf;
 
 type
   /// <summary>

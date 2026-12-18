@@ -12,12 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.PlayerModel;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3PlayerModel.Intf;
 
 type
   /// <summary>Legs, torso and head with their skins, the animations and the icon</summary>

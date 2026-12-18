@@ -15,7 +15,8 @@ uses
   System.Classes,
   System.Generics.Collections,
   DUnitX.TestFramework,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.ProgramEnvironment.Intf, DelphiDoom.CommandLine.SaveFileNames.Intf, DelphiDoom.CommandLine.CommandLineBuilder.Intf;
 
 type
   /// <summary>The process and the files of a test; every question goes to Calls</summary>

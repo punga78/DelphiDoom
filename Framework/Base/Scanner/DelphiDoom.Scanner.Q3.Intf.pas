@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Q3.Intf;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
@@ -21,13 +23,6 @@ type
     ['{5E0C2B6A-3D41-4E0F-9B6C-0A7C1D2E3F41}']
     /// <summary>One message, already formatted as "file F, line N: text" with its line feed</summary>
     procedure Print(const ALevel: Integer; const AMessage: AnsiString);
-  end;
-
-  /// <summary>botimport.FS_FOpenFile, FS_Read and FS_FCloseFile as one call</summary>
-  IQ3ScriptFiles = interface
-    ['{7A1D9C34-5B2E-4F60-8C7D-1B8D2E3F4A52}']
-    /// <summary>The whole file with the given path (relative to the game), or False if it is not there</summary>
-    function TryRead(const APath: AnsiString; out AData: TBytes): Boolean;
   end;
 
 implementation

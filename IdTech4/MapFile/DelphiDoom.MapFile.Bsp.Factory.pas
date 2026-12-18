@@ -13,7 +13,8 @@ unit DelphiDoom.MapFile.Bsp.Factory;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Bsp.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Bsp.Intf;
 
 type
   /// <summary>The only place that knows the classes of the BSP reader</summary>

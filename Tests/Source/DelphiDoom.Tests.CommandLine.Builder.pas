@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.CommandLine.Builder;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.CommandLine.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineBuilder.Intf;
 
 type
   [TestFixture]

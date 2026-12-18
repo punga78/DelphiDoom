@@ -14,6 +14,7 @@ interface
 
 uses
   DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptGameDefines.Intf,
   DelphiDoom.Engine.Nodes.Intf,
   DelphiDoom.Engine.Renderer.Startup.Intf;
 

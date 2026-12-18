@@ -55,7 +55,8 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Random,
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Math.Random,
   DelphiDoom.DoomScript.Factory, DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.LogPrinter,
   DelphiDoom.D3Game.Types, DelphiDoom.Tests.IdLib.Fakes;
 

@@ -13,6 +13,7 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf,
   DelphiDoom.Tests.ScriptHost.Fakes;
 
 type

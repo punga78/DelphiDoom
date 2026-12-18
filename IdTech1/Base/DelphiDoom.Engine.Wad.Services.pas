@@ -11,7 +11,8 @@ unit DelphiDoom.Engine.Wad.Services;
 interface
 
 uses
-  d_delphi, DelphiDoom.Wad.Types, DelphiDoom.Wad.Intf, DelphiDoom.Wad.Pak.Intf, DelphiDoom.Engine.Wad.Intf;
+  d_delphi, DelphiDoom.Wad.Types, DelphiDoom.Wad.Intf, DelphiDoom.Wad.Pak.Intf,
+  DelphiDoom.Wad.PakPathResolver.Intf, DelphiDoom.Engine.Wad.Intf;
 
 type
   /// <summary>IEngineWadServices on top of TWadFactory and the sources of the library</summary>

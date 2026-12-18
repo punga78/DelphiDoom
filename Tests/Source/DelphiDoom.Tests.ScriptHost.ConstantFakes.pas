@@ -11,7 +11,8 @@ interface
 
 uses
   System.Classes,
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>A table of constants that writes what it was given, one text for each: name:type=value</summary>

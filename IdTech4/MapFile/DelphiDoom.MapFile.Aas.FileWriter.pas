@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.Aas.FileWriter;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf,
   DelphiDoom.MapFile.TextWriter;
 
 type

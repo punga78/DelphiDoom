@@ -10,11 +10,14 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.GameDefines;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
   System.Generics.Collections,
-  DelphiDoom.Scanner.Preprocessor.Intf;
+  DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptGameDefines.Intf, DelphiDoom.Scanner.ScriptDefinesSource.Intf;
 
 type
   /// <summary>

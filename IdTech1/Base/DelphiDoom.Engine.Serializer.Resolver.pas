@@ -11,7 +11,8 @@ unit DelphiDoom.Engine.Serializer.Resolver;
 interface
 
 uses
-  DelphiDoom.Serializer.Intf;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.SerializerStateResolver.Intf, DelphiDoom.Serializer.SerializerPlayerResolver.Intf, DelphiDoom.Serializer.SerializerMobjResolver.Intf;
 
 type
   /// <summary>

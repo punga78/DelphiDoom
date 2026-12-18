@@ -13,6 +13,7 @@ uses
   System.SysUtils,
   DUnitX.TestFramework,
   DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicDecoder.Intf,
   DelphiDoom.Tests.Cinematic.FlicSupport;
 
 type

@@ -52,6 +52,7 @@ uses
   DelphiDoom.Models.Q3Player.Intf,
   DelphiDoom.Models.Q3Player.Skin.Types,
   DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Q3PlayerFileFinder.Intf,
   DelphiDoom.Models.Q3Player.Factory,
   DelphiDoom.Tests.Models.Q3PlayerSupport,
   DelphiDoom.Tests.Models.Q3SkinSupport;

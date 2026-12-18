@@ -17,6 +17,7 @@ uses
   DelphiDoom.Models.Q3Player.Intf,
   DelphiDoom.Models.Q3Player.Skin.Types,
   DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3PlayerModel.Intf, DelphiDoom.Models.Q3PlayerModelLoader.Intf, DelphiDoom.Models.Q3ModelSource.Intf, DelphiDoom.Models.Q3PlayerFileFinder.Intf,
   DelphiDoom.Tests.Models.Q3PlayerSupport,
   DelphiDoom.Tests.Models.Q3SkinSupport;
 

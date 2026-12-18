@@ -26,7 +26,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Base64, DelphiDoom.IdLib.Text.CmdArgs,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibCVars.Intf, DelphiDoom.IdLib.Text.Base64, DelphiDoom.IdLib.Text.CmdArgs,
   DelphiDoom.Tests.IdLib.Fakes;
 
 function Esc(const AText: AnsiString): string;

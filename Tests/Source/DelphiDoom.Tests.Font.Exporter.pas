@@ -63,6 +63,7 @@ implementation
 uses
   DelphiDoom.Imaging.Types,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingPatchReader.Intf,
   DelphiDoom.Imaging.PatchWriter,
   DelphiDoom.Imaging.Factory,
   DelphiDoom.Palette.GamePalettes,

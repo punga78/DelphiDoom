@@ -165,6 +165,7 @@ implementation
 
 uses
   DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayouts.Intf,
   p_serializer,
   d_ticcmd,
   d_player,

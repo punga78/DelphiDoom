@@ -8,14 +8,18 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Factory;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.Models.Static.Intf,
+  DelphiDoom.Models.StaticModelLoader.Intf,
   DelphiDoom.Models.Static.Ase.Types,
-  DelphiDoom.Models.Static.Md3.Intf;
+  DelphiDoom.Models.Static.Md3.Intf,
+  DelphiDoom.Models.Md3Reader.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the contracts of the static models</summary>

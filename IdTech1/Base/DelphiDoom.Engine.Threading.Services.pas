@@ -13,7 +13,8 @@ unit DelphiDoom.Engine.Threading.Services;
 interface
 
 uses
-  DelphiDoom.Threading.Intf;
+  DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf, DelphiDoom.Threading.WorkerMessages.Intf;
 
 type
   /// <summary>

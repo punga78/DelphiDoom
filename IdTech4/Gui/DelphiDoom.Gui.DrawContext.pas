@@ -23,7 +23,8 @@ unit DelphiDoom.Gui.DrawContext;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
+  System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
   DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Cvars.Intf, DelphiDoom.Gui.Material.Intf,
   DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Font.Doom, DelphiDoom.Gui.Font.DoomEx, DelphiDoom.Gui.Window.Intf,
   DelphiDoom.Gui.UncountedObject, DelphiDoom.MathCore.Float.Mat4;

@@ -17,7 +17,9 @@ interface
 
 uses
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.Players.Intf,
+  DelphiDoom.ScriptHost.ScriptPlayerSource.Intf,
   DelphiDoom.ScriptHost.Types;
 
 type

@@ -13,7 +13,8 @@ unit DelphiDoom.Cinematic.Player;
 interface
 
 uses
-  DelphiDoom.Cinematic.Intf;
+  DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqPlayer.Intf, DelphiDoom.Cinematic.RoqPlayerImage, DelphiDoom.Cinematic.RoqDecoder.Intf;
 
 type
   /// <summary>

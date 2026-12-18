@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Factory;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Cinematic.Types,
   DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqPlayer.Intf, DelphiDoom.Cinematic.RoqSource.Intf, DelphiDoom.Cinematic.RoqDecoder.Intf,
   DelphiDoom.Cinematic.Jpeg.Intf,
   DelphiDoom.Cinematic.ModeCodebook;
 

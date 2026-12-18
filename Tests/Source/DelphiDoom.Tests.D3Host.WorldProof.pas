@@ -67,7 +67,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Factory, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Factory, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory,
   DelphiDoom.Decl.Factory, DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Session,
   DelphiDoom.Tests.D3Host.HostScenario, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MapFileSource, DelphiDoom.D3Game.Settings,

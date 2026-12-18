@@ -14,6 +14,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.ScriptHost.Factory,
   DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf, DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf,
   DelphiDoom.ScriptHost.Variables.Types,
   DelphiDoom.Tests.ScriptHost.VariablesFakes;
 

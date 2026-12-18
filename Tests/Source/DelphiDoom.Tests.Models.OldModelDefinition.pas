@@ -16,7 +16,8 @@ interface
 
 uses
   DelphiDoom.Logging.Intf,
-  DelphiDoom.Models.Definition.Intf;
+  DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionSink.Intf;
 
 /// <summary>The old parser; the results go to the sink and the problems to the log</summary>
 procedure OldParseModelDefinition(const in_text: string; const ASink: IModelDefinitionSink;

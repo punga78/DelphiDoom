@@ -42,7 +42,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Threading.Intf, DelphiDoom.Threading.Factory;
+  System.SysUtils, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.Factory;
 
 procedure TTestThreadingFactory.Setup;
 begin

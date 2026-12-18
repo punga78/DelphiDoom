@@ -12,7 +12,8 @@ unit DelphiDoom.Doom3.Files;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Console.CVar.Intf,
+  System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Console.CVar.Intf,
   DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf, DelphiDoom.D3Host.Intf,
   DelphiDoom.D3Host.Lifecycle.Intf;
 

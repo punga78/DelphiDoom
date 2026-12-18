@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Script.Constants.Groups;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>The infighting, projectile and splash groups and the flags of the weapons of MBF21, as constants of the scripts</summary>

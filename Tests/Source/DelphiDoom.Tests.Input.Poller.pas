@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Input.Types,
-  DelphiDoom.Input.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder,
+  DelphiDoom.Input.Intf, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder,
   DelphiDoom.Tests.Input.Fakes;
 
 type

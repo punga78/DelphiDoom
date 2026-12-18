@@ -10,7 +10,8 @@ unit DelphiDoom.Speed.Sim.LogSink;
 interface
 
 uses
-  DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf;
+  DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf;
 
 type
   /// <summary>Writes the messages of the log on the console: the translator of the game warns about the data that it cannot use</summary>

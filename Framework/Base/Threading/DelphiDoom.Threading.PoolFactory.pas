@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.PoolFactory;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
-  DelphiDoom.Threading.Intf;
+  DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.WorkerPoolFactory.Intf;
 
 type
   /// <summary>Makes pools of workers made by the given thread factory</summary>

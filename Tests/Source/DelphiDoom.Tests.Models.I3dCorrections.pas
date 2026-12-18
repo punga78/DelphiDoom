@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Models.I3dCorrections;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Models.Types, DelphiDoom.Models.I3d.Types, DelphiDoom.Models.I3d.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Models.Types, DelphiDoom.Models.I3d.Types, DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dCorrectionReader.Intf, DelphiDoom.Models.I3dParser.Intf;
 
 type
   /// <summary>

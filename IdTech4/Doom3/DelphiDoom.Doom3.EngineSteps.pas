@@ -25,7 +25,8 @@ unit DelphiDoom.Doom3.EngineSteps;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Intf,
   DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
   DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound;

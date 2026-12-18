@@ -12,8 +12,10 @@ interface
 
 uses
   DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicPlayer.Intf,
   DelphiDoom.Cinematic.Flic.Scene.Types,
-  DelphiDoom.Cinematic.Flic.Scene.Intf;
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneAudio.Intf;
 
 type
   /// <summary>

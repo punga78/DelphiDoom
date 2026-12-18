@@ -14,6 +14,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Cinematic.Flic.Scene.Types, DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.Cinematic.FlicSceneAudio.Intf,
   DelphiDoom.War.Audio.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.Tests.War.MusicFakes;
 
 type

@@ -11,14 +11,18 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.ModelLoader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3AnimationLoader.Intf,
   DelphiDoom.Models.Q3Player.Skin.Types,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3PlayerModel.Intf, DelphiDoom.Models.Q3PlayerModelLoader.Intf, DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Models.Q3ModelSource.Intf, DelphiDoom.Models.Q3PlayerFileFinder.Intf;
 
 type
   /// <summary>

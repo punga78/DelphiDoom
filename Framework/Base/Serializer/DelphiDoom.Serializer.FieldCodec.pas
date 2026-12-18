@@ -16,7 +16,8 @@ unit DelphiDoom.Serializer.FieldCodec;
 interface
 
 uses
-  System.Classes, DelphiDoom.Serializer.Types, DelphiDoom.Serializer.Intf;
+  System.Classes, DelphiDoom.Serializer.Types, DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.SerializerStateResolver.Intf, DelphiDoom.Serializer.SerializerPlayerResolver.Intf, DelphiDoom.Serializer.SerializerMobjResolver.Intf;
 
 type
   /// <summary>

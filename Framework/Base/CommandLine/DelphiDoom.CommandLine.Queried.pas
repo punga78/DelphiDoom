@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.Queried;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.QueriedCommandLine.Intf;
 
 type
   /// <summary>

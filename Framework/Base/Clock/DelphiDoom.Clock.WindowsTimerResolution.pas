@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.Clock.WindowsTimerResolution;
 
+{$I DelphiDoom.Clock.inc}
+
 interface
 
 uses
-  DelphiDoom.Clock.Intf;
+  DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionSystem.Intf;
 
 type
   /// <summary>The timer of Windows (winmm): the period is global to the system while the program holds it</summary>

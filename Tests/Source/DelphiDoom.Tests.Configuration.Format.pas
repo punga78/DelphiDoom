@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.Configuration.Format;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework, DelphiDoom.Configuration.Intf;
+  System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework, DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationDocument.Intf;
 
 type
   [TestFixture]

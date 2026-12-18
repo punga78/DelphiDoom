@@ -93,6 +93,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.Models.Md5.Intf, DelphiDoom.Models.Md5.Factory, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.RenderState,
   DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf,

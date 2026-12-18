@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Directive.CreatePalette;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf;
+  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.PaletteGenerator.Intf, DelphiDoom.Scanner.ScriptDirective.Intf;
 
 type
   /// <summary>"#CREATEPALETTE arguments": asks for the palettes to be made</summary>

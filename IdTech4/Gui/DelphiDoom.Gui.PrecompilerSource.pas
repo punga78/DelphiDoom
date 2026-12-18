@@ -18,6 +18,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Gui.Types, DelphiDoom.Gui.Intf, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.Scanner.IdParser;
 
 type

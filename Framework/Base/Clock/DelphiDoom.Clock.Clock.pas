@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Clock.Clock;
 
+{$I DelphiDoom.Clock.inc}
+
 interface
 
 uses
-  DelphiDoom.Clock.Intf, DelphiDoom.Logging.Intf;
+  DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.ClockSource.Intf, DelphiDoom.Logging.Intf;
 
 type
   /// <summary>

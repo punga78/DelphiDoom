@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Intf;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -55,13 +57,6 @@ type
     function TotalVerts: Integer;
     /// <summary>Triangle indexes of all surfaces added together (three per triangle).</summary>
     function TotalIndexes: Integer;
-  end;
-
-  /// <summary>Reads the bytes of a file of one format and builds the model</summary>
-  IStaticModelLoader = interface
-    ['{9E4A1C77-0D5B-4B38-8F62-A13C7E905D20}']
-    /// <summary>Raises EStaticModelException when the file cannot be read</summary>
-    function Load(const AData: TBytes; const AName: string): IStaticModel;
   end;
 
 implementation

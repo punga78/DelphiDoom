@@ -36,6 +36,7 @@ interface
 uses
   d_delphi,
   DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf, DelphiDoom.Serializer.DiskRecordWriter.Intf, DelphiDoom.Serializer.SerializerFactory.Intf, DelphiDoom.Serializer.DiskLayouts.Intf,
   DelphiDoom.Serializer.Types;
 
 type

@@ -23,7 +23,8 @@ unit DelphiDoom.D3Game.Animation;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Intf, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Machine,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Machine,
   DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Manager.Intf, DelphiDoom.D3Game.Animation.Intf,
   DelphiDoom.D3Game.DeclModelDef.Intf, DelphiDoom.D3Game.ModelDefParsers.Intf;
 

@@ -12,7 +12,8 @@ interface
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections,
   DUnitX.TestFramework,
-  DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder,
+  DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder,
   DelphiDoom.Logging.Factory,
   DelphiDoom.Audio.Types, DelphiDoom.Audio.SoundParameters, DelphiDoom.Audio.WaveParser;
 

@@ -39,7 +39,8 @@ uses
   ps_compiler,
   ps_runtime,
   DelphiDoom.ScriptHost.Classes.Intf,
-  DelphiDoom.ScriptHost.Variables.Intf;
+  DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf, DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf;
 
 // The variables of the scripts of the map and of the world (Delphi Doom ScriptHost library:
 // TScriptVariables, created by PS_InitGlobals); this unit keeps the old API

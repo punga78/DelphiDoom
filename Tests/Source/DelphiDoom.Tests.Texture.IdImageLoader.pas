@@ -15,7 +15,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Imaging.Rgba.Image,
-  DelphiDoom.Texture.Intf, DelphiDoom.Texture.IdImage.Intf;
+  DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureJpegConverter.Intf, DelphiDoom.Texture.IdImage.Intf;
 
 type
   /// <summary>A source that holds the files of a test (names as given, lower case)</summary>

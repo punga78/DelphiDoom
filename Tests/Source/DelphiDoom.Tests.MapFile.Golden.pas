@@ -39,7 +39,8 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Types, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf,
   DelphiDoom.MapFile.Factory, DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.MapFile.Dump;
 
 const

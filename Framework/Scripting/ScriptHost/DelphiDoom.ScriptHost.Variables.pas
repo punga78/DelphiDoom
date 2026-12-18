@@ -13,12 +13,15 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Variables;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.ScriptHost.Variables.HashList,
-  DelphiDoom.ScriptHost.Variables.Intf;
+  DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf, DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf;
 
 type
   /// <summary>The variables of the scripts of a map or of the world</summary>

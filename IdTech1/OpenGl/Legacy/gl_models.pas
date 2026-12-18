@@ -41,7 +41,8 @@ uses
   dglOpenGL,
   mdl_base,
   DelphiDoom.Scanner.Preprocessor.Intf,
-  DelphiDoom.Models.Definition.Intf;
+  DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionParser.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf;
 
 var
   gl_drawmodels: boolean = true;

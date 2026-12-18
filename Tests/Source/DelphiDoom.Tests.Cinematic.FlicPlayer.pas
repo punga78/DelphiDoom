@@ -16,7 +16,8 @@ interface
 uses
   System.SysUtils,
   DUnitX.TestFramework,
-  DelphiDoom.Cinematic.Flic.Intf;
+  DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicPlayer.Intf;
 
 type
   [TestFixture]

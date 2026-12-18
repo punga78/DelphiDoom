@@ -15,7 +15,8 @@ unit DelphiDoom.ScriptHost.Fixed.Functions;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Intf;
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf;
 
 type
   /// <summary>The functions of the unit PS_FIXED, one slot for each</summary>

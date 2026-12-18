@@ -58,7 +58,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Factory,
+  System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.TriSurface,
   DelphiDoom.D3Render.SurfaceModel, DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan,
   DelphiDoom.Tests.D3Render.Sample;

@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Logging.Log;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder;
 
 type
   [TestFixture]

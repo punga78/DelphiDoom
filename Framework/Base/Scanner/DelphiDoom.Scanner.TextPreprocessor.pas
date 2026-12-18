@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.TextPreprocessor;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf;
+  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptIncludeSource.Intf, DelphiDoom.Scanner.ScriptDirective.Intf, DelphiDoom.Scanner.ScriptDefinesSource.Intf;
 
 type
   /// <summary>

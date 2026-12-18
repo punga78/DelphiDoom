@@ -13,7 +13,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Render.Factory, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.PVS.Types,
+  DelphiDoom.D3Render.Factory, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.PVS.Types,
   DelphiDoom.D3Game.PVS.Intf, DelphiDoom.D3Game.PVS, DelphiDoom.Tests.IdLib.Fakes,
   DelphiDoom.Tests.D3Game.PVS.Printer;
 

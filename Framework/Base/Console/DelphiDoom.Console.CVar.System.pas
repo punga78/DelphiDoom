@@ -17,10 +17,13 @@
 {******************************************************************************}
 unit DelphiDoom.Console.CVar.System;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibCVars.Intf, DelphiDoom.IdLib.Text.CmdArgs,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Console.CmdSystem.Types, DelphiDoom.Console.CmdSystem.Intf,
   DelphiDoom.Console.CmdSystem.Completions, DelphiDoom.Console.CVar.Types, DelphiDoom.Console.CVar.Context,
   DelphiDoom.Console.CVar.Variable, DelphiDoom.Console.CVar.Intf;

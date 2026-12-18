@@ -15,13 +15,16 @@
 {******************************************************************************}
 unit DelphiDoom.IdLib.Text.Lexer;
 
+{$I DelphiDoom.IdLib.Text.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Token;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Token;
 
 type
   /// <summary>

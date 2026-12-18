@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.MeshBuilder;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   DelphiDoom.Models.Intf,
   DelphiDoom.Models.I3d.Types,
-  DelphiDoom.Models.I3d.Intf;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dRenderTarget.Intf, DelphiDoom.Models.I3dMeshBuilder.Intf;
 
 const
   /// <summary>The primitives that become triangles: the numbers of GL_TRIANGLES ... GL_POLYGON</summary>

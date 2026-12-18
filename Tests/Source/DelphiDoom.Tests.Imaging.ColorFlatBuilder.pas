@@ -17,6 +17,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Imaging.Types,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingColorFlatBuilder.Intf,
   DelphiDoom.Imaging.ColorFlatBuilder,
   DelphiDoom.Palette.NearestColor,
   DelphiDoom.Texture.Image,

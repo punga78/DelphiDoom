@@ -18,7 +18,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework, DelphiDoom.Serializer.Types,
-  DelphiDoom.Serializer.Intf, DelphiDoom.Tests.Serializer.Fakes;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.SerializerStateResolver.Intf, DelphiDoom.Tests.Serializer.Fakes;
 
 type
   [TestFixture]

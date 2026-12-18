@@ -17,6 +17,8 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.AudioMix.Types in '..\Framework\AudioMix\DelphiDoom.AudioMix.Types.pas',
   DelphiDoom.AudioMix.Intf in '..\Framework\AudioMix\DelphiDoom.AudioMix.Intf.pas',
+  DelphiDoom.AudioMix.PcmMidiSynth.Intf in '..\Framework\AudioMix\DelphiDoom.AudioMix.PcmMidiSynth.Intf.pas',
+  DelphiDoom.AudioMix.PcmResampler.Intf in '..\Framework\AudioMix\DelphiDoom.AudioMix.PcmResampler.Intf.pas',
   DelphiDoom.AudioMix.Saturation in '..\Framework\AudioMix\DelphiDoom.AudioMix.Saturation.pas',
   DelphiDoom.AudioMix.VoiceList in '..\Framework\AudioMix\DelphiDoom.AudioMix.VoiceList.pas',
   DelphiDoom.AudioMix.FixedPointResampler in '..\Framework\AudioMix\DelphiDoom.AudioMix.FixedPointResampler.pas',

@@ -23,7 +23,8 @@ unit DelphiDoom.Scanner.IdParser;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Types,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Types,
   DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.Scanner.IdParser.Types,
   DelphiDoom.Scanner.IdParser.Intf, DelphiDoom.Scanner.IdParser.Define,
   DelphiDoom.Scanner.IdParser.GlobalDefines, DelphiDoom.Scanner.IdParser.Evaluator;

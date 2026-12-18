@@ -36,6 +36,7 @@ interface
 uses
   r_flatinfo,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingSpanGrower.Intf,
   DelphiDoom.Engine.Texture.Intf;
 
 const

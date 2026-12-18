@@ -14,7 +14,8 @@ uses
   System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.Configuration.Types,
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationTable.Intf, DelphiDoom.Configuration.ConfigurationTableStore.Intf, DelphiDoom.Configuration.ConfigurationItem.Intf;
 
 type
   [TestFixture]

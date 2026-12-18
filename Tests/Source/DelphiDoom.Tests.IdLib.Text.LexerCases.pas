@@ -29,7 +29,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Types,
+  System.SysUtils, DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Types,
   DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.Tests.IdLib.Fakes;
 
 type

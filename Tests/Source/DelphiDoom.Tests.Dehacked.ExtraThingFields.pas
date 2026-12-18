@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.Dehacked.ExtraThingFields;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Recorder,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf, DelphiDoom.Logging.Recorder,
   DelphiDoom.Dehacked.Types, DelphiDoom.Dehacked.Intf, DelphiDoom.Dehacked.Games;
 
 type

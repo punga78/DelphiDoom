@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.ThreadFactory;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
-  DelphiDoom.Threading.Intf;
+  DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf;
 
 type
   /// <summary>Makes the real worker threads (one Windows thread each)</summary>

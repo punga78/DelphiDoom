@@ -11,13 +11,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.CorrectionReader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Types,
   DelphiDoom.Models.I3d.Types,
-  DelphiDoom.Models.I3d.Intf;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dCorrectionReader.Intf;
 
 type
   /// <summary>

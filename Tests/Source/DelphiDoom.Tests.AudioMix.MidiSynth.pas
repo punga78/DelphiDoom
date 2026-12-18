@@ -13,6 +13,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.AudioMix.Types, DelphiDoom.AudioMix.Intf,
+  DelphiDoom.AudioMix.PcmMidiSynth.Intf,
   DelphiDoom.AudioMix.MidiSynth;
 
 type

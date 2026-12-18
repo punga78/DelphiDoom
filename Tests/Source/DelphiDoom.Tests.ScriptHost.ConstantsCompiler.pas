@@ -41,6 +41,7 @@ uses
   ps_compiler,
   DelphiDoom.ScriptHost.Constants.Compiler,
   DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf,
   DelphiDoom.ScriptHost.Factory,
   DelphiDoom.Tests.ScriptHost.ConstantFakes,
   DelphiDoom.Tests.ScriptHost.Interpreter;

@@ -17,6 +17,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Logging.Types in '..\Framework\Base\Logging\DelphiDoom.Logging.Types.pas',
   DelphiDoom.Logging.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.Intf.pas',
+  DelphiDoom.Logging.LogSink.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.LogSink.Intf.pas',
   DelphiDoom.Scanner.Strings in '..\Framework\Base\Scanner\DelphiDoom.Scanner.Strings.pas',
   DelphiDoom.Scanner.Scanner in '..\Framework\Base\Scanner\DelphiDoom.Scanner.Scanner.pas',
   DelphiDoom.Scanner.Text in '..\Framework\Base\Scanner\DelphiDoom.Scanner.Text.pas',

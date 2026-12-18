@@ -11,7 +11,8 @@ unit DelphiDoom.MapFile.Proc.Factory;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.MapFile.Proc.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.MapFile.Proc.Intf;
 
 type
   /// <summary>The only place that knows the concrete classes of the .proc reader and writer</summary>

@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.Helpers;
 interface
 
 uses
-  System.Classes, System.SyncObjs, DelphiDoom.Threading.Intf;
+  System.Classes, System.SyncObjs, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf;
 
 const
   /// <summary>

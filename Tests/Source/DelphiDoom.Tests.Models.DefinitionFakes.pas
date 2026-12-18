@@ -14,7 +14,8 @@ uses
   System.Classes,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Definition.Types,
-  DelphiDoom.Models.Definition.Intf;
+  DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionSink.Intf;
 
 type
   /// <summary>A log that keeps the text of every warning as it was given</summary>

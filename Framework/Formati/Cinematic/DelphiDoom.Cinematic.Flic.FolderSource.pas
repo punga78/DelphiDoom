@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.Flic.FolderSource;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   System.SysUtils,
-  DelphiDoom.Cinematic.Flic.Scene.Intf;
+  DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSource.Intf;
 
 type
   /// <summary>

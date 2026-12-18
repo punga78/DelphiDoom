@@ -11,14 +11,19 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Md3ModelSource;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Static.Md3.Intf,
+  DelphiDoom.Models.Md3Reader.Intf,
   DelphiDoom.Models.Q3Player.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3TextSource.Intf,
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3ModelSource.Intf;
 
 type
   /// <summary>

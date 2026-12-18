@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.Imaging.OldWipe;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Imaging.Intf;
+  System.SysUtils, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingRandom.Intf;
 
 type
   /// <summary>

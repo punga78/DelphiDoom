@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Script.VariablesFailure;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Variables.Intf;
+  DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf;
 
 type
   /// <summary>A failure of the variables of the scripts stops the game (I_Error), as it always did</summary>

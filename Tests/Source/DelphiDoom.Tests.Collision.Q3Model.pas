@@ -124,7 +124,8 @@ type
 implementation
 
 uses
-  System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.Intf,
+  System.Classes, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.Intf,
   DelphiDoom.MapFile.Bsp.Factory, DelphiDoom.Collision.Q3.Factory, DelphiDoom.Collision.Q3.ClipMap,
   DelphiDoom.Collision.Q3.Loader, DelphiDoom.Collision.Q3.Model, DelphiDoom.Collision.Q3.Math;
 

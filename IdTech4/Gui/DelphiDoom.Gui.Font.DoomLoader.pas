@@ -21,7 +21,8 @@ unit DelphiDoom.Gui.Font.DoomLoader;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.Font.DoomEx;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.Font.DoomEx;
 
 type
   /// <summary>Reads the .dat files of a font and finds the material of each glyph</summary>

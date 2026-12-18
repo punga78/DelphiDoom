@@ -20,7 +20,8 @@ unit DelphiDoom.DoomScript.Factory;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Machine;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Machine;
 
 type
   /// <summary>

@@ -81,7 +81,8 @@ type
 implementation
 
 uses
-  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Entity,
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Entity,
   DelphiDoom.MapFile.Bsp.EntityReader, DelphiDoom.MapFile.Bsp.Factory, DelphiDoom.MapFile.Bsp.Types,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.MapFile.BspSample;
 

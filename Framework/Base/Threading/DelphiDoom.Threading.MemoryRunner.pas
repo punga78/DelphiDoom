@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.MemoryRunner;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
-  DelphiDoom.Threading.Intf;
+  DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf;
 
 type
   /// <summary>What a chunk of a parallel memory operation does</summary>

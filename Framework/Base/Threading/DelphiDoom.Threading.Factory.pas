@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Threading.Factory;
 
+{$I DelphiDoom.Threading.inc}
+
 interface
 
 uses
   DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf, DelphiDoom.Threading.WorkerMessages.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.WorkerPoolFactory.Intf,
   DelphiDoom.Threading.JobRunner,
   DelphiDoom.Threading.MemoryRunner,
   DelphiDoom.Threading.TaskScheduler;

@@ -16,7 +16,8 @@ unit DelphiDoom.Q3Host.ClientRoqCinematics;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Cinematic.Intf, DelphiDoom.Q3Host.Intf,
+  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqPlayer.Intf, DelphiDoom.Cinematic.RoqPlayerImage, DelphiDoom.Cinematic.RoqDecoder.Intf, DelphiDoom.Q3Host.Intf,
   DelphiDoom.Q3Host.Client.Intf;
 
 type

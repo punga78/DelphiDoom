@@ -29,7 +29,8 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Intf, DelphiDoom.MathCore.Factory;
+  DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.StringHashTable.Intf, DelphiDoom.MathCore.EntropySource.Intf, DelphiDoom.MathCore.Factory;
 
 type
   /// <summary>A source that always gives the same number</summary>

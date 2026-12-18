@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Cinematic.MemorySource;
 
+{$I DelphiDoom.Cinematic.inc}
+
 interface
 
 uses
   System.SysUtils,
-  DelphiDoom.Cinematic.Intf;
+  DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqSource.Intf;
 
 type
   /// <summary>The bytes of a RoQ file in a buffer (a lump, a file that was read, a test)</summary>

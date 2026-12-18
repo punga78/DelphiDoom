@@ -23,6 +23,7 @@ uses
   d_delphi,
   DelphiDoom.Texture.Image,
   DelphiDoom.Texture.Intf,
+  DelphiDoom.Texture.TextureFormats.Intf,
   DelphiDoom.Pak.Intf,
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Engine.Texture.Intf;

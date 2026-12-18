@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Factory;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, DelphiDoom.Wad.Types, DelphiDoom.Wad.Intf,
-  DelphiDoom.Wad.Pak.Intf;
+  DelphiDoom.Wad.Pak.Intf,
+  DelphiDoom.Wad.PakPathResolver.Intf;
 
 type
   /// <summary>

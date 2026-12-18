@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Script.MobjInfo;
 interface
 
 uses
-  DelphiDoom.ScriptHost.MobjInfo.Intf;
+  DelphiDoom.ScriptHost.MobjInfo.Intf,
+  DelphiDoom.ScriptHost.ScriptMobjInfoSource.Intf;
 
 type
   /// <summary>

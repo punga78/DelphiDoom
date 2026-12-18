@@ -17,6 +17,7 @@ uses
   System.SysUtils,
   DelphiDoom.CommandLine.Intf,
   DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationResetSink.Intf, DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationTable.Intf, DelphiDoom.Configuration.ConfigurationDocument.Intf, DelphiDoom.Configuration.ConfigurationTableStore.Intf, DelphiDoom.Configuration.ConfigurationItem.Intf,
   DelphiDoom.Console.Intf,
   DelphiDoom.Engine.Configuration.Intf;
 

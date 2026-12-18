@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.CommandLine.Builder;
 
+{$I DelphiDoom.CommandLine.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.CommandLine.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineBuilder.Intf;
 
 type
   /// <summary>Collects the arguments, up to the limit of the engine</summary>

@@ -49,6 +49,7 @@ uses
   System.Classes, System.IOUtils, System.Zip,
   DelphiDoom.Cinematic.Types,
   DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqDecoder.Intf,
   DelphiDoom.Cinematic.Factory,
   DelphiDoom.Tests.Cinematic.Support;
 

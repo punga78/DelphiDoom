@@ -47,7 +47,8 @@ uses
   DelphiDoom.XcomAudio.MusicPlayer, DelphiDoom.XcomAudio.CatSongs, DelphiDoom.XcomAudio.OptionsSettings,
   DelphiDoom.XcomAudio.SndfileDecoder, DelphiDoom.XcomAudio.Mp3Decoder, DelphiDoom.XcomAudio.AdlibMusicLoader,
   DelphiDoom.XcomAudio.DigitalMusicLoader, DelphiDoom.XcomAudio.TrackerMusicLoader,
-  DelphiDoom.XcomAudio.MidiMusicLoader, DelphiDoom.AudioMix.Intf, DelphiDoom.AudioMix.MidiSynth;
+  DelphiDoom.XcomAudio.MidiMusicLoader, DelphiDoom.AudioMix.Intf,
+  DelphiDoom.AudioMix.PcmMidiSynth.Intf, DelphiDoom.AudioMix.MidiSynth;
 
 class function TXcomAudioFactory.CreateSoundDecoder: IXcomSampleDecoder;
 begin

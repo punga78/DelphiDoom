@@ -52,7 +52,8 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Settings.Intf,
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.SurfaceModel, DelphiDoom.Tests.IdLib.Fakes,
   DelphiDoom.Tests.D3Render.FakeMaterials;

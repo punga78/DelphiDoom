@@ -15,7 +15,8 @@ unit DelphiDoom.Q3Host.ClientScriptFiles;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Scanner.Q3.Intf;
+  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Scanner.Q3.Intf,
+  DelphiDoom.Scanner.Q3ScriptFiles.Intf;
 
 type
   /// <summary>IQ3ScriptFiles on the file system of the game (the whole file, from the folders and the paks)</summary>

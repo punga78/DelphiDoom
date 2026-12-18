@@ -11,6 +11,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Imaging.Types, DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingSineTable.Intf,
   DelphiDoom.Imaging.SineTable, DelphiDoom.Tests.Imaging.Samples,
   DelphiDoom.Tests.Imaging.Golden;
 

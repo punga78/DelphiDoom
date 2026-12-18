@@ -17,6 +17,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Logging.Types in '..\Framework\Base\Logging\DelphiDoom.Logging.Types.pas',
   DelphiDoom.Logging.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.Intf.pas',
+  DelphiDoom.Logging.LogSink.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.LogSink.Intf.pas',
   DelphiDoom.Audio.Types in '..\Framework\Audio\DelphiDoom.Audio.Types.pas',
   DelphiDoom.Audio.MusConverter in '..\Framework\Audio\DelphiDoom.Audio.MusConverter.pas',
   DelphiDoom.M2m.Intf in '..\Framework\Audio\Midi\M2m\DelphiDoom.M2m.Intf.pas',

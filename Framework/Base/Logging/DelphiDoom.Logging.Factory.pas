@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Logging.Factory;
 
+{$I DelphiDoom.Logging.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Intf;
+  System.SysUtils, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf;
 
 type
   /// <summary>The only place that knows the class behind ILog</summary>

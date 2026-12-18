@@ -11,7 +11,8 @@ unit DelphiDoom.Q3Render.System;
 interface
 
 uses
-  DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Q3Render.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Q3Render.Intf;
 
 type
   /// <summary>Holds the tables so that they live as long as the one that uses them</summary>

@@ -14,7 +14,8 @@ interface
 uses
   DelphiDoom.Imaging.Types,
   DelphiDoom.Cinematic.Flic.Types,
-  DelphiDoom.Cinematic.Flic.Intf;
+  DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicDecoder.Intf, DelphiDoom.Cinematic.FlicPlayer.Intf;
 
 type
   /// <summary>

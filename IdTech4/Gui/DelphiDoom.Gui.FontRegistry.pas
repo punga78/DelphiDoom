@@ -13,7 +13,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Gui.Types, DelphiDoom.Gui.Intf, DelphiDoom.Gui.Font,
-  DelphiDoom.IdLib.Core.Intf;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData;
 
 type
   /// <summary>The fonts read so far: at most six, looked up by the name of their file</summary>

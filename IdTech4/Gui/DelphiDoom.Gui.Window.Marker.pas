@@ -97,7 +97,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.Gui.Window.Types, DelphiDoom.Gui.DrawContext;
 
 resourcestring

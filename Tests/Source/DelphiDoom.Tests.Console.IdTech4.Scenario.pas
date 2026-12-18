@@ -15,6 +15,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf,
   DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Types, DelphiDoom.Console.CmdSystem.Completions,
   DelphiDoom.Console.CmdSystem.Intf, DelphiDoom.Console.IdTech4.Factory, DelphiDoom.Tests.Console.IdTech4.Fakes;
 

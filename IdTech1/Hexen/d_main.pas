@@ -52,9 +52,11 @@ uses
   DelphiDoom.Engine.Configuration.Intf,
   DelphiDoom.Engine.Screenshot.Intf,
   DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptGameDefines.Intf,
   DelphiDoom.Engine.ActorDef.Intf,
   DelphiDoom.Scanner.AutoLoad.Intf,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.ResponseFileExpander.Intf,
   DelphiDoom.Video.Intf;
 
 const

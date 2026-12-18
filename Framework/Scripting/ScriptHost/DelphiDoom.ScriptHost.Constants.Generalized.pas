@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Constants.Generalized;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>

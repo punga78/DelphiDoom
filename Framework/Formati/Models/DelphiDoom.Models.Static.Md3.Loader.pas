@@ -14,12 +14,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Md3.Loader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Static.Intf,
-  DelphiDoom.Models.Static.Md3.Intf;
+  DelphiDoom.Models.StaticModelLoader.Intf,
+  DelphiDoom.Models.Static.Md3.Intf,
+  DelphiDoom.Models.Md3Reader.Intf;
 
 type
   /// <summary>

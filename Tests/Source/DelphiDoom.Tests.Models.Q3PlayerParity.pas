@@ -17,7 +17,8 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3PlayerAnimator.Intf, DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Models.Q3LerpFrameRunner.Intf, DelphiDoom.Models.Q3TagPositioner.Intf, DelphiDoom.Models.Q3PlayerAngles.Intf, DelphiDoom.Models.Q3AnimationLoader.Intf;
 
 type
   /// <summary>The configuration of a file as the driver of Tools\Verifica\126 parsed it</summary>

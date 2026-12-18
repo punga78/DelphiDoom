@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Script.Constants.World;
 interface
 
 uses
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>The invalid values of the numbers, the units of the position and the angles, as constants of the scripts</summary>

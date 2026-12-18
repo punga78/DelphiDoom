@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.CinematicAudio;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Cinematic.Flic.Scene.Intf, DelphiDoom.War.Cinematic.Types,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Cinematic.Flic.Scene.Intf,
+  DelphiDoom.Cinematic.FlicSceneAudio.Intf, DelphiDoom.War.Cinematic.Types,
   DelphiDoom.War.Level.Types, DelphiDoom.War.Audio.Intf, DelphiDoom.Tests.War.MusicFakes;
 
 type

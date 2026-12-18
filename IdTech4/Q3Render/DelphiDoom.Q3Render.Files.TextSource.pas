@@ -12,7 +12,8 @@ unit DelphiDoom.Q3Render.Files.TextSource;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Models.Q3Player.Intf, DelphiDoom.Q3Render.Intf;
+  System.SysUtils, DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TextSource.Intf, DelphiDoom.Q3Render.Intf;
 
 type
   /// <summary>ri.FS_ReadFile of a .skin file: the text of a file of the renderer</summary>

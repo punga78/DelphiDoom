@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.AnimationParser;
 
+{$I DelphiDoom.Models.inc}
+
 {$Q-}
 {$R-}
 
@@ -20,7 +22,8 @@ uses
   System.SysUtils,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Models.Q3Player.Types,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3AnimationParser.Intf;
 
 type
   /// <summary>

@@ -24,9 +24,11 @@ unit DelphiDoom.D3Game.RenderModelCollision;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Collision.Intf,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.Logging.Intf, DelphiDoom.Collision.Intf,
   DelphiDoom.Collision.Model, DelphiDoom.Collision.Types,
-  DelphiDoom.Models.Static.Intf, DelphiDoom.Models.Static.MaterialInfo.Intf,
+  DelphiDoom.Models.Static.Intf,
+  DelphiDoom.Models.StaticModelLoader.Intf, DelphiDoom.Models.Static.MaterialInfo.Intf,
   DelphiDoom.D3Game.RenderModelCollision.Intf;
 
 type

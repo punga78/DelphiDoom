@@ -14,7 +14,8 @@ uses
   System.SysUtils,
   DelphiDoom.Endoom.Intf,
   DelphiDoom.Endoom.TextArt.Intf,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingResampler.Intf;
 
 type
   /// <summary>

@@ -15,6 +15,7 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf,
   DelphiDoom.Screenshot.Intf,
   DelphiDoom.Engine.Screenshot.Intf,
   DelphiDoom.Engine.Video.DisplayOutput.Intf;

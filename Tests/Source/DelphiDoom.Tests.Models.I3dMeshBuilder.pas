@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Models.Types, DelphiDoom.Models.I3d.Types,
-  DelphiDoom.Models.I3d.Intf;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dMeshBuilder.Intf;
 
 type
   [TestFixture]

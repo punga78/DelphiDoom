@@ -19,7 +19,8 @@ unit DelphiDoom.MapFile.Proc.FileReader;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Proc.ProcFile,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Proc.ProcFile,
   DelphiDoom.MapFile.Proc.Intf;
 
 type

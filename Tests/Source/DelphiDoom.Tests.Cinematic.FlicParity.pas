@@ -60,6 +60,7 @@ implementation
 uses
   System.IOUtils,
   DelphiDoom.Cinematic.Flic.Intf,
+  DelphiDoom.Cinematic.FlicDecoder.Intf,
   DelphiDoom.Cinematic.Flic.Factory,
   DelphiDoom.Tests.Cinematic.FlicSupport;
 

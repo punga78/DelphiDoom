@@ -17,6 +17,7 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionSection.Intf,
   DelphiDoom.ScriptHost.Overlay.Drawer;
 
 type

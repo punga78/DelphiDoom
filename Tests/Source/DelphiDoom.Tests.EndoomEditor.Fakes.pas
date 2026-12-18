@@ -13,6 +13,7 @@ uses
   System.SysUtils, System.Generics.Collections,
   DelphiDoom.Endoom.TextArt.Types,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingResampler.Intf,
   DelphiDoom.EndoomEditor.Types,
   DelphiDoom.EndoomEditor.Intf;
 

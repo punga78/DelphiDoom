@@ -21,7 +21,8 @@ interface
 uses
   System.SysUtils,
   System.Classes,
-  DelphiDoom.Configuration.Intf;
+  DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationDocument.Intf;
 
 const
   LEGACY_DFS_NEVER = 0;

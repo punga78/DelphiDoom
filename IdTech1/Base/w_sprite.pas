@@ -36,6 +36,7 @@ interface
 uses
   d_delphi,
   DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingColorPatchBuilder.Intf,
   DelphiDoom.Engine.Texture.Intf;
 
 //==============================================================================

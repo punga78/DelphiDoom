@@ -18,10 +18,13 @@
 {******************************************************************************}
 unit DelphiDoom.Console.IdTech4.Factory;
 
+{$I DelphiDoom.Console.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Console.CmdSystem.Intf, DelphiDoom.Console.CmdSystem.System,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Console.CmdSystem.Intf, DelphiDoom.Console.CmdSystem.System,
   DelphiDoom.Console.CmdSystem.FolderCompletion, DelphiDoom.Console.CmdSystem.StandardCommands,
   DelphiDoom.Console.CVar.Intf, DelphiDoom.Console.CVar.System, DelphiDoom.Console.CVar.Commands;
 

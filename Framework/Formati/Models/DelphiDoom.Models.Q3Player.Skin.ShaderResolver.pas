@@ -12,13 +12,16 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Q3Player.Skin.ShaderResolver;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Static.Md3.Types,
-  DelphiDoom.Models.Q3Player.Skin.Intf;
+  DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3SkinShaderResolver.Intf;
 
 type
   /// <summary>

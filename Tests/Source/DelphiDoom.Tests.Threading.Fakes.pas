@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.Fakes;
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.Threading.Intf, DelphiDoom.Threading.Types;
+  System.Generics.Collections, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThread.Intf, DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.Types;
 
 type
   /// <summary>What the fake workers of a test did, in one place</summary>

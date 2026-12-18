@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Constants.Chain;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
   System.Generics.Collections,
-  DelphiDoom.ScriptHost.Constants.Intf;
+  DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
 
 type
   /// <summary>A provider that asks other providers, in the order they were given</summary>

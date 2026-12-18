@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.Ma.Loader;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
   System.SysUtils,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.Models.Static.Intf,
+  DelphiDoom.Models.StaticModelLoader.Intf,
   DelphiDoom.Models.Static.Ase.Types;
 
 type

@@ -67,6 +67,7 @@ implementation
 
 uses
   System.Classes, System.IOUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData,
   DelphiDoom.MapFile.Types, DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Patch,
   DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Q3BrushWriter, DelphiDoom.Tests.IdLib.Fakes;
 

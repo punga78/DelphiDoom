@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.WorkerPool;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Threading.Intf, DelphiDoom.Tests.Threading.Fakes,
+  DUnitX.TestFramework, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerThreadFactory.Intf, DelphiDoom.Threading.WorkerPoolFactory.Intf, DelphiDoom.Tests.Threading.Fakes,
   DelphiDoom.Tests.Threading.Helpers;
 
 type

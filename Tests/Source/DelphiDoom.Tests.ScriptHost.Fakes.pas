@@ -14,7 +14,9 @@ uses
   DelphiDoom.MathCore.Intf,
   DelphiDoom.MathCore.Types,
   DelphiDoom.ScriptHost.Intf,
-  DelphiDoom.ScriptHost.System.Intf;
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf,
+  DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemEnvironment.Intf, DelphiDoom.ScriptHost.ScriptSystemConsole.Intf;
 
 type
   /// <summary>A unit of script with the declarations and the routines that the test gives</summary>

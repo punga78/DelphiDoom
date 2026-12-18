@@ -37,6 +37,7 @@ uses
   d_delphi,
   i_threads,
   DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMemoryOps.Intf, DelphiDoom.Threading.WorkerMessages.Intf, DelphiDoom.Threading.WorkerPoolFactory.Intf,
   DelphiDoom.Threading.JobRunner;
 
 type

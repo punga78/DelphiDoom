@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Scanner.Directive.Flag;
 
+{$I DelphiDoom.Scanner.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.Preprocessor.Intf;
+  System.SysUtils, DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptDirective.Intf;
 
 type
   /// <summary>A directive made of one line that is exactly one of some words: it runs a procedure (VANILLA_DEMO_OFF)</summary>

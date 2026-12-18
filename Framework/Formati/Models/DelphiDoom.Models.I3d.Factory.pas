@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Models.I3d.Factory;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
-  DelphiDoom.Models.I3d.Intf;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dMeshBuilder.Intf, DelphiDoom.Models.I3dCorrectionReader.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Models.I3dParser.Intf;
 
 type
   /// <summary>

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.MathCore.GameRandom;
 
+{$I DelphiDoom.GameMath.inc}
+
 {$Q-}
 {$R-}
 
@@ -16,6 +18,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Types, DelphiDoom.MathCore.Intf,
+  DelphiDoom.MathCore.EntropySource.Intf,
   DelphiDoom.MathCore.IntegerStack;
 
 type

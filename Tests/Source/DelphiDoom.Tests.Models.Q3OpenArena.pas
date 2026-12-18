@@ -15,6 +15,7 @@ uses
   System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.Models.Q3Player.Skin.Intf,
+  DelphiDoom.Models.Q3PlayerModel.Intf, DelphiDoom.Models.Q3PlayerModelLoader.Intf, DelphiDoom.Models.Q3SkinShaderResolver.Intf,
   DelphiDoom.Tests.Models.Q3PlayerSupport,
   DelphiDoom.Tests.Models.Q3PakSupport;
 
@@ -62,6 +63,7 @@ uses
   DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.Models.Static.Md3.Intf,
   DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3PlayerAnimator.Intf, DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Models.Q3PlayerAssembler.Intf,
   DelphiDoom.Models.Q3Player.Types,
   DelphiDoom.Models.Q3Player.Skin.Types,
   DelphiDoom.Models.Q3Player.FloatMath,

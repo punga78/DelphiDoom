@@ -13,7 +13,8 @@ unit DelphiDoom.Imaging.Factory;
 interface
 
 uses
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Imaging.ImagingThumbnailBuilder.Intf, DelphiDoom.Imaging.ImagingSineTable.Intf, DelphiDoom.Imaging.ImagingSpanGrower.Intf, DelphiDoom.Imaging.ImagingPatchReader.Intf, DelphiDoom.Imaging.ImagingColorFlatBuilder.Intf, DelphiDoom.Imaging.ImagingRandom.Intf, DelphiDoom.Imaging.ImagingHiResTableBuilder.Intf, DelphiDoom.Imaging.ImagingFixedColumnBuilder.Intf, DelphiDoom.Imaging.ImagingColumnRebuilder.Intf, DelphiDoom.Imaging.ImagingFlatShrinker.Intf, DelphiDoom.Imaging.ImagingFlatReader.Intf, DelphiDoom.Imaging.ImagingColorPatchBuilder.Intf, DelphiDoom.Imaging.ImagingWallScale.Intf, DelphiDoom.Imaging.ImagingMeltWipe.Intf, DelphiDoom.Imaging.ImagingColumnPainter.Intf, DelphiDoom.Imaging.ImagingColumnExpander.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the contracts of the library</summary>

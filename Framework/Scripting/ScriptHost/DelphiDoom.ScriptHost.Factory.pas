@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Factory;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
@@ -17,27 +19,35 @@ uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.MathCore.Intf,
   DelphiDoom.ScriptHost.Actors.Intf,
+  DelphiDoom.ScriptHost.ScriptActorContext.Intf, DelphiDoom.ScriptHost.ScriptActorSource.Intf,
   DelphiDoom.ScriptHost.CallbackGroup,
   DelphiDoom.ScriptHost.Classes.Intf,
   DelphiDoom.ScriptHost.Constants.Intf,
+  DelphiDoom.ScriptHost.ScriptConstantTable.Intf,
   DelphiDoom.ScriptHost.Dll.Intf,
+  DelphiDoom.ScriptHost.ScriptDllLibrary.Intf, DelphiDoom.ScriptHost.ScriptDllLoader.Intf,
   DelphiDoom.ScriptHost.Services.Intf,
   DelphiDoom.ScriptHost.Source.Intf,
   DelphiDoom.ScriptHost.Events.Intf,
   DelphiDoom.ScriptHost.Fixed.Functions,
   DelphiDoom.ScriptHost.Game.Intf,
   DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.ScriptFunctionGroup.Intf, DelphiDoom.ScriptHost.ScriptFunctionSection.Intf, DelphiDoom.ScriptHost.ScriptFunctionRegistry.Intf,
   DelphiDoom.ScriptHost.MobjInfo.Intf,
+  DelphiDoom.ScriptHost.ScriptMobjInfoSource.Intf,
   DelphiDoom.ScriptHost.Overlay.Drawer,
   DelphiDoom.ScriptHost.Overlay.Intf,
   DelphiDoom.ScriptHost.Players.Intf,
+  DelphiDoom.ScriptHost.ScriptPlayerSource.Intf,
   DelphiDoom.ScriptHost.SectorSpecials.Functions.Intf,
   DelphiDoom.ScriptHost.SectorSpecials.Intf,
   DelphiDoom.ScriptHost.Serializer.Intf,
   DelphiDoom.ScriptHost.System.Functions,
   DelphiDoom.ScriptHost.System.Intf,
+  DelphiDoom.ScriptHost.ScriptSystemFunctions.Intf, DelphiDoom.ScriptHost.ScriptSystemEnvironment.Intf, DelphiDoom.ScriptHost.ScriptSystemConsole.Intf,
   DelphiDoom.ScriptHost.Types,
   DelphiDoom.ScriptHost.Variables.Intf,
+  DelphiDoom.ScriptHost.ScriptVariablesFiles.Intf, DelphiDoom.ScriptHost.ScriptVariablesFailure.Intf,
   DelphiDoom.ScriptHost.World.Intf;
 
 type

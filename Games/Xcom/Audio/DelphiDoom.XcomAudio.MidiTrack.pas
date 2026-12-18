@@ -14,7 +14,8 @@ unit DelphiDoom.XcomAudio.MidiTrack;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Midi.Types, DelphiDoom.AudioMix.Intf, DelphiDoom.XcomAudio.Intf;
+  System.SysUtils, DelphiDoom.Midi.Types, DelphiDoom.AudioMix.Intf,
+  DelphiDoom.AudioMix.PcmMidiSynth.Intf, DelphiDoom.XcomAudio.Intf;
 
 type
   /// <summary>

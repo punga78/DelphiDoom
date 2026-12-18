@@ -15,7 +15,8 @@ unit DelphiDoom.MapFile.Bsp.Writer;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Bsp.Intf;
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Bsp.Intf;
 
 type
   /// <summary>

@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Threading.JobRunner;
 interface
 
 uses
-  System.Classes, DUnitX.TestFramework, DelphiDoom.Threading.Intf, DelphiDoom.Threading.JobRunner,
+  System.Classes, DUnitX.TestFramework, DelphiDoom.Threading.Intf,
+  DelphiDoom.Threading.WorkerMessages.Intf, DelphiDoom.Threading.JobRunner,
   DelphiDoom.Tests.Threading.Legacy;
 
 type

@@ -10,7 +10,8 @@ unit DelphiDoom.Gui.PrecompilerLoader;
 interface
 
 uses
-  DelphiDoom.Gui.Intf, DelphiDoom.IdLib.Core.Intf;
+  DelphiDoom.Gui.Intf, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf;
 
 type
   /// <summary>IGuiSourceLoader over an idParser and the file system the caller gives (a folder, a PK3, memory)</summary>

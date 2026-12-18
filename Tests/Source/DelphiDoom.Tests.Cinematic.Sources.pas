@@ -42,6 +42,7 @@ implementation
 uses
   System.SysUtils, System.Classes,
   DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Cinematic.RoqSource.Intf,
   DelphiDoom.Cinematic.MemorySource,
   DelphiDoom.Cinematic.StreamSource;
 

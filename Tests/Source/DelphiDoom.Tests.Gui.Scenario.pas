@@ -54,7 +54,8 @@ implementation
 
 uses
   DelphiDoom.Gui.Intf, DelphiDoom.Gui.Factory, DelphiDoom.Gui.FontRegistry, DelphiDoom.Gui.MenuFileReader,
-  DelphiDoom.Gui.ScriptRunner, DelphiDoom.Gui.Font.Types, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Tests.Gui.Fakes;
+  DelphiDoom.Gui.ScriptRunner, DelphiDoom.Gui.Font.Types, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Tests.Gui.Fakes;
 
 const
   // the glyphs that uiparse.c prints in full

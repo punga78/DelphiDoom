@@ -23,7 +23,8 @@ unit DelphiDoom.D3Game.Composition;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Console.CVar.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Console.CVar.Intf, DelphiDoom.Decl.Intf,
   DelphiDoom.Collision.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Machine,
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,

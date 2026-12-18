@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Logging.Recorder;
 
+{$I DelphiDoom.Logging.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Types, DelphiDoom.Logging.Intf,
+  DelphiDoom.Logging.LogSink.Intf;
 
 type
   /// <summary>One message that was written</summary>

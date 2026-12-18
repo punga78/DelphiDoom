@@ -14,7 +14,8 @@ uses
   System.Generics.Collections,
   DUnitX.TestFramework,
   DelphiDoom.Logging.Intf,
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.ResponseFileExpander.Intf, DelphiDoom.CommandLine.ResponseFileSource.Intf;
 
 type
   TFakeResponseFileSource = class(TInterfacedObject, IResponseFileSource)

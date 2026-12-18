@@ -12,7 +12,8 @@ unit DelphiDoom.Speed.CarSpriteBuilder;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.GameData.Intf, DelphiDoom.Models.I3d.Intf, DelphiDoom.Speed.Intf,
+  System.SysUtils, DelphiDoom.GameData.Intf, DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dMeshBuilder.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Models.I3dParser.Intf, DelphiDoom.Speed.Intf,
   DelphiDoom.Speed.CarSpriteRenderer;
 
 const

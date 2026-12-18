@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Models.Types, DelphiDoom.Models.I3d.Types,
-  DelphiDoom.Models.I3d.Intf, DelphiDoom.Tests.Models.I3dRecorder;
+  DelphiDoom.Models.I3d.Intf,
+  DelphiDoom.Models.I3dRenderTarget.Intf, DelphiDoom.Models.I3dModelRenderer.Intf, DelphiDoom.Tests.Models.I3dRecorder;
 
 type
   /// <summary>

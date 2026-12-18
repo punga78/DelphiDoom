@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Configuration.Format;
 
+{$I DelphiDoom.Configuration.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Configuration.Intf;
+  System.SysUtils, DelphiDoom.Configuration.Intf,
+  DelphiDoom.Configuration.ConfigurationWriter.Intf, DelphiDoom.Configuration.ConfigurationDocument.Intf;
 
 type
   /// <summary>The format of the configuration file of the engine</summary>

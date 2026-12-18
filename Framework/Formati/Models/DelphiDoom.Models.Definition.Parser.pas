@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Definition.Parser;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -15,7 +17,8 @@ uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.Scanner.Scanner,
   DelphiDoom.Models.Definition.Types,
-  DelphiDoom.Models.Definition.Intf;
+  DelphiDoom.Models.Definition.Intf,
+  DelphiDoom.Models.ModelDefinitionParser.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf;
 
 type
   /// <summary>

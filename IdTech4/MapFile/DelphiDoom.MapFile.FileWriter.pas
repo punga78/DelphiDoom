@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.FileWriter;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.TextWriter;
+  DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>

@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Scanner.IdFakes;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf;
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData;
 
 type
   /// <summary>Writes what idLib prints as lines: "P: text" and "W: text" (escaped as the golden files do)</summary>

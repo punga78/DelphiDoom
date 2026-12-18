@@ -14,7 +14,8 @@ unit DelphiDoom.Engine.CommandLine.Environment;
 interface
 
 uses
-  DelphiDoom.CommandLine.Intf;
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.ProgramEnvironment.Intf;
 
 type
   /// <summary>

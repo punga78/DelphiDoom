@@ -70,7 +70,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types,
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types,
   DelphiDoom.BotAi.Types, DelphiDoom.BotAi.Chat.Types, DelphiDoom.BotAi.Chat.ScriptLog,
   DelphiDoom.BotAi.Chat.ScriptFileSystem;
 

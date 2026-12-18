@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf;
+  DelphiDoom.Logging.Intf, DelphiDoom.Scanner.Preprocessor.Intf,
+  DelphiDoom.Scanner.ScriptIncludeSource.Intf, DelphiDoom.Scanner.ScriptDirective.Intf, DelphiDoom.Scanner.ScriptDefinesSource.Intf;
 
 type
   /// <summary>Include files kept in memory by name</summary>

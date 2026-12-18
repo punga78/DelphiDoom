@@ -17,7 +17,9 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Models.Static.Md3.Intf,
-  DelphiDoom.Models.Q3Player.Intf, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf;
+  DelphiDoom.Models.Md3Reader.Intf,
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TagLerper.Intf, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf;
 
 type
   /// <summary>

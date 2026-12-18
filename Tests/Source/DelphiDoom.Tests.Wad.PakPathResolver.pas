@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Wad.Pak.Types,
-  DelphiDoom.Wad.Pak.Intf;
+  DelphiDoom.Wad.Pak.Intf,
+  DelphiDoom.Wad.PakPathResolver.Intf;
 
 type
   [TestFixture]

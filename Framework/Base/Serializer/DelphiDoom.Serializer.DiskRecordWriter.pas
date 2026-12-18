@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Serializer.DiskRecordWriter;
 
+{$I DelphiDoom.Serializer.inc}
+
 interface
 
 uses
   System.Generics.Collections,
-  DelphiDoom.Serializer.Intf;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.DiskLayout.Intf, DelphiDoom.Serializer.DiskRecordWriter.Intf;
 
 type
   /// <summary>

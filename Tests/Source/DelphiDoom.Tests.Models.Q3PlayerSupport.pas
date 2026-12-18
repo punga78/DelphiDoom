@@ -17,7 +17,8 @@ uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.Logging.Types,
   DelphiDoom.Models.Static.Md3.Intf,
-  DelphiDoom.Models.Q3Player.Intf;
+  DelphiDoom.Models.Q3Player.Intf,
+  DelphiDoom.Models.Q3TextSource.Intf;
 
 type
   /// <summary>A log that keeps the warnings</summary>

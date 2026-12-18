@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.ScriptHost.Dll.WindowsLibrary;
 
+{$I DelphiDoom.ScriptHost.inc}
+
 interface
 
 uses
-  DelphiDoom.ScriptHost.Dll.Intf;
+  DelphiDoom.ScriptHost.Dll.Intf,
+  DelphiDoom.ScriptHost.ScriptDllLibrary.Intf;
 
 type
   /// <summary>LoadLibrary and FreeLibrary</summary>

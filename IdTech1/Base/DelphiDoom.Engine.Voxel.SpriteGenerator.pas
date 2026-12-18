@@ -21,6 +21,7 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.SaveFileNames.Intf,
   DelphiDoom.Voxel.Intf,
   DelphiDoom.Engine.Voxel.Intf,
   DelphiDoom.Pak.Intf,
