@@ -5,7 +5,7 @@
 {  Port of R_GenerateSubViews, R_GenerateSurfaceSubview, R_MirrorViewBySurface,}
 {  R_MirrorPoint, R_MirrorVector, R_PlaneForSurface and the decisions of       }
 {  R_RemoteRender, R_MirrorRender and R_XrayRender (tr_subview.cpp) of the     }
-{  Doom 3 GPL Source Code, without rendering the views. Copyright (C)          }
+{  Doom 3 GPL Source Code; the frontend renders the views. Copyright (C)       }
 {  1999-2011 id Software LLC, a ZeniMax Media company. This unit is derived    }
 {  from the Doom 3 GPL source code and is therefore available under the GNU    }
 {  General Public License, version 3 or (at your option) any later version,    }
@@ -28,25 +28,34 @@ uses
 type
   /// <summary>
   ///   R_GenerateSubViews as a decision: for every sorted surface of a view whose material has a subview, the precise
-  ///   cull, the scissor cropped by it and the subview to make (a mirror with its mirrored eye and clip plane for a
-  ///   SS_SUBVIEW material; for the stages, a remote camera, a mirror or an xray view, each stage once per frame).
-  ///   Nothing is rendered and there is no recursion (the views of the subviews are not made here). Nothing is owned
+  ///   cull, the superView chain (a surface the view is already seen through makes no subview), the scissor cropped
+  ///   by the cull and the subview to make (a mirror with its mirrored eye and clip plane for a SS_SUBVIEW material;
+  ///   for every stage, a remote camera, a mirror or an xray view). Whether a stage already rendered in this frame
+  ///   is decided by the frontend when it renders the views (TD3RenderFrontend). Nothing is owned
   /// </summary>
   TD3SubviewPlanner = class sealed
   strict private
     class function MirrorView(const ASetup: TD3ViewSetup; const AModelMatrix: TD3Matrix4;
       const AVerts: TArray<TGeoVec3>; const AIndexes: TArray<Integer>; var ARequest: TD3SubviewRequest): Boolean;
       static;
+    class function InChain(const AChain: TArray<TD3SubviewSurfaceKey>; const AKey: TD3SubviewSurfaceKey): Boolean;
+      static;
   public
-    /// <summary>The subviews of the sorted surfaces, in their order</summary>
+    /// <summary>
+    ///   The subviews of the sorted surfaces, in their order; <c>AChain</c> holds the surfaces of the views this one
+    ///   is a subview of (empty for the main view)
+    /// </summary>
     class function Plan(const ASetup: TD3ViewSetup; const ADrawSurfs: TArray<TD3DrawSurf>;
-      const AMaterials: ID3RenderMaterials; const AEntities: TD3EntityDefList): TArray<TD3SubviewRequest>; static;
+      const AMaterials: ID3RenderMaterials; const AEntities: TD3EntityDefList;
+      const AChain: TArray<TD3SubviewSurfaceKey>): TArray<TD3SubviewRequest>; static;
+    /// <summary>The key of a stage of a material (the textureStage_t whose dynamicFrameCount is kept)</summary>
+    class function StageKey(const AMaterialName: AnsiString; const AStageIndex: Integer): AnsiString; static;
   end;
 
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds,
   DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.EntityDef,
   DelphiDoom.D3Render.Transform, DelphiDoom.D3Render.PreciseCull;
 
@@ -128,11 +137,28 @@ begin
   Result := True;
 end;
 
+class function TD3SubviewPlanner.InChain(const AChain: TArray<TD3SubviewSurfaceKey>;
+  const AKey: TD3SubviewSurfaceKey): Boolean;
+var
+  LKey: TD3SubviewSurfaceKey;
+begin
+  for LKey in AChain do
+    if (LKey.EntityHandle = AKey.EntityHandle) and (LKey.SurfaceIndex = AKey.SurfaceIndex) and
+      (LKey.IsDecal = AKey.IsDecal) then
+      Exit(True);
+  Result := False;
+end;
+
+class function TD3SubviewPlanner.StageKey(const AMaterialName: AnsiString; const AStageIndex: Integer): AnsiString;
+begin
+  Result := AMaterialName + AnsiChar('#') + AnsiString(IntToStr(AStageIndex));
+end;
+
 class function TD3SubviewPlanner.Plan(const ASetup: TD3ViewSetup; const ADrawSurfs: TArray<TD3DrawSurf>;
-  const AMaterials: ID3RenderMaterials; const AEntities: TD3EntityDefList): TArray<TD3SubviewRequest>;
+  const AMaterials: ID3RenderMaterials; const AEntities: TD3EntityDefList;
+  const AChain: TArray<TD3SubviewSurfaceKey>): TArray<TD3SubviewRequest>;
 var
   LList: TList<TD3SubviewRequest>;
-  LUsedStages: TList<AnsiString>;
   LDrawSurf: TD3DrawSurf;
   LMaterial: ID3RenderMaterial;
   LInfo: TD3MaterialInfo;
@@ -142,11 +168,10 @@ var
   LNdcBounds: TGeoBounds;
   LScissor, LViewport: TD3ScreenRect;
   LRequest: TD3SubviewRequest;
+  LKey: TD3SubviewSurfaceKey;
   LStage, LVertex: Integer;
-  LStageKey: AnsiString;
 begin
   LList := TList<TD3SubviewRequest>.Create;
-  LUsedStages := TList<AnsiString>.Create;
   try
     // scan the surfaces until we either find a subview, or determine there are no more subview surfaces
     for LDrawSurf in ADrawSurfs do
@@ -181,6 +206,13 @@ begin
       if TD3PreciseCull.CullSurface(ASetup, LDef.ModelMatrix, LVerts, LIndexes, LNdcBounds) then
         Continue;
 
+      // never recurse through a subview surface that we are already seeing through
+      LKey.EntityHandle := LDrawSurf.EntityHandle;
+      LKey.SurfaceIndex := LDrawSurf.SurfaceIndex;
+      LKey.IsDecal := LDrawSurf.IsDecal;
+      if InChain(AChain, LKey) then
+        Continue;
+
       // crop the scissor bounds based on the precise cull
       LViewport := ASetup.View.Viewport;
       LScissor.X1 := LViewport.X1 + Trunc((LViewport.X2 - LViewport.X1 + 1) * Single(0.5) *
@@ -202,37 +234,43 @@ begin
       LRequest.SurfaceIndex := LDrawSurf.SurfaceIndex;
       LRequest.MaterialName := LDrawSurf.MaterialName;
       LRequest.ScissorRect := LScissor;
+      LRequest.Surface := LKey;
+      LRequest.SceneIndex := -1;
 
       // see what kind of subview we are making
       if LInfo.Sort <> D3_SS_SUBVIEW then
       begin
+        // every stage in turn; whether it was already rendered in this frame is decided when it is rendered
+        // (dynamicFrameCount is set after the view of the stage, its own subviews included)
         for LStage := 0 to High(LInfo.SubviewStages) do
         begin
-          // remote views can be reused in a single frame (dynamicFrameCount of the stage)
-          LStageKey := LDrawSurf.MaterialName + AnsiChar('#') + AnsiChar(Ord('0') + LStage);
-          if LUsedStages.Contains(LStageKey) then
-            Continue;
-          LUsedStages.Add(LStageKey);
-          LRequest.Kind := LInfo.SubviewStages[LStage];
+          LRequest.Stage := LInfo.SubviewStages[LStage];
+          LRequest.Kind := LRequest.Stage.Kind;
           LRequest.HasView := False;
+          // the mirror flag of the view: true xor the parent's for a mirror, false for the other two (the xray view
+          // copies the parent's flag and xors it with itself)
+          LRequest.IsMirror := False;
           case LRequest.Kind of
             TD3SubviewKind.MirrorRender:
-              begin
-                MirrorView(ASetup, LDef.ModelMatrix, LVerts, LIndexes, LRequest);
-                LRequest.IsMirror := True;
-              end;
+              if MirrorView(ASetup, LDef.ModelMatrix, LVerts, LIndexes, LRequest) then
+                LRequest.IsMirror := not ASetup.View.IsMirror;
             TD3SubviewKind.XRayRender:
               begin
-                // a copy of the view, not mirrored
+                // a copy of the view
                 LRequest.ViewOrigin := ASetup.View.ViewOrigin;
                 LRequest.ViewAxis := ASetup.View.ViewAxis;
-                LRequest.InitialViewAreaOrigin := ASetup.View.ViewOrigin;
+                LRequest.InitialViewAreaOrigin := ASetup.View.InitialViewAreaOrigin;
                 LRequest.HasView := True;
-                LRequest.IsMirror := False;
               end;
           else
-            // a remote camera: the render view of the entity (remoteRenderView), not in the parameters here
-            LRequest.IsMirror := False;
+            // a remote camera: the render view of the entity (remoteRenderView), when it has one
+            if LDef.Parms.HasRemoteView then
+            begin
+              LRequest.ViewOrigin := LDef.Parms.RemoteView.ViewOrigin;
+              LRequest.ViewAxis := LDef.Parms.RemoteView.ViewAxis;
+              LRequest.InitialViewAreaOrigin := LDef.Parms.RemoteView.ViewOrigin;
+              LRequest.HasView := True;
+            end;
           end;
           LList.Add(LRequest);
         end;
@@ -241,15 +279,15 @@ begin
 
       // issue a new view command
       LRequest.Kind := TD3SubviewKind.MirrorSurface;
+      LRequest.Stage := TD3SubviewStage.Make(TD3SubviewKind.MirrorSurface, -1, 0, 0);
       if not MirrorView(ASetup, LDef.ModelMatrix, LVerts, LIndexes, LRequest) then
         Continue;
       // triangle culling order changes with mirroring
-      LRequest.IsMirror := True;
+      LRequest.IsMirror := not ASetup.View.IsMirror;
       LList.Add(LRequest);
     end;
     Result := LList.ToArray;
   finally
-    LUsedStages.Free;
     LList.Free;
   end;
 end;

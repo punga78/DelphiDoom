@@ -31,7 +31,10 @@ uses
   DelphiDoom.Tests.D3Render.DrawViewPlan in 'Source\DelphiDoom.Tests.D3Render.DrawViewPlan.pas',
   DelphiDoom.Tests.D3Render.SkinRemap in 'Source\DelphiDoom.Tests.D3Render.SkinRemap.pas',
   DelphiDoom.Tests.D3Render.DecalParity in 'Source\DelphiDoom.Tests.D3Render.DecalParity.pas',
-  DelphiDoom.Tests.D3Render.Decals in 'Source\DelphiDoom.Tests.D3Render.Decals.pas';
+  DelphiDoom.Tests.D3Render.Decals in 'Source\DelphiDoom.Tests.D3Render.Decals.pas',
+  DelphiDoom.Tests.D3Render.Subviews in 'Source\DelphiDoom.Tests.D3Render.Subviews.pas',
+  DelphiDoom.D3Game.DecalWinding in '..\IdTech4\D3Game\DelphiDoom.D3Game.DecalWinding.pas',
+  DelphiDoom.Tests.D3Render.RenderCrops in 'Source\DelphiDoom.Tests.D3Render.RenderCrops.pas';
 
 var
   Runner: ITestRunner;

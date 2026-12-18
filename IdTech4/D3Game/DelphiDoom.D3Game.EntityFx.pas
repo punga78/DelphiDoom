@@ -27,9 +27,10 @@ uses
 
 type
   /// <summary>
-  ///   idEntityFx (<c>func_fx</c>): plays the actions of an effect declaration. What is seen is not there (lights,
-  ///   models, particles, decals, view shake, radius push, projectiles of <c>launch</c>), what the game can tell is:
-  ///   the times, the sounds and every random number, at the same points as the original.
+  ///   idEntityFx (<c>func_fx</c>): plays the actions of an effect declaration. Part of what is seen is not there
+  ///   (lights, models, particles, view shake, radius push, projectiles of <c>launch</c>); the decals go to
+  ///   idGameLocal::ProjectDecal; the times, the sounds and every random number are at the same points as the
+  ///   original.
   /// </summary>
   TD3EntityFx = class(TD3Entity)
   strict private
@@ -84,9 +85,11 @@ implementation
 
 uses
   System.SysUtils, System.AnsiStrings, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Types;
 
 const
+  // idPhysics_Static::GetGravity is ( 0, 0, -g_gravity ): its direction is down
+  DECAL_DOWN: TIdVec3 = (X: 0; Y: 0; Z: -1);
   SEntityFxClass = 'idEntityFx';
   SFxKey = 'fx';
   SRestartKey = 'restart';
@@ -314,8 +317,8 @@ begin
       if not FActions[AIndex].DecalDropped then
       begin
         FActions[AIndex].DecalDropped := True;
-        // idGameLocal::ProjectDecal with no angle turns the decal by a random one (g_decals is on)
-        Game.RandomFloat;
+        // along the gravity of the static physics, which ProjectDecal normalises to straight down
+        Game.ProjectDecal(GetPhysics.GetOrigin, DECAL_DOWN, 8.0, True, AAction.Size, AAction.Data, 0);
       end;
   end;
 end;

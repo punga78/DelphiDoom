@@ -121,6 +121,18 @@ type
     function IsShuttingDown: Boolean;
     /// <summary>idGameLocal::GetAAS( name ): nil if the map has no navigation of that type</summary>
     function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>
+    ///   idGameLocal::ProjectDecal: a decal on the static models around a point (g_decals on); an angle of 0 draws a
+    ///   random one, even with no render world
+    /// </summary>
+    procedure ProjectDecal(const AOrigin, ADir: TIdVec3; const ADepth: Single; const AParallel: Boolean;
+      const ASize: Single; const AMaterial: AnsiString; const AAngle: Single);
+    /// <summary>
+    ///   idEntity::ProjectOverlay: an overlay on the animated model of an entity; nothing (and no random number) if
+    ///   the entity has no entity definition or its model is not made per change
+    /// </summary>
+    procedure ProjectOverlay(const AEntity: TD3Entity; const AOrigin, ADir: TIdVec3; const ASize: Single;
+      const AMaterial: AnsiString);
   end;
 
   /// <summary>

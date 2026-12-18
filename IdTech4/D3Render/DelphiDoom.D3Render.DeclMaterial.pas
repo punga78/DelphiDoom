@@ -37,7 +37,7 @@ type
     FInfo: TD3MaterialInfo;
     FDecalInfo: TD3DecalInfo;
     function EvaluateRegisters(const AShaderParms: TD3ShaderParms; const ATime: Single): TArray<Single>;
-    class function SubviewStages(const AMaterial: IDeclMaterial): TArray<TD3SubviewKind>; static;
+    class function SubviewStages(const AMaterial: IDeclMaterial): TArray<TD3SubviewStage>; static;
     class function DecalInfoOf(const AInfo: TMaterialDecalInfo): TD3DecalInfo; static;
   public
     /// <summary>The frontend view of the material <c>AName</c>; the registers may be nil (no stage test)</summary>
@@ -102,20 +102,28 @@ begin
   FDecalInfo := DecalInfoOf(AMaterial.GetDecalInfo);
 end;
 
-class function TD3DeclMaterial.SubviewStages(const AMaterial: IDeclMaterial): TArray<TD3SubviewKind>;
+class function TD3DeclMaterial.SubviewStages(const AMaterial: IDeclMaterial): TArray<TD3SubviewStage>;
 var
   LIndex: Integer;
+  LKind: TD3SubviewKind;
+  LTexture: TMaterialTextureStage;
 begin
   Result := nil;
   for LIndex := 0 to AMaterial.GetNumStages - 1 do
-    case AMaterial.GetStage(LIndex).Texture.Dynamic of
+  begin
+    LTexture := AMaterial.GetStage(LIndex).Texture;
+    case LTexture.Dynamic of
       TMaterialDynamicImage.RemoteRender:
-        Result := Result + [TD3SubviewKind.RemoteRender];
+        LKind := TD3SubviewKind.RemoteRender;
       TMaterialDynamicImage.MirrorRender:
-        Result := Result + [TD3SubviewKind.MirrorRender];
+        LKind := TD3SubviewKind.MirrorRender;
       TMaterialDynamicImage.XRayRender:
-        Result := Result + [TD3SubviewKind.XRayRender];
+        LKind := TD3SubviewKind.XRayRender;
+    else
+      Continue;
     end;
+    Result := Result + [TD3SubviewStage.Make(LKind, LIndex, LTexture.Width, LTexture.Height)];
+  end;
 end;
 
 class function TD3DeclMaterial.DecalInfoOf(const AInfo: TMaterialDecalInfo): TD3DecalInfo;

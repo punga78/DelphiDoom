@@ -44,6 +44,15 @@ type
     ///   subviews, those that are mirrors, and the decal surfaces
     /// </summary>
     GuiSurfaces, EntityGuiSurfaces, Subviews, MirrorSubviews, DecalSurfaces: Integer;
+    /// <summary>
+    ///   Eighth slice: the decals and overlays the game projected (idGameLocal::ProjectDecal, idEntity::ProjectOverlay),
+    ///   the entity definitions with decals, their blocks and triangles, and the entities with overlays
+    /// </summary>
+    GameDecals, GameOverlays, DecalEntities, DecalBlocks, DecalTriangles, OverlayEntities: Integer;
+    /// <summary>
+    ///   Eighth slice, summed over the views: the views made for the subviews (at any depth) and the deepest level
+    /// </summary>
+    SubviewScenes, SubviewDepth: Integer;
   end;
 
 implementation

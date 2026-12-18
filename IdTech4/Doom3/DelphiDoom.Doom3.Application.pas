@@ -76,6 +76,8 @@ const
     '%d fog, %d blend)';
   SSummaryRenderGuis = 'render guis and subviews: %d gui surfaces (%d of an entity), %d subviews (%d mirrors), ' +
     '%d decal surfaces in the views';
+  SSummaryRenderDecals = 'render decals: the game projected %d decals and %d overlays; %d entities with %d decal ' +
+    'blocks (%d triangles), %d with overlays; %d subview scenes, depth %d';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -250,6 +252,9 @@ begin
     LResult.BlendPasses]));
   Print(Format(SSummaryRenderGuis, [LResult.GuiSurfaces, LResult.EntityGuiSurfaces, LResult.Subviews,
     LResult.MirrorSubviews, LResult.DecalSurfaces]));
+  Print(Format(SSummaryRenderDecals, [LResult.GameDecals, LResult.GameOverlays, LResult.DecalEntities,
+    LResult.DecalBlocks, LResult.DecalTriangles, LResult.OverlayEntities, LResult.SubviewScenes,
+    LResult.SubviewDepth]));
 end;
 
 end.

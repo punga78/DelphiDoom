@@ -90,7 +90,8 @@ uses
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface.Intf, System.Generics.Collections,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.D3Render.MarsCity,
-  DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf;
+  DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf,
+  DelphiDoom.D3Game.DecalWinding;
 
 const
   SNoData = 'Doom 3 data not found (pak000.pk4): test skipped';
@@ -681,11 +682,12 @@ end;
 procedure TTestD3RenderMarsCityFrontend.DovrebbeMettereDecalcomanieEDecidereGuiESottoviste;
 const
   SDecalMaterial = 'textures/decals/ballburn01';
+  DECAL_ANGLE = 1.0;
 var
   LDecals: ID3RenderDecals;
-  LEye, LCenter: TGeoVec3;
+  LEye: TGeoVec3;
   LStep, LHandle, LHit, LBlocks, LTriangles, LDuplicates, LWorldIndexes, LDrawn, LGuis, LSubviews: Integer;
-  LPlainGuis: Integer;
+  LPlainGuis, LSubviewScenes: Integer;
   LStats: TD3DecalStats;
   LScene: TD3SceneResult;
   LSurface: TD3DrawSurf;
@@ -696,38 +698,34 @@ var
   LKinds: array[TD3SubviewKind] of Integer;
   LKind: TD3SubviewKind;
 
-  procedure ProjectWide;
+  // idGameLocal::ProjectDecal (TD3DecalWinding of IdTech4\D3Game) on the world, or on one entity (AHandle >= 0)
+  procedure GameDecal(const AHandle: Integer; const AOrigin, ADir: TGeoVec3; const ADepth: Single;
+    const AParallel: Boolean; const ASize: Single);
+  var
+    LProjection: TD3DecalProjection;
   begin
-    // a square of 1024 under the feet: wide enough to reach the areas around the start (an entity in two of them gets
-    // the decal twice)
-    LCenter := FStart;
-    LDecals.ProjectDecalOntoWorld([
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y + 512, LCenter.Z - 24), 0, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y - 512, LCenter.Z - 24), 1, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y - 512, LCenter.Z - 24), 1, 1),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y + 512, LCenter.Z - 24), 0, 1)], LEye, True, 8,
-      SDecalMaterial, 0);
+    // a fixed angle: the game draws one when none is given
+    LProjection := TD3DecalWinding.Decal(AOrigin, ADir, ADepth, AParallel, ASize, DECAL_ANGLE);
+    if AHandle < 0 then
+      LDecals.ProjectDecalOntoWorld(LProjection.Winding, LProjection.ProjectionOrigin, AParallel,
+        LProjection.FadeDepth, SDecalMaterial, 0)
+    else
+      LDecals.ProjectDecal(AHandle, LProjection.Winding, LProjection.ProjectionOrigin, AParallel,
+        LProjection.FadeDepth, SDecalMaterial, 0);
   end;
 
-  procedure ProjectBoth;
+  procedure ProjectBoth(const AHandle: Integer);
   begin
-    // a square of 32 under the feet, from the eye down (the winding plane faces up, toward the eye)
-    LCenter := FStart;
-    LDecals.ProjectDecalOntoWorld([
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 16, LCenter.Y + 16, LCenter.Z - 24), 0, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 16, LCenter.Y - 16, LCenter.Z - 24), 1, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 16, LCenter.Y - 16, LCenter.Z - 24), 1, 1),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 16, LCenter.Y + 16, LCenter.Z - 24), 0, 1)], LEye, True, 8,
-      SDecalMaterial, 0);
-    // a square of 64 at 512 units along +y, from the eye (its plane faces -y, toward the eye), from a point
-    LCenter := TGeoVec3.Make(LEye.X, LEye.Y + 512, LEye.Z);
-    LDecals.ProjectDecalOntoWorld([
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z - 32), 0, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z - 32), 1, 0),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z + 32), 1, 1),
-      TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z + 32), 0, 1)], LEye, False, 8,
-      SDecalMaterial, 0);
-    ProjectWide;
+    // the decal of a func_fx at the feet: along the gravity, depth 8, an fx size of 32
+    GameDecal(AHandle, FStart, TGeoVec3.Make(0, 0, -1), 8, True, 32);
+    // a projectile hitting at 512 units along +y at the height of the eye: along -normal, depth 8, size 64, not
+    // parallel (from the hit point)
+    GameDecal(AHandle, TGeoVec3.Make(LEye.X, LEye.Y + 512, LEye.Z), TGeoVec3.Make(0, 1, 0), 8, False, 64);
+    // the splat of a moveable that lands (Moveable.cpp: along the gravity, 128 deep, 96 wide) and a wide one of
+    // 1024 under the feet, enough to reach the areas around the start (an entity in two of them gets the decal
+    // twice)
+    GameDecal(AHandle, FStart, TGeoVec3.Make(0, 0, -1066), 128, True, 96);
+    GameDecal(AHandle, FStart, TGeoVec3.Make(0, 0, -1), 24, True, 1024);
   end;
 
 begin
@@ -741,7 +739,7 @@ begin
   LEye.Z := LEye.Z + EYE_HEIGHT;
   LWorldCounts := TDictionary<Integer, Integer>.Create;
   try
-    ProjectBoth;
+    ProjectBoth(-1);
     LHit := 0;
     LBlocks := 0;
     LTriangles := 0;
@@ -785,27 +783,7 @@ begin
       'the 8 views', [LHit, LBlocks, LTriangles, LDrawn]));
     for LPair in LWorldCounts do
     begin
-      LCenter := FStart;
-      LDecals.ProjectDecal(LPair.Key, [
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 16, LCenter.Y + 16, LCenter.Z - 24), 0, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 16, LCenter.Y - 16, LCenter.Z - 24), 1, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 16, LCenter.Y - 16, LCenter.Z - 24), 1, 1),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 16, LCenter.Y + 16, LCenter.Z - 24), 0, 1)], LEye, True, 8,
-        SDecalMaterial, 0);
-      LCenter := TGeoVec3.Make(LEye.X, LEye.Y + 512, LEye.Z);
-      LDecals.ProjectDecal(LPair.Key, [
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z - 32), 0, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z - 32), 1, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 32, LCenter.Y, LCenter.Z + 32), 1, 1),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 32, LCenter.Y, LCenter.Z + 32), 0, 1)], LEye, False, 8,
-        SDecalMaterial, 0);
-      LCenter := FStart;
-      LDecals.ProjectDecal(LPair.Key, [
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y + 512, LCenter.Z - 24), 0, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X + 512, LCenter.Y - 512, LCenter.Z - 24), 1, 0),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y - 512, LCenter.Z - 24), 1, 1),
-        TGeoTexturedPoint.Make(TGeoVec3.Make(LCenter.X - 512, LCenter.Y + 512, LCenter.Z - 24), 0, 1)], LEye, True, 8,
-        SDecalMaterial, 0);
+      ProjectBoth(LPair.Key);
       if LDecals.DecalStats(LPair.Key).Indexes < LPair.Value then
         Inc(LDuplicates);
       Assert.IsTrue(LDecals.DecalStats(LPair.Key).Indexes <= LPair.Value);
@@ -821,6 +799,7 @@ begin
   LGuis := 0;
   LPlainGuis := 0;
   LSubviews := 0;
+  LSubviewScenes := 0;
   for LKind := Low(TD3SubviewKind) to High(TD3SubviewKind) do
     LKinds[LKind] := 0;
   for LStep := 0 to 7 do
@@ -837,12 +816,13 @@ begin
       Inc(LKinds[LRequest.Kind]);
       Assert.IsFalse(LRequest.ScissorRect.IsEmpty);
     end;
+    Inc(LSubviewScenes, Length(LScene.SubviewScenes));
     Inc(LPlainGuis, Length(FScenes.RenderScene(View(LStep * 45)).GuiSurfaces));
   end;
   System.Writeln(Format('mars_city1 guis and subviews, 8 directions: %d gui surfaces (%d without geometry), ' +
-    '%d subviews: %d remote, %d mirror stages, %d xray, %d mirror surfaces',
+    '%d subviews: %d remote, %d mirror stages, %d xray, %d mirror surfaces; %d views made for them',
     [LGuis, LPlainGuis, LSubviews, LKinds[TD3SubviewKind.RemoteRender], LKinds[TD3SubviewKind.MirrorRender],
-    LKinds[TD3SubviewKind.XRayRender], LKinds[TD3SubviewKind.MirrorSurface]]));
+    LKinds[TD3SubviewKind.XRayRender], LKinds[TD3SubviewKind.MirrorSurface], LSubviewScenes]));
   Assert.IsTrue(LGuis <= LPlainGuis);
 end;
 

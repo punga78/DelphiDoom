@@ -85,6 +85,43 @@ type
   end;
 
   /// <summary>
+  ///   A view (the part of renderView_t and viewDef_t that the portal flow reads): eye, axis (forward, left, up),
+  ///   fields of view in degrees, the viewport in pixels, the near plane and the id of the view; from the eighth slice
+  ///   the parts of viewDef_t a subview sets (scissor, isSubview, isMirror, isXraySubview, the clip plane)
+  /// </summary>
+  TD3RenderView = record
+    ViewOrigin: TGeoVec3;
+    ViewAxis: TGeoMat3;
+    FovX: Single;
+    FovY: Single;
+    Viewport: TD3ScreenRect;
+    ZNear: Single;
+    CramZNear: Boolean;
+    ViewId: Integer;
+    /// <summary>Where the flood starts (initialViewAreaOrigin; RenderScene sets it to the eye)</summary>
+    InitialViewAreaOrigin: TGeoVec3;
+    /// <summary>r_usePortals off: everything is in view</summary>
+    NoPortals: Boolean;
+    /// <summary>The time of the view in milliseconds (renderView.time: the light materials use it)</summary>
+    Time: Integer;
+    /// <summary>
+    ///   <c>Scissor</c> is set (viewDef_t::scissor, inside the viewport); otherwise the scissor is the whole viewport,
+    ///   as RenderScene makes it
+    /// </summary>
+    HasScissor: Boolean;
+    Scissor: TD3ScreenRect;
+    /// <summary>isSubview: a view made for a surface of another view</summary>
+    IsSubview: Boolean;
+    /// <summary>isMirror: the culling sense of the triangles is reversed (RenderScene sets it from the axis)</summary>
+    IsMirror: Boolean;
+    /// <summary>isXraySubview: the view of an xray stage</summary>
+    IsXraySubview: Boolean;
+    /// <summary>numClipPlanes is 1: <c>ClipPlane</c> (in world space, the positive side is drawn) clips the view</summary>
+    HasClipPlane: Boolean;
+    ClipPlane: TGeoPlane;
+  end;
+
+  /// <summary>
   ///   The part of renderEntity_t that the render world reads. With <c>HasCallback</c> the bounds of the
   ///   definition are <c>Bounds</c> (the conservative bounds of an entity whose model is made late); otherwise
   ///   they are the bounds of <c>Model</c>
@@ -122,6 +159,17 @@ type
     ///   guisurf entity, entity2 or entity3 draws the first, second or third (seventh slice)
     /// </summary>
     Guis: array[0..D3_MAX_RENDERENTITY_GUI - 1] of AnsiString;
+    /// <summary>
+    ///   remoteRenderView is set (eighth slice): a stage with remoteRenderMap on a surface of the entity renders
+    ///   <c>RemoteView</c> (the eye, axis, fields of view and time of the camera; the viewport comes from the crop)
+    /// </summary>
+    HasRemoteView: Boolean;
+    RemoteView: TD3RenderView;
+    /// <summary>
+    ///   xrayIndex: 0 in every view; 1 not in an xray view; 2 only its interactions in an xray view, its ambient
+    ///   surfaces not in a normal one (R_AddModelSurfaces)
+    /// </summary>
+    XrayIndex: Integer;
   end;
 
   /// <summary>
@@ -159,27 +207,6 @@ type
     ///   none. It is dropped once the light has moved
     /// </summary>
     PrelightModel: ID3RenderModel;
-  end;
-
-  /// <summary>
-  ///   A view (the part of renderView_t and viewDef_t that the portal flow reads): eye, axis (forward, left, up),
-  ///   fields of view in degrees, the viewport in pixels, the near plane and the id of the view
-  /// </summary>
-  TD3RenderView = record
-    ViewOrigin: TGeoVec3;
-    ViewAxis: TGeoMat3;
-    FovX: Single;
-    FovY: Single;
-    Viewport: TD3ScreenRect;
-    ZNear: Single;
-    CramZNear: Boolean;
-    ViewId: Integer;
-    /// <summary>Where the flood starts (initialViewAreaOrigin; RenderScene sets it to the eye)</summary>
-    InitialViewAreaOrigin: TGeoVec3;
-    /// <summary>r_usePortals off: everything is in view</summary>
-    NoPortals: Boolean;
-    /// <summary>The time of the view in milliseconds (renderView.time: the light materials use it)</summary>
-    Time: Integer;
   end;
 
   /// <summary>A node of the area tree (areaNode_t): a child below zero is the area -1 - child, zero is solid</summary>

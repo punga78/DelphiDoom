@@ -50,6 +50,30 @@ type
   /// </summary>
   TD3SubviewKind = (RemoteRender, MirrorRender, XRayRender, MirrorSurface);
 
+  /// <summary>
+  ///   A stage that renders a view (textureStage_t of a remoteRenderMap, mirrorRenderMap or xrayRenderMap): the
+  ///   kind, the index of the stage in the material and the size of its image (width and height of the map; 0 when
+  ///   not known: the view keeps the size of the crop it is in)
+  /// </summary>
+  TD3SubviewStage = record
+    Kind: TD3SubviewKind;
+    StageIndex: Integer;
+    Width, Height: Integer;
+    /// <summary>A stage of the kind, with the size of its image</summary>
+    class function Make(const AKind: TD3SubviewKind; const AStageIndex, AWidth, AHeight: Integer): TD3SubviewStage;
+      static;
+  end;
+
+  /// <summary>
+  ///   A surface a view is made through (subviewSurface: the geometry and the entity): the entity, the surface (the
+  ///   block for a decal) and whether it is a decal block
+  /// </summary>
+  TD3SubviewSurfaceKey = record
+    EntityHandle: Integer;
+    SurfaceIndex: Integer;
+    IsDecal: Boolean;
+  end;
+
   /// <summary>A vertex of a decal (idDrawVert as the decal fills it: position, texture coordinates, color)</summary>
   TD3DecalVertex = record
     Xyz: TGeoVec3;
@@ -106,8 +130,8 @@ type
     ///   xray render map)
     /// </summary>
     HasSubview: Boolean;
-    /// <summary>The dynamic image of every stage that renders a view, in the order of the stages</summary>
-    SubviewStages: TArray<TD3SubviewKind>;
+    /// <summary>Every stage that renders a view (its dynamic image and size), in the order of the stages</summary>
+    SubviewStages: TArray<TD3SubviewStage>;
   end;
 
   /// <summary>
@@ -202,10 +226,19 @@ type
     /// <summary>The mirror flag of the subview (isMirror of the parent xor the subview's own)</summary>
     IsMirror: Boolean;
     /// <summary>
-    ///   The view fields are set (false for a remote camera: the entity has no remoteRenderView here, and the
-    ///   original then makes no view)
+    ///   The view fields are set (false for a remote camera of an entity without remoteRenderView: the original then
+    ///   makes no view; for a remote camera with one, the fields are those of the camera)
     /// </summary>
     HasView: Boolean;
+    /// <summary>The surface the view is made through (the key of the superView chain)</summary>
+    Surface: TD3SubviewSurfaceKey;
+    /// <summary>For a stage: the stage (kind, index, size of the image); for MirrorSurface the kind only</summary>
+    Stage: TD3SubviewStage;
+    /// <summary>
+    ///   The index of the view made for it in <c>TD3SceneResult.SubviewScenes</c> (eighth slice); -1 if none was made
+    ///   (no view, the stage was already rendered in this frame, the viewport is empty)
+    /// </summary>
+    SceneIndex: Integer;
   end;
 
   /// <summary>
@@ -255,8 +288,26 @@ type
     GuiSurfaces: TArray<TD3GuiSurface>;
     /// <summary>The subviews the sorted surfaces need, in their order (R_GenerateSubViews, seventh slice)</summary>
     Subviews: TArray<TD3SubviewRequest>;
+    /// <summary>
+    ///   The views made for the subviews (R_RenderView of a subview, eighth slice), in the order they were made (the
+    ///   draw command of each comes before the one of this view); each has its own subviews
+    /// </summary>
+    SubviewScenes: TArray<TD3SceneResult>;
+    /// <summary>The view this result is of (eye, axis, viewport, scissor, subview, mirror, xray, clip plane)</summary>
+    RenderView: TD3RenderView;
   end;
 
 implementation
+
+{ TD3SubviewStage }
+
+class function TD3SubviewStage.Make(const AKind: TD3SubviewKind; const AStageIndex, AWidth,
+  AHeight: Integer): TD3SubviewStage;
+begin
+  Result.Kind := AKind;
+  Result.StageIndex := AStageIndex;
+  Result.Width := AWidth;
+  Result.Height := AHeight;
+end;
 
 end.

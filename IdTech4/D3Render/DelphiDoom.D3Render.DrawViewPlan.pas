@@ -98,9 +98,10 @@ begin
   LTotal := Length(AScene.DrawSurfs);
 
   // the subviews are rendered first (R_GenerateSubViews before R_AddDrawViewCmd): one draw command each, for those
-  // that make a view (a remote camera without a remoteRenderView makes none); the guis are not passes here
+  // whose view was made (SubviewScenes: not a remote camera without a remoteRenderView, nor a stage already rendered
+  // in the frame); the guis are not passes here
   for LIndex := 0 to High(AScene.Subviews) do
-    if AScene.Subviews[LIndex].HasView then
+    if AScene.Subviews[LIndex].SceneIndex >= 0 then
     begin
       Add(Result, LCount, TD3DrawPassKind.SubviewView, -1, TD3DrawPassList.None, 0, 0);
       Result[LCount - 1].SubviewIndex := LIndex;

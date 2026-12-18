@@ -174,7 +174,9 @@ begin
     (AOld.AllowSurfaceInViewId = ANew.AllowSurfaceInViewId) and (AOld.ForceUpdate = ANew.ForceUpdate) and
     (AOld.NoShadow = ANew.NoShadow) and (AOld.SuppressShadowInViewId = ANew.SuppressShadowInViewId) and
     (AOld.SuppressShadowInLightId = ANew.SuppressShadowInLightId) and (AOld.CustomSkin = ANew.CustomSkin) and
-    (AOld.CustomShader = ANew.CustomShader);
+    (AOld.CustomShader = ANew.CustomShader) and (AOld.XrayIndex = ANew.XrayIndex) and
+    // the original compares the pointer to the camera's renderView, which stays the same while it moves
+    (AOld.HasRemoteView = ANew.HasRemoteView);
   if not Result then
     Exit;
   for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
@@ -188,6 +190,7 @@ end;
 procedure TD3EntityDefList.Update(const AHandle: Integer; const AParms: TD3RenderEntityParms);
 var
   LDef: TD3RenderEntityLocal;
+  LParms: TD3RenderEntityParms;
 begin
   if not Assigned(AParms.Model) and not AParms.HasCallback then
     raise ED3RenderException.Create(SNullModel);
@@ -204,7 +207,13 @@ begin
     begin
       // check for exact match
       if not Assigned(LDef.DynamicModel) and SameParms(LDef.Parms, AParms) then
+      begin
+        // the camera the original points to has moved all the same
+        LParms := LDef.Parms;
+        LParms.RemoteView := AParms.RemoteView;
+        LDef.Parms := LParms;
         Exit;
+      end;
       // with a callback, the same bounds, origin, axis and model leave the references as they are
       if AParms.HasCallback and AParms.Axis.Compare(LDef.Parms.Axis) and AParms.Origin.Compare(LDef.Parms.Origin) and
         AParms.Bounds.Compare(LDef.ReferenceBounds) and (AParms.Model = LDef.Parms.Model) then
