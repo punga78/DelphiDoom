@@ -35,6 +35,7 @@ type
     FClientOutput: TStringBuilder;
     FHome: string;
     FApi: TQ3FakeGlApi;
+    FTextureUploads: Integer;
     FSoundOutput: TQ3FakePcmOutput;
     FSoundOutputIntf: IGameHostPcmOutput;
     function OpenArenaFolder: string;
@@ -74,6 +75,7 @@ begin
   FSoundOutput := TQ3FakePcmOutput.Create;
   FSoundOutputIntf := FSoundOutput;
   FApi := nil;
+  FTextureUploads := 0;
   // qagame, q3config.cfg and the paks of the client: never in the folders of the machine
   FHome := TPath.Combine(TPath.GetTempPath, 'ddq3vid_' + TGUID.NewGuid.ToString.Substring(1, 8));
 end;
@@ -156,7 +158,8 @@ begin
   begin
     FServer.Parts.Loop.RunFrame;
     FClient.Parts.Loop.RunFrame;
-    // the fake keeps the text of every GL call: only the counts are read here
+    // the fake keeps the text of every GL call: only the images sent to the context are counted here
+    Inc(FTextureUploads, FApi.Count('TexImage2D'));
     FApi.Lines.Clear;
   end;
 end;
@@ -200,10 +203,14 @@ begin
   LDraws := FClient.Parts.ClientDriver.Draws;
   LFileSystem := LRestarts.Startups(TQ3RestartStage.FileSystem);
   Assert.AreEqual<Integer>(0, LRestarts.Startups(TQ3RestartStage.ClientGame), 'before the command');
+  Assert.IsTrue(FTextureUploads > 0, 'the world had its textures');
+  FTextureUploads := 0;
 
   FClient.Parts.ClientConsole.Buffer.AddText('vid_restart'#10);
   Step(40);
 
+  // cgame loaded its world again, and with it the textures and the lightmaps went to the context again
+  Assert.IsTrue(FTextureUploads > 0, 'texture rimandate dopo vid_restart: ' + IntToStr(FTextureUploads));
   // ui, cgame and the renderer stopped and started once, on the same objects; the sound and the files did not
   Assert.AreEqual<Integer>(1, LRestarts.Shutdowns(TQ3RestartStage.Ui));
   Assert.AreEqual<Integer>(1, LRestarts.Startups(TQ3RestartStage.Ui));
