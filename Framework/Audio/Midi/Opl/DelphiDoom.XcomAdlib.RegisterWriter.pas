@@ -30,7 +30,9 @@ type
     FCurrentFNum: array[0..XCOM_ADLIB_CHANNELS - 1] of Byte;
     procedure Transpose(ARegister, AValue: Integer; out AValue2, ARegister3, AValue3: Integer);
   public
+    /// <summary>ALeft and ARight are the chips of the two channels; raises EXcomAdlibException if one is missing</summary>
     constructor Create(const ALeft, ARight: IOplChip);
+    /// <summary>Writes the register to the left chip as it is and a transposed copy to the right chip; a register that does not exist raises EXcomAdlibException</summary>
     procedure WriteRegister(ARegister: Integer; AValue: Integer);
   end;
 

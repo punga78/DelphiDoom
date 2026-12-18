@@ -79,10 +79,14 @@ type
   public
     /// <summary>ALog may be nil</summary>
     constructor Create(const ALog: ILog);
+    /// <summary>Reads the Standard MIDI file into the list of events and puts the song at its start; false, with a warning to the log, if the file cannot be read</summary>
     function Load(AData: Pointer; ASize: Integer): Boolean;
+    /// <summary>Fills the next block of MIDIEVENT records (at most AMaxLength bytes, about 60 ms of the song); AReset forgets an event left half done by the previous block. The result says if the block is full, the song is over, or it is not usable</summary>
     function ConvertBlock(AReset: Boolean; AMaxLength: Integer;
       out ABytes: TBytes): TMidiConvertResult;
+    /// <summary>Puts the song back at its first event</summary>
     procedure Rewind;
+    /// <summary>Makes the next block start with an event that sets the current tempo</summary>
     procedure RequestTempoEvent;
   end;
 

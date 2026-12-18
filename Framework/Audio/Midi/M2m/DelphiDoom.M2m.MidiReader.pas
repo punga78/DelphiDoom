@@ -62,6 +62,7 @@ type
     function ReadTrack: TMidiTrack;
     function ReadFile: TMidiFile;
   public
+    /// <summary>A reader of ASize bytes at AData, which have to stay alive while it works; AOptions says what is accepted besides the strict reading</summary>
     /// <param name="AData">The bytes of the file; they must stay alive while the reader works</param>
     /// <param name="ASize">Their number</param>
     /// <param name="AOptions">What is accepted besides the strict reading</param>

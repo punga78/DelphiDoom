@@ -32,9 +32,12 @@ type
   private
     FXmi: IXmi;
   public
+    /// <summary>AXmi is the converter to use (the DLL, an engine in the executable or a fake); raises EArgumentNilException if it is nil</summary>
     constructor Create(const AXmi: IXmi);
 
+    /// <summary>The format of the song in the bytes; Unknown if the converter gives a code it does not know. Raises EXmiException if the converter fails</summary>
     function DetectFormat(const ASource: TBytes): TXmiFormat; overload;
+    /// <summary>The format of the ASourceSize bytes at ASource; Unknown if the converter gives a code it does not know. Raises EXmiException if the converter fails</summary>
     function DetectFormat(ASource: Pointer; ASourceSize: Cardinal): TXmiFormat; overload;
 
     /// <summary>
@@ -42,9 +45,12 @@ type
     ///   same test as IsXMIMusicFile of the engine
     /// </summary>
     function IsXmiMusic(const ASource: TBytes): Boolean; overload;
+    /// <summary>The same test as the TBytes overload for ASourceSize bytes at ASource</summary>
     function IsXmiMusic(ASource: Pointer; ASourceSize: Cardinal): Boolean; overload;
 
+    /// <summary>The number of songs (tracks) in the XMI, CMF or SOP file in the bytes; raises EXmiException if the converter cannot read it</summary>
     function TrackCount(const ASource: TBytes): Cardinal; overload;
+    /// <summary>The number of songs (tracks) in the XMI, CMF or SOP file of ASourceSize bytes at ASource; raises EXmiException if the converter cannot read it</summary>
     function TrackCount(ASource: Pointer; ASourceSize: Cardinal): Cardinal; overload;
 
     /// <summary>
@@ -53,6 +59,7 @@ type
     /// </summary>
     function ConvertToMidi(const ASource: TBytes;
       ATrack: Cardinal = 0): TBytes; overload;
+    /// <summary>Converts track ATrack of the song of ASourceSize bytes at ASource to a standard MIDI file. The first buffer is twice the source plus 4096 bytes and the call is repeated once with the size the converter asks for; raises EXmiException if the source is over 64 MB, the converter fails or the result would pass 256 MB</summary>
     function ConvertToMidi(ASource: Pointer; ASourceSize: Cardinal;
       ATrack: Cardinal = 0): TBytes; overload;
 

@@ -119,8 +119,11 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>Builds the exception for an XMI_* code; the message holds the code and its text, and <c>Code</c> keeps it</summary>
     constructor CreateCode(ACode: Integer);
+    /// <summary>The English text of an XMI_* code ('Unknown error' for a code that is not in the list)</summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>The XMI_* code the exception was raised with</summary>
     property Code: Integer read FCode;
   end;
 

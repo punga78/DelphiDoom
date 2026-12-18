@@ -37,12 +37,19 @@ type
   /// </summary>
   IOplTables = interface
     ['{91F4B0C7-2E68-4D35-BA16-8D07E3C59A42}']
+    /// <summary>Read access of <c>TotalLevel</c></summary>
     function GetTotalLevel: TArray<Integer>;
+    /// <summary>Read access of <c>SinOffsets</c></summary>
     function GetSinOffsets: TArray<Integer>;
+    /// <summary>Read access of <c>EnvelopeCurve</c></summary>
     function GetEnvelopeCurve: TArray<Integer>;
+    /// <summary>Read access of <c>AmsTable</c></summary>
     function GetAmsTable: TArray<Integer>;
+    /// <summary>Read access of <c>VibTable</c></summary>
     function GetVibTable: TArray<Integer>;
+    /// <summary>Read access of <c>ActiveChip</c></summary>
     function GetActiveChip: NativeInt;
+    /// <summary>Write access of <c>ActiveChip</c></summary>
     procedure SetActiveChip(AValue: NativeInt);
     /// <summary>TL_TABLE: 16384 entries, plus section then minus section</summary>
     property TotalLevel: TArray<Integer> read GetTotalLevel;
@@ -88,7 +95,9 @@ type
       AVolume: Single); overload;
     /// <summary>OPLSetTimerHandler, OPLSetIRQHandler and OPLSetUpdateHandler together (nil removes them)</summary>
     procedure SetListener(const AListener: IOplChipListener; ATimerChannelOffset, AIrqParam, AUpdateParam: Integer);
+    /// <summary>Read access of <c>LegacyLfoCache</c></summary>
     function GetLegacyLfoCache: Boolean;
+    /// <summary>Write access of <c>LegacyLfoCache</c></summary>
     procedure SetLegacyLfoCache(AValue: Boolean);
     /// <summary>
     ///   The C keeps the LFO depth (the bits of the register 0xBD) and the LFO increment of the chip in globals that it

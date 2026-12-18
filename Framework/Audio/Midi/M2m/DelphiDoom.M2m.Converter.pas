@@ -48,6 +48,7 @@ type
   public
     destructor Destroy; override;
 
+    /// <summary>Converts a MIDI file of type 0 (one track) to the bytes of a MUS file: the events are translated channel by channel and the delays are counted in the 140 clocks per second of MUS</summary>
     /// <param name="AMidi">A file of type 0</param>
     /// <returns>The MUS file</returns>
     /// <exception cref="EM2mException">AMidi has several tracks, or the song does not fit in MUS</exception>

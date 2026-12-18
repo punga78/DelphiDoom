@@ -39,6 +39,7 @@ type
     function GetActiveChip: NativeInt;
     procedure SetActiveChip(AValue: NativeInt);
   public
+    /// <summary>Builds the tables (total level, sine, envelope curve, AMS and vibrato) with the arithmetic of a double, so the integers are the ones the C produces</summary>
     constructor Create;
   end;
 

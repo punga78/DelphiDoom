@@ -28,9 +28,12 @@ type
     FHandle: HMODULE;
     FXmi: IXmi;
   public
+    /// <summary>Loads the DLL with LoadLibrary, finds its create export and asks it for the IXmi; raises EXmiException if it cannot be loaded, does not export the function or fails</summary>
     constructor Create(const ALibraryName: string = DDXMI_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>The name of the DLL that was loaded</summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>The converter made by the DLL; release every copy before the loader is destroyed</summary>
     property Xmi: IXmi read FXmi;
   end;
 

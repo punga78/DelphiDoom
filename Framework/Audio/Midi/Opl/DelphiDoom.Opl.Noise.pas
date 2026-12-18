@@ -24,7 +24,9 @@ type
   strict private
     FSeed: Cardinal;
   public
+    /// <summary>A noise source whose sequence starts from ASeed (1 is what the C library uses before srand is called)</summary>
     constructor Create(ASeed: Cardinal = 1);
+    /// <summary>Advances the generator (seed * 214013 + 2531011, wrapping at 32 bit) and gives the lowest bit of the bits 16 to 30</summary>
     function NextBit: Integer;
   end;
 

@@ -22,7 +22,9 @@ type
     class var FLock: TObject;
     class function SharedTables: IOplTables; static;
   public
+    /// <summary>Creates the lock used while the shared tables are built</summary>
     class constructor Create;
+    /// <summary>Drops the shared tables and frees the lock</summary>
     class destructor Destroy;
     /// <summary>
     ///   The tables all the chips of the process can share (built the first time they are asked for, as the C builds

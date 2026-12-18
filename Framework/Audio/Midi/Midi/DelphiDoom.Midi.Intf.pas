@@ -27,10 +27,15 @@ type
   /// </remarks>
   IMidiStreamSequencer = interface
     ['{7D2A4E19-3B86-4C05-A1F7-5E90C8B6D342}']
+    /// <summary>Read access of <c>TimeDivision</c></summary>
     function GetTimeDivision: Word;
+    /// <summary>Read access of <c>Looped</c></summary>
     function GetLooped: Boolean;
+    /// <summary>Write access of <c>Looped</c></summary>
     procedure SetLooped(AValue: Boolean);
+    /// <summary>Read access of <c>TempoPercent</c></summary>
     function GetTempoPercent: Cardinal;
+    /// <summary>Write access of <c>TempoPercent</c></summary>
     procedure SetTempoPercent(AValue: Cardinal);
 
     /// <summary>
@@ -62,6 +67,7 @@ type
   /// <summary>Makes a sequencer for every song: the player of the engine owns one at a time</summary>
   IMidiStreamSequencerFactory = interface
     ['{E1B58C73-0A94-4D2F-8B6E-3F7A19D50C84}']
+    /// <summary>A new sequencer, with no song loaded</summary>
     function CreateSequencer: IMidiStreamSequencer;
   end;
 

@@ -27,6 +27,7 @@ type
     FTickBytes: Integer;
     class function TickBytesOf(ARate: Integer): Integer; static;
   public
+    /// <summary>Plays through two chips (left and right) driven by a sequencer, with the number of bytes between two ticks fixed by the sampling rate; raises EXcomAdlibException if a part is missing or the rate has no known tick length</summary>
     /// <param name="ALeft">The chip of the left channel</param>
     /// <param name="ARight">The chip of the right channel</param>
     /// <param name="ASequencer">The sequencer that writes to the two chips</param>
@@ -35,17 +36,29 @@ type
     ///   endless loop for any other)
     /// </param>
     constructor Create(const ALeft, ARight: IOplChip; const ASequencer: IXcomAdlibSequencer; ARate: Integer);
+    /// <summary>Keeps a copy of the song to play; an empty song raises EXcomAdlibException</summary>
     procedure Load(const ASong: TBytes);
+    /// <summary>Sets the loaded song up in the sequencer and sets the volume to 127 times AVolume; raises EXcomAdlibException if no song is loaded</summary>
     procedure Play(AVolume: Single);
+    /// <summary>Mutes the music at once</summary>
     procedure Stop;
+    /// <summary>Starts to fade the music out</summary>
     procedure Fade;
+    /// <summary>True while the sequencer plays</summary>
     function IsPlaying: Boolean;
+    /// <summary>Passes the tick increment to the sequencer</summary>
     procedure SetTempo(AValue: Integer);
+    /// <summary>Passes the volume (0 to 127) to the sequencer</summary>
     procedure SetVolume(AValue: Integer);
+    /// <summary>The polyphony level of the sequencer</summary>
     function Polyphony: Integer;
+    /// <summary>Asks the sequencer to save its state in slot AIndex</summary>
     procedure SaveState(AIndex: Integer);
+    /// <summary>Asks the sequencer to restore the state of slot AIndex</summary>
     procedure LoadState(AIndex: Integer);
+    /// <summary>The bytes of sound left before the next tick of the sequencer</summary>
     function PendingBytes: Integer;
+    /// <summary>Fills ABytes bytes of ABuffer (16 bit samples, left and right interleaved) by letting the two chips make the sound between the ticks and ticking the sequencer when the delay is over; raises EXcomAdlibException if ABytes is not a multiple of 4 or does not fit the buffer</summary>
     procedure Render(const ABuffer: TArray<SmallInt>; ABytes: Integer; AVolume: Single);
   end;
 

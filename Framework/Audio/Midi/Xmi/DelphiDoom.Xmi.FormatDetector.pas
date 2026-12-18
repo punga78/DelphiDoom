@@ -26,9 +26,13 @@ type
     /// </summary>
     class function Detect(const AData: TBytes): TXmiFormat; static;
 
+    /// <summary>True if the data starts with the MThd header of a standard MIDI file and is at least 14 bytes long</summary>
     class function IsMidi(const AData: TBytes): Boolean; static;
+    /// <summary>True if the data holds an XMIDI form (a CAT or FORM chunk of type XMID)</summary>
     class function IsXmi(const AData: TBytes): Boolean; static;
+    /// <summary>True if the data starts with the CTMF tag and is at least 36 bytes long</summary>
     class function IsCmf(const AData: TBytes): Boolean; static;
+    /// <summary>True if the data starts with the signature of a Sopepos file (version 1.0) and is at least 76 bytes long</summary>
     class function IsSop(const AData: TBytes): Boolean; static;
   end;
 
