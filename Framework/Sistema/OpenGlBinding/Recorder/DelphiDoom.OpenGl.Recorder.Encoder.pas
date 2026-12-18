@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.OpenGl.Recorder.Encoder;
 
+{$I DelphiDoom.OpenGl.Recorder.inc}
+
 interface
 
 uses
@@ -27,7 +29,11 @@ type
   ///   glFogfv, glTexGenfv, glDeleteTextures, the pixels of glTexImage2D/3D, glTexSubImage2D/3D,
   ///   gluBuild2DMipmaps (rows without padding, with the unpack alignment that glPixelStorei set; only
   ///   for the plain formats and types of OpenGL 1.1), the palette of glColorTableEXT, and the elements
-  ///   glDrawArrays draws from the arrays of glVertexPointer and glTexCoordPointer.
+  ///   glDrawArrays draws from the enabled arrays (vertex, texture coordinates of every client unit, colour,
+  ///   normal, generic attributes). For the ARB2 backend of Doom 3 (issue #255): the text of
+  ///   glProgramStringARB, the four floats of glProgramEnv/LocalParameter4fvARB, the matrix of glLoadMatrixf,
+  ///   the names of glDeleteProgramsARB, the blocks of glCompressedTexImage2DARB, and the indexes of
+  ///   glDrawElements with the elements of the enabled arrays they name.
   ///   Not covered (only nil/ptr): output pointers (glGet*, glGenTextures, glReadPixels) and the
   ///   pixels of packed types, or when GL_UNPACK_ROW_LENGTH and the skip parameters are not 0.
   /// </remarks>
@@ -38,7 +44,9 @@ type
         grNone, grPixelStore, grTexImage2D, grTexSubImage2D, grTexImage3D, grTexSubImage3D, grBuild2DMipmaps,
         grColorTable, grDeleteTextures, grColor4fv, grTexCoord2fv, grVertex3fv, grMultMatrixf, grMultMatrixd,
         grFogfv, grTexGenfv, grVertexPointer, grTexCoordPointer, grEnableClientState, grDisableClientState,
-        grDrawArrays);
+        grDrawArrays, grProgramString, grProgramParameter, grLoadMatrixf, grDeletePrograms, grCompressedTexImage2D,
+        grColorPointer, grNormalPointer, grAttribPointer, grEnableAttrib, grDisableAttrib, grClientActiveTexture,
+        grDrawElements);
   strict private
     FRules: TDictionary<string, TGlRule>;
     FArrays: TGlClientArrays;
@@ -51,10 +59,12 @@ type
       AFormatIndex, ATypeIndex, ADataIndex: Integer): string;
     function FormatPalette(const AValues: array of TGlValue): string;
     procedure SetUnpack(const AName, AValue: Integer);
+    function FormatElements(const AValues: array of TGlValue; var AArguments: TArray<string>): string;
     procedure ApplyRule(const ARule: TGlRule; const AValues: array of TGlValue; var AArguments: TArray<string>);
     procedure SetArgument(var AArguments: TArray<string>; const AIndex: Integer; const AText: string);
     procedure AddArgument(var AArguments: TArray<string>; const AText: string);
   public
+    /// <summary>An encoder with the unpack alignment of OpenGL (4) and no client array</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The line of a call: the name and its arguments written as described above</summary>
@@ -99,6 +109,20 @@ begin
   FRules.Add('glEnableClientState', grEnableClientState);
   FRules.Add('glDisableClientState', grDisableClientState);
   FRules.Add('glDrawArrays', grDrawArrays);
+  // the ARB2 backend of Doom 3 (issue #255, docs\DOOM3_BACKEND_ARB2.md)
+  FRules.Add('glProgramStringARB', grProgramString);
+  FRules.Add('glProgramEnvParameter4fvARB', grProgramParameter);
+  FRules.Add('glProgramLocalParameter4fvARB', grProgramParameter);
+  FRules.Add('glLoadMatrixf', grLoadMatrixf);
+  FRules.Add('glDeleteProgramsARB', grDeletePrograms);
+  FRules.Add('glCompressedTexImage2DARB', grCompressedTexImage2D);
+  FRules.Add('glColorPointer', grColorPointer);
+  FRules.Add('glNormalPointer', grNormalPointer);
+  FRules.Add('glVertexAttribPointerARB', grAttribPointer);
+  FRules.Add('glEnableVertexAttribArrayARB', grEnableAttrib);
+  FRules.Add('glDisableVertexAttribArrayARB', grDisableAttrib);
+  FRules.Add('glClientActiveTextureARB', grClientActiveTexture);
+  FRules.Add('glDrawElements', grDrawElements);
 end;
 
 destructor TGlCallEncoder.Destroy;
@@ -116,7 +140,7 @@ begin
     vkSingle: Result := '#' + IntToHex(AValue.Bits, 8);
     vkDouble: Result := '#' + IntToHex(AValue.Bits, 16);
     vkPointer:
-      if AValue.PointerValue = nil then
+      if not Assigned(AValue.PointerValue) then
         Result := 'nil'
       else
         Result := 'ptr';
@@ -127,7 +151,7 @@ end;
 
 class function TGlCallEncoder.FormatBlock(const AData: Pointer; const ASize: Int64): string;
 begin
-  if AData = nil then
+  if not Assigned(AData) then
     Exit('nil');
   if (ASize <= 0) or (ASize > 268435456) then
     Exit('ptr');
@@ -147,7 +171,7 @@ var
   LHash: UInt64;
 begin
   LData := AValues[ADataIndex].PointerValue;
-  if LData = nil then
+  if not Assigned(LData) then
     Exit('nil');
   Result := 'ptr';
   if not FUnpackIsPlain then
@@ -176,7 +200,7 @@ var
   LStride: Int64;
 begin
   // glColorTableEXT(target, internalFormat, width, format, type, table): a table is one row, never padded
-  if AValues[5].PointerValue = nil then
+  if not Assigned(AValues[5].PointerValue) then
     Exit('nil');
   if TGlPixelFormats.MeasureRow(AValues[2].AsCount, Cardinal(AValues[3].AsInteger), Cardinal(AValues[4].AsInteger),
     1, LRowBytes, LStride) then
@@ -204,6 +228,40 @@ begin
   for LIndex := Low(FUnpackOthers) to High(FUnpackOthers) do
     if FUnpackOthers[LIndex] <> 0 then
       FUnpackIsPlain := False;
+end;
+
+function TGlCallEncoder.FormatElements(const AValues: array of TGlValue; var AArguments: TArray<string>): string;
+var
+  LCount, LSize, LIndex: Integer;
+  LData: PByte;
+  LIndexes: TArray<Integer>;
+  LDescription: string;
+begin
+  // glDrawElements(mode, count, type, indices): the indexes, then the elements of every enabled array they name
+  LData := AValues[3].PointerValue;
+  if not Assigned(LData) then
+    Exit('nil');
+  LCount := AValues[1].AsCount;
+  case Cardinal(AValues[2].AsInteger) of
+    GLR_UNSIGNED_BYTE: LSize := 1;
+    GLR_UNSIGNED_SHORT: LSize := 2;
+    GLR_UNSIGNED_INT: LSize := 4;
+  else
+    Exit('ptr');
+  end;
+  Result := FormatBlock(LData, Int64(LCount) * LSize);
+  if (LCount <= 0) or (Result = 'ptr') then
+    Exit;
+  SetLength(LIndexes, LCount);
+  for LIndex := 0 to LCount - 1 do
+    case LSize of
+      1: LIndexes[LIndex] := PByte(LData + LIndex)^;
+      2: LIndexes[LIndex] := PWord(LData + LIndex * 2)^;
+    else
+      LIndexes[LIndex] := Integer(PCardinal(LData + LIndex * 4)^);
+    end;
+  for LDescription in FArrays.DescribeEnabledIndexed(LIndexes) do
+    AddArgument(AArguments, LDescription);
 end;
 
 procedure TGlCallEncoder.SetArgument(var AArguments: TArray<string>; const AIndex: Integer; const AText: string);
@@ -301,14 +359,46 @@ begin
         FArrays.SetCapability(Cardinal(AValues[0].AsInteger), False);
     grDrawArrays:
       if Length(AValues) = 3 then
-      begin
-        LDescription := FArrays.Describe(cakVertex, Integer(AValues[1].AsInteger), AValues[2].AsCount);
-        if LDescription <> '' then
-          AddArgument(AArguments, 'vertex=' + LDescription);
-        LDescription := FArrays.Describe(cakTexCoord, Integer(AValues[1].AsInteger), AValues[2].AsCount);
-        if LDescription <> '' then
-          AddArgument(AArguments, 'texcoord=' + LDescription);
-      end;
+        for LDescription in FArrays.DescribeEnabled(Integer(AValues[1].AsInteger), AValues[2].AsCount) do
+          AddArgument(AArguments, LDescription);
+    grProgramString:
+      if Length(AValues) = 4 then
+        SetArgument(AArguments, 3, FormatBlock(AValues[3].PointerValue, AValues[2].AsCount));
+    grProgramParameter:
+      if Length(AValues) = 3 then
+        SetArgument(AArguments, 2, FormatBlock(AValues[2].PointerValue, 16));
+    grLoadMatrixf:
+      if Length(AValues) = 1 then
+        SetArgument(AArguments, 0, FormatBlock(AValues[0].PointerValue, 64));
+    grDeletePrograms:
+      if Length(AValues) = 2 then
+        SetArgument(AArguments, 1, FormatBlock(AValues[1].PointerValue, Int64(AValues[0].AsCount) * 4));
+    grCompressedTexImage2D:
+      if Length(AValues) = 8 then
+        SetArgument(AArguments, 7, FormatBlock(AValues[7].PointerValue, AValues[6].AsCount));
+    grColorPointer:
+      if Length(AValues) = 4 then
+        FArrays.SetPointer(cakColor, AValues[0].AsCount, Cardinal(AValues[1].AsInteger), AValues[2].AsCount,
+          AValues[3].PointerValue);
+    grNormalPointer:
+      if Length(AValues) = 3 then
+        FArrays.SetPointer(cakNormal, 3, Cardinal(AValues[0].AsInteger), AValues[1].AsCount, AValues[2].PointerValue);
+    grAttribPointer:
+      if Length(AValues) = 6 then
+        FArrays.SetAttribPointer(Integer(AValues[0].AsInteger), AValues[1].AsCount, Cardinal(AValues[2].AsInteger),
+          AValues[4].AsCount, AValues[5].PointerValue);
+    grEnableAttrib:
+      if Length(AValues) = 1 then
+        FArrays.SetAttribEnabled(Integer(AValues[0].AsInteger), True);
+    grDisableAttrib:
+      if Length(AValues) = 1 then
+        FArrays.SetAttribEnabled(Integer(AValues[0].AsInteger), False);
+    grClientActiveTexture:
+      if Length(AValues) = 1 then
+        FArrays.SetClientActiveTexture(Cardinal(AValues[0].AsInteger));
+    grDrawElements:
+      if Length(AValues) = 4 then
+        SetArgument(AArguments, 3, FormatElements(AValues, AArguments));
   end;
 end;
 

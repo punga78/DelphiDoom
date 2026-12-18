@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.OpenGl.Recorder.Types;
 
+{$I DelphiDoom.OpenGl.Recorder.inc}
+
 interface
 
 uses
@@ -37,6 +39,16 @@ const
   GLR_VERTEX_ARRAY = $8074;
   /// <summary>glEnableClientState: GL_TEXTURE_COORD_ARRAY</summary>
   GLR_TEXTURE_COORD_ARRAY = $8078;
+  /// <summary>glEnableClientState: GL_NORMAL_ARRAY</summary>
+  GLR_NORMAL_ARRAY = $8075;
+  /// <summary>glEnableClientState: GL_COLOR_ARRAY</summary>
+  GLR_COLOR_ARRAY = $8076;
+  /// <summary>glClientActiveTextureARB: GL_TEXTURE0_ARB, the first texture unit</summary>
+  GLR_TEXTURE0 = $84C0;
+  /// <summary>glDrawElements: GL_UNSIGNED_BYTE, GL_UNSIGNED_SHORT and GL_UNSIGNED_INT indexes</summary>
+  GLR_UNSIGNED_BYTE = $1401;
+  GLR_UNSIGNED_SHORT = $1403;
+  GLR_UNSIGNED_INT = $1405;
 
 type
   /// <summary>Base class of the errors of the recorder</summary>
@@ -61,10 +73,15 @@ type
     /// <summary>The integer, the enum, or the bits of the Single (low 32) or of the Double</summary>
     Bits: Int64;
     PointerValue: Pointer;
+    /// <summary>An integer argument (GLint, GLsizei, GLboolean...)</summary>
     class function FromInteger(const AValue: Int64): TGlValue; static;
+    /// <summary>A GLenum argument</summary>
     class function FromEnum(const AValue: Cardinal): TGlValue; static;
+    /// <summary>A GLfloat argument</summary>
     class function FromSingle(const AValue: Single): TGlValue; static;
+    /// <summary>A GLdouble argument</summary>
     class function FromDouble(const AValue: Double): TGlValue; static;
+    /// <summary>A pointer argument</summary>
     class function FromPointer(const AValue: Pointer): TGlValue; static;
     /// <summary>The value as an integer (a Single or Double is not converted: 0)</summary>
     function AsInteger: Int64;

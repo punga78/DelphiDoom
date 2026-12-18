@@ -20,8 +20,8 @@ quali fette farlo. Riferimenti: `Reference\doom3\neo\renderer\` (`tr_backend.cpp
 | Registratore delle chiamate GL (81 funzioni, righe con bit dei float e impronte FNV-1a dei buffer) | `Framework\Sistema\OpenGlBinding\Recorder` |
 | Un contesto WGL e una finestra (visualizzatore `-viewmap`, immediate mode e liste) | `IdTech4\Doom3` (`View.Gl.Context`, `View.Gl.Renderer`) |
 
-Manca tutto cio' che e' dopo `R_AddDrawViewCmd`: la cache dei vertici, le immagini come texture, la valutazione dei
-registri per superficie, i programmi ARB e lo stato GL.
+Manca tutto cio' che e' dopo `R_AddDrawViewCmd`: la cache dei vertici, le immagini come texture, i programmi ARB e lo
+stato GL (i registri per superficie, le tangenti degli MD5 e il registratore esteso sono della nona fetta).
 
 ## 2. Cosa serve da OpenGL
 
@@ -119,7 +119,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 
 | Fetta | Contenuto | Prova | Stima |
 |---|---|---|---|
-| 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 |
+| 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 (**fatta**, nona fetta: `Framework\Sistema\OpenGlBinding\Recorder\CLAUDE.md`) |
 | 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 |
 | 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 |
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 |
