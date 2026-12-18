@@ -190,6 +190,13 @@ type
     IsDecal: Boolean;
     DecalVerts: TArray<TD3DecalVertex>;
     DecalIndexes: TArray<Integer>;
+    /// <summary>
+    ///   shaderRegisters (ninth slice): the registers of the material evaluated for this surface (R_AddDrawSurf for
+    ///   an ambient or decal surface, R_LinkLightSurf for a light surface): the parameters of the entity (or those
+    ///   of its reference shader), the time and the globals of the view; empty for a material with no registers
+    ///   (and for the shadows, which have no material)
+    /// </summary>
+    ShaderRegisters: TArray<Single>;
   end;
 
   /// <summary>
@@ -252,6 +259,11 @@ type
     ViewSeesGlobalLightOrigin: Boolean;
     /// <summary>A projected light (its volume is the polytope of its projection)</summary>
     ProjectedLight: Boolean;
+    /// <summary>
+    ///   The registers of the light material (vLight->shaderRegisters, ninth slice), with the colours below 0.001 of
+    ///   the stages tested by R_AddLightSurfaces set to 0; empty for a material with no registers
+    /// </summary>
+    ShaderRegisters: TArray<Single>;
     /// <summary>The material of the light is a fog light or a blend light (no light vectors, no shadows)</summary>
     FogLight, BlendLight: Boolean;
     /// <summary>The far plane of the volume (fogPlane = frustum[5]): where a fog light is drawn up to</summary>

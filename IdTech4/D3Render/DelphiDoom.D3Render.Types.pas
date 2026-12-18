@@ -49,6 +49,8 @@ const
   D3_DEFAULT_ZNEAR = 3.0;
   /// <summary>Number of shader parameters of an entity or a light (MAX_ENTITY_SHADER_PARMS)</summary>
   D3_MAX_ENTITY_SHADER_PARMS = 12;
+  /// <summary>The shader parameters of a view (MAX_GLOBAL_SHADER_PARMS)</summary>
+  D3_MAX_GLOBAL_SHADER_PARMS = 8;
   /// <summary>The guis an entity can have (MAX_RENDERENTITY_GUI)</summary>
   D3_MAX_RENDERENTITY_GUI = 3;
 
@@ -61,6 +63,9 @@ type
 
   /// <summary>The shader parameters of an entity or a light (shaderParms)</summary>
   TD3ShaderParms = array[0..D3_MAX_ENTITY_SHADER_PARMS - 1] of Single;
+
+  /// <summary>The global shader parameters of a view (renderView.shaderParms[MAX_GLOBAL_SHADER_PARMS])</summary>
+  TD3GlobalShaderParms = array[0..D3_MAX_GLOBAL_SHADER_PARMS - 1] of Single;
 
   /// <summary>
   ///   A joint in model space as the game gives it to an animated model (idJointMat: three rows of rotation with the
@@ -104,6 +109,8 @@ type
     NoPortals: Boolean;
     /// <summary>The time of the view in milliseconds (renderView.time: the light materials use it)</summary>
     Time: Integer;
+    /// <summary>renderView.shaderParms: the globals of the material expressions (ninth slice; zeros by default)</summary>
+    ShaderParms: TD3GlobalShaderParms;
     /// <summary>
     ///   <c>Scissor</c> is set (viewDef_t::scissor, inside the viewport); otherwise the scissor is the whole viewport,
     ///   as RenderScene makes it
@@ -170,6 +177,12 @@ type
     ///   surfaces not in a normal one (R_AddModelSurfaces)
     /// </summary>
     XrayIndex: Integer;
+    /// <summary>
+    ///   referenceShader (ninth slice): a material name, '' none. The colours of its first stage, evaluated with the
+    ///   parameters of the entity, are the parameters 0, 1 and 2 of the registers of every surface (a light model and
+    ///   its flare take the flashing of the light)
+    /// </summary>
+    ReferenceShader: AnsiString;
   end;
 
   /// <summary>

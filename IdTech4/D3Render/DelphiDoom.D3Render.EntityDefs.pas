@@ -175,6 +175,7 @@ begin
     (AOld.NoShadow = ANew.NoShadow) and (AOld.SuppressShadowInViewId = ANew.SuppressShadowInViewId) and
     (AOld.SuppressShadowInLightId = ANew.SuppressShadowInLightId) and (AOld.CustomSkin = ANew.CustomSkin) and
     (AOld.CustomShader = ANew.CustomShader) and (AOld.XrayIndex = ANew.XrayIndex) and
+    (AOld.ReferenceShader = ANew.ReferenceShader) and
     // the original compares the pointer to the camera's renderView, which stays the same while it moves
     (AOld.HasRemoteView = ANew.HasRemoteView);
   if not Result then

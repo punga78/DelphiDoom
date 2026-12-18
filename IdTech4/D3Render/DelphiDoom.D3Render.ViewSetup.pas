@@ -61,6 +61,8 @@ type
     property ProjectionMatrix: TD3Matrix4 read FProjectionMatrix;
     /// <summary>The idFrustum of the view (viewFrustum)</summary>
     property ViewFrustum: TGeoFrustum read FViewFrustum;
+    /// <summary>viewDef->floatTime: the time of the view in seconds, in single precision (renderView.time * 0.001f)</summary>
+    function FloatTime: Single;
     /// <summary>A point of the world to -1..1 in x, y and z (R_GlobalToNormalizedDeviceCoordinates)</summary>
     function GlobalToNormalizedDeviceCoordinates(const APoint: TGeoVec3): TGeoVec3;
     /// <summary>The pixels the winding covers, one more on each side (ScreenRectFromWinding of the identity space)</summary>
@@ -105,6 +107,16 @@ begin
   SetLength(Result, 5);
   for LIndex := 0 to 4 do
     Result[LIndex] := FFrustum[LIndex];
+end;
+
+function TD3ViewSetup.FloatTime: Single;
+const
+  MS_TO_SECONDS: Single = 0.001;
+var
+  LTime: Single;
+begin
+  LTime := FView.Time;
+  Result := LTime * MS_TO_SECONDS;
 end;
 
 function TD3ViewSetup.ZNear: Single;

@@ -27,7 +27,7 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Materials.Intf,
+  DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.Material.Intf,
   DelphiDoom.D3Render.RenderState, DelphiDoom.D3Render.EntityDefs, DelphiDoom.D3Render.LightDefs,
   DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.ViewFinder, DelphiDoom.D3Render.DynamicModels,
   DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.FrontendView, DelphiDoom.D3Render.ViewEntity,
@@ -61,7 +61,9 @@ type
     FBuilder: TD3InteractionBuilder;
     FCrops: TD3RenderCrops;
     procedure AddDrawSurf(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
-      const AInfo: TD3MaterialInfo; var ADrawSurf: TD3DrawSurf);
+      const AMaterial: ID3RenderMaterial; var ADrawSurf: TD3DrawSurf);
+    function SurfaceRegisters(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+      const AMaterial: ID3RenderMaterial): TArray<Single>;
     procedure AddGuiSurface(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
       const AInfo: TD3MaterialInfo; const ADrawSurf: TD3DrawSurf);
     procedure AddDecalDrawSurfs(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity);
@@ -97,7 +99,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Material.Intf,
+  DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.MaterialRegisters.Intf,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.ViewLight, DelphiDoom.D3Render.Transform,
   DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.ShadowModel.Intf,
@@ -165,6 +167,8 @@ var
   LShadow: TD3DrawSurf;
   LIdentity: TD3Matrix4;
   LShadowModel: ID3RenderShadowModel;
+  LLightRegisters: ID3RenderMaterialRegisters;
+  LAddsLight: Boolean;
 begin
   LIdentity := TD3Transform.AxisToModelMatrix(TGeoMat3.Identity, TGeoVec3.Make(0, 0, 0));
   // go through each visible light, possibly removing some from the list
@@ -185,9 +189,15 @@ begin
 
     // if this is a purely additive light and no stage in the light shader evaluates to a positive light value,
     // we can completely skip the light
+    // evaluate the light shader registers
     LInfo := LLight.LightShader.Info;
-    if not LInfo.IsFogLight and not LInfo.IsBlendLight and
-      not LLight.LightShader.AddsLight(LLight.Parms.ShaderParms, AView.Setup.View.Time * 0.001) then
+    if Supports(LLight.LightShader, ID3RenderMaterialRegisters, LLightRegisters) then
+      LAddsLight := LLightRegisters.EvaluateLightRegisters(LLight.Parms.ShaderParms, AView.Setup.View.ShaderParms,
+        AView.Setup.FloatTime, LViewLight.ShaderRegisters)
+    else
+      LAddsLight := LInfo.IsFogLight or LInfo.IsBlendLight or
+        LLight.LightShader.AddsLight(LLight.Parms.ShaderParms, AView.Setup.View.Time * 0.001);
+    if not LAddsLight then
     begin
       // so interaction generation doesn't think the light is visible and create a shadow for it
       LViewLight.Removed := True;
@@ -266,17 +276,43 @@ begin
   AView.GuiSurfaces.Add(LGui);
 end;
 
-procedure TD3RenderFrontend.AddDrawSurf(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
-  const AInfo: TD3MaterialInfo; var ADrawSurf: TD3DrawSurf);
+function TD3RenderFrontend.SurfaceRegisters(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+  const AMaterial: ID3RenderMaterial): TArray<Single>;
+var
+  LRegisters, LReferenceRegisters: ID3RenderMaterialRegisters;
+  LParms: TD3ShaderParms;
+  LTime: Single;
 begin
-  // R_AddDrawSurf: the sort, the scissor of the entity, then the gui of the surface
+  Result := nil;
+  if not Supports(AMaterial, ID3RenderMaterialRegisters, LRegisters) then
+    Exit;
+  // the time groups of the game are not ported: the time of the view
+  LTime := AView.Setup.FloatTime;
+  LParms := AViewEntity.Def.Parms.ShaderParms;
+  // a reference shader will take the calculated stage color value from another shader and use that for the
+  // parm0-parm3 of the current shader
+  if (AViewEntity.Def.Parms.ReferenceShader <> '') and
+    Supports(FMaterials.FindMaterial(AViewEntity.Def.Parms.ReferenceShader), ID3RenderMaterialRegisters,
+    LReferenceRegisters) then
+    LParms := LReferenceRegisters.ReferenceShaderParms(LParms, AView.Setup.View.ShaderParms, LTime);
+  Result := LRegisters.EvaluateRegisters(LParms, AView.Setup.View.ShaderParms, LTime);
+end;
+
+procedure TD3RenderFrontend.AddDrawSurf(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity;
+  const AMaterial: ID3RenderMaterial; var ADrawSurf: TD3DrawSurf);
+var
+  LInfo: TD3MaterialInfo;
+begin
+  // R_AddDrawSurf: the sort, the scissor of the entity, the registers, then the gui of the surface
+  LInfo := AMaterial.Info;
   ADrawSurf.EntityHandle := AViewEntity.Def.Index;
-  ADrawSurf.MaterialName := AInfo.Name;
-  ADrawSurf.Sort := FState.NextSort(AInfo.Sort);
+  ADrawSurf.MaterialName := LInfo.Name;
+  ADrawSurf.Sort := FState.NextSort(LInfo.Sort);
   ADrawSurf.ScissorRect := AViewEntity.ScissorRect;
+  ADrawSurf.ShaderRegisters := SurfaceRegisters(AView, AViewEntity, AMaterial);
   AView.DrawSurfs.Add(ADrawSurf);
-  if (AInfo.EntityGui <> 0) or AInfo.HasGlobalGui then
-    AddGuiSurface(AView, AViewEntity, AInfo, ADrawSurf);
+  if (LInfo.EntityGui <> 0) or LInfo.HasGlobalGui then
+    AddGuiSurface(AView, AViewEntity, LInfo, ADrawSurf);
 end;
 
 procedure TD3RenderFrontend.AddDecalDrawSurfs(const AView: TD3FrontendView; const AViewEntity: TD3ViewEntity);
@@ -294,7 +330,7 @@ begin
     if LDecal.MakeDrawSurf(AView.Setup.View.Time, LDrawSurf) then
     begin
       LDrawSurf.SurfaceIndex := LBlock;
-      AddDrawSurf(AView, AViewEntity, FMaterials.FindMaterial(LDecal.MaterialName).Info, LDrawSurf);
+      AddDrawSurf(AView, AViewEntity, FMaterials.FindMaterial(LDecal.MaterialName), LDrawSurf);
     end;
     Inc(LBlock);
     LDecal := LDecal.Next;
@@ -340,7 +376,7 @@ begin
     LDrawSurf.SurfaceIndex := LIndex;
     if Assigned(LGeometry) then
       LDrawSurf.Ambient := LGeometry.SurfaceGeometry(LIndex);
-    AddDrawSurf(AView, AViewEntity, LInfo, LDrawSurf);
+    AddDrawSurf(AView, AViewEntity, LMaterial, LDrawSurf);
     // ambientViewCount is used to allow light interactions to be rejected if the ambient surface isn't visible
     AView.MarkSurfaceDrawn(AModel, LIndex);
   end;
