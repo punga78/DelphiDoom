@@ -51,6 +51,12 @@ type
     /// <summary><c>Killed</c> with <c>detonate_on_death</c> explodes, without fizzles</summary>
     [Test]
     procedure DovrebbeEsplodereOSpegnersiQuandoMuore;
+    /// <summary>
+    ///   The world that bleeds (key <c>bleed</c>) takes the wound overlay of AddDamageEffect instead of the decal of
+    ///   the default effect: idProjectile::Collide reaches ProjectOverlay
+    /// </summary>
+    [Test]
+    procedure DovrebbeMettereLaFeritaSuUnEntitaCheSanguina;
     /// <summary>A mass of zero is an error of the game</summary>
     [Test]
     procedure UnaMassaNullaDovrebbeEssereUnErrore;
@@ -60,12 +66,23 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Game.Types, DelphiDoom.Tests.D3Game.GameDecals;
 
 const
   SMapName = 'pr';
   SNoScript = 'void main() {}'#10;
   SDecal = 'textures/decals/bullet';
+  SWound = 'textures/decals/wound';
+  // two areas split by the plane x = 0 (the render world of the presentation)
+  SProc = 'mapProcFile003'#10 +
+    'model { "_area0" 0 }'#10 +
+    'model { "_area1" 0 }'#10 +
+    'interAreaPortals { 2 1'#10 +
+    '4 0 1 ( 0 -100 -200 ) ( 0 100 -200 ) ( 0 100 200 ) ( 0 -100 200 )'#10 +
+    '}'#10 +
+    'nodes { 1'#10 +
+    '( 1 0 0 0 ) -2 -1'#10 +
+    '}'#10;
   FRAMES_TO_HIT = 20;
   START_HEIGHT = 40.0;
   // half the size, plus the box and the clip epsilons
@@ -82,6 +99,8 @@ end;
 
 procedure TTestD3GameProjectile.TearDown;
 begin
+  if Assigned(FRig) then
+    FRig.Game.EntityRenderModels := nil;
   FreeAndNil(FRig);
 end;
 
@@ -211,6 +230,36 @@ begin
   LFizzling.Killed(10);
   Assert.IsTrue(LExploding.State = TD3ProjectileState.Exploded, 'exploded');
   Assert.IsTrue(LFizzling.State = TD3ProjectileState.Fizzled, 'fizzled');
+end;
+
+procedure TTestD3GameProjectile.DovrebbeMettereLaFeritaSuUnEntitaCheSanguina;
+var
+  LProjectile: TD3Projectile;
+  LMap: string;
+  LDecals, LOverlays: Integer;
+begin
+  FreeAndNil(FRig);
+  FRig := TD3MapRig.Create(nil, True);
+  // the floor of the rig has no surface type: the wound key is mtr_wound_none
+  LMap := StringReplace(string(TD3MapRig.MapText(False)), '"classname" "worldspawn"',
+    '"classname" "worldspawn"'#10'"bleed" "1"'#10'"mtr_wound_none" "' + SWound + '"', []);
+  FRig.AddMap(SMapName, SNoScript);
+  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.map', AnsiString(LMap));
+  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.proc', SProc);
+  FRig.Runner.LoadMap('maps/' + SMapName);
+  FRig.Frames(2);
+  FRig.Game.EntityRenderModels := TD3FakeEntityRenderModels.Create(
+    TD3FakeEntityRenderModels.AddWall(FRig.RenderWorld, True), True);
+
+  LProjectile := Spawn(['velocity', '600 0 0', 'gravity', '0', 'detonate_on_world', '1', 'impact_damage_effect', '1',
+    'def_damage', 'damage_generic', 'mtr_detonate', SDecal, 'fuse', '0', 'remove_time', '5000']);
+  LDecals := FRig.Game.ProjectedDecals;
+  LOverlays := FRig.Game.ProjectedOverlays;
+  Fire(LProjectile);
+  FRig.Frames(FRAMES_TO_HIT);
+  Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+  Assert.AreEqual(LOverlays + 1, FRig.Game.ProjectedOverlays, 'overlay');
+  Assert.AreEqual(LDecals, FRig.Game.ProjectedDecals, 'no decal of the default effect');
 end;
 
 procedure TTestD3GameProjectile.UnaMassaNullaDovrebbeEssereUnErrore;

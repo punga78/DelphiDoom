@@ -20,7 +20,8 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decals.Intf,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.Tests.D3Game.MapRig;
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityRenderModels.Intf,
+  DelphiDoom.Tests.D3Game.MapRig;
 
 type
   /// <summary>The presentation of one entity: the handle and whether its model is made per change</summary>
@@ -36,6 +37,11 @@ type
     function FindEntityModel(const AEntityNumber: Integer; out AModel: TD3EntityRenderModel): Boolean;
     /// <summary>How many times the game asked</summary>
     property Asked: Integer read FAsked;
+    /// <summary>
+    ///   A quad at x = -50 facing -x (y and z from -20 to 20) as an entity definition of the render world: a model made
+    ///   per change (as an MD5) or a static one; the handle
+    /// </summary>
+    class function AddWall(const ARenderWorld: ID3RenderWorld; const ACached: Boolean): Integer; static;
   end;
 
   [TestFixture]
@@ -198,7 +204,7 @@ begin
   FreeAndNil(FRig);
 end;
 
-function TTestD3GameDecals.AddWall(const ACached: Boolean): Integer;
+class function TD3FakeEntityRenderModels.AddWall(const ARenderWorld: ID3RenderWorld; const ACached: Boolean): Integer;
 var
   LParms: TD3RenderEntityParms;
 begin
@@ -208,7 +214,12 @@ begin
   else
     LParms.Model := WallModel;
   LParms.Axis := TGeoMat3.Identity;
-  Result := FRig.RenderWorld.Defs.AddEntityDef(LParms);
+  Result := ARenderWorld.Defs.AddEntityDef(LParms);
+end;
+
+function TTestD3GameDecals.AddWall(const ACached: Boolean): Integer;
+begin
+  Result := TD3FakeEntityRenderModels.AddWall(FRig.RenderWorld, ACached);
 end;
 
 function TTestD3GameDecals.AnyEntity: TD3Entity;

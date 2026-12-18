@@ -2124,9 +2124,14 @@ end;
 
 procedure TD3Entity.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
   const ADamageDefName: AnsiString);
+var
+  LEffects: ID3DamageEffects;
 begin
-  if Assigned(FGame) then
-    FGame.GetDamageEffects.EntityEffect(DamageEffectTarget, ACollision, AVelocity, ADamageDefName);
+  if not Assigned(FGame) then
+    Exit;
+  LEffects := FGame.GetDamageEffects;
+  if Assigned(LEffects) then
+    LEffects.EntityEffect(DamageEffectTarget, ACollision, AVelocity, ADamageDefName);
 end;
 
 procedure TD3Entity.ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString);

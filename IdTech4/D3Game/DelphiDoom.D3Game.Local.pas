@@ -320,7 +320,7 @@ type
     /// </summary>
     procedure ProjectOverlay(const AEntity: TD3Entity; const AOrigin, ADir: TIdVec3; const ASize: Single;
       const AMaterial: AnsiString);
-    /// <summary>The damage effects of the game (over the game itself)</summary>
+    /// <summary>The damage effects of the game; nil until the composition root sets them (no effect then)</summary>
     function GetDamageEffects: ID3DamageEffects;
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
@@ -509,6 +509,11 @@ type
     property ProjectedDecals: Integer read FProjectedDecals;
     /// <summary>The overlays given to the render world since the game was made</summary>
     property ProjectedOverlays: Integer read FProjectedOverlays;
+    /// <summary>
+    ///   The damage effects (sounds, wounds, splats and decals of the impacts), made by the composition root over this
+    ///   game as its <c>ID3DamageEffectGame</c>; nil: projectiles and hits leave no effect. Freed with the game
+    /// </summary>
+    property DamageEffects: ID3DamageEffects read FDamageEffects write FDamageEffects;
   end;
 
 implementation
@@ -517,7 +522,7 @@ uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov,
-  DelphiDoom.D3Game.DecalWinding, DelphiDoom.D3Game.DamageEffects, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.D3Game.DecalWinding, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert;
 
 const
@@ -569,7 +574,6 @@ begin
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
   FSpawnCount := D3_INITIAL_SPAWN_COUNT;
-  FDamageEffects := TD3DamageEffects.Create(Self);
 end;
 
 destructor TD3GameLocal.Destroy;

@@ -31,7 +31,7 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.PhysicsRigidBody,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Physics.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.DamageEffect.Intf;
 
 type
   /// <summary>projectileState_t</summary>
@@ -559,8 +559,12 @@ begin
 end;
 
 procedure TD3Projectile.AddDefaultDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3);
+var
+  LEffects: ID3DamageEffects;
 begin
-  Game.GetDamageEffects.DefaultEffect(DamageEffectTarget, SpawnArgs, ACollision, AVelocity);
+  LEffects := Game.GetDamageEffects;
+  if Assigned(LEffects) then
+    LEffects.DefaultEffect(DamageEffectTarget, SpawnArgs, ACollision, AVelocity);
 end;
 
 function TD3Projectile.ZeroCollision: TCollisionTrace;

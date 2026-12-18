@@ -237,9 +237,14 @@ end;
 
 procedure TD3AnimatedEntity.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
   const ADamageDefName: AnsiString);
+var
+  LEffects: ID3DamageEffects;
 begin
-  if Assigned(Game) then
-    Game.GetDamageEffects.AnimatedEffect(DamageEffectTarget, ACollision, AVelocity, ADamageDefName);
+  if not Assigned(Game) then
+    Exit;
+  LEffects := Game.GetDamageEffects;
+  if Assigned(LEffects) then
+    LEffects.AnimatedEffect(DamageEffectTarget, ACollision, AVelocity, ADamageDefName);
 end;
 
 function TD3AnimatedEntity.HasSkeleton: Boolean;
