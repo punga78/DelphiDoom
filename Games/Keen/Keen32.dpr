@@ -19,6 +19,7 @@ program Keen32;
 uses
   System.SysUtils,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineCursor.Intf,
   DelphiDoom.CommandLine.ProgramFactory,
   DelphiDoom.Keen.Types in 'DelphiDoom.Keen.Types.pas',
   DelphiDoom.Keen.GameTypes in 'DelphiDoom.Keen.GameTypes.pas',

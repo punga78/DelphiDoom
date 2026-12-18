@@ -21,6 +21,7 @@ program Speed32;
 uses
   System.SysUtils,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineCursor.Intf,
   DelphiDoom.CommandLine.ProgramFactory,
   System.Classes,
   System.IOUtils,

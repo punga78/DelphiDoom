@@ -26,6 +26,7 @@ program Greed32;
 uses
   System.SysUtils, System.IOUtils,
   DelphiDoom.CommandLine.Intf,
+  DelphiDoom.CommandLine.CommandLineCursor.Intf,
   DelphiDoom.CommandLine.ProgramFactory,
   DelphiDoom.Greed.Types in 'DelphiDoom.Greed.Types.pas',
   DelphiDoom.Greed.Intf in 'DelphiDoom.Greed.Intf.pas',

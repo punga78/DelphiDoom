@@ -17,6 +17,7 @@ uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.GameHost.Events.Intf,
   DelphiDoom.Clock.Intf,
+  DelphiDoom.Clock.TimerResolutionLease.Intf,
   DelphiDoom.Clock.Factory,
   DelphiDoom.Platform.WindowsClipboard,
   DelphiDoom.GameHost.Audio.Intf,
