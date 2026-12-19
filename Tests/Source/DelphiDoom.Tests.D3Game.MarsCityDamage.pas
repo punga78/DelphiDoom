@@ -65,7 +65,8 @@ const
   SSentry = 'tim_char_sentry_1';
   SSoldier = 'marscity_soldier_young_pda_1';
   // no joint: the projectile starts where GetMuzzle puts it without one (as the +script of Doom3 -headless, whose
-  // arguments cannot be literal strings); from the barrel the shot passes beside the soldier
+  // arguments cannot be literal strings); from the joint Barrel the shot explodes on the PDA of the soldier (an
+  // idMoveablePDAItem: its body is CONTENTS_RENDERMODEL and takes no damage)
   SJoint = '';
   SWound = 'textures/decals/hurt02';
   START_FRAMES = 100;

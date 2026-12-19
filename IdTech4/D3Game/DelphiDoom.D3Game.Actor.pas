@@ -811,6 +811,7 @@ var
   LDef: ID3EntityDef;
   LDamage: Integer;
   LScaled: Double;
+  LWasAlive: Boolean;
 begin
   if not TakeDamage then
     Exit;
@@ -840,12 +841,13 @@ begin
     LAttacker.DamageFeedback(Self, LInflictor, LDamage);
   if LDamage > 0 then
   begin
+    LWasAlive := Health > 0;
     ChangeHealth(Health - LDamage);
     if Health <= 0 then
     begin
       if Health < -999 then
         ChangeHealth(-999);
-      NoteDamage(LDamage, True);
+      NoteDamage(LDamage, LWasAlive);
       Killed(LInflictor, LAttacker, LDamage, ADir, ALocation);
       if (Health < -20) and SpawnArgs.GetBool('gib') and LDef.GetDict.GetBool('gib') then
         Gib(ADamageDefName);

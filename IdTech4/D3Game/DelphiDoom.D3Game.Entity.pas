@@ -318,7 +318,10 @@ type
     ///   SND_CHANNEL_BODY and its (virtual) <c>ProjectOverlay</c>; no joints. A class with joints adds them
     /// </summary>
     function DamageEffectTarget: TD3DamageEffectTarget; virtual;
-    /// <summary>The damage of a hit for the counts of the game (nothing for a damage of zero or less)</summary>
+    /// <summary>
+    ///   The damage of a hit for the counts of the game (nothing for a damage of zero or less); <c>AKilled</c>: the
+    ///   hit took the health from above zero to zero or below (a hit on a dead entity is not a kill)
+    /// </summary>
     procedure NoteDamage(const ADamage: Integer; const AKilled: Boolean);
   public
     /// <summary>An entity of the world; the canceller is told when it is destroyed</summary>
@@ -2132,6 +2135,7 @@ var
   LInflictor, LAttacker: TD3Entity;
   LDef: ID3EntityDef;
   LDamage: Integer;
+  LWasAlive: Boolean;
 begin
   if not FTakeDamage then
     Exit;
@@ -2155,12 +2159,13 @@ begin
   if LDamage <> 0 then
   begin
     // do the damage
+    LWasAlive := FHealth > 0;
     Dec(FHealth, LDamage);
     if FHealth <= 0 then
     begin
       if FHealth < -999 then
         FHealth := -999;
-      NoteDamage(LDamage, True);
+      NoteDamage(LDamage, LWasAlive);
       Killed(LInflictor, LAttacker, LDamage, ADir, ALocation);
     end
     else

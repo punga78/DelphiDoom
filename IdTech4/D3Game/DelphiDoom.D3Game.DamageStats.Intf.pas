@@ -21,7 +21,7 @@ type
     ['{8B4E1F27-3C90-4D6A-A51E-2F7B09C3D814}']
     /// <summary>idEntity::Damage (or a subclass) took that health away (a damage above zero)</summary>
     procedure NoteDamage(const AHealth: Integer);
-    /// <summary>The damage killed the entity (its health went to zero or below)</summary>
+    /// <summary>The damage killed the entity (its health went from above zero to zero or below)</summary>
     procedure NoteKilled;
     /// <summary>idGameLocal::RadiusDamage ran with a damage def that exists</summary>
     procedure NoteRadiusDamage;
@@ -31,7 +31,7 @@ type
     function GetHits: Integer;
     /// <summary>The health taken away</summary>
     function GetHealth: Integer;
-    /// <summary>The entities killed by a damage</summary>
+    /// <summary>The hits that killed an entity that was alive</summary>
     function GetKilled: Integer;
     /// <summary>The splash damages</summary>
     function GetRadiusDamages: Integer;
