@@ -1,0 +1,25 @@
+# common->Error stops the call: GL_State does not reach glBlendFunc nor glStateBits; GL_TexEnv has already set texEnv
+config units=4 imageunits=16
+default
+state 0x2
+dump
+state 0x10
+dump
+state 0x0A
+state 0x90
+state 0x0F
+state 0xF0
+state 0x0
+dump
+texenv 0x1234
+dump
+# the second call finds texEnv equal and returns without an error
+texenv 0x1234
+texenv 0x2100
+# an alpha test with more than one bit reaches the assert( 0 ) of the default case: no call in the release build
+state 0x30000000
+dump
+state 0x70000000
+state 0x10000000
+state 0x50000000
+dump

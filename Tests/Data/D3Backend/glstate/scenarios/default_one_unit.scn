@@ -1,0 +1,7 @@
+# one unit: currenttmu is 0 after the memset, the GL_SelectTexture( 0 ) of the loop makes no call; no 3D, no cube textures
+config units=1 imageunits=1 texture3d=0 cubemap=0 width=320 height=200
+default
+dump
+scissor 0
+default
+dump

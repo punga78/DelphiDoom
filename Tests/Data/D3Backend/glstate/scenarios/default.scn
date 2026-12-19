@@ -1,0 +1,15 @@
+# RB_SetDefaultGLState with four units, 3D and cube textures; the cull type after the reset is 0 (front sided)
+config units=4 imageunits=16 texture3d=1 cubemap=1 width=640 height=480
+dump
+default
+dump
+# faceCulling is 0 after the memset: GL_Cull( CT_FRONT_SIDED ) makes no call although glCullFace( GL_FRONT_AND_BACK ) is set
+cull 0
+cull 1
+cull 2
+cull 0
+cull 2
+cull 1
+dump
+default
+dump

@@ -1,0 +1,98 @@
+> config units=4 imageunits=16
+> default
+glClearDepth(#3FF0000000000000)
+glColor4f(#3F800000,#3F800000,#3F800000,#3F800000)
+glEnableClientState($8074)
+glEnableClientState($8078)
+glDisableClientState($8076)
+glColorMask(1,1,1,1)
+glEnable($0B71)
+glEnable($0BE2)
+glEnable($0C11)
+glEnable($0B44)
+glDisable($0B50)
+glDisable($0B24)
+glDisable($0B90)
+glPolygonMode($0408,$1B02)
+glDepthMask(1)
+glDepthFunc($0207)
+glCullFace($0408)
+glShadeModel($1D01)
+glScissor(0,0,640,480)
+glActiveTextureARB($84C3)
+glClientActiveTextureARB($84C3)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+glActiveTextureARB($84C2)
+glClientActiveTextureARB($84C2)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+glActiveTextureARB($84C0)
+glClientActiveTextureARB($84C0)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+> state 0x2
+glDepthFunc($0203)
+ERROR GL_State: invalid src blend state bits
+> dump
+STATE tmu=0 cull=0 bits=00000000 force=0 env=8448,8448,8448,8448,0,0,0,0
+> state 0x10
+ERROR GL_State: invalid dst blend state bits
+> dump
+STATE tmu=0 cull=0 bits=00000000 force=0 env=8448,8448,8448,8448,0,0,0,0
+> state 0x0A
+ERROR GL_State: invalid src blend state bits
+> state 0x90
+ERROR GL_State: invalid dst blend state bits
+> state 0x0F
+ERROR GL_State: invalid src blend state bits
+> state 0xF0
+ERROR GL_State: invalid dst blend state bits
+> state 0x0
+> dump
+STATE tmu=0 cull=0 bits=00000000 force=0 env=8448,8448,8448,8448,0,0,0,0
+> texenv 0x1234
+ERROR GL_TexEnv: invalid env '4660' passed
+> dump
+STATE tmu=0 cull=0 bits=00000000 force=0 env=4660,8448,8448,8448,0,0,0,0
+> texenv 0x1234
+> texenv 0x2100
+glTexEnvi($2300,$2200,8448)
+> state 0x30000000
+> dump
+STATE tmu=0 cull=0 bits=30000000 force=0 env=8448,8448,8448,8448,0,0,0,0
+> state 0x70000000
+> state 0x10000000
+glEnable($0BC0)
+glAlphaFunc($0202,#3F800000)
+> state 0x50000000
+> dump
+STATE tmu=0 cull=0 bits=50000000 force=0 env=8448,8448,8448,8448,0,0,0,0

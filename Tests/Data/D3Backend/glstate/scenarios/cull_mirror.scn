@@ -1,0 +1,20 @@
+# GL_Cull with and without a mirrored view; the faces swap with isMirror
+config units=4 imageunits=16
+cull 1
+cull 2
+cull 0
+default
+mirror 0
+cull 1
+cull 0
+cull 2
+cull 1
+cull 1
+mirror 1
+cull 0
+cull 1
+cull 2
+cull 0
+mirror 0
+cull 2
+dump

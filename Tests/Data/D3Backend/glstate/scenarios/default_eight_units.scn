@@ -1,0 +1,4 @@
+# eight units (MAX_MULTITEXTURE_UNITS), cube textures without 3D textures
+config units=8 imageunits=8 texture3d=0 cubemap=1 width=1024 height=768
+default
+dump
