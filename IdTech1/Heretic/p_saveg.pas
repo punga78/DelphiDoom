@@ -1957,8 +1957,8 @@ end;
 //==============================================================================
 class procedure TSaveGameRoutines.P_ArchiveVariables;
 begin
-  TSaveGameRoutines.P_ArchiveGlobalVariables(mapvars);
-  TSaveGameRoutines.P_ArchiveGlobalVariables(worldvars);
+  TSaveGameRoutines.P_ArchiveGlobalVariables(TScriptGlobalImports.mapvars);
+  TSaveGameRoutines.P_ArchiveGlobalVariables(TScriptGlobalImports.worldvars);
 end;
 
 //==============================================================================
@@ -2011,8 +2011,8 @@ end;
 //==============================================================================
 class procedure TSaveGameRoutines.P_UnArchiveVariables;
 begin
-  TSaveGameRoutines.P_UnArchiveGlobalVariables(mapvars);
-  TSaveGameRoutines.P_UnArchiveGlobalVariables(worldvars);
+  TSaveGameRoutines.P_UnArchiveGlobalVariables(TScriptGlobalImports.mapvars);
+  TSaveGameRoutines.P_UnArchiveGlobalVariables(TScriptGlobalImports.worldvars);
 end;
 
 //==============================================================================

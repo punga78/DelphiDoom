@@ -244,10 +244,10 @@ type
     procedure Configure(const AServices: TIdeServices);
     /// <summary>Opens the project of the command line, or starts a new one</summary>
     procedure Start(const ACommandLineProject: string);
+    class var
+      /// <summary>The main window, created by the program</summary>
+      Instance: TForm1;
   end;
-
-var
-  Form1: TForm1;
 
 implementation
 

@@ -112,7 +112,7 @@ var
 begin
   LHasWhiteFog := Psubsector_t(ASprite.mo.subsector).sector.renderflags and SRF_FOG <> 0;
 
-  if gl_drawmodels and (ASprite.models <> nil) then
+  if TGlModelRoutines.gl_drawmodels and (ASprite.models <> nil) then
   begin
     if LHasWhiteFog then TEngineGlSceneFog.StartWhite;  // JVAL: Mars fog sectors
     FModelPainter.Draw(ASprite);
@@ -120,7 +120,7 @@ begin
     Exit;
   end;
 
-  if gl_drawvoxels and (ASprite.voxels <> nil) then
+  if TGlVoxelRoutines.gl_drawvoxels and (ASprite.voxels <> nil) then
   begin
     if LHasWhiteFog then TEngineGlSceneFog.StartWhite;  // JVAL: Mars fog sectors
     FVoxelPainter.Draw(ASprite);
@@ -130,7 +130,7 @@ begin
 
   if LHasWhiteFog then TEngineGlSceneFog.StartWhite;  // JVAL: Mars fog sectors
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);
@@ -240,7 +240,7 @@ begin
 
   glPopMatrix;
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);

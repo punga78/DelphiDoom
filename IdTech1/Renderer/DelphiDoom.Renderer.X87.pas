@@ -31,6 +31,15 @@ type
   /// </remarks>
   TRendererX87 = class
   strict private
+    const
+      SINE_CACHE_BITS = 11;
+      SINE_CACHE_SIZE = 1 shl SINE_CACHE_BITS;
+    // The sines already computed, one table per thread (no lock, nothing shared): a slot holds the last angle
+    // that fell on it
+    class threadvar
+      SineCacheAngles: array[0..SINE_CACHE_SIZE - 1] of Cardinal;
+      SineCacheValues: array[0..SINE_CACHE_SIZE - 1] of TSoftExtended;
+      SineCacheUsed: array[0..SINE_CACHE_SIZE - 1] of Boolean;
     class function AngleToRadians: TSoftExtended; static;
     class function TrySingle(const AValue: TSoftExtended; out ASingle: Single): Boolean; static;
   public
@@ -140,15 +149,6 @@ const
   PI_EXPONENT = -62;
   FRACTION_UNIT = 65536;
   MIN_SCALE = 256;
-  SINE_CACHE_BITS = 11;
-  SINE_CACHE_SIZE = 1 shl SINE_CACHE_BITS;
-
-// The sines already computed, one table per thread (no lock, nothing shared): a slot holds the last angle
-// that fell on it
-threadvar
-  SineCacheAngles: array[0..SINE_CACHE_SIZE - 1] of Cardinal;
-  SineCacheValues: array[0..SINE_CACHE_SIZE - 1] of TSoftExtended;
-  SineCacheUsed: array[0..SINE_CACHE_SIZE - 1] of Boolean;
 
 { TRendererX87 }
 

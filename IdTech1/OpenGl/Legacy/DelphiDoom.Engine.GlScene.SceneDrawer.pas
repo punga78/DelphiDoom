@@ -134,7 +134,7 @@ begin
       begin
         if LCount >= LRun.Count then
           Continue;
-        if gl_drawsky and (LKind >= GLDWF_SKY) then
+        if TGlDefsState.gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
           TGlLightmapRoutines.gld_PauseLightmap;
           if TGlDefsState.gl_shared_texture_palette then
@@ -154,7 +154,7 @@ begin
             Inc(LCount);
             FWallPainter.Draw(@LWallArray[LWallIndex + LRun.First], ABlend);
           end;
-        if gl_drawsky and (LKind >= GLDWF_SKY) then
+        if TGlDefsState.gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
           TGlLightmapRoutines.gld_ResumeLightmap;
           TEngineGlSceneFog.Start;
@@ -231,7 +231,7 @@ begin
   if TGameDefState.zaxisshift then
   begin
     LWallRange := GLDWF_BOTFLUD;
-    if not gl_stencilsky and FWalls.SkyMet then
+    if not TGlDefsState.gl_stencilsky and FWalls.SkyMet then
     begin
       if APitch <= -35.0 then
         TGlSkyRoutines.gld_DrawSky(True, False)
@@ -247,9 +247,9 @@ begin
   // Sort the dynamic lights
   FLightSorter.Sort;
 
-  gl_uselightmaps := gl_uselightmaps and TGlLightmapRoutines.canuselightmaps;
+  TGlLightmapRoutines.gl_uselightmaps := TGlLightmapRoutines.gl_uselightmaps and TGlLightmapRoutines.canuselightmaps;
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
     TGlLightmapRoutines.gld_ActivateLightmap;
 
   glEnableClientState(GL_VERTEX_ARRAY);
@@ -324,7 +324,7 @@ begin
 
   DrawWalls(GLDWF_BOTFLUD, True);
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
     TGlLightmapRoutines.gld_DeActivateLightmap;
 
   glDisable(GL_FOG);
@@ -336,9 +336,9 @@ begin
 
   if TGameDefState.zaxisshift then
   begin
-    if gl_drawsky and FWalls.SkyMet then
+    if TGlDefsState.gl_drawsky and FWalls.SkyMet then
     begin
-      if gl_stencilsky then
+      if TGlDefsState.gl_stencilsky then
         DrawSkyThroughStencil(APitch);
     end;
   end;

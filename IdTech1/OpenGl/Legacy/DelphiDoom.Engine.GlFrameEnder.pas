@@ -136,9 +136,9 @@ end;
 
 procedure TEngineGlFrameEnder.ApplyHudFilter;
 begin
-  if FLinearHud <> gl_linear_hud then
+  if FLinearHud <> TGlDefsState.gl_linear_hud then
   begin
-    if gl_linear_hud then
+    if TGlDefsState.gl_linear_hud then
     begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -148,7 +148,7 @@ begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     end;
-    FLinearHud := gl_linear_hud;
+    FLinearHud := TGlDefsState.gl_linear_hud;
   end;
 end;
 
@@ -157,7 +157,7 @@ begin
   glGenTextures(1, @FOverlayTexture);
   glBindTexture(GL_TEXTURE_2D, FOverlayTexture);
   glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);  {Texture blends with object background}
-  if gl_linear_hud then
+  if TGlDefsState.gl_linear_hud then
   begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -177,7 +177,7 @@ end;
 
 procedure TEngineGlFrameEnder.ResetHudFilter;
 begin
-  FLinearHud := gl_linear_hud;
+  FLinearHud := TGlDefsState.gl_linear_hud;
 end;
 
 procedure TEngineGlFrameEnder.ReleaseTextures;
@@ -273,7 +273,7 @@ begin
 
   glBindTexture(GL_TEXTURE_2D, FEndoomTexture);
 
-  if gl_linear_hud then
+  if TGlDefsState.gl_linear_hud then
   begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

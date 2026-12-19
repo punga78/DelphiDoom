@@ -511,8 +511,8 @@ begin
     ToSynOptions(LPlan.Flags)) = 0 then
     UpdateNotFound(LSettings.SearchText, mkInfo, sfBackwards in LPlan.Flags);
 
-  if Assigned(ConfirmReplaceDialog) then
-    ConfirmReplaceDialog.Free;
+  if Assigned(TConfirmReplaceDialog.Instance) then
+    TConfirmReplaceDialog.Instance.Free;
 end;
 
 procedure TFrame_ScriptEditor.ShowSearchDialog;
@@ -540,8 +540,8 @@ begin
   if FSynEdit1.SearchReplace(LSettings.SearchText, '', ToSynOptions(LPlan.Flags)) = 0 then
     UpdateNotFound(LSettings.SearchText, mkNormal, sfBackwards in LPlan.Flags);
 
-  if Assigned(ConfirmReplaceDialog) then
-    ConfirmReplaceDialog.Free;
+  if Assigned(TConfirmReplaceDialog.Instance) then
+    TConfirmReplaceDialog.Instance.Free;
 end;
 
 procedure TFrame_ScriptEditor.ShowReplaceDialog;

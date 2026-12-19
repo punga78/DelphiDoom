@@ -21,11 +21,9 @@ type
 {$WRITEABLECONST ON}
     const
       gl_no_glfinish_hack: Boolean = True;
+      gl_screensync: Boolean = True;
 {$WRITEABLECONST OFF}
   end;
-
-var
-  gl_screensync: Boolean = True;
 
 implementation
 

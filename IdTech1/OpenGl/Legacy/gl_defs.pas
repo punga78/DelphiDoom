@@ -77,20 +77,6 @@ type
 const
   CR_DEFAULT = CR_LIMIT;
 
-var
-  use_fog: boolean = false;
-  fog_density: integer = 100; // 200
-  use_white_fog: boolean = true;
-  white_fog_density: integer = 200;
-  gl_tex_filter_string: string;
-  gl_drawsky: boolean = true;
-  gl_stencilsky: boolean = true;
-  gl_screensync: boolean = true;
-  gl_texture_filter_anisotropic: boolean = false;
-  gl_linear_hud: boolean = true;
-  gl_add_all_lines: boolean = false;
-  gl_renderwireframe: Boolean = false;
-
 type
   lp3DFXFUNC = procedure(i1, i2, i3, i4, i5: integer; const p: pointer);
 
@@ -159,6 +145,7 @@ type
     class var
       gl_tex_format_string: string;
       gl_fakecontrast: boolean;
+      gl_tex_filter_string: string;
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
       tran_filter_pct: integer = 66;
@@ -168,6 +155,17 @@ type
       gl_no_glfinish_hack: Boolean = true;
       gl_old_ripple_effect: Boolean = False;
       gl_tex_format: integer = GL_RGBA8;
+      use_fog: boolean = false;
+      fog_density: integer = 100; // 200
+      use_white_fog: boolean = true;
+      white_fog_density: integer = 200;
+      gl_drawsky: boolean = true;
+      gl_stencilsky: boolean = true;
+      gl_screensync: boolean = true;
+      gl_texture_filter_anisotropic: boolean = false;
+      gl_linear_hud: boolean = true;
+      gl_add_all_lines: boolean = false;
+      gl_renderwireframe: Boolean = false;
     class var
       gl_tex_filter: integer;
       gl_mipmap_filter: integer;

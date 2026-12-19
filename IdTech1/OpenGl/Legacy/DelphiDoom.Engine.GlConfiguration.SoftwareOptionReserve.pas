@@ -80,7 +80,7 @@ begin
   Result.WindowXPos := @TEngineSoftwareOptionReserveData.soft_windowxpos;
   Result.WindowYPos := @TEngineSoftwareOptionReserveData.soft_windowypos;
   // gl_main keeps it: the menu of the OpenGL programs shows it
-  Result.FixStallHack := @gl_main.soft_fixstallhack;
+  Result.FixStallHack := @gl_main.TGlMainRoutines.soft_fixstallhack;
   Result.UseFake3d := @TEngineSoftwareOptionReserveData.usefake3d;
   Result.OptimizedThingsRendering := @TEngineSoftwareOptionReserveData.optimizedthingsrendering;
   Result.PreciseScaleFromGlobalAngle := @TEngineSoftwareOptionReserveData.precisescalefromglobalangle;

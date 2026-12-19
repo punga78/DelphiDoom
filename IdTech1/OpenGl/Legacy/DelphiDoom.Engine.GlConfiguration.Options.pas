@@ -58,27 +58,27 @@ begin
   Result.WindowXPos := @i_mainwindow.TGameWindowRoutines.windowxpos;
   Result.WindowYPos := @i_mainwindow.TGameWindowRoutines.windowypos;
   Result.TransparentFilterPercent := @gl_defs.TGlDefsState.tran_filter_pct;
-  Result.UseFog := @gl_defs.use_fog;
-  Result.FogDensity := @gl_defs.fog_density;
-  Result.UseWhiteFog := @gl_defs.use_white_fog;
+  Result.UseFog := @gl_defs.TGlDefsState.use_fog;
+  Result.FogDensity := @gl_defs.TGlDefsState.fog_density;
+  Result.UseWhiteFog := @gl_defs.TGlDefsState.use_white_fog;
   Result.NearClip := @gl_defs.TGlDefsState.gl_nearclip;
-  Result.TextureFilter := @gl_defs.gl_tex_filter_string;
-  Result.TextureFilterAnisotropic := @gl_defs.gl_texture_filter_anisotropic;
-  Result.RenderWireframe := @gl_defs.gl_renderwireframe;
+  Result.TextureFilter := @gl_defs.TGlDefsState.gl_tex_filter_string;
+  Result.TextureFilterAnisotropic := @gl_defs.TGlDefsState.gl_texture_filter_anisotropic;
+  Result.RenderWireframe := @gl_defs.TGlDefsState.gl_renderwireframe;
   Result.NoGlFinishHack := @gl_defs.TGlDefsState.gl_no_glfinish_hack;
   Result.OldRippleEffect := @gl_defs.TGlDefsState.gl_old_ripple_effect;
-  Result.DrawSky := @gl_defs.gl_drawsky;
-  Result.StencilSky := @gl_defs.gl_stencilsky;
-  Result.DrawModels := @gl_models.gl_drawmodels;
-  Result.SmoothModelMovement := @gl_models.gl_smoothmodelmovement;
-  Result.PrecacheModelTextures := @gl_models.gl_precachemodeltextures;
-  Result.UseLightmaps := @gl_lightmaps.gl_uselightmaps;
-  Result.DrawShadows := @gl_shadows.gl_drawshadows;
-  Result.ScreenSync := @gl_defs.gl_screensync;
-  Result.LinearHud := @gl_defs.gl_linear_hud;
-  Result.AddAllLines := @gl_defs.gl_add_all_lines;
-  Result.DrawVoxels := @gl_voxels.gl_drawvoxels;
-  Result.VoxelMaxOptimizerPassCount := @gl_voxels.vx_maxoptimizerpasscount;
+  Result.DrawSky := @gl_defs.TGlDefsState.gl_drawsky;
+  Result.StencilSky := @gl_defs.TGlDefsState.gl_stencilsky;
+  Result.DrawModels := @gl_models.TGlModelRoutines.gl_drawmodels;
+  Result.SmoothModelMovement := @gl_models.TGlModelRoutines.gl_smoothmodelmovement;
+  Result.PrecacheModelTextures := @gl_models.TGlModelRoutines.gl_precachemodeltextures;
+  Result.UseLightmaps := @gl_lightmaps.TGlLightmapRoutines.gl_uselightmaps;
+  Result.DrawShadows := @gl_shadows.TGlShadowRoutines.gl_drawshadows;
+  Result.ScreenSync := @gl_defs.TGlDefsState.gl_screensync;
+  Result.LinearHud := @gl_defs.TGlDefsState.gl_linear_hud;
+  Result.AddAllLines := @gl_defs.TGlDefsState.gl_add_all_lines;
+  Result.DrawVoxels := @gl_voxels.TGlVoxelRoutines.gl_drawvoxels;
+  Result.VoxelMaxOptimizerPassCount := @gl_voxels.TGlVoxelRoutines.vx_maxoptimizerpasscount;
 end;
 
 class function TEngineGlOptions.SharedLocations: TEngineSharedOptionLocations;
@@ -86,13 +86,13 @@ begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @gl_defs.TGlDefsState.gl_fakecontrast;
-  Result.GenerateSpritesFromVoxels := @gl_voxels.gl_generatespritesfromvoxels;
+  Result.GenerateSpritesFromVoxels := @gl_voxels.TGlVoxelRoutines.gl_generatespritesfromvoxels;
 end;
 
 class procedure TEngineGlOptions.AfterLoad;
 begin
 {$IFNDEF DEBUG}
-  gl_defs.gl_drawsky := True;
+  gl_defs.TGlDefsState.gl_drawsky := True;
 {$ENDIF}
 end;
 

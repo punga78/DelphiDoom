@@ -226,10 +226,10 @@ type
     class procedure SelectFromListBox(const ALb: TCheckListBox; const ASl: TStrings); static;
   public
     { Public declarations }
+    class var
+      /// <summary>The main window, created by the program</summary>
+      Instance: TForm1;
   end;
-
-var
-  Form1: TForm1;
 
 implementation
 
@@ -354,7 +354,7 @@ var
   end;
 
 begin
-  form1.PaksCheckListBox.Items.Clear;
+  TForm1.Instance.PaksCheckListBox.Items.Clear;
   AddPak('*.pak');
   AddPak('*.pk3');
   AddPak('*.pk4');

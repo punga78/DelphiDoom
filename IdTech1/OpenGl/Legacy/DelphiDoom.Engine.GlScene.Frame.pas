@@ -244,7 +244,7 @@ begin
   FLightPainter.BeginFrame(FInvYaw);
   TRendererDynLights.numdlitems := 0;
 
-  if gl_renderwireframe then
+  if TGlDefsState.gl_renderwireframe then
   begin
     glClearColor(0.0, 0.0, 0.0, 0.0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -307,7 +307,7 @@ begin
     glEnable(GL_ALPHA_TEST);
   end;
 
-  if gl_renderwireframe then
+  if TGlDefsState.gl_renderwireframe then
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
 {$IFDEF DOOM_OR_STRIFE}

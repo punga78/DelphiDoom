@@ -27,6 +27,20 @@ type
   ///   the table <c>infoParms</c>
   /// </summary>
   TMaterialSurfaceParms = class sealed
+  private
+    type
+      TInfoParm = record
+        Name: AnsiString;
+        ClearSolid: Boolean;
+        SurfaceFlags: Integer;
+        Contents: Integer;
+      end;
+    class var
+      InfoParms: TArray<TInfoParm>;
+    class function Parm(const AName: AnsiString; const AClearSolid: Boolean;
+      const ASurface, AContents: Integer): TInfoParm; static;
+    /// <summary>Fills the table; called by the initialization of the unit</summary>
+    class procedure BuildTable; static;
   public
     /// <summary>
     ///   If the word is one of them (case is ignored) it changes the flags and the result is true. A surface
@@ -49,15 +63,10 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Decl.Material.Types;
 
-type
-  TInfoParm = record
-    Name: AnsiString;
-    ClearSolid: Boolean;
-    SurfaceFlags: Integer;
-    Contents: Integer;
-  end;
+{ TMaterialSurfaceParms }
 
-function Parm(const AName: AnsiString; const AClearSolid: Boolean; const ASurface, AContents: Integer): TInfoParm;
+class function TMaterialSurfaceParms.Parm(const AName: AnsiString; const AClearSolid: Boolean;
+  const ASurface, AContents: Integer): TInfoParm;
 begin
   Result.Name := AName;
   Result.ClearSolid := AClearSolid;
@@ -65,10 +74,7 @@ begin
   Result.Contents := AContents;
 end;
 
-var
-  InfoParms: TArray<TInfoParm>;
-
-procedure BuildTable;
+class procedure TMaterialSurfaceParms.BuildTable;
 begin
   InfoParms := [
     // game relevant attributes
@@ -116,8 +122,6 @@ begin
   ];
 end;
 
-{ TMaterialSurfaceParms }
-
 class function TMaterialSurfaceParms.Apply(const AWord: AnsiString; var ASurfaceFlags,
   AContentFlags: Integer): Boolean;
 var
@@ -149,6 +153,6 @@ begin
 end;
 
 initialization
-  BuildTable;
+  TMaterialSurfaceParms.BuildTable;
 
 end.

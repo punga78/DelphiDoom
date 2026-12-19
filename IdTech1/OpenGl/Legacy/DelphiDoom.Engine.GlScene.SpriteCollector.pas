@@ -258,7 +258,7 @@ begin
   if LSprite.aproxdist < DLIGHTSDRAWRANGE then
     FLights.MarkLights(@LSprite);
 
-  if gl_drawshadows and (LSprite.dlights = nil) then
+  if TGlShadowRoutines.gl_drawshadows and (LSprite.dlights = nil) then
     if LSprite.aproxdist < SHADOWSDRAWRANGE then
       if LMobj.flags2_ex and MF2_EX_DONOTRENDERSHADOW = 0 then // JVAL: VERSION 204
         FLights.MarkShadow(@LSprite);

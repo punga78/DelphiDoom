@@ -13,9 +13,6 @@ unit gl_lightmaps;
 
 interface
 
-var
-  gl_uselightmaps: boolean = true;
-
 procedure gld_InitLightmap;
 
 type
@@ -26,6 +23,7 @@ type
 {$WRITEABLECONST ON}
     const
       canuselightmaps: boolean = true;
+      gl_uselightmaps: boolean = true;
 {$WRITEABLECONST OFF}
     /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_InitLightmap; static;

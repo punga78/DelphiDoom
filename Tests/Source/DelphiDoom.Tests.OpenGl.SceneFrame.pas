@@ -248,7 +248,7 @@ begin
   GOldLightPainter.BeginFrame(GOldInvYaw);
   TRendererDynLights.numdlitems := 0;
 
-  if gl_renderwireframe then
+  if TGlDefsState.gl_renderwireframe then
   begin
     glClearColor(0.0, 0.0, 0.0, 0.0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -309,7 +309,7 @@ begin
     glEnable(GL_ALPHA_TEST);
   end;
 
-  if gl_renderwireframe then
+  if TGlDefsState.gl_renderwireframe then
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
 {$IFDEF DOOM_OR_STRIFE}
@@ -442,7 +442,7 @@ begin
   TGameDefState.zaxisshift := AState.ZAxisShift;
   TGameSession.Players[TGameSession.displayplayer].lookdir16 := AState.LookDir16;
   TGameSession.Players[TGameSession.displayplayer].fixedcolormap := AState.FixedColormap;
-  gl_renderwireframe := AState.Wireframe;
+  TGlDefsState.gl_renderwireframe := AState.Wireframe;
   if AState.CustomColormap then
     TRendererColormapsState.customcolormap := @GColormap
   else
@@ -490,7 +490,7 @@ begin
     GOldRoll := 0.0;
     for LIndex := 0 to High(APlan) do
     begin
-      gl_screensync := APlan[LIndex].ScreenSync;
+      TGlDefsState.gl_screensync := APlan[LIndex].ScreenSync;
       OldStartDrawScene;
       if APlan[LIndex].Finish then
         OldEndDrawScene;
@@ -533,7 +533,7 @@ begin
     TFakeGlLog.Clear;
     for LIndex := 0 to High(APlan) do
     begin
-      gl_screensync := APlan[LIndex].ScreenSync;
+      TGlDefsState.gl_screensync := APlan[LIndex].ScreenSync;
       LFrame.Start;
       if APlan[LIndex].Finish then
         LFrame.Finish;

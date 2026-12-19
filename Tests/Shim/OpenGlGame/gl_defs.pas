@@ -46,15 +46,6 @@ const
   MAP_COEFF = 128.0;
   MAP_SCALE = MAP_COEFF * FRACUNIT;
 
-var
-  use_fog: boolean = false;
-  fog_density: integer = 100;
-  use_white_fog: boolean = true;
-  white_fog_density: integer = 200;
-
-  gl_screensync: boolean = true;
-  gl_renderwireframe: Boolean = false;
-  gl_texture_filter_anisotropic: boolean = false;
 
 type
   lp3DFXFUNC = procedure(i1, i2, i3, i4, i5: integer; const p: pointer);
@@ -72,6 +63,13 @@ type
       gl_nearclip: integer = 5;
       gl_no_glfinish_hack: Boolean = true;
       gl_tex_format: integer = GL_RGBA8;
+      use_fog: boolean = false;
+      fog_density: integer = 100;
+      use_white_fog: boolean = true;
+      white_fog_density: integer = 200;
+      gl_screensync: boolean = true;
+      gl_renderwireframe: Boolean = false;
+      gl_texture_filter_anisotropic: boolean = false;
 {$WRITEABLECONST OFF}
     class var
       camera: gld_camera_t;

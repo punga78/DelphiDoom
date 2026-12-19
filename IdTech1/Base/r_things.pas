@@ -1490,7 +1490,7 @@ begin
 
   // thing is behind view plane?
 {$IFDEF OPENGL}
-  if ((thing.state.voxels <> nil) and gl_drawvoxels) or ((thing.state.models <> nil) and gl_drawmodels) then
+  if ((thing.state.voxels <> nil) and TGlVoxelRoutines.gl_drawvoxels) or ((thing.state.models <> nil) and TGlModelRoutines.gl_drawmodels) then
     modelflag := 1
   else
     modelflag := 0;

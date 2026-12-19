@@ -44,11 +44,6 @@ uses
   DelphiDoom.Models.Definition.Intf,
   DelphiDoom.Models.ModelDefinitionParser.Intf, DelphiDoom.Models.ModelDefinitionSink.Intf;
 
-var
-  gl_drawmodels: boolean = true;
-  gl_smoothmodelmovement: boolean = true;
-  gl_precachemodeltextures: boolean = true;
-
 type
   modeltype_t = (
     mt_md2,     // md2 (Quake2) models
@@ -158,6 +153,11 @@ type
   /// </summary>
   TGlModelRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      gl_drawmodels: boolean = true;
+      gl_smoothmodelmovement: boolean = true;
+      gl_precachemodeltextures: boolean = true;
     class var
       modelmanager: modelmanager_t;
       modeltexturemanager: modeltexturemanager_t;
@@ -314,7 +314,7 @@ begin
   TDelphiRoutines.realloc(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t), (1 + TGlModelRoutines.modeltexturemanager.size) * SizeOf(texturemanagetitem_t));
   result := TGlModelRoutines.modeltexturemanager.size;
   TGlModelRoutines.modeltexturemanager.items[result].name := ShortString(ATexturename);
-  if gl_precachemodeltextures then
+  if TGlModelRoutines.gl_precachemodeltextures then
     TGlModelRoutines.modeltexturemanager.items[result].tex := TGlTextureRoutines.gld_LoadExternalTexture(ATexturename, true, GL_REPEAT)
   else
     TGlModelRoutines.modeltexturemanager.items[result].tex := 0;
@@ -429,7 +429,7 @@ class procedure TGlModelRoutines.gld_CleanModelTextures;
 var
   LI: integer;
 begin
-  if gl_precachemodeltextures then
+  if TGlModelRoutines.gl_precachemodeltextures then
     exit;
 
   for LI := 0 to TGlModelRoutines.modeltexturemanager.size - 1 do

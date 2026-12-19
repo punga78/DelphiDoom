@@ -73,10 +73,6 @@ procedure GL_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 procedure GL_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
 {$ENDIF}
 
-var
-  // the option fixstallhack of the software renderer, kept for the file and the menu (OpenGL does not read it);
-  // named apart from the variable of i_video (issue #252)
-  soft_fixstallhack: boolean = true;
 
 //==============================================================================
 //
@@ -95,6 +91,11 @@ type
   /// </summary>
   TGlMainRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      // the option fixstallhack of the software renderer, kept for the file and the menu (OpenGL does not read it);
+      // named apart from the variable of i_video (issue #252)
+      soft_fixstallhack: boolean = true;
     class var
       // the size of the desktop when the program starts; named apart from NATIVEWIDTH and NATIVEHEIGHT of i_main
       // (issue #252)

@@ -405,8 +405,8 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_NewWorld;
 begin
-  worldvars.Clear;
-  mapvars.Clear;
+  TScriptGlobalImports.worldvars.Clear;
+  TScriptGlobalImports.mapvars.Clear;
   TScriptOverlayImports.overlay.Clear;
   PS_Manager.Events.Clear;
 end;
@@ -418,7 +418,7 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_NewMap;
 begin
-  mapvars.Clear;
+  TScriptGlobalImports.mapvars.Clear;
   TScriptOverlayImports.overlay.Clear;
   PS_Manager.Events.Clear;
 end;
