@@ -42,6 +42,7 @@ type
     class function ToAnsi(const APath: string): AnsiString; static;
     class function ReadText(const AReader: TTextReader): string; static;
   public
+    /// <summary>Wraps an IGlbsp; raises EArgumentNilException when it is nil. The interface is not owned</summary>
     constructor Create(const AGlbsp: IGlbsp);
 
     /// <summary>

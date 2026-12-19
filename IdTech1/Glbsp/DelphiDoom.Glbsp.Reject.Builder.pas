@@ -30,6 +30,9 @@ type
     procedure GroupSectors;
     function CreateReject: TBytes;
   public
+    /// <summary>
+    /// Binds the builder to the level data and to the WAD whose current level receives the REJECT lump
+    /// </summary>
     /// <param name="AData">Level whose sectors and linedefs are used</param>
     /// <param name="AWad">WAD whose current level receives the lump</param>
     constructor Create(const AData: TGlbspLevelData; const AWad: TGlbspWad);

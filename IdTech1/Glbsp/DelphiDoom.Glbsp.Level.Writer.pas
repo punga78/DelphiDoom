@@ -48,6 +48,7 @@ type
     procedure PutZSegs(const AStream: TStream);
     procedure PutZNodes(const ARoot: TGlbspNode; const AStream: TStream);
   public
+    /// <summary>Binds the writer to the built level and to the WAD whose current level receives the lumps</summary>
     /// <param name="AData">The built level</param>
     /// <param name="AWad">WAD whose current level receives the lumps</param>
     constructor Create(const AData: TGlbspLevelData; const AWad: TGlbspWad);
@@ -58,15 +59,37 @@ type
     procedure PutVertices(const AName: AnsiString; const ADoGL: Boolean);
     /// <summary>GL_VERT of the versions 2, 3 and 5 (the 16.16 vertices)</summary>
     procedure PutV2Vertices(const ADoV5: Boolean);
+    /// <summary>Writes the SECTORS lump of the current level</summary>
     procedure PutSectors;
+    /// <summary>Writes the SIDEDEFS lump of the current level</summary>
     procedure PutSidedefs;
+    /// <summary>Writes the Doom-format LINEDEFS lump, with 0xFFFF for a missing sidedef</summary>
     procedure PutLinedefs;
+    /// <summary>Writes the Hexen-format LINEDEFS lump</summary>
     procedure PutLinedefsHexen;
+    /// <summary>
+    /// Writes the SEGS lump in index order, skipping minisegs and degenerate segs; raises EGlbspLevelException when the count does not match NumCompleteSeg
+    /// </summary>
     procedure PutSegs;
+    /// <summary>
+    /// Writes the GL_SEGS lump (version 2 format), skipping degenerate segs; raises EGlbspLevelException on a count mismatch or more than 65534 segs
+    /// </summary>
     procedure PutGLSegs;
+    /// <summary>
+    /// Writes the 32-bit GL_SEGS lump of version 3, or version 5 when ADoV5 is True (no magic header); raises EGlbspLevelException on a count mismatch
+    /// </summary>
     procedure PutV3Segs(const ADoV5: Boolean);
+    /// <summary>
+    /// Writes the SSECTORS lump, or the GL one when ADoGL is True, and marks a limit failure above the 16-bit range
+    /// </summary>
     procedure PutSubsecs(const AName: AnsiString; const ADoGL: Boolean);
+    /// <summary>
+    /// Writes the 32-bit GL_SSECT lump of version 3, or version 5 when ADoV5 is True (no magic header)
+    /// </summary>
     procedure PutV3Subsecs(const ADoV5: Boolean);
+    /// <summary>
+    /// Writes the nodes under ARoot depth first into a normal or GL lump (V5 layout when ADoV5); raises EGlbspLevelException on a bad child or count mismatch
+    /// </summary>
     procedure PutNodes(const AName: AnsiString; const ADoGL, ADoV5: Boolean;
       const ARoot: TGlbspNode);
 

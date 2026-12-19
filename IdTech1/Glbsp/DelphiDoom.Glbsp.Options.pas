@@ -45,6 +45,9 @@ type
     WindowFx: Boolean;
     BlockLimit: Integer;
 
+    /// <summary>
+    /// Returns the default options: all flags off, with the default factor, spec version and block limit
+    /// </summary>
     class function Default: TGlbspOptions; static;
   end;
 

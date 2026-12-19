@@ -60,6 +60,9 @@ type
     procedure NormaliseSubsector(const ASub: TGlbspSubsec);
     procedure RoundOffSubsector(const ASub: TGlbspSubsec);
   public
+    /// <summary>
+    /// Binds the builder to the level data, the analyzer, the partitioner, the options, the WAD used to mark failures (may be nil) and the message list
+    /// </summary>
     /// <param name="AData">Level being built</param>
     /// <param name="AAnalyzer">Analyzer of the same level</param>
     /// <param name="APartitioner">Chooses and applies the partitions</param>

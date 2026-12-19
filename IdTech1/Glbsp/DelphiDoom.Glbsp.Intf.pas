@@ -144,9 +144,13 @@ type
   private
     FCode: Integer;
   public
+    /// <summary>Builds the exception for ACode; the message is the code number plus its standard text</summary>
     constructor CreateCode(ACode: Integer); overload;
+    /// <summary>Builds the exception for ACode; the message adds ADetail in parentheses unless it is empty</summary>
     constructor CreateCode(ACode: Integer; const ADetail: string); overload;
+    /// <summary>Returns the standard English text of a GLBSP_ error code, or 'Unknown error'</summary>
     class function TextOf(ACode: Integer): string; static;
+    /// <summary>GLBSP_ error code that caused the exception</summary>
     property Code: Integer read FCode;
   end;
 

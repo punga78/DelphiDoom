@@ -65,6 +65,9 @@ type
     procedure CompressBlockmap;
     procedure WriteBlockmap;
   public
+    /// <summary>
+    /// Binds the builder to the level data, the output WAD, the options and an optional message list; copies the references and allocates the block list
+    /// </summary>
     /// <param name="AData">Level whose linedefs are indexed</param>
     /// <param name="AWad">WAD whose current level receives the lump</param>
     /// <param name="AOptions">Options; the block limit caps the size</param>
@@ -85,9 +88,17 @@ type
     /// <summary>Origin and size, as the node builder needs them</summary>
     function GetBounds: TGlbspBlockmapBounds;
 
+    /// <summary>
+    /// X origin of the blockmap in map units, set by InitBlockmap (aligned to 8 units, recentered when truncated)
+    /// </summary>
     property BlockX: Integer read FBlockX;
+    /// <summary>
+    /// Y origin of the blockmap in map units, set by InitBlockmap (aligned to 8 units, recentered when truncated)
+    /// </summary>
     property BlockY: Integer read FBlockY;
+    /// <summary>Width of the blockmap in blocks of 128 units</summary>
     property BlockW: Integer read FBlockW;
+    /// <summary>Height of the blockmap in blocks of 128 units</summary>
     property BlockH: Integer read FBlockH;
     /// <summary>True when the lump had to be left empty: it was too big</summary>
     property Overflowed: Boolean read FOverflowed;

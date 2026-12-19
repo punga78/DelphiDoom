@@ -57,21 +57,47 @@ type
     class procedure CountWallTips(const AVertex: TGlbspVertex; out AOneSided,
       ATwoSided: Integer); static;
   public
+    /// <summary>
+    /// Binds the analyzer to the level data, which it changes in place, the options and an optional message list
+    /// </summary>
     /// <param name="AData">Level to analyze; it is changed in place</param>
     /// <param name="AOptions">Options of the build</param>
     /// <param name="AMessages">Receives the warnings; may be nil</param>
     constructor Create(const AData: TGlbspLevelData; const AOptions: TGlbspOptions;
       const AMessages: TStrings);
 
+    /// <summary>Links each vertex with the same coordinates as an earlier one to it through Equiv</summary>
     procedure DetectDuplicateVertices;
+    /// <summary>Links each sidedef identical to an earlier one to it through Equiv</summary>
     procedure DetectDuplicateSidedefs;
+    /// <summary>
+    /// Marks the sectors of polyobjs, found from the polyobj linedef types and the start spot things (Hexen or ZDoom types); does nothing without such lines
+    /// </summary>
     procedure DetectPolyobjSectors;
+    /// <summary>
+    /// Links each linedef with the same vertices as an earlier one to it through Overlap; partly overlapping lines are not found
+    /// </summary>
     procedure DetectOverlappingLines;
+    /// <summary>
+    /// Looks for one-sided lines that act as windows: those at a vertex with an odd number of one-sided wall tips are tested
+    /// </summary>
     procedure DetectWindowEffects;
 
+    /// <summary>
+    /// Redirects lines to the first of the duplicated vertices and sidedefs, drops zero-length lines and renumbers the rest; raises EGlbspLevelException when none remains
+    /// </summary>
     procedure PruneLinedefs;
+    /// <summary>
+    /// Drops the vertices no line uses and renumbers the others; raises EGlbspLevelException on a negative reference count
+    /// </summary>
     procedure PruneVertices;
+    /// <summary>
+    /// Drops the sidedefs no line uses, releasing their sector, and renumbers the others; raises EGlbspLevelException on a negative reference count
+    /// </summary>
     procedure PruneSidedefs;
+    /// <summary>
+    /// Drops the sectors no sidedef uses and renumbers the others; raises EGlbspLevelException on a negative reference count
+    /// </summary>
     procedure PruneSectors;
 
     /// <summary>Computes the wall tips of all the vertices</summary>
