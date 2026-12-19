@@ -35,22 +35,42 @@ type
     FExtraVertexes: TBytes;
     FExtraSectors: TBytes;
   public
+    /// <summary>
+    /// Keeps the namespace, the line translation flag, the entity counts and the base and extra record bytes of each kind of entity as given.
+    /// </summary>
     constructor Create(const ANamespace: string; ALineTranslate: Boolean;
       AThingCount, ALineCount, ASideCount, AVertexCount, ASectorCount: Integer;
       const AThings, ALines, ASides, AVertexes, ASectors: TBytes;
       const AExtraThings, AExtraLines, AExtraSides, AExtraVertexes, AExtraSectors: TBytes);
+    /// <summary>Returns the namespace of the map, in capital letters.</summary>
     function GetNamespace: string;
+    /// <summary>
+    /// Returns True when the namespace is not the one of the game and the specials have to be translated.
+    /// </summary>
     function GetLineTranslate: Boolean;
+    /// <summary>Returns the number of things of the map.</summary>
     function GetThingCount: Integer;
+    /// <summary>Returns the number of lines of the map.</summary>
     function GetLineCount: Integer;
+    /// <summary>Returns the number of sides of the map.</summary>
     function GetSideCount: Integer;
+    /// <summary>Returns the number of vertexes of the map.</summary>
     function GetVertexCount: Integer;
+    /// <summary>Returns the number of sectors of the map.</summary>
     function GetSectorCount: Integer;
+    /// <summary>Returns the bytes of the extra records of the things.</summary>
     function GetExtraThings: TBytes;
+    /// <summary>Returns the bytes of the extra records of the lines.</summary>
     function GetExtraLines: TBytes;
+    /// <summary>Returns the bytes of the extra records of the sides.</summary>
     function GetExtraSides: TBytes;
+    /// <summary>Returns the bytes of the extra records of the vertexes.</summary>
     function GetExtraVertexes: TBytes;
+    /// <summary>Returns the bytes of the extra records of the sectors.</summary>
     function GetExtraSectors: TBytes;
+    /// <summary>
+    /// Returns the 19 lumps that follow the map label, in vanilla order (SEGS, SSECTORS, NODES, REJECT and BLOCKMAP empty), then BEHAVIOR, SCRIPTS, the extra lumps and the namespace as one byte characters.
+    /// </summary>
     function GetLumps(const AMapName: string; const ABehavior, AScripts: TBytes): TArray<TUdmfLump>;
   end;
 

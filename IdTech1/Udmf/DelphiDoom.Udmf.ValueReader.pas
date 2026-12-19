@@ -28,20 +28,40 @@ type
     procedure Warn(const AFormat: string; const AArguments: array of const); overload;
     function GetLineTranslate: Boolean;
   public
+    /// <summary>
+    /// Starts reading the text, which must already be preprocessed; the log is optional and may be nil.
+    /// </summary>
     /// <param name="AText">The text after the preprocessor</param>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AText: string; const ALog: ILog);
     destructor Destroy; override;
     /// <summary>The next word: Token has it in capital letters, Raw as it was written; false at the end</summary>
     function Advance: Boolean;
+    /// <summary>The current word in capital letters; empty after the end of the text.</summary>
     property Token: string read FToken;
+    /// <summary>The current word as it was written; empty after the end of the text.</summary>
     property Raw: string read FRaw;
+    /// <summary>
+    /// Whether the specials have to be translated; the parser sets it when it reads the namespace.
+    /// </summary>
     property LineTranslate: Boolean read GetLineTranslate write FLineTranslate;
+    /// <summary>Reads the next word and returns it in capital letters; empty at the end of the text.</summary>
     function ReadToken: string;
+    /// <summary>
+    /// Reads the next word as a float; logs a warning and returns 0 when it is missing or not a number.
+    /// </summary>
     function ReadFloat: Single;
+    /// <summary>
+    /// Reads the next word as an integer; logs a warning and returns 0 when it is missing or not a number.
+    /// </summary>
     function ReadInteger: Integer;
+    /// <summary>
+    /// Reads the next word and returns the integers it starts with, up to the first part that is not one; nil with a warning when the word is missing.
+    /// </summary>
     function ReadIntegerList: TArray<Integer>;
+    /// <summary>Reads the next word and returns True when it is TRUE.</summary>
     function ReadIsTrue: Boolean;
+    /// <summary>Writes the text to the log as a warning; nothing happens without a log.</summary>
     procedure Warn(const AText: string); overload;
   end;
 

@@ -25,7 +25,13 @@ type
     FNormalAdd: Integer;
     class function InRange(ATest, ALimit1, ALimit2: Integer): Boolean; static;
   public
+    /// <summary>
+    /// Stores the first special of the UDMF range and the distance between the normal range and the UDMF one.
+    /// </summary>
     constructor Create(ASpecialStart, ANormalAdd: Integer);
+    /// <summary>
+    /// Moves specials 1..NormalAdd up to SpecialStart and those of the UDMF range down by NormalAdd, keeping the bits above 1023; other values are unchanged.
+    /// </summary>
     function Translate(ASpecial: Integer): Integer;
   end;
 

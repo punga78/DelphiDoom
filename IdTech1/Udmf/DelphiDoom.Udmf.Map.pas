@@ -25,15 +25,22 @@ type
     FVertexes: TList<TUdmfVertex>;
     FSectors: TList<TUdmfSector>;
   public
+    /// <summary>Creates the map with its five empty lists of entities.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>In capital letters, as the last namespace of the text; empty if there is none</summary>
     property Namespace: string read FNamespace write FNamespace;
+    /// <summary>True when the namespace is not the one of the game and the specials have to be translated.</summary>
     property LineTranslate: Boolean read FLineTranslate write FLineTranslate;
+    /// <summary>The things of the text, in its order.</summary>
     property Things: TList<TUdmfThing> read FThings;
+    /// <summary>The lines of the text, in its order.</summary>
     property Lines: TList<TUdmfLine> read FLines;
+    /// <summary>The sides of the text, in its order.</summary>
     property Sides: TList<TUdmfSide> read FSides;
+    /// <summary>The vertexes of the text, in its order.</summary>
     property Vertexes: TList<TUdmfVertex> read FVertexes;
+    /// <summary>The sectors of the text, in its order.</summary>
     property Sectors: TList<TUdmfSector> read FSectors;
   end;
 

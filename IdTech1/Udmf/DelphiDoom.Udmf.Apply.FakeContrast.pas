@@ -17,6 +17,9 @@ type
   /// <summary>Horizontal walls are a step darker, vertical ones a step lighter</summary>
   TUdmfFakeContrast = class(TInterfacedObject, IUdmfFakeContrast)
   public
+    /// <summary>
+    /// Returns 0 when the side asks for no fake contrast, -1 for a horizontal wall (equal Y), 1 for a vertical one (equal X), 0 otherwise.
+    /// </summary>
     function Calculate(ANoFakeContrast: Boolean; AX1, AY1, AX2, AY2: Integer): Integer;
   end;
 

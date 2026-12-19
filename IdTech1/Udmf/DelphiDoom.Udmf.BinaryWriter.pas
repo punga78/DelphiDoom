@@ -21,16 +21,23 @@ type
     FSize: Integer;
     procedure Grow(AAdd: Integer);
   public
+    /// <summary>Appends the low 8 bits of the value as one byte.</summary>
     procedure WriteByte(AValue: Integer);
     /// <summary>The low 16 bits of the value</summary>
     procedure WriteInt16(AValue: Integer);
+    /// <summary>Appends the value as 4 bytes, little endian.</summary>
     procedure WriteInt32(AValue: Integer);
+    /// <summary>Appends the value as 4 bytes, little endian.</summary>
     procedure WriteCardinal(AValue: Cardinal);
+    /// <summary>Appends the 4 bytes of the single precision value, little endian.</summary>
     procedure WriteSingle(AValue: Single);
+    /// <summary>Appends the 8 characters of the name as 8 bytes, with no terminator.</summary>
     procedure WriteName8(const AName: TUdmfName8);
     /// <summary>A set of 256 elements: 32 bytes, the element n is the bit n mod 8 of the byte n div 8</summary>
     procedure WriteMoreIds(const AIds: TUdmfMoreIds);
+    /// <summary>Number of bytes written so far.</summary>
     property Size: Integer read FSize;
+    /// <summary>Returns a copy of the bytes written so far.</summary>
     function ToBytes: TBytes;
   end;
 

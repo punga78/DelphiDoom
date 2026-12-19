@@ -17,11 +17,19 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the application of a map</summary>
   TUdmfApplyFactory = class
   public
+    /// <summary>
+    /// Returns a new sector interpreter that reads the planes and effects of a sector from its extra values.
+    /// </summary>
     class function CreateSectorInterpreter: IUdmfSectorInterpreter; static;
+    /// <summary>Returns a new solver of the floor and ceiling slopes of triangular sectors.</summary>
     class function CreateTriangleSlopes: IUdmfTriangleSlopes; static;
+    /// <summary>
+    /// Returns a translator that swaps the normal and UDMF ranges of line specials, built from the two given bounds.
+    /// </summary>
     /// <param name="ASpecialStart">First special of the UDMF range</param>
     /// <param name="ANormalAdd">Distance between the normal range and the UDMF one</param>
     class function CreateLineSpecialTranslator(ASpecialStart, ANormalAdd: Integer): IUdmfLineSpecialTranslator; static;
+    /// <summary>Returns a new calculator of the fake contrast of a wall.</summary>
     class function CreateFakeContrast: IUdmfFakeContrast; static;
   end;
 

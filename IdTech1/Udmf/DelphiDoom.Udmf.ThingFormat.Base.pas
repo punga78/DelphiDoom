@@ -28,13 +28,24 @@ type
       var AThing: TUdmfThing): Boolean;
     property Flags: TUdmfCommonThingFlags read FFlags;
   public
+    /// <summary>Keeps the flag bits that the game uses for the keys common to all its things.</summary>
     constructor Create(const AFlags: TUdmfCommonThingFlags);
+    /// <summary>Clears the thing.</summary>
     procedure Reset(var AThing: TUdmfThing); virtual;
+    /// <summary>
+    /// Reads the value of a key into the thing; the game format decides which keys it knows besides the common ones.
+    /// </summary>
     function Apply(const AKey: string; const AReader: IUdmfValueReader;
       var AThing: TUdmfThing): Boolean; virtual; abstract;
+    /// <summary>
+    /// Returns the size in bytes of one record of the lump THINGS; each game format gives its own.
+    /// </summary>
     function GetBaseSize: Integer; virtual; abstract;
+    /// <summary>Returns the size in bytes of one extra record of a thing; each game format gives its own.</summary>
     function GetExtraSize: Integer; virtual; abstract;
+    /// <summary>Writes the record of the lump THINGS as the game lays it out.</summary>
     procedure WriteBase(const AThing: TUdmfThing; const AWriter: TUdmfBinaryWriter); virtual; abstract;
+    /// <summary>Writes the extra record of the thing as the game lays it out.</summary>
     procedure WriteExtra(const AThing: TUdmfThing; const AWriter: TUdmfBinaryWriter); virtual; abstract;
   end;
 

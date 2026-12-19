@@ -33,6 +33,9 @@ type
   public
     const
       SET_LINE_IDENTIFICATION = 121;
+    /// <summary>
+    /// Keeps the flag of repeat special and the first bit of the number that says what activates the line, on top of the common flags.
+    /// </summary>
     /// <param name="ARepeatSpecial">The flag of repeat special</param>
     /// <param name="AActivationShift">The first bit of the number that says what activates the line</param>
     constructor Create(const AFlags: TUdmfLineFlags; ARepeatSpecial, AActivationShift: Integer);

@@ -19,6 +19,9 @@ type
   /// </summary>
   TUdmfPreprocessor = class
   public
+    /// <summary>
+    /// Returns the text without comments, with = turned into a space, ; into a new line and the braces into the lines _BEGINBLOCK and _ENDBLOCK; text in quotes is kept as it is.
+    /// </summary>
     class function Process(const AText: string): string; static;
   end;
 

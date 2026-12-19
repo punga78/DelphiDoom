@@ -34,6 +34,9 @@ type
     class function NameOf(AGame: TUdmfGame): string; static;
     /// <summary>The game of a name, whatever the case of the letters; false if it is none of the four</summary>
     class function TryFromName(const AName: string; out AGame: TUdmfGame): Boolean; static;
+    /// <summary>
+    /// Builds the profile of a game with its thing, line, side, vertex and sector formats, using the flag bits and record layout of that game.
+    /// </summary>
     /// <param name="ASounds">Gives the number of a sound by its name; nil for a game without sectors with sounds</param>
     class function CreateProfile(AGame: TUdmfGame; const ASounds: IUdmfSoundResolver): IUdmfProfile; static;
   end;
