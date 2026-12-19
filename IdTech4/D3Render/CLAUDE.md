@@ -481,3 +481,6 @@ mover), creato da `TD3GameComposition`.
   `IdTech4\D3Backend\CLAUDE.md`, fetta 3); `Doom3 -headless` invariato a Win32 e Win64.
 - `TTestD3RenderMarsCityFrontend.DovrebbeScrivereUnaVistaConOmbrePerIlBackend` (solo con `DD_D3SHADOW_FOLDER`) scrive la
   vista con piu' ombre per l'oracolo delle ombre del backend (`TTestD3RenderShadowScenarioWriter`). `Tests.D3Render` 205.
+## r_skipParticles come cvar (2026-12-19, #255, P3)
+
+- `TD3ParticleFactory.CreateModelResolver` ha il parametro facoltativo `ASkipParticles` (predefinito falso: nessun chiamante cambia); `Doom3` lo da' dalla cvar `r_skipParticles`, letta quando il gioco si carica (il C++ la legge a ogni `InstantiateDynamicModel`: rendere la cvar viva vuole una strategia letta da `TD3ParticleRenderModel` a ogni istanza, non fatto). Il fumo del gioco (`idSmokeParticles`, `IdTech4\D3Game`) usa `TD3ParticleSnapshotModel` per le sue istantanee e non legge la cvar, come il C++. `Tests.D3Render` 200 verdi a Win32 e Win64.

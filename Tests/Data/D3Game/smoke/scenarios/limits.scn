@@ -1,0 +1,72 @@
+# Issue #255: parity of idSmokeParticles (Tools\Verifica\255\Build-Harness-Smoke.ps1). Written for the test: no declaration, a
+# start in the future, a frame that is not new, a dedicated server, stages without a cycle, without a material or without a
+# life, a cycled stage that stops emitting, Init again with smokes alive, Shutdown and the free list running out.
+decl particle burst
+{
+	{
+		count 3000
+		material textures/particles/test_burst
+		time 1
+		bunching 0
+		distribution rect 1 1 1
+		size 1
+		color 1 1 1 1
+	}
+}
+end
+decl particle odd
+{
+	{
+		count 4
+		time 0.2
+		bunching 1
+		size 1
+		color 1 1 1 1
+	}
+	{
+		count 5
+		material textures/particles/test_odd
+		time 0.4
+		bunching 0.5
+		size 2
+		color 1 1 1 1
+	}
+}
+end
+init
+time 100
+emit null 100 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+emit odd 200 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+newframe 0
+emit odd 100 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+newframe 1
+client -1
+emit odd 100 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+client 0
+emit odd 100 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+dump
+time 116
+emit odd 100 -1 0 0 0 1 0 0 0 1 0 0 0 1
+time 132
+emit odd 100 1 0 0 0 1 0 0 0 1 0 0 0 1
+time 300
+emit odd 100 0.001 0 0 0 1 0 0 0 1 0 0 0 1
+time 400
+emit odd 100 0.999 0 0 0 1 0 0 0 1 0 0 0 1
+dump
+update 400 0 1 0 0 0 1 0 0 0 1
+init
+count
+time 500
+emit burst 500 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+emit burst 500 0.25 0 0 0 1 0 0 0 1 0 0 0 1
+emit burst 500 0.75 0 0 0 1 0 0 0 1 0 0 0 1
+emit burst 500 0.125 0 0 0 1 0 0 0 1 0 0 0 1
+count
+time 1500
+free
+count
+shutdown
+time 1600
+emit odd 1600 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+count

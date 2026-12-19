@@ -1,0 +1,90 @@
+# Issue #255: parity of idSmokeParticles (Tools\Verifica\255\Build-Harness-Smoke.ps1). Written for the test: a smoke of two
+# stages (evenly spaced and all at once), emitted every frame of 16 ms as a projectile does, moving and turning, with the views
+# of the frames (one forced, one without a view, one at the same time), the frees and a restart of the system.
+decl particle trail
+{
+	{
+		count 8
+		material textures/particles/test_trail
+		time 0.5
+		cycles 0
+		bunching 1
+		distribution rect 2 2 2
+		direction cone 20
+		orientation view
+		speed 4 to 12
+		size 1 to 4
+		aspect 1
+		fadeIn 0.1
+		fadeOut 0.5
+		color 0.8 0.8 0.8 1
+		fadeColor 0 0 0 0
+		gravity -4
+	}
+	{
+		count 3
+		material textures/particles/test_puff
+		time 0.3
+		bunching 0
+		distribution sphere 3 3 3
+		direction outward 0.5
+		orientation aimed 2 1
+		speed 10
+		size 2 to 6
+		fadeOut 0.3
+		color 1 0.7 0.4 1
+	}
+}
+end
+emit trail 0 0.5 0 0 0 1 0 0 0 1 0 0 0 1
+init
+count
+time 0
+emit trail 0 0.31 0 0 0 1 0 0 0 1 0 0 0 1
+dump
+update 0 0 1 0 0 0 1 0 0 0 1
+time 16
+free
+emit trail 0 0.62 4 0 0 1 0 0 0 1 0 0 0 1
+dump
+update 16 0 1 0 0 0 1 0 0 0 1
+update 16 0 1 0 0 0 1 0 0 0 1
+update 16 1 1 0 0 0 1 0 0 0 1
+update noview 0 1 0 0 0 1 0 0 0 1
+time 32
+free
+emit trail 0 -0.44 8 1 0 0.8 0.6 0 -0.6 0.8 0 0 0 1
+time 48
+free
+emit trail 0 0.9 12 2 0 0.6 0.8 0 -0.8 0.6 0 0 0 1
+dump
+update 48 0 0.6 0.8 0 -0.8 0.6 0 0 0 1
+time 64
+free
+emit trail 0 -0.07 16 3 1 0 1 0 -1 0 0 0 0 1
+time 160
+free
+emit trail 0 0.12 40 6 2 0 1 0 -1 0 0 0 0 1
+dump
+update 160 0 1 0 0 0 0 1 0 -1 0
+time 304
+free
+emit trail 0 0.73 60 6 2 0 1 0 -1 0 0 0 0 1
+count
+update 304 0 1 0 0 0 1 0 0 0 1
+time 512
+free
+emit trail 0 0.73 60 6 2 0 1 0 -1 0 0 0 0 1
+dump
+time 520
+emit trail 512 0.2 60 6 2 0 1 0 -1 0 0 0 0 1
+dump
+time 800
+free
+count
+update 800 0 1 0 0 0 1 0 0 0 1
+time 1400
+free
+count
+update 1400 0 1 0 0 0 1 0 0 0 1
+count

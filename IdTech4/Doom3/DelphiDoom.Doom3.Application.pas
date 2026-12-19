@@ -49,7 +49,8 @@ uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types,
   DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types, DelphiDoom.Doom3.GuiSystem,
-  DelphiDoom.Doom3.GuiDrawing.Types;
+  DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.SmokeParticles,
+  DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel;
 
 const
   SHeadlessOption = '-headless';
@@ -94,6 +95,10 @@ const
   SGuiWarning = 'gui warning: %s';
   SSummaryProjectiles = 'projectiles: %d launched, %d exploded, %d fizzled';
   SSummaryDamage = 'damage: %d hits, %d health, %d killed, %d splash, %d splash victims';
+  SSummaryHeads = 'heads: %d of shown actors, %d presented, %d with the combat model linked (last frame); ' +
+    '%d damages passed to the body';
+  SSummarySmoke = 'smoke: %d particles emitted, %d alive in %d stages; the last view that made the smoke drew %d ' +
+    'particles in %d surfaces';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -247,6 +252,7 @@ var
   LDrawn: TD3GuiDrawStats;
   LGuiLine, LWarning: string;
   LGuiWarnings: TArray<string>;
+  LHeads: ID3HeadStats;
 begin
   // after the warnings: the definitions the game presented and what the frontend makes of them, with their geometry
   if not Assigned(AEngine.Game.Presenter) then
@@ -311,6 +317,13 @@ begin
     Print(Format(SSummaryDamage, [AEngine.Game.DamageStats.GetHits, AEngine.Game.DamageStats.GetHealth,
       AEngine.Game.DamageStats.GetKilled, AEngine.Game.DamageStats.GetRadiusDamages,
       AEngine.Game.DamageStats.GetRadiusVictims]));
+  if Assigned(AEngine.Game.Smoke) then
+    Print(Format(SSummarySmoke, [AEngine.Game.Smoke.TotalEmitted, AEngine.Game.Smoke.NumActiveSmokes,
+      AEngine.Game.Smoke.NumActiveStages, AEngine.Game.SmokeRunner.Model.LastParticles,
+      AEngine.Game.SmokeRunner.Model.LastSurfaces]));
+  if Supports(AEngine.Game.DamageStats, ID3HeadStats, LHeads) then
+    Print(Format(SSummaryHeads, [LHeads.GetHeads, LHeads.GetPresented, LHeads.GetLinked,
+      LHeads.GetAttachmentDamages]));
 end;
 
 end.

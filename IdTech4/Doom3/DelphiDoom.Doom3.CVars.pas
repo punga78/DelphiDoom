@@ -132,6 +132,9 @@ begin
   Declare('fs_devpath', '', CVAR_SYSTEM or CVAR_INIT);
   Declare('fs_game', '', CVAR_SYSTEM or CVAR_INIT or CVAR_SERVERINFO);
   Declare('fs_game_base', '', CVAR_SYSTEM or CVAR_INIT or CVAR_SERVERINFO);
+  // RenderSystem_init.cpp: read by the particle models of the render world when the game is loaded
+  FSystem.Register(TCVarDefinition.Create('r_skipParticles', '0', CVAR_RENDERER or CVAR_INTEGER,
+    '1 = skip all particle systems', 0, 1));
   for LDefault in D3_USERCMD_CVARS do
     // the flags of the host library are the bits of the cvar system (CVarSystem.h)
     Declare(LDefault.Name, LDefault.Value, LDefault.Flags);

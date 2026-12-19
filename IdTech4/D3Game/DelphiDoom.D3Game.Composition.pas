@@ -34,7 +34,8 @@ uses
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
   DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
-  DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.DamageStats.Intf;
+  DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.DamageStats.Intf,
+  DelphiDoom.D3Game.SmokeParticles, DelphiDoom.D3Game.SmokeEmitter.Intf, DelphiDoom.D3Game.SmokeRunner;
 
 type
   /// <summary>
@@ -81,12 +82,17 @@ type
     // the class reference is for the console command, the interface keeps the object alive
     FTestUsercmds: TD3TestUsercmds;
     FTestUsercmdsRef: ID3UsercmdSource;
+    // gameLocal.smokeParticles: only with the presentation (nil otherwise); freed after the game and the classes
+    FSmoke: TD3SmokeParticles;
+    FSmokeEmitter: ID3SmokeEmitter;
+    FSmokeRunner: TD3SmokeRunner;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
       const AEntityDefs: ID3EntityDefs): ID3AasMaps;
     procedure BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
       const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
     procedure DeclareClasses(const AFiles: IIdLibFileSystem);
+    procedure CreateSmoke(const APrinter: ID3GamePrinter; const AManager: IDeclManager);
     procedure BuildRunner(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const ACollisionLog: ILog);
   public
     /// <summary>
@@ -131,12 +137,16 @@ type
     property TestUsercmds: TD3TestUsercmds read FTestUsercmds;
     /// <summary>The hits, the health taken, the kills and the splash damages since the creation</summary>
     property DamageStats: ID3DamageStats read FDamageStats;
+    /// <summary>gameLocal.smokeParticles; nil without render models</summary>
+    property Smoke: TD3SmokeParticles read FSmoke;
+    /// <summary>The runner of the smoke (its render entity and model); nil without render models</summary>
+    property SmokeRunner: TD3SmokeRunner read FSmokeRunner;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
+  System.SysUtils, DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
   DelphiDoom.D3Game.NightmareCVar.Intf,
@@ -158,7 +168,7 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
-  DelphiDoom.D3Game.DamageStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
+  DelphiDoom.D3Game.HeadStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
   DelphiDoom.D3Game.CombatLinkRunner,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
@@ -167,7 +177,7 @@ uses
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
   DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Game.RenderPresentRunner, DelphiDoom.D3Game.RenderPresenter,
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels, DelphiDoom.D3Game.Weapon.Classes,
-  DelphiDoom.D3Game.UsercmdRunner;
+  DelphiDoom.D3Game.UsercmdRunner, DelphiDoom.Decl.Particle.Generator, DelphiDoom.D3Game.SmokeEmitter;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -227,8 +237,12 @@ begin
     FScriptHost.Attach(nil);
   if Assigned(FScriptWorld) then
     FScriptWorld.Attach(nil);
+  FSmokeRunner := nil;
+  FSmokeEmitter := nil;
   FGame.Free;
   FClasses.Free;
+  // the projectiles and their factories held the emitter, which reads the smoke
+  FreeAndNil(FSmoke);
   FBridge.Free;
   FEvents.Free;
   // the declaration manager keeps the object: what it holds is released here
@@ -353,9 +367,32 @@ begin
   FBridge.Attach(FGame);
   FScriptHost.Attach(FGame);
   FScriptWorld.Attach(FGame);
+  CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);
   TD3SysWorldEvents.Declare(FMachine);
+end;
+
+procedure TD3GameComposition.CreateSmoke(const APrinter: ID3GamePrinter; const AManager: IDeclManager);
+var
+  LGame: TD3GameLocal;
+  LPrinter: ID3GamePrinter;
+begin
+  // only with the presentation: tests, rigs and golden without it do not look up the particles of the smoke
+  if not Assigned(FRenderModels) or not Assigned(FGame.RenderWorld) then
+    Exit;
+  LGame := FGame;
+  LPrinter := APrinter;
+  FSmoke := TD3SmokeParticles.Create(TParticleGenerator.Create,
+    function: Integer
+    begin
+      Result := LGame.GetTime;
+    end,
+    procedure(AText: AnsiString)
+    begin
+      LPrinter.Printf(AText);
+    end);
+  FSmokeEmitter := TD3SmokeEmitter.Create(AManager, FSmoke);
 end;
 
 procedure TD3GameComposition.DeclareClasses(const AFiles: IIdLibFileSystem);
@@ -377,11 +414,12 @@ begin
   TD3MoveableItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3MoveablePdaItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   FProjectileStats := TD3ProjectileStats.Create;
-  TD3Projectile.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FProjectileStats);
-  TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats);
+  TD3Projectile.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
+  TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats, FSmokeEmitter);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
-  FDamageStats := TD3DamageStats.Create;
+  // with the counts of the heads (ID3HeadStats on the same object)
+  FDamageStats := TD3HeadStats.Create;
   FGame.DamageStats := FDamageStats;
   // the splash damage; no idRenderWorld::FastWorldTrace is ported: nothing blocks its push
   FGame.RadiusDamage := TD3RadiusDamage.Create(FGame, FGame);
@@ -461,6 +499,13 @@ begin
     // idRenderWorld::ModelTrace (the projectiles hit the triangles of the actors)
     FClip.RenderModels := TD3RenderModelTrace.Create(FGame.RenderWorld, FRenderMaterials, FCatalog);
     FRunner := TD3CombatLinkRunner.Create(FRunner, FGame, LPresenter, FGame.RenderWorld);
+    // gameLocal.smokeParticles: FreeSmokes before the frame, Init and Shutdown with the map
+    if Assigned(FSmoke) then
+    begin
+      FSmokeRunner := TD3SmokeRunner.Create(FRunner, FLoader, FSmoke, FGame.RenderWorld);
+      FRunner := FSmokeRunner;
+      FLoader := FSmokeRunner;
+    end;
   end;
 end;
 

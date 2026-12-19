@@ -34,7 +34,8 @@ type
   ///   <para>Difference: idAI::Think links the combat model right after its own Present, in the frame; here the
   ///   presentation is after the frame, so the link is too (what an actor does in a frame is hit from the next one, the
   ///   joints and the bounds are those just presented). An entity with no definition (hidden, gone, not presented)
-  ///   has its combat model unlinked.</para>
+  ///   has its combat model unlinked. The heads of the frame (of shown actors, presented, linked) go to the
+  ///   ID3HeadStats of the damage counts of the game, if they have it.</para>
   /// </summary>
   TD3CombatLinkRunner = class(TInterfacedObject, ID3GameRunner)
   strict private
@@ -42,7 +43,7 @@ type
     FGame: ID3EntityGame;
     FModels: ID3EntityRenderModels;
     FRenderWorld: ID3RenderWorld;
-    procedure LinkCombat(const AEntity, AOwner: TD3Entity);
+    function LinkCombat(const AEntity, AOwner: TD3Entity; out APresented: Boolean): Boolean;
     procedure UnlinkCombat(const AEntity: TD3Entity);
   public
     /// <summary>Over the runner of the game, the game, the entity definitions of the presentation and its world</summary>
@@ -56,7 +57,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
-  DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.CombatModel;
+  DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.CombatModel,
+  DelphiDoom.D3Game.HeadStats.Intf;
 
 constructor TD3CombatLinkRunner.Create(const ARunner: ID3GameRunner; const AGame: ID3EntityGame;
   const AModels: ID3EntityRenderModels; const ARenderWorld: ID3RenderWorld);
@@ -85,34 +87,40 @@ begin
     LCombat.Unlink;
 end;
 
-procedure TD3CombatLinkRunner.LinkCombat(const AEntity, AOwner: TD3Entity);
+function TD3CombatLinkRunner.LinkCombat(const AEntity, AOwner: TD3Entity; out APresented: Boolean): Boolean;
 var
   LCombat: TD3CombatModel;
   LModel: TD3EntityRenderModel;
   LParms: TD3RenderEntityParms;
 begin
+  APresented := not AEntity.IsHidden and FModels.FindEntityModel(AEntity.EntityNumber, LModel);
   LCombat := TD3AnimatedEntity(AEntity).CombatModel;
   if not Assigned(LCombat) then
-    Exit;
-  if AEntity.IsHidden or not FModels.FindEntityModel(AEntity.EntityNumber, LModel) or
-    not FRenderWorld.Defs.GetRenderEntity(LModel.Handle, LParms) then
+    Exit(False);
+  if not APresented or not FRenderWorld.Defs.GetRenderEntity(LModel.Handle, LParms) then
   begin
     LCombat.Unlink;
-    Exit;
+    Exit(False);
   end;
   LCombat.Link(FGame.GetClip, AEntity, AOwner, LModel.Handle, LModel.Origin, LModel.Axis, LParms.Bounds);
+  Result := True;
 end;
 
 procedure TD3CombatLinkRunner.RunFrame(const ATicNumber: Integer);
 var
-  LNumber: Integer;
+  LNumber, LHeads, LPresentedHeads, LLinkedHeads: Integer;
   LEntity: TD3Entity;
   LActor: TD3Actor;
   LHead: TD3AFAttachment;
+  LPresented: Boolean;
+  LStats: ID3HeadStats;
 begin
   FRunner.RunFrame(ATicNumber);
   if not Assigned(FGame.GetClip) then
     Exit;
+  LHeads := 0;
+  LPresentedHeads := 0;
+  LLinkedHeads := 0;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin
     LEntity := FGame.GetEntityByNumber(LNumber);
@@ -128,11 +136,19 @@ begin
         UnlinkCombat(LHead);
       Continue;
     end;
-    LinkCombat(LActor, nil);
+    LinkCombat(LActor, nil, LPresented);
     // idAFAttachment::SetCombatModel: the owner of the combat model of the head is the body
     if Assigned(LHead) then
-      LinkCombat(LHead, LActor);
+    begin
+      Inc(LHeads);
+      if LinkCombat(LHead, LActor, LPresented) then
+        Inc(LLinkedHeads);
+      if LPresented then
+        Inc(LPresentedHeads);
+    end;
   end;
+  if Supports(FGame.GetDamageStats, ID3HeadStats, LStats) then
+    LStats.NoteFrame(LHeads, LPresentedHeads, LLinkedHeads);
 end;
 
 end.

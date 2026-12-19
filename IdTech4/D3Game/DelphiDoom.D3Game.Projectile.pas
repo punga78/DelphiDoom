@@ -5,10 +5,10 @@
 {  Port of Doom 3 (id Software): game\Projectile.h, Projectile.cpp             }
 {  (idProjectile: Spawn, Create, Launch, Think, Collide, DefaultDamageEffect,  }
 {  AddDefaultDamageEffect, Killed, Fizzle, Explode, Event_RadiusDamage and    }
-{  the events). The light of the projectile and of the explosion, the smoke    }
-{  particles, the thruster, the debris (idDebris), the alert of the AI, the    }
-{  network, Save and Restore are not ported; the guided, soul cube and BFG     }
-{  projectiles neither.                                                        }
+{  the events; the fly smoke over ID3SmokeEmitter). The light of the           }
+{  projectile and of the explosion, the thruster, the debris (idDebris), the   }
+{  alert of the AI, the network, Save and Restore are not ported; the guided,  }
+{  soul cube and BFG projectiles neither.                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -32,7 +32,7 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.PhysicsRigidBody,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
-  DelphiDoom.D3Game.ProjectileStats.Intf;
+  DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.Decl.Particle.Intf, DelphiDoom.D3Game.SmokeEmitter.Intf;
 
 type
   /// <summary>projectileState_t</summary>
@@ -66,6 +66,9 @@ type
     FRandomShaderSpin: Boolean;
     FIsTracer: Boolean;
     FSmokeFly: Boolean;
+    // nil: the smoke is not emitted (the number of EmitSmoke is drawn all the same)
+    FSmoke: ID3SmokeEmitter;
+    FSmokeFlyParticle: IDeclParticle;
     FSmokeFlyTime: Integer;
     FLightStartTime: Integer;
     FLightEndTime: Integer;
@@ -86,10 +89,11 @@ type
   public
     /// <summary>
     ///   A projectile of the game. <c>AGravity</c> may be nil (the default gravity), <c>AStats</c> too (nothing counts
-    ///   the launches and the explosions)
+    ///   the launches and the explosions), <c>ASmoke</c> too (the fly smoke is not emitted)
     /// </summary>
     constructor Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
-      const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats = nil);
+      const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats = nil;
+      const ASmoke: ID3SmokeEmitter = nil);
     /// <summary>idProjectile::Spawn (the spawn of idEntity runs first): the body at rest, with no contents</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> lines of idProjectile</summary>
@@ -98,7 +102,7 @@ type
     /// <summary>Declares <c>idProjectile</c> (superclass <c>idEntity</c>) with its events</summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
       const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
-      const AStats: ID3ProjectileStats = nil);
+      const AStats: ID3ProjectileStats = nil; const ASmoke: ID3SmokeEmitter = nil);
     /// <summary>
     ///   idProjectile::Create: the projectile at <c>AStart</c> with the z axis of its model along <c>ADir</c>, with
     ///   its owner (whose clip model it does not hit)
@@ -111,7 +115,7 @@ type
     /// </summary>
     procedure Launch(const AStart, ADir, APushVelocity: TIdVec3; const ATimeSinceFire: Single;
       const ALaunchPower: Single = 1.0; const ADamagePower: Single = 1.0);
-    /// <summary>idProjectile::Think: the physics (the thruster, the smoke and the light are not ported)</summary>
+    /// <summary>idProjectile::Think: the physics and the fly smoke (the thruster and the light are not ported)</summary>
     procedure Think; override;
     /// <summary>
     ///   idProjectile::Collide: on a surface that asks for no impact the projectile goes; on an actor or the world
@@ -178,13 +182,14 @@ const
   DEFAULT_GRAVITY = 1066.0;
 
 constructor TD3Projectile.Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
-  const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats);
+  const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats; const ASmoke: ID3SmokeEmitter);
 var
   LEvents: TArray<TDoomScriptEventDef>;
 begin
   inherited Create(AGame, AGame);
   FGravity := AGravity;
   FStats := AStats;
+  FSmoke := ASmoke;
   FState := TD3ProjectileState.Spawned;
   FDamagePower := 1.0;
   LEvents := EventDefs(ARegistry);
@@ -206,21 +211,23 @@ end;
 
 class procedure TD3Projectile.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
   const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
-  const AStats: ID3ProjectileStats);
+  const AStats: ID3ProjectileStats; const ASmoke: ID3SmokeEmitter);
 var
   LGame: TD3GameLocal;
   LRegistry: TDoomScriptEventRegistry;
   LGravity: ID3GravityCVar;
   LStats: ID3ProjectileStats;
+  LSmoke: ID3SmokeEmitter;
 begin
   LGame := AGame;
   LRegistry := ARegistry;
   LGravity := AGravity;
   LStats := AStats;
+  LSmoke := ASmoke;
   DeclareEvents(AClasses.Declare(SProjectileClass, D3_ENTITY_CLASS_NAME,
     function: TD3Class
     begin
-      Result := TD3Projectile.Create(LGame, LRegistry, LGravity, LStats);
+      Result := TD3Projectile.Create(LGame, LRegistry, LGravity, LStats, LSmoke);
     end, TD3Projectile.SpawnClass), AEvents, ARegistry);
 end;
 
@@ -471,9 +478,14 @@ begin
     StartSound('snd_fly', D3_SND_CHANNEL_BODY, 0, LLength);
 
   FSmokeFlyTime := 0;
+  FSmokeFlyParticle := nil;
   FSmokeFly := SpawnArgs.GetString('smoke_fly') <> '';
   if FSmokeFly then
+  begin
+    if Assigned(FSmoke) then
+      FSmokeFlyParticle := FSmoke.FindSmoke(SpawnArgs.GetString('smoke_fly'));
     FSmokeFlyTime := Game.GetTime;
+  end;
 
   // used for the plasma bolts but may have other uses as well
   if FRandomShaderSpin then
@@ -487,13 +499,28 @@ begin
 end;
 
 procedure TD3Projectile.Think;
+var
+  LDiversity: Single;
+  LDir: TIdVec3;
 begin
   // the thruster (idForce_Constant) is not ported: thrust does nothing
   RunPhysics;
 
-  // the smoke particles: the number of EmitSmoke is drawn, nothing is emitted
+  // add the particles; without the smoke of the game the number of EmitSmoke is drawn all the same
   if FSmokeFly and (FSmokeFlyTime <> 0) and not IsHidden then
-    Game.RandomFloat;
+  begin
+    LDiversity := Game.RandomFloat;
+    if Assigned(FSmoke) then
+    begin
+      LDir.Zero;
+      if Assigned(FBody) then
+        LDir := -FBody.GetLinearVelocity;
+      LDir.Normalize;
+      if not FSmoke.EmitSmoke(FSmokeFlyParticle, FSmokeFlyTime, LDiversity, GetPhysics.GetOrigin,
+        VectorToMat3(LDir)) then
+        FSmokeFlyTime := Game.GetTime;
+    end;
+  end;
 end;
 
 function TD3Projectile.Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean;

@@ -28,10 +28,10 @@ type
     /// <summary>
     ///   The models of the <c>.prt</c> names (idRenderModelPrt), for <c>ID3RenderModelResolution.AddModelResolver</c>
     ///   of a world, over the declarations (the particle type registered); the log (may be nil) receives the message
-    ///   of a table that cannot be integrated
+    ///   of a table that cannot be integrated; <c>ASkipParticles</c> is r_skipParticles for every model made
     /// </summary>
-    class function CreateModelResolver(const AFinder: IDeclFinder; const ALog: IIdLibLog): ID3RenderModelResolver;
-      static;
+    class function CreateModelResolver(const AFinder: IDeclFinder; const ALog: IIdLibLog;
+      const ASkipParticles: Boolean = False): ID3RenderModelResolver; static;
   end;
 
 implementation
@@ -42,9 +42,13 @@ uses
 { TD3ParticleFactory }
 
 class function TD3ParticleFactory.CreateModelResolver(const AFinder: IDeclFinder;
-  const ALog: IIdLibLog): ID3RenderModelResolver;
+  const ALog: IIdLibLog; const ASkipParticles: Boolean): ID3RenderModelResolver;
+var
+  LResolver: TD3ParticleModelResolver;
 begin
-  Result := TD3ParticleModelResolver.Create(AFinder, TParticleGenerator.Create(ALog));
+  LResolver := TD3ParticleModelResolver.Create(AFinder, TParticleGenerator.Create(ALog));
+  LResolver.SkipParticles := ASkipParticles;
+  Result := LResolver;
 end;
 
 end.

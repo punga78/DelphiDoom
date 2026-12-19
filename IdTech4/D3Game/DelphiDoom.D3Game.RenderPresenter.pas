@@ -35,7 +35,8 @@ type
   ///   follows its physics, the axis of <c>light_rotation</c>, <c>rotation</c> or <c>angle</c>, the prelight model
   ///   <c>_prelight_NAME</c> of the .proc), an entity that is not hidden and whose model is a model of the .proc
   ///   (other than the areas) or an MD5 mesh of its modelDef (posed by its animator, the joints of the frame of the
-  ///   game) is an entity definition. A definition is added the first time, updated when what it gives the world
+  ///   game) is an entity definition; the model is the <c>model</c> key, for the head of an actor (idAFAttachment)
+  ///   the model SetBody gave it. A definition is added the first time, updated when what it gives the world
   ///   changes, freed when the entity hides or goes away.
   ///   <para>Differences from the original: the think flag TH_UPDATEVISUALS of the entities is not ported, so the
   ///   change is found by comparing the parameters (an animated entity changes when its animator makes a new frame);
@@ -75,6 +76,7 @@ type
     class function SameRemoteView(const AOld, ANew: TD3RenderEntityParms): Boolean; static;
     function RemoteView(const AEntity: TD3Entity; out AView: TD3RenderView): Boolean;
     class function SameShaderParms(const AOld, ANew: TD3ShaderParms): Boolean; static;
+    class function ModelName(const AEntity: TD3Entity): AnsiString; static;
   public
     /// <summary>
     ///   Over the game (not owned), the render models of the MD5 meshes and the materials of the render world they
@@ -104,7 +106,7 @@ implementation
 uses
   System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity,
+  DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf;
 
 const
@@ -232,6 +234,15 @@ begin
     (AOld.Guis[2] = ANew.Guis[2]);
 end;
 
+class function TD3RenderPresenter.ModelName(const AEntity: TD3Entity): AnsiString;
+begin
+  // the head of an actor has its model from SetBody, not from a model key (idActor::SetupHead)
+  if AEntity is TD3AFAttachment then
+    Result := TD3AFAttachment(AEntity).ModelName
+  else
+    Result := AEntity.SpawnArgs.GetString('model');
+end;
+
 function TD3RenderPresenter.LightParms(const AEntity: TD3Entity; out AParms: TD3RenderLightParms): Boolean;
 var
   LLight: TD3RenderLight;
@@ -282,7 +293,7 @@ begin
   AFound := False;
   ANewFrame := False;
   // the player is the eye of the views (its body is suppressed in its own view)
-  Result := (AEntity <> FGame.GetLocalPlayer) and not AEntity.IsHidden and (AEntity.SpawnArgs.GetString('model') <> '');
+  Result := (AEntity <> FGame.GetLocalPlayer) and not AEntity.IsHidden and (ModelName(AEntity) <> '');
   if not Result then
     Exit;
   LModel := nil;
@@ -313,7 +324,7 @@ begin
   end
   else if Supports(FGame.RenderWorld, ID3RenderScenes, LScenes) then
   begin
-    LModel := LScenes.FindProcModel(AEntity.SpawnArgs.GetString('model'));
+    LModel := LScenes.FindProcModel(ModelName(AEntity));
     // the models of the areas are in the world already (found, not presented)
     if Assigned(LModel) and LModel.IsStaticWorldModel then
     begin
@@ -422,7 +433,7 @@ begin
   begin
     // an entity with a model that has no render model here (LWO, ASE, particles)
     if not LFound and not AEntity.IsHidden and (AEntity <> FGame.GetLocalPlayer) and
-      (AEntity.SpawnArgs.GetString('model') <> '') then
+      (ModelName(AEntity) <> '') then
       Inc(FStats.OtherModels);
     // a model that hides frees its definition (idEntity::FreeModelDef)
     if FSlots[ANumber].ModelHandle >= 0 then
