@@ -155,7 +155,7 @@ var
   LFormat: TPixelFormatDescriptor;
   LFormatIndex: Integer;
 begin
-  if (GL_LibHandle = nil) and not InitOpenGL then
+  if not Assigned(GL_LibHandle) and not InitOpenGL then
     raise EGameHostVideoDeviceException.Create(SNoLibrary);
   FContextWindow := Window.Handle;
   FDeviceContext := GetDC(FContextWindow);

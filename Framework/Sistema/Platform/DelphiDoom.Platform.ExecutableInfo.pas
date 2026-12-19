@@ -67,7 +67,7 @@ function TExecutableInfo.FileVersion(const AFileName: string): string;
     LValue := nil;
     LLength := 0;
     Result := VerQueryValue(@ABlock[0], PChar('\StringFileInfo\' + ALanguage + '\FileVersion'),
-      LValue, LLength) and (LValue <> nil) and (LLength > 0);
+      LValue, LLength) and Assigned(LValue) and (LLength > 0);
     if Result then
       AText := PChar(LValue);
   end;
@@ -91,7 +91,7 @@ begin
   // the language the file declares first, then the ones of the old engine
   LValue := nil;
   LLength := 0;
-  if VerQueryValue(@LBlock[0], '\VarFileInfo\Translation', LValue, LLength) and (LValue <> nil) then
+  if VerQueryValue(@LBlock[0], '\VarFileInfo\Translation', LValue, LLength) and Assigned(LValue) then
   begin
     LTranslation := PTranslation(LValue);
     for LIndex := 0 to Integer(LLength div SizeOf(TTranslation)) - 1 do

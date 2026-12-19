@@ -74,7 +74,7 @@ begin
     LSlot := FTable.Slot(LIndex);
     FHooked[LIndex] := False;
     FOriginals[LIndex] := LSlot^;
-    if LSlot^ = nil then
+    if not Assigned(LSlot^) then
     begin
       SetLength(FMissing, Length(FMissing) + 1);
       FMissing[High(FMissing)] := FTable.Name(LIndex);
