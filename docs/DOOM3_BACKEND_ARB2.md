@@ -196,5 +196,7 @@ Backend.ps1 -External`); i vertici interi delle 1788 superfici delle aree sono u
 `R_CleanupTriangles` sul `.proc` letto dal vero `idLexer` (`Build-Harness-BackendScene.ps1`, nuovo); matrici dei modelli
 esatte, vista e model view entro 4 ULP di 4096. Trovato e corretto un difetto di `Framework\Formati\Models`
 (`NegativePolarity`). Cosa e' provato su dati indipendenti e cosa su scenari condivisi: `IdTech4\D3Backend\CLAUDE.md`.
-**Resta per la fetta 9**: il composition root (fabbrica del backend con l'adattatore), il caricamento delle immagini
-(fetta 4), `depthHack` delle particelle, le gui.
+L'uguaglianza delle righe GL vale per la scena con `modelDepthHack` 0: 4 superfici di particelle con `depthHack`
+nelle 8 viste che il C++ disegnerebbe con `RB_EnterModelDepthHack` (da portare nel frontend). **Resta per la fetta 9**:
+il composition root (fabbrica del backend con l'adattatore), il caricamento delle immagini (fetta 4), `modelDepthHack`,
+le gui (le superfici di `R_RenderGuiSurf` non entrano nelle `DrawSurfs` del frontend).

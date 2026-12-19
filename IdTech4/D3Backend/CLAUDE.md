@@ -201,7 +201,10 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `UseUnsmoothedTangents` scritti dal Delphi in `materials.txt`), gli occhi e le posizioni delle entita' (`spaces.in.txt`)
   e l'intero scenario del backend (la logica del frontend, quali superfici e luci, registri, scissor, sort, non e'
   confrontata col C++ qui: ha le sue parita' in `IdTech4\D3Render`). Le liste delle luci (interazioni) e i loro `Parms`
-  non sono consumate dal backend della fetta 2: provate solo con i finti.
+  non sono consumate dal backend della fetta 2: provate solo con i finti. I vertici confrontati col C++ sono quelli delle
+  `_areaN`: quelli dei modelli dei file (`Keep`), degli MD5 e delle particelle no. L'esportazione della fetta 2
+  (`TTestD3RenderMarsCityBackend`, solo aree in un solo spazio: meno caricamenti di matrice del gioco vero) resta com'era;
+  la prova di questa ondata la sostituisce come prova della scena.
 - **Difetto trovato** (in `Framework\Formati\Models`, corretto): `TStaticDeformBuilder.NegativePolarity` non arrotondava
   a `Single` le differenze delle coordinate di texture (nel C++ sono `float d0[5], d1[5]`): una faccia con le `st`
   allineate (`_area12`, superficie 43, `stainwallfade`) aveva area negativa invece di 0 e separava 3 vertici speculari in
