@@ -31,8 +31,12 @@ type
     /// <summary>The old atoi with a default: decimal, hexadecimal with $, 0x, x, -0x or #</summary>
     class function ToInteger(const AText: string; ADefault: Integer): Integer; static;
   public
+    /// <summary>Creates the parser; the log is optional and receives the warnings.</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Reads map names (ExMy or MAPxx) each followed by id and music name pairs; stops at a missing map name or empty name, skips an invalid id or too long name with a warning.
+    /// </summary>
     function Parse(const AText: string): TArray<TMusInfoEntry>;
   end;
 
