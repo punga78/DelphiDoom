@@ -13,7 +13,9 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types,
-  DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.GameRenderer.Intf,
+  DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.LightOverflow.Intf,
+  DelphiDoom.Greed.GameRenderer.Intf,
+  DelphiDoom.Greed.RenderMemory.Intf,
   DelphiDoom.Greed.LightOverflow, DelphiDoom.Greed.Game, DelphiDoom.Tests.Greed.GameFakes;
 
 type

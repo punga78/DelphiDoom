@@ -20,7 +20,9 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Actor.Types,
   DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Music.Intf, DelphiDoom.Greed.SoundEffects.Intf,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.Game.State,
   DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.GameView.Intf,
   DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.Spawner, DelphiDoom.Greed.Events,
   DelphiDoom.Greed.SpriteLogic, DelphiDoom.Greed.SpriteDeath, DelphiDoom.Greed.PlayerRules,

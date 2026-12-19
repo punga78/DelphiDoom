@@ -17,9 +17,11 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Frame.Intf,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.Game, DelphiDoom.Greed.Canvas,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.GameView.Intf,
+  DelphiDoom.Greed.GameView.Types,
+  DelphiDoom.Greed.Game, DelphiDoom.Greed.Canvas,
   DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter, DelphiDoom.Greed.Hud, DelphiDoom.Greed.MessageLine,
-  DelphiDoom.Greed.WeaponPainter, DelphiDoom.Greed.Application.Intf;
+  DelphiDoom.Greed.WeaponPainter, DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.ViewSize.Intf;
 
 type
   /// <summary>

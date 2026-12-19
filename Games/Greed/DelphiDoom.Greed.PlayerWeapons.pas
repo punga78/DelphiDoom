@@ -22,7 +22,8 @@ unit DelphiDoom.Greed.PlayerWeapons;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GreedSpawner.Intf,
+  DelphiDoom.Greed.Game.State,
   DelphiDoom.Greed.PlayerControl.Intf;
 
 type

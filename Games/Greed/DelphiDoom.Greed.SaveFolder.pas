@@ -17,7 +17,7 @@ unit DelphiDoom.Greed.SaveFolder;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Save.Intf;
+  System.SysUtils, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.SaveFiles.Intf;
 
 type
   /// <summary>The files of the saved games in a folder of the disk (the folder of the game)</summary>

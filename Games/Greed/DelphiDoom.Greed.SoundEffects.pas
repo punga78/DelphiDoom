@@ -17,7 +17,9 @@ unit DelphiDoom.Greed.SoundEffects;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Sound.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.EffectChannel.Intf, DelphiDoom.Greed.Listener.Intf, DelphiDoom.Greed.SoundEffects.Intf,
+  DelphiDoom.Greed.SoundVolumes.Intf;
 
 const
   /// <summary>MAXSFXCHANNELS</summary>

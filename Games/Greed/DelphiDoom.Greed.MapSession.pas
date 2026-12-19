@@ -26,7 +26,8 @@ uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes,
   DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
   DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Constants,
-  DelphiDoom.Greed.Game.Tables, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.Game.Tables, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Game.State,
   DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.Events.Intf, DelphiDoom.Greed.MapSession.Intf;
 
 type

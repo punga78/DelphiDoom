@@ -20,7 +20,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
   DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Elevator.Intf, DelphiDoom.Greed.Game.Constants,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State;
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Messages.Intf,
+  DelphiDoom.Greed.PlayerHealth.Intf, DelphiDoom.Greed.Game.State;
 
 const
   /// <summary>oldinventory after a change: the status bar draws the inventory again</summary>

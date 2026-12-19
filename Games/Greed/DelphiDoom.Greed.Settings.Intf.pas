@@ -12,15 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Settings.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Save.Intf;
+  System.SysUtils, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.Settings.Types;
 
 type
-  /// <summary>The kind of a setting of the file (ttype_t): boolean settings are written as 0 and 1</summary>
-  TGreedSettingKind = (gskString, gskBoolean, gskInteger);
-
   /// <summary>
   ///   The 42 settings of the file xGreed.ini (the defaults table of m_defs.pas) with their values, in the order of the
   ///   original. The keys that the game binds (bt_north ... bt_motionmode) are scan codes
@@ -70,18 +70,6 @@ type
     property Count: Integer read GetCount;
     /// <summary>Current episode.</summary>
     property Episode: Integer read GetEpisode write SetEpisode;
-  end;
-
-  /// <summary>Where the file of the settings is: loaded at the start and saved when the game closes</summary>
-  IGreedSettingsStore = interface
-    ['{F83A2C61-5E94-4B07-A1D5-C0792B6E48F3}']
-    /// <summary>
-    ///   M_LoadDefaults: the defaults, then the file if it exists. True if the file had lines. The command line
-    ///   game (0 for none) is applied after the episode of the file
-    /// </summary>
-    function Load(const ASettings: IGreedSettings; ACommandLineGame: Integer): Boolean;
-    /// <summary>M_SaveDefaults</summary>
-    procedure Save(const ASettings: IGreedSettings);
   end;
 
 implementation

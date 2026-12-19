@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.SoundEffects, DelphiDoom.Tests.Greed.SoundFakes;
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Listener.Intf, DelphiDoom.Greed.SoundEffects.Intf,
+  DelphiDoom.Greed.SoundVolumes.Intf, DelphiDoom.Greed.SoundEffects, DelphiDoom.Tests.Greed.SoundFakes;
 
 type
   [TestFixture]

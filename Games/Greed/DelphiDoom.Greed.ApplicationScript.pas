@@ -18,7 +18,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.CommandState,
-  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.Mouse.Intf, DelphiDoom.Greed.ScriptMouseLine;
+  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.TicListener.Intf, DelphiDoom.Greed.Mouse.Intf,
+  DelphiDoom.Greed.ScriptMouseLine;
 
 type
   /// <summary>

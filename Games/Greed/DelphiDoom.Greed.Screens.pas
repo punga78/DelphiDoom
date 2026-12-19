@@ -18,8 +18,10 @@ unit DelphiDoom.Greed.Screens;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Settings.Intf,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Display, DelphiDoom.Greed.MenuInput,
+  System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.Settings.Intf,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.SoundVolumes.Intf, DelphiDoom.Greed.Canvas,
+  DelphiDoom.Greed.Display, DelphiDoom.Greed.MenuInput,
   DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter, DelphiDoom.Greed.FliPlayer, DelphiDoom.Greed.Menu,
   DelphiDoom.Greed.Menu.Intf, DelphiDoom.Greed.Intro, DelphiDoom.Greed.Briefing, DelphiDoom.Greed.EndGame,
   DelphiDoom.Greed.Mouse.Intf, DelphiDoom.Greed.MouseCursor;

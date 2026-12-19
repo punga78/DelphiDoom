@@ -18,7 +18,8 @@ unit DelphiDoom.Greed.MessageLine;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Font,
+  System.SysUtils, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.Font,
   DelphiDoom.Greed.TextPrinter;
 
 const

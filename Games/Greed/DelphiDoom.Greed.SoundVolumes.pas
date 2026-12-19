@@ -17,7 +17,8 @@ unit DelphiDoom.Greed.SoundVolumes;
 interface
 
 uses
-  DelphiDoom.Greed.Sound.Intf;
+  DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.SoundVolumes.Intf;
 
 type
   /// <summary>

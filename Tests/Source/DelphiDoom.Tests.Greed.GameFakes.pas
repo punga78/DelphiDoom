@@ -18,9 +18,14 @@ uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
   DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Actor.Types,
   DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.Random,
-  DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Music.Intf,
+  DelphiDoom.Greed.SoundEffects.Intf, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.Messages.Intf,
   DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.SpriteLogic.Intf,
-  DelphiDoom.Greed.CommandState, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.SpriteLogic.Types,
+  DelphiDoom.Greed.CommandState, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameView.Types,
+  DelphiDoom.Greed.GameRenderer.Intf,
+  DelphiDoom.Greed.GameRendererFactory.Intf, DelphiDoom.Greed.Hud.Intf, DelphiDoom.Greed.TileLights.Intf,
   DelphiDoom.Greed.Game;
 
 const

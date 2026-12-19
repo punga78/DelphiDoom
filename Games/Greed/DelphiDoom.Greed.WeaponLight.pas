@@ -19,7 +19,8 @@ unit DelphiDoom.Greed.WeaponLight;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Hud.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.TileLights.Intf;
 
 type
   /// <summary>

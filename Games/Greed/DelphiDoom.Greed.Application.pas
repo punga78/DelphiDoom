@@ -18,8 +18,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Defaults, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
-  DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Game, DelphiDoom.Greed.Screens,
-  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.Demo.Intf, DelphiDoom.Clock.Intf;
+  DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.SettingsStore.Intf,
+  DelphiDoom.Greed.Game, DelphiDoom.Greed.Screens,
+  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.Screens.Intf, DelphiDoom.Greed.TicListener.Intf,
+  DelphiDoom.Greed.Demo.Intf, DelphiDoom.Clock.Intf;
 
 const
   /// <summary>TICRATE: every phase of the program runs at 70 tics a second</summary>

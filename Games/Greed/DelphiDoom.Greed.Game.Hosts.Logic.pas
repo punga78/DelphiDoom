@@ -18,10 +18,14 @@ unit DelphiDoom.Greed.Game.Hosts.Logic;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Player.Intf,
-  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.Elevator.Intf,
-  DelphiDoom.Greed.Door.Intf, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteDeath,
-  DelphiDoom.Greed.PlayerMovement, DelphiDoom.Greed.Game.Parts, DelphiDoom.Greed.Net.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
+  DelphiDoom.Greed.SpriteKiller.Intf, DelphiDoom.Greed.Player.Intf,
+  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.SwitchHost.Intf,
+  DelphiDoom.Greed.TicParts.Intf, DelphiDoom.Greed.Elevator.Intf,
+  DelphiDoom.Greed.Door.Intf, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteLogic.Types,
+  DelphiDoom.Greed.SpriteDeath,
+  DelphiDoom.Greed.PlayerMovement, DelphiDoom.Greed.Game.Parts, DelphiDoom.Greed.Net.Intf,
+  DelphiDoom.Greed.NetHost.Intf;
 
 type
   /// <summary>

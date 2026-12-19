@@ -12,7 +12,8 @@ unit DelphiDoom.Tests.Greed.PcmMixerParity;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.PcmMixer;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.EffectChannel.Intf,
+  DelphiDoom.Greed.MusicChannel.Intf, DelphiDoom.Greed.PcmMixer;
 
 type
   /// <summary>A song that makes its samples from a seed: loud, so that the sums are cut</summary>

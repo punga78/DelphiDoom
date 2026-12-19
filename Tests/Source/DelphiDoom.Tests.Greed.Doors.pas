@@ -11,7 +11,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Types, DelphiDoom.Greed.World.Intf,
-  DelphiDoom.Greed.Door.Intf, DelphiDoom.Greed.DoorRules;
+  DelphiDoom.Greed.Door.Intf, DelphiDoom.Greed.DoorPictures.Intf, DelphiDoom.Greed.DoorRules;
 
 type
   TDoorTestHost = class(TInterfacedObject, IGreedDoorHost, IGreedDoorPictures)

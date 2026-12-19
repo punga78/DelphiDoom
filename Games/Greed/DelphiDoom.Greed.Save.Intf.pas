@@ -12,26 +12,14 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Save.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Greed.SaveTypes;
 
 type
-  /// <summary>Which game of the family the saved games belong to: each has its own files (GAME1, GAME2, GAME3)</summary>
-  TGreedGameVariant = (ggvDefault, ggvGame1, ggvGame2, ggvGame3);
-
-  /// <summary>The files of the saved games: whole files by name, in the folder of the game</summary>
-  IGreedSaveFiles = interface
-    /// <summary>Tells whether a save file exists.</summary>
-    ['{6D18A4C3-E250-4B97-A1F6-3C8B05E9D274}']
-    function Exists(const AName: string): Boolean;
-    /// <summary>The whole file; EGreedNotFoundException if it is not there</summary>
-    function ReadAll(const AName: string): TBytes;
-    /// <summary>Creates or replaces the file; EGreedException if it cannot be written</summary>
-    procedure WriteAll(const AName: string; const ABytes: TBytes);
-  end;
-
   /// <summary>SaveGame and LoadGame of the original, and the directory of the names of the menu</summary>
   IGreedSaveGames = interface
     ['{A29F5E71-4B08-4D36-9C1A-E7D043B86F52}']

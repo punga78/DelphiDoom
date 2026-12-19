@@ -10,7 +10,7 @@ unit DelphiDoom.Tests.Greed.SaveFolder;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Save.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.SaveFiles.Intf;
 
 type
   [TestFixture]

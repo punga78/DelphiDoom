@@ -17,7 +17,8 @@ interface
 
 uses
   System.SysUtils, System.SyncObjs, DelphiDoom.Logging.Intf, DelphiDoom.AudioMix.NearestRateVoice,
-  DelphiDoom.AudioMix.VoiceList, DelphiDoom.AudioMix.LevelMeter, DelphiDoom.Greed.Sound.Intf;
+  DelphiDoom.AudioMix.VoiceList, DelphiDoom.AudioMix.LevelMeter, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.EffectChannel.Intf, DelphiDoom.Greed.MusicChannel.Intf;
 
 const
   /// <summary>The rate of the samples that the mixer makes, if the caller has no other</summary>

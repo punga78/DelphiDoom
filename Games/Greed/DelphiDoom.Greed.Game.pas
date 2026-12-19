@@ -23,11 +23,18 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes,
   DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
-  DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.Sound.Intf,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Level.Intf,
-  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameRenderer.Intf,
+  DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.Frame.Intf,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Listener.Intf, DelphiDoom.Greed.Music.Intf,
+  DelphiDoom.Greed.SoundEffects.Intf,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
+  DelphiDoom.Greed.SpriteKiller.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Level.Intf,
+  DelphiDoom.Greed.CheatHost.Intf, DelphiDoom.Greed.ItemHost.Intf, DelphiDoom.Greed.LevelHost.Intf,
+  DelphiDoom.Greed.SwitchHost.Intf, DelphiDoom.Greed.TicParts.Intf,
+  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameView.Types,
+  DelphiDoom.Greed.GameRenderer.Intf,
+  DelphiDoom.Greed.GameRendererFactory.Intf, DelphiDoom.Greed.RenderMemory.Intf,
   DelphiDoom.Greed.Mouse.Intf,
-  DelphiDoom.Greed.Inventory, DelphiDoom.Greed.Game.Parts, DelphiDoom.Greed.Net.Intf;
+  DelphiDoom.Greed.Inventory, DelphiDoom.Greed.Game.Parts, DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.NetHost.Intf;
 
 const
   /// <summary>MAX_VIEW_WIDTH and MAX_VIEW_HEIGHT: the view in which the weapon and the status bar are placed</summary>

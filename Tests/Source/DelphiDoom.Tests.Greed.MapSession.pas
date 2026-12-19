@@ -21,10 +21,12 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Greed.Types,
-  DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.SaveGames,
+  DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.SaveFiles.Intf, DelphiDoom.Greed.SaveGames,
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.World,
   DelphiDoom.Greed.MapReader, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Constants,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.PlayerControl.Intf,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf, DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.PlayerControl.Intf,
   DelphiDoom.Greed.Events.Intf, DelphiDoom.Greed.Events, DelphiDoom.Greed.MapSession.Intf,
   DelphiDoom.Greed.MapSession, DelphiDoom.Tests.Greed.EventScenarios, DelphiDoom.Tests.Greed.SessionScenarios,
   DelphiDoom.Tests.Greed.Events;

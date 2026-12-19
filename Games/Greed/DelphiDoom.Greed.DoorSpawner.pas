@@ -18,7 +18,8 @@ unit DelphiDoom.Greed.DoorSpawner;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Door.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Door.Intf,
+  DelphiDoom.Greed.DoorPictures.Intf;
 
 const
   /// <summary>S_VDOOR1: the sprites 60..73 of the map are the doors (vertical and horizontal of 7 kinds, in turn)</summary>

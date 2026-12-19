@@ -19,7 +19,9 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Net.Transport.Intf, DelphiDoom.Greed.Game, DelphiDoom.Greed.Net.Types,
-  DelphiDoom.Greed.Net.Intf;
+  DelphiDoom.Greed.Net.Intf,
+  DelphiDoom.Greed.NetHost.Intf,
+  DelphiDoom.Greed.NetStart.Intf;
 
 type
   /// <summary>
@@ -43,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Net.Session;
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.PlayerHealth.Intf, DelphiDoom.Greed.Net.Session;
 
 { TGreedNetFactory }
 

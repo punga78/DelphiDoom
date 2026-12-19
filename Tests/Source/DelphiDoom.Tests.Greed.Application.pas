@@ -16,11 +16,15 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Greed.Types,
-  DelphiDoom.Greed.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Frame.Intf,
-  DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.Game,
+  DelphiDoom.Greed.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.SettingsStore.Intf, DelphiDoom.Greed.Frame.Intf,
+  DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameView.Types, DelphiDoom.Greed.PlayerControl.Intf,
+  DelphiDoom.Greed.Game,
   DelphiDoom.Greed.Screens, DelphiDoom.Greed.ScreenView, DelphiDoom.Greed.Application,
-  DelphiDoom.Greed.Application.Intf, DelphiDoom.Clock.Intf, DelphiDoom.Tests.Greed.GameFakes,
-  DelphiDoom.Greed.CommandState, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Menu.Intf, DelphiDoom.Greed.Intro,
+  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.Screens.Intf, DelphiDoom.Greed.TicListener.Intf,
+  DelphiDoom.Clock.Intf, DelphiDoom.Tests.Greed.GameFakes,
+  DelphiDoom.Greed.CommandState, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Music.Intf,
+  DelphiDoom.Greed.Menu.Intf, DelphiDoom.Greed.Intro,
   DelphiDoom.Greed.Briefing, DelphiDoom.Greed.EndGame, DelphiDoom.Tests.Greed.IntroScenarios,
   DelphiDoom.Input.Intf, DelphiDoom.Greed.Mouse.Intf, DelphiDoom.Greed.Mouse, DelphiDoom.Tests.Greed.MenuScenarios;
 
@@ -270,7 +274,7 @@ implementation
 uses
   DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Settings, DelphiDoom.Greed.SaveGames, DelphiDoom.Greed.MenuHost,
   DelphiDoom.Greed.IntroHost, DelphiDoom.Greed.EpisodeHost, DelphiDoom.Greed.MenuInput,
-  DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf;
+  DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Messages.Intf;
 
 // True if the procedure raises an exception of that class
 function Raises(const AProc: TProc; AClass: ExceptClass): Boolean;

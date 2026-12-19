@@ -27,7 +27,7 @@ uses
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.SaveTypes,
   DelphiDoom.Greed.Elevator.Intf, DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Tables,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter,
-  DelphiDoom.Greed.Inventory, DelphiDoom.Greed.Hud.Intf;
+  DelphiDoom.Greed.Inventory, DelphiDoom.Greed.Hud.Intf, DelphiDoom.Greed.TileLights.Intf;
 
 const
   SGreedBadMapMode = 'PlayLoop(): mapmode = %d';

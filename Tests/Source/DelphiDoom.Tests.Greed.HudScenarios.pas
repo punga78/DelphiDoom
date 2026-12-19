@@ -19,7 +19,9 @@ interface
 uses
   System.SysUtils, System.Classes, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes,
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.Render.Assets.Intf,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Messages.Intf,
+  DelphiDoom.Greed.PlayerHealth.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.PlayerControl.Intf,
+  DelphiDoom.Greed.Render.Assets.Intf,
   DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.PaletteFader, DelphiDoom.Greed.Font,
   DelphiDoom.Greed.TextPrinter, DelphiDoom.Greed.MessageLine, DelphiDoom.Greed.Inventory,
   DelphiDoom.Greed.Hud.Intf, DelphiDoom.Greed.Hud, DelphiDoom.Greed.WeaponLight, DelphiDoom.Greed.WeaponPictures, DelphiDoom.Greed.WeaponPainter;

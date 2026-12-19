@@ -18,7 +18,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types,
-  DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.Random,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
+  DelphiDoom.Greed.SpriteKiller.Intf,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteLogic,
   DelphiDoom.Tests.Greed.SpriteScenarios;
 

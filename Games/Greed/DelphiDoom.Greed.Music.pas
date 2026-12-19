@@ -17,7 +17,8 @@ unit DelphiDoom.Greed.Music;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Sound.Intf;
+  System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Music.Intf,
+  DelphiDoom.Greed.MusicChannel.Intf, DelphiDoom.Greed.SoundVolumes.Intf, DelphiDoom.Greed.Tics.Intf;
 
 type
   /// <summary>

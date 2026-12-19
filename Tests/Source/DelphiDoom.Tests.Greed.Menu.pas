@@ -175,7 +175,8 @@ implementation
 
 uses
   DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Settings,
-  DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.SaveGames, DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Menu.Intf,
+  DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types, DelphiDoom.Greed.SaveGames,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.SoundVolumes.Intf, DelphiDoom.Greed.Menu.Intf,
   DelphiDoom.Tests.Greed.RealData, DelphiDoom.Tests.Shared.Skip;
 
 { TTestGreedMenuInput }

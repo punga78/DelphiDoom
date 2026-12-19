@@ -24,7 +24,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
   DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Intf,
-  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Level.Intf;
+  DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.SwitchHost.Intf;
 
 type
   /// <summary>
