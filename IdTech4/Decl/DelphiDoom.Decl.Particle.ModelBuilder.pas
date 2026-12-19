@@ -15,13 +15,16 @@
 {******************************************************************************}
 unit DelphiDoom.Decl.Particle.ModelBuilder;
 
+{$I DelphiDoom.Decl.inc}
+
+// the seeds of the stepping random numbers wrap around as in the original
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Bounds, DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf;
+  System.SysUtils, DelphiDoom.Decl.Particle.Types, DelphiDoom.Decl.Particle.Intf;
 
 const
   /// <summary>SHADERPARM_TIMEOFFSET: seconds added to the age of the system</summary>
@@ -32,20 +35,6 @@ const
   SHADERPARM_PARTICLE_STOPTIME = 8;
 
 type
-  /// <summary>One surface of the model of a particle system: the quads of one stage</summary>
-  TParticleSurface = record
-    /// <summary>The number of the stage (the id of the surface)</summary>
-    StageNum: Integer;
-    /// <summary>The material of the stage, a name</summary>
-    MaterialName: AnsiString;
-    /// <summary>Four vertexes for every quad that is alive</summary>
-    Verts: TArray<TParticleVertex>;
-    /// <summary>Six indexes for every quad: 0 2 3 0 3 1 plus 4 for every quad</summary>
-    Indexes: TArray<Integer>;
-    /// <summary>The bounds of the stage, always (the particles are always drawn)</summary>
-    Bounds: TGeoBounds;
-  end;
-
   /// <summary>
   ///   The model of a particle system that has a time (<c>idRenderModelPrt::InstantiateDynamicModel</c>):
   ///   for every stage the particles that are alive at the time of the view are made by the generator
@@ -53,6 +42,11 @@ type
   ///   entity give. The time is an argument (the time of the view, in milliseconds); the generator is
   ///   injected. Not ported: the reuse of the model of the last frame (it only saves allocations), the
   ///   declaration lookup (the declaration arrives resolved) and the memory counts.
+  ///   <para>The expressions of the original that mix an <c>int</c> and <c>float</c> values (the age of the
+  ///   stage, the bunch offset, the diversity, the stop time) are computed in <c>Double</c>: the x87 of the
+  ///   original keeps them wider than a float (a time offset of 3.3e7 ms is a step of 2 or 4 ms in a float) and the
+  ///   result is the same on Win32 and Win64. The parity with the C++ is
+  ///   <c>Tools\Verifica\255\Build-Harness-Particle.ps1</c>.</para>
   /// </summary>
   TParticleModelBuilder = class
   strict private
@@ -80,11 +74,16 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Random;
 
+const
+  SNilGenerator = 'AGenerator';
+
 { TParticleModelBuilder }
 
 constructor TParticleModelBuilder.Create(const AGenerator: IParticleGenerator);
 begin
   inherited Create;
+  if not Assigned(AGenerator) then
+    raise EArgumentNilException.Create(SNilGenerator);
   FGenerator := AGenerator;
 end;
 
@@ -98,8 +97,7 @@ var
   LInCycleTime, LCreated, LItem, LDiversity: Integer;
   LParticle: TArray<TParticleVertex>;
   LSurface: TParticleSurface;
-  LAgeSeconds, LFloat: Single;
-  LExpression: Extended;
+  LExpression: Double;
 begin
   Result := nil;
   if FSkipParticles then
@@ -111,19 +109,20 @@ begin
   for LStageNum := 0 to ADecl.GetNumStages - 1 do
   begin
     LStage := ADecl.GetStage(LStageNum);
-    if LStage.Material = nil then
+    if not Assigned(LStage.Material) then
       Continue;
     if LStage.CycleMsec = 0 then
       Continue;
     // just for the particle editor
     if LStage.Hidden then
       Continue;
-    LExpression := ATime;
-    LExpression := LExpression + AEntity.ShaderParms[SHADERPARM_PARTICLE_TIMEOFFSET] * 1000 - LStage.TimeOffset * 1000;
+    // int + float * 1000 - float * 1000: wider than a float in the original (x87)
+    LExpression := ATime + Double(AEntity.ShaderParms[SHADERPARM_PARTICLE_TIMEOFFSET]) * 1000 -
+      Double(LStage.TimeOffset) * 1000;
     LStageAge := Trunc(LExpression);
     LStageCycle := LStageAge div LStage.CycleMsec;
-    LFloat := AEntity.ShaderParms[SHADERPARM_PARTICLE_DIVERSITY] * ID_MAX_RAND;
-    LDiversity := Trunc(LFloat);
+    LExpression := Double(AEntity.ShaderParms[SHADERPARM_PARTICLE_DIVERSITY]) * ID_MAX_RAND;
+    LDiversity := Trunc(LExpression);
     LSteppingRandom := TIdRandom.Create(0);
     LSteppingRandom2 := TIdRandom.Create(0);
     // some particles are in this cycle, some in the previous one
@@ -132,6 +131,7 @@ begin
     LCount := LStage.TotalParticles * FGenerator.NumQuadsPerParticle(LStage);
     LSurface.StageNum := LStageNum;
     LSurface.MaterialName := LStage.Material.GetName;
+    LSurface.NumParticles := 0;
     SetLength(LSurface.Verts, 4 * LCount);
     LNumVerts := 0;
     for LIndex := 0 to LStage.TotalParticles - 1 do
@@ -141,7 +141,7 @@ begin
       LSteppingRandom.RandomInt;
       LSteppingRandom2.RandomInt;
       // the local age of the particle
-      LExpression := LStage.ParticleLife * 1000 * LStage.SpawnBunching * LIndex / LStage.TotalParticles;
+      LExpression := Double(LStage.ParticleLife) * 1000 * LStage.SpawnBunching * LIndex / LStage.TotalParticles;
       LBunchOffset := Trunc(LExpression);
       LParticleAge := LStageAge - LBunchOffset;
       LParticleCycle := LParticleAge div LStage.CycleMsec;
@@ -158,11 +158,11 @@ begin
       LInCycleTime := LParticleAge - LParticleCycle * LStage.CycleMsec;
       // no more particles after the stop time
       if (AEntity.ShaderParms[SHADERPARM_PARTICLE_STOPTIME] <> 0) and
-        (ATime - LInCycleTime >= AEntity.ShaderParms[SHADERPARM_PARTICLE_STOPTIME] * 1000) then
+        (ATime - LInCycleTime >= Double(AEntity.ShaderParms[SHADERPARM_PARTICLE_STOPTIME]) * 1000) then
         Continue;
       // particles before or after the age clamp are not drawn
-      LAgeSeconds := LStage.ParticleLife * 1000;
-      LGen.Frac := LInCycleTime / LAgeSeconds;
+      LExpression := LInCycleTime / (Double(LStage.ParticleLife) * 1000);
+      LGen.Frac := LExpression;
       // yet to be spawned
       if LGen.Frac < 0.0 then
         Continue;
@@ -177,6 +177,8 @@ begin
       for LItem := 0 to LCreated - 1 do
         LSurface.Verts[LNumVerts + LItem] := LParticle[LItem];
       Inc(LNumVerts, LCreated);
+      if LCreated > 0 then
+        Inc(LSurface.NumParticles);
     end;
     // the number of vertexes is a multiple of 4: build the indexes
     SetLength(LSurface.Verts, LNumVerts);

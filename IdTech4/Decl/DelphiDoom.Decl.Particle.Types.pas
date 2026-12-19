@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Decl.Particle.Types;
 
+{$I DelphiDoom.Decl.inc}
+
 {$Q-}
 {$R-}
 
@@ -126,6 +128,22 @@ type
     Color: array[0..3] of Byte;
     /// <summary>idDrawVert::Clear</summary>
     procedure Clear;
+  end;
+
+  /// <summary>One surface of the model of a particle system (TParticleModelBuilder): the quads of one stage</summary>
+  TParticleSurface = record
+    /// <summary>The number of the stage (the id of the surface)</summary>
+    StageNum: Integer;
+    /// <summary>The material of the stage, a name</summary>
+    MaterialName: AnsiString;
+    /// <summary>The particles that made vertexes (CreateParticle gave more than zero)</summary>
+    NumParticles: Integer;
+    /// <summary>Four vertexes for every quad that is alive</summary>
+    Verts: TArray<TParticleVertex>;
+    /// <summary>Six indexes for every quad: 0 2 3 0 3 1 plus 4 for every quad</summary>
+    Indexes: TArray<Integer>;
+    /// <summary>The bounds of the stage, always (the particles are always drawn)</summary>
+    Bounds: TGeoBounds;
   end;
 
   /// <summary>
@@ -367,7 +385,7 @@ end;
 procedure TParticleStage.SetDefault(const AMaterial: IDecl);
 var
   LIndex: Integer;
-  LCycle: Single;
+  LCycle: Double;
 begin
   Material := AMaterial;
   TotalParticles := 100;
@@ -417,7 +435,8 @@ begin
   BoundsExpansion := 0.0;
   RandomDistribution := True;
   EntityColor := False;
-  LCycle := (ParticleLife + DeadTime) * 1000;
+  // wider than a float, as the x87 of the original (see TParticleStageParser)
+  LCycle := (Double(ParticleLife) + DeadTime) * 1000;
   CycleMsec := Trunc(LCycle);
 end;
 

@@ -2,13 +2,15 @@
 {                                                                              }
 {  DelphiDoom: tests of TParticleModelBuilder (idRenderModelPrt) (DUnitX)      }
 {                                                                              }
-{  The numbers are worked out from the text of Model_prt.cpp (no C++ oracle:   }
-{  the model needs the renderer); CreateParticle has its own parity.           }
+{  The numbers are worked out from the text of Model_prt.cpp; the parity with  }
+{  the real C++ is DelphiDoom.Tests.D3Render.ParticleParity (issue #255).      }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Decl.ParticleModel;
+
+{$I DelphiDoom.Decl.inc}
 
 interface
 
@@ -43,6 +45,10 @@ type
     procedure DovrebbeNonDareNullaConSkipParticles;
     [Test]
     procedure DovrebbeDareLoStessoRisultatoAlloStessoTempo;
+    [Test]
+    procedure DovrebbeContareLeParticelleCheFannoVertici;
+    [Test]
+    procedure DovrebbeTroncareIlCicloDiUnaVitaNonEsattaInUnFloat;
   end;
 
 implementation
@@ -57,7 +63,8 @@ const
     'particle once'#10'{'#10#9'{'#10#9#9'material textures/spark'#10#9#9'count 4'#10#9#9'time 1'#10#9#9'cycles 1'#10 +
     #9#9'bunching 1'#10#9#9'fadeIn 0'#10#9#9'fadeOut 0'#10#9'}'#10'}'#10 +
     'particle two'#10'{'#10#9'{'#10#9#9'material textures/a'#10#9#9'count 2'#10#9#9'time 1'#10#9#9'fadeIn 0'#10#9#9'fadeOut 0'#10#9'}'#10 +
-    #9'{'#10#9#9'material textures/b'#10#9#9'count 3'#10#9#9'time 2'#10#9#9'fadeIn 0'#10#9#9'fadeOut 0'#10#9'}'#10'}'#10;
+    #9'{'#10#9#9'material textures/b'#10#9#9'count 3'#10#9#9'time 2'#10#9#9'fadeIn 0'#10#9#9'fadeOut 0'#10#9'}'#10'}'#10 +
+    'particle rounded'#10'{'#10#9'{'#10#9#9'material textures/spark'#10#9#9'count 2'#10#9#9'time 1.050'#10#9'}'#10'}'#10;
 
 { TTestParticleModelBuilder }
 
@@ -149,6 +156,21 @@ begin
     Assert.AreEqual(LFirst[0].Verts[LIndex].Xyz.X, LSecond[0].Verts[LIndex].Xyz.X, 0.0);
 end;
 
+procedure TTestParticleModelBuilder.DovrebbeContareLeParticelleCheFannoVertici;
+var
+  LSurfaces: TArray<TParticleSurface>;
+begin
+  // at 600 ms the particles born at 0, 250 and 500 ms
+  LSurfaces := FBuilder.Instantiate(FKit.Particle('loop'), 600, TParticleEntity.Identity, TParticleView.Identity);
+  Assert.AreEqual<Integer>(3, LSurfaces[0].NumParticles);
+end;
+
+procedure TTestParticleModelBuilder.DovrebbeTroncareIlCicloDiUnaVitaNonEsattaInUnFloat;
+begin
+  // ( particleLife + deadTime ) * 1000 of the x87: 1.05f is 1.04999995, times 1000 is 1049.99995, 1049 ms (a float
+  // rounds it to 1050: the cycle and the bounds of bioscan_beam.prt of mars_city1 were different)
+  Assert.AreEqual<Integer>(1049, FKit.Particle('rounded').GetStage(0).CycleMsec);
+end;
 initialization
   TDUnitX.RegisterTestFixture(TTestParticleModelBuilder);
 

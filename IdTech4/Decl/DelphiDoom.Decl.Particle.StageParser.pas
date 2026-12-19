@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.Decl.Particle.StageParser;
 
+{$I DelphiDoom.Decl.inc}
+
 {$Q-}
 {$R-}
 
@@ -157,7 +159,7 @@ function TParticleStageParser.ParseStage(const ASource: TIdLexer): TParticleStag
 var
   LToken: TIdToken;
   LKeyword: AnsiString;
-  LLife: Single;
+  LLife: Double;
 
   function Keyword(const AName: AnsiString): Boolean;
   begin
@@ -373,7 +375,8 @@ begin
   end;
 
   // derive values
-  LLife := (Result.ParticleLife + Result.DeadTime) * 1000;
+  // float + float, * 1000, to int: wider than a float in the original (x87): a time of 1.050 is 1049 ms
+  LLife := (Double(Result.ParticleLife) + Result.DeadTime) * 1000;
   Result.CycleMsec := Trunc(LLife);
 end;
 
