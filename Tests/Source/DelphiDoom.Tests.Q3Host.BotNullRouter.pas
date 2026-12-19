@@ -135,7 +135,7 @@ begin
   SetLength(LGoals, 2);
   Assert.AreEqual(0, FRouter.NearestHideArea(1, LOrigin, 2, 3, LEnemy, 4, 0));
   Assert.AreEqual(0, FRouter.AlternativeRouteGoals(LOrigin, 1, LGoal, 2, 0, LGoals, 2, 0));
-  Assert.AreEqual(2, Length(LGoals), 'the goals are not touched');
+  Assert.AreEqual<Integer>(2, Length(LGoals), 'the goals are not touched');
 end;
 
 procedure TTestQ3BotNullRouter.NonDovrebbeAvereCacheNeAggiornamenti;

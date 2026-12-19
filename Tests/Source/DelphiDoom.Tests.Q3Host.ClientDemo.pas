@@ -86,6 +86,12 @@ type
     [Test]
     procedure IlTempoDiUnaDemoDovrebbeLeggereFinoAUnoSnapshotPiuAvanti;
     [Test]
+    procedure DovrebbeRifiutareLoStatoDelClientNil;
+    [Test]
+    procedure DovrebbeRifiutareIlFileSystemNil;
+    [Test]
+    procedure DovrebbeRifiutareIlCodificatoreHuffmanNil;
+    [Test]
     procedure IlTimedemoDovrebbeAvanzareDiCinquantaMillisecondiAFrame;
   end;
 
@@ -426,7 +432,33 @@ begin
   end;
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TTestQ3ClientDemo);
+procedure TTestQ3ClientDemo.DovrebbeRifiutareLoStatoDelClientNil;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      TQ3ClientDemoRecorder.Create(nil, FDisk, FCoder);
+    end, EArgumentNilException);
+end;
+
+procedure TTestQ3ClientDemo.DovrebbeRifiutareIlFileSystemNil;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      TQ3ClientDemoRecorder.Create(FState, nil, FCoder);
+    end, EArgumentNilException);
+end;
+
+procedure TTestQ3ClientDemo.DovrebbeRifiutareIlCodificatoreHuffmanNil;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      TQ3ClientDemoRecorder.Create(FState, FDisk, nil);
+    end, EArgumentNilException);
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TTestQ3ClientDemo);
 
 end.

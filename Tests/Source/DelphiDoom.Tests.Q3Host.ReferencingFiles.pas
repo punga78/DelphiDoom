@@ -51,6 +51,10 @@ type
     procedure DovrebbeElencareIFileComeIlFileSystemInterno;
     [Test]
     procedure DovrebbeDareIPercorsiDiRicercaEIChecksumDeiPak;
+    [Test]
+    procedure DovrebbeRicordareIPakLettiEDimenticarliSuRichiesta;
+    [Test]
+    procedure UnaBandieraDiversaNonDovrebbeDimenticareLaReferenza;
   end;
 
 implementation
@@ -140,7 +144,7 @@ end;
 
 procedure TTestQ3ReferencingFiles.DovrebbeDareLaLunghezzaDiUnFileOMenoUno;
 begin
-  Assert.AreEqual(Length('vm/ui.qvm of pak0.pk3'), FFiles.FileLength('vm/ui.qvm'));
+  Assert.AreEqual<Integer>(Length('vm/ui.qvm of pak0.pk3'), FFiles.FileLength('vm/ui.qvm'));
   Assert.AreEqual(-1, FFiles.FileLength('vm/none.qvm'));
 end;
 
@@ -152,7 +156,7 @@ begin
   Assert.AreEqual('vm/qagame.qvm of pak1.pk3', TEncoding.ASCII.GetString(LData));
   LData := TBytes.Create(1, 2, 3);
   Assert.IsFalse(FFiles.ReadFile('vm/none.qvm', LData));
-  Assert.AreEqual(0, Length(LData));
+  Assert.AreEqual<Integer>(0, Length(LData));
 end;
 
 procedure TTestQ3ReferencingFiles.UnNomeVuotoDovrebbeEssereLErroreDelFileSystemInterno;
@@ -174,17 +178,43 @@ end;
 
 procedure TTestQ3ReferencingFiles.DovrebbeElencareIFileComeIlFileSystemInterno;
 begin
-  Assert.AreEqual(Length(FInner.ListFiles('vm', 'qvm', True)), Length(FFiles.ListFiles('vm', 'qvm', True)));
-  Assert.AreEqual(3, Length(FFiles.ListFiles('vm', 'qvm', True)));
-  Assert.AreEqual(Length(FInner.ListFilesTree('', 'qvm', True)), Length(FFiles.ListFilesTree('', 'qvm', True)));
+  Assert.AreEqual<Integer>(Length(FInner.ListFiles('vm', 'qvm', True)), Length(FFiles.ListFiles('vm', 'qvm', True)));
+  Assert.AreEqual<Integer>(3, Length(FFiles.ListFiles('vm', 'qvm', True)));
+  Assert.AreEqual<Integer>(Length(FInner.ListFilesTree('', 'qvm', True)),
+    Length(FFiles.ListFilesTree('', 'qvm', True)));
 end;
 
 procedure TTestQ3ReferencingFiles.DovrebbeDareIPercorsiDiRicercaEIChecksumDeiPak;
 begin
-  Assert.AreEqual(Length(FInner.SearchPaths), Length(FFiles.SearchPaths));
+  Assert.AreEqual<Integer>(Length(FInner.SearchPaths), Length(FFiles.SearchPaths));
   Assert.IsTrue(Length(FFiles.SearchPaths) > 0);
-  Assert.AreEqual(2, Length(FFiles.PackChecksums));
-  Assert.AreEqual(Length(FInner.AddonPackFileNames), Length(FFiles.AddonPackFileNames));
+  Assert.AreEqual<Integer>(2, Length(FFiles.PackChecksums));
+  Assert.AreEqual<Integer>(Length(FInner.AddonPackFileNames), Length(FFiles.AddonPackFileNames));
+end;
+
+procedure TTestQ3ReferencingFiles.DovrebbeRicordareIPakLettiEDimenticarliSuRichiesta;
+var
+  LData: TBytes;
+begin
+  Assert.IsTrue(FFiles.ReadFile('textures/t.tga', LData));
+  Assert.AreNotEqual('', string(FPaks.ReferencedChecksums), 'a texture marks its pak as referenced');
+  // zero: every flag
+  FPaks.ClearReferences(0);
+  Assert.AreEqual('', string(FPaks.ReferencedChecksums));
+end;
+
+procedure TTestQ3ReferencingFiles.UnaBandieraDiversaNonDovrebbeDimenticareLaReferenza;
+var
+  LData: TBytes;
+  LReferenced: string;
+begin
+  Assert.IsTrue(FFiles.ReadFile('textures/t.tga', LData));
+  LReferenced := string(FPaks.ReferencedChecksums);
+  // the reference of a texture is the general one (1): forgetting the one of the ui (2) leaves it
+  FPaks.ClearReferences(2);
+  Assert.AreEqual(LReferenced, string(FPaks.ReferencedChecksums));
+  FPaks.ClearReferences(1);
+  Assert.AreEqual('', string(FPaks.ReferencedChecksums));
 end;
 
 end.

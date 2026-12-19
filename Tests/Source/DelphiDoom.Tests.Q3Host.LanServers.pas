@@ -60,6 +60,18 @@ type
     procedure IServerCheNonEntranoNellaListaGlobaleDovrebberoAndareAgliIndirizziAggiuntivi;
     [Test]
     procedure UnIndirizzoAggiuntivoCheNonEsisteDovrebbeSollevareUnaEccezione;
+    [Test]
+    procedure IlConfrontoDeiNomiDovrebbeIgnorareLeMaiuscoleEPrendereIlPiuCortoPrima;
+    [Test]
+    procedure IlConfrontoDovrebbeSeguireLaChiaveELaDirezione;
+    [Test]
+    procedure IlConfrontoDiSlotCheNonEsistonoDovrebbeDareZero;
+    [Test]
+    procedure DueIndirizziDovrebberoEssereUgualiSoloSeIlTipoELaRetePiaccionano;
+    [Test]
+    procedure LaPortaDiUnIndirizzoDovrebbeEssereLettaComeAtoi;
+    [Test]
+    procedure UnPingDovrebbeEssereCancellatoEDareLeInformazioniDellaRisposta;
   end;
 
 implementation
@@ -186,7 +198,7 @@ begin
   FLan.AddLocalReply(Address(7));
   FLan.StartPing(Address(7));
   FLan.PingAnswered(Address(7), '\hostname\' + LLong);
-  Assert.AreEqual(Q3_MAX_NAME_LENGTH - 1, Length(FLan.GetServer(Q3_AS_LOCAL, 0).HostName));
+  Assert.AreEqual<Integer>(Q3_MAX_NAME_LENGTH - 1, Length(FLan.GetServer(Q3_AS_LOCAL, 0).HostName));
 end;
 
 procedure TTestQ3LanServers.SenzaCodaDiPingNienteDovrebbeRispondere;
@@ -291,6 +303,118 @@ begin
     begin
       FLan.GlobalAddresses[0];
     end, EQ3HostException);
+end;
+
+procedure TTestQ3LanServers.IlConfrontoDeiNomiDovrebbeIgnorareLeMaiuscoleEPrendereIlPiuCortoPrima;
+  procedure Host(AIndex: Integer; const AName: AnsiString);
+  var
+    LServer: TQ3LanServer;
+  begin
+    LServer := Default(TQ3LanServer);
+    LServer.HostName := AName;
+    LServer.MapName := AName;
+    FLan.SetServer(Q3_AS_FAVORITES, AIndex, LServer);
+  end;
+
+begin
+  Host(0, 'abc');
+  Host(1, 'ABD');
+  Host(2, 'ABC');
+  Host(3, 'ab');
+  Assert.AreEqual(-1, FLan.CompareServers(Q3_AS_FAVORITES, Q3_SORT_HOST, 0, 0, 1), 'abc before ABD');
+  Assert.AreEqual(1, FLan.CompareServers(Q3_AS_FAVORITES, Q3_SORT_HOST, 0, 1, 0));
+  Assert.AreEqual(0, FLan.CompareServers(Q3_AS_FAVORITES, Q3_SORT_HOST, 0, 0, 2), 'the case does not count');
+  Assert.AreEqual(-1, FLan.CompareServers(Q3_AS_FAVORITES, Q3_SORT_HOST, 0, 3, 0), 'the shorter name first');
+  Assert.AreEqual(-1, FLan.CompareServers(Q3_AS_FAVORITES, Q3_SORT_MAP, 0, 0, 1));
+end;
+
+procedure TTestQ3LanServers.IlConfrontoDovrebbeSeguireLaChiaveELaDirezione;
+var
+  LServer: TQ3LanServer;
+begin
+  LServer := Default(TQ3LanServer);
+  LServer.Clients := 2;
+  LServer.GameType := 3;
+  LServer.Ping := 50;
+  FLan.SetServer(Q3_AS_LOCAL, 0, LServer);
+  LServer.Clients := 5;
+  LServer.GameType := 1;
+  LServer.Ping := 50;
+  FLan.SetServer(Q3_AS_LOCAL, 1, LServer);
+  Assert.AreEqual(-1, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_CLIENTS, 0, 0, 1));
+  Assert.AreEqual(1, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_GAME, 0, 0, 1));
+  Assert.AreEqual(0, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_PING, 0, 0, 1));
+  // the direction turns the answer around, and an equal pair stays equal
+  Assert.AreEqual(1, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_CLIENTS, 1, 0, 1));
+  Assert.AreEqual(-1, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_GAME, 1, 0, 1));
+  Assert.AreEqual(0, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_PING, 1, 0, 1));
+  // a key that is not one of the five compares equal
+  Assert.AreEqual(0, FLan.CompareServers(Q3_AS_LOCAL, 9, 0, 0, 1));
+end;
+
+procedure TTestQ3LanServers.IlConfrontoDiSlotCheNonEsistonoDovrebbeDareZero;
+begin
+  Assert.AreEqual(0, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_PING, 0, -1, 0));
+  Assert.AreEqual(0, FLan.CompareServers(Q3_AS_LOCAL, Q3_SORT_PING, 0, 0, Q3_MAX_OTHER_SERVERS));
+  Assert.AreEqual(0, FLan.CompareServers(7, Q3_SORT_PING, 0, 0, 1));
+end;
+
+procedure TTestQ3LanServers.DueIndirizziDovrebberoEssereUgualiSoloSeIlTipoELaRetePiaccionano;
+var
+  LFirst, LSecond: DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress;
+begin
+  LFirst := Default(DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress);
+  LSecond := Default(DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress);
+  // the loopback has no network: any two are the same
+  LFirst.AddressType := NaLoopback;
+  LSecond.AddressType := NaLoopback;
+  LSecond.Port := 99;
+  Assert.IsTrue(TQ3NetAddresses.Same(LFirst, LSecond));
+  // another type is another address
+  LSecond.AddressType := NaIp;
+  Assert.IsFalse(TQ3NetAddresses.Same(LFirst, LSecond));
+  // ipx: the ten bytes and the port
+  LFirst.AddressType := NaIpx;
+  LSecond.AddressType := NaIpx;
+  LFirst.Port := 99;
+  LFirst.Ipx[3] := 7;
+  LSecond.Ipx[3] := 7;
+  Assert.IsTrue(TQ3NetAddresses.Same(LFirst, LSecond));
+  LSecond.Ipx[9] := 1;
+  Assert.IsFalse(TQ3NetAddresses.Same(LFirst, LSecond));
+  // the types that carry no address are never the same
+  LFirst.AddressType := NaBad;
+  LSecond.AddressType := NaBad;
+  Assert.IsFalse(TQ3NetAddresses.Same(LFirst, LSecond));
+end;
+
+procedure TTestQ3LanServers.LaPortaDiUnIndirizzoDovrebbeEssereLettaComeAtoi;
+var
+  LAddress: DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress;
+begin
+  Assert.IsTrue(TQ3NetAddresses.Parse('1.2.3.4:-1', LAddress));
+  Assert.AreEqual(65535, Integer(LAddress.Port), 'a negative port is the low 16 bits, as the cast of the C');
+  Assert.IsTrue(TQ3NetAddresses.Parse('1.2.3.4: +8', LAddress));
+  Assert.AreEqual(8, Integer(LAddress.Port));
+  Assert.IsTrue(TQ3NetAddresses.Parse('1.2.3.4:27961', LAddress));
+  Assert.AreEqual(27961, Integer(LAddress.Port));
+  Assert.IsFalse(TQ3NetAddresses.Parse('1.2.3:4', LAddress));
+end;
+
+procedure TTestQ3LanServers.UnPingDovrebbeEssereCancellatoEDareLeInformazioniDellaRisposta;
+var
+  LInfo: AnsiString;
+begin
+  FLan.AddLocalReply(Address(7));
+  FLan.StartPing(Address(7));
+  Assert.AreEqual(1, FLan.GetPingQueueCount);
+  Assert.IsTrue(FLan.PingAnswered(Address(7), '\hostname\Arena'));
+  LInfo := FLan.GetPingInfo(0);
+  Assert.IsTrue(Pos('\hostname\Arena', string(LInfo)) > 0, string(LInfo));
+  Assert.IsTrue(Pos('\nettype\1', string(LInfo)) > 0, 'the ping adds the type of the network: udp');
+  FLan.ClearPing(0);
+  Assert.AreEqual(0, FLan.GetPingQueueCount);
+  Assert.AreEqual(AnsiString(''), FLan.GetPingInfo(-1));
 end;
 
 end.
