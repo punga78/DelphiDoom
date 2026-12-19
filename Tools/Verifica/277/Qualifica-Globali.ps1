@@ -60,7 +60,7 @@ foreach ($f in $files) {
       $dopo = $pulito.Substring($m.Index + $m.Length)
       $prima = $pulito.Substring(0, $m.Index)
       if ($prima -match '\.\s*$') { continue }
-      if ($dopo -match '^\s*:(?!=)' -or ($dopo -match '^\s*,' -and $prima -match '(?is)(\bvar\b|\(|;)\s*([A-Za-z_]\w*\s*,\s*)*$')) { $decl = $true }
+      if ($dopo -match '^\s*:(?!=)' -or ($dopo -match '^\s*(,\s*[A-Za-z_]\w*\s*)+:(?!=)')) { $decl = $true }
     }
     if ($decl -and $nomeFile -ine $Unit -and ($Forza -notcontains $nomeFile)) {
       Write-Output ('DA VEDERE    {0}  dichiara {1}' -f $f, $n)
@@ -74,8 +74,9 @@ foreach ($f in $files) {
         $edits.Add([pscustomobject]@{ Pos = $m.Index; Len = 0; Text = $Classe + '.' }); $conteggio[$n] = 1 + [int]$conteggio[$n]; continue
       }
       if ($prima -match '\.\s*$') { continue }
+      if ($prima -match '(?i)\b(function|procedure|constructor|destructor|property)\s+$') { continue }
       if (-not $vede) { continue }
-      if ($dopo -match '^\s*,' -and $prima -match '(?is)(\bvar\b|\(|;)\s*([A-Za-z_]\w*\s*,\s*)*$') { continue }
+      if ($dopo -match '^\s*(,\s*[A-Za-z_]\w*\s*)+:(?!=)') { continue }
       $edits.Add([pscustomobject]@{ Pos = $m.Index; Len = 0; Text = $Classe + '.' }); $conteggio[$n] = 1 + [int]$conteggio[$n]
     }
   }

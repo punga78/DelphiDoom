@@ -22,7 +22,7 @@ $new = Read-Symbols $NewMap
 $diverse = 0
 foreach ($v in $Voci) {
   $parti = $v.Split('.')
-  $vecchio = $parti[0] + '.' + $parti[$parti.Length - 1]
+  $vecchio = (($parti[0..($parti.Length - 3)]) -join '.') + '.' + $parti[$parti.Length - 1]
   $a = $base[$vecchio]; $b = $new[$v]
   if (-not $a -or -not $b) { Write-Output ('NON TROVATO  {0}  base {1}  nuovo {2}' -f $v, $a, $b); $diverse++; continue }
   if ($a -ne $b) { Write-Output ('DIVERSO      {0}  {1} -> {2}' -f $v, $a, $b); $diverse++ } else { Write-Output ('UGUALE       {0}  {1}' -f $v, $a) }
