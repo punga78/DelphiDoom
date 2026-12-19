@@ -790,7 +790,7 @@ end;
 procedure TEngineConsoleScreen.DrawBackground;
 begin
 {$IFDEF DOOM}
-  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, TVideoDataRoutines.pg_DMENUPIC, TVideoDataRoutines.pg_TITLE));
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
   TVideoRoutines.V_CopyRawDataToScreen(SCN_TMP, 'TITLE');

@@ -620,7 +620,7 @@ const
 //==============================================================================
 class function TGlRenderRoutines.gld_CalcLightLevel(ALightlevel: integer): float;
 begin
-  result := TGlSceneLight.Level(@gl_lighttable, usegamma, ALightlevel);
+  result := TGlSceneLight.Level(@gl_lighttable, TVideoRoutines.usegamma, ALightlevel);
 end;
 
 //==============================================================================

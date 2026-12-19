@@ -460,9 +460,9 @@ begin
 {$IFDEF HEXEN}
         if TRendererHires.videomode = vm32bit then
         begin
-          if not forcecolormaps or TRendererData.LevelUseFog then
+          if not TRendererMain.forcecolormaps or TRendererData.LevelUseFog then
 {$ELSE}
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
 {$ENDIF}
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
@@ -1352,7 +1352,7 @@ begin
 
   // calculate scale at both ends and step
   rw_scale := TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[start], overflow);
-  if overflow or (precisescalefromglobalangle and (pds.midsec <> nil) and (rw_scale > 64 * FRACUNIT)) then
+  if overflow or (TRendererScales.precisescalefromglobalangle and (pds.midsec <> nil) and (rw_scale > 64 * FRACUNIT)) then
   begin
     TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);
     exit;
@@ -1363,7 +1363,7 @@ begin
   if stop > start then
   begin
     pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[stop], overflow);
-    if overflow or (precisescalefromglobalangle and (pds.midsec <> nil) and (pds.scale2 > 64 * FRACUNIT)) then
+    if overflow or (TRendererScales.precisescalefromglobalangle and (pds.midsec <> nil) and (pds.scale2 > 64 * FRACUNIT)) then
     begin
       TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);
       exit;

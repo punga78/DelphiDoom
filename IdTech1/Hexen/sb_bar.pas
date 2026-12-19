@@ -1539,10 +1539,10 @@ begin
   begin
     palette := 0;
   end;
-  if (palette <> TStatusBarData.sb_palette) or (usegamma <> TStatusBarData.sb_gamma) then
+  if (palette <> TStatusBarData.sb_palette) or (TVideoRoutines.usegamma <> TStatusBarData.sb_gamma) then
   begin
     TStatusBarData.sb_palette := palette;
-    TStatusBarData.sb_gamma := usegamma;
+    TStatusBarData.sb_gamma := TVideoRoutines.usegamma;
     TVideoRoutines.V_SelectRendererPalette(palette);
     pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     TVideoRoutines.V_SetDisplayPalette(@pal[palette * 768]);
@@ -1739,16 +1739,16 @@ begin
     SB_DrawPatch(94, 164, manaVialPatch1);
     for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[0]) div TGameDefState.MAX_MANA do
     begin
-      screens[SCN_SB, i * 320 + 95] := aprox_black;
-      screens[SCN_SB, i * 320 + 96] := aprox_black;
-      screens[SCN_SB, i * 320 + 97] := aprox_black;
+      TVideoDataRoutines.screens[SCN_SB, i * 320 + 95] := TRendererData.aprox_black;
+      TVideoDataRoutines.screens[SCN_SB, i * 320 + 96] := TRendererData.aprox_black;
+      TVideoDataRoutines.screens[SCN_SB, i * 320 + 97] := TRendererData.aprox_black;
     end;
     SB_DrawPatch(102, 164, manaVialPatch2);
     for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[1]) div TGameDefState.MAX_MANA do
     begin
-      screens[SCN_SB, i * 320 + 103] := aprox_black;
-      screens[SCN_SB, i * 320 + 104] := aprox_black;
-      screens[SCN_SB, i * 320 + 105] := aprox_black;
+      TVideoDataRoutines.screens[SCN_SB, i * 320 + 103] := TRendererData.aprox_black;
+      TVideoDataRoutines.screens[SCN_SB, i * 320 + 104] := TRendererData.aprox_black;
+      TVideoDataRoutines.screens[SCN_SB, i * 320 + 105] := TRendererData.aprox_black;
     end;
   end;
   // Armor
@@ -1935,7 +1935,7 @@ class procedure TStatusBarRoutines.SB_Drawer;
 begin
   if TNetLoopState.firstinterpolation then
   begin
-    TWorkerRoutines.MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
+    TWorkerRoutines.MT_ZeroMemory(@TVideoDataRoutines.screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
     TStatusBarData.sb_topoffset := 158;
 
     // Sound info debug stuff
@@ -2061,7 +2061,7 @@ begin
       begin
         TStatusBarLocalRoutines.SB_CmdCheatSoundFunc;
       end
-      else if check_cheat(@cheat_amap, Chr(ev.data1)) then
+      else if check_cheat(@TAutomapRoutines.cheat_amap, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdIDDT;
       end

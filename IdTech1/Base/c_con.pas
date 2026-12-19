@@ -49,11 +49,9 @@ type
       ConsoleColormap: integer;
       // the text of the console goes to the file stdout too (option mirror_stdout)
       mirror_stdout: boolean;
+      // the autoexec file, from -autoexec or DEFAUTOEXEC
+      autoexecfile: string;
   end;
-
-var
-  // the autoexec file, from -autoexec or DEFAUTOEXEC
-  autoexecfile: string;
 
 const
 {$IFDEF DOOM}

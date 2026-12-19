@@ -129,7 +129,7 @@ begin
     TSoundRoutines.S_UnlinkSound(AOrigin)
   else if AActor.flags4_ex and MF4_EX_NEVERFINISHSOUND <> 0 then
   // From Woof: [FG] make seesounds uninterruptible
-  else if full_sounds then
+  else if TSoundRoutines.full_sounds then
     TSoundRoutines.S_UnlinkSound(AOrigin);
 end;
 

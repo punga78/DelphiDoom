@@ -1076,16 +1076,16 @@ begin
     begin
       if polyLink.polyobj <> nil then
       begin
-        if polyLink.polyobj.validcount <> validcount then
+        if polyLink.polyobj.validcount <> TRendererMain.validcount then
         begin
-          polyLink.polyobj.validcount := validcount;
+          polyLink.polyobj.validcount := TRendererMain.validcount;
           tempSeg := polyLink.polyobj.segs;
           for i := 0 to polyLink.polyobj.numsegs - 1 do
           begin
             if not tempSeg^.miniseg then
-            if tempSeg^.linedef.validcount <> validcount then
+            if tempSeg^.linedef.validcount <> TRendererMain.validcount then
             begin
-              tempSeg^.linedef.validcount := validcount;
+              tempSeg^.linedef.validcount := TRendererMain.validcount;
               if not func(tempSeg^.linedef) then
               begin
                 result := false;
@@ -1112,10 +1112,10 @@ begin
     TMapRoutines.blockingline := ld;
 
 {$ENDIF}
-    if ld.validcount = validcount then
+    if ld.validcount = TRendererMain.validcount then
       continue; // line has already been checked
 
-    ld.validcount := validcount;
+    ld.validcount := TRendererMain.validcount;
 
     if not func(ld) then
     begin
@@ -1428,7 +1428,7 @@ var
 begin
   TMapUtilLocalRoutines.earlyout := flags and PT_EARLYOUT <> 0;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
   if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
@@ -1567,7 +1567,7 @@ var
 begin
   TMapUtilLocalRoutines.earlyout := flags and PT_EARLYOUT <> 0;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
   if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then

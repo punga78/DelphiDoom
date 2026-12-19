@@ -357,7 +357,7 @@ begin
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
-    LMaxsize := TDelphiRoutines.atoi(myargv[LIndex + 1]) * 1024
+    LMaxsize := TDelphiRoutines.atoi(TArgvRoutines.myargv[LIndex + 1]) * 1024
   else
     LMaxsize := SAVEGAMESIZE;
 
@@ -398,7 +398,7 @@ begin
   LHeader.Fast := TGameSession.FastParm;
   LHeader.NoMonsters := TGameSession.NoMonsters;
   LHeader.Compatibility := TGameSession.CompatibilityMode;
-  LHeader.SpawnRandomMonsters := spawnrandommonsters;
+  LHeader.SpawnRandomMonsters := TMobjOptionsData.spawnrandommonsters;
   LHeader.Seed := TEngineRandomRoutines.M_GetSystemRandomSeed;
   LHeader.ConsolePlayer := TGameSession.ConsolePlayer;
   for LIndex := 0 to MAXPLAYERS - 1 do
@@ -570,8 +570,8 @@ begin
   TGameSession.OldCompatibilityMode := TGameSession.CompatibilityMode;
   TGameSession.CompatibilityMode := LHeader.Compatibility;
 
-  LOldspawnrandommonsters := spawnrandommonsters;
-  spawnrandommonsters := LHeader.SpawnRandomMonsters;
+  LOldspawnrandommonsters := TMobjOptionsData.spawnrandommonsters;
+  TMobjOptionsData.spawnrandommonsters := LHeader.SpawnRandomMonsters;
 
   if LHeader.HasSeed then
     TEngineRandomRoutines.M_SetSystemRandomSeed(LHeader.Seed)
@@ -594,7 +594,7 @@ begin
   TGameSession.Precache := TGameSession.SingleDemo; // JVAL original code: precache := false
   TGameRoutines.G_InitNew(LSkill, LEpisode, LMap);
   TGameSession.PreparingDemoPlayback := false;
-  spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
+  TMobjOptionsData.spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
   TGameSession.Precache := true;
   TGameSession.UserGame := false;
   TGameSession.DemoPlayback := true;

@@ -1665,13 +1665,13 @@ const
     (text: 'Crossbow (2)'; pkey: @TGameSession.key_weapon8),
     (text: 'Grenade launcher (2)'; pkey: @TGameSession.key_weapon9),
 
-    (text: 'Automap max zoom'; pkey: @AM_GOBIGKEY),
-    (text: 'Automap follow on/off'; pkey: @AM_FOLLOWKEY),
-    (text: 'Automap grid on/off'; pkey: @AM_GRIDKEY),
-    (text: 'Automap rotate on/off'; pkey: @AM_ROTATEKEY),
-    (text: 'Automap texture on/off'; pkey: @AM_TEXTUREDAUTOMAP),
-    (text: 'Automap add mark'; pkey: @AM_MARKKEY),
-    (text: 'Automap clear mark'; pkey: @AM_CLEARMARKKEY)
+    (text: 'Automap max zoom'; pkey: @TAutomapRoutines.AM_GOBIGKEY),
+    (text: 'Automap follow on/off'; pkey: @TAutomapRoutines.AM_FOLLOWKEY),
+    (text: 'Automap grid on/off'; pkey: @TAutomapRoutines.AM_GRIDKEY),
+    (text: 'Automap rotate on/off'; pkey: @TAutomapRoutines.AM_ROTATEKEY),
+    (text: 'Automap texture on/off'; pkey: @TAutomapRoutines.AM_TEXTUREDAUTOMAP),
+    (text: 'Automap add mark'; pkey: @TAutomapRoutines.AM_MARKKEY),
+    (text: 'Automap clear mark'; pkey: @TAutomapRoutines.AM_CLEARMARKKEY)
   );
 
 type
@@ -2096,13 +2096,13 @@ begin
   if not TImagingSaveThumbnailFormat.IsValid(screenshot^) then
   begin
     for i := 0 to MN_SCREENSHOTSIZE - 1 do
-      screenshot.data[i] := aprox_black;
+      screenshot.data[i] := TRendererData.aprox_black;
   end
   else
   begin
     for i := 0 to MN_SCREENSHOTSIZE - 1 do
       if screenshot.data[i] = 0 then
-        screenshot.data[i] := aprox_black;
+        screenshot.data[i] := TRendererData.aprox_black;
   end;
 
   TVideoRoutines.V_DrawPatch(SHOT_X - 7, SHOT_Y + mnpos * TMenuData.Loaddef.itemheight + TMenuData.Loaddef.itemheight div 2 - 4, SCN_TMP, 'M_SSHOT', false);
@@ -2115,7 +2115,7 @@ begin
     begin
       b := screenshot.data[y * MN_SCREENSHOTWIDTH + x];
       if b <> 0 then
-        screens[SCN_TMP][spos] := b;
+        TVideoDataRoutines.screens[SCN_TMP][spos] := b;
       inc(spos);
     end;
   end;
@@ -2197,7 +2197,7 @@ begin
     M_DrawSaveLoadBorder(TMenuData.LoadDef.x, TMenuData.LoadDef.y + 18 * i);
     TMenuRoutines.M_WriteText(TMenuData.LoadDef.x, TMenuData.LoadDef.y + 18 * i, savegamestrings[i]);
     if TMenuRoutines.itemon = i then
-      M_DrawSaveLoadScreenShot(@mn_screenshotbuffer, i);
+      M_DrawSaveLoadScreenShot(@TScreenshotMenuState.mn_screenshotbuffer, i);
   end;
 
   if TMenuLocalRoutines.saveStringEnter <> 0 then
@@ -2410,7 +2410,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis1;
 begin
   TMenuRoutines.inhelpscreens := true;
-  TVideoRoutines.V_PageDrawer(pg_HELP1);
+  TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_HELP1);
 end;
 
 //==============================================================================
@@ -2422,7 +2422,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis2;
 begin
   TMenuRoutines.inhelpscreens := true;
-  TVideoRoutines.V_PageDrawer(pg_HELP2);
+  TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_HELP2);
 end;
 
 //==============================================================================
@@ -2446,7 +2446,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis3;
 begin
   TMenuRoutines.inhelpscreens := true;
-  TVideoRoutines.V_PageDrawer(pg_HELP3);
+  TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_HELP3);
 end;
 
 //==============================================================================
@@ -2460,13 +2460,13 @@ begin
   TVideoRoutines.V_DrawPatch(60, 34, SCN_TMP, 'M_SVOL', false);
 
   M_DrawThermo(
-    TMenuData.SoundVolDef.x, TMenuData.SoundVolDef.y + LINEHEIGHT * (Ord(sfx_vol) + 1), 16, snd_SfxVolume);
+    TMenuData.SoundVolDef.x, TMenuData.SoundVolDef.y + LINEHEIGHT * (Ord(sfx_vol) + 1), 16, TSoundRoutines.snd_SfxVolume);
 
   M_DrawThermo(
-    TMenuData.SoundVolDef.x, TMenuData.SoundVolDef.y + LINEHEIGHT * (Ord(music_vol) + 1), 16, snd_MusicVolume);
+    TMenuData.SoundVolDef.x, TMenuData.SoundVolDef.y + LINEHEIGHT * (Ord(music_vol) + 1), 16, TSoundRoutines.snd_MusicVolume);
 
   M_DrawThermo(
-    TMenuData.SoundVolDef.x, TMenuData.SoundVolDef.y + LINEHEIGHT * (Ord(voice_vol) + 1), 16, snd_VoiceVolume);
+    TMenuData.SoundVolDef.x, TMenuData.SoundVolDef.y + LINEHEIGHT * (Ord(voice_vol) + 1), 16, TSoundRoutines.snd_VoiceVolume);
 
 end;
 
@@ -2520,13 +2520,13 @@ begin
     TGameSession.key_invleft := KEY_INS;
     TGameSession.key_invright := KEY_DELETE;
     TGameSession.key_invquery := Ord('q');
-    AM_GOBIGKEY := Ord('o');
-    AM_FOLLOWKEY := Ord('f');
-    AM_GRIDKEY := Ord('g');
-    AM_ROTATEKEY := Ord('r');
-    AM_TEXTUREDAUTOMAP := Ord('t');
-    AM_MARKKEY := Ord('m');
-    AM_CLEARMARKKEY := Ord('c');
+    TAutomapRoutines.AM_GOBIGKEY := Ord('o');
+    TAutomapRoutines.AM_FOLLOWKEY := Ord('f');
+    TAutomapRoutines.AM_GRIDKEY := Ord('g');
+    TAutomapRoutines.AM_ROTATEKEY := Ord('r');
+    TAutomapRoutines.AM_TEXTUREDAUTOMAP := Ord('t');
+    TAutomapRoutines.AM_MARKKEY := Ord('m');
+    TAutomapRoutines.AM_CLEARMARKKEY := Ord('c');
   end
   else if mode = 1 then
   begin
@@ -2558,13 +2558,13 @@ begin
     TGameSession.key_invleft := KEY_INS;
     TGameSession.key_invright := KEY_DELETE;
     TGameSession.key_invquery := Ord('q');
-    AM_GOBIGKEY := Ord('o');
-    AM_FOLLOWKEY := Ord('f');
-    AM_GRIDKEY := Ord('g');
-    AM_ROTATEKEY := Ord('r');
-    AM_TEXTUREDAUTOMAP := Ord('t');
-    AM_MARKKEY := Ord('m');
-    AM_CLEARMARKKEY := Ord('c');
+    TAutomapRoutines.AM_GOBIGKEY := Ord('o');
+    TAutomapRoutines.AM_FOLLOWKEY := Ord('f');
+    TAutomapRoutines.AM_GRIDKEY := Ord('g');
+    TAutomapRoutines.AM_ROTATEKEY := Ord('r');
+    TAutomapRoutines.AM_TEXTUREDAUTOMAP := Ord('t');
+    TAutomapRoutines.AM_MARKKEY := Ord('m');
+    TAutomapRoutines.AM_CLEARMARKKEY := Ord('c');
   end
   else if mode = 2 then
   begin
@@ -2596,13 +2596,13 @@ begin
     TGameSession.key_invleft := KEY_INS;
     TGameSession.key_invright := KEY_DELETE;
     TGameSession.key_invquery := Ord('q');
-    AM_GOBIGKEY := Ord('o');
-    AM_FOLLOWKEY := Ord('l');
-    AM_GRIDKEY := Ord('g');
-    AM_ROTATEKEY := Ord('r');
-    AM_TEXTUREDAUTOMAP := Ord('t');
-    AM_MARKKEY := Ord('m');
-    AM_CLEARMARKKEY := Ord('c');
+    TAutomapRoutines.AM_GOBIGKEY := Ord('o');
+    TAutomapRoutines.AM_FOLLOWKEY := Ord('l');
+    TAutomapRoutines.AM_GRIDKEY := Ord('g');
+    TAutomapRoutines.AM_ROTATEKEY := Ord('r');
+    TAutomapRoutines.AM_TEXTUREDAUTOMAP := Ord('t');
+    TAutomapRoutines.AM_MARKKEY := Ord('m');
+    TAutomapRoutines.AM_CLEARMARKKEY := Ord('c');
   end;
 end;
 
@@ -2641,13 +2641,13 @@ begin
      (TGameSession.key_invleft = KEY_INS) and
      (TGameSession.key_invright = KEY_DELETE) and
      (TGameSession.key_invquery = Ord('q')) and
-     (AM_GOBIGKEY = Ord('o')) and
-     (AM_FOLLOWKEY = Ord('f')) and
-     (AM_GRIDKEY = Ord('g')) and
-     (AM_ROTATEKEY = Ord('r')) and
-     (AM_TEXTUREDAUTOMAP = Ord('t')) and
-     (AM_MARKKEY = Ord('m')) and
-     (AM_CLEARMARKKEY = Ord('c')) then
+     (TAutomapRoutines.AM_GOBIGKEY = Ord('o')) and
+     (TAutomapRoutines.AM_FOLLOWKEY = Ord('f')) and
+     (TAutomapRoutines.AM_GRIDKEY = Ord('g')) and
+     (TAutomapRoutines.AM_ROTATEKEY = Ord('r')) and
+     (TAutomapRoutines.AM_TEXTUREDAUTOMAP = Ord('t')) and
+     (TAutomapRoutines.AM_MARKKEY = Ord('m')) and
+     (TAutomapRoutines.AM_CLEARMARKKEY = Ord('c')) then
   begin
     result := 0;
     exit;
@@ -2681,13 +2681,13 @@ begin
      (TGameSession.key_invleft = KEY_INS) and
      (TGameSession.key_invright = KEY_DELETE) and
      (TGameSession.key_invquery = Ord('q')) and
-     (AM_GOBIGKEY = Ord('o')) and
-     (AM_FOLLOWKEY = Ord('f')) and
-     (AM_GRIDKEY = Ord('g')) and
-     (AM_ROTATEKEY = Ord('r')) and
-     (AM_TEXTUREDAUTOMAP = Ord('t')) and
-     (AM_MARKKEY = Ord('m')) and
-     (AM_CLEARMARKKEY = Ord('c')) then
+     (TAutomapRoutines.AM_GOBIGKEY = Ord('o')) and
+     (TAutomapRoutines.AM_FOLLOWKEY = Ord('f')) and
+     (TAutomapRoutines.AM_GRIDKEY = Ord('g')) and
+     (TAutomapRoutines.AM_ROTATEKEY = Ord('r')) and
+     (TAutomapRoutines.AM_TEXTUREDAUTOMAP = Ord('t')) and
+     (TAutomapRoutines.AM_MARKKEY = Ord('m')) and
+     (TAutomapRoutines.AM_CLEARMARKKEY = Ord('c')) then
   begin
     result := 1;
     exit;
@@ -2721,13 +2721,13 @@ begin
      (TGameSession.key_invleft = KEY_INS) and
      (TGameSession.key_invright = KEY_DELETE) and
      (TGameSession.key_invquery = Ord('q')) and
-     (AM_GOBIGKEY = Ord('o')) and
-     (AM_FOLLOWKEY = Ord('l')) and
-     (AM_GRIDKEY = Ord('g')) and
-     (AM_ROTATEKEY = Ord('r')) and
-     (AM_TEXTUREDAUTOMAP = Ord('t')) and
-     (AM_MARKKEY = Ord('m')) and
-     (AM_CLEARMARKKEY = Ord('c')) then
+     (TAutomapRoutines.AM_GOBIGKEY = Ord('o')) and
+     (TAutomapRoutines.AM_FOLLOWKEY = Ord('l')) and
+     (TAutomapRoutines.AM_GRIDKEY = Ord('g')) and
+     (TAutomapRoutines.AM_ROTATEKEY = Ord('r')) and
+     (TAutomapRoutines.AM_TEXTUREDAUTOMAP = Ord('t')) and
+     (TAutomapRoutines.AM_MARKKEY = Ord('m')) and
+     (TAutomapRoutines.AM_CLEARMARKKEY = Ord('c')) then
   begin
     result := 2;
     exit;
@@ -2868,7 +2868,7 @@ begin
 
   M_Screenshot.FixFormat;
   ppos := TMenuRoutines.M_WriteText(TMenuData.SystemDef.x, TMenuData.SystemDef.y + TMenuData.SystemDef.itemheight * Ord(sys_screenshottype), 'Screenshot format: ');
-  M_WriteWhiteText(ppos.x, ppos.y, screenshotformat);
+  M_WriteWhiteText(ppos.x, ppos.y, TMiscState.screenshotformat);
 end;
 
 //==============================================================================
@@ -3062,10 +3062,10 @@ end;
 class procedure TMenuLocalRoutines.M_ChangeCameraXY(choice: integer);
 begin
   case choice of
-    0: chasecamera_viewxy := chasecamera_viewxy - 8;
-    1: chasecamera_viewxy := chasecamera_viewxy + 8;
+    0: TRendererCameras.chasecamera_viewxy := TRendererCameras.chasecamera_viewxy - 8;
+    1: TRendererCameras.chasecamera_viewxy := TRendererCameras.chasecamera_viewxy + 8;
   end;
-  chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
+  TRendererCameras.chasecamera_viewxy := TDelphiRoutines.ibetween(TRendererCameras.chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
 end;
 
 //==============================================================================
@@ -3076,10 +3076,10 @@ end;
 class procedure TMenuLocalRoutines.M_ChangeCameraZ(choice: integer);
 begin
   case choice of
-    0: chasecamera_viewz := chasecamera_viewz - 4;
-    1: chasecamera_viewz := chasecamera_viewz + 4;
+    0: TRendererCameras.chasecamera_viewz := TRendererCameras.chasecamera_viewz - 4;
+    1: TRendererCameras.chasecamera_viewz := TRendererCameras.chasecamera_viewz + 4;
   end;
-  chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
+  TRendererCameras.chasecamera_viewz := TDelphiRoutines.ibetween(TRendererCameras.chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
 end;
 
 const
@@ -3096,11 +3096,11 @@ class procedure TMenuLocalRoutines.M_SwitchForcedAspectRatio(choice: integer);
 begin
   TMenuLocalRoutines.aspectratioidx := (TMenuLocalRoutines.aspectratioidx + 1) mod NUMSTRASPECTRATIOS;
   if TMenuLocalRoutines.aspectratioidx = 0 then
-    forcedaspectstr := '0'
+    TRendererAspect.forcedaspectstr := '0'
   else
   begin
-    widescreensupport := true;
-    forcedaspectstr := straspectratios[TMenuLocalRoutines.aspectratioidx];
+    TRendererAspect.widescreensupport := true;
+    TRendererAspect.forcedaspectstr := straspectratios[TMenuLocalRoutines.aspectratioidx];
   end;
   TRendererMain.setsizeneeded := true;
 end;
@@ -3227,10 +3227,10 @@ end;
 class procedure TMenuLocalRoutines.M_SfxVol(choice: integer);
 begin
   case choice of
-    0: if snd_SfxVolume <> 0 then dec(snd_SfxVolume);
-    1: if snd_SfxVolume < 15 then inc(snd_SfxVolume);
+    0: if TSoundRoutines.snd_SfxVolume <> 0 then dec(TSoundRoutines.snd_SfxVolume);
+    1: if TSoundRoutines.snd_SfxVolume < 15 then inc(TSoundRoutines.snd_SfxVolume);
   end;
-  TSoundRoutines.S_SetSfxVolume(snd_SfxVolume);
+  TSoundRoutines.S_SetSfxVolume(TSoundRoutines.snd_SfxVolume);
 end;
 
 //==============================================================================
@@ -3241,10 +3241,10 @@ end;
 class procedure TMenuLocalRoutines.M_MusicVol(choice: integer);
 begin
   case choice of
-    0: if snd_MusicVolume <> 0 then dec(snd_MusicVolume);
-    1: if snd_MusicVolume < 15 then inc(snd_MusicVolume);
+    0: if TSoundRoutines.snd_MusicVolume <> 0 then dec(TSoundRoutines.snd_MusicVolume);
+    1: if TSoundRoutines.snd_MusicVolume < 15 then inc(TSoundRoutines.snd_MusicVolume);
   end;
-  TSoundRoutines.S_SetMusicVolume(snd_MusicVolume);
+  TSoundRoutines.S_SetMusicVolume(TSoundRoutines.snd_MusicVolume);
 end;
 
 //==============================================================================
@@ -3255,10 +3255,10 @@ end;
 class procedure TMenuLocalRoutines.M_VoiceVol(choice: integer);
 begin
   case choice of
-    0: if snd_VoiceVolume > 0 then dec(snd_VoiceVolume);
-    1: if snd_VoiceVolume < 15 then inc(snd_VoiceVolume);
+    0: if TSoundRoutines.snd_VoiceVolume > 0 then dec(TSoundRoutines.snd_VoiceVolume);
+    1: if TSoundRoutines.snd_VoiceVolume < 15 then inc(TSoundRoutines.snd_VoiceVolume);
   end;
-  TSoundRoutines.S_SetVoiceVolume(snd_VoiceVolume);
+  TSoundRoutines.S_SetVoiceVolume(TSoundRoutines.snd_VoiceVolume);
 end;
 
 //==============================================================================
@@ -3435,7 +3435,7 @@ begin
   M_DrawDisplayOptions;
 
   LPosition := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayDetailDef.x, TMenuData.OptionsDisplayDetailDef.y + TMenuData.OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
+  TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[TRendererHires.detailLevel], TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT,
     TMenuLocalRoutines.M_RendererMenu.ColorDepthText(TMenuData.colordepths[False], TMenuData.colordepths[True])]);
   M_WriteWhiteText(LPosition.x, LPosition.y, LText);
 end;
@@ -3521,11 +3521,11 @@ end;
 class procedure TMenuLocalRoutines.M_AutomapTraceSize(choice: integer);
 begin
   case choice of
-    0: automaptraceplayer := automaptraceplayer - 64;
-    1: automaptraceplayer := automaptraceplayer + 64;
+    0: TAutomapRoutines.automaptraceplayer := TAutomapRoutines.automaptraceplayer - 64;
+    1: TAutomapRoutines.automaptraceplayer := TAutomapRoutines.automaptraceplayer + 64;
   end;
 
-  automaptraceplayer := TDelphiRoutines.ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
+  TAutomapRoutines.automaptraceplayer := TDelphiRoutines.ibetween(TAutomapRoutines.automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
 end;
 
 //==============================================================================
@@ -3537,9 +3537,9 @@ class procedure TMenuLocalRoutines.M_DrawDisplayAutomapOptions;
 begin
   M_DrawDisplayOptions;
 
-  automaptraceplayer := TDelphiRoutines.ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
+  TAutomapRoutines.automaptraceplayer := TDelphiRoutines.ibetween(TAutomapRoutines.automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
   M_DrawThermo(
-    TMenuData.OptionsDisplayAutomapDef.x, TMenuData.OptionsDisplayAutomapDef.y + TMenuData.OptionsDisplayAutomapDef.itemheight * (Ord(od_automapplayertrace) + 1), 16, (automaptraceplayer + 31) div 64);
+    TMenuData.OptionsDisplayAutomapDef.x, TMenuData.OptionsDisplayAutomapDef.y + TMenuData.OptionsDisplayAutomapDef.itemheight * (Ord(od_automapplayertrace) + 1), 16, (TAutomapRoutines.automaptraceplayer + 31) div 64);
 end;
 
 //==============================================================================
@@ -3579,19 +3579,19 @@ var
 begin
   M_DrawDisplayOptions;
 
-  chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
+  TRendererCameras.chasecamera_viewxy := TDelphiRoutines.ibetween(TRendererCameras.chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraxy), 'Chase Camera XY position: ');
-  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewxy));
+  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(TRendererCameras.chasecamera_viewxy));
 
-  chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
+  TRendererCameras.chasecamera_viewz := TDelphiRoutines.ibetween(TRendererCameras.chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraz), 'Chase Camera Z position: ');
-  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewz));
+  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(TRendererCameras.chasecamera_viewz));
 
   M_DrawThermo(
-    TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraxy) + 1), 21, (chasecamera_viewxy - CHASECAMERA_XY_MIN) div 8, (CHASECAMERA_XY_MAX - CHASECAMERA_XY_MIN) div 8 + 1);
+    TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraxy) + 1), 21, (TRendererCameras.chasecamera_viewxy - CHASECAMERA_XY_MIN) div 8, (CHASECAMERA_XY_MAX - CHASECAMERA_XY_MIN) div 8 + 1);
 
   M_DrawThermo(
-    TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraz) + 1), 21, (chasecamera_viewz - CHASECAMERA_Z_MIN) div 4, (CHASECAMERA_Z_MAX - CHASECAMERA_Z_MIN) div 4 + 1);
+    TMenuData.OptionsDisplayCameraDef.x, TMenuData.OptionsDisplayCameraDef.y + TMenuData.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraz) + 1), 21, (TRendererCameras.chasecamera_viewz - CHASECAMERA_Z_MIN) div 4, (CHASECAMERA_Z_MAX - CHASECAMERA_Z_MIN) div 4 + 1);
 end;
 
 {$IFNDEF OPENGL}
@@ -3608,7 +3608,7 @@ begin
     1: if TMenuData.lightmapcolorintensityidx < (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 then
          inc(TMenuData.lightmapcolorintensityidx);
   end;
-  lightmapcolorintensity := MINLMCOLORSENSITIVITY + TMenuData.lightmapcolorintensityidx * 8;
+  TRendererSoftLights.lightmapcolorintensity := MINLMCOLORSENSITIVITY + TMenuData.lightmapcolorintensityidx * 8;
 end;
 
 //==============================================================================
@@ -3618,7 +3618,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeLightmapFadeoutFunc(choice: integer);
 begin
-  r_lightmapfadeoutfunc :=  (r_lightmapfadeoutfunc + 1) mod NUMLIGHTMAPFADEOUTFUNCS;
+  TRendererSoftLights.r_lightmapfadeoutfunc :=  (TRendererSoftLights.r_lightmapfadeoutfunc + 1) mod NUMLIGHTMAPFADEOUTFUNCS;
 end;
 
 //==============================================================================
@@ -3629,10 +3629,10 @@ end;
 class procedure TMenuLocalRoutines.M_ChangeLightmapLightWidthFactor(choice: integer);
 begin
   case choice of
-    0: if lightwidthfactor > MINLIGHTWIDTHFACTOR then
-         dec(lightwidthfactor);
-    1: if lightwidthfactor < MAXLIGHTWIDTHFACTOR then
-         inc(lightwidthfactor);
+    0: if TRendererSoftLights.lightwidthfactor > MINLIGHTWIDTHFACTOR then
+         dec(TRendererSoftLights.lightwidthfactor);
+    1: if TRendererSoftLights.lightwidthfactor < MAXLIGHTWIDTHFACTOR then
+         inc(TRendererSoftLights.lightwidthfactor);
   end;
 end;
 
@@ -3643,11 +3643,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeLightmapVoxelAccuracy(choice: integer);
 begin
-  r_voxellightmapaccuracy := r_voxellightmapaccuracy + 1;
-  if r_voxellightmapaccuracy < 0 then
-    r_voxellightmapaccuracy := 2
-  else if r_voxellightmapaccuracy > 2 then
-    r_voxellightmapaccuracy := 0;
+  TRendererVoxels.r_voxellightmapaccuracy := TRendererVoxels.r_voxellightmapaccuracy + 1;
+  if TRendererVoxels.r_voxellightmapaccuracy < 0 then
+    TRendererVoxels.r_voxellightmapaccuracy := 2
+  else if TRendererVoxels.r_voxellightmapaccuracy > 2 then
+    TRendererVoxels.r_voxellightmapaccuracy := 0;
 end;
 
 //==============================================================================
@@ -3657,12 +3657,12 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_LightmapDefaults(choice: integer);
 begin
-  lightmapcolorintensity := DEFLMCOLORSENSITIVITY;
-  lightwidthfactor := DEFLIGHTWIDTHFACTOR;
-  r_lightmaponmasked := true;
-  r_voxellightmapaccuracy := 1;
-  r_lightmaponemitters := false;
-  r_lightmapfadeoutfunc := 0;
+  TRendererSoftLights.lightmapcolorintensity := DEFLMCOLORSENSITIVITY;
+  TRendererSoftLights.lightwidthfactor := DEFLIGHTWIDTHFACTOR;
+  TRendererSoftLights.r_lightmaponmasked := true;
+  TRendererVoxels.r_voxellightmapaccuracy := 1;
+  TRendererSoftLights.r_lightmaponemitters := false;
+  TRendererSoftLights.r_lightmapfadeoutfunc := 0;
 end;
 
 const
@@ -3684,26 +3684,26 @@ var
 begin
   M_DrawDisplayOptions;
 
-  r_voxellightmapaccuracy := TDelphiRoutines.ibetween(r_voxellightmapaccuracy, 0, 2);
+  TRendererVoxels.r_voxellightmapaccuracy := TDelphiRoutines.ibetween(TRendererVoxels.r_voxellightmapaccuracy, 0, 2);
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_lightmapvoxelaccuracy), 'Voxel illumination accuracy: ');
-  M_WriteWhiteText(ppos.x, ppos.y, strlightmapvoxelaccuracy[r_voxellightmapaccuracy]);
+  M_WriteWhiteText(ppos.x, ppos.y, strlightmapvoxelaccuracy[TRendererVoxels.r_voxellightmapaccuracy]);
 
-  r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
-  TMenuData.lightmapcolorintensityidx := (lightmapcolorintensity - 32) div 8;
+  TRendererSoftLights.r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(TRendererSoftLights.r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
+  TMenuData.lightmapcolorintensityidx := (TRendererSoftLights.lightmapcolorintensity - 32) div 8;
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_lightmapfunc), 'Fadeout function: ');
-  M_WriteWhiteText(ppos.x, ppos.y, strlightmapfadefunc[r_lightmapfadeoutfunc]);
+  M_WriteWhiteText(ppos.x, ppos.y, strlightmapfadefunc[TRendererSoftLights.r_lightmapfadeoutfunc]);
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_colorintensity), 'Color intensity: ');
-  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa((lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
+  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa((TRendererSoftLights.lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
   M_DrawThermo(
     TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * (Ord(ol_colorintensity) + 1), 21, TMenuData.lightmapcolorintensityidx, (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 + 1);
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * Ord(ol_lightwidthfactor), 'Distance from source: ');
-  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa((lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
+  M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa((TRendererSoftLights.lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
   M_DrawThermo(
-    TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
+    TMenuData.OptionsLightmapDef.x, TMenuData.OptionsLightmapDef.y + TMenuData.OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, TRendererSoftLights.lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
 end;
 {$ENDIF}
 
@@ -3730,7 +3730,7 @@ begin
 
   ppos := TMenuRoutines.M_WriteText(TMenuData.OptionsDisplay32bitDef.x, TMenuData.OptionsDisplay32bitDef.y + TMenuData.OptionsDisplay32bitDef.itemheight * Ord(od_flatfiltering),
     'Flat filtering: ');
-  M_WriteWhiteText(ppos.x, ppos.y, flatfilteringstrings[extremeflatfiltering]);
+  M_WriteWhiteText(ppos.x, ppos.y, flatfilteringstrings[TRendererHires.extremeflatfiltering]);
 end;
 
 {$IFDEF OPENGL}
@@ -4153,14 +4153,14 @@ end;
 class procedure TMenuLocalRoutines.M_ScreenShotCmd(choice: integer);
 begin
   M_Screenshot.FixFormat;
-  if TDelphiRoutines.strupper(screenshotformat) = 'PNG' then
-    screenshotformat := 'JPG'
-  else if TDelphiRoutines.strupper(screenshotformat) = 'JPG' then
-    screenshotformat := 'TGA'
-  else if TDelphiRoutines.strupper(screenshotformat) = 'TGA' then
-    screenshotformat := 'PNG'
+  if TDelphiRoutines.strupper(TMiscState.screenshotformat) = 'PNG' then
+    TMiscState.screenshotformat := 'JPG'
+  else if TDelphiRoutines.strupper(TMiscState.screenshotformat) = 'JPG' then
+    TMiscState.screenshotformat := 'TGA'
+  else if TDelphiRoutines.strupper(TMiscState.screenshotformat) = 'TGA' then
+    TMiscState.screenshotformat := 'PNG'
   else
-    screenshotformat := 'PNG';
+    TMiscState.screenshotformat := 'PNG';
 end;
 
 //==============================================================================
@@ -4170,11 +4170,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeDetail(choice: integer);
 begin
-  detailLevel := (detailLevel + 1) mod DL_NUMRESOLUTIONS;
+  TRendererHires.detailLevel := (TRendererHires.detailLevel + 1) mod DL_NUMRESOLUTIONS;
 
   TRendererMain.R_SetViewSize;
 
-  case detailLevel of
+  case TRendererHires.detailLevel of
     DL_LOWEST:
       TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.DETAILLOWEST);
     DL_LOW:
@@ -4233,7 +4233,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeFlatFiltering(choice: integer);
 begin
-  TConsoleCommandRoutines.C_ExecuteCmd('extremeflatfiltering', yesnoStrings[not extremeflatfiltering]);
+  TConsoleCommandRoutines.C_ExecuteCmd('extremeflatfiltering', TMiscState.yesnoStrings[not TRendererHires.extremeflatfiltering]);
 end;
 
 //==============================================================================
@@ -4248,7 +4248,7 @@ begin
   s := TMenuRoutines.currentMenu.menuitems[choice].cmd;
   if length(s) = 0 then
     I_Error('M_BoolCmd(): Unknown option');
-  TConsoleCommandRoutines.C_ExecuteCmd(s, yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
+  TConsoleCommandRoutines.C_ExecuteCmd(s, TMiscState.yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
 end;
 
 //==============================================================================
@@ -4274,7 +4274,7 @@ begin
       begin
         if TMenuLocalRoutines.m_screensize > 0 then
         begin
-          dec(screenblocks);
+          dec(TRendererMain.screenblocks);
           dec(TMenuLocalRoutines.m_screensize);
         end;
       end;
@@ -4282,7 +4282,7 @@ begin
       begin
         if TMenuLocalRoutines.m_screensize < 8 then
         begin
-          inc(screenblocks);
+          inc(TRendererMain.screenblocks);
           inc(TMenuLocalRoutines.m_screensize);
         end;
       end;
@@ -4609,10 +4609,10 @@ begin
         end;
       KEY_F11:  // gamma toggle
         begin
-          inc(usegamma);
-          if usegamma >= GAMMASIZE then
-            usegamma := 0;
-          TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TMenuLocalRoutines.gammamsg[usegamma]);
+          inc(TVideoRoutines.usegamma);
+          if TVideoRoutines.usegamma >= GAMMASIZE then
+            TVideoRoutines.usegamma := 0;
+          TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TMenuLocalRoutines.gammamsg[TVideoRoutines.usegamma]);
           palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
           TVideoRoutines.V_SetDisplayPalette(palette);
           TVideoRoutines.V_SetPalette(palette);
@@ -4867,7 +4867,7 @@ begin
   TMenuRoutines.shademenubackground := TMenuRoutines.shademenubackground mod 3;
   if not TMainRoutines.wipedisplay and ((TMenuRoutines.shademenubackground = 1) or ((TMenuRoutines.shademenubackground > 1) and not TMenuRoutines.currentMenu.texturebk)) then
   begin
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
     begin
     // JVAL
       TMenuLocalRoutines.threadmenushader.Activate(nil);
@@ -4909,7 +4909,7 @@ begin
   // JVAL
   // Menu is no longer drawn to primary surface,
   // Instead we use SCN_TMP and after the drawing we blit to primary surface
-  if wide and widescreensupport then
+  if wide and TRendererAspect.widescreensupport then
   begin
     while True do
     begin
@@ -4983,13 +4983,13 @@ begin
   begin
     for x := 0 to (320 div 64) - 1 do
     begin
-      TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 64);
+      TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 64);
       dest := dest + 64;
     end;
 
     if 320 and 63 <> 0 then
     begin
-      TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 320 and 63);
+      TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 320 and 63);
       dest := dest + (320 and 63);
     end;
   end;
@@ -5026,7 +5026,7 @@ begin
     if mheight < 132 then
       mheight := 132;
 
-    TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * mheight);
+    TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screens[SCN_TMP], 320 * mheight);
 
     len := Length(TMenuLocalRoutines.messageString);
     str := '';
@@ -5063,7 +5063,7 @@ begin
     TMenuLocalRoutines.M_FinishUpdate(200, false);
   end;
 
-  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screens[SCN_TMP], 320 * 200);
 
   if Assigned(TMenuRoutines.currentMenu.drawproc) then
     TMenuRoutines.currentMenu.drawproc; // call Draw routine
@@ -5099,7 +5099,7 @@ begin
         if TMenuRoutines.currentMenu.menuitems[i].pBoolVal <> nil then
         begin
           ppos := M_WriteText(x, y, str + ': ');
-          TMenuLocalRoutines.M_WriteWhiteText(ppos.x, ppos.y, yesnoStrings[TMenuRoutines.currentMenu.menuitems[i].pBoolVal^]);
+          TMenuLocalRoutines.M_WriteWhiteText(ppos.x, ppos.y, TMiscState.yesnoStrings[TMenuRoutines.currentMenu.menuitems[i].pBoolVal^]);
         end
         else
           M_WriteText(x, y, str);
@@ -5366,7 +5366,7 @@ begin
   TMenuRoutines.menuactive := false;
   TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
   TMenuLocalRoutines.whichCursor := 0;
-  TMenuLocalRoutines.m_screensize := screenblocks - 4;
+  TMenuLocalRoutines.m_screensize := TRendererMain.screenblocks - 4;
   TMenuLocalRoutines.messageToPrint := 0;
   TMenuLocalRoutines.messageString := '';
   TMenuLocalRoutines.messageLastMenuActive := TMenuRoutines.menuactive;
@@ -5797,7 +5797,7 @@ begin
   pmi.name := '!Low details';
   pmi.cmd := 'allowlowdetails';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowlowdetails;
+  pmi.pBoolVal := @TRendererHires.allowlowdetails;
   pmi.alphaKey := 'l';
 
   inc(pmi);
@@ -5805,7 +5805,7 @@ begin
   pmi.name := '!High details';
   pmi.cmd := 'allowhidetails';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowhidetails;
+  pmi.pBoolVal := @TRendererHires.allowhidetails;
   pmi.alphaKey := 'h';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -5890,7 +5890,7 @@ begin
   pmi.name := '!Allow automap overlay';
   pmi.cmd := 'allowautomapoverlay';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowautomapoverlay;
+  pmi.pBoolVal := @TAutomapRoutines.allowautomapoverlay;
   pmi.alphaKey := 'o';
 
   inc(pmi);
@@ -5898,7 +5898,7 @@ begin
   pmi.name := '!Allow automap rotation';
   pmi.cmd := 'allowautomaprotate';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @allowautomaprotate;
+  pmi.pBoolVal := @TAutomapRoutines.allowautomaprotate;
   pmi.alphaKey := 'r';
 
   inc(pmi);
@@ -5906,7 +5906,7 @@ begin
   pmi.name := '!Textured Automap';
   pmi.cmd := 'texturedautomap';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @texturedautomap;
+  pmi.pBoolVal := @TAutomapRoutines.texturedautomap;
   pmi.alphaKey := 't';
 
   inc(pmi);
@@ -5914,7 +5914,7 @@ begin
   pmi.name := '!Automap grid';
   pmi.cmd := 'automapgrid';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @automapgrid;
+  pmi.pBoolVal := @TAutomapRoutines.automapgrid;
   pmi.alphaKey := 'g';
 
   inc(pmi);
@@ -5957,7 +5957,7 @@ begin
   pmi.name := '!Display fps';
   pmi.cmd := 'drawfps';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @drawfps;
+  pmi.pBoolVal := @THudRoutines.drawfps;
   pmi.alphaKey := 'f';
 
   inc(pmi);
@@ -5965,7 +5965,7 @@ begin
   pmi.name := '!Display Crosshair';
   pmi.cmd := 'drawcrosshair';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @drawcrosshair;
+  pmi.pBoolVal := @THudRoutines.drawcrosshair;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -5981,7 +5981,7 @@ begin
   pmi.name := '!Display disk busy icon';
   pmi.cmd := 'displaydiskbusyicon';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @displaydiskbusyicon;
+  pmi.pBoolVal := @TRendererDraw.displaydiskbusyicon;
   pmi.alphaKey := 'd';
 
   inc(pmi);
@@ -5997,7 +5997,7 @@ begin
   pmi.name := '!Show obituaries';
   pmi.cmd := 'show_obituaries';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @show_obituaries;
+  pmi.pBoolVal := @TObituaryRoutines.show_obituaries;
   pmi.alphaKey := 'o';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -6068,7 +6068,7 @@ begin
 {$IFDEF OPENGL}
   pmi.pBoolVal := @soft_fixstallhack;
 {$ELSE}
-  pmi.pBoolVal := @fixstallhack;
+  pmi.pBoolVal := @TVideoOutputRoutines.fixstallhack;
 {$ENDIF}
   pmi.alphaKey := 's';
 
@@ -6077,7 +6077,7 @@ begin
   pmi.name := '!Auto-adjust missing textures';
   pmi.cmd := 'autoadjustmissingtextures';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @autoadjustmissingtextures;
+  pmi.pBoolVal := @TTextureAdjustRoutines.autoadjustmissingtextures;
   pmi.alphaKey := 'a';
 
 {$IFNDEF OPENGL}
@@ -6086,7 +6086,7 @@ begin
   pmi.name := '!Optimized column rendering';
   pmi.cmd := 'optimizedcolumnrendering';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @optimizedcolumnrendering;
+  pmi.pBoolVal := @TRendererHires.optimizedcolumnrendering;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -6094,7 +6094,7 @@ begin
   pmi.name := '!Optimized things rendering';
   pmi.cmd := 'optimizedthingsrendering';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @optimizedthingsrendering;
+  pmi.pBoolVal := @TRendererBatchColumnDrawers.optimizedthingsrendering;
   pmi.alphaKey := 't';
 
   inc(pmi);
@@ -6102,7 +6102,7 @@ begin
   pmi.name := '!Precise ScaleFromGlobalAngle';
   pmi.cmd := 'precisescalefromglobalangle';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @precisescalefromglobalangle;
+  pmi.pBoolVal := @TRendererScales.precisescalefromglobalangle;
   pmi.alphaKey := 'p';
 
   // JVAL: Slopes
@@ -6111,7 +6111,7 @@ begin
   pmi.name := '!Precise but slow slope drawing';
   pmi.cmd := 'preciseslopedrawing';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @preciseslopedrawing;
+  pmi.pBoolVal := @TRendererSlopes.preciseslopedrawing;
   pmi.alphaKey := 's';
 
 {$ENDIF}
@@ -6137,7 +6137,7 @@ begin
   pmi.name := '!Widescreen support';
   pmi.cmd := 'widescreensupport';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmdSetSize;
-  pmi.pBoolVal := @widescreensupport;
+  pmi.pBoolVal := @TRendererAspect.widescreensupport;
   pmi.alphaKey := 'w';
 
   inc(pmi);
@@ -6145,7 +6145,7 @@ begin
   pmi.name := '!Player Sprites Stretch';
   pmi.cmd := 'excludewidescreenplayersprites';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @excludewidescreenplayersprites;
+  pmi.pBoolVal := @TRendererAspect.excludewidescreenplayersprites;
   pmi.alphaKey := 'p';
 
   inc(pmi);
@@ -6161,7 +6161,7 @@ begin
   pmi.name := '!Intermission screens resize';
   pmi.cmd := 'intermissionstretch';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @intermissionstretch;
+  pmi.pBoolVal := @TVideoRoutines.intermissionstretch;
   pmi.alphaKey := 'i';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -6191,7 +6191,7 @@ begin
   pmi.name := '!Chase camera';
   pmi.cmd := 'chasecamera';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @chasecamera;
+  pmi.pBoolVal := @TRendererCameras.chasecamera;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -6263,7 +6263,7 @@ begin
   pmi.name := '!Light effects';
   pmi.cmd := 'r_uselightmaps';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @r_uselightmaps;
+  pmi.pBoolVal := @TRendererSoftLights.r_uselightmaps;
   pmi.alphaKey := 'l';
 
   inc(pmi);
@@ -6271,7 +6271,7 @@ begin
   pmi.name := '!Lightmap on masked';
   pmi.cmd := 'r_lightmaponmasked';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @r_lightmaponmasked;
+  pmi.pBoolVal := @TRendererSoftLights.r_lightmaponmasked;
   pmi.alphaKey := 'm';
 
   inc(pmi);
@@ -6279,7 +6279,7 @@ begin
   pmi.name := '!Always cast light to its emitter';
   pmi.cmd := 'r_lightmaponemitters';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @r_lightmaponemitters;
+  pmi.pBoolVal := @TRendererSoftLights.r_lightmaponemitters;
   pmi.alphaKey := 'e';
 
   inc(pmi);
@@ -6374,7 +6374,7 @@ begin
   pmi.name := '!Uncapped framerate';
   pmi.cmd := 'interpolate';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @interpolate;
+  pmi.pBoolVal := @TRendererInterpolation.interpolate;
   pmi.alphaKey := 'u';
 
   inc(pmi);
@@ -6382,7 +6382,7 @@ begin
   pmi.name := '!Interpolate on capped';
   pmi.cmd := 'interpolateoncapped';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @interpolateoncapped;
+  pmi.pBoolVal := @TRendererInterpolation.interpolateoncapped;
   pmi.alphaKey := 'i';
 
   inc(pmi);
@@ -6390,7 +6390,7 @@ begin
   pmi.name := '!Precise timing';
   pmi.cmd := 'interpolateprecise';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @interpolateprecise;
+  pmi.pBoolVal := @TRendererInterpolation.interpolateprecise;
   pmi.alphaKey := 'p';
 
   inc(pmi);
@@ -6398,7 +6398,7 @@ begin
   pmi.name := '!Reduce lag';
   pmi.cmd := 'interpolatereducelag';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @interpolatereducelag;
+  pmi.pBoolVal := @TRendererInterpolation.interpolatereducelag;
   pmi.alphaKey := 'r';
 
   inc(pmi);
@@ -6406,7 +6406,7 @@ begin
   pmi.name := '!Interpolate polyobjs';
   pmi.cmd := 'interpolatepolyobjs';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @interpolatepolyobjs;
+  pmi.pBoolVal := @TRendererInterpolation.interpolatepolyobjs;
   pmi.alphaKey := 'o';
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsUncappedFrameRateDef
@@ -6426,7 +6426,7 @@ begin
   pmi.name := '!Transparent sprites';
   pmi.cmd := 'usetransparentsprites';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usetransparentsprites;
+  pmi.pBoolVal := @TRendererHires.usetransparentsprites;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -6434,7 +6434,7 @@ begin
   pmi.name := '!Glow light effects';
   pmi.cmd := 'uselightboost';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @uselightboost;
+  pmi.pBoolVal := @TRendererLights.uselightboost;
   pmi.alphaKey := 'g';
 
   inc(pmi);
@@ -6442,7 +6442,7 @@ begin
   pmi.name := '!Use 32 bit colormaps';
   pmi.cmd := 'forcecolormaps';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @forcecolormaps;
+  pmi.pBoolVal := @TRendererMain.forcecolormaps;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -6450,7 +6450,7 @@ begin
   pmi.name := '!32 bit palette effect simulation';
   pmi.cmd := '32bittexturepaletteeffects';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @dc_32bittexturepaletteeffects;
+  pmi.pBoolVal := @TRendererHires.dc_32bittexturepaletteeffects;
   pmi.alphaKey := 'p';
 
   inc(pmi);
@@ -6458,7 +6458,7 @@ begin
   pmi.name := '!Use external textures';
   pmi.cmd := 'useexternaltextures';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @useexternaltextures;
+  pmi.pBoolVal := @TRendererHires.useexternaltextures;
   pmi.alphaKey := 'x';
 
   inc(pmi);
@@ -6592,7 +6592,7 @@ begin
   pmi.name := '!Use GL_NODES if available';
   pmi.cmd := 'useglnodesifavailable';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @useglnodesifavailable;
+  pmi.pBoolVal := @TSetupBaseRoutines.useglnodesifavailable;
   pmi.alphaKey := 'u';
 
   inc(pmi);
@@ -6928,7 +6928,7 @@ begin
   pmi.name := '!Use external MP3 files';
   pmi.cmd := 'usemp3';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usemp3;
+  pmi.pBoolVal := @TSoundRoutines.usemp3;
   pmi.alphaKey := 'm';
 
   inc(pmi);
@@ -6936,7 +6936,7 @@ begin
   pmi.name := '!Search MP3 paths in PK3';
   pmi.cmd := 'preferemp3namesingamedirectory';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @preferemp3namesingamedirectory;
+  pmi.pBoolVal := @TSoundRoutines.preferemp3namesingamedirectory;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -6944,7 +6944,7 @@ begin
   pmi.name := '!Use external WAV files';
   pmi.cmd := 'useexternalwav';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @useexternalwav;
+  pmi.pBoolVal := @TSoundRoutines.useexternalwav;
   pmi.alphaKey := 'w';
 
   inc(pmi);
@@ -6952,7 +6952,7 @@ begin
   pmi.name := '!Search WAV paths in PK3';
   pmi.cmd := 'preferewavnamesingamedirectory';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @preferewavnamesingamedirectory;
+  pmi.pBoolVal := @TSoundRoutines.preferewavnamesingamedirectory;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -6960,7 +6960,7 @@ begin
   pmi.name := '!Removed Actors finish sounds';
   pmi.cmd := 'full_sounds';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @full_sounds;
+  pmi.pBoolVal := @TSoundRoutines.full_sounds;
   pmi.alphaKey := 'r';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -7070,7 +7070,7 @@ begin
   pmi.name := '!Spawn random monsters';
   pmi.cmd := 'spawnrandommonsters';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @spawnrandommonsters;
+  pmi.pBoolVal := @TMobjOptionsData.spawnrandommonsters;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -7078,7 +7078,7 @@ begin
   pmi.name := '!Treat gldefs as lightdef';
   pmi.cmd := 'gldefs_as_lightdef';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gldefs_as_lightdef;
+  pmi.pBoolVal := @TRendererDynLights.gldefs_as_lightdef;
   pmi.alphaKey := 'g';
 
   inc(pmi);
@@ -7086,7 +7086,7 @@ begin
   pmi.name := '!Treat decorate as actordef';
   pmi.cmd := 'decorate_as_actordef';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @decorate_as_actordef;
+  pmi.pBoolVal := @TStateNamesRoutines.decorate_as_actordef;
   pmi.alphaKey := 'd';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -7276,7 +7276,7 @@ begin
   pmi.name := '!Safe mode';
   pmi.cmd := 'safemode';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @safemode;
+  pmi.pBoolVal := @TSystemRoutines.safemode;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -7284,7 +7284,7 @@ begin
   pmi.name := '!Use mmx/AMD 3D-Now';
   pmi.cmd := 'mmx';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usemmx;
+  pmi.pBoolVal := @TSystemRoutines.usemmx;
   pmi.alphaKey := 'm';
 
   inc(pmi);
@@ -7292,7 +7292,7 @@ begin
   pmi.name := '!Time critical CPU priority';
   pmi.cmd := 'criticalcpupriority';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @criticalcpupriority;
+  pmi.pBoolVal := @TSystemRoutines.criticalcpupriority;
   pmi.alphaKey := 'c';
 
   inc(pmi);
@@ -7300,7 +7300,7 @@ begin
   pmi.name := '!Multithreading functions';
   pmi.cmd := 'usemultithread';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usemultithread;
+  pmi.pBoolVal := @TSystemRoutines.usemultithread;
   pmi.alphaKey := 't';
 
   inc(pmi);

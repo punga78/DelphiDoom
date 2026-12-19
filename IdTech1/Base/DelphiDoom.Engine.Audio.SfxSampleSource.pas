@@ -105,7 +105,7 @@ begin
   LNames[1] := AName + '.wav';
   for LIndex := 0 to High(LNames) do
   begin
-    if preferewavnamesingamedirectory then
+    if TSoundRoutines.preferewavnamesingamedirectory then
       LStream := TPakStream.Create(LNames[LIndex], pm_prefered, TGameDefState.gamedirectories)
     else
       LStream := TPakStream.Create(LNames[LIndex], pm_short, '', FOLDER_SOUNDS);
@@ -148,7 +148,7 @@ begin
   FillChar(LChunks, SizeOf(LChunks), 0);
   LFound := False;
 
-  if useexternalwav and (FParameters[LIndex].Status <> TSfxWaveStatus.WaveFailed) then
+  if TSoundRoutines.useexternalwav and (FParameters[LIndex].Status <> TSfxWaveStatus.WaveFailed) then
     if OpenExternalFile(LSfx.name, LStream) then
     begin
       try

@@ -38,11 +38,6 @@ uses
   m_fixed,
   p_mobj_h;
 
-var
-  chasecamera: boolean;
-  chasecamera_viewxy: integer;
-  chasecamera_viewz: integer;
-
 const
   CHASECAMERA_XY_MIN = 8;
   CHASECAMERA_XY_MAX = 128;
@@ -55,6 +50,12 @@ type
   ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
   /// </summary>
   TRendererCameras = class sealed
+  public
+    class var
+      // issue #277: the former unit variables (same addresses)
+      chasecamera: boolean;
+      chasecamera_viewxy: integer;
+      chasecamera_viewz: integer;
   public
     /// <summary>Moves the view behind the player for the chase camera</summary>
     class procedure R_AdjustChaseCamera; static;
@@ -101,11 +102,11 @@ var
   LSec2: Psector_t;
   LCeilz, LFloorz: fixed_t;
 begin
-  if chasecamera then
+  if TRendererCameras.chasecamera then
   begin
     LC_an := (TRendererMain.viewangle + ANG180) shr FRACBITS;
-    LDx := chasecamera_viewxy * TEngineTableRoutines.fixedcosine[LC_an];
-    LDy := chasecamera_viewxy * TEngineTableRoutines.fixedsine[LC_an];
+    LDx := TRendererCameras.chasecamera_viewxy * TEngineTableRoutines.fixedcosine[LC_an];
+    LDy := TRendererCameras.chasecamera_viewxy * TEngineTableRoutines.fixedsine[LC_an];
 
     LLoops := 0;
     repeat
@@ -113,7 +114,7 @@ begin
       LCy := TRendererMain.viewy + LDy;
 
       LSec := TRendererMain.R_PointInSubSector(LCx, LCy).sector;
-      LCz := TRendererMain.viewz + chasecamera_viewz * FRACUNIT; // JVAL: Slopes
+      LCz := TRendererMain.viewz + TRendererCameras.chasecamera_viewz * FRACUNIT; // JVAL: Slopes
       LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec, LCx, LCy, LCz) +
                TMapBaseRoutines.P_SectorJumpOverhead(LSec
 {$IFDEF HERETIC_OR_HEXEN}, TRendererMain.viewplayer
@@ -137,7 +138,7 @@ begin
     until LLoops > 64;
 {$IFNDEF OPENGL}
     if LLoops > 1 then
-      TRendererDraw.R_PlayerViewBlanc(aprox_black);
+      TRendererDraw.R_PlayerViewBlanc(TRendererData.aprox_black);
 {$ENDIF}
     TRendererMain.viewx := LCx;
     TRendererMain.viewy := LCy;

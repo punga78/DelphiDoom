@@ -1428,15 +1428,15 @@ begin
        (Pplayer_t(source.player).readyweapon = wp_staff) then
     begin
       // Staff power level 2
-      target.momx := target.momx + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, finecosine[ang]);
-      target.momy := target.momy + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, finesine[ang]);
+      target.momx := target.momx + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, TEngineTableRoutines.finecosine[ang]);
+      target.momy := target.momy + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, TEngineTableRoutines.finesine[ang]);
       if target.flags and MF_NOGRAVITY = 0 then
         target.momz := target.momz + 5 * FRACUNIT;
     end
     else
     begin
-      target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
-      target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
+      target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finecosine[ang]);
+      target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finesine[ang]);
     end;
   end;
 

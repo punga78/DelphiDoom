@@ -128,8 +128,8 @@ begin
   AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  APlayer.mo.momx := APlayer.mo.momx + TEngineFixedRoutines.FixedMul(TUserGameRules.ThrustMove(APlayer, AMove), finecosine[AAngle]);
-  APlayer.mo.momy := APlayer.mo.momy + TEngineFixedRoutines.FixedMul(TUserGameRules.ThrustMove(APlayer, AMove), finesine[AAngle]);
+  APlayer.mo.momx := APlayer.mo.momx + TEngineFixedRoutines.FixedMul(TUserGameRules.ThrustMove(APlayer, AMove), TEngineTableRoutines.finecosine[AAngle]);
+  APlayer.mo.momy := APlayer.mo.momy + TEngineFixedRoutines.FixedMul(TUserGameRules.ThrustMove(APlayer, AMove), TEngineTableRoutines.finesine[AAngle]);
 end;
 
 //==============================================================================
@@ -203,7 +203,7 @@ begin
   end;
 
   LAngle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
-  APlayer.viewbob := TEngineFixedRoutines.FixedMul(APlayer.bob div 2, finesine[LAngle]);
+  APlayer.viewbob := TEngineFixedRoutines.FixedMul(APlayer.bob div 2, TEngineTableRoutines.finesine[LAngle]);
 
   // move viewheight
   if APlayer.playerstate = PST_LIVE then
@@ -286,7 +286,7 @@ begin
   end;
 
   LAngle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
-  APlayer.viewbob := TEngineFixedRoutines.FixedMul(APlayer.bob div 2, finesine[LAngle]);
+  APlayer.viewbob := TEngineFixedRoutines.FixedMul(APlayer.bob div 2, TEngineTableRoutines.finesine[LAngle]);
 
   // move viewheight
   if APlayer.playerstate = PST_LIVE then
@@ -388,7 +388,7 @@ begin
   end;
 
   LAngle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
-  APlayer.viewbob := TEngineFixedRoutines.FixedMul(APlayer.bob div 2, finesine[LAngle]) div (APlayer.slopetics + 1);
+  APlayer.viewbob := TEngineFixedRoutines.FixedMul(APlayer.bob div 2, TEngineTableRoutines.finesine[LAngle]) div (APlayer.slopetics + 1);
 
   // move viewheight
   if APlayer.playerstate = PST_LIVE then

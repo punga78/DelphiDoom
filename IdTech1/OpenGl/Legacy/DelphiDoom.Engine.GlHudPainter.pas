@@ -166,7 +166,7 @@ begin
   fV1 := 0;
   fU2 := 320 / gltexture.realtexwidth;
 {$IFDEF DOOM}
-  if statusbarstretch then
+  if TVideoRoutines.statusbarstretch then
     sbar := 0
   else
     sbar := ST_HEIGHT;

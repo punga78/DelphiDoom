@@ -205,9 +205,6 @@ uses
 //
 //==============================================================================
 
-var
-  optimizedthingsrendering: Boolean = true;
-
 type
   /// <summary>
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
@@ -215,6 +212,9 @@ type
   /// </summary>
   TRendererBatchColumnDrawers = class sealed
   public
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      optimizedthingsrendering: Boolean = true;
     class var
       // JVAL: batch column drawing
       num_batch_columns: integer;

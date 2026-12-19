@@ -46,17 +46,19 @@ const
   LFACTORMIN = 16;
   LFACTORMAX = 1024;
 
-var
-  lightboostfactor: Cardinal = 128;
-  uselightboost: boolean;
-  uselightboostgodmode: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
   ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
   /// </summary>
   TRendererLights = class sealed // stile-ok: S05 record storici della unit
+  public
+    // issue #277: the former unit variables, the initialized one as a writable typed constant ({$J+} of Doom32.inc)
+    const
+      lightboostfactor: Cardinal = 128;
+    class var
+      uselightboost: boolean;
+      uselightboostgodmode: boolean;
   public
     /// <summary>Allocates the light boost tables</summary>
     class procedure R_InitLightBoost; static;
@@ -112,7 +114,7 @@ begin
           LC := 255 - LC;
         TRendererLightsState.lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000 + LC *
 {$IFDEF OPENGL}GL_LIGHTBOOSTFACTOR
-{$ELSE}lightboostfactor
+{$ELSE}TRendererLights.lightboostfactor
 {$ENDIF};
         if LJ < TRendererLightsState.lighboostlookup[LI].topdelta then
           TRendererLightsState.lighboostlookup[LI].topdelta := LJ;
@@ -145,16 +147,16 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: lightboostfactor = %d'#13#10, [lightboostfactor]);
+    TDelphiRoutines.printf('Current setting: lightboostfactor = %d'#13#10, [TRendererLights.lightboostfactor]);
     exit;
   end;
 
-  LNewfactor := TDelphiRoutines.atoi(AParm1, lightboostfactor);
-  if LNewfactor <> lightboostfactor then
+  LNewfactor := TDelphiRoutines.atoi(AParm1, TRendererLights.lightboostfactor);
+  if LNewfactor <> TRendererLights.lightboostfactor then
   begin
     if (LNewfactor >= LFACTORMIN) and (LNewfactor <= LFACTORMAX) then
     begin
-      lightboostfactor := LNewfactor;
+      TRendererLights.lightboostfactor := LNewfactor;
       R_InitLightBoost;
     end
     else

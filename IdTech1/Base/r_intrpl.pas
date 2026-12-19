@@ -38,13 +38,6 @@ uses
   d_delphi,
   m_fixed;
 
-var
-  interpolate: boolean;
-  interpolateprecise: boolean = true;
-  interpolateoncapped: boolean = false;
-  interpolatepolyobjs: boolean = true;
-  interpolatereducelag: boolean = false;
-
 const
   NUM_SECTOR_INTERPOLATE_GROUPS = 4;
 
@@ -55,7 +48,14 @@ type
   /// </summary>
   TRendererInterpolation = class sealed
   public
+    // issue #277: the former unit variables, the initialized ones as writable typed constants ({$J+} of Doom32.inc)
+    const
+      interpolateprecise: boolean = true;
+      interpolateoncapped: boolean = false;
+      interpolatepolyobjs: boolean = true;
+      interpolatereducelag: boolean = false;
     class var
+      interpolate: boolean;
       interpolationstarttime: fixed_t;
       didinterpolations: boolean;
       storedpolyinterpolations: boolean;
@@ -261,14 +261,14 @@ var
 begin
   if parm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: interpolate = %s.'#13#10, [truefalseStrings[interpolate]]);
+    TDelphiRoutines.printf('Current setting: interpolate = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolate]]);
     exit;
   end;
 
-  newval := TConsoleNumbers.EvaluateBoolean(parm, interpolate);
-  if newval <> interpolate then
+  newval := TConsoleNumbers.EvaluateBoolean(parm, TRendererInterpolation.interpolate);
+  if newval <> TRendererInterpolation.interpolate then
   begin
-    interpolate := newval;
+    TRendererInterpolation.interpolate := newval;
     TRendererInterpolation.R_SetInterpolateSkipTicks(1);
   end;
 
@@ -286,14 +286,14 @@ var
 begin
   if parm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: interpolateoncapped = %s.'#13#10, [truefalseStrings[interpolateoncapped]]);
+    TDelphiRoutines.printf('Current setting: interpolateoncapped = %s.'#13#10, [TMiscState.truefalseStrings[TRendererInterpolation.interpolateoncapped]]);
     exit;
   end;
 
-  newval := TConsoleNumbers.EvaluateBoolean(parm, interpolateoncapped);
-  if newval <> interpolateoncapped then
+  newval := TConsoleNumbers.EvaluateBoolean(parm, TRendererInterpolation.interpolateoncapped);
+  if newval <> TRendererInterpolation.interpolateoncapped then
   begin
-    interpolateoncapped := newval;
+    TRendererInterpolation.interpolateoncapped := newval;
     TRendererInterpolation.R_SetInterpolateSkipTicks(1);
   end;
 
@@ -875,7 +875,7 @@ begin
   end;
 
   // Poly objects
-  if interpolatepolyobjs then
+  if TRendererInterpolation.interpolatepolyobjs then
     // JVAL: Polyobj interpolation may cause desync, needs verification
     if not TGameSession.DemoPlayback and not TGameSession.DemoRecording then
       for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
@@ -1142,7 +1142,7 @@ var
   i: integer;
   pi: Piitem_t;
 begin
-  if not interpolatepolyobjs then
+  if not TRendererInterpolation.interpolatepolyobjs then
     exit;
 
   pi := @TRendererInterpolationLocal.istructs[IDS_POLYS].items[0];
@@ -1183,7 +1183,7 @@ var
   cpus: integer;
 begin
   cpus := TSystemRoutines.I_GetNumCPUs;
-  if usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
+  if TSystemRoutines.usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
   begin
     if cpus = 4 then
     begin
@@ -1328,13 +1328,13 @@ begin
 
   fractime := TSystemRoutines.I_GetFracTime;
   ticfrac := fractime - interpolationstarttime;
-  if interpolateprecise then
+  if TRendererInterpolation.interpolateprecise then
     ticfrac := ticfrac + TRendererInterpolationLocal.frametime;
   TRendererInterpolationLocal.frametime := fractime;
 {$IFDEF DEBUG}
   I_Warning('R_Interpolate(): fractime = %5.3f, gametic = %d'#13#10, [fractime / FRACUNIT, TGameSession.GameTic]);
 {$ENDIF}
-  if interpolatereducelag then
+  if TRendererInterpolation.interpolatereducelag then
     ticfrac := FRACUNIT div 2 + ticfrac div 2;
   if ticfrac > FRACUNIT then
   begin
@@ -1353,7 +1353,7 @@ begin
     ticfrac_f := ticfrac / FRACUNIT;
 
     cpus := TSystemRoutines.I_GetNumCPUs;
-    if usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
+    if TSystemRoutines.usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
     begin
       if cpus = 4 then
       begin

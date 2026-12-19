@@ -101,7 +101,7 @@ uses
 class function TAutomapGameRules.BackgroundIndex: Integer;
 begin
   // the color of the palette nearest to black
-  Result := aprox_black;
+  Result := TRendererData.aprox_black;
 end;
 
 class function TAutomapGameRules.GlBackgroundColor: Cardinal;

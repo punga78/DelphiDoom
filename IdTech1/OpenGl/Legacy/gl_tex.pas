@@ -603,7 +603,7 @@ var
   LGltexture_buffer_height: integer;
   LGltexture_buffer_size: integer;
 begin
-  if not useexternaltextures then
+  if not TRendererHires.useexternaltextures then
   begin
     result := false;
     exit;

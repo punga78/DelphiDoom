@@ -311,7 +311,7 @@ begin
   Trace('P_SetupSectorAffectees');
   TAffecteeRoutines.P_SetupSectorAffectees;
 
-  if autoadjustmissingtextures then
+  if TTextureAdjustRoutines.autoadjustmissingtextures then
     TTextureAdjustRoutines.P_AdjustMissingTextures;
 
   Trace('P_CalcSubSectorsBridge');

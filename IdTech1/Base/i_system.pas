@@ -107,9 +107,6 @@ procedure I_DevWarning(const AError: string; const AArgs: array of const); overl
 //==============================================================================
 procedure I_DevWarning(const AError: string); overload;
 
-var
-  zonesize: integer;
-
 type
   process_t = function(p: pointer): Integer; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
 
@@ -128,12 +125,6 @@ type
 type
   osplatform_t = (os_unknown, os_Win95, os_WinNT4, os_Win2k); // stile-ok: S06 nome storico
 
-var
-  safemode: boolean = false;
-  usemmx: boolean = true;
-  usemultithread: boolean;
-  criticalcpupriority: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -143,9 +134,16 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variables first, in their order
+      safemode: boolean = false;
+      usemmx: boolean = true;
       InBackground: boolean = true;
       win_vista_or_newer: boolean = true;
     class var
+      // issue #277: the former unit variables first, in their order (same addresses)
+      zonesize: integer;
+      usemultithread: boolean;
+      criticalcpupriority: boolean;
       mb_used: integer;
       in_i_error: boolean;
       osplatform: osplatform_t;
@@ -565,15 +563,15 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usemmx = %s.'#13#10, [truefalseStrings[usemmx]]);
+    TDelphiRoutines.printf('Current setting: usemmx = %s.'#13#10, [TMiscState.truefalseStrings[TSystemRoutines.usemmx]]);
     Exit;
   end;
 
-  LNewUseMmx := TConsoleNumbers.EvaluateBoolean(AParm, usemmx);
-  if usemmx <> LNewUseMmx then
+  LNewUseMmx := TConsoleNumbers.EvaluateBoolean(AParm, TSystemRoutines.usemmx);
+  if TSystemRoutines.usemmx <> LNewUseMmx then
   begin
-    usemmx := LNewUseMmx;
-    if usemmx then
+    TSystemRoutines.usemmx := LNewUseMmx;
+    if TSystemRoutines.usemmx then
       I_DetectCPU
     else
     begin
@@ -948,7 +946,7 @@ var
   LIndex: integer;
 begin
   LProfile := TMachineProfileBuilder.Detect(I_PlatformServices.Cpu,
-    (not Assigned(TSystemData.i_defaults_ref)) or TSystemData.i_defaults_ref.ConfigNotFound, usemultithread);
+    (not Assigned(TSystemData.i_defaults_ref)) or TSystemData.i_defaults_ref.ConfigNotFound, TSystemRoutines.usemultithread);
   if LProfile.HasMmx then
     TDelphiRoutines.mmxMachine := 1
   else
@@ -958,7 +956,7 @@ begin
   else
     TDelphiRoutines.AMD3DNowMachine := 0;
   TSystemData.numcpus := LProfile.ProcessorCount;
-  usemultithread := LProfile.UseMultithread;
+  TSystemRoutines.usemultithread := LProfile.UseMultithread;
   for LIndex := 0 to Length(LProfile.Lines) - 1 do
     TDelphiRoutines.printf('%s', [LProfile.Lines[LIndex]]);
 end;

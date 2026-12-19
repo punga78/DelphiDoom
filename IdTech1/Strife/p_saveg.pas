@@ -2276,7 +2276,7 @@ end;
 //==============================================================================
 class procedure TSaveGameRoutines.P_ArchiveScreenShot(const AFname: string);
 begin
-  TSaveGameRoutines.P_Files.WriteFile(AFname, @mn_screenshotbuffer, SizeOf(menuscreenbuffer_t));
+  TSaveGameRoutines.P_Files.WriteFile(AFname, @TScreenshotMenuState.mn_screenshotbuffer, SizeOf(menuscreenbuffer_t));
 end;
 
 end.

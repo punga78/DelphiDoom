@@ -81,13 +81,13 @@ begin
       LAn := TEngineRandomRoutines.Sys_Random * (FINEANGLES div 256);
       LDist := 32 + TEngineRandomRoutines.P_Random and 63;
       LRnd := TEngineRandomRoutines.P_Random;
-      LTt := TMobjBaseRoutines.P_SpawnMobj(AMo.x + LDist * finecosine[LAn],
-                        AMo.y + LDist * finesine[LAn],
+      LTt := TMobjBaseRoutines.P_SpawnMobj(AMo.x + LDist * TEngineTableRoutines.finecosine[LAn],
+                        AMo.y + LDist * TEngineTableRoutines.finesine[LAn],
                         AMo.z + (LRnd - 128) * FRACUNIT, TRadixTeleportData.radixteleportforcefield_id);
       LRnd := TEngineRandomRoutines.Sys_Random;
-      LTt.momx := finecosine[LAn] * (256 + LRnd) div 256;
+      LTt.momx := TEngineTableRoutines.finecosine[LAn] * (256 + LRnd) div 256;
       LRnd := TEngineRandomRoutines.Sys_Random;
-      LTt.momy := finesine[LAn] * (256 + LRnd) div 256;
+      LTt.momy := TEngineTableRoutines.finesine[LAn] * (256 + LRnd) div 256;
       LRnd := TEngineRandomRoutines.P_Random;
       if LRnd < 128 then
         LTt.momz := AMo.momz - TEngineRandomRoutines.Sys_Random * 1024

@@ -59,9 +59,9 @@ begin
   ALayout := Default(TParityFrameLayout);
   if TRendererHires.videomode = vm8bit then
   begin
-    if not Assigned(screens[SCN_FG]) then
+    if not Assigned(TVideoDataRoutines.screens[SCN_FG]) then
       Exit;
-    APixels := screens[SCN_FG];
+    APixels := TVideoDataRoutines.screens[SCN_FG];
     ABytesPerPixel := 1;
     LHasher.Reset;
     for LIndex := 0 to High(TVideoRoutines.curpal) do

@@ -1081,8 +1081,8 @@ begin
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}
-    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
-    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
+    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finecosine[ang]);
+    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finesine[ang]);
   end;
 
   // player specific

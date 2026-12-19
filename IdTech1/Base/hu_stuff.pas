@@ -110,122 +110,13 @@ const
   HU_MSGTIMEOUT = 4 * TICRATE;
 {$ENDIF}
 
-{$IF DEFINED(HERETIC)}
-var
-// Heretic shareware/registered/extended names.
-  mapnames: array[0..44] of string = (
-    HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4,
-    HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
-    HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3,
-    HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
-    HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2,
-    HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
-    HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1,
-    HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5,
-    HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9,
-    HUSTR_E5M1, HUSTR_E5M2, HUSTR_E5M3, HUSTR_E5M4,
-    HUSTR_E5M5, HUSTR_E5M6, HUSTR_E5M7, HUSTR_E5M8,
-    HUSTR_E5M9);
-
-  player_names: array[0..3] of string;
-{$ELSEIF DEFINED(HEXEN)}
-var
-  player_names: array[0..3] of string;
-{$ELSEIF DEFINED(STRIFE)}
-var
-// STRIFE MAP NAMES
-  mapnames: array[0..33] of string = (
-    HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4,
-    HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8,
-    HUSTR_9, HUSTR_10, HUSTR_11, HUSTR_12,
-    HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16,
-    HUSTR_17, HUSTR_18, HUSTR_19, HUSTR_20,
-    HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24,
-    HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,
-    HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32,
-    HUSTR_33, HUSTR_34);
-
-  player_names: array[0..7] of string;
-{$ELSE}
+{$IF NOT DEFINED(HERETIC) AND NOT DEFINED(HEXEN) AND NOT DEFINED(STRIFE)}
 const
   NUM_MAPNAMES = 45;
   NUM_MAPNAMES2 = 33;
   NUM_MAPNAMESP = 32;
   NUM_MAPNAMEST = 32;
 
-var
-// DOOM shareware/registered/retail (Ultimate) names.
-  mapnames: array[0..NUM_MAPNAMES - 1] of string = (
-    HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4,
-    HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
-    HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3,
-    HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
-    HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2,
-    HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
-    HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1,
-    HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5,
-    HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9,
-    'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL',
-    'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL',
-    'NEWLEVEL');
-
-// DOOM 2 map names.
-  mapnames2: array[0..NUM_MAPNAMES2 - 1] of string = (
-    HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4,
-    HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8,
-    HUSTR_9, HUSTR_10, HUSTR_11, HUSTR_12,
-    HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16,
-    HUSTR_17, HUSTR_18, HUSTR_19, HUSTR_20,
-    HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24,
-    HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,
-    HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32,
-    HUSTR_33);
-
-// Plutonia WAD map names.
-  mapnamesp: array[0..NUM_MAPNAMESP - 1] of string = (
-    PHUSTR_1, PHUSTR_2, PHUSTR_3, PHUSTR_4,
-    PHUSTR_5, PHUSTR_6, PHUSTR_7, PHUSTR_8,
-    PHUSTR_9, PHUSTR_10, PHUSTR_11, PHUSTR_12,
-    PHUSTR_13, PHUSTR_14, PHUSTR_15, PHUSTR_16,
-    PHUSTR_17, PHUSTR_18, PHUSTR_19, PHUSTR_20,
-    PHUSTR_21, PHUSTR_22, PHUSTR_23, PHUSTR_24,
-    PHUSTR_25, PHUSTR_26, PHUSTR_27, PHUSTR_28,
-    PHUSTR_29, PHUSTR_30, PHUSTR_31, PHUSTR_32);
-
-// TNT WAD map names.
-  mapnamest: array[0..NUM_MAPNAMEST - 1] of string = (
-    THUSTR_1, THUSTR_2, THUSTR_3, THUSTR_4,
-    THUSTR_5, THUSTR_6, THUSTR_7, THUSTR_8,
-    THUSTR_9, THUSTR_10, THUSTR_11, THUSTR_12,
-    THUSTR_13, THUSTR_14, THUSTR_15, THUSTR_16,
-    THUSTR_17, THUSTR_18, THUSTR_19, THUSTR_20,
-    THUSTR_21, THUSTR_22, THUSTR_23, THUSTR_24,
-    THUSTR_25, THUSTR_26, THUSTR_27, THUSTR_28,
-    THUSTR_29, THUSTR_30, THUSTR_31, THUSTR_32);
-
-  player_names: array[0..3] of string;
-{$ENDIF}
-
-var
-  chat_macros: array[0..9] of string = (
-    HUSTR_CHATMACRO0, HUSTR_CHATMACRO1, HUSTR_CHATMACRO2, HUSTR_CHATMACRO3,
-    HUSTR_CHATMACRO4, HUSTR_CHATMACRO5, HUSTR_CHATMACRO6, HUSTR_CHATMACRO7,
-    HUSTR_CHATMACRO8, HUSTR_CHATMACRO9);
-
-var
-{$IFDEF STRIFE}
-  key_multi_msgplayer: array[0..MAXPLAYERS - 1] of string = (
-    '1', '2', '3', '4',
-    '5', '6', '7', '8');
-{$ELSE}
-  destination_keys: array[0..MAXPLAYERS - 1] of string;
-{$ENDIF}
-
-var
-  drawfps: boolean;
-  drawcrosshair: boolean;
-{$IF DEFINED(DOOM)}
-  amdrawstats: boolean;
 {$ENDIF}
 
 type
@@ -235,6 +126,107 @@ type
   /// </summary>
   THudRoutines = class sealed
   public
+    // issue #277: the former unit variables first, in their order (same addresses); the initialized ones as
+    // writable typed constants ({$J+} of Doom32.inc)
+    const
+{$IF DEFINED(HERETIC)}
+      // Heretic shareware/registered/extended names.
+      mapnames: array[0..44] of string = (
+        HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4,
+        HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
+        HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3,
+        HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
+        HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2,
+        HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
+        HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1,
+        HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5,
+        HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9,
+        HUSTR_E5M1, HUSTR_E5M2, HUSTR_E5M3, HUSTR_E5M4,
+        HUSTR_E5M5, HUSTR_E5M6, HUSTR_E5M7, HUSTR_E5M8,
+        HUSTR_E5M9);
+{$ELSEIF DEFINED(STRIFE)}
+      // STRIFE MAP NAMES
+      mapnames: array[0..33] of string = (
+        HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4,
+        HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8,
+        HUSTR_9, HUSTR_10, HUSTR_11, HUSTR_12,
+        HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16,
+        HUSTR_17, HUSTR_18, HUSTR_19, HUSTR_20,
+        HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24,
+        HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,
+        HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32,
+        HUSTR_33, HUSTR_34);
+{$ELSEIF NOT DEFINED(HEXEN)}
+      // DOOM shareware/registered/retail (Ultimate) names.
+      mapnames: array[0..NUM_MAPNAMES - 1] of string = (
+        HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4,
+        HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
+        HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3,
+        HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
+        HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2,
+        HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
+        HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1,
+        HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5,
+        HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9,
+        'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL',
+        'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL', 'NEWLEVEL',
+        'NEWLEVEL');
+
+      // DOOM 2 map names.
+      mapnames2: array[0..NUM_MAPNAMES2 - 1] of string = (
+        HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4,
+        HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8,
+        HUSTR_9, HUSTR_10, HUSTR_11, HUSTR_12,
+        HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16,
+        HUSTR_17, HUSTR_18, HUSTR_19, HUSTR_20,
+        HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24,
+        HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,
+        HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32,
+        HUSTR_33);
+
+      // Plutonia WAD map names.
+      mapnamesp: array[0..NUM_MAPNAMESP - 1] of string = (
+        PHUSTR_1, PHUSTR_2, PHUSTR_3, PHUSTR_4,
+        PHUSTR_5, PHUSTR_6, PHUSTR_7, PHUSTR_8,
+        PHUSTR_9, PHUSTR_10, PHUSTR_11, PHUSTR_12,
+        PHUSTR_13, PHUSTR_14, PHUSTR_15, PHUSTR_16,
+        PHUSTR_17, PHUSTR_18, PHUSTR_19, PHUSTR_20,
+        PHUSTR_21, PHUSTR_22, PHUSTR_23, PHUSTR_24,
+        PHUSTR_25, PHUSTR_26, PHUSTR_27, PHUSTR_28,
+        PHUSTR_29, PHUSTR_30, PHUSTR_31, PHUSTR_32);
+
+      // TNT WAD map names.
+      mapnamest: array[0..NUM_MAPNAMEST - 1] of string = (
+        THUSTR_1, THUSTR_2, THUSTR_3, THUSTR_4,
+        THUSTR_5, THUSTR_6, THUSTR_7, THUSTR_8,
+        THUSTR_9, THUSTR_10, THUSTR_11, THUSTR_12,
+        THUSTR_13, THUSTR_14, THUSTR_15, THUSTR_16,
+        THUSTR_17, THUSTR_18, THUSTR_19, THUSTR_20,
+        THUSTR_21, THUSTR_22, THUSTR_23, THUSTR_24,
+        THUSTR_25, THUSTR_26, THUSTR_27, THUSTR_28,
+        THUSTR_29, THUSTR_30, THUSTR_31, THUSTR_32);
+{$ENDIF}
+      chat_macros: array[0..9] of string = (
+        HUSTR_CHATMACRO0, HUSTR_CHATMACRO1, HUSTR_CHATMACRO2, HUSTR_CHATMACRO3,
+        HUSTR_CHATMACRO4, HUSTR_CHATMACRO5, HUSTR_CHATMACRO6, HUSTR_CHATMACRO7,
+        HUSTR_CHATMACRO8, HUSTR_CHATMACRO9);
+{$IFDEF STRIFE}
+      key_multi_msgplayer: array[0..MAXPLAYERS - 1] of string = (
+        '1', '2', '3', '4',
+        '5', '6', '7', '8');
+{$ENDIF}
+    class var
+{$IFDEF STRIFE}
+      player_names: array[0..7] of string;
+{$ELSE}
+      player_names: array[0..3] of string;
+      destination_keys: array[0..MAXPLAYERS - 1] of string;
+{$ENDIF}
+      drawfps: boolean;
+      drawcrosshair: boolean;
+{$IF DEFINED(DOOM)}
+      amdrawstats: boolean;
+{$ENDIF}
     class var
       hu_font: array[0..HU_FONTSIZE - 1] of Ppatch_t;
 {$IF DEFINED(HERETIC)}
@@ -501,13 +493,13 @@ end;
 class function THudRoutines.HU_TITLE: string;
 begin
 {$IF DEFINED(HERETIC)}
-  result := mapnames[(TGameSession.GameEpisode - 1) * 9 + TGameSession.GameMap - 1];
+  result := THudRoutines.mapnames[(TGameSession.GameEpisode - 1) * 9 + TGameSession.GameMap - 1];
 {$ELSEIF DEFINED(HEXEN)}
   result := TMapInfoRoutines.P_GetMapDescName(TGameSession.GameMap);
 {$ELSEIF DEFINED(STRIFE)}
-  result := mapnames[TGameSession.GameMap - 1];
+  result := THudRoutines.mapnames[TGameSession.GameMap - 1];
 {$ELSE}
-  result := THudMapTitle.ForEpisode(mapnames, TGameSession.GameEpisode, TGameSession.GameMap);
+  result := THudMapTitle.ForEpisode(THudRoutines.mapnames, TGameSession.GameEpisode, TGameSession.GameMap);
 {$ENDIF}
 end;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN) OR DEFINED(STRIFE))}
@@ -519,7 +511,7 @@ end;
 //==============================================================================
 class function THudLocalRoutines.HU_TITLE2: string;
 begin
-  result := THudMapTitle.ForMap(mapnames2, TGameSession.GameMap);
+  result := THudMapTitle.ForMap(THudRoutines.mapnames2, TGameSession.GameMap);
 end;
 
 //==============================================================================
@@ -529,7 +521,7 @@ end;
 //==============================================================================
 class function THudLocalRoutines.HU_TITLEP: string;
 begin
-  result := THudMapTitle.ForMap(mapnamesp, TGameSession.GameMap);
+  result := THudMapTitle.ForMap(THudRoutines.mapnamesp, TGameSession.GameMap);
 end;
 
 //==============================================================================
@@ -539,7 +531,7 @@ end;
 //==============================================================================
 class function THudLocalRoutines.HU_TITLET: string;
 begin
-  result := THudMapTitle.ForMap(mapnamest, TGameSession.GameMap);
+  result := THudMapTitle.ForMap(THudRoutines.mapnamest, TGameSession.GameMap);
 end;
 {$ENDIF}
 
@@ -830,11 +822,11 @@ begin
 {$IFDEF STRIFE}
 
   // haleyjd 09/18/10: [STRIFE] nickname weirdness.
-  if TMainRoutines.nickname <> player_names[TGameSession.ConsolePlayer] then
+  if TMainRoutines.nickname <> THudRoutines.player_names[TGameSession.ConsolePlayer] then
     if TMainRoutines.nickname <> '' then
     begin
       TDelphiRoutines.printf('have one'#13#10);
-      TMainRoutines.nickname := player_names[TGameSession.ConsolePlayer];
+      TMainRoutines.nickname := THudRoutines.player_names[TGameSession.ConsolePlayer];
     end;
 {$ENDIF}
 end;
@@ -925,24 +917,24 @@ initialization
   // declarations above (issue #185, wave 12); what stays here are the typed constants, which are not constant
   // expressions
 {$IF DEFINED(STRIFE)}
-  player_names[0] := TGameTexts.HUSTR_PLAYER1;
-  player_names[1] := TGameTexts.HUSTR_PLAYER2;
-  player_names[2] := TGameTexts.HUSTR_PLAYER3;
-  player_names[3] := TGameTexts.HUSTR_PLAYER4;
-  player_names[4] := TGameTexts.HUSTR_PLAYER5;
-  player_names[5] := TGameTexts.HUSTR_PLAYER6;
-  player_names[6] := TGameTexts.HUSTR_PLAYER7;
-  player_names[7] := TGameTexts.HUSTR_PLAYER8;
+  THudRoutines.player_names[0] := TGameTexts.HUSTR_PLAYER1;
+  THudRoutines.player_names[1] := TGameTexts.HUSTR_PLAYER2;
+  THudRoutines.player_names[2] := TGameTexts.HUSTR_PLAYER3;
+  THudRoutines.player_names[3] := TGameTexts.HUSTR_PLAYER4;
+  THudRoutines.player_names[4] := TGameTexts.HUSTR_PLAYER5;
+  THudRoutines.player_names[5] := TGameTexts.HUSTR_PLAYER6;
+  THudRoutines.player_names[6] := TGameTexts.HUSTR_PLAYER7;
+  THudRoutines.player_names[7] := TGameTexts.HUSTR_PLAYER8;
 {$ELSE}
-  player_names[0] := TGameTexts.HUSTR_PLRGREEN;
-  player_names[1] := TGameTexts.HUSTR_PLRINDIGO;
-  player_names[2] := TGameTexts.HUSTR_PLRBROWN;
-  player_names[3] := TGameTexts.HUSTR_PLRRED;
+  THudRoutines.player_names[0] := TGameTexts.HUSTR_PLRGREEN;
+  THudRoutines.player_names[1] := TGameTexts.HUSTR_PLRINDIGO;
+  THudRoutines.player_names[2] := TGameTexts.HUSTR_PLRBROWN;
+  THudRoutines.player_names[3] := TGameTexts.HUSTR_PLRRED;
 
-  destination_keys[0] := TGameTexts.HUSTR_KEYGREEN;
-  destination_keys[1] := TGameTexts.HUSTR_KEYINDIGO;
-  destination_keys[2] := TGameTexts.HUSTR_KEYBROWN;
-  destination_keys[3] := TGameTexts.HUSTR_KEYRED;
+  THudRoutines.destination_keys[0] := TGameTexts.HUSTR_KEYGREEN;
+  THudRoutines.destination_keys[1] := TGameTexts.HUSTR_KEYINDIGO;
+  THudRoutines.destination_keys[2] := TGameTexts.HUSTR_KEYBROWN;
+  THudRoutines.destination_keys[3] := TGameTexts.HUSTR_KEYRED;
 {$IFEND}
 
 end.

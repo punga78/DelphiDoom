@@ -473,7 +473,7 @@ begin
   if LWalls.numwalls = 0 then
     exit;
 
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
   begin
     TRendererWall8Local.R_AddWallsToCache8(AIdx);
     exit;
@@ -517,7 +517,7 @@ begin
   inc(LWalls.numwalls);
   if LWalls.numwalls = MAXBATCHWALLS then
   begin
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
       TRendererWall8Local.R_AddWallsToCache8(AIdx)
     else
     begin

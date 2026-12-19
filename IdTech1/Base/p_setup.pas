@@ -86,14 +86,6 @@ const
   MAX_DEATHMATCH_STARTS = 10;
 {$ENDIF}
 
-var
-  useglnodesifavailable: boolean;
-
-{$IFDEF DOOM}
-var
-  hidedoublicatedbarrels: boolean = true;
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -102,7 +94,14 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TSetupBaseRoutines = class sealed
   public
+{$IFDEF DOOM}
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      hidedoublicatedbarrels: boolean = true;
+{$ENDIF}
     class var
+      // issue #277: first, where the unit variable was (same address)
+      useglnodesifavailable: boolean;
 {$IFDEF STRIFE}
       // haleyjd 08/24/10: [STRIFE] rift spots for player spawning
       riftSpots: array[0..MAXRIFTSPOTS - 1] of mapthing_t;
@@ -376,7 +375,7 @@ begin
   begin
     LIdx := (AEp - 1) * 9 + AMap - 1;
     if TDelphiRoutines.IsIntegerInRange(LIdx, 0, 44) then
-      result := mapnames[LIdx]
+      result := THudRoutines.mapnames[LIdx]
     else
       result := P_GetMapName(AEp, AMap);
   end;

@@ -97,7 +97,7 @@ begin
       // JVAL
       // If we record a demo or playing demo (version > 114)
       // then we force splashes
-        if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
+        if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
           TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SPLASHBASE));
           LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SPLASH));
@@ -112,7 +112,7 @@ begin
       end;
     FLOOR_LAVA:
       begin
-        if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
+        if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
           TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_LAVASPLASH));
           LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_LAVASMOKE));
@@ -124,7 +124,7 @@ begin
       end;
     FLOOR_SLUDGE:
       begin
-        if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
+        if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
           TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SLUDGESPLASH));
           LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, LZ, Ord(MT_SLUDGECHUNK));
@@ -139,7 +139,7 @@ begin
       end;
     FLOOR_NUKAGE:
       begin
-        if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
+        if TEngineMapBlockRoutines.allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
           TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), Ord(MT_NUKAGESPLASH));
           LMo := TMobjBaseRoutines.P_SpawnMobj(AThing.x, AThing.y, TMobjGameRules.NukageSplashZ(LZ), Ord(MT_NUKAGECHUNK));

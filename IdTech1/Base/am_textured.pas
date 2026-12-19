@@ -288,7 +288,7 @@ class procedure TAutomapTexturedLocal.AM_DecodeUV(var xx, yy: integer; const sz:
 var
   tmpx: fixed_t;
 begin
-  if allowautomaprotate then
+  if TAutomapRoutines.allowautomaprotate then
   begin
     tmpx := TAutomapTexturedData.plx +
       TEngineFixedRoutines.FixedMul(xx - TAutomapTexturedData.plx, TAutomapTexturedData.amcos) -
@@ -314,7 +314,7 @@ class procedure TAutomapTexturedLocal.AM_DecodeAngleUV(var xx, yy: integer; cons
 var
   tmpx: fixed_t;
 begin
-  if allowautomaprotate then
+  if TAutomapRoutines.allowautomaprotate then
   begin
     tmpx := TAutomapTexturedData.plx +
       TEngineFixedRoutines.FixedMul(xx - TAutomapTexturedData.plx, TAutomapTexturedData.amcos) -
@@ -545,7 +545,7 @@ begin
 {$ENDIF}
   for i := 0 to 2 do
   begin
-    if allowautomaprotate then
+    if TAutomapRoutines.allowautomaprotate then
       TAutomapRotation.Rotate(t[i].x, t[i].y, TAutomapTexturedData.pla2, TAutomapTexturedData.plx, TAutomapTexturedData.ply);
     t[i].x := TAutomapTransform.MapToFrameX(window, t[i].x);
     t[i].y := TAutomapTransform.MapToFrameY(window, t[i].y);
@@ -897,11 +897,11 @@ begin
 
   TAutomapTexturedData.f_mx := TAutomapRoutines.f_h;
   if TAutomapRoutines.amstate = am_overlay then
-    if screenblocks >= 10 then
+    if TRendererMain.screenblocks >= 10 then
       TAutomapTexturedData.f_mx := TGameDefState.SCREENWIDTH;
 
 {$IFNDEF OPENGL}
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
   begin
     // Precache floor textures
     for i := 0 to TSetupBaseRoutines.numsectors - 1 do

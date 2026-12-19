@@ -1707,8 +1707,8 @@ begin
           else
             ang := ang - ANG90;
           ang := ang shr ANGLETOFINESHIFT;
-          actor.momx := 2 * actor.info.speed * finecosine[ang];
-          actor.momy := 2 * actor.info.speed * finesine[ang];
+          actor.momx := 2 * actor.info.speed * TEngineTableRoutines.finecosine[ang];
+          actor.momy := 2 * actor.info.speed * TEngineTableRoutines.finesine[ang];
           actor.fastchasetics := 3;
         end;
     end;
@@ -1875,8 +1875,8 @@ begin
   if (mo.momy <> 0) or (mo.momx <> 0) then
     for i := 8 downto 2 do
     begin
-      x := mo.x + TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_L_LASER)].radius * i, finecosine[an]);
-      y := mo.y + TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_L_LASER)].radius * i, finesine[an]);
+      x := mo.x + TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_L_LASER)].radius * i, TEngineTableRoutines.finecosine[an]);
+      y := mo.y + TEngineFixedRoutines.FixedMul(TInfoRoutines.mobjinfo[Ord(MT_L_LASER)].radius * i, TEngineTableRoutines.finesine[an]);
       z := mo.z + i * (mo.momz div 4);
       mo2 := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_R_LASER));
       mo2.target := actor;
@@ -2255,8 +2255,8 @@ begin
 
   an := actor.angle div ANGLETOFINEUNIT;
 
-  actor.momx := TEngineFixedRoutines.FixedMul(finecosine[an], speed);
-  actor.momy := TEngineFixedRoutines.FixedMul(finesine[an], speed);
+  actor.momx := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], speed);
+  actor.momy := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], speed);
 
   dist := TMapUtilRoutines.P_AproxDistance(actor.target.x - actor.x,
                           actor.target.y - actor.y);
@@ -2804,8 +2804,8 @@ begin
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
 
   // change slope
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
@@ -3127,8 +3127,8 @@ begin
 
   // Subentity One
   an := actor.angle div ANGLETOFINEUNIT;
-  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
-                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
+  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
+                           TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
                            TMonsterLocalActions.entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TEnemyBaseRoutines.A_FaceTarget(subentity);
@@ -3136,8 +3136,8 @@ begin
 
   // Subentity Two
   an := (actor.angle + ANG90) div ANGLETOFINEUNIT;
-  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
-                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
+  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
+                           TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
                             TMonsterLocalActions.entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TCommonMovementActions.P_ThrustMobj(subentity, actor.angle + ANG90, 4);
@@ -3145,8 +3145,8 @@ begin
 
   // Subentity Three
   an := (actor.angle - ANG90) div ANGLETOFINEUNIT;
-  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
-                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
+  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
+                           TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
                            TMonsterLocalActions.entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TCommonMovementActions.P_ThrustMobj(subentity, actor.angle - ANG90, 4);
@@ -3880,8 +3880,8 @@ begin
   TMobjBaseRoutines.P_SetMobjState(mobj, statenum_t(mobj.info.seestate));
   mobj.angle := actor.angle;
 
-  fog_x := mobj.x + TEngineFixedRoutines.FixedMul(20 * FRACUNIT, finecosine[actor.angle div ANGLETOFINEUNIT]);
-  fog_y := mobj.y + TEngineFixedRoutines.FixedMul(20 * FRACUNIT, finesine[actor.angle div ANGLETOFINEUNIT]);
+  fog_x := mobj.x + TEngineFixedRoutines.FixedMul(20 * FRACUNIT, TEngineTableRoutines.finecosine[actor.angle div ANGLETOFINEUNIT]);
+  fog_y := mobj.y + TEngineFixedRoutines.FixedMul(20 * FRACUNIT, TEngineTableRoutines.finesine[actor.angle div ANGLETOFINEUNIT]);
 
   fog := TMobjBaseRoutines.P_SpawnMobj(fog_x, fog_y, mobj.z, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
@@ -3920,8 +3920,8 @@ begin
   an := (TEngineRandomRoutines.P_Random * 8192) div 256;
   mo.angle := an * ANGLETOFINEUNIT;
 
-  mo.momx := TEngineFixedRoutines.FixedMul(finecosine[an], (TEngineRandomRoutines.P_Random and $0f) * FRACUNIT);
-  mo.momy := TEngineFixedRoutines.FixedMul(finesine[an], (TEngineRandomRoutines.P_Random and $0f) * FRACUNIT);
+  mo.momx := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], (TEngineRandomRoutines.P_Random and $0f) * FRACUNIT);
+  mo.momy := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], (TEngineRandomRoutines.P_Random and $0f) * FRACUNIT);
   mo.momz := (TEngineRandomRoutines.P_Random and $0f) * FRACUNIT;
 end;
 

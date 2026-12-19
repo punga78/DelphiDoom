@@ -123,13 +123,13 @@ begin
   LP := TArgvRoutines.M_CheckParm(ENDLEVEL_OPTION);
   if (LP > 0) and (LP < TArgvRoutines.myargc - 2) then
   begin
-    TRadixStatelogData.endlevel_tic := StrToIntDef(myargv[LP + 1], 0);
-    TRadixStatelogData.endlevel_next := StrToIntDef(myargv[LP + 2], 0);
+    TRadixStatelogData.endlevel_tic := StrToIntDef(TArgvRoutines.myargv[LP + 1], 0);
+    TRadixStatelogData.endlevel_next := StrToIntDef(TArgvRoutines.myargv[LP + 2], 0);
   end;
   LP := TArgvRoutines.M_CheckParm(STATELOG_OPTION);
   if (LP <= 0) or (LP >= TArgvRoutines.myargc - 1) then
     exit;
-  AssignFile(TRadixStatelogData.statelog_file, myargv[LP + 1]);
+  AssignFile(TRadixStatelogData.statelog_file, TArgvRoutines.myargv[LP + 1]);
   {$I-}
   Rewrite(TRadixStatelogData.statelog_file);
   {$I+}

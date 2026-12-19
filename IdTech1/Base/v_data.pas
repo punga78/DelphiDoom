@@ -62,17 +62,6 @@ const
   SCN_TMP = 5;    // Temporary Screen Buffer 320x200
 {$ENDIF}
 
-var
-// Screen 0 is the screen updated by I_Update screen.
-// Screen 1 is an extra buffer.
-// Screen 4 is an extra buffer for finale.
-// Screen 5 is used by status line
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  screens: array[SCN_FG..SCN_TMP] of PByteArray;
-{$ELSE}
-  screens: array[SCN_FG..SCN_ST] of PByteArray;
-{$ENDIF}
-
 type
   screendimention_t = record // stile-ok: S05, S06 historic record shared with the original project
     width: integer;
@@ -116,30 +105,6 @@ const
 const
   PLAYPAL = 'PLAYPAL';
 
-var
-  pg_CREDIT: string = 'CREDIT';
-{$IF DEFINED(HERETIC)}
-  pg_TITLE: string = 'TITLE';
-  pg_ORDER: string = 'ORDER';
-{$ELSEIF DEFINED(HEXEN)}
-  pg_TITLE: string = 'TITLE';
-{$ELSE}
-  pg_HELP: string = 'HELP';
-{$ENDIF}
-  pg_HELP1: string = 'HELP1';
-  pg_HELP2: string = 'HELP2';
-{$IF DEFINED(DOOM)}
-  pg_VICTORY2: string = 'VICTORY2';
-  pg_ENDPIC: string = 'ENDPIC';
-  pg_TITLE: string = 'TITLEPIC';
-  pg_DMENUPIC: string = 'DMENUPIC';
-{$ELSEIF DEFINED(STRIFE)}
-  pg_HELP3: string = 'HELP3';
-  pg_VICTORY2: string = 'VICTORY2';
-  pg_ENDPIC: string = 'ENDPIC';
-  pg_TITLE: string = 'TITLEPIC';
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
@@ -147,6 +112,31 @@ type
   /// </summary>
   TVideoDataRoutines = class sealed // stile-ok: S05 the routines of the historic unit, next to its historic record
   public
+    // issue #277: the names of the pictures (DEH changes them), the former unit variables as writable typed
+    // constants ({$J+} of Doom32.inc), first and in their order (same addresses)
+    const
+      pg_CREDIT: string = 'CREDIT';
+{$IF DEFINED(HERETIC)}
+      pg_TITLE: string = 'TITLE';
+      pg_ORDER: string = 'ORDER';
+{$ELSEIF DEFINED(HEXEN)}
+      pg_TITLE: string = 'TITLE';
+{$ELSE}
+      pg_HELP: string = 'HELP';
+{$ENDIF}
+      pg_HELP1: string = 'HELP1';
+      pg_HELP2: string = 'HELP2';
+{$IF DEFINED(DOOM)}
+      pg_VICTORY2: string = 'VICTORY2';
+      pg_ENDPIC: string = 'ENDPIC';
+      pg_TITLE: string = 'TITLEPIC';
+      pg_DMENUPIC: string = 'DMENUPIC';
+{$ELSEIF DEFINED(STRIFE)}
+      pg_HELP3: string = 'HELP3';
+      pg_VICTORY2: string = 'VICTORY2';
+      pg_ENDPIC: string = 'ENDPIC';
+      pg_TITLE: string = 'TITLEPIC';
+{$ENDIF}
 {$IFDEF OPENGL}
 {$IFNDEF STRIFE}
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
@@ -158,6 +148,16 @@ type
 {$ENDIF}
 {$ENDIF}
     class var
+      // issue #277: the former unit variable first (same address)
+      // Screen 0 is the screen updated by I_Update screen.
+      // Screen 1 is an extra buffer.
+      // Screen 4 is an extra buffer for finale.
+      // Screen 5 is used by status line
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+      screens: array[SCN_FG..SCN_TMP] of PByteArray;
+{$ELSE}
+      screens: array[SCN_FG..SCN_ST] of PByteArray;
+{$ENDIF}
 {$IFDEF OPENGL}
 {$IFDEF STRIFE}
       GLDRAWWIDTH: integer;

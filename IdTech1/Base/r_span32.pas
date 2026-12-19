@@ -32,12 +32,21 @@ interface
 
 uses
   d_delphi,
-  m_fixed;
+  m_fixed,
+  r_span;
 
-var
-
-// start of a WxW tile image
-  ds_source32: PLongWordArray;
+type
+  /// <summary>
+  ///   The source register of the 32 bit spans, read without the class name by the bodies shared with the threaded
+  ///   drawers (issue #277: the former unit variable, same address). Not sealed: the classes of the 32 bit span
+  ///   drawers derive from it
+  /// </summary>
+  TRendererSpan32Registers = class(TRendererSpanRegisters)
+  public
+    class var
+      // start of a WxW tile image
+      ds_source32: PLongWordArray;
+  end;
 
 //==============================================================================
 //
@@ -50,7 +59,8 @@ type
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
-  TRendererSpan32Drawers = class sealed
+  // stile-ok: S05 the register stays in this unit, at the address of the former variable, before its drawers
+  TRendererSpan32Drawers = class sealed(TRendererSpan32Registers)
   public
     class var
       ds_lightlevel: fixed_t;
@@ -65,7 +75,6 @@ implementation
 uses
   r_precalc,
   r_flatinfo,
-  r_span,
   r_draw;
 
 //==============================================================================

@@ -1076,8 +1076,8 @@ begin
 
   an := an shr ANGLETOFINESHIFT;
 
-  result.momx := TEngineFixedRoutines.FixedMul(result.info.speed, finecosine[an]);
-  result.momy := TEngineFixedRoutines.FixedMul(result.info.speed, finesine[an]);
+  result.momx := TEngineFixedRoutines.FixedMul(result.info.speed, TEngineTableRoutines.finecosine[an]);
+  result.momy := TEngineFixedRoutines.FixedMul(result.info.speed, TEngineTableRoutines.finesine[an]);
 
   dist := TMapUtilRoutines.P_AproxDistance(target.x - source.x, target.y - source.y);
   if result.info.speed = 0 then
@@ -1152,8 +1152,8 @@ begin
   an := an div ANGLETOFINEUNIT;
 
   // haleyjd 20110203: corrected order of function calls
-  result.momx := TEngineFixedRoutines.FixedMul(result.info.speed, finecosine[an]);
-  result.momy := TEngineFixedRoutines.FixedMul(result.info.speed, finesine[an]);
+  result.momx := TEngineFixedRoutines.FixedMul(result.info.speed, TEngineTableRoutines.finecosine[an]);
+  result.momy := TEngineFixedRoutines.FixedMul(result.info.speed, TEngineTableRoutines.finesine[an]);
 
   TMobjBaseRoutines.P_CheckMissileSpawn(result);
 
@@ -1212,9 +1212,9 @@ end;
 
 class procedure TMobjGameRules.KeepPreviousState(mobj: Pmobj_t);
 begin
-  if mobj.validcount <> validcount then
+  if mobj.validcount <> TRendererMain.validcount then
   begin
-    mobj.validcount := validcount;
+    mobj.validcount := TRendererMain.validcount;
     mobj.prevstate := mobj.state;
   end;
 end;
@@ -1624,7 +1624,7 @@ end;
 class procedure TMobjGameRules.InitStateMemory(mobj: Pmobj_t; st: Pstate_t);
 begin
   mobj.prevstate := st;
-  mobj.validcount := validcount;
+  mobj.validcount := TRendererMain.validcount;
   mobj.touching_sectorlist := nil; // NULL head of sector list // phares 3/13/98
 end;
 

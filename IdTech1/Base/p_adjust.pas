@@ -30,9 +30,6 @@ unit p_adjust;
 
 interface
 
-var
-  autoadjustmissingtextures: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -40,6 +37,10 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TTextureAdjustRoutines = class sealed
+  public
+    class var
+      // issue #277: the former unit variable (same address)
+      autoadjustmissingtextures: boolean;
   public
     /// <summary>Gives a texture to the sides that are visible and have none</summary>
     class procedure P_AdjustMissingTextures; static;

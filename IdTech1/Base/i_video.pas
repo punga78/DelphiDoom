@@ -42,9 +42,6 @@ uses
   DelphiDoom.Video.ModeChanger.Intf,
   DelphiDoom.Engine.Video.FramePresenter.Intf;
 
-var
-  fixstallhack: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
@@ -54,6 +51,8 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variable first
+      fixstallhack: boolean = true;
       r_blitmultiplier: integer = 1;
   strict private
     class function I_DisplayModes: IDisplayModeCatalog; static;
@@ -178,7 +177,7 @@ begin
       TEngineVideoModeHost.Create(I_DisplayModes, TVideoOutputData.video_resolution,
         function: Boolean
         begin
-          Result := fixstallhack;
+          Result := TVideoOutputRoutines.fixstallhack;
         end));
   end;
   Result := TVideoOutputData.video_modechanger;
@@ -236,8 +235,8 @@ var
   LSrc: PWord;
   LSrcstop: PByte;
 begin
-  LSrc := @(screens[SCN_FG][0]);
-  LSrcstop := @(screens[SCN_FG][TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1]);
+  LSrc := @(TVideoDataRoutines.screens[SCN_FG][0]);
+  LSrcstop := @(TVideoDataRoutines.screens[SCN_FG][TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1]);
 
   LDest := @TVideoOutputData.screen[0];
   while NativeInt(LSrc) < NativeInt(LSrcstop) do
@@ -259,8 +258,8 @@ var
   LSrc: PWord;
   LSrcstop: PByte;
 begin
-  LSrc := @(screens[SCN_FG][Pfinishupdate8param_t(AP).start]);
-  LSrcstop := @(screens[SCN_FG][Pfinishupdate8param_t(AP).finish]);
+  LSrc := @(TVideoDataRoutines.screens[SCN_FG][Pfinishupdate8param_t(AP).start]);
+  LSrcstop := @(TVideoDataRoutines.screens[SCN_FG][Pfinishupdate8param_t(AP).finish]);
 
   LDest := @TVideoOutputData.screen[Pfinishupdate8param_t(AP).start];
   while NativeInt(LSrc) < NativeInt(LSrcstop) do
@@ -284,14 +283,14 @@ var
   LSlice: TVideoBlitSlice;
   LI: integer;
 begin
-  if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
+  if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(TVideoDataRoutines.screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
   // In 32 bit mode the renderer draws directly in the frame: nothing to do.
   // The desktop depth does not matter: GDI converts the 32 bit frame when it shows it
   if TRendererHires.videomode <> vm32bit then
   begin
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
     begin
       // The bounds of the slices are TVideoBlitSlices (Framework\Sistema\Video); the conversion loops stay here
       LSlicecount := TVideoBlitSlices.SliceCount(TSystemRoutines.I_GetNumCPUs);
@@ -375,7 +374,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[TVideoRoutines.usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
   if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
 end;
@@ -437,7 +436,7 @@ var
 begin
   if TRendererHires.videomode = vm8bit then
   begin
-    LSrc := @(screens[SCN_FG]^);
+    LSrc := @(TVideoDataRoutines.screens[SCN_FG]^);
     LDestl := ADest;
     for LI := 0 to TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT - 1 do
     begin

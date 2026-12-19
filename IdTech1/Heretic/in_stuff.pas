@@ -585,13 +585,13 @@ begin
     begin
       for x := 0 to (320 div 64) - 1 do
       begin
-        TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 64);
+        TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 64);
         dest := dest + 64;
       end;
 
       if 320 and 63 <> 0 then
       begin
-        TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 320 and 63);
+        TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 320 and 63);
         dest := dest + (320 and 63);
       end;
     end;
@@ -1157,7 +1157,7 @@ begin
   if TIntermissionData.interstate = 3 then
     exit;
 
-  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screens[SCN_TMP], 320 * 200);
 
   if (TIntermissionData.oldinterstate <> 2) and (TIntermissionData.interstate = 2) then
     TSoundRoutines.S_StartSound(nil, Ord(sfx_pstop));

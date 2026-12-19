@@ -13,8 +13,15 @@ interface
 const
   GAMMASIZE = 5;
 
-var
-  statusbarstretch: boolean = true;
+type
+  /// <summary>The class of the real unit (issue #277): only the stretch of the status bar</summary>
+  TVideoRoutines = class sealed
+  public
+{$WRITEABLECONST ON}
+    const
+      statusbarstretch: boolean = true;
+{$WRITEABLECONST OFF}
+  end;
 
 implementation
 

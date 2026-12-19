@@ -475,7 +475,7 @@ begin
     if f3dinfobuffer[fake3dlookdir].computed then
       exit;}
 
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     TRendererFake3DData.setup3dworker.Activate(AP)
   else
     do_Set3DLookup(AP);
@@ -701,7 +701,7 @@ begin
   LParms1.stop := (TRendererDraw.viewwidth div 2) and not 3;
   LParms1.buffer := @TRendererFake3DData.buffer1;
   // If we use multithreading
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
   begin
     if TRendererHires.videomode = vm32bit then
     begin

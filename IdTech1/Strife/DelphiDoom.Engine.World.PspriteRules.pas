@@ -454,9 +454,9 @@ begin
 
   // bob the weapon based on movement speed
   angle := (128 * TTickState.LevelTime) and FINEMASK;
-  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
+  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finecosine[angle]);
   angle := angle and (FINEANGLES div 2 - 1);
-  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
+  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finesine[angle]);
 end;
 
 //==============================================================================
@@ -638,8 +638,8 @@ begin
   radius := TInfoRoutines.mobjinfo[_type].radius + player.mo.info.radius;
   an := player.mo.angle div ANGLETOFINEUNIT;
 
-  mo.x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[an], radius + (4 * FRACUNIT));
-  mo.y := mo.y + TEngineFixedRoutines.FixedMul(finesine[an], radius + (4 * FRACUNIT));
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], radius + (4 * FRACUNIT));
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], radius + (4 * FRACUNIT));
 
   // shoot grenade from left or right side?
   if @TInfoRoutines.states[TItemsState.weaponinfo[Ord(player.readyweapon)].atkstate] = pspr.state then
@@ -647,8 +647,8 @@ begin
   else
     an := (player.mo.angle + ANG90) div ANGLETOFINEUNIT;
 
-  mo.x := mo.x + TEngineFixedRoutines.FixedMul(15 * FRACUNIT, finecosine[an]);
-  mo.y := mo.y + TEngineFixedRoutines.FixedMul(15 * FRACUNIT, finesine[an]);
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(15 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(15 * FRACUNIT, TEngineTableRoutines.finesine[an]);
 
   // set bounce flag
   mo.flags := mo.flags or MF_BOUNCE;
@@ -856,8 +856,8 @@ begin
         begin
             an := player.mo.angle div ANGLETOFINEUNIT;
             mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x, player.mo.y, player.mo.z, Ord(MT_SIGIL_A_GROUND));
-            mo.momx := mo.momx + TEngineFixedRoutines.FixedMul(28 * FRACUNIT, finecosine[an]);
-            mo.momy := mo.momy + TEngineFixedRoutines.FixedMul(28 * FRACUNIT, finesine[an]);
+            mo.momx := mo.momx + TEngineFixedRoutines.FixedMul(28 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
+            mo.momy := mo.momy + TEngineFixedRoutines.FixedMul(28 * FRACUNIT, TEngineTableRoutines.finesine[an]);
         end;
         mo.health := -1;
         mo.target := player.mo;
@@ -898,8 +898,8 @@ begin
         begin
           an := player.mo.angle div ANGLETOFINEUNIT;
           mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_D_SHOT));
-          mo.momx := mo.momx + TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-          mo.momy := mo.momy + TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+          mo.momx := mo.momx + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+          mo.momy := mo.momy + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
         end;
         mo.health := -1;
       end;
@@ -913,9 +913,9 @@ begin
         if TMapAim.LineTarget = nil then
         begin
           if player.lookdir < 0 then
-            mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(finesine[8192], mo.info.speed)
+            mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[8192], mo.info.speed)
           else
-            mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(finesine[0], mo.info.speed);
+            mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[0], mo.info.speed);
         end;
       end;
   end;

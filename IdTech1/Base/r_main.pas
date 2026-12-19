@@ -87,37 +87,11 @@ const
 
   DISTMAP = 2;
 
-var
-  forcecolormaps: boolean;
-{$IF DEFINED(HEXEN)}
-  useclassicfuzzeffect: boolean;
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-  use32bitfuzzeffect: boolean;
-{$ENDIF}
-  diher8bittransparency: boolean;
-
 //==============================================================================
 //
 // R_AddPointToBox
 //
 //==============================================================================
-
-var
-{$IFNDEF OPENGL}
-{$IF DEFINED(HEXEN)}
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-{$ENDIF}
-
-{$IFDEF STRIFE}
-{$ELSE}
-{$ENDIF}
-
-{$ENDIF}
-
-// increment every time a check is made
-  validcount: integer = 1;
 
 type
   scalelight_t = array[0..LIGHTLEVELS - 1, 0..MAXLIGHTSCALE - 1] of PByteArray;
@@ -135,8 +109,6 @@ type
 {$ELSE}
 {$ENDIF}
 
-var
-
 // UNUSED.
 // The finetangentgent[angle+FINEANGLES/4] table
 // holds the fixed_t tangent values for view angles,
@@ -145,9 +117,6 @@ var
 
 // fixed_t    finesine[5*FINEANGLES/4];
 // fixed_t*    finecosine = &finesine[FINEANGLES/4]; // JVAL -> moved to tables.pas
-
-// Blocky mode, has default, 0 = high, 1 = normal
-  screenblocks: integer;  // has default
 
 type
   /// <summary>
@@ -158,8 +127,22 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variable first (same address)
+      // increment every time a check is made
+      validcount: integer = 1;
       monitor_relative_aspect: Double = 1.0;
     class var
+      // issue #277: the former unit variables first, in their order (same addresses)
+      forcecolormaps: boolean;
+{$IF DEFINED(HEXEN)}
+      useclassicfuzzeffect: boolean;
+{$ELSEIF DEFINED(STRIFE)}
+{$ELSE}
+      use32bitfuzzeffect: boolean;
+{$ENDIF}
+      diher8bittransparency: boolean;
+      // Blocky mode, has default, 0 = high, 1 = normal
+      screenblocks: integer;  // has default
 {$IFNDEF OPENGL}
       basebatchcolfunc: PProcedure;
       batchcolfunc: PProcedure;
@@ -804,7 +787,7 @@ var
   LCnt: integer;
   LColormap: PByteArray;
 begin
-  LSrc := PByte(screens[AScrn]);
+  LSrc := PByte(TVideoDataRoutines.screens[AScrn]);
   inc(LSrc, AOfs);
   LCnt := ACount;
   LColormap := TRendererData.R_GameRules.BaseColormaps;
@@ -1323,13 +1306,13 @@ begin
       if AX > AY then
       begin
         // octant 0
-        result := tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
+        result := TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
+        result := ANG90 - 1 - TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end
@@ -1340,13 +1323,13 @@ begin
       if AX > AY then
       begin
         // octant 8
-        result := -tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
+        result := -TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
+        result := ANG270 + TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end;
@@ -1361,13 +1344,13 @@ begin
       if AX > AY then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
+        result := ANG180 - 1 - TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
+        result := ANG90 + TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end
@@ -1378,13 +1361,13 @@ begin
       if AX > AY then
       begin
         // octant 4
-        result := ANG180 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
+        result := ANG180 + TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
+        result := ANG270 - 1 - TEngineTableRoutines.tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end;
@@ -1464,7 +1447,7 @@ begin
   LAngle := TEngineTableRoutines.tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  result := TEngineFixedRoutines.FixedDiv(LDx, finecosine[LAngle]);
+  result := TEngineFixedRoutines.FixedDiv(LDx, TEngineTableRoutines.finecosine[LAngle]);
 end;
 
 //==============================================================================
@@ -1520,7 +1503,7 @@ begin              {
     finesine[i] := t;
   end;              }
 
-  finecosine := Pfixed_tArray(@finesine[FINEANGLES div 4]);
+  TEngineTableRoutines.finecosine := Pfixed_tArray(@TEngineTableRoutines.finesine[FINEANGLES div 4]);
   TEngineTableRoutines.fixedcosine := Pfixed_tArray(@TEngineTableRoutines.fixedsine[FIXEDANGLES div 4]);
 end;
 
@@ -1669,7 +1652,7 @@ begin
   SetLength(LPalette, IMAGING_PALETTE_SIZE);
   Move(videopal, LPalette[0], SizeOf(videopal));
 
-  TImagingSaveThumbnailFormat.Fill(mn_screenshotbuffer,
+  TImagingSaveThumbnailFormat.Fill(TScreenshotMenuState.mn_screenshotbuffer,
     menu_thumbnails.Build(LSettings, Pointer(LBuf), LPalette));
   TScreenshotMenuState.mn_makescreenshot := false;
 end;
@@ -1736,27 +1719,27 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_SetViewSize;
 begin
-  if not allowlowdetails then
-    if detailLevel < DL_MEDIUM then
-      detailLevel := DL_MEDIUM;
-  if not allowhidetails then
-    if detailLevel > DL_NORMAL then
+  if not TRendererHires.allowlowdetails then
+    if TRendererHires.detailLevel < DL_MEDIUM then
+      TRendererHires.detailLevel := DL_MEDIUM;
+  if not TRendererHires.allowhidetails then
+    if TRendererHires.detailLevel > DL_NORMAL then
     begin
-      if allowlowdetails then
-        detailLevel := DL_LOWEST
+      if TRendererHires.allowlowdetails then
+        TRendererHires.detailLevel := DL_LOWEST
       else
-        detailLevel := DL_MEDIUM;
+        TRendererHires.detailLevel := DL_MEDIUM;
     end;
 
-  if (TRendererMainLocal.setblocks <> screenblocks) or (TRendererHires.setdetail <> detailLevel) then
+  if (TRendererMainLocal.setblocks <> TRendererMain.screenblocks) or (TRendererHires.setdetail <> TRendererHires.detailLevel) then
   begin
-    if TRendererHires.setdetail <> detailLevel then
+    if TRendererHires.setdetail <> TRendererHires.detailLevel then
     begin
       TRendererHires.recalctables32needed := true;
     end;
     setsizeneeded := true;
-    TRendererMainLocal.setblocks := screenblocks;
-    TRendererHires.setdetail := detailLevel;
+    TRendererMainLocal.setblocks := TRendererMain.screenblocks;
+    TRendererHires.setdetail := TRendererHires.detailLevel;
   end;
 end;
 
@@ -1874,7 +1857,7 @@ begin
   TRendererThings.pspriteyscale := Round((((TGameDefState.SCREENHEIGHT * TRendererDraw.viewwidth) / TGameDefState.SCREENWIDTH) * FRACUNIT) / 200);
   TRendererThings.pspriteiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, TRendererThings.pspritescale);
 
-  if excludewidescreenplayersprites then
+  if TRendererAspect.excludewidescreenplayersprites then
     TRendererThings.pspritescalep := Round((centerx * FRACUNIT) / 160)
   else
 {$IFDEF CPUX86}
@@ -1943,7 +1926,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: zaxisshift = %s.'#13#10, [truefalseStrings[TGameDefState.zaxisshift]]);
+    TDelphiRoutines.printf('Current setting: zaxisshift = %s.'#13#10, [TMiscState.truefalseStrings[TGameDefState.zaxisshift]]);
     exit;
   end;
 
@@ -1969,7 +1952,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usefake3d = %s.'#13#10, [truefalseStrings[TRendererFake3D.usefake3d]]);
+    TDelphiRoutines.printf('Current setting: usefake3d = %s.'#13#10, [TMiscState.truefalseStrings[TRendererFake3D.usefake3d]]);
     exit;
   end;
 
@@ -1995,14 +1978,14 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: diher8bittransparency = %s.'#13#10, [truefalseStrings[diher8bittransparency]]);
+    TDelphiRoutines.printf('Current setting: diher8bittransparency = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.diher8bittransparency]]);
     exit;
   end;
 
-  LNewdih := TConsoleNumbers.EvaluateBoolean(AParm1, diher8bittransparency);
-  if LNewdih <> diher8bittransparency then
+  LNewdih := TConsoleNumbers.EvaluateBoolean(AParm1, TRendererMain.diher8bittransparency);
+  if LNewdih <> TRendererMain.diher8bittransparency then
   begin
-    diher8bittransparency := LNewdih;
+    TRendererMain.diher8bittransparency := LNewdih;
 {$IFNDEF OPENGL}
     TRendererMain.R_SetRenderingFunctions;
 {$ENDIF}
@@ -2144,7 +2127,7 @@ begin
   TDelphiRoutines.printf('R_InitDynamicLights'#13#10);
   if not Assigned(TRendererMainLocal.main_dynlights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
-  if TRendererMainLocal.main_dynlights.Load(gldefs_as_lightdef) then
+  if TRendererMainLocal.main_dynlights.Load(TRendererDynLights.gldefs_as_lightdef) then
     TRendererDynLights.lightdeflumppresent := true;
 {$ENDIF}
 
@@ -2332,7 +2315,7 @@ begin
 // JVAL Enabled z axis shift
   if TGameDefState.zaxisshift and ((APlayer.lookdir16 <> 0) or TSetupBaseRoutines.p_justspawned) and (TRendererMain.viewangleoffset = 0) then
   begin
-    LSblocks := screenblocks;
+    LSblocks := TRendererMain.screenblocks;
     if LSblocks > 11 then
       LSblocks := 11;
     LCy := Round((TRendererDraw.viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * TGameDefState.SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
@@ -2410,7 +2393,7 @@ begin
   end;
 
   inc(framecount);
-  inc(validcount);
+  inc(TRendererMain.validcount);
 end;
 
 //==============================================================================
@@ -2780,9 +2763,9 @@ begin
 
 {$IFNDEF OPENGL}
   TWorkerRoutines.MT_WaitTask(TRendererMainLocal.task_clearplanes);
-  TRendererZBuffer.zbufferactive := r_uselightmaps;
+  TRendererZBuffer.zbufferactive := TRendererSoftLights.r_uselightmaps;
   TRendererSegs2.R_SetDrawSegFunctions;  // version 205
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
   begin
     if TRendererHires.videomode = vm8bit then
       TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(APlayer)

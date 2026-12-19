@@ -69,14 +69,14 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [truefalseStrings[useclassicfuzzeffect]]);
+    TDelphiRoutines.printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.useclassicfuzzeffect]]);
     exit;
   end;
 
-  LUse := TConsoleNumbers.EvaluateBoolean(AParm, useclassicfuzzeffect);
-  if LUse <> useclassicfuzzeffect then
+  LUse := TConsoleNumbers.EvaluateBoolean(AParm, TRendererMain.useclassicfuzzeffect);
+  if LUse <> TRendererMain.useclassicfuzzeffect then
   begin
-    useclassicfuzzeffect := LUse;
+    TRendererMain.useclassicfuzzeffect := LUse;
 {$IFNDEF OPENGL}
     TRendererMain.R_SetRenderingFunctions;
 {$ENDIF}
@@ -86,13 +86,13 @@ end;
 
 function THexenRendererRules.FindFogMapLump: Integer;
 begin
-  fogmaplump := TWadRoutines.W_GetNumForName('FOGMAP');
-  Result := fogmaplump;
+  TRendererData.fogmaplump := TWadRoutines.W_GetNumForName('FOGMAP');
+  Result := TRendererData.fogmaplump;
 end;
 
 procedure THexenRendererRules.ColormapLoaded(const ALump: Integer);
 begin
-  colormaplump := ALump;
+  TRendererData.colormaplump := ALump;
 end;
 
 function THexenRendererRules.AnimatedFlats: TArray<Integer>;

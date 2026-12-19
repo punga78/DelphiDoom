@@ -1,7 +1,7 @@
       //  Average with the next column of 32 bit dc_source
       spot := (Cardinal(frac) shr FRACBITS) mod mod_height;
       cfrac2 := Cardinal(frac) and (FRACUNIT - 1);
-      c1 := dc_source32[spot];
+      c1 := TRendererColumnDrawers.dc_source32[spot];
 {$IFDEF MASKEDCOLUMN}
       if c1 <> 0 then
       begin
@@ -9,7 +9,7 @@
         r1 := c1;
         g1 := c1 shr 8;
         b1 := c1 shr 16;
-        c2 := dc_source32[spot + 1];
+        c2 := TRendererColumnDrawers.dc_source32[spot + 1];
         r2 := c2;
         g2 := c2 shr 8;
         b2 := c2 shr 16;

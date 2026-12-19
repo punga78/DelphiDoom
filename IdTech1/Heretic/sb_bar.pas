@@ -1134,7 +1134,7 @@ var
   shades: PByteArray;
 begin
   shades := @TRendererData.colormaps[9 * 256 + shade * 2 * 256];
-  dest := @screens[SCN_SB][y * 320 + x];
+  dest := @TVideoDataRoutines.screens[SCN_SB][y * 320 + x];
   while height > 0 do
   begin
     dest^ := shades[dest^];
@@ -1566,10 +1566,10 @@ begin
   else
     palette := 0;
 
-  if (palette <> TStatusBarData.sb_palette) or (usegamma <> TStatusBarData.sb_gamma) then
+  if (palette <> TStatusBarData.sb_palette) or (TVideoRoutines.usegamma <> TStatusBarData.sb_gamma) then
   begin
     TStatusBarData.sb_palette := palette;
-    TStatusBarData.sb_gamma := usegamma; 
+    TStatusBarData.sb_gamma := TVideoRoutines.usegamma; 
     TVideoRoutines.V_SelectRendererPalette(palette);
     pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     TVideoRoutines.V_SetDisplayPalette(@pal[palette * 768]);
@@ -1591,7 +1591,7 @@ var
 begin
   if TNetLoopState.firstinterpolation then
   begin
-    TWorkerRoutines.MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
+    TWorkerRoutines.MT_ZeroMemory(@TVideoDataRoutines.screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
     TStatusBarData.sb_topoffset := 158;
 
     // Sound info debug stuff
@@ -1771,7 +1771,7 @@ begin
       begin
         TStatusBarLocalRoutines.SB_CmdCheatSoundFunc;
       end
-      else if check_cheat(@cheat_amap, Chr(ev.data1)) then
+      else if check_cheat(@TAutomapRoutines.cheat_amap, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.SB_CmdIDDT;
       end

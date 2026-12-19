@@ -276,7 +276,7 @@ end;
 //==============================================================================
 class procedure TRendererWall32Local.R_DrawSingleThreadWall32(const AW: Pwallrenderinfo32_t);
 begin
-  dc_source32 := AW.dc_source32;
+  TRendererColumnDrawers.dc_source32 := AW.dc_source32;
   TRendererColumnDrawers.dc_texturefactorbits := AW.dc_texturefactorbits;
   TRendererColumnDrawers.dc_yh := AW.dc_yh;
   TRendererColumnDrawers.dc_yl := AW.dc_yl;
@@ -444,7 +444,7 @@ begin
   if LWalls.numwalls = 0 then
     exit;
 
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
   begin
     TRendererWall32Local.R_AddWallsToCache32(AIdx);
     exit;
@@ -477,7 +477,7 @@ begin
     end;
 
   LW := @LWalls.walls[LNwalls];
-  LW.dc_source32 := dc_source32;
+  LW.dc_source32 := TRendererColumnDrawers.dc_source32;
   LW.dc_texturefactorbits := TRendererColumnDrawers.dc_texturefactorbits;
   LW.dc_yh := TRendererColumnDrawers.dc_yh;
   LW.dc_yl := TRendererColumnDrawers.dc_yl;
@@ -490,7 +490,7 @@ begin
   inc(LWalls.numwalls);
   if LWalls.numwalls = MAXBATCHWALLS then
   begin
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
       TRendererWall32Local.R_AddWallsToCache32(AIdx)
     else
     begin

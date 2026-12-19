@@ -140,8 +140,8 @@ begin
 
   LRealangle := TRendererMain.R_PointToAngle2(AMo.x, AMo.y, TFriendsData.dplayermo.x, TFriendsData.dplayermo.y) - ANG180;
 
-  AMo.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LRealangle shr ANGLETOFINESHIFT]);
-  AMo.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LRealangle shr ANGLETOFINESHIFT]);
+  AMo.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LRealangle shr ANGLETOFINESHIFT]);
+  AMo.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LRealangle shr ANGLETOFINESHIFT]);
 end;
 
 //==============================================================================

@@ -140,7 +140,7 @@ end;
 procedure TEngineNetGame.Fail(const AException: Exception);
 begin
   if AException is ENetVersionMismatchException then
-    FShutdown.Fail(S_ERR_DIF_NET)
+    FShutdown.Fail(TNetLoopState.S_ERR_DIF_NET)
   else
     FShutdown.Fail(AException.Message);
 end;
@@ -241,10 +241,10 @@ begin
   LInfo.Flags := 0;
   if TGameSession.allowplayerjumps then
     LInfo.Flags := LInfo.Flags or 1;
-  if spawnrandommonsters then
+  if TMobjOptionsData.spawnrandommonsters then
     LInfo.Flags := LInfo.Flags or 2;
 {$IFDEF DOOM_OR_STRIFE}
-  if allowterrainsplashes then
+  if TEngineMapBlockRoutines.allowterrainsplashes then
     LInfo.Flags := LInfo.Flags or 4;
 {$ENDIF}
 {$IFDEF DOOM}
@@ -268,9 +268,9 @@ begin
     TMainRoutines.startepisode := TNetSetupInfo.UnpackEpisode(LInfo.MapByte);
 {$ENDIF}
     TGameSession.allowplayerjumps := LInfo.Flags and 1 <> 0;
-    spawnrandommonsters := LInfo.Flags and 2 <> 0;
+    TMobjOptionsData.spawnrandommonsters := LInfo.Flags and 2 <> 0;
 {$IFDEF DOOM_OR_STRIFE}
-    allowterrainsplashes := LInfo.Flags and 4 <> 0;
+    TEngineMapBlockRoutines.allowterrainsplashes := LInfo.Flags and 4 <> 0;
 {$ENDIF}
 {$IFDEF DOOM}
     TGameSession.majorbossdeathendsdoom1level := LInfo.Flags and 8 <> 0;
@@ -317,7 +317,7 @@ begin
     end;
   except
     on E: ENetVersionMismatchException do
-      FShutdown.Fail(SArbitrateFailed + S_ERR_DIF_NET);
+      FShutdown.Fail(SArbitrateFailed + TNetLoopState.S_ERR_DIF_NET);
     on E: ENetException do
       Fail(E);
   end;
@@ -404,7 +404,7 @@ begin
 
       if (TGameSession.GameState = GS_LEVEL) and (TGameSession.OldGameState = Ord(GS_LEVEL)) then
       begin
-        if interpolate then
+        if TRendererInterpolation.interpolate then
         begin
           if not TRendererInterpolation.didinterpolations then
             TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * TNetLoopState.ticdup);
@@ -415,7 +415,7 @@ begin
             TNetLoopState.firstinterpolation := false;
           end;
         end
-        else if interpolateoncapped and TNetLoopState.firstinterpolation then
+        else if TRendererInterpolation.interpolateoncapped and TNetLoopState.firstinterpolation then
         begin
           TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * TNetLoopState.ticdup);
           if TRendererInterpolation.R_Interpolate then

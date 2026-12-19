@@ -97,7 +97,7 @@ begin
   for LIndex := 0 to LFileNames.Count - 1 do
   begin
     LFileName := LFileNames[LIndex];
-    if preferewavnamesingamedirectory then
+    if TSoundRoutines.preferewavnamesingamedirectory then
       LStreamIn := TPakStream.Create(LFileName, pm_prefered, TGameDefState.gamedirectories)
     else
       LStreamIn := TPakStream.Create(LFileName, pm_short, '', FOLDER_SOUNDS);

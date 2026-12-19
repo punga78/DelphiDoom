@@ -69,9 +69,6 @@ type
 const
   DLIGHTSDRAWRANGE = 2048 * FRACUNIT;
 
-var
-  gldefs_as_lightdef: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -79,6 +76,9 @@ type
   /// </summary>
   TRendererDynLights = class sealed
   public
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      gldefs_as_lightdef: boolean = true;
     class var
       lightdeflumppresent: boolean;
       dlbuffer: Pdlsortitem_tArray;

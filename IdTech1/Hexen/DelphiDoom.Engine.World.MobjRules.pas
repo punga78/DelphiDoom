@@ -578,7 +578,7 @@ begin
      (mo.z > mo.floorz) and
      (TTickState.LevelTime and 2 <> 0) then
   begin
-    mo.z := mo.z + finesine[(FINEANGLES div 20 * TDelphiRoutines._SHR2(TTickState.LevelTime)) and FINEMASK];
+    mo.z := mo.z + TEngineTableRoutines.finesine[(FINEANGLES div 20 * TDelphiRoutines._SHR2(TTickState.LevelTime)) and FINEMASK];
   end;
 end;
 
@@ -1360,7 +1360,7 @@ begin
 
   // JVAL
   // Random map enemies
-  if spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(i) then
+  if TMobjOptionsData.spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(i) then
     i := TInfoRandomRoutines.Info_SelectRandomMonster(i);
 
   isfloatbob := (TInfoRoutines.mobjinfo[i].flags2 and MF2_FLOATBOB <> 0) or (TInfoRoutines.mobjinfo[i].flags_ex and MF_EX_FLOATBOB <> 0);
@@ -1911,8 +1911,8 @@ begin
     end;
     th.angle := an;
     an := an shr ANGLETOFINESHIFT;
-    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
-    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[an]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[an]);
     dist := TMapUtilRoutines.P_AproxDistance(dest.x - source.x, dest.y - source.y);
     if th.info.speed = 0 then
       dist := 1
@@ -1984,8 +1984,8 @@ begin
 
   th.angle := an;
   an := an shr ANGLETOFINESHIFT;
-  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
-  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
+  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[an]);
+  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[an]);
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - source.x, dest.y - source.y);
   if th.info.speed = 0 then
     dist := 1
@@ -2049,8 +2049,8 @@ begin
     mo.target := source; // Originator
     mo.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[angle]);
-    mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[angle]);
+    mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[angle]);
+    mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[angle]);
     mo.momz := momz;
     if TMobjBaseRoutines.P_CheckMissileSpawn(mo) then
       result := mo
@@ -2084,8 +2084,8 @@ begin
     mo.target := source; // Originator
     mo.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
-    mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
+    mo.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[angle]);
+    mo.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[angle]);
     mo.momz := momz;
     if TMobjBaseRoutines.P_CheckMissileSpawn(mo) then
       result := mo
@@ -2168,8 +2168,8 @@ begin
 //    A_SeeSound(MissileMobj, MissileMobj); JVAL SOS
     TMobjRoutines.MissileMobj.target := source;
     TMobjRoutines.MissileMobj.angle := an;
-    TMobjRoutines.MissileMobj.momx := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-    TMobjRoutines.MissileMobj.momy := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+    TMobjRoutines.MissileMobj.momx := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, TEngineTableRoutines.finecosine[an shr ANGLETOFINESHIFT]);
+    TMobjRoutines.MissileMobj.momy := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, TEngineTableRoutines.finesine[an shr ANGLETOFINESHIFT]);
     TMobjRoutines.MissileMobj.momz := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, slope);
     if (TMobjRoutines.MissileMobj._type = Ord(MT_MWAND_MISSILE)) or (TMobjRoutines.MissileMobj._type = Ord(MT_CFLAME_MISSILE)) then
     begin // Ultra-fast ripper spawning missile
@@ -2241,8 +2241,8 @@ begin
 
     th.target := source;
     th.angle := an;
-    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[an shr ANGLETOFINESHIFT]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[an shr ANGLETOFINESHIFT]);
     th.momz := TEngineFixedRoutines.FixedMul(th.info.speed, slope);
     if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
@@ -2300,8 +2300,8 @@ begin
 //  end;
     th.target := source;
     th.angle := an;
-    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[an shr ANGLETOFINESHIFT]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[an shr ANGLETOFINESHIFT]);
     th.momz := TEngineFixedRoutines.FixedMul(th.info.speed, slope);
     if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
@@ -2337,8 +2337,8 @@ begin
     end;
     th.angle := an;
     an := an shr ANGLETOFINESHIFT;
-    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
-    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[an]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[an]);
     dist := TMapUtilRoutines.P_AproxDistance(dest.x - x, dest.y - y);
     if th.info.speed = 0 then
       dist := 1
@@ -2630,8 +2630,8 @@ begin
           speed := TEngineFixedRoutines.FixedMul(speed, 3 * FRACUNIT div 4);
           mo.angle := angle;
           angle := angle shr ANGLETOFINESHIFT;
-          mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
-          mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
+          mo.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[angle]);
+          mo.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[angle]);
           TMobjSoundRoutines.A_SeeSound(mo, mo);
           begin
             result := true;
@@ -2715,8 +2715,8 @@ begin
         // Reflect the missile along angle
         mo.angle := angle;
         angle := angle shr ANGLETOFINESHIFT;
-        mo.momx := TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(mo.info.speed), finecosine[angle]);
-        mo.momy := TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(mo.info.speed), finesine[angle]);
+        mo.momx := TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(mo.info.speed), TEngineTableRoutines.finecosine[angle]);
+        mo.momy := TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(mo.info.speed), TEngineTableRoutines.finesine[angle]);
         if mo.flags2 and MF2_SEEKERMISSILE <> 0 then
         begin
           mo.special1 := NativeInt(mo.target);

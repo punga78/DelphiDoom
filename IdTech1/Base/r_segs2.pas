@@ -4340,7 +4340,7 @@ begin
   begin
     if TRendererHires.videomode = vm32bit then
     begin
-      if optimizedcolumnrendering then
+      if TRendererHires.optimizedcolumnrendering then
       begin
         if TRendererZBuffer.zbufferactive then
         begin
@@ -4425,7 +4425,7 @@ begin
     end
     else
     begin
-      if optimizedcolumnrendering then
+      if TRendererHires.optimizedcolumnrendering then
       begin
         if TRendererZBuffer.zbufferactive then
         begin
@@ -4513,7 +4513,7 @@ begin
     begin
     if TRendererHires.videomode = vm32bit then
     begin
-      if optimizedcolumnrendering then
+      if TRendererHires.optimizedcolumnrendering then
       begin
         if TRendererZBuffer.zbufferactive then
         begin
@@ -4598,7 +4598,7 @@ begin
     end
     else
     begin
-      if optimizedcolumnrendering then
+      if TRendererHires.optimizedcolumnrendering then
       begin
         if TRendererZBuffer.zbufferactive then
         begin

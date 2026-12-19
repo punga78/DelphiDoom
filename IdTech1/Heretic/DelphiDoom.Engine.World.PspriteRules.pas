@@ -772,9 +772,9 @@ begin
 
   // bob the weapon based on movement speed
   angle := (128 * TTickState.LevelTime) and FINEMASK;
-  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
+  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finecosine[angle]);
   angle := angle and (FINEANGLES div 2 - 1);
-  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
+  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finesine[angle]);
 end;
 
 //---------------------------------------------------------------------------
@@ -1052,8 +1052,8 @@ begin
   ball.angle := angle;
   ball.z := ball.z + player.lookdir * 4096;
   angle := angle shr ANGLETOFINESHIFT;
-  ball.momx := (pmo.momx div 2) + TEngineFixedRoutines.FixedMul(ball.info.speed, finecosine[angle]);
-  ball.momy := (pmo.momy div 2) + TEngineFixedRoutines.FixedMul(ball.info.speed, finesine[angle]);
+  ball.momx := (pmo.momx div 2) + TEngineFixedRoutines.FixedMul(ball.info.speed, TEngineTableRoutines.finecosine[angle]);
+  ball.momy := (pmo.momy div 2) + TEngineFixedRoutines.FixedMul(ball.info.speed, TEngineTableRoutines.finesine[angle]);
   TSoundRoutines.S_StartSound(ball, Ord(sfx_lobsht));
   TMobjBaseRoutines.P_CheckMissileSpawn(ball);
 end;
@@ -1107,8 +1107,8 @@ begin
   ball.special1 := 0;
   ball.flags2 := ball.flags2 or MF2_LOGRAV;
   angle := ball.angle shr ANGLETOFINESHIFT;
-  ball.momx := TEngineFixedRoutines.FixedMul(7 * FRACUNIT, finecosine[angle]);
-  ball.momy := TEngineFixedRoutines.FixedMul(7 * FRACUNIT, finesine[angle]);
+  ball.momx := TEngineFixedRoutines.FixedMul(7 * FRACUNIT, TEngineTableRoutines.finecosine[angle]);
+  ball.momy := TEngineFixedRoutines.FixedMul(7 * FRACUNIT, TEngineTableRoutines.finesine[angle]);
   ball.momz := ball.momz div 2;
 end;
 
@@ -1179,8 +1179,8 @@ begin
     tiny.target := ball.target;
     tiny.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    tiny.momx := (ball.momx div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
-    tiny.momy := (ball.momy div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finesine[angle]);
+    tiny.momx := (ball.momx div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, TEngineTableRoutines.finecosine[angle]);
+    tiny.momy := (ball.momy div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, TEngineTableRoutines.finesine[angle]);
     tiny.momz := ball.momz;
     TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
 
@@ -1189,8 +1189,8 @@ begin
     tiny.target := ball.target;
     tiny.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    tiny.momx := (ball.momx div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
-    tiny.momy := (ball.momy div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finesine[angle]);
+    tiny.momx := (ball.momx div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, TEngineTableRoutines.finecosine[angle]);
+    tiny.momy := (ball.momy div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, TEngineTableRoutines.finesine[angle]);
     tiny.momz := ball.momz;
     TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
   end;
@@ -1280,8 +1280,8 @@ begin
     begin
       ball.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
-      ball.momx := TEngineFixedRoutines.FixedMul(ball.info.speed, finecosine[angle]);
-      ball.momy := TEngineFixedRoutines.FixedMul(ball.info.speed, finesine[angle]);
+      ball.momx := TEngineFixedRoutines.FixedMul(ball.info.speed, TEngineTableRoutines.finecosine[angle]);
+      ball.momy := TEngineFixedRoutines.FixedMul(ball.info.speed, TEngineTableRoutines.finesine[angle]);
     end;
     TMobjBaseRoutines.P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
     TSoundRoutines.S_StartSound(ball, Ord(sfx_pstop));
@@ -1314,8 +1314,8 @@ begin
     ripper.target := actor.target;
     ripper.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    ripper.momx := TEngineFixedRoutines.FixedMul(ripper.info.speed, finecosine[angle]);
-    ripper.momy := TEngineFixedRoutines.FixedMul(ripper.info.speed, finesine[angle]);
+    ripper.momx := TEngineFixedRoutines.FixedMul(ripper.info.speed, TEngineTableRoutines.finecosine[angle]);
+    ripper.momy := TEngineFixedRoutines.FixedMul(ripper.info.speed, TEngineTableRoutines.finesine[angle]);
     TMobjBaseRoutines.P_CheckMissileSpawn(ripper);
   end;
 end;
@@ -1592,8 +1592,8 @@ begin
   //P_SpawnPlayerMissile(player.mo, MT_MNTRFX2);
   angle := player.mo.angle+ANG180;
   angle := angle shr ANGLETOFINESHIFT;
-  player.mo.momx := player.mo.momx + TEngineFixedRoutines.FixedMul(4 * FRACUNIT, finecosine[angle]);
-  player.mo.momy := player.mo.momy + TEngineFixedRoutines.FixedMul(4 * FRACUNIT, finesine[angle]);
+  player.mo.momx := player.mo.momx + TEngineFixedRoutines.FixedMul(4 * FRACUNIT, TEngineTableRoutines.finecosine[angle]);
+  player.mo.momy := player.mo.momy + TEngineFixedRoutines.FixedMul(4 * FRACUNIT, TEngineTableRoutines.finesine[angle]);
 end;
 
 //----------------------------------------------------------------------------
@@ -1612,14 +1612,14 @@ begin
   puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
   angle := actor.angle + ANG90;
   angle := angle shr ANGLETOFINESHIFT;
-  puff.momx := TEngineFixedRoutines.FixedMul(85196, finecosine[angle]);
-  puff.momy := TEngineFixedRoutines.FixedMul(85196, finesine[angle]);
+  puff.momx := TEngineFixedRoutines.FixedMul(85196, TEngineTableRoutines.finecosine[angle]);
+  puff.momy := TEngineFixedRoutines.FixedMul(85196, TEngineTableRoutines.finesine[angle]);
   puff.momz := 0;
   puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
   angle := actor.angle - ANG90;
   angle := angle shr ANGLETOFINESHIFT;
-  puff.momx := TEngineFixedRoutines.FixedMul(85196, finecosine[angle]);
-  puff.momy := TEngineFixedRoutines.FixedMul(85196, finesine[angle]);
+  puff.momx := TEngineFixedRoutines.FixedMul(85196, TEngineTableRoutines.finecosine[angle]);
+  puff.momy := TEngineFixedRoutines.FixedMul(85196, TEngineTableRoutines.finesine[angle]);
   puff.momz := 0;
 end;
 
@@ -1672,8 +1672,8 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PHOENIXFX2));
   mo.target := pmo;
   mo.angle := angle;
-  mo.momx := pmo.momx + TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[angle shr ANGLETOFINESHIFT]);
-  mo.momy := pmo.momy + TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[angle shr ANGLETOFINESHIFT]);
+  mo.momx := pmo.momx + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[angle shr ANGLETOFINESHIFT]);
+  mo.momy := pmo.momy + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[angle shr ANGLETOFINESHIFT]);
   mo.momz := TEngineFixedRoutines.FixedMul(mo.info.speed, slope);
   if(player.refire = 0) or (TTickState.LevelTime mod 38 = 0) then
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_phopow));

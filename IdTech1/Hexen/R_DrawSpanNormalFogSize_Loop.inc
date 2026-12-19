@@ -65,7 +65,7 @@
 
       // Lookup pixel from flat texture tile,
       //  transformed using light of ds_lightlevel
-      c := ds_source32[spot];
+      c := TRendererSpan32Registers.ds_source32[spot];
       destl^ := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
       inc(destl);
 

@@ -43,16 +43,6 @@ type
     vm32bit
   );
 
-var
-  detailLevel: integer;
-  extremeflatfiltering: boolean;
-  allowlowdetails: boolean = true;
-  allowhidetails: boolean = true;
-  optimizedcolumnrendering: Boolean = true;
-  usetransparentsprites: boolean;
-  useexternaltextures: boolean;
-  dc_32bittexturepaletteeffects: boolean;
-
 const
   DL_LOWEST = 0;
   DL_LOW = 1;
@@ -108,9 +98,19 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variables first, in their order
+      allowlowdetails: boolean = true;
+      allowhidetails: boolean = true;
+      optimizedcolumnrendering: Boolean = true;
       setdetail: integer = -1;
       recalctables32needed: boolean = true;
     class var
+      // issue #277: the former unit variables first, in their order (same addresses)
+      detailLevel: integer;
+      extremeflatfiltering: boolean;
+      usetransparentsprites: boolean;
+      useexternaltextures: boolean;
+      dc_32bittexturepaletteeffects: boolean;
       videomode: videomode_t;
       hirestable: hirestable_t;
       pal_color: Cardinal;
@@ -349,17 +349,17 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: lowestres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOWEST]]);
+    TDelphiRoutines.printf('Current setting: lowestres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_LOWEST]]);
     exit;
   end;
 
-  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_LOWEST);
-  if LNewRes <> (detailLevel = DL_LOWEST) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.detailLevel = DL_LOWEST);
+  if LNewRes <> (TRendererHires.detailLevel = DL_LOWEST) then
   begin
     if LNewRes then
-      detailLevel := DL_LOWEST
+      TRendererHires.detailLevel := DL_LOWEST
     else
-      detailLevel := DL_MEDIUM;
+      TRendererHires.detailLevel := DL_MEDIUM;
     TRendererMain.R_SetViewSize;
   end;
   R_CmdLowestRes;
@@ -376,17 +376,17 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: lowres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOW]]);
+    TDelphiRoutines.printf('Current setting: lowres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_LOW]]);
     exit;
   end;
 
-  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_LOW);
-  if LNewRes <> (detailLevel = DL_LOW) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.detailLevel = DL_LOW);
+  if LNewRes <> (TRendererHires.detailLevel = DL_LOW) then
   begin
     if LNewRes then
-      detailLevel := DL_LOW
+      TRendererHires.detailLevel := DL_LOW
     else
-      detailLevel := DL_MEDIUM;
+      TRendererHires.detailLevel := DL_MEDIUM;
     TRendererMain.R_SetViewSize;
   end;
   R_CmdLowRes;
@@ -403,17 +403,17 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: mediumres = %s.'#13#10, [truefalseStrings[detailLevel = DL_MEDIUM]]);
+    TDelphiRoutines.printf('Current setting: mediumres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_MEDIUM]]);
     exit;
   end;
 
-  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_MEDIUM);
-  if LNewRes <> (detailLevel = DL_MEDIUM) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.detailLevel = DL_MEDIUM);
+  if LNewRes <> (TRendererHires.detailLevel = DL_MEDIUM) then
   begin
     if LNewRes then
-      detailLevel := DL_MEDIUM
+      TRendererHires.detailLevel := DL_MEDIUM
     else
-      detailLevel := DL_NORMAL;
+      TRendererHires.detailLevel := DL_NORMAL;
     TRendererMain.R_SetViewSize;
   end;
   R_CmdNormalRes;
@@ -430,17 +430,17 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: normalres = %s.'#13#10, [truefalseStrings[detailLevel = DL_NORMAL]]);
+    TDelphiRoutines.printf('Current setting: normalres = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_NORMAL]]);
     exit;
   end;
 
-  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_NORMAL);
-  if LNewRes <> (detailLevel = DL_NORMAL) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.detailLevel = DL_NORMAL);
+  if LNewRes <> (TRendererHires.detailLevel = DL_NORMAL) then
   begin
     if LNewRes then
-      detailLevel := DL_NORMAL
+      TRendererHires.detailLevel := DL_NORMAL
     else
-      detailLevel := DL_MEDIUM;
+      TRendererHires.detailLevel := DL_MEDIUM;
     TRendererMain.R_SetViewSize;
   end;
   R_CmdNormalRes;
@@ -457,17 +457,17 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: hires = %s.'#13#10, [truefalseStrings[detailLevel = DL_HIRES]]);
+    TDelphiRoutines.printf('Current setting: hires = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_HIRES]]);
     exit;
   end;
 
-  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_HIRES);
-  if LNewRes <> (detailLevel = DL_HIRES) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.detailLevel = DL_HIRES);
+  if LNewRes <> (TRendererHires.detailLevel = DL_HIRES) then
   begin
     if LNewRes then
-      detailLevel := DL_HIRES
+      TRendererHires.detailLevel := DL_HIRES
     else
-      detailLevel := DL_NORMAL;
+      TRendererHires.detailLevel := DL_NORMAL;
     TRendererMain.R_SetViewSize;
   end;
   R_CmdHiRes;
@@ -484,21 +484,21 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: ultrares = %s.'#13#10, [truefalseStrings[detailLevel = DL_ULTRARES]]);
-    if detailLevel = DL_ULTRARES then
+    TDelphiRoutines.printf('Current setting: ultrares = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.detailLevel = DL_ULTRARES]]);
+    if TRendererHires.detailLevel = DL_ULTRARES then
       TDelphiRoutines.printf('true.'#13#10)
     else
       TDelphiRoutines.printf('false.'#13#10);
     exit;
   end;
 
-  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_ULTRARES);
-  if LNewRes <> (detailLevel = DL_ULTRARES) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.detailLevel = DL_ULTRARES);
+  if LNewRes <> (TRendererHires.detailLevel = DL_ULTRARES) then
   begin
     if LNewRes then
-      detailLevel := DL_ULTRARES
+      TRendererHires.detailLevel := DL_ULTRARES
     else
-      detailLevel := DL_HIRES;
+      TRendererHires.detailLevel := DL_HIRES;
     TRendererMain.R_SetViewSize;
   end;
   R_CmdUltraRes;
@@ -516,7 +516,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[detailLevel]]);
+    TDelphiRoutines.printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[TRendererHires.detailLevel]]);
     exit;
   end;
 
@@ -530,10 +530,10 @@ begin
     end;
 
   if LDetail = -1 then
-    LDetail := TDelphiRoutines.atoi(AParm, detailLevel);
-  if LDetail <> detailLevel then
+    LDetail := TDelphiRoutines.atoi(AParm, TRendererHires.detailLevel);
+  if LDetail <> TRendererHires.detailLevel then
   begin
-    detailLevel := LDetail;
+    TRendererHires.detailLevel := LDetail;
     TRendererMain.R_SetViewSize;
   end;
 
@@ -607,7 +607,7 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[extremeflatfiltering]]);
+    TDelphiRoutines.printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[TRendererHires.extremeflatfiltering]]);
     exit;
   end;
 
@@ -617,11 +617,11 @@ begin
   else if LText = flatfilteringstrings[false] then
     LFiltering := false
   else
-    LFiltering := TConsoleNumbers.EvaluateBoolean(AParm, extremeflatfiltering);
+    LFiltering := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.extremeflatfiltering);
 
-  if extremeflatfiltering <> LFiltering then
+  if TRendererHires.extremeflatfiltering <> LFiltering then
   begin
-    extremeflatfiltering := LFiltering;
+    TRendererHires.extremeflatfiltering := LFiltering;
 {$IFNDEF OPENGL}
     TRendererCacheFlats.R_ResetDS32Cache;
 {$ENDIF}
@@ -640,15 +640,15 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [truefalseStrings[dc_32bittexturepaletteeffects]]);
+    TDelphiRoutines.printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.dc_32bittexturepaletteeffects]]);
     exit;
   end;
 
- LEffects := TConsoleNumbers.EvaluateBoolean(AParm, dc_32bittexturepaletteeffects);
+ LEffects := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.dc_32bittexturepaletteeffects);
 
-  if dc_32bittexturepaletteeffects <> LEffects then
+  if TRendererHires.dc_32bittexturepaletteeffects <> LEffects then
   begin
-    dc_32bittexturepaletteeffects := LEffects;
+    TRendererHires.dc_32bittexturepaletteeffects := LEffects;
 {$IFNDEF OPENGL}
     TRendererCacheMain.R_Reset32Cache;
 {$ENDIF}
@@ -667,15 +667,15 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: useexternaltextures = %s.'#13#10, [truefalseStrings[useexternaltextures]]);
+    TDelphiRoutines.printf('Current setting: useexternaltextures = %s.'#13#10, [TMiscState.truefalseStrings[TRendererHires.useexternaltextures]]);
     exit;
   end;
 
-  LExternal := TConsoleNumbers.EvaluateBoolean(AParm, useexternaltextures);
+  LExternal := TConsoleNumbers.EvaluateBoolean(AParm, TRendererHires.useexternaltextures);
 
-  if useexternaltextures <> LExternal then
+  if TRendererHires.useexternaltextures <> LExternal then
   begin
-    useexternaltextures := LExternal;
+    TRendererHires.useexternaltextures := LExternal;
 {$IFDEF OPENGL}
     TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}

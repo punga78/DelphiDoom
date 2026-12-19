@@ -663,17 +663,17 @@ begin
 
     tsec := sec.lines[i].frontsector;
     if (tsec.special = _type + STAIR_SECTOR_TYPE) and (tsec.specialdata = nil) and
-       (tsec.floorpic = TUdmfFloorData.Texture) and (tsec.validcount <> validcount) then
+       (tsec.floorpic = TUdmfFloorData.Texture) and (tsec.validcount <> TRendererMain.validcount) then
     begin
       QueueStairSector(tsec, _type xor 1, height);
-      tsec.validcount := validcount;
+      tsec.validcount := TRendererMain.validcount;
     end;
     tsec := sec.lines[i].backsector;
     if (tsec.special = _type + STAIR_SECTOR_TYPE) and (tsec.specialdata = nil) and
-       (tsec.floorpic = TUdmfFloorData.Texture) and (tsec.validcount <> validcount) then
+       (tsec.floorpic = TUdmfFloorData.Texture) and (tsec.validcount <> TRendererMain.validcount) then
     begin
       QueueStairSector(tsec, _type xor 1, height);
-      tsec.validcount := validcount;
+      tsec.validcount := TRendererMain.validcount;
     end;
   end;
 end;
@@ -731,7 +731,7 @@ begin
 
   secnum := -1;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   while _FindSectorFromTag >= 0 do
   begin
     sec := @TSetupBaseRoutines.sectors[secnum];

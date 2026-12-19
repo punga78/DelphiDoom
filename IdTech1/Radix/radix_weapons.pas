@@ -369,8 +369,8 @@ begin
   LTh.angle := LAn;
   LAn := LAn shr ANGLETOFINESHIFT;
   LSpeed := LTh.info.speed;
-  LTh.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LAn]);
-  LTh.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LAn]);
+  LTh.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LAn]);
+  LTh.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LAn]);
   LTh.momz := TEngineFixedRoutines.FixedMul(LSpeed, LSlope);
 
   TMobjBaseRoutines.P_CheckMissileSpawn(LTh);
@@ -406,12 +406,12 @@ begin
   LAng := (ASource.angle - ANG90) shr ANGLETOFINESHIFT;
 
   LOffs := ADoffs + RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius;
-  LDx := TEngineFixedRoutines.FixedMul(LOffs, finecosine[LAng]);
-  LDy := TEngineFixedRoutines.FixedMul(LOffs, finesine[LAng]);
+  LDx := TEngineFixedRoutines.FixedMul(LOffs, TEngineTableRoutines.finecosine[LAng]);
+  LDy := TEngineFixedRoutines.FixedMul(LOffs, TEngineTableRoutines.finesine[LAng]);
 
   // A little forward
-  LStepx := TEngineFixedRoutines.FixedMul(ASource.radius div 2, finecosine[ASource.angle shr ANGLETOFINESHIFT]);
-  LStepy := TEngineFixedRoutines.FixedMul(ASource.radius div 2, finesine[ASource.angle shr ANGLETOFINESHIFT]);
+  LStepx := TEngineFixedRoutines.FixedMul(ASource.radius div 2, TEngineTableRoutines.finecosine[ASource.angle shr ANGLETOFINESHIFT]);
+  LStepy := TEngineFixedRoutines.FixedMul(ASource.radius div 2, TEngineTableRoutines.finesine[ASource.angle shr ANGLETOFINESHIFT]);
 
   LSpawnx := ASource.x + LDx + LStepx;
   LSpawny := ASource.y + LDy + LStepy;
@@ -423,8 +423,8 @@ begin
   if abs(LOldz - LNewz) > TRadixWeaponRules.MAX_WEAPON_Z_OFFSET then
     LNewz := LOldz + RX_Sign(LNewz - LOldz) * TRadixWeaponRules.MAX_WEAPON_Z_OFFSET;
 
-  LOffsx := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius, finecosine[LAng]);
-  LOffsy := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius, finesine[LAng]);
+  LOffsx := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius, TEngineTableRoutines.finecosine[LAng]);
+  LOffsy := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * TInfoRoutines.mobjinfo[A_type].radius, TEngineTableRoutines.finesine[LAng]);
 
   ASource.x := LNewx - LOffsx;
   ASource.y := LNewy - LOffsy;
@@ -856,8 +856,8 @@ begin
     LAng := (AActor.angle - ANG90 - ANG5) shr ANGLETOFINESHIFT
   else
     LAng := (AActor.angle + ANG90 + ANG5) shr ANGLETOFINESHIFT;
-  LMo.momx := LMo.momx + TEngineFixedRoutines.FixedMul(LMv, finecosine[LAng]);
-  LMo.momy := LMo.momy + TEngineFixedRoutines.FixedMul(LMv, finesine[LAng]);
+  LMo.momx := LMo.momx + TEngineFixedRoutines.FixedMul(LMv, TEngineTableRoutines.finecosine[LAng]);
+  LMo.momy := LMo.momy + TEngineFixedRoutines.FixedMul(LMv, TEngineTableRoutines.finesine[LAng]);
   LMo.momz := LMo.momz - (4 + (TEngineRandomRoutines.P_Random and 1)) * FRACUNIT div 16;
 end;
 

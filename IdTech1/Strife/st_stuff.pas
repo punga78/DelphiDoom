@@ -954,7 +954,7 @@ begin
           TStatusBarData.plyr._message := ShortString(TDehMainRoutines.DEH_GetString('STEALTH BOOTS OFF'));
       end
       // topo
-      else if check_cheat(@cheat_amap, Chr(ev.data1)) then
+      else if check_cheat(@TAutomapRoutines.cheat_amap, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDDT;
       end
@@ -1206,10 +1206,10 @@ begin
   else
     palette := 0;
 
-  if (palette <> TStatusBarRoutines.st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
+  if (palette <> TStatusBarRoutines.st_palette) or (TVideoRoutines.usegamma <> TStatusBarRoutines.st_gamma) then
   begin
     TStatusBarRoutines.st_palette := palette;
-    TStatusBarRoutines.st_gamma := usegamma; 
+    TStatusBarRoutines.st_gamma := TVideoRoutines.usegamma; 
     TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
@@ -1283,7 +1283,7 @@ var
   i: integer;
 begin
   for i := y * 320 + x to y * 320 + x + len - 1 do
-    screens[SCN_ST][i] := color;
+    TVideoDataRoutines.screens[SCN_ST][i] := color;
 end;
 
 //==============================================================================
@@ -1537,7 +1537,7 @@ var
   haskeyinrange: boolean;
 begin
 {$IFNDEF OPENGL}
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     TVideoRoutines.V_DrawPatchTransparentMT(0, 56, SCN_FG, TStatusBarData.invpbak2, true)
   else
 {$ENDIF}
@@ -1568,7 +1568,7 @@ begin
 {$ELSE}true
 {$ENDIF});
       frags := ST_calcFrags(pnum);
-      HUlib_drawYellowText(38, yt, player_names[pnum] + TDelphiRoutines.itoa(frags),
+      HUlib_drawYellowText(38, yt, THudRoutines.player_names[pnum] + TDelphiRoutines.itoa(frags),
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});
@@ -1594,7 +1594,7 @@ begin
 {$ELSE}true
 {$ENDIF});
       frags := ST_calcFrags(pnum);
-      HUlib_drawYellowText(168, yt, player_names[pnum] + TDelphiRoutines.itoa(frags),
+      HUlib_drawYellowText(168, yt, THudRoutines.player_names[pnum] + TDelphiRoutines.itoa(frags),
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});
@@ -1736,7 +1736,7 @@ begin
   if TStatusBarData.st_showobjective then
   begin
 {$IFNDEF OPENGL}
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
       TVideoRoutines.V_DrawPatchTransparentMT(0, 56, SCN_FG, TStatusBarData.invpbak2, true)
     else
 {$ENDIF}

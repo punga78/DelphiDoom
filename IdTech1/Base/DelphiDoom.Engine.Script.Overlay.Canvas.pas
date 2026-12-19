@@ -81,7 +81,7 @@ begin
   LLookup := LAParameters.Data.Lookup;
 
   LStart := LAParameters.Data.FirstLookup[LAParameters.Start];
-  LDestination := @screens[SCN_FG][LStart];
+  LDestination := @TVideoDataRoutines.screens[SCN_FG][LStart];
 
   LFinish := LAParameters.Data.LastLookup[LAParameters.Finish];
 
@@ -160,7 +160,7 @@ var
 begin
   LThread := AThread;
   LSize := AData.Finish - AData.Start;
-  if usemultithread and (LSize > 8 * 320) then
+  if TSystemRoutines.usemultithread and (LSize > 8 * 320) then
   begin
     LThreads := TSystemRoutines.I_GetNumCPUs;
     if LThreads < 2 then

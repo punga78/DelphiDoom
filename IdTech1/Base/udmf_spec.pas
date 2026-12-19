@@ -628,7 +628,7 @@ begin
         if TGameSession.Players[i].quaketics < tics then
           TGameSession.Players[i].quaketics := tics;
         frac := TEngineFixedRoutines.FixedDiv(dist, maxtdist) * (FINEANGLES div 4);
-        testintensity := TEngineFixedRoutines.FixedMul(finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
+        testintensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
         if TGameSession.Players[i].quakeintensity < testintensity then
           TGameSession.Players[i].quakeintensity := testintensity;
       end;

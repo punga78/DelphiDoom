@@ -384,7 +384,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
@@ -654,7 +654,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
@@ -916,7 +916,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
@@ -1091,7 +1091,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320

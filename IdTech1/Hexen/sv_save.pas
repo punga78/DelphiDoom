@@ -2907,9 +2907,9 @@ var
   LI: integer;
 begin
   for LI := 0 to MNSCREENSHOT_MAGIC_SIZE - 1 do
-    THexenSaveRoutines.StreamOutByte(mn_screenshotbuffer.header[LI]);
+    THexenSaveRoutines.StreamOutByte(TScreenshotMenuState.mn_screenshotbuffer.header[LI]);
   for LI := 0 to MN_SCREENSHOTSIZE - 1 do
-    THexenSaveRoutines.StreamOutByte(mn_screenshotbuffer.data[LI]);
+    THexenSaveRoutines.StreamOutByte(TScreenshotMenuState.mn_screenshotbuffer.data[LI]);
 end;
 
 //==============================================================================

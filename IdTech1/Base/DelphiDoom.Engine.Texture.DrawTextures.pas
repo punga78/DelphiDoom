@@ -173,11 +173,11 @@ begin
 {$ELSE}TGameDefState.SCREENWIDTH
 {$ENDIF};
 
-  if (TRendererHires.pal_color = 0) and (usegamma = 0) then
+  if (TRendererHires.pal_color = 0) and (TVideoRoutines.usegamma = 0) then
     LColor := 0
   else
   begin
-    LGamma := @TVideoRoutines.gammatable[usegamma]; // To Adjust gamma
+    LGamma := @TVideoRoutines.gammatable[TVideoRoutines.usegamma]; // To Adjust gamma
     LRed := TRendererHires.pal_color;
     LGreen := TRendererHires.pal_color shr 8;
     LBlue := TRendererHires.pal_color shr 16;

@@ -487,8 +487,8 @@ begin
         pe.speed := -pe.dist * pe.speed
       else
         pe.speed := pe.dist * pe.speed;
-      pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
-      pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
+      pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, TEngineTableRoutines.finecosine[pe.angle]);
+      pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, TEngineTableRoutines.finesine[pe.angle]);
     end;
   end;
 end;
@@ -533,8 +533,8 @@ begin
   an := args[2] * (ANG90 div 64);
 
   pe.angle := an shr ANGLETOFINESHIFT;
-  pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
-  pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
+  pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, TEngineTableRoutines.finecosine[pe.angle]);
+  pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, TEngineTableRoutines.finesine[pe.angle]);
 {$IFDEF HEXEN}
   TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
@@ -560,8 +560,8 @@ begin
     pe.speed := args[1] * (FRACUNIT div 8);
     an := an + ANG180; // reverse the angle
     pe.angle := an shr ANGLETOFINESHIFT;
-    pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
-    pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
+    pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, TEngineTableRoutines.finecosine[pe.angle]);
+    pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, TEngineTableRoutines.finesine[pe.angle]);
     polyNum := mirror;
 {$IFDEF HEXEN}
     TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
@@ -750,8 +750,8 @@ begin
     pd.dist := pd.totalDist;
     an := args[2] * (ANG90 div 64);
     pd.direction := an shr ANGLETOFINESHIFT;
-    pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, finecosine[pd.direction]);
-    pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, finesine[pd.direction]);
+    pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, TEngineTableRoutines.finecosine[pd.direction]);
+    pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, TEngineTableRoutines.finesine[pd.direction]);
 {$IFDEF HEXEN}
     TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
@@ -800,8 +800,8 @@ begin
       pd.dist := pd.totalDist;
       an := an + ANG180; // reverse the angle
       pd.direction := an shr ANGLETOFINESHIFT;
-      pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, finecosine[pd.direction]);
-      pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, finesine[pd.direction]);
+      pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, TEngineTableRoutines.finecosine[pd.direction]);
+      pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, TEngineTableRoutines.finesine[pd.direction]);
 {$IFDEF HEXEN}
       TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
@@ -863,8 +863,8 @@ begin
   else
     force := FRACUNIT;
 
-  thrustX := TEngineFixedRoutines.FixedMul(force, finecosine[thrustAngle]);
-  thrustY := TEngineFixedRoutines.FixedMul(force, finesine[thrustAngle]);
+  thrustX := TEngineFixedRoutines.FixedMul(force, TEngineTableRoutines.finecosine[thrustAngle]);
+  thrustY := TEngineFixedRoutines.FixedMul(force, TEngineTableRoutines.finesine[thrustAngle]);
   mobj.momx := mobj.momx + thrustX;
   mobj.momy := mobj.momy + thrustY;
   if po.crush then
@@ -1170,20 +1170,20 @@ begin
   prevPts := @po.prevPts[0];
   blocked := false;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   count := po.numsegs;
   while count > 0 do
   begin
     if not segList^.miniseg then
     begin
       l := segList^.linedef;
-      if l.validcount <> validcount then
+      if l.validcount <> TRendererMain.validcount then
       begin
         l.bbox[BOX_TOP] := l.bbox[BOX_TOP] + y;
         l.bbox[BOX_BOTTOM] := l.bbox[BOX_BOTTOM] + y;
         l.bbox[BOX_LEFT] := l.bbox[BOX_LEFT] + x;
         l.bbox[BOX_RIGHT] := l.bbox[BOX_RIGHT] + x;
-        l.validcount := validcount;
+        l.validcount := TRendererMain.validcount;
       end;
       veryTempSeg := po.segs;
       while veryTempSeg <> segList do
@@ -1223,19 +1223,19 @@ begin
     count := po.numsegs;
     segList := po.segs;
     prevPts := @po.prevPts[0];
-    inc(validcount);
+    inc(TRendererMain.validcount);
     while count > 0 do
     begin
       if not segList^.miniseg then
       begin
         l := segList^.linedef;
-        if l.validcount <> validcount then
+        if l.validcount <> TRendererMain.validcount then
         begin
           l.bbox[BOX_TOP] := l.bbox[BOX_TOP] - y;
           l.bbox[BOX_BOTTOM] := l.bbox[BOX_BOTTOM] - y;
           l.bbox[BOX_LEFT] := l.bbox[BOX_LEFT] - x;
           l.bbox[BOX_RIGHT] := l.bbox[BOX_RIGHT] - x;
-          l.validcount := validcount;
+          l.validcount := TRendererMain.validcount;
         end;
         veryTempSeg := po.segs;
         while veryTempSeg <> segList do
@@ -1297,17 +1297,17 @@ begin
   end;
 
   segList := po.segs;
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   count := po.numsegs;
   while count > 0 do
   begin
     if not segList^.miniseg then
     begin
-      if segList^.linedef.validcount <> validcount then
+      if segList^.linedef.validcount <> TRendererMain.validcount then
       begin
         TPolyobjLocalRoutines.UpdateSegBBox(segList^);
-        segList^.linedef.validcount := validcount;
+        segList^.linedef.validcount := TRendererMain.validcount;
       end;
     end;
     inc(segList);
@@ -1328,12 +1328,12 @@ begin
   tr_x := x^;
   tr_y := y^;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, finecosine[an]);
-  gyt := TEngineFixedRoutines.FixedMul(tr_y, finesine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, TEngineTableRoutines.finecosine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, TEngineTableRoutines.finesine[an]);
   x^ := (gxt - gyt) + startSpotX;
 
-  gxt := TEngineFixedRoutines.FixedMul(tr_x, finesine[an]);
-  gyt := TEngineFixedRoutines.FixedMul(tr_y, finecosine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, TEngineTableRoutines.finesine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, TEngineTableRoutines.finecosine[an]);
   y^ := (gyt + gxt) + startSpotY;
 end;
 
@@ -1405,7 +1405,7 @@ begin
 
   segList := po.segs;
   blocked := false;
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   count := po.numsegs;
   while count > 0 do
@@ -1415,10 +1415,10 @@ begin
       if TPolyobjLocalRoutines.PO_CheckMobjBlocking(segList^, po) then
         blocked := true;
 
-      if segList^.linedef.validcount <> validcount then
+      if segList^.linedef.validcount <> TRendererMain.validcount then
       begin
         TPolyobjLocalRoutines.UpdateSegBBox(segList^);
-        segList^.linedef.validcount := validcount;
+        segList^.linedef.validcount := TRendererMain.validcount;
       end;
       segList^.angle := segList^.angle + angle;
     end;
@@ -1443,16 +1443,16 @@ begin
       dec(count);
     end;
     segList := po.segs;
-    inc(validcount);
+    inc(TRendererMain.validcount);
     count := po.numsegs;
     while count > 0 do
     begin
       if not segList^.miniseg then
       begin
-        if segList^.linedef.validcount <> validcount then
+        if segList^.linedef.validcount <> TRendererMain.validcount then
         begin
           TPolyobjLocalRoutines.UpdateSegBBox(segList^);
-          segList^.linedef.validcount := validcount;
+          segList^.linedef.validcount := TRendererMain.validcount;
         end;
         segList^.angle := segList^.angle - angle;
       end;
@@ -1503,17 +1503,17 @@ begin
   end;
 
   segList := po.segs;
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   count := po.numsegs;
   while count > 0 do
   begin
     if not segList^.miniseg then
     begin
-      if segList^.linedef.validcount <> validcount then
+      if segList^.linedef.validcount <> TRendererMain.validcount then
       begin
         TPolyobjLocalRoutines.UpdateSegBBox(segList^);
-        segList^.linedef.validcount := validcount;
+        segList^.linedef.validcount := TRendererMain.validcount;
       end;
       segList^.angle := TRendererMain.R_PointToAngle2(segList^.v1.x, segList^.v1.y, segList^.v2.x, segList^.v2.y);
     end;
@@ -1580,17 +1580,17 @@ begin
   end;
 
   segList := po.segs;
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   count := po.numsegs;
   while count > 0 do
   begin
     if not segList^.miniseg then
     begin
-      if segList^.linedef.validcount <> validcount then
+      if segList^.linedef.validcount <> TRendererMain.validcount then
       begin
         TPolyobjLocalRoutines.UpdateSegBBox(segList^);
-        segList^.linedef.validcount := validcount;
+        segList^.linedef.validcount := TRendererMain.validcount;
       end;
     end;
     inc(segList);
@@ -1852,19 +1852,19 @@ begin
   avg.x := 0;
   avg.y := 0;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   for i := 0 to po.numsegs - 1 do
   begin
     if not tempSeg^.miniseg then
     begin
       l := tempSeg^.linedef;
-      if l.validcount <> validcount then
+      if l.validcount <> TRendererMain.validcount then
       begin
         l.bbox[BOX_TOP] := l.bbox[BOX_TOP] - deltaY;
         l.bbox[BOX_BOTTOM] := l.bbox[BOX_BOTTOM] - deltaY;
         l.bbox[BOX_LEFT] := l.bbox[BOX_LEFT] - deltaX;
         l.bbox[BOX_RIGHT] := l.bbox[BOX_RIGHT] - deltaX;
-        l.validcount := validcount;
+        l.validcount := TRendererMain.validcount;
       end;
       veryTempSeg := po.segs;
       while veryTempSeg <> tempSeg do

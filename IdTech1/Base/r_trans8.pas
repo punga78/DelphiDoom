@@ -413,7 +413,7 @@ begin
   LR5.pal := LPal;
   LR5.id := 4;
 
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     TWorkerRoutines.MT_Execute(
       @R_MakeTrans8_thr, LPal,
       @R_MakeAdd8_thr, LPal,
@@ -579,10 +579,10 @@ begin
   TRendererTrans8Data.currpalettehash := R_GetPaletteHash(LPal);
 
   for LI := 0 to TRendererTrans8Data.numapproxcolorstructitem - 1 do
-    if TRendererTrans8Data.currpalettehash = TRendererTrans8Data.approxcolorstruct[LI].hash[usegamma] then
-      if R_PaletteEquals(LPal, @TRendererTrans8Data.approxcolorstruct[LI].palette[usegamma]) then
+    if TRendererTrans8Data.currpalettehash = TRendererTrans8Data.approxcolorstruct[LI].hash[TVideoRoutines.usegamma] then
+      if R_PaletteEquals(LPal, @TRendererTrans8Data.approxcolorstruct[LI].palette[TVideoRoutines.usegamma]) then
       begin
-        approxcolorindexarray := @TRendererTrans8Data.approxcolorstruct[LI].table[usegamma];
+        approxcolorindexarray := @TRendererTrans8Data.approxcolorstruct[LI].table[TVideoRoutines.usegamma];
         exit;
       end;
 

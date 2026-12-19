@@ -197,8 +197,8 @@ var
     LSpeed := AMo.info.speed;
     if LSpeed > FRACUNIT then
       LSpeed := LSpeed div FRACUNIT;
-    AMo.momx := LSpeed * finecosine[LAng shr ANGLETOFINESHIFT];
-    AMo.momy := LSpeed * finesine[LAng shr ANGLETOFINESHIFT];
+    AMo.momx := LSpeed * TEngineTableRoutines.finecosine[LAng shr ANGLETOFINESHIFT];
+    AMo.momy := LSpeed * TEngineTableRoutines.finesine[LAng shr ANGLETOFINESHIFT];
     LDist := TMapUtilRoutines.P_AproxDistance(LItem.x - AMo.x, LItem.y - AMo.y);
     LTics := (LDist - PLAYERFOLLOWDISTANCE) div (LSpeed * FRACUNIT);
     if LTics < TICRATE div 5 then

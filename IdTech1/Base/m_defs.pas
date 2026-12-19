@@ -197,7 +197,7 @@ const
      _type: tInteger),
 
     (name: 'interpolate';
-     booleanlocation: @interpolate;
+     booleanlocation: @TRendererInterpolation.interpolate;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -205,7 +205,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolateprecise';
-     booleanlocation: @interpolateprecise;
+     booleanlocation: @TRendererInterpolation.interpolateprecise;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -213,7 +213,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolateoncapped';
-     booleanlocation: @interpolateoncapped;
+     booleanlocation: @TRendererInterpolation.interpolateoncapped;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -221,7 +221,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolatepolyobjs';
-     booleanlocation: @interpolatepolyobjs;
+     booleanlocation: @TRendererInterpolation.interpolatepolyobjs;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -229,7 +229,7 @@ const
      _type: tBoolean),
 
     (name: 'interpolatereducelag';
-     booleanlocation: @interpolatereducelag;
+     booleanlocation: @TRendererInterpolation.interpolatereducelag;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -244,7 +244,7 @@ const
      _type: tBoolean),
 
     (name: '32bittexturepaletteeffects';
-     booleanlocation: @dc_32bittexturepaletteeffects;
+     booleanlocation: @TRendererHires.dc_32bittexturepaletteeffects;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -272,7 +272,7 @@ const
      _type: tBoolean),
 
     (name: 'chasecamera';
-     booleanlocation: @chasecamera;
+     booleanlocation: @TRendererCameras.chasecamera;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -280,7 +280,7 @@ const
      _type: tBoolean),
 
     (name: 'chasecamera_viewxy';
-     integerlocation: @chasecamera_viewxy;
+     integerlocation: @TRendererCameras.chasecamera_viewxy;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 64;
@@ -288,7 +288,7 @@ const
      _type: tInteger),
 
     (name: 'chasecamera_viewz';
-     integerlocation: @chasecamera_viewz;
+     integerlocation: @TRendererCameras.chasecamera_viewz;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 16;
@@ -306,7 +306,7 @@ const
 {$ENDIF}
 
     (name: 'drawfps';
-     booleanlocation: @drawfps;
+     booleanlocation: @THudRoutines.drawfps;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -314,7 +314,7 @@ const
      _type: tBoolean),
 
     (name: 'drawcrosshair';
-     booleanlocation: @drawcrosshair;
+     booleanlocation: @THudRoutines.drawcrosshair;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -338,7 +338,7 @@ const
      _type: tString),
 
     (name: 'displaydiskbusyicon';
-     booleanlocation: @displaydiskbusyicon;
+     booleanlocation: @TRendererDraw.displaydiskbusyicon;
 {$IF DEFINED(HERETIC)}
      setable: DFS_ALWAYS;
      defaultsvalue: '';
@@ -382,7 +382,7 @@ const
      _type: tBoolean),
 
     (name: 'screenblocks';
-     integerlocation: @screenblocks;
+     integerlocation: @TRendererMain.screenblocks;
      setable: DFS_NEVER;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -394,7 +394,7 @@ const
      _type: tInteger),
 
     (name: 'detaillevel';
-     integerlocation: @detailLevel;
+     integerlocation: @TRendererHires.detailLevel;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: DL_NORMAL;
@@ -402,7 +402,7 @@ const
      _type: tInteger),
 
     (name: 'allowlowdetails';
-     booleanlocation: @allowlowdetails;
+     booleanlocation: @TRendererHires.allowlowdetails;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -410,7 +410,7 @@ const
      _type: tBoolean),
 
     (name: 'allowhidetails';
-     booleanlocation: @allowhidetails;
+     booleanlocation: @TRendererHires.allowhidetails;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -418,7 +418,7 @@ const
      _type: tBoolean),
 
     (name: 'optimizedcolumnrendering';
-     booleanlocation: @optimizedcolumnrendering;
+     booleanlocation: @TRendererHires.optimizedcolumnrendering;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -433,7 +433,7 @@ const
      _type: tBoolean),
 
     (name: 'uselightboost';
-     booleanlocation: @uselightboost;
+     booleanlocation: @TRendererLights.uselightboost;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -442,7 +442,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'uselightboostgodmode';
-     booleanlocation: @uselightboostgodmode;
+     booleanlocation: @TRendererLights.uselightboostgodmode;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -451,7 +451,7 @@ const
 
 {$ENDIF}
     (name: 'lightboostfactor';
-     cardinallocation: @lightboostfactor;
+     cardinallocation: @TRendererLights.lightboostfactor;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 192;
@@ -459,7 +459,7 @@ const
      _type: tInteger),
 
     (name: 'usegamma';
-     integerlocation: @usegamma;
+     integerlocation: @TVideoRoutines.usegamma;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -467,7 +467,7 @@ const
      _type: tInteger),
 
     (name: 'forcecolormaps';
-     booleanlocation: @forcecolormaps;
+     booleanlocation: @TRendererMain.forcecolormaps;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -476,7 +476,7 @@ const
 
 {$IF DEFINED(HEXEN)}
     (name: 'useclassicfuzzeffect';
-     booleanlocation: @useclassicfuzzeffect;
+     booleanlocation: @TRendererMain.useclassicfuzzeffect;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -486,7 +486,7 @@ const
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
     (name: 'use32bitfuzzeffect';
-     booleanlocation: @use32bitfuzzeffect;
+     booleanlocation: @TRendererMain.use32bitfuzzeffect;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -495,7 +495,7 @@ const
 
 {$ENDIF}
     (name: 'usetransparentsprites';
-     booleanlocation: @usetransparentsprites;
+     booleanlocation: @TRendererHires.usetransparentsprites;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -503,7 +503,7 @@ const
      _type: tBoolean),
 
     (name: 'diher8bittransparency';
-     booleanlocation: @diher8bittransparency;
+     booleanlocation: @TRendererMain.diher8bittransparency;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -512,7 +512,7 @@ const
      _type: tBoolean),
 
     (name: 'hidedoublicatedbarrels';
-     booleanlocation: @hidedoublicatedbarrels;
+     booleanlocation: @TSetupBaseRoutines.hidedoublicatedbarrels;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -523,7 +523,7 @@ const
      _type: tBoolean),
 
     (name: 'enableflatscrolling';
-     booleanlocation: @enableflatscrolling;
+     booleanlocation: @TRendererData.enableflatscrolling;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -535,7 +535,7 @@ const
 
 {$ENDIF}
     (name: 'autoadjustmissingtextures';
-     booleanlocation: @autoadjustmissingtextures;
+     booleanlocation: @TTextureAdjustRoutines.autoadjustmissingtextures;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -543,7 +543,7 @@ const
      _type: tBoolean),
 
     (name: 'widescreensupport';
-     booleanlocation: @widescreensupport;
+     booleanlocation: @TRendererAspect.widescreensupport;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -551,7 +551,7 @@ const
      _type: tBoolean),
 
     (name: 'intermissionstretch';
-     booleanlocation: @intermissionstretch;
+     booleanlocation: @TVideoRoutines.intermissionstretch;
 {$IFDEF DOOM}
      setable: DFS_ALWAYS;
      defaultsvalue: '';
@@ -560,7 +560,7 @@ const
      _type: tBoolean),
 
     (name: 'statusbarstretch';
-     booleanlocation: @statusbarstretch;
+     booleanlocation: @TVideoRoutines.statusbarstretch;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -576,7 +576,7 @@ const
 
 {$ENDIF}
     (name: 'excludewidescreenplayersprites';
-     booleanlocation: @excludewidescreenplayersprites;
+     booleanlocation: @TRendererAspect.excludewidescreenplayersprites;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -588,7 +588,7 @@ const
      _type: tBoolean),
 
     (name: 'forcedaspect';
-     stringlocation: @forcedaspectstr;
+     stringlocation: @TRendererAspect.forcedaspectstr;
      setable: DFS_NEVER;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -645,7 +645,7 @@ const
      _type: tInteger),
 
     (name: 'gldefs_as_lightdef';
-     booleanlocation: @gldefs_as_lightdef;
+     booleanlocation: @TRendererDynLights.gldefs_as_lightdef;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -833,7 +833,7 @@ const
      _type: tBoolean),
 
     (name: 'useglnodesifavailable';
-     booleanlocation: @useglnodesifavailable;
+     booleanlocation: @TSetupBaseRoutines.useglnodesifavailable;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -898,7 +898,7 @@ const
      _type: tGroup),
 
     (name: 'allowautomapoverlay';
-     booleanlocation: @allowautomapoverlay;
+     booleanlocation: @TAutomapRoutines.allowautomapoverlay;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -906,7 +906,7 @@ const
      _type: tBoolean),
 
     (name: 'allowautomaprotate';
-     booleanlocation: @allowautomaprotate;
+     booleanlocation: @TAutomapRoutines.allowautomaprotate;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -914,7 +914,7 @@ const
      _type: tBoolean),
 
     (name: 'texturedautomap';
-     booleanlocation: @texturedautomap;
+     booleanlocation: @TAutomapRoutines.texturedautomap;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -922,7 +922,7 @@ const
      _type: tBoolean),
 
     (name: 'automapgrid';
-     booleanlocation: @automapgrid;
+     booleanlocation: @TAutomapRoutines.automapgrid;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -930,7 +930,7 @@ const
      _type: tBoolean),
 
     (name: 'automaptraceplayer';
-     integerlocation: @automaptraceplayer;
+     integerlocation: @TAutomapRoutines.automaptraceplayer;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -939,7 +939,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'amdrawstats';
-     booleanlocation: @amdrawstats;
+     booleanlocation: @THudRoutines.amdrawstats;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -956,7 +956,7 @@ const
      _type: tGroup),
 
     (name: 'useexternaltextures';
-     booleanlocation: @useexternaltextures;
+     booleanlocation: @TRendererHires.useexternaltextures;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -972,7 +972,7 @@ const
      _type: tBoolean),
 
     (name: 'extremeflatfiltering';
-     booleanlocation: @extremeflatfiltering;
+     booleanlocation: @TRendererHires.extremeflatfiltering;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1082,7 +1082,7 @@ const
      _type: tBoolean),
 
     (name: 'allowplayerbreath';
-     booleanlocation: @allowplayerbreath;
+     booleanlocation: @TPlayerExtrasRoutines.allowplayerbreath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1098,7 +1098,7 @@ const
      _type: tBoolean),
 
     (name: 'allowterrainsplashes';
-     booleanlocation: @allowterrainsplashes;
+     booleanlocation: @TEngineMapBlockRoutines.allowterrainsplashes;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1139,7 +1139,7 @@ const
      _type: tBoolean),
 
     (name: 'allowplayerbreath';
-     booleanlocation: @allowplayerbreath;
+     booleanlocation: @TPlayerExtrasRoutines.allowplayerbreath;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1147,7 +1147,7 @@ const
      _type: tBoolean),
 
     (name: 'allowterrainsplashes';
-     booleanlocation: @allowterrainsplashes;
+     booleanlocation: @TEngineMapBlockRoutines.allowterrainsplashes;
      setable: DFS_SINGLEPLAYER;
 {$ENDIF}
      defaultsvalue: '';
@@ -1156,7 +1156,7 @@ const
      _type: tBoolean),
 
     (name: 'decorate_as_actordef';
-     booleanlocation: @decorate_as_actordef;
+     booleanlocation: @TStateNamesRoutines.decorate_as_actordef;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1740,7 +1740,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_gobigkey';
-     integerlocation: @AM_GOBIGKEY;
+     integerlocation: @TAutomapRoutines.AM_GOBIGKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('0');
@@ -1748,7 +1748,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_followkey';
-     integerlocation: @AM_FOLLOWKEY;
+     integerlocation: @TAutomapRoutines.AM_FOLLOWKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('f');
@@ -1756,7 +1756,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_gridkey';
-     integerlocation: @AM_GRIDKEY;
+     integerlocation: @TAutomapRoutines.AM_GRIDKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('g');
@@ -1764,7 +1764,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_rotatekey';
-     integerlocation: @AM_ROTATEKEY;
+     integerlocation: @TAutomapRoutines.AM_ROTATEKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('r');
@@ -1772,7 +1772,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_texturedautomap';
-     integerlocation: @AM_TEXTUREDAUTOMAP;
+     integerlocation: @TAutomapRoutines.AM_TEXTUREDAUTOMAP;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('t');
@@ -1780,7 +1780,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_markkey';
-     integerlocation: @AM_MARKKEY;
+     integerlocation: @TAutomapRoutines.AM_MARKKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('m');
@@ -1788,7 +1788,7 @@ const
      _type: tInteger),
 
     (name: 'key_am_clearmarkkey';
-     integerlocation: @AM_CLEARMARKKEY;
+     integerlocation: @TAutomapRoutines.AM_CLEARMARKKEY;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: Ord('c');
@@ -1983,7 +1983,7 @@ const
      _type: tInteger),
 
     (name: 'sfx_volume';
-     integerlocation: @snd_SfxVolume;
+     integerlocation: @TSoundRoutines.snd_SfxVolume;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 15;
@@ -1991,7 +1991,7 @@ const
      _type: tInteger),
 
     (name: 'music_volume';
-     integerlocation: @snd_MusicVolume;
+     integerlocation: @TSoundRoutines.snd_MusicVolume;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
 {$IFDEF STRIFE}
@@ -2000,7 +2000,7 @@ const
      _type: tInteger),
 
     (name: 'voice_volume';
-     integerlocation: @snd_VoiceVolume;
+     integerlocation: @TSoundRoutines.snd_VoiceVolume;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 15;
@@ -2027,7 +2027,7 @@ const
      _type: tInteger),
 
     (name: 'usemp3';
-     booleanlocation: @usemp3;
+     booleanlocation: @TSoundRoutines.usemp3;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2035,7 +2035,7 @@ const
      _type: tBoolean),
 
     (name: 'preferemp3namesingamedirectory';
-     booleanlocation: @preferemp3namesingamedirectory;
+     booleanlocation: @TSoundRoutines.preferemp3namesingamedirectory;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2043,7 +2043,7 @@ const
      _type: tBoolean),
 
     (name: 'useexternalwav';
-     booleanlocation: @useexternalwav;
+     booleanlocation: @TSoundRoutines.useexternalwav;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2051,7 +2051,7 @@ const
      _type: tBoolean),
 
     (name: 'preferewavnamesingamedirectory';
-     booleanlocation: @preferewavnamesingamedirectory;
+     booleanlocation: @TSoundRoutines.preferewavnamesingamedirectory;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2059,7 +2059,7 @@ const
      _type: tBoolean),
 
     (name: 'full_sounds';
-     booleanlocation: @full_sounds;
+     booleanlocation: @TSoundRoutines.full_sounds;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2099,7 +2099,7 @@ const
      _type: tBoolean),
 
     (name: 'screenshotformat';
-     stringlocation: @screenshotformat;
+     stringlocation: @TMiscState.screenshotformat;
      setable: DFS_ALWAYS;
      defaultsvalue: 'PNG';
      defaultivalue: 1;
@@ -2134,7 +2134,7 @@ const
 
 {$ENDIF}
     (name: 'show_obituaries';
-     booleanlocation: @show_obituaries;
+     booleanlocation: @TObituaryRoutines.show_obituaries;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2166,7 +2166,7 @@ const
      _type: tGroup),
 
     (name: 'chatmacro0';
-     stringlocation: @chat_macros[0];
+     stringlocation: @THudRoutines.chat_macros[0];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO0;
      defaultivalue: 0;
@@ -2174,7 +2174,7 @@ const
      _type: tString),
 
     (name: 'chatmacro1';
-     stringlocation: @chat_macros[1];
+     stringlocation: @THudRoutines.chat_macros[1];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO1;
      defaultivalue: 0;
@@ -2182,7 +2182,7 @@ const
      _type: tString),
 
     (name: 'chatmacro2';
-     stringlocation: @chat_macros[2];
+     stringlocation: @THudRoutines.chat_macros[2];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO2;
      defaultivalue: 0;
@@ -2190,7 +2190,7 @@ const
      _type: tString),
 
     (name: 'chatmacro3';
-     stringlocation: @chat_macros[3];
+     stringlocation: @THudRoutines.chat_macros[3];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO3;
      defaultivalue: 0;
@@ -2198,7 +2198,7 @@ const
      _type: tString),
 
     (name: 'chatmacro4';
-     stringlocation: @chat_macros[4];
+     stringlocation: @THudRoutines.chat_macros[4];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO4;
      defaultivalue: 0;
@@ -2206,7 +2206,7 @@ const
      _type: tString),
 
     (name: 'chatmacro5';
-     stringlocation: @chat_macros[5];
+     stringlocation: @THudRoutines.chat_macros[5];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO5;
      defaultivalue: 0;
@@ -2214,7 +2214,7 @@ const
      _type: tString),
 
     (name: 'chatmacro6';
-     stringlocation: @chat_macros[6];
+     stringlocation: @THudRoutines.chat_macros[6];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO6;
      defaultivalue: 0;
@@ -2222,7 +2222,7 @@ const
      _type: tString),
 
     (name: 'chatmacro7';
-     stringlocation: @chat_macros[7];
+     stringlocation: @THudRoutines.chat_macros[7];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO7;
      defaultivalue: 0;
@@ -2230,7 +2230,7 @@ const
      _type: tString),
 
     (name: 'chatmacro8';
-     stringlocation: @chat_macros[8];
+     stringlocation: @THudRoutines.chat_macros[8];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO8;
      defaultivalue: 0;
@@ -2238,7 +2238,7 @@ const
      _type: tString),
 
     (name: 'chatmacro9';
-     stringlocation: @chat_macros[9];
+     stringlocation: @THudRoutines.chat_macros[9];
      setable: DFS_ALWAYS;
      defaultsvalue: HUSTR_CHATMACRO9;
      defaultivalue: 0;
@@ -2253,7 +2253,7 @@ const
      _type: tGroup),
 
     (name: 'spawnrandommonsters';
-     booleanlocation: @spawnrandommonsters;
+     booleanlocation: @TMobjOptionsData.spawnrandommonsters;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2268,7 +2268,7 @@ const
      _type: tGroup),
 
     (name: 'safemode';
-     booleanlocation: @safemode;
+     booleanlocation: @TSystemRoutines.safemode;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2276,7 +2276,7 @@ const
      _type: tBoolean),
 
     (name: 'usemmx';
-     booleanlocation: @usemmx;
+     booleanlocation: @TSystemRoutines.usemmx;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2284,7 +2284,7 @@ const
      _type: tBoolean),
 
     (name: 'usemultithread';
-     booleanlocation: @usemultithread;
+     booleanlocation: @TSystemRoutines.usemultithread;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2314,7 +2314,7 @@ const
      _type: tInteger),
 
     (name: 'criticalcpupriority';
-     booleanlocation: @criticalcpupriority;
+     booleanlocation: @TSystemRoutines.criticalcpupriority;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2322,7 +2322,7 @@ const
      _type: tBoolean),
 
     (name: 'zonesize';
-     integerlocation: @zonesize;
+     integerlocation: @TSystemRoutines.zonesize;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 32;

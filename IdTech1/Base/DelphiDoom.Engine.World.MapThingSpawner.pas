@@ -217,7 +217,7 @@ begin
 
   // JVAL
   // Random map enemies
-  if spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(LI) then
+  if TMobjOptionsData.spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(LI) then
     LI := TInfoRandomRoutines.Info_SelectRandomMonster(LI);
 
   LZ := TMobjGameRules.SpawnHeightOfType(LI);

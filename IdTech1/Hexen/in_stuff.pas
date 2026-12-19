@@ -637,11 +637,11 @@ begin
   else if TIntermissionData.travelpic = -1 then
   begin
     r := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, $FF0000);
-    TDelphiRoutines.memset(@screens[SCN_TMP][0], r, 320 * 200);
+    TDelphiRoutines.memset(@TVideoDataRoutines.screens[SCN_TMP][0], r, 320 * 200);
   end
   else
   begin
-    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TIntermissionData.travelpic, PU_CACHE), 320 * 200);
+    TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TIntermissionData.travelpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(TIntermissionData.travelpal, PU_STATIC);
     TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
@@ -665,7 +665,7 @@ begin
 
   if result then
   begin
-    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TIntermissionData.patchINTERPIC, 320 * 200);
+    TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][0], TIntermissionData.patchINTERPIC, 320 * 200);
     if TIntermissionData.gametype = gt_single then
     begin
       if TIntermissionData.HubCount <> 0 then

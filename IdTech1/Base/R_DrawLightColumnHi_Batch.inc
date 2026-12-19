@@ -32,7 +32,7 @@ begin
   begin
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
 
     lnc := $FFFFFFFF;
     lc := $FFFFFFFF;

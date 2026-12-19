@@ -194,18 +194,18 @@ begin
 
   R_GrowFlatsCache32;
   LFlat := @TRendererFlats32Data.flatcache32[TRendererFlats32Data.flatcachesize32];
-  LFlat.ds_source32 := ds_source32;
+  LFlat.ds_source32 := TRendererSpan32Registers.ds_source32;
   LFlat.ds_lightlevel := TRendererSpan32Drawers.ds_lightlevel;
   LFlat.ds_y := TRendererSpanDrawers.ds_y;
   LFlat.ds_x1 := TRendererSpanDrawers.ds_x1;
   LFlat.ds_x2 := TRendererSpanDrawers.ds_x2;
-  LFlat.ds_xfrac := ds_xfrac;
-  LFlat.ds_yfrac := ds_yfrac;
-  LFlat.ds_xstep := ds_xstep;
-  LFlat.ds_ystep := ds_ystep;
+  LFlat.ds_xfrac := TRendererSpanRegisters.ds_xfrac;
+  LFlat.ds_yfrac := TRendererSpanRegisters.ds_yfrac;
+  LFlat.ds_xstep := TRendererSpanRegisters.ds_xstep;
+  LFlat.ds_ystep := TRendererSpanRegisters.ds_ystep;
   LFlat.ds_ripple := TRendererRipple.ds_ripple;
-  LFlat.ds_scale := ds_scale;
-  LFlat.ds_size := ds_size;
+  LFlat.ds_scale := TRendererFlatInfo.ds_scale;
+  LFlat.ds_size := TRendererSpanRegisters.ds_size;
   LFlat.ds_fog := TRendererSpan32Drawers.ds_fog;  // JVAL: Mars fog sectors
   LFlat.func := TRendererMain.spanfuncMT;
   inc(TRendererFlats32Data.flatcachesize32);
@@ -322,7 +322,7 @@ begin
     exit;
 
   // Honor the 'usemultithread' setting: render all flats in this thread
-  if not usemultithread then
+  if not TSystemRoutines.usemultithread then
   begin
     R_RenderSingleThreadFlats32;
     exit;

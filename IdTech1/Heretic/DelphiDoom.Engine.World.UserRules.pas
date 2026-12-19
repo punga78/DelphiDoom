@@ -375,8 +375,8 @@ begin
           offs := 1
         else
           offs := 0;
-        mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 24 * finecosine[angle],
-                          player.mo.y + 24 * finesine[angle],
+        mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 24 * TEngineTableRoutines.finecosine[angle],
+                          player.mo.y + 24 * TEngineTableRoutines.finesine[angle],
                           player.mo.z - 15 * FRACUNIT * offs,
                           Ord(MT_FIREBOMB));
         mo.target := player.mo;
@@ -484,7 +484,7 @@ begin
   mo.health := TInfoRoutines.mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   player.mo := mo;
   angle := angle shr ANGLETOFINESHIFT;
-  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle], y + 20 * finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * TEngineTableRoutines.finecosine[angle], y + 20 * TEngineTableRoutines.finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
   THereticWeaponActions.P_PostChickenWeapon(player, weapon);
   result := true;

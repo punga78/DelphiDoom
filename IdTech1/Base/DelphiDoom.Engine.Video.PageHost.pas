@@ -93,7 +93,7 @@ begin
   Result := False;
   if
 {$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
-{$ENDIF} useexternaltextures then
+{$ENDIF} TRendererHires.useexternaltextures then
     Result := FDrawTextures.Draw(AName, TVideoDataRoutines.screen32);
 end;
 
@@ -124,12 +124,12 @@ end;
 
 procedure TEngineVideoPageHost.OpenTemporaryPage(const AWidth, AHeight: Integer);
 begin
-  FOldScreen := screens[SCN_TMP];
+  FOldScreen := TVideoDataRoutines.screens[SCN_TMP];
   FOldWidth := TVideoDataRoutines.screendimentions[SCN_TMP].width;
   FOldHeight := TVideoDataRoutines.screendimentions[SCN_TMP].height;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := AWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := AHeight;
-  screens[SCN_TMP] := TDelphiRoutines.mallocz(AWidth * AHeight);
+  TVideoDataRoutines.screens[SCN_TMP] := TDelphiRoutines.mallocz(AWidth * AHeight);
 end;
 
 procedure TEngineVideoPageHost.DrawPatchOnTemporary(const APatch: Pointer);
@@ -139,7 +139,7 @@ end;
 
 procedure TEngineVideoPageHost.ScaleTemporaryPage(const AWidth, AHeight, ANewWidth, ANewHeight: Integer);
 begin
-  TVideoRoutines.V_ScaleBuffer8(pointer(screens[SCN_TMP]), AWidth, AHeight, ANewWidth, ANewHeight);
+  TVideoRoutines.V_ScaleBuffer8(pointer(TVideoDataRoutines.screens[SCN_TMP]), AWidth, AHeight, ANewWidth, ANewHeight);
   TVideoDataRoutines.screendimentions[SCN_TMP].width := ANewWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := ANewHeight;
 end;
@@ -152,8 +152,8 @@ end;
 
 procedure TEngineVideoPageHost.CloseTemporaryPage;
 begin
-  TDelphiRoutines.memfree(pointer(screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
-  screens[SCN_TMP] := FOldScreen;
+  TDelphiRoutines.memfree(pointer(TVideoDataRoutines.screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
+  TVideoDataRoutines.screens[SCN_TMP] := FOldScreen;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := FOldWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := FOldHeight;
 end;
@@ -190,7 +190,7 @@ end;
 procedure TEngineVideoPageHost.FillScreenWithFlat(const AFlat: System.PByte; const AScreen: Integer);
 begin
   // the rows of the flat repeated on the 320x200 screen are TVideoScreenOps (Framework\Sistema\Video)
-  TVideoScreenOps.TileFlat64(AFlat, System.PByte(@screens[AScreen, 0]), 320, 200);
+  TVideoScreenOps.TileFlat64(AFlat, System.PByte(@TVideoDataRoutines.screens[AScreen, 0]), 320, 200);
 end;
 
 function TEngineVideoPageHost.DescribePatch(const ALump, ASize: Integer;
@@ -222,7 +222,7 @@ begin
   for LTile in APositions do
     LOverlay.AddPatch($FF, AName, LTile.X, LTile.Y);
   LOverlay.DrawDrawers;
-  TDelphiRoutines.memcpy(@screens[AScreen, 0], LOverlay.overlayscreen, 320 * 200);
+  TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[AScreen, 0], LOverlay.overlayscreen, 320 * 200);
   LOverlay.Free;
 end;
 

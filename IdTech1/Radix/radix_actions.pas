@@ -1061,8 +1061,8 @@ begin
   LAngle := Cardinal(LParms.new_angle) * (ANGLE_MAX div 256);
 
   // Sine, cosine of angle adjustment
-  LS := finesine[LAngle shr ANGLETOFINESHIFT];
-  LC := finecosine[LAngle shr ANGLETOFINESHIFT];
+  LS := TEngineTableRoutines.finesine[LAngle shr ANGLETOFINESHIFT];
+  LC := TEngineTableRoutines.finecosine[LAngle shr ANGLETOFINESHIFT];
 
   if LParms.change_height <> 0 then
     LP.mo.z := LParms.new_height * FRACUNIT;
@@ -1745,8 +1745,8 @@ begin
   end;
 
   LAn := AParms.baseangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
-  LC := finecosine[LAn shr ANGLETOFINESHIFT];
-  LS := finesine[LAn shr ANGLETOFINESHIFT];
+  LC := TEngineTableRoutines.finecosine[LAn shr ANGLETOFINESHIFT];
+  LS := TEngineTableRoutines.finesine[LAn shr ANGLETOFINESHIFT];
   LX := LX + WALLMISSILEOFFSET * LC;
   LY := LY + WALLMISSILEOFFSET * LS;
 

@@ -15,12 +15,12 @@ uses
   m_fixed,
   r_defs;
 
-var
-  validcount: integer = 1;
-
 type
   TRendererMain = class sealed
   public
+    // issue #277: a writable typed constant as in the real unit ({$J+} of Doom32.inc)
+    const
+      validcount: integer = 1;
     class var
       viewx: fixed_t;
       viewy: fixed_t;

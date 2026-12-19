@@ -34,9 +34,6 @@ uses
   m_fixed,
   tables;
 
-var
-  precisescalefromglobalangle: Boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -46,6 +43,8 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variable first
+      precisescalefromglobalangle: Boolean = true;
       max_rwscale: integer = 64 * FRACUNIT;
     //==============================================================================
     //
@@ -114,12 +113,12 @@ begin
     if result > max_rwscale then
     begin
       result := max_rwscale;
-      AOverflow := precisescalefromglobalangle;
+      AOverflow := TRendererScales.precisescalefromglobalangle;
     end
     else if result < 256 then
     begin
       result := 256;
-      AOverflow := precisescalefromglobalangle;
+      AOverflow := TRendererScales.precisescalefromglobalangle;
     end
     else
       AOverflow := false;
@@ -127,7 +126,7 @@ begin
   else
   begin
     result := max_rwscale;
-    AOverflow := precisescalefromglobalangle;
+    AOverflow := TRendererScales.precisescalefromglobalangle;
   end;
 end;
 

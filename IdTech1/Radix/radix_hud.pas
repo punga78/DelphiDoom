@@ -245,7 +245,7 @@ end;
 class procedure TRadixHudRoutines.RX_HudPutPixel(const AX, AY: integer; const AColor: byte);
 begin
   if (AX >= 0) and (AX < HUD_WIDTH) and (AY >= 0) and (AY < HUD_HEIGHT) then
-    screens[SCN_HUD][AY * HUD_WIDTH + AX] := AColor;
+    TVideoDataRoutines.screens[SCN_HUD][AY * HUD_WIDTH + AX] := AColor;
 end;
 
 //==============================================================================
@@ -280,7 +280,7 @@ begin
       begin
         if (LYy >= 0) and (LYy < HUD_HEIGHT) then
         begin
-          LDest := @screens[SCN_HUD][LYy * HUD_WIDTH + AX + LCol];
+          LDest := @TVideoDataRoutines.screens[SCN_HUD][LYy * HUD_WIDTH + AX + LCol];
           if LDest^ <> 0 then
             LDest^ := LSource^;
         end;
@@ -379,7 +379,7 @@ begin
       for LIndex := AX1 to AX2 do
         if (LIndex >= 0) and (LIndex < HUD_WIDTH) then
         begin
-          LPb := @screens[SCN_HUD][LSecondIndex * HUD_WIDTH + LIndex];
+          LPb := @TVideoDataRoutines.screens[SCN_HUD][LSecondIndex * HUD_WIDTH + LIndex];
           if LPb^ = AOldcolor then
             LPb^ := ANewcolor;
         end;
@@ -464,7 +464,7 @@ begin
   if LFill = 0 then
     exit;
 
-  LB := screens[SCN_HUD][HUD_WIDTH * AY + AX]; // JVAL: 20200316 - Keep background color
+  LB := TVideoDataRoutines.screens[SCN_HUD][HUD_WIDTH * AY + AX]; // JVAL: 20200316 - Keep background color
   TVideoRoutines.V_DrawPatch(AX, AY, SCN_HUD, ABar, false);
 
   // Fill with background color:
@@ -707,7 +707,7 @@ begin
   // Draw cockpit
   TVideoRoutines.V_DrawPatch(0, 0, SCN_HUD, TRadixHudData.cockpit, false);
   if not AFull then
-    TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * COCKPIT_UP_PART);
+    TDelphiRoutines.ZeroMemory(TVideoDataRoutines.screens[SCN_HUD], HUD_WIDTH * COCKPIT_UP_PART);
 
   // Draw ready weapon
   TVideoRoutines.V_DrawPatch(23, 142, SCN_HUD, TRadixHudData.weaponimages[RX_HudReadyWeapon], false);
@@ -815,7 +815,7 @@ begin
   TRadixHudData.hud_player := @TGameSession.Players[TGameSession.ConsolePlayer];
   TRadixHudData.hud_radix := TRadixPlayerStateRoutines.RX_PlayerState(TRadixHudData.hud_player);
 
-  LMode := TRadixHudGauges.Mode(screenblocks, TAutomapRoutines.amstate = am_only, TRadixHudData.hud_player.playerstate = PST_DEAD);
+  LMode := TRadixHudGauges.Mode(TRendererMain.screenblocks, TAutomapRoutines.amstate = am_only, TRadixHudData.hud_player.playerstate = PST_DEAD);
   if LMode = rhmNone then
     exit;
 
@@ -823,7 +823,7 @@ begin
 
   // SCN_HUD is the temporary screen of the engine (others draw on it between two frames): the
   // display is drawn again at every frame, not only at the first one of an interpolation
-  TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
+  TDelphiRoutines.ZeroMemory(TVideoDataRoutines.screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
   case LMode of
     rhmRestartOnly: RX_HudDrawRestartMessage;
     rhmCockpit: RX_HudDrawerCockpit(true);

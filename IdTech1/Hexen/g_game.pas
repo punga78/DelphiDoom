@@ -1462,13 +1462,13 @@ begin
     TGameSession.key_weapon1 := LLayout.Weapons[1];
     TGameSession.key_weapon2 := LLayout.Weapons[2];
     TGameSession.key_weapon3 := LLayout.Weapons[3];
-    AM_GOBIGKEY := LLayout.AutomapBig;
-    AM_FOLLOWKEY := LLayout.AutomapFollow;
-    AM_GRIDKEY := LLayout.AutomapGrid;
-    AM_ROTATEKEY := LLayout.AutomapRotate;
-    AM_TEXTUREDAUTOMAP := LLayout.AutomapTextured;
-    AM_MARKKEY := LLayout.AutomapMark;
-    AM_CLEARMARKKEY := LLayout.AutomapClearMarks;
+    TAutomapRoutines.AM_GOBIGKEY := LLayout.AutomapBig;
+    TAutomapRoutines.AM_FOLLOWKEY := LLayout.AutomapFollow;
+    TAutomapRoutines.AM_GRIDKEY := LLayout.AutomapGrid;
+    TAutomapRoutines.AM_ROTATEKEY := LLayout.AutomapRotate;
+    TAutomapRoutines.AM_TEXTUREDAUTOMAP := LLayout.AutomapTextured;
+    TAutomapRoutines.AM_MARKKEY := LLayout.AutomapMark;
+    TAutomapRoutines.AM_CLEARMARKKEY := LLayout.AutomapClearMarks;
   end;
 end;
 

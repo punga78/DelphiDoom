@@ -101,8 +101,8 @@ begin
   LTh.angle := LAn;
   LAn := LAn shr ANGLETOFINESHIFT;
   LSpeed := LTh.info.speed;
-  LTh.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LAn]);
-  LTh.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LAn]);
+  LTh.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LAn]);
+  LTh.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LAn]);
   LTh.momz := TEngineFixedRoutines.FixedMul(LSpeed, LSlope);
 
   if TMobjBaseRoutines.P_CheckMissileSpawn(LTh) then

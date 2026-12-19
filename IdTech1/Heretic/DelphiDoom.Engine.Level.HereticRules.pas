@@ -125,7 +125,7 @@ procedure THereticLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMa
 begin
   TDelphiRoutines.printf(#13#10'-------------'#13#10);
   TDelphiRoutines.printf('Loading %s (%s)'#13#10, [ALumpName, TSetupBaseRoutines.P_GetMapTitle(AEpisode, AMap)]);
-  if spawnrandommonsters then
+  if TMobjOptionsData.spawnrandommonsters then
     TDelphiRoutines.printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
 end;
 

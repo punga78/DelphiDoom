@@ -333,8 +333,8 @@ begin
     if TFrictionPushersData.tmpusher.source._type = Ord(MT_PUSH) then
       LPushangle := LPushangle + ANG180;    // away
     LPushangle := LPushangle shr ANGLETOFINESHIFT;
-    AThing.momx := AThing.momx + TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LPushangle]);
-    AThing.momy := AThing.momy + TEngineFixedRoutines.FixedMul(LSpeed, finesine[LPushangle]);
+    AThing.momx := AThing.momx + TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LPushangle]);
+    AThing.momy := AThing.momy + TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LPushangle]);
   end;
 
   result := true;

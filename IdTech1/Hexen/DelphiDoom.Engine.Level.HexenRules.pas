@@ -166,7 +166,7 @@ end;
 
 procedure THexenLevelRules.BeforeDeathmatchSpawn;
 begin
-  TimerGame := 0;
+  TTickState.TimerGame := 0;
 end;
 
 procedure THexenLevelRules.SpawnDeathmatchPlayer(APlayer: Integer);
@@ -187,7 +187,7 @@ var
 begin
   LParameter := FCommandLine.IndexOf('-timer');
   if (LParameter > 0) and (LParameter < FCommandLine.Count - 1) then
-    TimerGame := TDelphiRoutines.atoi(FCommandLine[LParameter + 1]) * TICRATE * 60;
+    TTickState.TimerGame := TDelphiRoutines.atoi(FCommandLine[LParameter + 1]) * TICRATE * 60;
 end;
 
 procedure THexenLevelRules.AfterSpecials;

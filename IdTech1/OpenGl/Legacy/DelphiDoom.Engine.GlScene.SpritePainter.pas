@@ -148,7 +148,7 @@ begin
 
   // JVAL
   // Draw light effects (only if not invulnerability)
-  if uselightboost then
+  if TRendererLights.uselightboost then
     if not TRendererDynLights.lightdeflumppresent then
       if TGameSession.Players[TGameSession.displayplayer].fixedcolormap <> 32 then
       // JVAL: Use old color effects only if LIGHTDEF lump not found

@@ -115,12 +115,6 @@ const
   FLOOR_NUKAGE = 4;
 {$ENDIF}
 
-{$IFDEF DOOM_OR_STRIFE}
-var
-  // the splashes of the things that fall in water, lava, sludge and nukage (Doom32.ini, menu, net)
-  allowterrainsplashes: boolean;
-{$ENDIF}
-
 const
 {$IF DEFINED(HERETIC)}
   STARTREDPALS = 1;
@@ -228,6 +222,13 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TEngineMapBlockRoutines = class sealed
   public
+{$IFDEF DOOM_OR_STRIFE}
+    class var
+      // issue #277: the former unit variable
+      // the splashes of the things that fall in water, lava, sludge and nukage (Doom32.ini, menu, net)
+      allowterrainsplashes: boolean;
+  public
+{$ENDIF}
     /// <summary>
     ///   The block of a map coordinate (arithmetic shift)
     /// </summary>

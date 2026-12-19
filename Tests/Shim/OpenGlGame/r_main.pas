@@ -16,7 +16,6 @@ uses
   tables;
 
 var
-  screenblocks: integer = 10;
   zaxisshift: boolean = true;
 
 type
@@ -27,6 +26,8 @@ type
 {$WRITEABLECONST ON}
     const
       monitor_relative_aspect: Double = 1.0;
+      // issue #277: a class member as in the real unit (the shim keeps its default 10)
+      screenblocks: integer = 10;
 {$WRITEABLECONST OFF}
     class var
       viewplayer: Pplayer_t;

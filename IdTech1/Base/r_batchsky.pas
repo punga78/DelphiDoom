@@ -433,7 +433,7 @@ begin
       R_FlashSkyColumns32;
 
   LSk := @TRendererBatchSkyData.skies32.skies[TRendererBatchSkyData.skies32.numskies];
-  LSk.dc_source32 := dc_source32;
+  LSk.dc_source32 := TRendererColumnDrawers.dc_source32;
   LSk.dc_yh := TRendererColumnDrawers.dc_yh;
   LSk.dc_yl := TRendererColumnDrawers.dc_yl;
   LSk.dc_x := TRendererColumnDrawers.dc_x;
@@ -714,21 +714,21 @@ begin
   end
   else
   begin
-    LOld_dc_source32 := dc_source32;
+    LOld_dc_source32 := TRendererColumnDrawers.dc_source32;
     LOld_dc_yh := TRendererColumnDrawers.dc_yh;
     LOld_dc_yl := TRendererColumnDrawers.dc_yl;
     LOld_dc_x := TRendererColumnDrawers.dc_x;
     LSk := @TRendererBatchSkyData.skies32.skies[0];
     for LI := 0 to TRendererBatchSkyData.skies32.numskies - 1 do
     begin
-      dc_source32 := LSk.dc_source32;
+      TRendererColumnDrawers.dc_source32 := LSk.dc_source32;
       TRendererColumnDrawers.dc_yh := LSk.dc_yh;
       TRendererColumnDrawers.dc_yl := LSk.dc_yl;
       TRendererColumnDrawers.dc_x := LSk.dc_x;
       TRendererMain.skycolfunc();
       inc(LSk);
     end;
-    dc_source32 := LOld_dc_source32;
+    TRendererColumnDrawers.dc_source32 := LOld_dc_source32;
     TRendererColumnDrawers.dc_yh := LOld_dc_yh;
     TRendererColumnDrawers.dc_yl := LOld_dc_yl;
     TRendererColumnDrawers.dc_x := LOld_dc_x;

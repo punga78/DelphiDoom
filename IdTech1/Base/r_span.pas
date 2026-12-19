@@ -33,6 +33,7 @@ interface
 uses
   d_delphi,
   m_fixed,
+  r_flatinfo,
   tables; // JVAL: 20200221 - Texture angle
 
 //==============================================================================
@@ -55,22 +56,29 @@ uses
 //
 //==============================================================================
 
-var
-
-  ds_xfrac: fixed_t;
-  ds_yfrac: fixed_t;
-  ds_xstep: fixed_t;
-  ds_ystep: fixed_t;
-
-// Flat size
-  ds_size: integer;
-
 type
+  /// <summary>
+  ///   The registers of the spans that the bodies shared with the threaded drawers read without the class name
+  ///   (issue #277: the former unit variables, in their order and at their addresses). Not sealed: the classes of
+  ///   the span drawers derive from it; in the threaded drawers the same names are locals
+  /// </summary>
+  TRendererSpanRegisters = class(TRendererFlatInfo)
+  public
+    class var
+      ds_xfrac: fixed_t;
+      ds_yfrac: fixed_t;
+      ds_xstep: fixed_t;
+      ds_ystep: fixed_t;
+      // Flat size
+      ds_size: integer;
+  end;
+
   /// <summary>
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
-  TRendererSpanDrawers = class sealed
+  // stile-ok: S05 the registers stay in this unit, at the address of the former variables, before their drawers
+  TRendererSpanDrawers = class sealed(TRendererSpanRegisters)
   public
     class var
       ds_y: integer;
@@ -98,7 +106,6 @@ implementation
 
 uses
   r_draw,
-  r_flatinfo,
   r_ripple;
 
 //==============================================================================
@@ -135,52 +142,52 @@ var
 begin
   dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
-  case ds_size of
+  case TRendererSpanRegisters.ds_size of
   FS64x64:
     begin
-      if ds_scale = ds512x512 then
+      if TRendererFlatInfo.ds_scale = ds512x512 then
       begin
         _shift := 7;
         _and1 := 261632;
         _and2 := 511;
-        xfrac := ds_xfrac * 8;
-        yfrac := ds_yfrac * 8;
+        xfrac := TRendererSpanRegisters.ds_xfrac * 8;
+        yfrac := TRendererSpanRegisters.ds_yfrac * 8;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 24;
-        ds_ystep2 := ds_ystep * 24;
+        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 24;
+        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 24;
       end
-      else if ds_scale = ds256x256 then
+      else if TRendererFlatInfo.ds_scale = ds256x256 then
       begin
         _shift := 8;
         _and1 := 65280;
         _and2 := 255;
-        xfrac := ds_xfrac * 4;
-        yfrac := ds_yfrac * 4;
+        xfrac := TRendererSpanRegisters.ds_xfrac * 4;
+        yfrac := TRendererSpanRegisters.ds_yfrac * 4;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 12;
-        ds_ystep2 := ds_ystep * 12;
+        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 12;
+        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 12;
       end
-      else if ds_scale = ds128x128 then
+      else if TRendererFlatInfo.ds_scale = ds128x128 then
       begin
         _shift := 9;
         _and1 := 16256;
         _and2 := 127;
-        xfrac := ds_xfrac * 2;
-        yfrac := ds_yfrac * 2;
+        xfrac := TRendererSpanRegisters.ds_xfrac * 2;
+        yfrac := TRendererSpanRegisters.ds_yfrac * 2;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 6;
-        ds_ystep2 := ds_ystep * 6;
+        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 6;
+        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 6;
       end
       else
       begin
         _shift := 10;
         _and1 := 4032;
         _and2 := 63;
-        xfrac := ds_xfrac;
-        yfrac := ds_yfrac;
+        xfrac := TRendererSpanRegisters.ds_xfrac;
+        yfrac := TRendererSpanRegisters.ds_yfrac;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 3;
-        ds_ystep2 := ds_ystep * 3;
+        ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+        ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
       end;
     end;
   FS128x128:
@@ -188,66 +195,66 @@ begin
       _shift := 9;
       _and1 := 16256;
       _and2 := 127;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      xfrac := TRendererSpanRegisters.ds_xfrac;
+      yfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS256x256:
     begin
       _shift := 8;
       _and1 := 65280;
       _and2 := 255;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      xfrac := TRendererSpanRegisters.ds_xfrac;
+      yfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS512x512:
     begin
       _shift := 7;
       _and1 := 261632;
       _and2 := 511;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      xfrac := TRendererSpanRegisters.ds_xfrac;
+      yfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS1024x1024:
     begin
       _shift := 6;
       _and1 := 1047552;
       _and2 := 1023;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      xfrac := TRendererSpanRegisters.ds_xfrac;
+      yfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   FS2048x2048:
     begin
       _shift := 5;
       _and1 := 4192256;
       _and2 := 2047;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      xfrac := TRendererSpanRegisters.ds_xfrac;
+      yfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   else
     begin
       _shift := 4;
       _and1 := 16773120;
       _and2 := 4095;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      xfrac := TRendererSpanRegisters.ds_xfrac;
+      yfrac := TRendererSpanRegisters.ds_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      ds_xstep2 := TRendererSpanRegisters.ds_xstep * 3;
+      ds_ystep2 := TRendererSpanRegisters.ds_ystep * 3;
     end;
   end;
 
@@ -255,19 +262,19 @@ begin
   begin
     rpl := TRendererRipple.ds_ripple;
 
-    case ds_size of
+    case TRendererSpanRegisters.ds_size of
     FS64x64:
-      if ds_scale = ds512x512 then
+      if TRendererFlatInfo.ds_scale = ds512x512 then
       begin
         rpl_shift := 19;
         rpl_factor := 8;
       end
-      else if ds_scale = ds256x256 then
+      else if TRendererFlatInfo.ds_scale = ds256x256 then
       begin
         rpl_shift := 18;
         rpl_factor := 4;
       end
-      else if ds_scale = ds128x128 then
+      else if TRendererFlatInfo.ds_scale = ds128x128 then
       begin
         rpl_shift := 17;
         rpl_factor := 2;
@@ -316,8 +323,8 @@ begin
       dest^ := ds_colormap[ds_source[spot]];
       inc(dest);
 
-      xfrac := xfrac + ds_xstep;
-      yfrac := yfrac + ds_ystep;
+      xfrac := xfrac + TRendererSpanRegisters.ds_xstep;
+      yfrac := yfrac + TRendererSpanRegisters.ds_ystep;
     end;
 
   end
@@ -354,8 +361,8 @@ begin
       dest^ := ds_colormap[ds_source[spot]];
       inc(dest);
 
-      xfrac := xfrac + ds_xstep;
-      yfrac := yfrac + ds_ystep;
+      xfrac := xfrac + TRendererSpanRegisters.ds_xstep;
+      yfrac := yfrac + TRendererSpanRegisters.ds_ystep;
     end;
   end;
 end;

@@ -198,7 +198,7 @@ procedure TPlayerRespawnHost.SpawnFog(const AX, AY, AHeight, AFineAngle: Integer
 var
   LFog: Pmobj_t;
 begin
-  LFog := TMobjBaseRoutines.P_SpawnMobj(AX + 20 * finecosine[AFineAngle], AY + 20 * finesine[AFineAngle],
+  LFog := TMobjBaseRoutines.P_SpawnMobj(AX + 20 * TEngineTableRoutines.finecosine[AFineAngle], AY + 20 * TEngineTableRoutines.finesine[AFineAngle],
     AHeight + TELEFOGHEIGHT, Ord(MT_TFOG));
 
   if TGameSession.Players[FConsolePlayer^].viewz <> 1 then

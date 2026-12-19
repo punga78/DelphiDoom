@@ -40,9 +40,6 @@ uses
 const
   MAXVISSLOPES = $10000;
 
-var
-  preciseslopedrawing: Boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -52,6 +49,8 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variable first
+      preciseslopedrawing: Boolean = false;
       maxvisslope: integer = -1;
     class var
       visslopes: array[0..MAXVISSLOPES - 1] of visslope_t;
@@ -419,8 +418,8 @@ begin
     end;
   end;
 
-  ds_xstep := 0;
-  ds_ystep := 0;
+  TRendererSpanRegisters.ds_xstep := 0;
+  TRendererSpanRegisters.ds_ystep := 0;
 
   // JVAL: 20200430 - For slope lightmap
   yslopey := TRendererPlane.slyslope[y];
@@ -455,12 +454,12 @@ begin
 
     angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) shr FRACBITS;
 
-    ds_xfrac := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
+    TRendererSpanRegisters.ds_xfrac := TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
-    ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
+    TRendererSpanRegisters.ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + TRendererPlane.ds_yoffset
@@ -476,7 +475,7 @@ begin
       TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
       if TRendererHires.videomode = vm32bit then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
           TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
@@ -642,18 +641,18 @@ begin
       begin
         xfrac2 := xfrac1;
         yfrac2 := yfrac1;
-        ds_xstep := 0;
-        ds_ystep := 0;
+        TRendererSpanRegisters.ds_xstep := 0;
+        TRendererSpanRegisters.ds_ystep := 0;
       end
       else if cnt = SLOPESRECALCSTEP then
       begin
-        ds_xstep := (xfrac1 - xfrac2) div SLOPESRECALCSTEP;
-        ds_ystep := (yfrac1 - yfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div SLOPESRECALCSTEP;
       end
       else
       begin
-        ds_xstep := (xfrac1 - xfrac2) div cnt;
-        ds_ystep := (yfrac1 - yfrac2) div cnt;
+        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div cnt;
+        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div cnt;
       end;
 
       if TRendererMain.fixedcolormap = nil then
@@ -666,7 +665,7 @@ begin
         TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
         if TRendererHires.videomode = vm32bit then
         begin
-          if not forcecolormaps then
+          if not TRendererMain.forcecolormaps then
           begin
             ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
             TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
@@ -679,8 +678,8 @@ begin
       end;
 
       TRendererSpanDrawers.ds_x2 := x;
-      ds_xfrac := xfrac2;
-      ds_yfrac := yfrac2;
+      TRendererSpanRegisters.ds_xfrac := xfrac2;
+      TRendererSpanRegisters.ds_yfrac := yfrac2;
 
       // high or low detail
       TRendererMain.slopefunc();
@@ -838,18 +837,18 @@ begin
       begin
         xfrac2 := xfrac1;
         yfrac2 := yfrac1;
-        ds_xstep := 0;
-        ds_ystep := 0;
+        TRendererSpanRegisters.ds_xstep := 0;
+        TRendererSpanRegisters.ds_ystep := 0;
       end
       else if cnt = SLOPESRECALCSTEP then
       begin
-        ds_xstep := (xfrac1 - xfrac2) div SLOPESRECALCSTEP;
-        ds_ystep := (yfrac1 - yfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div SLOPESRECALCSTEP;
+        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div SLOPESRECALCSTEP;
       end
       else
       begin
-        ds_xstep := (xfrac1 - xfrac2) div cnt;
-        ds_ystep := (yfrac1 - yfrac2) div cnt;
+        TRendererSpanRegisters.ds_xstep := (xfrac1 - xfrac2) div cnt;
+        TRendererSpanRegisters.ds_ystep := (yfrac1 - yfrac2) div cnt;
       end;
 
       if TRendererMain.fixedcolormap = nil then
@@ -862,7 +861,7 @@ begin
         TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
         if TRendererHires.videomode = vm32bit then
         begin
-          if not forcecolormaps then
+          if not TRendererMain.forcecolormaps then
           begin
             ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
             TRendererSpan32Drawers.ds_lightlevel := TRendererMain.zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
@@ -875,8 +874,8 @@ begin
       end;
 
       TRendererSpanDrawers.ds_x2 := x;
-      ds_xfrac := xfrac2;
-      ds_yfrac := yfrac2;
+      TRendererSpanRegisters.ds_xfrac := xfrac2;
+      TRendererSpanRegisters.ds_yfrac := yfrac2;
 
       // high or low detail
       TRendererMain.slopefunc();
@@ -998,7 +997,7 @@ begin
       TRendererPlane.R_MakeSpans(x, pl.top[x - 1], pl.bottom[x - 1], pl.top[x], pl.bottom[x], @TRendererSlopesLocal.R_MapSlopeAngle);
     end;
   end
-  else if preciseslopedrawing then
+  else if TRendererSlopes.preciseslopedrawing then
   begin
     // Slow but accurate lighting
     for x := pl.minx to stop do

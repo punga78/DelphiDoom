@@ -44,10 +44,6 @@ uses
 const
   MAXTEXTUREFACTORBITS = 3; // JVAL: Allow hi resolution textures x 8
 
-var
-// JVAL for hi resolution
-  dc_source32: PLongWordArray;
-
 type
   /// <summary>
   ///   The column drawers that read the registers dc_* (the old R_DrawColumnLowest, R_DrawColumnLow, R_DrawColumnMedium,
@@ -58,6 +54,9 @@ type
   TRendererColumnDrawers = class sealed
   public
     class var
+      // issue #277: first, where the unit variable was (same address)
+      // JVAL for hi resolution
+      dc_source32: PLongWordArray;
       //
       // R_DrawColumn
       // Source is the top of the column to scale.

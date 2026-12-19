@@ -445,7 +445,7 @@ begin
   end;
 
   if (player <> nil) and (mo.flags2 and MF2_FLY <> 0) and (mo.z > mo.floorz) and (TTickState.LevelTime and 2 <> 0) then
-    mo.z := mo.z + finesine[(FINEANGLES div 20 * TTickState.LevelTime div 4) and FINEMASK];
+    mo.z := mo.z + TEngineTableRoutines.finesine[(FINEANGLES div 20 * TTickState.LevelTime div 4) and FINEMASK];
 end;
 
 //==============================================================================
@@ -1114,8 +1114,8 @@ begin
   th.target := source;  // where it came from
   th.angle := angle;
   angle := angle shr ANGLETOFINESHIFT;
-  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[angle]);
-  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[angle]);
+  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[angle]);
+  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[angle]);
   th.momz := momz;
   if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
     result := th
@@ -1196,11 +1196,11 @@ begin
 
     TMobjRoutines.MissileMobj.target := source;
     TMobjRoutines.MissileMobj.angle := an;
-    TMobjRoutines.MissileMobj.momx := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, finecosine[
+    TMobjRoutines.MissileMobj.momx := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, TEngineTableRoutines.finecosine[
 {$IFDEF FPC}TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT)
 {$ELSE}an shr ANGLETOFINESHIFT
 {$ENDIF}]);
-    TMobjRoutines.MissileMobj.momy := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, finesine[
+    TMobjRoutines.MissileMobj.momy := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, TEngineTableRoutines.finesine[
 {$IFDEF FPC}TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT)
 {$ELSE}an shr ANGLETOFINESHIFT
 {$ENDIF}]);
@@ -1353,8 +1353,8 @@ begin
 
   th.target := source;
   th.angle := an;
-  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finecosine[an shr ANGLETOFINESHIFT]);
+  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, TEngineTableRoutines.finesine[an shr ANGLETOFINESHIFT]);
   th.momz := TEngineFixedRoutines.FixedMul(th.info.speed, slope);
   if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
     result := th

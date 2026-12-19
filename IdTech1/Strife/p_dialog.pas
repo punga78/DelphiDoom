@@ -1823,7 +1823,7 @@ var
   LFinalY: integer;
   LChoiceText: string;
 begin
-  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screens[SCN_TMP], 320 * 200);
   // Run down bonuscount faster than usual so that flashes from being given
   // items are less obvious.
   if TDialogData.dialogplayer.bonuscount <> 0 then
