@@ -63,9 +63,21 @@ type
   /// </summary>
   TRendererColMsFogDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a masked column (sprite or see-through texture) in normal 32-bit mode with the light level applied as
+    ///   fog
+    /// </summary>
     class procedure R_DrawMaskedColumnNormal_Fog; static;
+    /// <summary>Draws a masked column in 32-bit hi-color mode with the light level applied as fog</summary>
     class procedure R_DrawMaskedColumnHi_Fog; static;
+    /// <summary>
+    ///   Draws a masked column from a 32-bit source texture with texture factor bits, with the light level applied as
+    ///   fog
+    /// </summary>
     class procedure R_DrawMaskedColumnHi32_Fog; static;
+    /// <summary>
+    ///   Draws a masked column from a 32-bit source texture in ultra mode, with the light level applied as fog
+    /// </summary>
     class procedure R_DrawMaskedColumnUltra32_Fog; static;
   end;
 

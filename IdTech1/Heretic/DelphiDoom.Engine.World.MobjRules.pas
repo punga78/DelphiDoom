@@ -236,6 +236,10 @@ type
     // P_BlasterMobjThinker
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker for Dragon Claw blaster missiles: moves the missile in eight sub-steps per tic so it cannot skip
+    ///   through thin targets.
+    /// </summary>
     class procedure P_BlasterMobjThinker(mobj: Pmobj_t); static;
 
     //==============================================================================
@@ -243,6 +247,10 @@ type
     // P_SpawnMissileAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a missile of the given type from the source at a fixed angle and vertical momentum, choosing the spawn
+    ///   height per missile type.
+    /// </summary>
     class function P_SpawnMissileAngle(source: Pmobj_t; _type: integer; angle: angle_t; momz: fixed_t): Pmobj_t; static;
 
     //==============================================================================
@@ -250,6 +258,10 @@ type
     // P_BloodSplatter
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a blood splatter thing at the position with random horizontal momentum, tinted with the originator's
+    ///   blood color.
+    /// </summary>
     class procedure P_BloodSplatter(x, y, z: fixed_t; originator: Pmobj_t); static;
 
     //==============================================================================
@@ -257,6 +269,10 @@ type
     // P_RipperBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a blood particle near a ripper projectile with a random offset, carrying half of the projectile's
+    ///   momentum.
+    /// </summary>
     class procedure P_RipperBlood(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -264,6 +280,10 @@ type
     // P_SPMAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a player missile at the angle, using autoaim: tries the angle, then 45 degrees to each side, and returns
+    ///   the spawned missile.
+    /// </summary>
     class function P_SPMAngle(source: Pmobj_t; _type: integer; angle: angle_t): Pmobj_t; static;
   end;
 

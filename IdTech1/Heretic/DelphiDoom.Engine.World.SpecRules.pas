@@ -97,6 +97,9 @@ type
     // getSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the sector on the given side of the given line of a sector, following the line's side number.
+    /// </summary>
     class function getSector(currentSector: integer; line: integer; side: integer): Psector_t; static;
     //==============================================================================
     // EV_DoDonut
@@ -104,6 +107,10 @@ type
     // SPECIAL
     //
     //==============================================================================
+    /// <summary>
+    ///   Donut special: for every sector with the line tag, raises the outer ring and lowers the pillar using the
+    ///   surrounding sector's floor height; returns non-zero if any was started.
+    /// </summary>
     class function EV_DoDonut(line: Pline_t): integer; static;
     //==============================================================================
     // P_InitPicAnims
@@ -111,6 +118,10 @@ type
     // at game start
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the list of flat and texture animations from the animation definitions, skipping the textures that are
+    ///   not in the loaded WADs.
+    /// </summary>
     class procedure P_InitPicAnims; static;
 
     //==============================================================================
@@ -119,6 +130,10 @@ type
     // at map load
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the thinkers of all sector specials of the level (lights, damage, scrollers, winds, doors) and sets the
+    ///   level timer if requested with -avg in deathmatch.
+    /// </summary>
     class procedure P_SpawnSpecials; static;
 
     //==============================================================================
@@ -127,6 +142,10 @@ type
     // every tic
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic update: counts down the level timer (exiting the level at zero), advances flat and texture animations
+    ///   and handles button switch timers.
+    /// </summary>
     class procedure P_UpdateSpecials; static;
 
     //==============================================================================
@@ -134,6 +153,10 @@ type
     // P_InitLava
     //
     //==============================================================================
+    /// <summary>
+    ///   Prepares the lava inflictor thing used for lava damage: Phoenix flame type with fire damage and no damage
+    ///   thrust.
+    /// </summary>
     class procedure P_InitLava; static;
 
     //==============================================================================
@@ -142,6 +165,10 @@ type
     // when needed
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when a thing shoots a line with a special; only players can trigger it, and only for the open door
+    ///   impact special.
+    /// </summary>
     class procedure P_ShootSpecialLine(thing: Pmobj_t; line: Pline_t); static;
 
     //==============================================================================
@@ -149,6 +176,9 @@ type
     // P_CrossSpecialLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Triggers the walk-over special of the line with the given index, as crossed by the thing on the given side.
+    /// </summary>
     class procedure P_CrossSpecialLine(linenum: integer; side: integer; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -156,6 +186,10 @@ type
     // P_CrossSpecialLinePtr
     //
     //==============================================================================
+    /// <summary>
+    ///   Triggers the walk-over special of the line, crossed by the thing on the given side; monsters can only use
+    ///   teleport and raise-door triggers.
+    /// </summary>
     class procedure P_CrossSpecialLinePtr(line: Pline_t; side: integer; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -163,6 +197,10 @@ type
     // P_PlayerInSpecialSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies the damage, slime, secret or wind effect of the special sector the player stands in, if the player is
+    ///   at the sector height.
+    /// </summary>
     class procedure P_PlayerInSpecialSector(player: Pplayer_t; const sector: Psector_t; const height: fixed_t); static;
   end;
 

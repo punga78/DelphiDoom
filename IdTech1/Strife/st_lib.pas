@@ -144,6 +144,7 @@ type
     //  everything else is done somewhere else.
     //
     //==============================================================================
+    /// <summary>Loads the minus sign patch (STCFN045) used by the number widgets of the status bar.</summary>
     class procedure STlib_init; static;
 
     //==============================================================================
@@ -152,6 +153,9 @@ type
     // Number widget routines
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes a number widget with its position, width, digit patches and the pointer to the value it displays.
+    /// </summary>
     class procedure STlib_initNum(n: Pst_number_t; x, y: integer; pl: Ppatch_tPArray;
       num: PInteger; width: integer); static;
 
@@ -160,6 +164,7 @@ type
     // STlib_drawNumPositive
     //
     //==============================================================================
+    /// <summary>Draws a number widget, showing zero instead of a negative value.</summary>
     class procedure STlib_drawNumPositive(n: Pst_number_t; screen: integer; transparent: boolean); static;
   end;
 

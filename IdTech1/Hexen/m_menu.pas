@@ -116,6 +116,10 @@ type
     // Does all the real work of the menu interaction.
     //
     //==============================================================================
+    /// <summary>
+    ///   Menu input handler: converts keyboard, mouse and joystick events into menu actions; returns True if the menu
+    ///   used the event
+    /// </summary>
     class function M_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -126,6 +130,9 @@ type
     // only used for menu (skull cursor) animation.
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic menu update: animates the selection arrow and counts down the save and load icon timers
+    /// </summary>
     class procedure M_Ticker; static;
 
     //==============================================================================
@@ -133,6 +140,7 @@ type
     // M_DrawSaveIcon
     //
     //==============================================================================
+    /// <summary>Requests the disk icon of saving to be shown for a few tics</summary>
     class procedure M_DrawSaveIcon; static;
 
     //==============================================================================
@@ -140,6 +148,7 @@ type
     // M_DrawLoadIcon
     //
     //==============================================================================
+    /// <summary>Requests the disk icon of loading to be shown for a few tics</summary>
     class procedure M_DrawLoadIcon; static;
 
     //==============================================================================
@@ -150,6 +159,9 @@ type
     // draws the menus directly into the screen buffer.
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the active menu or the pending message box, with the save and load icons, over the screen
+    /// </summary>
     class procedure M_Drawer; static;
 
     //==============================================================================
@@ -160,6 +172,9 @@ type
     // loads the config file.
     //
     //==============================================================================
+    /// <summary>
+    ///   Loads the font and Maulotaur selector lumps of Hexen and resets the menu state to the main menu
+    /// </summary>
     class procedure M_Init; static;
 
     //==============================================================================
@@ -170,6 +185,7 @@ type
     // does nothing if menu is already up.
     //
     //==============================================================================
+    /// <summary>Opens the main menu if it is not already active</summary>
     class procedure M_StartControlPanel; static;
 
     //==============================================================================
@@ -177,6 +193,7 @@ type
     // M_ShutDownMenus
     //
     //==============================================================================
+    /// <summary>Frees the menu screen shading thread and the extra help screens</summary>
     class procedure M_ShutDownMenus; static;
 
     //==============================================================================
@@ -184,6 +201,9 @@ type
     // M_InitMenus
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes the menu tables: gamma texts, arrow lumps, shading thread, and the menu items of the Hexen menus
+    /// </summary>
     class procedure M_InitMenus; static;
 
     //==============================================================================
@@ -191,6 +211,7 @@ type
     // M_WriteText
     //
     //==============================================================================
+    /// <summary>Writes a string with the big Hexen font at the position, optionally scaled</summary>
     class procedure M_WriteText(x, y: integer; const str: string; const fraczoom: fixed_t = FRACUNIT); static;
 
     //==============================================================================
@@ -198,6 +219,7 @@ type
     // M_WriteTextYellow
     //
     //==============================================================================
+    /// <summary>Writes a string with the yellow variant of the big font at the position, optionally scaled</summary>
     class procedure M_WriteTextYellow(x, y: integer; const str: string; const fraczoom: fixed_t = FRACUNIT); static;
 
     //==============================================================================
@@ -205,6 +227,7 @@ type
     // M_WriteText2
     //
     //==============================================================================
+    /// <summary>Writes a string with the second (small) menu font at the position, optionally scaled</summary>
     class procedure M_WriteText2(x, y: integer; const str: string; const fraczoom: fixed_t = FRACUNIT); static;
 
     //==============================================================================
@@ -212,6 +235,9 @@ type
     // M_StringWidth
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the width in pixels of the string in the first menu font (4 pixels for characters not in the font)
+    /// </summary>
     class function M_StringWidth(const str: string): integer; static;
 
     //==============================================================================
@@ -219,6 +245,9 @@ type
     // M_StringWidth2
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the width in pixels of the string in the second menu font (8 pixels for characters not in the font)
+    /// </summary>
     class function M_StringWidth2(const str: string): integer; static;
 
     //==============================================================================
@@ -226,6 +255,7 @@ type
     // M_SetKeyboardMode
     //
     //==============================================================================
+    /// <summary>Selects the keyboard layout preset (0, 1 or 2) through the game key configuration</summary>
     class procedure M_SetKeyboardMode(const mode: integer); static;
 
     //==============================================================================
@@ -233,6 +263,7 @@ type
     // M_SetupNextMenu
     //
     //==============================================================================
+    /// <summary>Makes the given menu the current one and selects its last used item</summary>
     class procedure M_SetupNextMenu(menudef: Pmenu_t); static;
 
     //==============================================================================
@@ -243,6 +274,7 @@ type
     // composition root; without it the menu stops with I_Error.
     //
     //==============================================================================
+    /// <summary>Gives the menu the catalog of the available display modes</summary>
     class procedure M_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog); static;
 
     //==============================================================================
@@ -251,6 +283,7 @@ type
     // The screenshots, given by the composition root
     //
     //==============================================================================
+    /// <summary>Gives the menu the object that writes screenshots</summary>
     class procedure M_ConfigureScreenshot(const AScreenshot: IEngineScreenshot); static;
 
     //==============================================================================

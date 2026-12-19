@@ -59,6 +59,10 @@ type
     // P_ChangeSwitchTexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Swaps the switch texture on the top, middle or bottom of the line side, plays the switch sound and starts the
+    ///   button timer that restores it, unless the line is single use.
+    /// </summary>
     class procedure P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean); static;
 
     //==============================================================================
@@ -66,6 +70,10 @@ type
     // P_UseSpecialLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs the action of a line the player or monster pressed use on: switches, buttons, doors, lifts, floors,
+    ///   ceilings, stairs and exits for the line special; returns False when it cannot be used from that side.
+    /// </summary>
     class function P_UseSpecialLine(thing: Pmobj_t; line: Pline_t; side: integer; const bossaction: boolean = false): boolean; static;
   end;
 

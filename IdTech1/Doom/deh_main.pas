@@ -100,6 +100,10 @@ type
     // DEH_Init fills the lists of names from them
     //
     //==============================================================================
+    /// <summary>
+    ///   Injects the game data tables (names of things, states, flags, sounds and sprites) the DeHackEd parser needs;
+    ///   called by the composition root before DEH_Init.
+    /// </summary>
     class procedure DEH_ConfigureTokens(const AData: TDehackedGameData); static;
 
     //==============================================================================
@@ -107,6 +111,10 @@ type
     // DEH_Init
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises the DeHackEd support once: checks the tokens were given and builds the name tables and lists used
+    ///   when parsing patches.
+    /// </summary>
     class procedure DEH_Init; static;
 
     //==============================================================================
@@ -114,6 +122,7 @@ type
     // DEH_ShutDown
     //
     //==============================================================================
+    /// <summary>Frees the name tables and lists created by DEH_Init.</summary>
     class procedure DEH_ShutDown; static;
   end;
 

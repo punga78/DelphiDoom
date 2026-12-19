@@ -44,6 +44,9 @@ type
   /// </summary>
   TRendererSpan32FogRippleDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a floor or ceiling span in normal 32-bit mode with fog and the ripple distortion used for liquid flats
+    /// </summary>
     class procedure R_DrawSpanNormal_Fog_Ripple; static;
   end;
 

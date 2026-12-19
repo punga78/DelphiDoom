@@ -65,6 +65,9 @@ type
     // A_Fall
     //
     //==============================================================================
+    /// <summary>
+    ///   Corpse action: sets MF_NODIALOG, makes the body non-solid and not shadowed, and lets gravity act on it.
+    /// </summary>
     class procedure A_Fall(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -72,6 +75,10 @@ type
     // A_Look
     //
     //==============================================================================
+    /// <summary>
+    ///   Idle look: wakes on a sound target or a visible player, plays the see sound (full volume for Inquisitor and
+    ///   bosses) and switches to the see state; allies wander instead.
+    /// </summary>
     class procedure A_Look(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -79,6 +86,10 @@ type
     // A_BulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Generic Strife single rifle shot (Acolytes, Rebels, Macil): plays the rifle sound, faces the target and fires
+    ///   one spread hitscan for 3 to 15 damage.
+    /// </summary>
     class procedure A_BulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -86,6 +97,10 @@ type
     // A_Tracer
     //
     //==============================================================================
+    /// <summary>
+    ///   Homing missile think: turns the actor toward its tracer by a fixed step, resets momentum to its speed and
+    ///   adjusts vertical momentum to climb or sink toward the target.
+    /// </summary>
     class procedure A_Tracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -93,6 +108,9 @@ type
     // A_XScream
     //
     //==============================================================================
+    /// <summary>
+    ///   Gibbing scream: monsters without blood play only their death sound, others play the splatter sound.
+    /// </summary>
     class procedure A_XScream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -100,6 +118,9 @@ type
     // A_Pain
     //
     //==============================================================================
+    /// <summary>
+    ///   Pain sound: peasants get a random sound of the four pain variants, other monsters play their painsound.
+    /// </summary>
     class procedure A_Pain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -107,6 +128,10 @@ type
     // A_Explode
     //
     //==============================================================================
+    /// <summary>
+    ///   Radius explosion: uses the custom explosion damage and radius when set, state parameters if present, otherwise
+    ///   128 damage, then applies the floor hit effect.
+    /// </summary>
     class procedure A_Explode(thingy: Pmobj_t); static;
 
     //==============================================================================
@@ -114,6 +139,10 @@ type
     // A_BossDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   Strife boss death: on map 7 lowers or raises the marked floors, and once the last boss of its type dies grants
+    ///   tokens, voice objectives and floor or door effects, or starts the finale.
+    /// </summary>
     class procedure A_BossDeath(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -121,6 +150,9 @@ type
     // A_PlayerScream
     //
     //==============================================================================
+    /// <summary>
+    ///   Player death scream: plays the extreme death sound below -50 health, otherwise the normal death sound.
+    /// </summary>
     class procedure A_PlayerScream(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -128,6 +160,10 @@ type
     // A_Listen
     //
     //==============================================================================
+    /// <summary>
+    ///   Listens for a sound target of the opposite allegiance; if it is not ambushing or can see it, targets it, plays
+    ///   the see sound and enters the see state.
+    /// </summary>
     class procedure A_Listen(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -135,6 +171,10 @@ type
     // A_RandomWalk
     //
     //==============================================================================
+    /// <summary>
+    ///   Wanders: turns toward the current direction, counts down reaction time and picks a new random direction when
+    ///   blocked; standing actors do not move.
+    /// </summary>
     class procedure A_RandomWalk(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -142,6 +182,10 @@ type
     // A_FriendLook
     //
     //==============================================================================
+    /// <summary>
+    ///   Idle look of peasants and townsfolk: reacts to a sound target (except on maps 3 and 34) or plays a random idle
+    ///   or wander animation.
+    /// </summary>
     class procedure A_FriendLook(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -149,6 +193,9 @@ type
     // A_PeasantPunch
     //
     //==============================================================================
+    /// <summary>
+    ///   Peasant retaliation: faces the target and, if in melee range, deals a weak punch of 2 to 10 damage.
+    /// </summary>
     class procedure A_PeasantPunch(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -156,6 +203,9 @@ type
     // A_ReaverAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Reaver gun attack: plays the Reaver sound, faces the target and fires three spread hitscan bullets.
+    /// </summary>
     class procedure A_ReaverAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -163,6 +213,10 @@ type
     // A_CheckTargetVisible
     //
     //==============================================================================
+    /// <summary>
+    ///   Faces the target and, after a random roll, may return to the see state depending on target validity, sight and
+    ///   another random check.
+    /// </summary>
     class procedure A_CheckTargetVisible(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -170,6 +224,10 @@ type
     // A_SentinelAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Sentinel laser: fires a facing laser missile and spawns a trail of up to seven right-laser mobjs along its
+    ///   flight path.
+    /// </summary>
     class procedure A_SentinelAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -177,6 +235,10 @@ type
     // A_StalkerThink
     //
     //==============================================================================
+    /// <summary>
+    ///   Stalker ceiling logic: when on the ceiling and not yet low enough, does nothing, otherwise switches to the
+    ///   drop-down or walking state depending on gravity.
+    /// </summary>
     class procedure A_StalkerThink(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -184,6 +246,10 @@ type
     // A_StalkerSetLook
     //
     //==============================================================================
+    /// <summary>
+    ///   Switches the Stalker to its ceiling or ground look state according to the no-gravity flag, unless it is
+    ///   already heading to it.
+    /// </summary>
     class procedure A_StalkerSetLook(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -191,6 +257,7 @@ type
     // A_StalkerDrop
     //
     //==============================================================================
+    /// <summary>Stalker drop: clears the no-gravity flag so the Stalker falls from the ceiling.</summary>
     class procedure A_StalkerDrop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -198,6 +265,10 @@ type
     // A_StalkerScratch
     //
     //==============================================================================
+    /// <summary>
+    ///   Stalker melee: drops it from the ceiling first, then faces the target and damages it in melee range for 2 to
+    ///   16.
+    /// </summary>
     class procedure A_StalkerScratch(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -205,6 +276,10 @@ type
     // A_FloatWeave
     //
     //==============================================================================
+    /// <summary>
+    ///   Floating actors' vertical bobbing: nudges vertical momentum by one unit toward a height 96 units above the
+    ///   floor, limited by the ceiling.
+    /// </summary>
     class procedure A_FloatWeave(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -212,6 +287,9 @@ type
     // A_RobotMelee
     //
     //==============================================================================
+    /// <summary>
+    ///   Reaver and Templar melee: faces the target and, in range, plays the blood sound and deals 3 to 24 damage.
+    /// </summary>
     class procedure A_RobotMelee(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -219,6 +297,9 @@ type
     // A_TemplarMauler
     //
     //==============================================================================
+    /// <summary>
+    ///   Templar Mauler: plays the Mauler sound and fires nine hitscan pellets with random angle and slope spread.
+    /// </summary>
     class procedure A_TemplarMauler(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -226,6 +307,10 @@ type
     // A_CrusaderAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Crusader attack: at robot range spawns a flamethrower flame, else at missile range fires three missiles in a
+    ///   spread, otherwise returns to see state.
+    /// </summary>
     class procedure A_CrusaderAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -233,6 +318,7 @@ type
     // A_CrusaderLeft
     //
     //==============================================================================
+    /// <summary>Crusader flamethrower sweep: turns slightly left and spawns a rising flame facing the target.</summary>
     class procedure A_CrusaderLeft(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -240,6 +326,9 @@ type
     // A_CrusaderRight
     //
     //==============================================================================
+    /// <summary>
+    ///   Crusader flamethrower sweep: turns slightly right and spawns a rising flame facing the target.
+    /// </summary>
     class procedure A_CrusaderRight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -247,6 +336,10 @@ type
     // A_CheckTargetVisible2
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns to the see state if the target is missing, dead or out of sight; unlike A_CheckTargetVisible it has no
+    ///   randomness.
+    /// </summary>
     class procedure A_CheckTargetVisible2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -254,6 +347,10 @@ type
     // A_InqFlyCheck
     //
     //==============================================================================
+    /// <summary>
+    ///   Inquisitor decision: faces the target, goes to the grenade state when out of robot range and to the take-off
+    ///   state when there is room above.
+    /// </summary>
     class procedure A_InqFlyCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -261,6 +358,9 @@ type
     // A_InqGrenade
     //
     //==============================================================================
+    /// <summary>
+    ///   Inquisitor grenade attack: lobs two grenades with slightly different angles and upward momentum.
+    /// </summary>
     class procedure A_InqGrenade(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -268,6 +368,10 @@ type
     // A_InqTakeOff
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts an Inquisitor flight: jump sound, lifts it, sets momentum toward the target, sets a 60 tic flight time
+    ///   and removes gravity.
+    /// </summary>
     class procedure A_InqTakeOff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -275,6 +379,10 @@ type
     // A_InqFly
     //
     //==============================================================================
+    /// <summary>
+    ///   Inquisitor in flight: plays the flight sound periodically and lands (see state, gravity back) when time runs
+    ///   out, it stops or touches the floor.
+    /// </summary>
     class procedure A_InqFly(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -282,6 +390,10 @@ type
     // A_FireSigilWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Entity attack: picks one of five random Sigil attacks (Programmer, offshoot, Spectre C or D; two cases do
+    ///   nothing).
+    /// </summary>
     class procedure A_FireSigilWeapon(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -289,6 +401,10 @@ type
     // A_ProgrammerAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Programmer main attack: spawns a Sigil A ground lightning source under the target, equal to the player's first
+    ///   Sigil.
+    /// </summary>
     class procedure A_ProgrammerAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -296,6 +412,10 @@ type
     // A_Sigil_A_Action
     //
     //==============================================================================
+    /// <summary>
+    ///   Sigil A ground source think: drifts randomly and rains lightning bolts down from the ceiling around itself
+    ///   while its threshold lasts.
+    /// </summary>
     class procedure A_Sigil_A_Action(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -303,6 +423,9 @@ type
     // A_SpectreEAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Loremaster Spectre attack: fires a Sigil E shot at the target, like the player's final Sigil attack.
+    /// </summary>
     class procedure A_SpectreEAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -310,6 +433,10 @@ type
     // A_SpectreCAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Oracle Spectre attack: spawns a ground lightning source and a circle of twenty Sigil C mortar shots around the
+    ///   actor.
+    /// </summary>
     class procedure A_SpectreCAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -317,6 +444,10 @@ type
     // A_AlertSpectreC
     //
     //==============================================================================
+    /// <summary>
+    ///   Oracle death: finds the Spectre C anywhere in the level and wakes it into its see state with the Oracle's
+    ///   target.
+    /// </summary>
     class procedure A_AlertSpectreC(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -324,6 +455,7 @@ type
     // A_Sigil_E_Action
     //
     //==============================================================================
+    /// <summary>Sigil E shot action: fires three Sigil E offshoot mortars at 90 degree steps.</summary>
     class procedure A_Sigil_E_Action(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -331,6 +463,7 @@ type
     // A_SigilTrail
     //
     //==============================================================================
+    /// <summary>Spawns a Sigil trail mobj behind the actor, copying its angle and health.</summary>
     class procedure A_SigilTrail(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -338,6 +471,7 @@ type
     // A_SpectreDAttack
     //
     //==============================================================================
+    /// <summary>Macil Spectre attack: fires a homing Sigil D shot at the target.</summary>
     class procedure A_SpectreDAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -345,6 +479,7 @@ type
     // A_FireSigilEOffshoot
     //
     //==============================================================================
+    /// <summary>Fires a Sigil E offshoot missile at the target, used by the Entity.</summary>
     class procedure A_FireSigilEOffshoot(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -352,6 +487,7 @@ type
     // A_ShadowOff
     //
     //==============================================================================
+    /// <summary>Makes the actor fully visible by clearing the shadow and invisible flags.</summary>
     class procedure A_ShadowOff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -359,6 +495,7 @@ type
     // A_ModifyVisibility
     //
     //==============================================================================
+    /// <summary>Makes the actor translucent: sets the shadow flag and clears the invisible flag.</summary>
     class procedure A_ModifyVisibility(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -366,6 +503,7 @@ type
     // A_ShadowOn
     //
     //==============================================================================
+    /// <summary>Makes the actor translucent and invisible by setting the shadow and invisible flags.</summary>
     class procedure A_ShadowOn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -373,6 +511,7 @@ type
     // A_SetTLOptions
     //
     //==============================================================================
+    /// <summary>Applies the translucent and invisible options of the map thing to the actor flags.</summary>
     class procedure A_SetTLOptions(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -380,6 +519,7 @@ type
     // A_BossMeleeAtk
     //
     //==============================================================================
+    /// <summary>Boss melee attack: damages the target for 10 times a random value.</summary>
     class procedure A_BossMeleeAtk(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -387,6 +527,7 @@ type
     // A_BishopAttack
     //
     //==============================================================================
+    /// <summary>Bishop attack: fires a homing missile at the target and sets it as the missile's tracer.</summary>
     class procedure A_BishopAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -394,6 +535,7 @@ type
     // A_FireHookShot
     //
     //==============================================================================
+    /// <summary>Fires the Loremaster hookshot missile at the target.</summary>
     class procedure A_FireHookShot(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -401,6 +543,7 @@ type
     // A_FireChainShot
     //
     //==============================================================================
+    /// <summary>Hookshot projectile think: plays a sound and spawns three chain shot mobjs along its path.</summary>
     class procedure A_FireChainShot(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -408,6 +551,7 @@ type
     // A_MissileSmoke
     //
     //==============================================================================
+    /// <summary>Missile smoke: plays a sound, spawns a puff and a rising smoke mobj behind the missile.</summary>
     class procedure A_MissileSmoke(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -415,6 +559,7 @@ type
     // A_SpawnSparkPuff
     //
     //==============================================================================
+    /// <summary>Spawns a spark puff at a random offset around the actor and puts it in its explosion state.</summary>
     class procedure A_SpawnSparkPuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -422,6 +567,7 @@ type
     // A_ProgrammerMelee
     //
     //==============================================================================
+    /// <summary>Programmer melee: faces the target and, in range, plays a sound and deals 6 to 60 damage.</summary>
     class procedure A_ProgrammerMelee(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -429,6 +575,10 @@ type
     // A_PeasantCrash
     //
     //==============================================================================
+    /// <summary>
+    ///   Peasant bleed-out: sets no-dialog and with 20 percent chance plays pain and loses one health, killing the
+    ///   peasant at zero.
+    /// </summary>
     class procedure A_PeasantCrash(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -436,6 +586,10 @@ type
     // A_HideZombie
     //
     //==============================================================================
+    /// <summary>
+    ///   Closes the tagged door (tag 999) used by the Becoming Acolytes and raises a noise alert if the target is a
+    ///   player.
+    /// </summary>
     class procedure A_HideZombie(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -443,6 +597,9 @@ type
     // A_MerchantPain
     //
     //==============================================================================
+    /// <summary>
+    ///   Merchant pain: closes the shop door (tag 999) and raises a noise alert if the target is a player.
+    /// </summary>
     class procedure A_MerchantPain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -450,6 +607,9 @@ type
     // A_ProgrammerDie
     //
     //==============================================================================
+    /// <summary>
+    ///   Programmer death: spawns the mechanical base mobj and throws it away from the actor in a random direction.
+    /// </summary>
     class procedure A_ProgrammerDie(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -457,6 +617,9 @@ type
     // A_InqTossArm
     //
     //==============================================================================
+    /// <summary>
+    ///   Inquisitor death: spawns an arm mobj and throws it sideways with random direction and vertical speed.
+    /// </summary>
     class procedure A_InqTossArm(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -464,6 +627,7 @@ type
     // A_SpawnSpectreA
     //
     //==============================================================================
+    /// <summary>Spawns the Programmer's Spectre A with random upward momentum; unused by the final game.</summary>
     class procedure A_SpawnSpectreA(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -471,6 +635,7 @@ type
     // A_SpawnSpectreB
     //
     //==============================================================================
+    /// <summary>Spawns the Bishop's Spectre B with random upward momentum.</summary>
     class procedure A_SpawnSpectreB(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -478,6 +643,7 @@ type
     // A_SpawnSpectreC
     //
     //==============================================================================
+    /// <summary>Spawns the Oracle's Spectre C with random upward momentum; unused by the final game.</summary>
     class procedure A_SpawnSpectreC(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -485,6 +651,7 @@ type
     // A_SpawnSpectreD
     //
     //==============================================================================
+    /// <summary>Spawns Macil's Spectre D with random upward momentum.</summary>
     class procedure A_SpawnSpectreD(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -492,6 +659,7 @@ type
     // A_SpawnSpectreE
     //
     //==============================================================================
+    /// <summary>Spawns the Loremaster's Spectre E with random upward momentum.</summary>
     class procedure A_SpawnSpectreE(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -499,6 +667,9 @@ type
     // A_SpawnEntity
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the Entity 70 units above the actor, pushes it up and remembers its position for the sub-entities.
+    /// </summary>
     class procedure A_SpawnEntity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -506,6 +677,10 @@ type
     // A_EntityDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   Entity spectre death: spawns three sub-entities around the remembered Entity position, each pushed in a
+    ///   different direction.
+    /// </summary>
     class procedure A_EntityDeath(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -513,6 +688,7 @@ type
     // A_SpawnZombie
     //
     //==============================================================================
+    /// <summary>Spawns a zombie mobj at the actor's position.</summary>
     class procedure A_SpawnZombie(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -520,6 +696,10 @@ type
     // A_ZombieInSpecialSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Zombie in a special sector: kills it in damaging sectors (special up to 15) or pushes it by the force and
+    ///   direction encoded in the sector tag for special 18.
+    /// </summary>
     class procedure A_ZombieInSpecialSector(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -527,6 +707,10 @@ type
     // A_CrystalExplode
     //
     //==============================================================================
+    /// <summary>
+    ///   Power Crystal explosion: darkens the sector, drops its floor to the lowest neighbor and throws eight rubble
+    ///   pieces.
+    /// </summary>
     class procedure A_CrystalExplode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -534,6 +718,9 @@ type
     // A_QuestMsg
     //
     //==============================================================================
+    /// <summary>
+    ///   Quest item pickup: shows the item's name to all players and sets the quest flag given by the actor's speed.
+    /// </summary>
     class procedure A_QuestMsg(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -541,6 +728,7 @@ type
     // A_ExtraLightOff
     //
     //==============================================================================
+    /// <summary>Turns off the extra light of the player who triggered the crystal explosion.</summary>
     class procedure A_ExtraLightOff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -548,6 +736,9 @@ type
     // A_CrystalRadiusAtk
     //
     //==============================================================================
+    /// <summary>
+    ///   Power Crystal death: deals 512 radius damage and sets the extra light of the player who killed it to 5.
+    /// </summary>
     class procedure A_CrystalRadiusAtk(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -555,6 +746,7 @@ type
     // A_DeathExplode1
     //
     //==============================================================================
+    /// <summary>Death explosion with 128 radius damage and a noise alert if the killer is a player.</summary>
     class procedure A_DeathExplode1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -562,6 +754,7 @@ type
     // A_DeathExplode2
     //
     //==============================================================================
+    /// <summary>Death explosion with 64 radius damage and a noise alert if the killer is a player.</summary>
     class procedure A_DeathExplode2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -569,6 +762,7 @@ type
     // A_DeathExplode3
     //
     //==============================================================================
+    /// <summary>Death explosion with 32 radius damage and a noise alert if the killer is a player.</summary>
     class procedure A_DeathExplode3(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -576,6 +770,7 @@ type
     // A_DeathExplode5
     //
     //==============================================================================
+    /// <summary>Death explosion with 192 radius damage and a noise alert if the killer is a player.</summary>
     class procedure A_DeathExplode5(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -583,6 +778,7 @@ type
     // A_RaiseAlarm
     //
     //==============================================================================
+    /// <summary>Sets off the alarm by raising a noise alert if the target is a player.</summary>
     class procedure A_RaiseAlarm(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -590,6 +786,9 @@ type
     // A_MissileTick
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the reaction time of a missile and explodes it at zero, clearing the missile flag.
+    /// </summary>
     class procedure A_MissileTick(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -597,6 +796,7 @@ type
     // A_SpawnGrenadeFire
     //
     //==============================================================================
+    /// <summary>Spawns a fire (MT_PFLAME) mobj at the actor's position when a grenade explodes.</summary>
     class procedure A_SpawnGrenadeFire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -604,6 +804,7 @@ type
     // A_NodeChunk
     //
     //==============================================================================
+    /// <summary>Spawns a node chunk with random momentum, thrown out of a spectral entity.</summary>
     class procedure A_NodeChunk(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -611,6 +812,7 @@ type
     // A_HeadChunk
     //
     //==============================================================================
+    /// <summary>Spawns the eye-like spectre head mobj with random momentum when a spectral entity dies.</summary>
     class procedure A_HeadChunk(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -618,6 +820,10 @@ type
     // A_BurnSpread
     //
     //==============================================================================
+    /// <summary>
+    ///   Burning fire think: falls with random drift and, when it is the parent, spawns a child flame at a random
+    ///   offset that has a short life.
+    /// </summary>
     class procedure A_BurnSpread(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -625,6 +831,10 @@ type
     // A_AcolyteSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Tarnhill Blue Acolyte death: when the last MT_GUARD8 dies, gives quest token 7 to all players and plays the
+    ///   matching voice and objective.
+    /// </summary>
     class procedure A_AcolyteSpecial(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -632,6 +842,7 @@ type
     // A_InqChase
     //
     //==============================================================================
+    /// <summary>Inquisitor chase: plays the Inquisitor active sound and runs the normal chase.</summary>
     class procedure A_InqChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -639,6 +850,7 @@ type
     // A_StalkerChase
     //
     //==============================================================================
+    /// <summary>Stalker chase: plays the Stalker walking sound and runs the normal chase.</summary>
     class procedure A_StalkerChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -646,6 +858,10 @@ type
     // A_TeleportBeacon
     //
     //==============================================================================
+    /// <summary>
+    ///   Teleport beacon activation: spawns an allied Rebel owned by the player with color and target set, adds a
+    ///   telefog and consumes a beacon charge.
+    /// </summary>
     class procedure A_TeleportBeacon(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -653,6 +869,10 @@ type
     // A_BodyParts
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a gib: junk for robots, meat tinted with the blood color for organic actors, thrown in a random
+    ///   direction.
+    /// </summary>
     class procedure A_BodyParts(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -660,6 +880,10 @@ type
     // A_ClaxonBlare
     //
     //==============================================================================
+    /// <summary>
+    ///   Alarm think: counts down, listens for more noise to keep sounding or returns to spawn state, clears the sound
+    ///   target when nearly done and plays the claxon.
+    /// </summary>
     class procedure A_ClaxonBlare(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -667,6 +891,7 @@ type
     // A_ActiveSoundSTRF
     //
     //==============================================================================
+    /// <summary>Plays the actor's active sound every eighth tic of level time.</summary>
     class procedure A_ActiveSoundSTRF(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -674,6 +899,7 @@ type
     // A_ClearSoundTarget
     //
     //==============================================================================
+    /// <summary>Clears the sound target of the actor's sector so shopkeepers are not alerted repeatedly.</summary>
     class procedure A_ClearSoundTarget(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -681,6 +907,9 @@ type
     // A_DropBurnFlesh
     //
     //==============================================================================
+    /// <summary>
+    ///   Burning flesh: spawns a burn drop mobj below and does a small 64 radius fire damage as a fireball.
+    /// </summary>
     class procedure A_DropBurnFlesh(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -688,6 +917,7 @@ type
     // A_FlameDeath
     //
     //==============================================================================
+    /// <summary>Flamethrower fireball death: removes gravity and gives it a small random upward momentum.</summary>
     class procedure A_FlameDeath(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -695,6 +925,10 @@ type
     // A_ClearForceField
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the force field: makes the actor non-solid and clears blocking, special 148 and mid textures of the
+    ///   two-sided lines of its sector.
+    /// </summary>
     class procedure A_ClearForceField(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -702,6 +936,10 @@ type
     // P_DoChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Shared chase logic of a monster: turns toward its move direction, picks targets, chooses melee or missile
+    ///   attacks, moves, and optionally strafes in fast mode.
+    /// </summary>
     class procedure P_DoChase(actor: Pmobj_t; const fast: boolean); static;
 
     //==============================================================================
@@ -709,6 +947,9 @@ type
     // P_Massacre
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills every monster that counts as a kill and is alive, even invulnerable ones, with 10000 damage.
+    /// </summary>
     class procedure P_Massacre; static;
 
     //==============================================================================
@@ -716,6 +957,9 @@ type
     // P_FreePrisoners
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when the prisoners are freed: shows the message and gives quest token 13 to every player.
+    /// </summary>
     class procedure P_FreePrisoners; static;
 
     //==============================================================================
@@ -723,6 +967,10 @@ type
     // P_DestroyConverter
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when the Converter is destroyed: shows the message and gives quest 25, stamina and accuracy tokens to
+    ///   every player.
+    /// </summary>
     class procedure P_DestroyConverter; static;
 
     //==============================================================================
@@ -730,6 +978,10 @@ type
     // P_DoPunchAlert
     //
     //==============================================================================
+    /// <summary>
+    ///   Wakes nearby Acolytes along the sector list when a player punches someone, putting the punched monster in pain
+    ///   and alerting those that see them.
+    /// </summary>
     class procedure P_DoPunchAlert(puncher: Pmobj_t; punchee: Pmobj_t); static;
   end;
 
@@ -745,6 +997,7 @@ type
     // A_Chase
     //
     //==============================================================================
+    /// <summary>Chase action: runs the shared chase logic without the fast strafing mode.</summary>
     class procedure A_Chase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -752,6 +1005,7 @@ type
     // A_Scream
     //
     //==============================================================================
+    /// <summary>Death scream: plays the actor's death sound.</summary>
     class procedure A_Scream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -759,6 +1013,10 @@ type
     // P_CheckMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the actor's target is in melee reach and visible, ignoring friends, with the Strife tweaks and
+    ///   optional z checks.
+    /// </summary>
     class function P_CheckMeleeRange(actor: Pmobj_t; const factor: Integer = 1): boolean; static;
 
     //==============================================================================
@@ -766,6 +1024,10 @@ type
     // P_LookForPlayers
     //
     //==============================================================================
+    /// <summary>
+    ///   Looks for a target: allies adopt or find enemy targets, others scan players in game for a living visible one
+    ///   within range and field of view.
+    /// </summary>
     class function P_LookForPlayers(actor: Pmobj_t; allaround: boolean): boolean; static;
   end;
 

@@ -62,6 +62,10 @@ type
     // P_Massacre
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills every living monster of the level (cheat and Death Wyvern effects): strips invulnerability, makes it
+    ///   shootable, deals 10000 damage and returns the kill count
+    /// </summary>
     class function P_Massacre: integer; static;
 
     //==============================================================================
@@ -69,6 +73,10 @@ type
     // A_Look
     //
     //==============================================================================
+    /// <summary>
+    ///   Standing monster state: wakes up when it sees a player or hears a sound target, plays its see sound and
+    ///   switches to its chase state
+    /// </summary>
     class procedure A_Look(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -76,6 +84,7 @@ type
     // A_Pain
     //
     //==============================================================================
+    /// <summary>Plays the pain sound of the monster (first pain sound variant)</summary>
     class procedure A_Pain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -83,6 +92,10 @@ type
     // A_SetReflective
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the monster reflect missiles; Centaurs and Centaur leaders also become invulnerable while the shield is
+    ///   up
+    /// </summary>
     class procedure A_SetReflective(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -90,6 +103,9 @@ type
     // A_UnSetReflective
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes missile reflection from the monster; Centaurs and Centaur leaders also lose their invulnerability
+    /// </summary>
     class procedure A_UnSetReflective(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -97,6 +113,9 @@ type
     // A_PigLook
     //
     //==============================================================================
+    /// <summary>
+    ///   Look action of a polymorphed pig: counts down the morph timer and, while it lasts, behaves as A_Look
+    /// </summary>
     class procedure A_PigLook(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -104,6 +123,10 @@ type
     // A_PigChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Chase action of a polymorphed pig: counts down the morph timer and, while it lasts, chases as the standard
+    ///   A_Chase
+    /// </summary>
     class procedure A_PigChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -111,6 +134,10 @@ type
     // A_PigAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Pig melee attack: bites for 2 to 3 damage within melee range and plays the pig attack sound; also counts down
+    ///   the morph timer
+    /// </summary>
     class procedure A_PigAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -118,6 +145,9 @@ type
     // A_PigPain
     //
     //==============================================================================
+    /// <summary>
+    ///   Pain action of a pig: plays the pain sound and gives the pig a small upward hop when it is on the floor
+    /// </summary>
     class procedure A_PigPain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -125,6 +155,9 @@ type
     // FaceMovementDirection
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the monster angle to the exact multiple of 45 degrees matching its current movement direction
+    /// </summary>
     class procedure FaceMovementDirection(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -132,6 +165,9 @@ type
     // A_MinotaurFade0
     //
     //==============================================================================
+    /// <summary>
+    ///   First fade-in step of the summoned Maulotaur: switches from the alt-shadow to the plain shadow translucency
+    /// </summary>
     class procedure A_MinotaurFade0(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -139,6 +175,9 @@ type
     // A_MinotaurFade1
     //
     //==============================================================================
+    /// <summary>
+    ///   Second fade-in step of the Maulotaur: switches from plain shadow to the lighter alt-shadow translucency
+    /// </summary>
     class procedure A_MinotaurFade1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -146,6 +185,7 @@ type
     // A_MinotaurFade2
     //
     //==============================================================================
+    /// <summary>Last fade-in step of the Maulotaur: clears both shadow flags so it is drawn fully opaque</summary>
     class procedure A_MinotaurFade2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -153,6 +193,10 @@ type
     // A_MinotaurLook
     //
     //==============================================================================
+    /// <summary>
+    ///   Picks the target of the summoned Maulotaur: the nearest valid player or monster other than its master, within
+    ///   the search distance
+    /// </summary>
     class procedure A_MinotaurLook(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -160,6 +204,10 @@ type
     // A_MinotaurRoam
     //
     //==============================================================================
+    /// <summary>
+    ///   Roaming action of the Maulotaur: dies when its lifetime expires, may re-target, and wanders in random
+    ///   directions facing its movement
+    /// </summary>
     class procedure A_MinotaurRoam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -167,6 +215,10 @@ type
     // A_MinotaurChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Chase action of the Maulotaur: dies when its lifetime expires, may re-target, then chases and attacks like the
+    ///   normal chase action
+    /// </summary>
     class procedure A_MinotaurChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -174,6 +226,10 @@ type
     // A_MinotaurAtk1
     //
     //==============================================================================
+    /// <summary>
+    ///   Maulotaur melee swing: plays the hammer swing sound and hits for 4d(HITDICE) damage when the target is in
+    ///   melee range
+    /// </summary>
     class procedure A_MinotaurAtk1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -181,6 +237,10 @@ type
     // A_MinotaurDecide
     //
     //==============================================================================
+    /// <summary>
+    ///   Chooses the next Minotaur attack: a charge at a target of similar height at mid distance, a floor fire at a
+    ///   nearby grounded target, otherwise a swing
+    /// </summary>
     class procedure A_MinotaurDecide(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -188,6 +248,10 @@ type
     // A_MinotaurCharge
     //
     //==============================================================================
+    /// <summary>
+    ///   Charge step of the Minotaur: leaves a puff each tic while the charge lasts, then ends the skull-fly charge and
+    ///   returns to its see state
+    /// </summary>
     class procedure A_MinotaurCharge(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -195,6 +259,10 @@ type
     // A_MinotaurAtk2
     //
     //==============================================================================
+    /// <summary>
+    ///   Minotaur missile attack: melee hit if in range, otherwise a fan of five MNTRFX1 missiles spread around the
+    ///   aimed direction
+    /// </summary>
     class procedure A_MinotaurAtk2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -202,6 +270,10 @@ type
     // A_MinotaurAtk3
     //
     //==============================================================================
+    /// <summary>
+    ///   Minotaur floor fire attack: melee hit that squishes the player view, or a MNTRFX2 ground flame, with a chance
+    ///   to repeat the attack
+    /// </summary>
     class procedure A_MinotaurAtk3(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -209,6 +281,10 @@ type
     // A_MntrFloorFire
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a short-lived floor flame (MNTRFX3) near the actor on the floor at a random offset, owned by the actor
+    ///   target
+    /// </summary>
     class procedure A_MntrFloorFire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -216,6 +292,10 @@ type
     // A_Explode
     //
     //==============================================================================
+    /// <summary>
+    ///   Radius explosion of the actor: damage and radius come from the thing definition, the state parameters or the
+    ///   Hexen defaults, with its sound
+    /// </summary>
     class procedure A_Explode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -223,6 +303,10 @@ type
     // A_SkullPop
     //
     //==============================================================================
+    /// <summary>
+    ///   Pops the head of a dying player: spawns a bloody skull thrown upward, remembers the class and takes control of
+    ///   the skull for the camera
+    /// </summary>
     class procedure A_SkullPop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -230,6 +314,9 @@ type
     // A_CheckSkullFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Switches a flying bloody skull to its landing state, playing the drip sound, once it reaches the floor
+    /// </summary>
     class procedure A_CheckSkullFloor(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -237,6 +324,7 @@ type
     // A_CheckSkullDone
     //
     //==============================================================================
+    /// <summary>Moves the bloody skull to its final state when the done marker (special2 = 666) is set</summary>
     class procedure A_CheckSkullDone(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -244,6 +332,9 @@ type
     // A_CheckBurnGone
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a burning player corpse to its last death frame when the done marker (special2 = 666) is set
+    /// </summary>
     class procedure A_CheckBurnGone(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -251,6 +342,10 @@ type
     // A_FreeTargMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the actor into an inert invisible corpse stuck to the ceiling so it can be used as a harmless static
+    ///   target
+    /// </summary>
     class procedure A_FreeTargMobj(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -258,6 +353,9 @@ type
     // A_QueueCorpse
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds the actor to the circular queue of corpses, removing the oldest corpse once the queue is full
+    /// </summary>
     class procedure A_QueueCorpse(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -265,6 +363,7 @@ type
     // A_DeQueueCorpse
     //
     //==============================================================================
+    /// <summary>Removes the actor from the corpse queue, clearing its slot, so it is not freed later</summary>
     class procedure A_DeQueueCorpse(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -272,6 +371,9 @@ type
     // P_InitCreatureCorpseQueue
     //
     //==============================================================================
+    /// <summary>
+    ///   Empties the corpse queue and, when requested, scans the thinkers to queue every existing corpse
+    /// </summary>
     class procedure P_InitCreatureCorpseQueue(corpseScan: boolean); static;
 
     //==============================================================================
@@ -279,6 +381,7 @@ type
     // A_AddPlayerCorpse
     //
     //==============================================================================
+    /// <summary>Adds the player corpse to the world list of enemy corpses managed by the world</summary>
     class procedure A_AddPlayerCorpse(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -286,6 +389,7 @@ type
     // A_SerpentUnHide
     //
     //==============================================================================
+    /// <summary>Makes the Serpent visible again and sinks its legs by 24 units into the floor</summary>
     class procedure A_SerpentUnHide(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -293,6 +397,7 @@ type
     // A_SerpentHide
     //
     //==============================================================================
+    /// <summary>Hides the Serpent (not drawn) and removes the floor clipping</summary>
     class procedure A_SerpentHide(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -300,6 +405,10 @@ type
     // A_SerpentChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Serpent chase action: counters, nightmare speed-up, turning toward its target, melee, missile and sound
+    ///   handling of the standard chase
+    /// </summary>
     class procedure A_SerpentChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -307,6 +416,7 @@ type
     // A_SerpentRaiseHump
     //
     //==============================================================================
+    /// <summary>Raises the Serpent hump by lowering its floor clip 4 units</summary>
     class procedure A_SerpentRaiseHump(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -314,6 +424,7 @@ type
     // A_SerpentLowerHump
     //
     //==============================================================================
+    /// <summary>Lowers the Serpent hump by raising its floor clip 4 units</summary>
     class procedure A_SerpentLowerHump(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -321,6 +432,10 @@ type
     // A_SerpentHumpDecide
     //
     //==============================================================================
+    /// <summary>
+    ///   Random decision while the Serpent is submerged: when out of melee range it either surfaces to attack (leader
+    ///   only) or starts a hump with the active sound
+    /// </summary>
     class procedure A_SerpentHumpDecide(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -328,6 +443,7 @@ type
     // A_SerpentBirthScream
     //
     //==============================================================================
+    /// <summary>Plays the Serpent birth sound</summary>
     class procedure A_SerpentBirthScream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -335,6 +451,7 @@ type
     // A_SerpentDiveSound
     //
     //==============================================================================
+    /// <summary>Plays the Serpent active sound when it dives</summary>
     class procedure A_SerpentDiveSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -342,6 +459,10 @@ type
     // A_SerpentWalk
     //
     //==============================================================================
+    /// <summary>
+    ///   Serpent walk action: counters, nightmare speed-up, turning toward the move direction, movement and sound, then
+    ///   may decide to attack
+    /// </summary>
     class procedure A_SerpentWalk(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -349,6 +470,10 @@ type
     // A_SerpentCheckForAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Picks the Serpent next state: the leader attacks at range, otherwise it walks or starts a melee attack
+    ///   depending on distance and a random roll
+    /// </summary>
     class procedure A_SerpentCheckForAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -356,6 +481,7 @@ type
     // A_SerpentChooseAttack
     //
     //==============================================================================
+    /// <summary>Sends the Serpent leader to its missile state when its target is out of melee range</summary>
     class procedure A_SerpentChooseAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -363,6 +489,10 @@ type
     // A_SerpentMeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Serpent bite: damages the target within melee range and plays the hit sound, then may re-check whether to keep
+    ///   attacking
+    /// </summary>
     class procedure A_SerpentMeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -370,6 +500,7 @@ type
     // A_SerpentMissileAttack
     //
     //==============================================================================
+    /// <summary>Fires the Serpent acid missile (MT_SERPENTFX) at the target</summary>
     class procedure A_SerpentMissileAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -377,6 +508,7 @@ type
     // A_SerpentHeadPop
     //
     //==============================================================================
+    /// <summary>Spawns the detached Serpent head above the body when it dies</summary>
     class procedure A_SerpentHeadPop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -384,6 +516,10 @@ type
     // A_SerpentSpawnGibs
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns several Serpent gib pieces around the corpse with random positions and speeds, partly sunk into the
+    ///   floor
+    /// </summary>
     class procedure A_SerpentSpawnGibs(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -391,6 +527,7 @@ type
     // A_FloatGib
     //
     //==============================================================================
+    /// <summary>Raises the gib by one unit of floor clip so it floats up out of the liquid</summary>
     class procedure A_FloatGib(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -398,6 +535,7 @@ type
     // A_SinkGib
     //
     //==============================================================================
+    /// <summary>Lowers the gib by one unit of floor clip so it sinks into the floor</summary>
     class procedure A_SinkGib(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -405,6 +543,7 @@ type
     // A_DelayGib
     //
     //==============================================================================
+    /// <summary>Shortens the current state tics by a random amount so gibs animate out of step</summary>
     class procedure A_DelayGib(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -412,6 +551,10 @@ type
     // A_SerpentHeadCheck
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks if the Serpent head hit the floor: splashes if on liquid and removes it, otherwise goes to its first
+    ///   death frame
+    /// </summary>
     class procedure A_SerpentHeadCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -419,6 +562,7 @@ type
     // A_CentaurAttack
     //
     //==============================================================================
+    /// <summary>Centaur sword attack: damages the target for 3 to 9 when it is within melee range</summary>
     class procedure A_CentaurAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -426,6 +570,7 @@ type
     // A_CentaurAttack2
     //
     //==============================================================================
+    /// <summary>Centaur leader attack: fires a CENTAUR_FX missile at the target and plays its attack sound</summary>
     class procedure A_CentaurAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -433,6 +578,9 @@ type
     // A_CentaurDropStuff
     //
     //==============================================================================
+    /// <summary>
+    ///   Drops the Centaur shield and sword as thrown pieces when it dies, with random momentum, linked to the actor
+    /// </summary>
     class procedure A_CentaurDropStuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -440,6 +588,10 @@ type
     // A_CentaurDefend
     //
     //==============================================================================
+    /// <summary>
+    ///   Centaur defence: faces the target and, when in melee range with a random chance, drops invulnerability and
+    ///   goes to the melee state
+    /// </summary>
     class procedure A_CentaurDefend(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -447,6 +599,10 @@ type
     // A_BishopAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Dark Bishop attack start: plays the attack sound and hits in melee, otherwise prepares 5 to 8 missiles in the
+    ///   special1 counter
+    /// </summary>
     class procedure A_BishopAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -454,6 +610,9 @@ type
     // A_BishopAttack2
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires one seeking BISH_FX missile per call while the missile counter lasts, then returns the Bishop to walking
+    /// </summary>
     class procedure A_BishopAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -461,6 +620,7 @@ type
     // A_BishopMissileWeave
     //
     //==============================================================================
+    /// <summary>Makes the Bishop missile weave sideways and vertically along a bob table every tic</summary>
     class procedure A_BishopMissileWeave(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -468,6 +628,7 @@ type
     // A_BishopMissileSeek
     //
     //==============================================================================
+    /// <summary>Steers the Bishop missile toward its target with small turn limits</summary>
     class procedure A_BishopMissileSeek(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -475,6 +636,7 @@ type
     // A_BishopDecide
     //
     //==============================================================================
+    /// <summary>With about 14 percent chance sends the Bishop to its blur state</summary>
     class procedure A_BishopDecide(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -482,6 +644,9 @@ type
     // A_BishopDoBlur
     //
     //==============================================================================
+    /// <summary>
+    ///   Chooses a random number of blurs and thrusts the Bishop sideways or forward, playing the blur sound
+    /// </summary>
     class procedure A_BishopDoBlur(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -489,6 +654,10 @@ type
     // A_BishopSpawnBlur
     //
     //==============================================================================
+    /// <summary>
+    ///   Leaves a blur copy of the Bishop each tic; when the blurs are over it stops and returns to walking or
+    ///   attacking
+    /// </summary>
     class procedure A_BishopSpawnBlur(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -496,6 +665,7 @@ type
     // A_BishopChase
     //
     //==============================================================================
+    /// <summary>Chase action of the Bishop that also bobs it up and down on the float table</summary>
     class procedure A_BishopChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -503,6 +673,7 @@ type
     // A_BishopPuff
     //
     //==============================================================================
+    /// <summary>Spawns a rising smoke puff above the Bishop</summary>
     class procedure A_BishopPuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -510,6 +681,9 @@ type
     // A_BishopPainBlur
     //
     //==============================================================================
+    /// <summary>
+    ///   On pain, may start the blur state, otherwise spawns a pain blur image at a random offset with the Bishop angle
+    /// </summary>
     class procedure A_BishopPainBlur(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -517,6 +691,10 @@ type
     // DragonSeek
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the Dragon toward its current waypoint and adjusts its horizontal and vertical momentum, limited by
+    ///   threshold and maximum turn
+    /// </summary>
     class procedure DragonSeek(actor: Pmobj_t; thresh: angle_t; turnMax: angle_t); static;
 
     //==============================================================================
@@ -524,6 +702,10 @@ type
     // A_DragonInitFlight
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the first Dragon waypoint with the same TID and removes the Dragon from the TID list; returns to spawn
+    ///   state if there is none
+    /// </summary>
     class procedure A_DragonInitFlight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -531,6 +713,10 @@ type
     // A_DragonFlight
     //
     //==============================================================================
+    /// <summary>
+    ///   Flight action of the Dragon: follows the waypoints, moves toward the target when seen and starts attacks when
+    ///   facing it
+    /// </summary>
     class procedure A_DragonFlight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -538,6 +724,7 @@ type
     // A_DragonFlap
     //
     //==============================================================================
+    /// <summary>Dragon flight tic that plays the wing flap sound or the active sound at random</summary>
     class procedure A_DragonFlap(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -545,6 +732,7 @@ type
     // A_DragonAttack
     //
     //==============================================================================
+    /// <summary>Fires the Dragon missile (DRAGON_FX) at its target</summary>
     class procedure A_DragonAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -552,6 +740,7 @@ type
     // A_DragonFX2
     //
     //==============================================================================
+    /// <summary>Spawns a burst of DRAGON_FX2 flames at random positions around the Dragon with staggered tics</summary>
     class procedure A_DragonFX2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -559,6 +748,9 @@ type
     // A_DragonPain
     //
     //==============================================================================
+    /// <summary>
+    ///   Pain action of the Dragon: plays the pain sound and restarts the flight init if it has no waypoint yet
+    /// </summary>
     class procedure A_DragonPain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -566,6 +758,7 @@ type
     // A_DragonCheckCrash
     //
     //==============================================================================
+    /// <summary>Moves the dying Dragon to its crash state when it reaches the floor</summary>
     class procedure A_DragonCheckCrash(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -573,6 +766,7 @@ type
     // A_DemonAttack1
     //
     //==============================================================================
+    /// <summary>Chaos Serpent melee claw: damages the target with 2 hit dice when it is within melee range</summary>
     class procedure A_DemonAttack1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -580,6 +774,10 @@ type
     // A_DemonAttack2
     //
     //==============================================================================
+    /// <summary>
+    ///   Chaos Serpent ranged attack: fires the fireball of its demon type raised by 30 units and plays the missile
+    ///   fire sound
+    /// </summary>
     class procedure A_DemonAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -587,6 +785,9 @@ type
     // A_DemonDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   Throws the five chunks of a dying green demon in random directions, then removes the actor body
+    /// </summary>
     class procedure A_DemonDeath(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -594,6 +795,9 @@ type
     // A_Demon2Death
     //
     //==============================================================================
+    /// <summary>
+    ///   Throws the five chunks of a dying brown demon (Demon2) in random directions, then removes the actor body
+    /// </summary>
     class procedure A_Demon2Death(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -601,6 +805,7 @@ type
     // A_WraithInit
     //
     //==============================================================================
+    /// <summary>Raises the Wraith 48 units off the floor and resets its float bob index</summary>
     class procedure A_WraithInit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -608,6 +813,10 @@ type
     // A_WraithRaiseInit
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the Wraith rise from the ground: becomes visible, shootable and solid, with floor clip equal to its
+    ///   height
+    /// </summary>
     class procedure A_WraithRaiseInit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -615,6 +824,9 @@ type
     // A_WraithRaise
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises the Wraith out of the floor each tic and spawns dirt; goes to its chase state when fully risen
+    /// </summary>
     class procedure A_WraithRaise(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -622,6 +834,9 @@ type
     // A_WraithMelee
     //
     //==============================================================================
+    /// <summary>
+    ///   Wraith melee: when in range and a roll allows it, damages the target and heals itself by the same amount
+    /// </summary>
     class procedure A_WraithMelee(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -629,6 +844,7 @@ type
     // A_WraithMissile
     //
     //==============================================================================
+    /// <summary>Fires the Wraith missile (WRAITHFX1) at the target and plays the fire sound</summary>
     class procedure A_WraithMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -636,6 +852,7 @@ type
     // A_WraithFX2
     //
     //==============================================================================
+    /// <summary>Spawns two Wraith spark effects thrown sideways at random angles and speeds</summary>
     class procedure A_WraithFX2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -643,6 +860,7 @@ type
     // A_WraithFX3
     //
     //==============================================================================
+    /// <summary>Drops a random number of WRAITHFX3 ember effects at random offsets around the Wraith</summary>
     class procedure A_WraithFX3(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -650,6 +868,7 @@ type
     // A_WraithFX4
     //
     //==============================================================================
+    /// <summary>Randomly spawns Wraith trail effects (types 4 and 5) around the Wraith while it moves</summary>
     class procedure A_WraithFX4(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -657,6 +876,7 @@ type
     // A_WraithLook
     //
     //==============================================================================
+    /// <summary>Look action of the Wraith, same as A_Look</summary>
     class procedure A_WraithLook(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -664,6 +884,9 @@ type
     // A_WraithChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Chase action of the Wraith: bobs it up and down on the float table, chases and spawns trail effects
+    /// </summary>
     class procedure A_WraithChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -671,6 +894,7 @@ type
     // A_EttinAttack
     //
     //==============================================================================
+    /// <summary>Ettin melee attack: damages the target with 2 hit dice when it is within melee range</summary>
     class procedure A_EttinAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -678,6 +902,7 @@ type
     // A_DropMace
     //
     //==============================================================================
+    /// <summary>Ettin drops its mace as a thrown projectile that keeps the actor as its target</summary>
     class procedure A_DropMace(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -685,6 +910,7 @@ type
     // A_FiredSpawnRock
     //
     //==============================================================================
+    /// <summary>Spawns one of five random rock effects of the Fire Gargoyle at a random offset</summary>
     class procedure A_FiredSpawnRock(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -692,6 +918,7 @@ type
     // A_FiredRocks
     //
     //==============================================================================
+    /// <summary>Spawns five rock effects of the Fire Gargoyle at once</summary>
     class procedure A_FiredRocks(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -699,6 +926,7 @@ type
     // A_FiredAttack
     //
     //==============================================================================
+    /// <summary>Fire Gargoyle attack: fires its FIREDEMON_FX6 missile and plays the attack sound</summary>
     class procedure A_FiredAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -706,6 +934,9 @@ type
     // A_SmBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the small rock a bounce: sets it just above the floor with random upward and sideways momentum
+    /// </summary>
     class procedure A_SmBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -713,6 +944,10 @@ type
     // A_FiredChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Chase action of the Fire Gargoyle: bobs up and down in the air, keeps itself above the floor, strafes sideways
+    ///   at 90 degrees when close, moves toward the target, and fires its missile or plays the active sound at random.
+    /// </summary>
     class procedure A_FiredChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -720,6 +955,7 @@ type
     // A_FiredSplotch
     //
     //==============================================================================
+    /// <summary>Spawns two splotch effects that fly off in random directions</summary>
     class procedure A_FiredSplotch(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -727,6 +963,7 @@ type
     // A_IceGuyLook
     //
     //==============================================================================
+    /// <summary>Look action of the Ice Guy that also spawns an ice wisp at a random side offset now and then</summary>
     class procedure A_IceGuyLook(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -734,6 +971,7 @@ type
     // A_IceGuyChase
     //
     //==============================================================================
+    /// <summary>Chase action of the Ice Guy that also spawns drifting ice wisps with the actor momentum</summary>
     class procedure A_IceGuyChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -741,6 +979,7 @@ type
     // A_IceGuyAttack
     //
     //==============================================================================
+    /// <summary>Ice Guy attack: fires two ICEGUY_FX missiles from both sides of the body toward the target</summary>
     class procedure A_IceGuyAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -748,6 +987,7 @@ type
     // A_IceGuyMissilePuff
     //
     //==============================================================================
+    /// <summary>Spawns an ice puff just above the missile position</summary>
     class procedure A_IceGuyMissilePuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -755,6 +995,9 @@ type
     // A_FreezeDeathChunks
     //
     //==============================================================================
+    /// <summary>
+    ///   Shatters a frozen actor into random ice chunks and sound once it has stopped moving; waits if it still moves
+    /// </summary>
     class procedure A_FreezeDeathChunks(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -762,6 +1005,7 @@ type
     // A_IceGuyDie
     //
     //==============================================================================
+    /// <summary>Stops the dying Ice Guy, enlarges its height for the shatter and calls A_FreezeDeathChunks</summary>
     class procedure A_IceGuyDie(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -769,6 +1013,7 @@ type
     // A_IceGuyMissileExplode
     //
     //==============================================================================
+    /// <summary>Explodes the Ice Guy missile into eight ICEGUY_FX2 shards in a ring, aimed slightly down</summary>
     class procedure A_IceGuyMissileExplode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -776,6 +1021,10 @@ type
     // A_SorcSpinBalls
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the Heresiarch orbiting balls: resets the defense and speed state and spawns the three spell balls
+    ///   around the boss
+    /// </summary>
     class procedure A_SorcSpinBalls(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -783,6 +1032,10 @@ type
     // A_SorcBallOrbit
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves an orbiting Heresiarch ball around its parent according to the orbit mode and speed; the ball goes to
+    ///   pain when the boss dies
+    /// </summary>
     class procedure A_SorcBallOrbit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -790,6 +1043,7 @@ type
     // A_SpeedBalls
     //
     //==============================================================================
+    /// <summary>Makes the Heresiarch balls accelerate toward terminal speed</summary>
     class procedure A_SpeedBalls(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -797,6 +1051,7 @@ type
     // A_SlowBalls
     //
     //==============================================================================
+    /// <summary>Makes the Heresiarch balls decelerate back to the initial speed</summary>
     class procedure A_SlowBalls(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -804,6 +1059,9 @@ type
     // A_StopBalls
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops the Heresiarch balls and chooses which ball (yellow, blue or green) will cast the next spell
+    /// </summary>
     class procedure A_StopBalls(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -811,6 +1069,9 @@ type
     // A_AccelBalls
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises the orbit speed of the Heresiarch balls by one step; stops them when the terminal speed is reached
+    /// </summary>
     class procedure A_AccelBalls(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -818,6 +1079,7 @@ type
     // A_DecelBalls
     //
     //==============================================================================
+    /// <summary>Lowers the orbit speed of the Heresiarch balls by one step until the target speed is reached</summary>
     class procedure A_DecelBalls(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -825,6 +1087,9 @@ type
     // A_SorcUpdateBallAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Advances the base orbit angle of the Heresiarch by the current speed (done by the first ball only)
+    /// </summary>
     class procedure A_SorcUpdateBallAngle(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -832,6 +1097,10 @@ type
     // A_CastSorcererSpell
     //
     //==============================================================================
+    /// <summary>
+    ///   Casts the spell of the ball type: offense (yellow), defense (blue) or the third spell (green), after the cast
+    ///   sound and the boss attack frame
+    /// </summary>
     class procedure A_CastSorcererSpell(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -839,6 +1108,10 @@ type
     // A_SorcOffense1
     //
     //==============================================================================
+    /// <summary>
+    ///   Heresiarch offensive spell: fires two bouncing SORCFX1 missiles at plus and minus 70 degrees from the ball
+    ///   direction
+    /// </summary>
     class procedure A_SorcOffense1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -846,6 +1119,10 @@ type
     // A_SorcOffense2
     //
     //==============================================================================
+    /// <summary>
+    ///   Heresiarch ball spell that fires a SORCFX4 missile with an angle swinging along a sine table, with rapid fire
+    ///   timing
+    /// </summary>
     class procedure A_SorcOffense2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -853,6 +1130,7 @@ type
     // A_SorcBossAttack
     //
     //==============================================================================
+    /// <summary>Starts the Heresiarch ball acceleration at the initial speed for the boss attack</summary>
     class procedure A_SorcBossAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -860,6 +1138,10 @@ type
     // A_SpawnFizzle
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a small fan of five spark effects (SORCSPARK1) in front of the actor when a Heresiarch missile fizzles
+    ///   out
+    /// </summary>
     class procedure A_SpawnFizzle(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -867,6 +1149,7 @@ type
     // A_SorcFX1Seek
     //
     //==============================================================================
+    /// <summary>Bounce check plus homing steering of the bouncing Heresiarch missile SORCFX1</summary>
     class procedure A_SorcFX1Seek(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -874,6 +1157,10 @@ type
     // A_SorcFX2Split
     //
     //==============================================================================
+    /// <summary>
+    ///   Splits the Heresiarch SORCFX2 ball into two orbiting parts, one turning clockwise and one counter-clockwise,
+    ///   then removes the original
+    /// </summary>
     class procedure A_SorcFX2Split(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -881,6 +1168,10 @@ type
     // A_SorcFX2Orbit
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a SORCFX2 shield ball around the Heresiarch; it ends when the boss dies or the defence time is over,
+    ///   then removes the boss protection flags
+    /// </summary>
     class procedure A_SorcFX2Orbit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -888,6 +1179,9 @@ type
     // A_SpawnBishop
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a Dark Bishop at the position of the actor (removing it if the spot is blocked) and removes the actor
+    /// </summary>
     class procedure A_SpawnBishop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -895,6 +1189,7 @@ type
     // A_SmokePuffExit
     //
     //==============================================================================
+    /// <summary>Spawns the smoke puff effect at the exit position of the Maulotaur summon</summary>
     class procedure A_SmokePuffExit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -902,6 +1197,7 @@ type
     // A_SorcererBishopEntry
     //
     //==============================================================================
+    /// <summary>Spawns the SORCFX3 explosion and plays the see sound as the Heresiarch Dark Bishop enters</summary>
     class procedure A_SorcererBishopEntry(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -909,6 +1205,9 @@ type
     // A_SorcFX4Check
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the lifetime of the SORCFX4 missile and sends it to its death state when the time is over
+    /// </summary>
     class procedure A_SorcFX4Check(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -916,6 +1215,10 @@ type
     // A_SorcBallPop
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes a Heresiarch ball pop out with random momentum and low gravity, setting its bounce factor and bounce
+    ///   time
+    /// </summary>
     class procedure A_SorcBallPop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -923,6 +1226,10 @@ type
     // A_BounceCheck
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the bounce time of the ball and sends it to its death state at the end, with the big ball
+    ///   explosion sound for the big balls
+    /// </summary>
     class procedure A_BounceCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -930,6 +1237,11 @@ type
     // A_FastChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Fast chase of the Hexen class bosses: counts down reaction time and threshold, speeds up in nightmare, looks
+    ///   for a target, occasionally strafes sideways at 90 degrees for a few tics when close, fires its missile attack
+    ///   and otherwise moves toward the target.
+    /// </summary>
     class procedure A_FastChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -937,6 +1249,7 @@ type
     // A_FighterAttack
     //
     //==============================================================================
+    /// <summary>Monster attack of the Fighter class boss: the fighter sword attack when it has a target</summary>
     class procedure A_FighterAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -944,6 +1257,7 @@ type
     // A_ClericAttack
     //
     //==============================================================================
+    /// <summary>Monster attack of the Cleric class boss: the holy spirit attack when it has a target</summary>
     class procedure A_ClericAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -951,6 +1265,7 @@ type
     // A_MageAttack
     //
     //==============================================================================
+    /// <summary>Monster attack of the Mage class boss: the staff attack when it has a target</summary>
     class procedure A_MageAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -958,6 +1273,7 @@ type
     // A_ClassBossHealth
     //
     //==============================================================================
+    /// <summary>In coop network games multiplies the health of a class boss by 5 the first time it acts</summary>
     class procedure A_ClassBossHealth(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -965,6 +1281,10 @@ type
     // A_FreezeDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the frozen death of an actor: random freeze time, solid and shootable ice body, quadruple height and
+    ///   freeze sound; clears the player damage counters
+    /// </summary>
     class procedure A_FreezeDeath(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -972,6 +1292,7 @@ type
     // A_IceSetTics
     //
     //==============================================================================
+    /// <summary>Sets a random duration for an ice head state: shorter on lava, longer on ice floors</summary>
     class procedure A_IceSetTics(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -979,6 +1300,7 @@ type
     // A_IceCheckHeadDone
     //
     //==============================================================================
+    /// <summary>Moves the ice head to its last state when the done marker (special2 = 666) is set</summary>
     class procedure A_IceCheckHeadDone(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -986,6 +1308,10 @@ type
     // A_KoraxChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Korax chase action: at half health teleports once and starts ACS script 249, then chases, fires, makes sounds
+    ///   and teleports at random
+    /// </summary>
     class procedure A_KoraxChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -993,6 +1319,7 @@ type
     // A_KoraxStep
     //
     //==============================================================================
+    /// <summary>Korax walking step with the standard chase action</summary>
     class procedure A_KoraxStep(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1000,6 +1327,7 @@ type
     // A_KoraxStep2
     //
     //==============================================================================
+    /// <summary>Korax walking step with the step sound and the standard chase action</summary>
     class procedure A_KoraxStep2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1007,6 +1335,7 @@ type
     // A_KoraxBonePop
     //
     //==============================================================================
+    /// <summary>Korax death effect: spawns six spirits flying out and starts ACS script 255</summary>
     class procedure A_KoraxBonePop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1014,6 +1343,10 @@ type
     // KSpiritInit
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes a Korax spirit: lifetime, parent Korax to swarm around, float bob index, turn values and a trail
+    ///   of Holy tail objects
+    /// </summary>
     class procedure KSpiritInit(spirit: Pmobj_t; korax: Pmobj_t); static;
 
     //==============================================================================
@@ -1021,6 +1354,9 @@ type
     // A_KoraxDecide
     //
     //==============================================================================
+    /// <summary>
+    ///   Korax picks his next attack: missile attack with high probability, otherwise the command attack
+    /// </summary>
     class procedure A_KoraxDecide(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1028,6 +1364,10 @@ type
     // A_KoraxMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Korax fires six missiles of one random kind (Wraith, Demon, Fire Gargoyle, Centaur or Serpent) from the six
+    ///   arm positions
+    /// </summary>
     class procedure A_KoraxMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1035,6 +1375,9 @@ type
     // A_KoraxCommand
     //
     //==============================================================================
+    /// <summary>
+    ///   Korax command attack: spawns a lightning bolt beside him and starts one of ACS scripts 250 to 254
+    /// </summary>
     class procedure A_KoraxCommand(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1042,6 +1385,7 @@ type
     // KoraxFire1
     //
     //==============================================================================
+    /// <summary>Fires a Korax missile of the given type from the first arm position (left, short extension)</summary>
     class procedure KoraxFire1(actor: Pmobj_t; _type: integer); static;
 
     //==============================================================================
@@ -1049,6 +1393,7 @@ type
     // KoraxFire2
     //
     //==============================================================================
+    /// <summary>Fires a Korax missile of the given type from the second arm position (left, long extension)</summary>
     class procedure KoraxFire2(actor: Pmobj_t; _type: integer); static;
 
     //==============================================================================
@@ -1056,6 +1401,9 @@ type
     // KoraxFire3
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a Korax missile of the given type from the third arm position (left, long extension, other height)
+    /// </summary>
     class procedure KoraxFire3(actor: Pmobj_t; _type: integer); static;
 
     //==============================================================================
@@ -1063,6 +1411,7 @@ type
     // KoraxFire4
     //
     //==============================================================================
+    /// <summary>Fires a Korax missile of the given type from the fourth arm position (right, short extension)</summary>
     class procedure KoraxFire4(actor: Pmobj_t; _type: integer); static;
 
     //==============================================================================
@@ -1070,6 +1419,7 @@ type
     // KoraxFire5
     //
     //==============================================================================
+    /// <summary>Fires a Korax missile of the given type from the fifth arm position (right, long extension)</summary>
     class procedure KoraxFire5(actor: Pmobj_t; _type: integer); static;
 
     //==============================================================================
@@ -1077,6 +1427,9 @@ type
     // KoraxFire6
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a Korax missile of the given type from the sixth arm position (right, long extension, other height)
+    /// </summary>
     class procedure KoraxFire6(actor: Pmobj_t; _type: integer); static;
 
     //==============================================================================
@@ -1084,6 +1437,9 @@ type
     // A_KSpiritWeave
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a Korax spirit in a weaving path across its direction and up and down following the float bob table
+    /// </summary>
     class procedure A_KSpiritWeave(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1091,6 +1447,9 @@ type
     // A_KSpiritSeeker
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the Korax spirit toward its target limited by threshold and maximum turn, then sets its momentum
+    /// </summary>
     class procedure A_KSpiritSeeker(actor: Pmobj_t; thresh: angle_t; turnMax: angle_t); static;
 
     //==============================================================================
@@ -1098,6 +1457,10 @@ type
     // A_KSpiritRoam
     //
     //==============================================================================
+    /// <summary>
+    ///   Roaming of a Korax spirit: dies when its lifetime ends, otherwise seeks its target, weaves and sometimes plays
+    ///   the active sound
+    /// </summary>
     class procedure A_KSpiritRoam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1105,6 +1468,7 @@ type
     // A_KBolt
     //
     //==============================================================================
+    /// <summary>Counts down the lifetime of a Korax lightning bolt segment and removes it when over</summary>
     class procedure A_KBolt(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1112,6 +1476,9 @@ type
     // A_KBoltRaise
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the next Korax bolt segment above the current one while there is room below the ceiling
+    /// </summary>
     class procedure A_KBoltRaise(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1119,6 +1486,10 @@ type
     // A_RaiseMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises a mobj out of the floor by lowering its floor clip (thrust floors by their speed); returns True when it
+    ///   is completely up
+    /// </summary>
     class function A_RaiseMobj(actor: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -1126,6 +1497,10 @@ type
     // A_SinkMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Sinks a mobj into the floor by raising its floor clip (thrust floors faster); returns True when it is
+    ///   completely sunk
+    /// </summary>
     class function A_SinkMobj(actor: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -1133,6 +1508,10 @@ type
     // P_CheckMeleeRange2
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the target is visible, at similar height and between one and two melee ranges away (the Serpent
+    ///   lunge range); never for friendly pairs
+    /// </summary>
     class function P_CheckMeleeRange2(actor: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -1140,6 +1519,10 @@ type
     // P_CheckMissileRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the monster may fire a missile now: needs sight, no reaction time left, not a friendly pair,
+    ///   then a distance based random chance
+    /// </summary>
     class function P_CheckMissileRange(actor: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -1147,6 +1530,10 @@ type
     // P_UpdateMorphedMonster
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the morph timer of a polymorphed monster and restores the original type when it expires; returns
+    ///   True if the monster changed back
+    /// </summary>
     class function P_UpdateMorphedMonster(actor: Pmobj_t; tics: integer): boolean; static;
 
     //==============================================================================
@@ -1154,6 +1541,10 @@ type
     // A_BossDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   On map 7, when a boss with the MAP07 boss flag dies, lowers the floor of tag 666 (first boss) or raises the
+    ///   floor of tag 667 (second boss)
+    /// </summary>
     class procedure A_BossDeath(actor: Pmobj_t); static;
   end;
 
@@ -1169,6 +1560,10 @@ type
     // A_Chase
     //
     //==============================================================================
+    /// <summary>
+    ///   Main chase action of the Hexen monsters: nightmare speed-up, turning, target checks, melee, missile, move and
+    ///   active sound
+    /// </summary>
     class procedure A_Chase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1176,6 +1571,10 @@ type
     // A_Scream
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the death scream of the actor (player sounds by class and falling splat), stopping the previous sound
+    ///   first
+    /// </summary>
     class procedure A_Scream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1183,6 +1582,10 @@ type
     // P_CheckMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the target is within melee range of the actor (scaled by factor) and visible, ignoring friendly
+    ///   pairs
+    /// </summary>
     class function P_CheckMeleeRange(actor: Pmobj_t; const factor: Integer = 1): boolean; static;
 
     //==============================================================================
@@ -1190,6 +1593,10 @@ type
     // P_LookForPlayers
     //
     //==============================================================================
+    /// <summary>
+    ///   Looks for a player to target, scanning from the last one looked at (visible, alive, in range, in front unless
+    ///   allaround); falls back to monsters if the only player is dead
+    /// </summary>
     class function P_LookForPlayers(actor: Pmobj_t; allaround: boolean): boolean; static;
   end;
 

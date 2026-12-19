@@ -51,6 +51,7 @@ type
     // A_LowGravity
     //
     //==============================================================================
+    /// <summary>Gives the actor low gravity: clears no-gravity and medium gravity, sets the low gravity flags</summary>
     class procedure A_LowGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -58,6 +59,7 @@ type
     // A_NoGravity
     //
     //==============================================================================
+    /// <summary>Makes the actor float: sets no-gravity and clears the low and medium gravity flags</summary>
     class procedure A_NoGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -65,6 +67,7 @@ type
     // A_Gravity
     //
     //==============================================================================
+    /// <summary>Restores normal gravity: clears no-gravity, low gravity and medium gravity flags</summary>
     class procedure A_Gravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -72,6 +75,7 @@ type
     // A_NoBlocking
     //
     //==============================================================================
+    /// <summary>Makes the actor non-solid so it no longer blocks movement</summary>
     class procedure A_NoBlocking(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -79,6 +83,10 @@ type
     // A_MeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Custom melee attack: faces the target and, if in range, plays the melee sound and damages with the thing or
+    ///   parameter damage
+    /// </summary>
     class procedure A_MeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -86,6 +94,7 @@ type
     // A_Die
     //
     //==============================================================================
+    /// <summary>Kills the actor: clears invulnerability and no-damage flags, then deals lethal damage</summary>
     class procedure A_Die(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -93,6 +102,10 @@ type
     // A_CustomBulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a configurable burst of hitscan bullets at the target; spread, number, damage and range come from the
+    ///   state parameters
+    /// </summary>
     class procedure A_CustomBulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -100,6 +113,9 @@ type
     // A_Countdown
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the reaction time of the actor and explodes it when it reaches zero, ending any skull fly
+    /// </summary>
     class procedure A_Countdown(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -107,6 +123,7 @@ type
     // A_SetInvulnerable
     //
     //==============================================================================
+    /// <summary>Makes the actor invulnerable by setting both invulnerability flags</summary>
     class procedure A_SetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -114,6 +131,7 @@ type
     // A_UnSetInvulnerable
     //
     //==============================================================================
+    /// <summary>Removes invulnerability from the actor by clearing both flags</summary>
     class procedure A_UnSetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -121,6 +139,7 @@ type
     // A_FloatBob
     //
     //==============================================================================
+    /// <summary>Makes the actor bob up and down by setting the float bob flags</summary>
     class procedure A_FloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -128,6 +147,7 @@ type
     // A_NoFloatBob
     //
     //==============================================================================
+    /// <summary>Stops the actor bobbing by clearing the float bob flags</summary>
     class procedure A_NoFloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -135,6 +155,10 @@ type
     // A_ComboAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Combined attack: melee damage when the target is in melee range, otherwise fires the missile defined for the
+    ///   thing
+    /// </summary>
     class procedure A_ComboAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -142,6 +166,9 @@ type
     // A_BulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a volley of hitscan bullets at the target with the number from the thing or the state parameter
+    /// </summary>
     class procedure A_BulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -149,6 +176,9 @@ type
     // A_MediumGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the actor medium gravity: clears no-gravity and low gravity, sets the medium gravity flag
+    /// </summary>
     class procedure A_MediumGravity(actor: Pmobj_t); static;
   end;
 

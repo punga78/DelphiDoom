@@ -43,25 +43,69 @@ type
       const AEngineVersion: TPlayingEngineVersion);
 
     // IPlayerRespawnHost
+    /// <summary>
+    ///   Asks the game to reload the current level (sets the game action to ga_loadlevel), used when a single player
+    ///   respawns.
+    /// </summary>
     procedure ReloadLevel;
+    /// <summary>
+    ///   Cuts the link between the dead body of a player and the player record, so the body becomes an ordinary corpse.
+    /// </summary>
     procedure DetachCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Tells whether a player can be spawned at the given player start or deathmatch start (checks the spot for
+    ///   blocking things through the shared spawn-spot test).
+    /// </summary>
     function CheckSpot(const APlayer: Integer; const AKind: TPlayerSpotKind;
       const AIndex: Integer): Boolean;
+    /// <summary>
+    ///   Spawns the player at the given player start or deathmatch start with P_SpawnPlayer, passing the extra data of
+    ///   the deathmatch starts.
+    /// </summary>
     procedure Spawn(const AKind: TPlayerSpotKind; const AIndex: Integer);
+    /// <summary>
+    ///   Rewrites the thing type of a start (used by the respawn code to mark the player start it picked).
+    /// </summary>
     procedure SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
+    /// <summary>Returns how many deathmatch starts the map has.</summary>
     function DeathMatchSpotCount: Integer;
+    /// <summary>
+    ///   Returns the next number of the play simulation random generator (P_Random), used to pick a deathmatch start.
+    /// </summary>
     function NextRandom: Integer;
+    /// <summary>Warns that the map has fewer than the four deathmatch starts required.</summary>
     procedure TooFewDeathMatchSpots(const ACount: Integer);
 
     // ISpawnSpotHost
+    /// <summary>Tells whether the player still has a map object (body) in the level.</summary>
     function PlayerHasBody(const APlayer: Integer): Boolean;
+    /// <summary>Returns the X coordinate (fixed point) of the body of the player.</summary>
     function PlayerBodyX(const APlayer: Integer): Integer;
+    /// <summary>Returns the Y coordinate (fixed point) of the body of the player.</summary>
     function PlayerBodyY(const APlayer: Integer): Integer;
+    /// <summary>
+    ///   Prepares the body for a position test by clearing the pass-through-monsters flag (MF2_EX_PASSMO), so that the
+    ///   check sees monsters as solid.
+    /// </summary>
     procedure BeginPositionTest(const APlayer: Integer);
+    /// <summary>
+    ///   Ends the position test, putting back the pass-through-monsters flag when the playing engine version is later
+    ///   than 1.20.
+    /// </summary>
     procedure EndPositionTest(const APlayer: Integer);
+    /// <summary>
+    ///   Returns the floor height at the spot, or the ceiling height of the mid sector when the player spawnpoint is
+    ///   flagged to stand on it.
+    /// </summary>
     function SpotHeight(const APlayer, AX, AY: Integer): Integer;
+    /// <summary>Tells whether the body of the player fits at the given position (P_CheckPosition).</summary>
     function PositionFree(const APlayer, AX, AY: Integer): Boolean;
+    /// <summary>Queues the old body of the player to be removed from the level (AddPlayerCorpse).</summary>
     procedure FlushCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Spawns the teleport fog 20 units in front of the spot at the given fine angle and, unless it is the first
+    ///   frame, plays the teleport sound.
+    /// </summary>
     procedure SpawnFog(const AX, AY, AHeight, AFineAngle: Integer);
   end;
 

@@ -202,6 +202,10 @@ type
     // CheckForPushSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates the special of the line if the mobj has a push-wall or impact flag, with the push or impact
+    ///   activation type
+    /// </summary>
     class procedure P_CheckForPushSpecial(line: Pline_t; side: integer; mobj: Pmobj_t); static;
 
     //==============================================================================
@@ -209,6 +213,9 @@ type
     // PIT_ThrustSpike
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks the blockmap around the thrust spike actor and thrusts or crushes the things touching its radius
+    /// </summary>
     class procedure PIT_ThrustSpike(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -216,6 +223,10 @@ type
     // P_UsePuzzleItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Uses the puzzle item of the player along its view, activating the first line or thing that accepts it; returns
+    ///   whether something was activated
+    /// </summary>
     class function P_UsePuzzleItem(player: Pplayer_t; itemType: integer): boolean; static;
 
     //==============================================================================
@@ -223,6 +234,9 @@ type
     // P_BounceWall
     //
     //==============================================================================
+    /// <summary>
+    ///   Bounces the mobj off the wall it hit, reflecting its momentum from the angle of the line, with a loss of speed
+    /// </summary>
     class procedure P_BounceWall(mo: Pmobj_t); static;
   end;
 

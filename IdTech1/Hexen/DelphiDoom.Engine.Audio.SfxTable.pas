@@ -23,14 +23,30 @@ type
   /// </summary>
   TEngineSfxTable = class(TInterfacedObject, ISfxTable)
   public
+    /// <summary>Returns the number of sound effects currently defined in S_sfx (numsfx of sounddata)</summary>
     function GetCount: Integer;
+    /// <summary>Sets numsfx, the number of used entries of S_sfx, after sounds are added from SNDINFO</summary>
     procedure SetCount(AValue: Integer);
+    /// <summary>Returns MAX_NUMSFX, the fixed size of the Hexen S_sfx array (no dynamic growth)</summary>
     function Capacity: Integer;
+    /// <summary>Returns the lump name of the sound effect at the given index of S_sfx</summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>Returns the sound used as fallback, SFX_CHAT in Hexen</summary>
     function DefaultSfx: Integer;
+    /// <summary>Always False: the Hexen sound table has no spare slots to be filled at run time</summary>
     function HasDynamicSlots: Boolean;
+    /// <summary>
+    ///   Searches S_sfx from index 1 for an entry whose name or SNDINFO tag matches the upper-case name; returns -1 if
+    ///   none
+    /// </summary>
     function FindByName(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Returns the first index at or after AFirst, below numsfx, whose name is empty, or -1 if there is none
+    /// </summary>
     function FindEmptySlot(AFirst: Integer): Integer;
+    /// <summary>
+    ///   Fills the S_sfx entry with the given name and tag name, priority 72, default pitch and no loaded data
+    /// </summary>
     procedure Define(AIndex: Integer; const AName, ATagName: string);
   end;
 

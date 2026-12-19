@@ -88,6 +88,10 @@ type
     // P_GivePower
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives a power-up to the player (invulnerability, invisibility, radiation suit, strength, light amplification,
+    ///   map and so on), setting its duration, and returns whether it was taken.
+    /// </summary>
     class function P_GivePower(player: Pplayer_t; power: integer): boolean; static;
   end;
 

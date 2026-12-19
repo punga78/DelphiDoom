@@ -62,6 +62,10 @@ type
     // Called by main loop, animate the intermission.
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic intermission update: runs the installed replacement ticker if any, otherwise advances the counters and
+    ///   the state of the animated tally screen.
+    /// </summary>
     class procedure WI_Ticker; static;
 
     //==============================================================================
@@ -71,6 +75,9 @@ type
     // draws the intermission directly into the screen buffer.
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the intermission screen (loading its graphics on first use) or calls the installed replacement drawer.
+    /// </summary>
     class procedure WI_Drawer; static;
 
     //==============================================================================
@@ -79,6 +86,10 @@ type
     // Setup for an intermission screen.
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the intermission with the given end of level data: calls the replacement start if installed, otherwise
+    ///   initialises the variables, loads the data and starts the stats.
+    /// </summary>
     class procedure WI_Start(wbstartstruct: Pwbstartstruct_t); static;
 
     //==============================================================================
@@ -91,6 +102,9 @@ type
     // call it.
     //
     //==============================================================================
+    /// <summary>
+    ///   Installs the replacement start, ticker and drawer of the intermission used by the derived games.
+    /// </summary>
     class procedure WI_ConfigureReplacement(const start: wi_replacementstart_t;
       const ticker, drawer: wi_replacement_t); static;
   end;

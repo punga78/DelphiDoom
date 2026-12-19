@@ -23,14 +23,32 @@ type
   /// </summary>
   TEngineSfxTable = class(TInterfacedObject, ISfxTable)
   public
+    /// <summary>Returns the number of entries currently in the Strife sound effects table (numsfx).</summary>
     function GetCount: Integer;
+    /// <summary>Sets the number of entries in the Strife sound effects table (numsfx).</summary>
     procedure SetCount(AValue: Integer);
+    /// <summary>Returns the fixed maximum number of sound effect slots in Strife (MAX_NUMSFX).</summary>
     function Capacity: Integer;
+    /// <summary>Returns the lump name of the sound effect at the given index of the S_sfx table.</summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the sound effect used as fallback when a requested one is missing, sfx_mtalht in Strife.
+    /// </summary>
     function DefaultSfx: Integer;
+    /// <summary>Always False: Strife has no reserved dynamic sound slots that scripts can claim.</summary>
     function HasDynamicSlots: Boolean;
+    /// <summary>
+    ///   Searches the table from index 1 for a sound whose name matches the upper-case name, returning its index or -1.
+    /// </summary>
     function FindByName(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Returns the first index at or after AFirst whose sound name is empty, or -1 when no free slot exists.
+    /// </summary>
     function FindEmptySlot(AFirst: Integer): Integer;
+    /// <summary>
+    ///   Fills the slot with a new sound definition (name, default priority 72, no link, default pitch and volume) for
+    ///   DEHACKED or script sounds.
+    /// </summary>
     procedure Define(AIndex: Integer; const AName, ATagName: string);
   end;
 

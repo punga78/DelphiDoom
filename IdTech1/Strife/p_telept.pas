@@ -58,6 +58,10 @@ type
     // TELEPORTATION
     //
     //==============================================================================
+    /// <summary>
+    ///   Teleports a thing to the teleport destination in the tagged sector, spawning fog and sound as the flags allow,
+    ///   and freezing a player briefly; returns 0 when it cannot teleport.
+    /// </summary>
     class function EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t; flags: integer): integer; static;
   end;
 

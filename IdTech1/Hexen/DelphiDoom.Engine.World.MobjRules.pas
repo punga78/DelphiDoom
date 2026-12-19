@@ -217,6 +217,10 @@ type
     // P_FloorBounceMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Bounces a missile off the floor; on liquid it is removed or splashed unless it is a Heresiarch ball, otherwise
+    ///   reverses its vertical momentum
+    /// </summary>
     class procedure P_FloorBounceMissile(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -224,6 +228,10 @@ type
     // P_BlasterMobjThinker
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker that moves a fast missile in eight small steps per tic, checking collisions at each step, then applies
+    ///   the normal thinker
+    /// </summary>
     class procedure P_BlasterMobjThinker(mobj: Pmobj_t); static;
 
     //==============================================================================
@@ -231,6 +239,10 @@ type
     // P_PlayerLandedOnThing
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles the player landing on another thing: view dip, falling damage on a hard fall, noise alert and the
+    ///   grunt sound
+    /// </summary>
     class procedure P_PlayerLandedOnThing(mo: Pmobj_t; onmobj: Pmobj_t); static;
 
     //==============================================================================
@@ -238,6 +250,7 @@ type
     // P_InsertMobjIntoTIDList
     //
     //==============================================================================
+    /// <summary>Stores the mobj in the thing id (TID) table in the first free slot, giving it that tid</summary>
     class procedure P_InsertMobjIntoTIDList(mobj: Pmobj_t; tid: integer); static;
 
     //==============================================================================
@@ -245,6 +258,7 @@ type
     // P_RemoveMobjFromTIDList
     //
     //==============================================================================
+    /// <summary>Removes the mobj from the thing id (TID) table and clears its tid</summary>
     class procedure P_RemoveMobjFromTIDList(mobj: Pmobj_t); static;
 
     //==============================================================================
@@ -252,6 +266,9 @@ type
     // P_BloodSplatter
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a blood splatter at the point, colored as the originator blood, thrown in a random direction
+    /// </summary>
     class procedure P_BloodSplatter(x, y, z: fixed_t; originator: Pmobj_t); static;
 
     //==============================================================================
@@ -259,6 +276,7 @@ type
     // P_BloodSplatter2
     //
     //==============================================================================
+    /// <summary>Spawns an axe blood puff at a random offset of the point, colored as the originator blood</summary>
     class procedure P_BloodSplatter2(x, y, z: fixed_t; originator: Pmobj_t); static;
 
     //==============================================================================
@@ -266,6 +284,9 @@ type
     // P_RipperBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a blood object near the ripper missile with half of its momentum, a random offset and random lifetime
+    /// </summary>
     class procedure P_RipperBlood(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -273,6 +294,10 @@ type
     // P_SpawnMissileAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a missile fired at a given angle and vertical momentum, at a start height that depends on the missile
+    ///   type
+    /// </summary>
     class function P_SpawnMissileAngle(source: Pmobj_t; _type: integer; angle: angle_t;
       momz: fixed_t): Pmobj_t; static;
 
@@ -281,6 +306,9 @@ type
     // P_SpawnMissileAngleSpeed
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a missile at the given angle, vertical momentum and speed, with the source as its target
+    /// </summary>
     class function P_SpawnMissileAngleSpeed(source: Pmobj_t; _type: integer;
       angle: angle_t; momz: fixed_t; speed: fixed_t): Pmobj_t; static;
 
@@ -289,6 +317,10 @@ type
     // P_SPMAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a player missile with auto-aim: tries the angle and two nearby angles and then uses the player look
+    ///   slope
+    /// </summary>
     class function P_SPMAngle(source: Pmobj_t; _type: integer; angle: angle_t): Pmobj_t; static;
 
     //==============================================================================
@@ -296,6 +328,7 @@ type
     // P_SPMAngleXYZ
     //
     //==============================================================================
+    /// <summary>Same as P_SPMAngle but spawns the player missile at an explicit x, y and z</summary>
     class function P_SPMAngleXYZ(source: Pmobj_t; x, y, z: fixed_t; _type: integer;
       angle: angle_t): Pmobj_t; static;
 
@@ -304,6 +337,10 @@ type
     // P_SpawnKoraxMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a missile of Korax at the given position aimed at the destination, with a random error when the target
+    ///   is invisible
+    /// </summary>
     class function P_SpawnKoraxMissile(x, y, z: fixed_t; source: Pmobj_t; dest: Pmobj_t;
       _type: integer): Pmobj_t; static;
   end;

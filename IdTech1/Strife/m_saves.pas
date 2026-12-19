@@ -64,6 +64,10 @@ type
     // M_SafeFilePath
     //
     //==============================================================================
+    /// <summary>
+    ///   Joins a base path and a component with a backslash and normalizes repeated slashes, using the current
+    ///   directory when the base is empty.
+    /// </summary>
     class function M_SafeFilePath(basepath, newcomponent: string): string; static;
 
     //==============================================================================
@@ -71,6 +75,10 @@ type
     // M_MakeStrifeSaveDir
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the name of the save slot directory (strfsav followed by the slot number and .ssg plus an optional
+    ///   suffix).
+    /// </summary>
     class function M_MakeStrifeSaveDir(const slotnum: integer; const extra: string): string; static;
 
     //==============================================================================
@@ -78,6 +86,9 @@ type
     // M_ToCurr
     //
     //==============================================================================
+    /// <summary>
+    ///   Copies all files of the save slot directory into the temporary current-game directory after clearing it.
+    /// </summary>
     class procedure M_ToCurr; static;
 
     //==============================================================================
@@ -85,6 +96,7 @@ type
     // M_FromCurr
     //
     //==============================================================================
+    /// <summary>Copies all files of the temporary current-game directory back into the save slot directory.</summary>
     class procedure M_FromCurr; static;
 
     //==============================================================================
@@ -92,6 +104,10 @@ type
     // M_ClearSlot
     //
     //==============================================================================
+    /// <summary>
+    ///   Deletes all files in the current save slot directory; stops with an error if the path is not set or the
+    ///   directory cannot be read.
+    /// </summary>
     class procedure M_ClearSlot; static;
 
     //==============================================================================
@@ -99,6 +115,10 @@ type
     // M_ClearTmp
     //
     //==============================================================================
+    /// <summary>
+    ///   Deletes all files in the temporary current-game directory; stops with an error if the path is not set or the
+    ///   directory cannot be read.
+    /// </summary>
     class procedure M_ClearTmp; static;
 
     //==============================================================================
@@ -106,6 +126,7 @@ type
     // M_SaveMoveHereToMap
     //
     //==============================================================================
+    /// <summary>Renames the temporary 'here' map save to the file named after the current map number.</summary>
     class procedure M_SaveMoveHereToMap; static;
 
     //==============================================================================
@@ -113,6 +134,10 @@ type
     // M_ReadMisObj
     //
     //==============================================================================
+    /// <summary>
+    ///   Loads the mission objective text from the temporary directory into the dialog state, warning if the file is
+    ///   empty.
+    /// </summary>
     class procedure M_ReadMisObj; static;
 
     //==============================================================================
@@ -120,6 +145,7 @@ type
     // M_ReadWorldVars
     //
     //==============================================================================
+    /// <summary>Reads the world variables of the saved game from the temporary directory.</summary>
     class procedure M_ReadWorldVars; static;
 
     //==============================================================================
@@ -127,6 +153,7 @@ type
     // M_SaveMoveMapToHere
     //
     //==============================================================================
+    /// <summary>Renames the save file of the current map in the slot directory to 'here'.</summary>
     class procedure M_SaveMoveMapToHere; static;
 
     //==============================================================================
@@ -134,6 +161,7 @@ type
     // M_SaveMisObj
     //
     //==============================================================================
+    /// <summary>Writes the current mission objective text to the mis_obj file in the given directory.</summary>
     class procedure M_SaveMisObj(const path: string); static;
 
     //==============================================================================
@@ -141,6 +169,7 @@ type
     // M_SaveWorldVars
     //
     //==============================================================================
+    /// <summary>Writes the world variables to the world_vars file in the given directory.</summary>
     class procedure M_SaveWorldVars(const path: string); static;
 
     //==============================================================================
@@ -148,6 +177,7 @@ type
     // M_SaveSaveScreenShot
     //
     //==============================================================================
+    /// <summary>Writes the save game thumbnail (sshot file) into the given directory.</summary>
     class procedure M_SaveSaveScreenShot(const APath: string); static;
 
     //==============================================================================
@@ -155,6 +185,10 @@ type
     // M_CreateSaveDirs
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the nine save slot directories under the given save directory, warning for each one that cannot be
+    ///   created.
+    /// </summary>
     class procedure M_CreateSaveDirs(const savedir: string); static;
 
     //==============================================================================
@@ -162,6 +196,10 @@ type
     // M_ClearSlotNum
     //
     //==============================================================================
+    /// <summary>
+    ///   Deletes all files in the directory of the given save slot number; stops with an error if the directory cannot
+    ///   be read.
+    /// </summary>
     class procedure M_ClearSlotNum(const num: integer); static;
   end;
 

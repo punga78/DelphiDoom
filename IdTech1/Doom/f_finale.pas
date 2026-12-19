@@ -89,6 +89,9 @@ type
     // F_Responder
     //
     //==============================================================================
+    /// <summary>
+    ///   Finale input handler: only the cast call screen takes input (the cast responder); returns False otherwise.
+    /// </summary>
     class function F_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -96,6 +99,10 @@ type
     // F_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic finale update: runs the installed replacement ticker if any, otherwise advances the text screen, the
+    ///   bunny scroll or the cast animation.
+    /// </summary>
     class procedure F_Ticker; static;
 
     //==============================================================================
@@ -103,6 +110,10 @@ type
     // F_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the finale screen: runs the installed replacement drawer if any, otherwise draws the text, the bunny
+    ///   scroll or the cast call.
+    /// </summary>
     class procedure F_Drawer; static;
 
     //==============================================================================
@@ -110,6 +121,10 @@ type
     // F_StartFinale
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the finale: switches the game state to finale, hides the automap, picks the music and text for the
+    ///   episode or map and resets the finale counters.
+    /// </summary>
     class procedure F_StartFinale; static;
 
     //==============================================================================
@@ -121,6 +136,7 @@ type
     // F_Ticker and F_Drawer. Doom does not call it.
     //
     //==============================================================================
+    /// <summary>Installs the replacement start, ticker and drawer of the finale used by the derived games.</summary>
     class procedure F_ConfigureReplacement(const start, ticker, drawer: f_replacement_t); static;
   end;
 

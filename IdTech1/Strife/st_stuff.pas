@@ -94,6 +94,10 @@ type
     // Called by main loop.
     //
     //==============================================================================
+    /// <summary>
+    ///   Status bar event handler: reads the automap message keys and cheat code sequences and returns whether an event
+    ///   was consumed.
+    /// </summary>
     class function ST_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -102,6 +106,10 @@ type
     // Called by main loop.
     //
     //==============================================================================
+    /// <summary>
+    ///   Status bar tick: points the ready weapon widget at the right ammo counter and counts down the popup display,
+    ///   closing it when time runs out.
+    /// </summary>
     class procedure ST_Ticker; static;
 
     //==============================================================================
@@ -110,6 +118,10 @@ type
     // Called by main loop.
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the status bar for the given mode (full in the automap), after applying the palette flash and then the
+    ///   small or full refresh.
+    /// </summary>
     class procedure ST_Drawer(dopt: stdrawoptions_t; refresh: boolean); static;
 
     //==============================================================================
@@ -118,6 +130,9 @@ type
     // Called when the console player is spawned on each level.
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the status bar for a new level by stopping any previous one and rebuilding its data and widgets.
+    /// </summary>
     class procedure ST_Start; static;
 
     //==============================================================================
@@ -126,6 +141,10 @@ type
     // Called by startup code.
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes the cheat code sequences of the status bar (god, ammo, noclip, keys, powerups and others) and
+    ///   marks the bar as stopped.
+    /// </summary>
     class procedure ST_Init; static;
 
     //==============================================================================
@@ -133,6 +152,10 @@ type
     // ST_DrawExternal
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the parts outside the main bar (top bar numbers and popups such as keys, objectives); returns False when
+    ///   no popup is displayed.
+    /// </summary>
     class function ST_DrawExternal: boolean; static;
   public
     // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old

@@ -52,6 +52,10 @@ type
     // IN_Start
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the intermission screen: loads and sets the palette, stores the level results and initializes the
+    ///   custom pictures and music.
+    /// </summary>
     class procedure IN_Start(const wbstartstruct: Pwbstartstruct_t); static;
 
     //==============================================================================
@@ -59,6 +63,9 @@ type
     // IN_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic update of the intermission: advances its states and handles waiting for the player to continue.
+    /// </summary>
     class procedure IN_Ticker; static;
 
     //==============================================================================
@@ -66,6 +73,10 @@ type
     // IN_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the intermission screens for the current interstate: background, level name and the kill, item and
+    ///   secret counts.
+    /// </summary>
     class procedure IN_Drawer; static;
   end;
 

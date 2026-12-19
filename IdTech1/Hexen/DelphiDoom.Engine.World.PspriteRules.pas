@@ -86,6 +86,10 @@ type
     // P_SetPspriteNF
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the weapon sprite state of the player without running its action function, following zero-tic states
+    ///   until one has tics
+    /// </summary>
     class procedure P_SetPspriteNF(player: Pplayer_t; position: integer; stnum: statenum_t); static;
 
     //==============================================================================
@@ -93,6 +97,10 @@ type
     // P_CheckMana
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the player has enough mana of the type(s) needed by the ready weapon, otherwise switches to a
+    ///   weapon that can be fired
+    /// </summary>
     class function P_CheckMana(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -100,6 +108,7 @@ type
     // P_ActivateMorphWeapon
     //
     //==============================================================================
+    /// <summary>Gives the morphed player the snout as only weapon and puts it in the ready state</summary>
     class procedure P_ActivateMorphWeapon(player: Pplayer_t); static;
 
     //==============================================================================
@@ -107,6 +116,7 @@ type
     // P_PostMorphWeapon
     //
     //==============================================================================
+    /// <summary>Restores the weapon the player had before morphing and starts raising it</summary>
     class procedure P_PostMorphWeapon(player: Pplayer_t; weapon: weapontype_t); static;
 
     //==============================================================================
@@ -114,6 +124,10 @@ type
     // A_WeaponReady
     //
     //==============================================================================
+    /// <summary>
+    ///   Ready weapon frame: returns the player body to its normal state, handles weapon change, fire button and weapon
+    ///   bobbing
+    /// </summary>
     class procedure A_WeaponReady(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -121,6 +135,9 @@ type
     // P_AdjustPlayerAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the player toward the auto-aim line target by at most MAX_ANGLE_ADJUST, used by the melee weapons
+    /// </summary>
     class procedure P_AdjustPlayerAngle(pmo: Pmobj_t); static;
 
     //==============================================================================
@@ -128,6 +145,9 @@ type
     // A_SnoutAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Pig snout attack of the morphed player: 3 to 6 melee damage with the snout puff and the pig attack sound
+    /// </summary>
     class procedure A_SnoutAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -135,6 +155,10 @@ type
     // A_FHammerAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fighter Hammer of Retribution melee: hits in a fan, and throws no hammer if the target gets hit or mana is
+    ///   short
+    /// </summary>
     class procedure A_FHammerAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -142,6 +166,7 @@ type
     // A_FHammerThrow
     //
     //==============================================================================
+    /// <summary>Throws the Fighter hammer missile when the melee swing did not hit, spending the second mana</summary>
     class procedure A_FHammerThrow(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -149,6 +174,10 @@ type
     // A_FSwordAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fighter Quietus sword: spends both manas and fires a fan of five sword missiles at different heights and
+    ///   angles
+    /// </summary>
     class procedure A_FSwordAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -156,6 +185,9 @@ type
     // A_FSwordAttack2
     //
     //==============================================================================
+    /// <summary>
+    ///   Monster version of the Quietus attack: fires five sword missiles in a fan and plays the fire sound
+    /// </summary>
     class procedure A_FSwordAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -163,6 +195,7 @@ type
     // A_FSwordFlames
     //
     //==============================================================================
+    /// <summary>Spawns random flames around the Quietus sword missile</summary>
     class procedure A_FSwordFlames(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -170,6 +203,9 @@ type
     // A_MWandAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Mage Sapphire Wand: fires a MWAND missile that moves in small steps and plays the wand fire sound
+    /// </summary>
     class procedure A_MWandAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -177,6 +213,7 @@ type
     // A_LightningReady
     //
     //==============================================================================
+    /// <summary>Ready frame of the Arc of Death with an occasional lightning crackle sound</summary>
     class procedure A_LightningReady(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -184,6 +221,9 @@ type
     // A_LightningClip
     //
     //==============================================================================
+    /// <summary>
+    ///   Keeps a lightning bolt on the floor or ceiling and zigzags it sideways while it moves toward its target
+    /// </summary>
     class procedure A_LightningClip(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -191,6 +231,9 @@ type
     // A_LightningZap
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic effect of the lightning missile: spends health, clips it, spawns a zap effect and damage over time
+    /// </summary>
     class procedure A_LightningZap(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -198,6 +241,10 @@ type
     // A_MLightningAttack2
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the floor and ceiling lightning missiles of the Arc of Death and links the ceiling bolt to the floor
+    ///   one
+    /// </summary>
     class procedure A_MLightningAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -205,6 +252,7 @@ type
     // A_MLightningAttack
     //
     //==============================================================================
+    /// <summary>Mage Arc of Death attack: fires the lightning and spends the second mana</summary>
     class procedure A_MLightningAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -212,6 +260,10 @@ type
     // A_ZapMimic
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the ceiling bolt follow the floor bolt, exploding when the floor bolt is in its death state or has been
+    ///   removed
+    /// </summary>
     class procedure A_ZapMimic(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -219,6 +271,7 @@ type
     // A_LastZap
     //
     //==============================================================================
+    /// <summary>Spawns the last zap effect when the lightning ends, rising quickly</summary>
     class procedure A_LastZap(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -226,6 +279,7 @@ type
     // A_LightningRemove
     //
     //==============================================================================
+    /// <summary>Clears the link of the partner bolt and explodes it when this bolt is removed</summary>
     class procedure A_LightningRemove(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -233,6 +287,10 @@ type
     // P_MStaffSpawn
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns one Bloodscourge missile from the player at the given angle, with a homing target found by a rough
+    ///   monster search
+    /// </summary>
     class procedure P_MStaffSpawn(pmo: Pmobj_t; angle: angle_t); static;
 
     //==============================================================================
@@ -240,6 +298,9 @@ type
     // A_MStaffAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Mage Bloodscourge: spends both manas and spawns three missiles in a spread of 5 degrees, flashing the palette
+    /// </summary>
     class procedure A_MStaffAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -247,6 +308,9 @@ type
     // A_MStaffPalette
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the screen palette of the Bloodscourge flash from the current frame, for the console player only
+    /// </summary>
     class procedure A_MStaffPalette(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -254,6 +318,7 @@ type
     // A_MStaffWeave
     //
     //==============================================================================
+    /// <summary>Makes the Bloodscourge missile weave along the float bob table every tic</summary>
     class procedure A_MStaffWeave(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -261,6 +326,7 @@ type
     // A_MStaffTrack
     //
     //==============================================================================
+    /// <summary>Homes the Bloodscourge missile on a nearby monster, searching for a target when it has none</summary>
     class procedure A_MStaffTrack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -268,6 +334,7 @@ type
     // P_MStaffSpawn2
     //
     //==============================================================================
+    /// <summary>Spawns one Bloodscourge missile for a monster at the given angle with a homing target</summary>
     class procedure P_MStaffSpawn2(actor: Pmobj_t; angle: angle_t); static;
 
     //==============================================================================
@@ -275,6 +342,9 @@ type
     // A_MStaffAttack2
     //
     //==============================================================================
+    /// <summary>
+    ///   Monster version of the Bloodscourge attack: three missiles in a 5-degree spread and the fire sound
+    /// </summary>
     class procedure A_MStaffAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -282,6 +352,11 @@ type
     // A_FPunchAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fighter Spiked Gauntlets punch: sweeps a fan of angles for a target in melee reach and hits it; the third
+    ///   consecutive hit does double damage, stronger thrust and a hammer puff, then plays the grunt and the finishing
+    ///   punch animation.
+    /// </summary>
     class procedure A_FPunchAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -289,6 +364,10 @@ type
     // A_FAxeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fighter Timon Axe attack: sweeps a fan of angles for a target in reach; with blue mana the hit does double
+    ///   damage with a glowing puff and a thrust, and the mana is spent when the swing connects.
+    /// </summary>
     class procedure A_FAxeAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -296,6 +375,9 @@ type
     // A_CMaceAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Cleric Mace of Contrition: melee swing over several angles with damage 25 to 40 and the hammer puff
+    /// </summary>
     class procedure A_CMaceAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -303,6 +385,10 @@ type
     // A_CStaffCheck
     //
     //==============================================================================
+    /// <summary>
+    ///   Cleric Serpent Staff melee check: hits a target within reach with damage 20 to 35, healing the player,
+    ///   otherwise nothing
+    /// </summary>
     class procedure A_CStaffCheck(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -310,6 +396,7 @@ type
     // A_CStaffAttack
     //
     //==============================================================================
+    /// <summary>Cleric Serpent Staff: spends blue mana and fires two staff missiles at plus and minus angles</summary>
     class procedure A_CStaffAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -317,6 +404,7 @@ type
     // A_CStaffInitBlink
     //
     //==============================================================================
+    /// <summary>Sets a random delay before the staff blinks next</summary>
     class procedure A_CStaffInitBlink(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -324,6 +412,7 @@ type
     // A_CStaffCheckBlink
     //
     //==============================================================================
+    /// <summary>Counts down the blink timer and starts the staff blink animation when it reaches zero</summary>
     class procedure A_CStaffCheckBlink(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -331,6 +420,7 @@ type
     // A_CFlameAttack
     //
     //==============================================================================
+    /// <summary>Cleric Firestorm: fires a flame missile and spends green mana, playing the fire sound</summary>
     class procedure A_CFlameAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -338,6 +428,7 @@ type
     // A_CFlamePuff
     //
     //==============================================================================
+    /// <summary>Reveals the flame puff effect, stops it and plays the explosion sound</summary>
     class procedure A_CFlamePuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -345,6 +436,10 @@ type
     // A_CFlameMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Flame missile impact: unhides it and, when it hit a shootable thing, spawns four flames around that thing in a
+    ///   circle
+    /// </summary>
     class procedure A_CFlameMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -352,6 +447,7 @@ type
     // A_CFlameRotate
     //
     //==============================================================================
+    /// <summary>Rotates the circling flame around its center by adding a sideways velocity and turning it</summary>
     class procedure A_CFlameRotate(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -359,6 +455,9 @@ type
     // A_CHolyAttack3
     //
     //==============================================================================
+    /// <summary>
+    ///   Monster version of the Wraithverge attack: fires a holy missile at the target and plays the fire sound
+    /// </summary>
     class procedure A_CHolyAttack3(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -366,6 +465,9 @@ type
     // A_CHolyAttack2
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the four holy effects (HOLY_FX) of the Wraithverge missile in a circle with their tails and targets
+    /// </summary>
     class procedure A_CHolyAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -373,6 +475,9 @@ type
     // A_CHolyAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Cleric Wraithverge: spends both manas, fires the holy missile and flashes the palette of the console player
+    /// </summary>
     class procedure A_CHolyAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -380,6 +485,9 @@ type
     // A_CHolyPalette
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the screen palette of the Wraithverge flash from the current frame, for the console player only
+    /// </summary>
     class procedure A_CHolyPalette(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -387,6 +495,9 @@ type
     // P_CHolyFindTarget
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the nearest monster by a rough search and makes the holy spirit chase it, setting its seeking flags
+    /// </summary>
     class procedure P_CHolyFindTarget(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -394,6 +505,10 @@ type
     // P_CHolySeekerMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the holy spirit toward its target within the given threshold and maximum turn, dropping targets that
+    ///   died
+    /// </summary>
     class procedure P_CHolySeekerMissile(actor: Pmobj_t; thresh: angle_t; turnMax: angle_t); static;
 
     //==============================================================================
@@ -401,6 +516,7 @@ type
     // A_CHolyWeave
     //
     //==============================================================================
+    /// <summary>Makes the holy spirit weave around its flight path using the float bob table</summary>
     class procedure A_CHolyWeave(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -408,6 +524,9 @@ type
     // A_CHolySeek
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic seek of the holy spirit: counts down its life, fades it out at the end and steers it toward its target
+    /// </summary>
     class procedure A_CHolySeek(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -415,6 +534,10 @@ type
     // P_CHolyTailFollow
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves the tail part of the holy spirit so that it follows the part before it at a given distance, then
+    ///   continues with the child
+    /// </summary>
     class procedure P_CHolyTailFollow(actor: Pmobj_t; dist: fixed_t); static;
 
     //==============================================================================
@@ -422,6 +545,7 @@ type
     // P_CHolyTailRemove
     //
     //==============================================================================
+    /// <summary>Removes the tail part of the holy spirit and, recursively, all the tail parts that follow it</summary>
     class procedure P_CHolyTailRemove(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -429,6 +553,9 @@ type
     // A_CHolyTail
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the tail follow its parent, removing the tail when the spirit has reached its death state
+    /// </summary>
     class procedure A_CHolyTail(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -436,6 +563,9 @@ type
     // A_CHolyCheckScream
     //
     //==============================================================================
+    /// <summary>
+    ///   Seek step of the holy spirit with an occasional sound and a search for a target if it has none
+    /// </summary>
     class procedure A_CHolyCheckScream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -443,6 +573,7 @@ type
     // A_CHolySpawnPuff
     //
     //==============================================================================
+    /// <summary>Spawns a holy missile puff at the position of the actor</summary>
     class procedure A_CHolySpawnPuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -450,6 +581,9 @@ type
     // A_FireConePL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Mage Frost Shards: spends blue mana and either hits in melee with damage 90 to 105 or fires the shard missile
+    /// </summary>
     class procedure A_FireConePL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -457,6 +591,10 @@ type
     // A_ShedShard
     //
     //==============================================================================
+    /// <summary>
+    ///   Splits the Frost Shard on impact, spawning shards left, right, up and down, according to the direction flags
+    ///   stored in the missile
+    /// </summary>
     class procedure A_ShedShard(actor: Pmobj_t); static;
   end;
 
@@ -472,6 +610,10 @@ type
     // P_FireWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the attack of the player: checks mana, sets the class attack state of the body and the weapon attack
+    ///   state
+    /// </summary>
     class procedure P_FireWeapon(player: Pplayer_t); static;
 
     //==============================================================================
@@ -479,6 +621,7 @@ type
     // P_CheckAmmo
     //
     //==============================================================================
+    /// <summary>Tells whether the player has enough mana for the ready weapon, switching weapon if not</summary>
     class function P_CheckAmmo(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -487,6 +630,9 @@ type
     // Starts bringing the pending weapon up from the bottom of the screen
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts raising the pending weapon (the glowing axe state for a fighter with the second weapon and mana)
+    /// </summary>
     class procedure P_BringUpWeapon(player: Pplayer_t); static;
   end;
 

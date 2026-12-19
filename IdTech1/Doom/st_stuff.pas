@@ -100,6 +100,10 @@ type
     // Called by main loop.
     //
     //==============================================================================
+    /// <summary>
+    ///   Status bar input handler: runs the cheat sequences (god mode, weapons, keys, level warp, music and others) on
+    ///   the typed characters and returns True when a cheat consumed the event.
+    /// </summary>
     class function ST_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -108,6 +112,10 @@ type
     // Called by main loop.
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic status bar update: advances the clock, refreshes the random number used by the face and updates the
+    ///   widgets and the palette effects (damage, bonus, radiation suit).
+    /// </summary>
     class procedure ST_Ticker; static;
 
     //==============================================================================
@@ -116,6 +124,10 @@ type
     // Called by main loop.
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the status bar with the given option (full, small or none), refreshing the whole bar when requested and
+    ///   handling the automap-only mode.
+    /// </summary>
     class procedure ST_Drawer(dopt: stdrawoptions_t; refresh: boolean); static;
 
     //==============================================================================
@@ -124,6 +136,10 @@ type
     // Called when the console player is spawned on each level.
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the status bar for a new level: stops any previous instance and reinitialises the data and the widgets
+    ///   (unless a replacement drawer is installed).
+    /// </summary>
     class procedure ST_Start; static;
 
     //==============================================================================
@@ -132,6 +148,9 @@ type
     // Called by startup code.
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises the status bar at startup: resets the counters and loads the cheat sequences and the graphics.
+    /// </summary>
     class procedure ST_Init; static;
 
     //==============================================================================
@@ -144,6 +163,10 @@ type
     // ST_Init; Doom does not call it.
     //
     //==============================================================================
+    /// <summary>
+    ///   Installs a replacement status bar drawer used by the derived games, which then replaces the standard drawing
+    ///   and updating.
+    /// </summary>
     class procedure ST_ConfigureReplacement(const drawer: st_replacement_t); static;
 
     //==============================================================================
@@ -152,6 +175,7 @@ type
     // Called by the main loop after the view of a level has been drawn.
     //
     //==============================================================================
+    /// <summary>Draws the overlay status bar by calling the installed replacement drawer when there is one.</summary>
     class procedure ST_OverlayDrawer; static;
   public
     class var

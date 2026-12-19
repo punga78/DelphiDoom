@@ -102,6 +102,10 @@ type
     // DEH_Init fills the lists of names from them
     //
     //==============================================================================
+    /// <summary>
+    ///   Injects the game-specific token tables (names of states, things, sounds, ammo and so on) used by the DEHACKED
+    ///   reader.
+    /// </summary>
     class procedure DEH_ConfigureTokens(const AData: TDehackedGameData); static;
 
     //==============================================================================
@@ -109,6 +113,10 @@ type
     // DEH_Init
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the DEHACKED token lists once from the injected tables and checks the Heretic text entries; raises an
+    ///   error if the tables were not given.
+    /// </summary>
     class procedure DEH_Init; static;
 
     //==============================================================================
@@ -116,6 +124,7 @@ type
     // DEH_ShutDown
     //
     //==============================================================================
+    /// <summary>Frees the DEHACKED token lists built by DEH_Init, if they were initialized.</summary>
     class procedure DEH_ShutDown; static;
   end;
 

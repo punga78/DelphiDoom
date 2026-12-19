@@ -92,13 +92,42 @@ type
   /// </summary>
   TRendererColFzDrawers = class sealed
   public
+    /// <summary>
+    ///   8-bit translucent column drawer: blends the lit textured pixel into the destination through the translucency
+    ///   table, destination index in the high byte.
+    /// </summary>
     class procedure R_DrawFuzzColumn1; static;
+    /// <summary>
+    ///   8-bit translucent column drawer: blends like the first variant but with the lit texel and destination indices
+    ///   swapped in the translucency table.
+    /// </summary>
     class procedure R_DrawFuzzColumn2; static;
+    /// <summary>
+    ///   8-bit translucent column drawer that also applies the sprite color translation table before blending.
+    /// </summary>
     class procedure R_DrawFuzzColumnTL; static;
+    /// <summary>
+    ///   32-bit translucent column drawer blending the lit texel at a quarter weight over the destination.
+    /// </summary>
     class procedure R_DrawFuzzColumn1Hi; static;
+    /// <summary>
+    ///   32-bit translucent column drawer blending the lit texel at a three-quarter weight over the destination.
+    /// </summary>
     class procedure R_DrawFuzzColumn2Hi; static;
+    /// <summary>
+    ///   32-bit translucent column drawer that applies the color translation table and blends the texel at a
+    ///   three-quarter weight.
+    /// </summary>
     class procedure R_DrawFuzzColumnHiTL; static;
+    /// <summary>
+    ///   32-bit translucent column drawer with light level and texture factor support, texel at quarter weight (ONE
+    ///   variant of the shared include).
+    /// </summary>
     class procedure R_DrawFuzzColumn1Hi32; static;
+    /// <summary>
+    ///   32-bit translucent column drawer with light level and texture factor support, texel at three-quarter weight
+    ///   (non-ONE variant of the shared include).
+    /// </summary>
     class procedure R_DrawFuzzColumn2Hi32; static;
   end;
 

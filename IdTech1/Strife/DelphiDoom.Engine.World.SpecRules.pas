@@ -105,6 +105,10 @@ type
     // at game start
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the table of animated flats and textures at game start from the built-in Strife list and the ANIMATED
+    ///   lump.
+    /// </summary>
     class procedure P_InitPicAnims; static;
 
     //==============================================================================
@@ -113,6 +117,10 @@ type
     // at map load
     //
     //==============================================================================
+    /// <summary>
+    ///   After level load, scans sectors and lines to spawn Strife special thinkers (lights, scrolls, etc.) and parses
+    ///   the -avg and -timer options.
+    /// </summary>
     class procedure P_SpawnSpecials; static;
 
     //==============================================================================
@@ -121,6 +129,10 @@ type
     // every tic
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic update of level specials: ticks the level timer, animates flats and textures, scrolls walls and
+    ///   handles buttons.
+    /// </summary>
     class procedure P_UpdateSpecials; static;
 
     //==============================================================================
@@ -129,6 +141,9 @@ type
     // when needed
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles a line hit by a shot or impact: runs the line's gun-trigger special, including generalized linedefs.
+    /// </summary>
     class procedure P_ShootSpecialLine(thing: Pmobj_t; line: Pline_t); static;
 
     //==============================================================================
@@ -136,6 +151,9 @@ type
     // P_CrossSpecialLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles a thing crossing the line with the given index by forwarding to the line pointer version.
+    /// </summary>
     class procedure P_CrossSpecialLine(linenum: integer; side: integer; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -143,6 +161,10 @@ type
     // P_CrossSpecialLinePtr
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles a thing crossing a special line: checks if it may trigger it and runs the walk-over special, including
+    ///   generalized linedefs.
+    /// </summary>
     class procedure P_CrossSpecialLinePtr(line: Pline_t; side: integer; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -150,6 +172,10 @@ type
     // P_PlayerInSpecialSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic effect of a special sector on a player standing on the floor: damage, secret discovery, and Strife
+    ///   slime and push sectors.
+    /// </summary>
     class procedure P_PlayerInSpecialSector(player: Pplayer_t; const sector: Psector_t; const height: fixed_t); static;
 
     //==============================================================================
@@ -157,6 +183,10 @@ type
     // P_CanUnlockGenDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the player holds the keys needed by a generalized locked door; Strife supports only any-key and
+    ///   all-keys.
+    /// </summary>
     class function P_CanUnlockGenDoor(line: Pline_t; player: Pplayer_t): boolean; static;
   end;
 

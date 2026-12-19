@@ -99,6 +99,10 @@ type
     // P_UseInventoryItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Uses an inventory item of the player: applies its effect, removes one from the inventory, shows a 'You used'
+    ///   message and plays a sound; returns False if unusable or the player is burning.
+    /// </summary>
     class function P_UseInventoryItem(player: Pplayer_t; item: integer): boolean; static;
 
     //==============================================================================
@@ -106,6 +110,10 @@ type
     // P_DropInventoryItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Drops an inventory item in front of the player as a pickup (coin stacks are dropped as 50, 25 or 10 coins),
+    ///   removing it from inventory only if there is room.
+    /// </summary>
     class procedure P_DropInventoryItem(player: Pplayer_t; sprite: integer); static;
 
     //==============================================================================
@@ -113,6 +121,10 @@ type
     // P_RemoveInventoryItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the given amount from an inventory slot, closing the gap when the slot empties, and returns the item's
+    ///   name.
+    /// </summary>
     class function P_RemoveInventoryItem(player: Pplayer_t; slot: integer; amount: integer): string; static;
 
     //==============================================================================
@@ -120,6 +132,10 @@ type
     // P_ItemBehavior
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies the effect of a Strife inventory item (armor, shadow armor, mask, scanner, medical kits, teleport
+    ///   beacon, targeter); returns False if it cannot be used now.
+    /// </summary>
     class function P_ItemBehavior(player: Pplayer_t; item: integer): boolean; static;
   end;
 

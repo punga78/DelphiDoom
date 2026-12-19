@@ -204,6 +204,10 @@ type
     // CheckForPushSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates the special of a line a thing bumped into when the thing is flagged to push walls or to impact lines
+    ///   (UDMF line activation).
+    /// </summary>
     class procedure P_CheckForPushSpecial(line: Pline_t; side: integer; mobj: Pmobj_t); static;
 
     //==============================================================================
@@ -211,6 +215,10 @@ type
     // P_BloodType
     //
     //==============================================================================
+    /// <summary>
+    ///   Chooses the blood effect of a thing: a puff for things without blood, red blood in old engine versions, and
+    ///   the colour defined by the thing in later ones.
+    /// </summary>
     class function P_BloodType(const th: Pmobj_t): bloodtype_t; static;
 
     //==============================================================================
@@ -218,6 +226,10 @@ type
     // P_PointInSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the sector containing a point: with the vanilla nodes when an old demo is being played, otherwise
+    ///   through the BSP subsector lookup of the renderer.
+    /// </summary>
     class function P_PointInSector(const x: fixed_t; const y: fixed_t): Psector_t; static;
   end;
 

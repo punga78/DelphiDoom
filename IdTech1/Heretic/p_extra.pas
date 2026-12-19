@@ -51,6 +51,9 @@ type
     // A_LowGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the actor low gravity: enables gravity and sets the low gravity flags while clearing medium gravity.
+    /// </summary>
     class procedure A_LowGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -58,6 +61,7 @@ type
     // A_NoGravity
     //
     //==============================================================================
+    /// <summary>Removes gravity from the actor (MF_NOGRAVITY) and clears the low and medium gravity flags.</summary>
     class procedure A_NoGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -65,6 +69,7 @@ type
     // A_Gravity
     //
     //==============================================================================
+    /// <summary>Restores normal gravity to the actor, clearing no-gravity, low and medium gravity flags.</summary>
     class procedure A_Gravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -72,6 +77,10 @@ type
     // A_MeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Generic melee attack with optional state parameters for damage range; faces the target and hits it if in melee
+    ///   range.
+    /// </summary>
     class procedure A_MeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -79,6 +88,10 @@ type
     // A_Die
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills the actor: clears invulnerability and no-damage flags and applies lethal damage (or its older equivalent
+    ///   below engine version 1.14).
+    /// </summary>
     class procedure A_Die(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -86,6 +99,10 @@ type
     // A_CustomBulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameterized bullet attack: reads spread, number of bullets, damage and puff from the state parameters and
+    ///   fires them at the target.
+    /// </summary>
     class procedure A_CustomBulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -93,6 +110,9 @@ type
     // A_Countdown
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the reaction time and explodes the missile when it reaches zero, also clearing the skull-fly flag.
+    /// </summary>
     class procedure A_Countdown(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -100,6 +120,7 @@ type
     // A_FastChase
     //
     //==============================================================================
+    /// <summary>Chase action that runs the Heretic chase logic in its fast mode.</summary>
     class procedure A_FastChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -107,6 +128,7 @@ type
     // A_SetInvulnerable
     //
     //==============================================================================
+    /// <summary>Makes the actor invulnerable by setting MF_EX_INVULNERABLE.</summary>
     class procedure A_SetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -114,6 +136,7 @@ type
     // A_UnSetInvulnerable
     //
     //==============================================================================
+    /// <summary>Removes the actor's invulnerability by clearing MF_EX_INVULNERABLE.</summary>
     class procedure A_UnSetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -121,6 +144,9 @@ type
     // A_FloatBob
     //
     //==============================================================================
+    /// <summary>
+    ///   Enables the floating bob on the actor, setting both the extended and the Heretic float bob flags.
+    /// </summary>
     class procedure A_FloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -128,6 +154,7 @@ type
     // A_NoFloatBob
     //
     //==============================================================================
+    /// <summary>Disables the floating bob on the actor, clearing both flags.</summary>
     class procedure A_NoFloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -135,6 +162,10 @@ type
     // A_ComboAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Combined melee and missile attack: faces the target and, if in melee range, plays the melee sound and does
+    ///   melee damage, otherwise fires its missile.
+    /// </summary>
     class procedure A_ComboAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -142,6 +173,10 @@ type
     // A_BulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Hitscan bullet attack: faces the target, aims along the line of sight with a random spread and fires bullets
+    ///   with damage from the actor info.
+    /// </summary>
     class procedure A_BulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -149,6 +184,9 @@ type
     // A_MediumGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the actor medium gravity: clears no-gravity and low gravity and sets the medium gravity flag.
+    /// </summary>
     class procedure A_MediumGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -156,6 +194,10 @@ type
     // A_PlayerMessage
     //
     //==============================================================================
+    /// <summary>
+    ///   Shows a message from the state parameters to the player (the actor or its target); needs valid state
+    ///   parameters.
+    /// </summary>
     class procedure A_PlayerMessage(actor: Pmobj_t); static;
   end;
 

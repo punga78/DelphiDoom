@@ -62,6 +62,10 @@ type
     // T_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker of a vertical door: advances the door movement and, when it finishes, clears the sector's ceiling data
+    ///   and removes the thinker.
+    /// </summary>
     class procedure T_VerticalDoor(door: Pvldoor_t); static;
 
     //==============================================================================
@@ -69,6 +73,10 @@ type
     // EV_DoLockedDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Opens a key-locked door for a player holding the required Strife key or card, otherwise shows the missing-key
+    ///   message, plays the oof sound and returns 0.
+    /// </summary>
     class function EV_DoLockedDoor(line: Pline_t; _type: vldoor_e; thing: Pmobj_t): integer; static;
 
     //==============================================================================
@@ -76,6 +84,10 @@ type
     // EV_DoDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a vertical door thinker of the given type on every inactive sector with the line's tag; returns 1 if
+    ///   any door was started.
+    /// </summary>
     class function EV_DoDoor(line: Pline_t; _type: vldoor_e): integer; static;
 
     //==============================================================================
@@ -83,6 +95,10 @@ type
     // EV_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles a player using a door line: checks the required key or card, shows the message when missing, then
+    ///   opens, closes or reverses the door.
+    /// </summary>
     class procedure EV_VerticalDoor(line: Pline_t; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -90,6 +106,10 @@ type
     // EV_SlidingDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts or reverses the sliding door on the line's back sector (only players can reverse a waiting one) and
+    ///   begins its animation.
+    /// </summary>
     class procedure EV_SlidingDoor(line: Pline_t; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -97,6 +117,10 @@ type
     // EV_ClearForceFields
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the force fields of the tagged sectors: clears the line special and, on special 148 two-sided lines,
+    ///   the blocking flag and middle textures.
+    /// </summary>
     class function EV_ClearForceFields(line: Pline_t): integer; static;
 
     //==============================================================================
@@ -104,6 +128,10 @@ type
     // EV_RemoteSlidingDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates the sliding doors of the tagged sectors from a remote line, using the sector's first four lines that
+    ///   are sliding door types; returns 1 if any started.
+    /// </summary>
     class function EV_RemoteSlidingDoor(line: Pline_t; thing: Pmobj_t): integer; static;
 
     //==============================================================================
@@ -111,6 +139,7 @@ type
     // P_SpawnDoorCloseIn30
     //
     //==============================================================================
+    /// <summary>Spawns a door thinker that closes the sector's door after 30 seconds.</summary>
     class procedure P_SpawnDoorCloseIn30(sec: Psector_t); static;
 
     //==============================================================================
@@ -118,6 +147,7 @@ type
     // P_SpawnDoorRaiseIn5Mins
     //
     //==============================================================================
+    /// <summary>Spawns a door thinker that raises the sector's door after five minutes.</summary>
     class procedure P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: integer); static;
 
     //==============================================================================
@@ -125,6 +155,10 @@ type
     // P_InitSlidingDoorFrames
     //
     //==============================================================================
+    /// <summary>
+    ///   Loads the animation frame texture numbers of every sliding door type at game start, leaving the frames unset
+    ///   when the texture is missing.
+    /// </summary>
     class procedure P_InitSlidingDoorFrames; static;
 
     //==============================================================================
@@ -132,6 +166,10 @@ type
     // T_SlidingDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker of a sliding door: animates it frame by frame through opening, waiting and closing, clearing line
+    ///   blocking when open and removing itself at the end.
+    /// </summary>
     class procedure T_SlidingDoor(door: Pslidedoor_t); static;
   end;
 

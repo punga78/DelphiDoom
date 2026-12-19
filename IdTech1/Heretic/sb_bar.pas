@@ -64,6 +64,9 @@ type
     // SB_Responder
     //
     //==============================================================================
+    /// <summary>
+    ///   Status bar input handler: runs the cheat code sequences on key presses and tells if the event was consumed.
+    /// </summary>
     class function SB_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -71,6 +74,10 @@ type
     // SB_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic status bar update: wiggles the life chain, moves the health gem toward the player's health and updates
+    ///   the inventory display.
+    /// </summary>
     class procedure SB_Ticker; static;
 
     //==============================================================================
@@ -78,6 +85,7 @@ type
     // SB_Init
     //
     //==============================================================================
+    /// <summary>Loads the status bar graphics and prepares the cheat sequences and the palette.</summary>
     class procedure SB_Init; static;
 
     //==============================================================================
@@ -85,6 +93,9 @@ type
     // SB_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the Heretic status bar, inventory and key icons, plus debug sound information when enabled.
+    /// </summary>
     class procedure SB_Drawer; static;
   end;
 

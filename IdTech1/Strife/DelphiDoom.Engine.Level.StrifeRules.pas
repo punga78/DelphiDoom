@@ -31,36 +31,85 @@ type
     FRandom: IGameRandom;
   public
     /// <param name="ARandom">Gives the seed of the random monsters that PrintLoading shows</param>
+    /// <summary>
+    ///   Creates the Strife level rules with the animation definitions loader and the random generator; raises if
+    ///   either is missing.
+    /// </summary>
     constructor Create(const AAnimDefs: IEngineAnimDefsLoader; const ARandom: IGameRandom);
     // ILevelGameRules
+    /// <summary>
+    ///   Initializes switch lists, picture animations and flat/texture animation definitions at game startup.
+    /// </summary>
     procedure InitializeData;
+    /// <summary>Releases the animation definitions loaded at startup when the engine shuts down.</summary>
     procedure ShutDownData;
+    /// <summary>Always False: Strife does not record player footsteps for monster sound propagation.</summary>
     function TracesSteps: Boolean;
+    /// <summary>
+    ///   Returns the Strife map lump name for the map number; the episode is ignored because Strife maps are numbered
+    ///   only.
+    /// </summary>
     function MapName(AEpisode, AMap: Integer): string;
+    /// <summary>
+    ///   Prints the loading banner with the lump name and, when random monsters are on, the random monsters seed.
+    /// </summary>
     procedure PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
+    /// <summary>
+    ///   Clears the level totals and resets each player's allegiance (to the player number), kill count and last breath
+    ///   counter.
+    /// </summary>
     procedure ResetStatistics;
+    /// <summary>Resets the polyobject count and polyobject blockmap before a new level is loaded.</summary>
     procedure ClearLevelData;
+    /// <summary>Hook called after the blockmap is loaded; Strife has nothing to do here.</summary>
     procedure AfterBlockmap;
+    /// <summary>Hook called after the BSP nodes are loaded; Strife has nothing to do here.</summary>
     procedure AfterNodes(AMapLump: Integer);
+    /// <summary>Hook called before the map things are loaded; Strife has nothing to do here.</summary>
     procedure BeforeThings;
+    /// <summary>Hook called after the map things are loaded; Strife has nothing to do here.</summary>
     procedure AfterThings;
+    /// <summary>Hook called before the deathmatch players are spawned; Strife has nothing to do here.</summary>
     procedure BeforeDeathmatchSpawn;
+    /// <summary>Clears the player's mobj and spawns the player at a deathmatch start.</summary>
     procedure SpawnDeathmatchPlayer(APlayer: Integer);
+    /// <summary>Hook called after the deathmatch players are spawned; Strife has nothing to do here.</summary>
     procedure AfterDeathmatchSpawn;
+    /// <summary>Hook called after the level specials are set up; Strife has nothing to do here.</summary>
     procedure AfterSpecials;
+    /// <summary>Runs the final step of level setup by initializing the lightning effect.</summary>
     procedure AfterLevel;
     // ILevelGeometryRules
+    /// <summary>
+    ///   Sets the extra sector fields to their defaults (lightning level, touching list, stair locking links, offsets)
+    ///   when a sector is loaded.
+    /// </summary>
     procedure InitializeSector(ASector: Psector_t);
+    /// <summary>Reads the texture names of a map sidedef into the runtime side, handling colormap lines.</summary>
     procedure ReadSideTextures(AMapSide: Pmapsidedef_t; ASide: Pside_t);
+    /// <summary>Hook to repair the raw linedef lump after loading; Strife applies no fixes.</summary>
     procedure FixLineDefs(AData: Pointer; ALumpSize, ACount: Integer);
+    /// <summary>
+    ///   Copies the line tag from the map linedef into the runtime line; Strife has no extra line arguments.
+    /// </summary>
     procedure ReadLineArguments(AMapLine: Pmaplinedef_t; ALine: Pline_t);
+    /// <summary>Hook called before lines are grouped into sectors; Strife has nothing to do here.</summary>
     procedure BeforeGroupLines;
+    /// <summary>Flags the lines that are drawn as transparent mid-textures.</summary>
     procedure MarkTransparentLines;
+    /// <summary>Always True: Strife uses the engine's internal block coordinates for the blockmap.</summary>
     function UsesInternalBlockCoordinates: Boolean;
+    /// <summary>Applies the colormap lines to their sectors once lines are grouped.</summary>
     procedure AfterGroupLines;
     // ILevelThingRules
+    /// <summary>
+    ///   Spawns a map thing: rift markers are stored as rift spots, mystery 90xx things are ignored, and valid things
+    ///   are spawned normally.
+    /// </summary>
     procedure SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
+    /// <summary>Hook called after all map things are spawned; Strife has nothing to do here.</summary>
     procedure AfterMapThingsSpawned;
+    /// <summary>Hook called after the things lump is loaded; Strife has nothing to do here.</summary>
     procedure AfterThingsLoaded;
   end;
 

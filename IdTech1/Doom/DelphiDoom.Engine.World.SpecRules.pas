@@ -98,6 +98,10 @@ type
     // at game start
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the table of animated flats and textures from the ANIMATED lump (or the built-in default list when
+    ///   absent), keeping only the animations whose textures exist.
+    /// </summary>
     class procedure P_InitPicAnims; static;
 
     //==============================================================================
@@ -106,6 +110,11 @@ type
     // at map load
     //
     //==============================================================================
+    /// <summary>
+    ///   Level start pass over the sectors and lines: spawns the sector specials (light effects, damaging floors, doors
+    ///   that open or close on a timer, secrets counted) and the line specials that act from the start (scrollers,
+    ///   level timer from -avg in deathmatch).
+    /// </summary>
     class procedure P_SpawnSpecials; static;
 
     //==============================================================================
@@ -114,6 +123,10 @@ type
     // every tic
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic update of the specials: counts the level timer down (exiting the level at zero), animates the flats
+    ///   and textures and runs the switch buttons.
+    /// </summary>
     class procedure P_UpdateSpecials; static;
 
     //==============================================================================
@@ -122,6 +135,10 @@ type
     // when needed
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when a hitscan attack hits a line with a gun-triggered special: runs the matching action (generalized
+    ///   types included) when the shooter is allowed to trigger it, and changes the switch texture.
+    /// </summary>
     class procedure P_ShootSpecialLine(thing: Pmobj_t; line: Pline_t); static;
 
     //==============================================================================
@@ -129,6 +146,10 @@ type
     // P_CrossSpecialLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when a thing crosses a line by its index: forwards to P_CrossSpecialLinePtr with the line looked up in
+    ///   the map.
+    /// </summary>
     class procedure P_CrossSpecialLine(linenum: integer; side: integer; thing: Pmobj_t; const bossaction: boolean = false); static;
 
     //==============================================================================
@@ -136,6 +157,11 @@ type
     // P_CrossSpecialLinePtr
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when a thing crosses a line with a walk-over special: checks that the thing is allowed to trigger it
+    ///   (monsters, missiles and boss actions are restricted) and runs the action: doors, floors, ceilings, lifts,
+    ///   lights, teleports, exits.
+    /// </summary>
     class procedure P_CrossSpecialLinePtr(line: Pline_t; side: integer; thing: Pmobj_t; const bossaction: boolean = false); static;
 
     //==============================================================================
@@ -143,6 +169,10 @@ type
     // P_PlayerInSpecialSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies the special of the sector to a player standing on its floor: periodic damage (reduced by the radiation
+    ///   suit), secret discovery counting and the exit level sector.
+    /// </summary>
     class procedure P_PlayerInSpecialSector(player: Pplayer_t; const sector: Psector_t; const height: fixed_t); static;
 
     //==============================================================================
@@ -150,6 +180,9 @@ type
     // P_MobjInSpecialSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies the damaging floor special of a sector to a non-player shootable monster standing on the floor.
+    /// </summary>
     class procedure P_MobjInSpecialSector(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -157,6 +190,10 @@ type
     // P_CanUnlockGenDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks whether the player holds the key (card, skull or either, or all six keys) that a generalized locked
+    ///   door line requires, showing the message when not.
+    /// </summary>
     class function P_CanUnlockGenDoor(line: Pline_t; player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -164,6 +201,10 @@ type
     // P_CheckTag
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether a line special may be triggered with the tag of the line: allowed in old engine versions,
+    ///   otherwise tag zero is accepted only by the specials that do not need a tag.
+    /// </summary>
     class function P_CheckTag(line: Pline_t): boolean; static;
   end;
 

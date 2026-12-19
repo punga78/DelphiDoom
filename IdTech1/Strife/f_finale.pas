@@ -105,6 +105,9 @@ type
     // F_Responder
     //
     //==============================================================================
+    /// <summary>
+    ///   Finale event handler: passes input to the cast responder only during the cast stage, otherwise ignores it.
+    /// </summary>
     class function F_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -112,6 +115,9 @@ type
     // F_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Finale tick: lets a player button skip ahead after 50 tics, then advances the text, cast or slideshow state.
+    /// </summary>
     class procedure F_Ticker; static;
 
     //==============================================================================
@@ -119,6 +125,10 @@ type
     // F_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Finale drawing: shows the slideshow text, the cast, or the panel patch of the current slide stretched to the
+    ///   screen.
+    /// </summary>
     class procedure F_Drawer; static;
 
     //==============================================================================
@@ -126,6 +136,10 @@ type
     // F_StartFinale
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the finale: sets game state and clears the automap, then picks the slide panel and slideshow state from
+    ///   the current map (Macil, Sigil or Programmer endings).
+    /// </summary>
     class procedure F_StartFinale; static;
 
     //==============================================================================
@@ -133,6 +147,7 @@ type
     // F_Init
     //
     //==============================================================================
+    /// <summary>Registers the startcast console command that starts the cast sequence.</summary>
     class procedure F_Init; static;
   end;
 

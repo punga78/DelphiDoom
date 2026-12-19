@@ -56,6 +56,7 @@ type
     //-----------------------------------------------------------------------------
     //
     //==============================================================================
+    /// <summary>The finale takes no input: always returns False</summary>
     class function F_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -63,6 +64,10 @@ type
     // F_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Advances the finale clock and, at the end of each stage, moves to the next stage (text pages, fades and the
+    ///   chess screen)
+    /// </summary>
     class procedure F_Ticker; static;
 
     //==============================================================================
@@ -70,6 +75,7 @@ type
     // F_Drawer
     //
     //==============================================================================
+    /// <summary>Draws the current finale stage: faded picture, scrolling text, fade out or the chess screen</summary>
     class procedure F_Drawer; static;
 
     //==============================================================================
@@ -77,6 +83,9 @@ type
     // F_StartFinale
     //
     //==============================================================================
+    /// <summary>
+    ///   Switches the game to the finale state, hides the level view and starts at the first stage with the first text
+    /// </summary>
     class procedure F_StartFinale; static;
   end;
 

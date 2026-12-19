@@ -23,14 +23,33 @@ type
   /// </summary>
   TEngineSfxTable = class(TInterfacedObject, ISfxTable)
   public
+    /// <summary>Returns the number of sound effects in use (numsfx of sounddata).</summary>
     function GetCount: Integer;
+    /// <summary>Sets the number of sound effects in use (numsfx of sounddata), after new ones are defined.</summary>
     procedure SetCount(AValue: Integer);
+    /// <summary>Returns the size of the S_sfx table (MAX_NUMSFX), the most sound effects that can be defined.</summary>
     function Capacity: Integer;
+    /// <summary>Returns the lump name of the sound effect at the given index of S_sfx.</summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>Returns the sound used when a name is not found: the pistol shot.</summary>
     function DefaultSfx: Integer;
+    /// <summary>
+    ///   Returns True: Doom keeps free slots in the S_sfx table where sounds defined by SNDINFO or DECORATE are added.
+    /// </summary>
     function HasDynamicSlots: Boolean;
+    /// <summary>
+    ///   Looks for a sound effect by its upper case name from index 1 and returns its index, or -1 when it is not
+    ///   defined.
+    /// </summary>
     function FindByName(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Returns the first slot at or after the given index whose name is empty, or -1 when the table is full.
+    /// </summary>
     function FindEmptySlot(AFirst: Integer): Integer;
+    /// <summary>
+    ///   Fills the slot with a new sound effect: its lump name and tag name, default priority 72, no link, no pitch,
+    ///   and not singular.
+    /// </summary>
     procedure Define(AIndex: Integer; const AName, ATagName: string);
   end;
 
