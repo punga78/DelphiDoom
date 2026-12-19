@@ -24,10 +24,10 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 
 unit hu_lib;
+
+{$I Doom32.inc}
 
 // The widgets of the heads-up display (text line, scrolling text, input text) are the classes
 // of IdTech1\Hud since issue #185 (slice 1a): THudTextLine, THudScrollingText, THudInputText, and
@@ -45,7 +45,7 @@ interface
 // haleyjd 20100918: [STRIFE] New function.
 //
 //==============================================================================
-procedure HUlib_drawYellowText(x, y: integer; txt: string; const scn: integer);
+procedure HUlib_drawYellowText(AX, AY: integer; const AText: string; const AScreen: integer);
 {$ENDIF}
 
 implementation
@@ -59,9 +59,9 @@ uses
 // HUlib_drawYellowText
 //
 //==============================================================================
-procedure HUlib_drawYellowText(x, y: integer; txt: string; const scn: integer);
+procedure HUlib_drawYellowText(AX, AY: integer; const AText: string; const AScreen: integer);
 begin
-  THudRoutines.HU_DrawYellowText(x, y, txt, scn);
+  THudRoutines.HU_DrawYellowText(AX, AY, AText, AScreen);
 end;
 {$ENDIF}
 
