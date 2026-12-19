@@ -42,6 +42,9 @@ type
     function ReadEntry(AIndex: Integer): TPakEntryReader;
     /// <summary>The entries with the short name of AName, from the first added</summary>
     function MatchingEntries(const AName: string): TArray<Integer>;
+    /// <summary>
+    ///   Returns the number of entries currently in the PAK file system index.
+    /// </summary>
     function EntryCount: Integer;
     /// <summary>The upper case path of the entry AIndex</summary>
     function EntryName(AIndex: Integer): string;

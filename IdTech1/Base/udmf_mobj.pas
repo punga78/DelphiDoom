@@ -45,6 +45,12 @@ type
     // P_FindMobjFromTID
     //
     //==============================================================================
+    /// <summary>
+    ///   Continues the search for a map object with the tag tid, walking the thinker list from the node after
+    ///   searchPosition and testing only thinkers that run P_MobjThinker. Returns the next match and stores it in
+    ///   searchPosition, or returns nil and clears searchPosition when there is none. Start with searchPosition
+    ///   pointing to the thinker cap.
+    /// </summary>
     class function P_FindMobjFromTID(tid: integer; var searchPosition: pointer): Pmobj_t; overload; static;
 
     //==============================================================================
@@ -52,6 +58,10 @@ type
     // P_FindMobjFromTID
     //
     //==============================================================================
+    /// <summary>
+    ///   Same search as the first overload, and also stores the result in ret, which is nil when no more objects with
+    ///   the tag tid exist.
+    /// </summary>
     class function P_FindMobjFromTID(tid: integer; var searchPosition: pointer; var ret: Pmobj_t): Pmobj_t; overload; static;
   end;
 

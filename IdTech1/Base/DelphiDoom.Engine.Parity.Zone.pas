@@ -28,17 +28,59 @@ type
     FReal: IZoneAllocator;
     FSwitch: IParitySwitch;
   public
+    /// <summary>
+    ///   Wraps the real zone allocator AReal and the parity switch ASwitch. Raises EArgumentNilException if either is
+    ///   nil.
+    /// </summary>
     constructor Create(const AReal: IZoneAllocator; const ASwitch: IParitySwitch);
+    /// <summary>
+    ///   Allocates through the real allocator and, while the parity tools are active, zero fills the new block so two
+    ///   runs read the same bytes from memory the engine never wrote.
+    /// </summary>
     function Allocate(ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>
+    ///   Reallocates through the real allocator. While the parity tools are active the bytes added beyond the old
+    ///   block size are zeroed; with the tools off it is a plain forward.
+    /// </summary>
     function Reallocate(APointer: Pointer; ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>
+    ///   Frees the block with the real allocator, unchanged.
+    /// </summary>
     procedure FreeBlock(APointer: Pointer);
+    /// <summary>
+    ///   Returns the size of the block as the real allocator reports it.
+    /// </summary>
     function BlockSize(APointer: Pointer): Integer;
+    /// <summary>
+    ///   Changes the purge tag of the block through the real allocator, unchanged.
+    /// </summary>
     procedure ChangeTag(APointer: Pointer; ATag: Integer);
+    /// <summary>
+    ///   Frees every block whose tag is between ALowTag and AHighTag through the real allocator and returns its
+    ///   result.
+    /// </summary>
     function FreeTags(ALowTag, AHighTag: Integer): Integer;
+    /// <summary>
+    ///   Forwards to the real allocator, which fixes the user pointers that point into the moved range starting at
+    ///   AOldStart for AByteCount bytes so they follow ANewStart. Returns its result.
+    /// </summary>
     function MoveUsers(AOldStart: Pointer; AByteCount: NativeInt; ANewStart: Pointer): Integer;
+    /// <summary>
+    ///   Runs the consistency check of the heap in the real allocator.
+    /// </summary>
     procedure CheckHeap;
+    /// <summary>
+    ///   Runs the check of the user pointers in the real allocator.
+    /// </summary>
     procedure CheckUsers;
+    /// <summary>
+    ///   Returns the usage statistics of the real allocator.
+    /// </summary>
     function Statistics: TZoneStatistics;
+    /// <summary>
+    ///   Returns the text lines the real allocator produces to describe the blocks with tags from ALowTag to
+    ///   AHighTag.
+    /// </summary>
     function Describe(ALowTag, AHighTag: Integer): TArray<string>;
   end;
 

@@ -56,6 +56,11 @@ type
     // R_InitRippleEffects
     //
     //==============================================================================
+    /// <summary>
+    ///   Fills the default ripple table r_defripple (32 frames of 128 values) with a sine wave of amplitude 4 map
+    ///   units in fixed point, used to distort flats on water sectors. Called once from the renderer initialization
+    ///   in r_main.
+    /// </summary>
     class procedure R_InitRippleEffects; static;
   end;
 

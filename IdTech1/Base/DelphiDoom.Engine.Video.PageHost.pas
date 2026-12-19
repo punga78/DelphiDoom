@@ -34,24 +34,91 @@ type
     /// <summary>ADrawTextures is required: EArgumentNilException when nil</summary>
     constructor Create(const ADrawTextures: IEngineDrawTextures);
     // IVideoPageHost
+    /// <summary>
+    ///   Draws the external texture named AName on the 32 bit screen when external textures are enabled (and, outside
+    ///   OpenGL, the video mode is 32 bit), using the draw textures service. Returns False when the option or mode is
+    ///   off or the texture is not drawn. Both settings are read at call time.
+    /// </summary>
     function TryDrawExternalTexture(const AName: string): Boolean;
+    /// <summary>
+    ///   Caches the patch lump AName with the static tag, returns its pointer and reports its width and height in
+    ///   AWidth and AHeight.
+    /// </summary>
     function CachePatch(const AName: string; out AWidth, AHeight: Integer): Pointer;
+    /// <summary>
+    ///   Gives APatch back to the zone by changing its tag to PU_CACHE so it can be purged.
+    /// </summary>
     procedure ReleasePatch(const APatch: Pointer);
+    /// <summary>
+    ///   Returns the current screen width of the game, SCREENWIDTH of doomdef.
+    /// </summary>
     function GetScreenWidth: Integer;
+    /// <summary>
+    ///   Returns the current screen height of the game, SCREENHEIGHT of doomdef.
+    /// </summary>
     function GetScreenHeight: Integer;
+    /// <summary>
+    ///   Borrows the temporary screen SCN_TMP of v_data for a page of AWidth by AHeight: saves the old buffer and
+    ///   dimensions in the host and installs a new zeroed 8 bit buffer. Must be paired with CloseTemporaryPage.
+    /// </summary>
     procedure OpenTemporaryPage(const AWidth, AHeight: Integer);
+    /// <summary>
+    ///   Draws the patch APatch (a Ppatch_t) at 0,0 on the temporary screen with V_DrawPatch, without scaling.
+    /// </summary>
     procedure DrawPatchOnTemporary(const APatch: Pointer);
+    /// <summary>
+    ///   Rescales the 8 bit temporary screen from AWidth by AHeight to ANewWidth by ANewHeight with V_ScaleBuffer8
+    ///   and records the new dimensions for SCN_TMP.
+    /// </summary>
     procedure ScaleTemporaryPage(const AWidth, AHeight, ANewWidth, ANewHeight: Integer);
+    /// <summary>
+    ///   Copies the whole temporary screen to the foreground screen SCN_FG at 0,0 with V_CopyRect, using its current
+    ///   dimensions.
+    /// </summary>
     procedure CopyTemporaryPageToScreen;
+    /// <summary>
+    ///   Frees the borrowed temporary buffer and restores the buffer and dimensions that OpenTemporaryPage saved for
+    ///   SCN_TMP.
+    /// </summary>
     procedure CloseTemporaryPage;
+    /// <summary>
+    ///   Copies the 320 by 200 page held in SCN_TMP to the foreground screen with V_CopyRect.
+    /// </summary>
     procedure CopyStandardPageToScreen;
+    /// <summary>
+    ///   Stretches the foreground screen to the full video size with V_FullScreenStretch.
+    /// </summary>
     procedure StretchToScreen;
     // IVideoTileHost
+    /// <summary>
+    ///   Returns the lump number for AName using W_CheckNumForName, which gives a negative number when it does not
+    ///   exist instead of failing.
+    /// </summary>
     function CheckLump(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the size in bytes of lump ALump using W_LumpLength.
+    /// </summary>
     function LumpLength(const ALump: Integer): Integer;
+    /// <summary>
+    ///   Caches the flat named AName, shrinks it to a 64 by 64 tile of ASize into ADest with V_ShrinkFlatTo64x64 and
+    ///   returns the result, then lets the flat go back to the cache.
+    /// </summary>
     function ShrinkFlat(const AName: string; const ASize: Integer; const ADest: System.PByte): Boolean;
+    /// <summary>
+    ///   Tiles the 64 by 64 flat AFlat over the whole 320 by 200 buffer of screen AScreen, using
+    ///   TVideoScreenOps.TileFlat64.
+    /// </summary>
     procedure FillScreenWithFlat(const AFlat: System.PByte; const AScreen: Integer);
+    /// <summary>
+    ///   Caches patch lump ALump with the static tag (it stays cached) and reports its width, height and left and top
+    ///   offsets. Returns True only when ASize is positive and the patch inspector accepts a copy of the lump as a
+    ///   valid patch.
+    /// </summary>
     function DescribePatch(const ALump, ASize: Integer; out AWidth, AHeight, ALeftOffset, ATopOffset: Integer): Boolean;
+    /// <summary>
+    ///   Draws the patch AName at every position of APositions with a script overlay drawer and copies the resulting
+    ///   320 by 200 overlay to the buffer of screen AScreen; the drawer is freed afterwards.
+    /// </summary>
     procedure FillScreenWithPatch(const AName: string; const APositions: TArray<TVideoTilePosition>;
       const AScreen: Integer);
   end;

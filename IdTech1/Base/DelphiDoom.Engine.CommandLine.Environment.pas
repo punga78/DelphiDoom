@@ -25,14 +25,45 @@ type
   /// </summary>
   TEngineProgramEnvironment = class sealed(TInterfacedObject, IProgramEnvironment)
   public
+    /// <summary>
+    ///   Returns the number of command line arguments of the process, using ParamCount.
+    /// </summary>
     function ArgumentCount: Integer;
+    /// <summary>
+    ///   Returns the command line argument at AIndex (0 is the program itself) using ParamStr, as M_InitArgv read it.
+    /// </summary>
     function Argument(AIndex: Integer): string;
+    /// <summary>
+    ///   Tells whether AFileName exists on disk, forwarding to the engine routine fexists of d_delphi.
+    /// </summary>
     function FileExists(const AFileName: string): Boolean;
+    /// <summary>
+    ///   Expands AFileName to a full path using fexpand of d_delphi, the same call the old command line code made.
+    /// </summary>
     function ExpandFileName(const AFileName: string): string;
+    /// <summary>
+    ///   Returns the file name part of APath using fname of d_delphi.
+    /// </summary>
     function FileNameOf(const APath: string): string;
+    /// <summary>
+    ///   Tells whether the drive the program runs from is a CD-ROM drive, by calling I_IsCDRomDrive of i_system
+    ///   without a drive argument.
+    /// </summary>
     function IsProgramOnCdRom: Boolean;
+    /// <summary>
+    ///   Tells whether the drive letter ADrive is a CD-ROM drive, by calling I_IsCDRomDrive of i_system with that
+    ///   letter.
+    /// </summary>
     function IsCdRomDrive(ADrive: Char): Boolean;
+    /// <summary>
+    ///   Reads the default arguments file AFileName into AText through a TDStringList. Returns False without touching
+    ///   AText when the file does not exist.
+    /// </summary>
     function TryReadDefaultFile(const AFileName: string; out AText: string): Boolean;
+    /// <summary>
+    ///   Writes AText to the default arguments file AFileName line by line through a TDStringList, dropping a last
+    ///   empty line so the template is saved without a trailing blank line.
+    /// </summary>
     procedure WriteDefaultFile(const AFileName, AText: string);
   end;
 

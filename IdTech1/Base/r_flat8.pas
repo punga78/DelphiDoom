@@ -82,8 +82,23 @@ type
   /// </summary>
   TRendererFlat8Drawers = class sealed
   public
+    /// <summary>
+    ///   Draws one floor or ceiling span in the 8 bit screen at low resolution, for the worker threads of the span
+    ///   cache. AFi points to a flatrenderinfo8_t record (source flat, colormap, row, x range, fractions, steps, flat
+    ///   size and scale), so it does not read the global span registers. In blocky mode it steps the flat coordinates
+    ///   in larger jumps and repeats pixels.
+    /// </summary>
     class procedure R_DrawSpanLowMT(const AFi: pointer); static;
+    /// <summary>
+    ///   Draws one floor or ceiling span in the 8 bit screen at medium resolution for the worker threads of the span
+    ///   cache. The parameters come from the flatrenderinfo8_t record pointed to by fi; it copies the registers
+    ///   locally and runs the shared span loop from the include file without the ripple effect.
+    /// </summary>
     class procedure R_DrawSpanMediumMT(const fi: pointer); static;
+    /// <summary>
+    ///   Same as R_DrawSpanMediumMT but also applies the ripple (water) distortion table ds_ripple stored in the
+    ///   flatrenderinfo8_t record pointed to by fi when reading the flat.
+    /// </summary>
     class procedure R_DrawSpanMedium_RippleMT(const fi: pointer); static;
   end;
 

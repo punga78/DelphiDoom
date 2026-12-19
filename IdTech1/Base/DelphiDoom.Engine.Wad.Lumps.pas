@@ -22,16 +22,54 @@ type
   /// </summary>
   TEngineLumps = class(TInterfacedObject, IEngineLumps)
   public
+    /// <summary>
+    ///   Returns the number of lumps in the directory loaded by w_wad (W_NumLumps).
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Looks up the lump named AName with W_CheckNumForName, passing AFlags to the search, and returns its number.
+    ///   Returns a negative number when there is no such lump instead of failing.
+    /// </summary>
     function CheckNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    /// <summary>
+    ///   Looks up the lump named AName with W_GetNumForName, passing AFlags. Unlike CheckNumForName the engine
+    ///   routine treats a missing lump as an error.
+    /// </summary>
     function GetNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    /// <summary>
+    ///   Returns the name of lump ALump as a string, converted from the 8 character name stored in the directory.
+    /// </summary>
     function NameOf(ALump: Integer): string;
+    /// <summary>
+    ///   Returns the size in bytes of lump ALump (W_LumpLength).
+    /// </summary>
     function LengthOf(ALump: Integer): Integer;
+    /// <summary>
+    ///   Returns the CRC32 of the data of lump ALump as the text that W_LumpCRC32 gives.
+    /// </summary>
     function Crc32Of(ALump: Integer): string;
+    /// <summary>
+    ///   Returns the content of lump ALump as a string (W_TextLumpNum).
+    /// </summary>
     function TextOf(ALump: Integer): string;
+    /// <summary>
+    ///   Copies the data of lump ALump into the buffer ADestination, which the caller must have sized with LengthOf
+    ///   (W_ReadLump).
+    /// </summary>
     procedure Read(ALump: Integer; ADestination: Pointer);
+    /// <summary>
+    ///   Loads lump ALump into the zone memory with purge tag ATag and returns the pointer, or the already cached
+    ///   copy (W_CacheLumpNum). The caller releases it by changing the tag or freeing the block.
+    /// </summary>
     function Cache(ALump: Integer; ATag: Integer): Pointer;
+    /// <summary>
+    ///   Adds the WAD file AFileName to the loaded directory while the game runs, as a file of the WAD origin
+    ///   (W_RuntimeLoad). Used for example for the PWAD generated from a UDMF map.
+    /// </summary>
     procedure RuntimeLoadFile(const AFileName: string);
+    /// <summary>
+    ///   Reloads the lump directory with W_Reload.
+    /// </summary>
     procedure Reload;
   end;
 

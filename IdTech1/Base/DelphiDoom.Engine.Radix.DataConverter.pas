@@ -29,6 +29,10 @@ type
     FEndScreens: TFunc<TRadixEdition, TBytes>;
     function FileCrc32(const AFileName: string): Cardinal;
   public
+    /// <summary>
+    ///   Keeps the log ALog (raises EArgumentNilException if nil) and the optional ACTORDEF text and end screen
+    ///   provider that are added to the converted WAD. The edition starts unknown until a file is converted.
+    /// </summary>
     /// <param name="ALog">Where the problems of the file go; EArgumentNilException when nil</param>
     /// <param name="AActorDefinitions">
     ///   The ACTORDEF text of the actors of Radix (RADIXDEF of the old fork, which had it inside
@@ -42,8 +46,20 @@ type
     /// </param>
     constructor Create(const ALog: ILog; const AActorDefinitions: TBytes = nil;
       const AEndScreens: TFunc<TRadixEdition, TBytes> = nil);
+    /// <summary>
+    ///   Opens the file as a RADIX.DAT container and translates it to the lumps of a WAD returned in AWad. Returns
+    ///   False if it is not a valid container. On success it computes the file CRC32 to find the edition, logs it,
+    ///   and adds the ACTORDEF lump and the ENDOOM, ENDRADIX and DOSFONT lumps when those were supplied.
+    /// </summary>
     function TryConvert(const AFileName: string; out AWad: TBytes): Boolean;
+    /// <summary>
+    ///   Returns the Radix edition recognized from the CRC32 of the last converted file; unknown until TryConvert
+    ///   succeeds.
+    /// </summary>
     function GetEdition: TRadixEdition;
+    /// <summary>
+    ///   Returns the CRC32 of the file read by the last successful TryConvert, or 0 before one.
+    /// </summary>
     function GetCrc32: Cardinal;
   end;
 

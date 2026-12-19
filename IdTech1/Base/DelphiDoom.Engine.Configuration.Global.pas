@@ -27,13 +27,35 @@ type
   strict private
     FLocation: Pointer;
   public
+    /// <summary>
+    ///   Keeps ALocation, the address of the engine global that a row of the defaults table (m_defs) describes.
+    ///   Raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if ALocation is nil</remarks>
     constructor Create(ALocation: Pointer);
+    /// <summary>
+    ///   Reads the global at the stored location as an Integer. Only valid for rows whose type is integer.
+    /// </summary>
     function GetInteger: Integer;
+    /// <summary>
+    ///   Writes AValue into the global at the stored location as an Integer. Only valid for integer rows.
+    /// </summary>
     procedure SetInteger(AValue: Integer);
+    /// <summary>
+    ///   Reads the global at the stored location as a Boolean. Only valid for boolean rows.
+    /// </summary>
     function GetBoolean: Boolean;
+    /// <summary>
+    ///   Writes AValue into the global at the stored location as a Boolean. Only valid for boolean rows.
+    /// </summary>
     procedure SetBoolean(AValue: Boolean);
+    /// <summary>
+    ///   Reads the global at the stored location as a string. Only valid for string rows.
+    /// </summary>
     function GetString: string;
+    /// <summary>
+    ///   Writes AValue into the global at the stored location as a string. Only valid for string rows.
+    /// </summary>
     procedure SetString(const AValue: string);
   end;
 

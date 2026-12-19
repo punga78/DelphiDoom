@@ -28,14 +28,44 @@ type
     // the variable of every action: nil if the game does not have it
     FKeys: array[TScriptKey] of PInteger;
   public
+    /// <summary>
+    ///   Keeps the game context AContext (raises EArgumentNilException if nil) and fills the table of pointers to the
+    ///   g_game key, mouse button and joystick button variables, leaving nil those a game does not have (Heretic,
+    ///   Hexen and Strife differ).
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the context is nil</exception>
     constructor Create(const AContext: IGameContext);
+    /// <summary>
+    ///   Returns True while a demo is being played or recorded or a network game runs, when scripts must not read the
+    ///   keyboard.
+    /// </summary>
     function IsInputBlocked: Boolean;
+    /// <summary>
+    ///   Returns the key code currently bound to the action AKey, read from the g_game variable. Returns 0 when this
+    ///   game has no such action.
+    /// </summary>
     function KeyValue(const AKey: TScriptKey): Integer;
+    /// <summary>
+    ///   Returns NUMKEYS, the number of entries of the key state array of g_game.
+    /// </summary>
     function KeyCount: Integer;
+    /// <summary>
+    ///   Returns NUMJOYBUTTONS, the number of joystick buttons known to the engine.
+    /// </summary>
     function JoyButtonCount: Integer;
+    /// <summary>
+    ///   Returns the state of key AIndex from the gamekeydown array of g_game. AIndex is not range checked here.
+    /// </summary>
     function IsKeyDown(const AIndex: Integer): Boolean;
+    /// <summary>
+    ///   Returns the state of mouse button AIndex from the mousebuttons array of g_game. AIndex is not range checked
+    ///   here.
+    /// </summary>
     function IsMouseButtonDown(const AIndex: Integer): Boolean;
+    /// <summary>
+    ///   Returns the state of joystick button AIndex from the joybuttons array of g_game. AIndex is not range checked
+    ///   here.
+    /// </summary>
     function IsJoyButtonDown(const AIndex: Integer): Boolean;
   end;
 

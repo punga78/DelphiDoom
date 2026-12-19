@@ -39,6 +39,11 @@ type
     class var AssumeCommonTransparentColors: Boolean;
     /// <summary>Look for the external textures in the game folders first (else in TEXTURES\)</summary>
     class var PreferGameDirectory: Boolean;
+    /// <summary>
+    ///   Class constructor that sets the defaults of the options: transparent color magenta ($FF00FF), second color
+    ///   $FFFF, common transparent colors on and PreferGameDirectory off. The configuration file may then overwrite
+    ///   them.
+    /// </summary>
     class constructor Create;
   end;
 

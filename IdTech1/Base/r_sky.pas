@@ -80,12 +80,20 @@ type
     // R_InitSkyMap
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets skytexturemid from the value given by R_ConfigureSky. Stops the game with an error if R_ConfigureSky
+    ///   was not called first. Called during renderer initialization.
+    /// </summary>
     class procedure R_InitSkyMap; static;
     //==============================================================================
     //
     // R_ConfigureSky
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores ATextureMid, the vertical texture middle of the sky for the profile of the game, so R_InitSkyMap can
+    ///   use it. Called by the composition root with the value from the game profile.
+    /// </summary>
     class procedure R_ConfigureSky(const ATextureMid: integer); static;
 {$IFDEF HEXEN}
     //==============================================================================
@@ -93,6 +101,10 @@ type
     // R_InitSky
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only: loads the sky settings of map from the map info (the two sky textures, their scroll speeds, the
+    ///   double sky flag) and resets both sky column offsets to zero.
+    /// </summary>
     class procedure R_InitSky(map: integer); static;
 {$ENDIF}
   end;

@@ -75,15 +75,38 @@ type
     function Play(ALoop: Boolean): Boolean;
     /// <summary>Stops the song; AReopen opens the stream again, ready for another Play</summary>
     function Stop(AReopen: Boolean = True): Boolean;
+    /// <summary>
+    ///   Pauses the Windows MIDI stream when a song is playing and not already paused, and marks the player as
+    ///   paused. Always returns False, as the old TMidi did.
+    /// </summary>
     function Pause: Boolean;
+    /// <summary>
+    ///   Restarts the Windows MIDI stream when the player is paused and playing, and clears the paused flag. Always
+    ///   returns False, as the old TMidi did.
+    /// </summary>
     function Resume: Boolean;
+    /// <summary>
+    ///   Returns whether the song was started by Play and not yet stopped.
+    /// </summary>
     function IsPlaying: Boolean;
+    /// <summary>
+    ///   Returns whether the stream is currently paused by Pause.
+    /// </summary>
     function IsPaused: Boolean;
     /// <summary>The volume of the whole song, in percent (0..100)</summary>
     procedure SetMasterVolume(APercent: Integer);
 
     // The calls that the callback of the stream makes; they are not for anyone else
+    /// <summary>
+    ///   Called by the stream callback (a Windows thread) when a buffer was played. Refills it with the next block
+    ///   from the sequencer and queues it again; when the sequencer is done it waits for all buffers to return, then
+    ///   stops the song and signals the end.
+    /// </summary>
     procedure OnMidiOutDone;
+    /// <summary>
+    ///   Called by the stream callback at a position event. When the event is a volume controller change it stores
+    ///   the new volume, as a percent, for that channel in the player volume table.
+    /// </summary>
     procedure OnMidiOutPositionCB(const AEvent: TMidiEvent);
   end;
 

@@ -32,6 +32,10 @@ type
     ///   another one (an event inside A_RunScript) leaves the first without an actor, as it always did
     /// </summary>
     procedure Leave;
+    /// <summary>
+    ///   Returns the mobj that is the current actor of the running script, or nil when none was entered or it was
+    ///   left.
+    /// </summary>
     function Current: Pmobj_t;
     /// <summary>
     ///   The mobj of a key as the scripts mean it: 0 is the current actor (even a mobj that the

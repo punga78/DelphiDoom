@@ -106,6 +106,12 @@ type
     // EVH_SpawnLight
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a scripted light effect of kind _type on every sector with the tag arg[0], using arg[1] to arg[4] as
+    ///   the light parameters. When the effect needs a per tick thinker it allocates a light_t in the level special
+    ///   zone and adds it with TH_Light as its function. Returns True if the last sector accepted the parameters;
+    ///   line is unused here.
+    /// </summary>
     class function EVH_SpawnLight(line: Pline_t; arg: PByteArray; _type: lighttype_t): boolean; static;
 
     //==============================================================================
@@ -113,6 +119,11 @@ type
     // P_SpawnPhasedLight
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the phase_t thinker (TH_Phase) for sector, with the phase index and base computed by the light phase
+    ///   rules from base and index. Called for each sector of a light sequence and from the engine light phase
+    ///   spawner.
+    /// </summary>
     class procedure P_SpawnPhasedLight(sector: Psector_t; base: integer; index: integer); static;
 
     //==============================================================================
@@ -120,6 +131,10 @@ type
     // P_SpawnLightSequence
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the phased lights of the sequence of sectors that starts at sector, advancing the phase index by
+    ///   indexStep for each next sector, through the light sequence rules and the phase spawner.
+    /// </summary>
     class procedure P_SpawnLightSequence(sector: Psector_t; indexStep: integer); static;
 
     //==============================================================================
@@ -127,6 +142,10 @@ type
     // TH_Light
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a scripted light: advances the effect (raise, lower, change, fade, glow, flicker) on the
+    ///   sector light level from the values kept in light, and removes the thinker when the effect has ended.
+    /// </summary>
     class procedure TH_Light(light: Plight_t); static;
 
     //==============================================================================
@@ -134,6 +153,10 @@ type
     // TH_Phase
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a phased light: sets the light level of its sector from its phase index and base,
+    ///   advancing the phase each tic.
+    /// </summary>
     class procedure TH_Phase(phase: Pphase_t); static;
   end;
 

@@ -35,9 +35,23 @@ type
     ///   again at every read
     /// </summary>
     function MakeReloadable(const APath: string; const ADirectory: IWadSource): IWadSource;
+    /// <summary>
+    ///   Creates an empty WAD directory (the list of lumps of the loaded files) through TWadFactory of the WAD
+    ///   library.
+    /// </summary>
     function CreateDirectory: IWadDirectory;
+    /// <summary>
+    ///   Creates the lump finder (lookup by name) for ADirectory through TWadFactory.
+    /// </summary>
     function CreateFinder(const ADirectory: IWadDirectory): IWadFinder;
+    /// <summary>
+    ///   Creates the lump reader for ADirectory through TWadFactory; it reads lump bytes from the sources that the
+    ///   directory holds.
+    /// </summary>
     function CreateReader(const ADirectory: IWadDirectory): ILumpReader;
+    /// <summary>
+    ///   Creates a WAD builder of kind AKind (IWAD or PWAD) through TWadFactory, to write a new WAD file from lumps.
+    /// </summary>
     function CreateBuilder(AKind: TWadKind): IWadBuilder;
     /// <summary>An empty index of the PAK file system</summary>
     function CreatePakIndex: IPakIndex;
