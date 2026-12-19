@@ -63,6 +63,9 @@ type
     FScissorOn: Boolean;
     class procedure InfinitePerspective(AFovY: GLdouble; AAspect: GLdouble; ANearClip: GLdouble); static;
   public
+    /// <summary>
+    /// Stores the draw list, collectors, painters and vsync helper of the frame (not owned); raises EArgumentNilException when any is nil.
+    /// </summary>
     constructor Create(const ADrawList: TGlSceneDrawList; const AFlats: TEngineGlSceneFlatCollector;
       const AWalls: TEngineGlSceneWallCollector; const AWallPainter: TEngineGlSceneWallPainter;
       const ASpritePainter: TEngineGlSceneSpritePainter; const ALightPainter: TEngineGlSceneLightPainter;

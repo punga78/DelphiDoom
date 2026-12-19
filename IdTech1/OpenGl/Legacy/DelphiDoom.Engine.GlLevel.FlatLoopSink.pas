@@ -26,6 +26,9 @@ type
   /// <summary>The polygons go to the vertex arrays and to the loops of the sectors of the renderer (gl_render)</summary>
   TEngineGlFlatLoopSink = class(TInterfacedObject, IGlFlatLoopSink)
   public
+    /// <summary>
+    /// Forwards a convex flat polygon of a sector to gl_render, which adds it to the vertex arrays and to the loops of that sector.
+    /// </summary>
     procedure AddLoop(const ASectorId: Integer; const APoints: PGlFixedPoint; const ACount: Integer);
   end;
 

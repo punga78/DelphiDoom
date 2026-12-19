@@ -86,6 +86,9 @@ type
     procedure Append(const AWall: PGLWall);
     procedure AddMidWall(const ASeg: Pseg_t; const ASector, AMidSector: Psector_t);
   public
+    /// <summary>
+    /// Stores the draw list, light table and flat collector; raises EArgumentNilException when any is nil.
+    /// </summary>
     /// <param name="ADrawList">The list of the frame; not owned</param>
     /// <param name="ALightTable">The light table of gl_render (gamma, light level)</param>
     /// <param name="AFlats">Gets the planes that fill the gap of a missing lower texture; not owned</param>

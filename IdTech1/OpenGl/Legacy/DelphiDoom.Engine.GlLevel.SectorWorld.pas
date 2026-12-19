@@ -29,11 +29,19 @@ type
   /// </summary>
   TEngineGlSectorWorld = class(TInterfacedObject, IGlSectorWorld)
   public
+    /// <summary>Returns the number of sectors of the loaded level.</summary>
     function GetSectorCount: Integer;
+    /// <summary>Returns the number of vertexes of the loaded level.</summary>
     function GetVertexCount: Integer;
+    /// <summary>Returns the number of lines that bound the sector.</summary>
     function GetLineCount(const ASector: Integer): Integer;
+    /// <summary>
+    /// Describes a boundary line of a sector: vertex indices and, for a two sided line, the top and bottom textures of both sides (0 for a one sided line).
+    /// </summary>
     function GetLine(const ASector, ALine: Integer): TGlSectorLine;
+    /// <summary>Writes the no_toptextures and no_bottomtextures flags of the sector.</summary>
     procedure SetNoTextures(const ASector: Integer; const ANoTop, ANoBottom: Boolean);
+    /// <summary>Sets the LRF_ISOLATED render flag on a boundary line of the sector.</summary>
     procedure MarkIsolated(const ASector, ALine: Integer);
   end;
 

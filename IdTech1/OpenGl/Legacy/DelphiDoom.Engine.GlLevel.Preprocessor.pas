@@ -50,6 +50,9 @@ type
     class procedure SkyTextureHack; static;
 {$ENDIF}
   public
+    /// <summary>
+    /// Stores the draw list and the two collectors (not owned); raises EArgumentNilException when any of them is nil.
+    /// </summary>
     /// <param name="ADrawList">The list of the frame; not owned</param>
     /// <param name="AFlats">The collector of the flats; not owned</param>
     /// <param name="AWalls">The collector of the walls; not owned</param>

@@ -60,6 +60,7 @@ type
       const ALight: Integer; const AAngle: angle_t; const AAngleX, AAngleY: fixed_t;
       const AWhiteFog: Boolean);
   public
+    /// <summary>Stores the draw list and the light table; raises EArgumentNilException when either is nil.</summary>
     /// <param name="ADrawList">The list of the frame; not owned</param>
     /// <param name="ALightTable">The light table of gl_render (gamma, light level)</param>
     /// <exception cref="EArgumentNilException">A dependency is nil</exception>

@@ -43,6 +43,7 @@ type
     FRippleLastFraction: Integer;
     procedure MakeRippleMatrix;
   public
+    /// <summary>Starts with no ripple matrix computed (the last ripple fraction is marked as invalid).</summary>
     constructor Create;
     /// <summary>Draws the flat; a flat with a negative sector number is skipped</summary>
     procedure Draw(const AFlat: PGLFlat);

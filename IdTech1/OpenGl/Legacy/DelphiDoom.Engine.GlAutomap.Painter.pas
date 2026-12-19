@@ -42,7 +42,13 @@ type
     /// <param name="AScalesFlatsToSize">
     ///   The game maps a flat by its real size (Hexen): the texture coordinates are scaled by 64 / size
     /// </param>
+    /// <summary>
+    /// Stores whether flats are mapped by their real size (Hexen), which scales the texture coordinates by 64 / size.
+    /// </summary>
     constructor Create(const AScalesFlatsToSize: Boolean);
+    /// <summary>
+    /// Draws ACount automap items starting at AFirst (backgrounds, lines, patches, textured triangles) with immediate OpenGL calls, in order.
+    /// </summary>
     procedure Paint(const AFirst: PGlAutomapItem; const ACount: Integer);
   end;
 

@@ -61,13 +61,25 @@ type
       const xscale, yscale, zscale: float;
       const additionalframes: TDStringList); override;
     destructor Destroy; override;
+    /// <summary>
+    /// Appends the frames of another MD2 model to this one; returns False when m is not a TMD2Model or its data cannot be merged.
+    /// </summary>
     function MergeFrames(const m: TBaseModel): boolean; virtual;
     procedure Draw(const frm1, frm2: integer; const offset: float); override;
     procedure DrawSimple(const frm: integer); override;
+    /// <summary>Returns the first frame of the animation group with that index.</summary>
     function StartFrame(const i: integer): integer; overload; virtual;
+    /// <summary>Returns the last frame of the animation group with that index.</summary>
     function EndFrame(const i: integer): integer; overload; virtual;
+    /// <summary>
+    /// Returns the first frame of the named group; retries with the name in upper case when the first lookup fails.
+    /// </summary>
     function StartFrame(const frame: string): integer; overload; virtual;
+    /// <summary>
+    /// Returns the last frame of the named group; retries with the name in upper case when the first lookup fails.
+    /// </summary>
     function EndFrame(const frame: string): integer; overload; virtual;
+    /// <summary>Returns the name of the animation group with that index.</summary>
     function FrameName(const i: integer): string; virtual;
   end;
 

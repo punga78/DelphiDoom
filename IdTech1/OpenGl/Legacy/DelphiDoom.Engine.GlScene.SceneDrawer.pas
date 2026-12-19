@@ -58,6 +58,9 @@ type
     procedure DrawWalls(const AWallRange: Integer; const ABlend: Boolean);
     procedure DrawSkyThroughStencil(const APitch: float);
   public
+    /// <summary>
+    /// Stores the draw list, wall collector, painters and light sorter (not owned); raises EArgumentNilException when any is nil.
+    /// </summary>
     /// <param name="ADrawList">The list of the frame; not owned</param>
     /// <param name="AWalls">Tells if a wall of sky was met in the frame; not owned</param>
     /// <exception cref="EArgumentNilException">A dependency is nil</exception>

@@ -57,6 +57,9 @@ type
       const xoffset, yoffset, zoffset: float;
       const xscale, yscale, zscale: float;
       const additionalframes: TDStringList); override;
+    /// <summary>
+    /// Loads the external procedural model library name with an initial procedure name; offsets and scales are divided by MAP_COEFF, and the extra frame libraries are loaded too.
+    /// </summary>
     constructor CreateWithProc(const name, proc: string;
       const xoffset, yoffset, zoffset: float;
       const xscale, yscale, zscale: float;

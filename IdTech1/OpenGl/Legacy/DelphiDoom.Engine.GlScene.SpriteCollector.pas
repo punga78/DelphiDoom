@@ -46,6 +46,9 @@ type
     FLights: TEngineGlSceneLightMarker;
     function LightLevel(const ALight: Integer): float;
   public
+    /// <summary>
+    /// Stores the draw list and light table and takes ownership of ALights; raises EArgumentNilException when any is nil.
+    /// </summary>
     /// <param name="ADrawList">The list of the frame; not owned</param>
     /// <param name="ALightTable">The light table of gl_render (gamma, light level)</param>
     /// <param name="ALights">Gets the lights and the shadow of every sprite; owned from now on</param>
@@ -53,6 +56,9 @@ type
     constructor Create(const ADrawList: TGlSceneDrawList; const ALightTable: PGlSceneLightTable;
       const ALights: TEngineGlSceneLightMarker);
     destructor Destroy; override;
+    /// <summary>
+    /// Turns a visible sprite into a GL sprite (light, scale, texture, position) and adds it to the draw list of the frame, with its lights and shadow.
+    /// </summary>
     procedure Add(const AVisSprite: Pvissprite_t);
   end;
 

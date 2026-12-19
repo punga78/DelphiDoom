@@ -41,12 +41,19 @@ type
   TBaseModel = class(TObject)
   protected
   public
+    /// <summary>
+    /// Base constructor of a model; it keeps nothing, the descendants take the name, offsets, scales and frames to merge.
+    /// </summary>
     constructor Create(const name: string;
       const xoffset, yoffset, zoffset: float;
       const xscale, yscale, zscale: float;
       const additionalframes: TDStringList); virtual;
     destructor Destroy; override;
+    /// <summary>
+    /// Draws the model interpolated between frames frm1 and frm2; offset is the interpolation fraction. Implemented by descendants.
+    /// </summary>
     procedure Draw(const frm1, frm2: integer; const offset: float); virtual; abstract;
+    /// <summary>Draws a single frame of the model without interpolation. Implemented by descendants.</summary>
     procedure DrawSimple(const frm: integer); virtual; abstract;
   end;
 
