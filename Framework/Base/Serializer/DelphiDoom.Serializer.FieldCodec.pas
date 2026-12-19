@@ -172,7 +172,7 @@ begin
     TSerializerFieldKind.State:
       begin
         LReference := PPointer(LSlot)^;
-        if LReference <> nil then
+        if Assigned(LReference) then
         begin
           WriteId(AStream, AField);
           LNumber := FStates.StateIndex(LReference);
@@ -182,7 +182,7 @@ begin
     TSerializerFieldKind.Mobj:
       begin
         LReference := PPointer(LSlot)^;
-        if LReference <> nil then
+        if Assigned(LReference) then
         begin
           LNumber := FMobjs.MobjKey(LReference);
           if LNumber <> 0 then
@@ -195,7 +195,7 @@ begin
     TSerializerFieldKind.Player:
       begin
         LReference := PPointer(LSlot)^;
-        if LReference <> nil then
+        if Assigned(LReference) then
         begin
           WriteId(AStream, AField);
           LNumber := FPlayers.PlayerNumber(LReference);
