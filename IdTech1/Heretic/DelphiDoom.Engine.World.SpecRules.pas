@@ -1209,7 +1209,7 @@ begin
   i := TArgvRoutines.M_CheckParm('-timer');
   if (i <> 0) and (TGameSession.DeathMatch <> 0) then
   begin
-    time := TDelphiRoutines.atoi(myargv[i + 1]) * 60 * TICRATE;
+    time := TDelphiRoutines.atoi(TArgvRoutines.myargv[i + 1]) * 60 * TICRATE;
     TSpecRulesData.levelTimer := true;
     TSpecRulesData.levelTimeCount := time;
   end;

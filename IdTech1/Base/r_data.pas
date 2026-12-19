@@ -66,27 +66,6 @@ uses
 //
 //==============================================================================
 
-var
-{$IF DEFINED(HERETIC)}
-  aprox_black: byte = 254;
-  aprox_red: byte = 160;
-{$ELSEIF DEFINED(HEXEN)}
-  aprox_black: byte = 186;
-  aprox_red: byte = 181;
-  fogmaplump: integer = -1;
-  colormaplump: integer = -1;
-
-var
-  enableflatscrolling: boolean;
-
-{$ELSEIF DEFINED(STRIFE)}
-  aprox_black: byte = 239;
-  aprox_red: byte = 234;
-{$ELSE}
-  aprox_black: byte = 247;
-  aprox_red: byte = 176;
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -96,8 +75,27 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variables first, in their order
+{$IF DEFINED(HERETIC)}
+      aprox_black: byte = 254;
+      aprox_red: byte = 160;
+{$ELSEIF DEFINED(HEXEN)}
+      aprox_black: byte = 186;
+      aprox_red: byte = 181;
+      fogmaplump: integer = -1;
+      colormaplump: integer = -1;
+{$ELSEIF DEFINED(STRIFE)}
+      aprox_black: byte = 239;
+      aprox_red: byte = 234;
+{$ELSE}
+      aprox_black: byte = 247;
+      aprox_red: byte = 176;
+{$ENDIF}
       maxvisplane: integer = -1;
     class var
+{$IFDEF HEXEN}
+      enableflatscrolling: boolean;
+{$ENDIF}
       // for global animation
       texturetranslation: PIntegerArray;
       // needed for texture pegging
@@ -719,8 +717,8 @@ begin
   begin
     LLump := R_GetLumpForFlat(AFlat);
     TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
-    ds_scale := TRendererCacheFlats.R_FlatScaleFromSize(AFlat, TWadRoutines.W_LumpLength(LLump));
-    ds_size := flats[flats[AFlat].translation].size;
+    TRendererFlatInfo.ds_scale := TRendererCacheFlats.R_FlatScaleFromSize(AFlat, TWadRoutines.W_LumpLength(LLump));
+    TRendererSpanRegisters.ds_size := flats[flats[AFlat].translation].size;
   end
   else
     TRendererCacheFlats.R_ReadDS32Cache(AFlat);
@@ -1277,8 +1275,8 @@ begin
   for LIndex := 0 to 255 do
     LColors[LIndex] := LCpal[LIndex];
 
-  aprox_black := TRendererDataState.color_matcher.FindApproximateIndex(LColors, $0, 1, 255);
-  aprox_red := TRendererDataState.color_matcher.FindApproximateIndex(LColors, $FF0000, 1, 255);
+  TRendererData.aprox_black := TRendererDataState.color_matcher.FindApproximateIndex(LColors, $0, 1, 255);
+  TRendererData.aprox_red := TRendererDataState.color_matcher.FindApproximateIndex(LColors, $FF0000, 1, 255);
 
   // Load in the light tables,
   //  256 byte align tables.
@@ -1289,7 +1287,7 @@ begin
   SetLength(LColormapbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LColormapbytes[0]);
   // where the colormap is 0 the color is the nearest to black
-  LColormapbytes := TRendererDataState.colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
+  LColormapbytes := TRendererDataState.colormap_preparer.ReplaceZeros(LColormapbytes, TRendererData.aprox_black);
   LRules.StoreBaseColormaps(@LColormapbytes[0], LLength);
   colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(Cardinal), PU_STATIC, nil);
   LRules.BuildInverseColormap(TRendererDataState.colormap_preparer, LColormapbytes, LColors);
@@ -1301,7 +1299,7 @@ begin
   fog_colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(Cardinal), PU_STATIC, nil);
   SetLength(LFogbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
-  LFogdata := TRendererDataState.colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
+  LFogdata := TRendererDataState.colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, TRendererData.aprox_black, LColors);
   TDelphiRoutines.memcpy(fog_colormaps, @LFogdata.Indexes[0], LLength);
   for LIndex := 0 to LLength - 1 do
     fog_colormaps32[LIndex] := LFogdata.Colors[LIndex]; // JVAL: Mars fog sectors
@@ -1323,17 +1321,17 @@ begin
   // Load in the light tables,
   //  256 byte align tables.
   LLump := TWadRoutines.W_GetNumForName(ALumpName);
-  LevelUseFog := LLump = fogmaplump;
+  LevelUseFog := LLump = TRendererData.fogmaplump;
   LLength := TWadRoutines.W_LumpLength(LLump);
   SetLength(LBytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LBytes[0]);
-  LBytes := TRendererDataState.colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+  LBytes := TRendererDataState.colormap_preparer.ReplaceZeros(LBytes, TRendererData.aprox_black);
   TDelphiRoutines.memcpy(colormaps, @LBytes[0], LLength);
   TVideoRoutines.v_translation := colormaps;
 {$IFNDEF OPENGL}
   TRendererMain.R_SetRenderingFunctions;
   TRendererMain.R_SetPalette64;
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     TRendererHires.R_CalcHiResTables_MultiThread
   else
     TRendererHires.R_CalcHiResTables_SingleThread;

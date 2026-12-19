@@ -227,8 +227,8 @@ begin
     TMobjSoundRoutines.A_SeeSound(LNewMobj, LNewMobj);
     LNewMobj.target := LMobj; // Originator
     LNewMobj.angle := LAngle;
-    LNewMobj.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LFineAngle]);
-    LNewMobj.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LFineAngle]);
+    LNewMobj.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LFineAngle]);
+    LNewMobj.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LFineAngle]);
     LNewMobj.momz := LVerticalSpeed;
     LNewMobj.flags2 := LNewMobj.flags2 or MF2_DROPPED; // Don't respawn
     if AGravity then

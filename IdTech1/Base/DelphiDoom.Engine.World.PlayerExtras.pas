@@ -18,9 +18,6 @@ uses
   p_mobj_h,
   d_player;
 
-var
-  allowplayerbreath: Boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -28,6 +25,10 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TPlayerExtrasRoutines = class sealed
+  public
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      allowplayerbreath: Boolean = false;
   public
     /// <summary>The move factor of the mobj on the floor it stands on</summary>
     class function P_GetMoveFactor(const AMo: Pmobj_t): fixed_t; static;
@@ -131,7 +132,7 @@ begin
 
   AP.lastbreath := TTickState.LevelTime;
 
-  if allowplayerbreath then
+  if TPlayerExtrasRoutines.allowplayerbreath then
   begin
     if AP.hardbreathtics > 0 then
     begin

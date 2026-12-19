@@ -87,7 +87,7 @@ begin
   GetMem(TRendererDynLights.dlbuffer, BUFFER_CAPACITY * SizeOf(dlsortitem_t));
   FillChar(TRendererDynLights.dlbuffer^, BUFFER_CAPACITY * SizeOf(dlsortitem_t), 0);
   TRendererDynLights.numdlitems := 0;
-  uselightboost := True;
+  TRendererLights.uselightboost := True;
   for LIndex := 0 to High(FLights) do
   begin
     FLights[LIndex].R := (LIndex + 1) * 0.125;
@@ -99,7 +99,7 @@ end;
 
 procedure TTestOpenGlSceneLightPainter.TearDown;
 begin
-  uselightboost := False;
+  TRendererLights.uselightboost := False;
   FreeMem(TRendererDynLights.dlbuffer);
   TRendererDynLights.dlbuffer := nil;
   TRendererDynLights.numdlitems := 0;
@@ -160,7 +160,7 @@ procedure TTestOpenGlSceneLightPainter.DovrebbeNonChiamareOpenGlSenzaLuceAccesa;
 var
   LLines: TStringList;
 begin
-  uselightboost := False;
+  TRendererLights.uselightboost := False;
   FillBuffer(5, 0);
   LLines := DrawnByClass(10);
   try

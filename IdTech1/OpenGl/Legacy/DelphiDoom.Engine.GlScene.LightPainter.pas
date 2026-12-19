@@ -125,7 +125,7 @@ var
   LItem: Pdlsortitem_t;
   LLast: dlsortitem_t;
 begin
-  if not uselightboost then
+  if not TRendererLights.uselightboost then
     Exit;
 
   if TRendererDynLights.numdlitems = 0 then

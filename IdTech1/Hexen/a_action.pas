@@ -1006,8 +1006,8 @@ begin
   speed := TDelphiRoutines._SHL(actor.args[0], FRACBITS);
 
   angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
-  actor.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
+  actor.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[angle]);
+  actor.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[angle]);
 end;
 
 //==============================================================================
@@ -1277,8 +1277,8 @@ var
   angle: angle_t;
 begin
   angle := TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random, 5);    //  shl 24  shr 19
-  x := actor.x + TEngineFixedRoutines.FixedMul(radius, finecosine[angle]);
-  y := actor.y + TEngineFixedRoutines.FixedMul(radius, finesine[angle]);
+  x := actor.x + TEngineFixedRoutines.FixedMul(radius, TEngineTableRoutines.finecosine[angle]);
+  y := actor.y + TEngineFixedRoutines.FixedMul(radius, TEngineTableRoutines.finesine[angle]);
   z := actor.z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random, 9) + FRACUNIT;
   case TEngineRandomRoutines.P_Random and 6 of
     0: dtype := MT_DIRT1;
@@ -1550,8 +1550,8 @@ begin
   // Adjust momentum vector to new direction
   newangle := newangle shr ANGLETOFINESHIFT;
   speed := TEngineFixedRoutines.FixedMul(actor.info.speed, TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random, 10));
-  actor.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[newangle]);
-  actor.momy := TEngineFixedRoutines.FixedMul(speed, finesine[newangle]);
+  actor.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[newangle]);
+  actor.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[newangle]);
 
   if TEngineRandomRoutines.P_Random < 15 then
     TSoundRoutines.S_StartSound(actor, Ord(SFX_BAT_SCREAM));

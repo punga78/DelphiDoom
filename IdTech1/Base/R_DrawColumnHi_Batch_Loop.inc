@@ -1,6 +1,6 @@
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 127;
-    c := dc_source32[spot];
+    c := TRendererColumnDrawers.dc_source32[spot];
 {$IFDEF MASKEDCOLUMN}
       if c <> 0 then
       begin

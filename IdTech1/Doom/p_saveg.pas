@@ -2697,9 +2697,9 @@ var
   LI: integer;
 begin
   for LI := 0 to MNSCREENSHOT_MAGIC_SIZE - 1 do
-    TSaveGameRoutines.save_p[LI] := mn_screenshotbuffer.header[LI];
+    TSaveGameRoutines.save_p[LI] := TScreenshotMenuState.mn_screenshotbuffer.header[LI];
   for LI := 0 to MN_SCREENSHOTSIZE - 1 do
-    TSaveGameRoutines.save_p[MNSCREENSHOT_MAGIC_SIZE + LI] := mn_screenshotbuffer.data[LI];
+    TSaveGameRoutines.save_p[MNSCREENSHOT_MAGIC_SIZE + LI] := TScreenshotMenuState.mn_screenshotbuffer.data[LI];
 
   TDelphiRoutines.incp(pointer(TSaveGameRoutines.save_p), SizeOf(menuscreenbuffer_t));
 end;

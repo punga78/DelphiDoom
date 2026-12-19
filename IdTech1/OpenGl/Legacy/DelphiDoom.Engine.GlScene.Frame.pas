@@ -174,15 +174,15 @@ begin
 
   FVSync.Update;
 
-  if screenblocks > 10 then
+  if TRendererMain.screenblocks > 10 then
     height := TGameDefState.SCREENHEIGHT
-  else if screenblocks = 10 then
+  else if TRendererMain.screenblocks = 10 then
     height := TGameDefState.SCREENHEIGHT
   else
-    height := (screenblocks * TGameDefState.SCREENHEIGHT div 10) and not 7;
+    height := (TRendererMain.screenblocks * TGameDefState.SCREENHEIGHT div 10) and not 7;
 
   glViewport(TRendererDraw.viewwindowx, TGameDefState.SCREENHEIGHT - (height + TRendererDraw.viewwindowy - ((height - TRendererDraw.viewheight) div 2)), TRendererDraw.viewwidth, height);
-  if screenblocks > 10 then
+  if TRendererMain.screenblocks > 10 then
   begin
     glDisable(GL_SCISSOR_TEST);
     FScissorOn := false;

@@ -335,7 +335,7 @@ begin
   Result := ADefault;
   LParm := TArgvRoutines.M_CheckParm(AOption);
   if (LParm > 0) and (LParm < TArgvRoutines.myargc - 1) then
-    Result := StrToIntDef(myargv[LParm + 1], ADefault);
+    Result := StrToIntDef(TArgvRoutines.myargv[LParm + 1], ADefault);
 end;
 
 //==============================================================================

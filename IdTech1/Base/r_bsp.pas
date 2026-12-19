@@ -1338,7 +1338,7 @@ begin
       dummyfloorplane.height := MININT;
       while i > 0 do
 {$ELSE}
-      if TRendererBsp.frontsector.floor_validcount = validcount then
+      if TRendererBsp.frontsector.floor_validcount = TRendererMain.validcount then
 {$ENDIF}
       begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -1365,7 +1365,7 @@ begin
       end
       else
       begin
-        TRendererBsp.frontsector.floor_validcount := validcount;
+        TRendererBsp.frontsector.floor_validcount := TRendererMain.validcount;
         dummyfloorplane.height := MININT;
         while i > 0 do
         begin
@@ -1416,7 +1416,7 @@ begin
       dummyceilingplane.height := MAXINT;
       while i > 0 do
 {$ELSE}
-      if TRendererBsp.frontsector.ceil_validcount = validcount then
+      if TRendererBsp.frontsector.ceil_validcount = TRendererMain.validcount then
 {$ENDIF}
       begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -1443,7 +1443,7 @@ begin
       end
       else
       begin
-        TRendererBsp.frontsector.ceil_validcount := validcount;
+        TRendererBsp.frontsector.ceil_validcount := TRendererMain.validcount;
         dummyceilingplane.height := MAXINT;
         while i > 0 do
         begin

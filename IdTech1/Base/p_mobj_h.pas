@@ -3627,8 +3627,16 @@ type
 {$ENDIF}
   end;
 
-var
-  spawnrandommonsters: boolean = false;
+type
+  /// <summary>
+  ///   The options of this unit (issue #277): the former unit variables as writable typed constants ({$J+} of
+  ///   Doom32.inc), initialized data as before
+  /// </summary>
+  TMobjOptionsData = class sealed
+  public
+    const
+      spawnrandommonsters: boolean = false;
+  end;
 
 implementation
 

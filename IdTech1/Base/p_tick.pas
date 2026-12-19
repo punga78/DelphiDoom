@@ -64,12 +64,11 @@ type
     class var ThinkerCap: thinker_t;
     /// <summary>The tics since the level started</summary>
     class var LevelTime: integer;
-  end;
-
 {$IFDEF HEXEN}
-var
-  TimerGame: integer;
+    /// <summary>The tics left of a timed game (-timer), issue #277: the former unit variable</summary>
+    class var TimerGame: integer;
 {$ENDIF}
+  end;
 
 type
   /// <summary>
@@ -235,7 +234,7 @@ begin
   result.IsFrozen := @TTickState.isgamefreezed;
   result.IsSuspended := @TTickState.isgamesuspended;
 {$IFDEF HEXEN}
-  result.TimerGame := @TimerGame;
+  result.TimerGame := @TTickState.TimerGame;
 {$ELSE}
   result.TimerGame := nil;
 {$ENDIF}
@@ -361,10 +360,10 @@ begin
       TPlayerThinkRoutines.P_PlayerThink(@TGameSession.Players[i]);
 
 {$IFDEF HEXEN}
-  if TimerGame <> 0 then
+  if TTickState.TimerGame <> 0 then
   begin
-    dec(TimerGame);
-    if TimerGame = 0 then
+    dec(TTickState.TimerGame);
+    if TTickState.TimerGame = 0 then
       TGameRoutines.G_Completed(TMapInfoRoutines.P_TranslateMap(TMapInfoRoutines.P_GetMapNextMap(TGameSession.GameMap)), 0);
   end;
 

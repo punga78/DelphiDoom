@@ -82,8 +82,8 @@ begin
 {$ELSE}
   LAn := LAn shr ANGLETOFINESHIFT;
 {$ENDIF}
-  LTh.momx := TEngineFixedRoutines.FixedMul(LTh.info.speed, finecosine[LAn]);
-  LTh.momy := TEngineFixedRoutines.FixedMul(LTh.info.speed, finesine[LAn]);
+  LTh.momx := TEngineFixedRoutines.FixedMul(LTh.info.speed, TEngineTableRoutines.finecosine[LAn]);
+  LTh.momy := TEngineFixedRoutines.FixedMul(LTh.info.speed, TEngineTableRoutines.finesine[LAn]);
 
   LDist := TMapUtilRoutines.P_AproxDistance(ADest.x - ASource.x, ADest.y - ASource.y);
   // JVAL: If forgot to set custom missile speed we use default (12 * FRACUNIT)
@@ -168,8 +168,8 @@ begin
     begin
       LAn := TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
       LAn := LAn shr ANGLETOFINESHIFT;
-      LTh.momx := LTh.momx + TEngineFixedRoutines.FixedMul(LTh.info.speed, finecosine[LAn]);
-      LTh.momy := LTh.momy + TEngineFixedRoutines.FixedMul(LTh.info.speed, finesine[LAn]);
+      LTh.momx := LTh.momx + TEngineFixedRoutines.FixedMul(LTh.info.speed, TEngineTableRoutines.finecosine[LAn]);
+      LTh.momy := LTh.momy + TEngineFixedRoutines.FixedMul(LTh.info.speed, TEngineTableRoutines.finesine[LAn]);
     end;
 
   LTh.angle := TRendererMain.R_PointToAngle2(0, 0, LTh.momx, LTh.momy);

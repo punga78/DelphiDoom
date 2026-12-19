@@ -11,8 +11,13 @@ unit r_lights;
 
 interface
 
-var
-  uselightboost: Boolean;
+type
+  /// <summary>The class of the real unit (issue #277): only the switch</summary>
+  TRendererLights = class sealed
+  public
+    class var
+      uselightboost: Boolean;
+  end;
 
 implementation
 

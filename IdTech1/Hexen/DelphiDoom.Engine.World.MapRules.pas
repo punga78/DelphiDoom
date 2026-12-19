@@ -1424,8 +1424,8 @@ begin
   angle := player.mo.angle shr ANGLETOFINESHIFT;
   x1 := player.mo.x;
   y1 := player.mo.y;
-  x2 := x1 + USERANGEINT * finecosine[angle];
-  y2 := y1 + USERANGEINT * finesine[angle];
+  x2 := x1 + USERANGEINT * TEngineTableRoutines.finecosine[angle];
+  y2 := y1 + USERANGEINT * TEngineTableRoutines.finesine[angle];
   TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES or PT_ADDTHINGS, TMapLocalRoutines.PTR_PuzzleItemTraverse);
   result := TMapRulesData.PuzzleActivated;
 end;
@@ -1528,7 +1528,7 @@ begin
   movelen := TEngineFixedRoutines.FixedMul(movelen, 3 * FRACUNIT div 4); // friction
   if movelen < FRACUNIT then
     movelen := 2 * FRACUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(movelen, finecosine[deltaangle]);
-  mo.momy := TEngineFixedRoutines.FixedMul(movelen, finesine[deltaangle]);
+  mo.momx := TEngineFixedRoutines.FixedMul(movelen, TEngineTableRoutines.finecosine[deltaangle]);
+  mo.momy := TEngineFixedRoutines.FixedMul(movelen, TEngineTableRoutines.finesine[deltaangle]);
 end;
 end.

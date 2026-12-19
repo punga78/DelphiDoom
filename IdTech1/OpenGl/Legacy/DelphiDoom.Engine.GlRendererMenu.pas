@@ -46,7 +46,7 @@ end;
 
 function TEngineGlRendererMenu.FullScreenText: string;
 begin
-  Result := yesnoStrings[TGameDefState.gl_fullscreen];
+  Result := TMiscState.yesnoStrings[TGameDefState.gl_fullscreen];
 end;
 
 function TEngineGlRendererMenu.ColorDepthText(const AEightBit, AThirtyTwoBit: string): string;

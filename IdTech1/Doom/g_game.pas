@@ -1509,7 +1509,7 @@ begin
          ((TGameSession.GameTic and 31) = 0) and
          (((TDelphiRoutines._SHR(TGameSession.GameTic, 5)) and 3) = LIndex) then
       begin
-        TDelphiRoutines.sprintf(LMsg, '%s is turbo!', [player_names[LIndex]]);
+        TDelphiRoutines.sprintf(LMsg, '%s is turbo!', [THudRoutines.player_names[LIndex]]);
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(LMsg);
       end;
 
@@ -1645,13 +1645,13 @@ begin
     TGameSession.key_weapon5 := LLayout.Weapons[5];
     TGameSession.key_weapon6 := LLayout.Weapons[6];
     TGameSession.key_weapon7 := LLayout.Weapons[7];
-    AM_GOBIGKEY := LLayout.AutomapBig;
-    AM_FOLLOWKEY := LLayout.AutomapFollow;
-    AM_GRIDKEY := LLayout.AutomapGrid;
-    AM_ROTATEKEY := LLayout.AutomapRotate;
-    AM_TEXTUREDAUTOMAP := LLayout.AutomapTextured;
-    AM_MARKKEY := LLayout.AutomapMark;
-    AM_CLEARMARKKEY := LLayout.AutomapClearMarks;
+    TAutomapRoutines.AM_GOBIGKEY := LLayout.AutomapBig;
+    TAutomapRoutines.AM_FOLLOWKEY := LLayout.AutomapFollow;
+    TAutomapRoutines.AM_GRIDKEY := LLayout.AutomapGrid;
+    TAutomapRoutines.AM_ROTATEKEY := LLayout.AutomapRotate;
+    TAutomapRoutines.AM_TEXTUREDAUTOMAP := LLayout.AutomapTextured;
+    TAutomapRoutines.AM_MARKKEY := LLayout.AutomapMark;
+    TAutomapRoutines.AM_CLEARMARKKEY := LLayout.AutomapClearMarks;
   end;
 end;
 
@@ -2611,7 +2611,7 @@ begin
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
-    LMaxsize := TDelphiRoutines.atoi(myargv[LIndex + 1]) * 1024
+    LMaxsize := TDelphiRoutines.atoi(TArgvRoutines.myargv[LIndex + 1]) * 1024
   else
     LMaxsize := $80000; // JVAL Originally was $20000
 
@@ -2651,7 +2651,7 @@ begin
   LHeader.Fast := TGameSession.FastParm;
   LHeader.NoMonsters := TGameSession.NoMonsters;
   LHeader.Compatibility := TGameSession.CompatibilityMode;
-  LHeader.SpawnRandomMonsters := spawnrandommonsters;
+  LHeader.SpawnRandomMonsters := TMobjOptionsData.spawnrandommonsters;
   LHeader.Seed := TEngineRandomRoutines.M_GetSystemRandomSeed;
   // JVAL: Version 205 - Dogs
   LHeader.Dogs := TGameSession.dogs;
@@ -2848,8 +2848,8 @@ begin
     TGameSession.CompatibilityMode := LHeader.Compatibility;
 
   TEngineRandomRoutines.M_SetSystemRandomSeed(0);
-  LOldspawnrandommonsters := spawnrandommonsters;
-  spawnrandommonsters := LHeader.SpawnRandomMonsters;
+  LOldspawnrandommonsters := TMobjOptionsData.spawnrandommonsters;
+  TMobjOptionsData.spawnrandommonsters := LHeader.SpawnRandomMonsters;
   if LHeader.HasSeed then
     TEngineRandomRoutines.M_SetSystemRandomSeed(LHeader.Seed);
 
@@ -2875,7 +2875,7 @@ begin
   TGameSession.Precache := TGameSession.SingleDemo; // JVAL original code: precache := false
   TGameRoutines.G_InitNew(LSkill, LEpisode, LMap);
   TGameSession.PreparingDemoPlayback := false;
-  spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
+  TMobjOptionsData.spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
   TGameSession.dogs := LOlddogs;
   TGameSession.dog_jumping := LOlddog_jumping;
   TGameSession.Precache := true;

@@ -1,26 +1,26 @@
 {$IFDEF SCALE64x64}
-    xfrac := ds_xfrac;
-    yfrac := ds_yfrac;
-    xstep := ds_xstep;
-    ystep := ds_ystep;
+    xfrac := TRendererSpanRegisters.ds_xfrac;
+    yfrac := TRendererSpanRegisters.ds_yfrac;
+    xstep := TRendererSpanRegisters.ds_xstep;
+    ystep := TRendererSpanRegisters.ds_ystep;
 {$ENDIF}
 {$IFDEF SCALE128x128}
-    xfrac := ds_xfrac * 2;
-    yfrac := ds_yfrac * 2;
-    xstep := ds_xstep * 2;
-    ystep := ds_ystep * 2;
+    xfrac := TRendererSpanRegisters.ds_xfrac * 2;
+    yfrac := TRendererSpanRegisters.ds_yfrac * 2;
+    xstep := TRendererSpanRegisters.ds_xstep * 2;
+    ystep := TRendererSpanRegisters.ds_ystep * 2;
 {$ENDIF}
 {$IFDEF SCALE256x256}
-    xfrac := ds_xfrac * 4;
-    yfrac := ds_yfrac * 4;
-    xstep := ds_xstep * 4;
-    ystep := ds_ystep * 4;
+    xfrac := TRendererSpanRegisters.ds_xfrac * 4;
+    yfrac := TRendererSpanRegisters.ds_yfrac * 4;
+    xstep := TRendererSpanRegisters.ds_xstep * 4;
+    ystep := TRendererSpanRegisters.ds_ystep * 4;
 {$ENDIF}
 {$IFDEF SCALE512x512}
-    xfrac := ds_xfrac * 8;
-    yfrac := ds_yfrac * 8;
-    xstep := ds_xstep * 8;
-    ystep := ds_ystep * 8;
+    xfrac := TRendererSpanRegisters.ds_xfrac * 8;
+    yfrac := TRendererSpanRegisters.ds_yfrac * 8;
+    xstep := TRendererSpanRegisters.ds_xstep * 8;
+    ystep := TRendererSpanRegisters.ds_ystep * 8;
 {$ENDIF}
 
 {$IFNDEF NO_INLINE_LOOPS}

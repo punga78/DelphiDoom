@@ -65,7 +65,7 @@
 
       // Lookup pixel from flat texture tile,
       //  transformed using light of ds_lightlevel
-      c := ds_source32[spot];
+      c := TRendererSpan32Registers.ds_source32[spot];
       PLongWordArray(destl)[0] := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
 
       // Next step in u,v.
@@ -139,7 +139,7 @@
 
       // Lookup pixel from flat texture tile,
       //  transformed using light of ds_lightlevel
-      c := ds_source32[spot];
+      c := TRendererSpan32Registers.ds_source32[spot];
       PLongWordArray(destl)[1] := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
 
       // Next step in u,v.
@@ -213,7 +213,7 @@
 
       // Lookup pixel from flat texture tile,
       //  transformed using light of ds_lightlevel
-      c := ds_source32[spot];
+      c := TRendererSpan32Registers.ds_source32[spot];
       PLongWordArray(destl)[2] := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
 
       // Next step in u,v.
@@ -287,7 +287,7 @@
 
       // Lookup pixel from flat texture tile,
       //  transformed using light of ds_lightlevel
-      c := ds_source32[spot];
+      c := TRendererSpan32Registers.ds_source32[spot];
       PLongWordArray(destl)[3] := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
       inc(destl, 4);
 

@@ -298,7 +298,7 @@ var
   LOffsetX: integer;
   LPatch: Ppatch_t;
 begin
-  if not drawcrosshair then
+  if not THudRoutines.drawcrosshair then
     exit;
 
   if (TAutomapRoutines.amstate = am_only) or (TAutomapRoutines.amstate = am_overlay) then
@@ -330,7 +330,7 @@ begin
   LOffsetX := THudCrosshair.OffsetX(LPlayer.lookdir2, TRendererDraw.viewwidth);
 
   LPatch := FCrosshairs[LCrosshairIndex];
-  if screenblocks > 10 then
+  if TRendererMain.screenblocks > 10 then
     TVideoRoutines.V_DrawPatch(160 + LOffsetX, 100, SCN_FG, LPatch, true)
   else
     TVideoRoutines.V_DrawPatch(160 + LOffsetX, 84, SCN_FG, LPatch, true);
@@ -419,7 +419,7 @@ var
   LX: integer;
   LY: integer;
 begin
-  if not amdrawstats then
+  if not THudRoutines.amdrawstats then
     exit;
 
   LPlayer := FEnvironment.Player;
@@ -449,7 +449,7 @@ begin
   // the rows of the messages and of the frames per second: only OpenGL reads them (HU_Height)
   FHeight := 0;
 {$ENDIF}
-  if drawfps then
+  if THudRoutines.drawfps then
     DrawFramesPerSecond;
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
   if TGameSession.DemoPlayback and TGameSession.showdemoplaybackprogress then

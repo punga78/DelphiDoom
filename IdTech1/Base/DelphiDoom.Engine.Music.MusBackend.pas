@@ -433,7 +433,7 @@ var
   LI: integer;
   LRc: MMRESULT;
 begin
-  if (snd_MusicVolume = 0) or (FCurrent = nil) then
+  if (TSoundRoutines.snd_MusicVolume = 0) or (FCurrent = nil) then
     exit;
 
   for LI := 0 to HEADER_COUNT - 1 do
@@ -448,10 +448,10 @@ begin
           FLog.Warning(Format('I_ProcessMusic(): midiOutUnprepareHeader failed, result = %d'#13#10, [LRc]));
       end;
 
-      if FVolumeSet <> snd_MusicVolume then
+      if FVolumeSet <> TSoundRoutines.snd_MusicVolume then
       begin
-        SetVolume(snd_MusicVolume);
-        FVolumeSet := snd_MusicVolume;
+        SetVolume(TSoundRoutines.snd_MusicVolume);
+        FVolumeSet := TSoundRoutines.snd_MusicVolume;
       end;
 
       // the piece of the song that goes next: at most MAX_MIDI_EVENTS events, then from the start

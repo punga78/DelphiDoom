@@ -391,7 +391,7 @@ begin
   end;
   TRendererColumnDrawers.dc_texturefactorbits := 0;
   TRendererCacheWalls.dc_columnsize := 256;
-  dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
+  TRendererColumnDrawers.dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
 end;
 
 end.

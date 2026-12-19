@@ -41,10 +41,6 @@ uses
 type
   lightmappass_t = (lp_solid, lp_masked);
 
-var
-  lightmapcolorintensity: integer = 128;
-  lightwidthfactor: integer = 5;
-
 const
   MINLIGHTWIDTHFACTOR = 0;
   DEFLIGHTWIDTHFACTOR = 5;
@@ -52,12 +48,6 @@ const
   MINLMCOLORSENSITIVITY = 32;
   DEFLMCOLORSENSITIVITY = 128;
   MAXLMCOLORSENSITIVITY = 256;
-
-var
-  r_uselightmaps: boolean = true;
-  r_lightmaponmasked: boolean = true;
-  r_lightmapfadeoutfunc: integer = 0;
-  r_lightmaponemitters: boolean = false;
 
 const
   LIGHTMAPFADEOUT_LINEAR = 0;
@@ -73,6 +63,15 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererSoftLights = class sealed
+  public
+    // issue #277: the former unit variables, writable typed constants ({$J+} of Doom32.inc)
+    const
+      lightmapcolorintensity: integer = 128;
+      lightwidthfactor: integer = 5;
+      r_uselightmaps: boolean = true;
+      r_lightmaponmasked: boolean = true;
+      r_lightmapfadeoutfunc: integer = 0;
+      r_lightmaponemitters: boolean = false;
   public
     //==============================================================================
     //
@@ -315,17 +314,17 @@ begin
         c := round(dist * 512 / LIGHTTEXTURESIZE);
         if c > 255 then
           c := 0
-        else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_LINEAR then
+        else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_LINEAR then
           c := 255 - c
-        else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_CURVED then
+        else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_CURVED then
           c := TDelphiRoutines.ibetween(round(255 - c * sqrt(c) / 16), 0, 255)
-        else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_PERSIST then
+        else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_PERSIST then
           c := TDelphiRoutines.ibetween(round(255 - c * c / 256), 0, 255)
-        else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_SIGMOID then
+        else if TRendererSoftLights.r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_SIGMOID then
           c := _sigmoid(255 - c)
         else
           c := TDelphiRoutines.ibetween(round(255 * cos(c / 256 * pi / 2)), 0, 255);
-        TRendererSoftLightsLocal.lighttexture[i * LIGHTTEXTURESIZE + j] := c * lightmapcolorintensity;
+        TRendererSoftLightsLocal.lighttexture[i * LIGHTTEXTURESIZE + j] := c * TRendererSoftLights.lightmapcolorintensity;
         if j < TRendererSoftLightsLocal.lightexturelookup[i].topdelta then
           TRendererSoftLightsLocal.lightexturelookup[i].topdelta := j;
       end
@@ -543,8 +542,8 @@ begin
   // get depthbuffer range
   an := TRendererMain.R_PointToAngle(x, y);
   an := an shr ANGLETOFINESHIFT;
-  dx := TEngineFixedRoutines.FixedMul(radius, finecosine[an]);
-  dy := TEngineFixedRoutines.FixedMul(radius, finesine[an]);
+  dx := TEngineFixedRoutines.FixedMul(radius, TEngineTableRoutines.finecosine[an]);
+  dy := TEngineFixedRoutines.FixedMul(radius, TEngineTableRoutines.finesine[an]);
 
   tr_x := x - TRendererMain.viewx + dx;
   tr_y := y - TRendererMain.viewy + dy;
@@ -1020,7 +1019,7 @@ begin
   sameseg := false;
   source32 := parms.dl_source32;
 
-  if r_lightmaponemitters then
+  if TRendererSoftLights.r_lightmaponemitters then
     okself := True
   else if parms.lightsourcemo <> nil then
     okself := parms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
@@ -1403,7 +1402,7 @@ begin
   sameseg := false;
   source32 := parms.dl_source32;
 
-  if r_lightmaponemitters then
+  if TRendererSoftLights.r_lightmaponemitters then
     okself := True
   else if parms.lightsourcemo <> nil then
     okself := parms.lightsourcemo.flags4_ex and MF4_EX_SELFAPPLYINGLIGHT <> 0
@@ -1529,14 +1528,14 @@ var
 begin
   vis := psl.vis;
 {$IFDEF CPUX86}
-  w := 2 * psl.l.radius * lightwidthfactor / DEFLIGHTWIDTHFACTOR;
+  w := 2 * psl.l.radius * TRendererSoftLights.lightwidthfactor / DEFLIGHTWIDTHFACTOR;
   fracstep := trunc(vis.xiscale * LIGHTTEXTURESIZE / w);
   frac := trunc(vis.startfrac * LIGHTTEXTURESIZE / w) + fracstep * threadid;
   fracstep := fracstep * numlthreads;
   spryscale := trunc(vis.scale * w / LIGHTTEXTURESIZE);
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  w := TRendererX87.LightWidth(psl.l.radius, lightwidthfactor, DEFLIGHTWIDTHFACTOR);
+  w := TRendererX87.LightWidth(psl.l.radius, TRendererSoftLights.lightwidthfactor, DEFLIGHTWIDTHFACTOR);
   fracstep := TX87Double.TruncQuotient(vis.xiscale * LIGHTTEXTURESIZE, w);
   frac := TX87Double.TruncQuotient(vis.startfrac * LIGHTTEXTURESIZE, w) + fracstep * threadid;
   fracstep := fracstep * numlthreads;
@@ -1595,13 +1594,13 @@ end;
 //==============================================================================
 class procedure TRendererSoftLightsLocal.R_SetUpLightEffects(const pass: lightmappass_t);
 begin
-  lightmapcolorintensity := TDelphiRoutines.ibetween(lightmapcolorintensity, MINLMCOLORSENSITIVITY, MAXLMCOLORSENSITIVITY);
-  lightwidthfactor := TDelphiRoutines.ibetween(lightwidthfactor, MINLIGHTWIDTHFACTOR, MAXLIGHTWIDTHFACTOR);
-  r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
-  if (old_lightmapcolorintensity <> lightmapcolorintensity) or (old_lightmapfadeoutfunc <> r_lightmapfadeoutfunc) then
+  TRendererSoftLights.lightmapcolorintensity := TDelphiRoutines.ibetween(TRendererSoftLights.lightmapcolorintensity, MINLMCOLORSENSITIVITY, MAXLMCOLORSENSITIVITY);
+  TRendererSoftLights.lightwidthfactor := TDelphiRoutines.ibetween(TRendererSoftLights.lightwidthfactor, MINLIGHTWIDTHFACTOR, MAXLIGHTWIDTHFACTOR);
+  TRendererSoftLights.r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(TRendererSoftLights.r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
+  if (old_lightmapcolorintensity <> TRendererSoftLights.lightmapcolorintensity) or (old_lightmapfadeoutfunc <> TRendererSoftLights.r_lightmapfadeoutfunc) then
   begin
-    old_lightmapcolorintensity := lightmapcolorintensity;
-    old_lightmapfadeoutfunc := r_lightmapfadeoutfunc;
+    old_lightmapcolorintensity := TRendererSoftLights.lightmapcolorintensity;
+    old_lightmapfadeoutfunc := TRendererSoftLights.r_lightmapfadeoutfunc;
     TRendererSoftLights.R_InitLightTexture;
   end;
   calc_precalc32op1;
@@ -1665,7 +1664,7 @@ begin
     for i := TRendererDynLights.numdlitems - 1 downto 0 do
     begin
       psl := @TRendererDynLights.dlbuffer[i];
-      psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * lightwidthfactor div DEFLIGHTWIDTHFACTOR, $FFFFFF, psl.mo);
+      psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * TRendererSoftLights.lightwidthfactor div DEFLIGHTWIDTHFACTOR, $FFFFFF, psl.mo);
     end;
   end
   else
@@ -1674,7 +1673,7 @@ begin
     begin
       psl := @TRendererDynLights.dlbuffer[i];
       c := f2b(psl.l.b) + f2b(psl.l.g) shl 8 + f2b(psl.l.r) shl 16;
-      psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * lightwidthfactor div DEFLIGHTWIDTHFACTOR, c, psl.mo);
+      psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * TRendererSoftLights.lightwidthfactor div DEFLIGHTWIDTHFACTOR, c, psl.mo);
     end;
   end;
 end;

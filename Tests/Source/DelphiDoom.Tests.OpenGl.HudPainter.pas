@@ -184,7 +184,7 @@ begin
   fV1 := 0;
   fU2 := 320 / gltexture.realtexwidth;
 {$IFDEF DOOM}
-  if statusbarstretch then
+  if TVideoRoutines.statusbarstretch then
     sbar := 0
   else
     sbar := ST_HEIGHT;
@@ -318,7 +318,7 @@ begin
   FillChar(GPlayer, SizeOf(GPlayer), 0);
   GPlayer.mo := @GMobj;
   TRendererMain.viewplayer := @GPlayer;
-  statusbarstretch := True;
+  TVideoRoutines.statusbarstretch := True;
   TRendererDraw.viewwindowx := 0;
   TRendererDraw.viewwindowy := 0;
   TRendererDraw.viewwidth := 0;
@@ -477,7 +477,7 @@ begin
     UseTexture(True);
     TGameDefState.SCREENWIDTH := 320 + Random(1700);
     TGameDefState.SCREENHEIGHT := 200 + Random(900);
-    statusbarstretch := Random(2) = 0;
+    TVideoRoutines.statusbarstretch := Random(2) = 0;
     TFakeGlLog.Clear;
     OldDrawBackground('FLOOR' + IntToStr(LCase mod 7));
     LOld := Lines;

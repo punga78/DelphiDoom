@@ -694,8 +694,8 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + height, Ord(MT_LAVASMOKE));
   an := actor.angle shr ANGLETOFINESHIFT;
   speed := (5 - (TEngineRandomRoutines.N_Random mod 3)) * FRACUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[an]);
 end;
 
 //==============================================================================

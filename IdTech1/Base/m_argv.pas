@@ -45,9 +45,6 @@ uses
 const
   MAXARGS = 1024;
 
-var
-  myargv: array[0..MAXARGS] of string;
-
 { Returns the position of the given parameter }
 { in the arg list (0 if not found). }
 
@@ -73,6 +70,8 @@ type
   TArgvRoutines = class sealed
   public
     class var
+      // issue #277: the former unit variable first (same address)
+      myargv: array[0..MAXARGS] of string;
       myargc: integer;
   private
 {$IFDEF DEBUG}
@@ -232,13 +231,13 @@ begin
   // myargv/myargc: the copy that the older code reads
   TArgvRoutines.myargc := TArgvData.commandline.Count;
   for LIndex := 0 to TArgvRoutines.myargc - 1 do
-    myargv[LIndex] := TArgvData.commandline[LIndex];
+    TArgvRoutines.myargv[LIndex] := TArgvData.commandline[LIndex];
   for LIndex := TArgvRoutines.myargc to MAXARGS do
-    myargv[LIndex] := '';
+    TArgvRoutines.myargv[LIndex] := '';
 
-  LCommandText := TDelphiRoutines.fname(myargv[0]);
+  LCommandText := TDelphiRoutines.fname(TArgvRoutines.myargv[0]);
   for LIndex := 1 to TArgvRoutines.myargc - 1 do
-    LCommandText := LCommandText + ' ' + myargv[LIndex];
+    LCommandText := LCommandText + ' ' + TArgvRoutines.myargv[LIndex];
   TDelphiRoutines.printf('%s'#13#10, [LCommandText]);
 end;
 

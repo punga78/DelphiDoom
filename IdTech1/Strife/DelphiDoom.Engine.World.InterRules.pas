@@ -917,7 +917,7 @@ begin
       if TGameSession.NetGame then
       begin
         TDelphiRoutines.sprintf(plrkilledmsg, TDehMainRoutines.DEH_GetString('%s killed %s'),
-          [player_names[p.allegiance], player_names[Pplayer_t(target.player).allegiance]]);
+          [THudRoutines.player_names[p.allegiance], THudRoutines.player_names[Pplayer_t(target.player).allegiance]]);
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(plrkilledmsg);
       end;
     end;
@@ -1301,8 +1301,8 @@ begin
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}
-    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
-    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
+    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finecosine[ang]);
+    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finesine[ang]);
   end;
 
   // player specific

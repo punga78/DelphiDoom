@@ -1053,8 +1053,8 @@ begin
           else
             ang := ang - ANG90;
           ang := ang shr ANGLETOFINESHIFT;
-          actor.momx := 2 * actor.info.speed * finecosine[ang];
-          actor.momy := 2 * actor.info.speed * finesine[ang];
+          actor.momx := 2 * actor.info.speed * TEngineTableRoutines.finecosine[ang];
+          actor.momy := 2 * actor.info.speed * TEngineTableRoutines.finesine[ang];
           actor.fastchasetics := 3;
         end;
     end;
@@ -1516,8 +1516,8 @@ begin
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
 
   // change slope
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
@@ -1773,8 +1773,8 @@ begin
 {$ENDIF}
 
   TMapUtilRoutines.P_UnsetThingPosition(actor);
-  actor.x := dest.x + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finecosine[an]);
-  actor.y := dest.y + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finesine[an]);
+  actor.x := dest.x + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
+  actor.y := dest.y + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finesine[an]);
   actor.z := dest.z;
   TMapUtilRoutines.P_SetThingPosition(actor);
 end;
@@ -1863,8 +1863,8 @@ begin
     exit;
 
   // move the fire between the vile and the player
-  fire.x := actor.target.x - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finecosine[an]);
-  fire.y := actor.target.y - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finesine[an]);
+  fire.x := actor.target.x - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
+  fire.y := actor.target.y - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, TEngineTableRoutines.finesine[an]);
   TMapBaseRoutines.P_RadiusAttack(fire, actor, 70);
 end;
 
@@ -1913,8 +1913,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
 end;
 
 //==============================================================================
@@ -1942,8 +1942,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
 end;
 
 //==============================================================================
@@ -1968,8 +1968,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
 
   mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then
@@ -1981,8 +1981,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
 end;
 
 //
@@ -2016,8 +2016,8 @@ begin
 {$ELSE}
   an := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(SKULLSPEED, finecosine[an]);
-  actor.momy := TEngineFixedRoutines.FixedMul(SKULLSPEED, finesine[an]);
+  actor.momx := TEngineFixedRoutines.FixedMul(SKULLSPEED, TEngineTableRoutines.finecosine[an]);
+  actor.momy := TEngineFixedRoutines.FixedMul(SKULLSPEED, TEngineTableRoutines.finesine[an]);
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
   dist := dist div SKULLSPEED;
 
@@ -2071,8 +2071,8 @@ begin
   prestep := 4 * FRACUNIT +
              3 * (actor.info.radius + TInfoRoutines.mobjinfo[Ord(MT_SKULL)].radius) div 2;
 
-  x := actor.x + TEngineFixedRoutines.FixedMul(prestep, finecosine[an]);
-  y := actor.y + TEngineFixedRoutines.FixedMul(prestep, finesine[an]);
+  x := actor.x + TEngineFixedRoutines.FixedMul(prestep, TEngineTableRoutines.finecosine[an]);
+  y := actor.y + TEngineFixedRoutines.FixedMul(prestep, TEngineTableRoutines.finesine[an]);
   z := actor.z + 8 * FRACUNIT;
 
   newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_SKULL));

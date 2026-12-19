@@ -1053,9 +1053,9 @@ end;
 
 class procedure TMobjGameRules.KeepPreviousState(mobj: Pmobj_t);
 begin
-  if mobj.validcount <> validcount then
+  if mobj.validcount <> TRendererMain.validcount then
   begin
-    mobj.validcount := validcount;
+    mobj.validcount := TRendererMain.validcount;
     mobj.prevstate := mobj.state;
   end;
 end;
@@ -1467,7 +1467,7 @@ end;
 class procedure TMobjGameRules.InitStateMemory(mobj: Pmobj_t; st: Pstate_t);
 begin
   mobj.prevstate := st;
-  mobj.validcount := validcount;
+  mobj.validcount := TRendererMain.validcount;
   mobj.touching_sectorlist := nil; // NULL head of sector list // phares 3/13/98
 end;
 

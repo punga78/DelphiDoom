@@ -416,7 +416,7 @@ begin
   TMapCheck.CeilingZ := TSlopeRoutines.P_CeilingHeight(LNewsec, AX, AY) + P_SectorJumpOverhead(LNewsec, AThing.player);  // JVAL: Slopes
   TMapCheck.FloorPic := LNewsec.floorpic;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapCheck.NumSpecHit := 0;
 
   // stomp on any things contacted
@@ -951,7 +951,7 @@ begin
   else
     TMapCheck.FloorPic := LNewsec.floorpic;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapCheck.NumSpecHit := 0;
 
   if TMapGameRules.NoClipSkipsThings(TMapCheck.Flags) then
@@ -1067,7 +1067,7 @@ begin
   end;
   if TMapGameRules.FlightBobs(AMo) then
     if (Assigned(AMo.player)) and (AMo.z > AMo.floorz) and (TTickState.LevelTime and 2 <> 0) then
-      AMo.z := AMo.z + finesine[(FINEANGLES div 20 * TTickState.LevelTime div 4) and FINEMASK];
+      AMo.z := AMo.z + TEngineTableRoutines.finesine[(FINEANGLES div 20 * TTickState.LevelTime div 4) and FINEMASK];
 
 //
 // clip movement
@@ -1202,7 +1202,7 @@ begin
   TMapCheck.DropOffZ := TMapCheck.FloorZ;
   TMapCheck.CeilingZ := TSlopeRoutines.P_CeilingHeight(LNewsec, LX, LY);  // JVAL: Slopes
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapCheck.NumSpecHit := 0;
 
   if TMapCheck.Flags and MF_NOCLIP <> 0 then
@@ -1574,10 +1574,10 @@ begin
 {$ENDIF}
 
   LMovelen := TMapUtilRoutines.P_AproxDistance(TMapSlide.XMove, TMapSlide.YMove);
-  LNewlen := TEngineFixedRoutines.FixedMul(LMovelen, finecosine[LDeltaangle]);
+  LNewlen := TEngineFixedRoutines.FixedMul(LMovelen, TEngineTableRoutines.finecosine[LDeltaangle]);
 
-  TMapSlide.XMove := TEngineFixedRoutines.FixedMul(LNewlen, finecosine[LLineangle]);
-  TMapSlide.YMove := TEngineFixedRoutines.FixedMul(LNewlen, finesine[LLineangle]);
+  TMapSlide.XMove := TEngineFixedRoutines.FixedMul(LNewlen, TEngineTableRoutines.finecosine[LLineangle]);
+  TMapSlide.YMove := TEngineFixedRoutines.FixedMul(LNewlen, TEngineTableRoutines.finesine[LLineangle]);
 end;
 
 //==============================================================================
@@ -2178,8 +2178,8 @@ begin
 {$ENDIF}
   TMapAim.ShootThing := AT1;
 
-  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * finecosine[AAngle];
-  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * finesine[AAngle];
+  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * TEngineTableRoutines.finecosine[AAngle];
+  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * TEngineTableRoutines.finesine[AAngle];
   TMapAim.ShootZ := TMapGameRules.AimOriginZ(AT1);
 
   // can't shoot outside view angles
@@ -2220,8 +2220,8 @@ begin
 {$ENDIF}
   TMapAim.ShootThing := AT1;
   TMapAim.Damage := ADamage;
-  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * finecosine[AAngle];
-  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * finesine[AAngle];
+  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * TEngineTableRoutines.finecosine[AAngle];
+  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * TEngineTableRoutines.finesine[AAngle];
   TMapAim.ShootZ := TMapGameRules.AttackOriginZ(AT1);
   TMapAim.AttackRange := ADistance;
   TMapAim.AimSlope := ASlope;
@@ -2358,12 +2358,12 @@ begin
   LY1 := APlayer.mo.y;
 
   // JVAL: mobjs interaction!
-  LX2 := LX1 + USETHINGRANGEINT * finecosine[LAngle];
-  LY2 := LY1 + USETHINGRANGEINT * finesine[LAngle];
+  LX2 := LX1 + USETHINGRANGEINT * TEngineTableRoutines.finecosine[LAngle];
+  LY2 := LY1 + USETHINGRANGEINT * TEngineTableRoutines.finesine[LAngle];
   TMapUtilRoutines.P_PathTraverse(LX1, LY1, LX2, LY2, PT_ADDLINES or PT_ADDTHINGS, TMapBaseRoutines.PTR_UseThingTraverse);
 
-  LX2 := LX1 + USERANGEINT * finecosine[LAngle];
-  LY2 := LY1 + USERANGEINT * finesine[LAngle];
+  LX2 := LX1 + USERANGEINT * TEngineTableRoutines.finecosine[LAngle];
+  LY2 := LY1 + USERANGEINT * TEngineTableRoutines.finesine[LAngle];
 
   TMapUtilRoutines.P_PathTraverse(LX1, LY1, LX2, LY2, PT_ADDLINES, TMapBaseRoutines.PTR_UseTraverse);
 end;

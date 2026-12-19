@@ -347,8 +347,8 @@ begin
     an := (TEngineRandomRoutines.P_Random * 8192) div 256;
 
     glass.angle := an * ANGLETOFINEUNIT;
-    glass.momx := TEngineFixedRoutines.FixedMul(finecosine[an], (TEngineRandomRoutines.P_Random and 3) * FRACUNIT);
-    glass.momy := TEngineFixedRoutines.FixedMul(finesine[an],   (TEngineRandomRoutines.P_Random and 3) * FRACUNIT);
+    glass.momx := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], (TEngineRandomRoutines.P_Random and 3) * FRACUNIT);
+    glass.momy := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an],   (TEngineRandomRoutines.P_Random and 3) * FRACUNIT);
     glass.momz := (TEngineRandomRoutines.P_Random and 7) * FRACUNIT;
     glass.tics := glass.tics + (TEngineRandomRoutines.P_Random + 7) and 7;
   end;

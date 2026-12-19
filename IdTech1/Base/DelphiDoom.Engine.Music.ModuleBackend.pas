@@ -61,7 +61,7 @@ begin
   end;
 
   TMikRoutines.I_PlayMik(AData, ASize);
-  TMikRoutines.I_SetMusicVolumeMik(snd_MusicVolume);
+  TMikRoutines.I_SetMusicVolumeMik(TSoundRoutines.snd_MusicVolume);
   Result := TMusicRegisterResult.Registered;
 end;
 

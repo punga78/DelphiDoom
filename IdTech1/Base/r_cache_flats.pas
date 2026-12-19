@@ -265,14 +265,14 @@ begin
     // This is just a tiny performance loss because:
     //  1) the column drawing threads are still working parallel
     //  2) we will render in single thread only a portion of the total flats of the frame
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
       if pds.lump <> lump then
         TRendererFlats32.R_RenderSingleThreadFlats32;
 
     inc(TRendererCacheMain.c_smiss);
     pds.lump := lump;
     t := TRendererData.flats[TRendererData.flats[flat].translation].flat32;
-    if useexternaltextures and (t = nil) then
+    if TRendererHires.useexternaltextures and (t = nil) then
     begin
       flatname := TWadRoutines.W_GetNameForNum(lump);
       t := TRendererCacheFlatsLocal.flat_texturefiles.LoadTexture(flatname);
@@ -301,7 +301,7 @@ begin
     end;
 
     pds.size := TRendererData.flats[TRendererData.flats[flat].translation].size;
-    if useexternaltextures and (NativeInt(t) > $1) then // if we have a hi resolution flat
+    if TRendererHires.useexternaltextures and (NativeInt(t) > $1) then // if we have a hi resolution flat
     begin
       fsize := t.GetWidth;
       if pds.size > 0 then
@@ -319,7 +319,7 @@ begin
       end;
       numpixels := fsize * fsize;
       pds32 := R_Get_ds32(pds);
-      curgamma := @TVideoRoutines.gammatable[usegamma]; // To Adjust gamma
+      curgamma := @TVideoRoutines.gammatable[TVideoRoutines.usegamma]; // To Adjust gamma
 
       if (t.GetBytesPerPixel = 1)
 {$IFDEF DOOM_OR_STRIFE} and (TRendererColormapsState.customcolormap = nil)
@@ -379,13 +379,13 @@ begin
         end;
 {$ENDIF}
 
-        if dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
+        if TRendererHires.dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
         begin
           r1 := TRendererHires.pal_color;
           g1 := TRendererHires.pal_color shr 8;
           b1 := TRendererHires.pal_color shr 16;
           loops := numpixels div 64;
-          if usegamma > 0 then
+          if TVideoRoutines.usegamma > 0 then
           begin
             {$DEFINE USEGAMMA}
             {$UNDEF TRANSPARENCYNEEDED}
@@ -409,7 +409,7 @@ begin
         end
         else
         begin
-          if usegamma > 0 then
+          if TVideoRoutines.usegamma > 0 then
           begin
             pb := PByte(plw);
             loops := numpixels;
@@ -523,15 +523,15 @@ begin
       end;
       TZoneRoutines.Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
     end;
-    if (detailLevel >= DL_NORMAL) and (pds.scale = ds64x64) and (pds.size = FS64x64) then
+    if (TRendererHires.detailLevel >= DL_NORMAL) and (pds.scale = ds64x64) and (pds.size = FS64x64) then
     begin
-      if extremeflatfiltering then
+      if TRendererHires.extremeflatfiltering then
       begin
         if pds.size = 0 then
         begin
-          if detailLevel = DL_ULTRARES then
+          if TRendererHires.detailLevel = DL_ULTRARES then
             TRendererCacheFlatsLocal.R_GrowSpan(pds, ds512x512)
-          else if detailLevel = DL_HIRES then
+          else if TRendererHires.detailLevel = DL_HIRES then
             TRendererCacheFlatsLocal.R_GrowSpan(pds, ds256x256)
           else
             TRendererCacheFlatsLocal.R_GrowSpan(pds, ds128x128);
@@ -541,9 +541,9 @@ begin
       begin
         if pds.size = 0 then
         begin
-          if detailLevel = DL_ULTRARES then
+          if TRendererHires.detailLevel = DL_ULTRARES then
             TRendererCacheFlatsLocal.R_GrowSpan(pds, ds256x256)
-          else if detailLevel = DL_HIRES then
+          else if TRendererHires.detailLevel = DL_HIRES then
             TRendererCacheFlatsLocal.R_GrowSpan(pds, ds128x128);
         end;
       end;
@@ -552,9 +552,9 @@ begin
   end
   else
     pds32 := R_Get_ds32(pds);
-  ds_source32 := PLongWordArray(pds32);
-  ds_scale := pds.scale;
-  ds_size := pds.size;
+  TRendererSpan32Registers.ds_source32 := PLongWordArray(pds32);
+  TRendererFlatInfo.ds_scale := pds.scale;
+  TRendererSpanRegisters.ds_size := pds.size;
   inc(TRendererCacheMain.c_stot);
 end;
 

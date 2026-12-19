@@ -51,7 +51,7 @@ begin
       g1 := c1 shr 8;
       b1 := c1 shr 16;
 
-      c := dc_source32[spot];
+      c := TRendererColumnDrawers.dc_source32[spot];
       r2 := bf_r[c and $FF];
       g2 := bf_r[(c shr 8) and $FF];
       b2 := bf_r[(c shr 16) and $FF];

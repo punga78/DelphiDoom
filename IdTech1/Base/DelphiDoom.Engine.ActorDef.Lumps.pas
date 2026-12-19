@@ -225,7 +225,7 @@ begin
       if FLumps.NameOf(LIndex) = ACTORDEF_LUMP_NAME then
         LLumps.Add(LIndex);
 
-    if decorate_as_actordef then
+    if TStateNamesRoutines.decorate_as_actordef then
       for LIndex := 0 to FLumps.Count - 1 do
         if FLumps.NameOf(LIndex) = DECORATE_LUMP_NAME then
           LLumps.Add(LIndex);
@@ -248,7 +248,7 @@ begin
     ParsePakTexts(ACTORDEF_LUMP_NAME);
     ParsePakTexts(ACTORDEF_LUMP_NAME + '.txt');
 
-    if decorate_as_actordef then
+    if TStateNamesRoutines.decorate_as_actordef then
     begin
       ParsePakTexts(DECORATE_LUMP_NAME);
       ParsePakTexts(DECORATE_LUMP_NAME + '.txt');

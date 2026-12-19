@@ -74,7 +74,7 @@ end;
 
 function TEngineConsoleStartup.AutoExecFileName: string;
 begin
-  Result := autoexecfile;
+  Result := TConsoleOptionState.autoexecfile;
 end;
 
 function TEngineConsoleStartup.DefaultAutoExecExists: Boolean;

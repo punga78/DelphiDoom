@@ -94,18 +94,18 @@ end;
 
 procedure TEngineScreenshotService.FixFormat;
 begin
-  TDelphiRoutines.trimprocU(screenshotformat);
-  if TDelphiRoutines.CharPos('.', screenshotformat) = 1 then
-    Delete(screenshotformat, 1, 1);
-  if screenshotformat = '' then
+  TDelphiRoutines.trimprocU(TMiscState.screenshotformat);
+  if TDelphiRoutines.CharPos('.', TMiscState.screenshotformat) = 1 then
+    Delete(TMiscState.screenshotformat, 1, 1);
+  if TMiscState.screenshotformat = '' then
   begin
-    screenshotformat := 'PNG';
+    TMiscState.screenshotformat := 'PNG';
     Exit;
   end;
-  if screenshotformat <> 'PNG' then
-    if screenshotformat <> 'JPG' then
-      if screenshotformat <> 'TGA' then
-        screenshotformat := 'PNG';
+  if TMiscState.screenshotformat <> 'PNG' then
+    if TMiscState.screenshotformat <> 'JPG' then
+      if TMiscState.screenshotformat <> 'TGA' then
+        TMiscState.screenshotformat := 'PNG';
 end;
 
 procedure TEngineScreenshotService.Take(const AFileName: string = ''; const ASilent: Boolean = False);
@@ -140,7 +140,7 @@ begin
     LDate := TDelphiRoutines.NowTime;
     LStamp := TDelphiRoutines.formatDateTimeAsString('yyyymmdd', LDate) + '_' + TDelphiRoutines.formatDateTimeAsString('hhnnsszzz', LDate);
 
-    TScreenshotFormats.TryParse(screenshotformat, LFormat);
+    TScreenshotFormats.TryParse(TMiscState.screenshotformat, LFormat);
     LTarget := FTargets.ForGenerated(LGame, LStamp, LFormat);
   end
   else

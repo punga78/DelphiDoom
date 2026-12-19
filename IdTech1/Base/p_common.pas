@@ -5064,8 +5064,8 @@ begin
   if (actor.target <> nil) or (aimmode = 2) then
   begin
     ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := TEngineFixedRoutines.FixedMul(spawnoffs, finecosine[ang]);
-    y := TEngineFixedRoutines.FixedMul(spawnoffs, finesine[ang]);
+    x := TEngineFixedRoutines.FixedMul(spawnoffs, TEngineTableRoutines.finecosine[ang]);
+    y := TEngineFixedRoutines.FixedMul(spawnoffs, TEngineTableRoutines.finesine[ang]);
     if aimmode <> 0 then
       z := spawnheight
     else
@@ -5086,8 +5086,8 @@ begin
           if missile <> nil then
           begin
             pitchang := pitch shr ANGLETOFINESHIFT;
-            vx := finecosine[pitchang];
-            vz := finesine[pitchang];
+            vx := TEngineTableRoutines.finecosine[pitchang];
+            vz := TEngineTableRoutines.finesine[pitchang];
             missile.momx := TEngineFixedRoutines.FixedMul(vx, missile.info.speed);
             missile.momy := 0;
             missile.momz := TEngineFixedRoutines.FixedMul(vz, missile.info.speed);
@@ -5119,8 +5119,8 @@ begin
 
       missile.angle := missile.angle + angle;
       ang := missile.angle shr ANGLETOFINESHIFT;
-      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, finecosine[ang]);
-      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, finesine[ang]);
+      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finecosine[ang]);
+      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finesine[ang]);
 
       // handle projectile shooting projectiles - track the
       // links back to a real owner
@@ -5232,8 +5232,8 @@ begin
   if actor.target <> nil then
   begin
     ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := spawnoffs * finecosine[ang];
-    y := spawnoffs * finesine[ang];
+    x := spawnoffs * TEngineTableRoutines.finecosine[ang];
+    y := spawnoffs * TEngineTableRoutines.finesine[ang];
     z := (spawnheight - 32) * FRACUNIT;
     inc(actor.x, x);
     inc(actor.y, y);
@@ -5256,8 +5256,8 @@ begin
 
       missile.angle := missile.angle + angle;
       ang := missile.angle shr ANGLETOFINESHIFT;
-      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, finecosine[ang]);
-      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, finesine[ang]);
+      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finecosine[ang]);
+      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, TEngineTableRoutines.finesine[ang]);
 
       owner := actor;
       while (owner.flags and MF_MISSILE <> 0) and (owner.target <> nil) do
@@ -5306,8 +5306,8 @@ begin
   ang := ANG1 * actor.state.params.IntVal[3];
 
   ang := (ang + actor.angle) shr ANGLETOFINESHIFT;
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + TEngineFixedRoutines.FixedMul(distance, finecosine[ang]),
-                    actor.y + TEngineFixedRoutines.FixedMul(distance, finesine[ang]),
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + TEngineFixedRoutines.FixedMul(distance, TEngineTableRoutines.finecosine[ang]),
+                    actor.y + TEngineFixedRoutines.FixedMul(distance, TEngineTableRoutines.finesine[ang]),
                     actor.z{ - actor.floorz }+ zheight, mobj_no);
   if mo <> nil then
     mo.angle := actor.angle;
@@ -5570,15 +5570,15 @@ begin
   begin
     // in relative mode negative y values mean 'left' and positive ones mean 'right'
     // This is the inverse orientation of the absolute mode!
-    x := actor.x + TEngineFixedRoutines.FixedMul(xofs, finecosine[ang]) + TEngineFixedRoutines.FixedMul(yofs, finesine[ang]);
-    y := actor.y + TEngineFixedRoutines.FixedMul(xofs, finesine[ang]) - TEngineFixedRoutines.FixedMul(yofs, finecosine[ang]);
+    x := actor.x + TEngineFixedRoutines.FixedMul(xofs, TEngineTableRoutines.finecosine[ang]) + TEngineFixedRoutines.FixedMul(yofs, TEngineTableRoutines.finesine[ang]);
+    y := actor.y + TEngineFixedRoutines.FixedMul(xofs, TEngineTableRoutines.finesine[ang]) - TEngineFixedRoutines.FixedMul(yofs, TEngineTableRoutines.finecosine[ang]);
   end;
 
   if flags and SIXF_ABSOLUTEMOMENTUM = 0 then
   begin
     // Same orientation issue here!
-    newxmom := TEngineFixedRoutines.FixedMul(momx, finecosine[ang]) + TEngineFixedRoutines.FixedMul(momy, finesine[ang]);
-    momy := TEngineFixedRoutines.FixedMul(momx, finesine[ang]) - TEngineFixedRoutines.FixedMul(momy, finecosine[ang]);
+    newxmom := TEngineFixedRoutines.FixedMul(momx, TEngineTableRoutines.finecosine[ang]) + TEngineFixedRoutines.FixedMul(momy, TEngineTableRoutines.finesine[ang]);
+    momy := TEngineFixedRoutines.FixedMul(momx, TEngineTableRoutines.finesine[ang]) - TEngineFixedRoutines.FixedMul(momy, TEngineTableRoutines.finecosine[ang]);
     momx := newxmom;
   end;
 
@@ -5643,11 +5643,11 @@ begin
 {$ELSE}actor.bob
 {$ENDIF};
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
-  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY]);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY]);
   weaveXY := (weaveXY + 3) and 63;
-  newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
-  newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
+  newX := newX + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY]);
+  newY := newY + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY]);
   TMapBaseRoutines.P_TryMove(actor, newX, newY);
 {$IFDEF HEXEN}actor.special2
 {$ELSE}actor.bob
@@ -5941,8 +5941,8 @@ begin
 
   ang := actor.angle shr ANGLETOFINESHIFT;
 
-  x := TEngineFixedRoutines.FixedMul(offs, finecosine[ang]);
-  y := TEngineFixedRoutines.FixedMul(offs, finesine[ang]);
+  x := TEngineFixedRoutines.FixedMul(offs, TEngineTableRoutines.finecosine[ang]);
+  y := TEngineFixedRoutines.FixedMul(offs, TEngineTableRoutines.finesine[ang]);
 
   actor.x := actor.x + x;
   actor.y := actor.y + y;
@@ -5983,8 +5983,8 @@ begin
   ang := actor.angle + round(actor.state.params.FloatVal[1] * ANG1);
   ang := ang shr ANGLETOFINESHIFT;
 
-  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
-  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
+  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finecosine[ang]);
+  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(thrust, TEngineTableRoutines.finesine[ang]);
 end;
 
 //==============================================================================
@@ -6646,8 +6646,8 @@ begin
   xymom := actor.state.params.FixedVal[0];
 
   angle := (actor.angle + ANG180) shr ANGLETOFINESHIFT;
-  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(xymom, finecosine[angle]);
-  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(xymom, finesine[angle]);
+  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(xymom, TEngineTableRoutines.finecosine[angle]);
+  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(xymom, TEngineTableRoutines.finesine[angle]);
 end;
 
 //==============================================================================
@@ -6753,8 +6753,8 @@ begin
   if flags and 1 <> 0 then
   begin
     an := actor.angle shr ANGLETOFINESHIFT;
-    sina := finesine[an];
-    cosa := finecosine[an];
+    sina := TEngineTableRoutines.finesine[an];
+    cosa := TEngineTableRoutines.finecosine[an];
     vx1 := vx;
     vy1 := vy;
     vx := TEngineFixedRoutines.FixedMul(vx1, cosa) - TEngineFixedRoutines.FixedMul(vy1, sina);
@@ -7023,8 +7023,8 @@ begin
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
 
   // change slope
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
@@ -8566,8 +8566,8 @@ begin
       exit;
 
     ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := actor.x + 32 * finecosine[ang];
-    y := actor.y + 32 * finesine[ang];
+    x := actor.x + 32 * TEngineTableRoutines.finecosine[ang];
+    y := actor.y + 32 * TEngineTableRoutines.finesine[ang];
     z := actor.z + actor.state.params.FixedVal[1] - 32 * FRACUNIT;
     missile := TMobjBaseRoutines.P_SpawnMissileXYZ(x, y, z, actor, actor.target, mobj_no);
     if missile <> nil then
@@ -9041,8 +9041,8 @@ begin
   end;
 
   exact := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[exact]);
 
   if actor.flags_ex and (MF_EX_FLOORHUGGER or MF_EX_CEILINGHUGGER) = 0 then
   begin
@@ -9233,11 +9233,11 @@ var
   other: Psector_t;
 begin
   // wake up all monsters in this sector
-  if (sec.validcount = validcount) and
+  if (sec.validcount = TRendererMain.validcount) and
      (sec.soundtraversed <= soundblocks + 1) then
     exit; // already flooded
 
-  sec.validcount := validcount;
+  sec.validcount := TRendererMain.validcount;
   sec.soundtraversed := soundblocks + 1;
 
   if TMapUtilRoutines.P_AproxDistance(TCommonAttackActionsLocal.soundtargetex.x - sec.soundorg.x, TCommonAttackActionsLocal.soundtargetex.y - sec.soundorg.y) > maxdist then
@@ -9282,7 +9282,7 @@ end;
 class procedure TCommonSearchActions.P_NoiseAlertEx(target: Pmobj_t; emmiter: Pmobj_t; const maxdist: fixed_t);
 begin
   TCommonAttackActionsLocal.soundtargetex := target;
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TCommonSearchActionsLocal.P_RecursiveSoundEx(Psubsector_t(emmiter.subsector).sector, 0, maxdist);
 end;
 
@@ -9348,7 +9348,7 @@ begin
         if TGameSession.Players[i].quaketics < tics then
           TGameSession.Players[i].quaketics := tics;
         frac := TEngineFixedRoutines.FixedDiv(dist, maxdist) * (FINEANGLES div 4);
-        testintensity := TEngineFixedRoutines.FixedMul(finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
+        testintensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
         if TGameSession.Players[i].quakeintensity < testintensity then
           TGameSession.Players[i].quakeintensity := testintensity;
       end;
@@ -9542,14 +9542,14 @@ begin
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
 
   dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], xydist);
-  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], dist);
   dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveZ], zdist);
-  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], dist);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], dist);
   weaveXY := (weaveXY + xyspeed) and FLOATBOBMASK;
   dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], xydist);
-  newX := newX - TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
+  newX := newX - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], dist);
   dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveZ], zdist);
-  newY := newY - TEngineFixedRoutines.FixedMul(finesine[angle], dist);
+  newY := newY - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], dist);
   TMapBaseRoutines.P_TryMove(actor, newX, newY);
   dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], zdist);
   actor.z := actor.z - dist;
@@ -10576,8 +10576,8 @@ begin
   // calculate position offsets
   an := actor.angle + (angle * FRACUNIT) div 360;
   fan := an shr ANGLETOFINESHIFT;
-  dx := TEngineFixedRoutines.FixedMul(ofs_x, finecosine[fan]) - TEngineFixedRoutines.FixedMul(ofs_y, finesine[fan]);
-  dy := TEngineFixedRoutines.FixedMul(ofs_x, finesine[fan]) + TEngineFixedRoutines.FixedMul(ofs_y, finecosine[fan]);
+  dx := TEngineFixedRoutines.FixedMul(ofs_x, TEngineTableRoutines.finecosine[fan]) - TEngineFixedRoutines.FixedMul(ofs_y, TEngineTableRoutines.finesine[fan]);
+  dy := TEngineFixedRoutines.FixedMul(ofs_x, TEngineTableRoutines.finesine[fan]) + TEngineFixedRoutines.FixedMul(ofs_y, TEngineTableRoutines.finecosine[fan]);
 
   // spawn it, yo
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + dx, actor.y + dy, actor.z + ofs_z, typ);
@@ -10588,8 +10588,8 @@ begin
   mo.angle := an;
 
   // set velocity
-  mo.momx := TEngineFixedRoutines.FixedMul(vel_x, finecosine[fan]) - TEngineFixedRoutines.FixedMul(vel_y, finesine[fan]);
-  mo.momy := TEngineFixedRoutines.FixedMul(vel_x, finesine[fan]) + TEngineFixedRoutines.FixedMul(vel_y, finecosine[fan]);
+  mo.momx := TEngineFixedRoutines.FixedMul(vel_x, TEngineTableRoutines.finecosine[fan]) - TEngineFixedRoutines.FixedMul(vel_y, TEngineTableRoutines.finesine[fan]);
+  mo.momy := TEngineFixedRoutines.FixedMul(vel_x, TEngineTableRoutines.finesine[fan]) + TEngineFixedRoutines.FixedMul(vel_y, TEngineTableRoutines.finecosine[fan]);
   mo.momz := vel_z;
 end;
 
@@ -10633,8 +10633,8 @@ begin
   // adjust angle
   mo.angle := mo.angle + (angle * FRACUNIT) div 360;
   an := mo.angle shr ANGLETOFINESHIFT;
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
 
   // adjust pitch (approximated, using Doom's ye olde
   // finetangent table; same method as monster aim)
@@ -10642,8 +10642,8 @@ begin
 
   // adjust position
   an := (actor.angle - ANG90) div ANGLETOFINEUNIT;
-  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, finecosine[an]);
-  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, finesine[an]);
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finecosine[an]);
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finesine[an]);
   mo.z := mo.z + spawnofs_z;
 
   // always set the 'tracer' field, so this pointer
@@ -11007,8 +11007,8 @@ begin
   end;
 
   angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
-  actor.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
+  actor.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[angle]);
+  actor.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[angle]);
   if (actor.z + actor.height < target.z) or
      (target.z + target.height < actor.z) or
      centerseek then
@@ -11983,8 +11983,8 @@ begin
   if angle <> 0 then
     mo.angle := mo.angle + Round(angle / 360 * FRACUNIT);
   an := mo.angle div ANGLETOFINEUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.finesine[an]);
 
   // adjust pitch (approximated, using Doom's ye olde
   // finetangent table; same method as autoaim)
@@ -11992,8 +11992,8 @@ begin
 
   // adjust position
   an := (player.mo.angle - ANG90) div ANGLETOFINEUNIT;
-  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, finecosine[an]);
-  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, finesine[an]);
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finecosine[an]);
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, TEngineTableRoutines.finesine[an]);
   mo.z := mo.z + spawnofs_z;
 
   // set tracer to the player's autoaim target,
@@ -12573,8 +12573,8 @@ var
 begin
   an := angle div ANGLETOFINEUNIT;
 
-  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(finecosine[an], force);
-  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(finesine[an], force);
+  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[an], force);
+  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[an], force);
 end;
 
 end.

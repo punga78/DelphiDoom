@@ -130,7 +130,7 @@ procedure TStrifeLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap
 begin
   TDelphiRoutines.printf(#13#10'-------------'#13#10);
   TDelphiRoutines.printf('Loading %s'#13#10, [ALumpName]);
-  if spawnrandommonsters then
+  if TMobjOptionsData.spawnrandommonsters then
     TDelphiRoutines.printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
 end;
 

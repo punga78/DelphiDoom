@@ -54,20 +54,6 @@ type
   end;
   Pmp3header_t = ^mp3header_t;
 
-var
-// These are not used, but should be (menu).
-// Maximum volume of a sound effect.
-// Internal default is max out of 0-15.
-  snd_SfxVolume: integer = 15;
-
-// Maximum volume of music. Useless so far.
-  snd_MusicVolume: integer = 15;
-
-{$IFDEF STRIFE}
-  snd_VoiceVolume: integer = 15;
-
-{$ENDIF}
-
 const
   MIN_NUMCHANNELS = 8;
   MAX_NUMCHANNELS = 64;
@@ -117,13 +103,6 @@ type
 //
 //==============================================================================
 
-var
-  full_sounds: boolean = true;
-  usemp3: boolean;
-  preferemp3namesingamedirectory: boolean;
-  useexternalwav: boolean;
-  preferewavnamesingamedirectory: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
@@ -131,7 +110,24 @@ type
   /// </summary>
   TSoundRoutines = class sealed
   public
+    // issue #277: the former unit variables first, in their order; the initialized ones as writable typed
+    // constants ({$J+} of Doom32.inc)
+    const
+      // These are not used, but should be (menu).
+      // Maximum volume of a sound effect.
+      // Internal default is max out of 0-15.
+      snd_SfxVolume: integer = 15;
+      // Maximum volume of music. Useless so far.
+      snd_MusicVolume: integer = 15;
+{$IFDEF STRIFE}
+      snd_VoiceVolume: integer = 15;
+{$ENDIF}
+      full_sounds: boolean = true;
     class var
+      usemp3: boolean;
+      preferemp3namesingamedirectory: boolean;
+      useexternalwav: boolean;
+      preferewavnamesingamedirectory: boolean;
     // following is set
     //  by the defaults code in M_misc:
     // number of channels available
@@ -709,9 +705,9 @@ class procedure TSoundLocalRoutines.S_SetUseExternalWav(const newu: boolean);
 var
   i: integer;
 begin
-  if newu <> useexternalwav then
+  if newu <> TSoundRoutines.useexternalwav then
   begin
-    useexternalwav := newu;
+    TSoundRoutines.useexternalwav := newu;
     for i := 0 to TSoundDataState.numsfx - 1 do
       if S_sfx[i].data <> nil then
       begin
@@ -874,14 +870,14 @@ var
 begin
   if parm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usemp3 = %s.'#13#10, [truefalseStrings[usemp3]]);
+    TDelphiRoutines.printf('Current setting: usemp3 = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.usemp3]]);
     exit;
   end;
 
-  newu := TConsoleNumbers.EvaluateBoolean(parm1, usemp3);
-  if newu <> usemp3 then
+  newu := TConsoleNumbers.EvaluateBoolean(parm1, TSoundRoutines.usemp3);
+  if newu <> TSoundRoutines.usemp3 then
   begin
-    usemp3 := newu;
+    TSoundRoutines.usemp3 := newu;
     if TSoundData.mus_playing <> nil then
       S_DoChangeMusic(TSoundData.mus_playing, TSoundData.looping_playing);
   end;
@@ -897,11 +893,11 @@ class procedure TSoundLocalRoutines.S_CmdUseExternalWav(const parm: string = '')
 begin
   if parm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: useexternalwav = %s.'#13#10, [truefalseStrings[useexternalwav]]);
+    TDelphiRoutines.printf('Current setting: useexternalwav = %s.'#13#10, [TMiscState.truefalseStrings[TSoundRoutines.useexternalwav]]);
     exit;
   end;
 
-  S_SetUseExternalWav(TConsoleNumbers.EvaluateBoolean(parm, useexternalwav));
+  S_SetUseExternalWav(TConsoleNumbers.EvaluateBoolean(parm, TSoundRoutines.useexternalwav));
   S_CmdUseExternalWav;
 end;
 
@@ -981,7 +977,7 @@ begin
   TSoundData.sound_attenuation.NormalSeparation := NORM_SEP;
   TSoundData.sound_attenuation.StereoSwing := S_STEREO_SWING;
   TSoundData.sound_attenuation.PointToAngle := @TRendererMain.R_PointToAngle2;
-  TSoundData.sound_attenuation.FineSine := PSfxSineTable(finesine);
+  TSoundData.sound_attenuation.FineSine := PSfxSineTable(TEngineTableRoutines.finesine);
 
   // Allocating the internal channels for mixing
   // (the maximum numer of sounds rendered
@@ -1161,8 +1157,8 @@ begin
     if volume < 1 then
       exit;
 
-    if volume > snd_SfxVolume then
-      volume := snd_SfxVolume;
+    if volume > TSoundRoutines.snd_SfxVolume then
+      volume := TSoundRoutines.snd_SfxVolume;
   end
   else
   begin
@@ -1269,7 +1265,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StartSound(origin: pointer; sfx_id: integer);
 begin
-  S_StartSoundAtVolume(origin, sfx_id, snd_SfxVolume);
+  S_StartSoundAtVolume(origin, sfx_id, TSoundRoutines.snd_SfxVolume);
 end;
 
 //==============================================================================
@@ -1279,7 +1275,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StartSound(origin: pointer; const sndname: string);
 begin
-  S_StartSoundAtVolume(origin, TSoundsRoutines.S_GetSoundNumForName(sndname), snd_SfxVolume);
+  S_StartSoundAtVolume(origin, TSoundsRoutines.S_GetSoundNumForName(sndname), TSoundRoutines.snd_SfxVolume);
 {$IFDEF STRIFE}
 end;
 
@@ -1326,8 +1322,8 @@ begin
     if volume < 1 then
       exit;
 
-    if volume > snd_VoiceVolume then
-      volume := snd_VoiceVolume;
+    if volume > TSoundRoutines.snd_VoiceVolume then
+      volume := TSoundRoutines.snd_VoiceVolume;
   end
   else
   begin
@@ -1414,7 +1410,7 @@ begin
 
   S_sfx[id].priority := 2;
 
-  S_StartSoundAtVolume(nil, id, snd_voiceVolume);
+  S_StartSoundAtVolume(nil, id, TSoundRoutines.snd_voiceVolume);
 {$ENDIF}
 end;
 
@@ -1548,7 +1544,7 @@ begin
       if TSoundLocalRoutines.S_SfxIsPlaying(c.handle) then
       begin
         // initialize parameters
-        volume := snd_SfxVolume;
+        volume := TSoundRoutines.snd_SfxVolume;
         pitch := NORM_PITCH;
         sep := NORM_SEP;
 {$IFNDEF HEXEN}
@@ -1562,9 +1558,9 @@ begin
             TSoundLocalRoutines.S_StopChannel(cnum);
             continue;
           end
-          else if volume > snd_SfxVolume then
+          else if volume > TSoundRoutines.snd_SfxVolume then
           begin
-            volume := snd_SfxVolume;
+            volume := TSoundRoutines.snd_SfxVolume;
           end;
         end;
 {$ENDIF}
@@ -1608,7 +1604,7 @@ begin
 
   if Assigned(TSoundServicesData.sound_music) then
     TSoundServicesData.sound_music.SetVolume(volume);
-  snd_MusicVolume := volume;
+  TSoundRoutines.snd_MusicVolume := volume;
 end;
 
 //==============================================================================
@@ -1626,13 +1622,13 @@ begin
   begin
     I_Warning('S_SetSfxVolume(): Attempt to set sfx volume at %d', [volume]);
 {$IFDEF DOOM}
-    snd_SfxVolume := 15;
+    TSoundRoutines.snd_SfxVolume := 15;
 {$ELSE}
-    snd_SfxVolume := 64;
+    TSoundRoutines.snd_SfxVolume := 64;
 {$ENDIF}
   end
   else
-    snd_SfxVolume := volume;
+    TSoundRoutines.snd_SfxVolume := volume;
 {$IFDEF STRIFE}
 end;
 
@@ -1646,10 +1642,10 @@ begin
   if (volume < 0) or (volume > 127) then
   begin
     I_Warning('S_SetVoiceVolume(): Attempt to set voice volume at %d', [volume]);
-    snd_VoiceVolume := 64;
+    TSoundRoutines.snd_VoiceVolume := 64;
   end
   else
-    snd_VoiceVolume := volume;
+    TSoundRoutines.snd_VoiceVolume := volume;
 {$ENDIF}
 end;
 
@@ -1739,7 +1735,7 @@ begin
     end;
   end;
 
-  if usemp3 then
+  if TSoundRoutines.usemp3 then
   begin
     if music.mp3stream = nil then
     begin
@@ -1757,7 +1753,7 @@ begin
       for i := 0 to Length(externalmusicfilenames) - 1 do
       begin
         mp3filename := externalmusicfilenames[i];
-        if preferemp3namesingamedirectory then
+        if TSoundRoutines.preferemp3namesingamedirectory then
           music.mp3stream := TPakStream.Create(mp3filename, pm_prefered, TGameDefState.gamedirectories)
         else
           music.mp3stream := TPakStream.Create(mp3filename, pm_short, '', FOLDER_MUSIC);
@@ -1772,7 +1768,7 @@ begin
     end;
   end;
 
-  if usemp3 and (music.mp3stream <> nil) then
+  if TSoundRoutines.usemp3 and (music.mp3stream <> nil) then
   begin
     mp3header := TZoneRoutines.Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
     mp3header.ID := MP3MAGIC;
@@ -1920,7 +1916,7 @@ begin
   // The rule (distance, clipping, stereo separation, volume) is
   // TSfxAttenuation of Framework\Audio
   result := TSfxAttenuation.Adjust(TSoundData.sound_attenuation, listener.x, listener.y,
-    listener.angle + listener.viewangle, source.x, source.y, snd_SfxVolume,
+    listener.angle + listener.viewangle, source.x, source.y, TSoundRoutines.snd_SfxVolume,
     fullvolumelevel, vol^, sep^);
 end;
 
@@ -1982,8 +1978,8 @@ var
   c: Pchaninfo_t;
 begin
   s.numchannels := numChannels;
-  s.musicVolume := snd_MusicVolume;
-  s.soundVolume := snd_SfxVolume;
+  s.musicVolume := TSoundRoutines.snd_MusicVolume;
+  s.soundVolume := TSoundRoutines.snd_SfxVolume;
   for i := 0 to numChannels - 1 do
   begin
     c := @s.chan[i];
@@ -2021,8 +2017,8 @@ var
   c: Pchaninfo_t;
 begin
   s.numchannels := numChannels;
-  s.musicVolume := snd_MusicVolume;
-  s.soundVolume := snd_SfxVolume;
+  s.musicVolume := TSoundRoutines.snd_MusicVolume;
+  s.soundVolume := TSoundRoutines.snd_SfxVolume;
   for i := 0 to numChannels - 1 do
   begin
     c := @s.chan[i];

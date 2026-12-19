@@ -42,9 +42,6 @@ uses
   DelphiDoom.Voxel.Intf,
   DelphiDoom.Engine.Palette.Intf;
 
-var
-  r_voxellightmapaccuracy: Integer = 1;
-
 const
   MAXVOXELSIZE = 256;
 
@@ -75,6 +72,8 @@ type
   public
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
+      // issue #277: the former unit variable first
+      r_voxellightmapaccuracy: Integer = 1;
       r_drawvoxels: boolean = true;
       // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture)
       r_generatespritesfromvoxels: boolean = true;
@@ -503,7 +502,7 @@ var
   xx, yy, zz: integer;
   r1, r2, r3, r4: mt_struct1_t;
 begin
-  if not usemultithread or (voxelsize < 32) then
+  if not TSystemRoutines.usemultithread or (voxelsize < 32) then
   begin
     for xx := 1 to voxelsize - 2 do
       for yy := 1 to voxelsize - 2 do
@@ -592,7 +591,7 @@ var
   skip: boolean;
   r1, r2, r3, r4: mt_struct1_t;
 begin
-  if not usemultithread or (voxelsize < 32) then
+  if not TSystemRoutines.usemultithread or (voxelsize < 32) then
   begin
     for xx := 0 to voxelsize - 1 do
       for zz := 0 to voxelsize - 1 do
@@ -1334,7 +1333,7 @@ begin
 
     // scale: small at large distances
     vscale := TEngineFixedRoutines.FixedDiv(vprojection, tz);
-    if detailLevel <= DL_LOW then
+    if TRendererHires.detailLevel <= DL_LOW then
     begin
       if vscale >= FRACUNIT then
         mip := @clms.mips[1]
@@ -1373,8 +1372,8 @@ begin
     ceilz := thing.ceilingz;
     t_z := thing.z - footclip;
     t_ang := (thing.angle + ANG90 - angleadd) shr ANGLETOFINESHIFT;
-    acos := finecosine[t_ang];
-    asin := finesine[t_ang];
+    acos := TEngineTableRoutines.finecosine[t_ang];
+    asin := TEngineTableRoutines.finesine[t_ang];
 
     mipscale := mscale * voxelinf.voxel.fscale;
     mipscale2 := mipscale div 2;
@@ -1583,9 +1582,9 @@ begin
 
       if dovoxelzbuffer then
       begin
-        if r_voxellightmapaccuracy = 0 then
+        if TRendererVoxels.r_voxellightmapaccuracy = 0 then
           scaleyz := scaley0 or 4095
-        else if r_voxellightmapaccuracy = 1 then
+        else if TRendererVoxels.r_voxellightmapaccuracy = 1 then
         begin
           if scaley0 > 4 * FRACUNIT then
             scaleyz := scaley0 or 4095 - 2048
@@ -1656,7 +1655,7 @@ begin
 
         TRendererColorColumns.dc_color := col.dc_color;
         TRendererColumnDrawers.dc_source := @TRendererColorColumns.dc_color;
-        dc_source32 := @TRendererColorColumns.dc_color32;
+        TRendererColumnDrawers.dc_source32 := @TRendererColorColumns.dc_color32;
 
         if vx_localsimpleclip then
         begin
@@ -2061,25 +2060,25 @@ begin
 {$ENDIF}
       (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
-  else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
+  else if TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
   begin
     TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
     TRendererTrans8.curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
     TRendererMain.batchcolfunc := TRendererMain.batchtalphacolfunc;
   end
-  else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_add) then
+  else if TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_add) then
   begin
     TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
     TRendererTrans8.curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
     TRendererMain.batchcolfunc := TRendererMain.batchaddcolfunc;
   end
-  else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_subtract) then
+  else if TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_subtract) then
   begin
     TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
     TRendererTrans8.cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
     TRendererMain.batchcolfunc := TRendererMain.batchsubtractcolfunc;
   end
-  else if usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
+  else if TRendererHires.usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
   begin
     TRendererMain.batchcolfunc := TRendererMain.batchtaveragecolfunc;
   end

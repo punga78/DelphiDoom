@@ -33,17 +33,18 @@ interface
 uses
   DelphiDoom.Renderer.Intf;
 
-var
-  widescreensupport: Boolean = true;
-  excludewidescreenplayersprites: Boolean = true;
-  forcedaspectstr: string = '0.00';
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
   ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
   /// </summary>
   TRendererAspect = class sealed
+  public
+    // issue #277: the former unit variables, writable typed constants ({$J+} of Doom32.inc)
+    const
+      widescreensupport: Boolean = true;
+      excludewidescreenplayersprites: Boolean = true;
+      forcedaspectstr: string = '0.00';
   public
     /// <summary>Takes the source of the display modes of the composition root</summary>
     class procedure R_ConfigureAspect(const AMonitor: IRendererMonitorAspect); static;
@@ -112,14 +113,14 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: widescreensupport = %s.'#13#10, [truefalseStrings[widescreensupport]]);
+    TDelphiRoutines.printf('Current setting: widescreensupport = %s.'#13#10, [TMiscState.truefalseStrings[TRendererAspect.widescreensupport]]);
     exit;
   end;
 
-  LNeww := TConsoleNumbers.EvaluateBoolean(AParm, widescreensupport);
-  if LNeww <> widescreensupport then
+  LNeww := TConsoleNumbers.EvaluateBoolean(AParm, TRendererAspect.widescreensupport);
+  if LNeww <> TRendererAspect.widescreensupport then
   begin
-    widescreensupport := LNeww;
+    TRendererAspect.widescreensupport := LNeww;
     TRendererMain.setsizeneeded := true;
   end;
 
@@ -137,14 +138,14 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: excludewidescreenplayersprites = %s.'#13#10, [truefalseStrings[excludewidescreenplayersprites]]);
+    TDelphiRoutines.printf('Current setting: excludewidescreenplayersprites = %s.'#13#10, [TMiscState.truefalseStrings[TRendererAspect.excludewidescreenplayersprites]]);
     exit;
   end;
 
-  LNeww := TConsoleNumbers.EvaluateBoolean(AParm, excludewidescreenplayersprites);
-  if LNeww <> excludewidescreenplayersprites then
+  LNeww := TConsoleNumbers.EvaluateBoolean(AParm, TRendererAspect.excludewidescreenplayersprites);
+  if LNeww <> TRendererAspect.excludewidescreenplayersprites then
   begin
-    excludewidescreenplayersprites := LNeww;
+    TRendererAspect.excludewidescreenplayersprites := LNeww;
     TRendererMain.setsizeneeded := true;
   end;
 
@@ -161,7 +162,7 @@ var
   LAr, LPar: string;
   LNar, LNpar: float;
 begin
-  TDelphiRoutines.splitstring(forcedaspectstr, LAr, LPar, [':', '/']);
+  TDelphiRoutines.splitstring(TRendererAspect.forcedaspectstr, LAr, LPar, [':', '/']);
   if LPar <> '' then
   begin
     LNar := TDelphiRoutines.atof(TDelphiRoutines.strtrim(LAr));
@@ -176,11 +177,11 @@ begin
       result := 0.0;
   end
   else
-    result := TDelphiRoutines.atof(forcedaspectstr);
+    result := TDelphiRoutines.atof(TRendererAspect.forcedaspectstr);
 
   if result < 1.0 then
     result := 0.0;
-  forcedaspectstr := TDelphiRoutines.ftoa(result);
+  TRendererAspect.forcedaspectstr := TDelphiRoutines.ftoa(result);
 end;
 
 //==============================================================================
@@ -192,11 +193,11 @@ class procedure TRendererAspect.R_CmdForcedAspect(const AParm: string);
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: forcedaspect = %s.'#13#10, [forcedaspectstr]);
+    TDelphiRoutines.printf('Current setting: forcedaspect = %s.'#13#10, [TRendererAspect.forcedaspectstr]);
     exit;
   end;
 
-  forcedaspectstr := AParm;
+  TRendererAspect.forcedaspectstr := AParm;
   TRendererMain.setsizeneeded := true;
 
   R_CmdForcedAspect('');
@@ -247,7 +248,7 @@ class function TRendererAspect.R_GetRelativeAspect: double;
 var
   LAsp: Double;
 begin
-  if widescreensupport then
+  if TRendererAspect.widescreensupport then
   begin
     LAsp := R_ForcedAspect;
     if LAsp < 1.0 then

@@ -1605,25 +1605,25 @@ var
 begin
   LCombination := 0;
 {$IF DEFINED(HEXEN)}
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     LCombination := LCombination or $1;
-  if diher8bittransparency then
+  if TRendererMain.diher8bittransparency then
     LCombination := LCombination or $2;
-  if useclassicfuzzeffect then
+  if TRendererMain.useclassicfuzzeffect then
     LCombination := LCombination or $4;
   if TRendererData.LevelUseFog then
     LCombination := LCombination or $8;
 {$ELSEIF DEFINED(STRIFE)}
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     LCombination := LCombination or $1;
-  if diher8bittransparency then
+  if TRendererMain.diher8bittransparency then
     LCombination := LCombination or $2;
 {$ELSE}
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     LCombination := LCombination or $1;
-  if diher8bittransparency then
+  if TRendererMain.diher8bittransparency then
     LCombination := LCombination or $2;
-  if use32bitfuzzeffect then
+  if TRendererMain.use32bitfuzzeffect then
     LCombination := LCombination or $4;
 {$ENDIF}
   TRendererFunctionRows.Apply(RendererFunctionRows, ADetail, LCombination);

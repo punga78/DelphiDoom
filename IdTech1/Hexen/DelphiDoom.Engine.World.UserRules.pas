@@ -495,8 +495,8 @@ begin
   player.mo := mo;
   player._class := TGameSession.PlayerClass[playerNum];
   angle := angle shr ANGLETOFINESHIFT;
-  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle],
-                     y + 20 * finesine[angle],
+  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * TEngineTableRoutines.finecosine[angle],
+                     y + 20 * TEngineTableRoutines.finesine[angle],
                      z + TELEFOGHEIGHT,
                      Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));
@@ -1068,8 +1068,8 @@ begin
   angle := angle shr ANGLETOFINESHIFT;
   if strength < BLAST_FULLSTRENGTH then
   begin
-    victim.momx := TEngineFixedRoutines.FixedMul(strength, finecosine[angle]);
-    victim.momy := TEngineFixedRoutines.FixedMul(strength, finesine[angle]);
+    victim.momx := TEngineFixedRoutines.FixedMul(strength, TEngineTableRoutines.finecosine[angle]);
+    victim.momy := TEngineFixedRoutines.FixedMul(strength, TEngineTableRoutines.finesine[angle]);
     if victim.player = nil then // Players handled automatically
     begin
       victim.flags2 := victim.flags2 or MF2_SLIDE;
@@ -1101,14 +1101,14 @@ begin
         victim.target := source;
       end;
 
-    victim.momx := TEngineFixedRoutines.FixedMul(BLAST_SPEED, finecosine[angle]);
-    victim.momy := TEngineFixedRoutines.FixedMul(BLAST_SPEED, finesine[angle]);
+    victim.momx := TEngineFixedRoutines.FixedMul(BLAST_SPEED, TEngineTableRoutines.finecosine[angle]);
+    victim.momy := TEngineFixedRoutines.FixedMul(BLAST_SPEED, TEngineTableRoutines.finesine[angle]);
 
     // Spawn blast puff
     ang := TRendererMain.R_PointToAngle2(victim.x, victim.y, source.x, source.y);
     ang := ang shr ANGLETOFINESHIFT;
-    x := victim.x + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, finecosine[ang]);
-    y := victim.y + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, finesine[ang]);
+    x := victim.x + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, TEngineTableRoutines.finecosine[ang]);
+    y := victim.y + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, TEngineTableRoutines.finesine[ang]);
     z := victim.z - victim.floorclip + TDelphiRoutines._SHR1(victim.height);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
     if mo <> nil then
@@ -1469,8 +1469,8 @@ begin
         angle := player.mo.angle shr ANGLETOFINESHIFT;
         if player._class = PCLASS_CLERIC then
         begin
-          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
-                            player.mo.y + 24 * finesine[angle],
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * TEngineTableRoutines.finecosine[angle],
+                            player.mo.y + 24 * TEngineTableRoutines.finesine[angle],
                             player.mo.z - player.mo.floorclip + 8 * FRACUNIT,
                             Ord(MT_POISONBAG));
           if mo <> nil then
@@ -1478,8 +1478,8 @@ begin
         end
         else if player._class = PCLASS_MAGE then
         begin
-          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
-                            player.mo.y + 24 * finesine[angle],
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * TEngineTableRoutines.finecosine[angle],
+                            player.mo.y + 24 * TEngineTableRoutines.finesine[angle],
                             player.mo.z - player.mo.floorclip + 8 * FRACUNIT,
                             Ord(MT_FIREBOMB));
           if mo <> nil then

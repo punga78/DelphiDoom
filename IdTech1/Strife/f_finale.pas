@@ -967,7 +967,7 @@ var
   tallpatch: boolean;
 begin
   column := Pcolumn_t(NativeInt(patch) + patch.columnofs[col]);
-  desttop := PByte(NativeInt(screens[SCN_TMP]) + x);
+  desttop := PByte(NativeInt(TVideoDataRoutines.screens[SCN_TMP]) + x);
 
   delta := 0;
   tallpatch := false;

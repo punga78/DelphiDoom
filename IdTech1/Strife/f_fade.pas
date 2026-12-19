@@ -198,7 +198,7 @@ begin
     for j := 0 to TGameDefState.SCREENHEIGHT - 1 do
       w_screen32[j * WIPESCREENWIDTH  + i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[j * TGameDefState.SCREENWIDTH + i], TFadeData.fade_scr_start[j * TGameDefState.SCREENWIDTH + i], TFadeData.fade) or $FF000000;
 {$ELSE}
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
   begin
     r1.start := 0;
     r1.finish := TGameDefState.SCREENWIDTH * TGameDefState.SCREENHEIGHT div 4 - 1;

@@ -1429,7 +1429,7 @@ begin
               map := 10;
           end;
 
-          Pplayer_t(thing.player)._message := 'Entering' + Copy(mapnames[map - 1], 9, length(mapnames[map - 1]) - 8);
+          Pplayer_t(thing.player)._message := 'Entering' + Copy(THudRoutines.mapnames[map - 1], 9, length(THudRoutines.mapnames[map - 1]) - 8);
 
           if TGameSession.NetGame and (TGameSession.DeathMatch <> 0) then
           begin
@@ -2350,7 +2350,7 @@ begin
     i := TArgvRoutines.M_CheckParm('-timer');
     if i <> 0 then
     begin
-      time := TDelphiRoutines.atoi(myargv[i + 1]) * 60 * TICRATE;
+      time := TDelphiRoutines.atoi(TArgvRoutines.myargv[i + 1]) * 60 * TICRATE;
       TSpecHeaderState.levelTimer := true;
       TSpecHeaderState.levelTimeCount := time;
     end;

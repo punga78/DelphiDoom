@@ -28,7 +28,7 @@ begin
   begin
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -37,7 +37,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -46,7 +46,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -55,7 +55,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -64,7 +64,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -73,7 +73,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -82,7 +82,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -91,7 +91,7 @@ begin
 
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;
@@ -105,7 +105,7 @@ begin
   begin
     //  Average with the next column and next pixel
     spot := (Cardinal(frac) shr FRACBITS) and 255;
-    lfactor := dc_source32[spot];
+    lfactor := TRendererColumnDrawers.dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
     destl^ := r + g shl 8 + b shl 16;

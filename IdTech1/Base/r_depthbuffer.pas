@@ -785,7 +785,7 @@ begin
   if depthbufferactive then // JVAL: Slopes
     exit;
   TRendererDepthBufferLocal.R_WaitDepthBuffer;  // Wait thread to clear depthbuffer
-  if usemultithread then
+  if TSystemRoutines.usemultithread then
     @spandepthbufferproc := @R_StoreSpanToDepthBufferMT
   else
     @spandepthbufferproc := @R_DrawSpanToDepthBuffer;

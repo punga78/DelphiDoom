@@ -50,11 +50,10 @@ type
       ticdup: integer;
       // the first display of a series of interpolated frames: the status bars draw it again
       firstinterpolation: boolean;
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      S_ERR_DIF_NET: string = 'Different ' + APPNAME + ' versions cannot play a net game!';
   end;
-
-var
-
-  S_ERR_DIF_NET: string = 'Different ' + APPNAME + ' versions cannot play a net game!';
 
 implementation
 

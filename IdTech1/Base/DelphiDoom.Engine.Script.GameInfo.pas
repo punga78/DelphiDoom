@@ -100,7 +100,7 @@ begin
         if TGameSession.Players[LPlayer].quaketics < ATics then
           TGameSession.Players[LPlayer].quaketics := ATics;
         LFraction := TEngineFixedRoutines.FixedDiv(LDistance, AMaxDistance) * (FINEANGLES div 4);
-        LIntensity := TEngineFixedRoutines.FixedMul(finecosine[LFraction shr ANGLETOFINESHIFT], AIntensity); // JVAL: 20200508 - Curved
+        LIntensity := TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[LFraction shr ANGLETOFINESHIFT], AIntensity); // JVAL: 20200508 - Curved
         if TGameSession.Players[LPlayer].quakeintensity < LIntensity then
           TGameSession.Players[LPlayer].quakeintensity := LIntensity;
       end;

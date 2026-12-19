@@ -756,8 +756,8 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + height * FRACUNIT, Ord(MT_LAVASMOKE));
   an := actor.angle shr ANGLETOFINESHIFT;
   speed := (5 - (TEngineRandomRoutines.N_Random mod 3)) * FRACUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[an]);
 end;
 
 //==============================================================================
@@ -875,8 +875,8 @@ begin
   mo.angle := mo.angle - ANG1 * (2 + (rnd mod 5));
   an := mo.angle shr ANGLETOFINESHIFT;
   speed := mo.info.speed + (2 - (TEngineRandomRoutines.N_Random mod 5)) * FRACUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[an]);
   mo.z := mo.z + 5 * FRACUNIT;
 
   mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
@@ -886,8 +886,8 @@ begin
   mo.angle := mo.angle + ANG1 * (2 + (rnd mod 5));
   an := mo.angle shr ANGLETOFINESHIFT;
   speed := mo.info.speed + (2 - (TEngineRandomRoutines.N_Random mod 5)) * FRACUNIT;
-  mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
-  mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(speed, TEngineTableRoutines.finesine[an]);
   mo.z := mo.z + 5 * FRACUNIT;
 
 end;
@@ -1004,8 +1004,8 @@ begin
   prestep := 4 * FRACUNIT +
              3 * (actor.info.radius + TInfoRoutines.mobjinfo[typ].radius) div 2;
 
-  x := actor.x + TEngineFixedRoutines.FixedMul(prestep, finecosine[an]);
-  y := actor.y + TEngineFixedRoutines.FixedMul(prestep, finesine[an]);
+  x := actor.x + TEngineFixedRoutines.FixedMul(prestep, TEngineTableRoutines.finecosine[an]);
+  y := actor.y + TEngineFixedRoutines.FixedMul(prestep, TEngineTableRoutines.finesine[an]);
   z := actor.z + 8 * FRACUNIT;
 
   newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, typ);

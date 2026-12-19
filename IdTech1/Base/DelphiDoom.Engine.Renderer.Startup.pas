@@ -70,11 +70,11 @@ var
 begin
   LParameter := TArgvRoutines.M_CheckParm('-fake3d');
   if (LParameter <> 0) and (LParameter <= TArgvRoutines.myargc - 1) then
-    usefake3d := True;
+    TRendererFake3D.usefake3d := True;
 
   LParameter := TArgvRoutines.M_CheckParm('-nofake3d');
   if (LParameter <> 0) and (LParameter <= TArgvRoutines.myargc - 1) then
-    usefake3d := False;
+    TRendererFake3D.usefake3d := False;
 end;
 
 procedure TEngineRendererStartup.ApplyScreenSize(const AWidth, AHeight: Integer);

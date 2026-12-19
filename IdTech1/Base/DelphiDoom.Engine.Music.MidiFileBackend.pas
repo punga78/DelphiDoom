@@ -107,7 +107,7 @@ end;
 procedure TMidiFileMusicBackend.PlayFile(const AFileName: string);
 begin
   TMidiRoutines.I_PlayMidi(AFileName);
-  TMidiRoutines.I_SetMusicVolumeMidi(snd_MusicVolume);
+  TMidiRoutines.I_SetMusicVolumeMidi(TSoundRoutines.snd_MusicVolume);
 end;
 
 function TMidiFileMusicBackend.Register(AData: Pointer; ASize: Integer;

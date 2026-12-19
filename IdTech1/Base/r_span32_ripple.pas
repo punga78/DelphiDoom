@@ -30,6 +30,9 @@ unit r_span32_ripple;
 
 interface
 
+uses
+  r_span32;
+
 //==============================================================================
 //
 // R_DrawSpanNormal_Ripple
@@ -41,7 +44,7 @@ type
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
-  TRendererSpan32RippleDrawers = class sealed
+  TRendererSpan32RippleDrawers = class sealed(TRendererSpan32Registers)
   public
     class procedure R_DrawSpanNormal_Ripple; static;
   end;
@@ -55,7 +58,6 @@ uses
   r_ripple,
   r_flatinfo,
   r_span,
-  r_span32,
   r_draw;
 
 //==============================================================================

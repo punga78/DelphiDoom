@@ -532,7 +532,7 @@ begin
   bkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
 
   if not bkok then
-    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
+    TDelphiRoutines.ZeroMemory(@TVideoDataRoutines.screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
   cx := 10;
@@ -856,7 +856,7 @@ begin
   column := Pcolumn_t(NativeInt(patch) + patch.columnofs[col]);
   delta := 0;
   tallpatch := false;
-  desttop := PByte(NativeInt(screens[SCN_TMP]) + x);
+  desttop := PByte(NativeInt(TVideoDataRoutines.screens[SCN_TMP]) + x);
   // step through the posts in a column
   while column.topdelta <> $ff do
   begin
@@ -997,13 +997,13 @@ begin
     1:
       begin
         if TGameStatState.gamemode = retail then
-          TVideoRoutines.V_PageDrawer(pg_CREDIT)
+          TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_CREDIT)
         else
-          TVideoRoutines.V_PageDrawer(pg_HELP2);
+          TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_HELP2);
       end;
     2:
       begin
-        TVideoRoutines.V_PageDrawer(pg_VICTORY2);
+        TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_VICTORY2);
       end;
     3:
       begin
@@ -1011,7 +1011,7 @@ begin
       end;
     4:
       begin
-        TVideoRoutines.V_PageDrawer(pg_ENDPIC);
+        TVideoRoutines.V_PageDrawer(TVideoDataRoutines.pg_ENDPIC);
       end;
   end;
 

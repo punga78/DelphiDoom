@@ -268,8 +268,8 @@ begin
     // one random number for each statement: the order must not depend on the compiler
     LRnd := TEngineRandomRoutines.Sys_Random;
     LDist := APmo.radius + LRnd * 1024;
-    LX := APmo.x + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn shr ANGLETOFINESHIFT]);
-    LY := APmo.y + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn shr ANGLETOFINESHIFT]);
+    LX := APmo.x + TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.finecosine[LAn shr ANGLETOFINESHIFT]);
+    LY := APmo.y + TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.finesine[LAn shr ANGLETOFINESHIFT]);
     LSec := TRendererMain.R_PointInSubsector(LX, LY).sector;
     if LSec = LPsec then
     begin
@@ -290,8 +290,8 @@ begin
         LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, TRadixPhysicsData.id_hitsmoke2);
       LRnd := TEngineRandomRoutines.Sys_Random;
       LDist := LRnd * 64;
-      LMo.momx := AVelx + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn1 shr ANGLETOFINESHIFT]);
-      LMo.momy := AVely + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn1 shr ANGLETOFINESHIFT]);
+      LMo.momx := AVelx + TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.finecosine[LAn1 shr ANGLETOFINESHIFT]);
+      LMo.momy := AVely + TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.finesine[LAn1 shr ANGLETOFINESHIFT]);
       LMo.momz := LMomz;
     end;
     LAn1 := LAn1 + ANGLE_MAX div Cardinal(ANum_hit_smokes);

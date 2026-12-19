@@ -177,9 +177,9 @@ var
   LKeys: string;
 begin
 {$IFDEF STRIFE}
-  LKeys := key_multi_msgplayer[AIndex];
+  LKeys := THudRoutines.key_multi_msgplayer[AIndex];
 {$ELSE}
-  LKeys := destination_keys[AIndex];
+  LKeys := THudRoutines.destination_keys[AIndex];
 {$ENDIF}
   if LKeys = '' then
     Result := -1
@@ -189,12 +189,12 @@ end;
 
 function TEngineHudEnvironment.ChatMacro(const AIndex: Integer): string;
 begin
-  Result := chat_macros[AIndex];
+  Result := THudRoutines.chat_macros[AIndex];
 end;
 
 function TEngineHudEnvironment.PlayerName(const AIndex: Integer): string;
 begin
-  Result := player_names[AIndex];
+  Result := THudRoutines.player_names[AIndex];
 end;
 
 function TEngineHudEnvironment.QueueFullMessage: string;

@@ -59,14 +59,14 @@ var
 begin
   if AParm = '' then
   begin
-    TDelphiRoutines.printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [truefalseStrings[use32bitfuzzeffect]]);
+    TDelphiRoutines.printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [TMiscState.truefalseStrings[TRendererMain.use32bitfuzzeffect]]);
     exit;
   end;
 
-  LUse := TConsoleNumbers.EvaluateBoolean(AParm, use32bitfuzzeffect);
-  if LUse <> use32bitfuzzeffect then
+  LUse := TConsoleNumbers.EvaluateBoolean(AParm, TRendererMain.use32bitfuzzeffect);
+  if LUse <> TRendererMain.use32bitfuzzeffect then
   begin
-    use32bitfuzzeffect := LUse;
+    TRendererMain.use32bitfuzzeffect := LUse;
 {$IFNDEF OPENGL}
     TRendererMain.R_SetRenderingFunctions;
 {$ENDIF}

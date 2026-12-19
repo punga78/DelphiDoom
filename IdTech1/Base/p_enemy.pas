@@ -166,11 +166,11 @@ var
   LOther: Psector_t;
 begin
   // wake up all monsters in this sector
-  if (ASec.validcount = validcount) and
+  if (ASec.validcount = TRendererMain.validcount) and
      (ASec.soundtraversed <= ASoundblocks + 1) then
     exit; // already flooded
 
-  ASec.validcount := validcount;
+  ASec.validcount := TRendererMain.validcount;
   ASec.soundtraversed := ASoundblocks + 1;
   ASec.soundtarget := TEnemyData.soundtarget;
 
@@ -211,7 +211,7 @@ end;
 class procedure TEnemyBaseRoutines.P_NoiseAlert(ATarget: Pmobj_t; AEmmiter: Pmobj_t);
 begin
   TEnemyData.soundtarget := ATarget;
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TEnemyLocalRoutines.P_RecursiveSound(Psubsector_t(AEmmiter.subsector).sector, 0);
 end;
 

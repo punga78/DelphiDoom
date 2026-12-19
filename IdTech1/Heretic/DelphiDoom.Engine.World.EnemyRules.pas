@@ -1210,8 +1210,8 @@ begin
           else
             ang := ang - ANG90;
           ang := ang shr ANGLETOFINESHIFT;
-          actor.momx := 2 * actor.info.speed * finecosine[ang];
-          actor.momy := 2 * actor.info.speed * finesine[ang];
+          actor.momx := 2 * actor.info.speed * TEngineTableRoutines.finecosine[ang];
+          actor.momy := 2 * actor.info.speed * TEngineTableRoutines.finesine[ang];
           actor.fastchasetics := 3;
         end;
     end;
@@ -1370,8 +1370,8 @@ begin
   TMobjSoundRoutines.A_AttackSound1(actor);
   TEnemyBaseRoutines.A_FaceTarget(actor);
   an := actor.angle  shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(12 * FRACUNIT, finecosine[an]);
-  actor.momy := TEngineFixedRoutines.FixedMul(12 * FRACUNIT, finesine[an]);
+  actor.momx := TEngineFixedRoutines.FixedMul(12 * FRACUNIT, TEngineTableRoutines.finecosine[an]);
+  actor.momy := TEngineFixedRoutines.FixedMul(12 * FRACUNIT, TEngineTableRoutines.finesine[an]);
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
   dist := dist div (12 * FRACUNIT);
   if dist < 1 then
@@ -2029,8 +2029,8 @@ begin
     actor.flags := actor.flags or MF_SKULLFLY;
     TEnemyBaseRoutines.A_FaceTarget(actor);
     angle := actor.angle shr ANGLETOFINESHIFT;
-    actor.momx := TEngineFixedRoutines.FixedMul(MNTR_CHARGE_SPEED, finecosine[angle]);
-    actor.momy := TEngineFixedRoutines.FixedMul(MNTR_CHARGE_SPEED, finesine[angle]);
+    actor.momx := TEngineFixedRoutines.FixedMul(MNTR_CHARGE_SPEED, TEngineTableRoutines.finecosine[angle]);
+    actor.momy := TEngineFixedRoutines.FixedMul(MNTR_CHARGE_SPEED, TEngineTableRoutines.finesine[angle]);
     actor.special1 := 17; // Charge duration
   end
   else if (target.z = target.floorz) and
@@ -2307,8 +2307,8 @@ begin
     shard.target := ice.target;
     shard.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    shard.momx := TEngineFixedRoutines.FixedMul(shard.info.speed, finecosine[angle]);
-    shard.momy := TEngineFixedRoutines.FixedMul(shard.info.speed, finesine[angle]);
+    shard.momx := TEngineFixedRoutines.FixedMul(shard.info.speed, TEngineTableRoutines.finecosine[angle]);
+    shard.momy := TEngineFixedRoutines.FixedMul(shard.info.speed, TEngineTableRoutines.finesine[angle]);
     shard.momz := -39321;
     TMobjBaseRoutines.P_CheckMissileSpawn(shard);
   end;
@@ -2953,8 +2953,8 @@ begin
       angle := Cardinal(TEngineRandomRoutines.P_Random) * $1000000;
       blast.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
-      blast.momx := TEngineFixedRoutines.FixedMul(FRACUNIT, finecosine[angle]);
-      blast.momy := TEngineFixedRoutines.FixedMul(FRACUNIT, finesine[angle]);
+      blast.momx := TEngineFixedRoutines.FixedMul(FRACUNIT, TEngineTableRoutines.finecosine[angle]);
+      blast.momy := TEngineFixedRoutines.FixedMul(FRACUNIT, TEngineTableRoutines.finesine[angle]);
       blast.momz := $28000 + (TEngineRandomRoutines.P_Random * 1024);
       TSoundRoutines.S_StartSound(blast, Ord(sfx_volsht));
       TMobjBaseRoutines.P_CheckMissileSpawn(blast);
@@ -2990,8 +2990,8 @@ begin
       angle := i * ANG90;
       tiny.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
-      tiny.momx := TEngineFixedRoutines.FixedMul(45875, finecosine[angle]);
-      tiny.momy := TEngineFixedRoutines.FixedMul(45875, finesine[angle]);
+      tiny.momx := TEngineFixedRoutines.FixedMul(45875, TEngineTableRoutines.finecosine[angle]);
+      tiny.momy := TEngineFixedRoutines.FixedMul(45875, TEngineTableRoutines.finesine[angle]);
       tiny.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 512);
       TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
     end;

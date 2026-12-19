@@ -124,7 +124,7 @@ end;
 
 function TEngineGlSceneFlatCollector.LightLevel(const ALight: Integer): float;
 begin
-  Result := TGlSceneLight.Level(FLightTable, usegamma, ALight);
+  Result := TGlSceneLight.Level(FLightTable, TVideoRoutines.usegamma, ALight);
 end;
 
 class procedure TEngineGlSceneFlatCollector.SetRotation(var AFlat: GLFlat; const AAngle: angle_t;

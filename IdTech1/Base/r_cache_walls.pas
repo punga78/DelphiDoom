@@ -292,7 +292,7 @@ var
   index: integer;
   ptex: Ptexture_t;
 begin
-  if not useexternaltextures then
+  if not TRendererHires.useexternaltextures then
   begin
     result := false;
     exit;
@@ -324,7 +324,7 @@ begin
   ptex := TRendererData.textures[rtex];
   if cachemiss then
   begin
-    if usemultithread then
+    if TSystemRoutines.usemultithread then
       if TRendererCacheWalls.dc32cache[hash][index] <> nil then
         if TRendererCacheWalls.dc32cache[hash][index].tic = TGameSession.GameTic then
         begin
@@ -409,7 +409,7 @@ begin
       plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize)[0];
 {$ENDIF}
 
-      curgamma := @TVideoRoutines.gammatable[usegamma]; // To Adjust gamma
+      curgamma := @TVideoRoutines.gammatable[TVideoRoutines.usegamma]; // To Adjust gamma
 
       c := 0;
       if (t.GetBytesPerPixel = 1)
@@ -471,14 +471,14 @@ begin
         end;
 {$ENDIF}
         // Simulate palette changes
-        if dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
+        if TRendererHires.dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
         begin
           TRendererColumnDrawers.dc_palcolor := TRendererHires.pal_color; // JVAL: needed for transparent textures.
           r1 := TRendererHires.pal_color;
           g1 := TRendererHires.pal_color shr 8;
           b1 := TRendererHires.pal_color shr 16;
           loops := columnsize;
-          if usegamma > 0 then
+          if TVideoRoutines.usegamma > 0 then
           begin
             {$DEFINE USEGAMMA}
             {$DEFINE TRANSPARENCYNEEDED}
@@ -525,7 +525,7 @@ begin
         else
         begin
           TRendererColumnDrawers.dc_palcolor := 0;
-          if usegamma > 0 then
+          if TVideoRoutines.usegamma > 0 then
           begin
             pb := PByte(plw);
             loops := columnsize;
@@ -569,7 +569,7 @@ begin
   TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
   TRendererColumnDrawers.dc_texturefactorbits := ptex.factorbits;
   TRendererCacheWalls.dc32cache[hash][index].tic := TGameSession.GameTic;
-  dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
+  TRendererColumnDrawers.dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
   TRendererTallColumnDrawers.dc_height := TRendererData.texturecolumnheight[rtex];
 {$IFDEF HEXEN}
   TRendererCacheWalls.dc_columnsize := TRendererCacheWalls.dc32cache[hash][index].columnsize;
@@ -630,7 +630,7 @@ begin
       TRendererCacheWalls.dc32cache[hash][index] := TDelphiRoutines.mallocz(SizeOf(dc32cacheitem_t))
     else
     begin
-      if usemultithread then
+      if TSystemRoutines.usemultithread then
         if TRendererCacheWalls.dc32cache[hash][index].tic = TGameSession.GameTic then
         begin
           TRendererWall32.R_RenderMultiThreadWalls32;
@@ -999,7 +999,7 @@ begin
   end;
   TRendererColumnDrawers.dc_texturefactorbits := 0;
   TRendererCacheWalls.dc32cache[hash][index].tic := TGameSession.GameTic;
-  dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
+  TRendererColumnDrawers.dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
   TRendererTallColumnDrawers.dc_height := TRendererData.texturecolumnheight[rtex];
 end;
 

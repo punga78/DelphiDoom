@@ -779,9 +779,9 @@ begin
   begin
     // Bob the weapon based on movement speed.
     angle := (128 * TTickState.LevelTime) and FINEMASK;
-    psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
+    psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finecosine[angle]);
     angle := angle and (FINEANGLES div 2-1);
-    psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
+    psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, TEngineTableRoutines.finesine[angle]);
   end;
 end;
 
@@ -1362,11 +1362,11 @@ begin
   weaveXY := TEngineFixedRoutines.FixedInt(actor.special2);
   weaveZ := actor.special2 and $FFFF;
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY] * 4);
   weaveXY := (weaveXY + 6) and 63;
-  newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := newX + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := newY + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY] * 4);
   TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + 3) and 63;
@@ -1823,32 +1823,32 @@ begin
     begin
       an := (i * ANG45) shr ANGLETOFINESHIFT;
 
-      mo := TMobjBaseRoutines.P_SpawnMobj(TMapRoutines.BlockingMobj.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
-                        TMapRoutines.BlockingMobj.y + TEngineFixedRoutines.FixedMul(dist, finesine[an]),
+      mo := TMobjBaseRoutines.P_SpawnMobj(TMapRoutines.BlockingMobj.x + TEngineFixedRoutines.FixedMul(dist, TEngineTableRoutines.finecosine[an]),
+                        TMapRoutines.BlockingMobj.y + TEngineFixedRoutines.FixedMul(dist, TEngineTableRoutines.finesine[an]),
                         TMapRoutines.BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
       if mo <> nil then
       begin
         mo.angle := an shl ANGLETOFINESHIFT;
         mo.target := actor.target;
-        mo.momx := TEngineFixedRoutines.FixedMul(FLAMESPEED, finecosine[an]);
+        mo.momx := TEngineFixedRoutines.FixedMul(FLAMESPEED, TEngineTableRoutines.finecosine[an]);
         mo.special1 := mo.momx;
-        mo.momy := TEngineFixedRoutines.FixedMul(FLAMESPEED, finesine[an]);
+        mo.momy := TEngineFixedRoutines.FixedMul(FLAMESPEED, TEngineTableRoutines.finesine[an]);
         mo.special2 := mo.momy;
         mo.tics := mo.tics - (TEngineRandomRoutines.P_Random and 3);
       end;
 
-      mo := TMobjBaseRoutines.P_SpawnMobj(TMapRoutines.BlockingMobj.x - TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
-                        TMapRoutines.BlockingMobj.y - TEngineFixedRoutines.FixedMul(dist, finesine[an]),
+      mo := TMobjBaseRoutines.P_SpawnMobj(TMapRoutines.BlockingMobj.x - TEngineFixedRoutines.FixedMul(dist, TEngineTableRoutines.finecosine[an]),
+                        TMapRoutines.BlockingMobj.y - TEngineFixedRoutines.FixedMul(dist, TEngineTableRoutines.finesine[an]),
                         TMapRoutines.BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
       if mo <> nil then
       begin
         mo.angle := ANG180 + (an shl ANGLETOFINESHIFT);
         mo.target := actor.target;
-        mo.momx := TEngineFixedRoutines.FixedMul(-FLAMESPEED, finecosine[an]);
+        mo.momx := TEngineFixedRoutines.FixedMul(-FLAMESPEED, TEngineTableRoutines.finecosine[an]);
         mo.special1 := mo.momx;
-        mo.momy := TEngineFixedRoutines.FixedMul(-FLAMESPEED, finesine[an]);
+        mo.momy := TEngineFixedRoutines.FixedMul(-FLAMESPEED, TEngineTableRoutines.finesine[an]);
         mo.special2 := mo.momy;
         mo.tics := mo.tics - (TEngineRandomRoutines.P_Random and 3);
       end;
@@ -1874,8 +1874,8 @@ var
   an: angle_t;
 begin
   an := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  actor.momx := actor.special1 + TEngineFixedRoutines.FixedMul(FLAMEROTSPEED, finecosine[an]);
-  actor.momy := actor.special2 + TEngineFixedRoutines.FixedMul(FLAMEROTSPEED, finesine[an]);
+  actor.momx := actor.special1 + TEngineFixedRoutines.FixedMul(FLAMEROTSPEED, TEngineTableRoutines.finecosine[an]);
+  actor.momy := actor.special2 + TEngineFixedRoutines.FixedMul(FLAMEROTSPEED, TEngineTableRoutines.finesine[an]);
   actor.angle := actor.angle + ANG90 div 15;
 end;
 
@@ -2074,8 +2074,8 @@ begin
   end;
 
   angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[angle]);
-  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[angle]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finecosine[angle]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, TEngineTableRoutines.finesine[angle]);
   if (TTickState.LevelTime and 15 = 0) or
      (actor.z > target.z + target.height) or
      (actor.z + actor.height < target.z) then
@@ -2120,11 +2120,11 @@ begin
   weaveXY := TEngineFixedRoutines.FixedInt(actor.special2);
   weaveZ := actor.special2 and $FFFF;
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY] * 4);
   weaveXY := (weaveXY + (TEngineRandomRoutines.P_Random mod 5)) and 63;
-  newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := newX + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := newY + TEngineFixedRoutines.FixedMul(TEngineTableRoutines.finesine[angle], FloatBobOffsets[weaveXY] * 4);
   TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + (TEngineRandomRoutines.P_Random mod 5)) and 63;
@@ -2175,7 +2175,7 @@ begin
   begin
     an := TRendererMain.R_PointToAngle2(actor.x, actor.y, child.x, child.y) shr ANGLETOFINESHIFT;
     oldDistance := TMapUtilRoutines.P_AproxDistance(child.x - actor.x, child.y - actor.y);
-    if TMapBaseRoutines.P_TryMove(child, actor.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]), actor.y + TEngineFixedRoutines.FixedMul(dist, finesine[an])) then
+    if TMapBaseRoutines.P_TryMove(child, actor.x + TEngineFixedRoutines.FixedMul(dist, TEngineTableRoutines.finecosine[an]), actor.y + TEngineFixedRoutines.FixedMul(dist, TEngineTableRoutines.finesine[an])) then
     begin
       newDistance := TMapUtilRoutines.P_AproxDistance(child.x - actor.x, child.y - actor.y) - FRACUNIT;
       if oldDistance < FRACUNIT then
@@ -2233,8 +2233,8 @@ begin
     end;
 
     if TMapBaseRoutines.P_TryMove(actor,
-          parent.x - TEngineFixedRoutines.FixedMul(14 * FRACUNIT, finecosine[parent.angle shr ANGLETOFINESHIFT]),
-          parent.y - TEngineFixedRoutines.FixedMul(14 * FRACUNIT, finesine[parent.angle shr ANGLETOFINESHIFT])) then
+          parent.x - TEngineFixedRoutines.FixedMul(14 * FRACUNIT, TEngineTableRoutines.finecosine[parent.angle shr ANGLETOFINESHIFT]),
+          parent.y - TEngineFixedRoutines.FixedMul(14 * FRACUNIT, TEngineTableRoutines.finesine[parent.angle shr ANGLETOFINESHIFT])) then
       actor.z := parent.z - 5 * FRACUNIT;
     P_CHolyTailFollow(actor, 10 * FRACUNIT);
   end;

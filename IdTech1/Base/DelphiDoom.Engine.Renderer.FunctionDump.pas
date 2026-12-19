@@ -392,9 +392,9 @@ end;
 class function TEngineRendererFunctionDump.FlagAddress(AIndex: Integer): PBoolean;
 begin
   case AIndex of
-    0: Result := @usemultithread;
-    1: Result := @diher8bittransparency;
-    2: Result := @useclassicfuzzeffect;
+    0: Result := @TSystemRoutines.usemultithread;
+    1: Result := @TRendererMain.diher8bittransparency;
+    2: Result := @TRendererMain.useclassicfuzzeffect;
     3: Result := @TRendererData.LevelUseFog;
   else
     Result := nil;
@@ -730,8 +730,8 @@ end;
 class function TEngineRendererFunctionDump.FlagAddress(AIndex: Integer): PBoolean;
 begin
   case AIndex of
-    0: Result := @usemultithread;
-    1: Result := @diher8bittransparency;
+    0: Result := @TSystemRoutines.usemultithread;
+    1: Result := @TRendererMain.diher8bittransparency;
   else
     Result := nil;
   end;
@@ -1056,9 +1056,9 @@ end;
 class function TEngineRendererFunctionDump.FlagAddress(AIndex: Integer): PBoolean;
 begin
   case AIndex of
-    0: Result := @usemultithread;
-    1: Result := @diher8bittransparency;
-    2: Result := @use32bitfuzzeffect;
+    0: Result := @TSystemRoutines.usemultithread;
+    1: Result := @TRendererMain.diher8bittransparency;
+    2: Result := @TRendererMain.use32bitfuzzeffect;
   else
     Result := nil;
   end;

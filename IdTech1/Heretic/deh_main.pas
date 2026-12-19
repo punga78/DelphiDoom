@@ -784,15 +784,15 @@ begin
   for i := 1 to 5 do
     for j := 1 to 9 do
     begin
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames[k], 'HUSTR_E' + TDelphiRoutines.itoa(i) + 'M' + TDelphiRoutines.itoa(j));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[k], 'HUSTR_E' + TDelphiRoutines.itoa(i) + 'M' + TDelphiRoutines.itoa(j));
       inc(k);
     end;
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_CREDIT, 'PAGE_CREDIT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_TITLE, 'PAGE_TITLE');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_ORDER, 'PAGE_ORDER');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP1, 'PAGE_HELP1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP2, 'PAGE_HELP2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_CREDIT, 'PAGE_CREDIT');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_TITLE, 'PAGE_TITLE');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_ORDER, 'PAGE_ORDER');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP1, 'PAGE_HELP1');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP2, 'PAGE_HELP2');
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflatE1, 'BGFLATE1');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgflatE2, 'BGFLATE2');
@@ -802,16 +802,16 @@ begin
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.EndLumpName, 'END_TEXT_LUMP');
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddHereticTexts(THereticTexts.TGroup.QuitAndHudMessages);
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[0], 'HUSTR_KEYGREEN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[1], 'HUSTR_KEYINDIGO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[2], 'HUSTR_KEYBROWN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[3], 'HUSTR_KEYRED');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.destination_keys[0], 'HUSTR_KEYGREEN');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.destination_keys[1], 'HUSTR_KEYINDIGO');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.destination_keys[2], 'HUSTR_KEYBROWN');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.destination_keys[3], 'HUSTR_KEYRED');
 
   TDehMainLocalRoutines.DEH_AddHereticTexts(THereticTexts.TGroup.GameMessages);
 {$TYPEDADDRESS OFF}

@@ -39,8 +39,17 @@ interface
 type
   dsscale_t = (ds64x64, ds128x128, ds256x256, ds512x512, NUMDSSCALES);
 
-var
-  ds_scale: dsscale_t;
+  /// <summary>
+  ///   The flat scale register of the span drawers (issue #277: the former unit variable, same address). Not sealed:
+  ///   the classes of the span drawers derive from it, so that the bodies they share with the threaded drawers
+  ///   (R_DrawSpanMedium.inc, R_DrawSpanNormal.inc), where the same names are locals, keep reading it without the
+  ///   class name
+  /// </summary>
+  TRendererFlatInfo = class
+  public
+    class var
+      ds_scale: dsscale_t;
+  end;
 
 const
   FS64x64 = 0;
@@ -52,6 +61,7 @@ const
   FS4096x4096 = 6;
 
 type
+  // stile-ok: S05 historic record of the sizes, next to the register class that keeps the address of ds_scale
   dsscalesizeitem_t = record
     memsize: integer;
     flatsize: integer;

@@ -1019,7 +1019,7 @@ begin
       begin
         TStatusBarLocalRoutines.ST_CmdIDKFA;
       end
-      else if check_cheat(@cheat_amap, Chr(ev.data1)) then
+      else if check_cheat(@TAutomapRoutines.cheat_amap, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDDT;
       end
@@ -1513,10 +1513,10 @@ begin
     if (palette >= STARTREDPALS) and (palette < STARTREDPALS + NUMREDPALS) then
       palette := RADIATIONPAL;
 
-  if (palette <> TStatusBarRoutines.st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
+  if (palette <> TStatusBarRoutines.st_palette) or (TVideoRoutines.usegamma <> TStatusBarRoutines.st_gamma) then
   begin
     TStatusBarRoutines.st_palette := palette;
-    TStatusBarRoutines.st_gamma := usegamma;
+    TStatusBarRoutines.st_gamma := TVideoRoutines.usegamma;
     TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);

@@ -253,7 +253,7 @@ begin
   while true do
   begin
     if (AX0 >= 0) and (AX0 < HUD_WIDTH) and (AY0 >= 0) and (AY0 < HUD_HEIGHT) then
-      screens[SCN_HUD][AY0 * HUD_WIDTH + AX0] := AColor;
+      TVideoDataRoutines.screens[SCN_HUD][AY0 * HUD_WIDTH + AX0] := AColor;
     if (AX0 = AX1) and (AY0 = AY1) then
       break;
     LDoubleError := 2 * LError;
@@ -402,7 +402,7 @@ begin
     SH_HudLoad;
 
   // SCN_HUD is the temporary screen of the engine: the display is drawn again at every frame
-  TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
+  TDelphiRoutines.ZeroMemory(TVideoDataRoutines.screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
   LCar := LRace.Cars[LRace.PlayerIndex];
   SH_HudDrawGauge(LCar);
   SH_HudDrawRaceInfo(LCar);

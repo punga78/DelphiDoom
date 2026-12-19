@@ -1074,7 +1074,7 @@ begin
 {$ENDIF}
       (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
-  else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_translucent) then
+  else if TRendererHires.usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_translucent) then
   begin
     TRendererColumnDrawers.dc_alpha := vismo.alpha;
 {$IFDEF DOOM_OR_STRIFE}
@@ -1085,7 +1085,7 @@ begin
     TRendererMain.batchcolfunc := TRendererMain.batchtalphacolfunc;
     batchspritefunc_mt := TRendererMain.batchtalphacolfunc_mt;
   end
-  else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_add) then
+  else if TRendererHires.usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_add) then
   begin
     TRendererColumnDrawers.dc_alpha := vismo.alpha;
     TRendererTrans8.curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
@@ -1102,7 +1102,7 @@ begin
     TRendererMain.batchcolfunc := TRendererMain.batchaddcolfunc;
     batchspritefunc_mt := TRendererMain.batchaddcolfunc_mt;
   end
-  else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_subtract) then
+  else if TRendererHires.usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_subtract) then
   begin
     TRendererColumnDrawers.dc_alpha := vismo.alpha;
     TRendererTrans8.cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
@@ -1111,7 +1111,7 @@ begin
     TRendererMain.batchcolfunc := TRendererMain.batchsubtractcolfunc;
     batchspritefunc_mt := TRendererMain.batchsubtractcolfunc_mt;
   end
-  else if usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
+  else if TRendererHires.usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
   begin
     TRendererMain.colfunc := TRendererMain.averagecolfunc;
     spritefunc_mt := TRendererMain.averagecolfunc_mt;
@@ -1151,14 +1151,14 @@ begin
   xiscale := vis.xiscale;
   TRendererColumnDrawers.dc_x := vis.x1;
 
-  do_mt := usemultithread and (vis.x2 - vis.x1 > MIN_SPRITE_SIZE_MT);
+  do_mt := TSystemRoutines.usemultithread and (vis.x2 - vis.x1 > MIN_SPRITE_SIZE_MT);
 
   if do_mt and Assigned(spritefunc_mt) then
     dmcproc := @R_DrawMaskedColumnMT
   else
     dmcproc := @TRendererThings.R_DrawMaskedColumn;
 
-  if TRendererDepthBuffer.depthbufferactive or (xiscale > FRACUNIT div 2) or (xiscale < -FRACUNIT div 2) or not optimizedthingsrendering or not Assigned(TRendererMain.batchcolfunc) then
+  if TRendererDepthBuffer.depthbufferactive or (xiscale > FRACUNIT div 2) or (xiscale < -FRACUNIT div 2) or not TRendererBatchColumnDrawers.optimizedthingsrendering or not Assigned(TRendererMain.batchcolfunc) then
   begin
     while TRendererColumnDrawers.dc_x <= vis.x2 do
     begin
@@ -1299,7 +1299,7 @@ begin
   end;
 
   TRendererColumnDrawers.dc_x := x1;
-  if TRendererDepthBuffer.depthbufferactive or (fracstep > FRACUNIT div 2) or not optimizedthingsrendering or not Assigned(TRendererMain.batchlightcolfunc) then
+  if TRendererDepthBuffer.depthbufferactive or (fracstep > FRACUNIT div 2) or not TRendererBatchColumnDrawers.optimizedthingsrendering or not Assigned(TRendererMain.batchlightcolfunc) then
   begin
     while TRendererColumnDrawers.dc_x <= x2 do
     begin
@@ -1308,7 +1308,7 @@ begin
       begin
         ltopdelta := TRendererLightsState.lighboostlookup[texturecolumn].topdelta;
         llength := TRendererLightsState.lighboostlookup[texturecolumn].length;
-        dc_source32 := @TRendererLightsState.lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
+        TRendererColumnDrawers.dc_source32 := @TRendererLightsState.lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
 
         basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
@@ -1364,7 +1364,7 @@ begin
         begin
           ltopdelta := TRendererLightsState.lighboostlookup[texturecolumn].topdelta;
           llength := TRendererLightsState.lighboostlookup[texturecolumn].length;
-          dc_source32 := @TRendererLightsState.lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
+          TRendererColumnDrawers.dc_source32 := @TRendererLightsState.lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
 
           basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
@@ -1455,7 +1455,7 @@ var
   infoscale: fixed_t;
   frm: integer;
 begin
-  if (thing.player = TRendererMain.viewplayer) and not chasecamera then
+  if (thing.player = TRendererMain.viewplayer) and not TRendererCameras.chasecamera then
     exit;
 
   if thing.rendervalidcount = TRendererMain.rendervalidcount then
@@ -1835,8 +1835,8 @@ begin
 {$ENDIF}
 {$IFDEF STRIFE}(vis.mobjflags and MF_SHADOW <> 0) or
 {$ENDIF}
-     (usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle in [mrs_translucent, mrs_add, mrs_subtract])) or
-     (usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0)) then
+     (TRendererHires.usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle in [mrs_translucent, mrs_add, mrs_subtract])) or
+     (TRendererHires.usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0)) then
     vis.renderflags := vis.renderflags or VSF_TRANSPARENCY;
 {$ENDIF}
 
@@ -1863,11 +1863,11 @@ begin
   // A sector might have been split into several
   // subsectors during BSP building.
   // Thus we check whether its already added.
-  if sec.validcount = validcount then
+  if sec.validcount = TRendererMain.validcount then
     exit;
 
   // Well, now it will be done.
-  sec.validcount := validcount;
+  sec.validcount := TRendererMain.validcount;
 
 {$IFNDEF OPENGL}
   TRenderer3dFloors.hasExtraFloors := TRenderer3dFloors.hasExtraFloors or (sec.midsec >= 0);  // JVAL: 3d Floors
@@ -2031,11 +2031,11 @@ begin
     vis.texturemid := vis.texturemid + TRendererMain.viewplayer.mo.spriteDY;
 
 {$IFDEF HERETIC}
-  if screenblocks > 10 then
+  if TRendererMain.screenblocks > 10 then
     vis.texturemid := vis.texturemid - PSpriteSY[Ord(TRendererMain.viewplayer.readyweapon)];
 {$ENDIF}
 {$IFDEF HEXEN}
-  if screenblocks > 10 then
+  if TRendererMain.screenblocks > 10 then
     vis.texturemid := vis.texturemid - FPSpriteSY[Ord(TRendererMain.viewplayer._class), Ord(TRendererMain.viewplayer.readyweapon)];
   vis._class := 0;
 {$ENDIF}
@@ -2414,8 +2414,8 @@ var
 begin
   spritecachepos := 0;
   maskedpreparesignal := false;
-  dolight := (uselightboost and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum <> INVERSECOLORMAP)) or
-       (uselightboostgodmode and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum = INVERSECOLORMAP));
+  dolight := (TRendererLights.uselightboost and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum <> INVERSECOLORMAP)) or
+       (TRendererLights.uselightboostgodmode and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum = INVERSECOLORMAP));
   for i := 0 to vissprite_p - 1 do
   begin
     spr := vissprites[i];
@@ -2844,8 +2844,8 @@ begin
   if TRendererThings.vissprite_p > 0 then
   begin
     // draw all vissprites back to front
-    if (uselightboost and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum <> INVERSECOLORMAP)) or
-       (uselightboostgodmode and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum = INVERSECOLORMAP)) then
+    if (TRendererLights.uselightboost and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum <> INVERSECOLORMAP)) or
+       (TRendererLights.uselightboostgodmode and (TRendererHires.videomode = vm32bit) and (TRendererMain.fixedcolormapnum = INVERSECOLORMAP)) then
     begin
       // 32bit color
       for i := 0 to TRendererThings.vissprite_p - 1 do
@@ -2921,17 +2921,17 @@ class procedure TRendererThings.R_DrawMasked_SingleThread;
 begin
   TRendererSpriteSort.R_SortVisSprites;
   domaskedzbuffer := false;
-  if r_uselightmaps then
+  if TRendererSoftLights.r_uselightmaps then
   begin
     TRendererThingsLocal.R_MarkLights;
     if TRendererDynLights.numdlitems > 0 then
     begin
       // Draw lights - First pass - only world
       TRendererSoftLights.R_DrawLightsSingleThread(lp_solid);
-      domaskedzbuffer := r_lightmaponmasked;
+      domaskedzbuffer := TRendererSoftLights.r_lightmaponmasked;
       TRendererThingsLocal.R_DoDrawMasked;
       // Draw lights - Second pass - masked
-      if r_lightmaponmasked then
+      if TRendererSoftLights.r_lightmaponmasked then
         TRendererSoftLights.R_DrawLightsSingleThread(lp_masked);
     end
     else
@@ -2949,17 +2949,17 @@ end;
 class procedure TRendererThings.R_DrawMasked_MultiThread;
 begin
   domaskedzbuffer := false;
-  if r_uselightmaps then
+  if TRendererSoftLights.r_uselightmaps then
   begin
     TRendererThingsLocal.R_MarkLights;
     if TRendererDynLights.numdlitems > 0 then
     begin
       // Draw lights - First pass - only world
       TRendererSoftLights.R_DrawLightsMultiThread(lp_solid);
-      domaskedzbuffer := r_lightmaponmasked;
+      domaskedzbuffer := TRendererSoftLights.r_lightmaponmasked;
       TRendererThingsLocal.R_DoDrawMasked;
       // Draw lights - Second pass - masked
-      if r_lightmaponmasked then
+      if TRendererSoftLights.r_lightmaponmasked then
         TRendererSoftLights.R_DrawLightsMultiThread(lp_masked);
     end
     else
@@ -3031,7 +3031,7 @@ var
 begin
   // draw the psprites on top of everything
   //  but does not draw on side views
-  if (TRendererMain.viewangleoffset = 0) and not chasecamera then
+  if (TRendererMain.viewangleoffset = 0) and not TRendererCameras.chasecamera then
   begin
     // Restore z-axis shift
     if TGameDefState.zaxisshift then

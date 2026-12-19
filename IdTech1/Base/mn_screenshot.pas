@@ -52,13 +52,13 @@ type
   menuscreenbuffer_t = TImagingSaveThumbnail;
   Pmenuscreenbuffer_t = ^menuscreenbuffer_t;
 
-var
-  mn_screenshotbuffer: menuscreenbuffer_t;
-type
+
   /// <summary>Global state of the unit (issue #266, wave 10)</summary>
   TScreenshotMenuState = class sealed
   public
     class var
+      // issue #277: first, where the unit variable was (same address)
+      mn_screenshotbuffer: menuscreenbuffer_t;
       mn_makescreenshot: boolean;
   end;
 

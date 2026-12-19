@@ -244,7 +244,7 @@ begin
   if (AY < 0) or (AY > 199) then
     exit;
   for LIndex := AY * 320 + AX1 to AY * 320 + AX2 do
-    screens[SCN_TMP][LIndex] := AColor;
+    TVideoDataRoutines.screens[SCN_TMP][LIndex] := AColor;
 end;
 
 //==============================================================================
@@ -258,7 +258,7 @@ var
 begin
   for LIndex := AY1 to AY2 do
     if (LIndex >= 0) and (LIndex <= 199) then
-      screens[SCN_TMP][LIndex * 320 + AX] := AColor;
+      TVideoDataRoutines.screens[SCN_TMP][LIndex * 320 + AX] := AColor;
 end;
 
 //==============================================================================
@@ -528,7 +528,7 @@ begin
     begin
       LB := AScreenshot.Data[LY * MN_SCREENSHOTWIDTH + LX];
       if LB <> 0 then
-        screens[SCN_TMP][LSpos] := LB;
+        TVideoDataRoutines.screens[SCN_TMP][LSpos] := LB;
       inc(LSpos);
     end;
   end;

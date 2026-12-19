@@ -323,10 +323,10 @@ begin
     LColor := TRadixBriefingData.maplightblue;
     if (Assigned(APl.frontsector)) and (Assigned(APl.backsector)) then
       if RB_SectorIsHidden(APl.frontsector) or RB_SectorIsHidden(APl.backsector) then
-        LColor := aprox_red;
+        LColor := TRendererData.aprox_red;
   end
   else if not ATwosided and (APl.flags and ML_TWOSIDED = 0) then
-    LColor := aprox_red
+    LColor := TRendererData.aprox_red
   else
     exit;
 
@@ -434,7 +434,7 @@ begin
     if TDelphiRoutines.IsIntegerInRange(LSrow, 0, MAPY - 1) then
     begin
       LSrc := @TRadixBriefingData.mapscreen[LSrow][0];
-      LDest := @screens[SCN_TMP][LDrow * 320 + 9];
+      LDest := @TVideoDataRoutines.screens[SCN_TMP][LDrow * 320 + 9];
       for LIndex := 0 to MAPX - 1 do
         if LSrc[LIndex] <> 0 then
           LDest[LIndex] := LSrc[LIndex];
@@ -477,7 +477,7 @@ begin
   // the text is written on the spare screen of the status bar and its pixels go on the map
   LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_ST);
   LSheight := TVideoRoutines.V_ScreensSize(SCN_ST) div LSwidth;
-  TDelphiRoutines.ZeroMemory(screens[SCN_ST], TVideoRoutines.V_ScreensSize(SCN_ST));
+  TDelphiRoutines.ZeroMemory(TVideoDataRoutines.screens[SCN_ST], TVideoRoutines.V_ScreensSize(SCN_ST));
   LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
   LX := TDelphiRoutines.ibetween(TRadixBriefingRoutines.RB_RadixXToMapY(AY), 1, MAPX - 1);
   LW := TRadixMenuFontRoutines.M_SmallStringWidthNarrow(AText);
@@ -487,7 +487,7 @@ begin
   begin
     if LIndex >= LSheight then
       break;
-    LSrc := @screens[SCN_ST][LIndex * LSwidth + LX - 1];
+    LSrc := @TVideoDataRoutines.screens[SCN_ST][LIndex * LSwidth + LX - 1];
     LMx := LX - 1;
     for LSecondIndex := 0 to LW + 1 do
     begin
@@ -645,7 +645,7 @@ begin
     for LX := ABx to ABx + ABw do
     begin
       LPix := LY * 320 + LX;
-      screens[SCN_TMP][LPix] := LCmap[screens[SCN_TMP][LPix]];
+      TVideoDataRoutines.screens[SCN_TMP][LPix] := LCmap[TVideoDataRoutines.screens[SCN_TMP][LPix]];
     end;
 
   LP := Border('brdr_t');
@@ -759,7 +759,7 @@ begin
           begin
             LY := (CENTER_Y - LP.height div 2 + LTop + LIndex) div 2;
             if (LY >= 0) and (LY < 200) then
-              screens[SCN_TMP][LY * 320 + LX] := LPost[3 + LIndex];
+              TVideoDataRoutines.screens[SCN_TMP][LY * 320 + LX] := LPost[3 + LIndex];
           end;
         LPost := @LPost[LLen + 4];
       end;
@@ -781,7 +781,7 @@ begin
   if TWadRoutines.W_CheckNumForName('BACKIMG') >= 0 then
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200('BACKIMG')
   else
-    TDelphiRoutines.ZeroMemory(screens[SCN_TMP], 320 * 200);
+    TDelphiRoutines.ZeroMemory(TVideoDataRoutines.screens[SCN_TMP], 320 * 200);
 
   RB_DrawFrame(2, 2, 110, 178);
   RB_DrawMap;

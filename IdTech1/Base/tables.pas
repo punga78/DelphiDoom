@@ -106,16 +106,6 @@ const
   ANGLE_MAX = $FFFFFFFF;
   ANGLEMAX_DIV_256 = ANGLE_MAX div 256;
 
-var
-// Effective size is 10240.
-  finesine: Pfixed_tArray = @FINE_SINE_TABLE;
-
-// Re-use data, is just PI/2 pahse shift.
-  finecosine: Pfixed_tArray;
-
-const
-  tantoangle_ex: Pangle_tArray = @TAN_TO_ANGLE_EX_TABLE;
-
 const
   FIXEDANGLES = FRACUNIT;
 
@@ -126,7 +116,16 @@ type
   /// </summary>
   TEngineTableRoutines = class sealed
   public
+    // issue #277: the former unit variable and the typed constant declared after it, first and in their order
+    // (same addresses); finesine as a writable typed constant ({$J+} of Doom32.inc)
+    const
+      // Effective size is 10240.
+      finesine: Pfixed_tArray = @FINE_SINE_TABLE;
+      tantoangle_ex: Pangle_tArray = @TAN_TO_ANGLE_EX_TABLE;
     class var
+      // issue #277: the former unit variable first (same address)
+      // Re-use data, is just PI/2 pahse shift.
+      finecosine: Pfixed_tArray;
 
       // Re-use data, is just PI/2 pahse shift.
       fixedcosine: Pfixed_tArray;

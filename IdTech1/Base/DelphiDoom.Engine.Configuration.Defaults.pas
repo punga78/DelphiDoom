@@ -242,7 +242,7 @@ var
 begin
   case AItem.Kind of
     cikInteger: LParameter := TDelphiRoutines.itoa(AItem.Defaults.IntegerValue);
-    cikBoolean: LParameter := yesnostrings[AItem.Defaults.BooleanValue];
+    cikBoolean: LParameter := TMiscState.yesnostrings[AItem.Defaults.BooleanValue];
   else
     LParameter := AItem.Defaults.StringValue;
   end;

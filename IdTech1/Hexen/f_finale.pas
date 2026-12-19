@@ -327,7 +327,7 @@ var
 begin
   // erase the entire screen to a tiled background
 
-  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.FinaleLumpNum, PU_CACHE), 320 * 200);
+  TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.FinaleLumpNum, PU_CACHE), 320 * 200);
 
   if TFinaleData.FinaleStage = 5 then
   begin // Chess pic, draw the correct character graphic
@@ -406,7 +406,7 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DrawPic;
 begin
-  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.FinaleLumpNum, PU_CACHE), 320 * 200);
+  TDelphiRoutines.memcpy(@TVideoDataRoutines.screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.FinaleLumpNum, PU_CACHE), 320 * 200);
 
   if (TFinaleData.FinaleStage = 4) or (TFinaleData.FinaleStage = 5) then
   begin // Chess pic, draw the correct character graphic

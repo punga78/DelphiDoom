@@ -347,13 +347,13 @@ begin
 
     line := polySeg^.linedef;
     // already checked other side?
-    if line.validcount = validcount then
+    if line.validcount = TRendererMain.validcount then
     begin
       inc(polySeg);
       continue;
     end;
 
-    line.validcount := validcount;
+    line.validcount := TRendererMain.validcount;
 
     // OPTIMIZE: killough 4/20/98: Added quick bounding-box rejection test
     if (line.bbox[BOX_LEFT] > los.bbox[BOX_RIGHT]) or
@@ -486,7 +486,7 @@ begin
 {$IFDEF HEXEN}
     if polyLink.polyobj <> nil then
     begin // only check non-empty links
-      if polyLink.polyobj.validcount <> validcount then
+      if polyLink.polyobj.validcount <> TRendererMain.validcount then
       begin
         segList := polyLink.polyobj.segs;
         for i := 0 to polyLink.polyobj.numsegs - 1 do
@@ -497,13 +497,13 @@ begin
             continue; // line isn't crossed
           end;
           ld := segList^.linedef;
-          if ld.validcount = validcount then
+          if ld.validcount = TRendererMain.validcount then
           begin
             inc(segList);
             continue;
           end;
 
-          ld.validcount := validcount;
+          ld.validcount := TRendererMain.validcount;
           s1 := TMapUtilRoutines.P_PointOnDivlineSide(ld.v1.x, ld.v1.y, @TMapUtilRoutines.trace);
           s2 := TMapUtilRoutines.P_PointOnDivlineSide(ld.v2.x, ld.v2.y, @TMapUtilRoutines.trace);
           if s1 = s2 then
@@ -534,7 +534,7 @@ begin
           inc(TMapUtilRoutines.intercept_p);
           inc(segList);
         end;
-        polyLink.polyobj.validcount := validcount;
+        polyLink.polyobj.validcount := TRendererMain.validcount;
       end;
     end;
     polyLink := polyLink.next;
@@ -559,12 +559,12 @@ begin
   begin
 {$IFDEF HEXEN}
     ld := @TSetupBaseRoutines.lines[list^];
-    if ld.validcount = validcount then
+    if ld.validcount = TRendererMain.validcount then
     begin
       inc(list);
       continue; // line has already been checked
     end;
-    ld.validcount := validcount;
+    ld.validcount := TRendererMain.validcount;
 {$ELSE}
     inc(seg);
     if seg.miniseg then // JVAL: skip minisegs
@@ -593,10 +593,10 @@ begin
 
 {$IF DEFINED(HERETIC)}
     // allready checked other side?
-    if line.validcount = validcount then
+    if line.validcount = TRendererMain.validcount then
       continue;
 
-    line.validcount := validcount;
+    line.validcount := TRendererMain.validcount;
 
     // JVAL: 3d Floors
     if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
@@ -634,10 +634,10 @@ begin
     if ld.backsector = nil then
 {$ELSE}
     // allready checked other side?
-    if line.validcount = validcount then
+    if line.validcount = TRendererMain.validcount then
       continue;
 
-    line.validcount := validcount;
+    line.validcount := TRendererMain.validcount;
 
     // JVAL: 3d Floors
     if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
@@ -988,7 +988,7 @@ var
   mapx, mapy, mapxstep, mapystep: integer;
   count: integer;
 begin
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
   if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
@@ -1150,10 +1150,10 @@ begin
     line := seg.linedef;
 
     // allready checked other side?
-    if line.validcount = validcount then
+    if line.validcount = TRendererMain.validcount then
       continue;
 
-    line.validcount := validcount;
+    line.validcount := TRendererMain.validcount;
 
     v1 := line.v1;
     v2 := line.v2;
@@ -1302,7 +1302,7 @@ var
   mapx, mapy, mapxstep, mapystep: integer;
   count: integer;
 begin
-  inc(validcount);
+  inc(TRendererMain.validcount);
   TMapUtilRoutines.intercept_p := 0;
 
   if (x1 - TSetupBaseRoutines.bmaporgx) and (MAPBLOCKSIZE - 1) = 0 then
@@ -1583,7 +1583,7 @@ begin
 {$ELSE}
   // An unobstructed LOS is possible.
   // Now look from eyes of t1 to any part of t2.
-  inc(validcount);
+  inc(TRendererMain.validcount);
 {$ENDIF}
 
 {$IF DEFINED(DOOM)}
@@ -1646,7 +1646,7 @@ begin
 
   // An unobstructed LOS is possible.
   // Now look from eyes of t1 to any part of t2.
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   los.sightzstart := camz + mo.height - (mo.height div 4);
   los.topslope := (mo.z + mo.height) - los.sightzstart;
@@ -1742,7 +1742,7 @@ begin
 
   // An unobstructed LOS is possible.
   // Now look from eyes of t1 to any part of t2.
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   los.sightzstart := camz + mo.height - (mo.height div 4);
   los.topslope := (mo.z + mo.height) - los.sightzstart;
@@ -1870,7 +1870,7 @@ begin
 
   // An unobstructed LOS is possible.
   // Now look from eyes of t1 to any part of t2.
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   los.sightzstart := z;
   los.topslope := (t2.z + t2.height) - los.sightzstart;
@@ -1926,7 +1926,7 @@ begin
     exit;
   end;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
 
   TSightRoutines.sightzstart := camz + mo.height - TDelphiRoutines._SHR2(mo.height);
   TSightRoutines.topslope := (mo.z + mo.height) - TSightRoutines.sightzstart;

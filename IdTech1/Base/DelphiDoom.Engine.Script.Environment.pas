@@ -45,12 +45,12 @@ end;
 function TEngineScriptEnvironment.FineSine(const AAngle: Cardinal): Integer;
 begin
   // qualified: inside the class the names of the tables are the ones of the methods
-  Result := tables.finesine[AAngle and FINEMASK];
+  Result := tables.TEngineTableRoutines.finesine[AAngle and FINEMASK];
 end;
 
 function TEngineScriptEnvironment.FineCosine(const AAngle: Cardinal): Integer;
 begin
-  Result := tables.finecosine[AAngle and FINEMASK];
+  Result := tables.TEngineTableRoutines.finecosine[AAngle and FINEMASK];
 end;
 
 function TEngineScriptEnvironment.FineTangent(const AAngle: Cardinal): Integer;

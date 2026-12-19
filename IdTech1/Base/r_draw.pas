@@ -44,9 +44,6 @@ uses
 
 {$ENDIF}
 
-var
-  displaydiskbusyicon: boolean = true;
-
 //
 // All drawing to the view buffer is accomplished in this file.
 // The other refresh files only know about ccordinates,
@@ -92,6 +89,9 @@ type
   /// </summary>
   TRendererDraw = class sealed
   public
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      displaydiskbusyicon: boolean = true;
     class var
       translationtables: PByteArray;
 {$IFDEF HEXEN}
@@ -417,7 +417,7 @@ begin
   // Preclaculate all row offsets.
   for i := 0 to height - 1 do
   begin
-    ylookup[i] := PByteArray(NativeInt(screens[SCN_FG]) + (i + viewwindowy) * TGameDefState.SCREENWIDTH);
+    ylookup[i] := PByteArray(NativeInt(TVideoDataRoutines.screens[SCN_FG]) + (i + viewwindowy) * TGameDefState.SCREENWIDTH);
     ylookupl[i] := PLongWordArray(@TVideoDataRoutines.screen32[(i + viewwindowy) * TGameDefState.SCREENWIDTH]);
   end;
 {$ENDIF}
@@ -487,7 +487,7 @@ begin
 {$ENDIF}
 {$IF DEFINED(DOOM)}
 {$IFDEF OPENGL}
-  if not statusbarstretch then
+  if not TVideoRoutines.statusbarstretch then
 {$ENDIF}
     if scaledviewwidth = TGameDefState.SCREENWIDTH then
       exit;
@@ -540,7 +540,7 @@ begin
   src := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
 {$ENDIF}
 
-  dest := screens[SCN_TMP];
+  dest := TVideoDataRoutines.screens[SCN_TMP];
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   for y := 0 to 200 - SB_HEIGHT do
@@ -707,9 +707,9 @@ begin
   TRendererDefsState.needsstatusbarback := false;
   exit;
 {$ENDIF}
-  if (TRendererDrawLocal.oldstatusbarfillblocks <> 10) <> (screenblocks <> 10) then
+  if (TRendererDrawLocal.oldstatusbarfillblocks <> 10) <> (TRendererMain.screenblocks <> 10) then
   begin
-    TRendererDrawLocal.oldstatusbarfillblocks := screenblocks;
+    TRendererDrawLocal.oldstatusbarfillblocks := TRendererMain.screenblocks;
     TRendererDefsState.needsstatusbarback := true;
   end;
 
@@ -729,7 +729,7 @@ begin
 
   src := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
 
-  dest := screens[SCN_ST2];
+  dest := TVideoDataRoutines.screens[SCN_ST2];
 
   for y := 200 - ST_HEIGHT + 1 to 200 do
   begin
@@ -742,7 +742,7 @@ begin
 
   TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 
-  if screenblocks = 10 then
+  if TRendererMain.screenblocks = 10 then
   begin
     patch := TWadRoutines.W_CacheLumpName('brdr_b', PU_STATIC);
     x := 0;
@@ -780,7 +780,7 @@ begin
   if TRendererHires.videomode = vm32bit then
   begin
 {$ENDIF}
-    src := PByte(NativeInt(screens[SCN_BG]) + ofs);
+    src := PByte(NativeInt(TVideoDataRoutines.screens[SCN_BG]) + ofs);
     dest := @TVideoDataRoutines.screen32[ofs];
     for i := 1 to count do
     begin
@@ -791,7 +791,7 @@ begin
 {$IFNDEF OPENGL}
   end
   else
-    TDelphiRoutines.memcpy(Pointer(NativeInt(screens[SCN_FG]) + ofs), Pointer(NativeInt(screens[SCN_BG]) + ofs), count);
+    TDelphiRoutines.memcpy(Pointer(NativeInt(TVideoDataRoutines.screens[SCN_FG]) + ofs), Pointer(NativeInt(TVideoDataRoutines.screens[SCN_BG]) + ofs), count);
 {$ENDIF}
 end;
 
@@ -821,7 +821,7 @@ begin
   end
   else
   begin
-    start := @screens[scn][ofs];
+    start := @TVideoDataRoutines.screens[scn][ofs];
     TDelphiRoutines.memset(start, black, count);
   end;
 end;
@@ -862,7 +862,7 @@ begin
   diskbusy_height := 0;
 {$ENDIF}
 {$ENDIF}
-  if not displaydiskbusyicon then
+  if not TRendererDraw.displaydiskbusyicon then
     exit;
 
 // Draw disk busy patch

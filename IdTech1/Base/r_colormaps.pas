@@ -181,7 +181,7 @@ begin
       TWadRoutines.W_ReadLump(LLumps[LIndex], @LBytes[0]);
       // the colors 0 are the nearest to black, a colormap of less than the
       // number of colormaps of the game gets the last one repeated
-      LBytes := TRendererColormapsData.colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+      LBytes := TRendererColormapsData.colormap_preparer.ReplaceZeros(LBytes, TRendererData.aprox_black);
       LBytes := TRendererColormapsData.colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
       TRendererColormapsState.customcolormaps[LIndex].colormap := TZoneRoutines.Z_Malloc(Length(LBytes), PU_STATIC, nil);
       TDelphiRoutines.memcpy(TRendererColormapsState.customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));

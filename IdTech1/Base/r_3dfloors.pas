@@ -305,7 +305,7 @@ begin
 
   lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
 
   if lightnum < 0 then
@@ -384,7 +384,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
@@ -534,7 +534,7 @@ begin
   lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
   lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
   begin
     inc(lightnum[0], curline.fakecontrastlight);
     inc(lightnum[1], curline.fakecontrastlight);
@@ -654,7 +654,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
@@ -861,7 +861,7 @@ begin
 
   lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
 
   if lightnum < 0 then
@@ -916,7 +916,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320
@@ -1016,7 +1016,7 @@ begin
   lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
   lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
   begin
     inc(lightnum[0], curline.fakecontrastlight);
     inc(lightnum[1], curline.fakecontrastlight);
@@ -1091,7 +1091,7 @@ begin
     begin
       if TRendererMain.fixedcolormap = nil then
       begin
-        if not forcecolormaps then
+        if not TRendererMain.forcecolormaps then
         begin
           if TRendererThings.spryscale > 256 * FRACUNIT then
             index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div TGameDefState.SCREENWIDTH) * 320

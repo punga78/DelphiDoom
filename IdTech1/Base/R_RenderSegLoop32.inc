@@ -145,9 +145,9 @@ begin
       {$ENDIF}
 
       TRendererColumnDrawers.dc_texturemod := (Cardinal(texturecolumn) and (FRACUNIT - 1)) shr (FRACBITS - DC_HIRESBITS); // JVAL for hi resolution
-      if detailLevel = DL_ULTRARES then
+      if TRendererHires.detailLevel = DL_ULTRARES then
         TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod
-      else if detailLevel = DL_HIRES then
+      else if TRendererHires.detailLevel = DL_HIRES then
         TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod and (not $1)
       else
         TRendererColumnDrawers.dc_mod := 0;
@@ -181,7 +181,7 @@ begin
       end;
 {$ENDIF}
 
-      if not forcecolormaps and (TRendererMain.fixedcolormap = nil) then
+      if not TRendererMain.forcecolormaps and (TRendererMain.fixedcolormap = nil) then
       begin
         {$IFDEF USEDOUBLE}
         {$IFDEF CPUX86}

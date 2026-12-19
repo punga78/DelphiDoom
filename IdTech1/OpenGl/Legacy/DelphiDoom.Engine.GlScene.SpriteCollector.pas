@@ -107,7 +107,7 @@ end;
 
 function TEngineGlSceneSpriteCollector.LightLevel(const ALight: Integer): float;
 begin
-  Result := TGlSceneLight.Level(FLightTable, usegamma, ALight);
+  Result := TGlSceneLight.Level(FLightTable, TVideoRoutines.usegamma, ALight);
 end;
 
 procedure TEngineGlSceneSpriteCollector.Add(const AVisSprite: Pvissprite_t);

@@ -1,7 +1,7 @@
-    xfrac := ds_xfrac;
-    yfrac := ds_yfrac;
-    xstep := ds_xstep;
-    ystep := ds_ystep;
+    xfrac := TRendererSpanRegisters.ds_xfrac;
+    yfrac := TRendererSpanRegisters.ds_yfrac;
+    xstep := TRendererSpanRegisters.ds_xstep;
+    ystep := TRendererSpanRegisters.ds_ystep;
 {$IFNDEF NO_INLINE_LOOPS}
     while count >= 16 do
     begin

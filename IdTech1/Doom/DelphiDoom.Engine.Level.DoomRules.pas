@@ -159,7 +159,7 @@ procedure TDoomLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: 
 begin
   TDelphiRoutines.printf(#13#10'-------------'#13#10);
   TDelphiRoutines.printf('Loading %s'#13#10, [ALumpName]);
-  if spawnrandommonsters then
+  if TMobjOptionsData.spawnrandommonsters then
     TDelphiRoutines.printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
 end;
 
@@ -388,7 +388,7 @@ end;
 
 procedure TDoomLevelRules.AfterThingsLoaded;
 begin
-  if hidedoublicatedbarrels then
+  if TSetupBaseRoutines.hidedoublicatedbarrels then
     HideDuplicateThings(Ord(MT_BARREL));
 end;
 

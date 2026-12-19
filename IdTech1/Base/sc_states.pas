@@ -42,10 +42,6 @@ uses
   sc_tokens,
   DelphiDoom.Engine.Info.Intf;
 
-var
-  // the DECORATE lumps are read as ACTORDEF (an option of the .ini and of the menu; it was in sc_actordef)
-  decorate_as_actordef: boolean = true;
-
 type
   /// <summary>
   ///   The names of the states, as static methods
@@ -53,6 +49,10 @@ type
   /// </summary>
   TStateNamesRoutines = class sealed
   public
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      // the DECORATE lumps are read as ACTORDEF (an option of the .ini and of the menu; it was in sc_actordef)
+      decorate_as_actordef: boolean = true;
     class var
       statenames: TTokenList;
   strict private

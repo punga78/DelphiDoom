@@ -354,7 +354,7 @@ begin
           else
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, TVideoDataRoutines.GLDRAWWIDTH, y1, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
           FLastY1 := y1;
-          if (screenblocks < 12) or (FOverlayUpdateTic = 0) then
+          if (TRendererMain.screenblocks < 12) or (FOverlayUpdateTic = 0) then
             y2 := FSubY2
           else
             y2 := TVideoDataRoutines.GLDRAWHEIGHT;

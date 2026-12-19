@@ -177,8 +177,8 @@ begin
     else
       LAngle := TRendererMain.R_PointToAngle2(AX1, AY1, AX2, AY2) + ANG90;
     LAngle := LAngle shr ANGLETOFINESHIFT;
-    LC := finecosine[LAngle];
-    LS := finesine[LAngle];
+    LC := TEngineTableRoutines.finecosine[LAngle];
+    LS := TEngineTableRoutines.finesine[LAngle];
     LX := LX + WALLEXPLOSIONOFFSET * LC;
     LY := LY + WALLEXPLOSIONOFFSET * LS;
     LMo := TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(LX, LY, LZ);
@@ -342,7 +342,7 @@ begin
     LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - TSetupBaseRoutines.bmaporgy);
   end;
 
-  inc(validcount);
+  inc(TRendererMain.validcount);
   for LBx := LXl to LXh do
     for LBy := LYl to LYh do
       if not TMapUtilRoutines.P_BlockLinesIterator(LBx, LBy, PIT_RadixTargetLine) then

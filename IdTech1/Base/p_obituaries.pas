@@ -33,9 +33,6 @@ interface
 uses
   p_mobj_h;
 
-var
-  show_obituaries: boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -43,6 +40,10 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TObituaryRoutines = class sealed
+  public
+    // issue #277: the former unit variable, a writable typed constant ({$J+} of Doom32.inc)
+    const
+      show_obituaries: boolean = false;
   public
     /// <summary>Prints the obituary of the victim</summary>
     class procedure P_Obituary(const AVictim, AInflictor, AAttacker: Pmobj_t); static;
@@ -75,7 +76,7 @@ var
   LS1, LS2: string;
   LCheck: string;
 begin
-  if not show_obituaries then
+  if not TObituaryRoutines.show_obituaries then
     exit;
 
   if not Assigned(AVictim) then  // Sanity check

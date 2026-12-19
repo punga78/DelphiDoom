@@ -55,14 +55,11 @@ type
     const
       // write a JPEG file next to the TGA or PNG one
       mirrorjpgsshot: Boolean = True;
+      // issue #277: the former unit variables, in their order
+      screenshotformat: string = 'PNG';
+      yesnoStrings: array[boolean] of string = ('NO', 'YES');
+      truefalseStrings: array[boolean] of string = ('FALSE', 'TRUE');
   end;
-
-var
-  screenshotformat: string = 'PNG';
-
-var
-  yesnoStrings: array[boolean] of string = ('NO', 'YES');
-  truefalseStrings: array[boolean] of string = ('FALSE', 'TRUE');
 
 implementation
 

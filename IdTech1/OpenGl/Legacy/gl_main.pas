@@ -394,7 +394,7 @@ var
   LTics: integer;
   LDone: boolean;
 begin
-  if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
+  if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(TVideoDataRoutines.screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
   if TDelphiRoutines.intval(TGameDefState.gl_fullscreen) <> TGlMainData.oldfullscreen then
@@ -467,7 +467,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]),
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[TVideoRoutines.usegamma]),
     System.PCardinal(@TVideoRoutines.curpal[0]));
 end;
 

@@ -266,7 +266,7 @@ begin
   TMapCheck.BBox[BOX_RIGHT] := AX + LR;
   TMapCheck.BBox[BOX_LEFT] := AX - LR;
 
-  inc(validcount); // used to make sure we only process a line once
+  inc(TRendererMain.validcount); // used to make sure we only process a line once
 
   if TSetupBaseRoutines.internalblockmapformat then
   begin

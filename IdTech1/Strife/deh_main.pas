@@ -822,26 +822,26 @@ begin
   TDehMainRoutines.deh_strings._array := nil;
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames[i], 'HUSTR_' + TDelphiRoutines.IntToStrZfill(2, i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[i], 'HUSTR_' + TDelphiRoutines.IntToStrZfill(2, i + 1));
 
   for i := 9 to 33 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames[i], 'HUSTR_' + TDelphiRoutines.itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.mapnames[i], 'HUSTR_' + TDelphiRoutines.itoa(i + 1));
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_CREDIT, 'PAGE_CREDIT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP, 'PAGE_HELP');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP1, 'PAGE_HELP1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP2, 'PAGE_HELP2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_HELP3, 'PAGE_HELP3');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_VICTORY2, 'PAGE_VICTORY2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_ENDPIC, 'PAGE_ENDPIC');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_TITLE, 'PAGE_TITLE');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_CREDIT, 'PAGE_CREDIT');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP, 'PAGE_HELP');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP1, 'PAGE_HELP1');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP2, 'PAGE_HELP2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_HELP3, 'PAGE_HELP3');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_VICTORY2, 'PAGE_VICTORY2');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_ENDPIC, 'PAGE_ENDPIC');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TVideoDataRoutines.pg_TITLE, 'PAGE_TITLE');
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgcastcall, 'BGCASTCALL');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TGameDefState.EndLumpName, 'END_TEXT_LUMP');
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddStrifeTexts(TStrifeTexts.TGroup.QuitMessage);
@@ -864,14 +864,14 @@ begin
 
   TDehMainLocalRoutines.DEH_AddStrifeTexts(TStrifeTexts.TGroup.HudMessages);
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[0], 'key_multi_msgplayer[0]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[1], 'key_multi_msgplayer[1]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[2], 'key_multi_msgplayer[2]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[3], 'key_multi_msgplayer[3]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[4], 'key_multi_msgplayer[4]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[5], 'key_multi_msgplayer[5]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[6], 'key_multi_msgplayer[6]');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @key_multi_msgplayer[7], 'key_multi_msgplayer[7]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[0], 'key_multi_msgplayer[0]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[1], 'key_multi_msgplayer[1]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[2], 'key_multi_msgplayer[2]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[3], 'key_multi_msgplayer[3]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[4], 'key_multi_msgplayer[4]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[5], 'key_multi_msgplayer[5]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[6], 'key_multi_msgplayer[6]');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @THudRoutines.key_multi_msgplayer[7], 'key_multi_msgplayer[7]');
 
   TDehMainLocalRoutines.DEH_AddStrifeTexts(TStrifeTexts.TGroup.GameMessages);
 

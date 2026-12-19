@@ -340,7 +340,7 @@ begin
   if GOldCache = nil then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   TDelphiRoutines.printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
-  if GOldCache.Load(gldefs_as_lightdef) then
+  if GOldCache.Load(TRendererDynLights.gldefs_as_lightdef) then
     TRendererDynLights.lightdeflumppresent := true;
   ShimEvent('gld_InitDynamicShadows');
   ShimEvent('gld_InitModels');

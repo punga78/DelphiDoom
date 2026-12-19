@@ -305,8 +305,8 @@ begin
   LAngle := TGameSession.Players[TGameSession.ConsolePlayer].mo.angle;
   LAn := LAngle shr ANGLETOFINESHIFT;
   LDist := TMobjGameRules.SummonerRadius + TInfoRoutines.mobjinfo[LMobjno].radius + 32 * FRACUNIT;
-  LX := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn]);
-  LY := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn]);
+  LX := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.finecosine[LAn]);
+  LY := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + TEngineFixedRoutines.FixedMul(LDist, TEngineTableRoutines.finesine[LAn]);
   LZ := TMobjGameRules.SpawnHeightOfType(LMobjno);
 
   LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
@@ -958,7 +958,7 @@ begin
   else if AMobj.flags4_ex and MF4_EX_NEVERFINISHSOUND <> 0 then
     TSoundRoutines.S_StopSound(AMobj)
   // From Woof: [FG] removed map objects may finish their sounds
-  else if full_sounds then
+  else if TSoundRoutines.full_sounds then
     TSoundRoutines.S_UnlinkSound(AMobj)
   else
     // stop any playing sound
@@ -1163,8 +1163,8 @@ begin
     LMo.target := ASource;  // Originator
   LMo.angle := AAngle;
   AAngle := AAngle shr ANGLETOFINESHIFT;
-  LMo.momx := TEngineFixedRoutines.FixedMul(ASpeed, finecosine[AAngle]);
-  LMo.momy := TEngineFixedRoutines.FixedMul(ASpeed, finesine[AAngle]);
+  LMo.momx := TEngineFixedRoutines.FixedMul(ASpeed, TEngineTableRoutines.finecosine[AAngle]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(ASpeed, TEngineTableRoutines.finesine[AAngle]);
   LMo.momz := AMomz;
   if P_CheckMissileSpawn(LMo) then
     result := LMo
@@ -1235,8 +1235,8 @@ begin
   end;
 
   LAngle := AActor.angle shr ANGLETOFINESHIFT;
-  AActor.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LAngle]);
-  AActor.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LAngle]);
+  AActor.momx := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finecosine[LAngle]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(LSpeed, TEngineTableRoutines.finesine[LAngle]);
   if (AActor.z + AActor.height < LTarget.z) or
      (LTarget.z + LTarget.height < AActor.z) then
   begin // Need to seek vertically
