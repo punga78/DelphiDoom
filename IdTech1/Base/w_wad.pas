@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit w_wad;
+
+{$I Doom32.inc}
 
 interface
 
@@ -63,14 +63,14 @@ const
   TYPE_HIRES = 1 shl IND_HIRES;
 
 type
-  wadinfo_t = packed record
+  wadinfo_t = packed record // stile-ok: S06 nome storico condiviso con il progetto originale
     // Should be "IWAD" or "PWAD".
     identification: integer;
     numlumps: integer;
     infotableofs: integer;
   end;
 
-  filelump_t = packed record
+  filelump_t = packed record // stile-ok: S05, S06 tipi storici del formato WAD accanto alla classe delle routine
     filepos: integer;
     size: integer;
     name: char8_t;
@@ -81,7 +81,7 @@ type
 //
 // WADFILE I/O related stuff.
 //
-  lumpinfo_t = record
+  lumpinfo_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     handle: TDStream;
     position: integer;
     size: integer;
@@ -96,7 +96,7 @@ type
   Plumpinfo_tArray = ^lumpinfo_tArray;
 
 type
-  name8_t = record
+  name8_t = record // stile-ok: S06 nome storico condiviso con il progetto originale
     case integer of
       0: (s: char8_t);
       1: (x: array[0..1] of integer);
@@ -144,194 +144,99 @@ type
   /// </summary>
   TWadRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // char8tostring
-    //
-    //==============================================================================
-    class function char8tostring(src: char8_t): string; static;
+    /// <summary>The characters of a name of 8 characters up to the first #0</summary>
+    class function char8tostring(ASource: char8_t): string; static;
 
-    //==============================================================================
-    //
-    // stringtochar8
-    //
-    //==============================================================================
-    class function stringtochar8(src: string): char8_t; static;
+    /// <summary>A name of 8 characters from a string of at most 8 (I_Error when longer), padded with #0</summary>
+    class function stringtochar8(const ASource: string): char8_t; static;
 
-    //==============================================================================
-    //
-    // W_Configure
-    // Gives the unit the WAD services it works on. The composition root calls it
-    // before anything else of this unit
-    //
-    //==============================================================================
+    /// <summary>
+    ///   Gives the unit the WAD services it works on. The composition root calls it before anything else of this unit
+    /// </summary>
     class procedure W_Configure(const AServices: IEngineWadServices); static;
 
-    //==============================================================================
-    //
-    // W_ConfigureConverter
-    // Gives the unit the converter of the data container of the game (Radix:
-    // RADIX.DAT, Speed: SPEEDH.JCL); a game whose data are WADs does not call it
-    //
-    //==============================================================================
+    /// <summary>
+    ///   Gives the unit the converter of the data container of the game (Radix: RADIX.DAT, Speed: SPEEDH.JCL);
+    ///   a game whose data are WADs does not call it
+    /// </summary>
     class procedure W_ConfigureConverter(const AConverter: IEngineWadConverter); static;
 
-    //==============================================================================
-    //
-    // W_ConfigureAliases
-    // Gives the unit the other names of the lumps of the game (Radix: the names of
-    // RADIX.DAT, longer than 8 characters); a game without them does not call it
-    //
-    //==============================================================================
+    /// <summary>
+    ///   Gives the unit the other names of the lumps of the game (Radix: the names of RADIX.DAT, longer than
+    ///   8 characters); a game without them does not call it
+    /// </summary>
     class procedure W_ConfigureAliases(const AAliases: IEngineLumpAliases); static;
 
-    //==============================================================================
-    //
-    // W_InitMultipleFiles
-    //
-    //==============================================================================
-    class function W_InitMultipleFiles(const filenames: TDStringList): integer; static;
+    /// <summary>
+    ///   Opens the files of the list (a later file overrides the lumps of the earlier ones), sets up the cache of
+    ///   the lumps and loads the WADs found in the PAK files; gives the number of lumps
+    /// </summary>
+    class function W_InitMultipleFiles(const AFileNames: TDStringList): integer; static;
 
-    //==============================================================================
-    //
-    // W_ShutDown
-    //
-    //==============================================================================
+    /// <summary>Frees the directory, the cache of the lumps and the WADs loaded at run time</summary>
     class procedure W_ShutDown; static;
 
-    //==============================================================================
-    //
-    // W_Reload
-    //
-    //==============================================================================
+    /// <summary>Flushes the reloadable lumps in memory (file given with '~') and reads its directory again</summary>
     class procedure W_Reload; static;
 
-    //==============================================================================
-    //
-    // W_RuntimeLoad
-    //
-    //==============================================================================
-    class procedure W_RuntimeLoad(fname: string; const origin: integer); static;
+    /// <summary>
+    ///   Adds a WAD while the game runs, from a file (F_ORIGIN_WAD) or from the PAK file system (F_ORIGIN_PAK)
+    /// </summary>
+    class procedure W_RuntimeLoad(AFileName: string; const AOrigin: integer); static; // stile-ok: S10 modifica la copia
 
-    //==============================================================================
-    //
-    // W_AddPendingWADfromPAK
-    //
-    //==============================================================================
-    class procedure W_AddPendingWADfromPAK(const fname: string); static;
+    /// <summary>A WAD found in a PAK file, that W_InitMultipleFiles loads after the other files</summary>
+    class procedure W_AddPendingWADfromPAK(const AFileName: string); static;
 
-    //==============================================================================
-    //
-    // W_NumLumps
-    //
-    //==============================================================================
+    /// <summary>The number of lumps of the directory</summary>
     class function W_NumLumps: integer; static;
 
-    //==============================================================================
-    //
-    // W_CheckNumForName
-    //
-    //==============================================================================
-    class function W_CheckNumForName(const name: string; const flags: Cardinal = $0): integer; static;
+    /// <summary>
+    ///   The last lump with that name (-1 when none); AFlags limits it to the lumps between marker pairs of those
+    ///   TYPE_* kinds (0 means any)
+    /// </summary>
+    class function W_CheckNumForName(const AName: string; const AFlags: Cardinal = $0): integer; static;
 
-    //==============================================================================
-    //
-    // W_CheckNumForName2
-    //
-    //==============================================================================
-    class function W_CheckNumForName2(const name: string; first: integer; last: integer): integer; static;
+    /// <summary>The last lump with that name between AFirst and ALast, included (-1 when none)</summary>
+    class function W_CheckNumForName2(const AName: string; AFirst: integer; ALast: integer): integer; static;
 
-    //==============================================================================
-    //
-    // W_CheckFirstNumForName
-    //
-    //==============================================================================
-    class function W_CheckFirstNumForName(const name: string): integer; static;
+    /// <summary>The first lump with that name (-1 when none)</summary>
+    class function W_CheckFirstNumForName(const AName: string): integer; static;
 
-    //==============================================================================
-    //
-    // W_GetNumForName
-    //
-    //==============================================================================
-    class function W_GetNumForName(const name: string; const flags: Cardinal = $0): integer; static;
+    /// <summary>As W_CheckNumForName, with I_Error when the lump is not found</summary>
+    class function W_GetNumForName(const AName: string; const AFlags: Cardinal = $0): integer; static;
 
-    //==============================================================================
-    //
-    // W_GetFirstNumForName
-    //
-    //==============================================================================
-    class function W_GetFirstNumForName(const name: string): integer; static;
+    /// <summary>As W_CheckFirstNumForName, with I_Error when the lump is not found</summary>
+    class function W_GetFirstNumForName(const AName: string): integer; static;
 
-    //==============================================================================
-    //
-    // W_GetNameForNum
-    //
-    //==============================================================================
-    class function W_GetNameForNum(const lump: integer): char8_t; static;
+    /// <summary>The name of the lump</summary>
+    class function W_GetNameForNum(const ALump: integer): char8_t; static;
 
-    //==============================================================================
-    //
-    // W_LumpFlags
-    // TYPE_* bits of the marker pairs (F_START/F_END, S_START/S_END, ...) around the lump
-    //
-    //==============================================================================
-    class function W_LumpFlags(const lump: integer): Cardinal; static;
+    /// <summary>TYPE_* bits of the marker pairs (F_START/F_END, S_START/S_END, ...) around the lump</summary>
+    class function W_LumpFlags(const ALump: integer): Cardinal; static;
 
-    //==============================================================================
-    //
-    // W_LumpLength
-    //
-    //==============================================================================
-    class function W_LumpLength(const lump: integer): integer; static;
+    /// <summary>The size of the lump in bytes</summary>
+    class function W_LumpLength(const ALump: integer): integer; static;
 
-    //==============================================================================
-    //
-    // W_LumpCRC32
-    //
-    //==============================================================================
-    class function W_LumpCRC32(const lump: integer): string; static;
+    /// <summary>The CRC32 of the bytes of the lump, in hexadecimal</summary>
+    class function W_LumpCRC32(const ALump: integer): string; static;
 
-    //==============================================================================
-    //
-    // W_ReadLump
-    //
-    //==============================================================================
-    class procedure W_ReadLump(const lump: integer; dest: pointer); static;
+    /// <summary>Reads the bytes of the lump into ADest, that has room for W_LumpLength bytes</summary>
+    class procedure W_ReadLump(const ALump: integer; ADest: pointer); static;
 
-    //==============================================================================
-    //
-    // W_CacheLumpNum
-    //
-    //==============================================================================
-    class function W_CacheLumpNum(const lump: integer; const tag: integer): pointer; static;
+    /// <summary>The bytes of the lump in the zone, read once and kept in the cache with the tag ATag</summary>
+    class function W_CacheLumpNum(const ALump: integer; const ATag: integer): pointer; static;
 
-    //==============================================================================
-    //
-    // W_CacheLumpName
-    //
-    //==============================================================================
-    class function W_CacheLumpName(const name: string; const tag: integer; const flags: Cardinal = $0): pointer; static;
+    /// <summary>As W_CacheLumpNum, for the lump that W_GetNumForName finds</summary>
+    class function W_CacheLumpName(const AName: string; const ATag: integer; const AFlags: Cardinal = $0): pointer; static;
 
-    //==============================================================================
-    //
-    // W_TextLumpNum
-    //
-    //==============================================================================
-    class function W_TextLumpNum(const lump: integer): string; static;
+    /// <summary>The bytes of the lump as a text</summary>
+    class function W_TextLumpNum(const ALump: integer): string; static;
 
-    //==============================================================================
-    //
-    // W_TextLumpName
-    //
-    //==============================================================================
-    class function W_TextLumpName(const name: string): string; static;
+    /// <summary>The bytes of the lump that W_GetNumForName finds, as a text</summary>
+    class function W_TextLumpName(const AName: string): string; static;
 
-    //==============================================================================
-    //
-    // ExtractFileBase8
-    //
-    //==============================================================================
-    class procedure ExtractFileBase8(const path: string; var dest: char8_t); static;
+    /// <summary>The base name of the file (no directory and no extension, at most 8 characters) in ADest</summary>
+    class procedure ExtractFileBase8(const APath: string; var ADest: char8_t); static;
   end;
 
 
@@ -392,11 +297,11 @@ type
   /// </summary>
   TWadLocalRoutines = class sealed
   public
-    class function filelength(handle: TCachedFile): integer; static;
-    class procedure ExtractFileBase(const path: string; var dest: string); static;
+    class function filelength(AHandle: TCachedFile): integer; static;
+    class procedure ExtractFileBase(const APath: string; var ADest: string); static;
     class procedure W_SyncLumpInfo; static;
-    class function W_CreateWadSource(const aname: string; handle: TDStream; const singlelump: boolean): IWadSource; static;
-    class function W_AddFile(var filename: string): TDStream; static;
+    class function W_CreateWadSource(const AName: string; AHandle: TDStream; const ASingleLump: boolean): IWadSource; static;
+    class function W_AddFile(var AFileName: string): TDStream; static;
   end;
 
 //==============================================================================
@@ -404,16 +309,16 @@ type
 // char8tostring
 //
 //==============================================================================
-class function TWadRoutines.char8tostring(src: char8_t): string;
+class function TWadRoutines.char8tostring(ASource: char8_t): string;
 var
-  i: integer;
+  LI: integer;
 begin
   result := '';
-  i := 0;
-  while (i < 8) and (src[i] <> #0) do
+  LI := 0;
+  while (LI < 8) and (ASource[LI] <> #0) do
   begin
-    result := result + src[i];
-    inc(i);
+    result := result + ASource[LI];
+    inc(LI);
   end;
 end;
 
@@ -422,24 +327,24 @@ end;
 // stringtochar8
 //
 //==============================================================================
-class function TWadRoutines.stringtochar8(src: string): char8_t;
+class function TWadRoutines.stringtochar8(const ASource: string): char8_t;
 var
-  i: integer;
-  len: integer;
+  LI: integer;
+  LLen: integer;
 begin
-  len := length(src);
-  if len > 8 then
-    I_Error('stringtochar8(): length of %s is > 8', [src]);
+  LLen := length(ASource);
+  if LLen > 8 then
+    I_Error('stringtochar8(): length of %s is > 8', [ASource]);
 
-  i := 1;
-  while (i <= len) do
+  LI := 1;
+  while (LI <= LLen) do
   begin
-    result[i - 1] := AnsiChar(src[i]);
-    inc(i);
+    result[LI - 1] := AnsiChar(ASource[LI]);
+    inc(LI);
   end;
 
-  for i := len to 7 do
-    result[i] := #0;
+  for LI := LLen to 7 do
+    result[LI] := #0;
 end;
 
 //==============================================================================
@@ -447,10 +352,10 @@ end;
 // filelength
 //
 //==============================================================================
-class function TWadLocalRoutines.filelength(handle: TCachedFile): integer;
+class function TWadLocalRoutines.filelength(AHandle: TCachedFile): integer;
 begin
   try
-    result := handle.Size;
+    result := AHandle.Size;
   except
     result := 0;
     I_Error('filelength(): Error fstating');
@@ -462,14 +367,14 @@ end;
 // ExtractFileBase
 //
 //==============================================================================
-class procedure TWadLocalRoutines.ExtractFileBase(const path: string; var dest: string);
+class procedure TWadLocalRoutines.ExtractFileBase(const APath: string; var ADest: string);
 begin
   // the rule of the base name is TWadFileBase of Framework\Formati\Wad
   try
-    dest := TWadFileBase.Extract(path);
+    ADest := TWadFileBase.Extract(APath);
   except
     on E: EWadException do
-      I_Error('ExtractFileBase(): Filename base of %s >8 chars', [path]);
+      I_Error('ExtractFileBase(): Filename base of %s >8 chars', [APath]);
   end;
 end;
 
@@ -478,13 +383,13 @@ end;
 // ExtractFileBase8
 //
 //==============================================================================
-class procedure TWadRoutines.ExtractFileBase8(const path: string; var dest: char8_t);
+class procedure TWadRoutines.ExtractFileBase8(const APath: string; var ADest: char8_t);
 var
-  dst: string;
+  LDst: string;
 begin
-  dst := char8tostring(dest);
-  TWadLocalRoutines.ExtractFileBase(path, dst);
-  dest := stringtochar8(dst);
+  LDst := char8tostring(ADest);
+  TWadLocalRoutines.ExtractFileBase(APath, LDst);
+  ADest := stringtochar8(LDst);
 end;
 
 //==============================================================================
@@ -495,31 +400,31 @@ end;
 //==============================================================================
 class procedure TWadLocalRoutines.W_SyncLumpInfo;
 var
-  i: integer;
-  count: integer;
-  lump_p: Plumpinfo_t;
+  LI: integer;
+  LCount: integer;
+  LLumpPointer: Plumpinfo_t;
 begin
-  count := TWadData.wad_directory.Count;
-  if count <> TWadData.lumpinfoalloc then
+  LCount := TWadData.wad_directory.Count;
+  if LCount <> TWadData.lumpinfoalloc then
   begin
-    TDelphiRoutines.realloc(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t), count * SizeOf(lumpinfo_t));
-    TWadData.lumpinfoalloc := count;
+    TDelphiRoutines.realloc(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t), LCount * SizeOf(lumpinfo_t));
+    TWadData.lumpinfoalloc := LCount;
   end;
 
-  if (TWadData.lumpinfo = nil) and (count > 0) then
+  if not Assigned(TWadData.lumpinfo) and (LCount > 0) then
     I_Error('W_SyncLumpInfo(): Couldn''t realloc lumpinfo');
 
-  for i := 0 to count - 1 do
+  for LI := 0 to LCount - 1 do
   begin
-    lump_p := @TWadData.lumpinfo[i];
-    lump_p.handle := TWadData.wad_handles[TWadData.wad_directory.LumpSourceIndex(i)];
-    lump_p.position := TWadData.wad_directory.LumpOffset(i);
-    lump_p.size := TWadData.wad_directory.LumpSize(i);
-    lump_p.flags := TWadData.wad_directory.LumpFlags(i);
-    lump_p.name := TWadRoutines.stringtochar8(TWadData.wad_directory.LumpName(i));
+    LLumpPointer := @TWadData.lumpinfo[LI];
+    LLumpPointer.handle := TWadData.wad_handles[TWadData.wad_directory.LumpSourceIndex(LI)];
+    LLumpPointer.position := TWadData.wad_directory.LumpOffset(LI);
+    LLumpPointer.size := TWadData.wad_directory.LumpSize(LI);
+    LLumpPointer.flags := TWadData.wad_directory.LumpFlags(LI);
+    LLumpPointer.name := TWadRoutines.stringtochar8(TWadData.wad_directory.LumpName(LI));
   end;
 
-  TWadData.numlumps := count;
+  TWadData.numlumps := LCount;
   if Assigned(TWadData.wad_aliases) then
     TWadData.wad_aliases.Reset;
 end;
@@ -531,9 +436,9 @@ end;
 // adapter, not the stream
 //
 //==============================================================================
-class function TWadLocalRoutines.W_CreateWadSource(const aname: string; handle: TDStream; const singlelump: boolean): IWadSource;
+class function TWadLocalRoutines.W_CreateWadSource(const AName: string; AHandle: TDStream; const ASingleLump: boolean): IWadSource;
 begin
-  result := TWadData.wad_services.OpenStream(aname, handle, singlelump);
+  result := TWadData.wad_services.OpenStream(AName, AHandle, ASingleLump);
 end;
 
 //==============================================================================
@@ -559,115 +464,115 @@ end;
 // W_AddFile
 //
 //==============================================================================
-class function TWadLocalRoutines.W_AddFile(var filename: string): TDStream;
+class function TWadLocalRoutines.W_AddFile(var AFileName: string): TDStream;
 var
-  header: wadinfo_t;
-  handle: TCachedFile;
-  ext: string;
-  iswad: boolean;
-  source: IWadSource;
-  base8: char8_t;
-  converted: TArray<Byte>;
-  memory: TDMemoryStream;
+  LHeader: wadinfo_t;
+  LHandle: TCachedFile;
+  LExt: string;
+  LIsWad: boolean;
+  LSource: IWadSource;
+  LBase8: char8_t;
+  LConverted: TArray<Byte>;
+  LMemory: TDMemoryStream;
 begin
   // open the file and add to directory
   // handle reload indicator.
-  if filename[1] = '~' then
+  if AFileName[1] = '~' then
   begin
-    TWadData.reloadname := Copy(filename, 2, Length(filename) - 1);
-    Delete(filename, 1, 1);
+    TWadData.reloadname := Copy(AFileName, 2, Length(AFileName) - 1);
+    Delete(AFileName, 1, 1);
     TWadData.reloadlump := TWadData.numlumps;
     TWadData.reloadsource := TWadData.wad_directory.SourceCount;
   end
   else
     TWadData.reloadname := '';
 
-  if not TDelphiRoutines.fexists(filename) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
-    I_Warning('W_AddFile(): File %s does not exist'#13#10, [filename]);
+    I_Warning('W_AddFile(): File %s does not exist'#13#10, [AFileName]);
     result := nil;
     exit;
   end;
 
   if Assigned(TWadData.wad_converter) and
-    ((TDelphiRoutines.strupper(TDelphiRoutines.fext(filename)) = '.DAT') or (TDelphiRoutines.strupper(TDelphiRoutines.fext(filename)) = '.JCL')) and
-    TWadData.wad_converter.TryConvert(filename, converted) then
+    ((TDelphiRoutines.strupper(TDelphiRoutines.fext(AFileName)) = '.DAT') or (TDelphiRoutines.strupper(TDelphiRoutines.fext(AFileName)) = '.JCL')) and
+    TWadData.wad_converter.TryConvert(AFileName, LConverted) then
   begin
     // the data of the game are not a WAD: the translated lumps are one, in memory
-    memory := TDMemoryStream.Create;
-    memory.Write(converted[0], Length(converted));
-    memory.Seek(0, sFromBeginning);
-    result := memory;
-    source := W_CreateWadSource(filename, memory, false);
-    TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(source.Count = 1, '', 's') + ' translated)'#13#10, [filename, source.Count]);
-    TWadData.wad_directory.AddSource(source);
+    LMemory := TDMemoryStream.Create;
+    LMemory.Write(LConverted[0], Length(LConverted));
+    LMemory.Seek(0, sFromBeginning);
+    result := LMemory;
+    LSource := W_CreateWadSource(AFileName, LMemory, false);
+    TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(LSource.Count = 1, '', 's') + ' translated)'#13#10, [AFileName, LSource.Count]);
+    TWadData.wad_directory.AddSource(LSource);
     SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
-    TWadData.wad_handles[High(TWadData.wad_handles)] := memory;
+    TWadData.wad_handles[High(TWadData.wad_handles)] := LMemory;
     W_SyncLumpInfo;
     exit;
   end;
 
   try
-    handle := TCachedFile.Create(filename, fOpenReadOnly);
+    LHandle := TCachedFile.Create(AFileName, fOpenReadOnly);
   except
-    I_Warning('W_AddFile(): couldn''t open %s'#13#10, [filename]);
+    I_Warning('W_AddFile(): couldn''t open %s'#13#10, [AFileName]);
     result := nil;
     exit;
   end;
 
-  result := handle;
+  result := LHandle;
 
-  handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
+  LHandle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
-  ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(filename));
+  LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(AFileName));
 
-  iswad := false;
-  if ext = '.OUT' then
+  LIsWad := false;
+  if LExt = '.OUT' then
   begin
     // Potential WAD file
-    handle.Read(header, SizeOf(header));
-    if (header.identification = IWAD) or
-       (header.identification = PWAD) or
-       (header.identification = DWAD) then
-      iswad := true;
-    handle.Seek(0, sFromBeginning);
+    LHandle.Read(LHeader, SizeOf(LHeader));
+    if (LHeader.identification = IWAD) or
+       (LHeader.identification = PWAD) or
+       (LHeader.identification = DWAD) then
+      LIsWad := true;
+    LHandle.Seek(0, sFromBeginning);
   end;
 
-  if not iswad and (ext <> '.WAD') and (ext <> '.IWAD') and (ext <> '.SWD')
-{$IFDEF OPENGL} and (ext <> '.GWA')
+  if not LIsWad and (LExt <> '.WAD') and (LExt <> '.IWAD') and (LExt <> '.SWD')
+{$IFDEF OPENGL} and (LExt <> '.GWA')
 {$ENDIF} then
   begin
     // single lump file, named after the file
-    TDelphiRoutines.ZeroMemory(@base8, SizeOf(base8));
-    TWadRoutines.ExtractFileBase8(filename, base8);
-    source := W_CreateWadSource(TWadRoutines.char8tostring(base8) + '.lmp', handle, true);
-    TDelphiRoutines.printf(' adding %s'#13#10, [filename]);
+    TDelphiRoutines.ZeroMemory(@LBase8, SizeOf(LBase8));
+    TWadRoutines.ExtractFileBase8(AFileName, LBase8);
+    LSource := W_CreateWadSource(TWadRoutines.char8tostring(LBase8) + '.lmp', LHandle, true);
+    TDelphiRoutines.printf(' adding %s'#13#10, [AFileName]);
   end
   else
   begin
     // WAD file: IWAD, PWAD or the DelphiDoom system DWAD
     try
-      source := W_CreateWadSource(filename, handle, false);
+      LSource := W_CreateWadSource(AFileName, LHandle, false);
     except
       on E: EWadException do
-        I_Error('W_AddFile(): Wad file %s doesn''t have IWAD, PWAD or DWAD id, or is damaged: %s'#13#10, [filename, E.Message]);
+        I_Error('W_AddFile(): Wad file %s doesn''t have IWAD, PWAD or DWAD id, or is damaged: %s'#13#10, [AFileName, E.Message]);
     end;
-    TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(source.Count = 1, '', 's') + ')'#13#10, [filename, source.Count]);
+    TDelphiRoutines.printf(' adding %s (%d lump' + TDelphiRoutines.decide(LSource.Count = 1, '', 's') + ')'#13#10, [AFileName, LSource.Count]);
   end;
 
   if TWadData.reloadname <> '' then
     // the file is not kept open: it is opened again whenever a lump is read
-    source := TWadData.wad_services.MakeReloadable(filename, source);
+    LSource := TWadData.wad_services.MakeReloadable(AFileName, LSource);
 
-  TWadData.wad_directory.AddSource(source);
+  TWadData.wad_directory.AddSource(LSource);
   SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
   if TWadData.reloadname <> '' then
   begin
     TWadData.wad_handles[High(TWadData.wad_handles)] := nil;
-    handle.Free;
+    LHandle.Free;
   end
   else
-    TWadData.wad_handles[High(TWadData.wad_handles)] := handle;
+    TWadData.wad_handles[High(TWadData.wad_handles)] := LHandle;
 
   W_SyncLumpInfo;
 end;
@@ -681,10 +586,10 @@ end;
 //==============================================================================
 class procedure TWadRoutines.W_Reload;
 var
-  lumpcount: integer;
-  i: integer;
-  handle: TCachedFile;
-  source: IWadSource;
+  LLumpCount: integer;
+  LI: integer;
+  LHandle: TCachedFile;
+  LSource: IWadSource;
 begin
   if TWadData.reloadname = '' then
     exit;
@@ -692,48 +597,48 @@ begin
   if not TDelphiRoutines.fexists(TWadData.reloadname) then
     I_Error('W_Reload(): File %s does not exist'#13#10, [TWadData.reloadname]);
 
-  handle := nil;
+  LHandle := nil;
   try
-    handle := TCachedFile.Create(TWadData.reloadname, fOpenReadOnly);
+    LHandle := TCachedFile.Create(TWadData.reloadname, fOpenReadOnly);
   except
-    handle.Free;
+    LHandle.Free;
     I_Error('W_Reload(): couldn''t open %s', [TWadData.reloadname]);
   end;
 
-  handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
+  LHandle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
   try
-    source := TWadLocalRoutines.W_CreateWadSource(TWadData.reloadname, handle, false);
-    lumpcount := source.Count;
-    if lumpcount <> TWadData.wad_directory.Sources[TWadData.reloadsource].Count then
+    LSource := TWadLocalRoutines.W_CreateWadSource(TWadData.reloadname, LHandle, false);
+    LLumpCount := LSource.Count;
+    if LLumpCount <> TWadData.wad_directory.Sources[TWadData.reloadsource].Count then
       I_Error('W_Reload(): File %s has %d lumps, it had %d'#13#10,
-        [TWadData.reloadname, lumpcount, TWadData.wad_directory.Sources[TWadData.reloadsource].Count]);
+        [TWadData.reloadname, LLumpCount, TWadData.wad_directory.Sources[TWadData.reloadsource].Count]);
 
     // Flush the lumps that change
-    for i := TWadData.reloadlump to TWadData.reloadlump + lumpcount - 1 do
-      if TWadData.lumpcache[i] <> nil then
-        TZoneRoutines.Z_Free(TWadData.lumpcache[i]);
+    for LI := TWadData.reloadlump to TWadData.reloadlump + LLumpCount - 1 do
+      if Assigned(TWadData.lumpcache[LI]) then
+        TZoneRoutines.Z_Free(TWadData.lumpcache[LI]);
 
-    TWadData.wad_directory.ReplaceSource(TWadData.reloadsource, TWadData.wad_services.MakeReloadable(TWadData.reloadname, source));
+    TWadData.wad_directory.ReplaceSource(TWadData.reloadsource, TWadData.wad_services.MakeReloadable(TWadData.reloadname, LSource));
   except
     on E: EWadException do
       I_Error('W_Reload(): %s'#13#10, [E.Message]);
   end;
 
   // The file is opened again whenever a lump is read
-  handle.Free;
+  LHandle.Free;
 
   TWadLocalRoutines.W_SyncLumpInfo;
 end;
 
 type
-  rtlinfo_t = class
+  rtlinfo_t = class // stile-ok: S06 nome storico condiviso con il progetto originale
     filename: string;
     startlump: integer;
     numlumps: integer;
     sourceindex: integer;
     stream: TDStream;
-    constructor Create(const aname: string); virtual;
+    constructor Create(const AName: string); virtual;
     destructor Destroy; override;
   end;
 
@@ -742,9 +647,9 @@ type
 // rtlinfo_t.Create
 //
 //==============================================================================
-constructor rtlinfo_t.Create(const aname: string);
+constructor rtlinfo_t.Create(const AName: string);
 begin
-  filename := aname;
+  filename := AName;
   startlump := -1;
   numlumps := -1;
   sourceindex := -1;
@@ -767,117 +672,118 @@ end;
 // W_RuntimeLoad
 //
 //==============================================================================
-class procedure TWadRoutines.W_RuntimeLoad(fname: string; const origin: integer);
+// stile-ok: S10 la routine modifica la sua copia (strupperproc)
+class procedure TWadRoutines.W_RuntimeLoad(AFileName: string; const AOrigin: integer);
 var
-  lumpcount: integer;
-  i: integer;
-  handle: TDStream;
-  idx: integer;
-  rtlinf: rtlinfo_t;
-  start, finish: integer;
-  oldcache: pointer;
-  ioret: integer;
-  source: IWadSource;
+  LLumpCount: integer;
+  LI: integer;
+  LHandle: TDStream;
+  LIdx: integer;
+  LRtlInf: rtlinfo_t;
+  LStart, LFinish: integer;
+  LOldCache: pointer;
+  LIoRet: integer;
+  LSource: IWadSource;
 begin
-  TDelphiRoutines.printf('W_RuntimeLoad(): adding %s'#13#10, [fname]);
+  TDelphiRoutines.printf('W_RuntimeLoad(): adding %s'#13#10, [AFileName]);
 
-  TDelphiRoutines.strupperproc(fname);
+  TDelphiRoutines.strupperproc(AFileName);
 
-  if origin = F_ORIGIN_WAD then
-    if not TDelphiRoutines.fexists(fname) then
+  if AOrigin = F_ORIGIN_WAD then
+    if not TDelphiRoutines.fexists(AFileName) then
     begin
-      I_Warning('W_RuntimeLoad(): File %s does not exist'#13#10, [fname]);
+      I_Warning('W_RuntimeLoad(): File %s does not exist'#13#10, [AFileName]);
       exit;
     end;
 
-  if TWadData.rtllist = nil then
+  if not Assigned(TWadData.rtllist) then
     TWadData.rtllist := TDStringList.Create;
 
-  handle := nil;
+  LHandle := nil;
   try
-    if origin = F_ORIGIN_WAD then
-      handle := TCachedFile.Create(fname, fOpenReadOnly)
+    if AOrigin = F_ORIGIN_WAD then
+      LHandle := TCachedFile.Create(AFileName, fOpenReadOnly)
     else
-      handle := TPakStream.Create(fname, pm_full);
+      LHandle := TPakStream.Create(AFileName, pm_full);
   except
-    handle.Free;
-    I_Warning('W_RuntimeLoad(): couldn''t open %s'#13#10, [fname]);
+    LHandle.Free;
+    I_Warning('W_RuntimeLoad(): couldn''t open %s'#13#10, [AFileName]);
     exit;
   end;
 
-  ioret := handle.IOResult;
-  if ioret <> 0 then
+  LIoRet := LHandle.IOResult;
+  if LIoRet <> 0 then
   begin
-    I_Warning('W_RuntimeLoad(): couldn''t open %s, IOResult = %d'#13#10, [fname, ioret]);
-    handle.Free;
+    I_Warning('W_RuntimeLoad(): couldn''t open %s, IOResult = %d'#13#10, [AFileName, LIoRet]);
+    LHandle.Free;
     exit;
   end;
 
-  handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
+  LHandle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
   try
-    source := TWadLocalRoutines.W_CreateWadSource(fname, handle, false);
+    LSource := TWadLocalRoutines.W_CreateWadSource(AFileName, LHandle, false);
   except
     on E: EWadException do
     begin
-      I_Warning('W_RuntimeLoad(): %s is not a valid WAD: %s'#13#10, [fname, E.Message]);
-      handle.Free;
+      I_Warning('W_RuntimeLoad(): %s is not a valid WAD: %s'#13#10, [AFileName, E.Message]);
+      LHandle.Free;
       exit;
     end;
   end;
-  lumpcount := source.Count;
+  LLumpCount := LSource.Count;
 
-  idx := TWadData.rtllist.IndexOf(fname);
-  if idx < 0 then
+  LIdx := TWadData.rtllist.IndexOf(AFileName);
+  if LIdx < 0 then
   begin
-    idx := TWadData.rtllist.Add(fname);
-    rtlinf := rtlinfo_t.Create(fname);
-    TWadData.rtllist.Objects[idx] := rtlinf;
+    LIdx := TWadData.rtllist.Add(AFileName);
+    LRtlInf := rtlinfo_t.Create(AFileName);
+    TWadData.rtllist.Objects[LIdx] := LRtlInf;
   end
   else
-    rtlinf := TWadData.rtllist.Objects[idx] as rtlinfo_t;
+    LRtlInf := TWadData.rtllist.Objects[LIdx] as rtlinfo_t;
 
-  if (rtlinf.startlump >= 0) and (rtlinf.numlumps = lumpcount) then
+  if (LRtlInf.startlump >= 0) and (LRtlInf.numlumps = LLumpCount) then
   begin
     // The same file again: the lumps keep their numbers
-    start := rtlinf.startlump;
-    finish := start + lumpcount - 1;
-    TWadData.wad_directory.ReplaceSource(rtlinf.sourceindex, source);
-    TWadData.wad_handles[rtlinf.sourceindex] := handle;
+    LStart := LRtlInf.startlump;
+    LFinish := LStart + LLumpCount - 1;
+    TWadData.wad_directory.ReplaceSource(LRtlInf.sourceindex, LSource);
+    TWadData.wad_handles[LRtlInf.sourceindex] := LHandle;
   end
   else
   begin
-    if TWadData.lumpcacherealsize < TWadData.numlumps + lumpcount then
+    if TWadData.lumpcacherealsize < TWadData.numlumps + LLumpCount then
     begin
-      oldcache := @TWadData.lumpcache[0];
-      TDelphiRoutines.realloc(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer), (TWadData.numlumps + lumpcount + 1024) * SizeOf(pointer));
-      TWadData.lumpcacherealsize := TWadData.numlumps + lumpcount + 1024;
+      LOldCache := @TWadData.lumpcache[0];
+      TDelphiRoutines.realloc(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer), (TWadData.numlumps + LLumpCount + 1024) * SizeOf(pointer));
+      TWadData.lumpcacherealsize := TWadData.numlumps + LLumpCount + 1024;
 
       // The blocks of the zone that are used by the lumps follow the table if it moved
-      if @TWadData.lumpcache[0] <> oldcache then
-        TZoneRoutines.Z_MoveUsers(oldcache, TWadData.numlumps * SizeOf(pointer), @TWadData.lumpcache[0]);
+      if @TWadData.lumpcache[0] <> LOldCache then
+        TZoneRoutines.Z_MoveUsers(LOldCache, TWadData.numlumps * SizeOf(pointer), @TWadData.lumpcache[0]);
     end;
 
-    start := TWadData.numlumps;
-    finish := start + lumpcount - 1;
-    for i := start to finish do
-      TWadData.lumpcache[i] := nil;
+    LStart := TWadData.numlumps;
+    LFinish := LStart + LLumpCount - 1;
+    for LI := LStart to LFinish do
+      TWadData.lumpcache[LI] := nil;
 
-    rtlinf.startlump := start;
-    rtlinf.numlumps := lumpcount;
-    rtlinf.sourceindex := TWadData.wad_directory.SourceCount;
-    TWadData.wad_directory.AddSource(source);
+    LRtlInf.startlump := LStart;
+    LRtlInf.numlumps := LLumpCount;
+    LRtlInf.sourceindex := TWadData.wad_directory.SourceCount;
+    TWadData.wad_directory.AddSource(LSource);
     SetLength(TWadData.wad_handles, TWadData.wad_directory.SourceCount);
-    TWadData.wad_handles[High(TWadData.wad_handles)] := handle;
+    TWadData.wad_handles[High(TWadData.wad_handles)] := LHandle;
   end;
-  if rtlinf.stream <> nil then
-    rtlinf.stream.Free;
-  rtlinf.stream := handle;
+  if Assigned(LRtlInf.stream) then
+    LRtlInf.stream.Free;
+  LRtlInf.stream := LHandle;
 
   // The lumps that were in memory are not the new ones
-  for i := start to finish do
-    if TWadData.lumpcache[i] <> nil then
-      TZoneRoutines.Z_Free(TWadData.lumpcache[i]);
+  for LI := LStart to LFinish do
+    if Assigned(TWadData.lumpcache[LI]) then
+      TZoneRoutines.Z_Free(TWadData.lumpcache[LI]);
 
   TWadLocalRoutines.W_SyncLumpInfo;
 end;
@@ -887,11 +793,11 @@ end;
 // W_AddPendingWADfromPAK
 //
 //==============================================================================
-class procedure TWadRoutines.W_AddPendingWADfromPAK(const fname: string);
+class procedure TWadRoutines.W_AddPendingWADfromPAK(const AFileName: string);
 begin
-  if TWadData.pendingwadsfrompak = nil then
+  if not Assigned(TWadData.pendingwadsfrompak) then
     TWadData.pendingwadsfrompak := TDStringList.Create;
-  TWadData.pendingwadsfrompak.Add(fname);
+  TWadData.pendingwadsfrompak.Add(AFileName);
 end;
 
 //==============================================================================
@@ -939,13 +845,13 @@ end;
 //  does override all earlier ones.
 //
 //==============================================================================
-class function TWadRoutines.W_InitMultipleFiles(const filenames: TDStringList): integer;
+class function TWadRoutines.W_InitMultipleFiles(const AFileNames: TDStringList): integer;
 var
-  size: integer;
-  filename: string;
-  i: integer;
+  LSize: integer;
+  LFileName: string;
+  LI: integer;
 begin
-  if TWadData.rtllist <> nil then
+  if Assigned(TWadData.rtllist) then
     TWadData.rtllist := TDStringList.Create;
 
   if not Assigned(TWadData.wad_services) then
@@ -958,11 +864,11 @@ begin
   // open all the files, load headers, and count lumps
   TWadData.numlumps := 0;
 
-  for i := 0 to filenames.Count - 1 do
+  for LI := 0 to AFileNames.Count - 1 do
   begin
-    filename := filenames[i];
-    filenames.Objects[i] := TWadLocalRoutines.W_AddFile(filename);
-    filenames[i] := filename;
+    LFileName := AFileNames[LI];
+    AFileNames.Objects[LI] := TWadLocalRoutines.W_AddFile(LFileName);
+    AFileNames[LI] := LFileName;
   end;
 
   result := TWadData.numlumps;
@@ -971,18 +877,18 @@ begin
   begin
     // set up caching
     TWadData.lumpcacherealsize := TWadData.numlumps + 1024;
-    size := TWadData.lumpcacherealsize * SizeOf(pointer);
-    TWadData.lumpcache := TDelphiRoutines.mallocz(size);
+    LSize := TWadData.lumpcacherealsize * SizeOf(pointer);
+    TWadData.lumpcache := TDelphiRoutines.mallocz(LSize);
 
-    if TWadData.lumpcache = nil then
+    if not Assigned(TWadData.lumpcache) then
       I_Error('W_InitMultipleFiles(): Couldn''t allocate lumpcache');
 
   end;
 
-  if TWadData.pendingwadsfrompak <> nil then
+  if Assigned(TWadData.pendingwadsfrompak) then
   begin
-    for i := 0 to TWadData.pendingwadsfrompak.Count - 1 do
-      W_RuntimeLoad(TWadData.pendingwadsfrompak.Strings[i], F_ORIGIN_PAK);
+    for LI := 0 to TWadData.pendingwadsfrompak.Count - 1 do
+      W_RuntimeLoad(TWadData.pendingwadsfrompak.Strings[LI], F_ORIGIN_PAK);
     TWadData.pendingwadsfrompak.Clear;
   end;
 end;
@@ -994,9 +900,9 @@ end;
 //==============================================================================
 class procedure TWadRoutines.W_ShutDown;
 var
-  i: integer;
+  LI: integer;
 begin
-  if TWadData.pendingwadsfrompak <> nil then
+  if Assigned(TWadData.pendingwadsfrompak) then
     TWadData.pendingwadsfrompak.Free;
 
   TDelphiRoutines.memfree(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer));
@@ -1006,10 +912,10 @@ begin
   TWadData.wad_finder := nil;
   TWadData.wad_directory := nil;
   SetLength(TWadData.wad_handles, 0);
-  if TWadData.rtllist <> nil then
+  if Assigned(TWadData.rtllist) then
   begin
-    for i := 0 to TWadData.rtllist.Count - 1 do
-      TWadData.rtllist.Objects[i].Free;
+    for LI := 0 to TWadData.rtllist.Count - 1 do
+      TWadData.rtllist.Objects[LI].Free;
     TWadData.rtllist.Free;
   end;
 end;
@@ -1030,32 +936,32 @@ end;
 // Returns -1 if name not found.
 //
 //==============================================================================
-class function TWadRoutines.W_CheckNumForName(const name: string; const flags: Cardinal = $0): integer;
+class function TWadRoutines.W_CheckNumForName(const AName: string; const AFlags: Cardinal = $0): integer;
 var
-  lname: string;
+  LName: string;
 begin
-  lname := name;
+  LName := AName;
   // a game can call a lump with another name (Radix: the name of the picture in RADIX.DAT)
-  if Assigned(TWadData.wad_aliases) and (Length(lname) > 8) then
+  if Assigned(TWadData.wad_aliases) and (Length(LName) > 8) then
   begin
-    if TWadData.wad_aliases.TryResolve(name, lname) then
-      result := TWadData.wad_finder.CheckNumForName(lname, flags)
+    if TWadData.wad_aliases.TryResolve(AName, LName) then
+      result := TWadData.wad_finder.CheckNumForName(LName, AFlags)
     else
       result := -1;
     exit;
   end;
 
-  if Length(lname) > 8 then // JVAL: Original an I_Error ocurred. Now we call I_DevError
+  if Length(LName) > 8 then // JVAL: Original an I_Error ocurred. Now we call I_DevError
   begin
-    I_Warning('W_CheckNumForName(): name string has more than 8 characters: %s'#13#10, [name]);
-    SetLength(lname, 8);
+    I_Warning('W_CheckNumForName(): name string has more than 8 characters: %s'#13#10, [AName]);
+    SetLength(LName, 8);
   end;
 
   // the last lump with the name takes precedence (case insensitive)
-  result := TWadData.wad_finder.CheckNumForName(lname, flags);
+  result := TWadData.wad_finder.CheckNumForName(LName, AFlags);
   if (result = -1) and Assigned(TWadData.wad_aliases) then
-    if TWadData.wad_aliases.TryResolve(name, lname) then
-      result := TWadData.wad_finder.CheckNumForName(lname, flags);
+    if TWadData.wad_aliases.TryResolve(AName, LName) then
+      result := TWadData.wad_finder.CheckNumForName(LName, AFlags);
 end;
 
 //==============================================================================
@@ -1063,18 +969,18 @@ end;
 // W_CheckFirstNumForName
 //
 //==============================================================================
-class function TWadRoutines.W_CheckFirstNumForName(const name: string): integer;
+class function TWadRoutines.W_CheckFirstNumForName(const AName: string): integer;
 var
-  lname: string;
+  LName: string;
 begin
-  lname := name;
-  if Length(lname) > 8 then // JVAL: Original an I_Error ocurred. Now we call I_DevError
+  LName := AName;
+  if Length(LName) > 8 then // JVAL: Original an I_Error ocurred. Now we call I_DevError
   begin
-    I_DevError('W_CheckNumForName(): name string has more than 8 characters: %s'#13#10, [name]);
-    SetLength(lname, 8);
+    I_DevError('W_CheckNumForName(): name string has more than 8 characters: %s'#13#10, [AName]);
+    SetLength(LName, 8);
   end;
 
-  result := TWadData.wad_finder.CheckFirstNumForName(lname);
+  result := TWadData.wad_finder.CheckFirstNumForName(LName);
 end;
 
 //==============================================================================
@@ -1082,18 +988,18 @@ end;
 // W_CheckNumForName2
 //
 //==============================================================================
-class function TWadRoutines.W_CheckNumForName2(const name: string; first: integer; last: integer): integer;
+class function TWadRoutines.W_CheckNumForName2(const AName: string; AFirst: integer; ALast: integer): integer;
 var
-  lname: string;
+  LName: string;
 begin
-  lname := name;
-  if Length(lname) > 8 then // JVAL: Original an I_Error ocurred. Now we call I_DevError
+  LName := AName;
+  if Length(LName) > 8 then // JVAL: Original an I_Error ocurred. Now we call I_DevError
   begin
-    I_DevError('W_CheckNumForName(): name string has more than 8 characters: %s'#13#10, [name]);
-    SetLength(lname, 8);
+    I_DevError('W_CheckNumForName(): name string has more than 8 characters: %s'#13#10, [AName]);
+    SetLength(LName, 8);
   end;
 
-  result := TWadData.wad_finder.CheckNumForNameInRange(lname, first, last);
+  result := TWadData.wad_finder.CheckNumForNameInRange(LName, AFirst, ALast);
 end;
 
 //==============================================================================
@@ -1102,11 +1008,11 @@ end;
 // Calls W_CheckNumForName, but bombs out if not found.
 //
 //==============================================================================
-class function TWadRoutines.W_GetNumForName(const name: string; const flags: Cardinal = $0): integer;
+class function TWadRoutines.W_GetNumForName(const AName: string; const AFlags: Cardinal = $0): integer;
 begin
-  result := W_CheckNumForName(name, flags);
+  result := W_CheckNumForName(AName, AFlags);
   if result = -1 then
-    I_Error('W_GetNumForName(): %s not found!', [name]);
+    I_Error('W_GetNumForName(): %s not found!', [AName]);
 end;
 
 //==============================================================================
@@ -1114,11 +1020,11 @@ end;
 // W_GetFirstNumForName
 //
 //==============================================================================
-class function TWadRoutines.W_GetFirstNumForName(const name: string): integer;
+class function TWadRoutines.W_GetFirstNumForName(const AName: string): integer;
 begin
-  result := W_CheckFirstNumForName(name);
+  result := W_CheckFirstNumForName(AName);
   if result = -1 then
-    I_Error('W_GetNumForName(): %s not found!', [name]);
+    I_Error('W_GetNumForName(): %s not found!', [AName]);
 end;
 
 //==============================================================================
@@ -1126,9 +1032,9 @@ end;
 // W_GetNameForNum
 //
 //==============================================================================
-class function TWadRoutines.W_GetNameForNum(const lump: integer): char8_t;
+class function TWadRoutines.W_GetNameForNum(const ALump: integer): char8_t;
 begin
-  result := TWadData.lumpinfo[lump].name;
+  result := TWadData.lumpinfo[ALump].name;
 end;
 
 //==============================================================================
@@ -1136,12 +1042,12 @@ end;
 // W_LumpFlags
 //
 //==============================================================================
-class function TWadRoutines.W_LumpFlags(const lump: integer): Cardinal;
+class function TWadRoutines.W_LumpFlags(const ALump: integer): Cardinal;
 begin
-  if (lump < 0) or (lump >= TWadData.numlumps) then
-    I_Error('W_LumpFlags(): %d is not a lump (numlumps = %d)', [lump, TWadData.numlumps]);
+  if (ALump < 0) or (ALump >= TWadData.numlumps) then
+    I_Error('W_LumpFlags(): %d is not a lump (numlumps = %d)', [ALump, TWadData.numlumps]);
 
-  result := TWadData.lumpinfo[lump].flags;
+  result := TWadData.lumpinfo[ALump].flags;
 end;
 
 //==============================================================================
@@ -1149,12 +1055,12 @@ end;
 // W_LumpLength
 //
 //==============================================================================
-class function TWadRoutines.W_LumpLength(const lump: integer): integer;
+class function TWadRoutines.W_LumpLength(const ALump: integer): integer;
 begin
-  if lump >= TWadData.numlumps then
-    I_Error('W_LumpLength(): %d >= numlumps', [lump]);
+  if ALump >= TWadData.numlumps then
+    I_Error('W_LumpLength(): %d >= numlumps', [ALump]);
 
-  result := TWadData.lumpinfo[lump].size;
+  result := TWadData.lumpinfo[ALump].size;
 end;
 
 //==============================================================================
@@ -1164,18 +1070,18 @@ end;
 // digits in lower case; 'DEADDEAD' if lump < 0 (the old GetLumpCRC32 of m_crc32)
 //
 //==============================================================================
-class function TWadRoutines.W_LumpCRC32(const lump: integer): string;
+class function TWadRoutines.W_LumpCRC32(const ALump: integer): string;
 var
-  data: pointer;
+  LData: pointer;
 begin
-  if lump < 0 then
+  if ALump < 0 then
   begin
     result := 'DEADDEAD';
     exit;
   end;
-  data := W_CacheLumpNum(lump, PU_STATIC);
-  result := TCrc32.ToHex(TCrc32.Calculate(data^, W_LumpLength(lump)));
-  TZoneRoutines.Z_ChangeTag(data, PU_CACHE);
+  LData := W_CacheLumpNum(ALump, PU_STATIC);
+  result := TCrc32.ToHex(TCrc32.Calculate(LData^, W_LumpLength(ALump)));
+  TZoneRoutines.Z_ChangeTag(LData, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1185,17 +1091,17 @@ end;
 //  which must be >= W_LumpLength().
 //
 //==============================================================================
-class procedure TWadRoutines.W_ReadLump(const lump: integer; dest: pointer);
+class procedure TWadRoutines.W_ReadLump(const ALump: integer; ADest: pointer);
 begin
-  if lump >= TWadData.numlumps then
-    I_Error('W_ReadLump(): %d >= numlumps', [lump]);
+  if ALump >= TWadData.numlumps then
+    I_Error('W_ReadLump(): %d >= numlumps', [ALump]);
 
   // straight from the source of the lump into dest: the library checks that the lump is in the file
   try
-    TWadData.wad_reader.ReadLumpInto(lump, dest);
+    TWadData.wad_reader.ReadLumpInto(ALump, ADest);
   except
     on E: EWadException do
-      I_Error('W_ReadLump(): lump %d: %s', [lump, E.Message]);
+      I_Error('W_ReadLump(): lump %d: %s', [ALump, E.Message]);
   end;
 end;
 
@@ -1204,28 +1110,28 @@ end;
 // W_CacheLumpNum
 //
 //==============================================================================
-class function TWadRoutines.W_CacheLumpNum(const lump: integer; const tag: integer): pointer;
+class function TWadRoutines.W_CacheLumpNum(const ALump: integer; const ATag: integer): pointer;
 begin
-  if lump >= TWadData.numlumps then
-    I_Error('W_CacheLumpNum(): lump = %d, >= numlumps', [lump]);
+  if ALump >= TWadData.numlumps then
+    I_Error('W_CacheLumpNum(): lump = %d, >= numlumps', [ALump]);
 
-  if lump < 0 then
-    I_Error('W_CacheLumpNum(): lump = %d, < 0', [lump]);
+  if ALump < 0 then
+    I_Error('W_CacheLumpNum(): lump = %d, < 0', [ALump]);
 
-  if TWadData.lumpcache[lump] = nil then
+  if not Assigned(TWadData.lumpcache[ALump]) then
   begin
     // read the lump in
     //printf ("cache miss on lump %i\n",lump);
-    TZoneRoutines.Z_Malloc(W_LumpLength(lump), tag, @TWadData.lumpcache[lump]);
-    W_ReadLump(lump, TWadData.lumpcache[lump]);
+    TZoneRoutines.Z_Malloc(W_LumpLength(ALump), ATag, @TWadData.lumpcache[ALump]);
+    W_ReadLump(ALump, TWadData.lumpcache[ALump]);
   end
   else
   begin
     //printf ("cache hit on lump %i\n",lump);
-    TZoneRoutines.Z_ChangeTag(TWadData.lumpcache[lump], tag);
+    TZoneRoutines.Z_ChangeTag(TWadData.lumpcache[ALump], ATag);
   end;
 
-  result := TWadData.lumpcache[lump];
+  result := TWadData.lumpcache[ALump];
 end;
 
 //==============================================================================
@@ -1233,9 +1139,9 @@ end;
 // W_CacheLumpName
 //
 //==============================================================================
-class function TWadRoutines.W_CacheLumpName(const name: string; const tag: integer; const flags: Cardinal = $0): pointer;
+class function TWadRoutines.W_CacheLumpName(const AName: string; const ATag: integer; const AFlags: Cardinal = $0): pointer;
 begin
-  result := W_CacheLumpNum(W_GetNumForName(name, flags), tag);
+  result := W_CacheLumpNum(W_GetNumForName(AName, AFlags), ATag);
 end;
 
 //==============================================================================
@@ -1243,21 +1149,21 @@ end;
 // W_TextLumpNum
 //
 //==============================================================================
-class function TWadRoutines.W_TextLumpNum(const lump: integer): string;
+class function TWadRoutines.W_TextLumpNum(const ALump: integer): string;
 var
-  p: PByteArray;
+  LP: PByteArray;
 begin
-  if lump < 0 then
+  if ALump < 0 then
   begin
     result := '';
     exit;
   end;
 
-  p := W_CacheLumpNum(lump, PU_STATIC);
+  LP := W_CacheLumpNum(ALump, PU_STATIC);
   // one character per byte, a #0 is a space (TWadLumpText of Framework\Formati\Wad)
-  result := TWadLumpText.FromBuffer(p, W_LumpLength(lump));
+  result := TWadLumpText.FromBuffer(LP, W_LumpLength(ALump));
 
-  TZoneRoutines.Z_Free(p);
+  TZoneRoutines.Z_Free(LP);
 end;
 
 //==============================================================================
@@ -1265,9 +1171,9 @@ end;
 // W_TextLumpName
 //
 //==============================================================================
-class function TWadRoutines.W_TextLumpName(const name: string): string;
+class function TWadRoutines.W_TextLumpName(const AName: string): string;
 begin
-  result := W_TextLumpNum(W_GetNumForName(name));
+  result := W_TextLumpNum(W_GetNumForName(AName));
 end;
 
 end.
