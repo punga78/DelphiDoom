@@ -16,6 +16,7 @@ type
   /// <summary>The only place that knows the class behind ISpecialRegistry</summary>
   TSpecialsFactory = class
   public
+    /// <summary>Creates an empty special registry.</summary>
     class function CreateRegistry: ISpecialRegistry; static;
   end;
 

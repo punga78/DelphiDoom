@@ -18,12 +18,24 @@ type
   private
     FHandlers: TDictionary<Integer, TSpecialHandler>;
   public
+    /// <summary>Creates an empty registry with no handlers.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Registers an anonymous handler for a special number; raises ESpecialRegistryException when the handler is nil or the number is already registered.
+    /// </summary>
     procedure Register(ANumber: Integer; const AHandler: TSpecialHandler); overload;
+    /// <summary>
+    /// Registers a plain function handler for a special number; raises ESpecialRegistryException when it is nil or the number is already registered.
+    /// </summary>
     procedure Register(ANumber: Integer; const AHandler: TSpecialProc); overload;
+    /// <summary>True when a handler is registered for the special number.</summary>
     function Contains(ANumber: Integer): Boolean;
+    /// <summary>
+    /// Runs the handler of the special in the context and returns its result; returns False when no handler is registered.
+    /// </summary>
     function Execute(const AContext: TSpecialContext): Boolean;
+    /// <summary>Returns the registered special numbers in ascending order.</summary>
     function Numbers: TArray<Integer>;
   end;
 
