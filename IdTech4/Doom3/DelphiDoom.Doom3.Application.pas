@@ -82,6 +82,10 @@ const
     'blocks (%d triangles), %d with overlays; %d subview scenes, depth %d';
   SSummaryRenderParticles = 'render particles: %d entities with a particle model; %d particle surfaces in the ' +
     'views, %d particles alive (%d indexes)';
+  SSummaryRenderStaticFiles = 'render static models: %d entities with a static model of a file (.ase, .lwo, ' +
+    '.ma); %d distinct models (%d default cubes), %d surfaces, %d vertexes, %d indexes';
+  SSummaryRenderEffects = 'render effects: the model and particle actions of the effects added %d entity ' +
+    'definitions, updated %d, freed %d; %d without a model';
   SSummaryRenderGuiDrawing = 'render guis drawn: %d guis loaded (%d unique) for %d gui keys of %d entities ' +
     '(%d not read), %d materials; %d gui surfaces in the views, %d drawn (%d without a gui, %d without texture ' +
     'coordinates, %d of decals), %d quads drawn by the guis; the gui model emitted %d surfaces, %d vertexes, ' +
@@ -290,6 +294,12 @@ begin
     LResult.SubviewDepth]));
   Print(Format(SSummaryRenderParticles, [LResult.ParticleEntities, LResult.ParticleSurfaces, LResult.LiveParticles,
     LResult.ParticleIndexes]));
+  Print(Format(SSummaryRenderStaticFiles, [LResult.StaticFileEntities, LResult.StaticFileModels,
+    LResult.StaticFileDefaultModels, LResult.StaticFileSurfaces, LResult.StaticFileVertexes,
+    LResult.StaticFileIndexes]));
+  if Assigned(AEngine.Game.FxRenderStats) then
+    Print(Format(SSummaryRenderEffects, [AEngine.Game.FxRenderStats.GetAdded, AEngine.Game.FxRenderStats.GetUpdated,
+      AEngine.Game.FxRenderStats.GetFreed, AEngine.Game.FxRenderStats.GetMissing]));
   Print(LGuiLine);
   for LWarning in LGuiWarnings do
     Print(Format(SGuiWarning, [LWarning]));

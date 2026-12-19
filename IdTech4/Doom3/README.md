@@ -50,6 +50,8 @@ render lights and passes: <luci> lights, <riferimenti alle aree> area references
 render guis and subviews: <gui sulle superfici> gui surfaces (<dell'entita'> of an entity), <sottoviste> subviews (<specchi> mirrors), <superfici di decalcomanie> decal surfaces in the views
 render decals: the game projected <decalcomanie> decals and <overlay> overlays; <entita'> entities with <blocchi> decal blocks (<triangoli> triangles), <con overlay> with overlays; <viste delle sottoviste> subview scenes, depth <profondita'>
 render particles: <entita'> entities with a particle model; <superfici> particle surfaces in the views, <particelle vive> particles alive (<indici> indexes)
+render static models: <entita'> entities with a static model of a file (.ase, .lwo, .ma); <modelli distinti> distinct models (<cubi di default> default cubes), <superfici> surfaces, <vertici> vertexes, <indici> indexes
+render effects: the model and particle actions of the effects added <definizioni> entity definitions, updated <aggiornate>, freed <liberate>; <nomi senza modello> without a model
 ```
 
 L'ultima riga (settima fetta, in coda: le righe di prima non cambiano) conta nelle 8 viste le gui decise sulle superfici
@@ -156,6 +158,7 @@ I test su dati sintetici non sono stati eseguiti dall'autore. Vedi `CLAUDE.md`.
 superfici ambiente di particelle, le particelle vive e i loro indici. Su `mars_city1` (600 fotogrammi, Win32 e Win64
 uguali): `72 entities with a particle model; 37 particle surfaces in the views, 340 particles alive (2760 indexes)`;
 le altre righe del rendering cambiano di conseguenza (dettagli in `IdTech4\D3Render\CLAUDE.md`, sezione "Particelle").
+**Modelli statici ed effetti (2026-12-19, #255, O2).** Due righe dopo `render particles`: `render static models` (le definizioni con un modello `.ase`/`.lwo`/`.ma` dato al mondo del gioco da `TD3StaticFileModels`, i modelli distinti con le loro superfici, vertici e indici, lati posteriori compresi) e `render effects` (`TD3GameComposition.FxRenderStats`: le definizioni delle azioni `model`/`particle` dei `func_fx`, cumulative). Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `490 entities with a static model of a file (.ase, .lwo, .ma); 153 distinct models (0 default cubes), 380 surfaces, 40176 vertexes, 86817 indexes` e `added 9 entity definitions, updated 0, freed 7; 0 without a model`; `0 models without a render model` (erano 490); `render particles` 74 entita' (erano 72). Cambiano di conseguenza le righe del rendering (dettagli in `IdTech4\D3Render\CLAUDE.md`, "Modelli statici dei file"); entita', avvisi ed emettitori no.
 **Combattimento (2026-12-19, #255)**: il riepilogo ha in coda la riga `projectiles: <lanciati> launched, <esplosi> exploded, <spenti> fizzled` (`TD3GameComposition.ProjectileStats`) e c'e' il comando del gioco `script <testo>` (`Cmd_Script_f`, `TD3ScriptCommand`, come `damage` richiede il giocatore locale). Gli argomenti perdono le virgolette (come `idCmdArgs::Args`): lo script va passato come un solo argomento e senza stringhe letterali. Esempio deterministico su `mars_city1` (da PowerShell, con `Start-Process -ArgumentList` come stringa unica; da Git Bash le virgolette interne arrivano come `\"`):
 
 ```

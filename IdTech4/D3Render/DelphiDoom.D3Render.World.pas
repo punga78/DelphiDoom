@@ -33,7 +33,8 @@ uses
   DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.PortalFog, DelphiDoom.D3Render.LightPortalFlow,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.World.Intf,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf,
-  DelphiDoom.D3Render.DecalProjector, DelphiDoom.D3Render.ModelResolver.Intf, DelphiDoom.D3Render.ModelResolution.Intf;
+  DelphiDoom.D3Render.DecalProjector, DelphiDoom.D3Render.ModelResolver.Intf, DelphiDoom.D3Render.ModelResolution.Intf,
+  DelphiDoom.D3Render.EntityHandles.Intf;
 
 type
   /// <summary>
@@ -46,7 +47,8 @@ type
   ///   it is counted by reference (all its contracts are the same object).</para>
   /// </summary>
   TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
-    ID3RenderViews, ID3RenderScenes, ID3RenderSettings, ID3RenderDecals, ID3RenderModelResolution)
+    ID3RenderViews, ID3RenderScenes, ID3RenderSettings, ID3RenderDecals, ID3RenderModelResolution,
+    ID3RenderEntityHandles)
   strict private
     FReader: IProcFileReader;
     FLog: IIdLibLog;
@@ -144,6 +146,8 @@ type
     function NumModelResolvers: Integer;
     procedure RemoveDecals(const AEntityHandle: Integer);
     function DecalStats(const AEntityHandle: Integer): TD3DecalStats;
+    // ID3RenderEntityHandles
+    function IsEntityDef(const AHandle: Integer): Boolean;
   end;
 
 implementation
@@ -453,6 +457,11 @@ end;
 function TD3RenderWorld.NumEntityDefs: Integer;
 begin
   Result := FEntities.Count;
+end;
+
+function TD3RenderWorld.IsEntityDef(const AHandle: Integer): Boolean;
+begin
+  Result := Assigned(FEntities.Find(AHandle));
 end;
 
 function TD3RenderWorld.NumLightDefs: Integer;

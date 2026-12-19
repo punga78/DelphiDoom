@@ -33,7 +33,8 @@ uses
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
-  DelphiDoom.D3Game.ProjectileStats.Intf;
+  DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
+  DelphiDoom.D3Game.FxRenderModelStats.Intf;
 
 type
   /// <summary>
@@ -75,6 +76,7 @@ type
     FRenderMaterials: ID3RenderMaterials;
     FRenderModels: ID3RenderModels;
     FPresenter: ID3RenderPresentation;
+    FFxRenderStats: ID3FxRenderModelStats;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
       const AEntityDefs: ID3EntityDefs): ID3AasMaps;
@@ -114,6 +116,10 @@ type
     property Presenter: ID3RenderPresentation read FPresenter;
     /// <summary>The projectiles launched, exploded and fizzled since the creation</summary>
     property ProjectileStats: ID3ProjectileStats read FProjectileStats;
+    /// <summary>
+    ///   What the model and particle actions of the effects did to the render world; nil without render models
+    /// </summary>
+    property FxRenderStats: ID3FxRenderModelStats read FFxRenderStats;
   end;
 
 implementation
@@ -147,7 +153,7 @@ uses
   DelphiDoom.D3Game.AI.Classes, DelphiDoom.D3Game.AasMaps, DelphiDoom.D3Game.DeveloperLog,
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
   DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Game.RenderPresentRunner, DelphiDoom.D3Game.RenderPresenter,
-  DelphiDoom.D3Render.Factory;
+  DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -335,6 +341,7 @@ end;
 procedure TD3GameComposition.DeclareClasses(const AFiles: IIdLibFileSystem);
 var
   LGame: TD3GameLocal;
+  LFxRenderModels: ID3FxRenderModels;
 begin
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
@@ -361,7 +368,15 @@ begin
   TD3VacuumSeparator.Declare(FClasses, FEvents, FGame);
   TD3VacuumEntity.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
-  TD3EntityFx.Declare(FClasses, FEvents, FGame, FFxDecls);
+  // the model and particle actions of the effects are entity definitions of the render world, when the entities are
+  // presented to it
+  LFxRenderModels := nil;
+  if Assigned(FRenderModels) and Assigned(FGame.RenderWorld) then
+  begin
+    LFxRenderModels := TD3FxRenderModels.Create(FGame.RenderWorld);
+    FFxRenderStats := LFxRenderModels as ID3FxRenderModelStats;
+  end;
+  TD3EntityFx.Declare(FClasses, FEvents, FGame, FFxDecls, LFxRenderModels);
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation, FFigures, FGravity);

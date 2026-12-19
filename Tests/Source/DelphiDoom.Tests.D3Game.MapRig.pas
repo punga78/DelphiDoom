@@ -21,7 +21,7 @@ uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
   DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
   DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Sound.Intf,
-  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.DormancyCVar.Intf;
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.DormancyCVar.Intf, DelphiDoom.D3Game.FxRenderModels.Intf;
 
 type
   /// <summary>
@@ -49,10 +49,11 @@ type
   public
     /// <summary>
     ///   Everything but a map; the entities play their sounds in the sound world if there is one; with
-    ///   <c>AWithRenderWorld</c> the game has a render world over the files
+    ///   <c>AWithRenderWorld</c> the game has a render world over the files; the effects present their model actions
+    ///   to <c>AFxRenderModels</c> (nil: none)
     /// </summary>
     constructor Create(const ASoundWorld: ID3SoundWorld = nil; const AWithRenderWorld: Boolean = False;
-      const ADormancyCVar: ID3DormancyCVar = nil);
+      const ADormancyCVar: ID3DormancyCVar = nil; const AFxRenderModels: ID3FxRenderModels = nil);
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
     procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
@@ -110,7 +111,10 @@ const
   SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10 +
     'rig_hum { looping altSound rig_loop sound/hum.wav }'#10;
   SEffects = 'fx rig_random { { random 0.1, 0.2 duration 1 decal textures/a } }'#10 +
-    'fx rig_shot_fx { { delay 0.5 duration 1 sound rig_shot } }'#10;
+    'fx rig_shot_fx { { delay 0.5 duration 1 sound rig_shot } }'#10 +
+    'fx rig_model { { duration 1 model rig.prt } }'#10 +
+    'fx rig_fade { { duration 1 fadeOut 0.5 trackorigin 1 offset 0, 0, 8 particle rig.prt } }'#10 +
+    'fx rig_no_model { { duration 1 model missing.prt } }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
     'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
@@ -195,7 +199,7 @@ const
     '}'#10;
 
 constructor TD3MapRig.Create(const ASoundWorld: ID3SoundWorld; const AWithRenderWorld: Boolean;
-  const ADormancyCVar: ID3DormancyCVar);
+  const ADormancyCVar: ID3DormancyCVar; const AFxRenderModels: ID3FxRenderModels);
 var
   LFiles: IIdLibFileSystem;
   LLog: IIdLibLog;
@@ -284,7 +288,7 @@ begin
   TD3VacuumSeparator.Declare(FClasses, FEvents, FGame);
   TD3VacuumEntity.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
-  TD3EntityFx.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager));
+  TD3EntityFx.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager), AFxRenderModels);
   TD3Sound.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, LFiles);
   // idEntity is abstract: a concrete class for the point where the player starts

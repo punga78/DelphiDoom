@@ -25,6 +25,12 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   (`TD3GameComposition.RenderMaterials`); con `TD3Md5RenderModels` il gioco presenta luci e modelli dopo ogni fotogramma.
   Il riepilogo di prima non cambia (2055 entita', 1 avviso, 112 emettitori su mars_city1); le tre righe del rendering
   sono in coda (README).
+- **Modelli statici dei file (2026-12-19, O2)**: `StaticFileModels` (`TD3StaticFileModels`, GPL v3) fa il gestore dei
+  modelli di `Framework\Formati\Models` sui file del gioco (`TD3ModelFileSource`, `TD3ModelPaths.RelativePath`,
+  `TD3StaticMaterialInfo` sulle dichiarazioni) e `LoadGameDLL` ne aggiunge il risolutore (`IdTech4\D3Render`,
+  `TD3StaticFileFactory`) al mondo del gioco dopo quello delle particelle. Il riepilogo conta i modelli statici e le
+  definizioni degli effetti (`render static models`, `render effects`, README) e salta le maniglie liberate
+  (`ID3RenderEntityHandles`).
 
 ## Regole che costano
 

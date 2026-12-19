@@ -99,7 +99,7 @@ implementation
 uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.ModelResolution.Intf, DelphiDoom.D3Render.ParticleFactory,
-  DelphiDoom.Doom3.Md5RenderModels;
+  DelphiDoom.Doom3.Md5RenderModels, DelphiDoom.Doom3.StaticFileModels;
 
 const
   SMapCommand = 'map';
@@ -216,7 +216,11 @@ begin
   // renderModelManager->FindModel of a .prt name: the particle systems the game presents (func_emitter...); the
   // message of a table that cannot be integrated is not printed (the original prints it for every particle)
   if Supports(FGame.Game.RenderWorld, ID3RenderModelResolution, LResolution) then
+  begin
     LResolution.AddModelResolver(TD3ParticleFactory.CreateModelResolver(FDeclarations.Manager, nil));
+    // renderModelManager->FindModel of an .ase, .lwo or .ma name: the static models the game presents (func_static...)
+    LResolution.AddModelResolver(TD3StaticFileModels.CreateModelResolver(FFiles, FDeclarations.Manager, FLog));
+  end;
   FLinks.SetGame(FGame);
 end;
 

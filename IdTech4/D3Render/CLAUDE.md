@@ -403,6 +403,53 @@ mover), creato da `TD3GameComposition`.
 - **Test**: `Tests.D3Render` 172 (25 nuovi: `D3Render.GuiModel` 14 con finti, `GuiModelParity` 11), Win32 e Win64.
 - **Collegamento**: `Doom3 -headless` (`IdTech4\Doom3\CLAUDE.md`, `TD3GuiSystem`).
 
+## Modelli statici dei file (2026-12-19, #255, O2)
+
+- **Collegamento senza toccare il presentatore**: come le particelle, un'altra strategia `ID3RenderModelResolver`.
+  `TD3StaticFileModelResolver` (`StaticFileModels`, il ramo `.ase`/`.lwo`/`.ma` di
+  `idRenderModelManagerLocal::GetModel`) da' **un modello per nome** (chiave in minuscolo) sopra un `IRenderModelManager`
+  di `Framework\Formati\Models` gia' avviato (loader standard: lettura, `FinishSurfaces` con i lati posteriori dei
+  materiali a due facce, cubo di default con avviso per un file che non si legge, come l'originale); un altro nome da'
+  nil (gli MD5 arrivano dalla `modelDef`, le `.prt` dal risolutore delle particelle). `TD3StaticFileModel`
+  (`StaticFileModel`): limiti del modello finito, superfici con materiale, limiti, indici e bordi di silhouette,
+  triangoli alla prima richiesta con la pulizia iniettata sui vertici e indici **gia' finiti** (i passi di
+  `R_CleanupTriangles` girano una seconda volta: stessi triangoli, e gli indici di silhouette che il frontend vuole);
+  `ID3StaticFileModel` (`StaticFileModel.Intf`) dice cubo di default, vertici e indici. La crea
+  `TD3StaticFileFactory.CreateModelResolver(Manager, Log)` (`StaticFileFactory`, unit a parte come `ParticleFactory`).
+  `Doom3` la aggiunge al mondo del gioco dopo le particelle (`TD3StaticFileModels`, `IdTech4\Doom3`).
+- **`ID3RenderEntityHandles`** (`EntityHandles.Intf`, implementata da `TD3RenderWorld`): `IsEntityDef` dice se una
+  maniglia e' una definizione senza il messaggio `idRenderWorld::GetRenderEntity: handle %d is NULL` (gli effetti del
+  gioco ora liberano le loro definizioni e lasciano buchi: il riepilogo di `Doom3` li salta).
+- **Misurato in `Doom3 -headless`** (mars_city1, 600 fotogrammi, cifre uguali a Win32 e Win64 salvo gli aggiornamenti):
+  `render static models: 490 entities with a static model of a file (.ase, .lwo, .ma); 153 distinct models (0 default
+  cubes), 380 surfaces, 40176 vertexes, 86817 indexes`; i "models without a render model" del presentatore passano da
+  490 a **0** (le 490 entita' il presentatore le conta tra i "models of the .proc", 492 -> 982); entita' aggiunte 556 ->
+  1046, interazioni 722 -> 1193, superfici ambiente 374 -> 587; aggiornamenti 25505 a Win32 e 25488 a Win64 (la stessa
+  differenza di 17 di prima, x87 contro SSE). Entita' 2055, avvisi 1, emettitori 112 invariati. Riepilogo intero
+  confrontato riga per riga con l'eseguibile di `f13de32ae` (Win32): cambiano solo le righe del rendering; oltre alle
+  cifre sopra, ombre 48 -> 337 (volumi turbo 26 -> 248, statici 0 -> 67), superfici di luce 463 -> 736, modelli con
+  una skin 5 -> 32, passate di disegno 173 -> 222 (luci disegnate 41 -> 51), superfici gui 2 -> 32 (le gui delle
+  entita' con un modello statico: quad disegnati 586 -> 3974, materiali delle gui 64 -> 132), stesso avviso delle gui
+  (`idDict::FindKey: empty key`, 16 volte); le due righe nuove in coda.
+- **Uguale alla prova della libreria**: il test sui dati veri `D3Game.MarsCityModels` (progetto `Tests.D3Host`) legge con
+  questo risolutore, su un gestore senza materiali, i 154 modelli di `Tests\Data\Models\static\mars_city1.models.txt`:
+  **154 modelli, 0 cubi, 365 superfici, 40004 vertici, 86559 indici**, i totali della parita' col C++ di
+  `Framework\Formati\Models` (Win32 e Win64). Con i materiali delle dichiarazioni (come `Doom3`): 381 superfici, 40190
+  vertici, 86853 indici (16 lati posteriori). In gioco i modelli distinti sono 153: il 154esimo e' nominato da
+  un'entita' che non viene presentata (quale non e' stato guardato).
+- **Non portati**: `fastLoad`, il riuso dei modelli tra le mappe (`BeginLevelLoad`/`EndLevelLoad` non chiamati: i
+  modelli restano finche' vive il gioco), `ReloadModels`, MD3 (registrato dal gestore, non chiesto: Doom 3 non lo usa),
+  i modelli `.lwo`/`.ase` presi da una `modelDef`, beam, liquid, sprite.
+- **Licenza**: `StaticFileModel`, `StaticFileModels` derivano da `Model.cpp`/`ModelManager.cpp` (GPL v3 con gli
+  Additional Terms), `StaticFileFactory` e' GPL v3 perche' le collega; `StaticFileModel.Intf`, `EntityHandles.Intf` e i
+  test sono GPL v2 o successiva.
+- **Test**: `Tests.D3Render` 199 (10 nuovi in `D3Render.StaticFileModels` con i cubi di `Tests\Data\Models\static` in memoria:
+  stesso modello per lo stesso nome, altri nomi ignorati senza leggere file, superfici uguali a quelle del modello
+  statico per LWO e ASE, cubo di default, senza pulizia nessun triangolo, gestore nil); verdi a Win32 e Win64.
+- **Particelle dei `func_fx`**: il "punto di aggancio" della sezione "Particelle" e' collegato (`IdTech4\D3Game\CLAUDE.md`,
+  "Modelli e particelle degli effetti"): 74 entita' con un modello di particelle, 64 particelle vive di
+  `tim_func_fx_14` in una vista da lui.
+
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
@@ -413,9 +460,8 @@ mover), creato da `TD3GameComposition`.
   (`AddDamageEffect` e i proiettili, i chiamanti di `ProjectOverlay` e di `ProjectDecal` nel combattimento, sono fatti
   nella nona fetta: `IdTech4\D3Game\CLAUDE.md`; nessuno lancia ancora un proiettile); poi il disegno
   delle gui (`idUserInterface`, `R_RenderGuiSurf`), la skin predefinita della `modelDef` e
-  `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (i lettori
-  di `Framework\Formati\Models` ci sono: manca l'adattatore e il collegamento al presentatore, 562 entita' di
-  mars_city1) e particelle (`TParticleModelBuilder` di `IdTech4\Decl` come modello continuo: serve il tempo della vista
+  `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (fatto il
+  2026-12-19, sezione "Modelli statici dei file") e particelle (`TParticleModelBuilder` di `IdTech4\Decl` come modello continuo: serve il tempo della vista
   e la dichiarazione: fatto il 2026-12-19, sezione "Particelle"; restano beam e liquid), la callback delle entita'
   (`R_IssueEntityDefCallback`) collegata al gioco.
 - **Backend ARB2** su `Framework\Sistema\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle
