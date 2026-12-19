@@ -47,6 +47,9 @@ type
     // P_InitSwitchList
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the table of switch texture pairs from the Hexen switch list, resolving the texture names to numbers
+    /// </summary>
     class procedure P_InitSwitchList; static;
 
     //==============================================================================
@@ -54,6 +57,10 @@ type
     // P_ChangeSwitchTexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Flips the switch texture of the line to its opposite state with a sound, and starts the button timer when the
+    ///   switch can be used again
+    /// </summary>
     class procedure P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean); static;
   end;
 

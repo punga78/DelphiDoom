@@ -102,6 +102,9 @@ type
     // DEH_Init fills the lists of names from them
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the DEHACKED unit the table of token names (things, states, flags and so on) of this game
+    /// </summary>
     class procedure DEH_ConfigureTokens(const AData: TDehackedGameData); static;
 
     //==============================================================================
@@ -109,6 +112,10 @@ type
     // DEH_Init
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the DEHACKED token lists once, after checking the Hexen text table, stopping with an error if the names
+    ///   were not configured
+    /// </summary>
     class procedure DEH_Init; static;
 
     //==============================================================================
@@ -116,6 +123,7 @@ type
     // DEH_ShutDown
     //
     //==============================================================================
+    /// <summary>Frees the DEHACKED token lists created by DEH_Init, if they exist</summary>
     class procedure DEH_ShutDown; static;
   end;
 

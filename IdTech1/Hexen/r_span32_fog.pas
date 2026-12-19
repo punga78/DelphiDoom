@@ -44,6 +44,9 @@ type
   /// </summary>
   TRendererSpan32FogDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a floor or ceiling span in normal 32-bit mode with the light level applied as fog, with no ripple effect
+    /// </summary>
     class procedure R_DrawSpanNormal_Fog; static;
   end;
 

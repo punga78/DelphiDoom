@@ -81,18 +81,29 @@ type
     // P_GiveArmor
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the player armor of the given type, using the class armor increment when amount is -1; returns False if
+    ///   nothing was added
+    /// </summary>
     class function P_GiveArmor(player: Pplayer_t; armortype: armortype_t; amount: integer): boolean; static;
     //==============================================================================
     //
     // P_SpawnDroppedMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns an item dropped by a monster, thrown up with some upward momentum when not in compatibility mode
+    /// </summary>
     class function P_SpawnDroppedMobj(x, y, z: fixed_t; _type: integer): Pmobj_t; static;
     //==============================================================================
     //
     // P_GiveMana
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds mana of one type to the player, up to MAX_MANA; returns False for no mana or when the type is already
+    ///   full
+    /// </summary>
     class function P_GiveMana(player: Pplayer_t; mana: manatype_t; num: integer): boolean; static;
 
     //==============================================================================
@@ -100,6 +111,10 @@ type
     // P_MaxPlayerHealth
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the maximum health of the player: the morph limit when morphed, otherwise the spawn health of the
+    ///   class
+    /// </summary>
     class function P_MaxPlayerHealth(player: Pplayer_t): integer; static;
 
     //==============================================================================
@@ -107,6 +122,7 @@ type
     // P_GiveKey
     //
     //==============================================================================
+    /// <summary>Gives the player a key bit, with a bonus flash; returns False if already owned</summary>
     class function P_GiveKey(player: Pplayer_t; key: integer): boolean; static;
 
     //==============================================================================
@@ -114,6 +130,10 @@ type
     // P_GivePower
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives a timed power (invulnerability, flight, infrared, and so on) with its flags and duration; returns False
+    ///   if the player already has it above the blink threshold
+    /// </summary>
     class function P_GivePower(player: Pplayer_t; power: powertype_t): boolean; static;
 
     //==============================================================================
@@ -121,6 +141,10 @@ type
     // P_MorphPlayer
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the player into a pig (MT_PIGPLAYER) with a teleport fog, clearing armor and starting the morph timer;
+    ///   refuses if already morphed or invulnerable
+    /// </summary>
     class function P_MorphPlayer(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -128,6 +152,9 @@ type
     // P_ActiveMinotaur
     //
     //==============================================================================
+    /// <summary>
+    ///   Scans the thinkers for a living Maulotaur summoned by the given player and returns it, or nil if there is none
+    /// </summary>
     class function P_ActiveMinotaur(master: Pplayer_t): Pmobj_t; static;
 
     //==============================================================================
@@ -135,6 +162,10 @@ type
     // P_MorphMonster
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns a killable monster into a pig that remembers its old type, with teleport fog; refuses players, bosses,
+    ///   pigs and non-counted monsters
+    /// </summary>
     class function P_MorphMonster(actor: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -142,6 +173,10 @@ type
     // P_TryPickupWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles the pickup of a weapon: for the wrong class it only gives mana, otherwise gives the weapon and plays
+    ///   the pickup sound and message
+    /// </summary>
     class procedure P_TryPickupWeapon(player: Pplayer_t; weaponClass: pclass_t;
       weaponType: weapontype_t; weapon: Pmobj_t; const _message: string); static;
 
@@ -150,6 +185,10 @@ type
     // P_TryPickupWeaponPiece
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles the pickup of a piece of the fourth weapon and gives the assembled weapon when all three pieces are
+    ///   owned
+    /// </summary>
     class procedure P_TryPickupWeaponPiece(player: Pplayer_t; matchClass: pclass_t;
       pieceValue: integer; pieceMobj: Pmobj_t); static;
 
@@ -158,6 +197,10 @@ type
     // P_GiveArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds an artifact to the inventory stack (puzzle items kept after the others), up to the maximum count; returns
+    ///   False if it cannot be added
+    /// </summary>
     class function P_GiveArtifact(player: Pplayer_t; arti: artitype_t; mo: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -165,6 +208,10 @@ type
     // P_SetDormantArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes a picked artifact non-special and sends it to the dormant respawn state that matches its type, or
+    ///   removes it
+    /// </summary>
     class procedure P_SetDormantArtifact(arti: Pmobj_t); static;
 
     //==============================================================================
@@ -172,6 +219,10 @@ type
     // P_TryPickupArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the artifact, runs its attached line special, and plays the pickup sound and message; hides the item for
+    ///   respawn if needed
+    /// </summary>
     class procedure P_TryPickupArtifact(player: Pplayer_t; artifactType: artitype_t;
       artifact: Pmobj_t); static;
 
@@ -180,6 +231,10 @@ type
     // P_FallingDamage
     //
     //==============================================================================
+    /// <summary>
+    ///   Damages the player after a fast fall, in proportion to the vertical momentum, or kills it when the speed is
+    ///   too high
+    /// </summary>
     class procedure P_FallingDamage(player: Pplayer_t); static;
 
     //==============================================================================
@@ -187,6 +242,9 @@ type
     // P_PoisonPlayer
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds poison to the player (maximum 100) and remembers the poisoner; ignored in god mode or when invulnerable
+    /// </summary>
     class procedure P_PoisonPlayer(player: Pplayer_t; poisoner: Pmobj_t; poison: integer); static;
 
     //==============================================================================
@@ -194,6 +252,10 @@ type
     // P_PoisonDamage
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies one poison damage hit to the player body, ignoring invulnerable targets and scaling the damage by
+    ///   skill, optionally without the pain sound
+    /// </summary>
     class procedure P_PoisonDamage(player: Pplayer_t; source: Pmobj_t; damage: integer;
       playPainSound: boolean); static;
 
@@ -202,6 +264,9 @@ type
     // P_SetMessage
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the white pick-up message of the player, unless a priority message or the messages option blocks it
+    /// </summary>
     class procedure P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false); static;
 
     //==============================================================================
@@ -209,6 +274,9 @@ type
     // P_SetYellowMessage
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the yellow message of the player, unless a priority message or the messages option blocks it
+    /// </summary>
     class procedure P_SetYellowMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false); static;
 
     //==============================================================================
@@ -216,6 +284,7 @@ type
     // P_ClearMessage
     //
     //==============================================================================
+    /// <summary>Clears the message of the player and its priority and color flags</summary>
     class procedure P_ClearMessage(player: Pplayer_t); static;
   end;
 

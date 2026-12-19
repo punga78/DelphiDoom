@@ -30,36 +30,79 @@ type
     FCommandLine: ICommandLine;
   public
     /// <param name="ACommandLine">Where the deathmatch timer (-timer) is looked for</param>
+    /// <summary>Creates the Hexen level rules with the command line used to read the -timer parameter</summary>
     constructor Create(const ACommandLine: ICommandLine);
     // ILevelGameRules
+    /// <summary>
+    ///   Initializes MAPINFO, the switch list, the animations, flat and texture animations and the lava specials at
+    ///   game start
+    /// </summary>
     procedure InitializeData;
+    /// <summary>Releases the animation data of Hexen when the game shuts down</summary>
     procedure ShutDownData;
+    /// <summary>Always False: Hexen does not print the step-by-step trace while loading a level</summary>
     function TracesSteps: Boolean;
+    /// <summary>Returns the map lump name from the map number only; Hexen has no episodes</summary>
     function MapName(AEpisode, AMap: Integer): string;
+    /// <summary>Prints a separator and the line 'Loading lump (MAPINFO description)' to the console log</summary>
     procedure PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
+    /// <summary>
+    ///   Clears the world totals, max frags, sets par time to 180 and zeroes kill, secret and item counts of every
+    ///   player
+    /// </summary>
     procedure ResetStatistics;
+    /// <summary>No-op: Hexen has no extra per-level data to clear before loading a map</summary>
     procedure ClearLevelData;
+    /// <summary>No-op: Hexen does nothing after the blockmap is loaded</summary>
     procedure AfterBlockmap;
+    /// <summary>No-op: Hexen does nothing after the BSP nodes of the map lump are loaded</summary>
     procedure AfterNodes(AMapLump: Integer);
+    /// <summary>No-op: Hexen does nothing before the things of the map are loaded</summary>
     procedure BeforeThings;
+    /// <summary>No-op: Hexen does nothing right after the things are read</summary>
     procedure AfterThings;
+    /// <summary>Resets the deathmatch game timer to zero before the deathmatch players are spawned</summary>
     procedure BeforeDeathmatchSpawn;
+    /// <summary>
+    ///   Spawns a temporary fighter mobj for the player, runs the deathmatch start selection and removes the temporary
+    ///   mobj
+    /// </summary>
     procedure SpawnDeathmatchPlayer(APlayer: Integer);
+    /// <summary>
+    ///   Sets the deathmatch timer from the -timer command line argument, converted from minutes to tics
+    /// </summary>
     procedure AfterDeathmatchSpawn;
+    /// <summary>Switches the colormap to the fade table defined by MAPINFO for the current map</summary>
     procedure AfterSpecials;
+    /// <summary>
+    ///   Initializes the lightning effect and stops all sounds and sound sequences when a level has been set up
+    /// </summary>
     procedure AfterLevel;
     // ILevelGeometryRules
+    /// <summary>Gives a new sector the default sound sequence type SEQTYPE_STONE</summary>
     procedure InitializeSector(ASector: Psector_t);
+    /// <summary>Resolves the top, bottom and middle texture names of a map sidedef to texture numbers</summary>
     procedure ReadSideTextures(AMapSide: Pmapsidedef_t; ASide: Pside_t);
+    /// <summary>No-op: the Hexen linedefs need no fix-up after loading</summary>
     procedure FixLineDefs(AData: Pointer; ALumpSize, ACount: Integer);
+    /// <summary>Copies the five special arguments (arg1 to arg5) of the map linedef into the runtime line</summary>
     procedure ReadLineArguments(AMapLine: Pmaplinedef_t; ALine: Pline_t);
+    /// <summary>No-op: Hexen does nothing before the lines are grouped into sectors</summary>
     procedure BeforeGroupLines;
+    /// <summary>No-op: Hexen does not mark transparent lines</summary>
     procedure MarkTransparentLines;
+    /// <summary>Always True: the Hexen line bounding boxes use the internal block coordinates</summary>
     function UsesInternalBlockCoordinates: Boolean;
+    /// <summary>No-op: Hexen does nothing after the lines are grouped into sectors</summary>
     procedure AfterGroupLines;
     // ILevelThingRules
+    /// <summary>Spawns the map thing only if its type is valid for Hexen in the current game mode</summary>
     procedure SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
+    /// <summary>
+    ///   Builds the thing id (TID) list and initializes the creature corpse queue without scanning for corpses
+    /// </summary>
     procedure AfterMapThingsSpawned;
+    /// <summary>In deathmatch, raises an error when more players are in the game than deathmatch starts exist</summary>
     procedure AfterThingsLoaded;
   end;
 

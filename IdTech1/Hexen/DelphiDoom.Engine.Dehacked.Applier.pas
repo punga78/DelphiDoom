@@ -30,7 +30,13 @@ type
   public
     /// <param name="AParser">The parser of DEHACKED and BEX of the game</param>
     /// <param name="AEvaluator">The evaluator of the expressions in the parameters of the actions</param>
+    /// <summary>
+    ///   Creates the applier with the DEHACKED parser and the evaluator for action parameters; raises if either is nil
+    /// </summary>
     constructor Create(const AParser: IDehackedParser; const AEvaluator: IContextExpressionEvaluator);
+    /// <summary>
+    ///   Parses the given DEHACKED/BEX text lines and applies every section to the game tables in file order
+    /// </summary>
     procedure Apply(const ALines: TArray<string>);
   end;
 

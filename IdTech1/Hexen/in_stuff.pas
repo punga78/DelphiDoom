@@ -45,6 +45,9 @@ type
     // IN_Start
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the intermission: sets the palette, loads the pictures and statistics and resets its state
+    /// </summary>
     class procedure IN_Start; static;
 
     //==============================================================================
@@ -52,6 +55,7 @@ type
     // IN_Ticker
     //
     //==============================================================================
+    /// <summary>Per-tic update of the intermission: waits at the end, checks for skip and advances its clock</summary>
     class procedure IN_Ticker; static;
 
     //==============================================================================
@@ -59,6 +63,10 @@ type
     // IN_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the intermission background and statistics; returns False when no intermission is active or it is in the
+    ///   wait state
+    /// </summary>
     class function IN_Drawer: boolean; static;
   end;
 

@@ -50,7 +50,14 @@ type
   /// </summary>
   TRendererColFogDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a wall column in 32-bit hi-color mode with the light level applied as fog from the precalculated fog
+    ///   tables
+    /// </summary>
     class procedure R_DrawColumnHi_Fog; static;
+    /// <summary>
+    ///   Draws a wall column in ultra mode (texture factor bits, filtered lookup) with the light level applied as fog
+    /// </summary>
     class procedure R_DrawColumnUltra_Fog; static;
   end;
 

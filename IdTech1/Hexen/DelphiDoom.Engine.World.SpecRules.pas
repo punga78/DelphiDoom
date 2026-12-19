@@ -108,24 +108,39 @@ type
     // EVH_SectorSoundChange
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the sound sequence type of every sector with the tag in args[0] to the type in args[1]; returns whether
+    ///   any sector changed
+    /// </summary>
     class function EVH_SectorSoundChange(args: PByteArray): boolean; static;
     //==============================================================================
     //
     // CheckedLockedDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the mobj has the key for the lock number; otherwise shows a locked message and plays the locked
+    ///   door sound
+    /// </summary>
     class function CheckedLockedDoor(mo: Pmobj_t; lock: byte): boolean; static;
     //==============================================================================
     //
     // P_ActivateLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates the special of a line when its activation type matches; monsters may only use cross-missile lines,
+    ///   secret lines are unreachable
+    /// </summary>
     class function P_ActivateLine(line: Pline_t; mo: Pmobj_t; side: integer; activationType: integer): boolean; static;
     //==============================================================================
     //
     // P_InitLava
     //
     //==============================================================================
+    /// <summary>
+    ///   Prepares the lava inflictor mobj (circle flame, fire damage, no thrust) that damages players standing on lava
+    /// </summary>
     class procedure P_InitLava; static;
 
     //==============================================================================
@@ -133,6 +148,10 @@ type
     // EVH_LineSearchForPuzzleItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Looks for the puzzle item that the line special needs in the player inventory and uses it up; returns whether
+    ///   it was found
+    /// </summary>
     class function EVH_LineSearchForPuzzleItem(line: Pline_t; args: PByteArray; mo: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -140,6 +159,10 @@ type
     // P_PlayerInSpecialSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies the effect of the special sector under the player: secret area counting and the scrolling floors that
+    ///   push the player
+    /// </summary>
     class procedure P_PlayerInSpecialSector(player: Pplayer_t; const sector: Psector_t; const height: fixed_t); static;
 
     //==============================================================================
@@ -147,6 +170,7 @@ type
     // P_PlayerOnSpecialFlat
     //
     //==============================================================================
+    /// <summary>Damages a player touching lava every 32 tics and plays the lava sizzle sound</summary>
     class procedure P_PlayerOnSpecialFlat(player: Pplayer_t; floorType: integer); static;
 
     //==============================================================================
@@ -154,6 +178,10 @@ type
     // P_UpdateSpecials
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic update of the specials: counts down the switch buttons, restoring the switch texture, and runs the
+    ///   line animations
+    /// </summary>
     class procedure P_UpdateSpecials; static;
 
     //==============================================================================
@@ -161,6 +189,10 @@ type
     // P_SpawnSpecials
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns the map specials: the phased lights and light sequences of the sectors, and resets the line special
+    ///   count
+    /// </summary>
     class procedure P_SpawnSpecials; static;
   end;
 

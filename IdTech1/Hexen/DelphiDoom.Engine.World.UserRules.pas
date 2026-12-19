@@ -55,11 +55,14 @@ type
     class function AimsAtTarget(const player: Pplayer_t): boolean; static; inline;
     /// <summary>What comes after the movement and the look (Heretic, Hexen: the flight)</summary>
     class procedure AfterMove(const player: Pplayer_t; const cmd: Pticcmd_t); static;
-    /// <summary>The death of the player (only when OwnsDeathThink)</summary>
     /// <summary>The slot of the inventory has nothing in it (Hexen only checks: a safety)</summary>
     class function SlotIsEmpty(const player: Pplayer_t; const slot: integer): boolean; static;
     /// <summary>The artifact slot that the compaction left free is cleared (Hexen)</summary>
     class procedure ClearFreedSlot(const player: Pplayer_t); static;
+    /// <summary>
+    ///   Death behavior of the player: runs the weapon sprites, lets the view settle on the floor and follows the
+    ///   killer when respawn is pressed
+    /// </summary>
     class procedure DeathThink(player: Pplayer_t); static;
     /// <summary>The player thinker (called every tic for every player)</summary>
     class procedure PlayerThink(player: Pplayer_t); static;
@@ -119,6 +122,10 @@ type
     // P_PlayerUseArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Uses the artifact of the given type from the inventory; if it works removes it, plays the use sound and
+    ///   flashes the status bar
+    /// </summary>
     class procedure P_PlayerUseArtifact(player: Pplayer_t; arti: artitype_t); static;
 
     //==============================================================================
@@ -126,6 +133,10 @@ type
     // P_UndoPlayerMorph
     //
     //==============================================================================
+    /// <summary>
+    ///   Changes a pig player back into its class when the morph ends, with teleport fog, giving back the weapon;
+    ///   returns False if the space is blocked
+    /// </summary>
     class function P_UndoPlayerMorph(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -133,6 +144,10 @@ type
     // P_UseArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Executes the effect of an artifact (invulnerability, health, mana, flight, teleport and so on); returns False
+    ///   when it has no effect
+    /// </summary>
     class function P_UseArtifact(player: Pplayer_t; arti: artitype_t): boolean; static;
 
     //==============================================================================
@@ -140,6 +155,10 @@ type
     // P_TeleportOther
     //
     //==============================================================================
+    /// <summary>
+    ///   Teleports a victim away: a player to a start, a monster to a map teleporter or removed by its special, as the
+    ///   Banishment Device does
+    /// </summary>
     class procedure P_TeleportOther(victim: Pmobj_t); static;
 
     //==============================================================================
@@ -147,6 +166,7 @@ type
     // P_ResetBlasted
     //
     //==============================================================================
+    /// <summary>Clears the blasted state of a mobj and removes its slide flag unless it is an ice corpse</summary>
     class procedure P_ResetBlasted(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -154,6 +174,7 @@ type
     // A_SpeedFade
     //
     //==============================================================================
+    /// <summary>Makes the speed boots afterimage translucent shadow and copies the sprite of its target</summary>
     class procedure A_SpeedFade(actor: Pmobj_t); static;
   end;
 

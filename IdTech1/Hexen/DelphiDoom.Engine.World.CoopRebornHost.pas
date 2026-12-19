@@ -28,21 +28,42 @@ type
     /// <summary>The links to RebornPosition and to consoleplayer of g_game; they cannot be nil</summary>
     constructor Create(const ARebornPosition, AConsolePlayer: PInteger);
 
+    /// <summary>Tells whether a saved hub position exists in the reborn slot of the Hexen save system</summary>
     function RebornSlotAvailable: Boolean;
+    /// <summary>Requests the reload of the hub position (single reborn) when True, otherwise a new game</summary>
     procedure RequestGameAction(const ALoadHubPosition: Boolean);
+    /// <summary>
+    ///   Clears the player link of the old body of the player so the corpse no longer belongs to a player
+    /// </summary>
     procedure DetachCorpse(const APlayer: Integer);
+    /// <summary>Respawns the player at a deathmatch start through G_DeathMatchSpawnPlayer</summary>
     procedure SpawnDeathMatch(const APlayer: Integer);
+    /// <summary>
+    ///   Tells whether the player can be spawned at the given start of the current hub position, with the telefrag
+    ///   check of G_CheckSpot
+    /// </summary>
     function CheckSpot(const APlayer, AIndex: Integer): Boolean;
+    /// <summary>Spawns the player at the given start of the current hub position</summary>
     procedure Spawn(const AIndex: Integer);
+    /// <summary>Changes the thing type of the given start of the current hub position</summary>
     procedure SetSpotType(const AIndex, AType: Integer);
+    /// <summary>Returns the key bit mask held by the player</summary>
     function Keys(const APlayer: Integer): Integer;
+    /// <summary>Sets the key bit mask held by the player</summary>
     procedure SetKeys(const APlayer, AKeys: Integer);
+    /// <summary>Returns the bit mask of the fourth-weapon pieces collected by the player</summary>
     function Pieces(const APlayer: Integer): Integer;
+    /// <summary>Sets the bit mask of the fourth-weapon pieces collected by the player</summary>
     procedure SetPieces(const APlayer, APieces: Integer);
+    /// <summary>Returns the number of weapon types of Hexen (NUMWEAPONS)</summary>
     function WeaponCount: Integer;
+    /// <summary>Tells whether the player owns the given weapon</summary>
     function WeaponOwned(const APlayer, AWeapon: Integer): Boolean;
+    /// <summary>Marks the given weapon as owned by the player</summary>
     procedure GiveWeapon(const APlayer, AWeapon: Integer);
+    /// <summary>Sets both mana types of the player (blue and green) to the given amount</summary>
     procedure SetMana(const APlayer, AAmount: Integer);
+    /// <summary>Sets the weapon the player will switch to</summary>
     procedure SetPendingWeapon(const APlayer, AWeapon: Integer);
   end;
 

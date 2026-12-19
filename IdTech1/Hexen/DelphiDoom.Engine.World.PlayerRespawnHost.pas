@@ -35,25 +35,58 @@ type
     constructor Create(const AConsolePlayer: PInteger);
 
     // IPlayerRespawnHost
+    /// <summary>
+    ///   Not supported: raises ENotSupportedException because Hexen keeps its own G_DoReborn outside the class
+    /// </summary>
     procedure ReloadLevel;
+    /// <summary>
+    ///   Not supported: raises ENotSupportedException because Hexen keeps its own G_DoReborn outside the class
+    /// </summary>
     procedure DetachCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Tells whether the player fits on the given deathmatch start (telefrag test); player starts are not supported
+    ///   and raise an exception
+    /// </summary>
     function CheckSpot(const APlayer: Integer; const AKind: TPlayerSpotKind;
       const AIndex: Integer): Boolean;
+    /// <summary>Spawns the player at the given player start or deathmatch start of the map</summary>
     procedure Spawn(const AKind: TPlayerSpotKind; const AIndex: Integer);
+    /// <summary>
+    ///   Changes the thing type of a deathmatch start; player starts are not supported and raise an exception
+    /// </summary>
     procedure SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
+    /// <summary>Returns the number of deathmatch starts loaded from the map</summary>
     function DeathMatchSpotCount: Integer;
+    /// <summary>Returns the next number of the engine random generator (P_Random) for the choice of the spot</summary>
     function NextRandom: Integer;
+    /// <summary>Stops the game with the error that fewer than 4 deathmatch starts exist</summary>
     procedure TooFewDeathMatchSpots(const ACount: Integer);
 
     // ISpawnSpotHost
+    /// <summary>Tells whether the player currently has a mobj in the world</summary>
     function PlayerHasBody(const APlayer: Integer): Boolean;
+    /// <summary>Returns the x position of the player mobj</summary>
     function PlayerBodyX(const APlayer: Integer): Integer;
+    /// <summary>Returns the y position of the player mobj</summary>
     function PlayerBodyY(const APlayer: Integer): Integer;
+    /// <summary>Clears MF2_PASSMOBJ on the player mobj so that the position test sees other things as solid</summary>
     procedure BeginPositionTest(const APlayer: Integer);
+    /// <summary>Restores MF2_PASSMOBJ on the player mobj after the position test</summary>
     procedure EndPositionTest(const APlayer: Integer);
+    /// <summary>
+    ///   Returns the floor height at the point, or the ceiling of the mid-sector when the player start is flagged to be
+    ///   on it
+    /// </summary>
     function SpotHeight(const APlayer, AX, AY: Integer): Integer;
+    /// <summary>Tells whether the player mobj can stand at the given point, with P_CheckPosition</summary>
     function PositionFree(const APlayer, AX, AY: Integer): Boolean;
+    /// <summary>
+    ///   Hands the current player mobj to the world list of player corpses before the player is respawned
+    /// </summary>
     procedure FlushCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Spawns the teleport fog 20 units in front of the spot and plays the teleport sound, except on the first frame
+    /// </summary>
     procedure SpawnFog(const AX, AY, AHeight, AFineAngle: Integer);
   end;
 

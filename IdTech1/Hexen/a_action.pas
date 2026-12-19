@@ -57,6 +57,7 @@ type
     // A_PotteryExplode
     //
     //==============================================================================
+    /// <summary>Breaks a pot: spawns 4 to 7 pottery fragments of random shapes thrown with random momentum</summary>
     class procedure A_PotteryExplode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -64,6 +65,7 @@ type
     // A_PotteryChooseBit
     //
     //==============================================================================
+    /// <summary>Picks a random pottery fragment death state and a long random wait before it disappears</summary>
     class procedure A_PotteryChooseBit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -71,6 +73,10 @@ type
     // A_PotteryCheck
     //
     //==============================================================================
+    /// <summary>
+    ///   Keeps a pottery fragment waiting while the console player is not looking at it; once seen it returns to the
+    ///   previous state
+    /// </summary>
     class procedure A_PotteryCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -78,6 +84,7 @@ type
     // A_CorpseBloodDrip
     //
     //==============================================================================
+    /// <summary>With about half chance per call spawns a drop of blood from the middle of the hanging corpse</summary>
     class procedure A_CorpseBloodDrip(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -85,6 +92,7 @@ type
     // A_CorpseExplode
     //
     //==============================================================================
+    /// <summary>Bursts a corpse into 4 to 7 corpse bits with random states and momentum</summary>
     class procedure A_CorpseExplode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -92,6 +100,7 @@ type
     // A_LeafSpawn
     //
     //==============================================================================
+    /// <summary>Spawns 1 to 4 random leaves around the actor at random heights, pushed in the actor direction</summary>
     class procedure A_LeafSpawn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -99,6 +108,7 @@ type
     // A_LeafThrust
     //
     //==============================================================================
+    /// <summary>Now and then gives a falling leaf a small upward push so it flutters</summary>
     class procedure A_LeafThrust(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -106,6 +116,9 @@ type
     // A_LeafCheck
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts the leaf lifetime and removes it after 20 calls; sometimes pushes it sideways when it does not move
+    /// </summary>
     class procedure A_LeafCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -113,6 +126,10 @@ type
     // A_BridgeOrbit
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a bridge ball along its circular orbit around the bridge center; the ball goes away when the bridge is
+    ///   removed
+    /// </summary>
     class procedure A_BridgeOrbit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -120,6 +137,9 @@ type
     // A_BridgeInit
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the orbiting balls of a bridge (BRIDGEBALL) at different start angles, targeted to the bridge
+    /// </summary>
     class procedure A_BridgeInit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -127,6 +147,10 @@ type
     // A_BridgeRemove
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the bridge: makes it non-solid and moves it to its free state, which tells the orbiting balls to
+    ///   disappear
+    /// </summary>
     class procedure A_BridgeRemove(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -134,6 +158,7 @@ type
     // A_HideThing
     //
     //==============================================================================
+    /// <summary>Makes the thing invisible with the don't draw flag</summary>
     class procedure A_HideThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -141,6 +166,7 @@ type
     // A_UnHideThing
     //
     //==============================================================================
+    /// <summary>Makes the thing visible again by clearing the don't draw flag</summary>
     class procedure A_UnHideThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -148,6 +174,7 @@ type
     // A_SetShootable
     //
     //==============================================================================
+    /// <summary>Makes the thing shootable by clearing the non-shootable flag and setting MF_SHOOTABLE</summary>
     class procedure A_SetShootable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -155,6 +182,7 @@ type
     // A_UnSetShootable
     //
     //==============================================================================
+    /// <summary>Makes the thing non-shootable by setting the non-shootable flag and clearing MF_SHOOTABLE</summary>
     class procedure A_UnSetShootable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -162,6 +190,7 @@ type
     // A_SetAltShadow
     //
     //==============================================================================
+    /// <summary>Switches the thing from the normal shadow to the alternate shadow translucency</summary>
     class procedure A_SetAltShadow(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -169,6 +198,9 @@ type
     // A_ContMobjSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the looping sound of a Serpent missile, hammer missile or earthquake focus, depending on its type
+    /// </summary>
     class procedure A_ContMobjSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -176,6 +208,7 @@ type
     // A_ESound
     //
     //==============================================================================
+    /// <summary>Plays the ambient sound of an environment sound thing (wind for MT_SOUNDWIND)</summary>
     class procedure A_ESound(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -183,6 +216,10 @@ type
     // A_Summon
     //
     //==============================================================================
+    /// <summary>
+    ///   Summons a Maulotaur at the actor position; if it does not fit it is removed and the summon artifact is dropped
+    ///   instead
+    /// </summary>
     class procedure A_Summon(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -190,6 +227,9 @@ type
     // A_FogSpawn
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a patch of fog (small, medium or large) at the generator, at the frequency given in its args
+    /// </summary>
     class procedure A_FogSpawn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -197,6 +237,7 @@ type
     // A_FogMove
     //
     //==============================================================================
+    /// <summary>Moves a fog patch with a weaving path, counting down its lifetime until it dies</summary>
     class procedure A_FogMove(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -204,6 +245,7 @@ type
     // A_PoisonBagInit
     //
     //==============================================================================
+    /// <summary>Spawns the poison cloud of the Flechette at the bag position with its lifetime and size</summary>
     class procedure A_PoisonBagInit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -211,6 +253,7 @@ type
     // A_PoisonBagCheck
     //
     //==============================================================================
+    /// <summary>Counts down the lifetime of the poison cloud and ends it when time is over</summary>
     class procedure A_PoisonBagCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -218,6 +261,9 @@ type
     // A_PoisonBagDamage
     //
     //==============================================================================
+    /// <summary>
+    ///   Damages everything around the poison cloud with an explosion and makes the cloud bob on the float table
+    /// </summary>
     class procedure A_PoisonBagDamage(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -225,6 +271,7 @@ type
     // A_PoisonShroom
     //
     //==============================================================================
+    /// <summary>Sets a random long wait between two puffs of a poison mushroom</summary>
     class procedure A_PoisonShroom(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -232,6 +279,10 @@ type
     // A_CheckThrowBomb
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops the thrown bomb and turns it into a resting thing once it has almost stopped moving in its last bounce
+    ///   state
+    /// </summary>
     class procedure A_CheckThrowBomb(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -239,6 +290,10 @@ type
     // A_LocalQuake
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts an earthquake on every thing with the given TID, spawning quake focus things with the settings taken
+    ///   from args
+    /// </summary>
     class function A_LocalQuake(args: PByteArray; actor: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -246,6 +301,9 @@ type
     // A_Quake
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic earthquake of the focus: shakes and damages the players inside the radius and ends after its duration
+    /// </summary>
     class procedure A_Quake(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -253,6 +311,10 @@ type
     // A_TeloSpawn
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a Banishment Device effect of the given type that follows the actor path, with a lifetime counter, half
+    ///   momentum and the same angle
+    /// </summary>
     class procedure A_TeloSpawn(actor: Pmobj_t; typ: integer); static;
 
     //==============================================================================
@@ -260,6 +322,7 @@ type
     // A_TeloSpawnA
     //
     //==============================================================================
+    /// <summary>Spawns the first (FX2) effect of the Banishment Device missile trail</summary>
     class procedure A_TeloSpawnA(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -267,6 +330,7 @@ type
     // A_TeloSpawnB
     //
     //==============================================================================
+    /// <summary>Spawns the second (FX3) effect of the Banishment Device missile trail</summary>
     class procedure A_TeloSpawnB(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -274,6 +338,7 @@ type
     // A_TeloSpawnC
     //
     //==============================================================================
+    /// <summary>Spawns the third (FX4) effect of the Banishment Device missile trail</summary>
     class procedure A_TeloSpawnC(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -281,6 +346,7 @@ type
     // A_TeloSpawnD
     //
     //==============================================================================
+    /// <summary>Spawns the fourth (FX5) effect of the Banishment Device missile trail</summary>
     class procedure A_TeloSpawnD(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -288,6 +354,9 @@ type
     // A_CheckTeleRing
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the lifetime of the Banishment Device ring effect and moves it to its death state at the end
+    /// </summary>
     class procedure A_CheckTeleRing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -295,6 +364,9 @@ type
     // P_SpawnDirt
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a random piece of dirt on a circle of the given radius around the actor, thrown up with random momentum
+    /// </summary>
     class procedure P_SpawnDirt(actor: Pmobj_t; radius: fixed_t); static;
 
     //==============================================================================
@@ -302,6 +374,7 @@ type
     // A_ThrustInitUp
     //
     //==============================================================================
+    /// <summary>Initial state of a thrust floor spike that starts raised: sets it solid and fully up</summary>
     class procedure A_ThrustInitUp(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -309,6 +382,10 @@ type
     // A_ThrustInitDn
     //
     //==============================================================================
+    /// <summary>
+    ///   Initial state of a thrust floor spike that starts lowered: hides it, clips it into the floor and spawns its
+    ///   dirt clump
+    /// </summary>
     class procedure A_ThrustInitDn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -316,6 +393,10 @@ type
     // A_ThrustRaise
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises the thrust floor spike each tic and, when fully up, switches to its raised state (bloody variant if
+    ///   flagged)
+    /// </summary>
     class procedure A_ThrustRaise(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -323,6 +404,10 @@ type
     // A_ThrustLower
     //
     //==============================================================================
+    /// <summary>
+    ///   Lowers the thrust floor spike each tic and, when fully down, switches to its lowered state (bloody variant if
+    ///   flagged)
+    /// </summary>
     class procedure A_ThrustLower(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -330,6 +415,7 @@ type
     // A_ThrustBlock
     //
     //==============================================================================
+    /// <summary>Makes the thrust floor spike solid so it blocks things</summary>
     class procedure A_ThrustBlock(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -337,6 +423,7 @@ type
     // A_ThrustImpale
     //
     //==============================================================================
+    /// <summary>Impales (damages) the things that touch the thrust floor spike</summary>
     class procedure A_ThrustImpale(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -344,6 +431,9 @@ type
     // A_SoAExplode
     //
     //==============================================================================
+    /// <summary>
+    ///   Explodes the suit of armor decoration into ten armor chunks thrown at random positions and momentum
+    /// </summary>
     class procedure A_SoAExplode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -351,6 +441,7 @@ type
     // A_BellReset1
     //
     //==============================================================================
+    /// <summary>First reset of the bell after ringing: makes it float and quadruples the height</summary>
     class procedure A_BellReset1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -358,6 +449,7 @@ type
     // A_BellReset2
     //
     //==============================================================================
+    /// <summary>Final reset of the bell: shootable again with 5 health, no longer a corpse</summary>
     class procedure A_BellReset2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -365,6 +457,7 @@ type
     // A_FlameCheck
     //
     //==============================================================================
+    /// <summary>Counts down the flame duration set in args[0] and removes the flame when it ends</summary>
     class procedure A_FlameCheck(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -372,6 +465,7 @@ type
     // A_BatSpawnInit
     //
     //==============================================================================
+    /// <summary>Clears the frequency counter of the bat spawner</summary>
     class procedure A_BatSpawnInit(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -379,6 +473,9 @@ type
     // A_BatSpawn
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a bat missile at a random angle within the spread from args, at the rate given by the spawner frequency
+    /// </summary>
     class procedure A_BatSpawn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -386,6 +483,7 @@ type
     // A_BatMove
     //
     //==============================================================================
+    /// <summary>Moves a bat with random turns left or right, dying when its time is up</summary>
     class procedure A_BatMove(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -393,6 +491,10 @@ type
     // A_TreeDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   Breaks a dead tree: quadruples its height and makes it shootable again, or goes to the melee state if it is
+    ///   burning
+    /// </summary>
     class procedure A_TreeDeath(actor: Pmobj_t); static;
   end;
 

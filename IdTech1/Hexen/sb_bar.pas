@@ -60,6 +60,10 @@ type
     // SB_Responder
     //
     //==============================================================================
+    /// <summary>
+    ///   Status bar event handler: checks the cheat code sequences typed by the player and reports whether the event
+    ///   was used
+    /// </summary>
     class function SB_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -67,6 +71,10 @@ type
     // SB_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Per-tic status bar update: moves the displayed health toward the real health and updates the other animated
+    ///   values
+    /// </summary>
     class procedure SB_Ticker; static;
 
     //==============================================================================
@@ -74,6 +82,7 @@ type
     // SB_Init
     //
     //==============================================================================
+    /// <summary>Loads the status bar patches and sets up the cheat code sequences of Hexen</summary>
     class procedure SB_Init; static;
 
     //==============================================================================
@@ -81,6 +90,9 @@ type
     // SB_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the status bar and, depending on the automap state, the inventory, key bar and the other widgets
+    /// </summary>
     class procedure SB_Drawer; static;
 
     //==============================================================================
@@ -88,6 +100,9 @@ type
     // SB_SetClassData
     //
     //==============================================================================
+    /// <summary>
+    ///   Loads the class specific status bar patches (weapon pieces, chain, life gem) for the original player class
+    /// </summary>
     class procedure SB_SetClassData; static;
 
     //==============================================================================
@@ -95,6 +110,10 @@ type
     // SB_PaletteFlash
     //
     //==============================================================================
+    /// <summary>
+    ///   Chooses the screen palette from the damage, bonus, poison and ice counters of the console player and applies
+    ///   it when it changes
+    /// </summary>
     class procedure SB_PaletteFlash(forceChange: boolean); static;
   public
     class var
