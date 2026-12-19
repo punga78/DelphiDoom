@@ -23,16 +23,28 @@ type
   strict private
     FBuilder: IWadBuilder;
   public
+    /// <summary>Keeps the WAD builder that stores the lumps; raises EArgumentNilException when it is nil.</summary>
     /// <param name="ABuilder">Where the lumps go; EArgumentNilException when nil</param>
     constructor Create(const ABuilder: IWadBuilder);
+    /// <summary>Returns the number of lumps held by the builder.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the name of the lump at AIndex.</summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>Returns the data of the lump at AIndex.</summary>
     function GetLumpData(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Appends a lump and returns its index; raises EGameDataException when the name is not valid (1 to 8 characters).
+    /// </summary>
     function AddLump(const AName: string; const AData: TBytes): Integer;
+    /// <summary>Appends an empty lump used as a marker (S_START, F_END, a level name).</summary>
     function AddMarker(const AName: string): Integer;
+    /// <summary>Appends a text lump, one byte per character with characters above 255 cut to the low byte.</summary>
     function AddText(const AName, AText: string): Integer;
+    /// <summary>Returns the index of the lump with that name as the builder reports it.</summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>Returns the PWAD as bytes, with data aligned to 4 bytes and the directory at the end.</summary>
     function ToBytes: TBytes;
+    /// <summary>Writes the PWAD to AFileName.</summary>
     procedure SaveToFile(const AFileName: string);
   end;
 

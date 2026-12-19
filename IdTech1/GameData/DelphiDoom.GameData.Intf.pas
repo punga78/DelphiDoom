@@ -56,9 +56,12 @@ type
   ///   forks). Names are upper cased and have 1 to 8 characters
   /// </summary>
   IGameWadComposer = interface
+    /// <summary>Returns the number of lumps in the composed WAD.</summary>
     ['{A93C5D17-80E4-4B2F-B6D1-2F7E49C3A058}']
     function GetCount: Integer;
+    /// <summary>Returns the name of the lump at AIndex.</summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>Returns the data of the lump at AIndex.</summary>
     function GetLumpData(AIndex: Integer): TBytes;
     /// <summary>Appends a lump; returns its index</summary>
     function AddLump(const AName: string; const AData: TBytes): Integer;
@@ -66,12 +69,19 @@ type
     function AddMarker(const AName: string): Integer;
     /// <summary>Appends a text lump: one byte per character, the characters above 255 cut</summary>
     function AddText(const AName, AText: string): Integer;
+    /// <summary>
+    /// Returns the index of the lump with that name, or the builder's not-found value when absent.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
     /// <summary>The PWAD, data aligned to 4 bytes and the directory at the end</summary>
     function ToBytes: TBytes;
+    /// <summary>Writes the PWAD (see ToBytes) to AFileName.</summary>
     procedure SaveToFile(const AFileName: string);
+    /// <summary>Number of lumps in the composed WAD.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Lump names by index.</summary>
     property LumpNames[AIndex: Integer]: string read GetLumpName;
+    /// <summary>Lump data by index.</summary>
     property LumpData[AIndex: Integer]: TBytes read GetLumpData;
   end;
 
