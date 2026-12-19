@@ -93,8 +93,11 @@ begin
     LAdapter := LServer.Parts.CgameRendererIntf as TQ3HostRendererAdapter;
     LCalls := LServer.Parts.CgameRenderer.CallCount('MarkFragments');
     LPolys := LServer.Parts.CgameRenderer.CallCount('AddPolyToScene');
-    LSummary := Format('MarkFragments %d, answered %d, fragments %d, AddPolyToScene %d',
-      [LCalls, LAdapter.MarkCalls, LAdapter.MarkFragmentCount, LPolys]);
+    // the other calls the adapter leaves to the recorder (the census of the client counts them)
+    LSummary := Format('MarkFragments %d, answered %d, fragments %d, AddPolyToScene %d, LightForPoint %d, ' +
+      'RegisterFont %d, RemapShader %d', [LCalls, LAdapter.MarkCalls, LAdapter.MarkFragmentCount, LPolys,
+      LServer.Parts.CgameRenderer.CallCount('LightForPoint'), LServer.Parts.CgameRenderer.CallCount('RegisterFont'),
+      LServer.Parts.CgameRenderer.CallCount('RemapShader')]);
     TDUnitX.CurrentRunner.Log(TLogLevel.Information, LSummary);
     // the numbers of the documents (docs\QUAKE3_CENSIMENTO.md) come from here
     if GetEnvironmentVariable('DELPHIDOOM_Q3_MARKS_OUT') <> '' then
