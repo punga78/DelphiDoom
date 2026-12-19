@@ -258,6 +258,7 @@ function TTestD3BackendGlDevice.RecordThroughThunks(const AProcedure: TDevicePro
 var
   LStream: TStringStream;
   LRecorder: IGlCallRecorder;
+  LDevice: ID3GlDevice;
 begin
   LStream := TStringStream.Create('', TEncoding.ASCII);
   try
@@ -265,9 +266,12 @@ begin
     GlSessionStart(LRecorder);
     FInstaller.Install;
     try
+      // a local reference: an object made in the argument of a const interface parameter is never released
+      LDevice := TD3GlDevice.Create;
       LRecorder.BeginFrame;
-      AProcedure(TD3GlDevice.Create);
+      AProcedure(LDevice);
       LRecorder.EndFrame('device');
+      LDevice := nil;
     finally
       FInstaller.Uninstall;
       GlSessionStop;
@@ -283,13 +287,16 @@ function TTestD3BackendGlDevice.RecordDirectly(const AProcedure: TDeviceProcedur
 var
   LStream: TStringStream;
   LRecorder: IGlCallRecorder;
+  LDevice: ID3GlDevice;
 begin
   LStream := TStringStream.Create('', TEncoding.ASCII);
   try
     LRecorder := TGlCallRecorder.Create(LStream);
+    LDevice := TD3RecordingGlDevice.Create(LRecorder);
     LRecorder.BeginFrame;
-    AProcedure(TD3RecordingGlDevice.Create(LRecorder));
+    AProcedure(LDevice);
     LRecorder.EndFrame('device');
+    LDevice := nil;
     LRecorder := nil;
     Result := LStream.DataString;
   finally
