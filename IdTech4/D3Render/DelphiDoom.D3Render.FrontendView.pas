@@ -57,6 +57,7 @@ type
     class function MakeKey(const AModel: ID3RenderModel; const AIndex: Integer): TSurfaceKey; static;
     function TestPointInViewLight(const ALight: TD3RenderLightLocal): Boolean;
     function PointInFrustum(const ALight: TD3RenderLightLocal): Boolean;
+    function ViewSeesShadowPlaneBits(const ALight: TD3RenderLightLocal; const AViewInsideLight: Boolean): Integer;
     function GetEntityAt(AIndex: Integer): TD3ViewEntity;
     function GetLightAt(AIndex: Integer): TD3ViewLight;
   public
@@ -105,6 +106,8 @@ implementation
 const
   // this needs to be greater than the dist from origin to corner of near clip plane
   INSIDE_LIGHT_FRUSTUM_SLOP = 32;
+  // viewSeesShadowPlaneBits of a light the view is inside of
+  ALL_SHADOW_PLANE_BITS = 63;
 
 { TD3FrontendView }
 
@@ -179,14 +182,33 @@ begin
   Result := True;
 end;
 
+function TD3FrontendView.ViewSeesShadowPlaneBits(const ALight: TD3RenderLightLocal;
+  const AViewInsideLight: Boolean): Integer;
+var
+  LIndex: Integer;
+  LDistance: Single;
+begin
+  // this should not be referenced when the view is inside the light
+  if AViewInsideLight then
+    Exit(ALL_SHADOW_PLANE_BITS);
+  Result := 0;
+  for LIndex := 0 to High(ALight.ShadowFrustums) do
+  begin
+    LDistance := ALight.ShadowFrustums[LIndex].Planes[5].Distance(FSetup.View.ViewOrigin);
+    if LDistance < INSIDE_LIGHT_FRUSTUM_SLOP then
+      Result := Result or (1 shl LIndex);
+  end;
+end;
+
 function TD3FrontendView.SetLightDefViewLight(const ALight: TD3RenderLightLocal): TD3ViewLight;
 begin
   if (ALight.ViewCount = FViewCount) and FLightMap.TryGetValue(ALight, Result) then
     Exit;
   ALight.ViewCount := FViewCount;
   Result := TD3ViewLight.Create(ALight);
-  // calculate the shadow cap optimization states (the planes of the shadow frustums are not ported)
+  // calculate the shadow cap optimization states
   Result.ViewInsideLight := TestPointInViewLight(ALight);
+  Result.ViewSeesShadowPlaneBits := ViewSeesShadowPlaneBits(ALight, Result.ViewInsideLight);
   // see if the light center is in view, which will allow us to cull invisible shadows
   Result.ViewSeesGlobalLightOrigin := PointInFrustum(ALight);
   FLights.Add(Result);

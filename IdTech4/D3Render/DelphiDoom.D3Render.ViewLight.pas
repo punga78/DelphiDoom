@@ -46,6 +46,10 @@ type
     ViewInsideLight: Boolean;
     /// <summary>The origin of the light is in the four sides of the view frustum (R_PointInFrustum)</summary>
     ViewSeesGlobalLightOrigin: Boolean;
+    /// <summary>
+    ///   The shadow planes the eye sees (R_SetLightDefViewLight): a bit per shadow frustum, 63 inside the light
+    /// </summary>
+    ViewSeesShadowPlaneBits: Integer;
     /// <summary>Taken off the list of the view (turned off, suppressed)</summary>
     Removed: Boolean;
     /// <summary>shaderRegisters: the registers of the light material for this view (empty with no registers)</summary>
@@ -111,6 +115,8 @@ begin
   Result.ScissorRect := ScissorRect;
   Result.ViewInsideLight := ViewInsideLight;
   Result.ViewSeesGlobalLightOrigin := ViewSeesGlobalLightOrigin;
+  Result.ViewSeesShadowPlaneBits := ViewSeesShadowPlaneBits;
+  Result.GlobalLightOrigin := FDef.GlobalLightOrigin;
   Result.ProjectedLight := not FDef.Parms.PointLight;
   Result.ShaderRegisters := ShaderRegisters;
   Result.FogLight := Assigned(FDef.LightShader) and FDef.LightShader.Info.IsFogLight;

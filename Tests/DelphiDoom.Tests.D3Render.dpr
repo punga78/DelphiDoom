@@ -23,6 +23,7 @@ uses
   DelphiDoom.Tests.D3Render.MarsCity in 'Source\DelphiDoom.Tests.D3Render.MarsCity.pas',
   DelphiDoom.Tests.D3Render.FakeMaterials in 'Source\DelphiDoom.Tests.D3Render.FakeMaterials.pas',
   DelphiDoom.Tests.D3Render.Frontend in 'Source\DelphiDoom.Tests.D3Render.Frontend.pas',
+  DelphiDoom.Tests.D3Render.ShadowScenarioWriter in 'Source\DelphiDoom.Tests.D3Render.ShadowScenarioWriter.pas',
   DelphiDoom.Tests.D3Render.MarsCityFrontend in 'Source\DelphiDoom.Tests.D3Render.MarsCityFrontend.pas',
   DelphiDoom.Tests.D3Render.MarsCityBackend in 'Source\DelphiDoom.Tests.D3Render.MarsCityBackend.pas',
   DelphiDoom.Tests.D3Render.ShadowParity in 'Source\DelphiDoom.Tests.D3Render.ShadowParity.pas',

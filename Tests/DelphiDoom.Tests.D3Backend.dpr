@@ -99,7 +99,8 @@ uses
   DelphiDoom.Tests.D3Backend.ShadowScenario in 'Source\DelphiDoom.Tests.D3Backend.ShadowScenario.pas',
   DelphiDoom.Tests.D3Backend.ShadowParity in 'Source\DelphiDoom.Tests.D3Backend.ShadowParity.pas',
   DelphiDoom.Tests.D3Backend.ShadowCache in 'Source\DelphiDoom.Tests.D3Backend.ShadowCache.pas',
-  DelphiDoom.Tests.D3Backend.LightInteractionPass in 'Source\DelphiDoom.Tests.D3Backend.LightInteractionPass.pas';
+  DelphiDoom.Tests.D3Backend.LightInteractionPass in 'Source\DelphiDoom.Tests.D3Backend.LightInteractionPass.pas',
+  DelphiDoom.Tests.D3Backend.MarsCityShadows in 'Source\DelphiDoom.Tests.D3Backend.MarsCityShadows.pas';
 
 var
   Runner: ITestRunner;

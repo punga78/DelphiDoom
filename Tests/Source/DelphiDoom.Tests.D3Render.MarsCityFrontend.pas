@@ -78,6 +78,8 @@ type
     procedure DovrebbeFarFluireLeLuciConIlPrelightAttraversoIPortali;
     [Test]
     procedure DovrebbeMettereDecalcomanieEDecidereGuiESottoviste;
+    [Test]
+    procedure DovrebbeScrivereUnaVistaConOmbrePerIlBackend;
   end;
 
 implementation
@@ -92,7 +94,7 @@ uses
   DelphiDoom.D3Render.TriSurface.Intf, System.Generics.Collections,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.D3Render.MarsCity,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf,
-  DelphiDoom.D3Game.DecalWinding;
+  DelphiDoom.D3Game.DecalWinding, DelphiDoom.Tests.D3Render.ShadowScenarioWriter;
 
 const
   SNoData = 'Doom 3 data not found (pak000.pk4): test skipped';
@@ -104,6 +106,8 @@ const
   EYE_HEIGHT = 68;
   // the folder of the scenario of mars_city1 for the harness of the light flow (outside the repository)
   SFlowFolderVariable = 'DD_D3RENDER_FLOW_FOLDER';
+  // the folder of the scenario of mars_city1 for the harness of the stencil shadows of the backend (slice 3)
+  SShadowFolderVariable = 'DD_D3SHADOW_FOLDER';
 
 function ReadEntry(const AZip: TZipFile; const AName: string): AnsiString;
 var
@@ -1029,6 +1033,58 @@ begin
   finally
     LActual.Free;
     LGolden.Free;
+  end;
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeScrivereUnaVistaConOmbrePerIlBackend;
+var
+  LFolder: string;
+  LStep, LBestStep, LCount, LBestCount: Integer;
+  LScene, LBest: TD3SceneResult;
+  LLight: TD3SceneLight;
+  LWriter: TTestD3RenderShadowScenarioWriter;
+begin
+  // only on request (the scenario holds commercial vertices): the view of the start with the most shadow volumes, for
+  // Tools\Verifica\255\Build-Harness-StencilShadow.ps1 -External and TTestD3BackendMarsCityShadows (Tests.D3Backend)
+  LFolder := GetEnvironmentVariable(SShadowFolderVariable);
+  if LFolder = '' then
+  begin
+    Assert.Pass(SShadowFolderVariable + ' not set: the shadow scenario of mars_city1 is not written');
+    Exit;
+  end;
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  LBestStep := 0;
+  LBestCount := -1;
+  LBest := Default(TD3SceneResult);
+  for LStep := 0 to 7 do
+  begin
+    LScene := FGeometryScenes.RenderScene(View(LStep * 45));
+    LCount := 0;
+    for LLight in LScene.ViewLights do
+      Inc(LCount, Length(LLight.GlobalShadows) + Length(LLight.LocalShadows));
+    if LCount > LBestCount then
+    begin
+      LBestCount := LCount;
+      LBestStep := LStep;
+      LBest := LScene;
+    end;
+  end;
+  LWriter := TTestD3RenderShadowScenarioWriter.Create(FGeometryWorld.Defs);
+  try
+    LWriter.AddView(View(LBestStep * 45), LBest);
+    ForceDirectories(LFolder);
+    LWriter.SaveToFile(TPath.Combine(LFolder, 'mars_city1.scn'), Format('mars_city1: the view of info_player_start ' +
+      'at %d degrees written by TTestD3RenderMarsCityFrontend (commercial data: never in the repository)',
+      [LBestStep * 45]));
+    System.Writeln(Format('mars_city1 shadows: the view at %d degrees, %d lights; %s', [LBestStep * 45,
+      Length(LBest.ViewLights), LWriter.Summary]));
+    Assert.IsTrue(LWriter.Shadows > 0, 'nessuna ombra nella vista');
+  finally
+    LWriter.Free;
   end;
 end;
 
