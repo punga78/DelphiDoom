@@ -224,6 +224,41 @@ OpenXcom con quei caratteri in una chiave non cambiata finirebbe nella traccia c
 spazio, mentre `TXcomOptions.YamlScalar` li mette tra doppi apici: il file e' YAML equivalente ma non uguale byte per
 byte a quello del C++.
 
+### Terzo passo (2026-12-19): le voci ancora aperte
+
+Due sostituzioni, in commit separati, ognuna con un test di uguaglianza contro una copia del testo di prima (nel
+progetto `XcomTour`, che compila Battle e Geoscape insieme):
+
+- **W5 e `rand()` della sezione 7**: i due generatori di `rand()` di MSVC (`TXcomLegacyRandom` in Battle, `TXcomCRandom` in
+  Geoscape) sono ora uno solo, `TMsvcRandom` (`Framework\Matematica\MathCore\DelphiDoom.MathCore.MsvcRandom.pas`, L0,
+  `{$Q-}{$R-}` per il wraparound voluto). `TXcomLegacyRandom` resta (e' una classe usata per riferimento dal
+  generatore) e delega; `TXcomCRandom` e la sua unit sono tolte, `TXcomGlobe` usa `TMsvcRandom`. Test
+  `DelphiDoom.Tests.XcomTour.MsvcRandomParity` (3): 200001 numeri con seme 1 contro la copia di `TXcomCRandom`, i tre
+  valori noti di msvcrt dopo `srand(1)` (41, 18467, 6334), 310 semi (compresi 0, `$FFFFFFFF`, `$80000000`) per 1000
+  numeri contro la copia di `TXcomLegacyRandom.Next`, e `Seed` a meta' sequenza. `..\Framework\Matematica\MathCore`
+  nel percorso di `Xcom32` e delle suite `XcomBattle`, `XcomBattleStates`, `XcomDebriefing`, `XcomGeoscape`,
+  `XcomStrategy`, `XcomTour`, `XcomUfopaedia`. `TOplMsvcrtNoise` (Opl) **non** e' stato portato sulla stessa classe: da' solo il
+  bit basso e non ha `Seed`; toccarlo vuol dire aggiungere il percorso di MathCore ai 6 progetti che compilano Opl per
+  togliere 4 righe (resta come voce aperta, rischio nullo).
+- **Poligono del globo (sezione 7, "punto nel poligono")**: `TXcomGlobe.GetPolygonFromLonLat` (Geoscape) era il testo
+  di `TXcomPolygonLandMap.PolygonAt` (Strategy) con altri nomi di variabile; ora chiama
+  `TXcomPolygonLandMap.FindPolygon` (nuova funzione di classe: `PolygonAt` la chiama a sua volta, le due logiche non sono
+  piu' due). Test `DelphiDoom.Tests.XcomTour.PolygonLookupParity` (3): 20 insiemi di 5..44 poligoni di 3..8 punti
+  (piccoli e grandi, sovrapposti) e 60000 punti a caso, **lo stesso oggetto poligono** (non solo lo stesso si/no) della
+  copia della vecchia funzione del globo, con almeno 1000 trovati e 1000 non trovati; senza poligoni nil; `InsideLand`
+  uguale su 5000 punti.
+
+**Esaminate in questo passo e non sostituite** (la differenza o il costo non permettono la prova di uguaglianza):
+
+| # | Motivo |
+|---|---|
+| I3 | Gira a ogni fotogramma: il costo di una chiamata per riga si misura a coppie, e le misure di tempo nella VM non sono affidabili; resta aperta |
+| I7 | Cambia l'API (`IFileStore` nel costruttore, 1 chiamante in produzione e 4 nei test per togliere due righe) |
+| W3 | Tre punti con tre forme diverse (`TXcomColors` a 256 voci, un array aperto di `Min(255, High)`, per pixel in `Snapshot`): l'adattatore a 768 byte e' piu' codice di quello che toglie, e `BlendOverlay` copia meno di 256 voci |
+| W4 | Non equivalente per costruzione: il font vuole gli **indici** 0/1 con colori fissi e l'indice 1 e' il bit acceso, `TTextureBmpDecoder` da' i **colori** della palette del file; per ritrovare l'indice bisognerebbe assumere la palette del BMP (nero/bianco, non provato) |
+| W1, W7 | Come prima: W1 dopo il ritaglio e solo a palette uguali (ciclo caldo), W7 cambia la posizione nel messaggio di `EXcomDataException` su un file troncato |
+| `RoundFloat`/`RoundHalfAway`, pi greco, `AreSame`, conversione nautica | Tipi e ordine delle operazioni diversi (`Single`/`Double`/`Extended` piegato): l'ultimo bit puo' differire, non e' una sostituzione "identica" |
+| mono/stereo dei decoder | Non uguali (canali oltre il secondo): come prima |
 ### Rinviate o non fatte, con il motivo
 
 | # | Motivo |

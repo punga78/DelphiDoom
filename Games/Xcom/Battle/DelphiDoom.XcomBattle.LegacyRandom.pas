@@ -6,9 +6,13 @@
 {  see Games\Xcom\Formats\README.md for the license of this unit               }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattle.LegacyRandom;
 
 interface
+
+uses
+  DelphiDoom.MathCore.MsvcRandom;
 
 type
   /// <summary>
@@ -18,7 +22,7 @@ type
   /// </summary>
   TXcomLegacyRandom = class
   strict private
-    FState: Cardinal;
+    FGenerator: TMsvcRandom;
   public
     /// <summary>Creates the generator from the seed.</summary>
     constructor Create(ASeed: Cardinal);
@@ -33,18 +37,17 @@ implementation
 constructor TXcomLegacyRandom.Create(ASeed: Cardinal);
 begin
   inherited Create;
-  FState := ASeed;
+  FGenerator := TMsvcRandom.Create(ASeed);
 end;
 
 procedure TXcomLegacyRandom.Seed(ASeed: Cardinal);
 begin
-  FState := ASeed;
+  FGenerator.Seed(ASeed);
 end;
 
 function TXcomLegacyRandom.Next: Integer;
 begin
-  FState := Cardinal((UInt64(FState) * 214013 + 2531011) and $FFFFFFFF);
-  Result := (FState shr 16) and $7FFF;
+  Result := FGenerator.Next;
 end;
 
 end.
