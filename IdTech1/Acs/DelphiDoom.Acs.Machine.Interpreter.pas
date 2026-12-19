@@ -74,6 +74,7 @@ type
     function ExecuteSetLineTexture: TAction;
     function Execute(ACommand: Integer): TAction;
   public
+    /// <summary>Binds the interpreter to the host, the variables, the behavior and the optional log</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AHost: IAcsHost; const ALog: ILog; ABehavior: TAcsBehavior;
       AVariables: TAcsVariables);

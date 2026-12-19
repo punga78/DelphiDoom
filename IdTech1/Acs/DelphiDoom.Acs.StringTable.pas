@@ -23,7 +23,9 @@ type
     FAddresses: array[0..MAX_STRINGS - 1] of Integer;
     FCount: Integer;
   public
+    /// <summary>Binds the table to the diagnostics used to report that there are too many strings</summary>
     constructor Create(const ADiagnostics: TAcsDiagnostics);
+    /// <summary>Number of different strings stored so far</summary>
     property Count: Integer read FCount;
     /// <summary>The number of the string; it is added if it is new</summary>
     function Find(const AName: string): Integer;

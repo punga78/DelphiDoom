@@ -73,26 +73,42 @@ type
   public
     const
       NON_HEX_DIGIT = 255;
+    /// <summary>
+    /// Binds the tokenizer to the diagnostics, the symbols (keywords, specials, constants) and the provider of included files
+    /// </summary>
     constructor Create(const ADiagnostics: TAcsDiagnostics; const ASymbols: TAcsSymbolTable;
       const AProvider: IAcsSourceProvider);
     /// <summary>Starts a text: the first token is read by NextToken</summary>
     procedure Open(const ASourceName: string; const AText: TBytes);
+    /// <summary>Gives the current token back, so the next NextToken returns it again</summary>
     procedure Undo;
     /// <summary>Goes on reading from another file; at its end the reading goes back here</summary>
     procedure DoInclude(const AFileName: string);
+    /// <summary>
+    /// Reads the next token and returns its code (or the one given back by Undo); raises a compile error on invalid text
+    /// </summary>
     function NextToken: Integer;
+    /// <summary>Reads the next token and fails with the error code if it is not the expected one</summary>
     procedure NextTokenMustBe(AToken, AError: Integer);
+    /// <summary>Fails with the error code if the current token is not the expected one</summary>
     procedure TokenMustBe(AToken, AError: Integer);
     /// <summary>The next character that is not a space, or -1 at the end</summary>
     function NextCharacter: Integer;
     /// <summary>True if the current token is one of the list; the list ends with TK_NONE</summary>
     function Member(const AList: array of Integer): Boolean;
+    /// <summary>Code of the current token</summary>
     property Token: Integer read FToken;
+    /// <summary>Current line number in the file being read</summary>
     property Line: Integer read FLine;
+    /// <summary>Value of the last number token</summary>
     property Num: Integer read FNum;
+    /// <summary>Text of the last name or string token</summary>
     property Text: string read FTokenText;
+    /// <summary>Special number of the last line special token</summary>
     property SpecialValue: Integer read FSpecialValue;
+    /// <summary>Argument count of the last line special token</summary>
     property SpecialArgCount: Integer read FSpecialArgCount;
+    /// <summary>Name of the file being read, as shown in error messages</summary>
     property SourceName: string read FSourceName;
     /// <summary>Lines of the files that were included, once they were read to the end</summary>
     property IncludedLines: Integer read FIncludedLines;

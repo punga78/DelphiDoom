@@ -43,6 +43,7 @@ type
     function TryReadTable(out AScripts: TArray<TAcsScriptInfo>; out AOpen: TArray<Boolean>;
       out AStrings: TArray<string>): Boolean;
   public
+    /// <summary>Creates an empty behavior that reports a malformed object code to the optional log</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const ALog: ILog);
     /// <summary>
@@ -51,17 +52,29 @@ type
     ///   is loaded and has none
     /// </summary>
     function Load(ACode: PByte; ASize: Integer): Boolean;
+    /// <summary>Forgets the loaded object code, the script table and the strings</summary>
     procedure Clear;
+    /// <summary>Start of the loaded object code; nil when nothing is loaded</summary>
     property Code: PByte read FCode;
+    /// <summary>Size in bytes of the loaded object code</summary>
     property Size: Integer read FSize;
+    /// <summary>Number of scripts in the table</summary>
     property ScriptCount: Integer read GetScriptCount;
     /// <summary>The state that a script has when the map starts: open scripts are running</summary>
     function IsOpenScript(AIndex: Integer): Boolean;
     /// <summary>The index of the script with the number, -1 if there is none</summary>
     function IndexOfScript(ANumber: Integer): Integer;
+    /// <summary>Runtime state of the script at the index (inactive, running, waiting and so on)</summary>
     property State[AIndex: Integer]: TAcsScriptState read GetState write SetState;
+    /// <summary>
+    /// Value the script waits for (tag, polyobject or script number) when it is in a waiting state
+    /// </summary>
     property WaitValue[AIndex: Integer]: Integer read GetWaitValue write SetWaitValue;
+    /// <summary>
+    /// Table entry of the script at the index: number, address, argument count, state and wait value
+    /// </summary>
     function GetScript(AIndex: Integer): TAcsScriptInfo;
+    /// <summary>Number of strings in the string table</summary>
     function StringCount: Integer;
     /// <summary>The string of the table; false if there is no such string</summary>
     function TryGetString(AIndex: Integer; out AText: string): Boolean;

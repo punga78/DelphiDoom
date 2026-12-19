@@ -28,6 +28,7 @@ type
     class function Divide(ADividend, ADivisor: Integer): Integer; static;
     /// <summary>Zero if the divisor is zero; the sign is the one of the dividend</summary>
     class function Modulo(ADividend, ADivisor: Integer): Integer; static;
+    /// <summary>Left shift that uses only the five low bits of the count, so it never raises</summary>
     class function ShiftLeft(AValue, ACount: Integer): Integer; static;
     /// <summary>Arithmetic shift: a negative number stays negative</summary>
     class function ShiftRight(AValue, ACount: Integer): Integer; static;

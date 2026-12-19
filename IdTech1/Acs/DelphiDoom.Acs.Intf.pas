@@ -24,10 +24,14 @@ type
 
   /// <summary>Where the compiler is in the text: for the messages of the errors</summary>
   IAcsSourcePosition = interface
+    /// <summary>Current line number of the text being compiled</summary>
     ['{19E4B7A6-3C58-4D20-8B91-F6A2D05C7E43}']
     function GetLine: Integer;
+    /// <summary>Name of the source file being compiled (the main script or an included file)</summary>
     function GetSourceName: string;
+    /// <summary>Current line number, used in error messages</summary>
     property Line: Integer read GetLine;
+    /// <summary>Name of the file being read, used in error messages</summary>
     property SourceName: string read GetSourceName;
   end;
 
