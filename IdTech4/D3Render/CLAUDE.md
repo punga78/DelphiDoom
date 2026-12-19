@@ -296,6 +296,72 @@ mover), creato da `TD3GameComposition`.
   riferimento; tempo a singola precisione bit per bit; espressioni `parm0 * 2`, `time`, `global1`; colori dello stadio
   0; luce con un colore azzerato; luce spenta. **Nessun harness del C++** per la scelta degli ingressi. `Doom3
   -headless` su mars_city1: numeri uguali a prima a Win32 e Win64.
+## Particelle (2026-12-19, #255, ondata N3)
+
+- **Collegamento senza toccare `D3Game`**: il presentatore cerca i modelli non MD5 con `ID3RenderScenes.FindProcModel`;
+  il mondo, se il `.proc` non ha il nome, chiede alle **strategie** `ID3RenderModelResolver` (`ModelResolver.Intf`)
+  aggiunte con `ID3RenderModelResolution.AddModelResolver` (`ModelResolution.Intf`, implementata da `TD3RenderWorld`;
+  vince la prima che risponde). `TD3ParticleModelResolver` (`ParticleModels`, ramo `.prt` di `GetModel`) da' **una
+  istanza per nome** (chiave in minuscolo: `SameModel` del presentatore confronta il puntatore) con
+  `FindType(DECL_PARTICLE, nome, True)`; la crea `TD3ParticleFactory.CreateModelResolver(Finder, Log)` (`ParticleFactory`,
+  unit a parte: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`). `Doom3` (`TD3EngineSteps.LoadGameDLL`)
+  la aggiunge al mondo del gioco con il log nil (il C++ stampa il messaggio di `Integrate` di una tabella per ogni
+  particella).
+- **La vista arriva al modello**: `ID3ViewDynamicRenderModel.InstantiateForView(Parms, View)` (`ViewDynamicModel.Intf`);
+  `TD3DynamicModels.BeginView`/`EndView` (chiamate da `RenderViewDef` del frontend) tengono `tr.viewDef`; fuori da una
+  vista (decalcomanie, tracce) il modello di particelle da' nil, come il C++ con `viewDef` NULL. Il modello continuo si
+  rifa' una volta per fotogramma (le sottoviste dello stesso fotogramma riusano l'istantanea della prima vista, come il C++).
+- **Classi**: `TD3ParticleRenderModel` (`ParticleModel`, `idRenderModelPrt`: continuo, limiti e `depthHack` della
+  dichiarazione, `SkipParticles` = `r_skipParticles`), `TD3ParticleSnapshotModel` (`ParticleSnapshot`,
+  `_ParametricParticle_Snapshot_`: una superficie per stadio con materiale, ciclo e non nascosto, anche senza particelle
+  vive, che il frontend salta), `TD3ParticleTriSurface` (`ParticleTriSurface`: `ID3TriSurface` con i quadrati, indici
+  di silhouette uguali agli indici, nessun bordo, **limiti dello stadio** come il C++, piani delle facce alla prima
+  richiesta; `ID3SurfaceVertexes.DrawVerts` con posizione, st e colore per il backend; `ID3ParticleSurface`
+  (`ParticleSurface.Intf`) con stadio, particelle vive e vertici). `ID3ParticleRenderModel` (`ParticleModel.Intf`).
+  Il calcolo e' quello di `IdTech4\Decl` (`TParticleModelBuilder`, `TParticleGenerator`).
+- **Parita' sul C++ vero**: `Tools\Verifica\255\Build-Harness-Particle.ps1` + `harness_particle.cpp` (ricetta della 108,
+  `FtoiFast` a `rintf`, cartelle `%TEMP%\dd255particle*`, circa 3 minuti; `-NoBuild` rifa' solo i golden) compila
+  **interi** `DeclTable.h/.cpp`, `DeclParticle.h/.cpp` e, di `Model_prt.cpp`, `idRenderModelPrt::InstantiateDynamicModel`
+  (tagliati dal sorgente a ogni costruzione), con finti di `idDecl`, del gestore, del modello statico, degli `R_Alloc*` e
+  dei cvar. 4 scenari in `Tests\Data\D3Render\particle` (due stadi con vista, z e gravita' del mondo; tabella, scie
+  `aimed`, strisce animate, colore dell'entita', `fadeIndex`, cilindro con anello, elica, mosche, `cycles`; spostamenti
+  del tempo del gioco fino a 32766 s, diversita', tempo di arresto, `timeOffset` e `bunching` dello stadio; vite non
+  esatte in un float), 1309 righe. `TTestD3RenderParticleParity` li rifa' con il risolutore e il modello di `D3Render`:
+  **interi, colori, indici, nomi uguali; float entro 4 ULP o 2E-6 del float piu' grande della riga (almeno 1)**, la
+  stessa tolleranza del golden delle particelle di `IdTech4\Decl` (il C++ e' x87: una catena con cancellazione differisce
+  di centinaia di ULP su un valore piccolo; sulla riga di un vertice l'errore e' quello della componente grande).
+  **mars_city1** (solo a richiesta, dati commerciali): con `DD_D3RENDER_PARTICLE_FOLDER=<cartella>` il test scrive
+  `mars_city1.scn` (le 18 `.prt` dei modelli della mappa con il loro testo, nessuna tabella, 144 istantanee con i parametri
+  del gioco: `RandomInt( 32767 )` secondi di `idStaticEntity`, `-0.5` e diversita' 0,37 di un `func_emitter`, due assi),
+  `Build-Harness-Particle.ps1 -NoBuild -External <cartella>` scrive il golden, il test lo confronta al giro dopo:
+  **9452 righe uguali a Win32 e Win64** (224 float oltre 4 ULP, tutti entro la tolleranza). Cancellare la cartella dopo.
+- **Difetto trovato da questo confronto** (in `IdTech4\Decl`, corretto): `(particleLife + deadTime) * 1000` e
+  `particleLife * 1000` erano in `Single`: con `time 1.050` il prodotto (1049,99995 nel x87) arrotondava a 1050, quindi
+  ciclo di 1050 ms invece di 1049 e limiti diversi (`bioscan_beam.prt`: 148,26 invece di 148,10). Ora in `Double`
+  (`StageParser`, `Types.SetDefault`, `Generator.CalculateStageBounds`); lo scenario `rounding` e
+  `TTestParticleModelBuilder.DovrebbeTroncareIlCicloDiUnaVitaNonEsattaInUnFloat` falliscono senza la correzione (provato).
+  Anche `TParticleModelBuilder` calcola in `Double` l'eta' dello stadio, il `bunching`, la diversita' e il tempo di
+  arresto (prima `Extended`, che a Win64 e' un `Double` e a Win32 no).
+- **Misurato in `Doom3 -headless`** (mars_city1, 600 fotogrammi, uguale a Win32 e Win64): `render particles: 72 entities
+  with a particle model; 37 particle surfaces in the views, 340 particles alive (2760 indexes)` (prima nessuna: i
+  `func_emitter` erano tra i 562 modelli senza modello di rendering, ora 490). Cambiano solo le righe del rendering:
+  le 72 entita' il presentatore le conta tra i "models of the .proc" (`InlineModels` di `D3Game`, non toccato), 556
+  definizioni aggiunte (484), 374 superfici ambiente (337), 722 interazioni (482: le entita' di particelle hanno le loro
+  interazioni con le luci; quelle con materiali traslucidi non illuminati restano vuote). Entita', avvisi, emettitori e
+  aggiornamenti invariati (il rendering non estrae dal generatore del gioco). Tempo di una corsa da circa 25 a 19-36 s
+  (indicativo, VM: le 1000 passate di `GetStageBounds` per stadio delle 18 `.prt`).
+- **Non portati**: `idRenderModelBeam` (`func_beam`) e `idRenderModelLiquid` (nessuno in mars_city1: solo `.prt`),
+  `idRenderModelSprite`, il riuso dell'istantanea (`cachedModel`, mai riusata per un modello continuo), `depthHack` nel
+  disegno (e' nel modello per il backend), i fumi di `idSmokeParticles` del gioco (`func_smoke` e il fumo dei proiettili,
+  lato `D3Game`), `r_skipParticles` come cvar (proprieta' del risolutore). Nessun disegno: i vertici sono pronti per il
+  backend ARB2.
+- **Licenza**: `ParticleModel`, `ParticleSnapshot`, `ParticleTriSurface`, `ParticleModels` derivano da `Model_prt.cpp` e
+  `ModelManager.cpp` (GPL v3 o successiva con gli Additional Terms); `ParticleFactory` e' GPL v3 perche' le collega; le
+  `*.Intf`, i test, `harness_particle.cpp` e `Build-Harness-Particle.ps1` sono GPL v2 o successiva.
+- **Test**: `Tests.D3Render` 164 (+17: `ParticleModels` 12 con finti e sul mondo di `rooms`, `ParticleParity` 5 casi
+  compreso mars_city1 che senza la variabile salta), `Tests.Decl` 592 (+2), `Tests.D3Game` 173 e `Tests.D3Host` 577
+  invariati; tutti verdi a Win32 e Win64.
+
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
@@ -309,7 +375,8 @@ mover), creato da `TD3GameComposition`.
   `customShader` dal gioco, `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE come `ID3RenderModelSurfaces` (i lettori
   di `Framework\Formati\Models` ci sono: manca l'adattatore e il collegamento al presentatore, 562 entita' di
   mars_city1) e particelle (`TParticleModelBuilder` di `IdTech4\Decl` come modello continuo: serve il tempo della vista
-  e la dichiarazione), la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
+  e la dichiarazione: fatto il 2026-12-19, sezione "Particelle"; restano beam e liquid), la callback delle entita'
+  (`R_IssueEntityDefCallback`) collegata al gioco.
 - **Backend ARB2** su `Framework\Sistema\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle
   ombre.
 - **Gioco**: `idPVS` (`Pvs.cpp`: usera' `NumPortalsInArea`/`GetPortal` nell'ordine conservato),

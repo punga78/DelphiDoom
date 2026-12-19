@@ -49,6 +49,7 @@ render, 8 views from the player: <superfici ambiente>, <luci> (<proiettate>, <ne
 render lights and passes: <luci> lights, <riferimenti alle aree> area references; <luci passate dal flusso dei portali> flowed through the portals (<loro riferimenti>, <con un'area due volte>); <modelli con skin> models with a skin; <passate di disegno delle viste> draw passes in the views (<luci disegnate>, <nebbia>, <fusione>)
 render guis and subviews: <gui sulle superfici> gui surfaces (<dell'entita'> of an entity), <sottoviste> subviews (<specchi> mirrors), <superfici di decalcomanie> decal surfaces in the views
 render decals: the game projected <decalcomanie> decals and <overlay> overlays; <entita'> entities with <blocchi> decal blocks (<triangoli> triangles), <con overlay> with overlays; <viste delle sottoviste> subview scenes, depth <profondita'>
+render particles: <entita'> entities with a particle model; <superfici> particle surfaces in the views, <particelle vive> particles alive (<indici> indexes)
 ```
 
 L'ultima riga (settima fetta, in coda: le righe di prima non cambiano) conta nelle 8 viste le gui decise sulle superfici
@@ -129,3 +130,9 @@ Con i dati del gioco: `-headless` esegue 60 fotogrammi di `game/mars_city1` (usc
 avvisi) e il caricamento di `-viewmap` e' provato con uno schermo finto (542 entita' con modello, 42 teste).
 **Non provati** la finestra e l'aspetto dei modelli (orientamento della posa di riferimento, posizione delle teste).
 I test su dati sintetici non sono stati eseguiti dall'autore. Vedi `CLAUDE.md`.
+
+**Particelle (2026-12-19, #255).** La riga `render particles` (in coda) conta le definizioni con un modello `.prt`
+(`idRenderModelPrt`, dato al mondo del gioco da `TD3EngineSteps` con `TD3ParticleFactory`) e, nelle 8 viste, le
+superfici ambiente di particelle, le particelle vive e i loro indici. Su `mars_city1` (600 fotogrammi, Win32 e Win64
+uguali): `72 entities with a particle model; 37 particle surfaces in the views, 340 particles alive (2760 indexes)`;
+le altre righe del rendering cambiano di conseguenza (dettagli in `IdTech4\D3Render\CLAUDE.md`, sezione "Particelle").
