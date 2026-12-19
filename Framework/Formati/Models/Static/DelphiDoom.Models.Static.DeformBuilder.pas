@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.DeformBuilder;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses
@@ -37,7 +39,8 @@ type
       const AFirstIndex: Integer): Boolean; static;
     class procedure DuplicateMirroredVertexes(var AVerts: TArray<TStaticDrawVert>;
       var AIndexes: TArray<Integer>; out AMirrored: TArray<Integer>); static;
-    class function CreateDupVerts(const ANumVerts: Integer; const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
+    class function CreateDupVerts(const ANumVerts: Integer;
+      const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
     class function BuildDominantTris(const AVerts: TArray<TStaticDrawVert>;
       const AIndexes: TArray<Integer>): TArray<TStaticDominantTri>; static;
   public
@@ -61,7 +64,8 @@ type
     class procedure SplitMirroredVertexes(var AVerts: TArray<TStaticDrawVert>;
       var AIndexes: TArray<Integer>; out AMirrored: TArray<Integer>); static;
     /// <summary>R_CreateDupVerts: the pairs of duplicated vertexes</summary>
-    class function FindDupVerts(const ANumVerts: Integer; const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
+    class function FindDupVerts(const ANumVerts: Integer;
+      const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
     /// <summary>R_BuildDominantTris</summary>
     class function FindDominantTris(const AVerts: TArray<TStaticDrawVert>;
       const AIndexes: TArray<Integer>): TArray<TStaticDominantTri>; static;
@@ -139,13 +143,21 @@ class function TStaticDeformBuilder.NegativePolarity(const AVerts: TArray<TStati
   const AIndexes: TArray<Integer>; const AFirstIndex: Integer): Boolean;
 var
   LA, LB, LC: Integer;
-  LArea: Single;
+  LD03, LD04, LD13, LD14: Single;
+  LArea: Double;
 begin
   LA := AIndexes[AFirstIndex];
   LB := AIndexes[AFirstIndex + 1];
   LC := AIndexes[AFirstIndex + 2];
-  LArea := (AVerts[LB].St.X - AVerts[LA].St.X) * (AVerts[LC].St.Y - AVerts[LA].St.Y) -
-    (AVerts[LB].St.Y - AVerts[LA].St.Y) * (AVerts[LC].St.X - AVerts[LA].St.X);
+  // the differences are the float d0[3], d0[4], d1[3], d1[4] of R_FaceNegativePolarity (rounded, as the C++ stores
+  // them); the products of two floats are exact in a Double, so the sign of the area is the exact one, as with the
+  // x87 of the original, at 32 and 64 bit (a texture space of collinear points has an area of 0 or of either sign
+  // otherwise: _area12 of mars_city1)
+  LD03 := AVerts[LB].St.X - AVerts[LA].St.X;
+  LD04 := AVerts[LB].St.Y - AVerts[LA].St.Y;
+  LD13 := AVerts[LC].St.X - AVerts[LA].St.X;
+  LD14 := AVerts[LC].St.Y - AVerts[LA].St.Y;
+  LArea := Double(LD03) * LD14 - Double(LD04) * LD13;
   Result := not (LArea >= 0);
 end;
 

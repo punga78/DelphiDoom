@@ -19,14 +19,15 @@ interface
 uses
   System.Generics.Collections,
   DelphiDoom.D3Backend.View.Types,
-  DelphiDoom.D3Backend.VertexCache.Intf;
+  DelphiDoom.D3Backend.VertexCache.Intf,
+  DelphiDoom.D3Backend.VertexCacheAllocator.Intf;
 
 type
   /// <summary>
   ///   The temporary cache of a frame (AllocFrameTemp): every allocation is a copy of the vertices, valid until
-  ///   EndFrame. Handles start at 1 (0 is D3_NO_VERTEX_CACHE)
+  ///   EndFrame. Handles start at 1 (0 is D3_NO_VERTEX_CACHE). The frontend side is ID3VertexCacheAllocator
   /// </summary>
-  TD3VertexCache = class(TInterfacedObject, ID3VertexCache)
+  TD3VertexCache = class(TInterfacedObject, ID3VertexCache, ID3VertexCacheAllocator)
   strict private
     FBlocks: TList<TArray<TD3DrawVert>>;
   public

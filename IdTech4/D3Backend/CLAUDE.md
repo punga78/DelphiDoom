@@ -218,3 +218,83 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   0) e' provato solo nel backend: il frontend fa i volumi del vertex program per default.
 - **Test**: `Tests.D3Backend` 104 (20 nuovi: parita' 6, cache d'ombra 6, ciclo e ombre con finti 7, mars_city1 1; il
   conteggio del dispositivo e' 45), Win32 e Win64; `Tests.D3Render` 205 (5 nuovi) e `Tests.D3Game` 202 a Win32 e Win64.
+## Adattatore della scena (2026-12-19, ondata P2): da `TD3SceneResult` a `TD3BackendView`
+
+- **Cosa c'e'**: `TD3BackendSceneAdapter` (`SceneAdapter`, GPL v3): `View(Scene)` e `Commands(Scene)` (le sottoviste con
+  una vista prima, in profondita', con `RC_COPY_RENDER` dopo uno stadio remoto, specchio o xray e niente dopo lo specchio
+  di una superficie `SS_SUBVIEW`, poi `RC_DRAW_VIEW` della vista), `BeginFrame` (dimentica le maniglie della cache del
+  fotogramma prima). `TD3BackendViewSpaces` (`ViewSpaces`, GPL v3): **uno spazio per ogni entita' della vista** (anche
+  i modelli `_areaN`, ognuno il suo `viewEntity_t`: il backend ricarica la matrice a ogni cambio di spazio) con
+  `R_AxisToModelMatrix` e `myGlMultMatrix` sulla matrice del mondo, e lo spazio del mondo (prelight) aggiunto dopo, la
+  prima volta che serve, con `modelMatrix[15]` a 0 come il `memset` di `R_SetViewMatrix`. `TD3BackendDeclMaterial(s)`
+  (`DeclMaterial` GPL v3, `DeclMaterials`): `ID3BackendMaterial` e `ID3BackendLightMaterial` sopra `IdTech4\Decl`
+  (`FindType` con `MakeDefault`, un oggetto per nome), immagini degli stadi e immagine di attenuazione (`TR_CLAMP`)
+  chieste a un `ID3BackendImageResolver` (il caricamento e' la fetta 4: oggi il chiamante da' le immagini gia' caricate;
+  i nomi sono quelli del materiale, `.tga` compreso, e uno stadio senza mappa ha `_default` come lo da' `ParseStage`).
+  `TD3DrawVertConverter` (`DrawVertConverter`): i vertici del frontend nei 60 byte di `TD3DrawVert`, campo per campo.
+- **Contratti nuovi**: `ID3BackendMaterials`, `ID3BackendImageResolver`, `ID3BackendLightMaterial`, `ID3VertexCacheAllocator`
+  (lo implementa `TD3VertexCache`: il lato che scrive il frontend), `ID3BackendSpaceMap`, `ID3BackendShadowAdapter`;
+  `TD3BackendLightParms` (`LightParms.Types`). **`View.Types` cambiata** (in coda a `TD3BackendLight`): le tre liste
+  `LocalInteractions`, `GlobalInteractions`, `TranslucentInteractions` (`TD3BackendSurface` sui triangoli di luce, con la
+  maniglia della cache della superficie ambiente: `lightTris->ambientCache = ambientTris->ambientCache`) e `Parms`
+  (scissor, `viewInsideLight`, `viewSeesGlobalLightOrigin`, proiettata, nebbia, fusione, `globalLightOrigin`,
+  `lightProject[4]` rifatti da `TD3RenderLightLocal.Derive` sui parametri della luce, `fogPlane`, `frustumTris` nella
+  cache per una luce di nebbia come `R_AddLightSurfaces`).
+- **Ombre**: non sono dell'adattatore. Il punto e' `ID3BackendShadowAdapter.AdaptShadows(SceneLight, Spaces, var Light)`,
+  chiamato per ogni luce dopo il resto; senza adattatore una luce con ombre e' `ED3BackendException` (scelta voluta:
+  nessun ripiego silenzioso). **Sovrapposizione da risolvere all'unione** con la fetta 3 (altro agente, in corso):
+  `TD3BackendLight.Shadows` della fetta 3 ha anche scissor, origine della luce e `viewInsideLight`, che qui sono in
+  `Parms`; uno dei due va tolto, e la fetta 3 implementa `ID3BackendShadowAdapter` con `TD3ShadowCache`.
+- **Vertici**: una superficie con `ID3SurfaceVertexes` (i `.proc` e i modelli dei file con i vertici interi da questa
+  ondata, MD5, particelle) da' i vertici interi; una senza (finti, `TD3SurfaceModel`) posizioni e `st` con il resto a 0
+  (contate in `PartialSurfaces`); una decalcomania ha i suoi vertici in ogni vista (i colori della vista); un blocco
+  della cache per superficie e per fotogramma (chiave l'indirizzo dell'`ID3TriSurface`, tenuta viva fino a `BeginFrame`).
+- **Non fatto** (dichiarato): `modelDepthHack` e `weaponDepthHack` restano spenti (non sono in `TD3RenderEntityParms`).
+  Il C++ calcola il primo in `R_AddModelSurfaces` per un modello dinamico con `depthHack` (`depthHack * (1 - ndc.z)`
+  dell'origine) e la `viewEntity` lo copia quando nasce, cioe' **prima** del calcolo della vista: vale quello della vista
+  precedente, e un `UpdateEntityDef` del gioco lo rimette a quello del gioco. Va portato nel frontend (stato della
+  definizione), non nell'adattatore. **Su mars_city1 conta**: 4 superfici di particelle con `depthHack` nelle 8 viste
+  (`mc1_*` di `chang.prt` ne hanno); il C++ le disegnerebbe con `RB_EnterModelDepthHack` (una matrice di proiezione in
+  piu' a ogni cambio di spazio, anche nel riempimento della profondita'), quindi l'uguaglianza delle 2461 righe vale per
+  la scena con `modelDepthHack` 0, non per il gioco vero; le gui (`GuiSurfaces`) non sono
+  superfici del frontend e non si disegnano (contate in `GuiSurfaces`); `RC_COPY_RENDER` resta l'eccezione della fetta
+  8; i vertici di una superficie MD5 non illuminata hanno comunque le tangenti (il C++ le deriva solo se illuminata: non
+  cambia nulla per profondita' e passate degli shader); il colore dei vertici di un `.proc` e' 0 (nel C++ memoria non
+  inizializzata); nessuna fabbrica: l'adattatore si crea con le sue dipendenze (il composition root e' la fetta 9).
+- **Prova con finti**: `Tests\DelphiDoom.Tests.D3BackendScene` (progetto nuovo, in `build.bat` e nel gruppo: ha i percorsi
+  del motore intero; 29 test) `D3Backend.SceneAdapter` 17, `DeclMaterial` 7, `DrawVertConverter` 4, `SceneMarsCity` 1:
+  **29 verdi a Win32 e a Win64**, con i tre confronti col C++ di mars_city1 uguali a entrambe. I test delle librerie
+  toccate stanno nei loro progetti: `D3Render.DrawVertTriSurface` 6 e `D3Render.ProcAreaModelDrawVerts` 3 in
+  `Tests.D3Render` (209), `Models.DeformBuilderPolarity` 2 in `Tests.Models` (741).
+- **Prova su mars_city1** (`D3Backend.SceneMarsCity`, salta senza dati): motore di `Doom3 -headless`, 100 fotogrammi, le
+  8 viste del riepilogo dall'occhio del giocatore: 386 spazi (378 entita' e uno del mondo per vista), 587 superfici ambiente (0 senza vertici interi), 54 luci,
+  736 interazioni, 337 ombre (non disegnate: fetta 3), 32 gui, 0 copie di stadi, 4 superfici di particelle con
+  `depthHack` (disegnate senza: vedi sopra), 195 blocchi di vertici, 2461 righe GL.
+  (1) **Lo scenario esportato** (`TTestD3BackendScenarioWriter`) rigiocato da `TTestD3BackendScenario` da' le stesse 2461
+  righe del backend sui comandi dell'adattatore. (2) Con `DD_D3BACKEND_SCENE_FOLDER=<cartella fuori dal repository>`
+  (dati commerciali) e `Build-Harness-Backend.ps1 -NoBuild -External <cartella>`: **il vero backend** sullo scenario da'
+  le stesse 2461 righe (impronte di indici, posizioni e `st` di ogni `glDrawElements`, matrici, scala della luce dalle
+  luci vere). (3) `Build-Harness-BackendScene.ps1 -External <cartella>` (+ `harness_backendscene.cpp`, ricetta della 108,
+  circa 3 minuti): il `.proc` letto dal **vero `idLexer`** come `ParseModel`, `FinishSurfaces` (lati posteriori) e il vero
+  `R_CleanupTriangles` su ogni `_areaN`: **1788 superfici, 66487 righe, vertici interi (posizione, st, normale, due
+  tangenti, colore) uguali bit per bit**; `R_SetViewMatrix`, `R_AxisToModelMatrix` e `myGlMultMatrix` sugli 8 occhi e
+  sulle 378 entita' delle viste: matrici dei modelli esatte, vista e model view entro 4 ULP di 4096 (316 righe non
+  esatte, scarto massimo 0,00098: nelle viste a 45 gradi la traslazione cancella prodotti di migliaia; bcc32c arrotonda
+  a float il primo prodotto, Delphi no; MSVC non provato). Stessi numeri a Win32 e a Win64.
+- **Cosa e' provato con dati indipendenti e cosa no**: indipendenti dal Delphi sono il `.proc` (il C++ lo legge da se') e
+  le operazioni del C++ (pulizia, tangenti, matrici); **condivisi** sono i flag dei materiali (`ShouldCreateBackSides`,
+  `UseUnsmoothedTangents` scritti dal Delphi in `materials.txt`), gli occhi e le posizioni delle entita' (`spaces.in.txt`)
+  e l'intero scenario del backend (la logica del frontend, quali superfici e luci, registri, scissor, sort, non e'
+  confrontata col C++ qui: ha le sue parita' in `IdTech4\D3Render`). Le liste delle luci (interazioni) e i loro `Parms`
+  non sono consumate dal backend della fetta 2: provate solo con i finti. I vertici confrontati col C++ sono quelli delle
+  `_areaN`: quelli dei modelli dei file (`Keep`), degli MD5 e delle particelle no. L'esportazione della fetta 2
+  (`TTestD3RenderMarsCityBackend`, solo aree in un solo spazio: meno caricamenti di matrice del gioco vero) resta com'era;
+  la prova di questa ondata la sostituisce come prova della scena.
+- **Difetto trovato** (in `Framework\Formati\Models`, corretto): `TStaticDeformBuilder.NegativePolarity` non arrotondava
+  a `Single` le differenze delle coordinate di texture (nel C++ sono `float d0[5], d1[5]`): una faccia con le `st`
+  allineate (`_area12`, superficie 43, `stainwallfade`) aveva area negativa invece di 0 e separava 3 vertici speculari in
+  piu'. Ora differenze in `Single`, prodotti in `Double` (segno esatto a Win32 e Win64). Test che fallisce senza.
+- **Trappola Win64 trovata** (in `TD3ProcAreaModel`, corretta): `0 - n` di `R_ReverseTriangles` con lo zero letterale e'
+  fuso da dcc64 in `-n` e dava `-0` nelle normali dei lati posteriori (1515 righe di vertici diverse dal C++ a Win64,
+  nessuna a Win32); lo zero e' una costante tipizzata. Il test `D3Render.ProcAreaModelDrawVerts` fallisce a Win64 con lo zero letterale
+  (provato: `-2147483648` invece di 0) e passa con la correzione.

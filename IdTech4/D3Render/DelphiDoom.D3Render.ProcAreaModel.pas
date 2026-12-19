@@ -24,7 +24,8 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.Materials.Intf;
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.DrawVertsCleanup.Intf,
+  DelphiDoom.D3Render.Materials.Intf;
 
 type
   /// <summary>
@@ -35,7 +36,9 @@ type
   ///   of the static surfaces builds them). With the materials, every surface whose material ShouldCreateBackSides
   ///   gets a copy with the triangles reversed, after all the surfaces of the file and in their order
   ///   (idRenderModelStatic::FinishSurfaces). With a cleanup the surfaces also have their triangles, cleaned the
-  ///   first time they are asked. The model of the file is not kept: only its vertex and index arrays
+  ///   first time they are asked. The model of the file is not kept: only its vertex and index arrays. A cleanup that
+  ///   is also an ID3SurfaceDrawVertsCleanup keeps the whole vertexes (the normals of the file, reversed for a back
+  ///   side as R_ReverseTriangles does, and the tangents of R_CleanupTriangles) for the backend (2026-12-19)
   /// </summary>
   TD3ProcAreaModel = class(TInterfacedObject, ID3RenderModel, ID3RenderModelSurfaces, ID3RenderModelGeometry)
   strict private
@@ -48,7 +51,10 @@ type
     FVertices: TArray<TArray<TProcVertex>>;
     FIndexes: TArray<TArray<Integer>>;
     FGeometries: TArray<ID3TriSurface>;
+    FMaterials: ID3RenderMaterials;
+    FBackSides: TArray<Boolean>;
     procedure AddBackSides(const AMaterials: ID3RenderMaterials);
+    function CleanupDrawVerts(const ACleanup: ID3SurfaceDrawVertsCleanup; const AIndex: Integer): ID3TriSurface;
   public
     /// <summary>
     ///   The model of the file; <c>AIsArea</c> for the models _areaN; <c>ACleanup</c> may be nil (no triangles),
@@ -77,7 +83,12 @@ type
 implementation
 
 uses
-  DelphiDoom.MapFile.Proc.Surface;
+  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Surface,
+  DelphiDoom.D3Render.DrawVertsCleanup.Types;
+
+const
+  // vec3_origin: a typed constant lives in memory, so the subtraction from it is not folded into a negation
+  VEC3_ORIGIN: TGeoVec3 = (X: 0; Y: 0; Z: 0);
 
 { TD3ProcAreaModel }
 
@@ -113,6 +124,8 @@ begin
     FIndexes[LCount] := LSurface.Indexes;
     Inc(LCount);
   end;
+  SetLength(FBackSides, Length(FSurfaces));
+  FMaterials := AMaterials;
   if Assigned(AMaterials) then
     AddBackSides(AMaterials);
   if Assigned(FCleanup) then
@@ -154,6 +167,8 @@ begin
     SetLength(FSurfaces, LNew + 1);
     SetLength(FVertices, LNew + 1);
     SetLength(FIndexes, LNew + 1);
+    SetLength(FBackSides, LNew + 1);
+    FBackSides[LNew] := True;
     FSurfaces[LNew] := FSurfaces[LIndex];
     FVertices[LNew] := FVertices[LIndex];
     FIndexes[LNew] := ReverseTriangles(FIndexes[LIndex]);
@@ -190,14 +205,48 @@ begin
   Result := FSurfaces[AIndex];
 end;
 
+function TD3ProcAreaModel.CleanupDrawVerts(const ACleanup: ID3SurfaceDrawVertsCleanup;
+  const AIndex: Integer): ID3TriSurface;
+var
+  LVerts: TArray<TD3SourceDrawVertex>;
+  LSource: TProcVertex;
+  LIndex: Integer;
+  LTangents: TD3SurfaceTangents;
+begin
+  SetLength(LVerts, Length(FVertices[AIndex]));
+  for LIndex := 0 to High(LVerts) do
+  begin
+    LSource := FVertices[AIndex][LIndex];
+    LVerts[LIndex] := Default(TD3SourceDrawVertex);
+    LVerts[LIndex].Xyz := LSource.Position;
+    LVerts[LIndex].S := LSource.S;
+    LVerts[LIndex].T := LSource.T;
+    if FBackSides[AIndex] then
+      // R_ReverseTriangles: vec3_origin - normal (0 - 0 is +0, not -0; the zero is a typed constant: dcc64 folds a
+      // literal 0 - x into -x)
+      LVerts[LIndex].Normal := TGeoVec3.Make(VEC3_ORIGIN.X - LSource.Normal.X, VEC3_ORIGIN.Y - LSource.Normal.Y,
+        VEC3_ORIGIN.Z - LSource.Normal.Z)
+    else
+      LVerts[LIndex].Normal := LSource.Normal;
+  end;
+  // the surfaces of a .proc are not generateNormals: the tangents are derived keeping the normals of the file
+  LTangents := TD3SurfaceTangents.WithoutNormals;
+  if Assigned(FMaterials) and FMaterials.FindMaterial(FSurfaces[AIndex].MaterialName).Info.UseUnsmoothedTangents then
+    LTangents := TD3SurfaceTangents.Unsmoothed;
+  Result := ACleanup.CleanupDrawVerts(LVerts, FIndexes[AIndex], LTangents);
+end;
+
 function TD3ProcAreaModel.SurfaceGeometry(const AIndex: Integer): ID3TriSurface;
 var
   LVerts: TArray<TD3SourceVertex>;
   LIndex: Integer;
+  LDrawVertsCleanup: ID3SurfaceDrawVertsCleanup;
 begin
   if not Assigned(FCleanup) then
     Exit(nil);
-  if not Assigned(FGeometries[AIndex]) then
+  if not Assigned(FGeometries[AIndex]) and Supports(FCleanup, ID3SurfaceDrawVertsCleanup, LDrawVertsCleanup) then
+    FGeometries[AIndex] := CleanupDrawVerts(LDrawVertsCleanup, AIndex)
+  else if not Assigned(FGeometries[AIndex]) then
   begin
     SetLength(LVerts, Length(FVertices[AIndex]));
     for LIndex := 0 to High(LVerts) do

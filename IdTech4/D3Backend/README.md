@@ -73,3 +73,28 @@ LLightPass.Draw(View, LightPasses);                             // dentro ID3Bac
 
 Test: `Tests\DelphiDoom.Tests.D3Backend` 104 (Win32 e Win64). Oracolo: `Tools\Verifica\255\Build-Harness-StencilShadow.ps1`
 (con `-External` anche su mars_city1, dati fuori dal repository).
+**Adattatore della scena** (2026-12-19, dettagli in `CLAUDE.md`): la vista del backend e i comandi di un fotogramma da
+una scena del frontend.
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.SceneAdapter` | `TD3BackendSceneAdapter`: `TD3SceneResult` -> `TD3BackendView` (spazi, superfici, luci con interazioni e `Parms`, passate) e comandi (sottoviste prima, `RC_COPY_RENDER` per gli stadi) |
+| `DelphiDoom.D3Backend.ViewSpaces` | `TD3BackendViewSpaces` (`ID3BackendSpaceMap`): uno spazio per entita' della vista e lo spazio del mondo |
+| `DelphiDoom.D3Backend.DeclMaterial` / `.DeclMaterials` | `ID3BackendMaterial`/`ID3BackendLightMaterial` sopra `IdTech4\Decl`, per nome (`ID3BackendMaterials`) |
+| `DelphiDoom.D3Backend.DrawVertConverter` | vertici del frontend nei 60 byte di `TD3DrawVert` |
+| `DelphiDoom.D3Backend.LightParms.Types` | `TD3BackendLightParms`: scissor, origine, proiezione, nebbia, `frustumTris` di una luce |
+| `.Materials.Intf`, `.ImageResolver.Intf`, `.LightMaterial.Intf`, `.VertexCacheAllocator.Intf`, `.SpaceMap.Intf`, `.ShadowAdapter.Intf` | i contratti dell'adattatore (immagini per nome: fetta 4; ombre: fetta 3) |
+
+```pascal
+LCache := TD3VertexCache.Create;
+LAdapter := TD3BackendSceneAdapter.Create(TD3BackendDeclMaterials.Create(DeclManager, ImageResolver),
+  World as ID3RenderDefs, LCache, ShadowAdapter);   // ShadowAdapter nil: una luce con ombre e' ED3BackendException
+LAdapter.BeginFrame;
+LCommands := [TD3BackendCommand.MakeSetBuffer(GL_BACK, Frame)] + LAdapter.Commands(Scenes.RenderScene(View)) +
+  [TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers)];
+LBackend.ExecuteCommands(LCommands);
+LCache.EndFrame;
+```
+
+Test: `Tests\DelphiDoom.Tests.D3BackendScene` (29, Win32 e Win64). Oracoli C++: `Build-Harness-Backend.ps1 -External` sullo scenario di
+mars_city1 e `Build-Harness-BackendScene.ps1` (vertici interi del `.proc`, matrici della vista e degli spazi).

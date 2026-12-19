@@ -484,3 +484,26 @@ mover), creato da `TD3GameComposition`.
 ## r_skipParticles come cvar (2026-12-19, #255, P3)
 
 - `TD3ParticleFactory.CreateModelResolver` ha il parametro facoltativo `ASkipParticles` (predefinito falso: nessun chiamante cambia); `Doom3` lo da' dalla cvar `r_skipParticles`, letta quando il gioco si carica (il C++ la legge a ogni `InstantiateDynamicModel`: rendere la cvar viva vuole una strategia letta da `TD3ParticleRenderModel` a ogni istanza, non fatto). Il fumo del gioco (`idSmokeParticles`, `IdTech4\D3Game`) usa `TD3ParticleSnapshotModel` per le sue istantanee e non legge la cvar, come il C++. `Tests.D3Render` 200 verdi a Win32 e Win64.
+## Vertici interi delle superfici statiche per il backend (2026-12-19, #255, ondata P2)
+
+- **`ID3SurfaceDrawVertsCleanup`** (`DrawVertsCleanup.Intf`, GPL v2; `DrawVertsCleanup.Types`: `TD3SurfaceTangents`
+  Keep/WithoutNormals/Unsmoothed, `TD3SourceDrawVertex`) e' implementata anche da `TD3ModelsSurfaceCleanup` (i passi di pulizia sono in `Clean`, comuni
+  a `Cleanup` e a `CleanupDrawVerts`): **gli stessi triangoli** (indici, silhouette, bordi, posizioni: provato) e in
+  piu' i vertici interi dopo la separazione dei vertici speculari, in `TD3DrawVertTriSurface` (`DrawVertTriSurface`, GPL
+  v3: `TD3TexturedTriSurface` + `ID3SurfaceVertexes`). Le tangenti sono l'ultimo passo di `R_CleanupTriangles` e si
+  derivano **alla prima richiesta di `DrawVerts`** (il frontend non le chiede: `Doom3 -headless` non le paga).
+- **`.proc`**: `TD3ProcAreaModel` passa le normali del file (`TProcVertex.Normal`; per un lato posteriore `0 - n`, come
+  `R_ReverseTriangles`, prima della pulizia) e sceglie `WithoutNormals` (`generateNormals` falso:
+  `R_DeriveTangentsWithoutNormals`) o `Unsmoothed` (materiale con `UseUnsmoothedTangents`, se il mondo ha i materiali).
+  **Modelli dei file**: `TD3StaticFileModel` passa i vertici finiti di `FinishSurfaces` con `Keep` (normali, tangenti e
+  colore del modello). Con una pulizia senza l'interfaccia (finti dei test) nulla cambia.
+- **Parita'**: le 1788 superfici delle aree di mars_city1 uguali bit per bit al vero `R_CleanupTriangles`
+  (`Build-Harness-BackendScene.ps1`, sezione "Adattatore della scena" di `IdTech4\D3Backend\CLAUDE.md`), dopo la
+  correzione di `NegativePolarity` in `Framework\Formati\Models` (una superficie aveva 3 vertici speculari in piu').
+  I modelli dei file (`Keep`) non hanno un confronto col C++ in questa ondata (i loro vertici finiti hanno la parita'
+  di `Framework\Formati\Models` su file sintetici).
+- **Trappola Win64**: `0 - n` con lo zero letterale e' fuso da dcc64 in `-n` (`-0` per una componente nulla): lo zero di
+  `R_ReverseTriangles` e' una costante tipizzata (`VEC3_ORIGIN`), come `vec3_origin` in `IdTech4\Decl`.
+- **Test**: `Tests.D3Render` 209 (9 nuovi: `D3Render.DrawVertTriSurface` 6, confronto con
+  `TStaticSurfaceFinisher.Cleanup`; `D3Render.ProcAreaModelDrawVerts` 3, che a Win64 fallisce con lo zero letterale), Win32
+  e Win64; i 200 di prima invariati.
