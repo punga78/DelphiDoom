@@ -17,7 +17,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Pak.Intf,
-  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Restart.Intf;
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Restart.Intf, DelphiDoom.Quake3.GameFolder.Intf;
 
 type
   /// <summary>What vid_restart works with</summary>
@@ -46,6 +46,11 @@ type
     Paks: IQ3PakChecksums;
     /// <summary>S_StopAllSounds and S_BeginRegistration; may be nil</summary>
     Sound: IQ3ClientSound;
+    /// <summary>
+    ///   FS_Restart with a new fs_game, out of a game and with a registry: the file system moves to it in place and
+    ///   ui starts again from it. nil (or a folder it may not write): the program starts again on the new fs_game
+    /// </summary>
+    GameFolder: IQ3GameFolderRestarter;
   end;
 
   /// <summary>
@@ -55,7 +60,8 @@ type
   ///   starts again if the checksum feed of the gamestate changed, cl_paused goes to 0, then the renderer, ui and
   ///   (in a game) cgame start and "cp" goes to the server. The game is not left: the connection, the gamestate and
   ///   the snapshots stay with the client. "snd_restart" shuts down and starts the sound first. When fs_game of the
-  ///   client is not the game folder in use, the program starts again on it (the window closes and opens again);
+  ///   client is not the game folder in use, the same sequence moves the file system to it in place (GameFolder), or
+  ///   else the program starts again on it (the window closes and opens again);
   ///   in a game fs_game waits (a line says so). Frame runs as a stage of the loop, out of any call of cgame or ui:
   ///   the command may come from their buffer while they run
   /// </summary>
@@ -65,6 +71,8 @@ type
     FSettings: TQ3VideoRestartSettings;
     FPending: Boolean;
     FSoundPending: Boolean;
+    FGamePending: Boolean;
+    FNewGame: string;
     function SameGame(const AFirst, ASecond: string): Boolean;
     procedure Say(const AText: string);
     procedure Request(ASound: Boolean);
@@ -157,6 +165,15 @@ begin
     Say(Format(SInGame, [LGame]));
     Exit;
   end;
+  // FS_ConditionalRestart sees fs_game modified: the file system moves to it in place
+  if Assigned(FSettings.GameFolder) and Assigned(FSettings.Registry) and FSettings.GameFolder.CanChange(LGame) then
+  begin
+    FPending := True;
+    FSoundPending := FSoundPending or ASound;
+    FGamePending := True;
+    FNewGame := LGame;
+    Exit;
+  end;
   Say(Format(SRestart, [LGame]));
   FSettings.Restart(LGame);
 end;
@@ -178,13 +195,15 @@ end;
 
 procedure TQ3VideoRestart.Frame;
 var
-  LSound, LInGame: Boolean;
+  LSound, LInGame, LGame: Boolean;
 begin
   if not FPending then
     Exit;
   FPending := False;
   LSound := FSoundPending;
   FSoundPending := False;
+  LGame := FGamePending;
+  FGamePending := False;
   // CL_Snd_Restart_f: S_Shutdown, S_Init
   if LSound then
   begin
@@ -201,8 +220,15 @@ begin
     FSettings.Client.ResetPureAtServer;
   if Assigned(FSettings.Paks) then
     FSettings.Paks.ClearReferences(Q3_PAK_UI_REF or Q3_PAK_CGAME_REF);
-  // FS_ConditionalRestart( clc.checksumFeed ): out of a game the feed of the client is not a server's
-  if LInGame and Assigned(FSettings.FileSystem) then
+  // FS_ConditionalRestart( clc.checksumFeed ): fs_game modified (only out of a game here), or in a game the feed;
+  // out of a game the feed of the client is not a server's. "Invalid game folder" does not stop the rest: the C
+  // drops to CL_FlushMemory, which starts the renderer and ui again as this does
+  if LGame and Assigned(FSettings.GameFolder) then
+  begin
+    FSettings.GameFolder.Change(FNewGame);
+    FSettings.CurrentGame := FSettings.GameFolder.CurrentGame;
+  end
+  else if LInGame and Assigned(FSettings.FileSystem) then
     FSettings.FileSystem.ConditionalRestart(FSettings.Client.ChecksumFeed);
   // so that cgame gets a snapshot and draws a frame
   FSettings.CVars.SetNumber(SPausedVariable, 0);
@@ -216,6 +242,8 @@ procedure TQ3VideoRestart.Detach;
 begin
   FPending := False;
   FSoundPending := False;
+  FGamePending := False;
+  FSettings.GameFolder := nil;
   FSettings.Registry := nil;
   FSettings.Client := nil;
   FSettings.FileSystem := nil;
