@@ -28,7 +28,8 @@ type
   ///   The cleanup of the static surfaces with Framework\Models (the world does not use that library: the factory
   ///   gives it to the world when asked): R_CreateSilIndexes, R_RemoveDegenerateTriangles, R_IdentifySilEdges,
   ///   R_DuplicateMirroredVertexes and R_BoundTriSurf. The normals and tangents are not made: the frontend does not
-  ///   use them. The warnings of the silhouette edges go to the log (nil: silent)
+  ///   use them; the texture coordinates are kept (TD3TexturedTriSurface, for the guis). The warnings of the
+  ///   silhouette edges go to the log (nil: silent)
   /// </summary>
   TD3ModelsSurfaceCleanup = class(TInterfacedObject, ID3SurfaceCleanup)
   strict private
@@ -45,7 +46,7 @@ implementation
 uses
   DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Deform.Types,
   DelphiDoom.Models.Static.DeformBuilder, DelphiDoom.Models.Static.SilEdgeBuilder,
-  DelphiDoom.D3Render.TriSurface;
+  DelphiDoom.IdLib.Math.Vec2, DelphiDoom.D3Render.TexturedTriSurface;
 
 { TD3ModelsSurfaceCleanup }
 
@@ -63,6 +64,7 @@ var
   LStaticEdges: TArray<TStaticSilEdge>;
   LEdges: TArray<TD3SilEdge>;
   LPositions: TArray<TGeoVec3>;
+  LTextureCoordinates: TArray<TIdVec2>;
   LIndex, LKept, LA, LB, LC: Integer;
   LPerfectHull: Boolean;
 begin
@@ -118,9 +120,15 @@ begin
   TStaticDeformBuilder.SplitMirroredVertexes(LVerts, LIndexes, LMirrored);
 
   SetLength(LPositions, Length(LVerts));
+  SetLength(LTextureCoordinates, Length(LVerts));
   for LIndex := 0 to High(LVerts) do
+  begin
     LPositions[LIndex] := TGeoVec3.Make(LVerts[LIndex].Xyz.X, LVerts[LIndex].Xyz.Y, LVerts[LIndex].Xyz.Z);
-  Result := TD3TriSurface.Create(LPositions, LIndexes, LSilIndexes, LEdges, LPerfectHull);
+    LTextureCoordinates[LIndex] := LVerts[LIndex].St;
+  end;
+  // the texture coordinates are kept for the guis drawn on the surface (R_RenderGuiSurf)
+  Result := TD3TexturedTriSurface.Create(LPositions, LTextureCoordinates, LIndexes, LSilIndexes, LEdges,
+    LPerfectHull);
 end;
 
 end.
