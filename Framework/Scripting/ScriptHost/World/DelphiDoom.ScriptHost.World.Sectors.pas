@@ -269,11 +269,11 @@ type
     /// <summary>
     /// Gives the sector floor a slope through three points; ignored for an invalid sector.
     /// </summary>
-    procedure SetSectorFloorSlope(const ASector: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    procedure SetSectorFloorSlope(const ASector: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
     /// <summary>
     /// Gives the sector ceiling a slope through three points; ignored for an invalid sector.
     /// </summary>
-    procedure SetSectorCeilingSlope(const ASector: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    procedure SetSectorCeilingSlope(const ASector: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
   end;
 
 implementation
@@ -862,17 +862,17 @@ begin
 end;
 
 procedure TScriptSectors.SetSectorFloorSlope(const ASector: Integer;
-  const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+  const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
 begin
   if IsValidSector(ASector) then
-    FWorld.SetFloorSlope(ASector, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3);
+    FWorld.SetFloorSlope(ASector, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
 end;
 
 procedure TScriptSectors.SetSectorCeilingSlope(const ASector: Integer;
-  const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+  const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
 begin
   if IsValidSector(ASector) then
-    FWorld.SetCeilingSlope(ASector, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3);
+    FWorld.SetCeilingSlope(ASector, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
 end;
 
 end.

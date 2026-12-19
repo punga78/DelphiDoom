@@ -49,13 +49,13 @@ type
     /// <summary>
     /// Shakes the view of the players near a point.
     /// </summary>
-    /// <param name="X">X coordinate of the epicenter (fixed point 16.16).</param>
-    /// <param name="Y">Y coordinate of the epicenter (fixed point 16.16).</param>
-    /// <param name="Z">Z coordinate of the epicenter (fixed point 16.16).</param>
+    /// <param name="AX">X coordinate of the epicenter (fixed point 16.16).</param>
+    /// <param name="AY">Y coordinate of the epicenter (fixed point 16.16).</param>
+    /// <param name="AZ">Z coordinate of the epicenter (fixed point 16.16).</param>
     /// <param name="ATics">Duration in tics.</param>
     /// <param name="AIntensity">Strength of the shaking.</param>
     /// <param name="AMaxDistance">Distance beyond which players are not shaken.</param>
-    procedure LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer;
+    procedure LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer;
       const AIntensity: Integer; const AMaxDistance: Integer);
     /// <summary>
     /// Gives the skill level of the current game.
@@ -110,10 +110,10 @@ begin
   FSource.GlobalEarthQuake(ATics);
 end;
 
-procedure TScriptGameInfo.LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer;
+procedure TScriptGameInfo.LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer;
   const AIntensity: Integer; const AMaxDistance: Integer);
 begin
-  FSource.LocalEarthQuake(X, Y, Z, ATics, AIntensity, AMaxDistance);
+  FSource.LocalEarthQuake(AX, AY, AZ, ATics, AIntensity, AMaxDistance);
 end;
 
 function TScriptGameInfo.GameSkill: Integer;

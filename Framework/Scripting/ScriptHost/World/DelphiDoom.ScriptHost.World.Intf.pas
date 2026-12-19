@@ -266,21 +266,21 @@ type
     /// <summary>Plays a sound from the origin of the sector (the name is a sound or a random list)</summary>
     procedure PlaySectorSound(const AIndex: Integer; const AName: string);
     /// <summary>Gives the floor the plane of three points (x, y, z of each, fixed point)</summary>
-    procedure SetFloorSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    procedure SetFloorSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
     /// <summary>
     /// Gives the ceiling the plane through three points.
     /// </summary>
     /// <param name="AIndex">Sector index, already checked.</param>
-    /// <param name="X1">X of the first point (fixed point).</param>
-    /// <param name="Y1">Y of the first point.</param>
-    /// <param name="Z1">Z of the first point.</param>
-    /// <param name="X2">X of the second point.</param>
-    /// <param name="Y2">Y of the second point.</param>
-    /// <param name="Z2">Z of the second point.</param>
-    /// <param name="X3">X of the third point.</param>
-    /// <param name="Y3">Y of the third point.</param>
-    /// <param name="Z3">Z of the third point.</param>
-    procedure SetCeilingSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    /// <param name="AX1">X of the first point (fixed point).</param>
+    /// <param name="AY1">Y of the first point.</param>
+    /// <param name="AZ1">Z of the first point.</param>
+    /// <param name="AX2">X of the second point.</param>
+    /// <param name="AY2">Y of the second point.</param>
+    /// <param name="AZ2">Z of the second point.</param>
+    /// <param name="AX3">X of the third point.</param>
+    /// <param name="AY3">Y of the third point.</param>
+    /// <param name="AZ3">Z of the third point.</param>
+    procedure SetCeilingSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
   end;
 
   /// <summary>
@@ -712,30 +712,30 @@ type
     /// Gives the floor the plane through three points; ignored for an invalid sector.
     /// </summary>
     /// <param name="ASector">Sector index.</param>
-    /// <param name="X1">X of the first point (fixed point).</param>
-    /// <param name="Y1">Y of the first point.</param>
-    /// <param name="Z1">Z of the first point.</param>
-    /// <param name="X2">X of the second point.</param>
-    /// <param name="Y2">Y of the second point.</param>
-    /// <param name="Z2">Z of the second point.</param>
-    /// <param name="X3">X of the third point.</param>
-    /// <param name="Y3">Y of the third point.</param>
-    /// <param name="Z3">Z of the third point.</param>
-    procedure SetSectorFloorSlope(const ASector: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    /// <param name="AX1">X of the first point (fixed point).</param>
+    /// <param name="AY1">Y of the first point.</param>
+    /// <param name="AZ1">Z of the first point.</param>
+    /// <param name="AX2">X of the second point.</param>
+    /// <param name="AY2">Y of the second point.</param>
+    /// <param name="AZ2">Z of the second point.</param>
+    /// <param name="AX3">X of the third point.</param>
+    /// <param name="AY3">Y of the third point.</param>
+    /// <param name="AZ3">Z of the third point.</param>
+    procedure SetSectorFloorSlope(const ASector: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
     /// <summary>
     /// Gives the ceiling the plane through three points; ignored for an invalid sector.
     /// </summary>
     /// <param name="ASector">Sector index.</param>
-    /// <param name="X1">X of the first point (fixed point).</param>
-    /// <param name="Y1">Y of the first point.</param>
-    /// <param name="Z1">Z of the first point.</param>
-    /// <param name="X2">X of the second point.</param>
-    /// <param name="Y2">Y of the second point.</param>
-    /// <param name="Z2">Z of the second point.</param>
-    /// <param name="X3">X of the third point.</param>
-    /// <param name="Y3">Y of the third point.</param>
-    /// <param name="Z3">Z of the third point.</param>
-    procedure SetSectorCeilingSlope(const ASector: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);
+    /// <param name="AX1">X of the first point (fixed point).</param>
+    /// <param name="AY1">Y of the first point.</param>
+    /// <param name="AZ1">Z of the first point.</param>
+    /// <param name="AX2">X of the second point.</param>
+    /// <param name="AY2">Y of the second point.</param>
+    /// <param name="AZ2">Z of the second point.</param>
+    /// <param name="AX3">X of the third point.</param>
+    /// <param name="AY3">Y of the third point.</param>
+    /// <param name="AZ3">Z of the third point.</param>
+    procedure SetSectorCeilingSlope(const ASector: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
   end;
 
 implementation

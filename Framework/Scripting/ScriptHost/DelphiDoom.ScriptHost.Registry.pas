@@ -192,7 +192,7 @@ var
   LList: TObject;
 begin
   LList := ListOf(AUnitName);
-  if LList = nil then
+  if not Assigned(LList) then
     Result := ''
   else
     Result := TScriptFunctionList(LList).Declarations;
@@ -212,7 +212,7 @@ var
   LList: TObject;
 begin
   LList := ListOf(AUnitName);
-  Result := LList <> nil;
+  Result := Assigned(LList);
   if Result then
     TScriptFunctionList(LList).RegisterCompiler(ACompiler);
 end;
@@ -223,7 +223,7 @@ var
   LList: TObject;
 begin
   LList := ListOf(AUnitName);
-  Result := LList <> nil;
+  Result := Assigned(LList);
   if Result then
     TScriptFunctionList(LList).RegisterExecutor(AExecutor);
 end;

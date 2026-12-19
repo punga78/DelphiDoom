@@ -47,7 +47,7 @@ type
         var AFileName, AOutput: TbtString): Boolean; static;
   private
     FPP: TPSPreProcessor;
-    funitnames: TStringList;
+    FUnitNames: TStringList;
     FServices: IScriptHostServices;
   public
     /// <exception cref="EScriptHostException">If another compiler is active: there can be only one</exception>
@@ -60,18 +60,18 @@ type
     /// Preprocesses and compiles a script, then wraps the result in the header the interpreter
     /// expects.
     /// </summary>
-    /// <param name="source">Script text.</param>
-    /// <param name="pcode">
+    /// <param name="ASource">Script text.</param>
+    /// <param name="APcode">
     ///   Receives the compiled image: a header (id, version, length), the game name and the used
     ///   units, then the bytecode. Not empty only if the call succeeds.
     /// </param>
     /// <returns>True if the script compiled without errors.</returns>
-    function CompileDoomScript(const source: TbtString; var pcode: TbtString): Boolean; virtual;
+    function CompileDoomScript(const ASource: TbtString; var APcode: TbtString): Boolean; virtual;
     destructor Destroy; override;
     /// <summary>
     /// Names of the script units the last compilation used.
     /// </summary>
-    property unitnames: TStringList read funitnames;
+    property unitnames: TStringList read FUnitNames;
   end;
 
 //==============================================================================
@@ -81,7 +81,7 @@ type
 // constants; ALL the units of the registry; any other name is a unit of the registry
 //
 //==============================================================================
-function PS_ScriptOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function PS_ScriptOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 
 implementation
 
@@ -102,7 +102,7 @@ resourcestring
 // PS_ScriptOnUses
 //
 //==============================================================================
-function PS_ScriptOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+function PS_ScriptOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 var
   LName: string;
   LServices: IScriptHostServices;
@@ -112,58 +112,58 @@ var
   This will call this function 3 times. First with 'SYSTEM' then 'II1' and then 'II2'.
 }
 begin
-  LServices := (Sender as TDoomCompiler).Services;
-  if Name = 'SYSTEM' then
+  LServices := (ASender as TDoomCompiler).Services;
+  if AName = 'SYSTEM' then
   begin
     // Functions
-    with Sender.AddClassN(nil, '!TOBJECT') do
+    with ASender.AddClassN(nil, '!TOBJECT') do
     begin
       RegisterMethod('constructor Create');
       RegisterMethod('procedure Free');
     end;
-    Sender.AddTypeS('TActorArray', 'array of LongWord');
-    Sender.AddTypeS('TIntegerArray', 'array of integer');
-    Sender.AddTypeS('TInt64Array', 'array of int64');
-    Sender.AddTypeS('TLongWordArray', 'array of LongWord');
-    Sender.AddTypeS('TSingleArray', 'array of single');
-    Sender.AddTypeS('TFloatArray', 'array of single');
-    Sender.AddTypeS('TDoubleArray', 'array of double');
-    Sender.AddTypeS('TExtendedArray', 'array of extended');
-    Sender.AddTypeS('float', 'single');
-    Sender.AddTypeS('real', 'double');
-    Sender.AddTypeS('fixed_t', 'integer');
-    Sender.AddTypeS('angle_t', 'longword');
-    RegisterDateTimeLibrary_C(Sender);
-    LServices.Classes.RegisterCompiler(Sender);
+    ASender.AddTypeS('TActorArray', 'array of LongWord');
+    ASender.AddTypeS('TIntegerArray', 'array of integer');
+    ASender.AddTypeS('TInt64Array', 'array of int64');
+    ASender.AddTypeS('TLongWordArray', 'array of LongWord');
+    ASender.AddTypeS('TSingleArray', 'array of single');
+    ASender.AddTypeS('TFloatArray', 'array of single');
+    ASender.AddTypeS('TDoubleArray', 'array of double');
+    ASender.AddTypeS('TExtendedArray', 'array of extended');
+    ASender.AddTypeS('float', 'single');
+    ASender.AddTypeS('real', 'double');
+    ASender.AddTypeS('fixed_t', 'integer');
+    ASender.AddTypeS('angle_t', 'longword');
+    RegisterDateTimeLibrary_C(ASender);
+    LServices.Classes.RegisterCompiler(ASender);
 
-    LServices.Registry.RegisterCompiler(string(Name), Sender);
+    LServices.Registry.RegisterCompiler(string(AName), ASender);
 
     // the constants of every script: NaN, the flags of the mobjs, the angles...
-    LServices.Constants.Describe(TScriptHostFactory.CreateCompilerConstants(Sender));
+    LServices.Constants.Describe(TScriptHostFactory.CreateCompilerConstants(ASender));
 
     Result := True;
   end
-  else if Name = 'ALL' then
+  else if AName = 'ALL' then
   begin
     for LName in LServices.Registry.CompilerUnitNames do
-      PS_ScriptOnUses(Sender, TbtString(LName));
+      PS_ScriptOnUses(ASender, TbtString(LName));
     Result := True;
   end
   else
   begin
-    if LServices.Registry.RegisterCompiler(string(Name), Sender) then
+    if LServices.Registry.RegisterCompiler(string(AName), ASender) then
     begin
       Result := True;
     end
     else
     begin
-      Sender.MakeError('', ecUnknownIdentifier, '');
+      ASender.MakeError('', ecUnknownIdentifier, '');
       Result := False;
     end;
   end;
 
   if Result then
-    (Sender as TDoomCompiler).unitnames.Add(string(Name));
+    (ASender as TDoomCompiler).unitnames.Add(string(AName));
 end;
 
 //==============================================================================
@@ -237,7 +237,7 @@ begin
   FPP.Id := Self;
   FPP.OnNeedFile := FPPNeedFile;
 
-  funitnames := TStringList.Create;
+  FUnitNames := TStringList.Create;
 end;
 
 //==============================================================================
@@ -249,7 +249,7 @@ destructor TDoomCompiler.Destroy;
 begin
   Dec(FActiveCount);
   FPP.Free;
-  funitnames.Free;
+  FUnitNames.Free;
 
   inherited;
 end;
@@ -259,12 +259,12 @@ end;
 // TDoomCompiler.CompileDoomScript
 //
 //==============================================================================
-function TDoomCompiler.CompileDoomScript(const source: TbtString; var pcode: TbtString): Boolean;
+function TDoomCompiler.CompileDoomScript(const ASource: TbtString; var APcode: TbtString): Boolean;
 var
-  ppsrc: TbtString;
-  ppout: TbtString;
-  unitstr: TbtString;
-  len: integer;
+  LPpsrc: TbtString;
+  LPpout: TbtString;
+  LUnitstr: TbtString;
+  LLen: integer;
   LDefine: string;
 begin
   FServices.Registry.Reset;
@@ -278,25 +278,25 @@ begin
   OnTranslateLineInfo := CompTranslateLineInfo;
   FPP.OnProcessDirective := callObjectOnProcessDirective;
   FPP.OnProcessUnknowDirective := callObjectOnProcessUnknowDirective;
-  FPP.MainFile := source;
+  FPP.MainFile := ASource;
   FPP.MainFileName := '';
-  FPP.PreProcess(FPP.MainFileName, ppsrc);
+  FPP.PreProcess(FPP.MainFileName, LPpsrc);
 
-  funitnames.Clear;
+  FUnitNames.Clear;
 
-  Result := Compile(ppsrc);
+  Result := Compile(LPpsrc);
 
   if Result then
-    GetOutput(ppout)
+    GetOutput(LPpout)
   else
-    ppout := '';
+    LPpout := '';
 
-  unitstr := TbtString(FServices.GameName) + #13#10 + TbtString(funitnames.Text);
-  len := Length(unitstr);
-  pcode := '            ' + unitstr + ppout;
-  PCardinal(@pcode[1])^ := SCRIPT_COMPILED_ID;
-  PCardinal(@pcode[5])^ := SCRIPT_COMPILED_VERSION;
-  PCardinal(@pcode[9])^ := len;
+  LUnitstr := TbtString(FServices.GameName) + #13#10 + TbtString(FUnitNames.Text);
+  LLen := Length(LUnitstr);
+  APcode := '            ' + LUnitstr + LPpout;
+  PCardinal(@APcode[1])^ := SCRIPT_COMPILED_ID;
+  PCardinal(@APcode[5])^ := SCRIPT_COMPILED_VERSION;
+  PCardinal(@APcode[9])^ := LLen;
 
   FPP.AdjustMessages(Self);
 end;

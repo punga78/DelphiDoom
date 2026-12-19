@@ -352,7 +352,7 @@ begin
     sndConstantInteger:
       begin
         LType := ACompiler.FindType(ADeclaration.Text);
-        if LType = nil then
+        if not Assigned(LType) then
           raise EPSCompilerException.Create(SUnknownType + string(ADeclaration.Text) +
             ' for the constant ' + string(ADeclaration.Name));
         LConstant := ACompiler.AddConstant(ADeclaration.Name, LType);

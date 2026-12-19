@@ -234,7 +234,7 @@ begin
         TbtString(LEntry.ResultType))
     else
       LRegistered := ACompiler.AddDelphiFunction(TbtString(LEntry.Declaration));
-    if LRegistered <> nil then
+    if Assigned(LRegistered) then
     begin
       LEntry.Name := string(LRegistered.Name);
       LEntry.Computed := True;

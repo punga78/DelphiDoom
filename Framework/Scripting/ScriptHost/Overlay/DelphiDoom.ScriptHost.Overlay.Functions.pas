@@ -40,45 +40,45 @@ type
     /// <summary>
     /// Script function: queues a patch on the overlay; ignored when there is no overlay.
     /// </summary>
-    procedure OverlayDrawPatch(const ATicks: Integer; const APatchName: string; const X, Y: Integer);
+    procedure OverlayDrawPatch(const ATicks: Integer; const APatchName: string; const AX, AY: Integer);
     /// <summary>
     /// Script function: queues a patch stretched over a rectangle; ignored when there is no overlay.
     /// </summary>
     procedure OverlayDrawPatchStretched(const ATicks: Integer; const APatchName: string;
-      const X1, Y1, X2, Y2: Integer);
+      const AX1, AY1, AX2, AY2: Integer);
     /// <summary>
     /// Script function: queues a pixel; ignored when there is no overlay.
     /// </summary>
     procedure OverlayDrawPixel(const ATicks: Integer; const ARed, AGreen, ABlue: Byte;
-      const X, Y: Integer);
+      const AX, AY: Integer);
     /// <summary>
     /// Script function: queues a filled rectangle; ignored when there is no overlay.
     /// </summary>
     procedure OverlayDrawRect(const ATicks: Integer; const ARed, AGreen, ABlue: Byte;
-      const X1, Y1, X2, Y2: Integer);
+      const AX1, AY1, AX2, AY2: Integer);
     /// <summary>
     /// Script function: queues a line; ignored when there is no overlay.
     /// </summary>
     procedure OverlayDrawLine(const ATicks: Integer; const ARed, AGreen, ABlue: Byte;
-      const X1, Y1, X2, Y2: Integer);
+      const AX1, AY1, AX2, AY2: Integer);
     /// <summary>
     /// Script function: queues a text with the alignment given (0 left, 1 right, 2 center); ignored
     /// when there is no overlay.
     /// </summary>
     procedure OverlayDrawText(const ATicks: Integer; const AText: string; const AAlign: Integer;
-      const X, Y: Integer);
+      const AX, AY: Integer);
     /// <summary>
     /// Script function: queues a left-aligned text; ignored when there is no overlay.
     /// </summary>
-    procedure OverlayDrawLeftText(const ATicks: Integer; const AText: string; const X, Y: Integer);
+    procedure OverlayDrawLeftText(const ATicks: Integer; const AText: string; const AX, AY: Integer);
     /// <summary>
     /// Script function: queues a right-aligned text; ignored when there is no overlay.
     /// </summary>
-    procedure OverlayDrawRightText(const ATicks: Integer; const AText: string; const X, Y: Integer);
+    procedure OverlayDrawRightText(const ATicks: Integer; const AText: string; const AX, AY: Integer);
     /// <summary>
     /// Script function: queues a centered text; ignored when there is no overlay.
     /// </summary>
-    procedure OverlayDrawCenterText(const ATicks: Integer; const AText: string; const X, Y: Integer);
+    procedure OverlayDrawCenterText(const ATicks: Integer; const AText: string; const AX, AY: Integer);
   end;
 
 implementation
@@ -126,93 +126,93 @@ begin
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawPatch(const ATicks: Integer; const APatchName: string;
-  const X, Y: Integer);
+  const AX, AY: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddPatch(ATicks, APatchName, X, Y);
+    LOverlay.AddPatch(ATicks, APatchName, AX, AY);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawPatchStretched(const ATicks: Integer;
-  const APatchName: string; const X1, Y1, X2, Y2: Integer);
+  const APatchName: string; const AX1, AY1, AX2, AY2: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddPatchStretched(ATicks, APatchName, X1, Y1, X2, Y2);
+    LOverlay.AddPatchStretched(ATicks, APatchName, AX1, AY1, AX2, AY2);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawPixel(const ATicks: Integer;
-  const ARed, AGreen, ABlue: Byte; const X, Y: Integer);
+  const ARed, AGreen, ABlue: Byte; const AX, AY: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddPixel(ATicks, ARed, AGreen, ABlue, X, Y);
+    LOverlay.AddPixel(ATicks, ARed, AGreen, ABlue, AX, AY);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawRect(const ATicks: Integer;
-  const ARed, AGreen, ABlue: Byte; const X1, Y1, X2, Y2: Integer);
+  const ARed, AGreen, ABlue: Byte; const AX1, AY1, AX2, AY2: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddRect(ATicks, ARed, AGreen, ABlue, X1, Y1, X2, Y2);
+    LOverlay.AddRect(ATicks, ARed, AGreen, ABlue, AX1, AY1, AX2, AY2);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawLine(const ATicks: Integer;
-  const ARed, AGreen, ABlue: Byte; const X1, Y1, X2, Y2: Integer);
+  const ARed, AGreen, ABlue: Byte; const AX1, AY1, AX2, AY2: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddLine(ATicks, ARed, AGreen, ABlue, X1, Y1, X2, Y2);
+    LOverlay.AddLine(ATicks, ARed, AGreen, ABlue, AX1, AY1, AX2, AY2);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawText(const ATicks: Integer; const AText: string;
-  const AAlign: Integer; const X, Y: Integer);
+  const AAlign: Integer; const AX, AY: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddText(ATicks, AText, AAlign, X, Y);
+    LOverlay.AddText(ATicks, AText, AAlign, AX, AY);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawLeftText(const ATicks: Integer; const AText: string;
-  const X, Y: Integer);
+  const AX, AY: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddLeftText(ATicks, AText, X, Y);
+    LOverlay.AddLeftText(ATicks, AText, AX, AY);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawRightText(const ATicks: Integer; const AText: string;
-  const X, Y: Integer);
+  const AX, AY: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddRightText(ATicks, AText, X, Y);
+    LOverlay.AddRightText(ATicks, AText, AX, AY);
 end;
 
 procedure TScriptOverlayFunctions.OverlayDrawCenterText(const ATicks: Integer; const AText: string;
-  const X, Y: Integer);
+  const AX, AY: Integer);
 var
   LOverlay: TOverlayDrawer;
 begin
   LOverlay := FOverlay();
   if Assigned(LOverlay) then
-    LOverlay.AddCenterText(ATicks, AText, X, Y);
+    LOverlay.AddCenterText(ATicks, AText, AX, AY);
 end;
 
 end.

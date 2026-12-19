@@ -12,7 +12,7 @@ uses
 // IFPS3DataToText
 //
 //==============================================================================
-function IFPS3DataToText(const Input: tbtstring; var Output: string): Boolean;
+function IFPS3DataToText(const AInput: tbtstring; var AOutput: string): Boolean;
 
 implementation
 
@@ -21,7 +21,7 @@ uses
 
 type
   TMyPSExec = class(TDoomExec)
-    function ImportProc(const Name: ShortString; proc: TIFExternalProcRec): Boolean; override;
+    function ImportProc(const AName: ShortString; AProc: TIFExternalProcRec): Boolean; override;
   end;
 
 //==============================================================================
@@ -29,19 +29,19 @@ type
 // Debug2Str
 //
 //==============================================================================
-function Debug2Str(const s: string): string;
+function Debug2Str(const AText: string): string;
 var
-  i: Integer;
+  LI: Integer;
 begin
   Result := '';
-  for i := 1 to Length(s) do
+  for LI := 1 to Length(AText) do
   begin
-    if (s[i] < #32) or (s[i] > #128) then
-      Result := Result + '\' + IntToHex(Ord(s[i]), 2)
-    else if s[i] = '\' then
+    if (AText[LI] < #32) or (AText[LI] > #128) then
+      Result := Result + '\' + IntToHex(Ord(AText[LI]), 2)
+    else if AText[LI] = '\' then
       Result := Result + '\\'
     else
-      Result := Result + s[i];
+      Result := Result + AText[LI];
   end;
 end;
 
@@ -50,17 +50,17 @@ end;
 // SpecImportProc
 //
 //==============================================================================
-function SpecImportProc(Sender: TObject; p: TIFExternalProcRec): Boolean; forward;
+function SpecImportProc(Sender: TObject; AP: TIFExternalProcRec): Boolean; forward;
 
 //==============================================================================
 //
 // MyFloatToStr
 //
 //==============================================================================
-function MyFloatToStr(Value: Extended): string;
+function MyFloatToStr(AValue: Extended): string;
 begin
   try
-    Result := SysUtils.FloatToStr(Value);
+    Result := SysUtils.FloatToStr(AValue);
   except
     Result := 'NaNa';
   end;
@@ -71,20 +71,20 @@ end;
 // IFPS3DataToText
 //
 //==============================================================================
-function IFPS3DataToText(const Input: tbtstring; var Output: string): Boolean;
+function IFPS3DataToText(const AInput: tbtstring; var AOutput: string): Boolean;
 var
-  I: TMyPSExec;
+  LI: TMyPSExec;
 
-  procedure WriteOutPut(const s: string);
+  procedure WriteOutPut(const AText: string);
   begin
-    Output := Output + s + #13#10;
+    AOutput := AOutput + AText + #13#10;
   end;
 
-  function BT2S(P: PIFTypeRec): string;
+  function BT2S(AP: PIFTypeRec): string;
   var
-    i: Longint;
+    LI: Longint;
   begin
-    case p.BaseType of
+    case AP.BaseType of
       btU8: Result := 'U8';
       btS8: Result := 'S8';
       btU16: Result := 'U16';
@@ -110,21 +110,21 @@ var
       btRecord:
         begin
           Result := 'Record(';
-          for i := 0 to TPSTypeRec_Record(p).FieldTypes.Count-1 do
+          for LI := 0 to TPSTypeRec_Record(AP).FieldTypes.Count-1 do
           begin
-            if i <> 0 then
+            if LI <> 0 then
               Result := Result + ',';
-            Result := Result + BT2S(PIFTypeRec(TPSTypeRec_Record(p).FieldTypes[i]));
+            Result := Result + BT2S(PIFTypeRec(TPSTypeRec_Record(AP).FieldTypes[LI]));
           end;
           Result := Result + ')';
         end;
-      btArray: Result := 'Array of ' + BT2S(TPSTypeRec_Array(p).ArrayType);
+      btArray: Result := 'Array of ' + BT2S(TPSTypeRec_Array(AP).ArrayType);
       btResourcePointer: Result := 'ResourcePointer';
       btPointer: Result := 'Pointer';
       btVariant: Result := 'Variant';
       btClass: Result := 'Class';
       btProcPtr: Result := 'ProcPtr';
-      btStaticArray: Result := 'StaticArray[' + IntToStr(TPSTypeRec_StaticArray(p).Size) + '] of ' + BT2S(TPSTypeRec_Array(p).ArrayType);
+      btStaticArray: Result := 'StaticArray[' + IntToStr(TPSTypeRec_StaticArray(AP).Size) + '] of ' + BT2S(TPSTypeRec_Array(AP).ArrayType);
       btPChar: Result := 'PChar';
       btCurrency: Result := 'Currency';
       btUnicodeString: Result := 'UnicodeString';
@@ -133,38 +133,38 @@ var
       btEnum: Result := 'Enum';
       btExtClass: Result := 'ExtClass';
     else
-      Result := 'Unknown ' + IntToStr(p.BaseType);
+      Result := 'Unknown ' + IntToStr(AP.BaseType);
     end;
   end;
 
   procedure WriteTypes;
   var
-    T: Longint;
+    LT: Longint;
   begin
     WriteOutPut('[TYPES]');
-    for T := 0 to i.FTypes.Count -1 do
+    for LT := 0 to LI.FTypes.Count -1 do
     begin
-      if PIFTypeRec(i.FTypes[t]).ExportName <> '' then
-        WriteOutPut('Type [' + IntToStr(t) + ']: ' + BT2S(PIFTypeRec(i.FTypes[t])) + ' Export: ' + string(PIFTypeRec(i.FTypes[t]).ExportName))
+      if PIFTypeRec(LI.FTypes[LT]).ExportName <> '' then
+        WriteOutPut('Type [' + IntToStr(LT) + ']: ' + BT2S(PIFTypeRec(LI.FTypes[LT])) + ' Export: ' + string(PIFTypeRec(LI.FTypes[LT]).ExportName))
       else
-        WriteOutPut('Type [' + IntToStr(t) + ']: ' + BT2S(PIFTypeRec(i.FTypes[t])));
+        WriteOutPut('Type [' + IntToStr(LT) + ']: ' + BT2S(PIFTypeRec(LI.FTypes[LT])));
     end;
   end;
 
   procedure WriteVars;
   var
-    T: Longint;
+    LT: Longint;
 
-    function FindType(p: Pointer): Cardinal;
+    function FindType(AP: Pointer): Cardinal;
     var
-      T: Longint;
+      LT: Longint;
     begin
       Result := Cardinal(-1);
-      for T := 0 to i.FTypes.Count -1 do
+      for LT := 0 to LI.FTypes.Count -1 do
       begin
-        if p = i.FTypes[t] then
+        if AP = LI.FTypes[LT] then
         begin
-          Result := t;
+          Result := LT;
           Exit;
         end;
       end;
@@ -172,49 +172,49 @@ var
 
   begin
     WriteOutPut('[VARS]');
-    for t := 0 to i.FGlobalVars.count -1 do
+    for LT := 0 to LI.FGlobalVars.count -1 do
     begin
-      WriteOutPut('Var [' + IntToStr(t) + ']: ' + IntToStr(FindType(PIFVariant(i.FGlobalVars[t])^.FType)) + ' ' + BT2S(PIFVariant(i.FGlobalVars[t])^.Ftype) + ' ' + string(PIFVariant(i.FGlobalVars[t])^.Ftype.ExportName));
+      WriteOutPut('Var [' + IntToStr(LT) + ']: ' + IntToStr(FindType(PIFVariant(LI.FGlobalVars[LT])^.FType)) + ' ' + BT2S(PIFVariant(LI.FGlobalVars[LT])^.Ftype) + ' ' + string(PIFVariant(LI.FGlobalVars[LT])^.Ftype.ExportName));
     end;
   end;
 
   procedure WriteProcs;
   var
-    t: Longint;
+    LT: Longint;
 
-    procedure WriteProc(proc: TPSProcRec);
+    procedure WriteProc(AProc: TPSProcRec);
     var
-      sc, CP: Cardinal;
-      function ReadData(var Data; Len: Cardinal): Boolean;
+      LSc, LCP: Cardinal;
+      function ReadData(var AData; ALen: Cardinal): Boolean;
       begin
-        if CP + Len <= TPSInternalProcRec(PROC).Length then
+        if LCP + ALen <= TPSInternalProcRec(AProc).Length then
         begin
-          Move(TPSInternalProcRec(Proc).Data[CP], Data, Len);
-          CP := CP + Len;
+          Move(TPSInternalProcRec(AProc).Data[LCP], AData, ALen);
+          LCP := LCP + ALen;
           Result := True;
         end
         else
           Result := False;
       end;
 
-      function ReadByte(var B: Byte): Boolean;
+      function ReadByte(var AB: Byte): Boolean;
       begin
-        if CP < TPSInternalProcRec(Proc).Length then
+        if LCP < TPSInternalProcRec(AProc).Length then
         begin
-          b := TPSInternalProcRec(Proc).Data^[CP];
-          Inc(CP);
+          AB := TPSInternalProcRec(AProc).Data^[LCP];
+          Inc(LCP);
           Result := True;
         end
         else
           Result := False;
       end;
 
-      function ReadLong(var B: Cardinal): Boolean;
+      function ReadLong(var AB: Cardinal): Boolean;
       begin
-        if CP + 3 < TPSInternalProcRec(Proc).Length then
+        if LCP + 3 < TPSInternalProcRec(AProc).Length then
         begin
-          b := Cardinal((@TPSInternalProcRec(Proc).Data[CP])^);
-          Inc(CP, 4);
+          AB := Cardinal((@TPSInternalProcRec(AProc).Data[LCP])^);
+          Inc(LCP, 4);
           Result := True;
         end
         else
@@ -223,159 +223,159 @@ var
 
       function ReadWriteVariable: string;
       var
-        VarType: byte;
+        LVarType: byte;
         L1, L2: Cardinal;
 
-        function ReadVar(FType: Cardinal): string;
+        function ReadVar(AType: Cardinal): string;
         var
-          F: PIFTypeRec;
-          b: byte;
-          w: word;
-          l: Cardinal;
+          LF: PIFTypeRec;
+          LB: byte;
+          LW: word;
+          LL: Cardinal;
 {$IFNDEF PS_NOINT64}
-          ff: Int64;
+          LFf: Int64;
 {$ENDIF}
-          e: extended;
-          e80: TExtended80Rec; // an Extended on disk: 10 bytes at 32 and at 64 bit
-          ss: single;
-          d: double;
-          s: ansistring;
-          c: char;
+          LE: extended;
+          LE80: TExtended80Rec; // an Extended on disk: 10 bytes at 32 and at 64 bit
+          LSs: single;
+          LD: double;
+          LS: ansistring;
+          LC: char;
 {$IFNDEF PS_NOWIDESTRING}
-          wc: WideChar;
-          ws: WideString;
+          LWc: WideChar;
+          LWs: WideString;
 {$ENDIF}
         begin
           Result := '';
-          F:= i.FTypes[Ftype];
-          if f = nil then
+          LF:= LI.FTypes[AType];
+          if not Assigned(LF) then
             Exit;
-          case f.BaseType of
+          case LF.BaseType of
             btProcPtr:
               begin
-                if not ReadData(l, 4) then
+                if not ReadData(LL, 4) then
                   Exit;
-                Result := 'PROC: ' + IntToStr(l);
+                Result := 'PROC: ' + IntToStr(LL);
               end;
             btU8:
               begin
-                if not ReadData(b, 1) then
+                if not ReadData(LB, 1) then
                   Exit;
-                Result := IntToStr(tbtu8(B));
+                Result := IntToStr(tbtu8(LB));
               end;
             btS8:
               begin
-                if not ReadData(b, 1) then
+                if not ReadData(LB, 1) then
                   Exit;
-                Result := IntToStr(tbts8(B));
+                Result := IntToStr(tbts8(LB));
               end;
             btU16:
               begin
-                if not ReadData(w, 2) then
+                if not ReadData(LW, 2) then
                   Exit;
-                Result := IntToStr(tbtu16(w));
+                Result := IntToStr(tbtu16(LW));
               end;
             btS16:
               begin
-                if not ReadData(w, 2) then
+                if not ReadData(LW, 2) then
                   Exit;
-                Result := IntToStr(tbts16(w));
+                Result := IntToStr(tbts16(LW));
               end;
             btU32:
               begin
-                if not ReadData(l, 4) then
+                if not ReadData(LL, 4) then
                   Exit;
-                Result := IntToStr(tbtu32(l));
+                Result := IntToStr(tbtu32(LL));
               end;
             btS32:
               begin
-                if not ReadData(l, 4) then
+                if not ReadData(LL, 4) then
                   Exit;
-                Result := IntToStr(tbts32(l));
+                Result := IntToStr(tbts32(LL));
               end;
 {$IFNDEF PS_NOINT64}
             bts64:
               begin
-                if not ReadData(ff, 8) then
+                if not ReadData(LFf, 8) then
                   Exit;
-                Result := IntToStr(ff);
+                Result := IntToStr(LFf);
               end;
 {$ENDIF}
             btSingle:
               begin
-                if not ReadData(ss, Sizeof(tbtsingle)) then
+                if not ReadData(LSs, Sizeof(tbtsingle)) then
                   Exit;
-                Result := MyFloatToStr(ss);
+                Result := MyFloatToStr(LSs);
               end;
             btDouble:
               begin
-                if not ReadData(d, Sizeof(tbtdouble)) then
+                if not ReadData(LD, Sizeof(tbtdouble)) then
                   Exit;
-                Result := MyFloatToStr(d);
+                Result := MyFloatToStr(LD);
               end;
             btExtended:
               begin
-                if not ReadData(e80, SizeOf(e80)) then
+                if not ReadData(LE80, SizeOf(LE80)) then
                   Exit;
-                e := Extended(e80);
-                Result := MyFloatToStr(e);
+                LE := Extended(LE80);
+                Result := MyFloatToStr(LE);
               end;
             btPChar,
             btString:
               begin
-                if not ReadData(l, 4) then
+                if not ReadData(LL, 4) then
                   Exit;
-                SetLength(s, l);
-                if not ReadData(s[1], l) then
+                SetLength(LS, LL);
+                if not ReadData(LS[1], LL) then
                   Exit;
-                Result := string(MakeString(s));
+                Result := string(MakeString(LS));
               end;
             btSet:
               begin
-                SetLength(s, TPSTypeRec_Set(f).aByteSize);
-                if not ReadData(s[1], Length(s)) then
+                SetLength(LS, TPSTypeRec_Set(LF).aByteSize);
+                if not ReadData(LS[1], Length(LS)) then
                   Exit;
-                Result := string(MakeString(s));
+                Result := string(MakeString(LS));
               end;
             btChar:
               begin
-                if not ReadData(c, 1) then
+                if not ReadData(LC, 1) then
                   Exit;
-                Result := '#' + IntToStr(Ord(c));
+                Result := '#' + IntToStr(Ord(LC));
               end;
 {$IFNDEF PS_NOWIDESTRING}
             btWideChar:
               begin
-                if not ReadData(wc, 2) then
+                if not ReadData(LWc, 2) then
                   Exit;
-                Result := '#' + IntToStr(Ord(wc));
+                Result := '#' + IntToStr(Ord(LWc));
               end;
             btWideString:
               begin
-                if not ReadData(l, 4) then
+                if not ReadData(LL, 4) then
                   Exit;
-                SetLength(ws, l);
-                if not ReadData(ws[1], l * 2) then
+                SetLength(LWs, LL);
+                if not ReadData(LWs[1], LL * 2) then
                   Exit;
-                Result := string(MakeWString(ws));
+                Result := string(MakeWString(LWs));
               end;
 {$ENDIF}
           end;
         end;
 
-        function AddressToStr(a: Cardinal): String;
+        function AddressToStr(AValue: Cardinal): String;
         begin
-          if a < PSAddrNegativeStackStart then
-            Result := 'GlobalVar[' + IntToStr(a) + ']'
+          if AValue < PSAddrNegativeStackStart then
+            Result := 'GlobalVar[' + IntToStr(AValue) + ']'
           else
-            Result := 'Base[' + IntToStr(Longint(A - PSAddrStackStart)) + ']';
+            Result := 'Base[' + IntToStr(Longint(AValue - PSAddrStackStart)) + ']';
         end;
 
       begin
         Result := '';
-        if not ReadByte(VarType) then
+        if not ReadByte(LVarType) then
           Exit;
-        case VarType of
+        case LVarType of
           0:
             begin
               if not ReadLong(L1) then
@@ -408,192 +408,192 @@ var
       end;
 
     var
-      b: Byte;
-      s: string;
-      DP, D1, D2, D3, D4: Cardinal;
+      LB: Byte;
+      LS: string;
+      LDP, LD1, LD2, LD3, LD4: Cardinal;
     begin
-      CP := 0;
-      sc := 0;
+      LCP := 0;
+      LSc := 0;
       while True do
       begin
-        DP := CP;
-        if not ReadByte(b) then
+        LDP := LCP;
+        if not ReadByte(LB) then
           Exit;
-        case b of
+        case LB of
           CM_A:
             begin
 {$IFDEF FPC}
-              Output := Output + ' [' + IntToStr(DP) + '] ASSIGN ' + ReadWriteVariable;
-              Output := Output + ', ' + ReadWriteVariable + #13#10;
+              AOutput := AOutput + ' [' + IntToStr(LDP) + '] ASSIGN ' + ReadWriteVariable;
+              AOutput := AOutput + ', ' + ReadWriteVariable + #13#10;
 {$ELSE}
-              WriteOutPut(' [' + IntToStr(DP) + '] ASSIGN ' + ReadWriteVariable+ ', ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] ASSIGN ' + ReadWriteVariable+ ', ' + ReadWriteVariable);
 {$ENDIF}
             end;
           CM_CA:
             begin
-              if not ReadByte(b) then
+              if not ReadByte(LB) then
                 Exit;
-              case b of
-                0: s:= '+';
-                1: s := '-';
-                2: s := '*';
-                3: s:= '/';
-                4: s:= 'MOD';
-                5: s:= 'SHL';
-                6: s:= 'SHR';
-                7: s:= 'AND';
-                8: s:= 'OR';
-                9: s:= 'XOR';
+              case LB of
+                0: LS:= '+';
+                1: LS := '-';
+                2: LS := '*';
+                3: LS:= '/';
+                4: LS:= 'MOD';
+                5: LS:= 'SHL';
+                6: LS:= 'SHR';
+                7: LS:= 'AND';
+                8: LS:= 'OR';
+                9: LS:= 'XOR';
               else
                 Exit;
               end;
-              WriteOutPut(' [' + IntToStr(DP) + '] CALC ' + ReadWriteVariable + ' ' + s + ' ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] CALC ' + ReadWriteVariable + ' ' + LS + ' ' + ReadWriteVariable);
             end;
           CM_P:
             begin
-              Inc(sc);
-              WriteOutPut(' [' + IntToStr(DP) + '] PUSH ' + ReadWriteVariable + ' // ' + IntToStr(sc));
+              Inc(LSc);
+              WriteOutPut(' [' + IntToStr(LDP) + '] PUSH ' + ReadWriteVariable + ' // ' + IntToStr(LSc));
             end;
           CM_PV:
             begin
-              Inc(sc);
-              WriteOutPut(' [' + IntToStr(DP) + '] PUSHVAR ' + ReadWriteVariable + ' // ' + IntToStr(sc));
+              Inc(LSc);
+              WriteOutPut(' [' + IntToStr(LDP) + '] PUSHVAR ' + ReadWriteVariable + ' // ' + IntToStr(LSc));
             end;
           CM_PO:
             begin
-              Dec(Sc);
-              WriteOutPut(' [' + IntToStr(DP) + '] POP // ' + IntToStr(sc));
+              Dec(LSc);
+              WriteOutPut(' [' + IntToStr(LDP) + '] POP // ' + IntToStr(LSc));
             end;
           Cm_C:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] CALL ' + IntToStr(D1));
+              WriteOutPut(' [' + IntToStr(LDP) + '] CALL ' + IntToStr(LD1));
             end;
           CM_PG:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] POP/GOTO currpos + ' + IntToStr(D1) + ' [' + IntToStr(CP + D1) + ']');
+              WriteOutPut(' [' + IntToStr(LDP) + '] POP/GOTO currpos + ' + IntToStr(LD1) + ' [' + IntToStr(LCP + LD1) + ']');
             end;
           CM_P2G:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] POP2/GOTO currpos + ' + IntToStr(D1) + ' [' + IntToStr(CP + D1) + ']');
+              WriteOutPut(' [' + IntToStr(LDP) + '] POP2/GOTO currpos + ' + IntToStr(LD1) + ' [' + IntToStr(LCP + LD1) + ']');
             end;
           CM_G:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] GOTO currpos + ' + IntToStr(D1) + ' [' + IntToStr(CP + D1) + ']');
+              WriteOutPut(' [' + IntToStr(LDP) + '] GOTO currpos + ' + IntToStr(LD1) + ' [' + IntToStr(LCP + LD1) + ']');
             end;
           CM_CG:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] COND_GOTO currpos + ' + IntToStr(D1) + ' ' + ReadWriteVariable + ' [' + IntToStr(CP + D1) + ']');
+              WriteOutPut(' [' + IntToStr(LDP) + '] COND_GOTO currpos + ' + IntToStr(LD1) + ' ' + ReadWriteVariable + ' [' + IntToStr(LCP + LD1) + ']');
             end;
           CM_CNG:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] COND_NOT_GOTO currpos + ' + IntToStr(D1) + ' ' + ReadWriteVariable + ' [' + IntToStr(CP + D1) + ']');
+              WriteOutPut(' [' + IntToStr(LDP) + '] COND_NOT_GOTO currpos + ' + IntToStr(LD1) + ' ' + ReadWriteVariable + ' [' + IntToStr(LCP + LD1) + ']');
             end;
-          CM_R: WriteOutPut(' [' + IntToStr(DP) + '] RET');
+          CM_R: WriteOutPut(' [' + IntToStr(LDP) + '] RET');
           CM_ST:
             begin
-              if not ReadLong(D1) or not ReadLong(D2) then
+              if not ReadLong(LD1) or not ReadLong(LD2) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] SETSTACKTYPE Base[' + IntToStr(D1) + '] ' + IntToStr(D2));
+              WriteOutPut(' [' + IntToStr(LDP) + '] SETSTACKTYPE Base[' + IntToStr(LD1) + '] ' + IntToStr(LD2));
             end;
           CM_PT:
             begin
-              Inc(sc);
-              if not ReadLong(D1) then
+              Inc(LSc);
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] PUSHTYPE ' + IntToStr(D1) + '(' + BT2S(TPSTypeRec(I.FTypes[D1])) + ') // ' + IntToStr(sc));
+              WriteOutPut(' [' + IntToStr(LDP) + '] PUSHTYPE ' + IntToStr(LD1) + '(' + BT2S(TPSTypeRec(LI.FTypes[LD1])) + ') // ' + IntToStr(LSc));
             end;
           CM_CO:
             begin
-              if not ReadByte(b) then
+              if not ReadByte(LB) then
                 Exit;
-              case b of
-                0: s := '>=';
-                1: s := '<=';
-                2: s := '>';
-                3: s := '<';
-                4: s := '<>';
-                5: s := '=';
+              case LB of
+                0: LS := '>=';
+                1: LS := '<=';
+                2: LS := '>';
+                3: LS := '<';
+                4: LS := '<>';
+                5: LS := '=';
                 else Exit;
               end;
-              WriteOutPut(' [' + IntToStr(DP) + '] COMPARE into ' + ReadWriteVariable + ': ' + ReadWriteVariable + ' ' + s + ' ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] COMPARE into ' + ReadWriteVariable + ': ' + ReadWriteVariable + ' ' + LS + ' ' + ReadWriteVariable);
             end;
           CM_CV:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] CALLVAR ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] CALLVAR ' + ReadWriteVariable);
             end;
           CM_INC:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] INC ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] INC ' + ReadWriteVariable);
             end;
           CM_DEC:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] DEC ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] DEC ' + ReadWriteVariable);
             end;
           CM_SP:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] SETPOINTER ' + ReadWriteVariable + ': ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] SETPOINTER ' + ReadWriteVariable + ': ' + ReadWriteVariable);
             end;
           CM_SPC:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] SETCOPYPOINTER ' + ReadWriteVariable + ': ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] SETCOPYPOINTER ' + ReadWriteVariable + ': ' + ReadWriteVariable);
             end;
           CM_IN:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] INOT ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] INOT ' + ReadWriteVariable);
             end;
           CM_BN:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] BNOT ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] BNOT ' + ReadWriteVariable);
             end;
           CM_VM:
             begin
-              WriteOutPut(' [' + IntToStr(DP) + '] MINUS ' + ReadWriteVariable);
+              WriteOutPut(' [' + IntToStr(LDP) + '] MINUS ' + ReadWriteVariable);
             end;
           CM_SF:
             begin
-              s := ReadWriteVariable;
-              if not ReadByte(b) then
+              LS := ReadWriteVariable;
+              if not ReadByte(LB) then
                 Exit;
-              if b = 0 then
-                WriteOutPut(' [' + IntToStr(DP) + '] SETFLAG ' + s)
+              if LB = 0 then
+                WriteOutPut(' [' + IntToStr(LDP) + '] SETFLAG ' + LS)
               else
-                WriteOutPut(' [' + IntToStr(DP) + '] SETFLAG NOT ' + s);
+                WriteOutPut(' [' + IntToStr(LDP) + '] SETFLAG NOT ' + LS);
             end;
           CM_FG:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] FLAGGOTO currpos + ' + IntToStr(D1) + ' [' + IntToStr(CP + D1) + ']');
+              WriteOutPut(' [' + IntToStr(LDP) + '] FLAGGOTO currpos + ' + IntToStr(LD1) + ' [' + IntToStr(LCP + LD1) + ']');
             end;
           CM_PUEXH:
             begin
-              if not ReadLong(D1) then
+              if not ReadLong(LD1) then
                 Exit;
-              if not ReadLong(D2) then
+              if not ReadLong(LD2) then
                 Exit;
-              if not ReadLong(D3) then
+              if not ReadLong(LD3) then
                 Exit;
-              if not ReadLong(D4) then
+              if not ReadLong(LD4) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] PUSHEXCEPTION ' + IntToStr(D1) + ' ' + IntToStr(D2) + ' ' + IntToStr(D3) + ' ' + IntToStr(D4));
+              WriteOutPut(' [' + IntToStr(LDP) + '] PUSHEXCEPTION ' + IntToStr(LD1) + ' ' + IntToStr(LD2) + ' ' + IntToStr(LD3) + ' ' + IntToStr(LD4));
             end;
           cm_poexh:
             begin
-              if not ReadByte(b) then
+              if not ReadByte(LB) then
                 Exit;
-              WriteOutPut(' [' + IntToStr(DP) + '] POPEXCEPTION ' + IntToStr(b));
+              WriteOutPut(' [' + IntToStr(LDP) + '] POPEXCEPTION ' + IntToStr(LB));
             end;
         else
           begin
@@ -606,24 +606,24 @@ var
 
   begin
     WriteOutPut('[PROCS]');
-    for t := 0 to i.FProcs.Count -1 do
+    for LT := 0 to LI.FProcs.Count -1 do
     begin
-      if TPSProcRec(i.FProcs[t]).ClassType = TIFExternalProcRec then
+      if TPSProcRec(LI.FProcs[LT]).ClassType = TIFExternalProcRec then
       begin
-        if TPSExternalProcRec(i.FProcs[t]). Decl = '' then
-          WriteOutPut('Proc [' + IntToStr(t) + ']: External: ' + string(TPSExternalProcRec(i.FProcs[t]).Name))
+        if TPSExternalProcRec(LI.FProcs[LT]). Decl = '' then
+          WriteOutPut('Proc [' + IntToStr(LT) + ']: External: ' + string(TPSExternalProcRec(LI.FProcs[LT]).Name))
         else
-          WriteOutPut('Proc [' + IntToStr(t) + ']: External Decl: ' + Debug2Str(string(TIFExternalProcRec(i.FProcs[t]).Decl)) + ' ' + string(TIFExternalProcRec(i.FProcs[t]).Name));
+          WriteOutPut('Proc [' + IntToStr(LT) + ']: External Decl: ' + Debug2Str(string(TIFExternalProcRec(LI.FProcs[LT]).Decl)) + ' ' + string(TIFExternalProcRec(LI.FProcs[LT]).Name));
       end
       else
       begin
-        if TPSInternalProcRec(i.FProcs[t]).ExportName <> '' then
+        if TPSInternalProcRec(LI.FProcs[LT]).ExportName <> '' then
         begin
-          WriteOutPut('Proc [' + IntToStr(t) + '] Export: ' + string(TPSInternalProcRec(i.FProcs[t]).ExportName) + ' ' + string(TPSInternalProcRec(i.FProcs[t]).ExportDecl));
+          WriteOutPut('Proc [' + IntToStr(LT) + '] Export: ' + string(TPSInternalProcRec(LI.FProcs[LT]).ExportName) + ' ' + string(TPSInternalProcRec(LI.FProcs[LT]).ExportDecl));
         end
         else
-          WriteOutPut('Proc [' + IntToStr(t) + ']');
-        Writeproc(i.FProcs[t]);
+          WriteOutPut('Proc [' + IntToStr(LT) + ']');
+        Writeproc(LI.FProcs[LT]);
       end;
     end;
   end;
@@ -631,19 +631,19 @@ var
 begin
   Result := False;
   try
-    I := TMyPSExec.Create;
-    I.AddSpecialProcImport('', @SpecImportProc, nil);
+    LI := TMyPSExec.Create;
+    LI.AddSpecialProcImport('', @SpecImportProc, nil);
 
-    if not I.LoadData(Input) then
+    if not LI.LoadData(AInput) then
     begin
-      I.Free;
+      LI.Free;
       Exit;
     end;
-    Output := '';
+    AOutput := '';
     WriteTypes;
     WriteVars;
     WriteProcs;
-    I.Free;
+    LI.Free;
   except
     Exit;
   end;
@@ -657,7 +657,7 @@ end;
 // MyDummyProc
 //
 //==============================================================================
-function MyDummyProc(Caller: TPSExec; p: TIFExternalProcRec; Global, Stack: TPSStack): Boolean;
+function MyDummyProc(ACaller: TPSExec; AP: TIFExternalProcRec; AGlobal, AStack: TPSStack): Boolean;
 begin
   Result := False;
 end;
@@ -667,10 +667,10 @@ end;
 // TMyPSExec.ImportProc
 //
 //==============================================================================
-function TMyPSExec.ImportProc(const Name: ShortString;
-  proc: TIFExternalProcRec): Boolean;
+function TMyPSExec.ImportProc(const AName: ShortString;
+  AProc: TIFExternalProcRec): Boolean;
 begin
-  Proc.ProcPtr := MyDummyProc;
+  AProc.ProcPtr := MyDummyProc;
   Result := True;
 end;
 
@@ -679,9 +679,9 @@ end;
 // SpecImportProc
 //
 //==============================================================================
-function SpecImportProc(Sender: TObject; p: TIFExternalProcRec): Boolean;
+function SpecImportProc(Sender: TObject; AP: TIFExternalProcRec): Boolean;
 begin
-  p.ProcPtr := MyDummyProc;
+  AP.ProcPtr := MyDummyProc;
   Result := True;
 end;
 
