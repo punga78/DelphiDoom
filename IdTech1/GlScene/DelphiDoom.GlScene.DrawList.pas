@@ -50,6 +50,9 @@ type
     FMarker: Byte;
     procedure AddToRun(const AKind: TGlSceneItemKind; const AIndex: Integer);
   public
+    /// <summary>
+    /// Fixes the size in bytes of a wall, flat and sprite record; raises EGlSceneException when one is not positive
+    /// </summary>
     /// <exception cref="EGlSceneException">A size is not positive</exception>
     constructor Create(const ASizes: TGlSceneItemSizes);
     destructor Destroy; override;
@@ -57,16 +60,27 @@ type
     procedure BeginFrame(const AMarker: Byte);
     /// <summary>Adds a wall to the current run (or opens a run) and gives the place to copy its record to</summary>
     function AddWall: Pointer;
+    /// <summary>
+    /// Reserves the next flat record, extends or opens a run, and returns the place for the caller to copy the record to
+    /// </summary>
     function AddFlat: Pointer;
+    /// <summary>
+    /// Reserves the next sprite record, extends or opens a run, and returns the place for the caller to copy the record to
+    /// </summary>
     function AddSprite: Pointer;
     /// <summary>Empties the list and gives the memory back (a new level)</summary>
     procedure Release;
     /// <summary>The first wall (the others follow it in memory); it changes when the block grows</summary>
     property Walls: Pointer read FWalls;
+    /// <summary>Number of walls added in the frame</summary>
     property WallCount: Integer read FWallCount;
+    /// <summary>The first flat record; it changes when the block grows</summary>
     property Flats: Pointer read FFlats;
+    /// <summary>Number of flats added in the frame</summary>
     property FlatCount: Integer read FFlatCount;
+    /// <summary>The first sprite record; it changes when the block grows</summary>
     property Sprites: Pointer read FSprites;
+    /// <summary>Number of sprites added in the frame</summary>
     property SpriteCount: Integer read FSpriteCount;
     /// <summary>The runs, 0..LastRun; nil until the first item after Create or Release</summary>
     property Runs: PGlSceneRunArray read FRuns;
