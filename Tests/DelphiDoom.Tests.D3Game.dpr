@@ -43,6 +43,8 @@ uses
   DelphiDoom.Tests.D3Game.MissileParity in 'Source\DelphiDoom.Tests.D3Game.MissileParity.pas',
   DelphiDoom.Tests.D3Game.WeaponScenario in 'Source\DelphiDoom.Tests.D3Game.WeaponScenario.pas',
   DelphiDoom.Tests.D3Game.WeaponParity in 'Source\DelphiDoom.Tests.D3Game.WeaponParity.pas',
+  DelphiDoom.Tests.D3Game.ViewScenario in 'Source\DelphiDoom.Tests.D3Game.ViewScenario.pas',
+  DelphiDoom.Tests.D3Game.ViewParity in 'Source\DelphiDoom.Tests.D3Game.ViewParity.pas',
   DelphiDoom.Tests.D3Game.Units in 'Source\DelphiDoom.Tests.D3Game.Units.pas',
   DelphiDoom.Tests.D3Game.WorldRig in 'Source\DelphiDoom.Tests.D3Game.WorldRig.pas',
   DelphiDoom.Tests.D3Game.Triggers in 'Source\DelphiDoom.Tests.D3Game.Triggers.pas',

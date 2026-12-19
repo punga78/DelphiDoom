@@ -1,0 +1,70 @@
+# Doom 3 view harness scenario: the kicks of the damage and of the recoil (idPlayerView), the muzzle rise, the cinematic, the camera.
+seed 1234
+origin 0 0 0
+spawn 10 45 0
+weapon 10 0.25 10 400 0.005 70
+time 1000 1 16
+think
+weaponpos
+damage 0.6 -0.8 0.2 0.25 0 0.5 0
+kick
+think
+time 1050 2 16
+kick
+think
+weaponpos
+time 1100 3 16
+# within IMPULSE_DELAY of the last damage: nothing
+damage 1 0 0 0.5 2 1 0
+kick
+time 1200 4 16
+damage 0 1 -0.5 0.5 2 1 0.8
+kick
+think
+time 1260 5 16
+# a blob without a kick
+damage 0 0 1 0 0 0 1.5
+time 1500 6 16
+damage 0 0 1 0 0 0 1.5
+time 1700 7 16
+kick
+think
+time 1800 8 16
+# the recoil does not shorten a kick in progress
+fire 150
+time 1600 8 16
+fire 150 7 -1 0.5
+time 1900 9 16
+fire 150 7 -1 0.5
+kick
+think
+weaponpos
+time 1960 10 16
+kick
+think
+weaponpos
+fire 0
+kick
+time 2100 11 16
+kick
+think
+# the muzzle rise of a repeat firing weapon
+weaponpos
+muzzle 2300 400 -3 0.5 1 0 0 -1.5
+muzzle 2600 400 -3 0.5 1 0 0 -1.5
+muzzle 2100 400 -3 0.5 1 0 0 -1.5
+muzzle 2300 0 -3 0.5 1 0 0 -1.5
+# a cinematic: the angles do not change, the moves are dropped
+cinematic 1
+cmd 127 127 2000 3000 100 0
+time 2116 12 16
+think
+cinematic 0
+camera 1
+time 2132 13 16
+think
+camera 0
+time 2148 14 16
+think
+weaponpos
+fov

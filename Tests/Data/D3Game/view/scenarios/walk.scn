@@ -1,0 +1,87 @@
+# Doom 3 view harness scenario: a player who spawns, walks, runs, steps up, lands and crouches (BobCycle, the eye, the view weapon).
+origin 100 -50 8
+spawn 0 90 0
+weapon 10 0.25 10 400 0.005 70
+time 16 1 16
+think
+weaponpos
+# walking forward along +y with the yaw of the spawn
+cmd 127 0 0 0 0 0
+motion 0 160 0 0 0 0 1 0 0 0
+time 32 2 16
+think
+weaponpos
+time 48 3 16
+think
+weaponpos
+time 64 4 16
+think
+weaponpos
+# running (bobFrac) and strafing
+bobfrac 1
+cmd 127 -127 0 0 0 0
+motion 120 240 0 5 0 0 1 0 0 0
+time 80 5 16
+think
+weaponpos
+time 96 6 16
+think
+weaponpos
+# a step up of 12, then another before the first is done
+motion 120 240 0 5 0 0 1 0 1 12
+time 112 7 16
+think
+weaponpos
+time 144 8 16
+think
+weaponpos
+motion 120 240 0 5 0 0 1 0 0 0
+time 400 9 16
+think
+weaponpos
+# airborne, then a landing
+motion 120 240 -300 0 0 0 0 0 0 0
+time 416 10 16
+think
+land -24 416
+motion 0 0 0 0 0 0 1 0 0 0
+cmd 0 0 0 0 0 0
+time 432 11 16
+think
+weaponpos
+time 520 12 16
+think
+weaponpos
+time 700 13 16
+think
+weaponpos
+time 900 14 16
+think
+weaponpos
+# crouching: the eye goes down and the bob is the crouch bob
+bobfrac 0
+cmd 127 0 0 0 0 0
+motion 0 90 0 0 0 0 1 1 0 0
+time 916 15 16
+think
+weaponpos
+time 932 16 16
+think
+weaponpos
+time 948 17 16
+think
+weaponpos
+# standing again, slow (below MIN_BOB_SPEED)
+motion 0 3 0 0 0 0 1 0 0 0
+time 964 18 16
+think
+weaponpos
+time 980 19 16
+think
+weaponpos
+# dead: the eye and the fixed angles
+health 0
+time 996 20 16
+think
+weaponpos
+fov
