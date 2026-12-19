@@ -244,6 +244,10 @@ type
     // P_SpawnBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns Strife blood at the point with a random vertical offset, tinted by the originator's blood color, using
+    ///   a different blood state per damage range.
+    /// </summary>
     class procedure P_SpawnBlood(x, y, z: fixed_t; damage: integer; const originator: Pmobj_t); static;
 
     //==============================================================================
@@ -251,6 +255,10 @@ type
     // P_SpawnGreenBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns green blood (MT_GREENBLOOD) with a random z offset and shortened tics, switching to a smaller blood
+    ///   state for lower damage.
+    /// </summary>
     class procedure P_SpawnGreenBlood(x, y, z: fixed_t; damage: integer); static;
 
     //==============================================================================
@@ -258,6 +266,10 @@ type
     // P_SpawnBlueBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns blue blood (MT_BLUEBLOOD) with a random z offset and shortened tics, switching to a smaller blood state
+    ///   for lower damage.
+    /// </summary>
     class procedure P_SpawnBlueBlood(x, y, z: fixed_t; damage: integer); static;
 
     //==============================================================================
@@ -265,6 +277,10 @@ type
     // P_GetTerrainType
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the terrain type of the floor flat under a mobj standing on the floor, or FLOOR_SOLID when it is above
+    ///   the floor.
+    /// </summary>
     class function P_GetTerrainType(mobj: Pmobj_t): integer; static;
 
     //==============================================================================
@@ -272,6 +288,10 @@ type
     // P_SpawnMortar
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a ballistic mortar projectile at the source facing its angle, with vertical speed taken from the aim
+    ///   slope of the source.
+    /// </summary>
     class function P_SpawnMortar(source: Pmobj_t; _type: integer): Pmobj_t; static;
 
     //==============================================================================
@@ -279,6 +299,10 @@ type
     // P_SpawnFacingMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a missile 32 units above the source flying along the source's angle, spread for shadow or invisible
+    ///   targets and aimed vertically at the target.
+    /// </summary>
     class function P_SpawnFacingMissile(source: Pmobj_t; target: Pmobj_t; _type: integer): Pmobj_t; static;
 
     //==============================================================================
@@ -286,6 +310,7 @@ type
     // P_SpawnSparkPuff
     //
     //==============================================================================
+    /// <summary>Spawns a spark puff (MT_SPARKPUFF) at the point with a small random vertical offset.</summary>
     class function P_SpawnSparkPuff(x, y, z: fixed_t): Pmobj_t; static;
   end;
 

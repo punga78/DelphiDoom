@@ -60,10 +60,23 @@ type
   /// </summary>
   TFadeRoutines = class sealed
   public
+    /// <summary>
+    ///   Captures the current screen as the start image of a fade, reading the 32-bit frame (software or OpenGL) into a
+    ///   new buffer.
+    /// </summary>
     class procedure fade_StartScreen; static;
+    /// <summary>
+    ///   Captures the current screen as the end image of a fade, reading the 32-bit frame (software or OpenGL) into a
+    ///   new buffer.
+    /// </summary>
     class procedure fade_EndScreen; static;
+    /// <summary>
+    ///   Advances the fade between the start and end screens by the given tics; returns True when the fade has
+    ///   finished.
+    /// </summary>
     class function fade_Ticker(ticks: integer): boolean; static;
 {$IFDEF OPENGL}
+    /// <summary>Releases the 32-bit wipe screen buffer used by the fade.</summary>
     class procedure fade_ClearMemory; static;
 {$ENDIF}
   end;

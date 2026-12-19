@@ -47,25 +47,65 @@ type
       const ANeedsCompatibilityMode: TNeedsCompatibilityMode; const ABeforeReload: TBeforeReload);
 
     // IPlayerRespawnHost
+    /// <summary>
+    ///   Runs the optional before-reload callback (Strife loads the hub path first) and sets the game action to reload
+    ///   the level.
+    /// </summary>
     procedure ReloadLevel;
+    /// <summary>
+    ///   Unlinks the player's old body from the player so the corpse becomes an ordinary mobj before respawning.
+    /// </summary>
     procedure DetachCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Tests whether a player start or deathmatch start is free for the player, using the start's map coordinates and
+    ///   angle.
+    /// </summary>
     function CheckSpot(const APlayer: Integer; const AKind: TPlayerSpotKind;
       const AIndex: Integer): Boolean;
+    /// <summary>
+    ///   Spawns the player at the given player start or deathmatch start, passing the extra UDMF start data as Strife
+    ///   does.
+    /// </summary>
     procedure Spawn(const AKind: TPlayerSpotKind; const AIndex: Integer);
+    /// <summary>
+    ///   Overwrites the thing type of a player start or deathmatch start (used to mark a start as taken).
+    /// </summary>
     procedure SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
+    /// <summary>Returns the number of deathmatch starts loaded for the level.</summary>
     function DeathMatchSpotCount: Integer;
+    /// <summary>Returns the next value of the engine's synchronized random generator (P_Random).</summary>
     function NextRandom: Integer;
+    /// <summary>Stops the game with an error because fewer than four deathmatch starts exist.</summary>
     procedure TooFewDeathMatchSpots(const ACount: Integer);
 
     // ISpawnSpotHost
+    /// <summary>Tells whether the player currently has a mobj body.</summary>
     function PlayerHasBody(const APlayer: Integer): Boolean;
+    /// <summary>Returns the x coordinate of the player's body.</summary>
     function PlayerBodyX(const APlayer: Integer): Integer;
+    /// <summary>Returns the y coordinate of the player's body.</summary>
     function PlayerBodyY(const APlayer: Integer): Integer;
+    /// <summary>
+    ///   Hook before testing a spot with the player's body; Strife does not change the body flags, so it does nothing.
+    /// </summary>
     procedure BeginPositionTest(const APlayer: Integer);
+    /// <summary>
+    ///   Hook after testing a spot with the player's body; Strife does not change the body flags, so it does nothing.
+    /// </summary>
     procedure EndPositionTest(const APlayer: Integer);
+    /// <summary>
+    ///   Returns the floor height at the point, or the ceiling of the middle sector (3D floor) when the player's body
+    ///   was spawned on it.
+    /// </summary>
     function SpotHeight(const APlayer, AX, AY: Integer): Integer;
+    /// <summary>Tells whether the player's body can stand at the point, using the engine's position check.</summary>
     function PositionFree(const APlayer, AX, AY: Integer): Boolean;
+    /// <summary>Adds the player's body to the player corpse queue, unless compatibility mode is needed.</summary>
     procedure FlushCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Spawns a teleport fog 20 units ahead of the spot at the given angle and plays the teleport sound unless it is
+    ///   the first frame.
+    /// </summary>
     procedure SpawnFog(const AX, AY, AHeight, AFineAngle: Integer);
   end;
 

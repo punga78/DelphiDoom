@@ -114,6 +114,10 @@ type
     // D_ProcessEvents
     //
     //==============================================================================
+    /// <summary>
+    ///   Dispatches the queued input events, offering each first to the console, then to the menu and finally to the
+    ///   game, until the queue is empty or the game ends.
+    /// </summary>
     class procedure D_ProcessEvents; static;
 
     //==============================================================================
@@ -121,6 +125,10 @@ type
     // D_DoAdvanceDemo
     //
     //==============================================================================
+    /// <summary>
+    ///   Steps the attract-mode sequence (title panels, music, demos or exit) and resets the console player and game
+    ///   state for it.
+    /// </summary>
     class procedure D_DoAdvanceDemo; static;
 
     //==============================================================================
@@ -139,6 +147,10 @@ type
     // If not overrided by user input, calls N_AdvanceDemo.
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs the whole startup: parses the command line, loads the WADs and data, initializes all subsystems and
+    ///   starts the main loop.
+    /// </summary>
     class procedure D_DoomMain; static;
 
     //==============================================================================
@@ -147,6 +159,7 @@ type
     // Called by IO functions when input is detected.
     //
     //==============================================================================
+    /// <summary>Called by the input code to append an event to the event queue.</summary>
     class procedure D_PostEvent(ev: Pevent_t); static;
 
     //==============================================================================
@@ -155,6 +168,10 @@ type
     // BASE LEVEL
     //
     //==============================================================================
+    /// <summary>
+    ///   Counts down the time the current title or credits page is shown and advances the demo sequence when it
+    ///   expires.
+    /// </summary>
     class procedure D_PageTicker; static;
 
     //==============================================================================
@@ -162,6 +179,10 @@ type
     // D_PageDrawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the current title or credits page and, in the software renderer at 1920x1080 on the first page, the full
+    ///   HD logo.
+    /// </summary>
     class procedure D_PageDrawer; static;
 
     //==============================================================================
@@ -169,6 +190,7 @@ type
     // D_AdvanceDemo
     //
     //==============================================================================
+    /// <summary>Requests the next step of the attract sequence, unless the end screen is showing.</summary>
     class procedure D_AdvanceDemo; static;
 
     //==============================================================================
@@ -176,6 +198,7 @@ type
     // D_StartTitle
     //
     //==============================================================================
+    /// <summary>Restarts the attract sequence from the title page.</summary>
     class procedure D_StartTitle; static;
 
     //==============================================================================
@@ -183,6 +206,10 @@ type
     // D_Display
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws one frame for the current game state (end screen, level, intermission, finale, menu, console), including
+    ///   screen wipes between states.
+    /// </summary>
     class procedure D_Display; static;
 
     //==============================================================================
@@ -191,6 +218,7 @@ type
     // Gives the unit the engine this port runs on. The composition root calls it
     //
     //==============================================================================
+    /// <summary>Receives the engine description (version) that the composition root gives this unit.</summary>
     class procedure D_Configure(const AEngine: IIdTechEngine); static;
 
     //==============================================================================
@@ -199,6 +227,10 @@ type
     // The version number of the engine (207 for 2.07)
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the engine version number (for example 207 for 2.07) from the configured engine, or the compile-time
+    ///   version if none was given.
+    /// </summary>
     class function D_EngineVersion: integer; static;
 
     //==============================================================================
@@ -206,6 +238,7 @@ type
     // D_Version
     //
     //==============================================================================
+    /// <summary>Returns the application title with the engine version, formatted as 'title version x.yy'.</summary>
     class function D_Version: string; static;
 
     //==============================================================================
@@ -213,6 +246,7 @@ type
     // D_VersionBuilt
     //
     //==============================================================================
+    /// <summary>Returns the build date text, formatted as with a leading space and the word built.</summary>
     class function D_VersionBuilt: string; static;
 
     //==============================================================================
@@ -220,6 +254,10 @@ type
     // D_ShutDown
     //
     //==============================================================================
+    /// <summary>
+    ///   Shuts down the engine in order: menus, console, level loader, renderer, randomizers, ACS, textures, script
+    ///   engine and defines, printing progress.
+    /// </summary>
     class procedure D_ShutDown; static;
 
     //==============================================================================
@@ -227,6 +265,10 @@ type
     // D_FileInDoomPath
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds a file by name through the IWAD locator and returns its full path; stops with an error if no locator was
+    ///   given.
+    /// </summary>
     class function D_FileInDoomPath(const fn: string): string; static;
 
     //==============================================================================
@@ -234,6 +276,7 @@ type
     // D_ConfigureIwad
     //
     //==============================================================================
+    /// <summary>Receives the IWAD locator and identifier used to find and recognize the game WAD.</summary>
     class procedure D_ConfigureIwad(const ALocator: IIwadLocator; const AIdentifier: IIwadIdentifier); static;
 
     //==============================================================================
@@ -254,6 +297,9 @@ type
     // game stops with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives the game defines that the script preprocessor reads; the game start stops with an error without them.
+    /// </summary>
     class procedure D_ConfigureGameDefines(const ADefines: IScriptGameDefines); static;
 
     //==============================================================================
@@ -264,6 +310,7 @@ type
     // composition root; without it the start of the game stops with I_Error.
     //
     //==============================================================================
+    /// <summary>Receives the reader of the ACTORDEF, DECORATE and SNDINFO lumps used at startup.</summary>
     class procedure D_ConfigureActorDef(const ALumps: IEngineActorDefLumps); static;
 
     //==============================================================================
@@ -274,6 +321,7 @@ type
     // start of the game stops with I_Error.
     //
     //==============================================================================
+    /// <summary>Receives the reader of the AUTOLOAD lumps used at startup.</summary>
     class procedure D_ConfigureAutoLoad(const AReader: IAutoLoadReader); static;
 
     //==============================================================================
@@ -285,6 +333,9 @@ type
     // with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives the response file expander and the screen size resolver used to read the command line.
+    /// </summary>
     class procedure D_ConfigureStartup(const AResponseFiles: IResponseFileExpander;
       const AScreenSize: IScreenSizeResolver); static;
 
@@ -296,6 +347,7 @@ type
     // game stops with I_Error.
     //
     //==============================================================================
+    /// <summary>Receives the UMAPINFO records used for the map catalog.</summary>
     class procedure D_ConfigureMapInfo(const ARecords: IEngineMapInfoRecords); static;
 
     //==============================================================================
@@ -306,6 +358,7 @@ type
     // the keys and draws it, D_ShutDown frees it.
     //
     //==============================================================================
+    /// <summary>Receives the console that D_DoomMain starts, the main loop feeds and D_ShutDown frees.</summary>
     class procedure D_ConfigureConsole(const AConsole: IEngineConsole); static;
 
     //==============================================================================
@@ -315,6 +368,7 @@ type
     // The loop of the game around the network, given by the composition root.
     //
     //==============================================================================
+    /// <summary>Receives the network game loop that the composition root provides.</summary>
     class procedure D_ConfigureNetGame(const ANetGame: IEngineNetGame); static;
 
     //==============================================================================
@@ -324,6 +378,7 @@ type
     // The defaults of the configuration file, given by the composition root.
     //
     //==============================================================================
+    /// <summary>Receives the defaults of the configuration file.</summary>
     class procedure D_ConfigureDefaults(const ADefaults: IEngineDefaults); static;
 
     //==============================================================================
@@ -333,6 +388,7 @@ type
     // The screenshots (-shot), given by the composition root.
     //
     //==============================================================================
+    /// <summary>Receives the screenshot service used for the -shot option.</summary>
     class procedure D_ConfigureScreenshot(const AScreenshot: IEngineScreenshot); static;
 
     //==============================================================================
@@ -342,6 +398,7 @@ type
     // The end screen, given by the composition root: D_Display draws it, D_ShutDown frees it.
     //
     //==============================================================================
+    /// <summary>Receives the end screen that D_Display draws and D_ShutDown frees.</summary>
     class procedure D_ConfigureEndoom(const AScreen: IEngineEndoomScreen); static;
 
     //==============================================================================
@@ -352,6 +409,9 @@ type
     // Without it the game stops with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives the level loader that D_DoomMain starts and frees; the game stops with an error without it.
+    /// </summary>
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
   public
     class var

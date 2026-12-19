@@ -85,6 +85,10 @@ type
     // P_GivePower
     //
     //==============================================================================
+    /// <summary>
+    ///   Grants a timed or permanent power to a player (targeter, shadow armor, iron feet, strength, map,
+    ///   communicator); returns False if already owned.
+    /// </summary>
     class function P_GivePower(player: Pplayer_t; power: integer): boolean; static;
 
     //==============================================================================
@@ -92,6 +96,9 @@ type
     // P_GiveCard
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the player a key card and raises the bonus flash counter; returns False if the key was already owned.
+    /// </summary>
     class function P_GiveCard(player: Pplayer_t; card: card_t): boolean; static;
 
     //==============================================================================
@@ -99,6 +106,10 @@ type
     // P_GiveAmmo
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds ammo (in clip loads, 0 meaning half a clip, doubled on baby and nightmare) up to the maximum; returns
+    ///   False if full or no ammo type.
+    /// </summary>
     class function P_GiveAmmo(player: Pplayer_t; ammo: ammotype_t; num: integer): boolean; static;
 
     //==============================================================================
@@ -106,6 +117,10 @@ type
     // P_GiveWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives a weapon with its sister weapon and some ammo, switches to it if better, and handles the net game rule
+    ///   of leaving placed weapons; returns True if anything was gained.
+    /// </summary>
     class function P_GiveWeapon(player: Pplayer_t; weapon: weapontype_t; dropped: boolean): boolean; static;
 
     //==============================================================================
@@ -113,6 +128,10 @@ type
     // P_KillMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills a mobj: clears its shootable flags, credits kills and frags, drops a dead player's inventory in net
+    ///   games and picks the death, gib or disintegration state.
+    /// </summary>
     class procedure P_KillMobj(source: Pmobj_t; target: Pmobj_t); static;
   end;
 

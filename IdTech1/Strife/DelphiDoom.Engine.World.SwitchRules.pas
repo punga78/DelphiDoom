@@ -58,6 +58,10 @@ type
     // P_InitSwitchList
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the list of switch texture pairs at game start from the Strife table and the SWITCHES lump, using the
+    ///   registered or shareware episode.
+    /// </summary>
     class procedure P_InitSwitchList; static;
 
     //==============================================================================
@@ -65,6 +69,10 @@ type
     // P_ChangeSwitchTexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Swaps the switch texture of a line (top, middle or bottom), plays the switch or glass break sound and starts
+    ///   the button timer when the switch can be reused.
+    /// </summary>
     class procedure P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean); static;
 
     //==============================================================================
@@ -72,6 +80,10 @@ type
     // P_UseSpecialLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs the special of a line used by a thing; only the front side is usable except the sliding door special, and
+    ///   generalized linedefs are checked unless in compatibility mode.
+    /// </summary>
     class function P_UseSpecialLine(thing: Pmobj_t; line: Pline_t; side: integer): boolean; static;
   end;
 

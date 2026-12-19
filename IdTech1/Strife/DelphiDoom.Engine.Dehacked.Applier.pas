@@ -30,7 +30,15 @@ type
   public
     /// <param name="AParser">The parser of DEHACKED and BEX of the game</param>
     /// <param name="AEvaluator">The evaluator of the expressions in the parameters of the actions</param>
+    /// <summary>
+    ///   Creates the applier with the DEHACKED parser and the context expression evaluator; raises if either is
+    ///   missing.
+    /// </summary>
     constructor Create(const AParser: IDehackedParser; const AEvaluator: IContextExpressionEvaluator);
+    /// <summary>
+    ///   Parses the DEHACKED/BEX lines and applies the resulting patch to Strife states, things, weapons, sounds and
+    ///   text tables.
+    /// </summary>
     procedure Apply(const ALines: TArray<string>);
   end;
 

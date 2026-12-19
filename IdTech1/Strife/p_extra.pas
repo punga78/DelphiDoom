@@ -57,6 +57,10 @@ type
     // A_LowGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the actor gravity at the low level: clears the no-gravity flag, sets low gravity and clears medium
+    ///   gravity.
+    /// </summary>
     class procedure A_LowGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -64,6 +68,9 @@ type
     // A_NoGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes gravity from the actor: sets the no-gravity flag and clears the low and medium gravity flags.
+    /// </summary>
     class procedure A_NoGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -71,6 +78,7 @@ type
     // A_Gravity
     //
     //==============================================================================
+    /// <summary>Restores normal gravity: clears the no-gravity, low gravity and medium gravity flags.</summary>
     class procedure A_Gravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -78,6 +86,7 @@ type
     // A_NoBlocking
     //
     //==============================================================================
+    /// <summary>Makes the actor non-solid so that other things can walk through it.</summary>
     class procedure A_NoBlocking(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -85,6 +94,10 @@ type
     // A_MeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Generic melee attack: faces the target and, in range, plays the melee sound and deals the thing's melee damage
+    ///   or a random value between two state parameters.
+    /// </summary>
     class procedure A_MeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -92,6 +105,7 @@ type
     // A_Die
     //
     //==============================================================================
+    /// <summary>Kills the actor: clears invulnerability and no-damage flags, then inflicts lethal damage.</summary>
     class procedure A_Die(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -99,6 +113,10 @@ type
     // A_CustomBulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameterized hitscan attack: fires a configurable number of bullets with given spread, damage and range at
+    ///   the target.
+    /// </summary>
     class procedure A_CustomBulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -106,6 +124,7 @@ type
     // A_Countdown
     //
     //==============================================================================
+    /// <summary>Counts down the reaction time and explodes the missile when it reaches zero.</summary>
     class procedure A_Countdown(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -113,6 +132,7 @@ type
     // A_FastChase
     //
     //==============================================================================
+    /// <summary>Chase action in fast mode: runs the shared chase logic with the fast strafing option enabled.</summary>
     class procedure A_FastChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -120,6 +140,7 @@ type
     // A_SetInvulnerable
     //
     //==============================================================================
+    /// <summary>Makes the actor invulnerable by setting the extended invulnerable flag.</summary>
     class procedure A_SetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -127,6 +148,7 @@ type
     // A_UnSetInvulnerable
     //
     //==============================================================================
+    /// <summary>Removes the actor's invulnerability by clearing the extended invulnerable flag.</summary>
     class procedure A_UnSetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -134,6 +156,7 @@ type
     // A_FloatBob
     //
     //==============================================================================
+    /// <summary>Makes the actor bob up and down by setting the float-bob flag.</summary>
     class procedure A_FloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -141,6 +164,7 @@ type
     // A_NoFloatBob
     //
     //==============================================================================
+    /// <summary>Stops the actor from bobbing by clearing the float-bob flag.</summary>
     class procedure A_NoFloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -148,6 +172,10 @@ type
     // A_ComboAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Combined attack: melee damage when in range, otherwise fires the actor's missile type at the target, making
+    ///   seeker missiles track it.
+    /// </summary>
     class procedure A_ComboAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -155,6 +183,9 @@ type
     // A_MediumGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the actor medium gravity: clears no-gravity and low gravity and sets the medium gravity flag.
+    /// </summary>
     class procedure A_MediumGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -162,6 +193,7 @@ type
     // A_HideThing
     //
     //==============================================================================
+    /// <summary>Hides the actor from rendering by setting the do-not-draw flag.</summary>
     class procedure A_HideThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -169,6 +201,7 @@ type
     // A_UnHideThing
     //
     //==============================================================================
+    /// <summary>Makes the actor visible again by clearing the do-not-draw flag.</summary>
     class procedure A_UnHideThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -176,6 +209,10 @@ type
     // A_SpawnDebris
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns several debris mobjs of a type given by parameter around the actor, with random offsets and scaled
+    ///   horizontal and vertical speed.
+    /// </summary>
     class procedure A_SpawnDebris(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -183,6 +220,7 @@ type
     // A_SpawnSmokeUp
     //
     //==============================================================================
+    /// <summary>Spawns a lava smoke mobj on the floor under the actor that rises with random speed.</summary>
     class procedure A_SpawnSmokeUp(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -190,6 +228,7 @@ type
     // A_SpawnSmokeDown
     //
     //==============================================================================
+    /// <summary>Spawns a lava smoke mobj on the ceiling above the actor that sinks with random speed.</summary>
     class procedure A_SpawnSmokeDown(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -197,6 +236,10 @@ type
     // A_SpawnSmokeHorz
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a lava smoke mobj at a height parameter above the actor that drifts sideways in the actor's facing
+    ///   direction.
+    /// </summary>
     class procedure A_SpawnSmokeHorz(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -204,6 +247,7 @@ type
     // A_SetShootable
     //
     //==============================================================================
+    /// <summary>Makes the actor shootable by setting the shootable flag.</summary>
     class procedure A_SetShootable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -211,6 +255,7 @@ type
     // A_UnSetShootable
     //
     //==============================================================================
+    /// <summary>Makes the actor non-shootable by clearing the shootable flag.</summary>
     class procedure A_UnSetShootable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -218,6 +263,9 @@ type
     // A_PlayerMessage
     //
     //==============================================================================
+    /// <summary>
+    ///   Shows the text of the state parameters as a message to the player that is the actor or its target.
+    /// </summary>
     class procedure A_PlayerMessage(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -225,6 +273,10 @@ type
     // A_PlayerFaceMe
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the player that is the actor's target to face the actor, over the number of tics given by the first
+    ///   parameter.
+    /// </summary>
     class procedure A_PlayerFaceMe(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -232,6 +284,7 @@ type
     // A_SetFloorClip
     //
     //==============================================================================
+    /// <summary>Sets the feet-clipped flag and clips the actor's feet when it stands on a liquid floor.</summary>
     class procedure A_SetFloorClip(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -239,6 +292,7 @@ type
     // A_UnSetFloorClip
     //
     //==============================================================================
+    /// <summary>Clears the feet-clipped flag so the actor is drawn at full height.</summary>
     class procedure A_UnSetFloorClip(actor: Pmobj_t); static;
   end;
 

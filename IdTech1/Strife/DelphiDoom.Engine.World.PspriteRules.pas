@@ -66,6 +66,10 @@ type
     // A_WeaponReady
     //
     //==============================================================================
+    /// <summary>
+    ///   Ready weapon frame: leaves the attack pose, starts the flamethrower idle sound, lowers the weapon if a change
+    ///   is pending or the player is dead, fires on attack, and bobs the weapon sprite.
+    /// </summary>
     class procedure A_WeaponReady(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -73,6 +77,10 @@ type
     // A_CheckReload
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks whether there is ammo for the ready weapon (switching away if not) and restarts the crossbow animation
+    ///   sprite.
+    /// </summary>
     class procedure A_CheckReload(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -80,6 +88,7 @@ type
     // A_GunFlash
     //
     //==============================================================================
+    /// <summary>Puts the player in the firing pose and starts the weapon's muzzle flash state.</summary>
     class procedure A_GunFlash(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -87,6 +96,10 @@ type
     // A_Punch
     //
     //==============================================================================
+    /// <summary>
+    ///   Punch dagger attack: damage scales with stamina and strength, aims within melee range, plays a flesh or metal
+    ///   hit sound, turns to the target and alerts nearby Acolytes.
+    /// </summary>
     class procedure A_Punch(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -94,6 +107,7 @@ type
     // A_FireMissile
     //
     //==============================================================================
+    /// <summary>Fires a mini-missile with accuracy-dependent angle spread and uses one missile ammo.</summary>
     class procedure A_FireMissile(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -101,6 +115,7 @@ type
     // A_Light1
     //
     //==============================================================================
+    /// <summary>Sets the player's extra light to 1 for a weapon flash.</summary>
     class procedure A_Light1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -108,6 +123,7 @@ type
     // A_Light2
     //
     //==============================================================================
+    /// <summary>Sets the player's extra light to 2 for a weapon flash.</summary>
     class procedure A_Light2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -115,6 +131,10 @@ type
     // A_GunFlashThinker
     //
     //==============================================================================
+    /// <summary>
+    ///   Restores the flash sprite after firing: the Sigil's level-specific glow when it is upgraded, otherwise no
+    ///   flash.
+    /// </summary>
     class procedure A_GunFlashThinker(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -122,6 +142,10 @@ type
     // A_FireElectricBolt
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires an electric crossbow bolt with accuracy-dependent angle error, uses one bolt and plays the crossbow
+    ///   sound.
+    /// </summary>
     class procedure A_FireElectricBolt(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -129,6 +153,9 @@ type
     // A_FirePoisonBolt
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a poison crossbow bolt with accuracy-dependent angle error, uses one bolt and plays the crossbow sound.
+    /// </summary>
     class procedure A_FirePoisonBolt(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -136,6 +163,10 @@ type
     // A_FireRifle
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires the assault rifle: plays the sound and, with ammo, uses one bullet and fires one hitscan shot that is
+    ///   accurate on the first shot of a burst.
+    /// </summary>
     class procedure A_FireRifle(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -143,6 +174,10 @@ type
     // A_FireFlameThrower
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires the flamethrower: uses one cell and spawns a fireball missile with random spread and a small upward
+    ///   kick.
+    /// </summary>
     class procedure A_FireFlameThrower(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -150,6 +185,9 @@ type
     // A_FireMauler1
     //
     //==============================================================================
+    /// <summary>
+    ///   Mauler primary fire: with at least 20 cells, spends 20 and fires twenty spread hitscan pellets.
+    /// </summary>
     class procedure A_FireMauler1(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -157,6 +195,10 @@ type
     // A_FireMauler2
     //
     //==============================================================================
+    /// <summary>
+    ///   Mauler alternate fire: hurts the player for 20, spends 30 cells, launches a torpedo and pushes the player
+    ///   backwards.
+    /// </summary>
     class procedure A_FireMauler2(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -164,6 +206,7 @@ type
     // A_MaulerSound
     //
     //==============================================================================
+    /// <summary>Plays the Mauler charge sound and jitters the weapon sprite randomly.</summary>
     class procedure A_MaulerSound(player: Pplayer_t; psp: pspdef_t); static;
 
     //==============================================================================
@@ -171,6 +214,10 @@ type
     // A_FireGrenade
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a high-explosive or phosphorus grenade lobbed from the left or right side, with pitch-based lift, bounce
+    ///   flag and one ammo used.
+    /// </summary>
     class procedure A_FireGrenade(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -178,6 +225,7 @@ type
     // A_SigilSound
     //
     //==============================================================================
+    /// <summary>Plays the Sigil charge sound and raises the extra light to 2.</summary>
     class procedure A_SigilSound(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -185,6 +233,10 @@ type
     // A_FireSigil
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires the Sigil: first hurts the player (ignoring armor), then performs the attack of its current level
+    ///   (lightning, projectile, spread, tracer or mega blast).
+    /// </summary>
     class procedure A_FireSigil(player: Pplayer_t; pspr: Ppspdef_t); static;
 
     //==============================================================================
@@ -192,6 +244,7 @@ type
     // A_SigilShock
     //
     //==============================================================================
+    /// <summary>Sets the extra light to -3 for the dark flash of the Sigil.</summary>
     class procedure A_SigilShock(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -199,6 +252,10 @@ type
     // A_TorpedoExplode
     //
     //==============================================================================
+    /// <summary>
+    ///   Mauler torpedo explosion: scatters eighty torpedo spread mortars around the compass, owned by the torpedo's
+    ///   shooter.
+    /// </summary>
     class procedure A_TorpedoExplode(actor: Pmobj_t); static;
   end;
 
@@ -214,6 +271,10 @@ type
     // P_CheckAmmo
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns True if the ready weapon has enough ammo; otherwise picks the next best Strife weapon, starts lowering
+    ///   the current one and returns False.
+    /// </summary>
     class function P_CheckAmmo(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -222,6 +283,10 @@ type
     // Starts bringing the pending weapon up from the bottom of the screen
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises the pending weapon from the screen bottom, starts the flamethrower idle sound and sets the crossbow or
+    ///   Sigil flash sprite.
+    /// </summary>
     class procedure P_BringUpWeapon(player: Pplayer_t); static;
 
     //==============================================================================
@@ -229,6 +294,10 @@ type
     // P_FireWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the weapon's attack (or hold-attack) state if ammo allows, poses the player and raises a noise alert
+    ///   for loud weapons.
+    /// </summary>
     class procedure P_FireWeapon(player: Pplayer_t); static;
   end;
 

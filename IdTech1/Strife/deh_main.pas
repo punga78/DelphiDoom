@@ -108,6 +108,10 @@ type
     // DEH_Init fills the lists of names from them
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives the Strife DEHACKED token tables (thing fields, flags, state and sound names) that DEH_Init later
+    ///   loads.
+    /// </summary>
     class procedure DEH_ConfigureTokens(const AData: TDehackedGameData); static;
 
     //==============================================================================
@@ -115,6 +119,10 @@ type
     // DEH_Init
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes DEHACKED support once: validates the Strife text table, builds the string hash and fills the token
+    ///   lists from the configured tables.
+    /// </summary>
     class procedure DEH_Init; static;
 
     //==============================================================================
@@ -122,6 +130,7 @@ type
     // DEH_ShutDown
     //
     //==============================================================================
+    /// <summary>Frees the DEHACKED token lists and string hash created by DEH_Init, if it ran.</summary>
     class procedure DEH_ShutDown; static;
 
     //==============================================================================
@@ -129,6 +138,10 @@ type
     // DEH_GetString
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the DEHACKED-replaced text for an original string looked up through the hash, or the string itself
+    ///   when no patch changed it.
+    /// </summary>
     class function DEH_GetString(const s: string): string; static;
   end;
 

@@ -201,6 +201,10 @@ type
     // CheckForPushSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates a line's special as a push or impact trigger when the mobj bumping into it has the push-wall or
+    ///   impact flag.
+    /// </summary>
     class procedure P_CheckForPushSpecial(line: Pline_t; side: integer; mobj: Pmobj_t); static;
 
     //==============================================================================
@@ -208,6 +212,10 @@ type
     // P_CheckPositionZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Strife 3D object clipping: tests whether a mobj fits at its x,y with the given z, so things standing on top of
+    ///   one another collide.
+    /// </summary>
     class function P_CheckPositionZ(thing: Pmobj_t; height: fixed_t): boolean; static;
   end;
 
