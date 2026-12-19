@@ -12,7 +12,8 @@ unit DelphiDoom.XcomSurface.Shade;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.Intf;
+  System.SysUtils, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.Intf,
+  DelphiDoom.XcomSurface.ShadeFunction.Intf;
 
 type
   /// <summary>

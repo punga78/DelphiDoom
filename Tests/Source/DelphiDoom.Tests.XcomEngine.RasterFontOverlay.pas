@@ -13,6 +13,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomEngine.Intf, DelphiDoom.XcomSurface.Font,
   DelphiDoom.XcomSurface.Glyph.Types, DelphiDoom.XcomSurface.GlyphRasterizer.Intf,
+  DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf,
   DelphiDoom.XcomSurface.FontOverlay.Intf, DelphiDoom.XcomEngine.RasterFontOverlay,
   DelphiDoom.Tests.XcomSurface.FakeRasterizer, DelphiDoom.Tests.XcomEngine.FontFakes;
 

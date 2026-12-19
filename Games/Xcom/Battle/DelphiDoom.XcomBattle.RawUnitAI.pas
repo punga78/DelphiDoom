@@ -13,7 +13,7 @@ unit DelphiDoom.XcomBattle.RawUnitAI;
 interface
 
 uses
-  DelphiDoom.Yaml.Intf, DelphiDoom.XcomBattle.Intf;
+  DelphiDoom.Yaml.Intf, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.UnitAI.Intf;
 
 type
   /// <summary>

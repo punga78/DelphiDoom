@@ -13,7 +13,8 @@ interface
 
 uses
   Winapi.Windows, System.SysUtils, System.Classes, DelphiDoom.XcomSurface.Glyph.Types,
-  DelphiDoom.XcomSurface.GlyphRasterizer.Intf;
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf,
+  DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf;
 
 type
   /// <summary>

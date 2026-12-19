@@ -15,7 +15,8 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.Font,
   DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.RuleInterface,
-  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomMod.ModOffsets, DelphiDoom.XcomMod.Ruleset,
+  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types, DelphiDoom.XcomMod.ModOffsets,
+  DelphiDoom.XcomMod.Ruleset,
   DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Intf;
 
 type

@@ -18,7 +18,8 @@ uses
   DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.Base,
   DelphiDoom.XcomMod.StatString, DelphiDoom.XcomBattle.Context,
   DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.SaveLink, DelphiDoom.XcomBattle.Model,
-  DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.TileEngine, DelphiDoom.XcomBattle.Pathfinding,
+  DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.BattleTileEngine.Intf,
+  DelphiDoom.XcomBattle.TileEngine, DelphiDoom.XcomBattle.Pathfinding,
   DelphiDoom.XcomBattle.UnitConverter, DelphiDoom.XcomDebriefing.Types,
   DelphiDoom.XcomDebriefing.Debriefing, DelphiDoom.Tests.XcomBattle.RealBattle, DelphiDoom.Tests.XcomMod.RealData;
 

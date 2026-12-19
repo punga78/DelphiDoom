@@ -13,6 +13,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Xcom.Types, DelphiDoom.XcomSurface.Surface,
   DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Intf,
+  DelphiDoom.XcomSurface.ShadeFunction.Intf,
   DelphiDoom.XcomSurface.Shade;
 
 type

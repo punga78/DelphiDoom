@@ -14,7 +14,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Text, DelphiDoom.XcomMod.ArticleDefinition,
-  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
+  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
 
 type
   /// <summary>An article of a craft: a full screen picture, a title, a text and the statistics where the article says</summary>

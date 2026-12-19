@@ -15,7 +15,8 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomEngine.State, DelphiDoom.XcomSave.Base,
   DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.Waypoint,
-  DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomGeoscape.Control.Intf;
+  DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomGeoscape.Control.Intf,
+  DelphiDoom.XcomGeoscape.GeoscapeScreens.Intf, DelphiDoom.XcomGeoscape.MissionControl.Intf;
 
 type
   /// <summary>

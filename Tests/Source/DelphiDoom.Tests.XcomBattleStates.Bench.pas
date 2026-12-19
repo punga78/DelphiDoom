@@ -16,6 +16,7 @@ uses
   DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.Random, DelphiDoom.XcomSave.SavedGame,
   DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Action,
   DelphiDoom.XcomBattleStates.Session.Intf, DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.BattleAudio.Intf, DelphiDoom.XcomBattleStates.Screens.Types,
   DelphiDoom.XcomBattleStates.BattlescapeState, DelphiDoom.Tests.XcomMod.RealData,
   DelphiDoom.Tests.XcomEngine.World;
 

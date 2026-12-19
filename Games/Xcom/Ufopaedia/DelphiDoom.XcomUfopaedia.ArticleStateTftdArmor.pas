@@ -14,7 +14,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.TextList, DelphiDoom.XcomMod.ArticleDefinition,
-  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleStateTftd;
+  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf,
+  DelphiDoom.XcomUfopaedia.ArticleStateTftd;
 
 type
   /// <summary>A TFTD article of an armor: the statistics of the armor under a shorter text</summary>

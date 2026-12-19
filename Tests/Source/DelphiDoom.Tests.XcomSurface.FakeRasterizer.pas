@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomSurface.Glyph.Types,
-  DelphiDoom.XcomSurface.GlyphRasterizer.Intf;
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf,
+  DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf;
 
 type
   /// <summary>

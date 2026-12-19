@@ -13,6 +13,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomEngine.State, DelphiDoom.XcomSave.Craft,
   DelphiDoom.XcomMod.RuleCraft, DelphiDoom.XcomStrategy.Events.Intf, DelphiDoom.XcomGeoscape.Control.Intf,
+  DelphiDoom.XcomGeoscape.GeoscapeAware.Intf,
   DelphiDoom.XcomGeoscape.Events.Types, DelphiDoom.XcomGeoscape.Events.Intf, DelphiDoom.XcomGeoscape.PopupEvents,
   DelphiDoom.Tests.XcomEngine.World, DelphiDoom.Tests.XcomGeoscape.Popups;
 

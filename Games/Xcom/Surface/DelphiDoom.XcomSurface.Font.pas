@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Surface,
-  DelphiDoom.XcomSurface.Intf, DelphiDoom.XcomSurface.FontDetail.Intf;
+  DelphiDoom.XcomSurface.Intf, DelphiDoom.XcomSurface.FontDetail.Intf, DelphiDoom.XcomSurface.XcomFontDetail.Intf;
 
 type
   /// <summary>One picture of a font: the size of a character cell, its spacing and the surface with the cells</summary>

@@ -14,6 +14,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.FontReloader.Intf,
+  DelphiDoom.XcomEngine.FontNotices.Intf,
   DelphiDoom.XcomEngine.FontSettingsSource.Intf, DelphiDoom.XcomSurface.Glyph.Types,
   DelphiDoom.XcomSurface.FontOverlay.Intf;
 

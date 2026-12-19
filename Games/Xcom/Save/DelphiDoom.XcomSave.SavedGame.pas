@@ -22,7 +22,8 @@ uses
   DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomSave.Waypoint,
   DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomSave.AlienBase, DelphiDoom.XcomSave.AlienMission,
   DelphiDoom.XcomSave.AlienStrategy, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.MissionStatistics,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.Types, DelphiDoom.XcomSave.CraftLoadouts;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.MissionRule.Intf, DelphiDoom.XcomSave.Types,
+  DelphiDoom.XcomSave.CraftLoadouts;
 
 type
   /// <summary>

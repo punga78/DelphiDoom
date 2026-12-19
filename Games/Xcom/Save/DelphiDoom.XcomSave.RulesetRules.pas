@@ -14,7 +14,9 @@ unit DelphiDoom.XcomSave.RulesetRules;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.Rules.Intf;
+  System.SysUtils, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.Rules.Intf,
+  DelphiDoom.XcomSave.CraftWeaponRule.Intf, DelphiDoom.XcomSave.FacilityRule.Intf,
+  DelphiDoom.XcomSave.ItemRule.Intf, DelphiDoom.XcomSave.MissionRule.Intf;
 
 type
   /// <summary>

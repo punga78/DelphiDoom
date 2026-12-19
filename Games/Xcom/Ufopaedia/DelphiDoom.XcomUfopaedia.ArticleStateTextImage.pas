@@ -14,7 +14,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Text, DelphiDoom.XcomMod.ArticleDefinition,
-  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
+  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
 
 type
   /// <summary>An article with a full screen picture, and a title and a text in a column over it</summary>

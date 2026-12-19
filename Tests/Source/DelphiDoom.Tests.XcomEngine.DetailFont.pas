@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomEngine.Intf, DelphiDoom.XcomSurface.Font,
-  DelphiDoom.XcomSurface.Glyph.Types, DelphiDoom.XcomSurface.Ink.Types, DelphiDoom.XcomSurface.GlyphRasterizer.Intf,
+  DelphiDoom.XcomSurface.Glyph.Types, DelphiDoom.XcomSurface.Ink.Types,
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf,
   DelphiDoom.XcomSurface.FontOverlay.Intf, DelphiDoom.XcomSurface.FontDetail.Intf,
   DelphiDoom.XcomEngine.TrueColor.Intf, DelphiDoom.XcomEngine.RasterFontOverlay, DelphiDoom.XcomEngine.DetailFont,
   DelphiDoom.Tests.XcomSurface.FakeRasterizer, DelphiDoom.Tests.XcomEngine.FontFakes,

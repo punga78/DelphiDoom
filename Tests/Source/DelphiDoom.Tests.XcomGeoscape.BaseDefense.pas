@@ -70,7 +70,8 @@ uses
   DelphiDoom.Yaml.Factory, DelphiDoom.XcomMod.Types, DelphiDoom.XcomMod.ModOffsets, DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.RuleCraft,
   DelphiDoom.XcomSave.Region, DelphiDoom.XcomSave.AlienMission, DelphiDoom.XcomSave.Craft,
   DelphiDoom.XcomGeoscape.BaseDestroyedState, DelphiDoom.XcomGeoscape.ConfirmCydoniaState,
-  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.Tests.XcomGeoscape.MissionLauncher;
+  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomGeoscape.MissionLauncher.Types,
+  DelphiDoom.Tests.XcomGeoscape.MissionLauncher;
 
 type
   /// <summary>The sizes of the shared sets that a ruleset asks for (none of the rules of the test uses them)</summary>

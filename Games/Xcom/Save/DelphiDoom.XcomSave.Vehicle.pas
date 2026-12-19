@@ -14,7 +14,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMod.NodeReader, DelphiDoom.XcomSave.Types,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.NodeWriter;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.ItemRule.Intf, DelphiDoom.XcomSave.NodeWriter;
 
 type
   /// <summary>Represents a vehicle (a large unit that is carried on a craft): its item, its ammo and size</summary>

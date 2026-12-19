@@ -10,18 +10,15 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.Screens.Intf;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses
-  DelphiDoom.XcomEngine.State, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Action;
+  DelphiDoom.XcomEngine.State, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Action,
+  DelphiDoom.XcomBattleStates.Screens.Types;
 
 type
-  /// <summary>
-  ///   The saves the battlescape asks by itself (SaveType of SaveGameState): the quick save key, the autosave of
-  ///   the turns, the save of an ironman game
-  /// </summary>
-  TXcomBattleSaveKind = (bskQuick, bskAuto, bskIronman);
-
   /// <summary>
   ///   Makes the screens of the battle. The battlescape state only knows this interface: the factory of the library
   ///   knows the classes, the tests give a fake. Every function gives a state that the caller pushes (and the game
@@ -65,20 +62,6 @@ type
     function SaveGame(AParent: TXcomState; AKind: TXcomBattleSaveKind): TXcomState;
     /// <summary>LoadGameState(OPT_BATTLESCAPE, SAVE_QUICK, palette); nil when there is no quick save</summary>
     function QuickLoad(AParent: TXcomState): TXcomState;
-  end;
-
-  /// <summary>
-  ///   The sounds of the battle (Mod::getSoundByDepth()->play(-1, Map::getSoundAngle(position))). The program gives
-  ///   the mixer; nil plays nothing
-  /// </summary>
-  IXcomBattleAudio = interface
-    ['{3C71D9A4-5E20-4B86-9F13-176000000404}']
-    /// <summary>Plays a sound of the battle on a free channel, panned by the angle (280 left, 360 middle, 440 right)</summary>
-    procedure PlaySound(ADepth, ASound, AAngle: Integer);
-    /// <summary>Sound::loop: the ambience of the battle on the reserved channel, until StopAmbience</summary>
-    procedure LoopAmbience(ADepth, ASound: Integer);
-    /// <summary>Sound::stopLoop</summary>
-    procedure StopAmbience;
   end;
 
 implementation

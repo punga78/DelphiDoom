@@ -14,6 +14,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Session.Intf,
+  DelphiDoom.XcomEngine.SavedGameLoader.Intf,
   DelphiDoom.XcomGeoscape.NewGameStarter;
 
 type

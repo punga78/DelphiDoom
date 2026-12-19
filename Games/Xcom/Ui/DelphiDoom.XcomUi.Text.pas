@@ -15,7 +15,8 @@ uses
   DelphiDoom.XcomSurface.Font, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Action,
   DelphiDoom.XcomEngine.Language, DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomUi.Types,
   DelphiDoom.XcomUi.PaletteShift, DelphiDoom.XcomUi.TextInk, DelphiDoom.XcomSurface.Ink.Types,
-  DelphiDoom.XcomSurface.FontDetail.Intf;
+  DelphiDoom.XcomSurface.FontDetail.Intf,
+  DelphiDoom.XcomSurface.XcomFontDetail.Intf;
 
 type
   /// <summary>

@@ -15,6 +15,7 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Surface,
   DelphiDoom.XcomSurface.Font, DelphiDoom.XcomSurface.Ink.Types, DelphiDoom.XcomSurface.FontDetail.Intf,
+  DelphiDoom.XcomSurface.XcomFontDetail.Intf,
   DelphiDoom.XcomSurface.InkPainter;
 
 type

@@ -16,7 +16,8 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Xcom.Types, DelphiDoom.Xcom.Palette,
   DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomEngine.Types,
-  DelphiDoom.XcomEngine.Rules.Intf, DelphiDoom.XcomMod.ModFiles.Intf, DelphiDoom.XcomBattlescape.Sprites.Intf,
+  DelphiDoom.XcomEngine.Rules.Intf, DelphiDoom.XcomEngine.ExtraSurfaces.Intf,
+  DelphiDoom.XcomMod.ModFiles.Intf, DelphiDoom.XcomBattlescape.Sprites.Intf,
   DelphiDoom.XcomBattleStates.Graphics.Intf;
 
 type

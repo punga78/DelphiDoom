@@ -15,12 +15,14 @@ uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Yaml.Intf, DelphiDoom.Yaml.Factory, DelphiDoom.XcomEngine.Intf,
   DelphiDoom.XcomEngine.ExtraOptions.Intf, DelphiDoom.XcomEngine.ExtraChoiceOptions.Intf,
   DelphiDoom.XcomEngine.SystemFonts.Intf, DelphiDoom.XcomEngine.FontSettingsSource.Intf,
-  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomEngine.FontReapplier.Intf,
+  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomEngine.FontNotices.Intf,
+  DelphiDoom.XcomEngine.FontReapplier.Intf,
   DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.FontChoices, DelphiDoom.XcomEngine.FontSettingsWriter,
   DelphiDoom.XcomEngine.FontSettingsReader, DelphiDoom.XcomEngine.ExtraOptionSet,
   DelphiDoom.XcomEngine.FontReloader, DelphiDoom.XcomEngine.RasterFontOverlay,
   DelphiDoom.XcomSurface.Font, DelphiDoom.XcomSurface.Glyph.Types, DelphiDoom.XcomSurface.FontOverlay.Intf,
-  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.Tests.XcomEngine.World,
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf,
+  DelphiDoom.Tests.XcomEngine.World,
   DelphiDoom.Tests.XcomEngine.FontFakes, DelphiDoom.Tests.XcomSurface.FakeRasterizer;
 
 type

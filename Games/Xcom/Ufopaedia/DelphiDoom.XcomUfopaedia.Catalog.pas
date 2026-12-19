@@ -15,7 +15,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomMod.Ruleset,
-  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Types, DelphiDoom.XcomUfopaedia.Intf;
+  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Types, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf;
 
 type
   /// <summary>

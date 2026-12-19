@@ -15,7 +15,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.Random, DelphiDoom.XcomSave.SavedGame,
-  DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.SavedBattleGame,
+  DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.BattleTileEngine.Intf, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomBattle.TileEngine, DelphiDoom.XcomBattle.Pathfinding, DelphiDoom.XcomBattle.View.Intf,
   DelphiDoom.XcomBattle.Options, DelphiDoom.XcomBattle.BattlescapeGame, DelphiDoom.XcomBattle.AIThinker,
   DelphiDoom.XcomBattleStates.Graphics.Intf, DelphiDoom.XcomBattleStates.Session.Intf;

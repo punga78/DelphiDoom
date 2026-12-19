@@ -21,7 +21,9 @@ uses
   DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.Resources.Intf,
   DelphiDoom.XcomEngine.LanguageProvider.Intf, DelphiDoom.XcomEngine.OptionsStore.Intf,
   DelphiDoom.XcomEngine.SaveCatalog.Intf,
-  DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.ModCatalog.Intf, DelphiDoom.XcomEngine.UiSounds.Intf,
+  DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.NewBattleOpener.Intf,
+  DelphiDoom.XcomEngine.NewGameStarter.Intf, DelphiDoom.XcomEngine.SavedGameLoader.Intf,
+  DelphiDoom.XcomEngine.ModCatalog.Intf, DelphiDoom.XcomEngine.UiSounds.Intf,
   DelphiDoom.XcomEngine.ExtraOptions.Intf, DelphiDoom.XcomSurface.Hd.Intf;
 
 type

@@ -18,8 +18,10 @@ uses
   DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.GameHost.Win.Window,
   DelphiDoom.Xcom.LoggingBattleAudio, DelphiDoom.Yaml.Intf, DelphiDoom.XcomSurface.FontOverlay.Intf,
   DelphiDoom.XcomSurface.FontDetail.Intf, DelphiDoom.XcomSurface.Glyph.Types,
-  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomEngine.FontSettingsSource.Intf,
-  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomSurface.Hd.Intf;
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf,
+  DelphiDoom.XcomEngine.FontSettingsSource.Intf,
+  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.BattleAudio.Intf, DelphiDoom.XcomSurface.Hd.Intf;
 
 type
   /// <summary>How the loading of the data runs</summary>
@@ -179,7 +181,8 @@ uses
   DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomGeoscape.SavedGameSaver, DelphiDoom.XcomMenu.MenuOptionsNavigator,
   DelphiDoom.XcomStrategy.Simulation.Intf, DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.Ruleset,
   DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.DefaultSettings, DelphiDoom.XcomStrategy.Factory,
-  DelphiDoom.XcomStrategy.Events.Intf, DelphiDoom.XcomGeoscape.Control.Intf, DelphiDoom.XcomGeoscape.PopupEvents,
+  DelphiDoom.XcomStrategy.Events.Intf, DelphiDoom.XcomGeoscape.Control.Intf,
+  DelphiDoom.XcomGeoscape.GeoscapeAware.Intf, DelphiDoom.XcomGeoscape.PopupEvents,
   DelphiDoom.XcomGeoscape.PopupSimulation, DelphiDoom.XcomStrategy.DefaultSettings, DelphiDoom.XcomEngine.State,
   DelphiDoom.Logging.Intf, DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.OpenGl.Factory,
   DelphiDoom.Xcom.HostVideoDevice, DelphiDoom.Xcom.HostShaderLoader, DelphiDoom.Xcom.HostLog,

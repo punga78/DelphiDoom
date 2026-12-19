@@ -18,6 +18,7 @@ uses
   DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Context, DelphiDoom.XcomBattle.Model,
   DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.SaveLink,
   DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.Screens.Types,
   DelphiDoom.XcomBattleStates.BattlescapeState, DelphiDoom.Tests.XcomBattleStates.Bench;
 
 type

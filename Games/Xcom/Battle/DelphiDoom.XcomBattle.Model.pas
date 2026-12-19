@@ -19,7 +19,8 @@ uses
   DelphiDoom.XcomMod.RuleInventory, DelphiDoom.XcomMod.RuleUnit, DelphiDoom.XcomMod.UnitStats,
   DelphiDoom.XcomMod.RulesetSettings, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.NodeWriter,
   DelphiDoom.XcomSave.PositionCodec, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.BattleUnitStatistics,
-  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.UnitPose;
+  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.UnitAI.Intf,
+  DelphiDoom.XcomBattle.UnitPose;
 
 type
   TXcomBattleUnit = class;

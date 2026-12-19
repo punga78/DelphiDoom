@@ -18,7 +18,8 @@ uses
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.RuleUnit, DelphiDoom.XcomMod.Armor, DelphiDoom.XcomMod.Ruleset,
   DelphiDoom.XcomSave.PositionCodec, DelphiDoom.XcomSave.Node, DelphiDoom.XcomSave.NodeWriter,
   DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf,
-  DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.Directions,
+  DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.BattleTileEngine.Intf, DelphiDoom.XcomBattle.Directions,
   DelphiDoom.XcomBattle.AIModule;
 
 type

@@ -13,8 +13,11 @@ unit DelphiDoom.Xcom.NewBattleNavigator;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomSave.Base,
-  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomMenu.NewBattle.Intf;
+  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Session.Intf,
+  DelphiDoom.XcomEngine.NewBattleOpener.Intf, DelphiDoom.XcomSave.Base,
+  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomGeoscape.MissionLauncher.Types,
+  DelphiDoom.XcomMenu.NewBattle.Intf,
+  DelphiDoom.XcomMenu.NewBattle.Types;
 
 type
   /// <summary>

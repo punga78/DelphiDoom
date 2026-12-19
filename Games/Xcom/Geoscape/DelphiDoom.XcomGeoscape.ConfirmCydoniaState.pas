@@ -16,7 +16,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Window,
   DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.Craft,
-  DelphiDoom.XcomGeoscape.MissionLauncher.Intf;
+  DelphiDoom.XcomGeoscape.MissionLauncher.Intf,
+  DelphiDoom.XcomGeoscape.MissionLauncher.Types;
 
 type
   /// <summary>

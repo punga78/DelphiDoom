@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.Intf;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses
@@ -34,17 +36,6 @@ type
     function ExplosiveDamageRange: Integer;
     /// <summary>Options::battleExplosionHeight (0 to 3)</summary>
     function ExplosionHeight: Integer;
-  end;
-
-  /// <summary>The part of AIModule that the saved game needs (AIModule is not ported yet)</summary>
-  IXcomUnitAI = interface
-    /// <summary>Saves the AI state as a YAML node.</summary>
-    ['{2F8A9C14-6D37-4B05-91E3-A04C7B5D2E68}']
-    function Save: IYamlNode;
-    /// <summary>Resets the AI state.</summary>
-    procedure Reset;
-    /// <summary>Frees the patrol target.</summary>
-    procedure FreePatrolTarget;
   end;
 
 implementation

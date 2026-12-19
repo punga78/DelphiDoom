@@ -9,31 +9,11 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Session.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type
-  /// <summary>
-  ///   What NewGameState does when OK is clicked (Mod::newSave, Game::setSavedGame, the geoscape and the screen of the
-  ///   first base). The menu does not know the geoscape: the program gives the game the object that does it
-  /// </summary>
-  IXcomNewGameStarter = interface
-    ['{4A9E21C7-5D03-4B86-A1F8-6C27E0B93D15}']
-    /// <param name="ADifficulty">0 (beginner) to 4 (superhuman)</param>
-    /// <summary>Starts a new game with the given difficulty level.</summary>
-    procedure StartNewGame(ADifficulty: Integer; AIronman: Boolean);
-  end;
-
-  /// <summary>
-  ///   What LoadGameState does when it has drawn its screen: loads the file as the saved game of the game and sets the
-  ///   geoscape as the state (Game::setSavedGame and Game::setState). A file that cannot be loaded is an exception:
-  ///   the message goes in the error window. The menu does not know the geoscape: the program gives the game this
-  /// </summary>
-  IXcomSavedGameLoader = interface
-    /// <summary>Loads the saved game with the given file name.</summary>
-    ['{4A9E21C7-5D03-4B86-A1F8-6C27E0B93D16}']
-    procedure LoadGame(const AFileName: string);
-  end;
-
   /// <summary>
   ///   What the pause menu needs of the saved game in progress (Game::getSavedGame() of ListSaveState, SaveGameState
   ///   and AbandonGameState): its name and ironman flag, writing it to a file of the folder of the saved games, and
@@ -51,17 +31,6 @@ type
     procedure SaveGame(const AFileName: string);
     /// <summary>Game::setState(MainMenuState) and Game::setSavedGame(0): the saved game in progress is gone</summary>
     procedure AbandonGame;
-  end;
-
-  /// <summary>
-  ///   What the New Battle button of the main menu does (the mission generator: NewBattleState). The screen needs
-  ///   the saved game, the battle generator and the screens of a craft, that the menu library does not know: the
-  ///   program gives the game the object that opens it
-  /// </summary>
-  IXcomNewBattleOpener = interface
-    /// <summary>Opens a new battle.</summary>
-    ['{7E3B90D4-1C68-4A25-B9F0-176000000303}']
-    procedure OpenNewBattle;
   end;
 
 implementation

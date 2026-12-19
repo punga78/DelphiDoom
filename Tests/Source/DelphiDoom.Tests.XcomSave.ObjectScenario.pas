@@ -21,6 +21,8 @@ interface
 uses
   System.SysUtils, System.Classes, DelphiDoom.Yaml.Types, DelphiDoom.Yaml.Intf, DelphiDoom.Yaml.Factory,
   DelphiDoom.Yaml.Convert, DelphiDoom.XcomMod.MapBlock, DelphiDoom.XcomSave.Rules.Intf,
+  DelphiDoom.XcomSave.CraftWeaponRule.Intf, DelphiDoom.XcomSave.FacilityRule.Intf,
+  DelphiDoom.XcomSave.ItemRule.Intf, DelphiDoom.XcomSave.MissionRule.Intf,
   DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.Waypoint, DelphiDoom.XcomSave.AlienBase,
   DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomSave.Node, DelphiDoom.XcomSave.EquipmentLayoutItem,
   DelphiDoom.XcomMod.Types, DelphiDoom.XcomMod.RuleManufacture, DelphiDoom.XcomSave.ItemContainer,

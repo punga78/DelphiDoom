@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.XcomAudio.Intf,
-  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.Tests.XcomEngine.World;
+  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.BattleAudio.Intf,
+  DelphiDoom.Tests.XcomEngine.World;
 
 type
   /// <summary>IXcomChannelMixer that writes down the calls</summary>

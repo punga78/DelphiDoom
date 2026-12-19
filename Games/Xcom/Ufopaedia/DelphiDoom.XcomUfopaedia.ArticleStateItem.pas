@@ -15,7 +15,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Widget, DelphiDoom.XcomUi.Text,
   DelphiDoom.XcomUi.TextList, DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomMod.RuleItem,
-  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
+  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
 
 type
   /// <summary>

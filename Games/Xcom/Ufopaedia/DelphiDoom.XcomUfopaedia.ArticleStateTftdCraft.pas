@@ -14,7 +14,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Text, DelphiDoom.XcomMod.ArticleDefinition,
-  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleStateTftd;
+  DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf,
+  DelphiDoom.XcomUfopaedia.ArticleStateTftd;
 
 type
   /// <summary>A TFTD article of a craft: the seven lines of its statistics under a shorter text</summary>

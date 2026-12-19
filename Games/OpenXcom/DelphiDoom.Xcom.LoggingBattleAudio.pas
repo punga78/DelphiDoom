@@ -13,7 +13,7 @@ unit DelphiDoom.Xcom.LoggingBattleAudio;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomBattleStates.Screens.Intf;
+  System.SysUtils, DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.BattleAudio.Intf;
 
 type
   /// <summary>Takes a line of the log of the sounds</summary>

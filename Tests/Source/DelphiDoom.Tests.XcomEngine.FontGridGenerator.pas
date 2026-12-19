@@ -13,7 +13,8 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Yaml.Factory, DelphiDoom.Png.Provider,
   DelphiDoom.Png.PaletteEncoder.Intf, DelphiDoom.XcomEngine.Intf, DelphiDoom.XcomSurface.Font,
-  DelphiDoom.XcomSurface.Intf, DelphiDoom.XcomSurface.Glyph.Types, DelphiDoom.XcomSurface.GlyphRasterizer.Intf,
+  DelphiDoom.XcomSurface.Intf, DelphiDoom.XcomSurface.Glyph.Types,
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf,
   DelphiDoom.XcomSurface.FontOverlay.Intf, DelphiDoom.XcomEngine.FontRuleReader,
   DelphiDoom.XcomEngine.FontGridGenerator, DelphiDoom.Tests.XcomEngine.World,
   DelphiDoom.Tests.XcomSurface.FakeRasterizer, DelphiDoom.Tests.XcomEngine.FontFakes;

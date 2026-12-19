@@ -14,7 +14,8 @@ unit DelphiDoom.XcomGeoscape.NewGameStarter;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomMod.Random,
+  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Session.Intf,
+  DelphiDoom.XcomEngine.NewGameStarter.Intf, DelphiDoom.XcomMod.Random,
   DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomStrategy.Simulation.Intf,
   DelphiDoom.XcomGeoscape.Navigator.Intf;
 

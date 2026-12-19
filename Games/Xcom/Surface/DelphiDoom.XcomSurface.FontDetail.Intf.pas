@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.FontDetail.Intf;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses
@@ -34,23 +36,6 @@ type
     ///   where the text of the picture is taken away; without it, what was on the picture before the widget
     /// </summary>
     procedure EndInk(ABase: TXcomSurface; const AInk: TXcomInkBuffer; const AUnder: TBytes);
-  end;
-
-  /// <summary>
-  ///   The characters of a font of the game at the resolution of the display: a font that was laid over the
-  ///   pictures of the game (a font of the system) can draw them again, finer, for the same cells
-  /// </summary>
-  IXcomFontDetail = interface
-    ['{5E0C7A41-2B9D-4F83-9A16-184000000002}']
-    /// <summary>How many pixels of the display a pixel of the game takes; less than 2: the text is not drawn finer</summary>
-    function Scale: Integer;
-    /// <summary>
-    ///   The character at the current scale; false when the font of the system does not draw it (it is then the
-    ///   picture of the game, enlarged)
-    /// </summary>
-    function TryGetGlyph(ACode: Cardinal; out AGlyph: TXcomDetailGlyph): Boolean;
-    /// <summary>Where the ink goes</summary>
-    function Layers: IXcomInkLayers;
   end;
 
 implementation

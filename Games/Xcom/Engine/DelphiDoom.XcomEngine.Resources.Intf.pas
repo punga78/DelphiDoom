@@ -9,25 +9,16 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Resources.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.Font, DelphiDoom.XcomEngine.Types,
-  DelphiDoom.XcomEngine.RuleInterface;
+  DelphiDoom.XcomEngine.RuleInterface,
+  DelphiDoom.XcomEngine.Resources.Types;
 
 type
-  /// <summary>One entry of the "musics" of the rulesets (RuleMusic): its type, file name, place in the CAT and volume</summary>
-  TXcomMusicRule = record
-    /// <summary>The key of the music (GMSTORY, GMGEO1...)</summary>
-    MusicType: string;
-    /// <summary>RuleMusic::getName: the name of the file in SOUND (without extension)</summary>
-    Name: string;
-    /// <summary>The position in ADLIB.CAT/GM.CAT; MaxInt when the music is not in the original files</summary>
-    CatPos: Integer;
-    /// <summary>The volume the Adlib music is normalized to (0.76 by default)</summary>
-    Normalization: Single;
-  end;
-
   /// <summary>
   ///   The graphics, fonts, palettes and interface rules of the game in use: Mod::getSurface, getFont, getPalette,
   ///   getInterface and setPalette. What it returns is owned by the implementation (the states never free it)

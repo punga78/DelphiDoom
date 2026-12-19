@@ -19,7 +19,9 @@ uses
   DelphiDoom.XcomEngine.Options, DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomEngine.State,
   DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.LanguageProvider.Intf,
   DelphiDoom.XcomEngine.OptionsStore.Intf, DelphiDoom.XcomEngine.FolderOpener.Intf, DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.SoundConverter,
-  DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomEngine.Volume,
+  DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.NewBattleOpener.Intf,
+  DelphiDoom.XcomEngine.NewGameStarter.Intf, DelphiDoom.XcomEngine.SavedGameLoader.Intf,
+  DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomEngine.Volume,
   DelphiDoom.XcomEngine.ModCatalog.Intf, DelphiDoom.XcomEngine.SoundFormats.Intf,
   DelphiDoom.XcomEngine.UiSounds.Intf, DelphiDoom.XcomEngine.HostUiSounds,
   DelphiDoom.XcomEngine.ExtraOptions.Intf, DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomSurface.Hd.Intf;

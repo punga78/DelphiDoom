@@ -17,7 +17,8 @@ interface
 uses
   DelphiDoom.XcomEngine.Ticks,
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.SavedGame,
-  DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattleStates.Screens.Intf;
+  DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.BattleAudio.Intf;
 
 type
   /// <summary>
@@ -65,7 +66,9 @@ implementation
 uses
   DelphiDoom.XcomMod.AlienDeployment, DelphiDoom.XcomMod.MapData, DelphiDoom.XcomSave.Ufo,
   DelphiDoom.XcomGeoscape.Strategy, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf,
-  DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.TileEngine,
+  DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.BattleTileEngine.Intf,
+  DelphiDoom.XcomBattle.GeneratorTileEngine.Intf, DelphiDoom.XcomBattle.Model,
+  DelphiDoom.XcomBattle.TileEngine,
   DelphiDoom.XcomBattle.Generator, DelphiDoom.XcomBattle.LegacyRandom,
   DelphiDoom.XcomBattleStates.Graphics.Intf, DelphiDoom.XcomBattleStates.Session.Intf,
   DelphiDoom.XcomBattleStates.Session, DelphiDoom.XcomBattleStates.Factory,

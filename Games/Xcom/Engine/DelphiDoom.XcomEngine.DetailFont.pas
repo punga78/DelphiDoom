@@ -16,7 +16,9 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Surface,
   DelphiDoom.XcomSurface.Font, DelphiDoom.XcomSurface.Glyph.Types, DelphiDoom.XcomSurface.Ink.Types,
-  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomSurface.FontDetail.Intf, DelphiDoom.XcomEngine.Intf,
+  DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomSurface.GlyphRasterizerFactory.Intf,
+  DelphiDoom.XcomSurface.FontDetail.Intf,
+  DelphiDoom.XcomSurface.XcomFontDetail.Intf, DelphiDoom.XcomEngine.Intf,
   DelphiDoom.XcomEngine.TrueColor.Intf;
 
 type

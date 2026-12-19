@@ -17,7 +17,7 @@ uses
   System.SysUtils, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.State,
   DelphiDoom.XcomEngine.Widget, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomUi.TextList,
   DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomMod.RuleCraft,
-  DelphiDoom.XcomUfopaedia.Types, DelphiDoom.XcomUfopaedia.Intf;
+  DelphiDoom.XcomUfopaedia.Types, DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf;
 
 type
   /// <summary>
