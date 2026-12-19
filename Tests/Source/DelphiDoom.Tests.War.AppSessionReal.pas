@@ -49,7 +49,8 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Factory, DelphiDoom.War.Campaign.Catalog, DelphiDoom.War.Ui.Factory,
+  DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Factory,
+  DelphiDoom.War.Campaign.Catalog, DelphiDoom.War.Ui.Factory,
   DelphiDoom.War.Level.Factory, DelphiDoom.War.Map.Factory, DelphiDoom.War.Sound.SeededRandom,
   DelphiDoom.War.MapUi.Launcher, DelphiDoom.War.Ui.Game, DelphiDoom.War.App.UiSessionGame,
   DelphiDoom.Tests.War.RealData, DelphiDoom.Tests.War.UiRig;

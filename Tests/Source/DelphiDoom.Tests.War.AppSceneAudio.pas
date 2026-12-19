@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.War.Audio.Types,
-  DelphiDoom.War.Audio.Intf, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf, DelphiDoom.War.Ui.Intf,
+  DelphiDoom.War.Audio.Intf, DelphiDoom.War.AudioLibrary.Intf, DelphiDoom.War.Music.Types,
+  DelphiDoom.War.Music.Intf, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.App.SceneAudio;
 
 type

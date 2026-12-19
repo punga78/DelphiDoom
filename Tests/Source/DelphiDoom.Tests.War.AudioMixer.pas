@@ -15,7 +15,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Audio.Types,
-  DelphiDoom.War.Audio.Intf;
+  DelphiDoom.War.Audio.Intf,
+  DelphiDoom.War.AudioLibrary.Intf;
 
 type
   /// <summary>A library that has the sounds the test gives it</summary>

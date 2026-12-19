@@ -79,9 +79,10 @@ uses
   DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Minimap, DelphiDoom.War.Map.Fog, DelphiDoom.War.Sound.Intf,
   DelphiDoom.War.Sound.Factory, DelphiDoom.War.Model.Gather.Intf, DelphiDoom.War.Model.World, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Factory,
   DelphiDoom.War.Model.Context, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Camera, DelphiDoom.War.MapUi.Host,
-  DelphiDoom.War.MapUi.Intf, DelphiDoom.War.Text.Types, DelphiDoom.War.MapUi.Audio, DelphiDoom.War.MapUi.Sprites, DelphiDoom.War.MapUi.Census,
+  DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapAudioAt.Intf, DelphiDoom.War.Text.Types,
+  DelphiDoom.War.MapUi.Audio, DelphiDoom.War.MapUi.Sprites, DelphiDoom.War.MapUi.Census,
   DelphiDoom.War.Map.Factory, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.MapUi.Launcher,
-  DelphiDoom.War.Ui.Game, DelphiDoom.War.MapUi.Hud, DelphiDoom.War.Model.Combat.Intf,
+  DelphiDoom.War.Ui.Game, DelphiDoom.War.MapUi.Hud, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.CombatEvents.Intf,
   DelphiDoom.Tests.War.UiFakes, DelphiDoom.Tests.War.MapSupport;
 
 type

@@ -16,7 +16,8 @@ unit DelphiDoom.War.Cinematic.Catalog;
 interface
 
 uses
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Cinematic.Types, DelphiDoom.War.Cinematic.Intf;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Cinematic.Types, DelphiDoom.War.Cinematic.Intf,
+  DelphiDoom.War.CinematicCatalog.Intf;
 
 type
   /// <summary>

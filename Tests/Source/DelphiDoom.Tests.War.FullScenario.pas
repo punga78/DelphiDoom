@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.War.FullScenario;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.PathGrid,
+  System.SysUtils, System.Classes, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf,
+  DelphiDoom.War.TilePainter.Intf, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Forests, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.World,
   DelphiDoom.War.Model.GatherWorld, DelphiDoom.War.Model.Selection, DelphiDoom.War.Model.Commands.Dispatcher,
   DelphiDoom.War.Model.FlowSteering, DelphiDoom.Tests.War.ConstructionObserver, DelphiDoom.Tests.War.GatherScenario,

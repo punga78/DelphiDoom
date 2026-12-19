@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -38,17 +40,6 @@ type
     /// </summary>
     function CreateUnit(AId: Word; AUnitType, ATileX, ATileY: Integer; APlayer: Byte; AResourceKind: TWarResourceKind;
       AAmount: Cardinal): TWarMapUnit;
-  end;
-
-  /// <summary>Where the game map writes the tile of the map that a change makes different (wmap_setMapTileIndex)</summary>
-  IWarTilePainter = interface
-    ['{A3D90E57-6B14-4C2F-8E71-F5B2C08D4A36}']
-    /// <summary>Sets the tile of the visual map in the cell (X, Y) and updates its pixel of the minimap</summary>
-    procedure SetTileIndex(AX, AY, ATile: Integer);
-    /// <summary>wmap_getMapTileIndex</summary>
-    function GetTileIndex(AX, AY: Integer): Integer;
-    /// <summary>The 64 x 64 tiles of the visual map, row by row (a copy)</summary>
-    function GetVisual: TArray<Word>;
   end;
 
 implementation

@@ -16,7 +16,8 @@ unit DelphiDoom.War.Ui.Factory;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Graphics.Types,
+  System.SysUtils, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Graphics.Intf,
+  DelphiDoom.War.Graphics.Types,
   DelphiDoom.War.Font.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.Ui.Game;
 
@@ -48,7 +49,8 @@ uses
   DelphiDoom.War.Ui.SpriteLoader, DelphiDoom.War.Ui.GameSettings, DelphiDoom.War.Ui.SettingsCheatEffects,
   DelphiDoom.War.Ui.DebugRender, DelphiDoom.War.Text.Intf,
   DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.Ui.SceneManager, DelphiDoom.War.Ui.SceneFactory,
-  DelphiDoom.War.MapUi.Intf;
+  DelphiDoom.War.MapUi.Intf,
+  DelphiDoom.War.MapServicesTarget.Intf;
 
 { TWarUiFactory }
 

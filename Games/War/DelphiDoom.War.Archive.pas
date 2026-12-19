@@ -19,7 +19,7 @@ unit DelphiDoom.War.Archive;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf;
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Source.Intf;
 
 type
   /// <summary>

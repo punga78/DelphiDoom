@@ -16,7 +16,8 @@ unit DelphiDoom.War.Graphics;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Types,
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Graphics.Types,
   DelphiDoom.War.Graphics.Intf;
 
 type

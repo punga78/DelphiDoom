@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.Campaign.Types,
-  DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.CheatEffects,
+  DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf,
+  DelphiDoom.War.MapCheatTarget.Intf, DelphiDoom.War.MapUi.CheatEffects,
   DelphiDoom.Tests.War.CommandRig;
 
 type

@@ -14,7 +14,8 @@ unit DelphiDoom.Tests.War.MusicPlayer;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf,
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Music.Types,
+  DelphiDoom.War.Music.Intf, DelphiDoom.War.MusicSynth.Intf,
   DelphiDoom.Tests.War.MusicFakes;
 
 type

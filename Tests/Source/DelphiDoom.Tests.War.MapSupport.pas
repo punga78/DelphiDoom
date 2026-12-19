@@ -11,7 +11,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
-  DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf;
+  DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.TilePainter.Intf;
 
 type
   /// <summary>A painter that only remembers what it was asked (no minimap, no visual map)</summary>

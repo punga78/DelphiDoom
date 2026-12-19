@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Autotile.Types, DelphiDoom.War.Map.Types,
-  DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Forest,
+  DelphiDoom.War.Map.Intf, DelphiDoom.War.TilePainter.Intf, DelphiDoom.War.Map.PathGrid,
+  DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Forest,
   DelphiDoom.War.Map.Forests, DelphiDoom.Tests.War.MapSupport;
 
 type

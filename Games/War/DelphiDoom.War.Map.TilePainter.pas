@@ -19,7 +19,8 @@ unit DelphiDoom.War.Map.TilePainter;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf,
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types,
+  DelphiDoom.War.Map.Intf, DelphiDoom.War.TilePainter.Intf,
   DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Minimap;
 
 type

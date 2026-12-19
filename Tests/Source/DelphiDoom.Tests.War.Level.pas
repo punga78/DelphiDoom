@@ -11,7 +11,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf,
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf, DelphiDoom.War.LevelLoader.Intf;
 
 type
   /// <summary>

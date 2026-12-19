@@ -12,7 +12,8 @@ unit DelphiDoom.War.MapUi.SceneSetup;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Level.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Sound.Intf,
+  System.SysUtils, DelphiDoom.War.Level.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Objectives.Intf,
+  DelphiDoom.War.Sound.Intf,
   DelphiDoom.War.Map.Intf, DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Rescue.Intf, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.Ui.SceneBase;
 

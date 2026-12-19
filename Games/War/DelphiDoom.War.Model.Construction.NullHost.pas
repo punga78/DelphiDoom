@@ -13,7 +13,8 @@ unit DelphiDoom.War.Model.Construction.NullHost;
 interface
 
 uses
-  DelphiDoom.War.Model.Construction.Intf;
+  DelphiDoom.War.Model.Construction.Intf,
+  DelphiDoom.War.OccupancyProbe.Intf;
 
 type
   /// <summary>

@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.SyncObjs, System.Generics.Collections, DelphiDoom.War.Audio.Types,
-  DelphiDoom.War.Audio.Intf, DelphiDoom.Tests.AudioMix.LegacyWaveVoice;
+  DelphiDoom.War.Audio.Intf, DelphiDoom.War.AudioLibrary.Intf, DelphiDoom.Tests.AudioMix.LegacyWaveVoice;
 
 type
   /// <summary>

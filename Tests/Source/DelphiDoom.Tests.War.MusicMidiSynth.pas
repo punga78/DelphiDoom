@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Midi.Output.Intf, DelphiDoom.War.Music.Types,
-  DelphiDoom.War.Music.Intf, DelphiDoom.War.Music.MidiSynth;
+  DelphiDoom.War.Music.Intf, DelphiDoom.War.MusicSynth.Intf, DelphiDoom.War.MusicTimeline.Intf,
+  DelphiDoom.War.Music.MidiSynth;
 
 type
   /// <summary>A MIDI output that writes the messages down as hex text, like "90 3C 64"; no device is ever opened</summary>

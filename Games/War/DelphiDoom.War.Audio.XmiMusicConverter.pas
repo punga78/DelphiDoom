@@ -15,7 +15,7 @@ unit DelphiDoom.War.Audio.XmiMusicConverter;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Audio.Intf;
+  System.SysUtils, DelphiDoom.War.Audio.Intf, DelphiDoom.War.MusicConverter.Intf;
 
 type
   /// <summary>

@@ -15,7 +15,8 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Cinematic.Flic.Scene.Types, DelphiDoom.Cinematic.Flic.Scene.Intf,
   DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.Cinematic.FlicSceneAudio.Intf,
-  DelphiDoom.War.Audio.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.Tests.War.MusicFakes;
+  DelphiDoom.War.Audio.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.CinematicCatalog.Intf,
+  DelphiDoom.Tests.War.MusicFakes;
 
 type
   /// <summary>Makes a scene for the names it has; it writes down what it was asked</summary>

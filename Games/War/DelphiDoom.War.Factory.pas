@@ -12,7 +12,8 @@ unit DelphiDoom.War.Factory;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Font.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Font.Intf;
 
 type
   /// <summary>The only place that knows the concrete classes of the library</summary>

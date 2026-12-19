@@ -22,7 +22,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Context, DelphiDoom.War.Ui.Intf,
-  DelphiDoom.War.MapUi.Intf;
+  DelphiDoom.War.MapUi.Intf,
+  DelphiDoom.War.MapAudioAt.Intf;
 
 type
   /// <summary>

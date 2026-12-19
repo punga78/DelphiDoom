@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.LevelUnitCoverage;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Intf, DelphiDoom.War.Level.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Level.Intf, DelphiDoom.War.LevelLoader.Intf;
 
 type
   /// <summary>

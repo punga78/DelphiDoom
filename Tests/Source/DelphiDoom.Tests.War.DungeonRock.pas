@@ -12,7 +12,8 @@ unit DelphiDoom.Tests.War.DungeonRock;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Intf, DelphiDoom.War.Level.Intf, DelphiDoom.War.Ui.Game;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Level.Intf, DelphiDoom.War.LevelLoader.Intf, DelphiDoom.War.Ui.Game;
 
 type
   /// <summary>

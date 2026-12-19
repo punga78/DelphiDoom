@@ -14,7 +14,8 @@ interface
 uses
   DelphiDoom.Cinematic.Flic.Scene.Intf,
   DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.War.Audio.Intf, DelphiDoom.War.Sound.Intf,
-  DelphiDoom.War.Cinematic.Intf;
+  DelphiDoom.War.Cinematic.Intf,
+  DelphiDoom.War.CinematicCatalog.Intf;
 
 type
   /// <summary>The only place that knows the concrete classes of the animations of the game</summary>

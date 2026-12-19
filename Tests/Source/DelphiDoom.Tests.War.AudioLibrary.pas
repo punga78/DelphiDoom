@@ -66,7 +66,9 @@ implementation
 
 uses
   System.IOUtils, DelphiDoom.Tests.War.RealData, DelphiDoom.Tests.War.AudioSupport, DelphiDoom.War.Intf,
-  DelphiDoom.War.Factory, DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf, DelphiDoom.War.Audio.Records,
+  DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Factory, DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf,
+  DelphiDoom.War.AudioLibrary.Intf, DelphiDoom.War.MusicConverter.Intf, DelphiDoom.War.Audio.Records,
   DelphiDoom.War.Audio.Factory, DelphiDoom.War.Audio.VocDecoder, DelphiDoom.War.Audio.WavDecoder,
   DelphiDoom.War.Audio.XmiMusicConverter;
 

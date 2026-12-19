@@ -14,7 +14,7 @@ interface
 uses
   DelphiDoom.Cinematic.Flic.Scene.Intf,
   DelphiDoom.Cinematic.FlicSceneMaker.Intf, DelphiDoom.Cinematic.FlicSceneAudio.Intf, DelphiDoom.War.Level.Types, DelphiDoom.War.Audio.Intf,
-  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Cinematic.Intf;
+  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.CinematicCatalog.Intf;
 
 type
   /// <summary>

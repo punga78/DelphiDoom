@@ -14,7 +14,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.Campaign.Types,
-  DelphiDoom.War.Campaign.Intf;
+  DelphiDoom.War.Campaign.Intf,
+  DelphiDoom.War.Census.Intf,
+  DelphiDoom.War.Objectives.Intf;
 
 type
   /// <summary>A census written by hand: the units of each of the two players and the buildings of the first</summary>

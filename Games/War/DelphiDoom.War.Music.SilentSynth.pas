@@ -12,7 +12,8 @@ unit DelphiDoom.War.Music.SilentSynth;
 interface
 
 uses
-  DelphiDoom.War.Music.Intf;
+  DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicSynth.Intf;
 
 type
   /// <summary>

@@ -22,7 +22,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Midi.Types, DelphiDoom.Midi.Intf, DelphiDoom.War.Music.Types,
-  DelphiDoom.War.Music.Intf;
+  DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicTimeline.Intf;
 
 type
   /// <summary>

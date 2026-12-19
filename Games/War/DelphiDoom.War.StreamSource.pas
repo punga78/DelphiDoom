@@ -12,7 +12,7 @@ unit DelphiDoom.War.StreamSource;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.War.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Source.Intf;
 
 type
   /// <summary>

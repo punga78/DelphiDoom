@@ -12,7 +12,8 @@ unit DelphiDoom.War.Model.GridOccupancy;
 interface
 
 uses
-  System.Types, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Construction.Intf;
+  System.Types, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Model.Intf,
+  DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.OccupancyProbe.Intf;
 
 type
   /// <summary>

@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Clock.Intf,
-  DelphiDoom.War.Ui.Intf, DelphiDoom.War.App.Intf, DelphiDoom.War.App.Runner, DelphiDoom.Tests.War.AppSession;
+  DelphiDoom.War.Ui.Intf, DelphiDoom.War.App.Intf, DelphiDoom.War.SaveStorage.Intf, DelphiDoom.War.App.Runner,
+  DelphiDoom.Tests.War.AppSession;
 
 type
   /// <summary>A clock that only moves when it is told to, or when the program sleeps</summary>

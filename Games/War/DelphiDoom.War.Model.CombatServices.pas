@@ -17,6 +17,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Context,
   DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.Combat, DelphiDoom.War.Model.Combat.Intf,
+  DelphiDoom.War.CombatServices.Intf,
   DelphiDoom.War.Model.NearUnits, DelphiDoom.War.Model.Projectiles, DelphiDoom.War.Model.Attacks;
 
 type

@@ -18,8 +18,10 @@ interface
 uses
   System.SysUtils, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Sound.Intf,
   DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Stats.Types, DelphiDoom.War.Model.Intf,
-  DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Model.EntityPool,
+  DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.CombatEvents.Intf, DelphiDoom.War.CombatServices.Intf,
+  DelphiDoom.War.Model.EntityPool,
   DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.GatherWorld, DelphiDoom.War.Model.Construction.Intf,
+  DelphiDoom.War.OccupancyProbe.Intf,
   DelphiDoom.War.Model.Walls, DelphiDoom.War.Autotile.Ruins, DelphiDoom.War.Autotile.Line,
   DelphiDoom.War.Model.Selection, DelphiDoom.War.Map.Grid, DelphiDoom.War.Map.Fog, DelphiDoom.War.Ai.Intf;
 

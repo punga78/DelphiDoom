@@ -23,7 +23,8 @@ interface
 uses
   System.SysUtils, System.Types, System.Classes, System.Generics.Collections, DelphiDoom.War.Types,
   DelphiDoom.War.Level.Types,
-  DelphiDoom.War.Autotile.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.PathGrid,
+  DelphiDoom.War.Autotile.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf,
+  DelphiDoom.War.TilePainter.Intf, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Forest;
 
 type

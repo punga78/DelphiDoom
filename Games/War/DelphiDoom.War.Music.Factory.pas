@@ -12,7 +12,8 @@ unit DelphiDoom.War.Music.Factory;
 interface
 
 uses
-  DelphiDoom.Logging.Intf, DelphiDoom.Midi.Intf, DelphiDoom.Midi.Output.Intf, DelphiDoom.War.Music.Intf;
+  DelphiDoom.Logging.Intf, DelphiDoom.Midi.Intf, DelphiDoom.Midi.Output.Intf, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicSynth.Intf, DelphiDoom.War.MusicTimeline.Intf;
 
 type
   /// <summary>

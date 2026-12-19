@@ -23,7 +23,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
-  DelphiDoom.War.Autotile.Line, DelphiDoom.War.Autotile.Ruins, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf,
+  DelphiDoom.War.Autotile.Line, DelphiDoom.War.Autotile.Ruins, DelphiDoom.War.Map.Types,
+  DelphiDoom.War.Map.Intf, DelphiDoom.War.TilePainter.Intf,
   DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Map.Fog, DelphiDoom.War.Map.Minimap, DelphiDoom.War.Map.TilePainter,
   DelphiDoom.War.Map.Forests, DelphiDoom.War.Map.Game;
 

@@ -12,7 +12,7 @@ unit DelphiDoom.War.FileSaveStorage;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.App.Intf;
+  System.SysUtils, DelphiDoom.War.App.Intf, DelphiDoom.War.SaveStorage.Intf;
 
 type
   /// <summary>IWarSaveStorage on a file: the folder is made when the game is saved</summary>

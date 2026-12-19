@@ -17,7 +17,8 @@ unit DelphiDoom.War.Campaign.Objectives;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Campaign.Intf;
+  System.SysUtils, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Census.Intf,
+  DelphiDoom.War.Objectives.Intf;
 
 type
   /// <summary>
