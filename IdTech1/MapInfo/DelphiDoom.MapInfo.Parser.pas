@@ -31,9 +31,15 @@ type
     function ParseStandardProperty(AScanner: TScriptScanner; var AEntry: TMapInfoEntry): Boolean;
     function ParseMapEntry(AScanner: TScriptScanner; var AEntry: TMapInfoEntry): Boolean;
   public
+    /// <summary>
+    /// Stores the game services and the optional log; raises EArgumentNilException when one of the required services is missing.
+    /// </summary>
     /// <param name="AServices">Every service but the episodes has to be there</param>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AServices: TMapInfoServices; const ALog: ILog);
+    /// <summary>
+    /// Parses UMAPINFO text into the entries it describes, in order; a bad entry is skipped with a warning and episodes go to the episode sink.
+    /// </summary>
     function Parse(const AText: string): TArray<TMapInfoEntry>;
   end;
 

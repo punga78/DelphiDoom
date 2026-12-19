@@ -21,6 +21,9 @@ type
   /// </summary>
   TMapInfoMerger = class
   public
+    /// <summary>
+    /// Copies onto ATarget the non empty, non zero or True fields of ANewer; a changed music also gets its number from AMusic. The next secret map is not merged.
+    /// </summary>
     class procedure Update(var ATarget: TMapInfoEntry; const ANewer: TMapInfoEntry;
       const AMusic: IMapMusicResolver); static;
   end;

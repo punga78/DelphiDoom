@@ -18,6 +18,9 @@ type
   /// </summary>
   TMapInfoTextPreparer = class
   public
+    /// <summary>
+    /// Removes comments and commas, puts spaces around = and turns braces into _BEGINBLOCK and _ENDBLOCK words; quoted text is left as it is.
+    /// </summary>
     class function Prepare(const AText: string): string; static;
   end;
 

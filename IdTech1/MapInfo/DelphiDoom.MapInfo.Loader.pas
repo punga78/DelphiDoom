@@ -27,9 +27,15 @@ type
     FCatalog: IMapInfoCatalog;
     procedure ParseText(const AText: string; AIsDefault: Boolean);
   public
+    /// <summary>
+    /// Binds the source, parser and catalog; AFilter is optional. Raises EArgumentNilException when the source, parser or catalog is nil.
+    /// </summary>
     /// <param name="AFilter">May be nil: the text goes to the parser as it is</param>
     constructor Create(const ASource: IMapInfoTextSource; const AFilter: IMapInfoTextFilter;
       const AParser: IMapInfoParser; const ACatalog: IMapInfoCatalog);
+    /// <summary>
+    /// Reads the lump of that name (WAD lumps joined, then each PAK entry with the name or name.txt), parses each text and adds the entries to the catalog as defaults or maps.
+    /// </summary>
     procedure Load(const ALumpName: string; AIsDefault: Boolean);
   end;
 

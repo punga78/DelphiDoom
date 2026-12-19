@@ -23,16 +23,30 @@ type
     function MergedWithDefault(const AParsed: TMapInfoEntry; AIndex: Integer): TMapInfoEntry;
     class function IndexOfName(AList: TList<TMapInfoEntry>; const AMapName: string): Integer; static;
   public
+    /// <summary>
+    /// Binds the catalog to the music resolver used when merging; raises EArgumentNilException when it is nil.
+    /// </summary>
     constructor Create(const AMusic: IMapMusicResolver);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds a default as it is, or a map merged with the default at the same position (replacing the map with the same name when it exists).
+    /// </summary>
     procedure AddParsed(const AEntry: TMapInfoEntry; AIsDefault: Boolean);
+    /// <summary>Removes every map; the defaults stay.</summary>
     procedure ClearMaps;
+    /// <summary>Removes every default; the maps stay.</summary>
     procedure ClearDefaults;
+    /// <summary>Returns the number of maps.</summary>
     function MapCount: Integer;
+    /// <summary>Returns the map entry at the given index.</summary>
     function GetMap(AIndex: Integer): TMapInfoEntry;
+    /// <summary>Returns the number of defaults.</summary>
     function DefaultCount: Integer;
+    /// <summary>Returns the default entry at the given index.</summary>
     function GetDefault(AIndex: Integer): TMapInfoEntry;
+    /// <summary>Returns the index of the map with that exact name, or -1 when it is missing.</summary>
     function IndexOfMap(const AMapName: string): Integer;
+    /// <summary>Returns the index of the default with that exact name, or -1 when it is missing.</summary>
     function IndexOfDefault(const AMapName: string): Integer;
   end;
 

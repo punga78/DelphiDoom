@@ -17,10 +17,15 @@ type
   /// <summary>The only place that knows the classes behind the UMAPINFO contracts</summary>
   TMapInfoFactory = class
   public
+    /// <summary>Returns a new empty catalog that uses the resolver to number the musics.</summary>
     class function CreateCatalog(const AMusic: IMapMusicResolver): IMapInfoCatalog; static;
+    /// <summary>Returns a parser that uses the services of the game and logs warnings to ALog.</summary>
     /// <param name="ALog">May be nil</param>
     class function CreateParser(const AServices: TMapInfoServices;
       const ALog: ILog): IMapInfoParser; static;
+    /// <summary>
+    /// Returns a loader that reads texts from the source (through the optional filter), parses them and feeds the catalog.
+    /// </summary>
     /// <param name="AFilter">May be nil</param>
     class function CreateLoader(const ASource: IMapInfoTextSource;
       const AFilter: IMapInfoTextFilter; const AParser: IMapInfoParser;
