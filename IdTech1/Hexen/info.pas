@@ -106,6 +106,7 @@ type
       numsprites: integer = Ord(DO_NUMSPRITES);
       mobjinfo: PmobjinfoArray_t = nil;
       pDO_mobjinfo: PmobjinfoArray_t = nil;
+      pDO_states: Pstate_t = nil;
       nummobjtypes: integer = Ord(DO_NUMMOBJTYPES);
       numrealmobjtypes: integer = Ord(DO_NUMMOBJTYPES);
   end;
@@ -66537,6 +66538,7 @@ begin
   TInfoCommonRoutines.Info_InitDnLookUp;
 
   TInfoRoutines.pDO_mobjinfo := @DO_mobjinfo;
+  TInfoRoutines.pDO_states := @DO_states[0];
   if not Assigned(TInfoRoutines.states) then
   begin
     TInfoRoutines.states := TDelphiRoutines.malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));

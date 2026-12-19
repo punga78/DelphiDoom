@@ -28,6 +28,9 @@
         <Projects Include="IdTech1\Parity\ParityTool.dproj">
             <Dependencies/>
         </Projects>
+        <Projects Include="IdTech1\TableExport\GeneraInfoData.dproj">
+            <Dependencies/>
+        </Projects>
         <Projects Include="IdTech4\Doom3\Doom3.dproj">
             <Dependencies/>
         </Projects>
@@ -117,6 +120,15 @@
     <Target Name="ParityTool:Make">
         <MSBuild Projects="IdTech1\Parity\ParityTool.dproj" Targets="Make"/>
     </Target>
+    <Target Name="GeneraInfoData">
+        <MSBuild Projects="IdTech1\TableExport\GeneraInfoData.dproj"/>
+    </Target>
+    <Target Name="GeneraInfoData:Clean">
+        <MSBuild Projects="IdTech1\TableExport\GeneraInfoData.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="GeneraInfoData:Make">
+        <MSBuild Projects="IdTech1\TableExport\GeneraInfoData.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Doom3">
         <MSBuild Projects="IdTech4\Doom3\Doom3.dproj"/>
     </Target>
@@ -145,13 +157,13 @@
         <MSBuild Projects="IdTech1\Strife\ddc_strife.dproj" Targets="Make"/>
     </Target>
     <Target Name="Build">
-        <CallTarget Targets="DD_IDE;DD_Tools;ddc_doom;ddc_heretic;ddc_hexen;Launcher;ddc;ParityTool;ddc_strife;Quake3Server;Doom3"/>
+        <CallTarget Targets="DD_IDE;DD_Tools;ddc_doom;ddc_heretic;ddc_hexen;Launcher;ddc;ParityTool;GeneraInfoData;ddc_strife;Quake3Server;Doom3"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="DD_IDE:Clean;DD_Tools:Clean;ddc_doom:Clean;ddc_heretic:Clean;ddc_hexen:Clean;Launcher:Clean;ddc:Clean;ParityTool:Clean;ddc_strife:Clean;Quake3Server:Clean;Doom3:Clean"/>
+        <CallTarget Targets="DD_IDE:Clean;DD_Tools:Clean;ddc_doom:Clean;ddc_heretic:Clean;ddc_hexen:Clean;Launcher:Clean;ddc:Clean;ParityTool:Clean;GeneraInfoData:Clean;ddc_strife:Clean;Quake3Server:Clean;Doom3:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="DD_IDE:Make;DD_Tools:Make;ddc_doom:Make;ddc_heretic:Make;ddc_hexen:Make;Launcher:Make;ddc:Make;ParityTool:Make;ddc_strife:Make;Quake3Server:Make;Doom3:Make"/>
+        <CallTarget Targets="DD_IDE:Make;DD_Tools:Make;ddc_doom:Make;ddc_heretic:Make;ddc_hexen:Make;Launcher:Make;ddc:Make;ParityTool:Make;GeneraInfoData:Make;ddc_strife:Make;Quake3Server:Make;Doom3:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>

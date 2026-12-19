@@ -177,6 +177,14 @@ type
     function States(AStart: Integer = 0; AFinish: Integer = -1): string;
   end;
 
+  /// <summary>Writes the tables as the Pascal unit of the data of a game: one record per line (issue #272, slice 4)</summary>
+  IExportInfoDataWriter = interface
+    ['{6C1E9A47-30B5-4F82-A7D3-52E8B0C94F16}']
+    /// <summary>The text of the unit AUnitName; ASourceName is the file the tables come from (it goes in the header)</summary>
+    /// <exception cref="ETableExportException">The tables have an action, a parameter list or a link out of the table</exception>
+    function Write(const AUnitName, ASourceName: string): string;
+  end;
+
 implementation
 
 end.

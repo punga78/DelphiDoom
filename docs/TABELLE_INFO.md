@@ -381,3 +381,50 @@ END
   timeout (120 s) e lo segnala come DIVERSE; i dettagli sono in `DATA\LOGS\*_stderr.txt` della cartella di lavoro.
 - **Win64**: gli eseguibili Win64 Release dei quattro giochi, lanciati con lo stesso script contro i riferimenti scritti
   dai Win32, danno **UGUALI** in tutti e quattro (il file e' identico a 32 e a 64 bit, `Link` compreso).
+
+## 8. Fetta 4: generatore e unit generate (fatta, non ancora usate dalle tabelle)
+
+Perche' questa fetta: e' l'unica non bloccata del piano (le fette 5, 6 e 7 partono tutte da costanti generate di cui sia
+provata l'uguaglianza con quelle di `info.pas`); non richiede decisioni dell'utente. I fork Radix e Speed non hanno tabelle
+proprie (`Radix32` e `SpeedHaste32` compilano le unit `info`, `info_h` e `sounddata` di `IdTech1\Doom`) e Mars3D e
+Rad-X (`IdTech1\GameData`) non hanno `DO_states`, `S_sfx` o `sounddata`: non c'e' niente da convertire per loro.
+
+- **Sorgente dei dati**: `IdTech1\<Gioco>\<Gioco>.ddtables` (Doom 90.741 byte, Heretic 102.708, Hexen 250.851, Strife
+  159.731). Non e' il riferimento di `Tests\Data\InfoTables` (quello e' lo stato dopo `Info_Init`, `DEH_Init` e
+  DEHEXTRA: 4000 stati, 245 cose, 700 suoni in Doom, `NormalSpeed` riempito): e' scritto dalle tabelle **compilate**
+  (`DO_states` fino a `DO_NUMSTATES`, `DO_mobjinfo`, `DO_sprnames`, `S_sfx` fino a `DO_NUMSFX`, `S_music`
+  fino a `DO_NUMMUSIC`) con l'opzione `-exportbuiltin file`, cioe' con i conteggi e i valori veri (Doom 1077 stati, 145
+  cose, 120 suoni, 77 musiche). I riferimenti di `Tests\Data\InfoTables` non sono cambiati.
+- **Generatore**: `IdTech1\TableExport\GeneraInfoData.dpr` (`Tools\build.bat IdTech1\TableExport\GeneraInfoData`;
+  `GeneraInfoData <Gioco> <file.ddtables> <unit.pas>`) sopra `TExportDataReader` e la nuova `TExportInfoDataWriter`
+  (`IExportInfoDataWriter`, `TTableExportFactory.CreateInfoDataWriter`): una riga per record, valori numerici (i punti
+  fissi come `16 * FRACUNIT`), campi a zero omessi (un record costante li riempie con zero; il primo campo c'e' sempre),
+  `nextstate` come `statenum_t(n)`, `link` come `@DG_sfx[n]`. La forma dei record che il modello non dice (campi di
+  `sfxinfo_t` e `musicinfo_t` di ogni gioco, `usefulness: -1` di Hexen, i campi `LongWord` di Strife) e' dato in
+  `TExportInfoDataProfiles` (`InfoDataProfile` i tipi, `InfoDataProfiles` la classe); i campi delle cose e degli stati
+  vengono dal profilo del sorgente Pascal (`PascalThingLines`/`PascalStateLines`) piu' `mbf21bits`. Uno stato con
+  azione o parametri, un link fuori tabella o uno sprite fuori tabella sono `ETableExportException`.
+- **Unit generate**: `IdTech1\<Gioco>\DelphiDoom.<Gioco>.InfoData.pas` (costanti `DG_NUMSPRITES`, `DG_NUMSTATES`,
+  `DG_NUMMOBJTYPES`, `DG_NUMSFX`, `DG_NUMMUSIC` e array `DG_sprnames`, `DG_states`, `DG_mobjinfo`, `DG_sfx`,
+  `DG_music`; Doom circa 1.800 righe, Hexen circa 3.700, invece delle 26.826 e 74.287 righe delle tabelle scritte a mano).
+  Sono compilate nei 14 programmi (giochi, GL, `ddc_*`, `Radix32`, `SpeedHaste32` dalla cartella di Doom) ma **nessuna
+  tabella le usa**: le leggono solo le due opzioni nuove.
+- **Prova di uguaglianza**: `-exportbuiltin f` e `-exportgenerated g` (`IdTech1\Base\DelphiDoom.Engine.TableExport.DataOptions`,
+  `BuiltInTables`; `DelphiDoom.Engine.TableExport.GeneratedTables` e' una copia per gioco, l'unico punto che conosce
+  il nome dell'unit generata) scrivono in DDTABLES le tabelle compilate e le costanti generate con le **stesse classi**
+  (`TEngineExportStates`, `Things`, `Sounds` hanno un costruttore che prende un puntatore e un conteggio): i due file
+  devono essere uguali byte per byte, e uguali alla sorgente dei dati. `Tools\Verifica\272\Confronta-InfoData.ps1`
+  (`-Registra` rifa la sorgente dei dati, solo con le tabelle scritte a mano). Esito: **quattro giochi UGUALI**.
+  `info.pas` di ogni gioco ha un campo in piu', `pDO_states` (come `pDO_mobjinfo`), impostato in `Info_Init`
+  perche' `DO_states` sta nella sezione `implementation`.
+- **Cosa il confronto non vede**: i campi che il modello DDTABLES non ha. Verificato leggendo gli inizializzatori: nelle
+  tabelle scritte a mano i soli campi fuori modello sono `action` (sempre `nil`, assegnata da `Info_Init`: fetta 6),
+  `data`, `handle`, `lumpnum`, `mp3stream`, `randomsoundlist` (zero o `nil`) e `usefulness` (0, e -1 in Hexen,
+  gia' nel profilo); `params`, `owners`, `dlights`, `models`, `voxels`, `args` non compaiono negli inizializzatori.
+- **Enum**: non generati in questa fetta. I nomi di `mobjtype_t`, `sfx_*` e `mus_*` non stanno nel formato (la colonna
+  `Name` delle cose e' il nome da mostrare, `Player`, non `MT_PLAYER`): servirebbe una colonna di nomi di enum scritta
+  dal motore (`GetEnumName`) e un cambio del formato; resta alla fetta 7, insieme a `info_h` e `sounddata`. Le unit
+  generate usano gli enum di `info_h` solo per i tipi (`statenum_t`, `mobjrenderstyle_t`, `gender_t`).
+- **Test**: `DelphiDoom.Tests.TableExport.InfoDataWriter` (18 test: costanti, un record per riga, campi a zero, `FRACUNIT`,
+  link, forma di Hexen, alias, flag senza segno di Strife, apici, azione nulla e azione, link e sprite fuori tabella,
+  sorgenti nil, copertura di tutti i campi del modello per ogni gioco); progetto TableExport 189 test verdi a 32 e 64 bit.

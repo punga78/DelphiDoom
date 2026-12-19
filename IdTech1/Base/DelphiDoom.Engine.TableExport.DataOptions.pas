@@ -27,7 +27,10 @@ type
   ///   them the program ends after the work: a difference is a fatal error. The options run right
   ///   after DEH_Init (the actions are registered) and before GAMEDEF and any patch, so the tables are the
   ///   built in ones: run without -deh, -file with patches or -nothinkers (without thinkers the
-  ///   actions are not set)
+  ///   actions are not set).
+  ///   -exportbuiltin file and -exportgenerated file (issue #272, slice 4) write as DDTABLES the tables
+  ///   compiled in the program (DO_states, DO_mobjinfo, ...) and the constants of the generated unit
+  ///   (DG_states, DG_mobjinfo, ...): the two files must be equal byte for byte
   /// </summary>
   TEngineTableDataOptions = class(TInterfacedObject, IEngineTableDataOptions)
   strict private
@@ -36,13 +39,18 @@ type
     FOutput: ITableExportOutput;
     FShutdown: IEngineShutdown;
     FExit: TProc<Integer>;
+    FBuiltInTool: TFunc<IExportDataTool>;
+    FGeneratedTool: TFunc<IExportDataTool>;
     function FileOf(const AOption: string): string;
   public
     /// <summary>The options of a command line, with the tool that works on the tables</summary>
     /// <param name="AExit">Ends the program with the exit code (I_Destroy)</param>
+    /// <param name="ABuiltInTool">Makes the tool of the tables compiled in the program; called only for -exportbuiltin</param>
+    /// <param name="AGeneratedTool">Makes the tool of the generated constants; called only for -exportgenerated</param>
     /// <exception cref="EArgumentNilException">A parameter is nil</exception>
     constructor Create(const ACommandLine: ICommandLine; const ATool: IExportDataTool;
-      const AOutput: ITableExportOutput; const AShutdown: IEngineShutdown; const AExit: TProc<Integer>);
+      const AOutput: ITableExportOutput; const AShutdown: IEngineShutdown; const AExit: TProc<Integer>;
+      const ABuiltInTool, AGeneratedTool: TFunc<IExportDataTool>);
     /// <summary>Does what the command line asks (nothing without the options)</summary>
     procedure Run;
   end;
@@ -52,6 +60,8 @@ implementation
 const
   SOptionExport = '-exporttables';
   SOptionCheck = '-checktables';
+  SOptionExportBuiltIn = '-exportbuiltin';
+  SOptionExportGenerated = '-exportgenerated';
   SMissingFile = 'The option %s needs a file name after it';
   SCheckFailed = 'The tables are not the ones of %s'#13#10'%s';
   SCheckPassed = 'The tables are the ones of %s';
@@ -59,7 +69,8 @@ const
 { TEngineTableDataOptions }
 
 constructor TEngineTableDataOptions.Create(const ACommandLine: ICommandLine; const ATool: IExportDataTool;
-  const AOutput: ITableExportOutput; const AShutdown: IEngineShutdown; const AExit: TProc<Integer>);
+  const AOutput: ITableExportOutput; const AShutdown: IEngineShutdown; const AExit: TProc<Integer>;
+  const ABuiltInTool, AGeneratedTool: TFunc<IExportDataTool>);
 begin
   inherited Create;
   if not Assigned(ACommandLine) then
@@ -72,6 +83,12 @@ begin
     raise EArgumentNilException.Create('AShutdown');
   if not Assigned(AExit) then
     raise EArgumentNilException.Create('AExit');
+  if not Assigned(ABuiltInTool) then
+    raise EArgumentNilException.Create('ABuiltInTool');
+  if not Assigned(AGeneratedTool) then
+    raise EArgumentNilException.Create('AGeneratedTool');
+  FBuiltInTool := ABuiltInTool;
+  FGeneratedTool := AGeneratedTool;
   FCommandLine := ACommandLine;
   FTool := ATool;
   FOutput := AOutput;
@@ -98,11 +115,19 @@ var
   LExportFile: string;
   LCheckFile: string;
   LDifference: string;
+  LBuiltInFile: string;
+  LGeneratedFile: string;
 begin
   LExportFile := FileOf(SOptionExport);
   LCheckFile := FileOf(SOptionCheck);
-  if (LExportFile = '') and (LCheckFile = '') then
+  LBuiltInFile := FileOf(SOptionExportBuiltIn);
+  LGeneratedFile := FileOf(SOptionExportGenerated);
+  if (LExportFile = '') and (LCheckFile = '') and (LBuiltInFile = '') and (LGeneratedFile = '') then
     Exit;
+  if LBuiltInFile <> '' then
+    FOutput.Print(FBuiltInTool().SaveTables(LBuiltInFile) + #13#10);
+  if LGeneratedFile <> '' then
+    FOutput.Print(FGeneratedTool().SaveTables(LGeneratedFile) + #13#10);
   if LExportFile <> '' then
     FOutput.Print(FTool.SaveTables(LExportFile) + #13#10);
   if LCheckFile <> '' then
