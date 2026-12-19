@@ -58,6 +58,8 @@ type
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
     procedure ScriptCommand(const AArgs: TIdCmdArgs);
+    procedure GiveCommand(const AArgs: TIdCmdArgs);
+    procedure TestUsercmdCommand(const AArgs: TIdCmdArgs);
   public
     /// <summary>
     ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
@@ -98,6 +100,7 @@ implementation
 
 uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
+  DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.TestUsercmds,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.ModelResolution.Intf, DelphiDoom.D3Render.ParticleFactory,
   DelphiDoom.Doom3.Md5RenderModels;
 
@@ -174,6 +177,19 @@ begin
     FScriptCommand.Execute(FGame.Game, FGame.Game, FGame.Machine, AArgs);
 end;
 
+procedure TD3EngineSteps.GiveCommand(const AArgs: TIdCmdArgs);
+begin
+  // a command of the game: nothing while there is no game
+  if Assigned(FGame) then
+    TD3GiveCommand.Execute(FGame.Game, FGame.Game, FGame.Machine.Events, AArgs);
+end;
+
+procedure TD3EngineSteps.TestUsercmdCommand(const AArgs: TIdCmdArgs);
+begin
+  if Assigned(FGame) and not FGame.TestUsercmds.Execute(AArgs) and Assigned(FPrinter) then
+    FPrinter.Printf(AnsiString(TD3TestUsercmds.CommandDescription) + #10);
+end;
+
 procedure TD3EngineSteps.InitSIMD;
 begin
 end;
@@ -190,6 +206,10 @@ begin
     TD3DamageCommand.CommandDescription);
   FCommands.AddCommand(TD3ScriptCommand.CommandName, ScriptCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3ScriptCommand.CommandDescription);
+  FCommands.AddCommand(TD3GiveCommand.CommandName, GiveCommand, CMD_FL_GAME or CMD_FL_CHEAT,
+    TD3GiveCommand.CommandDescription);
+  FCommands.AddCommand(TD3TestUsercmds.CommandName, TestUsercmdCommand, CMD_FL_GAME or CMD_FL_CHEAT,
+    TD3TestUsercmds.CommandDescription);
 end;
 
 procedure TD3EngineSteps.InitLanguageDict;

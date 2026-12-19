@@ -47,7 +47,8 @@ type
     FWeapons: Integer;
     function WeaponName(const ASlot: Integer): AnsiString;
     function WeaponIndexForAmmoClass(const AAmmoName: AnsiString): Integer;
-    function GiveWeapon(const AWeaponName: AnsiString): Boolean;
+    function GiveWeapon(const AWeaponName: AnsiString; out ASlot: Integer): Boolean;
+    function GiveWeaponList(const AValue: AnsiString; const AIdealWeapon: PInteger): Boolean;
     function IsWeaponAllowed(const AWeaponName: AnsiString): Boolean;
   public
     /// <summary>
@@ -72,7 +73,31 @@ type
     ///   The <c>weapon</c> stat: a list of class names separated by commas, each of them one of the
     ///   <c>def_weaponN</c> of the player (an error otherwise). True if at least one new weapon was taken.
     /// </summary>
-    function GiveWeapons(const AValue: AnsiString): Boolean;
+    function GiveWeapons(const AValue: AnsiString): Boolean; overload;
+    /// <summary>
+    ///   The <c>weapon</c> stat with the <c>idealWeapon</c> of idInventory::Give: each weapon taken becomes the ideal
+    ///   one (<c>ui_autoSwitch</c>, on by default)
+    /// </summary>
+    function GiveWeapons(const AValue: AnsiString; var AIdealWeapon: Integer): Boolean; overload;
+    /// <summary>
+    ///   The ammo and weapon part of idInventory::RestoreInventory: each kind of ammo of <c>ammo_types</c> takes the
+    ///   key of its name, the weapons are <c>weapon_bits</c> and then the <c>weapon</c> stat of the value given (the
+    ///   key <c>weapon</c>, or <c>weapon_nightmare</c> at skill 3), with no ideal weapon
+    /// </summary>
+    procedure RestoreAmmoAndWeapons(const ADict: TIdDict; const AWeaponStat: AnsiString);
+    /// <summary>idWeapon::GetAmmoNameForNum: the name of a kind of ammo in <c>ammo_types</c>; empty if none</summary>
+    function AmmoName(const AIndex: Integer): AnsiString;
+    /// <summary>idInventory::MaxAmmoForAmmoClass: <c>max_(name)</c> of the player, 0 without the key</summary>
+    function MaxAmmoForAmmoClass(const AAmmoName: AnsiString): Integer;
+    /// <summary>
+    ///   idInventory::HasAmmo( weapon_classname ): HasAmmo with the <c>ammoType</c> and <c>ammoRequired</c> of the
+    ///   entityDef of the weapon (an error if there is none)
+    /// </summary>
+    function HasAmmoForWeapon(const AWeaponName: AnsiString): Integer;
+    /// <summary>inventory.clip[ slot ] = value</summary>
+    procedure SetClip(const ASlot, AValue: Integer);
+    /// <summary>inventory.weapons = value</summary>
+    procedure SetWeapons(const AValue: Integer);
     /// <summary>inventory.ammo[ i ]</summary>
     function AmmoCount(const AIndex: Integer): Integer;
     /// <summary>inventory.clip[ slot ]: -1 until a value is given</summary>
@@ -104,6 +129,7 @@ const
   SUnknownAmmo = 'Unknown ammo type ''%s''';
   SAmmoOutOfRange = 'Ammo type ''%s'' value out of range.  Maximum ammo types is %d.' + #10;
   SUnknownWeapon = 'Unknown weapon ''%s''';
+  SUnknownWeaponDecl = 'Unknown weapon in decl ''%s''';
 
 constructor TD3Inventory.Create(const AWorld: ID3EntityWorld; const APlayerArgs: TIdDict);
 var
@@ -198,27 +224,26 @@ begin
     (AWeaponName = 'weapon_fists') or (AWeaponName = 'weapon_soulcube');
 end;
 
-function TD3Inventory.GiveWeapon(const AWeaponName: AnsiString): Boolean;
-var
-  LSlot: Integer;
+function TD3Inventory.GiveWeapon(const AWeaponName: AnsiString; out ASlot: Integer): Boolean;
 begin
   // the comparison is case sensitive; an empty name is the first slot with no key, as in the original
-  LSlot := 0;
-  while (LSlot < D3_MAX_WEAPONS) and (WeaponName(LSlot) <> AWeaponName) do
-    Inc(LSlot);
-  if LSlot >= D3_MAX_WEAPONS then
+  ASlot := 0;
+  while (ASlot < D3_MAX_WEAPONS) and (WeaponName(ASlot) <> AWeaponName) do
+    Inc(ASlot);
+  if ASlot >= D3_MAX_WEAPONS then
     FWorld.Error(AnsiString(Format(SUnknownWeapon, [string(AWeaponName)])));
 
-  Result := IsWeaponAllowed(AWeaponName) and not HasWeapon(LSlot);
+  Result := IsWeaponAllowed(AWeaponName) and not HasWeapon(ASlot);
   if Result then
-    FWeapons := FWeapons or (1 shl LSlot);
+    FWeapons := FWeapons or (1 shl ASlot);
 end;
 
-function TD3Inventory.GiveWeapons(const AValue: AnsiString): Boolean;
+function TD3Inventory.GiveWeaponList(const AValue: AnsiString; const AIdealWeapon: PInteger): Boolean;
 var
   LStart: Integer;
   LComma: Integer;
   LLength: Integer;
+  LSlot: Integer;
 begin
   Result := False;
   LStart := 1;
@@ -229,10 +254,86 @@ begin
       LLength := LComma - LStart
     else
       LLength := MaxInt;
-    if GiveWeapon(Copy(AValue, LStart, LLength)) then
+    if GiveWeapon(Copy(AValue, LStart, LLength), LSlot) then
+    begin
       Result := True;
+      // ui_autoSwitch of the user info is on by default
+      if Assigned(AIdealWeapon) then
+        AIdealWeapon^ := LSlot;
+    end;
     LStart := LComma + 1;
   until LComma = 0;
+end;
+
+function TD3Inventory.GiveWeapons(const AValue: AnsiString): Boolean;
+begin
+  Result := GiveWeaponList(AValue, nil);
+end;
+
+function TD3Inventory.GiveWeapons(const AValue: AnsiString; var AIdealWeapon: Integer): Boolean;
+begin
+  Result := GiveWeaponList(AValue, @AIdealWeapon);
+end;
+
+procedure TD3Inventory.RestoreAmmoAndWeapons(const ADict: TIdDict; const AWeaponStat: AnsiString);
+var
+  LIndex: Integer;
+  LName: AnsiString;
+begin
+  // ammo
+  for LIndex := 0 to D3_AMMO_NUMTYPES - 1 do
+  begin
+    LName := AmmoName(LIndex);
+    if LName <> '' then
+      FAmmo[LIndex] := ADict.GetInt(LName);
+  end;
+  // weapons are stored as a number for persistant data, but as strings in the entityDef
+  FWeapons := ADict.GetInt('weapon_bits', '0');
+  GiveWeaponList(AWeaponStat, nil);
+end;
+
+function TD3Inventory.AmmoName(const AIndex: Integer): AnsiString;
+var
+  LDef: ID3EntityDef;
+  LDict: TIdDict;
+  LKeyValue: TIdKeyValue;
+  LText: AnsiString;
+  LIndex: Integer;
+begin
+  LDef := FWorld.FindEntityDef(D3_AMMO_TYPES_DEF);
+  if not Assigned(LDef) then
+    FWorld.Error(SNoAmmoTypes);
+  LDict := LDef.GetDict;
+  LText := AnsiString(IntToStr(AIndex));
+  for LIndex := 0 to LDict.GetNumKeyVals - 1 do
+    if LDict.TryGetKeyVal(LIndex, LKeyValue) and (LKeyValue.Value = LText) then
+      Exit(LKeyValue.Key);
+  Result := '';
+end;
+
+function TD3Inventory.MaxAmmoForAmmoClass(const AAmmoName: AnsiString): Integer;
+begin
+  Result := FPlayerArgs.GetInt('max_' + AAmmoName, '0');
+end;
+
+function TD3Inventory.HasAmmoForWeapon(const AWeaponName: AnsiString): Integer;
+var
+  LDef: ID3EntityDef;
+begin
+  LDef := FWorld.FindEntityDef(AWeaponName);
+  if not Assigned(LDef) then
+    FWorld.Error(AnsiString(Format(SUnknownWeaponDecl, [string(AWeaponName)])));
+  Result := HasAmmo(AmmoIndex(LDef.GetDict.GetString('ammoType')), LDef.GetDict.GetInt('ammoRequired'));
+end;
+
+procedure TD3Inventory.SetClip(const ASlot, AValue: Integer);
+begin
+  FClip[ASlot] := AValue;
+end;
+
+procedure TD3Inventory.SetWeapons(const AValue: Integer);
+begin
+  FWeapons := AValue;
 end;
 
 function TD3Inventory.AmmoCount(const AIndex: Integer): Integer;
