@@ -32,9 +32,13 @@ type
     FSecondBuffer: TArray<TRendererSortItem>;
     procedure Grow(var ABuffer: TArray<TRendererSortItem>; ACount: Integer);
   public
+    /// <summary>Returns True: the radix sort uses the sprite scale with the dropped object adjustment</summary>
     function UsesDroppedAdjustment: Boolean;
+    /// <summary>Grows the two work buffers to hold ACount items, with some extra room</summary>
     procedure Reserve(ACount: Integer);
+    /// <summary>Sorts the items by key, smallest first, with a stable radix sort of two or three passes</summary>
     procedure Sort(AItems: PRendererSortItemArray; ACount: Integer);
+    /// <summary>Frees the two work buffers</summary>
     procedure Release;
   end;
 

@@ -37,7 +37,13 @@ type
       const APatchCount: TArray<Integer>; var AColumnLump,
       AColumnOffset: TArray<Integer>): Integer;
   public
+    /// <summary>
+    /// Binds the lookup to the patch source and the log; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const APatchSource: IRendererPatchSource; const ALog: ILog);
+    /// <summary>
+    /// Fills the lump and offset of every texture column and returns the size of the composite block, zero if none is needed
+    /// </summary>
     function Build(const ATexture: TRendererTextureInfo; var AColumnLump,
       AColumnOffset: TArray<Integer>): Integer;
   end;

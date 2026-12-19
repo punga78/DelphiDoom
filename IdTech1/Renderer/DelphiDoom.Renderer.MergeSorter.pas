@@ -28,9 +28,17 @@ type
     procedure InsertionSort(AItems: PRendererSortItemArray; AFirst, ALast: Integer);
     procedure MergeSort(AItems: PRendererSortItemArray; AFirst, ALast: Integer);
   public
+    /// <summary>Returns False: the merge sort compares the plain sprite scale, as the old code did</summary>
     function UsesDroppedAdjustment: Boolean;
+    /// <summary>
+    /// Grows the temporary buffer to half the count plus one, with some extra room to avoid later allocations
+    /// </summary>
     procedure Reserve(ACount: Integer);
+    /// <summary>
+    /// Sorts the items by key, smallest first, with a stable merge sort that uses insertion sort on short pieces
+    /// </summary>
     procedure Sort(AItems: PRendererSortItemArray; ACount: Integer);
+    /// <summary>Frees the temporary buffer</summary>
     procedure Release;
   end;
 

@@ -22,6 +22,7 @@ type
   /// </summary>
   TRendererPk3TextHash = class(TInterfacedObject, IRendererPk3TextHash)
   public
+    /// <summary>Returns the integer hash of the text, used to name the cache of the PK3 textures</summary>
     function Compute(const AText: string): Integer;
   end;
 

@@ -21,9 +21,13 @@ type
   strict private
     class procedure SortRange(AItems: PRendererSortItemArray; ALeft, ARight: Integer); static;
   public
+    /// <summary>Returns True: the quick sort uses the sprite scale with the dropped object adjustment</summary>
     function UsesDroppedAdjustment: Boolean;
+    /// <summary>Does nothing: the quick sort works in place</summary>
     procedure Reserve(ACount: Integer);
+    /// <summary>Sorts the items by key, smallest first, with the quick sort of the engine (not stable)</summary>
     procedure Sort(AItems: PRendererSortItemArray; ACount: Integer);
+    /// <summary>Does nothing: the quick sort holds no memory</summary>
     procedure Release;
   end;
 

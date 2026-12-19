@@ -25,8 +25,14 @@ type
     FDirectory: IRendererLumpDirectory;
     FHeaders: IRendererSpriteHeaders;
   public
+    /// <summary>
+    /// Binds the builder to the lump directory and the sprite header reader; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const ADirectory: IRendererLumpDirectory;
       const AHeaders: IRendererSpriteHeaders);
+    /// <summary>
+    /// Reads the header of each lump of the range and returns its width, fixed point offsets and whether it is a sprite
+    /// </summary>
     function Build(const ARange: TRendererLumpRange): TRendererSpriteTable;
   end;
 

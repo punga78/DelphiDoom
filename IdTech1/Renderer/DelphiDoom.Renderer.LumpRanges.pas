@@ -28,10 +28,19 @@ type
     function RequireFirst(const AName: string): Integer;
     function RequireLast(const AName: string): Integer;
   public
+    /// <summary>
+    /// Binds the finder to the lump directory and the log; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const ADirectory: IRendererLumpDirectory; const ALog: ILog);
     /// <summary>The name of a lump as text: up to the first zero or the eight characters</summary>
     class function LumpNameAsText(const ALumpName: TRendererLumpName): string; static;
+    /// <summary>
+    /// Returns the flat lump range between F_START and F_END; raises ERendererException when a needed marker is missing
+    /// </summary>
     function FlatRange: TRendererLumpRange;
+    /// <summary>
+    /// Returns the sprite lump range between S_START and S_END; warns on misplaced markers, raises ERendererException when S_END is missing
+    /// </summary>
     function SpriteRange: TRendererLumpRange;
   end;
 

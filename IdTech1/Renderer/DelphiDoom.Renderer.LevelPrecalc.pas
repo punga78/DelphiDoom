@@ -23,8 +23,14 @@ type
   /// </summary>
   TRendererLevelPrecalc = class(TInterfacedObject, IRendererLevelPrecalc)
   public
+    /// <summary>
+    /// Returns the lowest floor and the highest ceiling of the sectors and whether the level needs tall walls
+    /// </summary>
     function MeasureHeights(const AFloorHeights,
       ACeilingHeights: TArray<Integer>): TRendererHeightRange;
+    /// <summary>
+    /// Fills the rounded map length and the inverse fixed point length of every seg from its vertex coordinates
+    /// </summary>
     procedure MeasureSegments(const AStartX, AStartY, AEndX, AEndY: TArray<Integer>;
       var AMapLength: TArray<Integer>; var AInverseLength: TArray<Double>);
   end;

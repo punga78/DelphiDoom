@@ -28,13 +28,18 @@ type
     FMerge: IRendererSpriteSorter;
     FRadix: IRendererSpriteSorter;
   public
+    /// <summary>Binds the policy to the four sorters; raises EArgumentNilException when any is nil</summary>
     constructor Create(const ASelection, AQuick, AMerge, ARadix: IRendererSpriteSorter);
+    /// <summary>
+    /// Returns the radix sorter above 1024 sprites, merge above 512, quick above 32, otherwise selection
+    /// </summary>
     function Select(ACount: Integer): IRendererSpriteSorter;
     /// <summary>
     ///   Makes the room of the sorters that allocate, before the sorting runs in another thread
     ///   (the old R_SortVisSpritesMT: the allocation in a thread would slow the memory manager)
     /// </summary>
     procedure Reserve(ACount: Integer);
+    /// <summary>Releases the memory of all four sorters</summary>
     procedure Release;
   end;
 

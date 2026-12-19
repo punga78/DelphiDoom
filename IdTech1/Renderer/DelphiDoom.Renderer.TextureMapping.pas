@@ -25,6 +25,9 @@ type
   /// </summary>
   TRendererTextureMappingBuilder = class(TInterfacedObject, IRendererTextureMappingBuilder)
   public
+    /// <summary>
+    /// Builds the viewangletox and xtoviewangle tables; raises ERendererException when the tangent table is too short or the width is negative
+    /// </summary>
     function Build(AFocalLength, ACenterXFrac, AViewWidth: Integer;
       const AFineTangent: TArray<Integer>): TRendererTextureMapping;
   end;

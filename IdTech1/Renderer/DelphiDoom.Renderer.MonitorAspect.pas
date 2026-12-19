@@ -25,8 +25,14 @@ type
   strict private
     FSource: IDisplayModeSource;
   public
+    /// <summary>
+    /// Binds the measurer to the source of display modes; raises EArgumentNilException when it is nil
+    /// </summary>
     /// <param name="ASource">The modes of the system, in the order the system lists them</param>
     constructor Create(const ASource: IDisplayModeSource);
+    /// <summary>
+    /// Returns the size of the biggest 32 bit mode larger than 640x480 in both sides, or 640x480 when there is none
+    /// </summary>
     function Measure: TRendererMonitorSize;
   end;
 

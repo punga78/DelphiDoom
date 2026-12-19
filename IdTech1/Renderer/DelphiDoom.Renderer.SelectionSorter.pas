@@ -21,9 +21,15 @@ type
   /// </summary>
   TRendererSelectionSorter = class(TInterfacedObject, IRendererSpriteSorter)
   public
+    /// <summary>Returns True: the selection sort uses the sprite scale with the dropped object adjustment</summary>
     function UsesDroppedAdjustment: Boolean;
+    /// <summary>Does nothing: the selection sort works in place</summary>
     procedure Reserve(ACount: Integer);
+    /// <summary>
+    /// Sorts the items by key, smallest first, by swapping out of order pairs (quadratic, for few sprites)
+    /// </summary>
     procedure Sort(AItems: PRendererSortItemArray; ACount: Integer);
+    /// <summary>Does nothing: the selection sort holds no memory</summary>
     procedure Release;
   end;
 
