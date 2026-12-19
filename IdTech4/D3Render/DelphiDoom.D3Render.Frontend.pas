@@ -648,6 +648,8 @@ begin
     Exit(False);
 
   FState.BeginView;
+  // the dynamic models that read the view (particles) are made for this one
+  FDynamicModels.BeginView(AView);
   LView := TD3FrontendView.Create(AView, FState.ViewCount);
   try
     // identify all the visible portalAreas, and the entityDefs and lightDefs that are in them and pass culling
@@ -665,6 +667,7 @@ begin
     // sort all the ambient surfaces for translucency ordering, decide the subviews
     AResult := MakeResult(LView, LCounters, AChain);
   finally
+    FDynamicModels.EndView;
     LView.Free;
   end;
   // generate any subviews (mirrors, cameras, etc) before adding this view

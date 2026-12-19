@@ -33,7 +33,7 @@ uses
   DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.PortalFog, DelphiDoom.D3Render.LightPortalFlow,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.World.Intf,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf,
-  DelphiDoom.D3Render.DecalProjector;
+  DelphiDoom.D3Render.DecalProjector, DelphiDoom.D3Render.ModelResolver.Intf, DelphiDoom.D3Render.ModelResolution.Intf;
 
 type
   /// <summary>
@@ -46,7 +46,7 @@ type
   ///   it is counted by reference (all its contracts are the same object).</para>
   /// </summary>
   TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
-    ID3RenderViews, ID3RenderScenes, ID3RenderSettings, ID3RenderDecals)
+    ID3RenderViews, ID3RenderScenes, ID3RenderSettings, ID3RenderDecals, ID3RenderModelResolution)
   strict private
     FReader: IProcFileReader;
     FLog: IIdLibLog;
@@ -70,6 +70,7 @@ type
     FFrontend: TD3RenderFrontend;
     FDecalProjector: TD3DecalProjector;
     FProcModels: TDictionary<AnsiString, ID3RenderModel>;
+    FModelResolvers: TArray<ID3RenderModelResolver>;
     procedure Printf(const AMessage: string);
     procedure Build(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph);
     procedure FreeWorld;
@@ -138,6 +139,9 @@ type
       const AMaterialName: AnsiString; const AStartTime: Integer);
     procedure ProjectOverlay(const AEntityHandle: Integer; const ALocalTextureAxis: TD3OverlayAxes;
       const AMaterialName: AnsiString);
+    // ID3RenderModelResolution
+    procedure AddModelResolver(const AResolver: ID3RenderModelResolver);
+    function NumModelResolvers: Integer;
     procedure RemoveDecals(const AEntityHandle: Integer);
     function DecalStats(const AEntityHandle: Integer): TD3DecalStats;
   end;
@@ -156,6 +160,7 @@ const
   // model names of the form _area* are static parts of the world (idRenderModelStatic::InitEmpty)
   SAreaModelPrefix: AnsiString = '_area';
   SBadAreaNum = 'CheckAreaForPortalSky: area %d of %d';
+  SNilModelResolver = 'AResolver';
 
 { TD3RenderWorld }
 
@@ -513,9 +518,31 @@ begin
 end;
 
 function TD3RenderWorld.FindProcModel(const AName: AnsiString): ID3RenderModel;
+var
+  LResolver: ID3RenderModelResolver;
 begin
-  if not FProcModels.TryGetValue(AName, Result) then
-    Result := nil;
+  if FProcModels.TryGetValue(AName, Result) then
+    Exit;
+  // renderModelManager->FindModel: the files that are not models of the .proc (particle systems...)
+  for LResolver in FModelResolvers do
+  begin
+    Result := LResolver.FindModel(AName);
+    if Assigned(Result) then
+      Exit;
+  end;
+  Result := nil;
+end;
+
+procedure TD3RenderWorld.AddModelResolver(const AResolver: ID3RenderModelResolver);
+begin
+  if not Assigned(AResolver) then
+    raise EArgumentNilException.Create(SNilModelResolver);
+  FModelResolvers := FModelResolvers + [AResolver];
+end;
+
+function TD3RenderWorld.NumModelResolvers: Integer;
+begin
+  Result := Length(FModelResolvers);
 end;
 
 function TD3RenderWorld.UseLightPortalFlow: Boolean;
