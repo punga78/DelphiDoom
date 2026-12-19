@@ -139,13 +139,21 @@ class function TStaticDeformBuilder.NegativePolarity(const AVerts: TArray<TStati
   const AIndexes: TArray<Integer>; const AFirstIndex: Integer): Boolean;
 var
   LA, LB, LC: Integer;
-  LArea: Single;
+  LD03, LD04, LD13, LD14: Single;
+  LArea: Double;
 begin
   LA := AIndexes[AFirstIndex];
   LB := AIndexes[AFirstIndex + 1];
   LC := AIndexes[AFirstIndex + 2];
-  LArea := (AVerts[LB].St.X - AVerts[LA].St.X) * (AVerts[LC].St.Y - AVerts[LA].St.Y) -
-    (AVerts[LB].St.Y - AVerts[LA].St.Y) * (AVerts[LC].St.X - AVerts[LA].St.X);
+  // the differences are the float d0[3], d0[4], d1[3], d1[4] of R_FaceNegativePolarity (rounded, as the C++ stores
+  // them); the products of two floats are exact in a Double, so the sign of the area is the exact one, as with the
+  // x87 of the original, at 32 and 64 bit (a texture space of collinear points has an area of 0 or of either sign
+  // otherwise: _area12 of mars_city1)
+  LD03 := AVerts[LB].St.X - AVerts[LA].St.X;
+  LD04 := AVerts[LB].St.Y - AVerts[LA].St.Y;
+  LD13 := AVerts[LC].St.X - AVerts[LA].St.X;
+  LD14 := AVerts[LC].St.Y - AVerts[LA].St.Y;
+  LArea := Double(LD03) * LD14 - Double(LD04) * LD13;
   Result := not (LArea >= 0);
 end;
 
