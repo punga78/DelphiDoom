@@ -45,6 +45,9 @@ type
     FOrientated: Boolean;
     FMasterPosition: TD3MasterPositionFunc;
   public
+    /// <summary>
+    /// Creates a static body at the origin with identity axis and bounds relative to it; the optional clip and owner entity are used for the clip model, and the master position function is needed only for bound bodies.
+    /// </summary>
     /// <param name="AMins">the bounds relative to the origin (zero for no clip model)</param>
     /// <param name="AClip">the game's clip, nil for none</param>
     /// <param name="ASelf">the entity the physics belongs to</param>
@@ -52,33 +55,75 @@ type
     constructor Create(const AOrigin, AMins, AMaxs: TIdVec3; const AClip: TD3Clip = nil;
       const ASelf: TObject = nil; const AMasterPosition: TD3MasterPositionFunc = nil);
     destructor Destroy; override;
+    /// <summary>Does nothing: a static body never needs to be woken up.</summary>
     procedure Activate;
+    /// <summary>
+    /// Binds the body to a master (or unbinds it), storing its position relative to the master; a bind only takes effect when none is active yet.
+    /// </summary>
     procedure SetMaster(const AHasMaster, AOrientated: Boolean);
+    /// <summary>Always False: a static body has no parametric motion.</summary>
     function IsParametric: Boolean;
+    /// <summary>Returns the current world origin.</summary>
     function GetOrigin: TIdVec3;
+    /// <summary>
+    /// Sets the local origin; with a master the world origin is derived from the master position. Relinks the clip model.
+    /// </summary>
     procedure SetOrigin(const AOrigin: TIdVec3);
+    /// <summary>Returns the current world axis.</summary>
     function GetAxis: TIdMat3;
+    /// <summary>
+    /// Sets the local axis; it follows the master axis only for an orientated bind. Relinks the clip model.
+    /// </summary>
     procedure SetAxis(const AAxis: TIdMat3);
+    /// <summary>
+    /// Returns the minimum corner of the absolute bounds: the clip model's if there is one, otherwise the local mins plus the origin.
+    /// </summary>
     function GetAbsBoundsMin: TIdVec3;
+    /// <summary>
+    /// Returns the maximum corner of the absolute bounds: the clip model's if there is one, otherwise the local maxs plus the origin.
+    /// </summary>
     function GetAbsBoundsMax: TIdVec3;
+    /// <summary>
+    /// Stores the end time; with a master recomputes origin and axis from the master position and relinks the clip. Returns True only if origin or axis changed.
+    /// </summary>
     function Evaluate(const ATimeStepMSec, AEndTimeMSec: Integer): Boolean;
+    /// <summary>Sets the time of the physics to the given end time without evaluating anything.</summary>
     procedure UpdateTime(const AEndTimeMSec: Integer);
+    /// <summary>Returns the time of the last Evaluate or UpdateTime.</summary>
     function GetTime: Integer;
+    /// <summary>Always 0: a static body has no linear motion to end.</summary>
     function GetLinearEndTime: Integer;
+    /// <summary>Always 0: a static body has no angular motion to end.</summary>
     function GetAngularEndTime: Integer;
+    /// <summary>Always True: a static body never moves by itself.</summary>
     function IsAtRest: Boolean;
     /// <summary>The bounds relative to the origin (what the clip model had)</summary>
     function GetLocalMins: TIdVec3;
+    /// <summary>Returns the maximum corner of the bounds relative to the origin.</summary>
     function GetLocalMaxs: TIdVec3;
+    /// <summary>
+    /// Gives the body its clip model (replacing and freeing the old one) and links it at the current origin and axis.
+    /// </summary>
     procedure SetClipModel(const AModel: TD3ClipModel);
+    /// <summary>Returns the clip model, nil if there is none.</summary>
     function GetClipModel: TD3ClipModel;
+    /// <summary>Returns 1 when the body has a clip model, otherwise 0.</summary>
     function GetNumClipModels: Integer;
+    /// <summary>Sets the contents mask of the clip model; no effect without one.</summary>
     procedure SetContents(const AContents: Integer);
+    /// <summary>Returns the contents mask of the clip model, 0 without one.</summary>
     function GetContents: Integer;
+    /// <summary>Disables the clip model so that traces ignore it.</summary>
     procedure DisableClip;
+    /// <summary>Re-enables the clip model.</summary>
     procedure EnableClip;
+    /// <summary>Removes the clip model from the clip sectors.</summary>
     procedure UnlinkClip;
+    /// <summary>Links the clip model back into the clip sectors at the current origin and axis.</summary>
     procedure LinkClip;
+    /// <summary>
+    /// Returns the contents of the body's clip model inside the given clip model, or in the world when it is nil; 0 without clip.
+    /// </summary>
     function ClipContents(const AModel: TD3ClipModel): Integer;
   end;
 

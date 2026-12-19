@@ -23,8 +23,11 @@ type
   strict private
     FMap: TMapFile;
   public
+    /// <summary>Binds the source to a parsed map file; the map is not owned and must outlive the source.</summary>
     constructor Create(const AMap: TMapFile);
+    /// <summary>Returns the number of entities of the map, including entity 0 (the world).</summary>
     function GetNumEntities: Integer;
+    /// <summary>Returns the key/value pairs of the entity at the given index of the map.</summary>
     function GetEntityEpairs(const AIndex: Integer): TIdDict;
   end;
 

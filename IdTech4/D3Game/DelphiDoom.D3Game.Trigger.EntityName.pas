@@ -45,13 +45,23 @@ type
   public
     /// <summary>idTrigger_EntityName::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>Registers the Touch, Activate and TriggerAction handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>
+    /// Seconds to wait after a firing before it can fire again; negative means fire once and remove.
+    /// </summary>
     property Wait: Single read FWait;
+    /// <summary>Random variation (seconds) added to the wait time.</summary>
     property Random: Single read FRandom;
+    /// <summary>Seconds the firing is postponed after the entity touches or activates it.</summary>
     property Delay: Single read FDelay;
+    /// <summary>Random variation (seconds) added to the delay.</summary>
     property RandomDelay: Single read FRandomDelay;
+    /// <summary>Game time (ms) before which the trigger ignores new touches and activations.</summary>
     property NextTriggerTime: Integer read FNextTriggerTime;
+    /// <summary>True while the first touch or activation must be swallowed (triggerFirst key).</summary>
     property TriggerFirst: Boolean read FTriggerFirst;
+    /// <summary>Name of the only entity that can fire this trigger (entityname key).</summary>
     property EntityName: AnsiString read FEntityName;
   end;
 

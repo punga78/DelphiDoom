@@ -42,12 +42,17 @@ type
   public
     /// <summary>idTrigger_Timer::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>Registers the Timer and Activate handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     procedure Enable; override;
     procedure Disable; override;
+    /// <summary>True while the timer is running.</summary>
     property IsOn: Boolean read FOn;
+    /// <summary>Random variation (seconds) added to the wait between firings.</summary>
     property Random: Single read FRandom;
+    /// <summary>Seconds between two firings; negative means fire once.</summary>
     property Wait: Single read FWait;
+    /// <summary>Seconds before the first firing when the timer is switched on.</summary>
     property Delay: Single read FDelay;
   end;
 

@@ -37,6 +37,9 @@ type
     FSelf: TObject;
     FClipModel: TD3ClipModel;
   public
+    /// <summary>
+    /// Creates the holder for the game's clip (nil when the game has no clipping) and the entity that the clip model reports as its owner; starts with no clip model.
+    /// </summary>
     /// <param name="AClip">the game's clip; nil for a game with no clipping</param>
     /// <param name="ASelf">the entity the physics belongs to (what the clip model reports as its entity)</param>
     constructor Create(const AClip: TD3Clip; const ASelf: TObject);
@@ -49,18 +52,25 @@ type
       const AFreeOld: Boolean = True);
     /// <summary>The clip model, nil if there is none</summary>
     function GetClipModel: TD3ClipModel;
+    /// <summary>Returns 1 when a clip model is held, otherwise 0.</summary>
     function GetNumClipModels: Integer;
     /// <summary>idPhysics_Static::LinkClip</summary>
     procedure LinkClip(const AOrigin: TIdVec3; const AAxis: TIdMat3);
+    /// <summary>Removes the clip model from the clip sectors; does nothing without a clip model.</summary>
     procedure UnlinkClip;
+    /// <summary>Disables the clip model so that traces ignore it; does nothing without a clip model.</summary>
     procedure DisableClip;
+    /// <summary>Re-enables a clip model that was disabled; does nothing without a clip model.</summary>
     procedure EnableClip;
+    /// <summary>Sets the contents mask of the clip model; does nothing without a clip model.</summary>
     procedure SetContents(const AContents: Integer);
+    /// <summary>Returns the contents mask of the clip model, or 0 when there is none.</summary>
     function GetContents: Integer;
     /// <summary>idPhysics_Static::ClipContents: the contents of the clip model of the physics inside a clip model, or in the world</summary>
     function ClipContents(const AModel: TD3ClipModel): Integer;
     /// <summary>The absolute bounds of the clip model; false if there is none</summary>
     function GetAbsBounds(out AMins, AMaxs: TIdVec3): Boolean;
+    /// <summary>The game's clip this physics links its model into; nil when the game has no clipping.</summary>
     property Clip: TD3Clip read FClip;
   end;
 

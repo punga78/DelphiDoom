@@ -28,6 +28,9 @@ type
   /// </summary>
   TD3GameErrors = class sealed
   public
+    /// <summary>
+    /// Sends the text to the printer (when assigned) and raises ED3GameException with the same text; never returns.
+    /// </summary>
     class procedure RaiseError(const APrinter: ID3GamePrinter; const AText: AnsiString); static;
   end;
 

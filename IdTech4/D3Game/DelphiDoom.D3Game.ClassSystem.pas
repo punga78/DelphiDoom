@@ -50,6 +50,9 @@ type
     FEventCallbackMemory: Integer;
     procedure DeclareBaseClass;
   public
+    /// <summary>
+    /// Builds an empty class registry on the given printer, event registry and optional event poster, and declares idClass with its two events.
+    /// </summary>
     /// <param name="AEvents">the registry that numbers the events (<c>idEventDef::NumEventCommands</c>)</param>
     /// <param name="AEventPoster">where the <c>remove</c> event of <c>idClass</c> posts the immediate one; may be nil</param>
     constructor Create(const APrinter: ID3GamePrinter; const AEvents: TDoomScriptEventRegistry;
@@ -87,11 +90,15 @@ type
     function DeclaredClass(const AIndex: Integer): TD3TypeInfo;
     /// <summary>idClass::GetNumTypes</summary>
     function NumTypes: Integer;
+    /// <summary>True after Init has run and until Shutdown.</summary>
     property Initialized: Boolean read FInitialized;
     /// <summary>idClass::GetTypeNumBits</summary>
     property TypeNumBits: Integer read FTypeNumBits;
     /// <summary>The events of <c>idClass</c>: EV_Remove (immediate) and EV_SafeRemove</summary>
     property EventRemove: TDoomScriptEventDef read FEventRemove;
+    /// <summary>
+    /// The "remove" event of idClass: posts the immediate remove event for the object, so it is freed at a safe time.
+    /// </summary>
     property EventSafeRemove: TDoomScriptEventDef read FEventSafeRemove;
   end;
 

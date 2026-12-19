@@ -26,10 +26,16 @@ type
     FIsMultiplayer: Boolean;
     FCinematicEnabled: Boolean;
   public
+    /// <summary>
+    /// Stores skill (default 1), multiplayer flag (default False) and cinematic flag (default True) returned by the getters.
+    /// </summary>
     constructor Create(const ASkill: Integer = 1; const AIsMultiplayer: Boolean = False;
       const ACinematicEnabled: Boolean = True);
+    /// <summary>Returns the skill level given at creation (0 easy to 3 nightmare).</summary>
     function GetSkill: Integer;
+    /// <summary>Returns the multiplayer flag given at creation.</summary>
     function GetIsMultiplayer: Boolean;
+    /// <summary>Returns whether cinematics are enabled (g_cinematic), as given at creation.</summary>
     function GetCinematicEnabled: Boolean;
   end;
 
