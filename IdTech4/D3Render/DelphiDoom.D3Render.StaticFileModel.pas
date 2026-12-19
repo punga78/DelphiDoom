@@ -24,7 +24,8 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Models.Static.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.StaticFileModel.Intf;
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.DrawVertsCleanup.Intf,
+  DelphiDoom.D3Render.StaticFileModel.Intf;
 
 type
   /// <summary>
@@ -33,7 +34,9 @@ type
   ///   bounds and the number of its indexes; a surface with indexes has silhouette edges. With a cleanup the
   ///   triangles of a surface are made the first time they are asked, from the finished vertexes and indexes (the
   ///   steps of R_CleanupTriangles run again on triangles the finisher already cleaned: the same triangles, and the
-  ///   silhouette indexes the frontend needs). It is not a model of an area and needs no portal sky
+  ///   silhouette indexes the frontend needs). It is not a model of an area and needs no portal sky. A cleanup that is
+  ///   also an ID3SurfaceDrawVertsCleanup keeps the finished vertexes whole (normals and tangents of FinishSurfaces)
+  ///   for the backend (2026-12-19)
   /// </summary>
   TD3StaticFileModel = class(TInterfacedObject, ID3RenderModel, ID3RenderModelSurfaces, ID3RenderModelGeometry,
     ID3StaticFileModel)
@@ -43,6 +46,7 @@ type
     FDefaultModel: Boolean;
     FSurfaces: TArray<TD3ModelSurface>;
     FVertexes: TArray<TArray<TD3SourceVertex>>;
+    FDrawVertexes: TArray<TArray<TD3SourceDrawVertex>>;
     FIndexes: TArray<TArray<Integer>>;
     FGeometries: TArray<ID3TriSurface>;
     FCleanup: ID3SurfaceCleanup;
@@ -85,6 +89,23 @@ uses
 const
   SNilModel = 'AModel';
 
+function DrawVertexOf(const AVertex: TStaticDrawVert): TD3SourceDrawVertex;
+var
+  LTangent: Integer;
+begin
+  Result.Xyz := TGeoVec3.Make(AVertex.Xyz.X, AVertex.Xyz.Y, AVertex.Xyz.Z);
+  Result.S := AVertex.St.X;
+  Result.T := AVertex.St.Y;
+  Result.Normal := TGeoVec3.Make(AVertex.Normal.X, AVertex.Normal.Y, AVertex.Normal.Z);
+  for LTangent := 0 to 1 do
+    Result.Tangents[LTangent] := TGeoVec3.Make(AVertex.Tangents[LTangent].X, AVertex.Tangents[LTangent].Y,
+      AVertex.Tangents[LTangent].Z);
+  Result.Color[0] := AVertex.Color.R;
+  Result.Color[1] := AVertex.Color.G;
+  Result.Color[2] := AVertex.Color.B;
+  Result.Color[3] := AVertex.Color.A;
+end;
+
 { TD3StaticFileModel }
 
 constructor TD3StaticFileModel.Create(const AName: AnsiString; const AModel: IStaticModel;
@@ -104,6 +125,7 @@ begin
   SetLength(FSurfaces, AModel.NumSurfaces);
   SetLength(FVertexes, AModel.NumSurfaces);
   SetLength(FIndexes, AModel.NumSurfaces);
+  SetLength(FDrawVertexes, AModel.NumSurfaces);
   for LSurfaceIndex := 0 to AModel.NumSurfaces - 1 do
   begin
     LSource := AModel.Surfaces[LSurfaceIndex];
@@ -116,12 +138,14 @@ begin
     if not Assigned(FCleanup) then
       Continue;
     SetLength(FVertexes[LSurfaceIndex], LSource.Triangles.NumVerts);
+    SetLength(FDrawVertexes[LSurfaceIndex], LSource.Triangles.NumVerts);
     for LIndex := 0 to LSource.Triangles.NumVerts - 1 do
     begin
       LVertex := LSource.Triangles.Verts[LIndex];
       FVertexes[LSurfaceIndex][LIndex].Xyz := TGeoVec3.Make(LVertex.Xyz.X, LVertex.Xyz.Y, LVertex.Xyz.Z);
       FVertexes[LSurfaceIndex][LIndex].S := LVertex.St.X;
       FVertexes[LSurfaceIndex][LIndex].T := LVertex.St.Y;
+      FDrawVertexes[LSurfaceIndex][LIndex] := DrawVertexOf(LVertex);
     end;
     FIndexes[LSurfaceIndex] := LSource.Triangles.Indexes;
   end;
@@ -131,6 +155,7 @@ begin
   begin
     // without a cleanup the arrays are not needed
     FVertexes := nil;
+    FDrawVertexes := nil;
     FIndexes := nil;
   end;
 end;
@@ -166,10 +191,16 @@ begin
 end;
 
 function TD3StaticFileModel.SurfaceGeometry(const AIndex: Integer): ID3TriSurface;
+var
+  LDrawVertsCleanup: ID3SurfaceDrawVertsCleanup;
 begin
   if not Assigned(FCleanup) then
     Exit(nil);
-  if not Assigned(FGeometries[AIndex]) then
+  if not Assigned(FGeometries[AIndex]) and Supports(FCleanup, ID3SurfaceDrawVertsCleanup, LDrawVertsCleanup) then
+    // the vertexes are finished: their normals and tangents are those of FinishSurfaces
+    FGeometries[AIndex] := LDrawVertsCleanup.CleanupDrawVerts(FDrawVertexes[AIndex], FIndexes[AIndex],
+      TD3SurfaceTangents.Keep)
+  else if not Assigned(FGeometries[AIndex]) then
     FGeometries[AIndex] := FCleanup.Cleanup(FVertexes[AIndex], FIndexes[AIndex]);
   Result := FGeometries[AIndex];
 end;
