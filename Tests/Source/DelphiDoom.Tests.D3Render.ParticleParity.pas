@@ -309,21 +309,24 @@ begin
 end;
 
 function SameFloat(const AExpected, AActual: string; const AScale: Single; var AMaxUlps: Int64;
-  var ARelative: Integer): Boolean;
+  var ARelative: Integer; var AMaxRatio: Double): Boolean;
 var
   LExpected, LActual: Cardinal;
   LUlps: Int64;
+  LRatio: Double;
 begin
   LExpected := StrToUInt('$' + AExpected);
   LActual := StrToUInt('$' + AActual);
+  // the largest differences of all the floats compared, also those that pass only by the relative tolerance
   LUlps := Abs(Ordered(LExpected) - Ordered(LActual));
+  if LUlps > AMaxUlps then
+    AMaxUlps := LUlps;
+  LRatio := Abs(PSingle(@LExpected)^ - PSingle(@LActual)^) / AScale;
+  if LRatio > AMaxRatio then
+    AMaxRatio := LRatio;
   if LUlps <= MAX_ULPS then
-  begin
-    if LUlps > AMaxUlps then
-      AMaxUlps := LUlps;
     Exit(True);
-  end;
-  Result := Abs(PSingle(@LExpected)^ - PSingle(@LActual)^) <= RELATIVE_TOLERANCE * AScale;
+  Result := LRatio <= RELATIVE_TOLERANCE;
   if Result then
     Inc(ARelative);
 end;
@@ -343,7 +346,8 @@ end;
 // the words of a line split at blanks, '=' and ','; a float is written as its eight hexadecimal digits, the other
 // words (names, counts, colours, indexes) must be the same. The scale of the relative tolerance is the largest float of
 // the line, at least 1: a vertex is origin +- left * size, so a small component carries the error of the large ones
-function SameLine(const AExpected, AActual: string; var AMaxUlps: Int64; var ARelative: Integer): Boolean;
+function SameLine(const AExpected, AActual: string; var AMaxUlps: Int64; var ARelative: Integer;
+  var AMaxRatio: Double): Boolean;
 var
   LExpected, LActual: TArray<string>;
   LIndex: Integer;
@@ -369,7 +373,7 @@ begin
       Continue;
     if not IsFloatWord(LExpected[LIndex]) or not IsFloatWord(LActual[LIndex]) then
       Exit(False);
-    if not SameFloat(LExpected[LIndex], LActual[LIndex], LScale, AMaxUlps, ARelative) then
+    if not SameFloat(LExpected[LIndex], LActual[LIndex], LScale, AMaxUlps, ARelative, AMaxRatio) then
       Exit(False);
   end;
   Result := True;
@@ -381,6 +385,7 @@ var
   LRunner: TParticleRunner;
   LIndex, LRelative: Integer;
   LMaxUlps: Int64;
+  LMaxRatio: Double;
 begin
   LGolden := TStringList.Create;
   LActual := TStringList.Create;
@@ -394,15 +399,17 @@ begin
     end;
     LMaxUlps := 0;
     LRelative := 0;
+    LMaxRatio := 0;
     for LIndex := 0 to LGolden.Count - 1 do
     begin
       Assert.IsTrue(LIndex < LActual.Count, Format('riga %d mancante: %s', [LIndex + 1, LGolden[LIndex]]));
-      Assert.IsTrue(SameLine(LGolden[LIndex], LActual[LIndex], LMaxUlps, LRelative), Format('riga %d%satteso: %s%sottenuto: %s',
+      Assert.IsTrue(SameLine(LGolden[LIndex], LActual[LIndex], LMaxUlps, LRelative, LMaxRatio), Format('riga %d%satteso: %s%sottenuto: %s',
         [LIndex + 1, sLineBreak, LGolden[LIndex], sLineBreak, LActual[LIndex]]));
     end;
     Assert.AreEqual(LGolden.Count, LActual.Count, 'numero di righe');
-    System.Writeln(Format('%s: %d righe uguali, scarto massimo %d ULP, %d valori oltre entro %g della riga', [
-      TPath.GetFileNameWithoutExtension(AScenario), LGolden.Count, LMaxUlps, LRelative, RELATIVE_TOLERANCE]));
+    System.Writeln(Format('%s: %d righe uguali; scarto massimo %d ULP e %.3g della riga; %d valori oltre %d ULP ' +
+      '(entro %g della riga)', [TPath.GetFileNameWithoutExtension(AScenario), LGolden.Count, LMaxUlps, LMaxRatio,
+      LRelative, MAX_ULPS, RELATIVE_TOLERANCE], TFormatSettings.Invariant));
   finally
     LActual.Free;
     LGolden.Free;

@@ -327,14 +327,19 @@ mover), creato da `TD3GameComposition`.
   `aimed`, strisce animate, colore dell'entita', `fadeIndex`, cilindro con anello, elica, mosche, `cycles`; spostamenti
   del tempo del gioco fino a 32766 s, diversita', tempo di arresto, `timeOffset` e `bunching` dello stadio; vite non
   esatte in un float), 1309 righe. `TTestD3RenderParticleParity` li rifa' con il risolutore e il modello di `D3Render`:
-  **interi, colori, indici, nomi uguali; float entro 4 ULP o 2E-6 del float piu' grande della riga (almeno 1)**, la
-  stessa tolleranza del golden delle particelle di `IdTech4\Decl` (il C++ e' x87: una catena con cancellazione differisce
-  di centinaia di ULP su un valore piccolo; sulla riga di un vertice l'errore e' quello della componente grande).
+  **interi, colori, indici, nomi uguali; float entro 4 ULP o 2E-6 del float piu' grande della riga (almeno 1)**: la
+  tolleranza relativa e' quella del golden delle particelle di `IdTech4\Decl`, la **scala per riga** (non per valore) e'
+  stata introdotta dopo avere visto un vertice di mars_city1 (x 1,47101 contro 1,47103 con z 116: il C++ e' x87 e una
+  componente piccola porta l'errore delle grandi). Scarti misurati (uguali a Win32 e Win64): `basic` 16 ULP e 1,6E-7 della
+  riga (9 valori oltre 4 ULP), `effects` 16 ULP e 1,0E-7 (2), `offsets` 448 ULP e 3,6E-7 (5, il valore -0,049),
+  `rounding` 4 ULP e 3,9E-7 (0); il test li stampa.
   **mars_city1** (solo a richiesta, dati commerciali): con `DD_D3RENDER_PARTICLE_FOLDER=<cartella>` il test scrive
   `mars_city1.scn` (le 18 `.prt` dei modelli della mappa con il loro testo, nessuna tabella, 144 istantanee con i parametri
   del gioco: `RandomInt( 32767 )` secondi di `idStaticEntity`, `-0.5` e diversita' 0,37 di un `func_emitter`, due assi),
   `Build-Harness-Particle.ps1 -NoBuild -External <cartella>` scrive il golden, il test lo confronta al giro dopo:
-  **9452 righe uguali a Win32 e Win64** (224 float oltre 4 ULP, tutti entro la tolleranza). Cancellare la cartella dopo.
+  **9452 righe uguali a Win32 e Win64**: scarto massimo 2048 ULP e 1,18E-6 della riga, 224 float oltre 4 ULP (vicino alla
+  tolleranza: dichiarato). Le 18 `.prt` non usano tabelle (`speed`, `size`, `aspect`, `rotation` sono numeri:
+  controllato sul testo), quindi il ramo delle tabelle e' provato solo dallo scenario `effects`. Cancellare la cartella dopo.
 - **Difetto trovato da questo confronto** (in `IdTech4\Decl`, corretto): `(particleLife + deadTime) * 1000` e
   `particleLife * 1000` erano in `Single`: con `time 1.050` il prodotto (1049,99995 nel x87) arrotondava a 1050, quindi
   ciclo di 1050 ms invece di 1049 e limiti diversi (`bioscan_beam.prt`: 148,26 invece di 148,10). Ora in `Double`
@@ -350,6 +355,10 @@ mover), creato da `TD3GameComposition`.
   interazioni con le luci; quelle con materiali traslucidi non illuminati restano vuote). Entita', avvisi, emettitori e
   aggiornamenti invariati (il rendering non estrae dal generatore del gioco). Tempo di una corsa da circa 25 a 19-36 s
   (indicativo, VM: le 1000 passate di `GetStageBounds` per stadio delle 18 `.prt`).
+- **I `func_fx` danno 0 particelle**: le 72 entita' sono esattamente i 72 `"model" "*.prt"` della mappa (`func_emitter`);
+  le particelle dei 9 `func_fx` nascono dalle azioni `FX_PARTICLE` di `idEntityFx`, non portate in
+  `IdTech4\D3Game\DelphiDoom.D3Game.EntityFx` (altra area). Il punto di aggancio c'e': l'azione presenta un'entita' con il
+  modello `.prt` per nome, che il mondo ora risolve.
 - **Non portati**: `idRenderModelBeam` (`func_beam`) e `idRenderModelLiquid` (nessuno in mars_city1: solo `.prt`),
   `idRenderModelSprite`, il riuso dell'istantanea (`cachedModel`, mai riusata per un modello continuo), `depthHack` nel
   disegno (e' nel modello per il backend), i fumi di `idSmokeParticles` del gioco (`func_smoke` e il fumo dei proiettili,
