@@ -95,7 +95,8 @@ implementation
 
 uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
-  DelphiDoom.D3Render.ModelFactory, DelphiDoom.Doom3.Md5RenderModels;
+  DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.ModelResolution.Intf, DelphiDoom.D3Render.ParticleFactory,
+  DelphiDoom.Doom3.Md5RenderModels;
 
 const
   SMapCommand = 'map';
@@ -188,6 +189,7 @@ end;
 procedure TD3EngineSteps.LoadGameDLL;
 var
   LSoundWorld: ID3SoundWorld;
+  LResolution: ID3RenderModelResolution;
 begin
   LSoundWorld := nil;
   if Assigned(FSound) then
@@ -197,6 +199,10 @@ begin
   // presents its entities to the render world after every frame, with the render models of its MD5 meshes
   FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars, nil, LSoundWorld,
     TD3RenderModelFactory.CreateSurfaceCleanup(nil), TD3Md5RenderModels.Create(nil));
+  // renderModelManager->FindModel of a .prt name: the particle systems the game presents (func_emitter...); the
+  // message of a table that cannot be integrated is not printed (the original prints it for every particle)
+  if Supports(FGame.Game.RenderWorld, ID3RenderModelResolution, LResolution) then
+    LResolution.AddModelResolver(TD3ParticleFactory.CreateModelResolver(FDeclarations.Manager, nil));
   FLinks.SetGame(FGame);
 end;
 

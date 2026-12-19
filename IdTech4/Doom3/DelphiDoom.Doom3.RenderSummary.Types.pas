@@ -53,6 +53,11 @@ type
     ///   Eighth slice, summed over the views: the views made for the subviews (at any depth) and the deepest level
     /// </summary>
     SubviewScenes, SubviewDepth: Integer;
+    /// <summary>
+    ///   The particle systems (idRenderModelPrt): the entity definitions with a particle model; summed over the views,
+    ///   the ambient surfaces of particles, the particles alive in them and their indexes
+    /// </summary>
+    ParticleEntities, ParticleSurfaces, LiveParticles, ParticleIndexes: Integer;
   end;
 
 implementation
