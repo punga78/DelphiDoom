@@ -41,10 +41,10 @@ const
 class function TRendererFake3DAnglesExact.Cosines(AMinIndex, AMaxIndex: Integer): TArray<Double>;
 var
   LPi, LAngleScale, LEpsilon, LRangeEpsilon, LTwo: TSoftExtended;
-  A1, A2, B1, B2, C1, C2: TSoftExtended;
+  LA1, LA2, LB1, LB2, LC1, LC2: TSoftExtended;
   LDeterminant, LU, LV: TSoftExtended;
-  X, Y, R: TSoftExtended;
-  LRoot, LDelta, V1, V2: TSoftExtended;
+  LX, LY, LR: TSoftExtended;
+  LRoot, LDelta, LV1, LV2: TSoftExtended;
   LLow, LHigh: TSoftExtended;
   LIndex: Integer;
   LInside: Boolean;
@@ -57,15 +57,15 @@ begin
   LRangeEpsilon := TSoftExtended.FromRatio(1, 1000);
   LEpsilon := TSoftExtended.FromRatio(1, 10000000000);
   LTwo := TSoftExtended.FromInt64(2);
-  A1 := TSoftExtended.FromInt64(AMinIndex);
-  A2 := A1 * LAngleScale * LPi / TSoftExtended.FromInt64(270);
-  LLow := A2 - LRangeEpsilon;
-  B1 := TSoftExtended.FromInt64(0);
-  B2 := TSoftExtended.FromInt64(0);
-  C1 := TSoftExtended.FromInt64(AMaxIndex);
-  C2 := C1 * LAngleScale * LPi / TSoftExtended.FromInt64(180);
-  LHigh := C2 + LRangeEpsilon;
-  LDeterminant := (A1 - B1) * (B2 - C2) - (B1 - C1) * (A2 - B2);
+  LA1 := TSoftExtended.FromInt64(AMinIndex);
+  LA2 := LA1 * LAngleScale * LPi / TSoftExtended.FromInt64(270);
+  LLow := LA2 - LRangeEpsilon;
+  LB1 := TSoftExtended.FromInt64(0);
+  LB2 := TSoftExtended.FromInt64(0);
+  LC1 := TSoftExtended.FromInt64(AMaxIndex);
+  LC2 := LC1 * LAngleScale * LPi / TSoftExtended.FromInt64(180);
+  LHigh := LC2 + LRangeEpsilon;
+  LDeterminant := (LA1 - LB1) * (LB2 - LC2) - (LB1 - LC1) * (LA2 - LB2);
   if (LDeterminant > -LEpsilon) and (LDeterminant < LEpsilon) then
   begin
     // unreachable with the real range: the points are not collinear
@@ -73,25 +73,25 @@ begin
       Result[LIndex] := 1.0;
     Exit;
   end;
-  LU := (A1 * A1 - B1 * B1 + A2 * A2 - B2 * B2) / LTwo;
-  LV := (B1 * B1 - C1 * C1 + B2 * B2 - C2 * C2) / LTwo;
-  X := (LU * (B2 - C2) - LV * (A2 - B2)) / LDeterminant;
-  Y := (LV * (A1 - B1) - LU * (B1 - C1)) / LDeterminant;
-  R := TSoftExtended.Sqrt((X - A1) * (X - A1) + (Y - A2) * (Y - A2));
+  LU := (LA1 * LA1 - LB1 * LB1 + LA2 * LA2 - LB2 * LB2) / LTwo;
+  LV := (LB1 * LB1 - LC1 * LC1 + LB2 * LB2 - LC2 * LC2) / LTwo;
+  LX := (LU * (LB2 - LC2) - LV * (LA2 - LB2)) / LDeterminant;
+  LY := (LV * (LA1 - LB1) - LU * (LB1 - LC1)) / LDeterminant;
+  LR := TSoftExtended.Sqrt((LX - LA1) * (LX - LA1) + (LY - LA2) * (LY - LA2));
   for LIndex := AMinIndex to AMaxIndex do
   begin
-    LDelta := TSoftExtended.FromInt64(LIndex) - X;
-    LRoot := TSoftExtended.Sqrt(R * R - LDelta * LDelta);
-    V1 := Y - LRoot;
-    V2 := Y + LRoot;
+    LDelta := TSoftExtended.FromInt64(LIndex) - LX;
+    LRoot := TSoftExtended.Sqrt(LR * LR - LDelta * LDelta);
+    LV1 := LY - LRoot;
+    LV2 := LY + LRoot;
     if LLow < LHigh then
-      LInside := (V1 >= LLow) and (V1 <= LHigh)
+      LInside := (LV1 >= LLow) and (LV1 <= LHigh)
     else
-      LInside := (V1 >= LHigh) and (V1 <= LLow);
+      LInside := (LV1 >= LHigh) and (LV1 <= LLow);
     if LInside then
-      Result[LIndex - AMinIndex] := TSoftExtended.Cos(V1).ToDouble
+      Result[LIndex - AMinIndex] := TSoftExtended.Cos(LV1).ToDouble
     else
-      Result[LIndex - AMinIndex] := TSoftExtended.Cos(V2).ToDouble;
+      Result[LIndex - AMinIndex] := TSoftExtended.Cos(LV2).ToDouble;
   end;
 end;
 

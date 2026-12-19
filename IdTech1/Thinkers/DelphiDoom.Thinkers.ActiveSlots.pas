@@ -84,7 +84,7 @@ var
 begin
   Result := False;
   for LIndex := 0 to High(FItems) do
-    if FItems[LIndex] = nil then
+    if not Assigned(FItems[LIndex]) then
     begin
       FItems[LIndex] := AItem;
       Result := True;
@@ -108,7 +108,7 @@ var
 begin
   Result := -1;
   // a free slot is not a thinker
-  if AItem = nil then
+  if not Assigned(AItem) then
     Exit;
   for LIndex := 0 to High(FItems) do
     if FItems[LIndex] = AItem then

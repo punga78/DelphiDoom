@@ -263,7 +263,7 @@ var
   LMaterial: Integer;
 begin
   Result := -1;
-  if FModel = nil then
+  if not Assigned(FModel) then
     Exit;
   LMaterial := FModel.FindMaterialByTextureName(ATextureName);
   if LMaterial >= 0 then
@@ -318,7 +318,7 @@ begin
   Result := False;
   AMinimum := MaxSingle;
   AMaximum := -MaxSingle;
-  if FMesh = nil then
+  if not Assigned(FMesh) then
     Exit;
   for LBatch := 0 to FMesh.BatchCount - 1 do
     for LVertex := 0 to High(FMesh.Batches[LBatch].Vertices) do
@@ -372,43 +372,43 @@ var
   LOriginX, LOriginY: Single;
   LColorMap: TBytes;
 
-  function Cross(const P, Q: TVector): TVector;
+  function Cross(const AP, AQ: TVector): TVector;
   begin
-    Result[0] := P[1] * Q[2] - P[2] * Q[1];
-    Result[1] := P[2] * Q[0] - P[0] * Q[2];
-    Result[2] := P[0] * Q[1] - P[1] * Q[0];
+    Result[0] := AP[1] * AQ[2] - AP[2] * AQ[1];
+    Result[1] := AP[2] * AQ[0] - AP[0] * AQ[2];
+    Result[2] := AP[0] * AQ[1] - AP[1] * AQ[0];
   end;
 
-  function Subtract(const P, Q: TVector): TVector;
+  function Subtract(const AP, AQ: TVector): TVector;
   begin
-    Result[0] := P[0] - Q[0];
-    Result[1] := P[1] - Q[1];
-    Result[2] := P[2] - Q[2];
+    Result[0] := AP[0] - AQ[0];
+    Result[1] := AP[1] - AQ[1];
+    Result[2] := AP[2] - AQ[2];
   end;
 
-  function Dot(const P, Q: TVector): Single;
+  function Dot(const AP, AQ: TVector): Single;
   begin
-    Result := P[0] * Q[0] + P[1] * Q[1] + P[2] * Q[2];
+    Result := AP[0] * AQ[0] + AP[1] * AQ[1] + AP[2] * AQ[2];
   end;
 
-  procedure Normalize(var P: TVector);
+  procedure Normalize(var AP: TVector);
   var
     LNorm: Single;
   begin
-    LNorm := Sqrt(Dot(P, P));
+    LNorm := Sqrt(Dot(AP, AP));
     if LNorm > 1E-9 then
     begin
-      P[0] := P[0] / LNorm;
-      P[1] := P[1] / LNorm;
-      P[2] := P[2] / LNorm;
+      AP[0] := AP[0] / LNorm;
+      AP[1] := AP[1] / LNorm;
+      AP[2] := AP[2] / LNorm;
     end;
   end;
 
-  function Project(const P: TVector): TSpeedRasterVertex;
+  function Project(const AP: TVector): TSpeedRasterVertex;
   begin
-    Result.X := LScale * Dot(P, LRight);
-    Result.Y := -LScale * Dot(P, LScreenUp);
-    Result.Depth := Dot(P, LView);
+    Result.X := LScale * Dot(AP, LRight);
+    Result.Y := -LScale * Dot(AP, LScreenUp);
+    Result.Depth := Dot(AP, LView);
     Result.U := 0;
     Result.V := 0;
   end;
@@ -417,7 +417,7 @@ var
   LCar: TArray<Single>;
   LUp, LCamera: TVector;
 begin
-  if FModel = nil then
+  if not Assigned(FModel) then
     raise EInvalidOpException.Create(SSpeedCarNoModel);
   if (AVariant < 0) or (AVariant >= SPEED_CAR_VARIANTS) then
     AVariant := 0;

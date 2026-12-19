@@ -308,7 +308,7 @@ function TGlbspPartitioner.EvalPartitionWorker(const ASegList: TGlbspSuperBlock;
 var
   LCheck: TGlbspSeg;
   LQnty: Double;
-  A, B, FA, FB: Double;
+  LA, LB, LFA, LFB: Double;
   LNum: Integer;
   LFactor: Integer;
 
@@ -360,21 +360,21 @@ begin
       // The relation of the lines to each other
       if LCheck.SourceLine = APart.SourceLine then
       begin
-        A := 0;
-        B := 0;
-        FA := 0;
-        FB := 0;
+        LA := 0;
+        LB := 0;
+        LFA := 0;
+        LFB := 0;
       end
       else
       begin
-        A := APart.PerpDist(LCheck.PsX, LCheck.PsY);
-        B := APart.PerpDist(LCheck.PeX, LCheck.PeY);
-        FA := Abs(A);
-        FB := Abs(B);
+        LA := APart.PerpDist(LCheck.PsX, LCheck.PsY);
+        LB := APart.PerpDist(LCheck.PeX, LCheck.PeY);
+        LFA := Abs(LA);
+        LFB := Abs(LB);
       end;
 
       // On the same line as the partition: the direction tells the side
-      if (FA <= DIST_EPSILON) and (FB <= DIST_EPSILON) then
+      if (LFA <= DIST_EPSILON) and (LFB <= DIST_EPSILON) then
       begin
         if LCheck.PdX * APart.PdX + LCheck.PdY * APart.PdY < 0 then
           AddLeft
@@ -385,51 +385,51 @@ begin
 
       // Passing through a vertex is normally fine, but the vertex could be on
       // a sector that must not be split (thanks to Janis Legzdinsh)
-      if (FA <= DIST_EPSILON) or (FB <= DIST_EPSILON) then
+      if (LFA <= DIST_EPSILON) or (LFB <= DIST_EPSILON) then
       begin
         if Assigned(LCheck.Linedef) and LCheck.Linedef.IsPrecious then
           Inc(AInfo.Cost, 40 * LFactor * PRECIOUS_MULTIPLY);
       end;
 
       // Right side
-      if (A > -DIST_EPSILON) and (B > -DIST_EPSILON) then
+      if (LA > -DIST_EPSILON) and (LB > -DIST_EPSILON) then
       begin
         AddRight;
 
         // Near misses are bad: they can create very short minisegs later,
         // so the closer the miss, the higher the cost
-        if ((A >= IFFY_LEN) and (B >= IFFY_LEN)) or
-          ((A <= DIST_EPSILON) and (B >= IFFY_LEN)) or
-          ((B <= DIST_EPSILON) and (A >= IFFY_LEN)) then
+        if ((LA >= IFFY_LEN) and (LB >= IFFY_LEN)) or
+          ((LA <= DIST_EPSILON) and (LB >= IFFY_LEN)) or
+          ((LB <= DIST_EPSILON) and (LA >= IFFY_LEN)) then
           Continue;
 
         Inc(AInfo.NearMiss);
 
-        if (A <= DIST_EPSILON) or (B <= DIST_EPSILON) then
-          LQnty := IFFY_LEN / Max(A, B)
+        if (LA <= DIST_EPSILON) or (LB <= DIST_EPSILON) then
+          LQnty := IFFY_LEN / Max(LA, LB)
         else
-          LQnty := IFFY_LEN / Min(A, B);
+          LQnty := IFFY_LEN / Min(LA, LB);
 
         Inc(AInfo.Cost, Trunc(100 * LFactor * (LQnty * LQnty - 1.0)));
         Continue;
       end;
 
       // Left side
-      if (A < DIST_EPSILON) and (B < DIST_EPSILON) then
+      if (LA < DIST_EPSILON) and (LB < DIST_EPSILON) then
       begin
         AddLeft;
 
-        if ((A <= -IFFY_LEN) and (B <= -IFFY_LEN)) or
-          ((A >= -DIST_EPSILON) and (B <= -IFFY_LEN)) or
-          ((B >= -DIST_EPSILON) and (A <= -IFFY_LEN)) then
+        if ((LA <= -IFFY_LEN) and (LB <= -IFFY_LEN)) or
+          ((LA >= -DIST_EPSILON) and (LB <= -IFFY_LEN)) or
+          ((LB >= -DIST_EPSILON) and (LA <= -IFFY_LEN)) then
           Continue;
 
         Inc(AInfo.NearMiss);
 
-        if (A >= -DIST_EPSILON) or (B >= -DIST_EPSILON) then
-          LQnty := IFFY_LEN / -Min(A, B)
+        if (LA >= -DIST_EPSILON) or (LB >= -DIST_EPSILON) then
+          LQnty := IFFY_LEN / -Min(LA, LB)
         else
-          LQnty := IFFY_LEN / -Max(A, B);
+          LQnty := IFFY_LEN / -Max(LA, LB);
 
         Inc(AInfo.Cost, Trunc(70 * LFactor * (LQnty * LQnty - 1.0)));
         Continue;
@@ -448,10 +448,10 @@ begin
 
       // A split near one of the ends makes a really short seg (the "iffy"
       // segs, one source of the slime trails) and costs a lot
-      if (FA < IFFY_LEN) or (FB < IFFY_LEN) then
+      if (LFA < IFFY_LEN) or (LFB < IFFY_LEN) then
       begin
         Inc(AInfo.Iffy);
-        LQnty := IFFY_LEN / Min(FA, FB);
+        LQnty := IFFY_LEN / Min(LFA, LFB);
         Inc(AInfo.Cost, Trunc(140 * LFactor * (LQnty * LQnty - 1.0)));
       end;
     finally
@@ -504,7 +504,7 @@ class function TGlbspPartitioner.FindSegFromStaleNode(const APartList: TGlbspSup
 var
   LPart: TGlbspSeg;
   LNum: Integer;
-  FA, FB: Double;
+  LFA, LFB: Double;
 begin
   LPart := APartList.Segs;
   while Assigned(LPart) do
@@ -512,10 +512,10 @@ begin
     // Minisegs are never partition candidates
     if Assigned(LPart.Linedef) then
     begin
-      FA := Abs(LPart.PerpDist(AStaleNode.X, AStaleNode.Y));
-      FB := Abs(LPart.PerpDist(AStaleNode.X + AStaleNode.Dx, AStaleNode.Y + AStaleNode.Dy));
+      LFA := Abs(LPart.PerpDist(AStaleNode.X, AStaleNode.Y));
+      LFB := Abs(LPart.PerpDist(AStaleNode.X + AStaleNode.Dx, AStaleNode.Y + AStaleNode.Dy));
 
-      if (FA < DIST_EPSILON) and (FB < DIST_EPSILON) then
+      if (LFA < DIST_EPSILON) and (LFB < DIST_EPSILON) then
       begin
         // Found it: does it run in the same direction?
         if AStaleNode.Dx * LPart.PdX + AStaleNode.Dy * LPart.PdY < 0 then
@@ -605,23 +605,23 @@ procedure TGlbspPartitioner.DivideOneSeg(const ACur, APart: TGlbspSeg; const ALe
 var
   LNewSeg: TGlbspSeg;
   LX, LY: Double;
-  A, B: Double;
+  LA, LB: Double;
   LSelfRef: Boolean;
 begin
   // The relation of the lines to each other
-  A := APart.PerpDist(ACur.PsX, ACur.PsY);
-  B := APart.PerpDist(ACur.PeX, ACur.PeY);
+  LA := APart.PerpDist(ACur.PsX, ACur.PsY);
+  LB := APart.PerpDist(ACur.PeX, ACur.PeY);
 
   LSelfRef := Assigned(ACur.Linedef) and ACur.Linedef.SelfRef;
 
   if ACur.SourceLine = APart.SourceLine then
   begin
-    A := 0;
-    B := 0;
+    LA := 0;
+    LB := 0;
   end;
 
   // On the same line: the direction tells the side
-  if (Abs(A) <= DIST_EPSILON) and (Abs(B) <= DIST_EPSILON) then
+  if (Abs(LA) <= DIST_EPSILON) and (Abs(LB) <= DIST_EPSILON) then
   begin
     AddIntersection(ACutList, ACur.Start, APart, LSelfRef);
     AddIntersection(ACutList, ACur.EndVertex, APart, LSelfRef);
@@ -634,11 +634,11 @@ begin
   end;
 
   // Right side
-  if (A > -DIST_EPSILON) and (B > -DIST_EPSILON) then
+  if (LA > -DIST_EPSILON) and (LB > -DIST_EPSILON) then
   begin
-    if A < DIST_EPSILON then
+    if LA < DIST_EPSILON then
       AddIntersection(ACutList, ACur.Start, APart, LSelfRef)
-    else if B < DIST_EPSILON then
+    else if LB < DIST_EPSILON then
       AddIntersection(ACutList, ACur.EndVertex, APart, LSelfRef);
 
     TGlbspSuperBlocks.AddSegToSuper(ARightList, ACur);
@@ -646,11 +646,11 @@ begin
   end;
 
   // Left side
-  if (A < DIST_EPSILON) and (B < DIST_EPSILON) then
+  if (LA < DIST_EPSILON) and (LB < DIST_EPSILON) then
   begin
-    if A > -DIST_EPSILON then
+    if LA > -DIST_EPSILON then
       AddIntersection(ACutList, ACur.Start, APart, LSelfRef)
-    else if B > -DIST_EPSILON then
+    else if LB > -DIST_EPSILON then
       AddIntersection(ACutList, ACur.EndVertex, APart, LSelfRef);
 
     TGlbspSuperBlocks.AddSegToSuper(ALeftList, ACur);
@@ -658,13 +658,13 @@ begin
   end;
 
   // A and B are not zero and have opposite signs: the seg is split
-  ComputeIntersection(ACur, APart, A, B, LX, LY);
+  ComputeIntersection(ACur, APart, LA, LB, LX, LY);
 
   LNewSeg := SplitSeg(ACur, LX, LY);
 
   AddIntersection(ACutList, ACur.EndVertex, APart, LSelfRef);
 
-  if A < 0 then
+  if LA < 0 then
   begin
     TGlbspSuperBlocks.AddSegToSuper(ALeftList, ACur);
     TGlbspSuperBlocks.AddSegToSuper(ARightList, LNewSeg);

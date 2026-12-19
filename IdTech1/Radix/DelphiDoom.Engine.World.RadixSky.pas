@@ -31,7 +31,7 @@ type
   TRadixSkyEngine = class sealed
   public
     /// <summary>How far past the ceiling (ACeiling) or below the floor of the sector the thing can go</summary>
-    class function Offset(mo: Pmobj_t; sector: Psector_t; ACeiling: Boolean): fixed_t; static;
+    class function Offset(AMo: Pmobj_t; ASector: Psector_t; ACeiling: Boolean): fixed_t; static;
     /// <summary>
     ///   P_CheckPosition: the base planes of the sector under the thing that is moved (TMapCheck)
     ///   are lowered and raised by the offsets; the lines then close them as they always did
@@ -49,27 +49,27 @@ uses
   radix_pickups,
   DelphiDoom.Radix.Physics.Movement;
 
-class function TRadixSkyEngine.Offset(mo: Pmobj_t; sector: Psector_t; ACeiling: Boolean): fixed_t;
+class function TRadixSkyEngine.Offset(AMo: Pmobj_t; ASector: Psector_t; ACeiling: Boolean): fixed_t;
 var
   LThruSky, LPrevent: Boolean;
   LMiddleLimit: fixed_t;
   LIsSky: Boolean;
 begin
-  TRadixPickupsRoutines.RX_ActorSkyFlight(mo._type, LThruSky, LPrevent);
+  TRadixPickupsRoutines.RX_ActorSkyFlight(AMo._type, LThruSky, LPrevent);
   LMiddleLimit := 0;
-  if sector.midsec >= 0 then
+  if ASector.midsec >= 0 then
   begin
     if ACeiling then
-      LMiddleLimit := TSetupBaseRoutines.sectors[sector.midsec].floorheight
+      LMiddleLimit := TSetupBaseRoutines.sectors[ASector.midsec].floorheight
     else
-      LMiddleLimit := TSetupBaseRoutines.sectors[sector.midsec].ceilingheight;
+      LMiddleLimit := TSetupBaseRoutines.sectors[ASector.midsec].ceilingheight;
   end;
   if ACeiling then
-    LIsSky := sector.ceilingpic = TRendererSky.skyflatnum
+    LIsSky := ASector.ceilingpic = TRendererSky.skyflatnum
   else
-    LIsSky := sector.floorpic = TRendererSky.skyflatnum;
-  Result := TRadixMovementRules.SectorSkyOffset(ACeiling, sector.midsec >= 0, mo.z, LMiddleLimit, LIsSky,
-    mo.flags and MF_MISSILE <> 0, LThruSky, LPrevent);
+    LIsSky := ASector.floorpic = TRendererSky.skyflatnum;
+  Result := TRadixMovementRules.SectorSkyOffset(ACeiling, ASector.midsec >= 0, AMo.z, LMiddleLimit, LIsSky,
+    AMo.flags and MF_MISSILE <> 0, LThruSky, LPrevent);
 end;
 
 class procedure TRadixSkyEngine.AdjustCheckedPlanes;

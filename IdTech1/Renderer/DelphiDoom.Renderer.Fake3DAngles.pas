@@ -23,10 +23,10 @@ type
   TRendererFake3DAngles = class(TInterfacedObject, IRendererFake3DAngles)
 {$IFDEF CPUX86}
   strict private
-    class function CircleFromPoints(const A1, A2, B1, B2, C1, C2: Extended;
-      out X, Y, R: Extended): Boolean; static;
-    class procedure PointsInCircle(L: Integer; const X, Y, R: Extended;
-      out V1, V2: Extended); static;
+    class function CircleFromPoints(const A1, A2, AB1, AB2, AC1, AC2: Extended;
+      out AX, AY, AR: Extended): Boolean; static;
+    class procedure PointsInCircle(AL: Integer; const AX, AY, AR: Extended;
+      out AV1, AV2: Extended); static;
 {$ENDIF}
   public
     function Cosines(AMinIndex, AMaxIndex: Integer): TArray<Double>;
@@ -50,35 +50,35 @@ const
 { TRendererFake3DAngles }
 
 {$IFDEF CPUX86}
-class function TRendererFake3DAngles.CircleFromPoints(const A1, A2, B1, B2, C1, C2: Extended;
-  out X, Y, R: Extended): Boolean;
+class function TRendererFake3DAngles.CircleFromPoints(const A1, A2, AB1, AB2, AC1, AC2: Extended;
+  out AX, AY, AR: Extended): Boolean;
 var
   LDeterminant: Extended;
   LU: Extended;
   LV: Extended;
 begin
-  X := 0;
-  Y := 0;
-  R := 0;
-  LDeterminant := (A1 - B1) * (B2 - C2) - (B1 - C1) * (A2 - B2);
+  AX := 0;
+  AY := 0;
+  AR := 0;
+  LDeterminant := (A1 - AB1) * (AB2 - AC2) - (AB1 - AC1) * (A2 - AB2);
   if (LDeterminant > -COLLINEAR_EPSILON) and (LDeterminant < COLLINEAR_EPSILON) then
     Exit(False);
-  LU := (A1 * A1 - B1 * B1 + A2 * A2 - B2 * B2) / 2;
-  LV := (B1 * B1 - C1 * C1 + B2 * B2 - C2 * C2) / 2;
-  X := (LU * (B2 - C2) - LV * (A2 - B2)) / LDeterminant;
-  Y := (LV * (A1 - B1) - LU * (B1 - C1)) / LDeterminant;
-  R := Sqrt((X - A1) * (X - A1) + (Y - A2) * (Y - A2));
+  LU := (A1 * A1 - AB1 * AB1 + A2 * A2 - AB2 * AB2) / 2;
+  LV := (AB1 * AB1 - AC1 * AC1 + AB2 * AB2 - AC2 * AC2) / 2;
+  AX := (LU * (AB2 - AC2) - LV * (A2 - AB2)) / LDeterminant;
+  AY := (LV * (A1 - AB1) - LU * (AB1 - AC1)) / LDeterminant;
+  AR := Sqrt((AX - A1) * (AX - A1) + (AY - A2) * (AY - A2));
   Result := True;
 end;
 
-class procedure TRendererFake3DAngles.PointsInCircle(L: Integer; const X, Y, R: Extended;
-  out V1, V2: Extended);
+class procedure TRendererFake3DAngles.PointsInCircle(AL: Integer; const AX, AY, AR: Extended;
+  out AV1, AV2: Extended);
 var
   LRoot: Extended;
 begin
-  LRoot := Sqrt(R * R - (L - X) * (L - X));
-  V1 := Y - LRoot;
-  V2 := Y + LRoot;
+  LRoot := Sqrt(AR * AR - (AL - AX) * (AL - AX));
+  AV1 := AY - LRoot;
+  AV2 := AY + LRoot;
 end;
 {$ENDIF}
 
@@ -91,34 +91,34 @@ end;
 {$ELSE}
 function TRendererFake3DAngles.Cosines(AMinIndex, AMaxIndex: Integer): TArray<Double>;
 var
-  A1, A2, B1, B2, C1, C2: Extended;
-  X, Y, R: Extended;
-  V1, V2: Extended;
+  LA1, LA2, LB1, LB2, LC1, LC2: Extended;
+  LX, LY, LR: Extended;
+  LV1, LV2: Extended;
   LLow, LHigh: Extended;
   LIndex: Integer;
 begin
   if AMaxIndex < AMinIndex then
     raise EArgumentException.Create('AMaxIndex');
   SetLength(Result, AMaxIndex - AMinIndex + 1);
-  A1 := AMinIndex;
-  A2 := A1 * LOOK_DIRECTION_TO_ANGLE * Pi / 270;
-  LLow := A2 - RANGE_EPSILON;
-  B1 := 0.0;
-  B2 := 0.0;
-  C1 := AMaxIndex;
-  C2 := C1 * LOOK_DIRECTION_TO_ANGLE * Pi / 180;
-  LHigh := C2 + RANGE_EPSILON;
-  if CircleFromPoints(A1, A2, B1, B2, C1, C2, X, Y, R) then
+  LA1 := AMinIndex;
+  LA2 := LA1 * LOOK_DIRECTION_TO_ANGLE * Pi / 270;
+  LLow := LA2 - RANGE_EPSILON;
+  LB1 := 0.0;
+  LB2 := 0.0;
+  LC1 := AMaxIndex;
+  LC2 := LC1 * LOOK_DIRECTION_TO_ANGLE * Pi / 180;
+  LHigh := LC2 + RANGE_EPSILON;
+  if CircleFromPoints(LA1, LA2, LB1, LB2, LC1, LC2, LX, LY, LR) then
   begin
     for LIndex := AMinIndex to AMaxIndex do
     begin
-      PointsInCircle(LIndex, X, Y, R, V1, V2);
+      PointsInCircle(LIndex, LX, LY, LR, LV1, LV2);
       // the root of the circle that is inside the range of the angles
-      if ((LLow < LHigh) and (V1 >= LLow) and (V1 <= LHigh)) or
-        ((not (LLow < LHigh)) and (V1 >= LHigh) and (V1 <= LLow)) then
-        Result[LIndex - AMinIndex] := Cos(V1)
+      if ((LLow < LHigh) and (LV1 >= LLow) and (LV1 <= LHigh)) or
+        ((not (LLow < LHigh)) and (LV1 >= LHigh) and (LV1 <= LLow)) then
+        Result[LIndex - AMinIndex] := Cos(LV1)
       else
-        Result[LIndex - AMinIndex] := Cos(V2);
+        Result[LIndex - AMinIndex] := Cos(LV2);
     end;
   end
   else // unreachable with the real range: the points are not collinear
