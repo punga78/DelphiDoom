@@ -129,3 +129,11 @@ Con i dati del gioco: `-headless` esegue 60 fotogrammi di `game/mars_city1` (usc
 avvisi) e il caricamento di `-viewmap` e' provato con uno schermo finto (542 entita' con modello, 42 teste).
 **Non provati** la finestra e l'aspetto dei modelli (orientamento della posa di riferimento, posizione delle teste).
 I test su dati sintetici non sono stati eseguiti dall'autore. Vedi `CLAUDE.md`.
+
+**Combattimento (2026-12-19, #255)**: il riepilogo ha in coda la riga `projectiles: <lanciati> launched, <esplosi> exploded, <spenti> fizzled` (`TD3GameComposition.ProjectileStats`) e c'e' il comando del gioco `script <testo>` (`Cmd_Script_f`, `TD3ScriptCommand`, come `damage` richiede il giocatore locale). Gli argomenti perdono le virgolette (come `idCmdArgs::Args`): lo script va passato come un solo argomento e senza stringhe letterali. Esempio deterministico su `mars_city1` (da PowerShell, con `Start-Process -ArgumentList` come stringa unica; da Git Bash le virgolette interne arrivano come `\"`):
+
+```
+Doom3.exe -headless -frames 600 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 100 +script "$tim_char_sentry_1.fireMissileAtTarget( $player1.getKey( $player1.getName() ), $player1.getName() )"
+```
+
+Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con tre colpi (`fireMissileAtTarget`, `attackMissile`, `fireMissileAtTarget` a 30 fotogrammi l'uno dall'altro) `3 launched, 3 exploded, 0 fizzled` e 3 decalcomanie del gioco, a Win32 e Win64.

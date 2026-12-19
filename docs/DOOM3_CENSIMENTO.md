@@ -193,3 +193,14 @@ Il passo successivo di allora (composition root e programma `Doom3 -headless`, f
 **Fatto nell'ondata 41**: `idActor` e `idAI` con il solo stato allo spawn e l'attivazione (dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato, test scritti e non eseguiti, mappa vera non provata. **Passo successivo**: la macchina a stati dello script (`idAnimState`, costruttore e thread dell'attore, eventi di animazione di `idActor`), poi testa e allegati (`idAFAttachment`, bind a un giunto).
 
 **Fatto nell'ondata 42**: `idEntity::BindToJoint` vero sui giunti dell'animator (anche `bindanim` e l'evento `bindToJoint`), testa (`def_head`, `idAFAttachment`) e allegati (`def_attach`) di `idActor`; dettagli e deviazioni in `IdTech4\D3Game\CLAUDE.md`; test scritti e non eseguiti, mappa vera non eseguita. **Passo successivo**: la macchina a stati dello script.
+
+## 11. Il combattimento (2026-12-19): missili dell'IA, fuoco di `idWeapon`, comando `script`
+
+Fatto (dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "Combattimento"); la fase 4d avanza:
+
+- **Missili dell'IA** (`TD3AIMissile`, `TD3AITrajectory`, eventi `createMissile`, `attackMissile`, `fireMissileAtTarget`, `launchMissile`, `muzzleFlash`, `attackBegin`, `attackEnd`): il proiettile di `def_projectile` misurato allo spawn, la mira con la traiettoria balistica, l'imprecisione, il cono, la dispersione con le estrazioni nell'ordine del C++. Parita' sul C++ vero (`Build-Harness-Missile.ps1`, 3 scenari, 223 righe, zero differenze a Win32 e Win64).
+- **Fuoco e munizioni di `idWeapon`** (`TD3WeaponFire`, `TD3Inventory.HasAmmo`/`UseAmmo`): `Event_LaunchProjectiles`, `GetGlobalJointTransform`, gli eventi delle munizioni. Parita' sul C++ vero (`Build-Harness-Weapon.ps1`, 3 scenari, 384 righe, zero differenze a Win32 e Win64). **Non collegato**: mancano l'entita' `idWeapon` con il modello di vista e lo script dell'arma, il cambio d'arma del giocatore e gli `usercmd`.
+- **Comando `script`** (`Cmd_Script_f`) e riga `projectiles` nel riepilogo di `Doom3 -headless`.
+- **Numeri su `mars_city1`** (600 fotogrammi, Win32 e Win64 uguali): da soli 0 proiettili (anche nel C++: niente nemici, `no_Weapons 1`); con tre `+script` che fanno sparare `tim_char_sentry_1` verso il giocatore 3 lanciati, 3 esplosi, 3 decalcomanie proiettate.
+
+**Non fatto, e perche'**: il nemico e la percezione dell'IA (nessuna IA sceglie da sola di sparare), il corpo a corpo, l'entita' `idWeapon` e il giocatore che spara (serve il giocatore intero: vista in prima persona, `usercmd`, script dell'arma su un modello di vista), il modello di combattimento degli attori (i proiettili li attraversano), il danno ad area. **Passo successivo**: l'entita' `idWeapon` con lo script dell'arma sopra `TD3ActorScript` e il cambio d'arma, oppure il nemico dell'IA (`SetEnemy`, `FindEnemy`) perche' `Torso_RangeAttack` della sentinella parta da solo.
