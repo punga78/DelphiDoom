@@ -51,3 +51,25 @@ LBackend := LFactory.CreateBackend(LImages, VertexCache, ViewPasses, Window);
 LBackend.ExecuteCommands([TD3BackendCommand.MakeSetBuffer(GL_BACK, Frame), TD3BackendCommand.MakeDrawView(View),
   TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers)]);
 ```
+
+**Fetta 3** (2026-12-19): il ciclo delle luci e le ombre a stencil (dettagli in `CLAUDE.md`):
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.Shadow.Types` | `TD3ShadowCacheVertex` (`shadowCache_t`, 16 byte), `TD3BackendShadowTriangles`, `TD3BackendShadowSurface`, `TD3BackendLightShadows` (campo `Shadows` di `TD3BackendLight`), `D3_SHADOW_CAP_INFINITE`, `D3_VPROG_STENCIL_SHADOW`, `D3_PP_LIGHT_ORIGIN` |
+| `DelphiDoom.D3Backend.ShadowCache.Intf` / `.ShadowCache` | `ID3ShadowCache` / `TD3ShadowCache`: `R_CreateVertexProgramShadowCache`, `R_CreatePrivateShadowCache` |
+| `DelphiDoom.D3Backend.LightPassSettings.Intf` / `.LightPassSettings` | le cvar delle ombre e del ciclo delle luci con i default dell'originale |
+| `DelphiDoom.D3Backend.DepthHack` | i tre depth hack, condivisi dalla lista e dalla catena |
+| `DelphiDoom.D3Backend.SurfaceChain.Types` / `.SurfaceChainRenderer` | `TD3SurfaceChainLink`; `RB_RenderDrawSurfChainWithFunction` |
+| `DelphiDoom.D3Backend.StencilShadowPass` | `RB_StencilShadowPass`, `RB_T_Shadow`, `RB_DrawShadowElementsWithCounters` |
+| `DelphiDoom.D3Backend.InteractionDrawer.Intf` | `ID3BackendInteractionDrawer`: `RB_ARB2_CreateDrawInteractions` (fetta 5) |
+| `DelphiDoom.D3Backend.LightInteractionPass` | `RB_ARB2_DrawInteractions` |
+
+```pascal
+LLightPass := LFactory.CreateLightInteractionPass(LImages, TD3ShadowCache.Create, TD3LightPassSettings.Create,
+  Interactions);                                                // ID3BackendInteractionDrawer della fetta 5
+LLightPass.Draw(View, LightPasses);                             // dentro ID3BackendViewPasses.DrawInteractions
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 104 (Win32 e Win64). Oracolo: `Tools\Verifica\255\Build-Harness-StencilShadow.ps1`
+(con `-External` anche su mars_city1, dati fuori dal repository).

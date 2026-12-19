@@ -262,6 +262,15 @@ type
     ScissorRect: TD3ScreenRect;
     ViewInsideLight: Boolean;
     ViewSeesGlobalLightOrigin: Boolean;
+    /// <summary>
+    ///   viewSeesShadowPlaneBits: the planes 5 of the shadow frustums that the eye is closer to than 32 units, when it
+    ///   is outside the light (63 inside: never read then); the backend skips the caps of a static shadow with them
+    /// </summary>
+    ViewSeesShadowPlaneBits: Integer;
+    /// <summary>
+    ///   globalLightOrigin: where the shadows are projected from (the backend gives it to the shadow program)
+    /// </summary>
+    GlobalLightOrigin: TGeoVec3;
     /// <summary>A projected light (its volume is the polytope of its projection)</summary>
     ProjectedLight: Boolean;
     /// <summary>

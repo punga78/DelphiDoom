@@ -111,6 +111,16 @@ type
     procedure DrawBuffer(const AMode: Cardinal);
     /// <summary>glFinish</summary>
     procedure Finish;
+    /// <summary>glStencilOp</summary>
+    procedure StencilOp(const AFail, ADepthFail, ADepthPass: Cardinal);
+    /// <summary>glBindProgramARB</summary>
+    procedure BindProgram(const ATarget, AProgram: Cardinal);
+    /// <summary>glProgramEnvParameter4fvARB</summary>
+    procedure ProgramEnvParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+    /// <summary>glDepthBoundsEXT</summary>
+    procedure DepthBounds(const AMinimum, AMaximum: Double);
+    /// <summary>glColor3f</summary>
+    procedure Color3f(const ARed, AGreen, ABlue: Single);
   end;
 
 implementation
@@ -328,6 +338,31 @@ end;
 procedure TD3GlDevice.Finish;
 begin
   glFinish;
+end;
+
+procedure TD3GlDevice.StencilOp(const AFail, ADepthFail, ADepthPass: Cardinal);
+begin
+  glStencilOp(AFail, ADepthFail, ADepthPass);
+end;
+
+procedure TD3GlDevice.BindProgram(const ATarget, AProgram: Cardinal);
+begin
+  glBindProgramARB(ATarget, AProgram);
+end;
+
+procedure TD3GlDevice.ProgramEnvParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+begin
+  glProgramEnvParameter4fvARB(ATarget, AIndex, PGLfloat(AParameters));
+end;
+
+procedure TD3GlDevice.DepthBounds(const AMinimum, AMaximum: Double);
+begin
+  glDepthBoundsEXT(AMinimum, AMaximum);
+end;
+
+procedure TD3GlDevice.Color3f(const ARed, AGreen, ABlue: Single);
+begin
+  glColor3f(ARed, AGreen, ABlue);
 end;
 
 end.

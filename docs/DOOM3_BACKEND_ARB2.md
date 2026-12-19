@@ -122,7 +122,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 (**fatta**, nona fetta: `Framework\Sistema\OpenGlBinding\Recorder\CLAUDE.md`) |
 | 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 (**fatta**, 2026-12-19: vedi §8) |
 | 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 (**fatta**, 2026-12-19, senza `TD3ShadowCache` che passa alla fetta 3: vedi §9) |
-| 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 |
+| 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 (**fatta**, 2026-12-19: vedi Â§10) |
 | 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 |
 | 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
 | 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 |
@@ -178,3 +178,19 @@ Win64. Difetti conservati, differenze (texgen di cielo, vetro e riflesso negli s
 eccezione) e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 84 test (con `cull_invalidate`, 14 scenari della macchina a stati). Limite noto per la fetta 6: `ID3BackendViewPasses.DrawShaderPasses` non restituisce le superfici fatte (nel C++ decidono la seconda chiamata con `r_skipAmbient`/`r_skipPostProcess`); la seconda chiamata viene dal piano.
 **Passo successivo**: fetta 3 (`TD3ShadowPass`, `TD3ShadowCache`, `glStencilOp`/`glActiveStencilFaceEXT`, il
 programma `shadow.vp` di prova), dentro `ID3BackendViewPasses.DrawInteractions`.
+
+## 10. Fetta 3 fatta (2026-12-19): ciclo delle luci e ombre a stencil
+
+Unit nuove in `IdTech4\D3Backend`: `TD3LightInteractionPass` (`RB_ARB2_DrawInteractions`), `TD3StencilShadowPass`
+(`RB_StencilShadowPass`, `RB_T_Shadow`, `RB_DrawShadowElementsWithCounters`), `TD3ShadowCache` (`R_Create*ShadowCache`),
+`TD3SurfaceChainRenderer`, `TD3DepthHack`, `ID3LightPassSettings`; le interazioni sono il contratto
+`ID3BackendInteractionDrawer` (fetta 5). Rispetto al Â§3 e al Â§4: **non esiste un disegno a due facce** nel sorgente GPL
+(`glActiveStencilFaceEXT` solo caricato, `r_useTwoSidedStencil` solo stampato; `RB_T_Shadow` fa due chiamate con
+`GL_Cull`), e non c'e' uno z-fail di Carmack: la scelta e' tra "esterno" (depth pass, con meno tappi) e il precarico
+"patent-free" piu' depth pass. `TD3ShadowPass` si chiama `TD3StencilShadowPass`; il ciclo delle luci (che il Â§4 metteva
+in `TD3InteractionPass`) e' in questa fetta perche' decide le passate d'ombra; `shadow.vp` non serve qui (si lega solo
+il nome 5: il caricamento dei programmi e' la fetta 4). Oracolo `Tools\Verifica\255\Build-Harness-StencilShadow.ps1`: 5
+scenari sintetici (2511 righe) e mars_city1 (`-External`, 860 righe, una vista con 25 volumi di 21 luci) uguali riga per
+riga a Win32 e Win64. Il frontend da' ora `viewSeesShadowPlaneBits` e `globalLightOrigin` delle luci. Difetti conservati,
+differenze e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 104 test.
+**Passo successivo**: fetta 4 (immagini e programmi ARB) o 5 (interazioni, dentro `ID3BackendInteractionDrawer`).

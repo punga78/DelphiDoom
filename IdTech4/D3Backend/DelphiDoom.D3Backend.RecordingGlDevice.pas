@@ -123,6 +123,16 @@ type
     procedure DrawBuffer(const AMode: Cardinal);
     /// <summary>glFinish()</summary>
     procedure Finish;
+    /// <summary>glStencilOp($fail,$depthfail,$depthpass)</summary>
+    procedure StencilOp(const AFail, ADepthFail, ADepthPass: Cardinal);
+    /// <summary>glBindProgramARB($target,program)</summary>
+    procedure BindProgram(const ATarget, AProgram: Cardinal);
+    /// <summary>glProgramEnvParameter4fvARB($target,index,hash of the 4 floats)</summary>
+    procedure ProgramEnvParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+    /// <summary>glDepthBoundsEXT with the bits of the two doubles</summary>
+    procedure DepthBounds(const AMinimum, AMaximum: Double);
+    /// <summary>glColor3f with the bits of the three floats</summary>
+    procedure Color3f(const ARed, AGreen, ABlue: Single);
   end;
 
 implementation
@@ -373,6 +383,32 @@ end;
 procedure TD3RecordingGlDevice.Finish;
 begin
   Write('glFinish', []);
+end;
+
+procedure TD3RecordingGlDevice.StencilOp(const AFail, ADepthFail, ADepthPass: Cardinal);
+begin
+  Write('glStencilOp', [TGlValue.FromEnum(AFail), TGlValue.FromEnum(ADepthFail), TGlValue.FromEnum(ADepthPass)]);
+end;
+
+procedure TD3RecordingGlDevice.BindProgram(const ATarget, AProgram: Cardinal);
+begin
+  Write('glBindProgramARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AProgram))]);
+end;
+
+procedure TD3RecordingGlDevice.ProgramEnvParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+begin
+  Write('glProgramEnvParameter4fvARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AIndex)),
+    TGlValue.FromPointer(AParameters)]);
+end;
+
+procedure TD3RecordingGlDevice.DepthBounds(const AMinimum, AMaximum: Double);
+begin
+  Write('glDepthBoundsEXT', [TGlValue.FromDouble(AMinimum), TGlValue.FromDouble(AMaximum)]);
+end;
+
+procedure TD3RecordingGlDevice.Color3f(const ARed, AGreen, ABlue: Single);
+begin
+  Write('glColor3f', [TGlValue.FromSingle(ARed), TGlValue.FromSingle(AGreen), TGlValue.FromSingle(ABlue)]);
 end;
 
 end.

@@ -74,8 +74,8 @@ uses
   DelphiDoom.Tests.D3Backend.FakeLog;
 
 const
-  // the functions that TD3GlDevice calls (23 of slice 1, 17 of slice 2)
-  DEVICE_FUNCTION_COUNT = 40;
+  // the functions that TD3GlDevice calls (23 of slice 1, 17 of slice 2, 5 of slice 3)
+  DEVICE_FUNCTION_COUNT = 45;
   // the data the pointers of CallEveryMethod point to
   GMatrix: array[0..15] of Single = (1, 2, 3, 4, 0.5, 0.25, 0.125, 1, -1, 0, 0, 64.5, 0, 0, -2, 0);
   GIndexes: array[0..2] of Integer = (2, 0, 1);
@@ -292,6 +292,31 @@ begin
   Inc(GFakeCalls);
 end;
 
+procedure FakeStencilOp(AFail: GLenum; ADepthFail: GLenum; ADepthPass: GLenum); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeBindProgramARB(ATarget: GLenum; AProgram: GLuint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeProgramEnvParameter4fvARB(ATarget: GLenum; AIndex: GLuint; const AParameters: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeDepthBoundsEXT(AMinimum: GLclampd; AMaximum: GLclampd); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeColor3f(ARed: GLfloat; AGreen: GLfloat; ABlue: GLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
 { TTestD3BackendGlDevice }
 
 procedure TTestD3BackendGlDevice.AddFake(const ASlot: PPointer; const AFake: Pointer);
@@ -353,6 +378,11 @@ begin
   AddFake(@@glBindTexture, @FakeBindTexture);
   AddFake(@@glDrawBuffer, @FakeDrawBuffer);
   AddFake(@@glFinish, @FakeFinish);
+  AddFake(@@glStencilOp, @FakeStencilOp);
+  AddFake(@@glBindProgramARB, @FakeBindProgramARB);
+  AddFake(@@glProgramEnvParameter4fvARB, @FakeProgramEnvParameter4fvARB);
+  AddFake(@@glDepthBoundsEXT, @FakeDepthBoundsEXT);
+  AddFake(@@glColor3f, @FakeColor3f);
   FInstaller := TGlHookInstaller.Create(CreateGlHookTable);
 end;
 
@@ -463,6 +493,12 @@ begin
   ADevice.BindTexture(GL_TEXTURE_CUBE_MAP_ARB, 30);
   ADevice.DrawBuffer(GL_BACK);
   ADevice.Finish;
+  // slice 3: the stencil shadows (the hash of the 4 floats of the program parameter)
+  ADevice.StencilOp(GL_KEEP, GL_INCR_WRAP_EXT, GL_DECR);
+  ADevice.BindProgram(GL_VERTEX_PROGRAM_ARB, 5);
+  ADevice.ProgramEnvParameter4fv(GL_VERTEX_PROGRAM_ARB, 4, @GMatrix[12]);
+  ADevice.DepthBounds(0.25, 1);
+  ADevice.Color3f(0.1, 1, 0.6);
 end;
 
 class procedure TTestD3BackendGlDevice.DriveTheState(const ADevice: ID3GlDevice);
@@ -507,6 +543,7 @@ begin
   Assert.Contains(LThunks, ',vertex=h:');
   Assert.Contains(LThunks, 'glLoadMatrixf(h:');
   Assert.Contains(LThunks, 'glTexGenfv($2000,$2501,h:');
+  Assert.Contains(LThunks, 'glProgramEnvParameter4fvARB($8620,4,h:');
 end;
 
 procedure TTestD3BackendGlDevice.DovrebbeScrivereLeStesseRigheConLoStato;

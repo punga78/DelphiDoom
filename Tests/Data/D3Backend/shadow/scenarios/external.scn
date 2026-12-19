@@ -1,0 +1,81 @@
+# the choice of the caps and of the preload: r_useExternalShadows 0, 1, 2; the view inside or outside the shadow
+# projection and the light; turbo (SHADOW_CAP_INFINITE) and static volumes; the planes the view sees or not
+config units=4 imageunits=16 stencil=8
+default
+view 0 0 639 479 0 0 639 479 0
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+# a light outside of which the view is, seeing the planes 1 and 4 of its shadow frustums
+light 1 1 0 0 0 0 18 16 32 600 440 100 -50 200
+# external: not inside the shadow projection
+shadow global 0 16 32 600 440 0 1 0 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+# inside the projection of a turbo shadow, outside the light: every index, preloaded
+shadow global 0 16 32 600 440 0 1 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+# inside the projection of a static shadow whose caps the view sees (bit 1): no front caps, external
+shadow global 0 16 32 600 440 0 1 1 2 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+# a static shadow whose caps the view does not see (bit 3): no caps, external
+shadow global 0 16 32 600 440 0 1 1 8 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+# a local shadow inside its projection, static, seen through bit 4
+shadow local 0 16 32 600 440 0 1 1 16 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+draw
+cvar r_useExternalShadows 0
+draw
+cvar r_useExternalShadows 2
+draw
+cvar r_useExternalShadows 1
+# the same shadows with the view inside the light: the static ones draw everything
+view 0 0 639 479 0 0 639 479 0
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+light 1 1 0 0 0 1 63 16 32 600 440 100 -50 200
+shadow global 0 16 32 600 440 0 1 1 2 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+shadow global 0 16 32 600 440 0 1 0 8 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+shadow global 0 16 32 600 440 0 1 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+draw

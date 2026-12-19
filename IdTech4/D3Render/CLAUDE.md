@@ -471,3 +471,13 @@ mover), creato da `TD3GameComposition`.
   confronto dei parametri del `Present`. Gia' collegati: porte e mover, `SpreadLocations`/`LocationForPoint`,
   `idLocationSeparatorEntity` (`IdTech4\D3Game\CLAUDE.md`, ondata 55).
 - **`-viewmap`**: puo' usare `FindView` per scartare le aree non viste (non fatto: va provato con la finestra).
+
+## Ombre per il backend (2026-12-19, #255, fetta 3 del backend)
+
+- `TD3SceneLight.ViewSeesShadowPlaneBits` e `GlobalLightOrigin` (nuovi): il ciclo di `R_SetLightDefViewLight` sui piani 5
+  dei frustum d'ombra (`TD3FrontendView.ViewSeesShadowPlaneBits`, 63 con l'occhio dentro la luce); servono a `RB_T_Shadow`
+  (tappi delle ombre statiche e prelight, origine della luce del programma). Nessun oracolo del C++, test con attesi a mano
+  `TTestD3RenderShadowPlaneBits` (vedi
+  `IdTech4\D3Backend\CLAUDE.md`, fetta 3); `Doom3 -headless` invariato a Win32 e Win64.
+- `TTestD3RenderMarsCityFrontend.DovrebbeScrivereUnaVistaConOmbrePerIlBackend` (solo con `DD_D3SHADOW_FOLDER`) scrive la
+  vista con piu' ombre per l'oracolo delle ombre del backend (`TTestD3RenderShadowScenarioWriter`). `Tests.D3Render` 205.

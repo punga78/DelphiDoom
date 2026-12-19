@@ -26,7 +26,8 @@ uses
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.DrawPass.Types,
-  DelphiDoom.D3Backend.Material.Intf;
+  DelphiDoom.D3Backend.Material.Intf,
+  DelphiDoom.D3Backend.Shadow.Types;
 
 const
   /// <summary>SizeOf(idDrawVert): the stride of the client arrays of the vertex cache</summary>
@@ -94,6 +95,8 @@ type
     ShaderRegisters: TArray<Single>;
     /// <summary>localInteractions, globalInteractions or translucentInteractions is not empty</summary>
     HasInteractions: Boolean;
+    /// <summary>What the light loop and the stencil shadows read (slice 3)</summary>
+    Shadows: TD3BackendLightShadows;
   end;
 
   /// <summary>viewDef_t as the backend reads it, with the passes of TD3DrawViewPlan</summary>

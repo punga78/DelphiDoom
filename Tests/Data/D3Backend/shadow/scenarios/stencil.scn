@@ -1,0 +1,49 @@
+# the stencil and the cvars of the pass: no stencil wrap, the depth bounds test with and without r_useDepthBoundsTest,
+# the polygon offset of the shadows (off, factor only, both), r_shadows 0, r_useShadowVertexProgram 0, and
+# r_useTwoSidedStencil 0 and 1 that give the same calls (the GPL source never reads it in the shadow pass)
+config units=4 imageunits=16 stencil=8 wrap=0 depthbounds=1
+default
+view 0 0 639 479 0 0 639 479 0
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 10 20 30 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -20 -30 -10 1
+light 1 1 1 0 0 0 0 16 32 600 440 100 -50 200
+shadow global 0 16 32 600 440 0.25 0.75 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+shadow global 1 16 32 600 440 #3E800000 #3F7FFFFF 0 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+shadow local 1 16 32 600 440 0 1 1 2 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+draw
+cvar r_useDepthBoundsTest 0
+draw
+cvar r_useDepthBoundsTest 1
+cvar r_shadowPolygonOffset 0
+draw
+cvar r_shadowPolygonFactor 2.5
+draw
+cvar r_shadowPolygonOffset -3
+draw
+cvar r_shadowPolygonFactor 0
+cvar r_shadowPolygonOffset -1
+cvar r_useTwoSidedStencil 0
+draw
+cvar r_useTwoSidedStencil 1
+draw
+cvar r_useShadowVertexProgram 0
+draw
+cvar r_useShadowVertexProgram 1
+cvar r_shadows 0
+draw
