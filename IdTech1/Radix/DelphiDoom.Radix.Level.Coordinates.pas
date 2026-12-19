@@ -18,12 +18,14 @@ type
   strict private
     FSplitMap: Boolean;
   public
+    /// <summary>Chooses between the usual conversion and the one with a split map (E3M2 of the 2.0)</summary>
     /// <param name="ASplitMap">True for E3M2 of the 2.0: the part of the map past x = 48000 is moved to another place</param>
     constructor Create(ASplitMap: Boolean);
     /// <summary>fix_wall_coordXYdef: the usual position</summary>
     class procedure ConvertDefault(var AX, AY: Integer); static;
     /// <summary>fix_wall_coordXY: the usual position, or the one of the split part</summary>
     procedure Convert(var AX, AY: Integer);
+    /// <summary>True when the part of the map past E3M2_SPLIT_X is moved to another place</summary>
     property SplitMap: Boolean read FSplitMap;
   end;
 

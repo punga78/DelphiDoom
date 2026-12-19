@@ -42,6 +42,9 @@ type
     procedure AddSideDefWithTextures(const AWall: TRadixLevelWall; ASector: Integer; out ASideDef: Integer;
       out AIsNew: Boolean);
   public
+    /// <summary>
+    /// Starts an empty Doom map for a level; raises EArgumentNilException when the level or the coordinates are nil, and reads the episode from a name like E1M1
+    /// </summary>
     constructor Create(const ALevel: TRadixLevelData; const ACoordinates: TRadixLevelCoordinates;
       const APositions: TArray<TRadixSectorPosition>; const AMarkFlat: TRadixFlatMarker);
     destructor Destroy; override;
@@ -54,19 +57,33 @@ type
     procedure AddDoomThing(AX, AY, AAngle: Integer; AType: Word; AOptions: Integer);
     /// <summary>All the things of the level that have a key and a type</summary>
     procedure AddRadixThings;
+    /// <summary>
+    /// Adds a Doom sector (sky flats, light level and heights converted) and writes its position data to the RMAP script
+    /// </summary>
     procedure AddSector(const ASector: TRadixLevelSector);
+    /// <summary>Returns the index of the vertex at that point, adding it when it is not there yet</summary>
     function AddVertex(AX, AY: Integer): Integer;
     /// <summary>The side that is not found in the sides already there (they are never merged: the triggers need them)</summary>
     function AddSideDef(AOffset: Integer; const ATop, ABottom, AMiddle: TRadixName8; ASector: Integer): Integer;
+    /// <summary>
+    /// Adds the linedef and sidedefs of a wall; a front side on a flat closed sector is dropped unless the wall is a stub wall
+    /// </summary>
     procedure AddWall(const AWall: TRadixLevelWall);
     /// <summary>The lump RMAP: the lines of the script, one after the other, CRLF at the end of each</summary>
     function ScriptText: string;
+    /// <summary>The Radix level this map is built from</summary>
     property Level: TRadixLevelData read FLevel;
+    /// <summary>The THINGS table</summary>
     property Things: TRadixLevelTable<TRadixDoomThing> read FThings;
+    /// <summary>The RTHINGS table: the Radix data of every thing, one record per thing</summary>
     property ThingExtras: TRadixLevelTable<TRadixDoomThingExtra> read FThingExtras;
+    /// <summary>The LINEDEFS table</summary>
     property LineDefs: TRadixLevelTable<TRadixDoomLineDef> read FLineDefs;
+    /// <summary>The SIDEDEFS table</summary>
     property SideDefs: TRadixLevelTable<TRadixDoomSideDef> read FSideDefs;
+    /// <summary>The VERTEXES table</summary>
     property Vertexes: TRadixLevelTable<TRadixDoomVertex> read FVertexes;
+    /// <summary>The SECTORS table</summary>
     property Sectors: TRadixLevelTable<TRadixDoomSector> read FSectors;
     /// <summary>For the corrections of a version, that add lines to the script</summary>
     property Script: TStringList read FScript;

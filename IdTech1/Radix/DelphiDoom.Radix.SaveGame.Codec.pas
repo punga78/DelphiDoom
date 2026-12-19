@@ -28,11 +28,15 @@ type
     ///   Raises ERadixException when the players, their level parts and their last triggers are
     ///   not as many
     /// </remarks>
+    /// <summary>
+    /// Serializes the state into the RADIXSAV file format: header, then the records of players, level parts and last triggers
+    /// </summary>
     class function Encode(const AState: TRadixSaveState): TBytes; static;
     /// <remarks>
     ///   Raises ERadixException for a file that is too short or too long, of another version or
     ///   without the magic, or with a negative count
     /// </remarks>
+    /// <summary>Parses a RADIXSAV file back into a state; nothing is guessed, a malformed file is refused</summary>
     class function Decode(const ABytes: TBytes): TRadixSaveState; static;
     /// <summary>
     ///   The fingerprints (FNV-1a, 32 bits, of the records as they are written) of the parts of a

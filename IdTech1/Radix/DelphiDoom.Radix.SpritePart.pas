@@ -43,7 +43,13 @@ type
       const ARecord: TRadixBitmapRecord): TBytes;
     class function ToBytes(const AData: array of Byte): TBytes; static;
   public
+    /// <summary>
+    /// Keeps the procedure that fills the sprite list; raises EArgumentNilException when it is nil
+    /// </summary>
     constructor Create(const AFill: TRadixSpriteFill);
+    /// <summary>
+    /// Writes S_START, one patch per listed sprite (TNT1A0 empty sprite when the bitmap is missing) and S_END; does nothing without ObjectBitmaps
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

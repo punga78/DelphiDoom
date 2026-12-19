@@ -44,6 +44,7 @@ type
     procedure Add(const ABitmapName, ALumpName: string; AOffsetX, AOffsetY: Integer;
       ACenter, ADefault: Boolean);
   public
+    /// <summary>Creates an empty list of sprites</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>MakeNonRotatingSprite: frames "prefix_1", "prefix_2".. as A0, B0..</summary>
@@ -65,7 +66,9 @@ type
       AOffsetX: Integer = RADIX_SPRITE_NO_OFFSET; AOffsetY: Integer = RADIX_SPRITE_NO_OFFSET;
       ACenter: Boolean = True; ADefault: Boolean = True; AFrame: Char = 'A';
       AAngle: Char = '0'; const AExtraFrame: string = '');
+    /// <summary>Number of sprites in the list</summary>
     property Count: Integer read GetCount;
+    /// <summary>The sprite at that index, in the order they were added</summary>
     property Items[AIndex: Integer]: TRadixSpriteInfo read GetItem; default;
   end;
 

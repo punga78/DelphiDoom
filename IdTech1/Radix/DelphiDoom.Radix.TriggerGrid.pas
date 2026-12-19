@@ -37,6 +37,7 @@ type
     ///   result is not checked: a point outside the grid gives a cell that IsCell refuses
     /// </summary>
     function CellAt(const APosition: TRadixSectorPosition; AMapX, AMapY: Integer): Integer;
+    /// <summary>True when the cell number lies inside the grid cells</summary>
     function IsCell(ACell: Integer): Boolean;
     /// <summary>The trigger of a cell; RADIX_NO_TRIGGER for a cell without one or outside the grid</summary>
     function TriggerAt(ACell: Integer): Integer;
@@ -51,7 +52,9 @@ type
     class function MovementSamples(AX, AY, AMomentumX, AMomentumY: Integer): TRadixMovementSamples; static;
     /// <summary>False for a level without grid: no trigger is set off by a place</summary>
     property HasGrid: Boolean read GetHasGrid;
+    /// <summary>Number of cells per row; 0 for a level without grid</summary>
     property Width: Integer read FWidth;
+    /// <summary>Number of rows; 0 for a level without grid</summary>
     property Height: Integer read FHeight;
   end;
 

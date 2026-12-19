@@ -27,8 +27,10 @@ type
   ///   Doom map is built, the second on the Doom map (it finds the map and the level it comes from)
   /// </summary>
   IRadixLevelFix = interface
+    /// <summary>Corrects the Radix level before the Doom map is built</summary>
     ['{C41D8A63-5E2F-4B97-A130-8D6E92F07B15}']
     procedure FixRadix(const ALevel: TRadixLevelData);
+    /// <summary>Corrects the Doom map that was built from that level</summary>
     procedure FixDoom(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData);
   end;
 

@@ -31,7 +31,11 @@ type
     class procedure FixE3M7(const AMap: TRadixDoomMap); static;
     class procedure SetTextureOffset(const AMap: TRadixDoomMap; ASide, AOffset: Integer); static;
   public
+    /// <summary>Raises the ceilings of two sectors of E1M6 and clears the slope flags of a sector of E3M2</summary>
     procedure FixRadix(const ALevel: TRadixLevelData);
+    /// <summary>
+    /// Applies the hand made corrections of the Radix 2.0 levels (E1M1, E1M2, E1M6, E2M7, E3M1, E3M2, E3M3, E3M7) to the Doom map
+    /// </summary>
     procedure FixDoom(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData);
   end;
 

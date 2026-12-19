@@ -24,6 +24,9 @@ type
     FReader: IRadixLevelReader;
     FFixSelector: IRadixLevelFixSelector;
   public
+    /// <summary>
+    /// Binds the reader and the version fix selector; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const AReader: IRadixLevelReader; const AFixSelector: IRadixLevelFixSelector);
     /// <summary>
     ///   Writes the lumps of the map; false (and nothing written) when the bytes are not a level

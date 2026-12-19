@@ -22,8 +22,14 @@ type
   strict private
     FMatcher: IColorMatcher;
   public
+    /// <summary>
+    /// Stores the color matcher used to tint the font; raises EArgumentNilException when it is nil
+    /// </summary>
     /// <param name="AMatcher">Finds the nearest color of the palette; EArgumentNilException when nil</param>
     constructor Create(const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Adds the BIGFA, BIGFB and BIGFC glyph lumps (codes 33..128) to the WAD, tinted with Perlin noise; missing characters become a 5-column hole
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

@@ -23,6 +23,9 @@ type
   /// </summary>
   TRadixCockpitPart = class(TInterfacedObject, IRadixPart)
   public
+    /// <summary>
+    /// Decodes the four interleaved run length planes of CockPitOverlay into the COCKPIT patch (320 x 200); does nothing when the lump is missing
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

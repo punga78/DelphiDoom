@@ -45,6 +45,7 @@ type
       /// <summary>The prefix of the names that SNDINFO gives to the sounds of RADIX.DAT</summary>
       SOUND_PREFIX = 'radix/';
   public
+    /// <summary>True when the number is in range 0 to COUNT - 1</summary>
     class function IsMessage(AMessage: Integer): Boolean; static;
     /// <summary>The message with that number; an empty one without sound for a number that is not a message</summary>
     class function Get(AMessage: Integer): TRadixMessage; static;

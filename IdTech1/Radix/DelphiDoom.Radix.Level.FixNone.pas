@@ -18,7 +18,9 @@ type
   /// <summary>For a level that is not of a known version: no corrections</summary>
   TRadixLevelFixNone = class(TInterfacedObject, IRadixLevelFix)
   public
+    /// <summary>Does nothing</summary>
     procedure FixRadix(const ALevel: TRadixLevelData);
+    /// <summary>Does nothing</summary>
     procedure FixDoom(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData);
   end;
 

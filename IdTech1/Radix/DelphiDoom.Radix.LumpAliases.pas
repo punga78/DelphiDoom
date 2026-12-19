@@ -29,10 +29,16 @@ type
     FLumps: TDictionary<string, string>;
     function GetCount: Integer;
   public
+    /// <summary>Starts an empty alias table</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Reads "LUMP=name" lines from the last to the first so the last line of a name wins; names are upper cased and lines of lumps rejected by AExists are dropped
+    /// </summary>
     procedure AddText(const AText: string; const AExists: TRadixLumpExists);
+    /// <summary>Finds the lump of a RADIX.DAT name, ignoring case and surrounding blanks</summary>
     function TryResolve(const ARadixName: string; out ALumpName: string): Boolean;
+    /// <summary>Number of names in the table</summary>
     property Count: Integer read GetCount;
   end;
 

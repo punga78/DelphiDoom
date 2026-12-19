@@ -43,12 +43,20 @@ type
       /// </summary>
       SPAWN_LAST_TRIGGER = 0;
   public
+    /// <summary>
+    /// Copies the actions and triggers and gives each of the APlayers crafts the spawn last trigger
+    /// </summary>
     constructor Create(const AActions: TArray<TRadixLevelAction>; const ATriggers: TArray<TRadixLevelTrigger>;
       APlayers: Integer);
+    /// <summary>True when the level has an action with that number</summary>
     function IsAction(AAction: Integer): Boolean;
+    /// <summary>True when the level has a trigger with that number</summary>
     function IsTrigger(ATrigger: Integer): Boolean;
     /// <summary>The record of an action, to run it; nil for an action that the level does not have</summary>
     function Action(AAction: Integer): PRadixLevelAction;
+    /// <summary>
+    /// The record of a trigger, to change it in place; nil for a trigger that the level does not have
+    /// </summary>
     function Trigger(ATrigger: Integer): PRadixLevelTrigger;
     /// <summary>True for an action that is enabled and not suspended: it runs this tic</summary>
     function IsActionRunnable(AAction: Integer): Boolean;
@@ -56,9 +64,15 @@ type
     function NextRunnable(AFrom: Integer): Integer;
     /// <summary>What an action does when it has finished: it does not run until a trigger wakes it up</summary>
     procedure SuspendAction(AAction: Integer);
+    /// <summary>
+    /// True when the trigger is suspended; a trigger that the level does not have counts as suspended
+    /// </summary>
     function IsTriggerSuspended(ATrigger: Integer): Boolean;
     /// <summary>A trigger that can be run from now on (it is not run)</summary>
     procedure ActivateTrigger(ATrigger: Integer);
+    /// <summary>
+    /// Suspends the trigger so it does not run until activated again; ignored for an unknown trigger
+    /// </summary>
     procedure DeactivateTrigger(ATrigger: Integer);
     /// <summary>Applies the actions of a trigger that is not suspended; true when it was applied</summary>
     function RunTrigger(ATrigger: Integer): Boolean;
@@ -73,7 +87,9 @@ type
     function PlayerCrosses(APlayer: Integer; const AGrid: TRadixTriggerGrid; const ACells: TRadixGridPositions): Integer;
     /// <summary>A craft that is put in the level (a new level, a pilot born again)</summary>
     procedure ResetPlayer(APlayer: Integer);
+    /// <summary>The last trigger a craft touched; RADIX_NO_TRIGGER for an unknown craft</summary>
     function LastTrigger(APlayer: Integer): Integer;
+    /// <summary>True when some action of the level is of that kind</summary>
     function HasActionOfKind(AKind: Integer): Boolean;
     /// <summary>
     ///   The walls (lines of the Doom map) of the actions that fire missiles from a wall, each
@@ -92,7 +108,9 @@ type
     /// </remarks>
     procedure RestoreState(const AActions: TArray<TRadixLevelAction>; const ATriggers: TArray<TRadixLevelTrigger>;
       const ALastTriggers: TArray<Integer>);
+    /// <summary>Number of actions of the level</summary>
     property ActionCount: Integer read GetActionCount;
+    /// <summary>Number of triggers of the level</summary>
     property TriggerCount: Integer read GetTriggerCount;
   end;
 

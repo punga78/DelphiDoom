@@ -22,8 +22,14 @@ type
   strict private
     FMatcher: IColorMatcher;
   public
+    /// <summary>
+    /// Stores the color matcher used to tint the fonts; raises EArgumentNilException when it is nil
+    /// </summary>
     /// <param name="AMatcher">Finds the nearest color of the palette; EArgumentNilException when nil</param>
     constructor Create(const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Adds the DOSFA/DOSFB (14x14) and DOSSA/DOSSB (8x8) glyph lumps for characters 33..128, tinted in two colors
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

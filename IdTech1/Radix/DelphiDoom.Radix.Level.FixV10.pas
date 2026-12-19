@@ -20,7 +20,9 @@ type
   /// <summary>The corrections of the levels of Radix 1.0 (shareware)</summary>
   TRadixLevelFixV10 = class(TInterfacedObject, IRadixLevelFix)
   public
+    /// <summary>Nothing to correct in the Radix level itself</summary>
     procedure FixRadix(const ALevel: TRadixLevelData);
+    /// <summary>Raises the ceilings of the final arenas of E2M4 (sectors 48, 49) and E3M6 (sector 62)</summary>
     procedure FixDoom(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData);
   end;
 

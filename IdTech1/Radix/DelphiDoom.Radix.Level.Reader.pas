@@ -37,6 +37,9 @@ type
     class procedure ReadActions(const ACursor: TCursor; const ALevel: TRadixLevelData); static;
     class procedure ReadTriggers(const ACursor: TCursor; const ALevel: TRadixLevelData); static;
   public
+    /// <summary>
+    /// Parses a level; returns nil when the magic number is wrong and raises ERadixException when the data is truncated
+    /// </summary>
     function TryRead(const AName: string; const ABytes: TBytes): TRadixLevelData;
   end;
 

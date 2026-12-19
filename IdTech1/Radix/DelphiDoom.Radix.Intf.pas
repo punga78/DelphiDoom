@@ -21,8 +21,10 @@ type
   ///   compared exactly, the first lump with a name wins
   /// </summary>
   IRadixContainer = interface
+    /// <summary>Number of lumps in the container</summary>
     ['{2E7C91A4-5D38-4B06-8F1A-C4D92B07E651}']
     function GetCount: Integer;
+    /// <summary>The directory entry (name, position, length) of the lump at that index</summary>
     function GetInfo(AIndex: Integer): TRadixLumpInfo;
     /// <summary>The index of the first lump with that name; -1 when there is none</summary>
     function IndexOf(const AName: string): Integer;
@@ -32,7 +34,9 @@ type
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
     /// <summary>A part of the container at a position (the tables of the wall bitmaps)</summary>
     function ReadAt(APosition, ASize: Integer): TBytes;
+    /// <summary>Number of lumps in the container</summary>
     property Count: Integer read GetCount;
+    /// <summary>The directory entry of the lump at that index</summary>
     property Infos[AIndex: Integer]: TRadixLumpInfo read GetInfo;
   end;
 
@@ -68,7 +72,9 @@ type
     function GetPakEntries: TArray<TRadixPakEntry>;
     /// <summary>The names of the textures, in the order of TEXTURE0</summary>
     function GetTextureNames: TArray<string>;
+    /// <summary>The pictures to add to the PAK file system, available after Translate</summary>
     property PakEntries: TArray<TRadixPakEntry> read GetPakEntries;
+    /// <summary>The texture names in the order of TEXTURE0, available after Translate</summary>
     property TextureNames: TArray<string> read GetTextureNames;
   end;
 
@@ -80,6 +86,7 @@ type
   ///   characters of a lump) brought to the lumps of the translated WAD (Rad-X: radix_alias)
   /// </summary>
   IRadixLumpAliases = interface
+    /// <summary>Number of aliases in the table</summary>
     ['{5C0B7E19-84D3-4A6F-9E21-3B7A60D4C8F2}']
     function GetCount: Integer;
     /// <summary>
@@ -89,6 +96,7 @@ type
     procedure AddText(const AText: string; const AExists: TRadixLumpExists);
     /// <summary>The lump of a name of RADIX.DAT, without case; false when the table does not have it</summary>
     function TryResolve(const ARadixName: string; out ALumpName: string): Boolean;
+    /// <summary>Number of aliases in the table</summary>
     property Count: Integer read GetCount;
   end;
 

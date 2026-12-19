@@ -20,6 +20,7 @@ type
   /// <summary>TRN_MENU: the identity table with the colors 208..223 sent to 128..143</summary>
   TRadixMenuTranslationPart = class(TInterfacedObject, IRadixPart)
   public
+    /// <summary>Adds the TRN_MENU lump: an identity table with colors 208..223 sent to 128..143</summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

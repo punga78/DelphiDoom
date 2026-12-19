@@ -20,7 +20,9 @@ type
   /// <summary>The corrections of the levels of Radix 1.1</summary>
   TRadixLevelFixV11 = class(TInterfacedObject, IRadixLevelFix)
   public
+    /// <summary>Nothing to correct in the Radix level itself</summary>
     procedure FixRadix(const ALevel: TRadixLevelData);
+    /// <summary>Fixes two sides of E1M1 so that they face the right sector</summary>
     procedure FixDoom(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData);
   end;
 

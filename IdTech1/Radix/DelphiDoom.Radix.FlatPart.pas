@@ -28,9 +28,15 @@ type
     FMakeAllFlats: Boolean;
     class function Repeated(const AImage: TBytes; AWidth, AHeight: Integer): TBytes; static;
   public
+    /// <summary>
+    /// Stores the color matcher (used to pick the sky color) and the flat policy; raises EArgumentNilException when the matcher is nil
+    /// </summary>
     /// <param name="AMatcher">Finds the nearest color of the palette; EArgumentNilException when nil</param>
     /// <param name="AMakeAllFlats">True: a flat for every bitmap; false: only for the square ones</param>
     constructor Create(const AMatcher: IColorMatcher; AMakeAllFlats: Boolean);
+    /// <summary>
+    /// Writes the flats between F_START and F_END: the tile flat, wall bitmaps turned into 64x64 or 128x128 flats, and F_SKY1; does nothing without a bitmap table
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

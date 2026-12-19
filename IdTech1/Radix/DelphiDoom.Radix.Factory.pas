@@ -22,6 +22,9 @@ type
     class function OpenContainer(const APath: string): IRadixContainer; static;
     /// <summary>A container held in memory</summary>
     class function OpenContainerBytes(const ABytes: TBytes): IRadixContainer; static;
+    /// <summary>
+    /// Creates the builder of the PLAYPAL and COLORMAP lumps and of the palette translation tables
+    /// </summary>
     class function CreatePaletteBuilder: IRadixPaletteBuilder; static;
     /// <summary>
     ///   The translator of the game with the steps that are ported, in the order of the old

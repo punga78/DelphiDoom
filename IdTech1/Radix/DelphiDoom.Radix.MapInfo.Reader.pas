@@ -41,8 +41,12 @@ type
     procedure ReadSectorStatement(const AWord: string; ASectorId: Integer);
     procedure ReadWallStatement(const AWord: string; AWallId: Integer);
   public
+    /// <summary>Creates an empty reader</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Parses the RMAP text into sector and wall infos; raises ERadixException when a statement lacks a number or has a bad one
+    /// </summary>
     function Read(const AText: string): TRadixMapInfo;
     /// <summary>A sector as it is when RMAP does not name it</summary>
     class function DefaultSector(ASectorId: Integer): TRadixSectorInfo; static;

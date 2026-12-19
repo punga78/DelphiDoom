@@ -51,6 +51,9 @@ type
   ///   level. A command for the map waits until the map is ready
   /// </summary>
   IRadixBriefingMap = interface
+    /// <summary>
+    /// True when the map is built and can take commands; the player waits on map commands until then
+    /// </summary>
     ['{6E0B1F6C-3C1B-4F53-9E0B-5F0D3A6B7C21}']
     function IsReady: Boolean;
     /// <summary>A cross at a point of RADIX.DAT, with its color (each part 0..63)</summary>
