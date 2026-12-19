@@ -1,0 +1,31 @@
+# a sentry-like monster with a bullet without gravity, shooting along its view (no enemy: attackMissile)
+seed 7
+time 1600
+entnum 37
+name sentry_1
+yaw 90
+view 0 1 0 -1 0 0 0 0 1
+origin -3000 -2500 208
+bounds -16 -16 0 16 16 72
+abs -3016 -2516 208 -2984 -2484 280
+key def_projectile bullet
+key attack_accuracy 1
+key attack_cone 10
+def bullet velocity 2000_0_0 gravity 0
+projbounds -1 -1 -1 1 1 1
+joint Barrel -3000 -2488 250 0 1 0 -1 0 0 0 0 1
+spawn
+muzzle -
+muzzle Barrel
+launch Barrel 1
+time 1616
+launch Barrel 1
+# three projectiles in a cone of 5 degrees
+key num_projectiles 3
+key projectile_spread 5
+time 2000
+trace 0.25 world
+launch Barrel 1
+# "launch -" (no joint) is not a scenario: idAI::LaunchProjectile then creates the projectile along an uninitialized axis
+# (GetMuzzle does not set it), garbage of the stack in the C++
+launch Barrel 0

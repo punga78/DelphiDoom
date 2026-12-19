@@ -1,0 +1,45 @@
+# a monster with a grenade under gravity, at an entity and at an actor (the trajectory of the aim)
+seed 123
+time 5000
+entnum 52
+yaw 0
+view 1 0 0 0 1 0 0 0 1
+origin 0 0 0
+bounds -24 -24 0 24 24 96
+abs -24 -24 0 24 24 96
+key def_projectile grenade
+key attack_accuracy 7
+key attack_cone 70
+key projectile_height_to_distance_ratio 0.5
+def grenade velocity 800_0_0 gravity 400
+projbounds -4 -4 -4 4 4 4
+joint hand 10 -8 60 1 0 0 0 1 0 0 0 1
+spawn
+target entity
+targetabs 400 -20 0 440 20 80
+aim 10 -8 60
+launch hand 1
+target actor
+targetaim 420 0 70 420 0 40
+trace 1 none
+trace 0.5 world
+trace 0.3 world
+trace 0.9 target
+aim 10 -8 60
+time 5016
+launch hand 1
+# an actor far behind: the yaw is clamped to the cone
+targetabs -900 -20 0 -860 20 80
+targetaim -880 0 70 -880 0 40
+time 7000
+launch hand 1
+# out of range of the speed: no valid trajectory
+targetabs 90000 -20 0 90040 20 80
+targetaim 90020 0 70 90020 0 40
+aim 10 -8 60
+target none
+aim 10 -8 60
+ballistics 0 0 0 400 0 0 800 -400
+ballistics 0 0 50 400 30 -20 800 -1066
+ballistics 0 0 0 0 0 100 300 -400
+ballistics 0 0 0 1000 0 0 50 -400

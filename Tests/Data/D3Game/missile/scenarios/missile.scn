@@ -1,0 +1,20 @@
+# idAI::Event_LaunchMissile (launchMissile of the scripts), with a projectile bigger than the monster
+seed 99
+time 300
+entnum 60
+yaw 45
+view 0.70710677 0.70710677 0 -0.70710677 0.70710677 0 0 0 1
+origin 100 200 0
+bounds -8 -8 0 8 8 16
+abs 92 192 0 108 208 16
+key def_projectile rocket
+def rocket velocity 900_0_0 gravity 0
+projbounds -12 -12 -12 12 12 12
+projaxis 1 0 0 0 1 0 0 0 1
+spawn
+missile 110 210 10 0 45 0
+missile 100 200 30 -10 90 0
+# a small projectile: the start goes to the edge of the box
+projbounds -2 -2 -2 2 2 2
+trace 0.75 world
+missile 104 204 8 5 30 0
