@@ -34,6 +34,8 @@ uses
   DelphiDoom.Tests.D3Render.DecalParity in 'Source\DelphiDoom.Tests.D3Render.DecalParity.pas',
   DelphiDoom.Tests.D3Render.Decals in 'Source\DelphiDoom.Tests.D3Render.Decals.pas',
   DelphiDoom.Tests.D3Render.Subviews in 'Source\DelphiDoom.Tests.D3Render.Subviews.pas',
+  DelphiDoom.Tests.D3Render.ParticleModels in 'Source\DelphiDoom.Tests.D3Render.ParticleModels.pas',
+  DelphiDoom.Tests.D3Render.ParticleParity in 'Source\DelphiDoom.Tests.D3Render.ParticleParity.pas',
   DelphiDoom.D3Game.DecalWinding in '..\IdTech4\D3Game\DelphiDoom.D3Game.DecalWinding.pas',
   DelphiDoom.Tests.D3Render.RenderCrops in 'Source\DelphiDoom.Tests.D3Render.RenderCrops.pas';
 

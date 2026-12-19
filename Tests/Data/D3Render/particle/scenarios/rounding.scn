@@ -1,0 +1,40 @@
+# Issue #255: parity of idRenderModelPrt::InstantiateDynamicModel (Tools\Verifica\255\Build-Harness-Particle.ps1).
+# Written for the test: lives that are not exact in a float. (particleLife + deadTime) * 1000 and particleLife * 1000 are wider
+# than a float in the original (x87): a time of 1.050 gives a cycle of 1049 ms and the bounds stop sampling at 1048 ms; in a float
+# the product rounds to 1050 (a cycle of 1050 ms and other bounds: the first difference found on bioscan_beam of mars_city1).
+decl particle rounding_rise
+{
+	{
+		count 6
+		material textures/particles/test_rise
+		time 1.050
+		bunching 1
+		distribution rect 0 0 0
+		direction cone 0
+		orientation y
+		speed 56 to 39
+		size 6.5 to 31
+		rotation 50 to 100
+		fadeIn 0.2
+		fadeOut 0.8
+		color 0.41 0.17 0.21 1
+		gravity -54
+	}
+	{
+		count 4
+		material textures/particles/test_rise2
+		time 0.7
+		deadTime 0.35
+		bunching 0.5
+		distribution sphere 2 2 2
+		speed 10
+		size 1
+		fadeIn 0
+		fadeOut 0
+	}
+}
+end
+inst rounding_rise 16 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst rounding_rise 1048 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst rounding_rise 1049 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst rounding_rise 2099 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1

@@ -1,0 +1,37 @@
+# Issue #255: parity of idRenderModelPrt::InstantiateDynamicModel (Tools\Verifica\255\Build-Harness-Particle.ps1).
+# Written for the test: the shader parms of the game. idStaticEntity::Spawn puts gameLocal.random.RandomInt( 32767 ) in the time
+# offset of a .prt model (up to 3.3e7 ms: a float steps 2 or 4 ms there), idFuncEmitter puts -gametime; the diversity changes the
+# seeds; the stop time stops the new particles; a time offset and a bunching of the stage.
+decl particle offset_puffs
+{
+	{
+		count 9
+		material textures/particles/test_puff
+		time 1.7
+		timeOffset 0.3
+		deadTime 0.35
+		bunching 0.3
+		distribution rect 5 5 1
+		direction cone 60
+		orientation view
+		speed 6 to 15
+		size 2 to 5
+		rotation 0 to 200
+		randomDistribution 1
+		fadeIn 0.15
+		fadeOut 0.35
+		color 0.8 0.8 0.8 0.9
+		gravity -3
+	}
+}
+end
+# a func_static with a .prt model: RandomInt( 32767 ) seconds
+inst offset_puffs 16 1 1 1 1 12345 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst offset_puffs 3216 1 1 1 1 32766 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst offset_puffs 900016 1 1 1 1 27931 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+# a func_emitter spawned at 1.5 s, diversity 0.37 and 0.999
+inst offset_puffs 2016 1 1 1 1 -1.5 0.37 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst offset_puffs 6400 1 1 1 1 -1.5 0.999 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+# stopped at 4 s: the particles born after it are not drawn
+inst offset_puffs 4800 1 1 1 1 -1.5 0.37 0 0 4 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst offset_puffs 8200 1 1 1 1 -1.5 0.37 0 0 4 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
