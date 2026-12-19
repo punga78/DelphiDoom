@@ -147,7 +147,7 @@ end;
 
 function TWadDllClientDirectory.DllSourceOf(const ASource: IWadSource): IWadDllSource;
 begin
-  if ASource = nil then
+  if not Assigned(ASource) then
     raise EWadException.Create(STheSourceIsNil);
   if not (ASource is TWadDllClientSource) then
     raise EWadException.Create(STheSourceWasNotMadeByTheWAD);

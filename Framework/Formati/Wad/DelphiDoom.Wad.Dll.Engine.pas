@@ -95,7 +95,7 @@ var
   LPath: string;
 begin
   ASource := nil;
-  if APath = nil then
+  if not Assigned(APath) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   LPath := TWadDllText.ToText(APath);
   try
@@ -118,7 +118,7 @@ var
   LBytes: TBytes;
 begin
   ASource := nil;
-  if (AData = nil) or (ASize = 0) then
+  if not Assigned(AData) or (ASize = 0) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     SetLength(LBytes, ASize);

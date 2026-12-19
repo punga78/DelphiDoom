@@ -130,7 +130,7 @@ end;
 function TWadDllBuilderAdapter.DataOf(AData: Pointer; ASize: Cardinal; out ABytes: TBytes): Integer;
 begin
   ABytes := nil;
-  if (ASize > 0) and (AData = nil) then
+  if (ASize > 0) and not Assigned(AData) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   SetLength(ABytes, ASize);
   if ASize > 0 then
@@ -197,7 +197,7 @@ begin
     LData := FBuilder.LumpData[AIndex];
     if Int64(ADestinationSize) < Length(LData) then
       Exit(WADDLL_ERR_BUFFER_TOO_SMALL);
-    if (Length(LData) > 0) and (ADestination = nil) then
+    if (Length(LData) > 0) and not Assigned(ADestination) then
       Exit(WADDLL_ERR_INVALID_ARGUMENT);
     if Length(LData) > 0 then
       Move(LData[0], ADestination^, Length(LData));
@@ -213,7 +213,7 @@ var
   LData: TBytes;
 begin
   AIndex := -1;
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   Result := DataOf(AData, ASize, LData);
   if Result <> WADDLL_OK then
@@ -231,7 +231,7 @@ function TWadDllBuilderAdapter.InsertLump(AIndex: Integer; AName: PAnsiChar; ADa
 var
   LData: TBytes;
 begin
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   if (AIndex < 0) or (AIndex > FBuilder.Count) then
     Exit(WADDLL_ERR_RANGE);
@@ -269,7 +269,7 @@ begin
   Result := CheckIndex(AIndex);
   if Result <> WADDLL_OK then
     Exit;
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     FBuilder.RenameLump(AIndex, TWadDllText.ToText(AName));
@@ -310,7 +310,7 @@ end;
 function TWadDllBuilderAdapter.IndexOf(AName: PAnsiChar; out AIndex: Integer): Integer;
 begin
   AIndex := -1;
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     AIndex := FBuilder.IndexOf(TWadDllText.ToText(AName));
@@ -325,7 +325,7 @@ function TWadDllBuilderAdapter.LoadFrom(const ASource: IWadDllSource): Integer;
 var
   LAccess: IWadDllSourceAccess;
 begin
-  if ASource = nil then
+  if not Assigned(ASource) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   if not Supports(ASource, IWadDllSourceAccess, LAccess) then
     Exit(WADDLL_ERR_FOREIGN_OBJECT);
@@ -369,7 +369,7 @@ begin
       AWritten := Length(LBytes);
       Exit(WADDLL_ERR_BUFFER_TOO_SMALL);
     end;
-    if ADestination = nil then
+    if not Assigned(ADestination) then
       Exit(WADDLL_ERR_INVALID_ARGUMENT);
     Move(LBytes[0], ADestination^, Length(LBytes));
     AWritten := Length(LBytes);
@@ -382,7 +382,7 @@ end;
 
 function TWadDllBuilderAdapter.SaveToFile(APath: PAnsiChar): Integer;
 begin
-  if APath = nil then
+  if not Assigned(APath) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     FBuilder.SaveToFile(TWadDllText.ToText(APath));

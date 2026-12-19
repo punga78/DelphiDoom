@@ -77,7 +77,7 @@ var
   LItem: TStaticSurface;
 begin
   LMaterials := AMaterials;
-  if LMaterials = nil then
+  if not Assigned(LMaterials) then
     LMaterials := TStaticMaterialInfoNone.Create;
   LResult := TStaticModel.Create(AModel.Name);
   Result := LResult;

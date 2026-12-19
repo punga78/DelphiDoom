@@ -119,7 +119,7 @@ begin
     ALexer.Warning('Model ''%s'' defaulted', [string(AFileName)]);
     Exit;
   end;
-  if LModel = nil then
+  if not Assigned(LModel) then
   begin
     ALexer.Warning('Model ''%s'' not found', [string(AFileName)]);
     Exit;
@@ -358,7 +358,7 @@ begin
       Exit;
     end;
     LMd5Anim := FAnims.GetAnim(LToken.Text);
-    if LMd5Anim = nil then
+    if not Assigned(LMd5Anim) then
     begin
       ALexer.Warning('Couldn''t load anim ''%s''', [string(LToken.Text)]);
       Exit;
@@ -440,7 +440,7 @@ begin
         else
         begin
           LCopy := FSource.FindModelDef(LToken2.Text, LDefaulted);
-          if LCopy = nil then
+          if not Assigned(LCopy) then
             Warn(Format('Unknown model definition ''%s''', [string(LToken2.Text)]))
           else if LDefaulted then
           begin

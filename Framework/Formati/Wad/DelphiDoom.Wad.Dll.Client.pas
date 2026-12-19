@@ -81,7 +81,7 @@ const
 constructor TWadDllClient.Create(const ADll: IWadDll);
 begin
   inherited Create;
-  if ADll = nil then
+  if not Assigned(ADll) then
     raise EArgumentNilException.Create('ADll');
   FDll := ADll;
 end;

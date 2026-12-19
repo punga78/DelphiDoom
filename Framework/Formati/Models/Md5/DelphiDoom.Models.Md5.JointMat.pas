@@ -44,14 +44,14 @@ type
     /// <summary>idJointMat::operator*(idVec4): rotate and translate (the weight scales the translation)</summary>
     function Apply(const AVector: TIdVec4): TIdVec3;
     /// <summary>
-    ///   idJointMat::operator*=: the transform by the (parent) matrix A, as the original
-    ///   writes it: every element is a row of this by a column of A, then A's translation is added
+    ///   idJointMat::operator*=: the transform by the (parent) matrix AValue, as the original
+    ///   writes it: every element is a row of this by a column of AValue, then AValue's translation is added
     /// </summary>
-    procedure TransformBy(const A: TMd5JointMat);
+    procedure TransformBy(const AValue: TMd5JointMat);
     /// <summary>idJointMat::operator/=: the inverse of TransformBy</summary>
-    procedure UntransformBy(const A: TMd5JointMat);
+    procedure UntransformBy(const AValue: TMd5JointMat);
     /// <summary>idJointMat::Compare with epsilon</summary>
-    function Compare(const A: TMd5JointMat; const AEpsilon: Single): Boolean;
+    function Compare(const AValue: TMd5JointMat; const AEpsilon: Single): Boolean;
     /// <summary>idJointMat::ToMat3</summary>
     function ToMat3: TIdMat3;
     /// <summary>idJointMat::ToVec3: the translation</summary>
@@ -104,86 +104,86 @@ begin
     M[2 * 4 + 3] * AVector.W;
 end;
 
-procedure TMd5JointMat.TransformBy(const A: TMd5JointMat);
+procedure TMd5JointMat.TransformBy(const AValue: TMd5JointMat);
 var
   LD0, LD1, LD2: Single;
 begin
-  LD0 := M[0 * 4 + 0] * A.M[0 * 4 + 0] + M[1 * 4 + 0] * A.M[0 * 4 + 1] + M[2 * 4 + 0] * A.M[0 * 4 + 2];
-  LD1 := M[0 * 4 + 0] * A.M[1 * 4 + 0] + M[1 * 4 + 0] * A.M[1 * 4 + 1] + M[2 * 4 + 0] * A.M[1 * 4 + 2];
-  LD2 := M[0 * 4 + 0] * A.M[2 * 4 + 0] + M[1 * 4 + 0] * A.M[2 * 4 + 1] + M[2 * 4 + 0] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 0] * AValue.M[0 * 4 + 0] + M[1 * 4 + 0] * AValue.M[0 * 4 + 1] + M[2 * 4 + 0] * AValue.M[0 * 4 + 2];
+  LD1 := M[0 * 4 + 0] * AValue.M[1 * 4 + 0] + M[1 * 4 + 0] * AValue.M[1 * 4 + 1] + M[2 * 4 + 0] * AValue.M[1 * 4 + 2];
+  LD2 := M[0 * 4 + 0] * AValue.M[2 * 4 + 0] + M[1 * 4 + 0] * AValue.M[2 * 4 + 1] + M[2 * 4 + 0] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 0] := LD0;
   M[1 * 4 + 0] := LD1;
   M[2 * 4 + 0] := LD2;
 
-  LD0 := M[0 * 4 + 1] * A.M[0 * 4 + 0] + M[1 * 4 + 1] * A.M[0 * 4 + 1] + M[2 * 4 + 1] * A.M[0 * 4 + 2];
-  LD1 := M[0 * 4 + 1] * A.M[1 * 4 + 0] + M[1 * 4 + 1] * A.M[1 * 4 + 1] + M[2 * 4 + 1] * A.M[1 * 4 + 2];
-  LD2 := M[0 * 4 + 1] * A.M[2 * 4 + 0] + M[1 * 4 + 1] * A.M[2 * 4 + 1] + M[2 * 4 + 1] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 1] * AValue.M[0 * 4 + 0] + M[1 * 4 + 1] * AValue.M[0 * 4 + 1] + M[2 * 4 + 1] * AValue.M[0 * 4 + 2];
+  LD1 := M[0 * 4 + 1] * AValue.M[1 * 4 + 0] + M[1 * 4 + 1] * AValue.M[1 * 4 + 1] + M[2 * 4 + 1] * AValue.M[1 * 4 + 2];
+  LD2 := M[0 * 4 + 1] * AValue.M[2 * 4 + 0] + M[1 * 4 + 1] * AValue.M[2 * 4 + 1] + M[2 * 4 + 1] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 1] := LD0;
   M[1 * 4 + 1] := LD1;
   M[2 * 4 + 1] := LD2;
 
-  LD0 := M[0 * 4 + 2] * A.M[0 * 4 + 0] + M[1 * 4 + 2] * A.M[0 * 4 + 1] + M[2 * 4 + 2] * A.M[0 * 4 + 2];
-  LD1 := M[0 * 4 + 2] * A.M[1 * 4 + 0] + M[1 * 4 + 2] * A.M[1 * 4 + 1] + M[2 * 4 + 2] * A.M[1 * 4 + 2];
-  LD2 := M[0 * 4 + 2] * A.M[2 * 4 + 0] + M[1 * 4 + 2] * A.M[2 * 4 + 1] + M[2 * 4 + 2] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 2] * AValue.M[0 * 4 + 0] + M[1 * 4 + 2] * AValue.M[0 * 4 + 1] + M[2 * 4 + 2] * AValue.M[0 * 4 + 2];
+  LD1 := M[0 * 4 + 2] * AValue.M[1 * 4 + 0] + M[1 * 4 + 2] * AValue.M[1 * 4 + 1] + M[2 * 4 + 2] * AValue.M[1 * 4 + 2];
+  LD2 := M[0 * 4 + 2] * AValue.M[2 * 4 + 0] + M[1 * 4 + 2] * AValue.M[2 * 4 + 1] + M[2 * 4 + 2] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 2] := LD0;
   M[1 * 4 + 2] := LD1;
   M[2 * 4 + 2] := LD2;
 
-  LD0 := M[0 * 4 + 3] * A.M[0 * 4 + 0] + M[1 * 4 + 3] * A.M[0 * 4 + 1] + M[2 * 4 + 3] * A.M[0 * 4 + 2];
-  LD1 := M[0 * 4 + 3] * A.M[1 * 4 + 0] + M[1 * 4 + 3] * A.M[1 * 4 + 1] + M[2 * 4 + 3] * A.M[1 * 4 + 2];
-  LD2 := M[0 * 4 + 3] * A.M[2 * 4 + 0] + M[1 * 4 + 3] * A.M[2 * 4 + 1] + M[2 * 4 + 3] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 3] * AValue.M[0 * 4 + 0] + M[1 * 4 + 3] * AValue.M[0 * 4 + 1] + M[2 * 4 + 3] * AValue.M[0 * 4 + 2];
+  LD1 := M[0 * 4 + 3] * AValue.M[1 * 4 + 0] + M[1 * 4 + 3] * AValue.M[1 * 4 + 1] + M[2 * 4 + 3] * AValue.M[1 * 4 + 2];
+  LD2 := M[0 * 4 + 3] * AValue.M[2 * 4 + 0] + M[1 * 4 + 3] * AValue.M[2 * 4 + 1] + M[2 * 4 + 3] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 3] := LD0;
   M[1 * 4 + 3] := LD1;
   M[2 * 4 + 3] := LD2;
 
-  M[0 * 4 + 3] := M[0 * 4 + 3] + A.M[0 * 4 + 3];
-  M[1 * 4 + 3] := M[1 * 4 + 3] + A.M[1 * 4 + 3];
-  M[2 * 4 + 3] := M[2 * 4 + 3] + A.M[2 * 4 + 3];
+  M[0 * 4 + 3] := M[0 * 4 + 3] + AValue.M[0 * 4 + 3];
+  M[1 * 4 + 3] := M[1 * 4 + 3] + AValue.M[1 * 4 + 3];
+  M[2 * 4 + 3] := M[2 * 4 + 3] + AValue.M[2 * 4 + 3];
 end;
 
-procedure TMd5JointMat.UntransformBy(const A: TMd5JointMat);
+procedure TMd5JointMat.UntransformBy(const AValue: TMd5JointMat);
 var
   LD0, LD1, LD2: Single;
 begin
-  M[0 * 4 + 3] := M[0 * 4 + 3] - A.M[0 * 4 + 3];
-  M[1 * 4 + 3] := M[1 * 4 + 3] - A.M[1 * 4 + 3];
-  M[2 * 4 + 3] := M[2 * 4 + 3] - A.M[2 * 4 + 3];
+  M[0 * 4 + 3] := M[0 * 4 + 3] - AValue.M[0 * 4 + 3];
+  M[1 * 4 + 3] := M[1 * 4 + 3] - AValue.M[1 * 4 + 3];
+  M[2 * 4 + 3] := M[2 * 4 + 3] - AValue.M[2 * 4 + 3];
 
-  LD0 := M[0 * 4 + 0] * A.M[0 * 4 + 0] + M[1 * 4 + 0] * A.M[1 * 4 + 0] + M[2 * 4 + 0] * A.M[2 * 4 + 0];
-  LD1 := M[0 * 4 + 0] * A.M[0 * 4 + 1] + M[1 * 4 + 0] * A.M[1 * 4 + 1] + M[2 * 4 + 0] * A.M[2 * 4 + 1];
-  LD2 := M[0 * 4 + 0] * A.M[0 * 4 + 2] + M[1 * 4 + 0] * A.M[1 * 4 + 2] + M[2 * 4 + 0] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 0] * AValue.M[0 * 4 + 0] + M[1 * 4 + 0] * AValue.M[1 * 4 + 0] + M[2 * 4 + 0] * AValue.M[2 * 4 + 0];
+  LD1 := M[0 * 4 + 0] * AValue.M[0 * 4 + 1] + M[1 * 4 + 0] * AValue.M[1 * 4 + 1] + M[2 * 4 + 0] * AValue.M[2 * 4 + 1];
+  LD2 := M[0 * 4 + 0] * AValue.M[0 * 4 + 2] + M[1 * 4 + 0] * AValue.M[1 * 4 + 2] + M[2 * 4 + 0] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 0] := LD0;
   M[1 * 4 + 0] := LD1;
   M[2 * 4 + 0] := LD2;
 
-  LD0 := M[0 * 4 + 1] * A.M[0 * 4 + 0] + M[1 * 4 + 1] * A.M[1 * 4 + 0] + M[2 * 4 + 1] * A.M[2 * 4 + 0];
-  LD1 := M[0 * 4 + 1] * A.M[0 * 4 + 1] + M[1 * 4 + 1] * A.M[1 * 4 + 1] + M[2 * 4 + 1] * A.M[2 * 4 + 1];
-  LD2 := M[0 * 4 + 1] * A.M[0 * 4 + 2] + M[1 * 4 + 1] * A.M[1 * 4 + 2] + M[2 * 4 + 1] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 1] * AValue.M[0 * 4 + 0] + M[1 * 4 + 1] * AValue.M[1 * 4 + 0] + M[2 * 4 + 1] * AValue.M[2 * 4 + 0];
+  LD1 := M[0 * 4 + 1] * AValue.M[0 * 4 + 1] + M[1 * 4 + 1] * AValue.M[1 * 4 + 1] + M[2 * 4 + 1] * AValue.M[2 * 4 + 1];
+  LD2 := M[0 * 4 + 1] * AValue.M[0 * 4 + 2] + M[1 * 4 + 1] * AValue.M[1 * 4 + 2] + M[2 * 4 + 1] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 1] := LD0;
   M[1 * 4 + 1] := LD1;
   M[2 * 4 + 1] := LD2;
 
-  LD0 := M[0 * 4 + 2] * A.M[0 * 4 + 0] + M[1 * 4 + 2] * A.M[1 * 4 + 0] + M[2 * 4 + 2] * A.M[2 * 4 + 0];
-  LD1 := M[0 * 4 + 2] * A.M[0 * 4 + 1] + M[1 * 4 + 2] * A.M[1 * 4 + 1] + M[2 * 4 + 2] * A.M[2 * 4 + 1];
-  LD2 := M[0 * 4 + 2] * A.M[0 * 4 + 2] + M[1 * 4 + 2] * A.M[1 * 4 + 2] + M[2 * 4 + 2] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 2] * AValue.M[0 * 4 + 0] + M[1 * 4 + 2] * AValue.M[1 * 4 + 0] + M[2 * 4 + 2] * AValue.M[2 * 4 + 0];
+  LD1 := M[0 * 4 + 2] * AValue.M[0 * 4 + 1] + M[1 * 4 + 2] * AValue.M[1 * 4 + 1] + M[2 * 4 + 2] * AValue.M[2 * 4 + 1];
+  LD2 := M[0 * 4 + 2] * AValue.M[0 * 4 + 2] + M[1 * 4 + 2] * AValue.M[1 * 4 + 2] + M[2 * 4 + 2] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 2] := LD0;
   M[1 * 4 + 2] := LD1;
   M[2 * 4 + 2] := LD2;
 
-  LD0 := M[0 * 4 + 3] * A.M[0 * 4 + 0] + M[1 * 4 + 3] * A.M[1 * 4 + 0] + M[2 * 4 + 3] * A.M[2 * 4 + 0];
-  LD1 := M[0 * 4 + 3] * A.M[0 * 4 + 1] + M[1 * 4 + 3] * A.M[1 * 4 + 1] + M[2 * 4 + 3] * A.M[2 * 4 + 1];
-  LD2 := M[0 * 4 + 3] * A.M[0 * 4 + 2] + M[1 * 4 + 3] * A.M[1 * 4 + 2] + M[2 * 4 + 3] * A.M[2 * 4 + 2];
+  LD0 := M[0 * 4 + 3] * AValue.M[0 * 4 + 0] + M[1 * 4 + 3] * AValue.M[1 * 4 + 0] + M[2 * 4 + 3] * AValue.M[2 * 4 + 0];
+  LD1 := M[0 * 4 + 3] * AValue.M[0 * 4 + 1] + M[1 * 4 + 3] * AValue.M[1 * 4 + 1] + M[2 * 4 + 3] * AValue.M[2 * 4 + 1];
+  LD2 := M[0 * 4 + 3] * AValue.M[0 * 4 + 2] + M[1 * 4 + 3] * AValue.M[1 * 4 + 2] + M[2 * 4 + 3] * AValue.M[2 * 4 + 2];
   M[0 * 4 + 3] := LD0;
   M[1 * 4 + 3] := LD1;
   M[2 * 4 + 3] := LD2;
 end;
 
-function TMd5JointMat.Compare(const A: TMd5JointMat; const AEpsilon: Single): Boolean;
+function TMd5JointMat.Compare(const AValue: TMd5JointMat; const AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 11 do
-    if TIdMath.Fabs(M[LIndex] - A.M[LIndex]) > AEpsilon then
+    if TIdMath.Fabs(M[LIndex] - AValue.M[LIndex]) > AEpsilon then
       Exit(False);
   Result := True;
 end;

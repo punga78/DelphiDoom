@@ -70,7 +70,7 @@ begin
   Result := nil;
   ADefaulted := False;
   LModel := FManager.FindModel(AName);
-  if LModel = nil then
+  if not Assigned(LModel) then
     Exit;
   ADefaulted := LModel.IsDefaultModel;
   if not ADefaulted then

@@ -104,7 +104,7 @@ function TZlibEngine.Compress(ASource: Pointer; ASourceSize: Cardinal;
 var
   LStream: TZStreamRec;
 begin
-  if (ADest = nil) or ((ASource = nil) and (ASourceSize > 0)) then
+  if not Assigned(ADest) or (not Assigned(ASource) and (ASourceSize > 0)) then
     Exit(ZLIB_STREAM_ERROR);
   if (ASourceSize > MAX_STREAM_SIZE) or (ADestSize > MAX_STREAM_SIZE) then
     Exit(ZLIB_BUF_ERROR);
@@ -140,8 +140,8 @@ var
   LStream: TZStreamRec;
   LNoOutput: Byte;
 begin
-  if ((ADest = nil) and (ADestSize > 0)) or
-     ((ASource = nil) and (ASourceSize > 0)) then
+  if (not Assigned(ADest) and (ADestSize > 0)) or
+     (not Assigned(ASource) and (ASourceSize > 0)) then
     Exit(ZLIB_STREAM_ERROR);
   if (ASourceSize > MAX_STREAM_SIZE) or (ADestSize > MAX_STREAM_SIZE) then
     Exit(ZLIB_BUF_ERROR);
@@ -156,7 +156,7 @@ begin
     LStream.next_in := ASource;
     LStream.avail_in := Integer(ASourceSize);
     // zlib rejects a null output pointer even when no output is needed
-    if ADest <> nil then
+    if Assigned(ADest) then
       LStream.next_out := ADest
     else
       LStream.next_out := @LNoOutput;

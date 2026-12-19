@@ -61,7 +61,7 @@ implementation
 constructor TLumpCache.Create(const AReader: ILumpReader);
 begin
   inherited Create;
-  if AReader = nil then
+  if not Assigned(AReader) then
     raise EArgumentNilException.Create('AReader');
   FReader := AReader;
   FStatic := TDictionary<Integer, TBytes>.Create;

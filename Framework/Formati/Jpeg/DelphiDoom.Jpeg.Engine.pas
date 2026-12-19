@@ -116,7 +116,7 @@ function TJpegEngine.Encode(APixels: Pointer; AWidth, AHeight, AComponents,
 var
   LEncoder: TJpegEncoder;
 begin
-  if (APixels = nil) or (ADest = nil) or
+  if not Assigned(APixels) or not Assigned(ADest) or
      not TJpegEncoder.IsValidFormat(AWidth, AHeight, AComponents) then
     Exit(DDJPEG_ERR_INVALID_ARGUMENT);
 

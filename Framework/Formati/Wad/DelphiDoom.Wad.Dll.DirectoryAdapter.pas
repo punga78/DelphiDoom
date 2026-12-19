@@ -129,7 +129,7 @@ function TWadDllDirectoryAdapter.AddSource(const ASource: IWadDllSource): Intege
 var
   LAccess: IWadDllSourceAccess;
 begin
-  if ASource = nil then
+  if not Assigned(ASource) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   if not Supports(ASource, IWadDllSourceAccess, LAccess) then
     Exit(WADDLL_ERR_FOREIGN_OBJECT);
@@ -165,7 +165,7 @@ var
 begin
   if (AIndex < 0) or (AIndex >= FDirectory.SourceCount) then
     Exit(WADDLL_ERR_RANGE);
-  if ASource = nil then
+  if not Assigned(ASource) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   if not Supports(ASource, IWadDllSourceAccess, LAccess) then
     Exit(WADDLL_ERR_FOREIGN_OBJECT);
@@ -228,7 +228,7 @@ function TWadDllDirectoryAdapter.CheckNumForName(AName: PAnsiChar; AFlags: Cardi
   out ALump: Integer): Integer;
 begin
   ALump := -1;
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     ALump := FFinder.CheckNumForName(TWadDllText.ToText(AName), AFlags);
@@ -242,7 +242,7 @@ end;
 function TWadDllDirectoryAdapter.CheckFirstNumForName(AName: PAnsiChar; out ALump: Integer): Integer;
 begin
   ALump := -1;
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     ALump := FFinder.CheckFirstNumForName(TWadDllText.ToText(AName));
@@ -257,7 +257,7 @@ function TWadDllDirectoryAdapter.CheckNumForNameInRange(AName: PAnsiChar; AFirst
   out ALump: Integer): Integer;
 begin
   ALump := -1;
-  if AName = nil then
+  if not Assigned(AName) then
     Exit(WADDLL_ERR_INVALID_ARGUMENT);
   try
     ALump := FFinder.CheckNumForNameInRange(TWadDllText.ToText(AName), AFirst, ALast);
@@ -277,7 +277,7 @@ begin
   try
     if Int64(ADestinationSize) < FDirectory.LumpSize(ALump) then
       Exit(WADDLL_ERR_BUFFER_TOO_SMALL);
-    if (FDirectory.LumpSize(ALump) > 0) and (ADestination = nil) then
+    if (FDirectory.LumpSize(ALump) > 0) and not Assigned(ADestination) then
       Exit(WADDLL_ERR_INVALID_ARGUMENT);
     if FDirectory.LumpSize(ALump) > 0 then
       FReader.ReadLumpInto(ALump, ADestination);

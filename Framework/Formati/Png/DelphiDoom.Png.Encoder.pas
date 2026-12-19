@@ -209,7 +209,7 @@ var
   LTrial: TBytes;
   LSwap: TBytes;
 begin
-  if (APixels = nil) or (ADest = nil) or
+  if not Assigned(APixels) or not Assigned(ADest) or
      not IsValidImage(AWidth, AHeight, AFormat) then
     raise EPngException.CreateCode(DDPNG_ERR_INVALID_ARGUMENT);
 

@@ -224,7 +224,7 @@ var
   LRef: TLumpRef;
   LIndex: Integer;
 begin
-  if ASource = nil then
+  if not Assigned(ASource) then
     raise EWadException.Create(STheSourceIsNil);
   LRef.SourceIndex := FSources.Add(ASource);
   for LIndex := 0 to ASource.Count - 1 do
@@ -253,7 +253,7 @@ procedure TWadDirectory.ReplaceSource(AIndex: Integer; const ASource: IWadSource
 begin
   if (AIndex < 0) or (AIndex >= FSources.Count) then
     raise EWadException.CreateFmt(SBadSourceIndex, [AIndex, FSources.Count]);
-  if ASource = nil then
+  if not Assigned(ASource) then
     raise EWadException.Create(STheSourceIsNil);
   if ASource.Count <> FSources[AIndex].Count then
     raise EWadException.CreateFmt(SOtherLumpCount, [ASource.Count, FSources[AIndex].Count]);

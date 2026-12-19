@@ -155,7 +155,7 @@ begin
   try
     if Int64(ADestinationSize) < FSource.Entries[AIndex].Size then
       Exit(WADDLL_ERR_BUFFER_TOO_SMALL);
-    if (FSource.Entries[AIndex].Size > 0) and (ADestination = nil) then
+    if (FSource.Entries[AIndex].Size > 0) and not Assigned(ADestination) then
       Exit(WADDLL_ERR_INVALID_ARGUMENT);
     if FSource.Entries[AIndex].Size > 0 then
       FSource.ReadEntryInto(AIndex, ADestination);

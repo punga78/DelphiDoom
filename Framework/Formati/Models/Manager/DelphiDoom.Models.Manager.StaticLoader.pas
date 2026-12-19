@@ -119,7 +119,7 @@ begin
     LLoader := TStaticModelFactory.CreateMaLoader(FOptions, FResolver)
   else
     LLoader := TStaticModelFactory.CreateLoaderFor(string(AName), FOptions);
-  if LLoader = nil then
+  if not Assigned(LLoader) then
   begin
     if Assigned(FLog) then
       FLog.Warning(Format('idRenderModelStatic::InitFromFile: unknown type for model: ''%s''', [string(AName)]));

@@ -108,13 +108,13 @@ begin
   if LTextureName = '' then
     Exit;
   LTexture := FResolver.Load(LTextureName);
-  if LTexture = nil then
+  if not Assigned(LTexture) then
     Exit;
   try
     if LAlphaName <> '' then
     begin
       LAlpha := FResolver.Load(LAlphaName);
-      if LAlpha = nil then
+      if not Assigned(LAlpha) then
         Exit;
       try
         LTexture.ConvertTo32bit;
