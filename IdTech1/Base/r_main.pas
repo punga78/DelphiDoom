@@ -1969,14 +1969,14 @@ var
 begin
   if AParm1 = '' then
   begin
-    TDelphiRoutines.printf('Current setting: usefake3d = %s.'#13#10, [truefalseStrings[usefake3d]]);
+    TDelphiRoutines.printf('Current setting: usefake3d = %s.'#13#10, [truefalseStrings[TRendererFake3D.usefake3d]]);
     exit;
   end;
 
-  LNewf := TConsoleNumbers.EvaluateBoolean(AParm1, usefake3d);
-  if LNewf <> usefake3d then
+  LNewf := TConsoleNumbers.EvaluateBoolean(AParm1, TRendererFake3D.usefake3d);
+  if LNewf <> TRendererFake3D.usefake3d then
   begin
-    usefake3d := LNewf;
+    TRendererFake3D.usefake3d := LNewf;
     R_InitTextureMapping;
     TRendererMain.setsizeneeded := true;
   end;
@@ -2364,7 +2364,7 @@ begin
     TRendererMain.viewpitch := APlayer.lookdir;
     TRendererMain.absviewpitch := abs(TRendererMain.viewpitch);
 {$ELSE}
-    if usefake3d then
+    if TRendererFake3D.usefake3d then
       TRendererFake3D.R_Set3DLookup(APlayer);
 {$ENDIF}
   end

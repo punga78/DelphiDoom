@@ -6019,7 +6019,7 @@ begin
   pmi.name := '!True 3d emulation';
   pmi.cmd := 'usefake3d';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usefake3d;
+  pmi.pBoolVal := @TRendererFake3D.usefake3d;
   pmi.alphaKey := 'f';
 {$ENDIF}
 
@@ -6098,7 +6098,7 @@ begin
   pmi.name := '!Add Contrast on perpendicular lines';
   pmi.cmd := 'r_fakecontrast';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @r_fakecontrast;
+  pmi.pBoolVal := @TRendererSegs.r_fakecontrast;
   pmi.alphaKey := 'f';
 {$ENDIF}
 

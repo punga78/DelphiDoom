@@ -61,7 +61,7 @@ begin
   Result.WindowXPos := @i_mainwindow.TGameWindowRoutines.windowxpos;
   Result.WindowYPos := @i_mainwindow.TGameWindowRoutines.windowypos;
   Result.FixStallHack := @i_video.fixstallhack;
-  Result.UseFake3d := @r_fake3d.usefake3d;
+  Result.UseFake3d := @r_fake3d.TRendererFake3D.usefake3d;
   Result.OptimizedThingsRendering := @r_batchcolumn.optimizedthingsrendering;
   Result.PreciseScaleFromGlobalAngle := @r_scale.precisescalefromglobalangle;
   Result.UseLightmaps := @r_softlights.r_uselightmaps;
@@ -83,7 +83,7 @@ class function TEngineSoftwareOptions.SharedLocations: TEngineSharedOptionLocati
 begin
   // a field left out stays nil: TEngineConfigurationLocations refuses it
   Result := Default(TEngineSharedOptionLocations);
-  Result.FakeContrast := @r_segs.r_fakecontrast;
+  Result.FakeContrast := @r_segs.TRendererSegs.r_fakecontrast;
   Result.GenerateSpritesFromVoxels := @r_voxels.TRendererVoxels.r_generatespritesfromvoxels;
 end;
 

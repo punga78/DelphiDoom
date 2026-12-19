@@ -5950,7 +5950,7 @@ begin
   pmi.name := '!True 3d emulation';
   pmi.cmd := 'usefake3d';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @usefake3d;
+  pmi.pBoolVal := @TRendererFake3D.usefake3d;
   pmi.alphaKey := 'f';
 {$ENDIF}
 

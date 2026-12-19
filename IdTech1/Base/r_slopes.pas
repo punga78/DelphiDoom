@@ -1116,7 +1116,7 @@ begin
   begin
     lightnum := TDelphiRoutines._SHR(TRendererBsp.frontsector.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-    if r_fakecontrast then
+    if TRendererSegs.r_fakecontrast then
       inc(lightnum, TRendererBsp.curline.fakecontrastlight);
 
     if lightnum < 0 then
@@ -1132,7 +1132,7 @@ begin
       sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
       lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-      if r_fakecontrast then
+      if TRendererSegs.r_fakecontrast then
         inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
       if lightnum2 < 0 then
@@ -1161,7 +1161,7 @@ begin
       sec2 := pds.midsec;
       lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-      if r_fakecontrast then
+      if TRendererSegs.r_fakecontrast then
         inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
       if lightnum2 < 0 then
@@ -1203,7 +1203,7 @@ begin
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
       end;
 
-      if r_fakecontrast then
+      if TRendererSegs.r_fakecontrast then
         inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
       if lightnum2 < 0 then

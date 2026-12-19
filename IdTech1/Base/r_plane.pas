@@ -1270,7 +1270,7 @@ var
   i: integer;
   pl: Pvisplane_t;
 begin
-  checkfake3dspanpresent := usefake3d and TGameDefState.zaxisshift and (TRendererFake3D.fake3dspanpresent <> nil);
+  checkfake3dspanpresent := TRendererFake3D.usefake3d and TGameDefState.zaxisshift and (TRendererFake3D.fake3dspanpresent <> nil);
   for i := 0 to lastvisplane - 1 do
   begin
     pl := @visplanes[i];

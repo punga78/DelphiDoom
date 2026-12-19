@@ -40,9 +40,6 @@ uses
   d_player,
   DelphiDoom.Renderer.Intf;
 
-var
-  usefake3d: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -51,6 +48,8 @@ type
   TRendererFake3D = class sealed
   public
     class var
+      // issue #277: first, where the unit variable was (same address)
+      usefake3d: boolean;
       fake3dspanpresent: PBooleanArray;
       fake3dtopclip: smallint;
       fake3dbottomclip: smallint;
@@ -380,7 +379,7 @@ var
   LF3d: Pf3dinfo_t;
   LL: integer;
 begin
-  if not usefake3d or not TGameDefState.zaxisshift then
+  if not TRendererFake3D.usefake3d or not TGameDefState.zaxisshift then
   begin
     fake3dtopclip := -1;
     fake3dbottomclip := TRendererDraw.viewheight;
@@ -687,7 +686,7 @@ var
   LParms1: exec3dtransparms_t;
 begin
   // If we don't use fake 3d return
-  if not usefake3d then
+  if not TRendererFake3D.usefake3d then
     exit;
 
   // If we don't use z-axis shift return again
@@ -799,7 +798,7 @@ begin
     exit;
   end;
 
-  if TGameDefState.zaxisshift and usefake3d and (AP.lookdir16 <> 0) then
+  if TGameDefState.zaxisshift and TRendererFake3D.usefake3d and (AP.lookdir16 <> 0) then
   begin
     result := 2.0 - TRendererFake3DData.FAKE3D_ANGLE_COSINES[AP.lookdir16]
 {    if f3dinfobuffer[p.lookdir16] = nil then

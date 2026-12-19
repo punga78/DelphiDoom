@@ -305,7 +305,7 @@ begin
 
   lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
 
   if lightnum < 0 then
@@ -534,7 +534,7 @@ begin
   lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
   lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
   begin
     inc(lightnum[0], curline.fakecontrastlight);
     inc(lightnum[1], curline.fakecontrastlight);
@@ -861,7 +861,7 @@ begin
 
   lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
 
   if lightnum < 0 then
@@ -1016,7 +1016,7 @@ begin
   lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
   lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
   begin
     inc(lightnum[0], curline.fakecontrastlight);
     inc(lightnum[1], curline.fakecontrastlight);

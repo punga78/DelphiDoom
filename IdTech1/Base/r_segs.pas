@@ -46,9 +46,6 @@ uses
 //
 
 
-var
-  r_fakecontrast: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
@@ -63,6 +60,8 @@ type
       WORLDBITS: integer = 4;
       WORLDUNIT: integer = 1 shl 4;
     class var
+      // issue #277: first, where the unit variable was (same address)
+      r_fakecontrast: boolean;
       solidcol: packed array[0..MAXWIDTH - 1] of Byte;
       // angle to line origin
       rw_angle1: angle_t;
@@ -377,7 +376,7 @@ begin
 {$ENDIF},
         LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-  if r_fakecontrast then
+  if TRendererSegs.r_fakecontrast then
     inc(lightnum, TRendererBsp.curline.fakecontrastlight);
 
   if lightnum < 0 then
@@ -907,7 +906,7 @@ begin
       sec2 := TRendererBsp.frontsector;
       lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-      if r_fakecontrast then
+      if TRendererSegs.r_fakecontrast then
         inc(lightnum, TRendererBsp.curline.fakecontrastlight);
 
       if lightnum < 0 then
@@ -933,7 +932,7 @@ begin
       begin
         sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
-        if r_fakecontrast then
+        if TRendererSegs.r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
         if lightnum2 < 0 then
@@ -958,7 +957,7 @@ begin
       begin
         sec2 := pds.midsec;
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
-        if r_fakecontrast then
+        if TRendererSegs.r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
         if lightnum2 < 0 then
@@ -999,7 +998,7 @@ begin
           sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
           lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
         end;
-        if r_fakecontrast then
+        if TRendererSegs.r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
         if lightnum2 < 0 then
@@ -1631,7 +1630,7 @@ begin
       sec2 := TRendererBsp.frontsector;
       lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
-      if r_fakecontrast then
+      if TRendererSegs.r_fakecontrast then
         inc(lightnum, TRendererBsp.curline.fakecontrastlight);
 
       if lightnum < 0 then
@@ -1657,7 +1656,7 @@ begin
       begin
         sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
-        if r_fakecontrast then
+        if TRendererSegs.r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
         if lightnum2 < 0 then
@@ -1685,7 +1684,7 @@ begin
       begin
         sec2 := pds.midsec;
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
-        if r_fakecontrast then
+        if TRendererSegs.r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
         if lightnum2 < 0 then
@@ -1726,7 +1725,7 @@ begin
           sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
           lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
         end;
-        if r_fakecontrast then
+        if TRendererSegs.r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
 
         if lightnum2 < 0 then
