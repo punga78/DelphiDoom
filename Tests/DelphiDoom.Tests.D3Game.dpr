@@ -45,6 +45,9 @@ uses
   DelphiDoom.Tests.D3Game.WeaponParity in 'Source\DelphiDoom.Tests.D3Game.WeaponParity.pas',
   DelphiDoom.Tests.D3Game.ViewScenario in 'Source\DelphiDoom.Tests.D3Game.ViewScenario.pas',
   DelphiDoom.Tests.D3Game.ViewParity in 'Source\DelphiDoom.Tests.D3Game.ViewParity.pas',
+  DelphiDoom.Tests.D3Game.FakeLightDefs in 'Source\DelphiDoom.Tests.D3Game.FakeLightDefs.pas',
+  DelphiDoom.Tests.D3Game.FakeFlashTrace in 'Source\DelphiDoom.Tests.D3Game.FakeFlashTrace.pas',
+  DelphiDoom.Tests.D3Game.WeaponFlashLight in 'Source\DelphiDoom.Tests.D3Game.WeaponFlashLight.pas',
   DelphiDoom.Tests.D3Game.Units in 'Source\DelphiDoom.Tests.D3Game.Units.pas',
   DelphiDoom.Tests.D3Game.WorldRig in 'Source\DelphiDoom.Tests.D3Game.WorldRig.pas',
   DelphiDoom.Tests.D3Game.Triggers in 'Source\DelphiDoom.Tests.D3Game.Triggers.pas',
@@ -115,4 +118,4 @@ begin
     on E: Exception do
       System.Writeln(E.ClassName, ': ', E.Message);
   end;
-end.
+end.

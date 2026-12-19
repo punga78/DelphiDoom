@@ -412,6 +412,8 @@ type
     function GetPlayerSkill: Integer;
     /// <summary>The user info of the services, the default without them (ID3PlayerGame)</summary>
     function GetUserInfoBool(const AClientNum: Integer; const AKey: AnsiString; const ADefault: Boolean): Boolean;
+    /// <summary>The render world of the services (ID3PlayerGame)</summary>
+    function GetRenderWorld: ID3RenderWorld;
     /// <summary>idGameLocal::CalcFov with <c>AspectRatio</c>; an error if the result is not positive</summary>
     procedure CalcViewFov(const ABaseFov: Single; out AFovX, AFovY: Single);
     /// <summary>
@@ -1765,6 +1767,11 @@ begin
   Result := ADefault;
   if Assigned(FServices.UserInfo) then
     Result := FServices.UserInfo.GetUserInfoBool(AClientNum, AKey);
+end;
+
+function TD3GameLocal.GetRenderWorld: ID3RenderWorld;
+begin
+  Result := FServices.RenderWorld;
 end;
 
 function TD3GameLocal.GetMsec: Integer;

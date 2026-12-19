@@ -62,7 +62,8 @@ uses
   DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.D3Render.ParticleModel.Intf,
   DelphiDoom.D3Render.ParticleSurface.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf,
-  DelphiDoom.D3Render.StaticFileModel.Intf, DelphiDoom.D3Render.EntityHandles.Intf;
+  DelphiDoom.D3Render.StaticFileModel.Intf, DelphiDoom.D3Render.EntityHandles.Intf,
+  DelphiDoom.D3Render.LightHandles.Intf;
 
 const
   // pm_normalviewheight of the player
@@ -317,14 +318,19 @@ var
   LHandle, LArea: Integer;
   LMaterial: ID3RenderMaterial;
   LDuplicate: Boolean;
+  LLightHandles: ID3RenderLightHandles;
 begin
   LDefs := FGame.RenderWorld.Defs;
+  // a freed light (the muzzle flash of a weapon) is skipped without the message of GetRenderLight
+  if not Supports(FGame.RenderWorld, ID3RenderLightHandles, LLightHandles) then
+    LLightHandles := nil;
   LSeen := TList<Integer>.Create;
   try
     LHandle := 0;
     while LHandle < LDefs.NumLightDefs do
     begin
-      if LDefs.GetRenderLight(LHandle, LLight) then
+      if ((not Assigned(LLightHandles)) or LLightHandles.IsLightDef(LHandle)) and LDefs.GetRenderLight(LHandle,
+        LLight) then
       begin
         Inc(AResult.LightDefs);
         LAreas := LDefs.LightAreas(LHandle);

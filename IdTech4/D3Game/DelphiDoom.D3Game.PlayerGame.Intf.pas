@@ -12,11 +12,14 @@ unit DelphiDoom.D3Game.PlayerGame.Intf;
 
 interface
 
+uses
+  DelphiDoom.D3Render.World.Intf;
+
 type
   /// <summary>
-  ///   What idPlayer reads of gameLocal beyond ID3EntityGame: the number of the frame, the skill and the user info.
-  ///   A game that does not support it (the fakes of the tests) leaves the player at frame 0, skill 1 and with the
-  ///   defaults of the user info.
+  ///   What idPlayer and its weapon read of gameLocal beyond ID3EntityGame: the number of the frame, the skill, the
+  ///   user info and the render world. A game that does not support it (the fakes of the tests) leaves the player at
+  ///   frame 0, skill 1, with the defaults of the user info and without render lights.
   /// </summary>
   ID3PlayerGame = interface
     ['{A5D03E6B-1F7C-4E92-8B34-C9E26F0A57D1}']
@@ -29,6 +32,8 @@ type
     ///   cvars (<c>ADefault</c>)
     /// </summary>
     function GetUserInfoBool(const AClientNum: Integer; const AKey: AnsiString; const ADefault: Boolean): Boolean;
+    /// <summary>gameRenderWorld; nil without one</summary>
+    function GetRenderWorld: ID3RenderWorld;
   end;
 
 implementation
