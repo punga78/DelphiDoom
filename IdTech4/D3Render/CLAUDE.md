@@ -490,5 +490,7 @@ mover), creato da `TD3GameComposition`.
   correzione di `NegativePolarity` in `Framework\Formati\Models` (una superficie aveva 3 vertici speculari in piu').
   I modelli dei file (`Keep`) non hanno un confronto col C++ in questa ondata (i loro vertici finiti hanno la parita'
   di `Framework\Formati\Models` su file sintetici).
+- **Trappola Win64**: `0 - n` con lo zero letterale e' fuso da dcc64 in `-n` (`-0` per una componente nulla): lo zero di
+  `R_ReverseTriangles` e' una costante tipizzata (`VEC3_ORIGIN`), come `vec3_origin` in `IdTech4\Decl`.
 - **Test**: `Tests\DelphiDoom.Tests.D3BackendScene` (`D3Render.DrawVertTriSurface` 6, confronto con
-  `TStaticSurfaceFinisher.Cleanup`); `Tests.D3Render` invariato (200).
+  `TStaticSurfaceFinisher.Cleanup`; `D3Render.ProcAreaModelDrawVerts` 3); `Tests.D3Render` invariato (200), Win32 e Win64.

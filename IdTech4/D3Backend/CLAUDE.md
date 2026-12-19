@@ -171,8 +171,9 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   cambia nulla per profondita' e passate degli shader); il colore dei vertici di un `.proc` e' 0 (nel C++ memoria non
   inizializzata); nessuna fabbrica: l'adattatore si crea con le sue dipendenze (il composition root e' la fetta 9).
 - **Prova con finti**: `Tests\DelphiDoom.Tests.D3BackendScene` (progetto nuovo, in `build.bat` e nel gruppo: ha i percorsi
-  del motore intero; 37 test) `D3Backend.SceneAdapter` 17, `DeclMaterial` 7, `DrawVertConverter` 4, `D3Render.DrawVertTriSurface` 6,
-  `Models.DeformBuilderPolarity` 2.
+  del motore intero; 40 test) `D3Backend.SceneAdapter` 17, `DeclMaterial` 7, `DrawVertConverter` 4, `D3Render.DrawVertTriSurface` 6,
+  `D3Render.ProcAreaModelDrawVerts` 3, `Models.DeformBuilderPolarity` 2, `SceneMarsCity` 1: **40 verdi a Win32 e a Win64**, con i
+  tre confronti col C++ di mars_city1 uguali a entrambe.
 - **Prova su mars_city1** (`D3Backend.SceneMarsCity`, salta senza dati): motore di `Doom3 -headless`, 100 fotogrammi, le
   8 viste del riepilogo dall'occhio del giocatore: 386 spazi (378 entita' e uno del mondo per vista), 587 superfici ambiente (0 senza vertici interi), 54 luci,
   736 interazioni, 337 ombre (non disegnate: fetta 3), 32 gui, 0 copie di stadi, 195 blocchi di vertici, 2461 righe GL.
@@ -186,7 +187,7 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   tangenti, colore) uguali bit per bit**; `R_SetViewMatrix`, `R_AxisToModelMatrix` e `myGlMultMatrix` sugli 8 occhi e
   sulle 378 entita' delle viste: matrici dei modelli esatte, vista e model view entro 4 ULP di 4096 (316 righe non
   esatte, scarto massimo 0,00098: nelle viste a 45 gradi la traslazione cancella prodotti di migliaia; bcc32c arrotonda
-  a float il primo prodotto, Delphi no; MSVC non provato). Win32 e Win64: vedi la sezione dei test.
+  a float il primo prodotto, Delphi no; MSVC non provato). Stessi numeri a Win32 e a Win64.
 - **Cosa e' provato con dati indipendenti e cosa no**: indipendenti dal Delphi sono il `.proc` (il C++ lo legge da se') e
   le operazioni del C++ (pulizia, tangenti, matrici); **condivisi** sono i flag dei materiali (`ShouldCreateBackSides`,
   `UseUnsmoothedTangents` scritti dal Delphi in `materials.txt`), gli occhi e le posizioni delle entita' (`spaces.in.txt`)
@@ -197,3 +198,7 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   a `Single` le differenze delle coordinate di texture (nel C++ sono `float d0[5], d1[5]`): una faccia con le `st`
   allineate (`_area12`, superficie 43, `stainwallfade`) aveva area negativa invece di 0 e separava 3 vertici speculari in
   piu'. Ora differenze in `Single`, prodotti in `Double` (segno esatto a Win32 e Win64). Test che fallisce senza.
+- **Trappola Win64 trovata** (in `TD3ProcAreaModel`, corretta): `0 - n` di `R_ReverseTriangles` con lo zero letterale e'
+  fuso da dcc64 in `-n` e dava `-0` nelle normali dei lati posteriori (1515 righe di vertici diverse dal C++ a Win64,
+  nessuna a Win32); lo zero e' una costante tipizzata. Il test `ProcAreaModelDrawVerts` e' stato scritto dopo e non e'
+  stato fatto girare sul codice di prima (la prova del difetto e' il confronto su mars_city1).
