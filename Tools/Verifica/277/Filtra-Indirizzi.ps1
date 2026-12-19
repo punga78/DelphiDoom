@@ -3,7 +3,8 @@
   Per ogni routine con lo stesso nome nei due .map confronta i byte: se la dimensione e' uguale e ogni byte diverso
   sta in una parola di 4 byte che nei due eseguibili differisce di uno degli spostamenti dei simboli tra i due .map
   (un indirizzo di codice o di dato spostato) o della differenza di due spostamenti (l'offset di una call o di un
-  salto verso una routine spostata), la routine e' INDIRIZZI; altrimenti e' DA CONFRONTARE (va data a
+  salto verso una routine spostata), oppure e' un indirizzo assoluto dentro l'immagine in tutti e due gli eseguibili
+  (anche di un dato senza simbolo nel .map), la routine e' INDIRIZZI; altrimenti e' DA CONFRONTARE (va data a
   Confronta-Routine.ps1) o DIMENSIONE. Sola lettura.
   Non vede: un'istruzione cambiata che per caso lascia una parola vicina (raro: va comunque visto il codice delle
   routine calde con Confronta-Routine). Con -Nomi solo quelle routine.
@@ -19,7 +20,7 @@ function Get-CodeBase([byte[]]$Bytes) {
   $pe = [BitConverter]::ToInt32($Bytes, 0x3C)
   $optSize = [BitConverter]::ToUInt16($Bytes, $pe + 20)
   $sec = $pe + 24 + $optSize
-  @{ Raw = [BitConverter]::ToUInt32($Bytes, $sec + 20) }
+  @{ Raw = [BitConverter]::ToUInt32($Bytes, $sec + 20); Base = [long][BitConverter]::ToUInt32($Bytes, $pe + 0x34); Size = [long][BitConverter]::ToUInt32($Bytes, $pe + 0x50) }
 }
 function Read-Routines([string]$Exe, [string]$Map) {
   $bytes = [IO.File]::ReadAllBytes($Exe)
@@ -35,7 +36,7 @@ function Read-Routines([string]$Exe, [string]$Map) {
   for ($i = 0; $i -lt $rows.Count - 1; $i++) {
     $size = $rows[$i + 1].A - $rows[$i].A
     if ($size -le 0) { continue }
-    $res[$rows[$i].N] = @{ Size = $size; Off = $cb.Raw + $rows[$i].A; Bytes = $bytes }
+    $res[$rows[$i].N] = @{ Size = $size; Off = $cb.Raw + $rows[$i].A; Bytes = $bytes; Lo = $cb.Base; Hi = $cb.Base + $cb.Size }
   }
   $res
 }
@@ -52,6 +53,13 @@ $symNew = Read-Symbols $NewMap
 $shifts = New-Object 'System.Collections.Generic.HashSet[long]'
 foreach ($k in $symBase.Keys) {
   if ($symNew.ContainsKey($k) -and $symNew[$k][0] -eq $symBase[$k][0]) { [void]$shifts.Add($symNew[$k][1] - $symBase[$k][1]) }
+}
+# le globali portate in una classe cambiano nome (unit.nome -> unit.Classe.nome): anche il loro spostamento
+foreach ($k in $symNew.Keys) {
+  $parti = $k.Split('.')
+  if ($parti.Length -lt 3) { continue }
+  $vecchio = (($parti[0..($parti.Length - 3)]) -join '.') + '.' + $parti[$parti.Length - 1]
+  if ($symBase.ContainsKey($vecchio) -and -not $symNew.ContainsKey($vecchio) -and $symNew[$k][0] -eq $symBase[$vecchio][0]) { [void]$shifts.Add($symNew[$k][1] - $symBase[$vecchio][1]) }
 }
 $deltas = New-Object 'System.Collections.Generic.HashSet[long]'
 foreach ($x in $shifts) { [void]$deltas.Add($x); foreach ($y in $shifts) { [void]$deltas.Add($x - $y) } }
@@ -75,9 +83,15 @@ foreach ($k in $keys) {
       if ($s + 4 -gt $size) { break }
       $vo = [BitConverter]::ToInt32($ob, $o0 + $s); $vn = [BitConverter]::ToInt32($nb, $n0 + $s)
       $delta = [long]$vn - [long]$vo
-      if ($deltas.Contains($delta)) { $j = $s + 4; $preso = $true; break }
+      # un indirizzo assoluto nell'immagine in tutti e due (anche di un dato senza simbolo nel .map)
+      $inImage = (([long]$vo -band [long]4294967295) -ge $b.Lo -and ([long]$vo -band [long]4294967295) -lt $b.Hi -and ([long]$vn -band [long]4294967295) -ge $n.Lo -and ([long]$vn -band [long]4294967295) -lt $n.Hi)
+      if ($deltas.Contains($delta) -or $inImage) { $j = $s + 4; $preso = $true; break }
     }
-    if (-not $preso) { $ok = $false; break }
+    if (-not $preso) {
+      $ok = $false
+      if ($Nomi.Count -gt 0) { $w0 = [Math]::Max(0, $j - 3); Write-Output ('  primo byte non spiegato a +{0:X}: {1:X8} -> {2:X8}' -f $j, [BitConverter]::ToUInt32($ob, $o0 + $w0), [BitConverter]::ToUInt32($nb, $n0 + $w0)) }
+      break
+    }
   }
   if (-not $diff) { $conta.UGUALE++; if ($Nomi.Count -gt 0) { Write-Output "UGUALE         $k" } }
   elseif ($ok) { $conta.INDIRIZZI++; if ($Nomi.Count -gt 0) { Write-Output "INDIRIZZI      $k" } }

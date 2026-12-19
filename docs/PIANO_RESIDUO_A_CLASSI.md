@@ -662,21 +662,21 @@ Lettori qualificati per parola intera nelle cartelle dei giochi (per Doom anche 
 - `parity_hooks`: letta nella `finalization`; il distruttore di classe cambierebbe l'ordine del rilascio.
 - `WIPESCREENWIDTH`, `WIPESCREENHEIGHT`, `w_screen32` di `f_wipe`: `DelphiDoom.Engine.GlFrameEnder` le legge senza nome di unit, e in Strife sceglie le omonime di `f_fade` con la `uses`. Portarle chiede una classe con lo stesso nome in `f_wipe` e in `f_fade` (cartella di Strife); sono lette solo durante una dissolvenza in OpenGL.
 
-**Indirizzi** (`Tools\Verifica\277\Confronta-Indirizzi.ps1`, Win32 Release, build pulite):
+**Indirizzi** (`Tools\Verifica\277\Confronta-Indirizzi.ps1`, Win32 Release, build pulite; `Hexen32` e `Strife32` danno lo stesso quadro):
 - In `Doom32` e `Heretic32` tutte le globali spostate hanno lo stesso indirizzo fino a `hu_stuff`.
 - Da li' in poi la `.bss` scorre di 4 byte (8 in `Doom32` dopo l'allineamento di `r_segs2`): `THudRoutines` ha ora membri `string`, quindi un `$ClassInitFlag` e un costruttore implicito.
 - `allowlowdetails`, `allowhidetails` e `optimizedcolumnrendering` di `r_hires` scorrono di 0x20 nella `.data` (dopo `detailStrings`).
 - Il `.itext` ha le stesse unit nello stesso ordine e con le stesse dimensioni, tranne `hu_stuff` (0xD0 -> 0xB0: sparito il try/finally dei suoi `string` dall'initialization).
 
-**Costo** (Doom32 e Heretic32 contro `3853c9836`):
-- `Tools\Verifica\277\Filtra-Indirizzi.ps1` scarta in pochi secondi le routine i cui byte diversi sono solo parole spostate di uno spostamento dei simboli. Restano 481 e 482 routine, date a `Tools\Verifica\277\Confronta-Molte.ps1` (le maschere e le tabelle dei salti di Confronta-Routine, una sola sessione di cdb).
-- Esito: 437 e 450 uguali istruzione per istruzione, tra cui `R_DrawSpanLow`, `R_DrawSpanMedium*`, `R_DrawSpanNormal`, `R_DrawSpanNormal_Ripple`, `R_DrawSlopeMedium*`, `R_RenderSegLoop32` e le altre varianti di `r_segs2`, `P_CheckPosition`, `P_CrossSubsector`, `R_Interpolate`, `R_RenderMultiThreadFlats32`.
+**Costo** (`Doom32`, `Heretic32`, `Hexen32`, `Strife32` contro `3853c9836`; `Prova-Costo.ps1` segnalerebbe circa 17000 routine per i soli indirizzi spostati, quindi e' sostituito da due strumenti):
+- `Tools\Verifica\277\Filtra-Indirizzi.ps1` guarda i byte di ogni routine. Se la dimensione e' uguale e ogni byte diverso sta in una parola spostata di uno spostamento dei simboli (anche delle globali rinominate), della differenza di due spostamenti (le call) o in un indirizzo assoluto nell'immagine, scarta la routine. Su circa 31000 routine per gioco restano 14, 14, 21 e 15 (dimensione diversa compresa).
+- `Tools\Verifica\277\Confronta-Molte.ps1` (le maschere e le tabelle dei salti di Confronta-Routine, una sola sessione di cdb) le ha guardate tutte. Con una prima versione del filtro, che lasciava 481 e 482 routine in Doom32 e Heretic32 e 526 e 923 in Hexen32 e Strife32, ha guardato anche tutte quelle. Esito: uguali istruzione per istruzione tra cui `R_DrawSpanLow`, `R_DrawSpanMedium*`, `R_DrawSpanNormal`, `R_DrawSpanNormal_Ripple`, `R_DrawSlopeMedium*`, `R_RenderSegLoop32` e le altre varianti di `r_segs2`, `P_CheckPosition`, `P_CrossSubsector`, `R_Interpolate`, `R_RenderMultiThreadFlats32`.
 - Le altre:
   - **CODA**: dati dopo un `ret` (letterali, VMT).
   - **Sfasate**: dati dopo un salto al gestore delle eccezioni (`RunMultipleTics`, `P_SpawnSpecials`).
   - **Artefatti della maschera**: stessi byte, provato su `R_AdjustChaseCamera`.
-  - **Oscillazioni gia' note**: `mov edx,[typeinfo]` e `lea eax,[ebp-x]` in ordine scambiato, in routine non toccate e a freddo (`TList<>.Extract*`, `TClipper.SimplifyPolygon*`, `V_ShrinkFlatTo64x64`, i caricatori di voxel, PCX e WAV).
-  - **Codice cambiato davvero**, solo a freddo: `R_Fake3DAspectCorrection` (84 -> 88 byte, si chiama da `R_ExecuteSetViewSize`; un `and` di due booleani membri di classe scritto con salti, la forma del par. 19.1) e `ArbitrateStart` (avvio della rete, un `setne` in un registro); `hu_stuff.Finalization` (i `string` li rilascia il distruttore di classe) e `M_SaveFileName` (l'ultima routine prima della tabella dei campi gestiti di `TArgvRoutines`).
+  - **Oscillazioni gia' note**: `mov edx,[typeinfo]` e `lea eax,[ebp-x]` in ordine scambiato prima di una chiamata della RTL, stesso numero di istruzioni. Sono tutte le routine rimaste nel filtro e quasi tutte non toccate e a freddo (`TList<>.Extract*`, `TClipper.SimplifyPolygon*`, `V_ShrinkFlatTo64x64`, i caricatori di voxel, PCX, WAV, OGG e AIFF, `IdentifyVersion`, `ShapeOf`). L'unica per fotogramma e' `R_VisSlopeFromSubsector` di `Hexen32`: una volta per sottosettore in pendenza visibile, non per colonna.
+  - **Codice cambiato davvero**, solo a freddo: `R_Fake3DAspectCorrection` (84 -> 88 byte, si chiama da `R_ExecuteSetViewSize`; un `and` di due booleani membri di classe scritto con salti, la forma del par. 19.1) e `ArbitrateStart` (avvio della rete, un `setne` in un registro); `hu_stuff.Finalization` (i `string` li rilascia il distruttore di classe) e `M_SaveFileName` (l'ultima routine prima della tabella dei campi gestiti di `TArgvRoutines`); in `Hexen32` anche `V_ReadPalette` e `AM_ShutDown`, l'ultima routine prima della RTTI di `TVideoDataRoutines` e `TAutomapRoutines` (stesse istruzioni fino al `ret`).
 - **Nessuna routine per colonna, span, seg, pixel o thinker cambia istruzioni.** Misura a coppie **non eseguita**.
 
 **Verifica**:
