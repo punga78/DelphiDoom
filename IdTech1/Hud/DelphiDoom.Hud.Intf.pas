@@ -20,10 +20,14 @@ type
   ///   engine because other units own them
   /// </summary>
   IHudFlags = interface
+    /// <summary>Reads the flag that says the chat line is open</summary>
     ['{4D0B7C32-91A5-4E68-8F27-3B5A6C1E9D04}']
     function GetChatOn: Boolean;
+    /// <summary>Opens or closes the chat line</summary>
     procedure SetChatOn(const AValue: Boolean);
+    /// <summary>Reads the flag that forces the next message to be shown</summary>
     function GetMessageForced: Boolean;
+    /// <summary>Sets the flag that forces the next message to be shown</summary>
     procedure SetMessageForced(const AValue: Boolean);
     /// <summary>The chat line is open (chat_on)</summary>
     property ChatOn: Boolean read GetChatOn write SetChatOn;
@@ -81,12 +85,14 @@ type
 
   /// <summary>The sound that tells a chat message arrived</summary>
   IHudChatSound = interface
+    /// <summary>Plays the sound that tells a chat message arrived</summary>
     ['{2E59B0F4-6D18-4A73-8C05-F4A3917D6B8E}']
     procedure PlayChatSound;
   end;
 
   /// <summary>Where the messages are copied (the console)</summary>
   IHudEcho = interface
+    /// <summary>Copies the text to the console</summary>
     ['{91C3D7A5-04BE-4F29-A650-3E8B2D1F7C94}']
     procedure Echo(const AText: string);
   end;

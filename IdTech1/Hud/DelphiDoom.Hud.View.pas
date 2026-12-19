@@ -19,13 +19,20 @@ type
   ///   model keeps them
   /// </summary>
   IHudView = interface
+    /// <summary>Returns the scrolling window of the messages</summary>
     ['{B2F8D035-9A47-4C1E-8E63-70D5A1C4F928}']
     function GetMessageWindow: THudScrollingText;
+    /// <summary>Returns whether a message is on the screen</summary>
     function GetMessageVisible: Boolean;
+    /// <summary>Returns the line where the player types the chat</summary>
     function GetChatLine: THudInputText;
+    /// <summary>Returns whether the chat line is open</summary>
     function GetChatVisible: Boolean;
+    /// <summary>Returns the line with the name of the map</summary>
     function GetTitle: THudTextLine;
+    /// <summary>Returns the line with the time of the level</summary>
     function GetLevelTime: THudTextLine;
+    /// <summary>Returns the frames per second text</summary>
     function GetFpsText: string;
     /// <summary>Writes the time of the level in its line (done while the automap is shown)</summary>
     procedure UpdateLevelTime(const ALevelTime: Integer);

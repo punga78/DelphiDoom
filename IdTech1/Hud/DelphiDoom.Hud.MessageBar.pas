@@ -42,7 +42,11 @@ type
     procedure Start(const AX, AY, AHeight, ALineHeight, AStartChar: Integer);
     /// <summary>A tic: the time of the message goes down and a new message of the player is taken</summary>
     procedure Tick;
+    /// <summary>Shows the last message again and restarts its timeout</summary>
     procedure Refresh;
+    /// <summary>
+    /// Writes a chat line with its prefix in the window, protects it from other messages and restarts the timeout
+    /// </summary>
     procedure PostChat(const APrefix, AText: string);
     /// <summary>The window of text</summary>
     property Window: THudScrollingText read FWindow;

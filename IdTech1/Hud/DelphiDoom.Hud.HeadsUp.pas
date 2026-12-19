@@ -45,22 +45,44 @@ type
       const ASound: IHudChatSound; const AEcho: IHudEcho);
     destructor Destroy; override;
     { IHeadsUp }
+    /// <summary>
+    /// Picks the keyboard shift table of the current language and clears the frame time history of the counter
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    /// Starts a level: attaches the console player, clears the chat and forced message flags and sets up the message window, title, level time and chat line
+    /// </summary>
     procedure Start(const AParams: THudStartParams);
+    /// <summary>Advances the frame counter, the message bar and the chat by one tic</summary>
     procedure Ticker;
+    /// <summary>Gives the key event to the chat; returns True when the chat used it</summary>
     function Responder(const AKey: Integer; const AIsKeyDown: Boolean): Boolean;
+    /// <summary>Takes the next typed chat character from the chat queue</summary>
     function DequeueChatChar: Char;
+    /// <summary>Adds the duration of a frame to the history used for the frames per second</summary>
     procedure RecordFrameTime(const ATime: Integer);
+    /// <summary>Frames per second measured by the counter</summary>
     function FramesPerSecond: Integer;
+    /// <summary>
+    /// The table that maps a typed character to its shifted one, for the language chosen at Initialize
+    /// </summary>
     function GetShiftTable: THudShiftTable;
     { IHudView }
+    /// <summary>The scrolling window of the messages, taken from the message bar</summary>
     function GetMessageWindow: THudScrollingText;
+    /// <summary>True while a message is on the screen</summary>
     function GetMessageVisible: Boolean;
+    /// <summary>The line where the player types the chat, taken from the chat</summary>
     function GetChatLine: THudInputText;
+    /// <summary>True while the chat line is open, read from the chat flag of the engine</summary>
     function GetChatVisible: Boolean;
+    /// <summary>The text line with the name of the map</summary>
     function GetTitle: THudTextLine;
+    /// <summary>The text line with the time of the level</summary>
     function GetLevelTime: THudTextLine;
+    /// <summary>The text of the frames per second counter</summary>
     function GetFpsText: string;
+    /// <summary>Rewrites the level time line with the time formatted for the tic rate of the game</summary>
     procedure UpdateLevelTime(const ALevelTime: Integer);
     /// <summary>The message bar, for the tests and the tools that look inside the model</summary>
     property Bar: THudMessageBar read FBar;

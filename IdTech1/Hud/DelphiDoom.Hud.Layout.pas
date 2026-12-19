@@ -28,6 +28,7 @@ type
     FEndX: Integer;
     FEndY: Integer;
   public
+    /// <summary>Creates an empty layout with room for 128 glyphs</summary>
     constructor Create;
     /// <summary>Forgets the glyphs and the cursor</summary>
     procedure Reset;
@@ -39,10 +40,13 @@ type
     property Count: Integer read FCount;
     /// <summary>The cursor fits on the screen and must be drawn at (CursorX, CursorY)</summary>
     property CursorFits: Boolean read FCursorFits write FCursorFits;
+    /// <summary>Horizontal position where the cursor is drawn</summary>
     property CursorX: Integer read FCursorX write FCursorX;
+    /// <summary>Vertical position where the cursor is drawn</summary>
     property CursorY: Integer read FCursorY write FCursorY;
     /// <summary>Where the next character would go, when the layout ends</summary>
     property EndX: Integer read FEndX write FEndX;
+    /// <summary>Vertical position where the next character would go</summary>
     property EndY: Integer read FEndY write FEndY;
   end;
 
