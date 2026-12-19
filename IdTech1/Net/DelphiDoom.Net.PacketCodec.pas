@@ -27,6 +27,9 @@ type
     FCommandSize: Integer;
     FMaxTics: Integer;
   public
+    /// <summary>
+    /// Fixes the size of one command and the most tics per packet; raises ENetException when the size is below 1 or AMaxTics is not in 1..255.
+    /// </summary>
     constructor Create(ACommandSize, AMaxTics: Integer);
     /// <summary>
     ///   $1234567 + the little endian words 1..Size div 4 of the packet, masked to 28 bits. The old
@@ -34,10 +37,19 @@ type
     ///   that the buffer held before): here those bytes are zero
     /// </summary>
     class function ComputeChecksum(const AData: TBytes; ASize: Integer): Cardinal; static;
+    /// <summary>Returns the byte size of one command.</summary>
     function CommandSize: Integer;
+    /// <summary>Returns the most tics a packet may carry.</summary>
     function MaxTics: Integer;
+    /// <summary>Returns the packet size: the header plus ANumTics commands.</summary>
     function PacketSize(ANumTics: Integer): Integer;
+    /// <summary>
+    /// Serialises APacket (header, flags, commands) and stores the checksum, OR-ed with AControl, in the packet and its first word. Raises ENetException when NumTics exceeds MaxTics or Commands has the wrong length.
+    /// </summary>
     function Encode(var APacket: TNetPacket; AControl: Cardinal): TBytes;
+    /// <summary>
+    /// Parses AData into APacket; returns ndsBadLength when the size does not match the tic count, ndsBadChecksum when the checksum differs, else ndsOk.
+    /// </summary>
     function Decode(const AData: TBytes; out APacket: TNetPacket): TNetDecodeStatus;
   end;
 

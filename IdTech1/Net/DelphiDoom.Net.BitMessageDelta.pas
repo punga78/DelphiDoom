@@ -56,54 +56,125 @@ type
     /// <summary>Any of the four may be nil (no base, no new base, only writing, only reading)</summary>
     procedure Init(const ABase: IBitMessageReader; const ANewBase: IBitMessageWriter;
       const AWriteDelta: IBitMessageWriter; const AReadDelta: IBitMessageReader);
+    /// <summary>
+    /// True when any field written or read so far differs from the base message (always True without a base).
+    /// </summary>
     function HasChanged: Boolean;
 
+    /// <summary>
+    /// Writes AValue into the new base and a delta against the base: one flag bit, then the value only if it differs from the base field.
+    /// </summary>
     procedure WriteBits(AValue, ANumBits: Integer);
+    /// <summary>Delta-writes a signed 8-bit field against the base.</summary>
     procedure WriteChar(AValue: Integer);
+    /// <summary>Delta-writes an unsigned 8-bit field against the base.</summary>
     procedure WriteByte(AValue: Integer);
+    /// <summary>Delta-writes a signed 16-bit field against the base.</summary>
     procedure WriteShort(AValue: Integer);
+    /// <summary>Delta-writes an unsigned 16-bit field against the base.</summary>
     procedure WriteUShort(AValue: Integer);
+    /// <summary>Delta-writes a 32-bit integer field against the base.</summary>
     procedure WriteLong(AValue: Integer);
+    /// <summary>Delta-writes a float field (32 raw bits) against the base.</summary>
     procedure WriteFloat(AValue: Single); overload;
+    /// <summary>
+    /// Delta-writes a float in the reduced format of AExponentBits and AMantissaBits against the base.
+    /// </summary>
     procedure WriteFloat(AValue: Single; AExponentBits, AMantissaBits: Integer); overload;
+    /// <summary>Delta-writes an angle in degrees as 8 bits against the base.</summary>
     procedure WriteAngle8(AValue: Single);
+    /// <summary>Delta-writes an angle in degrees as 16 bits against the base.</summary>
     procedure WriteAngle16(AValue: Single);
+    /// <summary>Delta-writes a unit vector packed in ANumBits bits against the base.</summary>
     procedure WriteDir(const ADir: TIdVec3; ANumBits: Integer);
+    /// <summary>
+    /// Delta-writes a string: a flag bit, then the text only when it differs (case sensitive) from the base string.
+    /// </summary>
     procedure WriteString(const AText: AnsiString; AMaxLength: Integer = -1);
+    /// <summary>
+    /// Delta-writes ALength raw bytes: a flag bit, then the bytes only when they differ from the base bytes.
+    /// </summary>
     procedure WriteData(AData: PByte; ALength: Integer);
+    /// <summary>
+    /// Writes a dictionary into the new base and as a key/value delta against the base dictionary; updates HasChanged from the delta.
+    /// </summary>
     procedure WriteDict(const ADict: TIdDict);
+    /// <summary>
+    /// Delta-writes a signed 8-bit value that is also compared with AOldValue: a changed-from-base field costs a second flag bit when it equals AOldValue.
+    /// </summary>
     procedure WriteDeltaChar(AOldValue, ANewValue: Integer);
+    /// <summary>Delta-writes an unsigned 8-bit value, with the extra flag bit when it equals AOldValue.</summary>
     procedure WriteDeltaByte(AOldValue, ANewValue: Integer);
+    /// <summary>Delta-writes a signed 16-bit value, with the extra flag bit when it equals AOldValue.</summary>
     procedure WriteDeltaShort(AOldValue, ANewValue: Integer);
+    /// <summary>Delta-writes a 32-bit value, with the extra flag bit when it equals AOldValue.</summary>
     procedure WriteDeltaLong(AOldValue, ANewValue: Integer);
+    /// <summary>Delta-writes a float, comparing its bits with AOldValue and the base.</summary>
     procedure WriteDeltaFloat(AOldValue, ANewValue: Single); overload;
+    /// <summary>Delta-writes a reduced-format float, comparing its bits with AOldValue and the base.</summary>
     procedure WriteDeltaFloat(AOldValue, ANewValue: Single; AExponentBits, AMantissaBits: Integer); overload;
+    /// <summary>
+    /// Delta-writes a byte counter: the full 8-bit value goes to the new base, the delta gets a flag and the counter encoding when it changed.
+    /// </summary>
     procedure WriteDeltaByteCounter(AOldValue, ANewValue: Integer);
+    /// <summary>
+    /// Delta-writes a short counter: the full 16-bit value goes to the new base, the delta gets a flag and the counter encoding when it changed.
+    /// </summary>
     procedure WriteDeltaShortCounter(AOldValue, ANewValue: Integer);
+    /// <summary>
+    /// Delta-writes a long counter: the full 32-bit value goes to the new base, the delta gets a flag and the counter encoding when it changed.
+    /// </summary>
     procedure WriteDeltaLongCounter(AOldValue, ANewValue: Integer);
 
+    /// <summary>
+    /// Reads ANumBits from the delta (or the base when the delta says unchanged) and copies it to the new base.
+    /// </summary>
     function ReadBits(ANumBits: Integer): Integer;
+    /// <summary>Reads a signed 8-bit field, taking the base value when the delta is unchanged.</summary>
     function ReadChar: Integer;
+    /// <summary>Reads an unsigned 8-bit field, taking the base value when the delta is unchanged.</summary>
     function ReadByte: Integer;
+    /// <summary>Reads a signed 16-bit field, taking the base value when the delta is unchanged.</summary>
     function ReadShort: Integer;
+    /// <summary>Reads an unsigned 16-bit field, taking the base value when the delta is unchanged.</summary>
     function ReadUShort: Integer;
+    /// <summary>Reads a 32-bit integer field, taking the base value when the delta is unchanged.</summary>
     function ReadLong: Integer;
+    /// <summary>Reads a float field (32 raw bits), taking the base value when the delta is unchanged.</summary>
     function ReadFloat: Single; overload;
+    /// <summary>Reads a reduced-format float field, taking the base value when the delta is unchanged.</summary>
     function ReadFloat(AExponentBits, AMantissaBits: Integer): Single; overload;
+    /// <summary>Reads an angle written by WriteAngle8 and returns degrees.</summary>
     function ReadAngle8: Single;
+    /// <summary>Reads an angle written by WriteAngle16 and returns degrees.</summary>
     function ReadAngle16: Single;
+    /// <summary>Reads a vector packed in ANumBits bits and returns it normalized.</summary>
     function ReadDir(ANumBits: Integer): TIdVec3;
+    /// <summary>Reads a string field, taking the base string when the delta is unchanged.</summary>
     function ReadString(ABufferSize: Integer = BITMSG_MAX_STRING_CHARS): AnsiString;
+    /// <summary>Reads ALength raw bytes into AData, taking them from the base when the delta is unchanged.</summary>
     procedure ReadData(AData: PByte; ALength: Integer);
+    /// <summary>Reads a dictionary delta into ADict, starting from the base dictionary when there is one.</summary>
     procedure ReadDict(const ADict: TIdDict);
+    /// <summary>
+    /// Reads a signed 8-bit delta field: the base value when unchanged, AOldValue when only the old-value flag is clear, else the new value.
+    /// </summary>
     function ReadDeltaChar(AOldValue: Integer): Integer;
+    /// <summary>Reads an unsigned 8-bit delta field with the same three-way rule as ReadDeltaChar.</summary>
     function ReadDeltaByte(AOldValue: Integer): Integer;
+    /// <summary>Reads a signed 16-bit delta field with the same three-way rule as ReadDeltaChar.</summary>
     function ReadDeltaShort(AOldValue: Integer): Integer;
+    /// <summary>Reads a 32-bit delta field with the same three-way rule as ReadDeltaChar.</summary>
     function ReadDeltaLong(AOldValue: Integer): Integer;
+    /// <summary>Reads a float delta field (32 raw bits).</summary>
     function ReadDeltaFloat(AOldValue: Single): Single; overload;
+    /// <summary>Reads a reduced-format float delta field.</summary>
     function ReadDeltaFloat(AOldValue: Single; AExponentBits, AMantissaBits: Integer): Single; overload;
+    /// <summary>Reads a byte counter delta field and returns the value rebuilt from AOldValue.</summary>
     function ReadDeltaByteCounter(AOldValue: Integer): Integer;
+    /// <summary>Reads a short counter delta field and returns the value rebuilt from AOldValue.</summary>
     function ReadDeltaShortCounter(AOldValue: Integer): Integer;
+    /// <summary>Reads a long counter delta field and returns the value rebuilt from AOldValue.</summary>
     function ReadDeltaLongCounter(AOldValue: Integer): Integer;
   end;
 

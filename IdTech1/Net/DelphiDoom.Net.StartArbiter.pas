@@ -31,6 +31,9 @@ type
     /// <summary>AAbort is asked at every turn of the wait: it ends the wait with an exception</summary>
     constructor Create(const APort: INetPacketPort; const AAbort: INetAbortCheck;
       ANodeCount, AConsolePlayer: Integer);
+    /// <summary>
+    /// The key player (console player 0) broadcasts AInfo until every node has answered and returns it; the others wait for the setup packet and return it, raising ENetVersionMismatchException if the engine version differs.
+    /// </summary>
     function Arbitrate(const AInfo: TNetSetupInfo): TNetSetupInfo;
   end;
 

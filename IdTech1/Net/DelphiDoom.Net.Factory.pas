@@ -31,7 +31,13 @@ type
       const ACodec: INetPacketCodec; const AClock: IClock; const ALog: ILog;
       const AGame: IGameContext; const AInput: INetLocalInput; const APlayers: INetPlayers;
       const ATrace: INetTrace): INetTicSync; static;
+    /// <summary>
+    /// Builds the tracker of per-player consistency values for the given number of players and tic duplication factor.
+    /// </summary>
     class function CreateConsistencyTracker(AMaxPlayers, ATicDup: Integer): INetConsistency; static;
+    /// <summary>
+    /// Builds the arbiter of the start handshake over APort; AAbort is polled during the wait and ANodeCount/AConsolePlayer tell whether this computer is the key player.
+    /// </summary>
     class function CreateStartArbiter(const APort: INetPacketPort; const AAbort: INetAbortCheck;
       ANodeCount, AConsolePlayer: Integer): INetStartArbiter; static;
   end;
