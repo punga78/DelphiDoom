@@ -186,6 +186,8 @@ type
       const ALocation: Integer): Boolean; override;
     /// <summary>idActor::painAnim: the animation of the last pain; '' before</summary>
     function PainAnim: AnsiString;
+    /// <summary>idActor::pain_debounce_time: no pain sound before it</summary>
+    function PainDebounceTime: Integer;
     /// <summary>The figure of the <c>ragdoll</c> key; nil without one</summary>
     function Ragdoll: TD3AF;
     /// <summary>The animation states of head, torso and legs</summary>
@@ -808,7 +810,7 @@ var
   LInflictor, LAttacker: TD3Entity;
   LDef: ID3EntityDef;
   LDamage: Integer;
-  LScaled: Single;
+  LScaled: Double;
 begin
   if not TakeDamage then
     Exit;
@@ -827,8 +829,9 @@ begin
   if not Assigned(LDef) then
     World.Error(AnsiString(Format(SUnknownDamageDef, [string(ADamageDefName)])));
 
-  // int * float, truncated
-  LScaled := LDef.GetDict.GetInt('damage') * AScale;
+  // int * float, truncated: the product is exact in a Double, as in the x87 registers of the original
+  LScaled := AScale;
+  LScaled := LDef.GetDict.GetInt('damage') * LScaled;
   LDamage := Trunc(LScaled);
   // GetDamageForLocation: the damage groups (damage_zone, damage_scale) are not ported, every scale is one
 
@@ -902,6 +905,11 @@ end;
 function TD3Actor.PainAnim: AnsiString;
 begin
   Result := FPain.PainAnim;
+end;
+
+function TD3Actor.PainDebounceTime: Integer;
+begin
+  Result := FPain.DebounceTime;
 end;
 
 procedure TD3Actor.Gib(const ADamageDefName: AnsiString);

@@ -16,7 +16,7 @@ unit DelphiDoom.Tests.D3Game.Projectile;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.D3Game.Projectile, DelphiDoom.Tests.D3Game.MapRig;
+  DUnitX.TestFramework, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Projectile, DelphiDoom.Tests.D3Game.MapRig;
 
 type
   [TestFixture]
@@ -25,6 +25,7 @@ type
   strict private
     FRig: TD3MapRig;
     function Spawn(const AKeys: array of AnsiString): TD3Projectile;
+    function SpawnTarget(const AOrigin: AnsiString): TD3Entity;
     procedure Fire(const AProjectile: TD3Projectile);
   public
     /// <summary>Loads the map of the rig</summary>
@@ -60,12 +61,24 @@ type
     /// <summary>A mass of zero is an error of the game</summary>
     [Test]
     procedure UnaMassaNullaDovrebbeEssereUnErrore;
+    /// <summary>
+    ///   The explosion of a projectile with <c>def_splash_damage</c> damages what takes damage within the radius
+    ///   (idGameLocal::RadiusDamage; idEntity::Damage takes the damage of the def whatever the scale)
+    /// </summary>
+    [Test]
+    procedure DovrebbeDanneggiareCioCheEVicinoConIlDannoAdArea;
+    /// <summary><c>delay_splash</c> posts the splash damage: nothing at the explosion, the damage after the delay</summary>
+    [Test]
+    procedure DovrebbeRitardareIlDannoAdAreaConDelaySplash;
+    /// <summary>Out of the radius, or without <c>def_splash_damage</c>, the explosion damages nobody</summary>
+    [Test]
+    procedure NonDovrebbeDanneggiareFuoriDalRaggio;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Entity,
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Types, DelphiDoom.Tests.D3Game.GameDecals;
 
 const
@@ -127,6 +140,25 @@ begin
   Assert.IsTrue(LEntity is TD3Projectile, 'class');
   Result := TD3Projectile(LEntity);
   Assert.IsNotNull(Result.Body, 'body');
+end;
+
+function TTestD3GameProjectile.SpawnTarget(const AOrigin: AnsiString): TD3Entity;
+var
+  LArgs: TIdDict;
+begin
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', 'func_static');
+    LArgs.SetValue('origin', AOrigin);
+    LArgs.SetValue('size', '16 16 16');
+    LArgs.SetValue('health', '100');
+    // a func_static with no contents is not in the clip's answer
+    LArgs.SetValue('solid', '1');
+    Assert.IsTrue(FRig.Game.SpawnEntityDef(LArgs, Result), 'spawn of the target');
+  finally
+    LArgs.Free;
+  end;
+  Result.TakeDamage := True;
 end;
 
 procedure TTestD3GameProjectile.Fire(const AProjectile: TD3Projectile);
@@ -272,6 +304,57 @@ begin
     begin
       Fire(LProjectile);
     end, ED3GameException);
+end;
+
+procedure TTestD3GameProjectile.DovrebbeDanneggiareCioCheEVicinoConIlDannoAdArea;
+var
+  LProjectile: TD3Projectile;
+  LNear, LFar: TD3Entity;
+  LRadiusDamages, LVictims: Integer;
+begin
+  LNear := SpawnTarget('40 0 0');
+  LFar := SpawnTarget('300 0 0');
+  LRadiusDamages := FRig.Game.DamageStats.GetRadiusDamages;
+  LVictims := FRig.Game.DamageStats.GetRadiusVictims;
+  LProjectile := Spawn(['gravity', '0', 'fuse', '0.1', 'detonate_on_fuse', '1', 'def_splash_damage',
+    'damage_splash_test']);
+  Fire(LProjectile);
+  FRig.Frames(12);
+  Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+  Assert.AreEqual(70, LNear.Health, 'near');
+  Assert.AreEqual(100, LFar.Health, 'far');
+  Assert.AreEqual(LRadiusDamages + 1, FRig.Game.DamageStats.GetRadiusDamages, 'splash damages');
+  // the door of the map of the rig (entity 32, it takes damage) is within the radius too
+  Assert.AreEqual(LVictims + 2, FRig.Game.DamageStats.GetRadiusVictims, 'victims');
+end;
+
+procedure TTestD3GameProjectile.DovrebbeRitardareIlDannoAdAreaConDelaySplash;
+var
+  LProjectile: TD3Projectile;
+  LNear: TD3Entity;
+begin
+  LNear := SpawnTarget('40 0 0');
+  LProjectile := Spawn(['gravity', '0', 'fuse', '0.1', 'detonate_on_fuse', '1', 'def_splash_damage',
+    'damage_splash_test', 'delay_splash', '0.5']);
+  Fire(LProjectile);
+  FRig.Frames(12);
+  Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+  Assert.AreEqual(100, LNear.Health, 'at the explosion');
+  FRig.Frames(40);
+  Assert.AreEqual(70, LNear.Health, 'after the delay');
+end;
+
+procedure TTestD3GameProjectile.NonDovrebbeDanneggiareFuoriDalRaggio;
+var
+  LProjectile: TD3Projectile;
+  LNear: TD3Entity;
+begin
+  LNear := SpawnTarget('40 0 0');
+  LProjectile := Spawn(['gravity', '0', 'fuse', '0.1', 'detonate_on_fuse', '1']);
+  Fire(LProjectile);
+  FRig.Frames(12);
+  Assert.IsTrue(LProjectile.State = TD3ProjectileState.Exploded, 'exploded');
+  Assert.AreEqual(100, LNear.Health, 'no def_splash_damage');
 end;
 
 initialization

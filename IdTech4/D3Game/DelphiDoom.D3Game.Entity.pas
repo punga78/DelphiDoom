@@ -344,8 +344,8 @@ type
     function Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean; virtual;
     /// <summary>idEntity::GetImpactInfo: all zeros for a physics that takes no impacts</summary>
     function GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
-    /// <summary>idEntity::ApplyImpulse: nothing for a physics that takes no impacts</summary>
-    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+    /// <summary>idEntity::ApplyImpulse: nothing for a physics that takes no impacts (virtual, as in the original)</summary>
+    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3); virtual;
     /// <summary>idEntity::ActivatePhysics</summary>
     procedure ActivatePhysics;
     /// <summary>

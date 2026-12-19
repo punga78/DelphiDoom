@@ -1,0 +1,71 @@
+# idEntity::Damage, idActor::Damage and idActor::Pain (pain sound debounce, threshold, painTime, the pain animation with and
+# without a prefix), the final boss, the gibs, idAFAttachment::Damage (the body at the joint of the part)
+init
+world 4094
+def d25 damage 25
+def d7 damage 7
+def d500 damage 500 gib 1
+def d2000 damage 2000
+def heal damage -10
+ent 20 actor
+takedamage 20 1
+health 20 100
+pain 20 500 10 1 0 -
+ent 21 entity
+takedamage 21 1
+health 21 30
+ent 22 actor
+takedamage 22 1
+health 22 200
+pain 22 0 0 1 0 walk
+ent 23 actor
+takedamage 23 1
+health 23 100
+finalboss 23 1
+ent 24 soulcube
+ent 25 attachment
+takedamage 25 1
+body 25 20 4
+ent 26 actor
+takedamage 26 1
+health 26 50
+key 26 gib 1
+ent 27 entity
+health 27 40
+damage 20 21 21 1 0 0 d25 1 -1
+state 20
+time 100
+damage 20 21 21 0 1 0 d25 1 2
+state 20
+time 700
+damage 20 21 21 0 0 1 d25 0.3 -1
+state 20
+time 1300
+damage 20 21 - 0 0 -1 d7 1.3 -1
+state 20
+time 2000
+damage 20 - - 1 1 0 d7 0 -1
+state 20
+damage 22 21 21 1 0 0 d25 1 -1
+state 22
+damage 22 21 21 1 0 0 d25 0.9 -1
+state 22
+damage 23 21 21 1 0 0 d25 1 -1
+state 23
+damage 23 24 21 1 0 0 d25 1 -1
+state 23
+time 3000
+damage 25 21 21 0 0 1 d25 1 7
+state 20
+damage 26 21 21 1 0 0 d500 1 -1
+state 26
+damage 26 21 21 1 0 0 d2000 1 -1
+state 26
+damage 21 20 20 1 0 0 heal 1 -1
+state 21
+damage 21 20 20 1 0 0 d25 1 -1
+state 21
+damage 21 - - 1 0 0 d25 1 -1
+state 21
+damage 27 21 21 1 0 0 d25 1 -1
+state 27

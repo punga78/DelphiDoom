@@ -133,6 +133,7 @@ const
     'entityDef target_lightfadeout { "spawnclass" "idTarget_LightFadeOut" }'#10 +
     'entityDef light { "spawnclass" "idLight" }'#10 +
     'entityDef damage_generic { "damage" "10" }'#10 +
+    'entityDef damage_splash_test { "damage" "30" "radius" "100" "push" "0" }'#10 +
     'entityDef func_plat { "spawnclass" "idPlat" }'#10 +
     'entityDef path_corner { "spawnclass" "idPathCorner" }'#10 +
     'entityDef speaker { "spawnclass" "idSound" }'#10 +

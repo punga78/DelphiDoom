@@ -168,6 +168,7 @@ var
   LInflictor, LAttacker, LIgnoreDamage, LEntity: TD3Entity;
   LDamage, LRadius, LPush, LIndex, LAxis: Integer;
   LAttackerDamageScale, LAttackerPushScale, LDistance, LDamageScale, LPushPower: Single;
+  LScaleRatio: Double;
   LBounds: TGeoBounds;
   LList: TList<TObject>;
   LMins, LMaxs, LDistanceVector, LDamagePoint, LDir: TIdVec3;
@@ -237,10 +238,13 @@ begin
           LDir := LEntity.GetPhysics.GetOrigin - AOrigin;
           LDir.Z := LDir.Z + KNOCK_UP;
 
-          // get the damage scale; one rounding to Single per operation (the x87 of Win32 keeps more otherwise)
-          LDamageScale := LDistance / LRadius;
-          LDamageScale := 1.0 - LDamageScale;
-          LDamageScale := ADamagePower * LDamageScale;
+          // get the damage scale: the original keeps the expression in the x87 registers and rounds it to a float
+          // once; Double steps give its bits (parity), the same at Win32 and Win64
+          LScaleRatio := LDistance;
+          LScaleRatio := LScaleRatio / LRadius;
+          LScaleRatio := 1.0 - LScaleRatio;
+          LScaleRatio := ADamagePower * LScaleRatio;
+          LDamageScale := LScaleRatio;
           if IsEntityOrItsAttachment(LEntity, LAttacker) then
             LDamageScale := LDamageScale * LAttackerDamageScale;
 

@@ -137,8 +137,9 @@ type
     /// <param name="ALevelScripts">the compiler of the level scripts; may be nil</param>
     /// <param name="AWorldCVars">the cvars the world writes; may be nil</param>
     /// <summary>A running game on fakes</summary>
+    /// <param name="ADeclare">declares more classes before the class system starts; may be nil</param>
     constructor Create(const AClip: TD3Clip = nil; const ALevelScripts: ID3LevelScripts = nil;
-      const AWorldCVars: ID3WorldCVars = nil);
+      const AWorldCVars: ID3WorldCVars = nil; const ADeclare: TProc<TD3ClassSystem, TD3GameLocal> = nil);
     destructor Destroy; override;
     /// <summary>What the entities of class idRecorder wrote down</summary>
     property Log: TStringList read FLog;
@@ -388,7 +389,7 @@ end;
 { TD3WorldRig }
 
 constructor TD3WorldRig.Create(const AClip: TD3Clip; const ALevelScripts: ID3LevelScripts;
-  const AWorldCVars: ID3WorldCVars);
+  const AWorldCVars: ID3WorldCVars; const ADeclare: TProc<TD3ClassSystem, TD3GameLocal>);
 var
   LServices: TD3GameServices;
 begin
@@ -421,6 +422,8 @@ begin
   FLog := TStringList.Create;
   TD3WorldClasses.Declare(FClasses, FEntityEvents, FGame);
   DeclareRecorder;
+  if Assigned(ADeclare) then
+    ADeclare(FClasses, FGame);
   FClasses.Init;
   FGame.NewMap;
   FWorld.Quiet := False;
