@@ -1,9 +1,10 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idInventory (ammo and weapons)            }
 {                                                                              }
 {  Reduced port of Doom 3 (id Software): game\Player.cpp (the ammo_, inclip_   }
-{  and weapon stats of idInventory::Give, WeaponIndexForAmmoClass) and         }
+{  and weapon stats of idInventory::Give, WeaponIndexForAmmoClass, HasAmmo,    }
+{  UseAmmo) and                                                                }
 {  Weapon.cpp (idWeapon::GetAmmoNumForName). Health, armor and the items by    }
 {  name stay in TD3Player.                                                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
@@ -78,6 +79,15 @@ type
     function ClipAmmo(const ASlot: Integer): Integer;
     /// <summary>True if the bit of that slot is set</summary>
     function HasWeapon(const ASlot: Integer): Boolean;
+    /// <summary>
+    ///   idInventory::HasAmmo( type, amount ): -1 (always allowed) for no kind of ammo, no amount or an infinite
+    ///   ammo (below zero), else how many shots of that amount the player can fire
+    /// </summary>
+    function HasAmmo(const AAmmoType, AAmount: Integer): Integer;
+    /// <summary>idInventory::UseAmmo: false if there is not enough; an infinite ammo stays</summary>
+    function UseAmmo(const AAmmoType, AAmount: Integer): Boolean;
+    /// <summary>inventory.ammo[ i ] = value (below zero: infinite)</summary>
+    procedure SetAmmoCount(const AIndex, AValue: Integer);
     /// <summary>inventory.weapons: one bit for each slot</summary>
     property Weapons: Integer read FWeapons;
   end;
@@ -238,6 +248,34 @@ end;
 function TD3Inventory.HasWeapon(const ASlot: Integer): Boolean;
 begin
   Result := (FWeapons and (1 shl ASlot)) <> 0;
+end;
+
+function TD3Inventory.HasAmmo(const AAmmoType, AAmount: Integer): Integer;
+begin
+  // always allow weapons that don't use ammo to fire
+  if (AAmmoType = 0) or (AAmount = 0) then
+    Exit(-1);
+  // check if we have infinite ammo
+  if FAmmo[AAmmoType] < 0 then
+    Exit(-1);
+  // return how many shots we can fire
+  Result := FAmmo[AAmmoType] div AAmount;
+end;
+
+function TD3Inventory.UseAmmo(const AAmmoType, AAmount: Integer): Boolean;
+begin
+  // HasAmmo gives -1 (true in the original) for an infinite ammo
+  if HasAmmo(AAmmoType, AAmount) = 0 then
+    Exit(False);
+  // take an ammo away if not infinite (ammoPredictTime is of the network clients)
+  if FAmmo[AAmmoType] >= 0 then
+    Dec(FAmmo[AAmmoType], AAmount);
+  Result := True;
+end;
+
+procedure TD3Inventory.SetAmmoCount(const AIndex, AValue: Integer);
+begin
+  FAmmo[AIndex] := AValue;
 end;
 
 end.
