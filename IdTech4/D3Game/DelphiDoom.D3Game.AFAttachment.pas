@@ -3,8 +3,9 @@
 {  DelphiDoom: Doom 3 game library - idAFAttachment (the head of an actor)     }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\AFEntity.h, AFEntity.cpp (idAFAttachment:}
-{  SetBody, ClearBody, GetBody, Damage, AddDamageEffect). The combat model,    }
-{  the idle animation of the pain and the save game are not ported.            }
+{  SetBody, ClearBody, GetBody, Damage, AddDamageEffect). The combat model is  }
+{  linked by TD3CombatLinkRunner; the idle animation of the pain and the save  }
+{  game are not ported.                                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -34,6 +35,7 @@ type
   strict private
     FBody: TD3EntityPtr;
     FAttachJoint: Integer;
+    FModelName: AnsiString;
   public
     /// <summary>idAFAttachment::SetBody: the body, the model of the part and the joint it is on</summary>
     procedure SetBody(const ABody: TD3Entity; const AModelName: AnsiString; const AAttachJoint: Integer);
@@ -52,17 +54,23 @@ type
       const ADamageDefName: AnsiString); override;
     /// <summary>The joint of the body the part is on</summary>
     property AttachJoint: Integer read FAttachJoint;
+    /// <summary>
+    ///   The model SetBody gave the part (renderEntity.hModel of the original): the spawn args of a head have no
+    ///   <c>model</c> key (SetupHead copies only the sounds), so whoever presents the part reads it here
+    /// </summary>
+    property ModelName: AnsiString read FModelName;
   end;
 
 implementation
 
 uses
-  DelphiDoom.D3Game.Types;
+  System.SysUtils, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.HeadStats.Intf;
 
 procedure TD3AFAttachment.SetBody(const ABody: TD3Entity; const AModelName: AnsiString; const AAttachJoint: Integer);
 begin
   FBody := TD3EntityPtr.Make(Game, ABody);
   FAttachJoint := AAttachJoint;
+  FModelName := AModelName;
   SetModel(AModelName);
   TakeDamage := True;
   SpawnArgs.SetBool('bleed', ABody.SpawnArgs.GetBool('bleed'));
@@ -87,10 +95,14 @@ procedure TD3AFAttachment.Damage(const AInflictor, AAttacker: TD3Entity; const A
   const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 var
   LBody: TD3Entity;
+  LStats: ID3HeadStats;
 begin
   LBody := GetBody;
-  if Assigned(LBody) then
-    LBody.Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, FAttachJoint);
+  if not Assigned(LBody) then
+    Exit;
+  if Supports(Game.GetDamageStats, ID3HeadStats, LStats) then
+    LStats.NoteAttachmentDamage;
+  LBody.Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, FAttachJoint);
 end;
 
 procedure TD3AFAttachment.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;

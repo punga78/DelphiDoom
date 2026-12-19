@@ -185,7 +185,9 @@ begin
     FEngine.RunFrame;
   System.Writeln(Format('mars_city1: %d overlays projected by the hit', [FEngine.Game.Game.ProjectedOverlays - LOverlays]));
   Assert.AreEqual(1, FEngine.Game.DamageStats.GetHits, 'hits');
-  Assert.AreEqual(LOverlays + 1, FEngine.Game.Game.ProjectedOverlays, 'the wound');
+  // the body and its head: idActor::ProjectOverlay projects also on the bound team entities that take damage and
+  // bleed (the head, presented since the heads have their entity definition)
+  Assert.AreEqual(LOverlays + 2, FEngine.Game.Game.ProjectedOverlays, 'the wound');
 end;
 
 procedure TTestD3GameMarsCityDamage.IlRazzoDovrebbeDanneggiareCioCheEIntorno;

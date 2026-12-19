@@ -102,9 +102,10 @@ uses
   DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
   DelphiDoom.D3Game.SysCmds.Give, DelphiDoom.D3Game.TestUsercmds,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.ModelResolution.Intf, DelphiDoom.D3Render.ParticleFactory,
-  DelphiDoom.Doom3.Md5RenderModels, DelphiDoom.Doom3.StaticFileModels;
+  DelphiDoom.Doom3.Md5RenderModels, DelphiDoom.Doom3.StaticFileModels, DelphiDoom.Console.CVar.Variable;
 
 const
+  SSkipParticles = 'r_skipParticles';
   SMapCommand = 'map';
   SMapDescription = 'loads a map';
   SMapFolder = 'maps/';
@@ -224,6 +225,7 @@ procedure TD3EngineSteps.LoadGameDLL;
 var
   LSoundWorld: ID3SoundWorld;
   LResolution: ID3RenderModelResolution;
+  LSkip: TCVar;
 begin
   LSoundWorld := nil;
   if Assigned(FSound) then
@@ -237,7 +239,10 @@ begin
   // message of a table that cannot be integrated is not printed (the original prints it for every particle)
   if Supports(FGame.Game.RenderWorld, ID3RenderModelResolution, LResolution) then
   begin
-    LResolution.AddModelResolver(TD3ParticleFactory.CreateModelResolver(FDeclarations.Manager, nil));
+    // r_skipParticles, read once here: the models keep it (the original reads it at every instance)
+    LSkip := FCVars.Find(SSkipParticles);
+    LResolution.AddModelResolver(TD3ParticleFactory.CreateModelResolver(FDeclarations.Manager, nil,
+      Assigned(LSkip) and LSkip.GetBool));
     // renderModelManager->FindModel of an .ase, .lwo or .ma name: the static models the game presents (func_static...)
     LResolution.AddModelResolver(TD3StaticFileModels.CreateModelResolver(FFiles, FDeclarations.Manager, FLog));
   end;

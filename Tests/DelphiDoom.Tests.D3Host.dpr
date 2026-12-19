@@ -373,6 +373,8 @@ uses
   DelphiDoom.Tests.D3Game.DamageInflictor in 'Source\DelphiDoom.Tests.D3Game.DamageInflictor.pas',
   DelphiDoom.Tests.D3Game.TraceParity in 'Source\DelphiDoom.Tests.D3Game.TraceParity.pas',
   DelphiDoom.Tests.D3Game.MarsCityDamage in 'Source\DelphiDoom.Tests.D3Game.MarsCityDamage.pas',
+  DelphiDoom.Tests.D3Game.MarsCityHeads in 'Source\DelphiDoom.Tests.D3Game.MarsCityHeads.pas',
+  DelphiDoom.Tests.D3Game.MarsCitySmoke in 'Source\DelphiDoom.Tests.D3Game.MarsCitySmoke.pas',
   DelphiDoom.Tests.D3Game.MarsCityCombat in 'Source\DelphiDoom.Tests.D3Game.MarsCityCombat.pas',
   DelphiDoom.Tests.D3Game.MarsCityModels in 'Source\DelphiDoom.Tests.D3Game.MarsCityModels.pas',
   DelphiDoom.Tests.D3Game.MarsCityWeapon in 'Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas',

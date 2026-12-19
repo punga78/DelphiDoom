@@ -24,7 +24,7 @@ interface
 
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.ProjectileStats.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.SmokeEmitter.Intf;
 
 type
   /// <summary>
@@ -37,7 +37,8 @@ type
   public
     /// <summary>The three classes, with the factory and the spawn of idProjectile</summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const ARegistry: TDoomScriptEventRegistry;
-      const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats = nil); static;
+      const AGame: TD3GameLocal; const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats = nil;
+      const ASmoke: ID3SmokeEmitter = nil); static;
   end;
 
 implementation
@@ -53,22 +54,24 @@ const
 
 class procedure TD3ProjectileClasses.Declare(const AClasses: TD3ClassSystem;
   const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
-  const AStats: ID3ProjectileStats);
+  const AStats: ID3ProjectileStats; const ASmoke: ID3SmokeEmitter);
 var
   LFactory: TD3InstanceFactory;
   LGame: TD3GameLocal;
   LRegistry: TDoomScriptEventRegistry;
   LGravity: ID3GravityCVar;
   LStats: ID3ProjectileStats;
+  LSmoke: ID3SmokeEmitter;
 begin
   LGame := AGame;
   LRegistry := ARegistry;
   LGravity := AGravity;
   LStats := AStats;
+  LSmoke := ASmoke;
   LFactory :=
     function: TD3Class
     begin
-      Result := TD3Projectile.Create(LGame, LRegistry, LGravity, LStats);
+      Result := TD3Projectile.Create(LGame, LRegistry, LGravity, LStats, LSmoke);
     end;
   AClasses.Declare(SGuidedClass, SProjectileClass, LFactory, TD3Projectile.SpawnClass);
   AClasses.Declare(SSoulCubeClass, SGuidedClass, LFactory, TD3Projectile.SpawnClass);

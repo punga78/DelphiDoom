@@ -471,3 +471,7 @@ mover), creato da `TD3GameComposition`.
   confronto dei parametri del `Present`. Gia' collegati: porte e mover, `SpreadLocations`/`LocationForPoint`,
   `idLocationSeparatorEntity` (`IdTech4\D3Game\CLAUDE.md`, ondata 55).
 - **`-viewmap`**: puo' usare `FindView` per scartare le aree non viste (non fatto: va provato con la finestra).
+
+## r_skipParticles come cvar (2026-12-19, #255, P3)
+
+- `TD3ParticleFactory.CreateModelResolver` ha il parametro facoltativo `ASkipParticles` (predefinito falso: nessun chiamante cambia); `Doom3` lo da' dalla cvar `r_skipParticles`, letta quando il gioco si carica (il C++ la legge a ogni `InstantiateDynamicModel`: rendere la cvar viva vuole una strategia letta da `TD3ParticleRenderModel` a ogni istanza, non fatto). Il fumo del gioco (`idSmokeParticles`, `IdTech4\D3Game`) usa `TD3ParticleSnapshotModel` per le sue istantanee e non legge la cvar, come il C++. `Tests.D3Render` 200 verdi a Win32 e Win64.
