@@ -248,6 +248,10 @@ type
     // P_SpawnGreenBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a green blood puff (MT_GREENBLOOD) with a random offset and duration, for the monsters that bleed
+    ///   green.
+    /// </summary>
     class procedure P_SpawnGreenBlood(x, y, z: fixed_t; damage: integer); static;
 
     //==============================================================================
@@ -255,6 +259,9 @@ type
     // P_SpawnBlueBlood
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a blue blood puff (MT_BLUEBLOOD) with a random offset and duration, for the monsters that bleed blue.
+    /// </summary>
     class procedure P_SpawnBlueBlood(x, y, z: fixed_t; damage: integer); static;
   end;
 

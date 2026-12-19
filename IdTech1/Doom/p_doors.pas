@@ -59,6 +59,10 @@ type
     // T_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker of a vertical door: moves the ceiling for the current state (opening, waiting, closing) and removes
+    ///   the thinker when the door finished.
+    /// </summary>
     class procedure T_VerticalDoor(door: Pvldoor_t); static;
 
     //==============================================================================
@@ -66,6 +70,10 @@ type
     // EV_DoLockedDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Triggers a locked door (blue, red or yellow key): opens it only when the player thing holds the required key,
+    ///   otherwise shows the message and plays the no-way sound; monsters cannot open it.
+    /// </summary>
     class function EV_DoLockedDoor(line: Pline_t; _type: vldoor_e; thing: Pmobj_t): integer; static;
 
     //==============================================================================
@@ -73,6 +81,10 @@ type
     // EV_DoDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a door of the given type (open, close, normal, blazing and their variants) in every sector with the tag
+    ///   of the line; returns 1 when at least one door was started.
+    /// </summary>
     class function EV_DoDoor(line: Pline_t; _type: vldoor_e): integer; static;
 
     //==============================================================================
@@ -80,6 +92,10 @@ type
     // EV_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles the use of a manual door line: checks the keys for the locked types, reverses a moving door or creates
+    ///   a new door thinker of the type of the line special.
+    /// </summary>
     class procedure EV_VerticalDoor(line: Pline_t; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -87,6 +103,7 @@ type
     // P_SpawnDoorCloseIn30
     //
     //==============================================================================
+    /// <summary>Spawns a door thinker that closes the sector after 30 seconds (sector special 10).</summary>
     class procedure P_SpawnDoorCloseIn30(sec: Psector_t); static;
 
     //==============================================================================
@@ -94,6 +111,7 @@ type
     // P_SpawnDoorRaiseIn5Mins
     //
     //==============================================================================
+    /// <summary>Spawns a door thinker that opens the sector after 5 minutes (sector special 14).</summary>
     class procedure P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: integer); static;
   end;
 

@@ -30,7 +30,15 @@ type
   public
     /// <param name="AParser">The parser of DEHACKED and BEX of the game</param>
     /// <param name="AEvaluator">The evaluator of the expressions in the parameters of the actions</param>
+    /// <summary>
+    ///   Creates the applier with the parser that reads the patch lines and the evaluator of the expressions used in
+    ///   the patch; raises EArgumentNilException if either is nil.
+    /// </summary>
     constructor Create(const AParser: IDehackedParser; const AEvaluator: IContextExpressionEvaluator);
+    /// <summary>
+    ///   Parses the lines of a DEHACKED or BEX patch and applies it to the tables of the engine (things, states,
+    ///   weapons, sounds, text strings).
+    /// </summary>
     procedure Apply(const ALines: TArray<string>);
   end;
 

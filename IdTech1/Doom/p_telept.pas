@@ -51,6 +51,11 @@ type
     // TELEPORTATION
     //
     //==============================================================================
+    /// <summary>
+    ///   Teleports the thing to the teleport destination found in the sector tagged by the line: refuses missiles and
+    ///   non-teleporting things, moves it with telefrag, spawns the fog at the origin and destination and plays the
+    ///   teleport sound.
+    /// </summary>
     class function EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t): integer; static;
   end;
 

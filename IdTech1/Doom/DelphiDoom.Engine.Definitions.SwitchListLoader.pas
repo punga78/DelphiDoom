@@ -30,8 +30,16 @@ type
     function Episode: Integer;
     function ReadTable: TArray<TDefSwitchPair>;
   public
+    /// <summary>
+    ///   Creates the loader with the reader of the SWITCHES lump, the selector that picks the pairs for the episode and
+    ///   the default table of the game; raises EArgumentNilException for a nil dependency.
+    /// </summary>
     constructor Create(const AReader: IDefSwitchLumpReader; const ASelector: IDefSwitchSelector;
       const ADefaultTable: TArray<TDefSwitchPair>);
+    /// <summary>
+    ///   Builds the list of switch texture pairs for the current episode from the lump or the default table and stores
+    ///   it in the switch list of the engine.
+    /// </summary>
     procedure Load;
   end;
 

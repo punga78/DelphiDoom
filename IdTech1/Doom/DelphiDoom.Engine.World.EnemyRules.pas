@@ -72,6 +72,7 @@ type
     // A_Fall
     //
     //==============================================================================
+    /// <summary>Death action: clears MF_SOLID so the corpse no longer blocks movement or projectiles.</summary>
     class procedure A_Fall(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -79,6 +80,10 @@ type
     // A_KeenDie
     //
     //==============================================================================
+    /// <summary>
+    ///   Death action of a Commander Keen: applies A_Fall, then opens the tagged doors (tag 666) once no other Keen of
+    ///   the same type is still alive.
+    /// </summary>
     class procedure A_KeenDie(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -86,6 +91,10 @@ type
     // A_Look
     //
     //==============================================================================
+    /// <summary>
+    ///   Idle monster action: wakes up when the sector sound target or a player in sight is found, plays the see sound
+    ///   and switches to the chase state; also handles the dog follow-player handler.
+    /// </summary>
     class procedure A_Look(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -93,6 +102,10 @@ type
     // A_PosAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Former human (zombieman) attack: faces the target and fires a single hitscan pistol bullet with random spread
+    ///   and 1d5 times 3 damage.
+    /// </summary>
     class procedure A_PosAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -100,6 +113,10 @@ type
     // A_SPosAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Shotgun guy attack: plays the shotgun sound, faces the target and fires three hitscan pellets with random
+    ///   spread.
+    /// </summary>
     class procedure A_SPosAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -107,6 +124,10 @@ type
     // A_CPosAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Chaingunner attack: plays the shotgun sound, faces the target and fires one hitscan bullet with random spread
+    ///   per call.
+    /// </summary>
     class procedure A_CPosAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -114,6 +135,10 @@ type
     // A_CPosRefire
     //
     //==============================================================================
+    /// <summary>
+    ///   Chaingunner refire check: keeps firing with a random chance, otherwise returns to the see state when the
+    ///   target is gone, dead or out of sight.
+    /// </summary>
     class procedure A_CPosRefire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -121,6 +146,10 @@ type
     // A_SpidRefire
     //
     //==============================================================================
+    /// <summary>
+    ///   Spider mastermind refire check: keeps firing with a low random exit chance, otherwise returns to the see state
+    ///   when the target is gone, dead or out of sight.
+    /// </summary>
     class procedure A_SpidRefire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -128,6 +157,7 @@ type
     // A_BspiAttack
     //
     //==============================================================================
+    /// <summary>Arachnotron attack: faces the target and launches an MT_ARACHPLAZ plasma missile.</summary>
     class procedure A_BspiAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -135,6 +165,9 @@ type
     // A_TroopAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Imp attack: claws the target for 1d8 times 3 damage in melee range, otherwise throws an MT_TROOPSHOT fireball.
+    /// </summary>
     class procedure A_TroopAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -142,6 +175,7 @@ type
     // A_SargAttack
     //
     //==============================================================================
+    /// <summary>Demon (pinky) bite: in melee range damages the target for 1d10 times 4.</summary>
     class procedure A_SargAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -149,6 +183,9 @@ type
     // A_HeadAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Cacodemon attack: bites for 1d6 times 10 in melee range, otherwise fires an MT_HEADSHOT lightning ball.
+    /// </summary>
     class procedure A_HeadAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -156,6 +193,7 @@ type
     // A_CyberAttack
     //
     //==============================================================================
+    /// <summary>Cyberdemon attack: faces the target and launches an MT_ROCKET.</summary>
     class procedure A_CyberAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -163,6 +201,10 @@ type
     // A_BruisAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Baron of Hell and Hell Knight attack: claws for 1d8 times 10 in melee range, otherwise throws an
+    ///   MT_BRUISERSHOT fireball.
+    /// </summary>
     class procedure A_BruisAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -170,6 +212,10 @@ type
     // A_SkelMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Revenant missile attack: launches a homing MT_TRACER from slightly above the monster and sets the missile
+    ///   target to track the victim.
+    /// </summary>
     class procedure A_SkelMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -177,6 +223,10 @@ type
     // A_Tracer
     //
     //==============================================================================
+    /// <summary>
+    ///   Homing logic of the revenant missile: every few tics spawns a puff and smoke, then steers the missile toward
+    ///   its target and adjusts its vertical speed.
+    /// </summary>
     class procedure A_Tracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -184,6 +234,7 @@ type
     // A_SkelWhoosh
     //
     //==============================================================================
+    /// <summary>Revenant wind-up before the punch: faces the target and plays the swing sound.</summary>
     class procedure A_SkelWhoosh(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -191,6 +242,7 @@ type
     // A_SkelFist
     //
     //==============================================================================
+    /// <summary>Revenant punch: in melee range damages the target for 1d10 times 6 and plays the punch sound.</summary>
     class procedure A_SkelFist(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -198,6 +250,10 @@ type
     // A_VileChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Arch-vile chase action: scans the blockmap near the next step for a corpse that can be revived, resurrects it
+    ///   with its raise state and full health, otherwise continues with the normal chase.
+    /// </summary>
     class procedure A_VileChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -205,6 +261,7 @@ type
     // A_VileStart
     //
     //==============================================================================
+    /// <summary>Arch-vile attack start: plays the attack sound.</summary>
     class procedure A_VileStart(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -212,6 +269,10 @@ type
     // A_Fire
     //
     //==============================================================================
+    /// <summary>
+    ///   Keeps the arch-vile fire object glued to the position of its tracer target, moved in front of the target along
+    ///   its angle, if the vile still sees the target.
+    /// </summary>
     class procedure A_Fire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -219,6 +280,7 @@ type
     // A_StartFire
     //
     //==============================================================================
+    /// <summary>Arch-vile fire spawn: plays the flame start sound and positions the fire with A_Fire.</summary>
     class procedure A_StartFire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -226,6 +288,7 @@ type
     // A_FireCrackle
     //
     //==============================================================================
+    /// <summary>Arch-vile fire flicker: plays the crackle sound and repositions the fire with A_Fire.</summary>
     class procedure A_FireCrackle(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -233,6 +296,10 @@ type
     // A_VileTarget
     //
     //==============================================================================
+    /// <summary>
+    ///   Arch-vile aiming: spawns the fire object at the target position and binds it as the tracer of the vile and of
+    ///   the fire.
+    /// </summary>
     class procedure A_VileTarget(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -240,6 +307,10 @@ type
     // A_VileAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Arch-vile blast: if the target is still visible damages it for 20 and applies the upward thrust, then
+    ///   radius-damages around the fire object.
+    /// </summary>
     class procedure A_VileAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -247,6 +318,7 @@ type
     // A_FatRaise
     //
     //==============================================================================
+    /// <summary>Mancubus wind-up before firing: faces the target and plays the attack sound.</summary>
     class procedure A_FatRaise(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -254,6 +326,10 @@ type
     // A_FatAttack1
     //
     //==============================================================================
+    /// <summary>
+    ///   Mancubus first volley: fires two MT_FATSHOT fireballs, the actor turned a fixed spread to one side and the
+    ///   second fireball diverging further.
+    /// </summary>
     class procedure A_FatAttack1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -261,6 +337,7 @@ type
     // A_FatAttack2
     //
     //==============================================================================
+    /// <summary>Mancubus second volley: same as the first but with the spread mirrored to the opposite side.</summary>
     class procedure A_FatAttack2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -268,6 +345,9 @@ type
     // A_FatAttack3
     //
     //==============================================================================
+    /// <summary>
+    ///   Mancubus third volley: fires two MT_FATSHOT fireballs spread in both directions around the aim direction.
+    /// </summary>
     class procedure A_FatAttack3(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -275,6 +355,10 @@ type
     // A_SkullAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Lost soul charge: sets MF_SKULLFLY, plays the attack sound and launches the skull at its target at speed 20
+    ///   along the aim direction.
+    /// </summary>
     class procedure A_SkullAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -282,6 +366,7 @@ type
     // A_PainAttack
     //
     //==============================================================================
+    /// <summary>Pain elemental attack: faces the target and shoots a lost soul along the actor angle.</summary>
     class procedure A_PainAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -289,6 +374,10 @@ type
     // A_PainDie
     //
     //==============================================================================
+    /// <summary>
+    ///   Pain elemental death: applies A_Fall and releases three lost souls at 90, 180 and 270 degrees from the actor
+    ///   angle.
+    /// </summary>
     class procedure A_PainDie(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -296,6 +385,7 @@ type
     // A_XScream
     //
     //==============================================================================
+    /// <summary>Gib scream: plays the slop sound used when a monster or player is gibbed.</summary>
     class procedure A_XScream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -303,6 +393,7 @@ type
     // A_Pain
     //
     //==============================================================================
+    /// <summary>Pain action: plays the pain sound of the actor info.</summary>
     class procedure A_Pain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -310,6 +401,10 @@ type
     // A_Explode
     //
     //==============================================================================
+    /// <summary>
+    ///   Explosion action (barrels, rockets): radius damage around the thing, using the custom explosion damage and
+    ///   radius when the thing defines them, otherwise the default 128.
+    /// </summary>
     class procedure A_Explode(thingy: Pmobj_t); static;
 
     //==============================================================================
@@ -317,6 +412,10 @@ type
     // A_BossDeath
     //
     //==============================================================================
+    /// <summary>
+    ///   Boss death trigger: when every boss of the map is dead, runs the map boss actions (UMAPINFO) or the vanilla
+    ///   per-episode special (floor lowering, door opening, level exit).
+    /// </summary>
     class procedure A_BossDeath(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -324,6 +423,7 @@ type
     // A_Hoof
     //
     //==============================================================================
+    /// <summary>Cyberdemon step: plays the hoof sound and continues with A_Chase.</summary>
     class procedure A_Hoof(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -331,6 +431,9 @@ type
     // A_Metal
     //
     //==============================================================================
+    /// <summary>
+    ///   Mechanical step of the spider mastermind and cyberdemon: plays the metal sound and continues with A_Chase.
+    /// </summary>
     class procedure A_Metal(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -338,6 +441,7 @@ type
     // A_BabyMetal
     //
     //==============================================================================
+    /// <summary>Arachnotron step: plays the baby spider walk sound and continues with A_Chase.</summary>
     class procedure A_BabyMetal(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -345,6 +449,7 @@ type
     // A_OpenShotgun2
     //
     //==============================================================================
+    /// <summary>Super shotgun reload, first phase: plays the barrel-open sound for the player.</summary>
     class procedure A_OpenShotgun2(player: Pplayer_t; psp: Pplayer_t); static;
 
     //==============================================================================
@@ -352,6 +457,7 @@ type
     // A_LoadShotgun2
     //
     //==============================================================================
+    /// <summary>Super shotgun reload, second phase: plays the shell-load sound for the player.</summary>
     class procedure A_LoadShotgun2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -359,6 +465,7 @@ type
     // A_CloseShotgun2
     //
     //==============================================================================
+    /// <summary>Super shotgun reload, last phase: plays the barrel-close sound and then runs A_ReFire.</summary>
     class procedure A_CloseShotgun2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -366,6 +473,10 @@ type
     // A_BrainAwakeVanilla
     //
     //==============================================================================
+    /// <summary>
+    ///   Vanilla version of the Icon of Sin awakening: scans all thinkers and collects the MT_BOSSTARGET things as
+    ///   spawn targets.
+    /// </summary>
     class procedure A_BrainAwakeVanilla(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -373,6 +484,10 @@ type
     // A_BrainAwake
     //
     //==============================================================================
+    /// <summary>
+    ///   Icon of Sin awakening: in compatibility mode uses the vanilla routine, otherwise collects the boss targets of
+    ///   the map and plays the awake sound.
+    /// </summary>
     class procedure A_BrainAwake(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -380,6 +495,7 @@ type
     // A_BrainPain
     //
     //==============================================================================
+    /// <summary>Icon of Sin pain: plays the boss pain sound at full volume.</summary>
     class procedure A_BrainPain(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -387,6 +503,9 @@ type
     // A_BrainScream
     //
     //==============================================================================
+    /// <summary>
+    ///   Icon of Sin death scream: spawns rows of rockets exploding along the boss body and plays the explosion sound.
+    /// </summary>
     class procedure A_BrainScream(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -394,6 +513,7 @@ type
     // A_BrainExplode
     //
     //==============================================================================
+    /// <summary>Icon of Sin death explosion: spawns one exploding rocket at a random position over the boss.</summary>
     class procedure A_BrainExplode(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -401,6 +521,7 @@ type
     // A_BrainDie
     //
     //==============================================================================
+    /// <summary>Icon of Sin death: exits the level.</summary>
     class procedure A_BrainDie(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -408,6 +529,10 @@ type
     // A_BrainSpitVanilla
     //
     //==============================================================================
+    /// <summary>
+    ///   Vanilla Icon of Sin cube spit: alternates targets, spawns an MT_SPAWNSHOT toward the next boss target and sets
+    ///   its reaction time from the distance.
+    /// </summary>
     class procedure A_BrainSpitVanilla(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -415,6 +540,10 @@ type
     // A_BrainSpit
     //
     //==============================================================================
+    /// <summary>
+    ///   Icon of Sin cube spit: in compatibility mode uses the vanilla routine, otherwise spits towards the next boss
+    ///   target honouring the easy-skill rule and the map variables.
+    /// </summary>
     class procedure A_BrainSpit(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -422,6 +551,10 @@ type
     // A_SpawnFly
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawn cube flight: counts down the reaction time, then spawns a fire and a random monster at the target and
+    ///   removes the cube.
+    /// </summary>
     class procedure A_SpawnFly(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -429,6 +562,7 @@ type
     // A_SpawnSound
     //
     //==============================================================================
+    /// <summary>Spawn cube sound: plays the cube sound and continues with A_SpawnFly.</summary>
     class procedure A_SpawnSound(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -436,6 +570,10 @@ type
     // A_PlayerScream
     //
     //==============================================================================
+    /// <summary>
+    ///   Player death scream: picks the hard-death sound when health is very low in commercial games, otherwise the
+    ///   normal one.
+    /// </summary>
     class procedure A_PlayerScream(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -443,6 +581,10 @@ type
     // P_DoChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Shared body of A_Chase and A_FastChase: counts down reaction time, turns toward the move direction, handles
+    ///   melee and missile attacks and moves, with the faster variant for fast monsters.
+    /// </summary>
     class procedure P_DoChase(actor: Pmobj_t; const fast: boolean); static;
 
     //==============================================================================
@@ -450,6 +592,10 @@ type
     // P_Massacre
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills every monster on the map (all MT_SKULL and MF_COUNTKILL things with positive health) with 10000 damage,
+    ///   removing invulnerability; used by the massacre cheat.
+    /// </summary>
     class procedure P_Massacre; static;
 
     //==============================================================================
@@ -457,6 +603,10 @@ type
     // A_TurretChase
     //
     //==============================================================================
+    /// <summary>
+    ///   Chase action for turrets: like A_Chase but the actor never moves, only turns toward the target and fires its
+    ///   attacks.
+    /// </summary>
     class procedure A_TurretChase(actor: Pmobj_t); static;
   end;
 
@@ -472,6 +622,10 @@ type
     // A_Chase
     //
     //==============================================================================
+    /// <summary>
+    ///   Standard monster chase action: faces the target, attacks in melee or with missiles when allowed, otherwise
+    ///   moves toward the target and plays the active sound.
+    /// </summary>
     class procedure A_Chase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -479,6 +633,10 @@ type
     // A_Scream
     //
     //==============================================================================
+    /// <summary>
+    ///   Death scream: plays the death sound of the actor, randomised among the variants for zombies and imps, at full
+    ///   volume for bosses.
+    /// </summary>
     class procedure A_Scream(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -486,6 +644,10 @@ type
     // P_CheckMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the actor target is within melee range (scaled by factor), alive, visible and reachable without
+    ///   a height step that blocks the attack.
+    /// </summary>
     class function P_CheckMeleeRange(actor: Pmobj_t; const factor: Integer = 1): boolean; static;
 
     //==============================================================================
@@ -493,6 +655,10 @@ type
     // P_LookForPlayers
     //
     //==============================================================================
+    /// <summary>
+    ///   Looks for a visible player to target, starting from the last looked-at one; with allaround false only players
+    ///   in front are considered; falls back to monsters when the player died and the continue option is on.
+    /// </summary>
     class function P_LookForPlayers(actor: Pmobj_t; allaround: boolean): boolean; static;
   end;
 

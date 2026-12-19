@@ -50,6 +50,10 @@ type
     // A_LowGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: gives the thing low gravity (sets MF_EX_LOWGRAVITY) and clears MF_NOGRAVITY and the medium
+    ///   gravity flag.
+    /// </summary>
     class procedure A_LowGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -57,6 +61,9 @@ type
     // A_NoGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: sets MF_NOGRAVITY so the thing floats, and clears the low and medium gravity flags.
+    /// </summary>
     class procedure A_NoGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -64,6 +71,9 @@ type
     // A_Gravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: restores normal gravity by clearing MF_NOGRAVITY and the low and medium gravity flags.
+    /// </summary>
     class procedure A_Gravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -71,6 +81,10 @@ type
     // A_NoBlocking
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: clears MF_SOLID so the thing stops blocking movement (what A_Fall does for the standard
+    ///   corpse).
+    /// </summary>
     class procedure A_NoBlocking(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -78,6 +92,10 @@ type
     // A_MeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: faces the target and, if in melee range, plays the melee sound and applies a random damage
+    ///   between two state parameters (or the thing melee damage when no parameters are given).
+    /// </summary>
     class procedure A_MeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -85,6 +103,10 @@ type
     // A_Die
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: removes invulnerability and kills the thing with 10000 damage (older engine versions simply
+    ///   set the health to zero).
+    /// </summary>
     class procedure A_Die(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -92,6 +114,10 @@ type
     // A_CustomBulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: fires a configurable volley of hitscan bullets; state parameters give the horizontal spread,
+    ///   number of bullets, damage per bullet and range.
+    /// </summary>
     class procedure A_CustomBulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -99,6 +125,10 @@ type
     // A_Countdown
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: decrements the reaction time and explodes the missile when it reaches zero; also clears
+    ///   MF_SKULLFLY.
+    /// </summary>
     class procedure A_Countdown(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -106,6 +136,7 @@ type
     // A_FastChase
     //
     //==============================================================================
+    /// <summary>Chase action for fast monsters: runs the common chase code with the fast flag set.</summary>
     class procedure A_FastChase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -113,6 +144,7 @@ type
     // A_SetInvulnerable
     //
     //==============================================================================
+    /// <summary>Decorate action: makes the thing invulnerable (sets MF_EX_INVULNERABLE).</summary>
     class procedure A_SetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -120,6 +152,7 @@ type
     // A_UnSetInvulnerable
     //
     //==============================================================================
+    /// <summary>Decorate action: clears MF_EX_INVULNERABLE so the thing can be damaged again.</summary>
     class procedure A_UnSetInvulnerable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -127,6 +160,7 @@ type
     // A_FloatBob
     //
     //==============================================================================
+    /// <summary>Decorate action: enables the floating bob motion (sets MF_EX_FLOATBOB).</summary>
     class procedure A_FloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -134,6 +168,7 @@ type
     // A_NoFloatBob
     //
     //==============================================================================
+    /// <summary>Decorate action: disables the floating bob motion (clears MF_EX_FLOATBOB).</summary>
     class procedure A_NoFloatBob(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -141,6 +176,10 @@ type
     // A_ComboAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: faces the target, applies melee damage when in melee range, otherwise launches the thing
+    ///   missile.
+    /// </summary>
     class procedure A_ComboAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -148,6 +187,10 @@ type
     // A_BulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: faces the target and fires a number of hitscan bullets (the thing damage value, or the state
+    ///   parameter) with random spread and 1d5 times 3 damage each.
+    /// </summary>
     class procedure A_BulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -155,6 +198,10 @@ type
     // A_MediumGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: gives the thing medium gravity (sets MF2_EX_MEDIUMGRAVITY) and clears MF_NOGRAVITY and the
+    ///   low gravity flag.
+    /// </summary>
     class procedure A_MediumGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -162,6 +209,9 @@ type
     // A_HideThing
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: stops the thing from being drawn (sets MF2_EX_DONTDRAW) while it keeps existing and acting.
+    /// </summary>
     class procedure A_HideThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -169,6 +219,7 @@ type
     // A_UnHideThing
     //
     //==============================================================================
+    /// <summary>Decorate action: draws the thing again (clears MF2_EX_DONTDRAW).</summary>
     class procedure A_UnHideThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -176,6 +227,10 @@ type
     // A_SpawnDebris
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: spawns a number of debris things, given by state parameters (type, count, horizontal and
+    ///   vertical speed multipliers), at random positions inside the actor with random momentum.
+    /// </summary>
     class procedure A_SpawnDebris(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -183,6 +238,7 @@ type
     // A_SpawnSmokeUp
     //
     //==============================================================================
+    /// <summary>Decorate action: spawns a lava smoke puff on the floor under the thing that drifts upward.</summary>
     class procedure A_SpawnSmokeUp(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -190,6 +246,9 @@ type
     // A_SpawnSmokeDown
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: spawns a lava smoke puff at the ceiling above the thing that drifts downward.
+    /// </summary>
     class procedure A_SpawnSmokeDown(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -197,6 +256,10 @@ type
     // A_SpawnSmokeHorz
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: spawns a lava smoke puff at a height given by the state parameter, moving horizontally along
+    ///   the actor angle at a random speed.
+    /// </summary>
     class procedure A_SpawnSmokeHorz(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -204,6 +267,7 @@ type
     // A_SetShootable
     //
     //==============================================================================
+    /// <summary>Decorate action: sets MF_SHOOTABLE so projectiles and hitscan attacks can hit the thing.</summary>
     class procedure A_SetShootable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -211,6 +275,7 @@ type
     // A_UnSetShootable
     //
     //==============================================================================
+    /// <summary>Decorate action: clears MF_SHOOTABLE so attacks pass through the thing.</summary>
     class procedure A_UnSetShootable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -218,6 +283,10 @@ type
     // A_PlayerMessage
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: shows the message built from the state parameters to the player owning the thing (or to the
+    ///   player target of the actor).
+    /// </summary>
     class procedure A_PlayerMessage(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -225,6 +294,10 @@ type
     // A_PlayerFaceMe
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: turns the player target of the actor to look at the actor, over the number of tics given by
+    ///   the state parameter.
+    /// </summary>
     class procedure A_PlayerFaceMe(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -232,6 +305,10 @@ type
     // A_SetFloorClip
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: enables floor clipping (sets MF2_EX_FLOORCLIP) and clips the thing into liquid when it stands
+    ///   on a non-solid floor type.
+    /// </summary>
     class procedure A_SetFloorClip(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -239,6 +316,7 @@ type
     // A_UnSetFloorClip
     //
     //==============================================================================
+    /// <summary>Decorate action: disables floor clipping (clears MF2_EX_FLOORCLIP).</summary>
     class procedure A_UnSetFloorClip(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -246,6 +324,10 @@ type
     // A_AnnihilatorAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Annihilator attack: faces the target and fires two MT_ROCKET missiles with random angle offsets to each side,
+    ///   random speed and a raised start height.
+    /// </summary>
     class procedure A_AnnihilatorAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -253,6 +335,10 @@ type
     // A_Mushroom
     //
     //==============================================================================
+    /// <summary>
+    ///   Mushroom explosion (MBF A_Mushroom): makes a normal explosion and then launches a grid of MT_FATSHOT fireballs
+    ///   radiating from the thing, with parameters taken from the state misc fields.
+    /// </summary>
     class procedure A_Mushroom(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -260,6 +346,10 @@ type
     // A_BetaSkullAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Beta lost soul attack: plays the attack sound, faces the target and damages it for 1d8 times the thing damage
+    ///   (does nothing against another skull).
+    /// </summary>
     class procedure A_BetaSkullAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -267,6 +357,7 @@ type
     // A_FireOldBFG
     //
     //==============================================================================
+    /// <summary>Placeholder for the beta BFG fire action; the body is intentionally empty.</summary>
     class procedure A_FireOldBFG(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -274,6 +365,10 @@ type
     // A_SinglePainAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: faces the target and shoots one monster along the actor angle, of the type given by the state
+    ///   parameter (lost soul by default).
+    /// </summary>
     class procedure A_SinglePainAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -281,6 +376,10 @@ type
     // A_DualPainAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Decorate action: faces the target and shoots two monsters, 45 degrees to each side of the actor angle, of the
+    ///   type given by the state parameter (lost soul by default).
+    /// </summary>
     class procedure A_DualPainAttack(actor: Pmobj_t); static;
   end;
 

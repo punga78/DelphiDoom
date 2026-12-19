@@ -45,34 +45,105 @@ type
       const AVanillaNodes: ILevelVanillaNodes; const AGame: IGameContext;
       const ARandom: IGameRandom);
     // ILevelGameRules
+    /// <summary>
+    ///   Doom: loads the switch list and the flat and texture animations (P_InitPicAnims plus the ANIMDEFS lump) when
+    ///   the game data is initialised.
+    /// </summary>
     procedure InitializeData;
+    /// <summary>Doom: releases the animation definitions loaded by InitializeData.</summary>
     procedure ShutDownData;
+    /// <summary>Doom: returns True, so the loading steps are printed when running with -devparm.</summary>
     function TracesSteps: Boolean;
+    /// <summary>
+    ///   Doom: builds the lump name of a map from episode and map number (ExMy or MAPxx according to the game mode).
+    /// </summary>
     function MapName(AEpisode, AMap: Integer): string;
+    /// <summary>
+    ///   Doom: prints the separator and the Loading line of the map to the log, plus the random monsters seed when
+    ///   random monsters are enabled.
+    /// </summary>
     procedure PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
+    /// <summary>
+    ///   Doom: clears the kill, item and secret totals of the level, the par time (180) and the kill and secret
+    ///   counters of every player.
+    /// </summary>
     procedure ResetStatistics;
+    /// <summary>
+    ///   Doom: forgets the polyobject tables and the vanilla seg, subsector and node arrays of the previous level (the
+    ///   memory was already freed with the level zone).
+    /// </summary>
     procedure ClearLevelData;
+    /// <summary>
+    ///   Doom: allocates the vanilla block links array (one thing pointer per blockmap cell), cleared to zero, used by
+    ///   the old engine compatible code.
+    /// </summary>
     procedure AfterBlockmap;
+    /// <summary>
+    ///   Doom: for demos recorded with an engine older than 1.10 on classic maps (fewer than 32768 sides and no UDMF
+    ///   data) loads the vanilla nodes so that the old behaviour is reproduced.
+    /// </summary>
     procedure AfterNodes(AMapLump: Integer);
+    /// <summary>Doom: nothing to do before the things are spawned.</summary>
     procedure BeforeThings;
+    /// <summary>Doom: traces the PO_Init step (Doom has no polyobjects) once the things are spawned.</summary>
     procedure AfterThings;
+    /// <summary>Doom: nothing to do before the deathmatch players are spawned.</summary>
     procedure BeforeDeathmatchSpawn;
+    /// <summary>
+    ///   Doom: clears the mobj of the player and spawns it at a random deathmatch start (G_DeathMatchSpawnPlayer).
+    /// </summary>
     procedure SpawnDeathmatchPlayer(APlayer: Integer);
+    /// <summary>Doom: nothing to do after the deathmatch players are spawned.</summary>
     procedure AfterDeathmatchSpawn;
+    /// <summary>Doom: nothing to do after the specials are spawned.</summary>
     procedure AfterSpecials;
+    /// <summary>Doom: initialises the lightning effect, the last step of the level loading.</summary>
     procedure AfterLevel;
     // ILevelGeometryRules
+    /// <summary>
+    ///   Doom: sets the extra sector fields of the port (lightning level, stair lock, scroll offsets, height, floor and
+    ///   ceiling light and colormap sectors) to their neutral values.
+    /// </summary>
     procedure InitializeSector(ASector: Psector_t);
+    /// <summary>
+    ///   Doom: reads the texture names of a sidedef, resolving the special colormap lines, through the shared level
+    ///   colormap code.
+    /// </summary>
     procedure ReadSideTextures(AMapSide: Pmapsidedef_t; ASide: Pside_t);
+    /// <summary>
+    ///   Doom: when the LINEDEFS lump is exactly the shareware E1M1 of version 1.1 or 1.2 (checked by line count and
+    ///   SHA-1) masks the line flags to 9 bits to remove the garbage the original data carries.
+    /// </summary>
     procedure FixLineDefs(AData: Pointer; ALumpSize, ACount: Integer);
+    /// <summary>Doom: a line has a single argument, the tag copied from the map line.</summary>
     procedure ReadLineArguments(AMapLine: Pmaplinedef_t; ALine: Pline_t);
+    /// <summary>
+    ///   Doom: when vanilla nodes are loaded, assigns to every vanilla subsector the sector of its first seg sidedef.
+    /// </summary>
     procedure BeforeGroupLines;
+    /// <summary>
+    ///   Doom: marks the lines that are drawn as transparent through the shared level code, once the lines of each
+    ///   sector are counted.
+    /// </summary>
     procedure MarkTransparentLines;
+    /// <summary>
+    ///   Doom: tells whether the engine internal blockmap format is in use (the blockmap was rebuilt by the port
+    ///   instead of read in the vanilla layout).
+    /// </summary>
     function UsesInternalBlockCoordinates: Boolean;
+    /// <summary>Doom: applies the special colormaps declared by lines to the sectors.</summary>
     procedure AfterGroupLines;
     // ILevelThingRules
+    /// <summary>
+    ///   Doom: spawns the thing only when its type is valid for the current game mode, using the shared
+    ///   P_SpawnMapThing.
+    /// </summary>
     procedure SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
+    /// <summary>Doom: nothing to do once all the map things are spawned.</summary>
     procedure AfterMapThingsSpawned;
+    /// <summary>
+    ///   Doom: when the option to hide duplicated barrels is on, hides the barrels stacked at the same spot.
+    /// </summary>
     procedure AfterThingsLoaded;
   end;
 

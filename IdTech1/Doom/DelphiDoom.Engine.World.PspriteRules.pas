@@ -72,6 +72,10 @@ type
     // A_WeaponReady
     //
     //==============================================================================
+    /// <summary>
+    ///   Weapon idle action: leaves the attack animation, plays the chainsaw idle sound, handles pending weapon changes
+    ///   (lowering the weapon), fires when the attack key is held, and applies the weapon bob.
+    /// </summary>
     class procedure A_WeaponReady(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -79,6 +83,10 @@ type
     // A_CheckReload
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks the ammo of the ready weapon after a shot and switches to another weapon if it is out (the super
+    ///   shotgun reload check is disabled in the code).
+    /// </summary>
     class procedure A_CheckReload(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -86,6 +94,7 @@ type
     // A_GunFlash
     //
     //==============================================================================
+    /// <summary>Puts the player in the second attack frame and starts the muzzle flash overlay of the weapon.</summary>
     class procedure A_GunFlash(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -93,6 +102,10 @@ type
     // A_Punch
     //
     //==============================================================================
+    /// <summary>
+    ///   Fist attack: hits the target in melee range with 1d10 times 2 damage (times 10 with the berserk strength
+    ///   power), turning the player toward the victim.
+    /// </summary>
     class procedure A_Punch(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -100,6 +113,10 @@ type
     // A_Saw
     //
     //==============================================================================
+    /// <summary>
+    ///   Chainsaw attack: cuts the target in melee range for 2 times 1d10 damage, plays the hit or miss sound and turns
+    ///   the player toward the victim.
+    /// </summary>
     class procedure A_Saw(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -107,6 +124,7 @@ type
     // A_FireMissile
     //
     //==============================================================================
+    /// <summary>Rocket launcher fire: consumes one rocket and spawns an MT_ROCKET missile from the player.</summary>
     class procedure A_FireMissile(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -114,6 +132,7 @@ type
     // A_FireBFG
     //
     //==============================================================================
+    /// <summary>BFG9000 fire: consumes the BFG cell cost and spawns an MT_BFG projectile from the player.</summary>
     class procedure A_FireBFG(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -121,6 +140,9 @@ type
     // A_FirePlasma
     //
     //==============================================================================
+    /// <summary>
+    ///   Plasma rifle fire: consumes one cell, picks a random flash frame and spawns an MT_PLASMA projectile.
+    /// </summary>
     class procedure A_FirePlasma(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -128,6 +150,10 @@ type
     // A_FirePistol
     //
     //==============================================================================
+    /// <summary>
+    ///   Pistol fire: plays the pistol sound, consumes one bullet, starts the flash and shoots one hitscan bullet
+    ///   (accurate on the first shot, with spread while refiring).
+    /// </summary>
     class procedure A_FirePistol(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -135,6 +161,9 @@ type
     // A_FireShotgun
     //
     //==============================================================================
+    /// <summary>
+    ///   Shotgun fire: plays the shotgun sound, consumes one shell, starts the flash and shoots seven hitscan pellets.
+    /// </summary>
     class procedure A_FireShotgun(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -142,6 +171,10 @@ type
     // A_FireShotgun2
     //
     //==============================================================================
+    /// <summary>
+    ///   Super shotgun fire: plays the double barrel sound, consumes two shells, starts the flash and shoots twenty
+    ///   hitscan pellets with wide horizontal and vertical spread.
+    /// </summary>
     class procedure A_FireShotgun2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -149,6 +182,10 @@ type
     // A_FireCGun
     //
     //==============================================================================
+    /// <summary>
+    ///   Chaingun fire: plays the pistol sound and, when ammo is left, consumes one bullet, picks the flash frame from
+    ///   the current chaingun frame and shoots one hitscan bullet (accurate on the first shot).
+    /// </summary>
     class procedure A_FireCGun(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -156,6 +193,7 @@ type
     // A_Light1
     //
     //==============================================================================
+    /// <summary>Weapon flash action: lights the area slightly by setting the player extra light to 1.</summary>
     class procedure A_Light1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -163,6 +201,7 @@ type
     // A_Light2
     //
     //==============================================================================
+    /// <summary>Weapon flash action: lights the area more by setting the player extra light to 2.</summary>
     class procedure A_Light2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -170,6 +209,10 @@ type
     // A_BFGSpray
     //
     //==============================================================================
+    /// <summary>
+    ///   Explosion of the BFG ball: casts 40 aim rays over a 90 degree fan centred on the projectile angle from the
+    ///   player who fired it, and damages every target hit (15 times 1d8, summed) with a flash on each victim.
+    /// </summary>
     class procedure A_BFGSpray(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -177,6 +220,7 @@ type
     // A_BFGsound
     //
     //==============================================================================
+    /// <summary>BFG wind-up: plays the BFG charge sound for the player.</summary>
     class procedure A_BFGsound(player: Pplayer_t; psp: Ppspdef_t); static;
   end;
 
@@ -192,6 +236,11 @@ type
     // P_CheckAmmo
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells whether the ready weapon has enough ammo for one shot (the BFG cell cost, 2 shells for the super
+    ///   shotgun, the per-shot amount of MBF21 weapons, else 1); when not, picks the best other weapon as pending,
+    ///   starts lowering the current one and returns False.
+    /// </summary>
     class function P_CheckAmmo(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -200,6 +249,10 @@ type
     // Starts bringing the pending weapon up from the bottom of the screen
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts raising the pending weapon (the ready one when none is pending), plays the chainsaw start sound and
+    ///   sets the first state of the new weapon.
+    /// </summary>
     class procedure P_BringUpWeapon(player: Pplayer_t); static;
 
     //==============================================================================
@@ -207,6 +260,11 @@ type
     // P_FireWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the attack of the ready weapon if there is ammo: puts the player in the attack frame, enters the weapon
+    ///   attack state (the hold state when refiring) and, unless the weapon is silent, alerts the monsters that hear
+    ///   the noise.
+    /// </summary>
     class procedure P_FireWeapon(player: Pplayer_t); static;
   end;
 

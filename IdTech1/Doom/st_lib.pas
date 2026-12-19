@@ -153,6 +153,10 @@ type
     //  everything else is done somewhere else.
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises the status bar widget library: loads the minus sign patch of the number font (marking the game as
+    ///   old version when STTMINUS is missing).
+    /// </summary>
     class procedure STlib_init; static;
 
     //==============================================================================
@@ -161,6 +165,10 @@ type
     // Number widget routines
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises a number widget: position, digit patches, the watched value, the visibility flag and the maximum
+    ///   digit width.
+    /// </summary>
     class procedure STlib_initNum(n: Pst_number_t; x, y: integer; pl: Ppatch_tPArray;
       num: PInteger; _on: PBoolean; width: integer); static;
 
@@ -169,6 +177,7 @@ type
     // STlib_updateNum
     //
     //==============================================================================
+    /// <summary>Redraws a number widget when it is switched on (optionally with transparency).</summary>
     class procedure STlib_updateNum(n: Pst_number_t; transparent: boolean); static;
 
     //==============================================================================
@@ -177,6 +186,7 @@ type
     // Percent widget routines
     //
     //==============================================================================
+    /// <summary>Initialises a percent widget: a three digit number widget followed by the percent sign patch.</summary>
     class procedure STlib_initPercent(p: Pst_percent_t; x, y: integer; pl: Ppatch_tPArray;
       num: PInteger; _on: PBoolean; percent: Ppatch_t); static;
 
@@ -185,6 +195,7 @@ type
     // STlib_updatePercent
     //
     //==============================================================================
+    /// <summary>Redraws a percent widget: on refresh draws the percent sign, then updates the number.</summary>
     class procedure STlib_updatePercent(per: Pst_percent_t; refresh: boolean; transparent: boolean); static;
 
     //==============================================================================
@@ -193,6 +204,10 @@ type
     // Multiple Icon widget routines
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises a multiple icon widget (a set of patches chosen by an index value, like the weapon owned keys)
+    ///   with its position, patches, watched index and visibility flag.
+    /// </summary>
     class procedure STlib_initMultIcon(i: Pst_multicon_t; x, y: integer; il: Ppatch_tPArray;
       inum: PInteger; _on: PBoolean); static;
 
@@ -201,6 +216,10 @@ type
     // STlib_updateMultIcon
     //
     //==============================================================================
+    /// <summary>
+    ///   Redraws a multiple icon widget when its index changed or a refresh is requested: erases the old icon area from
+    ///   the background and draws the new patch.
+    /// </summary>
     class procedure STlib_updateMultIcon(mi: Pst_multicon_t; refresh: boolean); static;
 
     //==============================================================================
@@ -209,6 +228,10 @@ type
     // Binary Icon widget routines
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises a binary icon widget (one patch shown or hidden by a boolean) with its position, patch, watched
+    ///   value and visibility flag.
+    /// </summary>
     class procedure STlib_initBinIcon(b: Pst_binicon_t; x, y: integer; i: Ppatch_t;
       val: PBoolean; _on: PBoolean); static;
 
@@ -217,6 +240,10 @@ type
     // STlib_updateBinIcon
     //
     //==============================================================================
+    /// <summary>
+    ///   Redraws a binary icon widget when its value changed or a refresh is requested: erases the old area, then draws
+    ///   the patch if the value is true.
+    /// </summary>
     class procedure STlib_updateBinIcon(bi: Pst_binicon_t; refresh: boolean); static;
 
     //==============================================================================
@@ -225,6 +252,10 @@ type
     //  Draws status bar patches, depending on 426x200 or 320x200 statusbar width
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws a patch in the status bar at the given position, shifting the coordinates for the wide status bar
+    ///   layouts.
+    /// </summary>
     class procedure ST_DrawPatch(const x, y: Integer; const p: Ppatch_t); overload; static;
 
     //==============================================================================
@@ -233,6 +264,10 @@ type
     //  Draws status bar patches, depending on 426x200 or 320x200 statusbar width
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the patch given by lump number in the status bar at the given position, shifting the coordinates for the
+    ///   wide status bar layouts.
+    /// </summary>
     class procedure ST_DrawPatch(const x, y: Integer; const lump: integer); overload; static;
   end;
 

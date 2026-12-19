@@ -184,6 +184,10 @@ type
     // Does all the real work of the menu interaction.
     //
     //==============================================================================
+    /// <summary>
+    ///   Menu input handler: offers the event to the menu (keys, mouse and joystick), opens or closes it on the escape
+    ///   and function keys and answers pending confirmation messages; returns True when the event was consumed.
+    /// </summary>
     class function M_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -194,6 +198,7 @@ type
     // only used for menu (skull cursor) animation.
     //
     //==============================================================================
+    /// <summary>Per-tic menu update: animates the skull cursor by toggling its frame every 8 tics.</summary>
     class procedure M_Ticker; static;
 
     //==============================================================================
@@ -204,6 +209,10 @@ type
     // draws the menus directly into the screen buffer.
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the menu on screen: the pending confirmation message when there is one, otherwise the title of the
+    ///   current menu, its items, and the skull cursor at the selected item.
+    /// </summary>
     class procedure M_Drawer; static;
 
     //==============================================================================
@@ -214,6 +223,10 @@ type
     // loads the config file.
     //
     //==============================================================================
+    /// <summary>
+    ///   Initialises the menu system at startup: selects the main menu, resets the cursor and message state and adapts
+    ///   the main and episode menus to the game mode (shareware, registered, commercial).
+    /// </summary>
     class procedure M_Init; static;
 
     //==============================================================================
@@ -224,6 +237,10 @@ type
     // does nothing if menu is already up.
     //
     //==============================================================================
+    /// <summary>
+    ///   Opens the main menu (ignored when it is already open) and requests a screenshot of the underlying screen for
+    ///   the shaded background.
+    /// </summary>
     class procedure M_StartControlPanel; static;
 
     //==============================================================================
@@ -231,6 +248,7 @@ type
     // M_ShutDownMenus
     //
     //==============================================================================
+    /// <summary>Releases the threads and screens allocated by the menus at shutdown.</summary>
     class procedure M_ShutDownMenus; static;
 
     //==============================================================================
@@ -238,6 +256,10 @@ type
     // M_InitMenus
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the background shading thread and loads the gamma message texts; called once before the menus are
+    ///   used.
+    /// </summary>
     class procedure M_InitMenus; static;
 
     //==============================================================================
@@ -245,6 +267,10 @@ type
     // M_SetKeyboardMode
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies one of the predefined key layouts (0 = arrow keys, otherwise the alternative layout) to the movement,
+    ///   strafe, look and weapon keys of the game session.
+    /// </summary>
     class procedure M_SetKeyboardMode(const mode: integer); static;
 
     //==============================================================================
@@ -252,6 +278,7 @@ type
     // M_SetupNextMenu
     //
     //==============================================================================
+    /// <summary>Makes the given menu current and moves the cursor to its last selected item.</summary>
     class procedure M_SetupNextMenu(menudef: Pmenu_t); static;
 
     //==============================================================================
@@ -259,6 +286,10 @@ type
     // M_WriteText
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws a string with the menu font at the given position, handling line breaks, and returns the position where
+    ///   the next text would be written.
+    /// </summary>
     class function M_WriteText(x, y: integer; const str: string): menupos_t; static;
 
     //==============================================================================
@@ -266,6 +297,10 @@ type
     // M_StringWidth
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the width in pixels of a string drawn with the menu font (the widest line when it contains line
+    ///   breaks).
+    /// </summary>
     class function M_StringWidth(const str: string): integer; static;
 
     //==============================================================================
@@ -273,6 +308,10 @@ type
     // M_StringHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the height in pixels of a string drawn with the menu font, counting one more line for every line
+    ///   break.
+    /// </summary>
     class function M_StringHeight(const str: string): integer; static;
 
     //==============================================================================
@@ -280,6 +319,10 @@ type
     // M_ClearEpisodes
     //
     //==============================================================================
+    /// <summary>
+    ///   Empties the episode menu so the episodes can be rebuilt (by M_AddEpisode, e.g. from MAPINFO) and points the
+    ///   new-game menu back to the main menu.
+    /// </summary>
     class procedure M_ClearEpisodes; static;
 
     //==============================================================================
@@ -287,6 +330,10 @@ type
     // M_AddEpisode
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds a custom episode to the episode menu (up to 8): stores its first map, title graphic, text and shortcut
+    ///   key, and recentres the menu vertically.
+    /// </summary>
     class procedure M_AddEpisode(const map: string; const gfx: string; const txt: string; const alpha: char); static;
 
     //==============================================================================
@@ -297,6 +344,9 @@ type
     // composition root; without it the menu stops with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Injects the catalog of the video modes shown by the display options; called by the composition root.
+    /// </summary>
     class procedure M_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog); static;
 
     //==============================================================================
@@ -305,6 +355,7 @@ type
     // The screenshots, given by the composition root
     //
     //==============================================================================
+    /// <summary>Injects the screenshot service used for the menu background; called by the composition root.</summary>
     class procedure M_ConfigureScreenshot(const AScreenshot: IEngineScreenshot); static;
 
     //==============================================================================
@@ -320,6 +371,9 @@ type
     // M_WriteWhiteText
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws a string with the menu font like M_WriteText but using the white translation table (lump TRN_MENU).
+    /// </summary>
     class function M_WriteWhiteText(x, y: integer; const str: string): menupos_t; static;
 
     //==============================================================================
@@ -330,6 +384,10 @@ type
     // composition root before M_Init. Never called for Doom: every menu is drawn as before.
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the extension of the menus (look and extra items) for the games other than Doom; called by the
+    ///   composition root before M_Init.
+    /// </summary>
     class procedure M_ConfigureExtension(const extension: menuextension_t); static;
 
     //==============================================================================
@@ -339,6 +397,7 @@ type
     // The item of the current menu under the cursor
     //
     //==============================================================================
+    /// <summary>Returns the index of the item of the current menu under the cursor.</summary>
     class function M_ItemOn: integer; static;
   public
     class var

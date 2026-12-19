@@ -29,7 +29,14 @@ type
     procedure LoadSubsectors(ALump: Integer);
     procedure LoadNodes(ALump: Integer);
   public
+    /// <summary>
+    ///   Creates the loader with the source of the lump data; raises EArgumentNilException if the source is nil.
+    /// </summary>
     constructor Create(const ASource: INodesLumpSource);
+    /// <summary>
+    ///   Reads the SSECTORS, NODES and SEGS lumps that follow the map lump (when present under those names) into the
+    ///   vanilla subsector, node and seg arrays.
+    /// </summary>
     procedure Load(AMapLump: Integer);
   end;
 
