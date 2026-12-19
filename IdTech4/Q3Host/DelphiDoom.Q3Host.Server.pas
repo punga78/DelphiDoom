@@ -32,7 +32,8 @@ uses
   DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
-  DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads;
+  DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
+  DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings;
 
 type
   /// <summary>
@@ -87,6 +88,16 @@ type
     Downloads: IQ3DownloadFiles;
     /// <summary>The folders whose pak0..pak8 a download never sends (FS_idPak: "baseq3", "missionpack", the base game)</summary>
     DownloadIdPakFolders: TArray<string>;
+    /// <summary>
+    ///   NET_StringToAdr for the masters of the heartbeat. nil (the default): the server sends no heartbeat, whatever
+    ///   "dedicated" says. The real one is an adapter of the program, never made by the server
+    /// </summary>
+    MasterResolver: IQ3MasterResolver;
+    /// <summary>
+    ///   The default of sv_master1 (MASTER_SERVER_NAME of 1.32 for protocol 68, the master of OpenArena for 70 and 71);
+    ///   empty: master.quake3arena.com. sv_master2 to sv_master5 start empty
+    /// </summary>
+    MasterServer: AnsiString;
   end;
 
   /// <summary>
@@ -94,7 +105,8 @@ type
   ///   clients connect, enter the world and play (the messages of the client come in through
   ///   ExecuteClientMessage), builds and sends the snapshots, and drops the clients. The messages leave through
   ///   IQ3ServerOutput, so the same server runs in a loop with a client in memory or behind a netchan.
-  ///   Differences from the C: no master servers, heartbeats, rcon, pure servers without
+  ///   Differences from the C: heartbeats only with TQ3ServerSettings.MasterResolver (and "dedicated" 2, as in the
+  ///   C), no rcon, pure servers without
   ///   TQ3ServerSettings.Paks (sv_pure stays 0, the cp and vdr commands do nothing), no authorize server (every
   ///   challenge is accepted), no ping calculation (ps.ping stays 0), clients with no gamestate yet (CS_CONNECTED) get no snapshot, a client that is dropped
   ///   gets its disconnect command in a message with the commands only, and only loopback addresses are LAN
@@ -110,6 +122,7 @@ type
       CS_WARMUP = 5;
       GAME_FRAME_SETTLE = 3;
       HEADER_RATE_BYTES = 48;
+      MASTER_SERVER_NAME: AnsiString = 'master.quake3arena.com';
     type
       TClientInfo = record
         Used: Boolean;
@@ -162,6 +175,7 @@ type
       FStateIntf: IQ3HostServerState;
       FSnaps: TQ3ServerSnapshots;
       FDownloads: TQ3ServerDownloads;
+      FHeartbeat: TQ3MasterHeartbeat;
       FSnapsIntf: IQ3HostServerCommands;
       FCommandsIntf: IQ3HostServerCommands;
       FBotServer: TQ3HostBotServer;
@@ -190,6 +204,8 @@ type
     procedure SetCVar(const AName, AValue: AnsiString);
     procedure InitCVars;
     procedure CreateDownloads;
+    procedure CreateHeartbeat;
+    procedure RequestHeartbeatIfEmpty;
     procedure WriteDownload(AClient: Integer; AMessage: TQ3Message);
     function IsDownloading(AClient: Integer): Boolean;
     procedure Print(const AText: AnsiString);
@@ -239,6 +255,16 @@ type
     ///   clients. A server that was shut down is freed: a new one runs the next game
     /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   SV_Heartbeat_f: the next frame sends a heartbeat to the masters (nothing without a resolver). The server
+    ///   calls it itself when a map is spawned and when it goes from empty to non-empty, to full or to empty
+    /// </summary>
+    procedure RequestHeartbeat;
+    /// <summary>
+    ///   SV_MasterShutdown: the two heartbeats of a server going down (nothing without a resolver or when it is not
+    ///   running). Shutdown does it; a program that frees the server without Shutdown calls it before it quits
+    /// </summary>
+    procedure MasterShutdown;
     /// <summary>SV_MapRestart_f with its delay in seconds (the console default is 5, 0 restarts now)</summary>
     procedure MapRestart(ADelay: Integer);
     /// <summary>
@@ -396,6 +422,48 @@ begin
     FClients[LIndex].GamestateMessageNum := -1;
   if Assigned(FSettings.Downloads) then
     CreateDownloads;
+  if Assigned(FSettings.MasterResolver) then
+    CreateHeartbeat;
+end;
+
+// SV_MasterHeartbeat needs the resolver of the program: without one the server never talks to a master
+procedure TQ3Server.CreateHeartbeat;
+begin
+  FHeartbeat := TQ3MasterHeartbeat.Create(TQ3ServerHeartbeatSettings.Create(FSettings.Console.CVars),
+    FSettings.MasterResolver,
+    procedure(const AAddress: TQ3NetAddress; const AText: AnsiString)
+    begin
+      // read at every call: SetOutput can change the output
+      if Assigned(FSettings.Output) then
+        FSettings.Output.SendOutOfBand(AAddress, AText);
+    end,
+    procedure(AText: AnsiString)
+    begin
+      Print(AText);
+    end);
+end;
+
+procedure TQ3Server.RequestHeartbeat;
+begin
+  if Assigned(FHeartbeat) then
+    FHeartbeat.Request;
+end;
+
+procedure TQ3Server.MasterShutdown;
+begin
+  if Assigned(FHeartbeat) and FRunning then
+    FHeartbeat.Shutdown(FTime);
+end;
+
+// the end of SV_DropClient: the last client gone is a heartbeat to the master
+procedure TQ3Server.RequestHeartbeatIfEmpty;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to MaxClients - 1 do
+    if FSnaps.Phase(LIndex) >= TQ3ServerClientPhase.Connected then
+      Exit;
+  RequestHeartbeat;
 end;
 
 // SV_BeginDownload_f and the others: the cvars are read when a file is asked for, never copied
@@ -436,6 +504,7 @@ end;
 
 destructor TQ3Server.Destroy;
 begin
+  FHeartbeat.Free;
   FDownloads.Free;
   FGame := nil;
   FGameKeeper := nil;
@@ -506,6 +575,17 @@ begin
   LCVars.Get('cl_paused', '0', Q3_CVAR_ROM);
   LCVars.Get('g_doWarmup', '0', Q3_CVAR_SERVERINFO);
   LCVars.Get('bot_enable', '1', Q3_CVAR_LATCH);
+  // com_dedicated (common.c): 2 is an internet server, the only one that sends heartbeats; latched as in the C, so a
+  // "+set dedicated 2" of the command line is the value
+  LCVars.Get(TQ3ServerHeartbeatSettings.DEDICATED_NAME, '0', Q3_CVAR_LATCH);
+  // sv_init.c: the first master has a default, the others are archived and empty
+  if FSettings.MasterServer = '' then
+    FSettings.MasterServer := MASTER_SERVER_NAME;
+  LCVars.Get('sv_master1', FSettings.MasterServer, 0);
+  LCVars.Get('sv_master2', '', Q3_CVAR_ARCHIVE);
+  LCVars.Get('sv_master3', '', Q3_CVAR_ARCHIVE);
+  LCVars.Get('sv_master4', '', Q3_CVAR_ARCHIVE);
+  LCVars.Get('sv_master5', '', Q3_CVAR_ARCHIVE);
 end;
 
 procedure TQ3Server.Print(const AText: AnsiString);
@@ -875,6 +955,8 @@ begin
   // any configstring change now is sent to the clients
   FInGame := True;
   FSnaps.StartGame;
+  // send a heartbeat now so the master will get up to date info
+  RequestHeartbeat;
   Print('-----------------------------------'#10);
 end;
 
@@ -900,6 +982,7 @@ begin
   if not FRunning then
     Exit;
   Print('----- Server Shutdown -----'#10);
+  MasterShutdown;
   ShutdownGameProgs;
   FRunning := False;
   FInGame := False;
@@ -1076,7 +1159,7 @@ var
   LLocal, LFound: Boolean;
   LDenied: Integer;
   LText: AnsiString;
-  LCount: Integer;
+  LCount, LConnected: Integer;
 
   procedure Reply(const AText: AnsiString);
   begin
@@ -1192,6 +1275,13 @@ begin
   // when we receive the first packet from the client, we will notice that it is from a different serverid and that
   // the gamestate message was not just sent, forcing a retransmit
   FClients[LSlot].GamestateMessageNum := -1;
+  // if this was the first client on the server, or the last one it can hold, send a heartbeat to the master
+  LConnected := 0;
+  for LIndex := 0 to MaxClients - 1 do
+    if FSnaps.Phase(LIndex) >= TQ3ServerClientPhase.Connected then
+      Inc(LConnected);
+  if (LConnected = 1) or (LConnected = MaxClients) then
+    RequestHeartbeat;
   Result := LSlot;
 end;
 
@@ -1222,6 +1312,8 @@ begin
   // nuke user info
   FState.SetUserinfo(AClient, '');
   FState.SetClientActive(AClient, False);
+  // if this was the last client on the server, send a heartbeat to the master so it is known the server is empty
+  RequestHeartbeatIfEmpty;
 end;
 
 // SV_SendClientGameState
@@ -1828,6 +1920,9 @@ begin
   end;
   CheckTimeouts;
   SendClientMessages;
+  // send a heartbeat to the master if needed
+  if Assigned(FHeartbeat) then
+    FHeartbeat.Frame(FTime);
 end;
 
 end.

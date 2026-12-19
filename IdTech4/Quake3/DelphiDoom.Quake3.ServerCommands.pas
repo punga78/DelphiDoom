@@ -3,7 +3,8 @@
 {  DelphiDoom: Quake III program - the console commands of the server          }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): SV_Map_f,       }
-{  SV_MapRestart_f, SV_Status_f (sv_ccmds.c) and Com_Quit_f (common.c).        }
+{  SV_MapRestart_f, SV_Status_f, SV_Heartbeat_f (sv_ccmds.c) and Com_Quit_f    }
+{  (common.c).                                                                 }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the     }
 {  Quake III Arena source code and is therefore available under the GNU        }
 {  General Public License, version 2 or (at your option) any later version.    }
@@ -19,7 +20,7 @@ uses
 
 type
   /// <summary>
-  ///   The commands a dedicated server needs: map, map_restart, clientkick, status and quit. "addbot" and the other
+  ///   The commands a dedicated server needs: map, map_restart, clientkick, status, heartbeat and quit. "addbot" and the other
   ///   commands of the game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
   ///   The commands are methods because the registry takes a procedure of object
   /// </summary>
@@ -50,6 +51,8 @@ type
     procedure CountClients(out APlayers, ABots: Integer);
     /// <summary>Com_Quit_f</summary>
     procedure Quit;
+    /// <summary>SV_Heartbeat_f: the next frame sends a heartbeat to the masters (nothing without a resolver)</summary>
+    procedure Heartbeat;
     /// <summary>True once "quit" has run</summary>
     property QuitRequested: Boolean read FQuitRequested;
     /// <summary>True when a "map" command named a level that is not in the game files</summary>
@@ -89,6 +92,7 @@ begin
   FRegistry.AddCommand('clientkick', ClientKick);
   FRegistry.AddCommand('status', Status);
   FRegistry.AddCommand('quit', Quit);
+  FRegistry.AddCommand('heartbeat', Heartbeat);
 end;
 
 destructor TQ3ServerCommands.Destroy;
@@ -98,6 +102,7 @@ begin
   FRegistry.RemoveCommand('clientkick');
   FRegistry.RemoveCommand('status');
   FRegistry.RemoveCommand('quit');
+  FRegistry.RemoveCommand('heartbeat');
   inherited Destroy;
 end;
 
@@ -193,6 +198,11 @@ begin
   CountClients(LPlayers, LBots);
   FPrint.Print(AnsiString(Format('map: %s'#10'players: %d, bots: %d'#10, [string(FServer.MapName), LPlayers,
     LBots])));
+end;
+
+procedure TQ3ServerCommands.Heartbeat;
+begin
+  FServer.RequestHeartbeat;
 end;
 
 procedure TQ3ServerCommands.Quit;
