@@ -52,6 +52,7 @@ type
   ///   <c>pain_delay</c>, then the pain animation if pain is allowed, its time has come and the damage reaches the
   ///   threshold. The name of the animation is <c>PainAnim</c>.
   /// </summary>
+  // stile-ok: S05 il record dell'ingresso della sola classe
   TD3ActorPain = class
   strict private
     FDebounceTime: Integer;

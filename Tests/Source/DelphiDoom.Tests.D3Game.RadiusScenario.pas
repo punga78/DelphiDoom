@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.RadiusScenario;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -23,23 +25,33 @@ uses
 
 type
   /// <summary>The lines that the classes of the scenarios write, as harness_radius.cpp writes them</summary>
+  // stile-ok: S05 i finti del harness del danno stanno con il loro esecutore, come negli altri rig
   TD3DamageLines = class sealed
   public
+    /// <summary>The bits of a float, %08X</summary>
     class function Bits(const AValue: Single): string; static;
+    /// <summary>The three floats of a vector</summary>
     class function VectorBits(const AValue: TIdVec3): string; static;
+    /// <summary>The number of an entity, '-' for none</summary>
     class function EntityText(const AEntity: TD3Entity): string; static;
+    /// <summary>DAMAGE n inflictor attacker dir def scale location</summary>
     class function Damage(const ASelf, AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
       const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer): string; static;
+    /// <summary>PAIN or KILLED n inflictor attacker damage dir location</summary>
     class function Pain(const AWhat: string; const ASelf, AInflictor, AAttacker: TD3Entity; const ADamage: Integer;
       const ADir: TIdVec3; const ALocation: Integer): string; static;
+    /// <summary>FEEDBACK attacker victim inflictor damage</summary>
     class function Feedback(const ASelf, AVictim, AInflictor: TD3Entity; const ADamage: Integer): string; static;
+    /// <summary>IMPULSE n id point impulse</summary>
     class function Impulse(const ASelf: TD3Entity; const AId: Integer; const APoint, AImpulse: TIdVec3): string; static;
   end;
 
   /// <summary>An entity of the scenarios: idEntity with the virtual calls written down</summary>
+  // stile-ok: S05 i finti del harness del danno stanno con il loro esecutore, come negli altri rig
   TD3DamageRecorderEntity = class(TD3Entity)
   public
     Sink: TProc<string>;
+    /// <summary>idEntity::health</summary>
     procedure SetHealth(const AValue: Integer);
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
@@ -57,6 +69,7 @@ type
     procedure Gib(const ADamageDefName: AnsiString); override;
   public
     Sink: TProc<string>;
+    /// <summary>idActor::health</summary>
     procedure SetHealth(const AValue: Integer);
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
@@ -87,10 +100,15 @@ type
   strict private
     FLog: IIdLibLog;
   public
+    /// <summary>With a log that keeps the warnings</summary>
     constructor Create;
+    /// <summary>No model definition</summary>
     function FindModelDef(const AName: AnsiString): IModelDef;
+    /// <summary>No event</summary>
     function FindEvent(const AName: AnsiString): TDoomScriptEventDef;
+    /// <summary>No function</summary>
     function CallFrameFunction(const AFunctionName: AnsiString; const AEntityNumber: Integer): Boolean;
+    /// <summary>The log</summary>
     function GetLog: IIdLibLog;
   end;
 
@@ -119,8 +137,10 @@ type
     procedure SetTime(const ATime: Integer);
     procedure RunCommand(const ACommand: string);
   public
+    /// <summary>Over the clip world and the rig (not owned)</summary>
     constructor Create(const AWorld: TD3ClipWorld; const ARig: TD3WorldRig);
     destructor Destroy; override;
+    /// <summary>Runs the commands of the scenario</summary>
     procedure Run(const ALines: TStrings);
     /// <summary>Declares the classes of the scenarios (the rig calls it before the class system starts)</summary>
     class procedure DeclareClasses(const AClasses: TD3ClassSystem; const AGame: TD3GameLocal;

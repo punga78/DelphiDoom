@@ -163,3 +163,5 @@ Doom3.exe -headless -frames 600 +set fs_basepath <cartella> +set fs_savepath <ca
 ```
 
 Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con tre colpi (`fireMissileAtTarget`, `attackMissile`, `fireMissileAtTarget` a 30 fotogrammi l'uno dall'altro) `3 launched, 3 exploded, 0 fizzled` e 3 decalcomanie del gioco, a Win32 e Win64.
+
+**Danno degli attori (2026-12-19, #255)**: in coda al riepilogo la riga `damage: <colpi> hits, <salute tolta> health, <uccisi> killed, <danni ad area> splash, <vittime> splash victims` (`TD3GameComposition.DamageStats`). Gli attori hanno il modello di combattimento: un proiettile li colpisce sui triangoli del loro MD5. Su `mars_city1` senza comandi la riga dice 0; con tre `+script "$tim_char_sentry_1.fireMissileAtTarget( $player1.getKey( $player1.getName() ), $marscity_soldier_young_pda_1.getName() )"` (20 fotogrammi l'uno dall'altro) `damage: 3 hits, 15 health, 3 killed, 0 splash, 0 splash victims`, a Win32 e Win64.

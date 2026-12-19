@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.ActorPain;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

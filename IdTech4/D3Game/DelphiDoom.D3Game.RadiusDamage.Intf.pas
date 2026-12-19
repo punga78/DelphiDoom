@@ -35,6 +35,7 @@ type
   end;
 
   /// <summary>idRenderWorld::FastWorldTrace as the push of the splash damage asks it</summary>
+  // stile-ok: S05 la strategia piccola della sola spinta del danno ad area
   ID3FastWorldTrace = interface
     ['{9E31D6A4-0B57-4C82-8F2D-61C4E7A905B3}']
     /// <summary>True if the static geometry of the world is between the two points</summary>

@@ -40,6 +40,7 @@ type
   ///   R_LocalTrace: the first triangle of a surface that a moving sphere of a radius (0 for a point) reaches, coming
   ///   at it from the front; the triangle is expanded by the radius in its plane
   /// </summary>
+  // stile-ok: S05 il record del risultato della sola classe
   TD3LocalTrace = class sealed
   strict private
     class function SignBit(const AValue: Single): Byte; static;

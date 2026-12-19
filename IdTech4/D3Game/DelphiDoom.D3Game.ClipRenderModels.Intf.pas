@@ -33,6 +33,7 @@ type
   end;
 
   /// <summary>idRenderWorld::ModelTrace for the clip</summary>
+  // stile-ok: S05 il record e' il risultato dell'interfaccia
   ID3ClipRenderModels = interface
     ['{3F8B2D61-C4A7-4E09-B5D3-91E27A6C0F48}']
     /// <summary>

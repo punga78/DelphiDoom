@@ -4,11 +4,11 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Projectile.h, Projectile.cpp             }
 {  (idProjectile: Spawn, Create, Launch, Think, Collide, DefaultDamageEffect,  }
-{  AddDefaultDamageEffect, Killed, Fizzle, Explode and the events). The light  }
-{  of the projectile and of the explosion, the smoke particles, the thruster,  }
-{  the splash damage (idGameLocal::RadiusDamage), the debris (idDebris), the   }
-{  alert of the AI, the network, Save and Restore are not ported; the guided,  }
-{  soul cube and BFG projectiles neither.                                      }
+{  AddDefaultDamageEffect, Killed, Fizzle, Explode, Event_RadiusDamage and    }
+{  the events). The light of the projectile and of the explosion, the smoke    }
+{  particles, the thruster, the debris (idDebris), the alert of the AI, the    }
+{  network, Save and Restore are not ported; the guided, soul cube and BFG     }
+{  projectiles neither.                                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
