@@ -27,10 +27,13 @@ uses
   DelphiDoom.Tests.D3Backend.FakeMaterials in 'Source\DelphiDoom.Tests.D3Backend.FakeMaterials.pas',
   DelphiDoom.Tests.D3Backend.FakeShadowAdapter in 'Source\DelphiDoom.Tests.D3Backend.FakeShadowAdapter.pas',
   DelphiDoom.Tests.D3Backend.FakeImageNumbers in 'Source\DelphiDoom.Tests.D3Backend.FakeImageNumbers.pas',
+  DelphiDoom.Tests.Models.DeformBuilderPolarity in 'Source\DelphiDoom.Tests.Models.DeformBuilderPolarity.pas',
   DelphiDoom.Tests.D3Render.DrawVertTriSurface in 'Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas',
   DelphiDoom.Tests.D3Backend.DrawVertConverter in 'Source\DelphiDoom.Tests.D3Backend.DrawVertConverter.pas',
   DelphiDoom.Tests.D3Backend.DeclMaterial in 'Source\DelphiDoom.Tests.D3Backend.DeclMaterial.pas',
-  DelphiDoom.Tests.D3Backend.SceneAdapter in 'Source\DelphiDoom.Tests.D3Backend.SceneAdapter.pas';
+  DelphiDoom.Tests.D3Backend.SceneAdapter in 'Source\DelphiDoom.Tests.D3Backend.SceneAdapter.pas',
+  DelphiDoom.Tests.D3Backend.ScenarioWriter in 'Source\DelphiDoom.Tests.D3Backend.ScenarioWriter.pas',
+  DelphiDoom.Tests.D3Backend.SceneMarsCity in 'Source\DelphiDoom.Tests.D3Backend.SceneMarsCity.pas';
 
 var
   Runner: ITestRunner;

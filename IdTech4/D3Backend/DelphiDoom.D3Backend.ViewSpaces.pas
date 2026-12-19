@@ -113,12 +113,12 @@ begin
   begin
     if FWorldSpace = D3_NO_SPACE then
     begin
-      // R_SetViewMatrix: the identity, and the view matrix as it is (not multiplied by the identity)
+      // R_SetViewMatrix: "the model matrix is an identity" with [15] left 0 by the memset (kept), and the view matrix
+      // as it is (not multiplied by the model matrix)
       LSpace := Default(TD3BackendSpace);
       LSpace.ModelMatrix[0] := 1;
       LSpace.ModelMatrix[5] := 1;
       LSpace.ModelMatrix[10] := 1;
-      LSpace.ModelMatrix[15] := 1;
       LSpace.ModelViewMatrix := FWorldModelView;
       FWorldSpace := FSpaces.Count;
       FSpaces.Add(LSpace);

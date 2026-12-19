@@ -483,6 +483,8 @@ begin
   Assert.AreEqual(3, Integer(Length(LView.Spaces)));
   Assert.AreEqual(Single(1), LView.Spaces[2].ModelMatrix[10]);
   Assert.AreEqual(Single(0), LView.Spaces[2].ModelMatrix[12]);
+  // R_SetViewMatrix leaves [15] at 0 (memset): kept
+  Assert.AreEqual(Single(0), LView.Spaces[2].ModelMatrix[15]);
   LSetup := TD3ViewSetup.Create(RenderView);
   try
     AreEqualMatrices(LSetup.ModelViewMatrix, LView.Spaces[2].ModelViewMatrix, 'world');
