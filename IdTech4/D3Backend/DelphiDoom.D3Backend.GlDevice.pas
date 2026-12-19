@@ -74,6 +74,43 @@ type
     procedure LoadIdentity;
     /// <summary>glOrtho</summary>
     procedure Ortho(const ALeft, ARight, ABottom, ATop, ANear, AFar: Double);
+    /// <summary>glLoadMatrixf</summary>
+    procedure LoadMatrixf(const AMatrix: PSingle);
+    /// <summary>glDepthRange</summary>
+    procedure DepthRange(const ANear, AFar: Double);
+    /// <summary>glVertexPointer</summary>
+    procedure VertexPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glTexCoordPointer</summary>
+    procedure TexCoordPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glDrawElements</summary>
+    procedure DrawElements(const AMode: Cardinal; const ACount: Integer; const AType: Cardinal;
+      const AIndexes: Pointer);
+    /// <summary>glPolygonOffset</summary>
+    procedure PolygonOffset(const AFactor, AUnits: Single);
+    /// <summary>glStencilFunc</summary>
+    procedure StencilFunc(const AFunction: Cardinal; const AReference: Integer; const AMask: Cardinal);
+    /// <summary>glStencilMask</summary>
+    procedure StencilMask(const AMask: Cardinal);
+    /// <summary>glClearStencil</summary>
+    procedure ClearStencil(const AValue: Integer);
+    /// <summary>glClear</summary>
+    procedure Clear(const AMask: Cardinal);
+    /// <summary>glClearColor</summary>
+    procedure ClearColor(const ARed, AGreen, ABlue, AAlpha: Single);
+    /// <summary>glColor4fv</summary>
+    procedure Color4fv(const AColor: PSingle);
+    /// <summary>glTexGenfv</summary>
+    procedure TexGenfv(const ACoordinate, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glTexCoord2f</summary>
+    procedure TexCoord2f(const ASCoordinate, ATCoordinate: Single);
+    /// <summary>glBindTexture</summary>
+    procedure BindTexture(const ATarget, ATexture: Cardinal);
+    /// <summary>glDrawBuffer</summary>
+    procedure DrawBuffer(const AMode: Cardinal);
+    /// <summary>glFinish</summary>
+    procedure Finish;
   end;
 
 implementation
@@ -203,6 +240,94 @@ end;
 procedure TD3GlDevice.Ortho(const ALeft, ARight, ABottom, ATop, ANear, AFar: Double);
 begin
   glOrtho(ALeft, ARight, ABottom, ATop, ANear, AFar);
+end;
+
+procedure TD3GlDevice.LoadMatrixf(const AMatrix: PSingle);
+begin
+  glLoadMatrixf(PGLfloat(AMatrix));
+end;
+
+procedure TD3GlDevice.DepthRange(const ANear, AFar: Double);
+begin
+  glDepthRange(ANear, AFar);
+end;
+
+procedure TD3GlDevice.VertexPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+  const APointer: Pointer);
+begin
+  glVertexPointer(ASize, AType, AStride, APointer);
+end;
+
+procedure TD3GlDevice.TexCoordPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+  const APointer: Pointer);
+begin
+  glTexCoordPointer(ASize, AType, AStride, APointer);
+end;
+
+procedure TD3GlDevice.DrawElements(const AMode: Cardinal; const ACount: Integer; const AType: Cardinal;
+  const AIndexes: Pointer);
+begin
+  glDrawElements(AMode, ACount, AType, AIndexes);
+end;
+
+procedure TD3GlDevice.PolygonOffset(const AFactor, AUnits: Single);
+begin
+  glPolygonOffset(AFactor, AUnits);
+end;
+
+procedure TD3GlDevice.StencilFunc(const AFunction: Cardinal; const AReference: Integer; const AMask: Cardinal);
+begin
+  glStencilFunc(AFunction, AReference, AMask);
+end;
+
+procedure TD3GlDevice.StencilMask(const AMask: Cardinal);
+begin
+  glStencilMask(AMask);
+end;
+
+procedure TD3GlDevice.ClearStencil(const AValue: Integer);
+begin
+  glClearStencil(AValue);
+end;
+
+procedure TD3GlDevice.Clear(const AMask: Cardinal);
+begin
+  glClear(AMask);
+end;
+
+procedure TD3GlDevice.ClearColor(const ARed, AGreen, ABlue, AAlpha: Single);
+begin
+  glClearColor(ARed, AGreen, ABlue, AAlpha);
+end;
+
+procedure TD3GlDevice.Color4fv(const AColor: PSingle);
+begin
+  glColor4fv(PGLfloat(AColor));
+end;
+
+procedure TD3GlDevice.TexGenfv(const ACoordinate, AName: Cardinal; const AParameters: PSingle);
+begin
+  glTexGenfv(ACoordinate, AName, PGLfloat(AParameters));
+end;
+
+procedure TD3GlDevice.TexCoord2f(const ASCoordinate, ATCoordinate: Single);
+begin
+  glTexCoord2f(ASCoordinate, ATCoordinate);
+end;
+
+procedure TD3GlDevice.BindTexture(const ATarget, ATexture: Cardinal);
+begin
+  glBindTexture(ATarget, ATexture);
+end;
+
+procedure TD3GlDevice.DrawBuffer(const AMode: Cardinal);
+begin
+  glDrawBuffer(AMode);
+end;
+
+procedure TD3GlDevice.Finish;
+begin
+  glFinish;
 end;
 
 end.

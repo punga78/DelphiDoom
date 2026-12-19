@@ -3,8 +3,10 @@
 {  DelphiDoom: Doom 3 backend - the GL state machine                           }
 {                                                                              }
 {  Port of RB_SetDefaultGLState, GL_SelectTexture, GL_Cull, GL_TexEnv,         }
-{  GL_ClearStateDelta, GL_State and RB_SetGL2D (tr_backend.cpp) and of         }
-{  glstate_t (tr_local.h) of the Doom 3 GPL Source Code. Copyright (C)         }
+{  GL_ClearStateDelta, GL_State and RB_SetGL2D (tr_backend.cpp), of the GL     }
+{  part of idImage::Bind (Image_load.cpp) and idImageManager::BindNull         }
+{  (Image_init.cpp) and of glstate_t (tr_local.h) of the Doom 3 GPL Source     }
+{  Code. Copyright (C)                                                         }
 {  1999-2011 id Software LLC, a ZeniMax Media company.                         }
 {  This unit is derived from the Doom 3 GPL source code and is therefore       }
 {  available under the GNU General Public License, version 3 or (at your       }
@@ -31,16 +33,31 @@ uses
 type
   /// <summary>
   ///   The state vector of the backend (glstate_t) and the calls that change it. The vector starts zero, as the global
-  ///   backEnd of the original: front sided culling, unit 0, no state bits, not forced. The texture types and the
-  ///   bound images of tmu_t belong to the image manager (slice 4) and are not here
+  ///   backEnd of the original: front sided culling, unit 0, no state bits, not forced, no texture kind and the
+  ///   texture 0 bound on every unit. The texture kinds and the bound textures of tmu_t are here from slice 2 (the
+  ///   GL part of idImage::Bind and BindNull)
   /// </summary>
   TD3GlState = class(TInterfacedObject, ID3GlState)
+  strict private
+    type
+      /// <summary>
+      ///   The members of tmu_t that idImage::Bind keeps: the bound texture of each kind (GLuint, as the comparison
+      ///   with texnum in the original) and the kind enabled
+      /// </summary>
+      TUnitTextures = record
+        Current2DMap: Cardinal;
+        Current3DMap: Cardinal;
+        CurrentCubeMap: Cardinal;
+        TextureType: TD3TextureType;
+      end;
   strict private
     FDevice: ID3GlDevice;
     FSettings: ID3BackendSettings;
     FLog: ILog;
     FConfig: TD3GlConfig;
     FTextureEnvironments: array[0..MAX_MULTITEXTURE_UNITS - 1] of Integer;
+    FUnitTextures: array[0..MAX_MULTITEXTURE_UNITS - 1] of TUnitTextures;
+    FCullInvalid: Boolean;
     FCurrentTextureUnit: Integer;
     FFaceCulling: TMaterialCullType;
     FStateBits: Integer;
@@ -48,6 +65,8 @@ type
     FMirrorView: Boolean;
     procedure SetBlendFunction(const AStateBits: Integer);
     procedure SetAlphaTest(const AStateBits: Integer);
+    procedure CheckUnitTextures;
+    class function TextureTarget(const AType: TD3TextureType): Cardinal; static;
   public
     /// <summary>
     ///   The state calls go to the device; the cvars are read from the settings at every call; the warnings go to the
@@ -98,6 +117,23 @@ type
     function ForceState: Boolean;
     /// <summary>glState.tmu[AUnit].texEnv; EArgumentOutOfRangeException out of 0..MAX_MULTITEXTURE_UNITS - 1</summary>
     function TextureEnvironment(const AUnit: Integer): Integer;
+    /// <summary>
+    ///   glState.faceCulling = -1: not a cull type, so the next Cull runs (and does not enable the culling)
+    /// </summary>
+    procedure InvalidateCull;
+    /// <summary>
+    ///   The GL part of idImage::Bind. ED3BackendException on a unit without state (MAX_MULTITEXTURE_UNITS or more:
+    ///   the original writes past tmu[8])
+    /// </summary>
+    procedure BindImage(const AType: TD3TextureType; const ATexture: Cardinal);
+    /// <summary>idImageManager::BindNull; ED3BackendException on a unit without state</summary>
+    procedure BindNullImage;
+    /// <summary>glBindTexture(GL_TEXTURE_2D, 0), and tmu[0].current2DMap = -1</summary>
+    procedure UnbindTexture2D;
+    /// <summary>
+    ///   glState.tmu[AUnit].textureType; EArgumentOutOfRangeException out of 0..MAX_MULTITEXTURE_UNITS - 1
+    /// </summary>
+    function TextureType(const AUnit: Integer): TD3TextureType;
   end;
 
 implementation
@@ -116,6 +152,7 @@ resourcestring
   SGlStateSelectTexture = 'GL_SelectTexture: unit = %d';
   SGlStateInvalidEnvironment = 'GL_TexEnv: invalid env ''%d'' passed';
   SGlStateEnvironmentUnit = 'GL_TexEnv: unit %d has no texture environment';
+  SGlStateTextureUnit = 'idImage::Bind: unit %d has no texture state';
   SGlStateInvalidSource = 'GL_State: invalid src blend state bits';
   SGlStateInvalidDestination = 'GL_State: invalid dst blend state bits';
 
@@ -154,6 +191,8 @@ begin
 
   // the memset of backEnd.glState: everything zero, then forced
   FillChar(FTextureEnvironments, SizeOf(FTextureEnvironments), 0);
+  FillChar(FUnitTextures, SizeOf(FUnitTextures), 0);
+  FCullInvalid := False;
   FCurrentTextureUnit := 0;
   FFaceCulling := TMaterialCullType.FrontSided;
   FStateBits := 0;
@@ -217,14 +256,15 @@ end;
 
 procedure TD3GlState.Cull(const ACullType: TMaterialCullType);
 begin
-  if FFaceCulling = ACullType then
+  if not FCullInvalid and (FFaceCulling = ACullType) then
     Exit;
 
   if ACullType = TMaterialCullType.TwoSided then
     FDevice.Disable(GL_CULL_FACE)
   else
   begin
-    if FFaceCulling = TMaterialCullType.TwoSided then
+    // -1 is not CT_TWO_SIDED: the culling is not enabled again
+    if not FCullInvalid and (FFaceCulling = TMaterialCullType.TwoSided) then
       FDevice.Enable(GL_CULL_FACE);
 
     if ACullType = TMaterialCullType.BackSided then
@@ -241,6 +281,7 @@ begin
   end;
 
   FFaceCulling := ACullType;
+  FCullInvalid := False;
 end;
 
 procedure TD3GlState.TexEnv(const AEnvironment: Integer);
@@ -426,6 +467,96 @@ begin
   if (AUnit < 0) or (AUnit >= MAX_MULTITEXTURE_UNITS) then
     raise EArgumentOutOfRangeException.CreateFmt(SGlStateUnitRange, [MAX_MULTITEXTURE_UNITS - 1, AUnit]);
   Result := FTextureEnvironments[AUnit];
+end;
+
+procedure TD3GlState.InvalidateCull;
+begin
+  FCullInvalid := True;
+end;
+
+class function TD3GlState.TextureTarget(const AType: TD3TextureType): Cardinal;
+begin
+  case AType of
+    TD3TextureType.Texture2D: Result := GL_TEXTURE_2D;
+    TD3TextureType.Texture3D: Result := GL_TEXTURE_3D;
+    TD3TextureType.Cubic: Result := GL_TEXTURE_CUBE_MAP_EXT;
+  else
+    Result := 0;
+  end;
+end;
+
+procedure TD3GlState.CheckUnitTextures;
+begin
+  if (FCurrentTextureUnit < 0) or (FCurrentTextureUnit >= MAX_MULTITEXTURE_UNITS) then
+    raise ED3BackendException.CreateFmt(SGlStateTextureUnit, [FCurrentTextureUnit]);
+end;
+
+procedure TD3GlState.BindImage(const AType: TD3TextureType; const ATexture: Cardinal);
+var
+  LUnit: ^TUnitTextures;
+  LTarget: Cardinal;
+begin
+  CheckUnitTextures;
+  LUnit := @FUnitTextures[FCurrentTextureUnit];
+
+  // enable or disable apropriate texture modes
+  if (LUnit.TextureType <> AType) and (FCurrentTextureUnit < FConfig.MaxTextureUnits) then
+  begin
+    LTarget := TextureTarget(LUnit.TextureType);
+    if LTarget <> 0 then
+      FDevice.Disable(LTarget);
+    LTarget := TextureTarget(AType);
+    if LTarget <> 0 then
+      FDevice.Enable(LTarget);
+    LUnit.TextureType := AType;
+  end;
+
+  // bind the texture (a rectangle texture is never bound, as in the original)
+  case AType of
+    TD3TextureType.Texture2D:
+      if LUnit.Current2DMap <> ATexture then
+      begin
+        LUnit.Current2DMap := ATexture;
+        FDevice.BindTexture(GL_TEXTURE_2D, ATexture);
+      end;
+    TD3TextureType.Cubic:
+      if LUnit.CurrentCubeMap <> ATexture then
+      begin
+        LUnit.CurrentCubeMap := ATexture;
+        FDevice.BindTexture(GL_TEXTURE_CUBE_MAP_EXT, ATexture);
+      end;
+    TD3TextureType.Texture3D:
+      if LUnit.Current3DMap <> ATexture then
+      begin
+        LUnit.Current3DMap := ATexture;
+        FDevice.BindTexture(GL_TEXTURE_3D, ATexture);
+      end;
+  end;
+end;
+
+procedure TD3GlState.BindNullImage;
+var
+  LTarget: Cardinal;
+begin
+  CheckUnitTextures;
+  LTarget := TextureTarget(FUnitTextures[FCurrentTextureUnit].TextureType);
+  if LTarget <> 0 then
+    FDevice.Disable(LTarget);
+  FUnitTextures[FCurrentTextureUnit].TextureType := TD3TextureType.Disabled;
+end;
+
+procedure TD3GlState.UnbindTexture2D;
+begin
+  // go back to the default texture so the editor doesn't mess up a bound image
+  FDevice.BindTexture(GL_TEXTURE_2D, 0);
+  FUnitTextures[0].Current2DMap := Cardinal(-1);
+end;
+
+function TD3GlState.TextureType(const AUnit: Integer): TD3TextureType;
+begin
+  if (AUnit < 0) or (AUnit >= MAX_MULTITEXTURE_UNITS) then
+    raise EArgumentOutOfRangeException.CreateFmt(SGlStateUnitRange, [MAX_MULTITEXTURE_UNITS - 1, AUnit]);
+  Result := FUnitTextures[AUnit].TextureType;
 end;
 
 end.

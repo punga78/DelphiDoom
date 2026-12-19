@@ -4,7 +4,8 @@
 {                                                                              }
 {  Port of the GL state of the Doom 3 GPL Source Code: tr_local.h (the GLS_*   }
 {  bits that IdTech4\Decl does not have, MAX_MULTITEXTURE_UNITS) and the       }
-{  members of glconfig_t that the state machine reads (RenderSystem.h).        }
+{  members of glconfig_t that the state machine reads (RenderSystem.h), and    }
+{  textureType_t (Image.h).                                                    }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {  This unit is derived from the Doom 3 GPL source code and is therefore       }
 {  available under the GNU General Public License, version 3 or (at your       }
@@ -17,6 +18,7 @@
 unit DelphiDoom.D3Backend.Types;
 
 {$I DelphiDoom.D3Backend.inc}
+{$SCOPEDENUMS ON}
 
 interface
 
@@ -43,6 +45,11 @@ type
   /// <summary>Base class of the errors of the backend (common->Error of the original)</summary>
   ED3BackendException = class(Exception);
 
+  /// <summary>
+  ///   textureType_t (Image.h): the kind of an image, and the kind a texture unit has enabled (tmu_t.textureType)
+  /// </summary>
+  TD3TextureType = (Disabled, Texture2D, Texture3D, Cubic, Rect);
+
   /// <summary>The members of glconfig_t that the GL state machine reads, fixed when the context is made</summary>
   TD3GlConfig = record
     /// <summary>glConfig.vidWidth: the width of the window in pixels</summary>
@@ -58,8 +65,12 @@ type
     /// <summary>glConfig.cubeMapAvailable</summary>
     CubeMapAvailable: Boolean;
     /// <summary>
+    ///   glConfig.stencilBits: the bits of the stencil buffer (RB_BeginDrawingView clears it to the top bit)
+    /// </summary>
+    StencilBits: Integer;
+    /// <summary>
     ///   A configuration with the given size and units; 3D and cube textures available (as on every card that has the
-    ///   ARB2 path)
+    ///   ARB2 path), an 8 bit stencil buffer
     /// </summary>
     class function Make(const AVidWidth, AVidHeight, AMaxTextureUnits, AMaxTextureImageUnits: Integer): TD3GlConfig;
       static;
@@ -78,6 +89,7 @@ begin
   Result.MaxTextureImageUnits := AMaxTextureImageUnits;
   Result.Texture3DAvailable := True;
   Result.CubeMapAvailable := True;
+  Result.StencilBits := 8;
 end;
 
 end.

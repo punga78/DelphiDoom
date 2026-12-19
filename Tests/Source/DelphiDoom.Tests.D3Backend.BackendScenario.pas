@@ -1,0 +1,612 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 backend - the scenarios of the frame        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Backend.BackendScenario;
+
+{$I DelphiDoom.D3Backend.inc}
+
+// Runs a scenario of Tests\Data\D3Backend\backend (the grammar is in its README.txt) on TD3Backend with the recording
+// device, as harness_backend.cpp runs it on the real code: the same lines, in the same order.
+
+interface
+
+uses
+  System.Classes,
+  System.Generics.Collections,
+  DelphiDoom.Logging.Intf,
+  DelphiDoom.D3Render.ScreenRect,
+  DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Backend.Types,
+  DelphiDoom.D3Backend.Settings.Intf,
+  DelphiDoom.D3Backend.DrawSettings.Intf,
+  DelphiDoom.D3Backend.Image.Intf,
+  DelphiDoom.D3Backend.Material.Intf,
+  DelphiDoom.D3Backend.View.Types,
+  DelphiDoom.D3Backend.VertexCache,
+  DelphiDoom.D3Backend.Factory,
+  DelphiDoom.D3Backend.Backend,
+  DelphiDoom.Tests.D3Backend.FakeRecorder,
+  DelphiDoom.Tests.D3Backend.FakeMaterial;
+
+type
+  TTestD3BackendScenario = class
+  strict private
+    type
+      TLightSource = record
+        Material: ID3BackendMaterial;
+        Local, Global, Translucent: Integer;
+        Fog, Blend: Boolean;
+        Registers: TArray<Single>;
+      end;
+
+      TSurfaceSource = record
+        Space: Integer;
+        Material: ID3BackendMaterial;
+        Scissor: TD3ScreenRect;
+        Cache: Boolean;
+        Registers: TArray<Single>;
+        Indexes: TArray<Integer>;
+        Vertices: TArray<TD3DrawVert>;
+      end;
+  strict private
+    FOutput: TStrings;
+    FRecorder: TTestD3BackendRecorder;
+    FRecorderReference: IInterface;
+    FLog: ILog;
+    FSettings: ID3BackendSettings;
+    FDrawSettings: ID3BackendDrawSettings;
+    FConfig: TD3GlConfig;
+    FViewportOffsetX: Integer;
+    FViewportOffsetY: Integer;
+    FFactory: TD3BackendFactory;
+    FBackend: TD3Backend;
+    FVertexCache: TD3VertexCache;
+    FVertexCacheReference: IInterface;
+    FImages: TDictionary<AnsiString, ID3BackendImage>;
+    FMaterials: TDictionary<AnsiString, TTestD3BackendMaterial>;
+    FMaterialReferences: TList<ID3BackendMaterial>;
+    FLastMaterial: TTestD3BackendMaterial;
+    FView: TD3BackendView;
+    FSurfaces: TList<TSurfaceSource>;
+    FLights: TList<TLightSource>;
+    FCommands: TList<TD3BackendCommand>;
+    function Factory: TD3BackendFactory;
+    function Backend: TD3Backend;
+    procedure SetCvar(const AName, AValue: string);
+    procedure Configure(const AArguments: TArray<string>);
+    procedure AddStage(const AArguments: TArray<string>);
+    procedure ResetView(const AArguments: TArray<string>);
+    procedure AddSpace(const AArguments: TArray<string>);
+    procedure AddLight(const AArguments: TArray<string>);
+    procedure AddSurface(const AArguments: TArray<string>);
+    procedure AddVertex(const AArguments: TArray<string>);
+    procedure SetLastSurface(const ASurface: TSurfaceSource);
+    function LastSurface: TSurfaceSource;
+    procedure BuildView;
+    procedure Execute;
+    procedure Dump;
+    procedure Run(const ACommand: string; const AArguments: TArray<string>; const ARest: string);
+    procedure Flush;
+    function Material(const AName: string): TTestD3BackendMaterial;
+    class function Number(const AText: string): Integer; static;
+    class function Float(const AText: string): Single; static;
+    class function Matrix(const AArguments: TArray<string>; const AFirst: Integer): TD3Matrix4; static;
+    class function Rect(const AArguments: TArray<string>; const AFirst: Integer): TD3ScreenRect; static;
+  public
+    /// <summary>The lines of the scenario go to AOutput (not owned)</summary>
+    constructor Create(const AOutput: TStrings);
+    destructor Destroy; override;
+    /// <summary>Runs every command of the scenario</summary>
+    procedure ExecuteScenario(const AScenario: TStrings);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  DelphiDoom.Decl.Material.Types,
+  DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.DrawViewPlan,
+  DelphiDoom.D3Backend.Settings,
+  DelphiDoom.D3Backend.DrawSettings,
+  DelphiDoom.D3Backend.RecordingGlDevice,
+  DelphiDoom.Tests.D3Backend.LineLog,
+  DelphiDoom.Tests.D3Backend.FakeViewPasses,
+  DelphiDoom.Tests.D3Backend.FakeWindow;
+
+const
+  SUnknownCommand = 'comando sconosciuto: %s';
+  SUnknownCvar = 'cvar sconosciuta: %s';
+  SUnknownMaterial = 'materiale sconosciuto: %s';
+  SUnknownImage = 'immagine sconosciuta: %s';
+  SLateConfig = 'config deve venire prima del backend';
+  // the handle of a cache with no vertex: never read (a surface without indexes returns before)
+  NO_VERTEX_HANDLE = High(Integer);
+
+{ TTestD3BackendScenario }
+
+constructor TTestD3BackendScenario.Create(const AOutput: TStrings);
+begin
+  inherited Create;
+  FOutput := AOutput;
+  FRecorder := TTestD3BackendRecorder.Create;
+  FRecorderReference := FRecorder;
+  FLog := TTestD3BackendLineLog.Create(FRecorder.Lines);
+  FSettings := TD3BackendSettings.Create;
+  FDrawSettings := TD3BackendDrawSettings.Create;
+  // the glConfig of the driver before a config command
+  FConfig := TD3GlConfig.Make(640, 480, 4, 16);
+  FVertexCache := TD3VertexCache.Create;
+  FVertexCacheReference := FVertexCache;
+  FImages := TDictionary<AnsiString, ID3BackendImage>.Create;
+  FMaterials := TDictionary<AnsiString, TTestD3BackendMaterial>.Create;
+  FMaterialReferences := TList<ID3BackendMaterial>.Create;
+  FSurfaces := TList<TSurfaceSource>.Create;
+  FLights := TList<TLightSource>.Create;
+  FCommands := TList<TD3BackendCommand>.Create;
+  FView := Default(TD3BackendView);
+  FView.HasViewEntities := True;
+end;
+
+destructor TTestD3BackendScenario.Destroy;
+begin
+  FCommands.Free;
+  FLights.Free;
+  FSurfaces.Free;
+  FMaterialReferences.Free;
+  FMaterials.Free;
+  FImages.Free;
+  FView := Default(TD3BackendView);
+  FFactory.Free;
+  inherited Destroy;
+end;
+
+class function TTestD3BackendScenario.Number(const AText: string): Integer;
+var
+  LText: string;
+begin
+  LText := Trim(AText);
+  if LText.StartsWith('0x', True) then
+    LText := '$' + LText.Substring(2);
+  // strtoul of the driver: 0x80000000 is the negative integer with the same bits
+  Result := Integer(StrToInt64(LText));
+end;
+
+class function TTestD3BackendScenario.Float(const AText: string): Single;
+var
+  LBits: Cardinal;
+begin
+  if AText.StartsWith('#') then
+  begin
+    LBits := Cardinal(StrToInt64('$' + AText.Substring(1)));
+    Result := PSingle(@LBits)^;
+  end
+  else
+    Result := StrToFloat(AText, TFormatSettings.Invariant);
+end;
+
+class function TTestD3BackendScenario.Matrix(const AArguments: TArray<string>; const AFirst: Integer): TD3Matrix4;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to 15 do
+    Result[LIndex] := Float(AArguments[AFirst + LIndex]);
+end;
+
+class function TTestD3BackendScenario.Rect(const AArguments: TArray<string>; const AFirst: Integer): TD3ScreenRect;
+begin
+  Result := TD3ScreenRect.Make(Number(AArguments[AFirst]), Number(AArguments[AFirst + 1]),
+    Number(AArguments[AFirst + 2]), Number(AArguments[AFirst + 3]));
+end;
+
+function TTestD3BackendScenario.Factory: TD3BackendFactory;
+begin
+  if not Assigned(FFactory) then
+  begin
+    FFactory := TD3BackendFactory.Create(TD3RecordingGlDevice.Create(FRecorder), FSettings, FDrawSettings, FLog,
+      FConfig);
+    FFactory.ViewState.ViewportOffsetX := FViewportOffsetX;
+    FFactory.ViewState.ViewportOffsetY := FViewportOffsetY;
+  end;
+  Result := FFactory;
+end;
+
+function TTestD3BackendScenario.Backend: TD3Backend;
+var
+  LWhite, LNotch: ID3BackendImage;
+begin
+  if not Assigned(FBackend) then
+  begin
+    FImages.TryGetValue('_white', LWhite);
+    FImages.TryGetValue('_alphaNotch', LNotch);
+    FBackend := Factory.CreateBackend(Factory.CreateImages(LWhite, LNotch), FVertexCache,
+      TTestD3BackendViewPasses.Create(FRecorder.Lines), TTestD3BackendWindow.Create(FRecorder.Lines));
+  end;
+  Result := FBackend;
+end;
+
+function TTestD3BackendScenario.Material(const AName: string): TTestD3BackendMaterial;
+begin
+  if not FMaterials.TryGetValue(AnsiString(AName), Result) then
+    raise Exception.CreateFmt(SUnknownMaterial, [AName]);
+end;
+
+procedure TTestD3BackendScenario.SetCvar(const AName, AValue: string);
+begin
+  // GetFloat of the driver is atof, GetBool (int)atof <> 0: the scenarios use plain numbers
+  if AName = 'r_useStateCaching' then
+    FSettings.SetUseStateCaching(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_useScissor' then
+    FSettings.SetUseScissor(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_singleTriangle' then
+    FDrawSettings.SetSingleTriangle(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_offsetfactor' then
+    FDrawSettings.SetOffsetFactor(Float(AValue))
+  else if AName = 'r_offsetunits' then
+    FDrawSettings.SetOffsetUnits(Float(AValue))
+  else if AName = 'r_lightScale' then
+    FDrawSettings.SetLightScale(Float(AValue))
+  else if AName = 'r_skipRender' then
+    FDrawSettings.SetSkipRender(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_clear' then
+    FDrawSettings.SetClearMode(AValue)
+  else if AName = 'r_finish' then
+    FDrawSettings.SetFinish(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_frontBuffer' then
+    FDrawSettings.SetFrontBuffer(Trunc(Float(AValue)) <> 0)
+  else
+    raise Exception.CreateFmt(SUnknownCvar, [AName]);
+end;
+
+procedure TTestD3BackendScenario.Configure(const AArguments: TArray<string>);
+var
+  LPair: string;
+  LKey: string;
+  LValue: Integer;
+begin
+  if Assigned(FFactory) then
+    raise Exception.Create(SLateConfig);
+  for LPair in AArguments do
+  begin
+    LKey := LPair.Substring(0, LPair.IndexOf('='));
+    LValue := Number(LPair.Substring(LPair.IndexOf('=') + 1));
+    if LKey = 'units' then
+      FConfig.MaxTextureUnits := LValue
+    else if LKey = 'imageunits' then
+      FConfig.MaxTextureImageUnits := LValue
+    else if LKey = 'width' then
+      FConfig.VidWidth := LValue
+    else if LKey = 'height' then
+      FConfig.VidHeight := LValue
+    else if LKey = 'stencil' then
+      FConfig.StencilBits := LValue;
+  end;
+end;
+
+procedure TTestD3BackendScenario.AddStage(const AArguments: TArray<string>);
+var
+  LStage: TMaterialStage;
+  LImage: ID3BackendImage;
+  LRow, LColumn: Integer;
+  LIndex: Integer;
+begin
+  LStage := Default(TMaterialStage);
+  LStage.ConditionRegister := Number(AArguments[0]);
+  LStage.HasAlphaTest := Number(AArguments[1]) <> 0;
+  LStage.AlphaTestRegister := Number(AArguments[2]);
+  for LIndex := 0 to 3 do
+    LStage.ColorRegisters[LIndex] := Number(AArguments[3 + LIndex]);
+  LImage := nil;
+  if AArguments[7] <> '-' then
+    if not FImages.TryGetValue(AnsiString(AArguments[7]), LImage) then
+      raise Exception.CreateFmt(SUnknownImage, [AArguments[7]]);
+  LStage.Texture.HasImage := Assigned(LImage);
+  LStage.Texture.Texgen := TMaterialTexgen(Number(AArguments[8]));
+  LStage.Texture.HasMatrix := Number(AArguments[9]) <> 0;
+  for LRow := 0 to 1 do
+    for LColumn := 0 to 2 do
+      LStage.Texture.Matrix[LRow, LColumn] := Number(AArguments[10 + LRow * 3 + LColumn]);
+  LStage.PrivatePolygonOffset := Float(AArguments[16]);
+  FLastMaterial.AddStage(LStage, LImage);
+end;
+
+procedure TTestD3BackendScenario.ResetView(const AArguments: TArray<string>);
+begin
+  FView := Default(TD3BackendView);
+  FSurfaces.Clear;
+  FLights.Clear;
+  FView.HasViewEntities := Number(AArguments[0]) <> 0;
+  FView.IsMirror := Number(AArguments[1]) <> 0;
+  FView.Viewport := Rect(AArguments, 2);
+  FView.Scissor := Rect(AArguments, 6);
+end;
+
+procedure TTestD3BackendScenario.AddSpace(const AArguments: TArray<string>);
+var
+  LSpace: TD3BackendSpace;
+begin
+  LSpace.WeaponDepthHack := Number(AArguments[0]) <> 0;
+  LSpace.ModelDepthHack := Float(AArguments[1]);
+  LSpace.ModelMatrix := Matrix(AArguments, 2);
+  LSpace.ModelViewMatrix := Matrix(AArguments, 18);
+  FView.Spaces := FView.Spaces + [LSpace];
+end;
+
+procedure TTestD3BackendScenario.AddLight(const AArguments: TArray<string>);
+var
+  LLight: TLightSource;
+  LIndex: Integer;
+begin
+  LLight.Material := Material(AArguments[0]);
+  LLight.Local := Number(AArguments[1]);
+  LLight.Global := Number(AArguments[2]);
+  LLight.Translucent := Number(AArguments[3]);
+  LLight.Fog := Number(AArguments[4]) <> 0;
+  LLight.Blend := Number(AArguments[5]) <> 0;
+  LLight.Registers := nil;
+  for LIndex := 6 to High(AArguments) do
+    LLight.Registers := LLight.Registers + [Float(AArguments[LIndex])];
+  FLights.Add(LLight);
+end;
+
+procedure TTestD3BackendScenario.AddSurface(const AArguments: TArray<string>);
+var
+  LSurface: TSurfaceSource;
+begin
+  LSurface := Default(TSurfaceSource);
+  LSurface.Space := Number(AArguments[0]);
+  LSurface.Material := Material(AArguments[1]);
+  LSurface.Scissor := Rect(AArguments, 2);
+  LSurface.Cache := Number(AArguments[6]) <> 0;
+  FSurfaces.Add(LSurface);
+end;
+
+function TTestD3BackendScenario.LastSurface: TSurfaceSource;
+begin
+  Result := FSurfaces.Last;
+end;
+
+procedure TTestD3BackendScenario.SetLastSurface(const ASurface: TSurfaceSource);
+begin
+  FSurfaces[FSurfaces.Count - 1] := ASurface;
+end;
+
+procedure TTestD3BackendScenario.AddVertex(const AArguments: TArray<string>);
+var
+  LSurface: TSurfaceSource;
+  LVertex: TD3DrawVert;
+begin
+  LVertex := Default(TD3DrawVert);
+  LVertex.Xyz[0] := Float(AArguments[0]);
+  LVertex.Xyz[1] := Float(AArguments[1]);
+  LVertex.Xyz[2] := Float(AArguments[2]);
+  LVertex.St[0] := Float(AArguments[3]);
+  LVertex.St[1] := Float(AArguments[4]);
+  if Length(AArguments) >= 8 then
+  begin
+    LVertex.Normal[0] := Float(AArguments[5]);
+    LVertex.Normal[1] := Float(AArguments[6]);
+    LVertex.Normal[2] := Float(AArguments[7]);
+  end;
+  LSurface := LastSurface;
+  LSurface.Vertices := LSurface.Vertices + [LVertex];
+  SetLastSurface(LSurface);
+end;
+
+procedure TTestD3BackendScenario.BuildView;
+var
+  LView: TD3BackendView;
+  LScene: TD3SceneResult;
+  LSource: TSurfaceSource;
+  LLightSource: TLightSource;
+  LSurface: TD3BackendSurface;
+  LLight: TD3BackendLight;
+  LSceneLight: TD3SceneLight;
+  LIndex: Integer;
+begin
+  LView := FView;
+  LView.DrawSurfs := nil;
+  LView.Lights := nil;
+  LScene := Default(TD3SceneResult);
+  if LView.HasViewEntities then
+    SetLength(LScene.ViewEntities, 1);
+  SetLength(LScene.DrawSurfs, FSurfaces.Count);
+  for LIndex := 0 to FSurfaces.Count - 1 do
+  begin
+    LSource := FSurfaces[LIndex];
+    LSurface.Space := LSource.Space;
+    LSurface.Material := LSource.Material;
+    LSurface.ShaderRegisters := LSource.Registers;
+    LSurface.ScissorRect := LSource.Scissor;
+    LSurface.Geometry.NumVerts := Length(LSource.Vertices);
+    LSurface.Geometry.Indexes := LSource.Indexes;
+    if not LSource.Cache then
+      LSurface.Geometry.AmbientCache := D3_NO_VERTEX_CACHE
+    else if Length(LSource.Vertices) = 0 then
+      LSurface.Geometry.AmbientCache := NO_VERTEX_HANDLE
+    else
+      LSurface.Geometry.AmbientCache := FVertexCache.AllocFrameTemp(LSource.Vertices);
+    LView.DrawSurfs := LView.DrawSurfs + [LSurface];
+    LScene.DrawSurfs[LIndex].Sort := LSource.Material.Sort;
+  end;
+  SetLength(LScene.ViewLights, FLights.Count);
+  for LIndex := 0 to FLights.Count - 1 do
+  begin
+    LLightSource := FLights[LIndex];
+    LLight.Material := LLightSource.Material;
+    LLight.ShaderRegisters := LLightSource.Registers;
+    LLight.HasInteractions := LLightSource.Local + LLightSource.Global + LLightSource.Translucent > 0;
+    LView.Lights := LView.Lights + [LLight];
+    LSceneLight := Default(TD3SceneLight);
+    SetLength(LSceneLight.LocalInteractions, LLightSource.Local);
+    SetLength(LSceneLight.GlobalInteractions, LLightSource.Global);
+    SetLength(LSceneLight.TranslucentInteractions, LLightSource.Translucent);
+    LSceneLight.FogLight := LLightSource.Fog;
+    LSceneLight.BlendLight := LLightSource.Blend;
+    LScene.ViewLights[LIndex] := LSceneLight;
+  end;
+  LView.Passes := TD3DrawViewPlan.Plan(LScene);
+  FCommands.Add(TD3BackendCommand.MakeDrawView(LView));
+end;
+
+procedure TTestD3BackendScenario.Execute;
+begin
+  try
+    Backend.ExecuteCommands(FCommands.ToArray);
+  finally
+    FCommands.Clear;
+    FVertexCache.EndFrame;
+  end;
+end;
+
+procedure TTestD3BackendScenario.Dump;
+var
+  LTypes: string;
+  LUnit: Integer;
+begin
+  LTypes := '';
+  for LUnit := 0 to MAX_MULTITEXTURE_UNITS - 1 do
+  begin
+    if LUnit > 0 then
+      LTypes := LTypes + ',';
+    LTypes := LTypes + IntToStr(Ord(Factory.State.TextureType(LUnit)));
+  end;
+  FRecorder.Lines.Add(Format('STATE tmu=%d bits=%.8X types=%s', [Factory.State.CurrentTextureUnit,
+    Factory.State.StateBits, LTypes]));
+end;
+
+procedure TTestD3BackendScenario.Run(const ACommand: string; const AArguments: TArray<string>; const ARest: string);
+var
+  LSurface: TSurfaceSource;
+  LArgument: string;
+  LImage: ID3BackendImage;
+  LMaterial: TTestD3BackendMaterial;
+  LPlane: Integer;
+  LValues: array[0..3] of Single;
+begin
+  if ACommand = 'config' then
+    Configure(AArguments)
+  else if ACommand = 'cvar' then
+    SetCvar(AArguments[0], Trim(ARest.Substring(Length(AArguments[0]))))
+  else if ACommand = 'offset' then
+  begin
+    FViewportOffsetX := Number(AArguments[0]);
+    FViewportOffsetY := Number(AArguments[1]);
+    if Assigned(FFactory) then
+    begin
+      FFactory.ViewState.ViewportOffsetX := FViewportOffsetX;
+      FFactory.ViewState.ViewportOffsetY := FViewportOffsetY;
+    end;
+  end
+  else if ACommand = 'image' then
+  begin
+    LImage := Factory.CreateImage(AnsiString(AArguments[0]), TD3TextureType(Number(AArguments[1])),
+      Cardinal(Number(AArguments[2])));
+    FImages.AddOrSetValue(AnsiString(AArguments[0]), LImage);
+  end
+  else if ACommand = 'material' then
+  begin
+    LMaterial := TTestD3BackendMaterial.Create(AnsiString(AArguments[0]), Number(AArguments[1]) <> 0,
+      TMaterialCoverage(Number(AArguments[2])), Float(AArguments[3]), Number(AArguments[4]), Float(AArguments[5]));
+    FMaterialReferences.Add(LMaterial);
+    FMaterials.AddOrSetValue(AnsiString(AArguments[0]), LMaterial);
+    FLastMaterial := LMaterial;
+  end
+  else if ACommand = 'stage' then
+    AddStage(AArguments)
+  else if ACommand = 'view' then
+    ResetView(AArguments)
+  else if ACommand = 'projection' then
+    FView.ProjectionMatrix := Matrix(AArguments, 0)
+  else if ACommand = 'clip' then
+  begin
+    for LPlane := 0 to 3 do
+      LValues[LPlane] := Float(AArguments[LPlane]);
+    FView.NumClipPlanes := 1;
+    FView.ClipPlane.A := LValues[0];
+    FView.ClipPlane.B := LValues[1];
+    FView.ClipPlane.C := LValues[2];
+    FView.ClipPlane.D := LValues[3];
+  end
+  else if ACommand = 'space' then
+    AddSpace(AArguments)
+  else if ACommand = 'light' then
+    AddLight(AArguments)
+  else if ACommand = 'surf' then
+    AddSurface(AArguments)
+  else if ACommand = 'regs' then
+  begin
+    LSurface := LastSurface;
+    for LArgument in AArguments do
+      LSurface.Registers := LSurface.Registers + [Float(LArgument)];
+    SetLastSurface(LSurface);
+  end
+  else if ACommand = 'idx' then
+  begin
+    LSurface := LastSurface;
+    for LArgument in AArguments do
+      LSurface.Indexes := LSurface.Indexes + [Number(LArgument)];
+    SetLastSurface(LSurface);
+  end
+  else if ACommand = 'vert' then
+    AddVertex(AArguments)
+  else if ACommand = 'drawview' then
+    BuildView
+  else if ACommand = 'setbuffer' then
+    FCommands.Add(TD3BackendCommand.MakeSetBuffer(Cardinal(Number(AArguments[0])), Number(AArguments[1])))
+  else if ACommand = 'swap' then
+    FCommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers))
+  else if ACommand = 'nop' then
+    FCommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.Nop))
+  else if ACommand = 'execute' then
+    Execute
+  else if ACommand = 'default' then
+    Factory.State.SetDefaultState
+  else if ACommand = 'dump' then
+    Dump
+  else
+    raise Exception.CreateFmt(SUnknownCommand, [ACommand]);
+end;
+
+procedure TTestD3BackendScenario.Flush;
+begin
+  FOutput.AddStrings(FRecorder.Lines);
+  FRecorder.Lines.Clear;
+end;
+
+procedure TTestD3BackendScenario.ExecuteScenario(const AScenario: TStrings);
+var
+  LLine: string;
+  LText: string;
+  LTokens: TArray<string>;
+  LRest: string;
+begin
+  for LLine in AScenario do
+  begin
+    LText := Trim(LLine);
+    if (LText = '') or LText.StartsWith('#') then
+      Continue;
+    // only the commands that call the backend are written, as the driver does
+    if LText.StartsWith('execute') or LText.StartsWith('default') or LText.StartsWith('dump') then
+      FOutput.Add('> ' + LText);
+    LTokens := LText.Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
+    LRest := Trim(LText.Substring(Length(LTokens[0])));
+    try
+      Run(LTokens[0], Copy(LTokens, 1, Length(LTokens) - 1), LRest);
+      Flush;
+    except
+      on LError: ED3BackendException do
+      begin
+        // common->Error of the driver: the calls made before the error, then its text
+        Flush;
+        FOutput.Add('ERROR ' + LError.Message);
+      end;
+    end;
+  end;
+end;
+
+end.

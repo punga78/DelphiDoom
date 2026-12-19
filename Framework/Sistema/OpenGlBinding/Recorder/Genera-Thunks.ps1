@@ -9,7 +9,8 @@
 # Run it again after a function is added to (or taken away from) the renderer, and commit the result.
 #
 # Issue #255 (backend ARB2 of Doom 3, slice 0): the functions of $backendNames below, which the ARB2 backend calls
-# (docs\DOOM3_BACKEND_ARB2.md, section 2) and the legacy renderer does not, are added AFTER the functions of the legacy
+# (docs\DOOM3_BACKEND_ARB2.md, section 2; glClearStencil, glDepthRange and glDrawBuffer from slice 2) and the legacy
+# renderer does not, are added AFTER the functions of the legacy
 # renderer: the thunks of those keep their index and their text, so the streams of the legacy renderer do not change.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
@@ -20,7 +21,7 @@ Get-ChildItem (Join-Path $root 'IdTech1\OpenGl\Legacy') -Filter *.pas | ForEach-
 $names = [regex]::Matches($legacy, '\b(glu?[A-Z][A-Za-z0-9]*)\b') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 $backendNames = @(
   'glActiveStencilFaceEXT', 'glBindProgramARB', 'glClientActiveTextureARB', 'glColorPointer', 'glCompressedTexImage2DARB',
-  'glCullFace',
+  'glCullFace', 'glClearStencil', 'glDepthRange', 'glDrawBuffer',
   'glCopyTexSubImage2D', 'glDeleteProgramsARB', 'glDepthBoundsEXT', 'glDisableVertexAttribArrayARB', 'glDrawElements',
   'glEnableVertexAttribArrayARB', 'glGenProgramsARB', 'glLoadMatrixf', 'glNormalPointer', 'glPolygonOffset',
   'glProgramEnvParameter4fvARB', 'glProgramLocalParameter4fvARB', 'glProgramStringARB', 'glStencilMask',
