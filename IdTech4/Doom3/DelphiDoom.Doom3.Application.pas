@@ -89,6 +89,7 @@ const
     '(%d distinct)';
   SGuiWarning = 'gui warning: %s';
   SSummaryProjectiles = 'projectiles: %d launched, %d exploded, %d fizzled';
+  SSummaryDamage = 'damage: %d hits, %d health, %d killed, %d splash, %d splash victims';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -296,6 +297,10 @@ begin
   if Assigned(AEngine.Game.ProjectileStats) then
     Print(Format(SSummaryProjectiles, [AEngine.Game.ProjectileStats.GetLaunched,
       AEngine.Game.ProjectileStats.GetExploded, AEngine.Game.ProjectileStats.GetFizzled]));
+  if Assigned(AEngine.Game.DamageStats) then
+    Print(Format(SSummaryDamage, [AEngine.Game.DamageStats.GetHits, AEngine.Game.DamageStats.GetHealth,
+      AEngine.Game.DamageStats.GetKilled, AEngine.Game.DamageStats.GetRadiusDamages,
+      AEngine.Game.DamageStats.GetRadiusVictims]));
 end;
 
 end.

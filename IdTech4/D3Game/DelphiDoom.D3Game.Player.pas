@@ -71,8 +71,12 @@ type
     ///   spectator
     /// </summary>
     procedure Think; override;
-    /// <summary>idPlayer::Damage: nothing happens to the player in a cinematic</summary>
-    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>
+    ///   idPlayer::Damage (reduced): nothing happens to the player in a cinematic, otherwise the damage of idEntity
+    ///   (armor, knockback, damage_scale of the skill, god mode and the view kick are not ported)
+    /// </summary>
+    procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
+      const AScale: Single; const ALocation: Integer); override;
     /// <summary>idPlayer::EnterCinematic (reduced): the player hides</summary>
     procedure EnterCinematic;
     /// <summary>idPlayer::ExitCinematic (reduced): the player shows again</summary>
@@ -191,11 +195,12 @@ begin
   CalculateRenderView;
 end;
 
-procedure TD3Player.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+procedure TD3Player.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
+  const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 begin
   if Assigned(Game) and Game.IsInCinematic then
     Exit;
-  inherited Damage(ADamageDefName, AScale);
+  inherited Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, ALocation);
 end;
 
 procedure TD3Player.EnterCinematic;

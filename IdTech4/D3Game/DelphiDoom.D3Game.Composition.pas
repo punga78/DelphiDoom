@@ -33,7 +33,7 @@ uses
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
-  DelphiDoom.D3Game.ProjectileStats.Intf;
+  DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.DamageStats.Intf;
 
 type
   /// <summary>
@@ -60,6 +60,7 @@ type
     FClasses: TD3ClassSystem;
     FGravity: ID3GravityCVar;
     FProjectileStats: ID3ProjectileStats;
+    FDamageStats: ID3DamageStats;
     FCollisionModels: ID3CollisionModels;
     FFxDecls: ID3FxDecls;
     FFigures: ID3ArticulatedFigures;
@@ -114,6 +115,8 @@ type
     property Presenter: ID3RenderPresentation read FPresenter;
     /// <summary>The projectiles launched, exploded and fizzled since the creation</summary>
     property ProjectileStats: ID3ProjectileStats read FProjectileStats;
+    /// <summary>The hits, the health taken, the kills and the splash damages since the creation</summary>
+    property DamageStats: ID3DamageStats read FDamageStats;
   end;
 
 implementation
@@ -141,6 +144,7 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
+  DelphiDoom.D3Game.DamageStats, DelphiDoom.D3Game.RadiusDamage,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
@@ -354,6 +358,10 @@ begin
   TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
+  FDamageStats := TD3DamageStats.Create;
+  FGame.DamageStats := FDamageStats;
+  // the splash damage; no idRenderWorld::FastWorldTrace is ported: nothing blocks its push
+  FGame.RadiusDamage := TD3RadiusDamage.Create(FGame, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);

@@ -98,7 +98,8 @@ uses
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
-  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects,
+  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.DamageStats,
+  DelphiDoom.D3Game.RadiusDamage,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
@@ -277,6 +278,8 @@ begin
   TD3MoveablePdaItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
   TD3Projectile.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
+  FGame.DamageStats := TD3DamageStats.Create;
+  FGame.RadiusDamage := TD3RadiusDamage.Create(FGame, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);

@@ -34,7 +34,8 @@ uses
   DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Portals.Intf,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf,
-  DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf;
+  DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
+  DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -158,6 +159,8 @@ type
     FProjectedDecals: Integer;
     FProjectedOverlays: Integer;
     FDamageEffects: ID3DamageEffects;
+    FDamageStats: ID3DamageStats;
+    FRadiusDamage: ID3RadiusDamage;
     procedure SetupPlayerPVS;
     procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
@@ -322,6 +325,10 @@ type
       const AMaterial: AnsiString);
     /// <summary>The damage effects of the game; nil until the composition root sets them (no effect then)</summary>
     function GetDamageEffects: ID3DamageEffects;
+    /// <summary>The counts of the damage; nil until the composition root sets them</summary>
+    function GetDamageStats: ID3DamageStats;
+    /// <summary>The splash damage; nil until the composition root sets it</summary>
+    function GetRadiusDamage: ID3RadiusDamage;
     { ID3DamageEffectGame }
     /// <summary>gameLocal.FindEntityDef( name, false )->dict: <c>FindEntityDefDict</c></summary>
     function FindDamageDef(const AName: AnsiString): TIdDict;
@@ -514,6 +521,13 @@ type
     ///   game as its <c>ID3DamageEffectGame</c>; nil: projectiles and hits leave no effect. Freed with the game
     /// </summary>
     property DamageEffects: ID3DamageEffects read FDamageEffects write FDamageEffects;
+    /// <summary>The counts of the damage (hits, health, kills, splash); nil: nothing counts. Freed with the game</summary>
+    property DamageStats: ID3DamageStats read FDamageStats write FDamageStats;
+    /// <summary>
+    ///   idGameLocal::RadiusDamage, made by the composition root over this game; nil: an explosion damages nobody
+    ///   around it (only what it hit). Freed with the game
+    /// </summary>
+    property RadiusDamage: ID3RadiusDamage read FRadiusDamage write FRadiusDamage;
   end;
 
 implementation
@@ -582,6 +596,8 @@ begin
   FDisposing := True;
   FObjects.Free;
   FDamageEffects := nil;
+  FRadiusDamage := nil;
+  FDamageStats := nil;
   // the clip (not owned: it may outlive the game) must not keep an interface to a game that is gone
   if Assigned(FServices.Clip) then
     FServices.Clip.Entities := nil;
@@ -761,6 +777,16 @@ end;
 function TD3GameLocal.GetDamageEffects: ID3DamageEffects;
 begin
   Result := FDamageEffects;
+end;
+
+function TD3GameLocal.GetDamageStats: ID3DamageStats;
+begin
+  Result := FDamageStats;
+end;
+
+function TD3GameLocal.GetRadiusDamage: ID3RadiusDamage;
+begin
+  Result := FRadiusDamage;
 end;
 
 function TD3GameLocal.FindDamageDef(const AName: AnsiString): TIdDict;

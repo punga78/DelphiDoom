@@ -112,7 +112,8 @@ type
   public
     Log: TStringList;
     Sink: TProc<string>;
-    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
+      const AScale: Single; const ALocation: Integer); override;
   end;
 
   /// <summary>
@@ -446,7 +447,8 @@ begin
   inherited Destroy;
 end;
 
-procedure TD3RecorderEntity.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+procedure TD3RecorderEntity.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
+  const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 begin
   Log.Add('DAMAGE ' + string(GetName) + ' ' + string(ADamageDefName));
   if Assigned(Sink) then

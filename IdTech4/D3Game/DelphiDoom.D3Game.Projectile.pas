@@ -131,6 +131,11 @@ type
     ///   after <c>remove_time</c> (3 seconds at least with a model)
     /// </summary>
     procedure Explode(const ACollision: TCollisionTrace; const AIgnore: TD3Entity);
+    /// <summary>
+    ///   idProjectile::Event_RadiusDamage: the splash damage of <c>def_splash_damage</c> around the projectile, by
+    ///   the projectile and its owner, with the damage scale of the launch; nothing in a game with no splash damage
+    /// </summary>
+    procedure RadiusDamage(const AIgnore: TD3Entity);
     /// <summary>idProjectile::GetOwner</summary>
     function GetOwner: TD3Entity;
     /// <summary>The state of the projectile</summary>
@@ -149,7 +154,8 @@ uses
   System.SysUtils, DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Decl.Material.Types, DelphiDoom.D3Game.Types,
   DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.SurfaceTypes, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment;
+  DelphiDoom.D3Game.SurfaceTypes, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment,
+  DelphiDoom.D3Game.JointClipIds, DelphiDoom.D3Game.RadiusDamage.Intf;
 
 const
   SProjectileClass = 'idProjectile';
@@ -166,6 +172,8 @@ const
   MODEL_REMOVE_TIME = 3000;
   DIVERSITY_SCALE: Single = 0.5;
   HALF: Single = 0.5;
+  // the 0.10 of ( delay + 0.10 ) * 1000 in idProjectile::Explode
+  SPLASH_REMOVE_DELAY: Double = 0.10;
   // the default of g_gravity
   DEFAULT_GRAVITY = 1066.0;
 
@@ -232,10 +240,10 @@ begin
     begin
       TD3Projectile(ATarget).Fizzle;
     end);
-  // idProjectile::Event_RadiusDamage: the splash damage (idGameLocal::RadiusDamage) is not ported
   AType.AddEvent(LDefs[2],
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
+      TD3Projectile(ATarget).RadiusDamage(TD3Projectile(ATarget).EntityFromArg(AArgs[0]));
     end);
   AType.AddEvent(LDefs[3],
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
@@ -552,9 +560,11 @@ begin
       LDamageScale := FDamagePower
     else
       LDamageScale := 1.0;
+    // the projectile hits and the power ups of a player owner are not ported
     if LDamageDefName <> '' then
     begin
-      LEntity.Damage(LDamageDefName, LDamageScale);
+      LEntity.Damage(Self, GetOwner, LDir, LDamageDefName, LDamageScale,
+        TD3JointClipIds.ToJoint(ACollision.C.Id));
       LIgnore := LEntity;
     end;
   end;
@@ -640,6 +650,8 @@ var
   LNormal: TIdVec3;
   LRemoveTime, LSurfaceType, LLength: Integer;
   LHit: TD3Entity;
+  LDelay, LDelayTime: Single;
+  LRemoveDelay: Double;
 begin
   if FState in [TD3ProjectileState.Exploded, TD3ProjectileState.Fizzled] then
     Exit;
@@ -721,10 +733,40 @@ begin
   if Assigned(LHit) and SpawnArgs.GetBool('bindOnImpact') then
     Bind(LHit, True);
 
-  // the splash damage of AIgnore (idGameLocal::RadiusDamage) and the debris (idDebris) are not ported
+  // splash damage (noSplashDamage is set by none of the ported classes)
+  LDelay := SpawnArgs.GetFloat('delay_splash');
+  if LDelay <> 0 then
+  begin
+    // ( delay + 0.10 ) * 1000 is a double of the original, truncated
+    LDelayTime := LDelay * D3_SEC2MS;
+    if LRemoveTime < LDelayTime then
+    begin
+      LRemoveDelay := LDelay;
+      LRemoveDelay := (LRemoveDelay + SPLASH_REMOVE_DELAY) * D3_SEC2MS;
+      LRemoveTime := Trunc(LRemoveDelay);
+    end;
+    PostEventSec(FRadiusDamageEvent, LDelay, [EntityArg(AIgnore)]);
+  end
+  else
+    RadiusDamage(AIgnore);
+
+  // the debris (idDebris) are not ported
 
   CancelEvent(FExplodeEvent);
   PostEventMS(Game.GetEvents.Remove, LRemoveTime);
+end;
+
+procedure TD3Projectile.RadiusDamage(const AIgnore: TD3Entity);
+var
+  LSplashDamage: AnsiString;
+  LRadiusDamage: ID3RadiusDamage;
+begin
+  LSplashDamage := SpawnArgs.GetString('def_splash_damage');
+  if LSplashDamage = '' then
+    Exit;
+  LRadiusDamage := Game.GetRadiusDamage;
+  if Assigned(LRadiusDamage) then
+    LRadiusDamage.RadiusDamage(GetPhysics.GetOrigin, Self, GetOwner, AIgnore, Self, LSplashDamage, FDamagePower);
 end;
 
 procedure TD3Projectile.EventExplode;
