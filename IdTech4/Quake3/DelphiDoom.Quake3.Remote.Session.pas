@@ -15,13 +15,16 @@ unit DelphiDoom.Quake3.Remote.Session;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Console.Q3.Intf,
+  System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Types,
+  DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Net.Transport.Intf, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.DummyClient;
 
 type
   /// <summary>What the remote session works with</summary>
   TQ3RemoteSessionSettings = record
     Udp: INetUdp;
+    /// <summary>The IPv6 network; nil: "connect [address]:port" to an IPv6 server is not understood</summary>
+    Udp6: INetUdp6;
     /// <summary>The arguments of the console the commands are registered on</summary>
     Arguments: IQ3CommandArguments;
     /// <summary>The console whose "name" and "model" go to the server</summary>
@@ -53,6 +56,7 @@ type
     var
       FSettings: TQ3RemoteSessionSettings;
       FSocket: INetDatagramSocket;
+      FSocket6: INetDatagramSocket6;
       FServerName: string;
       FRequest: string;
       FJoined: Boolean;
@@ -60,6 +64,8 @@ type
       FPrinted: Integer;
     procedure Print(const AText: string);
     procedure Join(const AServerName: string);
+    procedure Enter(const AServerName, AResolved: string; const ATransport: INetTransport);
+    function JoinIpv6(const AServerName: string): Boolean;
     procedure LeaveNow;
     procedure PrintServerTexts;
     function Userinfo: AnsiString;
@@ -101,7 +107,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Transport.Intf, DelphiDoom.Net.Datagram.PeerTransport,
+  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Datagram.PeerTransport, DelphiDoom.Net.Datagram6.PeerTransport,
+  DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Q3Host.NetAddressEx,
   DelphiDoom.Net.Q3.InfoString, DelphiDoom.Console.Q3.Types, DelphiDoom.Quake3.ServerLink.Intf,
   DelphiDoom.Quake3.ServerLink.Local, DelphiDoom.Quake3.ServerLink.Remote;
 
@@ -223,6 +230,9 @@ begin
   if LName = '' then
     LName := 'UnnamedPlayer';
   TQ3InfoString.SetValueForKey(Result, 'name', LName);
+  // a game that refuses two players with the same guid (OpenArena's) needs a client that has its own: "+set cl_guid"
+  if FSettings.CVars.VariableString('cl_guid') <> '' then
+    TQ3InfoString.SetValueForKey(Result, 'cl_guid', FSettings.CVars.VariableString('cl_guid'));
   if FSettings.CVars.VariableString('model') <> '' then
     TQ3InfoString.SetValueForKey(Result, 'model', FSettings.CVars.VariableString('model'));
 end;
@@ -241,9 +251,10 @@ procedure TQ3RemoteSession.Join(const AServerName: string);
 var
   LAddress: TNetDatagramAddress;
   LSocket: INetDatagramSocket;
-  LLink: IQ3ServerLink;
   LTransport: INetTransport;
 begin
+  if JoinIpv6(AServerName) then
+    Exit;
   if not ParseAddress(AServerName, LAddress) then
   begin
     Print(SBadServerAddress);
@@ -260,15 +271,53 @@ begin
   end;
   // a local game or another server: it goes first
   LeaveNow;
-  FServerName := AServerName;
-  Print(Format(SResolved, [AServerName, LAddress.ToText]));
   FSocket := LSocket;
+  LTransport := TNetDatagramPeerTransport.Create(LSocket, LAddress);
+  Enter(AServerName, LAddress.ToText, LTransport);
+end;
+
+// the link and the transport of a server that was resolved, on whichever socket
+procedure TQ3RemoteSession.Enter(const AServerName, AResolved: string; const ATransport: INetTransport);
+var
+  LLink: IQ3ServerLink;
+begin
+  FServerName := AServerName;
+  Print(Format(SResolved, [AServerName, AResolved]));
   LLink := TQ3RemoteServerLink.Create(FSettings.Client.State, Userinfo, FSettings.Milliseconds() and $FFFF,
     TimeNudgeOf(FSettings.CVars));
-  LTransport := TNetDatagramPeerTransport.Create(LSocket, LAddress);
-  FSettings.Client.ConnectLink(LLink, LTransport, False);
+  FSettings.Client.ConnectLink(LLink, ATransport, False);
   FJoined := True;
   FPrinted := 0;
+end;
+
+// NET_StringToAdr of ioquake3 for "[address]:port": the IPv6 server is reached on the IPv6 socket. True when the text
+// is an IPv6 address (and the network has IPv6), done or failed
+function TQ3RemoteSession.JoinIpv6(const AServerName: string): Boolean;
+var
+  LParsed: TQ3NetAddressEx;
+  LPeer: TNetDatagramAddress6;
+  LSocket: INetDatagramSocket6;
+begin
+  Result := Assigned(FSettings.Udp6) and TQ3NetAddressesEx.TryParse(AnsiString(AServerName), LParsed) and
+    (TQ3NetAddressesEx.TypeOf(LParsed) = naxIp6);
+  if not Result then
+    Exit;
+  LPeer := Default(TNetDatagramAddress6);
+  Move(LParsed.Ip6[0], LPeer.Ip[0], SizeOf(LPeer.Ip));
+  LPeer.ScopeId := LParsed.ScopeId;
+  LPeer.Port := LParsed.Port;
+  try
+    LSocket := FSettings.Udp6.Open(TNetDatagramAddress6.AnyHost(0));
+  except
+    on E: ENetException do
+    begin
+      Print(E.Message);
+      Exit;
+    end;
+  end;
+  LeaveNow;
+  FSocket6 := LSocket;
+  Enter(AServerName, string(TQ3NetAddressesEx.ToText(LParsed)), TNetDatagramPeerTransport6.Create(LSocket, LPeer));
 end;
 
 procedure TQ3RemoteSession.LeaveNow;
@@ -279,6 +328,7 @@ begin
   FJoined := False;
   FSettings.Leave();
   FSocket := nil;
+  FSocket6 := nil;
 end;
 
 // the "print" packets: why the server refuses, for instance

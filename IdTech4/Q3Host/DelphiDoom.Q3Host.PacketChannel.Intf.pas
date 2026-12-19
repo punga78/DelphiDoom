@@ -13,6 +13,12 @@ uses
   System.SysUtils, DelphiDoom.Net.Q3.Types;
 
 type
+  /// <summary>
+  ///   NET_AdrToString for an address that the server cannot print by itself (a peer of the IPv6 table); the text
+  ///   of an address of 1.32 is the server's own
+  /// </summary>
+  TQ3NetAddressText = reference to function(const AAddress: TQ3NetAddress): AnsiString;
+
   /// <summary>NET_SendPacket and Sys_GetPacket: the datagrams of the server, each with its address</summary>
   IQ3PacketChannel = interface
     ['{8A4D1E73-6B29-4C05-A8F1-3E97B0C5D218}']

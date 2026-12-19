@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Screen.Intf,
-  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Http.Intf;
+  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Intf,
+  DelphiDoom.Net.Http.Intf;
 
 type
   /// <summary>
@@ -32,7 +33,7 @@ type
     class function Run(const AArguments: array of string; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil; const ASoundOutput: IGameHostPcmOutput = nil;
-      const AUdp: INetUdp = nil; const AHttp: INetHttp = nil): Integer; static;
+      const AUdp: INetUdp = nil; const AHttp: INetHttp = nil; const AUdp6: INetUdp6 = nil): Integer; static;
   end;
 
 implementation
@@ -44,7 +45,8 @@ uses
 
 class function TQ3Application.Run(const AArguments: array of string; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener; const AClipboard: IClipboardText;
-  const ASoundOutput: IGameHostPcmOutput; const AUdp: INetUdp; const AHttp: INetHttp): Integer;
+  const ASoundOutput: IGameHostPcmOutput; const AUdp: INetUdp; const AHttp: INetHttp;
+  const AUdp6: INetUdp6): Integer;
 var
   LOptions: TQ3ProgramOptions;
   LError, LLine: string;
@@ -69,7 +71,7 @@ begin
     LRestart := False;
     try
       LServer := TQuake3Factory.CreateDedicatedServer(LOptions, AClock, AWriter, AScreenOpener, AClipboard,
-        ASoundOutput, AUdp, AHttp);
+        ASoundOutput, AUdp, AHttp, AUdp6);
     except
       on E: Exception do
       begin

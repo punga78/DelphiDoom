@@ -90,7 +90,7 @@ uses
   DelphiDoom.Q3Host.PacketChannel.Netchan, DelphiDoom.Q3Host.ServerQueries;
 
 resourcestring
-  SBadDatagram = 'A bad datagram was dropped: %s';
+  SBadDatagram = 'A bad datagram from %s was dropped: %s';
 
 constructor TQ3ServerNetwork.Create(const AServer: TQ3Server; const ATransport: INetTransport;
   const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; ALoopback: Boolean; const ALog: ILog);
@@ -245,7 +245,7 @@ class function TQ3ServerNetwork.SamePeer(const AFirst, ASecond: TQ3NetAddress): 
 begin
   if AFirst.AddressType <> ASecond.AddressType then
     Exit(False);
-  if AFirst.AddressType = Ord(natIp) then
+  if (AFirst.AddressType = Ord(natIp)) or (AFirst.AddressType = Ord(natIp6Peer)) then
     Result := CompareMem(@AFirst.Ip[0], @ASecond.Ip[0], SizeOf(AFirst.Ip))
   else
     Result := AFirst.Port = ASecond.Port;
@@ -343,7 +343,7 @@ begin
         if (LFrom.AddressType = Ord(natLoopback)) or not ((E is EQ3NetException) or (E is ENetException)) then
           raise;
         if Assigned(FLog) then
-          FLog.Info(Format(SBadDatagram, [E.Message]));
+          FLog.Info(Format(SBadDatagram, [string(FServer.AddressToText(LFrom)), E.Message]));
       end;
     end;
   end;

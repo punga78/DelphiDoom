@@ -33,7 +33,8 @@ uses
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
   DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads,
-  DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings;
+  DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Q3Host.MasterHeartbeat, DelphiDoom.Q3Host.ServerHeartbeatSettings,
+  DelphiDoom.Q3Host.PacketChannel.Intf;
 
 type
   /// <summary>
@@ -98,6 +99,11 @@ type
     ///   empty: master.quake3arena.com. sv_master2 to sv_master5 start empty
     /// </summary>
     MasterServer: AnsiString;
+    /// <summary>
+    ///   NET_AdrToString of a peer reached over IPv6 (<c>natIp6Peer</c>): the "ip" of the userinfo and the texts of
+    ///   the server. nil (the default): such an address is printed as "unknown"
+    /// </summary>
+    AddressText: TQ3NetAddressText;
   end;
 
   /// <summary>
@@ -236,7 +242,7 @@ type
     procedure CheckTimeouts;
     class function UserCmdBytes(const ACommand: TQ3UserCmd): TBytes; static;
     class function SameBaseAddress(const AFirst, ASecond: TQ3NetAddress): Boolean; static;
-    class function AddressText(const AAddress: TQ3NetAddress): AnsiString; static;
+    function AddressText(const AAddress: TQ3NetAddress): AnsiString;
     function GetClientPhase(AClient: Integer): TQ3ServerClientPhase;
     function GetClientIsBot(AClient: Integer): Boolean;
     function GetClientIsLocal(AClient: Integer): Boolean;
@@ -292,6 +298,8 @@ type
     procedure Frame(AMsec: Integer);
     /// <summary>The slot that a connect from the address and qport uses, or -1</summary>
     function FindClient(const AAddress: TQ3NetAddress; AQPort: Integer): Integer;
+    /// <summary>NET_AdrToString: "a.b.c.d:port", "loopback", "bot", "[address]:port" for an IPv6 peer</summary>
+    function AddressToText(const AAddress: TQ3NetAddress): AnsiString;
     /// <summary>Where the messages go (the server and its output refer to each other, so it is set after Create)</summary>
     procedure SetOutput(const AOutput: IQ3ServerOutput);
     /// <summary>The slots that are CS_CONNECTED or more (not the zombies)</summary>
@@ -608,7 +616,8 @@ begin
   case TQ3NetAddressType(AFirst.AddressType) of
     natLoopback:
       Result := True;
-    natIp:
+    natIp, natIp6Peer:
+      // the number of an IPv6 peer is in Ip as the address of an IPv4 one
       Result := CompareMem(@AFirst.Ip[0], @ASecond.Ip[0], 4);
     natIpx:
       Result := CompareMem(@AFirst.Ipx[0], @ASecond.Ipx[0], 10);
@@ -617,10 +626,15 @@ begin
   end;
 end;
 
-class function TQ3Server.AddressText(const AAddress: TQ3NetAddress): AnsiString;
+function TQ3Server.AddressText(const AAddress: TQ3NetAddress): AnsiString;
 begin
   // NET_AdrToString
   case TQ3NetAddressType(AAddress.AddressType) of
+    natIp6Peer:
+      if Assigned(FSettings.AddressText) then
+        Result := FSettings.AddressText(AAddress)
+      else
+        Result := 'unknown';
     natLoopback:
       Result := 'loopback';
     natBot:
@@ -631,6 +645,11 @@ begin
   else
     Result := 'unknown';
   end;
+end;
+
+function TQ3Server.AddressToText(const AAddress: TQ3NetAddress): AnsiString;
+begin
+  Result := AddressText(AAddress);
 end;
 
 function TQ3Server.GetClientPhase(AClient: Integer): TQ3ServerClientPhase;

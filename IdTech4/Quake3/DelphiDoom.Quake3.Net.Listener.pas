@@ -15,7 +15,8 @@ unit DelphiDoom.Quake3.Net.Listener;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf;
+  System.SysUtils, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Console.Q3.Intf,
+  DelphiDoom.Q3Host.Intf;
 
 type
   /// <summary>
@@ -31,14 +32,24 @@ type
     /// <summary>EQ3ProgramException when net_ip is not an address or no port can be opened</summary>
     class function Open(const AUdp: INetUdp; const ACVars: IQ3CVarSystem;
       const APrint: IQ3HostConsole): INetDatagramSocket; static;
+    /// <summary>
+    ///   The IPv6 socket of the same server: every address of the machine ("::") on the port that IPv4 found
+    ///   (net_port, which Open has set). Nil, with a line on the console, when the machine cannot open it: the
+    ///   server goes on with IPv4 only. The variables net_ip6 and net_port6 of ioquake3 are not made (no source)
+    /// </summary>
+    class function Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarSystem;
+      const APrint: IQ3HostConsole): INetDatagramSocket6; static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Transport.Types, DelphiDoom.Quake3.Types;
+  DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram6.Types, DelphiDoom.Net.Transport.Types,
+  DelphiDoom.Quake3.Types;
 
 resourcestring
+  SNoIpv6 = 'Quake3Server: no IPv6 socket on UDP port %d: %s';
+  SListening6 = 'Quake3Server: listening on IPv6 UDP port %d';
   SBadAddress = 'net_ip "%s" is not an address';
   SNoPort = 'Couldn''t open a UDP port from %d: %s';
   SListening = 'Quake3Server: listening on UDP port %d';
@@ -76,6 +87,25 @@ begin
     end;
   end;
   raise EQ3ProgramException.CreateFmt(SNoPort, [LPort, LError]);
+end;
+
+class function TQ3NetListener.Open6(const AUdp: INetUdp6; const ACVars: IQ3CVarSystem;
+  const APrint: IQ3HostConsole): INetDatagramSocket6;
+var
+  LPort: Integer;
+begin
+  Result := nil;
+  LPort := ACVars.VariableIntegerValue('net_port');
+  try
+    Result := AUdp.Open(TNetDatagramAddress6.AnyHost(Word(LPort)));
+    APrint.Print(AnsiString(Format(SListening6, [Result.LocalPort]) + #10));
+  except
+    on E: ENetException do
+    begin
+      Result := nil;
+      APrint.Print(AnsiString(Format(SNoIpv6, [LPort, E.Message]) + #10));
+    end;
+  end;
 end;
 
 end.

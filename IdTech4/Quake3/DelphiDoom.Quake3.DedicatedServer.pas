@@ -21,6 +21,7 @@ uses
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
+  DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Q3Host.DualDatagramSocket, DelphiDoom.Q3Host.PeerAddressTable,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Q3Host.Pak.Intf,
@@ -57,8 +58,15 @@ type
     Udp: INetUdp;
     /// <summary>The web the paks are fetched from when a server gives sv_dlURL; nil: only in band</summary>
     Http: INetHttp;
+    /// <summary>The IPv6 network of the machine; nil: the program has only IPv4</summary>
+    Udp6: INetUdp6;
     /// <summary>With -listen: the socket of the server</summary>
     ListenSocket: INetDatagramSocket;
+    /// <summary>With -listen and an IPv6 network that opened a socket: the socket of the server on IPv6</summary>
+    ListenSocket6: INetDatagramSocket6;
+    /// <summary>With ListenSocket6: the two sockets as one, and the table of the IPv6 peers of the server</summary>
+    DualSocket: TQ3DualDatagramSocket;
+    Peers: TQ3PeerAddressTable;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
     Remote: TQ3RemoteSession;
     /// <summary>With a client and a network: the search of the servers of the LAN and the list it fills</summary>
@@ -268,11 +276,16 @@ begin
   Parts.ServerNetwork := nil;
   Parts.Wire.Free;
   Parts.ListenSocket := nil;
+  Parts.ListenSocket6 := nil;
   Parts.Udp := nil;
+  Parts.Udp6 := nil;
   Parts.Http := nil;
   Parts.Loop.Free;
   Parts.Commands.Free;
   Parts.Server.Free;
+  // the channel of the server and its address text were released with the network and the server
+  Parts.DualSocket.Free;
+  Parts.Peers.Free;
   Parts.Sources.Free;
   Parts.Globals.Free;
   if Assigned(Parts.Files) then
