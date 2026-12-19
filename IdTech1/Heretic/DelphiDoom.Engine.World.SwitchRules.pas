@@ -52,6 +52,10 @@ type
     // P_InitSwitchList
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the list of switch texture pairs usable in the current episode from the switch table until the end
+    ///   marker.
+    /// </summary>
     class procedure P_InitSwitchList; static;
 
     //==============================================================================
@@ -59,6 +63,10 @@ type
     // P_ChangeSwitchTexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Swaps the switch texture of the line to its on or off partner, clearing the line special unless it can be used
+    ///   again, and starts the sound.
+    /// </summary>
     class procedure P_ChangeSwitchTexture(line: Pline_t; useAgain: boolean); static;
 
     //==============================================================================
@@ -66,6 +74,10 @@ type
     // P_UseSpecialLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles the use of a line special by a thing: checks secret lines and monster rules, then activates doors,
+    ///   floors, lifts, ceilings or exits.
+    /// </summary>
     class function P_UseSpecialLine(thing: Pmobj_t; line: Pline_t; side: integer; const bossaction: boolean = false): boolean; static;
   end;
 

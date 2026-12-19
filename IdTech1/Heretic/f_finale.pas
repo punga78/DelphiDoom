@@ -60,6 +60,7 @@ type
     // F_Responder
     //
     //==============================================================================
+    /// <summary>Handles key presses during the finale: skips to the next stage or ends the finale.</summary>
     class function F_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -67,6 +68,10 @@ type
     // F_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Advances the finale: counts tics for the text typing and moves to the picture stage after the text is fully
+    ///   shown.
+    /// </summary>
     class procedure F_Ticker; static;
 
     //==============================================================================
@@ -74,6 +79,10 @@ type
     // F_Drawer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the finale: the typed text on its background for the first stage, then the end picture of the map info
+    ///   or the Heretic final picture.
+    /// </summary>
     class procedure F_Drawer; static;
 
     //==============================================================================
@@ -81,6 +90,10 @@ type
     // F_StartFinale
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the finale: sets the game state, hides the view, closes the automap, selects the text and music and
+    ///   resets the counters.
+    /// </summary>
     class procedure F_StartFinale; static;
   end;
 

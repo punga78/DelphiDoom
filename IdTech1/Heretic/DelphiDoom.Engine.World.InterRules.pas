@@ -129,6 +129,10 @@ type
     // P_GivePower
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives a power-up to the player for its Heretic duration; invulnerability is refused while the player still has
+    ///   more than BLINKTHRESHOLD tics left.
+    /// </summary>
     class function P_GivePower(player: Pplayer_t; power: integer): boolean; static;
 
     //==============================================================================
@@ -136,6 +140,10 @@ type
     // P_SetMessage
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the player's on-screen message unless messages are off or an ultimate message is showing; an ultimate
+    ///   message locks out later ones.
+    /// </summary>
     class procedure P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false); static;
 
     //==============================================================================
@@ -143,6 +151,10 @@ type
     // P_GiveArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds an artifact to the player's inventory, creating a new slot or increasing the count, and handles removal
+    ///   of the pickup thing.
+    /// </summary>
     class function P_GiveArtifact(player: Pplayer_t; arti: artitype_t; mo: Pmobj_t): boolean; static;
   end;
 

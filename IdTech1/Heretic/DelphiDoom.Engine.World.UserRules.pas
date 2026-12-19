@@ -55,11 +55,13 @@ type
     class function AimsAtTarget(const player: Pplayer_t): boolean; static; inline;
     /// <summary>What comes after the movement and the look (Heretic, Hexen: the flight)</summary>
     class procedure AfterMove(const player: Pplayer_t; const cmd: Pticcmd_t); static;
-    /// <summary>The death of the player (only when OwnsDeathThink)</summary>
     /// <summary>The slot of the inventory has nothing in it (Hexen only checks: a safety)</summary>
     class function SlotIsEmpty(const player: Pplayer_t; const slot: integer): boolean; static;
     /// <summary>The artifact slot that the compaction left free is cleared (Hexen)</summary>
     class procedure ClearFreedSlot(const player: Pplayer_t); static;
+    /// <summary>
+    ///   Death handling hook of Heretic's player rules; it does nothing because Heretic uses the common death logic.
+    /// </summary>
     class procedure DeathThink(player: Pplayer_t); static;
     /// <summary>The player thinker (called every tic for every player)</summary>
     class procedure PlayerThink(player: Pplayer_t); static;
@@ -103,6 +105,10 @@ type
     // P_PlayerUseArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Uses the artifact of the given type from the player's inventory and removes one from the slot if it was
+    ///   actually used.
+    /// </summary>
     class procedure P_PlayerUseArtifact(player: Pplayer_t; arti: artitype_t); static;
 
     //==============================================================================
@@ -110,6 +116,10 @@ type
     // P_UndoPlayerChicken
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns a chicken player back into a normal player at the same position if there is room; returns False when
+    ///   blocked.
+    /// </summary>
     class function P_UndoPlayerChicken(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -117,6 +127,10 @@ type
     // P_UseArtifact
     //
     //==============================================================================
+    /// <summary>
+    ///   Applies the effect of an artifact (invulnerability, health, fly, torch, bombs, tome of power and so on);
+    ///   returns False when it cannot be used.
+    /// </summary>
     class function P_UseArtifact(player: Pplayer_t; arti: artitype_t): boolean; static;
   end;
 

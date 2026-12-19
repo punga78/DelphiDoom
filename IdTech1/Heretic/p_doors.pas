@@ -59,6 +59,10 @@ type
     // T_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker of a vertical door: runs one tic of the classic door logic and removes the thinker when the door
+    ///   finishes.
+    /// </summary>
     class procedure T_VerticalDoor(door: Pvldoor_t); static;
 
     //==============================================================================
@@ -66,6 +70,10 @@ type
     // EV_DoDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a door of the given type (open, close, raise and so on) at the given speed in every sector with the
+    ///   line tag; returns non-zero if one started.
+    /// </summary>
     class function EV_DoDoor(line: Pline_t; _type: vldoor_e; speed: fixed_t = VDOORSPEED): integer; static;
 
     //==============================================================================
@@ -73,6 +81,10 @@ type
     // EV_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles the use of a door line: checks the key needed for Heretic key locks, then opens, closes or reverses
+    ///   the door.
+    /// </summary>
     class procedure EV_VerticalDoor(line: Pline_t; thing: Pmobj_t); static;
 
     //==============================================================================
@@ -80,6 +92,7 @@ type
     // P_SpawnDoorCloseIn30
     //
     //==============================================================================
+    /// <summary>Turns the sector into a door that closes 30 seconds after the level starts.</summary>
     class procedure P_SpawnDoorCloseIn30(sec: Psector_t); static;
 
     //==============================================================================
@@ -87,6 +100,7 @@ type
     // P_SpawnDoorRaiseIn5Mins
     //
     //==============================================================================
+    /// <summary>Turns the sector into a door that opens 5 minutes after the level starts.</summary>
     class procedure P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: integer); static;
   end;
 

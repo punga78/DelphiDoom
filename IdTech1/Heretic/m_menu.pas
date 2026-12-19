@@ -133,6 +133,10 @@ type
     // Does all the real work of the menu interaction.
     //
     //==============================================================================
+    /// <summary>
+    ///   Menu input handler: reads keys, mouse and joystick events, opens the menu or navigates items; returns True
+    ///   when the event was used.
+    /// </summary>
     class function M_Responder(ev: Pevent_t): boolean; static;
 
     //==============================================================================
@@ -143,6 +147,7 @@ type
     // only used for menu (skull cursor) animation.
     //
     //==============================================================================
+    /// <summary>Per-tic menu update: toggles the selection arrow animation frame every 8 tics.</summary>
     class procedure M_Ticker; static;
 
     //==============================================================================
@@ -153,6 +158,9 @@ type
     // draws the menus directly into the screen buffer.
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the menu: the pending message box or the current menu's title, items and selection arrow.
+    /// </summary>
     class procedure M_Drawer; static;
 
     //==============================================================================
@@ -163,6 +171,10 @@ type
     // loads the config file.
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes the menu: finds the font and skull lumps, selects the main menu and sets the starting state and
+    ///   message state.
+    /// </summary>
     class procedure M_Init; static;
 
     //==============================================================================
@@ -173,6 +185,9 @@ type
     // does nothing if menu is already up.
     //
     //==============================================================================
+    /// <summary>
+    ///   Opens the menu on the main screen if it is not already active and marks that a screenshot of it can be taken.
+    /// </summary>
     class procedure M_StartControlPanel; static;
 
     //==============================================================================
@@ -180,6 +195,7 @@ type
     // M_ShutDownMenus
     //
     //==============================================================================
+    /// <summary>Frees the screen shading thread and the extra help screens list created for the menus.</summary>
     class procedure M_ShutDownMenus; static;
 
     //==============================================================================
@@ -187,6 +203,10 @@ type
     // M_InitMenus
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the screen shading thread, fills the gamma message texts and builds the menu tables for the loaded
+    ///   game.
+    /// </summary>
     class procedure M_InitMenus; static;
 
     //==============================================================================
@@ -194,6 +214,9 @@ type
     // M_WriteText
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws a string in the small menu font at the position with an optional zoom, handling line breaks.
+    /// </summary>
     class procedure M_WriteText(x, y: integer; const str: string; const fraczoom: fixed_t = FRACUNIT); static;
 
     //==============================================================================
@@ -201,6 +224,9 @@ type
     // M_WriteText2
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws a string in the large menu font at the position with an optional zoom, handling line breaks.
+    /// </summary>
     class procedure M_WriteText2(x, y: integer; const str: string; const fraczoom: fixed_t = FRACUNIT); static;
 
     //==============================================================================
@@ -208,6 +234,9 @@ type
     // M_StringWidth
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the pixel width of the string in the small menu font; unknown characters count as 4 pixels.
+    /// </summary>
     class function M_StringWidth(const str: string): integer; static;
 
     //==============================================================================
@@ -215,6 +244,9 @@ type
     // M_StringWidth2
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the pixel width of the string in the large menu font; unknown characters count as 8 pixels.
+    /// </summary>
     class function M_StringWidth2(const str: string): integer; static;
 
     //==============================================================================
@@ -222,6 +254,9 @@ type
     // M_ClearEpisodes
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears the episode list of the menu and restores the new game menu to return to the main menu.
+    /// </summary>
     class procedure M_ClearEpisodes; static;
 
     //==============================================================================
@@ -229,6 +264,10 @@ type
     // M_AddEpisode
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds a custom episode (map, picture, name and hot key) to the episode menu, up to 8, and makes the new game
+    ///   menu use it.
+    /// </summary>
     class procedure M_AddEpisode(const map: string; const gfx: string; const txt: string; const alpha: char); static;
 
     //==============================================================================
@@ -236,6 +275,7 @@ type
     // M_SetKeyboardMode
     //
     //==============================================================================
+    /// <summary>Selects the keyboard layout preset (0, 1 or 2) by delegating to the game's key mode setter.</summary>
     class procedure M_SetKeyboardMode(const mode: integer); static;
 
     //==============================================================================
@@ -243,6 +283,7 @@ type
     // M_SetupNextMenu
     //
     //==============================================================================
+    /// <summary>Makes the given menu current and selects the item that was last used in it.</summary>
     class procedure M_SetupNextMenu(menudef: Pmenu_t); static;
 
     //==============================================================================
@@ -253,6 +294,7 @@ type
     // composition root; without it the menu stops with I_Error.
     //
     //==============================================================================
+    /// <summary>Injects the catalog of display modes shown in the video options menu.</summary>
     class procedure M_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog); static;
 
     //==============================================================================
@@ -261,6 +303,7 @@ type
     // The screenshots, given by the composition root
     //
     //==============================================================================
+    /// <summary>Injects the screenshot writer used by the menu.</summary>
     class procedure M_ConfigureScreenshot(const AScreenshot: IEngineScreenshot); static;
 
     //==============================================================================

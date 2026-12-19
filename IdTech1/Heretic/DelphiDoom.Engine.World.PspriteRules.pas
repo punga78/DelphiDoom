@@ -108,6 +108,10 @@ type
     // A_WeaponReady
     //
     //==============================================================================
+    /// <summary>
+    ///   Weapon ready frame: leaves the attack pose, plays staff and gauntlet idle sounds, handles weapon change or
+    ///   fire input and bobs the weapon.
+    /// </summary>
     class procedure A_WeaponReady(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -115,6 +119,10 @@ type
     // A_BeakRaise
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises the chicken beak to the top of the screen and returns it to its ready state for the current weapon
+    ///   level.
+    /// </summary>
     class procedure A_BeakRaise(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -122,6 +130,9 @@ type
     // A_BeakAttackPL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Chicken beak attack without Tome of Power: aims at melee range and hits for 1 to 4 damage with a beak puff.
+    /// </summary>
     class procedure A_BeakAttackPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -129,6 +140,9 @@ type
     // A_BeakAttackPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Chicken beak attack with Tome of Power: aims at melee range and hits for HITDICE(4) damage with a beak puff.
+    /// </summary>
     class procedure A_BeakAttackPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -136,6 +150,10 @@ type
     // A_StaffAttackPL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Staff attack without Tome of Power: random angle jitter and 5 to 20 damage in melee range, with a staff hit
+    ///   sound and turn toward the target.
+    /// </summary>
     class procedure A_StaffAttackPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -143,6 +161,10 @@ type
     // A_StaffAttackPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Powered staff attack: random angle jitter and 18 to 81 damage in melee range, with the powered puff and turn
+    ///   toward the target.
+    /// </summary>
     class procedure A_StaffAttackPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -150,6 +172,10 @@ type
     // A_FireBlasterPL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Dragon Claw primary fire: uses blaster ammo, aims with bullet slope and fires an instant hit of HITDICE(4)
+    ///   damage with a random spread.
+    /// </summary>
     class procedure A_FireBlasterPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -157,6 +183,10 @@ type
     // A_FireBlasterPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Dragon Claw powered fire: uses blaster ammo (reduced in deathmatch) and fires a blaster missile with a firing
+    ///   sound.
+    /// </summary>
     class procedure A_FireBlasterPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -164,6 +194,9 @@ type
     // A_FireGoldWandPL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Elven Wand primary fire: uses wand ammo and fires an instant hit of 7 to 14 damage with a random angle spread.
+    /// </summary>
     class procedure A_FireGoldWandPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -171,6 +204,10 @@ type
     // A_FireGoldWandPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Elven Wand powered fire: uses ammo (less in deathmatch) and fires five bullet hits in a fan with 1d8-type
+    ///   damage each.
+    /// </summary>
     class procedure A_FireGoldWandPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -178,6 +215,10 @@ type
     // A_FireMacePL1B
     //
     //==============================================================================
+    /// <summary>
+    ///   Firestorm Mace special ball: spends ammo and launches a bouncing mace ball with momentum from the player's
+    ///   view.
+    /// </summary>
     class procedure A_FireMacePL1B(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -185,6 +226,10 @@ type
     // A_FireMacePL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Firestorm Mace primary fire: sometimes fires the single ball variant, otherwise spends ammo and fires two mace
+    ///   balls in a spread.
+    /// </summary>
     class procedure A_FireMacePL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -192,6 +237,9 @@ type
     // A_MaceBallImpact
     //
     //==============================================================================
+    /// <summary>
+    ///   First impact of a mace ball: removes it if it lands in liquid, otherwise bounces it and shortens its life.
+    /// </summary>
     class procedure A_MaceBallImpact(ball: Pmobj_t); static;
 
     //==============================================================================
@@ -199,6 +247,9 @@ type
     // A_MacePL1Check
     //
     //==============================================================================
+    /// <summary>
+    ///   Reduces the mace ball counter by 4 each tic and, when it runs out, removes gravity and speeds the ball up.
+    /// </summary>
     class procedure A_MacePL1Check(ball: Pmobj_t); static;
 
     //==============================================================================
@@ -206,6 +257,10 @@ type
     // A_MaceBallImpact2
     //
     //==============================================================================
+    /// <summary>
+    ///   Impact of a powered mace ball: removes it if it lands in liquid, otherwise bounces it and spawns smaller balls
+    ///   on a hit.
+    /// </summary>
     class procedure A_MaceBallImpact2(ball: Pmobj_t); static;
 
     //==============================================================================
@@ -213,6 +268,10 @@ type
     // A_FireMacePL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Firestorm Mace powered fire: spends ammo (less in deathmatch) and fires the large mace missile, aimed at the
+    ///   current target.
+    /// </summary>
     class procedure A_FireMacePL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -220,6 +279,10 @@ type
     // A_DeathBallImpact
     //
     //==============================================================================
+    /// <summary>
+    ///   Impact of the powered mace ball: removes it in liquid, otherwise bounces it or explodes it, aiming at nearby
+    ///   targets.
+    /// </summary>
     class procedure A_DeathBallImpact(ball: Pmobj_t); static;
 
     //==============================================================================
@@ -227,6 +290,9 @@ type
     // A_SpawnRippers
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns eight ripper projectiles around the actor at 45 degree steps, owned by the actor's target.
+    /// </summary>
     class procedure A_SpawnRippers(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -234,6 +300,10 @@ type
     // A_FireCrossbowPL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Ethereal Crossbow primary fire: uses ammo and fires one bolt and two angled bolts at a small angle on each
+    ///   side.
+    /// </summary>
     class procedure A_FireCrossbowPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -241,6 +311,9 @@ type
     // A_FireCrossbowPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Ethereal Crossbow powered fire: uses ammo (less in deathmatch) and fires a bolt plus four angled bolts.
+    /// </summary>
     class procedure A_FireCrossbowPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -248,6 +321,7 @@ type
     // A_BoltSpark
     //
     //==============================================================================
+    /// <summary>With a random chance spawns a spark near the crossbow bolt with a small random offset.</summary>
     class procedure A_BoltSpark(bolt: Pmobj_t); static;
 
     //==============================================================================
@@ -255,6 +329,10 @@ type
     // A_FireSkullRodPL1
     //
     //==============================================================================
+    /// <summary>
+    ///   Hellstaff primary fire: needs and uses skull rod ammo, fires a rune missile and randomly starts it from a
+    ///   flipped state.
+    /// </summary>
     class procedure A_FireSkullRodPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -262,6 +340,9 @@ type
     // A_FireSkullRodPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Hellstaff powered fire: uses ammo (less in deathmatch) and fires the seeking rain-maker missile.
+    /// </summary>
     class procedure A_FireSkullRodPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -269,6 +350,9 @@ type
     // A_SkullRodPL2Seek
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the powered Hellstaff missile home in on its target, turning up to 10 to 30 degrees per tic.
+    /// </summary>
     class procedure A_SkullRodPL2Seek(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -276,6 +360,10 @@ type
     // A_AddPlayerRain
     //
     //==============================================================================
+    /// <summary>
+    ///   Registers the rain-maker as the active one for its player, removing an older one so only one rain storm runs
+    ///   per player.
+    /// </summary>
     class procedure A_AddPlayerRain(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -283,6 +371,10 @@ type
     // A_SkullRodStorm
     //
     //==============================================================================
+    /// <summary>
+    ///   Rain storm of the powered Hellstaff: counts down its life, then spawns rain drops at random positions near the
+    ///   player.
+    /// </summary>
     class procedure A_SkullRodStorm(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -290,6 +382,9 @@ type
     // A_RainImpact
     //
     //==============================================================================
+    /// <summary>
+    ///   Rain drop frame: in the air it switches to the air impact state, otherwise it sometimes splashes on the floor.
+    /// </summary>
     class procedure A_RainImpact(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -297,6 +392,7 @@ type
     // A_HideInCeiling
     //
     //==============================================================================
+    /// <summary>Moves the actor to just below the ceiling so it stays hidden there.</summary>
     class procedure A_HideInCeiling(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -304,6 +400,7 @@ type
     // A_FirePhoenixPL1
     //
     //==============================================================================
+    /// <summary>Phoenix Rod primary fire: uses ammo, fires a phoenix missile and pushes the player backwards.</summary>
     class procedure A_FirePhoenixPL1(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -311,6 +408,9 @@ type
     // A_PhoenixPuff
     //
     //==============================================================================
+    /// <summary>
+    ///   Phoenix missile trail: homes in on the target and spawns two puffs drifting to the sides of its path.
+    /// </summary>
     class procedure A_PhoenixPuff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -318,6 +418,9 @@ type
     // A_InitPhoenixPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the powered Phoenix Rod flame thrower by setting the player's flame counter to FLAME_THROWER_TICS.
+    /// </summary>
     class procedure A_InitPhoenixPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -325,6 +428,10 @@ type
     // A_FirePhoenixPL2
     //
     //==============================================================================
+    /// <summary>
+    ///   Powered Phoenix Rod flame thrower tick: counts down flame time, ends the attack when it runs out, otherwise
+    ///   fires a flame missile.
+    /// </summary>
     class procedure A_FirePhoenixPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -332,6 +439,7 @@ type
     // A_ShutdownPhoenixPL2
     //
     //==============================================================================
+    /// <summary>Ends the powered flame thrower and charges the phoenix rod ammo for it.</summary>
     class procedure A_ShutdownPhoenixPL2(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -339,6 +447,7 @@ type
     // A_FlameEnd
     //
     //==============================================================================
+    /// <summary>Gives a dying flame a small upward momentum.</summary>
     class procedure A_FlameEnd(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -346,6 +455,7 @@ type
     // A_FloatPuff
     //
     //==============================================================================
+    /// <summary>Gives a puff upward momentum so it floats up.</summary>
     class procedure A_FloatPuff(puff: Pmobj_t); static;
 
     //==============================================================================
@@ -353,6 +463,10 @@ type
     // A_GauntletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Gauntlets attack: shakes the weapon sprite, hits in melee range for 1d2-type damage (more with the Tome) and
+    ///   drains health into the player.
+    /// </summary>
     class procedure A_GauntletAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -360,6 +474,9 @@ type
     // A_BeakReady
     //
     //==============================================================================
+    /// <summary>
+    ///   Chicken weapon ready frame: starts the beak attack when fire is pressed, otherwise lets the beak bob.
+    /// </summary>
     class procedure A_BeakReady(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -367,6 +484,7 @@ type
     // P_UpdateBeak
     //
     //==============================================================================
+    /// <summary>Sets the beak sprite height from the player's chicken peck counter so it pecks down and up.</summary>
     class procedure P_UpdateBeak(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -374,6 +492,10 @@ type
     // P_PostChickenWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   After the player turns back from a chicken, selects the given weapon as ready and lowers it to the bottom of
+    ///   the screen.
+    /// </summary>
     class procedure P_PostChickenWeapon(player: Pplayer_t; weapon: weapontype_t); static;
 
     //==============================================================================
@@ -381,6 +503,7 @@ type
     // P_OpenWeapons
     //
     //==============================================================================
+    /// <summary>Starts a level's weapon setup by resetting the list of mace spots.</summary>
     class procedure P_OpenWeapons; static;
 
     //==============================================================================
@@ -388,6 +511,10 @@ type
     // P_CloseWeapons
     //
     //==============================================================================
+    /// <summary>
+    ///   Ends the level's weapon setup: if mace spots exist, spawns one Firestorm Mace at a random spot (not always in
+    ///   deathmatch).
+    /// </summary>
     class procedure P_CloseWeapons; static;
 
     //==============================================================================
@@ -395,6 +522,9 @@ type
     // P_RepositionMace
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a mace thing to a randomly chosen mace spot and updates its position and floor and ceiling.
+    /// </summary>
     class procedure P_RepositionMace(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -402,6 +532,9 @@ type
     // P_AddMaceSpot
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores a possible mace location from the map thing; raises an error when there are too many spots.
+    /// </summary>
     class procedure P_AddMaceSpot(mthing: Pmapthing_t); static;
 
     //==============================================================================
@@ -409,6 +542,7 @@ type
     // P_ActivateBeak
     //
     //==============================================================================
+    /// <summary>Switches the player to the chicken beak as ready weapon and starts its ready animation.</summary>
     class procedure P_ActivateBeak(player: Pplayer_t); static;
   end;
 
@@ -424,6 +558,10 @@ type
     // P_CheckAmmo
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks that the player has ammo for the ready weapon at the current power level; if not, selects another
+    ///   weapon and returns False.
+    /// </summary>
     class function P_CheckAmmo(player: Pplayer_t): boolean; static;
 
     //==============================================================================
@@ -432,6 +570,10 @@ type
     // Starts bringing the pending weapon up from the bottom of the screen
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts raising the pending weapon: plays the gauntlet sound if needed and sets its raise state for the current
+    ///   weapon power level.
+    /// </summary>
     class procedure P_BringUpWeapon(player: Pplayer_t); static;
 
     //==============================================================================
@@ -439,6 +581,10 @@ type
     // P_FireWeapon
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the attack of the ready weapon if there is ammo: sets the player attack pose and the weapon's attack
+    ///   state for the weapon level.
+    /// </summary>
     class procedure P_FireWeapon(player: Pplayer_t); static;
   end;
 

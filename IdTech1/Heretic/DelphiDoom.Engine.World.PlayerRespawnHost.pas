@@ -38,25 +38,50 @@ type
     constructor Create(const AConsolePlayer: PInteger; const AGameAction: PGameAction);
 
     // IPlayerRespawnHost
+    /// <summary>Requests a full level reload by setting the game action to ga_loadlevel.</summary>
     procedure ReloadLevel;
+    /// <summary>Unlinks the player's old body from the player structure so it becomes a normal corpse.</summary>
     procedure DetachCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Tests whether the player can spawn at the given player start or deathmatch start, using the thing position and
+    ///   angle.
+    /// </summary>
     function CheckSpot(const APlayer: Integer; const AKind: TPlayerSpotKind;
       const AIndex: Integer): Boolean;
+    /// <summary>Spawns the player at the given player start or deathmatch start.</summary>
     procedure Spawn(const AKind: TPlayerSpotKind; const AIndex: Integer);
+    /// <summary>Sets the thing type of the given player start or deathmatch start.</summary>
     procedure SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
+    /// <summary>Returns how many deathmatch starts were loaded for the level.</summary>
     function DeathMatchSpotCount: Integer;
+    /// <summary>Returns the next value of the game's random number generator.</summary>
     function NextRandom: Integer;
+    /// <summary>Aborts with an engine error saying that at least four deathmatch spots are required.</summary>
     procedure TooFewDeathMatchSpots(const ACount: Integer);
 
     // ISpawnSpotHost
+    /// <summary>Tells whether the player currently has a map object.</summary>
     function PlayerHasBody(const APlayer: Integer): Boolean;
+    /// <summary>Returns the X coordinate of the player's body.</summary>
     function PlayerBodyX(const APlayer: Integer): Integer;
+    /// <summary>Returns the Y coordinate of the player's body.</summary>
     function PlayerBodyY(const APlayer: Integer): Integer;
+    /// <summary>Clears MF2_PASSMOBJ on the player's body so spot checks treat other things as blocking.</summary>
     procedure BeginPositionTest(const APlayer: Integer);
+    /// <summary>Restores MF2_PASSMOBJ on the player's body after a spot check.</summary>
     procedure EndPositionTest(const APlayer: Integer);
+    /// <summary>
+    ///   Returns the floor height at the spot, or the ceiling of the middle sector when the player spawn is flagged for
+    ///   it.
+    /// </summary>
     function SpotHeight(const APlayer, AX, AY: Integer): Integer;
+    /// <summary>Tells whether the player's body can occupy the given position without being blocked.</summary>
     function PositionFree(const APlayer, AX, AY: Integer): Boolean;
+    /// <summary>Hands the player's old body to the world's player corpse queue so it can be recycled.</summary>
     procedure FlushCorpse(const APlayer: Integer);
+    /// <summary>
+    ///   Spawns teleport fog 20 units in front of the spot and plays the teleport sound, except on the first frame.
+    /// </summary>
     procedure SpawnFog(const AX, AY, AHeight, AFineAngle: Integer);
   end;
 

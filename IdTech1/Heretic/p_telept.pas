@@ -54,6 +54,10 @@ type
     // TELEPORTATION
     //
     //==============================================================================
+    /// <summary>
+    ///   Line teleport: finds the destination spot with the line tag in another sector and teleports the thing there;
+    ///   missiles are ignored.
+    /// </summary>
     class function EV_Teleport(line: Pline_t; side: integer; thing: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -61,6 +65,10 @@ type
     // P_Teleport
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a thing to the position and angle with fog, sound and reset momentum; handles the player's view and feet
+    ///   clipping; returns False if blocked.
+    /// </summary>
     class function P_Teleport(thing: Pmobj_t; x, y: fixed_t; angle: angle_t; destfogdz: fixed_t = 0): boolean; static;
   end;
 

@@ -198,6 +198,10 @@ type
     // CheckForPushSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   When a thing hits a line that has a special, activates it as a push or impact line depending on the thing's
+    ///   PUSHWALL or IMPACT flag.
+    /// </summary>
     class procedure P_CheckForPushSpecial(line: Pline_t; side: integer; mobj: Pmobj_t); static;
   end;
 

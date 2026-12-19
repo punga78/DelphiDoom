@@ -57,6 +57,10 @@ type
     // FLOORS
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves a floor or ceiling toward a destination at a speed with Heretic's crush rules; returns ok, crushed or
+    ///   pastdest.
+    /// </summary>
     class function T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
       crush: boolean; floorOrCeiling: integer; direction: integer): result_e; static;
 
@@ -65,6 +69,10 @@ type
     // T_MoveFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker of a moving floor: moves the plane, plays the movement sound every 8 tics and finishes it when the
+    ///   destination is reached.
+    /// </summary>
     class procedure T_MoveFloor(floor: Pfloormove_t); static;
 
     //==============================================================================
@@ -72,6 +80,9 @@ type
     // EV_DoFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a floor movement of the given type in every sector with the line tag; returns non-zero if any started.
+    /// </summary>
     class function EV_DoFloor(line: Pline_t; floortype: floor_e): integer; static;
 
     //==============================================================================
@@ -79,6 +90,9 @@ type
     // EV_BuildStairs
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds stairs from the tagged sectors, raising adjacent sectors with the same floor texture step by step.
+    /// </summary>
     class function EV_BuildStairs(line: Pline_t; step: fixed_t): integer; static;
   end;
 
