@@ -90,6 +90,7 @@ type
     procedure ClearFrameFlags;
     procedure SpawnDrops;
     function CreateShooter: ID3MissileShooter;
+    procedure SetSpecialDamage(const AInflictor: TD3Entity);
   public
     /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
@@ -104,11 +105,19 @@ type
     /// <summary>idAI::Think: the scripts, the movement by animation, the blink, animation, presentation</summary>
     procedure Think; override;
     /// <summary>
-    ///   idAI::Killed with no inflictor nor attacker: the AI is dead, not solid, becomes a ragdoll if it has one and
-    ///   its script goes to <c>state_Killed</c>; the drops of <c>def_drops</c> are spawned. Killed again, it only feels
-    ///   it (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>).
+    ///   idAI::Killed: <c>AI_SPECIAL_DAMAGE</c> from the <c>special_damage</c> of the inflictor; the AI is dead, not
+    ///   solid, becomes a ragdoll if it has one, its targets are activated by the attacker and its script goes to
+    ///   <c>state_Killed</c>; the drops of <c>def_drops</c> are spawned. Killed again, it only feels it
+    ///   (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>). The alert of the other AIs (AlertAI) and AddAIKill are not ported.
     /// </summary>
-    procedure Killed(const ADamage: Integer); override;
+    procedure Killed(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+      const ALocation: Integer); override;
+    /// <summary>
+    ///   idAI::Pain: <c>AI_PAIN</c> is the pain of idActor, <c>AI_DAMAGE</c> is set, the eyes blink, and a hit by
+    ///   someone else gives <c>AI_SPECIAL_DAMAGE</c> from the inflictor (the enemy it makes is not ported)
+    /// </summary>
+    function Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+      const ALocation: Integer): Boolean; override;
     /// <summary>idAI::Event_RealKill (<c>kill</c> posts it): no health, the figure at rest, killed by itself</summary>
     procedure RealKill;
     /// <summary>
@@ -844,17 +853,52 @@ begin
   Present;
 end;
 
-procedure TD3AI.Killed(const ADamage: Integer);
+function TD3AI.Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+  const ALocation: Integer): Boolean;
+var
+  LPain: Boolean;
+begin
+  LPain := inherited Pain(AInflictor, AAttacker, ADamage, ADir, ALocation);
+  SetFlag(SPain, LPain);
+  SetFlag(SDamage, True);
+
+  // force a blink
+  ForceBlink;
+
+  // ignore damage from self
+  if AAttacker <> Self then
+  begin
+    SetSpecialDamage(AInflictor);
+    // the enemy that the damage makes (ReactionTo, AlertAI, SetEnemy) is not ported
+  end;
+
+  Result := LPain;
+end;
+
+procedure TD3AI.SetSpecialDamage(const AInflictor: TD3Entity);
+var
+  LSpecialDamage: Integer;
+begin
+  if not Assigned(Game) or not Assigned(Game.GetActorScripts) then
+    Exit;
+  if Assigned(AInflictor) then
+    LSpecialDamage := AInflictor.SpawnArgs.GetInt('special_damage')
+  else
+    LSpecialDamage := 0;
+  Game.GetActorScripts.SetFloat(EntityNumber, SSpecialDamage, LSpecialDamage);
+end;
+
+procedure TD3AI.Killed(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+  const ALocation: Integer);
 var
   LHead: TD3AFAttachment;
   LLength: Integer;
   LModelDeath: AnsiString;
 begin
+  // make sure the monster is activated
   if Assigned(FMissile) then
     FMissile.EndAttack;
-  // the inflictor is not known here, so there is no special damage
-  if Assigned(Game) and Assigned(Game.GetActorScripts) then
-    Game.GetActorScripts.SetFloat(EntityNumber, SSpecialDamage, 0);
+  SetSpecialDamage(AInflictor);
   if GetFlag(SDead) then
   begin
     SetFlag(SPain, True);
@@ -878,8 +922,10 @@ begin
     FBody.ForceDeltaMove(False);
   // end our looping ambient sound
   StopSound(D3_SND_CHANNEL_AMBIENT);
-  // the attacker is not known: nobody is alerted and the targets are activated by nobody
-  ActivateTargets(nil);
+  // gameLocal.AlertAI( attacker ) is not ported (nothing asks GetAlertEntity)
+
+  // activate targets
+  ActivateTargets(AAttacker);
 
   RemoveAttachments;
   if Assigned(FMissile) then
@@ -954,7 +1000,7 @@ begin
     LRagdoll.Rest;
     BecomeActive(D3_TH_PHYSICS);
   end;
-  Killed(0);
+  Killed(Self, Self, 0, TIdVec3.Create(0, 0, 0), D3_INVALID_JOINT);
 end;
 
 procedure TD3AI.StopThinking;

@@ -390,10 +390,15 @@ begin
     end);
   AType.AddEvent(ADefinitions.Define('getPainAnim', '', 's'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LPainAnim: AnsiString;
     begin
-      // the damage that names another one is not ported
+      // idActor::Event_GetPainAnim: the animation of the last pain, 'pain' before the first
+      LPainAnim := TD3Actor(ATarget).PainAnim;
+      if LPainAnim = '' then
+        LPainAnim := 'pain';
       if Assigned(Threads(TD3Actor(ATarget))) then
-        Threads(TD3Actor(ATarget)).ReturnString('pain');
+        Threads(TD3Actor(ATarget)).ReturnString(LPainAnim);
     end);
   AType.AddEvent(ADefinitions.Define('enableEyeFocus'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

@@ -26,7 +26,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
-  DelphiDoom.D3Game.CollisionModels.Intf,
+  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.ClipRenderModels.Intf,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClipModel;
 
@@ -69,6 +69,10 @@ type
     FDefaultClipModel: TD3ClipModel;
     FTouchCount: Integer;
     FCollisionModels: ID3CollisionModels;
+    FRenderModels: ID3ClipRenderModels;
+    procedure TraceRenderModel(var ATrace: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ARadius: Single;
+      const AAxis: TGeoMat3; const ATouch: TD3ClipModel);
+    class function TraceRadius(const ATrm: TTraceModel): Single; static;
     function CreateClipSectors(const ADepth: Integer; const ABounds: TGeoBounds;
       var AMaxSector: TGeoVec3): TD3ClipSector;
     procedure ClipModelsTouchingBoundsRecursive(const ANode: TD3ClipSector; const ABounds: TGeoBounds;
@@ -164,6 +168,11 @@ type
     ///   <c>LoadModel</c>); nil: only the models already loaded are seen
     /// </summary>
     property CollisionModels: ID3CollisionModels read FCollisionModels write FCollisionModels;
+    /// <summary>
+    ///   idRenderWorld::ModelTrace for the clip models made from a render model (the combat models); nil: the
+    ///   translations do not hit them (as a render world that finds nothing)
+    /// </summary>
+    property RenderModels: ID3ClipRenderModels read FRenderModels write FRenderModels;
     /// <summary>The bounds of the world model</summary>
     property WorldBounds: TGeoBounds read FWorldBounds;
     /// <summary>The box used by a query with no clip model</summary>
@@ -176,7 +185,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Errors, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.D3Game.Errors, DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.JointClipIds;
 
 const
   SNoWorldMap = 'idClip::Init: the collision model worldMap is not loaded';
@@ -465,6 +474,48 @@ begin
   end;
 end;
 
+class function TD3Clip.TraceRadius(const ATrm: TTraceModel): Single;
+begin
+  if Assigned(ATrm) then
+    Result := ATrm.Bounds.GetRadius
+  else
+    Result := 0.0;
+end;
+
+procedure TD3Clip.TraceRenderModel(var ATrace: TCollisionTrace; const AStart, AEnd: TGeoVec3; const ARadius: Single;
+  const AAxis: TGeoMat3; const ATouch: TD3ClipModel);
+var
+  LHit: TD3RenderModelHit;
+begin
+  ATrace.Fraction := 1.0;
+
+  // if the trace is passing through the bounds
+  if not Assigned(FRenderModels) or not ATouch.AbsBounds.Expand(ARadius).LineIntersection(AStart, AEnd) then
+    Exit;
+
+  // test with exact render model and modify trace_t structure accordingly
+  if FRenderModels.ModelTrace(ATouch.RenderModelHandle, ATouch.Entity, AStart, AEnd, ARadius, LHit) then
+  begin
+    ATrace.Fraction := LHit.Fraction;
+    ATrace.EndAxis := AAxis;
+    ATrace.EndPos := LHit.Point;
+    ATrace.C.Normal := LHit.Normal;
+    ATrace.C.Dist := LHit.Point.Dot(LHit.Normal);
+    ATrace.C.Point := LHit.Point;
+    ATrace.C.ContactType := ctTrmVertex;
+    ATrace.C.ModelFeature := 0;
+    ATrace.C.TrmFeature := 0;
+    if Assigned(LHit.Material) then
+      ATrace.C.Contents := LHit.Material.Contents
+    else
+      ATrace.C.Contents := 0;
+    ATrace.C.Material := LHit.Material;
+    // NOTE: trace.c.id will be the joint number (the original changes the id of the clip model, also for a hit
+    // that is not the nearest)
+    ATouch.Id := TD3JointClipIds.ToClipModelId(LHit.JointNumber);
+  end;
+end;
+
 function TD3Clip.TraceModelFor(const AModel: TD3ClipModel): TTraceModel;
 begin
   if not Assigned(AModel) then
@@ -516,11 +567,13 @@ var
   LTraceBounds: TGeoBounds;
   LTrace: TCollisionTrace;
   LTrm: TTraceModel;
+  LRadius: Single;
 begin
   if TestHugeTranslation(AResults, AModel, AStart, AEnd, ATrmAxis) then
     Exit;
 
   LTrm := TraceModelFor(AModel);
+  LRadius := TraceRadius(LTrm);
 
   AResults.Fraction := 1.0;
   AResults.EndPos := AEnd;
@@ -540,8 +593,11 @@ begin
       if not Assigned(LTouch) then
         Continue;
 
-      FManager.Translation(LTrace, AStart, AEnd, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
-        LTouch.Axis);
+      if LTouch.IsRenderModel then
+        TraceRenderModel(LTrace, AStart, AEnd, LRadius, ATrmAxis, LTouch)
+      else
+        FManager.Translation(LTrace, AStart, AEnd, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
+          LTouch.Axis);
 
       if LTrace.Fraction < AResults.Fraction then
       begin
@@ -567,6 +623,7 @@ var
   LTraceBounds: TGeoBounds;
   LTrace: TCollisionTrace;
   LTrm: TTraceModel;
+  LRadius: Single;
 begin
   if TestHugeTranslation(AResults, AModel, AStart, AEnd, ATrmAxis) then
   begin
@@ -575,6 +632,7 @@ begin
   end;
 
   LTrm := TraceModelFor(AModel);
+  LRadius := TraceRadius(LTrm);
 
   if not IsWorldPass(APassEntity) then
   begin
@@ -613,8 +671,11 @@ begin
       if not Assigned(LTouch) then
         Continue;
 
-      FManager.Translation(LTrace, AStart, AEnd, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
-        LTouch.Axis);
+      if LTouch.IsRenderModel then
+        TraceRenderModel(LTrace, AStart, AEnd, LRadius, ATrmAxis, LTouch)
+      else
+        FManager.Translation(LTrace, AStart, AEnd, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
+          LTouch.Axis);
 
       if LTrace.Fraction < AResults.Fraction then
       begin
@@ -682,6 +743,10 @@ begin
       begin
         LTouch := LList[LIndex];
         if not Assigned(LTouch) then
+          Continue;
+
+        // no contacts with render models
+        if LTouch.IsRenderModel then
           Continue;
 
         FManager.Contacts(LFound, AMaxContacts - AContacts.Count, AStart, ADir, ADepth, LTrm, ATrmAxis,
@@ -756,6 +821,10 @@ begin
     begin
       LTouch := LList[LIndex];
       if not Assigned(LTouch) then
+        Continue;
+
+      // no rotational collision with render models
+      if LTouch.IsRenderModel then
         Continue;
 
       FManager.Rotation(LTrace, AStart, LRotation, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
@@ -870,8 +939,11 @@ begin
         if not Assigned(LTouch) then
           Continue;
 
-        FManager.Translation(LTrace, AStart, AEnd, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
-          LTouch.Axis);
+        if LTouch.IsRenderModel then
+          TraceRenderModel(LTrace, AStart, AEnd, TraceRadius(LTrm), ATrmAxis, LTouch)
+        else
+          FManager.Translation(LTrace, AStart, AEnd, LTrm, ATrmAxis, AContentMask, LTouch.Handle, LTouch.Origin,
+            LTouch.Axis);
 
         if LTrace.Fraction < LTranslational.Fraction then
         begin
@@ -920,6 +992,10 @@ begin
       begin
         LTouch := LList[LIndex];
         if not Assigned(LTouch) then
+          Continue;
+
+        // no rotational collision detection with render models
+        if LTouch.IsRenderModel then
           Continue;
 
         FManager.Rotation(LTrace, LEndPosition, LEndRotation, LTrm, ATrmAxis, AContentMask, LTouch.Handle,
@@ -992,6 +1068,10 @@ begin
     begin
       LTouch := LList[LIndex];
       if not Assigned(LTouch) then
+        Continue;
+
+      // no contents test with render models
+      if LTouch.IsRenderModel then
         Continue;
 
       // if the entity does not have any contents we are looking for

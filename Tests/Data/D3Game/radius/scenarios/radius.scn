@@ -1,0 +1,80 @@
+# idGameLocal::RadiusDamage, RadiusPush and idEntity::CanDamage in the room of room.map: who is damaged, with which scale and
+# direction, who is pushed; idEntity::Damage ignores the scale, idActor::Damage truncates it
+init
+world 4094
+def splash_a damage 40 radius 128 push 5000 attackerDamageScale 0.5
+def splash_wide damage 30 radius 200
+def splash_none
+ent 5 entity
+takedamage 5 1
+health 5 100
+box 5 -16 -16 0 16 16 64
+origin 5 0 -100 0
+ent 6 entity
+takedamage 6 1
+health 6 10
+box 6 -16 -16 0 16 16 64
+origin 6 80 -150 0
+ent 7 actor
+takedamage 7 1
+health 7 100
+pain 7 500 0 1 0 -
+box 7 -16 -16 0 16 16 72
+origin 7 -60 -200 0
+ent 8 actor
+takedamage 8 1
+health 8 100
+box 8 -16 -16 0 16 16 72
+origin 8 0 -230 0
+ent 9 entity
+box 9 -8 -8 0 8 8 16
+origin 9 40 -120 0
+ent 10 entity
+takedamage 10 1
+health 10 50
+box 10 -16 -16 0 16 16 64
+origin 10 300 300 0
+ent 12 entity
+takedamage 12 1
+health 12 50
+box 12 -16 -16 0 16 16 64
+origin 12 300 -268 0
+ent 13 attachment
+takedamage 13 1
+body 13 7 3
+box 13 -8 -8 0 8 8 16
+origin 13 -30 -170 40
+ent 14 entity
+takedamage 14 1
+health 14 5
+box 14 -2 -2 -2 2 2 2
+origin 14 0 -150 40
+candamage 5 0 -150 40
+candamage 12 150 -268 40
+candamage 10 150 -268 40
+radius 0 -150 40 14 8 - 14 splash_a 1
+state 5
+state 6
+state 7
+state 8
+state 10
+state 14
+time 1000
+radius 0 -150 40 14 8 5 14 splash_a 0.75
+state 5
+state 7
+state 8
+radius 150 -268 40 - - - - splash_wide 1
+state 12
+radius 0 -150 40 14 14 - 9 splash_none 2
+radius 0 -150 40 14 8 - 14 splash_missing 1
+state 5
+state 7
+ent 15 entity
+takedamage 15 1
+health 15 50
+box 15 -16 -16 0 16 16 64
+origin 15 480 0 0
+candamage 15 600 0 40
+radius 600 0 40 - - - - splash_a 1
+state 15

@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
   DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
-  DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf;
+  DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf, DelphiDoom.D3Game.DamageStats.Intf;
 
 type
   /// <summary>
@@ -61,6 +61,7 @@ type
     FClasses: TD3ClassSystem;
     FGravity: ID3GravityCVar;
     FProjectileStats: ID3ProjectileStats;
+    FDamageStats: ID3DamageStats;
     FCollisionModels: ID3CollisionModels;
     FFxDecls: ID3FxDecls;
     FFigures: ID3ArticulatedFigures;
@@ -128,6 +129,8 @@ type
     ///   usercmd generator of the session is not connected to the game); empty unless told otherwise
     /// </summary>
     property TestUsercmds: TD3TestUsercmds read FTestUsercmds;
+    /// <summary>The hits, the health taken, the kills and the splash damages since the creation</summary>
+    property DamageStats: ID3DamageStats read FDamageStats;
   end;
 
 implementation
@@ -155,6 +158,8 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
+  DelphiDoom.D3Game.DamageStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
+  DelphiDoom.D3Game.CombatLinkRunner,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
@@ -211,6 +216,9 @@ begin
   // before the game it reads
   FPresenter := nil;
   FRenderModels := nil;
+  // the trace of the combat models holds the render world and the catalog
+  if Assigned(FClip) then
+    FClip.RenderModels := nil;
   // the host and the world keep a bare pointer to the game
   if Assigned(FScriptHost) then
     FScriptHost.Attach(nil);
@@ -370,6 +378,10 @@ begin
   TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
+  FDamageStats := TD3DamageStats.Create;
+  FGame.DamageStats := FDamageStats;
+  // the splash damage; no idRenderWorld::FastWorldTrace is ported: nothing blocks its push
+  FGame.RadiusDamage := TD3RadiusDamage.Create(FGame, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
@@ -442,6 +454,10 @@ begin
     LPresent := TD3RenderPresentRunner.Create(FRunner, FLoader, LPresenter);
     FRunner := LPresent;
     FLoader := LPresent;
+    // the combat models of the actors: linked at the entity definitions just presented, traced by the clip with
+    // idRenderWorld::ModelTrace (the projectiles hit the triangles of the actors)
+    FClip.RenderModels := TD3RenderModelTrace.Create(FGame.RenderWorld, FRenderMaterials, FCatalog);
+    FRunner := TD3CombatLinkRunner.Create(FRunner, FGame, LPresenter, FGame.RenderWorld);
   end;
 end;
 

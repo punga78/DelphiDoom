@@ -30,7 +30,7 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf,
-  DelphiDoom.D3Game.DamageEffect.Intf;
+  DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf;
 
 type
   TD3Entity = class;
@@ -136,6 +136,10 @@ type
       const AMaterial: AnsiString);
     /// <summary>The damage effects of the game (sounds, wounds, blood splats and decals of the impacts)</summary>
     function GetDamageEffects: ID3DamageEffects;
+    /// <summary>The counts of the damage; nil for a game that does not count it</summary>
+    function GetDamageStats: ID3DamageStats;
+    /// <summary>idGameLocal::RadiusDamage; nil for a game with no splash damage</summary>
+    function GetRadiusDamage: ID3RadiusDamage;
   end;
 
   /// <summary>
@@ -314,6 +318,11 @@ type
     ///   SND_CHANNEL_BODY and its (virtual) <c>ProjectOverlay</c>; no joints. A class with joints adds them
     /// </summary>
     function DamageEffectTarget: TD3DamageEffectTarget; virtual;
+    /// <summary>
+    ///   The damage of a hit for the counts of the game (nothing for a damage of zero or less); <c>AKilled</c>: the
+    ///   hit took the health from above zero to zero or below (a hit on a dead entity is not a kill)
+    /// </summary>
+    procedure NoteDamage(const ADamage: Integer; const AKilled: Boolean);
   public
     /// <summary>An entity of the world; the canceller is told when it is destroyed</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
@@ -338,8 +347,8 @@ type
     function Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean; virtual;
     /// <summary>idEntity::GetImpactInfo: all zeros for a physics that takes no impacts</summary>
     function GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
-    /// <summary>idEntity::ApplyImpulse: nothing for a physics that takes no impacts</summary>
-    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+    /// <summary>idEntity::ApplyImpulse: nothing for a physics that takes no impacts (virtual, as in the original)</summary>
+    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3); virtual;
     /// <summary>idEntity::ActivatePhysics</summary>
     procedure ActivatePhysics;
     /// <summary>
@@ -460,10 +469,21 @@ type
     /// <summary>idEntity::Show</summary>
     procedure Show; virtual;
     /// <summary>
-    ///   idEntity::Damage with a damage def: nothing here (no health, no damage defs); a class that wants to see it
-    ///   overrides it
+    ///   idEntity::Damage from the world (no inflictor nor attacker), with no direction and no location
     /// </summary>
-    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); virtual;
+    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); overload;
+    /// <summary>
+    ///   idEntity::Damage: an entity that takes damage loses the <c>damage</c> of the def (the scale is for the
+    ///   subclasses); at zero health or below it is killed, otherwise it feels pain. A missing inflictor or attacker
+    ///   is the world; the attacker is told first (<c>DamageFeedback</c>). A missing def is an error of the game.
+    /// </summary>
+    procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
+      const AScale: Single; const ALocation: Integer); overload; virtual;
+    /// <summary>
+    ///   idEntity::DamageFeedback: the entity hurt a victim with that inflictor and may change the damage; nothing
+    ///   in the base (the player's is not ported)
+    /// </summary>
+    procedure DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer); virtual;
     /// <summary>
     ///   idEntity::AddDamageEffect: what a projectile or a melee hit leaves on an entity that bleeds (an impact sound
     ///   and a wound overlay of the surface type of the collision); nothing for an entity with no game
@@ -622,9 +642,21 @@ type
     /// <summary>fl.takedamage: an entity that does not take damage ignores <c>Damage</c> (false until a class sets it)</summary>
     property TakeDamage: Boolean read FTakeDamage write FTakeDamage;
     /// <summary>idEntity::Pain: the entity took damage and is alive; false (it has no pain animation)</summary>
-    function Pain(const ADamage: Integer): Boolean; virtual;
+    function Pain(const ADamage: Integer): Boolean; overload; virtual;
+    /// <summary>
+    ///   idEntity::Pain with who hurt the entity, the direction and the location; the base calls
+    ///   <c>Pain( damage )</c>
+    /// </summary>
+    function Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+      const ALocation: Integer): Boolean; overload; virtual;
     /// <summary>idEntity::Killed: the entity's health went to zero or below; nothing in the base</summary>
-    procedure Killed(const ADamage: Integer); virtual;
+    procedure Killed(const ADamage: Integer); overload; virtual;
+    /// <summary>
+    ///   idEntity::Killed with who killed the entity, the direction and the location; the base calls
+    ///   <c>Killed( damage )</c>
+    /// </summary>
+    procedure Killed(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+      const ALocation: Integer); overload; virtual;
     /// <summary>The keys and values the entity was spawned with</summary>
     property SpawnArgs: TIdDict read FSpawnArgs;
     /// <summary>The node of the list of all the spawned entities (<c>gameLocal.spawnedEntities</c>)</summary>
@@ -2093,12 +2125,27 @@ begin
 end;
 
 procedure TD3Entity.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+begin
+  Damage(nil, nil, TIdVec3.Create(0, 0, 0), ADamageDefName, AScale, D3_INVALID_JOINT);
+end;
+
+procedure TD3Entity.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
+  const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 var
+  LInflictor, LAttacker: TD3Entity;
   LDef: ID3EntityDef;
   LDamage: Integer;
+  LWasAlive: Boolean;
 begin
   if not FTakeDamage then
     Exit;
+
+  LInflictor := AInflictor;
+  if not Assigned(LInflictor) then
+    LInflictor := FWorld.GetWorldEntity;
+  LAttacker := AAttacker;
+  if not Assigned(LAttacker) then
+    LAttacker := FWorld.GetWorldEntity;
 
   LDef := FWorld.FindEntityDef(ADamageDefName);
   if not Assigned(LDef) then
@@ -2106,20 +2153,45 @@ begin
 
   LDamage := LDef.GetDict.GetInt('damage');
 
-  // the original informs the attacker (DamageFeedback, implemented in subclasses): there is no attacker here
+  // inform the attacker that they hit someone (the world is missing in a game without worldspawn)
+  if Assigned(LAttacker) then
+    LAttacker.DamageFeedback(Self, LInflictor, LDamage);
   if LDamage <> 0 then
   begin
     // do the damage
+    LWasAlive := FHealth > 0;
     Dec(FHealth, LDamage);
     if FHealth <= 0 then
     begin
       if FHealth < -999 then
         FHealth := -999;
-      Killed(LDamage);
+      NoteDamage(LDamage, LWasAlive);
+      Killed(LInflictor, LAttacker, LDamage, ADir, ALocation);
     end
     else
-      Pain(LDamage);
+    begin
+      NoteDamage(LDamage, False);
+      Pain(LInflictor, LAttacker, LDamage, ADir, ALocation);
+    end;
   end;
+end;
+
+procedure TD3Entity.DamageFeedback(const AVictim, AInflictor: TD3Entity; var ADamage: Integer);
+begin
+end;
+
+procedure TD3Entity.NoteDamage(const ADamage: Integer; const AKilled: Boolean);
+var
+  LStats: ID3DamageStats;
+begin
+  if (ADamage <= 0) or not Assigned(FGame) then
+    Exit;
+  LStats := FGame.GetDamageStats;
+  if not Assigned(LStats) then
+    Exit;
+  LStats.NoteDamage(ADamage);
+  if AKilled then
+    LStats.NoteKilled;
 end;
 
 procedure TD3Entity.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;
@@ -2171,8 +2243,20 @@ begin
   Result := False;
 end;
 
+function TD3Entity.Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+  const ALocation: Integer): Boolean;
+begin
+  Result := Pain(ADamage);
+end;
+
 procedure TD3Entity.Killed(const ADamage: Integer);
 begin
+end;
+
+procedure TD3Entity.Killed(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+  const ALocation: Integer);
+begin
+  Killed(ADamage);
 end;
 
 function TD3Entity.RequirementMet(const AActivator: TD3Entity; const ARequires: AnsiString;

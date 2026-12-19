@@ -41,8 +41,9 @@ type
     procedure ClearBody;
     /// <summary>idAFAttachment::GetBody: nil if the body is gone</summary>
     function GetBody: TD3Entity;
-    /// <summary>idAFAttachment::Damage: the body takes it</summary>
-    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>idAFAttachment::Damage: the body takes it, at the joint the part is on</summary>
+    procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
+      const AScale: Single; const ALocation: Integer); override;
     /// <summary>
     ///   idAFAttachment::AddDamageEffect: the effect goes to the body, on the clip model id of the joint the part is
     ///   on
@@ -82,13 +83,14 @@ begin
     Result := nil;
 end;
 
-procedure TD3AFAttachment.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+procedure TD3AFAttachment.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
+  const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 var
   LBody: TD3Entity;
 begin
   LBody := GetBody;
   if Assigned(LBody) then
-    LBody.Damage(ADamageDefName, AScale);
+    LBody.Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, FAttachJoint);
 end;
 
 procedure TD3AFAttachment.AddDamageEffect(const ACollision: TCollisionTrace; const AVelocity: TIdVec3;

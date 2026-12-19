@@ -31,7 +31,7 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
   DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf;
+  DelphiDoom.D3Game.AF, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.D3Game.Actor.Pain;
 
 type
   /// <summary>
@@ -63,6 +63,7 @@ type
     FBlinkMinimum: Integer;
     FBlinkMaximum: Integer;
     FPainTime: Integer;
+    FPain: TD3ActorPain;
     FGibWarned: Boolean;
     function AnimSource: TD3ActorAnimSource;
     procedure ConstructScript;
@@ -104,6 +105,8 @@ type
     procedure UpdateAnimState;
     /// <summary>idActor::CheckBlink</summary>
     procedure CheckBlink;
+    /// <summary><c>blink_time = 0</c>: the next CheckBlink blinks (idAI::Pain forces a blink)</summary>
+    procedure ForceBlink;
     /// <summary>
     ///   idActor::LoadAF: the figure of the <c>ragdoll</c> key, loaded and not started; false without the key or when
     ///   it does not load (a warning, not an error)
@@ -163,17 +166,28 @@ type
     /// <summary>idActor::RemoveAttachments: the attached entities with the key <c>remove</c> go</summary>
     procedure RemoveAttachments;
     /// <summary>
-    ///   idActor::Damage with no inflictor nor attacker (the world) and no location: the damage of the def times the
-    ///   scale; at zero health the actor is killed, else it feels pain; no damage puts the figure to rest
+    ///   idActor::Damage: the damage of the def times the scale, truncated (no damage groups: every location counts
+    ///   as one); the attacker is told; at zero health the actor is killed (and gibbed below -20 if both keys say
+    ///   so), else it feels pain; no damage puts the figure to rest. The final boss takes damage only from the soul
+    ///   cube.
     /// </summary>
-    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
+      const AScale: Single; const ALocation: Integer); override;
     /// <summary>
     ///   idActor::ProjectOverlay: on the actor, then on every entity bound to it that takes damage and bleeds (its
     ///   head, its attachments)
     /// </summary>
     procedure ProjectOverlay(const AOrigin, ADir: TIdVec3; const ASize: Single; const AMaterial: AnsiString); override;
-    /// <summary>idActor::Pain: only the rest of the figure (the pain itself is not ported)</summary>
-    function Pain(const ADamage: Integer): Boolean; override;
+    /// <summary>
+    ///   idActor::Pain: the figure at rest, the pain sound at most once every <c>pain_delay</c>, and true if a pain
+    ///   animation plays (<c>PainAnim</c>; no damage groups)
+    /// </summary>
+    function Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+      const ALocation: Integer): Boolean; override;
+    /// <summary>idActor::painAnim: the animation of the last pain; '' before</summary>
+    function PainAnim: AnsiString;
+    /// <summary>idActor::pain_debounce_time: no pain sound before it</summary>
+    function PainDebounceTime: Integer;
     /// <summary>The figure of the <c>ragdoll</c> key; nil without one</summary>
     function Ragdoll: TD3AF;
     /// <summary>The animation states of head, torso and legs</summary>
@@ -241,6 +255,8 @@ const
   SDestructorFailed = 'the script destructor of ''%s'' failed: %s';
   SLockup = 'idActor::UpdateScript: exited loop to prevent lockup';
   SUnknownDamageDef = 'Unknown damageDef ''%s''' + #10;
+  // idSoulCubeMissile::Type: the only inflictor that hurts the final boss
+  SSoulCubeClass = 'idSoulCubeMissile';
   SGibNotPorted = 'idActor::Gib: the gibs are not ported, ''%s'' is not gibbed by ''%s''';
   SUnknownFunction = 'Unknown function ''%s'' in the script object of ''%s''';
   DEGREES_TO_RADIANS = Pi / 180;
@@ -256,6 +272,7 @@ begin
   inherited Create(AWorld, AEventCanceller, AAnimation);
   FAnims := TD3ActorAnims.Create(AnimSource);
   FScript := TD3ActorScript.Create;
+  FPain := TD3ActorPain.Create;
 end;
 
 procedure TD3Actor.SpawnActor;
@@ -632,6 +649,11 @@ begin
   end;
 end;
 
+procedure TD3Actor.ForceBlink;
+begin
+  FBlinkTime := 0;
+end;
+
 function TD3Actor.NextBlinkTime: Integer;
 begin
   Result := Trunc(CurrentTime + FBlinkMinimum + Game.RandomFloat * (FBlinkMaximum - FBlinkMinimum));
@@ -782,34 +804,59 @@ begin
   end;
 end;
 
-procedure TD3Actor.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+procedure TD3Actor.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
+  const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 var
+  LInflictor, LAttacker: TD3Entity;
   LDef: ID3EntityDef;
   LDamage: Integer;
+  LScaled: Double;
+  LWasAlive: Boolean;
 begin
   if not TakeDamage then
     Exit;
-  // the inflictor is the world here, never the soul cube
-  if FFinalBoss then
+
+  LInflictor := AInflictor;
+  if not Assigned(LInflictor) then
+    LInflictor := World.GetWorldEntity;
+  LAttacker := AAttacker;
+  if not Assigned(LAttacker) then
+    LAttacker := World.GetWorldEntity;
+
+  if FFinalBoss and not (Assigned(LInflictor) and (LInflictor.GetClassname = SSoulCubeClass)) then
     Exit;
+
   LDef := World.FindEntityDef(ADamageDefName);
   if not Assigned(LDef) then
     World.Error(AnsiString(Format(SUnknownDamageDef, [string(ADamageDefName)])));
-  // int * float, truncated; no damage groups: the location is INVALID_JOINT
-  LDamage := Trunc(LDef.GetDict.GetInt('damage') * AScale);
+
+  // int * float, truncated: the product is exact in a Double, as in the x87 registers of the original
+  LScaled := AScale;
+  LScaled := LDef.GetDict.GetInt('damage') * LScaled;
+  LDamage := Trunc(LScaled);
+  // GetDamageForLocation: the damage groups (damage_zone, damage_scale) are not ported, every scale is one
+
+  // inform the attacker that they hit someone
+  if Assigned(LAttacker) then
+    LAttacker.DamageFeedback(Self, LInflictor, LDamage);
   if LDamage > 0 then
   begin
+    LWasAlive := Health > 0;
     ChangeHealth(Health - LDamage);
     if Health <= 0 then
     begin
       if Health < -999 then
         ChangeHealth(-999);
-      Killed(LDamage);
+      NoteDamage(LDamage, LWasAlive);
+      Killed(LInflictor, LAttacker, LDamage, ADir, ALocation);
       if (Health < -20) and SpawnArgs.GetBool('gib') and LDef.GetDict.GetBool('gib') then
         Gib(ADamageDefName);
     end
     else
-      Pain(LDamage);
+    begin
+      NoteDamage(LDamage, False);
+      Pain(LInflictor, LAttacker, LDamage, ADir, ALocation);
+    end;
   end
   else if Assigned(AF) and AF.IsLoaded then
   begin
@@ -819,7 +866,13 @@ begin
   end;
 end;
 
-function TD3Actor.Pain(const ADamage: Integer): Boolean;
+function TD3Actor.Pain(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
+  const ALocation: Integer): Boolean;
+var
+  LInput: TD3PainInput;
+  LSound: AnsiString;
+  LLength: Integer;
+  LSelf: TD3Actor;
 begin
   if Assigned(AF) and AF.IsLoaded then
   begin
@@ -827,7 +880,38 @@ begin
     AF.Rest;
     BecomeActive(D3_TH_PHYSICS);
   end;
-  Result := inherited Pain(ADamage);
+
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  LInput := Default(TD3PainInput);
+  LInput.Time := CurrentTime;
+  LInput.Health := Health;
+  LInput.Damage := ADamage;
+  LInput.PainDelay := FPainDelay;
+  LInput.PainThreshold := FPainThreshold;
+  LInput.PainTime := FPainTime;
+  LInput.AllowPain := FAnims.AllowPain;
+  // GetDamageGroup: no damage groups
+  LInput.DamageGroup := '';
+  LInput.AnimPrefix := FAnims.Prefix;
+  LInput.HasAnim :=
+    function(AName: AnsiString): Boolean
+    begin
+      Result := LSelf.Animator.HasAnim(AName);
+    end;
+  Result := FPain.Pain(LInput, LSound);
+  if LSound <> '' then
+    StartSound(LSound, D3_SND_CHANNEL_VOICE, 0, LLength);
+end;
+
+function TD3Actor.PainAnim: AnsiString;
+begin
+  Result := FPain.PainAnim;
+end;
+
+function TD3Actor.PainDebounceTime: Integer;
+begin
+  Result := FPain.DebounceTime;
 end;
 
 procedure TD3Actor.Gib(const ADamageDefName: AnsiString);
@@ -1004,6 +1088,7 @@ begin
   if Assigned(FScript) then
     FScript.Shutdown;
   FreeAndNil(FScript);
+  FreeAndNil(FPain);
   inherited Destroy;
 end;
 
