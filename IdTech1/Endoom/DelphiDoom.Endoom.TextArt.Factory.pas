@@ -20,7 +20,11 @@ type
   /// <summary>The only place that knows the classes of the text art</summary>
   TEndoomTextArtFactory = class
   public
+    /// <summary>
+    /// Returns the method for the kind: the special characters method (basic or extended) for those kinds, the matching class for the others.
+    /// </summary>
     class function CreateMethod(AKind: TEndoomTextArtKind): IEndoomTextArtMethod; static;
+    /// <summary>Returns a converter that shrinks pictures with the given resampler.</summary>
     /// <param name="AResampler">What shrinks the picture to 160x50 (the Lanczos of the imaging library)</param>
     class function CreateConverter(const AResampler: IImagingResampler): IEndoomTextArtConverter; static;
   end;

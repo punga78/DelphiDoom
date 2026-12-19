@@ -22,16 +22,38 @@ type
   ///   0..7: the same indices as ENDOOM_COLORS)
   /// </summary>
   IEndoomScreen = interface
+    /// <summary>
+    /// Returns the cell (character and attribute) at the given column and row; raises EEndoomException outside the screen.
+    /// </summary>
     ['{B4D82A6F-31C7-49E5-8A0B-6F5C9E1D2073}']
     function GetCell(AX, AY: Integer): TEndoomCell;
+    /// <summary>
+    /// Stores a cell at the given column and row; raises EEndoomException outside the screen or for a color that does not exist.
+    /// </summary>
     procedure SetCell(AX, AY: Integer; const ACell: TEndoomCell);
+    /// <summary>Returns the character code of the cell; raises EEndoomException outside the screen.</summary>
     function GetCharacter(AX, AY: Integer): Byte;
+    /// <summary>Sets the character code of the cell; raises EEndoomException outside the screen.</summary>
     procedure SetCharacter(AX, AY: Integer; ACode: Byte);
+    /// <summary>
+    /// Returns the foreground color index (0..15) of the cell; raises EEndoomException outside the screen.
+    /// </summary>
     function GetForeground(AX, AY: Integer): Integer;
+    /// <summary>
+    /// Sets the foreground color index (0..15); raises EEndoomException outside the screen or for a color out of range.
+    /// </summary>
     procedure SetForeground(AX, AY: Integer; AColor: Integer);
+    /// <summary>
+    /// Returns the background color index (0..7) of the cell; raises EEndoomException outside the screen.
+    /// </summary>
     function GetBackground(AX, AY: Integer): Integer;
+    /// <summary>
+    /// Sets the background color index (0..7); raises EEndoomException outside the screen or for a color out of range.
+    /// </summary>
     procedure SetBackground(AX, AY: Integer; AColor: Integer);
+    /// <summary>Returns whether the cell blinks; raises EEndoomException outside the screen.</summary>
     function GetBlink(AX, AY: Integer): Boolean;
+    /// <summary>Turns the blinking of the cell on or off; raises EEndoomException outside the screen.</summary>
     procedure SetBlink(AX, AY: Integer; ABlink: Boolean);
     /// <summary>Every cell becomes 0, 0: no character, black on black, no blinking</summary>
     procedure Clear;
@@ -54,11 +76,13 @@ type
     procedure LoadFromBytes(const ABytes: TBytes);
     /// <summary>This screen becomes a copy of another (the old AssignTo did it the other way round)</summary>
     procedure AssignFrom(const ASource: IEndoomScreen);
+    /// <summary>True when the other screen has exactly the same 4000 bytes; False when AOther is nil.</summary>
     function IsSameAs(const AOther: IEndoomScreen): Boolean;
   end;
 
   /// <summary>Where the picture of the font (DOSFONT: 128x128 bytes, 0 is the background) comes from</summary>
   IEndoomFontSource = interface
+    /// <summary>Returns the font picture, 128x128 bytes where 0 is the background.</summary>
     ['{5A93E0C8-D17B-4F26-92A4-0B7E8C3D6F15}']
     function GetFont: TBytes;
   end;

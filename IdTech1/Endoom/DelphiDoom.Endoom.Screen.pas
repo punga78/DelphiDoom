@@ -29,26 +29,63 @@ type
     class procedure CheckBackground(AColor: Integer); static;
     class function Clip(const ARect: TEndoomRect; out AClipped: TEndoomRect): Boolean; static;
   public
+    /// <summary>Creates a screen with every cell cleared (no character, black on black, no blinking).</summary>
     constructor Create;
+    /// <summary>Returns the cell at the given column and row; raises EEndoomException outside the screen.</summary>
     function GetCell(AX, AY: Integer): TEndoomCell;
+    /// <summary>
+    /// Stores a cell at the given column and row; raises EEndoomException outside the screen or for a color that does not exist.
+    /// </summary>
     procedure SetCell(AX, AY: Integer; const ACell: TEndoomCell);
+    /// <summary>Returns the character code of the cell; raises EEndoomException outside the screen.</summary>
     function GetCharacter(AX, AY: Integer): Byte;
+    /// <summary>Sets the character code of the cell; raises EEndoomException outside the screen.</summary>
     procedure SetCharacter(AX, AY: Integer; ACode: Byte);
+    /// <summary>Returns the foreground color index (0..15); raises EEndoomException outside the screen.</summary>
     function GetForeground(AX, AY: Integer): Integer;
+    /// <summary>
+    /// Sets the foreground color index (0..15); raises EEndoomException outside the screen or for a color out of range.
+    /// </summary>
     procedure SetForeground(AX, AY: Integer; AColor: Integer);
+    /// <summary>Returns the background color index (0..7); raises EEndoomException outside the screen.</summary>
     function GetBackground(AX, AY: Integer): Integer;
+    /// <summary>
+    /// Sets the background color index (0..7); raises EEndoomException outside the screen or for a color out of range.
+    /// </summary>
     procedure SetBackground(AX, AY: Integer; AColor: Integer);
+    /// <summary>
+    /// Returns whether the cell blinks (bit 7 of its attribute); raises EEndoomException outside the screen.
+    /// </summary>
     function GetBlink(AX, AY: Integer): Boolean;
+    /// <summary>Turns the blinking of the cell on or off; raises EEndoomException outside the screen.</summary>
     procedure SetBlink(AX, AY: Integer; ABlink: Boolean);
+    /// <summary>Resets every cell to character 0 and attribute 0.</summary>
     procedure Clear;
+    /// <summary>
+    /// Sets the background of the cells of the rectangle that are on the screen; raises EEndoomException for a color out of range.
+    /// </summary>
     procedure FillBackground(const ARect: TEndoomRect; AColor: Integer);
+    /// <summary>
+    /// Sets the foreground of the cells of the rectangle that are on the screen; raises EEndoomException for a color out of range.
+    /// </summary>
     procedure FillForeground(const ARect: TEndoomRect; AColor: Integer);
+    /// <summary>Sets the character of the cells of the rectangle that are on the screen.</summary>
     procedure FillCharacter(const ARect: TEndoomRect; ACode: Byte);
+    /// <summary>Copies the cells of the rectangle, clipped to the screen, into a block.</summary>
     function CopyBlock(const ARect: TEndoomRect): TEndoomBlock;
+    /// <summary>
+    /// Writes the block with its top left corner at the given cell, dropping the cells that fall outside the screen.
+    /// </summary>
     procedure PasteBlock(const ABlock: TEndoomBlock; AX, AY: Integer);
+    /// <summary>Returns the 4000 bytes of the lump: character and attribute of each cell, row after row.</summary>
     function ToBytes: TBytes;
+    /// <summary>
+    /// Loads the first 4000 bytes of a lump or file; raises EEndoomException when fewer bytes are given.
+    /// </summary>
     procedure LoadFromBytes(const ABytes: TBytes);
+    /// <summary>Makes this screen a copy of the source; the source is not changed.</summary>
     procedure AssignFrom(const ASource: IEndoomScreen);
+    /// <summary>True when the other screen has exactly the same bytes; False when AOther is nil.</summary>
     function IsSameAs(const AOther: IEndoomScreen): Boolean;
   end;
 

@@ -18,8 +18,14 @@ type
   /// <summary>The picture of the ENDOOM screen, as the old e_endoom.pas drew it</summary>
   TEndoomRenderer = class(TInterfacedObject, IEndoomRenderer)
   public
+    /// <summary>
+    /// Draws the 640x200 picture of the text screen with the palette index of each of the 16 text colors; with ABlinkVisible false, blinking cells show only their background.
+    /// </summary>
     procedure RenderIndexed(const AScreen, AFont: TBytes; const AColorIndices: array of Byte;
       ABlinkVisible: Boolean; var AOutput: TBytes);
+    /// <summary>
+    /// Expands the 8 bit picture to $FFRRGGBB pixels using the palette, in rows of AStride pixels.
+    /// </summary>
     procedure ConvertToRgb32(const AIndexed: TBytes; const APalette: array of Cardinal;
       AStride: Integer; var AOutput: TArray<Cardinal>);
   end;

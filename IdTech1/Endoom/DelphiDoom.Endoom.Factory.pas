@@ -17,7 +17,9 @@ type
   /// <summary>The only place that knows the class behind IEndoomRenderer</summary>
   TEndoomFactory = class
   public
+    /// <summary>Returns a new renderer; the only place that creates the concrete TEndoomRenderer.</summary>
     class function CreateRenderer: IEndoomRenderer; static;
+    /// <summary>Returns a new session that counts the time of the end screen at the given tic rate.</summary>
     /// <param name="ATicRate">The tics in a second</param>
     class function CreateSession(ATicRate: Integer): IEndoomSession; static;
   end;

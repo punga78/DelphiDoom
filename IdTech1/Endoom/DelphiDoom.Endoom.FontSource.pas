@@ -18,6 +18,7 @@ type
   /// <summary>The font of ENDEDIT (ENDOOM_EDITOR_FONT), built into the program</summary>
   TEndoomEmbeddedFontSource = class(TInterfacedObject, IEndoomFontSource)
   public
+    /// <summary>Returns a copy of the font built into the program, as a new byte array.</summary>
     function GetFont: TBytes;
   end;
 

@@ -28,13 +28,24 @@ type
     FBlinkVisible: Boolean;
     FNeedsRedraw: Boolean;
   public
+    /// <summary>
+    /// Sets the tic rate; raises EArgumentOutOfRangeException when it is below 2. Starts with blinking cells visible and a redraw pending.
+    /// </summary>
     /// <param name="ATicRate">The tics in a second (35); raises EArgumentOutOfRangeException below 2</param>
     constructor Create(ATicRate: Integer);
+    /// <summary>Marks the screen as shown: starts the tic count and asks for a redraw.</summary>
     procedure Start;
+    /// <summary>
+    /// Advances one tic and updates the blinking phase; returns True from the tenth second on. Does nothing and returns False before Start.
+    /// </summary>
     function Tick: Boolean;
+    /// <summary>True once more than half a second of tics has passed since Start.</summary>
     function AcceptsKey: Boolean;
+    /// <summary>Returns the current blinking phase: False while the blinking cells are hidden.</summary>
     function IsBlinkVisible: Boolean;
+    /// <summary>True after Start or after the blinking phase changed, until Drawn is called.</summary>
     function NeedsRedraw: Boolean;
+    /// <summary>Clears the redraw request after the caller has drawn the picture.</summary>
     procedure Drawn;
   end;
 

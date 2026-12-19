@@ -21,9 +21,14 @@ type
   ///   do not choose the foreground, or the background, of every cell)
   /// </summary>
   IEndoomTextArtMethod = interface
+    /// <summary>Returns the kind of this method.</summary>
     ['{C2A5D183-7F04-4E69-B1A8-5D3E9F0C6B27}']
     function GetKind: TEndoomTextArtKind;
+    /// <summary>
+    /// Updates the cell from the four pixel samples; only the fields the method decides on change.
+    /// </summary>
     procedure Convert(const ASamples: TEndoomTextArtSamples; var ACell: TEndoomTextArtCell);
+    /// <summary>The kind of the method, as chosen by the user.</summary>
     property Kind: TEndoomTextArtKind read GetKind;
   end;
 

@@ -18,7 +18,11 @@ type
   /// <summary>ta_background_only: the background nearest to the average of the four pixels; the character stays</summary>
   TEndoomTextArtBackgroundOnly = class(TInterfacedObject, IEndoomTextArtMethod)
   public
+    /// <summary>Returns eakBackgroundOnly.</summary>
     function GetKind: TEndoomTextArtKind;
+    /// <summary>
+    /// Sets only the background to the nearest of the 8 to the average of the four pixels; foreground and character stay.
+    /// </summary>
     procedure Convert(const ASamples: TEndoomTextArtSamples; var ACell: TEndoomTextArtCell);
   end;
 

@@ -27,7 +27,13 @@ type
     FPalette: array[0..ENDOOM_PALETTE_SIZE - 1] of Cardinal;
     FIndexed: TBytes;
   public
+    /// <summary>
+    /// Binds the image maker to the renderer and prepares the identity indices and the 16 ENDOOM_COLORS palette; raises EArgumentNilException when ARenderer is nil.
+    /// </summary>
     constructor Create(const ARenderer: IEndoomRenderer);
+    /// <summary>
+    /// Renders the screen as 640x200 $FFRRGGBB pixels into APixels; raises EArgumentNilException when AScreen is nil.
+    /// </summary>
     procedure Render(const AScreen: IEndoomScreen; const AFont: TBytes; ABlinkVisible: Boolean;
       var APixels: TArray<Cardinal>);
   end;
