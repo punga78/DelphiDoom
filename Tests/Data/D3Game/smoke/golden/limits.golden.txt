@@ -1,0 +1,49 @@
+decl particle burst ret=1
+decl particle odd ret=1
+world add 0
+init
+emit null 100 time=100 ret=0
+emit odd 200 time=100 ret=0
+emit odd 100 time=100 ret=0
+emit odd 100 time=100 ret=0
+emit odd 100 time=100 ret=1
+smokes active=2 stages=2 free=9998
+stage 0 odd#0 count=1
+ smoke index=0 start=100 seed=32767 origin=00000000,00000000,00000000 axis=3F800000,00000000,00000000,00000000,3F800000,00000000,00000000,00000000,3F800000
+stage 1 odd#1 count=1
+ smoke index=0 start=100 seed=-2031783372 origin=00000000,00000000,00000000 axis=3F800000,00000000,00000000,00000000,3F800000,00000000,00000000,00000000,3F800000
+emit odd 100 time=116 ret=1
+emit odd 100 time=132 ret=1
+emit odd 100 time=300 ret=0
+emit odd 100 time=400 ret=0
+smokes active=2 stages=2 free=9998
+stage 0 odd#0 count=1
+ smoke index=0 start=100 seed=32767 origin=00000000,00000000,00000000 axis=3F800000,00000000,00000000,00000000,3F800000,00000000,00000000,00000000,3F800000
+stage 1 odd#1 count=1
+ smoke index=0 start=100 seed=-2031783372 origin=00000000,00000000,00000000 axis=3F800000,00000000,00000000,00000000,3F800000,00000000,00000000,00000000,3F800000
+update 400 0 time=400 ret=1 surfaces=1
+surf 0 mat=textures/particles/test_odd verts=4 indexes=6 bounds=C7C34F80,C7C34F80,C7C34F80,47C34F80,47C34F80,47C34F80
+ v 0 xyz=42008CEB,C1995DC2,41B8DB28 st=00000000,00000000 col=255,255,255,255
+ v 1 xyz=42008CEB,C172CD28,41B75F28 st=3F800000,00000000 col=255,255,255,255
+ v 2 xyz=42008CEB,C19AD9C2,4198E3FA st=00000000,3F800000 col=255,255,255,255
+ v 3 xyz=42008CEB,C175C526,419767FA st=3F800000,3F800000 col=255,255,255,255
+ idx 0 2 3 0 3 1
+world free 0
+world add 1
+init
+smokes active=0 stages=0 free=10000
+emit burst 500 time=500 ret=0
+emit burst 500 time=500 ret=0
+emit burst 500 time=500 ret=0
+print idSmokeParticles::EmitSmoke: no free smokes with 1 active stages
+emit burst 500 time=500 ret=1
+smokes active=10000 stages=1 free=0
+stage 0 burst#0 count=10000
+free time=1500
+smokes active=0 stages=0 free=10000
+world free 1
+shutdown
+emit odd 1600 time=1600 ret=1
+smokes active=2 stages=2 free=9998
+stage 0 odd#0 count=1
+stage 1 odd#1 count=1
