@@ -361,6 +361,7 @@ uses
   DelphiDoom.Tests.D3Game.PhysicsMonster in 'Source\DelphiDoom.Tests.D3Game.PhysicsMonster.pas',
   DelphiDoom.Tests.D3Game.PhysicsAF in 'Source\DelphiDoom.Tests.D3Game.PhysicsAF.pas',
   DelphiDoom.Tests.D3Game.Ragdoll in 'Source\DelphiDoom.Tests.D3Game.Ragdoll.pas',
+  DelphiDoom.Tests.D3Game.AIMissile in 'Source\DelphiDoom.Tests.D3Game.AIMissile.pas',
   DelphiDoom.Tests.D3Game.AIWander in 'Source\DelphiDoom.Tests.D3Game.AIWander.pas',
   DelphiDoom.Tests.D3Game.ActorScript in 'Source\DelphiDoom.Tests.D3Game.ActorScript.pas',
   DelphiDoom.Tests.D3Game.ActorEvents in 'Source\DelphiDoom.Tests.D3Game.ActorEvents.pas',
