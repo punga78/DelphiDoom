@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 {
   The API of the PAK file system for the procedural modules of the engine (TPakStream and the
   PAK_* functions). The file system is TPakFileSystem (DelphiDoom.Pak.FileSystem), with the
@@ -34,6 +32,8 @@
 }
 
 unit w_pak;
+
+{$I Doom32.inc}
 
 interface
 
@@ -56,9 +56,12 @@ type
   /// <summary>A file of the PAK file system given by PAK_Configure (see TPakFileStream)</summary>
   TPakStream = class(TPakFileStream)
   public
-    constructor Create(const FileName: string; amode: pakmode_t; const aprefdirs: string = ''; const adir: string = ''); overload;
-    constructor Create(const FileName: string; amode: pakmode_t; const apreflist: TDStringList; const adir: string = ''); overload;
-    constructor Create(const idx: integer); overload;
+    /// <summary>Opens a file by name; APrefDirs is the list of the preferred directories as a string</summary>
+    constructor Create(const AFileName: string; AMode: pakmode_t; const APrefDirs: string = ''; const ADir: string = ''); overload;
+    /// <summary>Opens a file by name, with the preferred directories in a list</summary>
+    constructor Create(const AFileName: string; AMode: pakmode_t; const APrefList: TDStringList; const ADir: string = ''); overload;
+    /// <summary>Opens the entry with that index of the file system</summary>
+    constructor Create(const AIndex: integer); overload;
   end;
 
 type
@@ -75,78 +78,38 @@ type
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
-  TPakRoutines = class sealed
+  TPakRoutines = class sealed // stile-ok: S05 TPakStream e le routine PAK_* sono la stessa API storica
   public
-    //==============================================================================
-    //
-    // PAK_GetDirectoryListFromString
-    //
-    //==============================================================================
-    class function PAK_GetDirectoryListFromString(const aprefdirs: string): TDStringList; static;
+    /// <summary>The directories of a list in a string, in a new list that the caller frees</summary>
+    class function PAK_GetDirectoryListFromString(const APrefDirs: string): TDStringList; static;
 
-    //==============================================================================
-    //
-    // PAK_Configure
-    // Gives the unit the PAK file system. The composition root calls it
-    // before PAK_InitFileSystem
-    //
-    //==============================================================================
+    /// <summary>
+    ///   Gives the unit the PAK file system. The composition root calls it before PAK_InitFileSystem
+    /// </summary>
     class procedure PAK_Configure(const AFiles: IPakFileSystem; const AContainers: IPakContainers); static;
 
-    //==============================================================================
-    //
-    // PAK_InitFileSystem
-    //
-    //==============================================================================
+    /// <summary>Starts an empty PAK file system</summary>
     class procedure PAK_InitFileSystem; static;
 
-    //==============================================================================
-    //
-    // PAK_ShutDown
-    //
-    //==============================================================================
+    /// <summary>Closes the containers of the PAK file system and empties it</summary>
     class procedure PAK_ShutDown; static;
 
-    //==============================================================================
-    //
-    // PAK_AddFile
-    //
-    //==============================================================================
-    class function PAK_AddFile(const FileName: string): boolean; static;
+    /// <summary>Adds a PAK, PK3, PK4, WAD, WAD2/3 or a folder to the file system; false when it can not</summary>
+    class function PAK_AddFile(const AFileName: string): boolean; static;
 
-    //==============================================================================
-    //
-    // PAK_StringIterator
-    //
-    //==============================================================================
-    class function PAK_StringIterator(const filename: string; proc: stringparmproc_t): integer; static;
+    /// <summary>Calls AProc with the text of every entry with that name, from the first added; gives the count</summary>
+    class function PAK_StringIterator(const AFileName: string; AProc: stringparmproc_t): integer; static;
 
-    //==============================================================================
-    //
-    // PAK_FileNameIterator
-    //
-    //==============================================================================
-    class function PAK_FileNameIterator(proc: stringparmproc_t): integer; static;
+    /// <summary>Calls AProc with the name of every entry of the file system; gives how many they are</summary>
+    class function PAK_FileNameIterator(AProc: stringparmproc_t): integer; static;
 
-    //==============================================================================
-    //
-    // PAK_ReadFileAsString
-    //
-    //==============================================================================
-    class function PAK_ReadFileAsString(const filename: string): string; static;
+    /// <summary>The text of the last entry with that name, or an empty string</summary>
+    class function PAK_ReadFileAsString(const AFileName: string): string; static;
 
-    //==============================================================================
-    //
-    // PAK_ReadAllFilesAsString
-    //
-    //==============================================================================
-    class function PAK_ReadAllFilesAsString(const filename: string): string; static;
+    /// <summary>The texts of every entry with that name, each one followed by CR LF</summary>
+    class function PAK_ReadAllFilesAsString(const AFileName: string): string; static;
 
-    //==============================================================================
-    //
-    // PAK_LoadPendingPaks
-    //
-    //==============================================================================
+    /// <summary>Adds the containers that were given before PAK_InitFileSystem</summary>
     class procedure PAK_LoadPendingPaks; static;
   end;
 
@@ -171,7 +134,7 @@ type
       pakcontainers: IPakContainers = nil;
     class function PAK_Files: IPakFileSystem; static;
     class function PAK_Containers: IPakContainers; static;
-    class function PAK_DirectoryArray(const alist: TDStringList): TArray<string>; static;
+    class function PAK_DirectoryArray(const AList: TDStringList): TArray<string>; static;
   end;
 
 //==============================================================================
@@ -181,7 +144,7 @@ type
 //==============================================================================
 class function TPakLocalRoutines.PAK_Files: IPakFileSystem;
 begin
-  if pakfilesystem = nil then
+  if not Assigned(pakfilesystem) then
     I_Error('PAK_Files(): the PAK file system was not configured (PAK_Configure)');
   result := pakfilesystem;
 end;
@@ -193,7 +156,7 @@ end;
 //==============================================================================
 class function TPakLocalRoutines.PAK_Containers: IPakContainers;
 begin
-  if pakcontainers = nil then
+  if not Assigned(pakcontainers) then
     I_Error('PAK_Containers(): the PAK file system was not configured (PAK_Configure)');
   result := pakcontainers;
 end;
@@ -203,16 +166,16 @@ end;
 // PAK_DirectoryArray
 //
 //==============================================================================
-class function TPakLocalRoutines.PAK_DirectoryArray(const alist: TDStringList): TArray<string>;
+class function TPakLocalRoutines.PAK_DirectoryArray(const AList: TDStringList): TArray<string>;
 var
-  i: integer;
+  LI: integer;
 begin
   result := nil;
-  if alist = nil then
+  if not Assigned(AList) then
     exit;
-  SetLength(result, alist.Count);
-  for i := 0 to alist.Count - 1 do
-    result[i] := alist[i];
+  SetLength(result, AList.Count);
+  for LI := 0 to AList.Count - 1 do
+    result[LI] := AList[LI];
 end;
 
 //==============================================================================
@@ -220,13 +183,13 @@ end;
 // PAK_GetDirectoryListFromString
 //
 //==============================================================================
-class function TPakRoutines.PAK_GetDirectoryListFromString(const aprefdirs: string): TDStringList;
+class function TPakRoutines.PAK_GetDirectoryListFromString(const APrefDirs: string): TDStringList;
 var
-  dir: string;
+  LDir: string;
 begin
   result := TDStringList.Create;
-  for dir in TPakNames.DirectoryList(aprefdirs) do
-    result.Add(dir);
+  for LDir in TPakNames.DirectoryList(APrefDirs) do
+    result.Add(LDir);
 end;
 
 //==============================================================================
@@ -234,9 +197,9 @@ end;
 // TPakStream.Create
 //
 //==============================================================================
-constructor TPakStream.Create(const FileName: string; amode: pakmode_t; const apreflist: TDStringList; const adir: string = '');
+constructor TPakStream.Create(const AFileName: string; AMode: pakmode_t; const APrefList: TDStringList; const ADir: string = '');
 begin
-  inherited Create(TPakLocalRoutines.PAK_Files, FileName, amode, TPakLocalRoutines.PAK_DirectoryArray(apreflist), adir);
+  inherited Create(TPakLocalRoutines.PAK_Files, AFileName, AMode, TPakLocalRoutines.PAK_DirectoryArray(APrefList), ADir);
 end;
 
 //==============================================================================
@@ -244,9 +207,9 @@ end;
 // TPakStream.Create
 //
 //==============================================================================
-constructor TPakStream.Create(const FileName: string; amode: pakmode_t; const aprefdirs: string = ''; const adir: string = '');
+constructor TPakStream.Create(const AFileName: string; AMode: pakmode_t; const APrefDirs: string = ''; const ADir: string = '');
 begin
-  inherited Create(TPakLocalRoutines.PAK_Files, FileName, amode, TPakNames.DirectoryList(aprefdirs), adir);
+  inherited Create(TPakLocalRoutines.PAK_Files, AFileName, AMode, TPakNames.DirectoryList(APrefDirs), ADir);
 end;
 
 //==============================================================================
@@ -254,9 +217,9 @@ end;
 // TPakStream.Create
 //
 //==============================================================================
-constructor TPakStream.Create(const idx: integer);
+constructor TPakStream.Create(const AIndex: integer);
 begin
-  inherited CreateEntry(TPakLocalRoutines.PAK_Files, idx);
+  inherited CreateEntry(TPakLocalRoutines.PAK_Files, AIndex);
 end;
 
 //==============================================================================
@@ -305,9 +268,9 @@ end;
 // PAK_AddFile
 //
 //==============================================================================
-class function TPakRoutines.PAK_AddFile(const FileName: string): boolean;
+class function TPakRoutines.PAK_AddFile(const AFileName: string): boolean;
 begin
-  result := TPakLocalRoutines.PAK_Containers.AddFile(FileName);
+  result := TPakLocalRoutines.PAK_Containers.AddFile(AFileName);
 end;
 
 //==============================================================================
@@ -315,14 +278,14 @@ end;
 // PAK_StringIterator
 //
 //==============================================================================
-class function TPakRoutines.PAK_StringIterator(const filename: string; proc: stringparmproc_t): integer;
+class function TPakRoutines.PAK_StringIterator(const AFileName: string; AProc: stringparmproc_t): integer;
 var
-  text: string;
+  LText: string;
 begin
   result := 0;
-  for text in TPakLocalRoutines.PAK_Files.Texts(filename) do
+  for LText in TPakLocalRoutines.PAK_Files.Texts(AFileName) do
   begin
-    proc(text);
+    AProc(LText);
     inc(result);
   end;
 end;
@@ -332,15 +295,15 @@ end;
 // PAK_FileNameIterator
 //
 //==============================================================================
-class function TPakRoutines.PAK_FileNameIterator(proc: stringparmproc_t): integer;
+class function TPakRoutines.PAK_FileNameIterator(AProc: stringparmproc_t): integer;
 var
-  i: integer;
-  files: IPakFileSystem;
+  LI: integer;
+  LFiles: IPakFileSystem;
 begin
-  files := TPakLocalRoutines.PAK_Files;
-  result := files.EntryCount;
-  for i := 0 to result - 1 do
-    proc(files.EntryName(i));
+  LFiles := TPakLocalRoutines.PAK_Files;
+  result := LFiles.EntryCount;
+  for LI := 0 to result - 1 do
+    AProc(LFiles.EntryName(LI));
 end;
 
 //==============================================================================
@@ -348,9 +311,9 @@ end;
 // PAK_ReadFileAsString
 //
 //==============================================================================
-class function TPakRoutines.PAK_ReadFileAsString(const filename: string): string;
+class function TPakRoutines.PAK_ReadFileAsString(const AFileName: string): string;
 begin
-  result := TPakLocalRoutines.PAK_Files.ReadText(filename);
+  result := TPakLocalRoutines.PAK_Files.ReadText(AFileName);
 end;
 
 //==============================================================================
@@ -358,9 +321,9 @@ end;
 // PAK_ReadAllFilesAsString
 //
 //==============================================================================
-class function TPakRoutines.PAK_ReadAllFilesAsString(const filename: string): string;
+class function TPakRoutines.PAK_ReadAllFilesAsString(const AFileName: string): string;
 begin
-  result := TPakLocalRoutines.PAK_Files.ReadAllTexts(filename);
+  result := TPakLocalRoutines.PAK_Files.ReadAllTexts(AFileName);
 end;
 
 end.

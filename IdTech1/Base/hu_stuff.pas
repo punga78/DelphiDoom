@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit hu_stuff;
+
+{$I Doom32.inc}
 
 interface
 
@@ -245,112 +245,55 @@ type
       message_dontfuckwithme: boolean;
       shiftxform: array[0..127] of Char;
   public
-    //==============================================================================
-    //
-    // HU_Configure
-    //
-    // The heads-up display is IdTech1\Hud (the model) and DelphiDoom.Engine.Hud.* (the
-    // drawing), with what depends on the renderer (issue #252, slice 4): ComposeEngine gives
-    // them here. Without it HU_Init stops with I_Error.
-    //
-    //==============================================================================
-    /// <summary>Receives the model, the drawing and the renderer of the heads-up display</summary>
+    /// <summary>
+    ///   Receives the model, the drawing and the renderer of the heads-up display. The heads-up display is
+    ///   IdTech1\Hud (the model) and DelphiDoom.Engine.Hud.* (the drawing), with what depends on the renderer
+    ///   (issue #252, slice 4): ComposeEngine gives them here. Without it HU_Init stops with I_Error
+    /// </summary>
     class procedure HU_Configure(const AHeadsUp: IHeadsUp; const AScreen: IHudScreen;
       const ARenderer: IEngineRendererHud); static;
 
-    //==============================================================================
-    // HU_Init
-    //
-    // HEADS UP TEXT
-    //
-    //==============================================================================
+    /// <summary>Loads the fonts of the heads-up text and registers the console commands fps and playermessage</summary>
     class procedure HU_Init; static;
 
-    //==============================================================================
-    //
-    // HU_Start
-    //
-    //==============================================================================
+    /// <summary>Starts the heads-up display of the level: message window, map title, level time and chat line</summary>
     class procedure HU_Start; static;
 
-    //==============================================================================
-    //
-    // HU_Responder
-    //
-    //==============================================================================
-    class function HU_Responder(ev: Pevent_t): boolean; static;
+    /// <summary>Gives a key event to the heads-up display (chat and messages); true when it used it</summary>
+    class function HU_Responder(AEvent: Pevent_t): boolean; static;
 
-    //==============================================================================
-    //
-    // HU_Ticker
-    //
-    //==============================================================================
+    /// <summary>Advances the heads-up display by one tic</summary>
     class procedure HU_Ticker; static;
 
-    //==============================================================================
-    //
-    // HU_Drawer
-    //
-    //==============================================================================
+    /// <summary>Draws the heads-up display</summary>
     class procedure HU_Drawer; static;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-    //==============================================================================
-    //
-    // HU_Height
-    //
-    // The rows of the messages and of the frames per second of the last frame (only
-    // OpenGL reads them)
-    //
-    //==============================================================================
+    /// <summary>
+    ///   The rows of the messages and of the frames per second of the last frame (only OpenGL reads them)
+    /// </summary>
     class function HU_Height: integer; static;
 
 {$ENDIF}
 {$IFDEF STRIFE}
-    //==============================================================================
-    //
-    // HU_DrawYellowText
-    //
-    // hu_lib.pas gives HUlib_drawYellowText to it
-    //
-    //==============================================================================
-    class procedure HU_DrawYellowText(x, y: integer; const txt: string; const scn: integer); static;
+    /// <summary>Draws a text with the yellow font; hu_lib.pas gives HUlib_drawYellowText to it</summary>
+    class procedure HU_DrawYellowText(AX, AY: integer; const AText: string; const AScreen: integer); static;
 
 {$ENDIF}
 
-    //==============================================================================
-    //
-    // HU_dequeueChatChar
-    //
-    //==============================================================================
+    /// <summary>The next character of the chat queue</summary>
     class function HU_dequeueChatChar: char; static;
 
-    //==============================================================================
-    //
-    // HU_Erase
-    //
-    //==============================================================================
+    /// <summary>Erases the area of the heads-up display</summary>
     class procedure HU_Erase; static;
 
-    //==============================================================================
-    //
-    // HU_DoFPSStuff
-    //
-    //==============================================================================
+    /// <summary>Records the time of the frame for the frames per second</summary>
     class procedure HU_DoFPSStuff; static;
 
-    //==============================================================================
-    //
-    // HU_FPS
-    //
-    //==============================================================================
+    /// <summary>The frames per second</summary>
     class function HU_FPS: integer; static;
 
-    //==============================================================================
-    //
-    // HU_TITLE
-    //
-    //==============================================================================
+    /// <summary>The title of the current map</summary>
     class function HU_TITLE: string; static;
   end;
 
@@ -407,7 +350,7 @@ type
       GRenderer: IEngineRendererHud = nil;
     class procedure HU_CheckConfigured; static;
     class procedure HU_CmdFPS; static;
-    class procedure HU_CmdPlayerMessage(const parm1, parm2: string); static;
+    class procedure HU_CmdPlayerMessage(const AParm1, AParm2: string); static;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN) OR DEFINED(STRIFE))}
     class function HU_TITLE2: string; static;
     class function HU_TITLEP: string; static;
@@ -480,9 +423,9 @@ end;
 // HU_CmdPlayerMessage
 //
 //==============================================================================
-class procedure THudLocalRoutines.HU_CmdPlayerMessage(const parm1, parm2: string);
+class procedure THudLocalRoutines.HU_CmdPlayerMessage(const AParm1, AParm2: string);
 begin
-  TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(parm1 + ' ' + parm2);
+  TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(AParm1 + ' ' + AParm2);
 end;
 
 //==============================================================================
@@ -623,124 +566,124 @@ end;
 //==============================================================================
 class procedure THudRoutines.HU_Init;
 var
-  i: integer;
+  LI: integer;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  lump: integer;
+  LLump: integer;
 {$ELSE}
-  j: integer;
+  LJ: integer;
 {$ENDIF}
-  buffer: string;
+  LBuffer: string;
 {$IFDEF STRIFE}
-  c: char;
+  LC: char;
 {$ENDIF}
-  shifttable: THudShiftTable;
+  LShiftTable: THudShiftTable;
 begin
   THudLocalRoutines.HU_CheckConfigured;
 
   // the keyboard map of the language and the history of the frame times
   THudLocalRoutines.GHeadsUp.Initialize;
-  shifttable := THudLocalRoutines.GHeadsUp.GetShiftTable;
-  for i := 0 to 127 do
-    THudRoutines.shiftxform[i] := shifttable[i];
+  LShiftTable := THudLocalRoutines.GHeadsUp.GetShiftTable;
+  for LI := 0 to 127 do
+    THudRoutines.shiftxform[LI] := LShiftTable[LI];
 
   // load the heads-up font
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  for i := 1 to HU_FONTSIZE do
+  for LI := 1 to HU_FONTSIZE do
 {$ELSE}
-  j := Ord(HU_FONTSTART);
-  for i := 0 to HU_FONTSIZE - 1 do
+  LJ := Ord(HU_FONTSTART);
+  for LI := 0 to HU_FONTSIZE - 1 do
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC)}
-    buffer := 'FONTA' + TDelphiRoutines.IntToStrZfill(2, i);
-    THudRoutines.hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'FONTA' + TDelphiRoutines.IntToStrZfill(2, LI);
+    THudRoutines.hu_font[LI - 1] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
   end;
 
-  for i := 1 to HU_FONTSIZE - 1 do
+  for LI := 1 to HU_FONTSIZE - 1 do
   begin
-    buffer := 'FONTB' + TDelphiRoutines.IntToStrZfill(2, i);
-    THudRoutines.hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'FONTB' + TDelphiRoutines.IntToStrZfill(2, LI);
+    THudRoutines.hu_font2[LI - 1] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
   end;
 
-  for i := 1 to HU_CFONTSIZE do
+  for LI := 1 to HU_CFONTSIZE do
   begin
-    buffer := 'FONTC' + TDelphiRoutines.IntToStrZfill(2, i);
-    lump := TWadRoutines.W_CheckNumForName(buffer);
-    if lump >= 0 then
-      THudRoutines.hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
-    else if i < Ord(HU_FONTSIZE) then
-      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[i - 1]
-    else if i = 59 then
+    LBuffer := 'FONTC' + TDelphiRoutines.IntToStrZfill(2, LI);
+    LLump := TWadRoutines.W_CheckNumForName(LBuffer);
+    if LLump >= 0 then
+      THudRoutines.hu_font3[LI - 1] := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC)
+    else if LI < Ord(HU_FONTSIZE) then
+      THudRoutines.hu_font3[LI - 1] := THudRoutines.hu_font[LI - 1]
+    else if LI = 59 then
       THudRoutines.hu_font3[58] := THudRoutines.hu_font[7]
-    else if i = 60 then
+    else if LI = 60 then
       THudRoutines.hu_font3[59] := THudRoutines.hu_font[14]
-    else if i = 61 then
+    else if LI = 61 then
       THudRoutines.hu_font3[60] := THudRoutines.hu_font[8]
     else
-      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
+      THudRoutines.hu_font3[LI - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
   end;
 
-  for i := 1 to HU_FONTSIZE4 do
+  for LI := 1 to HU_FONTSIZE4 do
   begin
-    buffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, i + 32);
-    THudRoutines.hu_font4[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, LI + 32);
+    THudRoutines.hu_font4[LI - 1] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
 {$ELSEIF DEFINED(HEXEN)}
-    buffer := 'FONTA' + TDelphiRoutines.IntToStrZfill(2, i);
-    THudRoutines.hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'FONTA' + TDelphiRoutines.IntToStrZfill(2, LI);
+    THudRoutines.hu_font[LI - 1] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
   end;
 
   // Yellow bold fonts
-  for i := 1 to HU_FONTSIZE - 1 do
+  for LI := 1 to HU_FONTSIZE - 1 do
   begin
-    buffer := 'FONTAY' + TDelphiRoutines.IntToStrZfill(2, i);
-    THudRoutines.hu_fonty[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'FONTAY' + TDelphiRoutines.IntToStrZfill(2, LI);
+    THudRoutines.hu_fonty[LI - 1] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
   end;
 
-  for i := 1 to HU_FONTSIZE - 1 do
+  for LI := 1 to HU_FONTSIZE - 1 do
   begin
-    buffer := 'FONTB' + TDelphiRoutines.IntToStrZfill(2, i);
-    THudRoutines.hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'FONTB' + TDelphiRoutines.IntToStrZfill(2, LI);
+    THudRoutines.hu_font2[LI - 1] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
   end;
 
-  for i := 1 to HU_CFONTSIZE do
+  for LI := 1 to HU_CFONTSIZE do
   begin
-    buffer := 'FONTC' + TDelphiRoutines.IntToStrZfill(2, i);
-    lump := TWadRoutines.W_CheckNumForName(buffer);
-    if lump >= 0 then
-      THudRoutines.hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
-    else if i < Ord(HU_FONTSIZE) then
-      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[i - 1]
-    else if i = 59 then
+    LBuffer := 'FONTC' + TDelphiRoutines.IntToStrZfill(2, LI);
+    LLump := TWadRoutines.W_CheckNumForName(LBuffer);
+    if LLump >= 0 then
+      THudRoutines.hu_font3[LI - 1] := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC)
+    else if LI < Ord(HU_FONTSIZE) then
+      THudRoutines.hu_font3[LI - 1] := THudRoutines.hu_font[LI - 1]
+    else if LI = 59 then
       THudRoutines.hu_font3[58] := THudRoutines.hu_font[7]
-    else if i = 60 then
+    else if LI = 60 then
       THudRoutines.hu_font3[59] := THudRoutines.hu_font[14]
-    else if i = 61 then
+    else if LI = 61 then
       THudRoutines.hu_font3[60] := THudRoutines.hu_font[8]
     else
-      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
+      THudRoutines.hu_font3[LI - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
 {$ELSEIF DEFINED(STRIFE)}
-    buffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, j);
-    inc(j);
-    THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, LJ);
+    inc(LJ);
+    THudRoutines.hu_font[LI] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
     // haleyjd 09/18/10: load yfont as well; and yes, this is exactly
     // how Rogue did it :P
-    buffer[3] := 'B';
-    THudRoutines.yfont[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer[3] := 'B';
+    THudRoutines.yfont[LI] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
 {$ELSEIF DEFINED(RADIX)}
     // the small font of RADIX.DAT; a character it does not have is the empty sprite
-    buffer := 'FNTA';
-    THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(buffer, j), PU_STATIC);
-    inc(j);
+    LBuffer := 'FNTA';
+    THudRoutines.hu_font[LI] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(LBuffer, LJ), PU_STATIC);
+    inc(LJ);
 {$ELSE}
-    buffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, j);
-    inc(j);
-    THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    LBuffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, LJ);
+    inc(LJ);
+    THudRoutines.hu_font[LI] := TWadRoutines.W_CacheLumpName(LBuffer, PU_STATIC);
 {$ENDIF}
   end;
 {$IFDEF STRIFE}
 
-  for c := 'A' to 'Z' do
-    THudRoutines.m_font3[c] := TWadRoutines.W_CacheLumpName('FONT3_' + c, PU_STATIC);
+  for LC := 'A' to 'Z' do
+    THudRoutines.m_font3[LC] := TWadRoutines.W_CacheLumpName('FONT3_' + LC, PU_STATIC);
   THudRoutines.m_font3[Chr(Ord('Z') + 1)] := TWadRoutines.W_CacheLumpName('FONT3_!', PU_STATIC);
 {$ENDIF}
 {$IFDEF RADIX}
@@ -763,62 +706,62 @@ end;
 //==============================================================================
 class procedure THudRoutines.HU_Start;
 var
-  params: THudStartParams;
-  s: string;
+  LParams: THudStartParams;
+  LS: string;
 begin
   THudLocalRoutines.HU_CheckConfigured;
 
 {$IF DEFINED(DOOM)}
-  if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.levelname <> '') then
-    s := THudMapTitle.FromMapInfo(TGameSession.GameMapInfo.mapname, TGameSession.GameMapInfo.mlabel, TGameSession.GameMapInfo.levelname)
+  if Assigned(TGameSession.GameMapInfo) and (TGameSession.GameMapInfo.levelname <> '') then
+    LS := THudMapTitle.FromMapInfo(TGameSession.GameMapInfo.mapname, TGameSession.GameMapInfo.mlabel, TGameSession.GameMapInfo.levelname)
   else
   begin
     case TGameStatState.gamemode of
       shareware,
       registered,
-      retail: s := HU_TITLE;
+      retail: LS := HU_TITLE;
     else
       begin
         case TGameStatState.gamemission of
-          pack_tnt: s := THudLocalRoutines.HU_TITLET;
-          pack_plutonia: s := THudLocalRoutines.HU_TITLEP;
+          pack_tnt: LS := THudLocalRoutines.HU_TITLET;
+          pack_plutonia: LS := THudLocalRoutines.HU_TITLEP;
         else
-          s := THudLocalRoutines.HU_TITLE2;
+          LS := THudLocalRoutines.HU_TITLE2;
         end;
       end;
     end;
   end;
 {$ELSEIF DEFINED(HERETIC)}
-  if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.levelname <> '') then
-    s := THudMapTitle.FromMapInfo(TGameSession.GameMapInfo.mapname, TGameSession.GameMapInfo.mlabel, TGameSession.GameMapInfo.levelname)
+  if Assigned(TGameSession.GameMapInfo) and (TGameSession.GameMapInfo.levelname <> '') then
+    LS := THudMapTitle.FromMapInfo(TGameSession.GameMapInfo.mapname, TGameSession.GameMapInfo.mlabel, TGameSession.GameMapInfo.levelname)
   else
-    s := HU_TITLE;
+    LS := HU_TITLE;
 {$ELSE}
-  s := HU_TITLE;
+  LS := HU_TITLE;
 {$ENDIF}
 
   // where the message window, the map title, the time of the level and the chat line go
-  params.MessageX := HU_MSGX;
-  params.MessageY := HU_MSGY;
-  params.MessageHeight := HU_MSGHEIGHT;
-  params.LineHeight := THudRoutines.hu_font[0].height + 1;
-  params.StartChar := Ord(HU_FONTSTART);
+  LParams.MessageX := HU_MSGX;
+  LParams.MessageY := HU_MSGY;
+  LParams.MessageHeight := HU_MSGHEIGHT;
+  LParams.LineHeight := THudRoutines.hu_font[0].height + 1;
+  LParams.StartChar := Ord(HU_FONTSTART);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.TitleX := THudLocalRoutines.GRenderer.ScaleTitleX(HU_TITLEX);
+  LParams.TitleX := THudLocalRoutines.GRenderer.ScaleTitleX(HU_TITLEX);
 {$ELSE}
-  params.TitleX := HU_TITLEX;
+  LParams.TitleX := HU_TITLEX;
 {$ENDIF}
-  params.TitleY := THudLocalRoutines.HU_TITLEY;
+  LParams.TitleY := THudLocalRoutines.HU_TITLEY;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.LevelTimeX := THudLocalRoutines.GRenderer.ScaleTitleX(HU_LEVELTIMEX);
+  LParams.LevelTimeX := THudLocalRoutines.GRenderer.ScaleTitleX(HU_LEVELTIMEX);
 {$ELSE}
-  params.LevelTimeX := HU_LEVELTIMEX;
+  LParams.LevelTimeX := HU_LEVELTIMEX;
 {$ENDIF}
-  params.LevelTimeY := THudLocalRoutines.HU_LEVELTIMEY;
-  params.InputX := THudLocalRoutines.HU_INPUTX;
-  params.InputY := THudLocalRoutines.HU_INPUTY;
-  params.Title := s;
-  THudLocalRoutines.GHeadsUp.Start(params);
+  LParams.LevelTimeY := THudLocalRoutines.HU_LEVELTIMEY;
+  LParams.InputX := THudLocalRoutines.HU_INPUTX;
+  LParams.InputY := THudLocalRoutines.HU_INPUTY;
+  LParams.Title := LS;
+  THudLocalRoutines.GHeadsUp.Start(LParams);
 {$IFDEF STRIFE}
 
   // haleyjd 09/18/10: [STRIFE] nickname weirdness.
@@ -850,10 +793,10 @@ end;
 // HU_DrawYellowText
 //
 //==============================================================================
-class procedure THudRoutines.HU_DrawYellowText(x, y: integer; const txt: string; const scn: integer);
+class procedure THudRoutines.HU_DrawYellowText(AX, AY: integer; const AText: string; const AScreen: integer);
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  THudLocalRoutines.GScreen.DrawYellowText(x, y, txt, scn);
+  THudLocalRoutines.GScreen.DrawYellowText(AX, AY, AText, AScreen);
 end;
 {$ENDIF}
 
@@ -906,10 +849,10 @@ end;
 // HU_Responder
 //
 //==============================================================================
-class function THudRoutines.HU_Responder(ev: Pevent_t): boolean;
+class function THudRoutines.HU_Responder(AEvent: Pevent_t): boolean;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  result := THudLocalRoutines.GHeadsUp.Responder(ev.data1, ev._type = ev_keydown);
+  result := THudLocalRoutines.GHeadsUp.Responder(AEvent.data1, AEvent._type = ev_keydown);
 end;
 
 initialization

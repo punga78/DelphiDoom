@@ -27,7 +27,7 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-unit w_wadwriter;
+unit w_wadwriter; // stile-ok: S03 l'include cambierebbe le opzioni di compilazione della unit
 
 interface
 
@@ -50,17 +50,22 @@ type
   public
     /// <summary>The services the writers work on; the composition root calls it once</summary>
     class procedure Configure(const AServices: IEngineWadServices); static;
+    /// <summary>An empty PWAD; stops with I_Error when Configure was not called</summary>
     constructor Create; virtual;
     destructor Destroy; override;
+    /// <summary>Removes all the lumps</summary>
     procedure Clear; virtual;
     /// <summary>Appends a lump of size bytes; the name is cut to upper case, 1 to 8 characters</summary>
-    procedure AddData(const lumpname: string; const data: pointer; const size: integer);
+    procedure AddData(const ALumpName: string; const AData: pointer; const ASize: integer);
     /// <summary>Appends a lump with the characters of the string, one byte each</summary>
-    procedure AddString(const lumpname: string; const data: string);
+    procedure AddString(const ALumpName: string; const AData: string);
     /// <summary>Appends an empty lump (S_START, F_END ...)</summary>
-    procedure AddSeparator(const lumpname: string);
-    procedure SaveToStream(const strm: TDStream);
-    procedure SaveToFile(const fname: string);
+    procedure AddSeparator(const ALumpName: string);
+    /// <summary>Writes the whole WAD (header, lumps and directory) to the stream</summary>
+    procedure SaveToStream(const AStream: TDStream);
+    /// <summary>Writes the whole WAD to a file</summary>
+    procedure SaveToFile(const AFileName: string);
+    /// <summary>The number of lumps added so far</summary>
     function NumEntries: integer;
   end;
 
@@ -89,7 +94,7 @@ end;
 constructor TWadWriter.Create;
 begin
   inherited Create;
-  if FServices = nil then
+  if not Assigned(FServices) then
     I_Error('TWadWriter.Create(): the WAD services were not configured (TWadWriter.Configure)');
   FBuilder := FServices.CreateBuilder(TWadKind.PWad);
 end;
@@ -120,15 +125,15 @@ end;
 // TWadWriter.AddData
 //
 //==============================================================================
-procedure TWadWriter.AddData(const lumpname: string; const data: pointer; const size: integer);
+procedure TWadWriter.AddData(const ALumpName: string; const AData: pointer; const ASize: integer);
 var
-  bytes: TBytes;
+  LBytes: TBytes;
 begin
-  SetLength(bytes, size);
-  if size > 0 then
-    Move(data^, bytes[0], size);
+  SetLength(LBytes, ASize);
+  if ASize > 0 then
+    Move(AData^, LBytes[0], ASize);
   try
-    FBuilder.AddLump(lumpname, bytes);
+    FBuilder.AddLump(ALumpName, LBytes);
   except
     on E: EWadException do
       I_Error('TWadWriter.AddData(): %s'#13#10, [E.Message]);
@@ -140,16 +145,16 @@ end;
 // TWadWriter.AddString
 //
 //==============================================================================
-procedure TWadWriter.AddString(const lumpname: string; const data: string);
+procedure TWadWriter.AddString(const ALumpName: string; const AData: string);
 var
-  bytes: TBytes;
-  i: integer;
+  LBytes: TBytes;
+  LI: integer;
 begin
-  SetLength(bytes, Length(data));
-  for i := 1 to Length(data) do
-    bytes[i - 1] := Byte(Ord(data[i]));
+  SetLength(LBytes, Length(AData));
+  for LI := 1 to Length(AData) do
+    LBytes[LI - 1] := Byte(Ord(AData[LI]));
   try
-    FBuilder.AddLump(lumpname, bytes);
+    FBuilder.AddLump(ALumpName, LBytes);
   except
     on E: EWadException do
       I_Error('TWadWriter.AddString(): %s'#13#10, [E.Message]);
@@ -161,9 +166,9 @@ end;
 // TWadWriter.AddSeparator
 //
 //==============================================================================
-procedure TWadWriter.AddSeparator(const lumpname: string);
+procedure TWadWriter.AddSeparator(const ALumpName: string);
 begin
-  AddData(lumpname, nil, 0);
+  AddData(ALumpName, nil, 0);
 end;
 
 //==============================================================================
@@ -171,12 +176,12 @@ end;
 // TWadWriter.SaveToStream
 //
 //==============================================================================
-procedure TWadWriter.SaveToStream(const strm: TDStream);
+procedure TWadWriter.SaveToStream(const AStream: TDStream);
 var
-  bytes: TBytes;
+  LBytes: TBytes;
 begin
-  bytes := FBuilder.ToBytes;
-  strm.Write(bytes[0], Length(bytes));
+  LBytes := FBuilder.ToBytes;
+  AStream.Write(LBytes[0], Length(LBytes));
 end;
 
 //==============================================================================
@@ -184,9 +189,9 @@ end;
 // TWadWriter.SaveToFile
 //
 //==============================================================================
-procedure TWadWriter.SaveToFile(const fname: string);
+procedure TWadWriter.SaveToFile(const AFileName: string);
 begin
-  FBuilder.SaveToFile(fname);
+  FBuilder.SaveToFile(AFileName);
 end;
 
 //==============================================================================

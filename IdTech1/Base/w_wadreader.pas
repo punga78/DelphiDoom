@@ -24,10 +24,10 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 
 unit w_wadreader;
+
+{$I Doom32.inc}
 
 interface
 
@@ -46,26 +46,34 @@ type
     FSource: IWadSource;
     FDirectory: IWadDirectory;
     FFinder: IWadFinder;
-    ffilename: string;
+    FFileName: string;
     class var FServices: IEngineWadServices;
   public
     /// <summary>The services the readers work on; the composition root calls it once</summary>
     class procedure Configure(const AServices: IEngineWadServices); static;
+    /// <summary>An empty reader; stops with I_Error when Configure was not called</summary>
     constructor Create; virtual;
     destructor Destroy; override;
+    /// <summary>Forgets the open file: the reader is empty again</summary>
     procedure Clear; virtual;
     /// <summary>Opens the file; a missing or damaged file leaves the reader empty and warns</summary>
-    procedure OpenWadFile(const aname: string);
-    function EntryAsString(const id: integer): string; overload;
-    function EntryAsString(const aname: string): string; overload;
+    procedure OpenWadFile(const AName: string);
+    /// <summary>The bytes of the lump with that index as a string, one character each ('' when out of range)</summary>
+    function EntryAsString(const AId: integer): string; overload;
+    /// <summary>The bytes of the last lump with that name as a string ('' when none)</summary>
+    function EntryAsString(const AName: string): string; overload;
     /// <summary>Gives a buffer made with malloc: the caller frees it with memfree</summary>
-    function ReadEntry(const id: integer; var buf: pointer; var bufsize: integer): boolean; overload;
-    function ReadEntry(const aname: string; var buf: pointer; var bufsize: integer): boolean; overload;
-    function EntryName(const id: integer): string;
+    function ReadEntry(const AId: integer; var ABuf: pointer; var ABufSize: integer): boolean; overload;
+    /// <summary>As ReadEntry by index, for the last lump with that name (false when none)</summary>
+    function ReadEntry(const AName: string; var ABuf: pointer; var ABufSize: integer): boolean; overload;
+    /// <summary>The name of the lump with that index ('' when out of range)</summary>
+    function EntryName(const AId: integer): string;
     /// <summary>The last lump with that name (-1 when none)</summary>
-    function EntryId(const aname: string): integer;
+    function EntryId(const AName: string): integer;
+    /// <summary>The number of lumps of the open file (0 when none is open)</summary>
     function NumEntries: integer;
-    property FileName: string read ffilename;
+    /// <summary>The file that is open ('' when none)</summary>
+    property FileName: string read FFileName;
   end;
 
 implementation
@@ -93,9 +101,9 @@ end;
 constructor TWadReader.Create;
 begin
   inherited Create;
-  if FServices = nil then
+  if not Assigned(FServices) then
     I_Error('TWadReader.Create(): the WAD services were not configured (TWadReader.Configure)');
-  ffilename := '';
+  FFileName := '';
 end;
 
 //==============================================================================
@@ -119,7 +127,7 @@ begin
   FFinder := nil;
   FDirectory := nil;
   FSource := nil;
-  ffilename := '';
+  FFileName := '';
 end;
 
 //==============================================================================
@@ -127,39 +135,39 @@ end;
 // TWadReader.OpenWadFile
 //
 //==============================================================================
-procedure TWadReader.OpenWadFile(const aname: string);
+procedure TWadReader.OpenWadFile(const AName: string);
 var
-  source: IWadSource;
+  LSource: IWadSource;
 begin
-  if aname = '' then
+  if AName = '' then
     Exit;
   Clear;
-  if not TDelphiRoutines.fexists(aname) then
+  if not TDelphiRoutines.fexists(AName) then
   begin
-    I_Warning('TWadReader.OpenWadFile(): Can not find WAD file ' + aname + #13#10);
+    I_Warning('TWadReader.OpenWadFile(): Can not find WAD file ' + AName + #13#10);
     Exit;
   end;
 
   try
-    source := FServices.OpenPath(aname);
+    LSource := FServices.OpenPath(AName);
   except
     on E: EWadException do
     begin
-      I_Warning('TWadReader.OpenWadFile(): Invalid WAD file ' + aname + #13#10);
+      I_Warning('TWadReader.OpenWadFile(): Invalid WAD file ' + AName + #13#10);
       Exit;
     end;
   end;
-  if source.Kind <> TWadSourceKind.Wad then
+  if LSource.Kind <> TWadSourceKind.Wad then
   begin
-    I_Warning('TWadReader.OpenWadFile(): Invalid WAD file ' + aname + #13#10);
+    I_Warning('TWadReader.OpenWadFile(): Invalid WAD file ' + AName + #13#10);
     Exit;
   end;
 
-  FSource := source;
+  FSource := LSource;
   FDirectory := FServices.CreateDirectory;
-  FDirectory.AddSource(source);
+  FDirectory.AddSource(LSource);
   FFinder := FServices.CreateFinder(FDirectory);
-  ffilename := aname;
+  FFileName := AName;
 end;
 
 //==============================================================================
@@ -167,17 +175,17 @@ end;
 // TWadReader.EntryAsString
 //
 //==============================================================================
-function TWadReader.EntryAsString(const id: integer): string;
+function TWadReader.EntryAsString(const AId: integer): string;
 var
-  a: AnsiString;
+  LA: AnsiString;
 begin
   Result := '';
-  if (FSource <> nil) and (id >= 0) and (id < FSource.Count) then
+  if Assigned(FSource) and (AId >= 0) and (AId < FSource.Count) then
   begin
-    SetLength(a, FSource.Entries[id].Size);
-    if Length(a) > 0 then
-      FSource.ReadEntryInto(id, @a[1]);
-    Result := string(a);
+    SetLength(LA, FSource.Entries[AId].Size);
+    if Length(LA) > 0 then
+      FSource.ReadEntryInto(AId, @LA[1]);
+    Result := string(LA);
   end;
 end;
 
@@ -186,13 +194,13 @@ end;
 // TWadReader.EntryAsString
 //
 //==============================================================================
-function TWadReader.EntryAsString(const aname: string): string;
+function TWadReader.EntryAsString(const AName: string): string;
 var
-  id: integer;
+  LId: integer;
 begin
-  id := EntryId(aname);
-  if id >= 0 then
-    Result := EntryAsString(id)
+  LId := EntryId(AName);
+  if LId >= 0 then
+    Result := EntryAsString(LId)
   else
     Result := '';
 end;
@@ -202,13 +210,13 @@ end;
 // TWadReader.ReadEntry
 //
 //==============================================================================
-function TWadReader.ReadEntry(const id: integer; var buf: pointer; var bufsize: integer): boolean;
+function TWadReader.ReadEntry(const AId: integer; var ABuf: pointer; var ABufSize: integer): boolean;
 begin
-  if (FSource <> nil) and (id >= 0) and (id < FSource.Count) then
+  if Assigned(FSource) and (AId >= 0) and (AId < FSource.Count) then
   begin
-    bufsize := FSource.Entries[id].Size;
-    buf := TDelphiRoutines.malloc(bufsize);
-    FSource.ReadEntryInto(id, buf);
+    ABufSize := FSource.Entries[AId].Size;
+    ABuf := TDelphiRoutines.malloc(ABufSize);
+    FSource.ReadEntryInto(AId, ABuf);
     Result := true;
   end
   else
@@ -220,13 +228,13 @@ end;
 // TWadReader.ReadEntry
 //
 //==============================================================================
-function TWadReader.ReadEntry(const aname: string; var buf: pointer; var bufsize: integer): boolean;
+function TWadReader.ReadEntry(const AName: string; var ABuf: pointer; var ABufSize: integer): boolean;
 var
-  id: integer;
+  LId: integer;
 begin
-  id := EntryId(aname);
-  if id >= 0 then
-    Result := ReadEntry(id, buf, bufsize)
+  LId := EntryId(AName);
+  if LId >= 0 then
+    Result := ReadEntry(LId, ABuf, ABufSize)
   else
     Result := false;
 end;
@@ -236,10 +244,10 @@ end;
 // TWadReader.EntryName
 //
 //==============================================================================
-function TWadReader.EntryName(const id: integer): string;
+function TWadReader.EntryName(const AId: integer): string;
 begin
-  if (FSource <> nil) and (id >= 0) and (id < FSource.Count) then
-    Result := FSource.Entries[id].Name
+  if Assigned(FSource) and (AId >= 0) and (AId < FSource.Count) then
+    Result := FSource.Entries[AId].Name
   else
     Result := '';
 end;
@@ -249,10 +257,10 @@ end;
 // TWadReader.EntryId
 //
 //==============================================================================
-function TWadReader.EntryId(const aname: string): integer;
+function TWadReader.EntryId(const AName: string): integer;
 begin
-  if FFinder <> nil then
-    Result := FFinder.CheckNumForName(aname)
+  if Assigned(FFinder) then
+    Result := FFinder.CheckNumForName(AName)
   else
     Result := -1;
 end;
@@ -264,7 +272,7 @@ end;
 //==============================================================================
 function TWadReader.NumEntries: integer;
 begin
-  if FSource <> nil then
+  if Assigned(FSource) then
     Result := FSource.Count
   else
     Result := 0;

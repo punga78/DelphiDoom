@@ -24,11 +24,11 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 // Free Pascal Compiler compatibility unit
 
 unit d_fpc;
+
+{$I Doom32.inc}
 
 interface
 {$IFDEF FPC}
@@ -46,7 +46,7 @@ type
     Characteristics: Word;
   end;
 
-  TImageDataDirectory = record
+  TImageDataDirectory = record // stile-ok: S05 record dell'API di Windows per Free Pascal
     VirtualAddress: DWORD;
     Size: DWORD;
   end;
@@ -96,7 +96,7 @@ type
 // GetEnvironmentVariable
 //
 //==============================================================================
-function GetEnvironmentVariable(lpName: PChar; lpBuffer: PChar; nSize: DWORD): DWORD; stdcall;
+function GetEnvironmentVariable(AName: PChar; ABuffer: PChar; ASize: DWORD): DWORD; stdcall;
 
 //==============================================================================
 //
@@ -114,7 +114,7 @@ implementation
 // GetEnvironmentVariable
 //
 //==============================================================================
-function GetEnvironmentVariable(lpName: PChar; lpBuffer: PChar; nSize: DWORD): DWORD; stdcall; external 'kernel32.dll' name 'GetEnvironmentVariableA';
+function GetEnvironmentVariable(AName: PChar; ABuffer: PChar; ASize: DWORD): DWORD; stdcall; external 'kernel32.dll' name 'GetEnvironmentVariableA';
 
 //==============================================================================
 //

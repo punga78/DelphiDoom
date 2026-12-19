@@ -27,10 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit d_notifications;
 
+{$I Doom32.inc}
 
 interface
 
@@ -51,7 +50,7 @@ procedure D_ConfigureNotifications(const ANotifications: IDeferredNotifications)
 // D_NotifyVideoModeChange
 //
 //==============================================================================
-procedure D_NotifyVideoModeChange(const newwidth, newheight: integer);
+procedure D_NotifyVideoModeChange(const ANewWidth, ANewHeight: integer);
 
 {$IFDEF OPENGL}
 
@@ -112,10 +111,10 @@ end;
 // D_NotifyVideoModeChange
 //
 //==============================================================================
-procedure D_NotifyVideoModeChange(const newwidth, newheight: integer);
+procedure D_NotifyVideoModeChange(const ANewWidth, ANewHeight: integer);
 begin
   D_CheckNotifications;
-  TDNotificationsData.deferrednotifications.NotifyVideoModeChange(newwidth, newheight);
+  TDNotificationsData.deferrednotifications.NotifyVideoModeChange(ANewWidth, ANewHeight);
 end;
 
 {$IFDEF OPENGL}
