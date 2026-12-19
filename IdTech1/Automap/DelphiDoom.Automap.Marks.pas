@@ -28,12 +28,23 @@ type
     FPoints: array[0..AUTOMAP_MAX_MARKS - 1] of TAutomapPoint;
     FNextIndex: Integer;
   public
+    /// <summary>Creates the ring with every mark empty and the next index at 0</summary>
     constructor Create;
+    /// <summary>Returns AUTOMAP_MAX_MARKS, the fixed size of the ring</summary>
     function GetCount: Integer;
+    /// <summary>Returns the index that the next Add will use</summary>
     function GetNextIndex: Integer;
+    /// <summary>
+    /// Stores the point at the next index and advances it, wrapping around so that the oldest mark is replaced
+    /// </summary>
     procedure Add(const AX, AY: TFixed);
+    /// <summary>Empties every mark and restarts the next index at 0</summary>
     procedure Clear;
+    /// <summary>
+    /// True when the mark at AIndex is not empty (its x is not -1); raises EAutomapException when AIndex is out of range
+    /// </summary>
     function IsUsed(const AIndex: Integer): Boolean;
+    /// <summary>Returns the mark at AIndex; raises EAutomapException when AIndex is out of range</summary>
     function Point(const AIndex: Integer): TAutomapPoint;
   end;
 

@@ -20,6 +20,7 @@ type
   ///   what part of the map it shows, and how to move points and lines between the two
   /// </summary>
   IAutomapView = interface
+    /// <summary>Read accessor of the Window property: returns a copy of the window record</summary>
     ['{5B0E1C42-7A3D-4C2B-9F61-3D8E5A7B2C10}']
     function GetWindow: TAutomapWindow;
     /// <summary>A copy of the window (frame, part of the map and scales)</summary>
@@ -51,22 +52,33 @@ type
   ///   the navigator brings them to the units of the automap.
   /// </remarks>
   IAutomapNavigator = interface
+    /// <summary>Read accessor of the FollowPlayer property</summary>
     ['{8C41E7D9-2B5A-4F3E-A0C8-6E19D4B35F72}']
     function GetFollowPlayer: Boolean;
+    /// <summary>Write accessor of the FollowPlayer property</summary>
     procedure SetFollowPlayer(const AValue: Boolean);
+    /// <summary>Read accessor of the PanX property</summary>
     function GetPanX: TFixed;
+    /// <summary>Write accessor of the PanX property</summary>
     procedure SetPanX(const AValue: TFixed);
+    /// <summary>Read accessor of the PanY property</summary>
     function GetPanY: TFixed;
+    /// <summary>Write accessor of the PanY property</summary>
     procedure SetPanY(const AValue: TFixed);
+    /// <summary>Read accessor of the ZoomMapToFrame property</summary>
     function GetZoomMapToFrame: TFixed;
+    /// <summary>Read accessor of the ZoomFrameToMap property</summary>
     function GetZoomFrameToMap: TFixed;
+    /// <summary>Read accessor of the MinScale property</summary>
     function GetMinScale: TFixed;
+    /// <summary>Read accessor of the MaxScale property</summary>
     function GetMaxScale: TFixed;
 
     /// <summary>Whether the window stays on the player (the old followplayer)</summary>
     property FollowPlayer: Boolean read GetFollowPlayer write SetFollowPlayer;
     /// <summary>How far the window pans each tic, in map coordinates (the old m_paninc)</summary>
     property PanX: TFixed read GetPanX write SetPanX;
+    /// <summary>How far the window pans each tic along y, in map coordinates (the old m_paninc.y)</summary>
     property PanY: TFixed read GetPanY write SetPanY;
     /// <summary>How much the scale map to frame changes each tic; FIXED_ONE means no zoom</summary>
     property ZoomMapToFrame: TFixed read GetZoomMapToFrame;
@@ -114,8 +126,10 @@ type
 
   /// <summary>The marks the player puts on the map</summary>
   IAutomapMarks = interface
+    /// <summary>Read accessor of the Count property</summary>
     ['{2F7A9D14-6C83-4B05-8E27-91A5C3D0B6E8}']
     function GetCount: Integer;
+    /// <summary>Read accessor of the NextIndex property</summary>
     function GetNextIndex: Integer;
     /// <summary>How many marks there can be (the old AM_NUMMARKPOINTS)</summary>
     property Count: Integer read GetCount;
