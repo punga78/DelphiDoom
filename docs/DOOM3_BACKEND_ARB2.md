@@ -173,8 +173,8 @@ diceva di compilare **interi** i `.cpp`: l'harness ne taglia le funzioni (come q
 senza idlib, con finti dei tipi; l'encoder del registratore e' riscritto in C, quindi anche le impronte di
 `glDrawElements` (indici, posizioni, coordinate) sono confrontate. Le immagini non aspettano la fetta 4: la parte GL di
 `Bind` e' qui, il caricamento resta alla fetta 4. Oracolo `Tools\Verifica\255\Build-Harness-Backend.ps1`: 5 scenari
-sintetici (1679 righe) e mars_city1 (`-External`, 434 righe, due viste della partenza) uguali riga per riga a Win32 e
+sintetici (1689 righe) e mars_city1 (`-External`, 434 righe, due viste della partenza) uguali riga per riga a Win32 e
 Win64. Difetti conservati, differenze (texgen di cielo, vetro e riflesso negli stadi perforati, `RC_COPY_RENDER`:
-eccezione) e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 83 test.
+eccezione) e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 84 test (con `cull_invalidate`, 14 scenari della macchina a stati). Limite noto per la fetta 6: `ID3BackendViewPasses.DrawShaderPasses` non restituisce le superfici fatte (nel C++ decidono la seconda chiamata con `r_skipAmbient`/`r_skipPostProcess`); la seconda chiamata viene dal piano.
 **Passo successivo**: fetta 3 (`TD3ShadowPass`, `TD3ShadowCache`, `glStencilOp`/`glActiveStencilFaceEXT`, il
 programma `shadow.vp` di prova), dentro `ID3BackendViewPasses.DrawInteractions`.

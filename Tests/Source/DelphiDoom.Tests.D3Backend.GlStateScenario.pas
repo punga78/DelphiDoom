@@ -161,6 +161,8 @@ begin
     GetState.TexEnv(Number(AArguments))
   else if ACommand = 'cleardelta' then
     GetState.ClearStateDelta
+  else if ACommand = 'invalidatecull' then
+    GetState.InvalidateCull
   else if ACommand = 'gl2d' then
     GetState.SetGl2D
   else if ACommand = 'dump' then

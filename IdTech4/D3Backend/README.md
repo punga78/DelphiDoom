@@ -37,7 +37,7 @@ LState.State(GLS_SRCBLEND_ONE or GLS_DSTBLEND_ONE or GLS_DEPTHMASK or GLS_DEPTHF
 LState.Cull(Material.GetCullType);
 ```
 
-Test: `Tests\DelphiDoom.Tests.D3Backend` (83, Win32 e Win64). Oracoli C++: `Tools\Verifica\255\Build-Harness-GlState.ps1`
+Test: `Tests\DelphiDoom.Tests.D3Backend` (84, Win32 e Win64). Oracoli C++: `Tools\Verifica\255\Build-Harness-GlState.ps1`
 (fetta 1) e `Build-Harness-Backend.ps1` (fetta 2; con `-External` anche su mars_city1, dati fuori dal repository).
 
 **Fetta 2** (2026-12-19): i comandi del fotogramma, la vista e il riempimento della profondita' (dettagli in

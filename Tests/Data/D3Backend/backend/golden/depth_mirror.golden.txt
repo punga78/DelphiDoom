@@ -129,8 +129,18 @@ glTexCoordPointer(2,$1406,60,ptr)
 glColor4fv(h:866d50b95f8e2328/16)
 glBindTexture($0DE1,5)
 glDrawElements($0004,3,$1405,h:756241e1be8c9396/12,vertex=h:238d5e61a778ed18/36,texcoord=h:5665c909bad66615/24)
-glLoadMatrixf(h:7a83c3c3acc2eea5/64)
+glLoadMatrixf(h:bf9a90b7fb3cc21f/64)
 glScissor(100,50,301,251)
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+glTexGenfv($2000,$2501,h:6312245903512d37/16)
+glActiveTextureARB($84C0)
+glClientActiveTextureARB($84C0)
+glVertexPointer(3,$1406,60,ptr)
+glTexCoordPointer(2,$1406,60,ptr)
+glColor4fv(h:866d50b95f8e2328/16)
+glDrawElements($0004,3,$1405,h:756241e1be8c9396/12,vertex=h:238d5e61a778ed18/36,texcoord=h:5665c909bad66615/24)
+glLoadMatrixf(h:7a83c3c3acc2eea5/64)
 glActiveTextureARB($84C1)
 glClientActiveTextureARB($84C1)
 glTexGenfv($2000,$2501,h:6165ed5901e559f0/16)
@@ -153,7 +163,7 @@ glClientActiveTextureARB($84C0)
 PASS RB_ARB2_DrawInteractions
 glStencilFunc($0207,128,255)
 PASS RB_STD_LightScale lightScale=#3FD51EB8 overBright=#3F99C0F6
-PASS RB_STD_DrawShaderPasses first=0 drawn=5
+PASS RB_STD_DrawShaderPasses first=0 drawn=7
 PASS RB_STD_FogAllLights
 glDepthFunc($0207)
 glScissor(100,50,301,251)

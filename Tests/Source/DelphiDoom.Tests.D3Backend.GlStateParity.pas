@@ -36,6 +36,7 @@ type
     [TestCase('poche unita di immagine', 'select_texture_few_image_units')]
     [TestCase('ambienti delle texture', 'texenv')]
     [TestCase('vista 2D', 'gl2d')]
+    [TestCase('facce invalidate', 'cull_invalidate')]
     [TestCase('sequenza casuale', 'random')]
     procedure DovrebbeFareLeStesseChiamateDellOriginale(const AName: string);
   end;

@@ -22,6 +22,7 @@
 //   tmu <unit>             GL_SelectTexture
 //   texenv <env>           GL_TexEnv
 //   cleardelta             GL_ClearStateDelta
+//   invalidatecull         backEnd.glState.faceCulling = -1, as RB_BeginDrawingView (slice 2)
 //   gl2d                   RB_SetGL2D
 //   dump                   the state vector: STATE tmu=<currenttmu> cull=<faceCulling> bits=<glStateBits %08X> force=<0|1>
 //                          env=<texEnv of the 8 units>
@@ -216,6 +217,9 @@ static void Run( char *line ) {
 		GL_TexEnv( Number( arguments ) );
 	} else if ( !strcmp( line, "cleardelta" ) ) {
 		GL_ClearStateDelta();
+	} else if ( !strcmp( line, "invalidatecull" ) ) {
+		// RB_BeginDrawingView (slice 2): force face culling to set next time
+		backEnd.glState.faceCulling = -1;
 	} else if ( !strcmp( line, "gl2d" ) ) {
 		RB_SetGL2D();
 	} else if ( !strcmp( line, "dump" ) ) {
