@@ -57,6 +57,15 @@ type
   ///   (the C sets a cvar "fs_gamedirvar" by mistake, so the second FS_Restart fails again and ends in ERR_FATAL;
   ///   ioquake3 sets fs_game), and the file system that had no default.cfg at the start is not checked again
   /// </summary>
+  /// <remarks>
+  ///   After "Invalid game folder" ioquake3 empties lastValidGame, so its second FS_Restart adds "exec q3config.cfg"
+  ///   of the folder of before (not for the base game); the ERR_DROP leaves it in the buffer for the next frame,
+  ///   after Com_WriteConfiguration, so it reads again the file just written. Here nothing is added: the values
+  ///   differ only for a variable never written since the start (a "set" of the command line, forgotten by
+  ///   ForgetChanges), which ioquake3 puts back to the file. The caller runs the buffer right after Change
+  ///   (vid_restart is a command of Cbuf_Execute in the C), so that q3config.cfg of the new folder is read before
+  ///   it is written
+  /// </remarks>
   // stile-ok: S05 record dei parametri usato solo da questa classe
   TQ3GameFolderRestart = class(TInterfacedObject, IQ3GameFolderRestarter)
   strict private

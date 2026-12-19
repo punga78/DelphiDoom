@@ -1576,11 +1576,19 @@ begin
         procedure(AMilliseconds: Integer)
         var
           LMask: IInterface;
+          LStopped: Boolean;
         begin
           if not LServer.Parts.VideoRestart.IsPending then
             Exit;
+          // a buffer with text left was stopped by a wait: the C would run what the restart adds only after it
+          LStopped := Assigned(LServer.Parts.ClientConsole) and (LServer.Parts.ClientConsole.Buffer.Pending <> '');
           LMask := TQ3FloatMask.Enter;
           LServer.Parts.VideoRestart.Frame;
+          // vid_restart is a command of Cbuf_Execute in the C: the "exec q3config.cfg" FS_Restart adds (and what ui
+          // adds when it starts) runs in the same Cbuf_Execute, before the next Com_WriteConfiguration; run later, the
+          // writer would put the variables of the game of before in the q3config.cfg of the new fs_game first
+          if Assigned(LServer.Parts.ClientConsole) and not LStopped then
+            LServer.Parts.ClientConsole.Buffer.Execute;
         end);
     // "disconnect" asked while the commands ran
     if Assigned(LServer.Parts.LocalGame) then
