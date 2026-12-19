@@ -100,13 +100,42 @@ type
       //
       dc_height: Cardinal;
   public
+    /// <summary>
+    ///   Column drawer for lowest detail for textures taller than 128 pixels: like the standard one but the texture
+    ///   row is taken modulo dc_height instead of a 7 bit mask. Draws the 8 bit buffer, two pixels wide, three rows
+    ///   per lookup.
+    /// </summary>
     class procedure R_DrawTallColumnLowest; static;
+    /// <summary>
+    ///   Low detail 8 bit column drawer for tall textures: the texel row wraps with dc_height, one lookup for three
+    ///   screen rows.
+    /// </summary>
     class procedure R_DrawTallColumnLow; static;
+    /// <summary>
+    ///   Standard 8 bit column drawer for tall textures: maps each row through dc_colormap with the row of dc_source
+    ///   taken modulo dc_height, writing the 8 bit screen buffer.
+    /// </summary>
     class procedure R_DrawTallColumnMedium; static;
+    /// <summary>
+    ///   True color (32 bit) column drawer for textures taller than 128 pixels at high detail; the texture row wraps
+    ///   with dc_height and the pixel is lit with the 32 bit light tables.
+    /// </summary>
     class procedure R_DrawTallColumnHi; static;
+    /// <summary>
+    ///   True color column drawer for tall textures at ultra detail, with linear filtering between texels; the row
+    ///   wraps with dc_height.
+    /// </summary>
     class procedure R_DrawTallColumnUltra; static;
 {$IFDEF HEXEN}
+    /// <summary>
+    ///   Hexen only: the high detail true color tall column drawer that also applies the fog of fog sectors (dc_fog)
+    ///   when blending the lit pixel.
+    /// </summary>
     class procedure R_DrawTallColumnHi_Fog; static;
+    /// <summary>
+    ///   Hexen only: the ultra detail tall column drawer with linear filtering that also applies the fog of fog
+    ///   sectors.
+    /// </summary>
     class procedure R_DrawTallColumnUltra_Fog; static;
 {$ENDIF}
   end;

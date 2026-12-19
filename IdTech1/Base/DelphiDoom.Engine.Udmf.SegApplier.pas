@@ -21,7 +21,16 @@ type
     FFakeContrast: IUdmfFakeContrast;
     procedure ApplySeg(const ASegIndex: Integer);
   public
+    /// <summary>
+    ///   AFakeContrast computes the fake contrast light of a wall segment from its direction; it is kept. Raises
+    ///   EArgumentNilException if it is nil.
+    /// </summary>
     constructor Create(const AFakeContrast: IUdmfFakeContrast);
+    /// <summary>
+    ///   If the map has UDMF data, sets fakecontrastlight on every seg of the level that is not a miniseg, using the
+    ///   vertices and the no fake contrast flag of its sidedef, and returns True. For a normal map it does nothing
+    ///   and returns False.
+    /// </summary>
     function Apply: Boolean;
   end;
 

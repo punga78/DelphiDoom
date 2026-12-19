@@ -148,6 +148,10 @@ type
     // (ComposeEngine); without it S_InitSoundDevice stops with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the factory that creates the sound effects player; the composition root calls it at start. Without it
+    ///   S_InitSoundDevice stops the game with I_Error.
+    /// </summary>
     class procedure S_ConfigureSound(const AFactory: TSfxPlayerFactory); static;
 
     //==============================================================================
@@ -158,6 +162,10 @@ type
     // S_InitMusicDevice stops with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the music player used by the engine; given by the composition root. Without it S_InitMusicDevice
+    ///   stops the game with I_Error.
+    /// </summary>
     class procedure S_ConfigureMusic(const APlayer: IMusicPlayer); static;
 
     //==============================================================================
@@ -168,6 +176,11 @@ type
     // I_Init at program start (it was I_InitSound).
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the sound effects player with the configured factory, without an audio device when -nosound is on
+    ///   the command line, and resets the data pointer of every S_sfx entry. An audio device error stops the game
+    ///   with I_Error. It replaces the old I_InitSound.
+    /// </summary>
     class procedure S_InitSoundDevice; static;
 
     //==============================================================================
@@ -178,6 +191,10 @@ type
     // termination (it was I_ShutDownSound).
     //
     //==============================================================================
+    /// <summary>
+    ///   Shuts the sound effects player down, releases it (the cache of the samples goes with it) and then calls
+    ///   S_ShutDownSound. Replaces the old I_ShutDownSound at program termination.
+    /// </summary>
     class procedure S_ShutDownSoundDevice; static;
 
     //==============================================================================
@@ -187,6 +204,10 @@ type
     // Starts the backends of the music (it was I_InitMusic).
     //
     //==============================================================================
+    /// <summary>
+    ///   Initializes the configured music player (the music backends); stops with I_Error if no player was
+    ///   configured. Replaces I_InitMusic.
+    /// </summary>
     class procedure S_InitMusicDevice; static;
 
     //==============================================================================
@@ -196,6 +217,9 @@ type
     // Stops the backends of the music (it was I_ShutDownMusic).
     //
     //==============================================================================
+    /// <summary>
+    ///   Shuts the music player down if there is one. Replaces I_ShutDownMusic.
+    /// </summary>
     class procedure S_ShutDownMusicDevice; static;
 
     //==============================================================================
@@ -205,6 +229,10 @@ type
     // Gives the playing song its time, every frame (it was I_ProcessMusic).
     //
     //==============================================================================
+    /// <summary>
+    ///   Called every frame: lets the music player process the song that is playing (feeding events or buffers). Does
+    ///   nothing without a player. Replaces I_ProcessMusic.
+    /// </summary>
     class procedure S_ProcessMusic; static;
 
     //==============================================================================
@@ -215,6 +243,10 @@ type
     // composition root (ComposeEngine); without it S_Init stops with I_Error.
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the cache of external songs (MOD, S3M, IT, XM files next to the WAD), given by the composition root;
+    ///   S_Init clears it and S_ShutDownSound clears it again.
+    /// </summary>
     class procedure S_ConfigureExternalMusic(const ACache: IExternalMusicCache); static;
 
     //==============================================================================
@@ -226,6 +258,12 @@ type
     //
     //==============================================================================
 {$IF ((DEFINED(DOOM)))}
+    /// <summary>
+    ///   Doom version: prints the default volumes, clears the external music cache, sets the sfx and music volumes,
+    ///   fills the distance attenuation parameters, allocates the sound channels and the origin objects in zone
+    ///   memory (the count limited between MIN and MAX), frees all channels and marks the sounds as not cached.
+    ///   Registers the console commands usemp3, useexternalwav and miditempo.
+    /// </summary>
     class procedure S_Init(sfxVolume: integer; musicVolume: integer); static;
 
     //==============================================================================
@@ -233,14 +271,27 @@ type
     // S_InitDEHExtraSounds
     //
     //==============================================================================
+    /// <summary>
+    ///   Doom only: unless -NODEHEXTRA is given, defines the DEHEXTRA sounds 500 to 699 (names fre000 to fre199,
+    ///   priority 127, no lump yet) and sets the number of sounds to 700.
+    /// </summary>
     class procedure S_InitDEHExtraSounds; static;
 
 {$ENDIF}
 {$IF ((NOT ((DEFINED(DOOM)))) AND (DEFINED(STRIFE)))}
+    /// <summary>
+    ///   Strife version: same initialization as the Doom one (channels, attenuation, volumes, console commands) but
+    ///   it also takes the voice volume and sets it.
+    /// </summary>
     class procedure S_Init(sfxVolume: integer; musicVolume: integer; voiceVolume: integer); static;
 
 {$ENDIF}
 {$IF (NOT ((DEFINED(DOOM))) AND NOT ((NOT ((DEFINED(DOOM)))) AND (DEFINED(STRIFE))))}
+    /// <summary>
+    ///   Heretic and Hexen version: initializes the sound system with the default sfx and music volumes, the
+    ///   attenuation parameters, the channel table and the console commands, like the Doom one but without DEHEXTRA
+    ///   or voices.
+    /// </summary>
     class procedure S_Init(sfxVolume: integer; musicVolume: integer); static;
 
 {$ENDIF}
@@ -249,6 +300,10 @@ type
     // S_ShutDownSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the random sound lists and clears the cache of external music. Called at program termination and by
+    ///   S_ShutDownSoundDevice.
+    /// </summary>
     class procedure S_ShutDownSound; static;
 
     //==============================================================================
@@ -259,6 +314,11 @@ type
     //  determines music if any, changes music.
     //
     //==============================================================================
+    /// <summary>
+    ///   Per level start: stops every playing sound channel, clears the music paused flag, chooses the default music
+    ///   of the current episode and map (or of the map only in Hexen and Strife) and starts it looping with
+    ///   S_ChangeMusic.
+    /// </summary>
     class procedure S_Start; static;
 
     //==============================================================================
@@ -268,6 +328,10 @@ type
     //  using <sound_id> from sounds.h
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays sound number sfx_id for origin at the current sound effects volume; origin is a mobj or nil for a
+    ///   sound heard at full volume everywhere. Calls S_StartSoundAtVolume.
+    /// </summary>
     class procedure S_StartSound(origin: pointer; sfx_id: integer); overload; static;
 
     //==============================================================================
@@ -275,6 +339,10 @@ type
     // S_StartSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as the numeric version but the sound is given by its name in the sounds table (looked up with
+    ///   S_GetSoundNumForName), played at the current sfx volume.
+    /// </summary>
     class procedure S_StartSound(origin: pointer; const sndname: string); overload; static;
 
     //==============================================================================
@@ -283,6 +351,12 @@ type
     // Will start a sound at a given volume.
     //
     //==============================================================================
+    /// <summary>
+    ///   Core routine that starts a sound: checks the number, applies the link volume and pitch of the sfx, adjusts
+    ///   volume and stereo separation from the position of the origin relative to the console player (silent if too
+    ///   far), randomizes the pitch in the games that do so, stops the previous sound of the same origin, gets a
+    ///   channel and the sample lump, and starts it.
+    /// </summary>
     class procedure S_StartSoundAtVolume(origin_p: pointer; sfx_id: integer; volume: integer); static;
 
 {$IF (DEFINED(STRIFE))}
@@ -292,6 +366,10 @@ type
     // Voice volume
     //
     //==============================================================================
+    /// <summary>
+    ///   Strife only: plays the voice (speech) sound called sndname with no origin at the voice volume, unless voices
+    ///   are disabled or the lump is not in the WAD; it sets the sound priority to 2.
+    /// </summary>
     class procedure S_StartVoice(const sndname: string); static;
 
     //==============================================================================
@@ -299,6 +377,10 @@ type
     // S_StartVoiceAtVolume
     //
     //==============================================================================
+    /// <summary>
+    ///   Strife only: like S_StartSoundAtVolume but for voices, limited by the voice volume. Does nothing when voices
+    ///   are disabled or in deathmatch, and always stops the previous sound of the same origin.
+    /// </summary>
     class procedure S_StartVoiceAtVolume(origin_p: pointer; sfx_id: integer; volume: integer); static;
 
 {$ENDIF}
@@ -307,6 +389,10 @@ type
     // S_UnlinkSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Detaches the sound of mobj origin from it before the mobj is removed: the channel then uses a copy of the
+    ///   position of the mobj (sobjs array), so the sound can finish playing at that place.
+    /// </summary>
     class procedure S_UnlinkSound(origin: Pmobj_t); static;
 
     //==============================================================================
@@ -315,6 +401,9 @@ type
     // Stop sound for thing at <origin>
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops the first channel that is playing a sound for origin and frees it. Does nothing if there is none.
+    /// </summary>
     class procedure S_StopSound(origin: pointer); static;
 
 {$IF (DEFINED(HEXEN))}
@@ -324,6 +413,9 @@ type
     // Stop all sounds
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only: stops and frees every sound channel.
+    /// </summary>
     class procedure S_StopAllSounds; static;
 
 {$ENDIF}
@@ -333,6 +425,9 @@ type
     // Start music using <music_id> from sounds.h
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts song number music_id once, without looping, through S_ChangeMusic.
+    /// </summary>
     class procedure S_StartMusic(music_id: integer); static;
 
     //==============================================================================
@@ -342,6 +437,10 @@ type
     //  and set whether looping
     //
     //==============================================================================
+    /// <summary>
+    ///   Changes to song musicnum (looping if asked). Stops with I_Error on a bad number; if the song or one with the
+    ///   same name is already playing nothing happens, otherwise the previous song is replaced.
+    /// </summary>
     class procedure S_ChangeMusic(musicnum: integer; looping: boolean); static;
 
     //==============================================================================
@@ -350,6 +449,10 @@ type
     // Stops the music fer sure.
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops the current song: resumes it first if paused, unregisters it from the music player, frees its data
+    ///   (zone block or MP3 stream) and clears the playing song. Does nothing if no song plays.
+    /// </summary>
     class procedure S_StopMusic; static;
 
     //==============================================================================
@@ -358,6 +461,10 @@ type
     // Stop and resume music, during game PAUSE.
     //
     //==============================================================================
+    /// <summary>
+    ///   Pauses the current song through the music player and sets the paused flag; used while the game is paused.
+    ///   Does nothing if no song plays or it is already paused.
+    /// </summary>
     class procedure S_PauseSound; static;
 
     //==============================================================================
@@ -365,6 +472,9 @@ type
     // S_ResumeSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Resumes the paused song and clears the paused flag. Does nothing if no song is paused.
+    /// </summary>
     class procedure S_ResumeSound; static;
 
     //==============================================================================
@@ -373,6 +483,11 @@ type
     // Updates music & sounds
     //
     //==============================================================================
+    /// <summary>
+    ///   Called every tic with the listener mobj: for each playing channel it recomputes volume, pitch and stereo
+    ///   separation by distance and angle to the listener and updates the player, and frees the channels that
+    ///   finished or became inaudible. Hexen also updates the active sound sequences.
+    /// </summary>
     class procedure S_UpdateSounds(listener_p: pointer); static;
 
     //==============================================================================
@@ -380,6 +495,10 @@ type
     // S_SetMusicVolume
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the music volume (0 to 15) on the music player and in snd_MusicVolume; a value out of range is reported
+    ///   as a developer error and replaced with 8.
+    /// </summary>
     class procedure S_SetMusicVolume(volume: integer); static;
 
     //==============================================================================
@@ -387,18 +506,30 @@ type
     // S_SetSfxVolume
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets snd_SfxVolume, valid range 0 to 15 in Doom and 0 to 127 in the other games; an out of range value gives
+    ///   a warning and the default (15 or 64).
+    /// </summary>
     class procedure S_SetSfxVolume(volume: integer); static;
 
 {$IF (DEFINED(STRIFE))}
     // S_SetVoiceVolume
     //
     //==============================================================================
+    /// <summary>
+    ///   Strife only: sets snd_VoiceVolume (0 to 127); an out of range value gives a warning and the default 64.
+    /// </summary>
     class procedure S_SetVoiceVolume(volume: integer); static;
 
 {$ENDIF}
     // S_PrecacheSounds
     //
     //==============================================================================
+    /// <summary>
+    ///   Walks the active thinkers, collects the sounds of the info of every mobj (see, attack, pain, death, active,
+    ///   melee, custom and rip sounds) and loads those sample lumps in the cache (PU_SOUND), printing the memory
+    ///   used.
+    /// </summary>
     class procedure S_PrecacheSounds; static;
 
 {$IF ((DEFINED(HERETIC)))}
@@ -407,6 +538,11 @@ type
     // S_GetChannelInfo
     //
     //==============================================================================
+    /// <summary>
+    ///   Heretic only: fills the sound info record with the number of channels, the music and sound volumes and, for
+    ///   each channel, the lump id, priority, name, origin mobj and distance from the view (or empty values for a
+    ///   free channel). Used by the sound info screen.
+    /// </summary>
     class procedure S_GetChannelInfo(s: Psoundinfo_t); static;
 
 {$ENDIF}
@@ -416,6 +552,10 @@ type
     // S_GetChannelInfo
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only: fills the sound info record with the channel count, the music and sound volumes and the state of
+    ///   each channel (lump, priority, name, origin and distance to the view), for the sound info display.
+    /// </summary>
     class procedure S_GetChannelInfo(s: Psoundinfo_t); static;
 
     //==============================================================================
@@ -423,14 +563,26 @@ type
     // S_GetSoundPlayingInfo
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only: returns True if mobj has a channel that plays sound sound_id and is still audible, which scripts
+    ///   and the sound sequences use to avoid restarting the same sound.
+    /// </summary>
     class function S_GetSoundPlayingInfo(mobj: Pmobj_t; sound_id: integer): boolean; static;
 
 {$ENDIF}
 {$IF ((DEFINED(HEXEN) OR DEFINED(STRIFE)))}
+    /// <summary>
+    ///   Hexen and Strife: returns the number of the default song of map, using the MAPINFO music in Strife and the
+    ///   Hexen table.
+    /// </summary>
     class function S_DefaultMusicForMap(const map: integer): integer; static;
 
 {$ENDIF}
 {$IF (NOT ((DEFINED(HEXEN) OR DEFINED(STRIFE))))}
+    /// <summary>
+    ///   Doom and Heretic: returns the number of the default song of the episode and map, taking the MAPINFO music
+    ///   number into account when the map has one, and the commercial or episode tables of the game otherwise.
+    /// </summary>
     class function S_DefaultMusicForMap(const episode, map: integer): integer; static;
 
 {$ENDIF}

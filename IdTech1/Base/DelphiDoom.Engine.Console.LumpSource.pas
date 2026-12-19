@@ -23,9 +23,24 @@ type
   public
     /// <summary>EArgumentNilException if ALumps is nil</summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the number of lumps in the engine WAD directory, forwarded to the IEngineLumps given to the
+    ///   constructor.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Returns the number of the lump called AName in the engine directory, or a negative value when there is no
+    ///   such lump (no error is raised). Used by the console lump commands.
+    /// </summary>
     function CheckNumForName(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the size in bytes of the lump number ALump, as given by the engine lump directory.
+    /// </summary>
     function LengthOf(ALump: Integer): Integer;
+    /// <summary>
+    ///   Returns a fresh byte array holding the content of lump ALump, sized with the lump length and filled by
+    ///   IEngineLumps.Read; an empty lump gives an empty array.
+    /// </summary>
     function ReadBytes(ALump: Integer): TBytes;
   end;
 

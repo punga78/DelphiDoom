@@ -101,6 +101,12 @@ type
     // PO_MovePolyobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves polyobj number num by x and y map units: unlinks it from the blockmap, shifts the first vertex of each
+    ///   seg and the line bounding boxes, then checks every seg for things in the way. If any thing blocks, the shift
+    ///   is undone and False is returned; otherwise the start spot is updated, the polyobj is linked again and True
+    ///   is returned. Raises I_Error for an unknown number.
+    /// </summary>
     class function PO_MovePolyobj(num: integer; x, y: integer): boolean; static;
 
     //==============================================================================
@@ -108,6 +114,11 @@ type
     // PO_MovePolyIntrpl
     //
     //==============================================================================
+    /// <summary>
+    ///   Interpolation helper: places the first vertex of every seg of po at its original point plus the current
+    ///   interpolated offset po.x and po.y, then updates the bounding box of each linedef once. It does no collision
+    ///   check.
+    /// </summary>
     class procedure PO_MovePolyIntrpl(po: Ppolyobj_t); static;
 
     //==============================================================================
@@ -115,6 +126,11 @@ type
     // PO_RotatePolyobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Rotates polyobj number num by angle around its start spot: unlinks it, rotates its segs, updates them and
+    ///   checks that no thing blocks it. Returns False after restoring the previous position if blocked, True
+    ///   otherwise. Raises I_Error for an unknown number.
+    /// </summary>
     class function PO_RotatePolyobj(num: integer; angle: angle_t): boolean; static;
 
     //==============================================================================
@@ -122,6 +138,11 @@ type
     // PO_RotatePolyIntrpl
     //
     //==============================================================================
+    /// <summary>
+    ///   Interpolation helper: recomputes the seg vertices of po from their original points rotated around the start
+    ///   spot by the precise fixed point angle stored in po.angle, for drawing between two game tics. It does not
+    ///   test collisions.
+    /// </summary>
     class procedure PO_RotatePolyIntrpl(po: Ppolyobj_t); static;
 
     //==============================================================================
@@ -129,6 +150,10 @@ type
     // PO_SaveSegsIntrpl
     //
     //==============================================================================
+    /// <summary>
+    ///   Saves the first vertex and the angle of every non miniseg of po in its saveSegs array, so the real position
+    ///   can be restored after the interpolated one was drawn.
+    /// </summary>
     class procedure PO_SaveSegsIntrpl(po: Ppolyobj_t); static;
 
     //==============================================================================
@@ -136,6 +161,10 @@ type
     // PO_RestoreSegsIntrpl
     //
     //==============================================================================
+    /// <summary>
+    ///   Puts back the vertices and angles saved by PO_SaveSegsIntrpl into the segs of po and refreshes the linedef
+    ///   bounding boxes once each, undoing the interpolated position after rendering.
+    /// </summary>
     class procedure PO_RestoreSegsIntrpl(po: Ppolyobj_t); static;
 
     //==============================================================================
@@ -143,6 +172,12 @@ type
     // PO_Init
     //
     //==============================================================================
+    /// <summary>
+    ///   Called at level load with the THINGS lump number: allocates the polyobj table in level memory, spawns a
+    ///   polyobj for every spawn thing (PO_SPAWN_TYPE, or PO_SPAWNCRUSH_TYPE for crushing ones), moves each to its
+    ///   start spot using the anchor things, checks that every polyobj got an anchor (I_Error otherwise) and builds
+    ///   the polyobj blockmap.
+    /// </summary>
     class procedure PO_Init(lump: integer); static;
 
     //==============================================================================
@@ -150,6 +185,10 @@ type
     // PO_Busy
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns True while polyobj number polyobj has a special thinker running (specialdata is not nil). Used to
+    ///   know whether the polyobj is still moving or rotating. The number must be valid.
+    /// </summary>
     class function PO_Busy(polyobj: integer): boolean; static;
 
     //==============================================================================
@@ -157,6 +196,12 @@ type
     // EVH_RotatePoly
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a rotation thinker (TH_RotatePoly) for the polyobj in args[0], with speed from args[1], rotation
+    ///   angle from args[2] (255 makes it perpetual) and the given direction. Also starts the mirror polyobjs with
+    ///   the reverse direction. Fails with False if the polyobj is already moving unless overriden is set. Starts the
+    ///   door sound sequence in Hexen.
+    /// </summary>
     class function EVH_RotatePoly(line: Pline_t; args: PByteArray; direction: integer;
       overriden: boolean): boolean; static;
 
@@ -165,6 +210,11 @@ type
     // EVH_MovePoly
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a movement thinker (TH_MovePoly) for the polyobj in args[0] with speed args[1], angle args[2] and
+    ///   distance args[3] (times eight when timesEight is set), splitting the speed into x and y parts. Mirror
+    ///   polyobjs get the opposite angle. Returns False if already moving and not overriden.
+    /// </summary>
     class function EVH_MovePoly(line: Pline_t; args: PByteArray; timesEight: boolean;
       overriden: boolean): boolean; static;
 
@@ -173,6 +223,11 @@ type
     // EVH_OpenPolyDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a polyobj door thinker (TH_PolyDoor) for the polyobj in args[0]: a sliding door moves along an angle
+    ///   for a distance and waits, a swinging door rotates; the parameters are read from args depending on the type.
+    ///   Mirror polyobjs are started as well. Returns False if the polyobj is already moving.
+    /// </summary>
     class function EVH_OpenPolyDoor(line: Pline_t; args: PByteArray; _type: podoortype_t): boolean; static;
 
     //==============================================================================
@@ -180,6 +235,11 @@ type
     // TH_RotatePoly
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a rotating polyobj: calls PO_RotatePolyobj each tic and, unless the rotation is
+    ///   perpetual, reduces the remaining distance. When it is spent it clears specialdata, stops the sound, notifies
+    ///   the ACS scripts with P_PolyobjFinished and removes itself; near the end it slows the speed.
+    /// </summary>
     class procedure TH_RotatePoly(pe: Ppolyevent_t); static;
 
     //==============================================================================
@@ -187,6 +247,11 @@ type
     // TH_MovePoly
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a sliding polyobj: calls PO_MovePolyobj with the x and y speeds each tic and decreases
+    ///   the remaining distance. At the end it clears specialdata, stops the sound, calls P_PolyobjFinished and
+    ///   removes the thinker; the last step is shortened so it does not overshoot.
+    /// </summary>
     class procedure TH_MovePoly(pe: Ppolyevent_t); static;
 
     //==============================================================================
@@ -194,6 +259,11 @@ type
     // TH_PolyDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a polyobj door: waits while its tics counter runs, then slides or swings the polyobj.
+    ///   When it reaches the end it waits and closes again; if blocked while closing it reopens, unless it is a
+    ///   crusher, and when finished it clears specialdata, calls P_PolyobjFinished and removes itself.
+    /// </summary>
     class procedure TH_PolyDoor(pd: Ppolydoor_t); static;
   end;
 

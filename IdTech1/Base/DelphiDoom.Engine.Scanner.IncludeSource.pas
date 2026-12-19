@@ -21,9 +21,23 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   ALumps is the engine lump directory used by ReadLump; it is kept. Raises EArgumentNilException if it is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the text of the file AName from the PAK file system or the disk, via PAK_ReadFileAsString, for the
+    ///   script include directive.
+    /// </summary>
     function ReadFile(const AName: string): string;
+    /// <summary>
+    ///   Returns the concatenated text of every PAK or disk file called AName (PAK_ReadAllFilesAsString), used when
+    ///   scripts of several resource files are merged.
+    /// </summary>
     function ReadAllFiles(const AName: string): string;
+    /// <summary>
+    ///   Returns the text of the WAD lump called AName, or an empty string if no such lump exists.
+    /// </summary>
     function ReadLump(const AName: string): string;
   end;
 

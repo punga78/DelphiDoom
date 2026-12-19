@@ -618,6 +618,10 @@ type
     // EVH_ThingActivate
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates every thing with TID tid: a monster that is ambushed is woken (the ambush flag is cleared and its
+    ///   tics set to 1), other things are always counted as activated. Returns True if any thing was activated.
+    /// </summary>
     class function EVH_ThingActivate(tid: integer): boolean; static;
 
     //==============================================================================
@@ -625,6 +629,10 @@ type
     // EVH_ThingDeactivate
     //
     //==============================================================================
+    /// <summary>
+    ///   Deactivates every thing with TID tid: monsters not yet in ambush get the ambush flag and tics -1 (frozen);
+    ///   other things count as deactivated. Returns True if any was.
+    /// </summary>
     class function EVH_ThingDeactivate(tid: integer): boolean; static;
 
     //==============================================================================
@@ -632,6 +640,10 @@ type
     // EVH_ThingRemove
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes with P_RemoveMobj every thing with TID tid from the level. Returns True if at least one thing was
+    ///   found.
+    /// </summary>
     class function EVH_ThingRemove(tid: integer): boolean; static;
 
     //==============================================================================
@@ -639,6 +651,10 @@ type
     // EVH_ThingDestroy
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills every shootable thing with TID tid by dealing 10000 damage with no source. Returns True if at least
+    ///   one was damaged.
+    /// </summary>
     class function EVH_ThingDestroy(tid: integer): boolean; static;
 
     //==============================================================================
@@ -646,6 +662,12 @@ type
     // EVH_ThingProjectile
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a projectile of the type in args[1] at each thing with TID args[0], with angle args[2], horizontal
+    ///   speed args[3] and vertical speed args[4]; the new thing is marked dropped (no respawn), has the thing as
+    ///   target and optionally low gravity. Skipped for monsters with -nomonsters. Returns True if a projectile
+    ///   survived its spawn check.
+    /// </summary>
     class function EVH_ThingProjectile(args: PByteArray; gravity: boolean): boolean; static;
 
     //==============================================================================
@@ -653,6 +675,11 @@ type
     // EVH_ThingSpawn
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns a thing of the type in args[1] with angle args[2] at each thing with TID args[0]; it is removed again
+    ///   if its location is not free. With fog set it also spawns teleport fog with the teleport sound. Monsters are
+    ///   not spawned with -nomonsters. Returns True if at least one spawned.
+    /// </summary>
     class function EVH_ThingSpawn(args: PByteArray; fog: boolean): boolean; static;
   end;
 

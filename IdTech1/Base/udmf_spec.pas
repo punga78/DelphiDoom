@@ -70,6 +70,11 @@ type
     // P_FindSectorFromTag
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the next sector with the given tag after start in the sector array, returning its index and updating
+    ///   start; returns -1 when there are no more. Same as P_FindSectorFromTag2, so it also matches ids from the
+    ///   extra ids set.
+    /// </summary>
     class function P_FindSectorFromTag(tag: integer; var start: integer): integer; static;
 
     //==============================================================================
@@ -77,6 +82,10 @@ type
     // P_FindSectorFromTag2
     //
     //==============================================================================
+    /// <summary>
+    ///   Search for the next sector after start with the given tag; for tags in 0 to 255 it also matches the extra id
+    ///   set (moreids) of the sector. Returns the index and sets start to it, or sets both to -1 when none is left.
+    /// </summary>
     class function P_FindSectorFromTag2(tag: integer; var start: integer): integer; static;
 
     //==============================================================================
@@ -84,6 +93,10 @@ type
     // P_FindLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the next line after position searchPosition^ whose tag equals lineTag, updating the position; returns
+    ///   the line, or nil with the position set to -1 when no more.
+    /// </summary>
     class function P_FindLine(lineTag: integer; searchPosition: PInteger): Pline_t; static;
 
     //==============================================================================
@@ -93,6 +106,10 @@ type
     // Gives the registry that runs the line specials (the composition root creates it)
     //
     //==============================================================================
+    /// <summary>
+    ///   Gives the registry that executes the line specials (created by the composition root): it registers the
+    ///   specials of this unit in it and keeps it for P_ExecuteLineSpecial.
+    /// </summary>
     class procedure P_ConfigureLineSpecials(const ARegistry: ISpecialRegistry); static;
 
     //==============================================================================
@@ -100,6 +117,11 @@ type
     // P_ExecuteLineSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs special number special with args on the line from the given side for actor mo, by putting them in a
+    ///   context for the registry. Returns the result of the special, True when it did something. Stops with I_Error
+    ///   if the registry was not configured.
+    /// </summary>
     class function P_ExecuteLineSpecial(special: integer; args: PByteArray; line: Pline_t;
       side: integer; mo: Pmobj_t): boolean; static;
 
@@ -108,6 +130,12 @@ type
     // P_ActivateLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Activates a UDMF line special from an activation of the given type (use, cross, impact, push) by mo: checks
+    ///   the line activators, restricts monsters to monster cross and push and to non secret lines, runs the special
+    ///   and clears it on non repeatable lines, and changes the switch texture for use and impact lines. Returns True
+    ///   if the line handled the activation.
+    /// </summary>
     class function P_ActivateLine(line: Pline_t; mo: Pmobj_t; side: integer; activationType: integer): boolean; static;
 
     //==============================================================================
@@ -115,6 +143,10 @@ type
     // P_LineToArgs
     //
     //==============================================================================
+    /// <summary>
+    ///   Copies the five arguments of the line into args and converts line.special from the stored UDMF number to the
+    ///   special number (subtracts UDMF_SPECIAL_START). Must be paired with P_ArgsToLine.
+    /// </summary>
     class procedure P_LineToArgs(line: Pline_t; const args: PByteArray); static;
 
     //==============================================================================
@@ -122,6 +154,10 @@ type
     // P_ArgsToLine
     //
     //==============================================================================
+    /// <summary>
+    ///   Writes args back into the five arguments of the line and restores line.special by adding UDMF_SPECIAL_START
+    ///   again; inverse of P_LineToArgs, used after the special may have changed its arguments.
+    /// </summary>
     class procedure P_ArgsToLine(line: Pline_t; const args: PByteArray); static;
 
     //==============================================================================
@@ -129,6 +165,10 @@ type
     // P_ExecuteActorSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs special number special (stored with the UDMF offset) for actor mo, using five integer args converted to
+    ///   bytes and back, with no line. Returns the result of the special.
+    /// </summary>
     class function P_ExecuteActorSpecial(special: integer; args: PIntegerArray; mo: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -136,6 +176,10 @@ type
     // P_ForceLightning
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the next lightning flash happen after the given number of tics (default 0, so immediately) by setting
+    ///   NextLightningFlash.
+    /// </summary>
     class procedure P_ForceLightning(const tics: Integer = 0); static;
 
     //==============================================================================
@@ -143,6 +187,11 @@ type
     // P_InitLightning
     //
     //==============================================================================
+    /// <summary>
+    ///   At level start decides whether the map has lightning: it needs MAPINFO with the lightning flag and at least
+    ///   one sector with sky ceiling or a lightning special. If so it sets LevelHasLightning and schedules the first
+    ///   flash after a random 5 to 20 seconds.
+    /// </summary>
     class procedure P_InitLightning; static;
 
     //==============================================================================
@@ -150,6 +199,12 @@ type
     // P_LightningFlash
     //
     //==============================================================================
+    /// <summary>
+    ///   Called every tic when the level has lightning: while a flash is on it fades the light of the lightning
+    ///   sectors, and when it ends restores their light level and the normal sky. Otherwise it starts a flash, raises
+    ///   the light of the sectors, switches to the second sky, plays the thunder sound and schedules the next flash
+    ///   at random.
+    /// </summary>
     class procedure P_LightningFlash; static;
   end;
 

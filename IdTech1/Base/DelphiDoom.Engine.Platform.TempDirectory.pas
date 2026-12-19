@@ -24,8 +24,16 @@ type
   strict private
     FSaveFileNames: ISaveFileNames;
   public
+    /// <summary>
+    ///   ASaveFileNames resolves file names relative to the folder of the saved files (and the CD-ROM working folder
+    ///   when used); it is kept. Raises EArgumentNilException if it is nil.
+    /// </summary>
     /// <param name="ASaveFileNames">Puts DATA\ in the working folder of the CD-ROM when needed</param>
     constructor Create(const ASaveFileNames: ISaveFileNames);
+    /// <summary>
+    ///   Returns the temporary folder as DATA\TMP\ resolved by ISaveFileNames, so it lives next to the save files,
+    ///   with a trailing backslash.
+    /// </summary>
     function Directory: string;
   end;
 

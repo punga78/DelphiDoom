@@ -30,9 +30,19 @@ type
     FLoaded: Boolean;
     FZone: IZoneAllocator;
   public
+    /// <summary>
+    ///   AUnpacker converts the 768 byte palette into color values and AZone is used to give the cached palette lump
+    ///   back to the zone. Both are kept; raises EArgumentNilException if either is nil. Nothing is read until Colors
+    ///   is called.
+    /// </summary>
     /// <param name="AZone">Gives back the cached copy of the palette lump</param>
     /// <remarks>Raises EArgumentNilException if AUnpacker or AZone is nil</remarks>
     constructor Create(const AUnpacker: IPaletteUnpacker; const AZone: IZoneAllocator);
+    /// <summary>
+    ///   Returns a pointer to the 256 entry palette of the game. The first call reads the palette lump with
+    ///   V_ReadPalette, unpacks it and sets the lump tag to cache; later calls return the same stored array without
+    ///   reading again.
+    /// </summary>
     function Colors: PEnginePalette;
   end;
 

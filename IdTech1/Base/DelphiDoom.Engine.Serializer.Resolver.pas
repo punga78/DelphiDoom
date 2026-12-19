@@ -23,11 +23,31 @@ type
   TEngineSerializerResolver = class(TInterfacedObject, ISerializerStateResolver,
     ISerializerMobjResolver, ISerializerPlayerResolver)
   public
+    /// <summary>
+    ///   Returns the index of the state_t that AState points to in the states array, computed from the address
+    ///   difference; used when a mobj state is saved.
+    /// </summary>
     function StateIndex(const AState: Pointer): Cardinal;
+    /// <summary>
+    ///   Returns a pointer to states[AIndex], the inverse of StateIndex, used when a saved state is loaded.
+    /// </summary>
     function StateAt(AIndex: Cardinal): Pointer;
+    /// <summary>
+    ///   Returns the key that the mobj AMobj received at spawn; the key identifies the mobj in save files instead of
+    ///   its address.
+    /// </summary>
     function MobjKey(const AMobj: Pointer): Cardinal;
+    /// <summary>
+    ///   Finds the live mobj with key AKey through P_FindMobjFromKey and returns it as a pointer (nil if none).
+    /// </summary>
     function MobjByKey(AKey: Cardinal): Pointer;
+    /// <summary>
+    ///   Returns the one based position of APlayer in the players array, so 0 is free to mean no player.
+    /// </summary>
     function PlayerNumber(const APlayer: Pointer): Cardinal;
+    /// <summary>
+    ///   Returns a pointer to players[ANumber - 1], the inverse of PlayerNumber.
+    /// </summary>
     function PlayerByNumber(ANumber: Cardinal): Pointer;
   end;
 

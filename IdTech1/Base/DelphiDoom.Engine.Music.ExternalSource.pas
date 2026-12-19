@@ -26,10 +26,25 @@ type
     FSize: Integer;
     FZone: IZoneAllocator;
   public
+    /// <summary>
+    ///   AContent is the song file and AZone the zone allocator: the bytes are copied into a zone block tagged
+    ///   PU_MUSIC whose owner pointer is the clip own data field, so the zone can reclaim it. Raises
+    ///   EArgumentNilException if AZone is nil.
+    /// </summary>
     constructor Create(const AContent: TBytes; const AZone: IZoneAllocator);
     destructor Destroy; override;
+    /// <summary>
+    ///   Returns the pointer to the song bytes in the zone, or nil if the zone has already taken the block back.
+    /// </summary>
     function GetData: Pointer;
+    /// <summary>
+    ///   Returns the size in bytes of the song as it was copied into the zone at creation.
+    /// </summary>
     function GetSize: Integer;
+    /// <summary>
+    ///   Returns True while the zone block is still present; it becomes False when the zone purges the PU_MUSIC block
+    ///   and writes nil in the data pointer, in which case the song must be loaded again.
+    /// </summary>
     function GetIsLoaded: Boolean;
   end;
 
@@ -38,7 +53,15 @@ type
   strict private
     FZone: IZoneAllocator;
   public
+    /// <summary>
+    ///   AZone is the zone allocator that will hold the songs loaded by TryLoad; it is kept for later. Raises
+    ///   EArgumentNilException if it is nil.
+    /// </summary>
     constructor Create(const AZone: IZoneAllocator);
+    /// <summary>
+    ///   Opens AFileName with a TPakStream in preferred mode (game directories first, then the PAK files), reads it
+    ///   entirely and returns a clip holding the bytes in the zone. Returns nil when the file is not found.
+    /// </summary>
     function TryLoad(const AFileName: string): IExternalMusicClip;
   end;
 

@@ -84,42 +84,73 @@ type
     // R_StoreWallColumn32
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds the current column (the dc_ values of the column drawer) to the wall batch whose cache index is at
+    ///   AIdx. The batch is flushed first if the new column is not adjacent to the last or the texture height
+    ///   differs; when the batch is full it is queued for the wall threads or drawn at once with the batch drawer
+    ///   chosen by texture height.
+    /// </summary>
     class procedure R_StoreWallColumn32(const AIdx: PInteger); static;
     //==============================================================================
     //
     // R_FlashWallColumns32
     //
     //==============================================================================
+    /// <summary>
+    ///   Flushes the pending columns of the wall batch at AIdx: queues them for the worker threads when
+    ///   multithreading is on, otherwise renders them immediately. Does nothing if the batch is empty.
+    /// </summary>
     class procedure R_FlashWallColumns32(const AIdx: PInteger); static;
     //==============================================================================
     //
     // R_InitWallsCache32
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the wall batch cache with its six slots (middle, lower and upper walls, and the same three for 3D
+    ///   floors) and starts the worker threads: the forced thread count if set, otherwise the number of CPUs minus
+    ///   one, kept between 1 and MAXWALLTHREADS32.
+    /// </summary>
     class procedure R_InitWallsCache32; static;
     //==============================================================================
     //
     // R_ShutDownWallsCache32
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the wall worker threads and the memory of the wall batch cache. Called when the renderer shuts down.
+    /// </summary>
     class procedure R_ShutDownWallsCache32; static;
     //==============================================================================
     //
     // R_ClearWallsCache32
     //
     //==============================================================================
+    /// <summary>
+    ///   Resets the cache for a new frame: the six slot indices (mid, lower, upper and their 3D floor versions) go
+    ///   back to 0 to 5 and the cache size to 6, so the batches are reused.
+    /// </summary>
     class procedure R_ClearWallsCache32; static;
     //==============================================================================
     //
     // R_RenderMultiThreadWalls32
     //
     //==============================================================================
+    /// <summary>
+    ///   Adjusts the number of wall threads to the forced or default setting (creating or freeing workers) and
+    ///   divides the batches in the cache evenly among the threads by giving each worker a start and stop index. Use
+    ///   R_WaitWallsCache32 to wait for completion.
+    /// </summary>
     class procedure R_RenderMultiThreadWalls32; static;
     //==============================================================================
     //
     // R_WaitWallsCache32
     //
     //==============================================================================
+    /// <summary>
+    ///   Blocks until every wall worker thread has finished its part of the cache, using an event wait and not a
+    ///   polling loop.
+    /// </summary>
     class procedure R_WaitWallsCache32; static;
   end;
 

@@ -28,8 +28,20 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   ALumps is the engine lump directory that is asked for names at each call; it is kept. Raises
+    ///   EArgumentNilException if it is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the number of lumps in the engine WAD directory, read at each call so lumps added at runtime are
+    ///   counted.
+    /// </summary>
     function LumpCount: Integer;
+    /// <summary>
+    ///   Returns the name of the lump number AIndex of the engine directory, used by the voxel loader to find voxel
+    ///   lumps.
+    /// </summary>
     function LumpName(const AIndex: Integer): string;
   end;
 

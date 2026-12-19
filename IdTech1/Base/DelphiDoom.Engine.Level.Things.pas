@@ -30,6 +30,12 @@ type
     /// <summary>ALumps gives the lump THINGS and AZone takes back the copy of it that was cached</summary>
     constructor Create(const ARules: ILevelThingRules; const ALumps: IEngineLumps;
       const AZone: IZoneAllocator);
+    /// <summary>
+    ///   Loads the THINGS lump ALump of the level. A first pass over the cached lump spawns the easy slope items and
+    ///   runs the easy slope setup; a second pass calls SpawnMapThing for every thing, passing the matching UDMF
+    ///   thing when the map is a text map and nil otherwise. Then it frees the cached copy and calls
+    ///   AfterThingsLoaded. Replaces the old P_LoadThings.
+    /// </summary>
     procedure Load(ALump: Integer);
   end;
 

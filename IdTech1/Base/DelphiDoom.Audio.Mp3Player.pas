@@ -33,6 +33,10 @@ type
     FThread: TThread;
     procedure Run;
   public
+    /// <summary>
+    ///   AMp3 is the MP3 decoder interface that the player keeps and later passes to a TMp3Client inside the playback
+    ///   thread; raises EArgumentNilException if it is nil. No thread or audio device is opened until Play is called.
+    /// </summary>
     constructor Create(const AMp3: IMp3);
     destructor Destroy; override;
 
@@ -46,9 +50,21 @@ type
     /// </summary>
     procedure Stop;
 
+    /// <summary>
+    ///   Sets the paused flag read by the playback thread, which calls waveOutPause on the open device and stops
+    ///   feeding buffers. Does nothing visible when no song is playing; Resume undoes it.
+    /// </summary>
     procedure Pause;
+    /// <summary>
+    ///   Clears the paused flag so the playback thread calls waveOutRestart on the open device and goes on decoding
+    ///   the song from where it stopped.
+    /// </summary>
     procedure Resume;
 
+    /// <summary>
+    ///   Returns True while the playback thread exists and has not finished, so it stays True when paused and becomes
+    ///   False after the song ends (without looping), fails or Stop is called.
+    /// </summary>
     function IsPlaying: Boolean;
   end;
 

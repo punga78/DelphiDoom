@@ -17,6 +17,11 @@ type
   /// <summary>The number of a texture by its name, -1 if there is none</summary>
   TEngineTextureLookup = class(TInterfacedObject, IDefTextureLookup)
   public
+    /// <summary>
+    ///   Forwards to TRendererData.R_CheckTextureNumForName and returns the index of the texture called AName in the
+    ///   loaded texture list, or -1 when the game has no such texture. Used by the definition parsers (ANIMDEFS and
+    ///   similar).
+    /// </summary>
     function CheckTextureNumForName(const AName: string): Integer;
   end;
 

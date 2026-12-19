@@ -23,8 +23,20 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   ALumps is the engine lump directory used to find the MUSINFO text; it is kept and queried at each call.
+    ///   Raises EArgumentNilException if it is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the number of the song whose name is AUpperName by calling S_GetMusicNumForName of the sounds unit,
+    ///   i.e. the index in the engine music table.
+    /// </summary>
     function MusicNumberFor(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Looks up the lump called AUpperName and, if found, returns True with its raw text in AText (without the
+    ///   script preprocessor); otherwise returns False and AText is empty.
+    /// </summary>
     function TryGetText(const AUpperName: string; out AText: string): Boolean;
   end;
 

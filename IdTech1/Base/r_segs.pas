@@ -117,24 +117,45 @@ type
     // R_RenderMaskedSegRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the masked (transparent) middle texture of the two sided wall stored in drawseg ds, for columns x1 to
+    ///   x2. Called from the sprite renderer (r_things) when sorting sprites and masked walls back to front; it
+    ///   computes light, scale and texture column per x and draws with the masked column function.
+    /// </summary>
     class procedure R_RenderMaskedSegRange(const ds: Pdrawseg_t; const x1, x2: integer); static;
     //==============================================================================
     //
     // R_StoreWallRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Called by the BSP traversal with the screen columns start to stop that a wall seg covers: it skips columns
+    ///   already solid, hands sloped lines to the slope renderer, otherwise allocates a drawseg, computes the scale,
+    ///   top and bottom edges and texture columns, draws or stores the visible upper, middle and lower parts and
+    ///   records the clipping and masked data used later by sprites.
+    /// </summary>
     class procedure R_StoreWallRange(start: integer; stop: integer); static;
     //==============================================================================
     //
     // R_NewDrawSeg
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the next free drawseg from the dynamically allocated buffers (allocating a new block in level memory
+    ///   when needed) and clears its use_double flag; returns nil, with a warning once per map, when MAXDRAWSEGS is
+    ///   reached.
+    /// </summary>
     class function R_NewDrawSeg: Pdrawseg_t; static;
     //==============================================================================
     //
     // R_WiggleFix
     //
     //==============================================================================
+    /// <summary>
+    ///   Wiggle fix for the sector sec: from its ceiling to floor height it chooses a scale index and sets the
+    ///   renderer scale clamp (max_rwscale) and the HEIGHTBITS, HEIGHTUNIT, WORLDBITS and WORLDUNIT values used by
+    ///   the wall renderer, caching the index in the sector so a sector is evaluated only when its height changes.
+    /// </summary>
     class procedure R_WiggleFix(sec: Psector_t); static;
   end;
 

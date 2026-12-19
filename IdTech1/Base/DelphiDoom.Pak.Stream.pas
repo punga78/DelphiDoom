@@ -29,8 +29,16 @@ type
     FDiskFile: file;
     FReader: TPakEntryReader;
   public
+    /// <summary>
+    ///   Opens AFileName through AFileSystem.Locate: the resolver opens either a file on disk (kept in FDiskFile) or
+    ///   a PAK entry reader, according to AMode, APreferred and ADirectory. IOResult is 0 when found and 1 otherwise.
+    /// </summary>
     constructor Create(const AFileSystem: IPakFileSystem; const AFileName: string;
       AMode: TPakLookupMode; const APreferred: TArray<string>; const ADirectory: string); overload;
+    /// <summary>
+    ///   Opens the PAK entry number AIndex of AFileSystem. IOResult is 0 when the index is valid and the reader could
+    ///   be created, 1 otherwise.
+    /// </summary>
     constructor CreateEntry(const AFileSystem: IPakFileSystem; AIndex: Integer);
     destructor Destroy; override;
     function Read(var ABuffer; ACount: Integer): Integer; override;

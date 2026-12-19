@@ -32,6 +32,12 @@ type
     class function VideoModeName(ADetail: Integer): string; static;
     class function DetailOfIndex(AIndex: Integer): Integer; static;
   public
+    /// <summary>
+    ///   Test tool: for each of the six detail levels and each combination of the renderer flags it clears the
+    ///   function pointers, runs R_SetRenderingFunctions and writes to AFileName one line listing the name of the
+    ///   function each non empty pointer received. It saves and restores the pointers, flags, detail and video mode,
+    ///   so the renderer is unchanged afterwards. The file is ASCII with line feeds only.
+    /// </summary>
     class procedure Write(const AFileName: string); static;
   end;
 

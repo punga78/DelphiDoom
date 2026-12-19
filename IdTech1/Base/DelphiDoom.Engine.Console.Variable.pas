@@ -27,16 +27,53 @@ type
   strict private
     FItem: IConfigurationItem;
   public
+    /// <summary>
+    ///   AItem is the row of the engine option table that this object wraps; every read and write of the variable
+    ///   goes to it. Raises EArgumentNilException if AItem is nil.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if AItem is nil</remarks>
     constructor Create(const AItem: IConfigurationItem);
+    /// <summary>
+    ///   Returns the name of the underlying option row, which is the name the console user types.
+    /// </summary>
     function Name: string;
+    /// <summary>
+    ///   Maps the type of the option row to the console kind: integer and boolean rows keep their kind, any other row
+    ///   is reported as a string.
+    /// </summary>
     function Kind: TConsoleVariableKind;
+    /// <summary>
+    ///   Builds the set of situations in which the console may change the variable from the Setable bits of the row:
+    ///   single player if the single player bit is set, network if the network bit is set. An empty set means read
+    ///   only.
+    /// </summary>
     function Access: TConsoleAccess;
+    /// <summary>
+    ///   Returns the current value of the option row as an integer, read through the row itself.
+    /// </summary>
     function GetInteger: Integer;
+    /// <summary>
+    ///   Stores AValue into the option row as an integer; the row decides how the value is applied to the engine
+    ///   variable it points to.
+    /// </summary>
     procedure SetInteger(AValue: Integer);
+    /// <summary>
+    ///   Returns the current value of the option row as a boolean, read through the row itself.
+    /// </summary>
     function GetBoolean: Boolean;
+    /// <summary>
+    ///   Stores AValue into the option row as a boolean; the row decides how the value is applied to the engine
+    ///   variable it points to.
+    /// </summary>
     procedure SetBoolean(AValue: Boolean);
+    /// <summary>
+    ///   Returns the current value of the option row as a string, read through the row itself.
+    /// </summary>
     function GetString: string;
+    /// <summary>
+    ///   Stores AValue into the option row as a string; the row decides how the value is applied to the engine
+    ///   variable it points to.
+    /// </summary>
     procedure SetString(const AValue: string);
   end;
 

@@ -23,6 +23,11 @@ type
   /// </summary>
   TEngineScriptGameConstants = class(TInterfacedObject, IScriptConstantProvider)
   public
+    /// <summary>
+    ///   Adds to ATable the integer constants of the game for the scripts: MAXPLAYERS and the values of the skill,
+    ///   key or card, weapon, render style, gender, ammo or mana, power types and, depending on the game, classes,
+    ///   artifacts and Strife quests (including the QF_QUEST flags).
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 
