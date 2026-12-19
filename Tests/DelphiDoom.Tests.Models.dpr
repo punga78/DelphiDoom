@@ -238,6 +238,7 @@ uses
   DelphiDoom.Tests.Models.StaticLwo in 'Source\DelphiDoom.Tests.Models.StaticLwo.pas',
   DelphiDoom.Tests.Models.StaticAse in 'Source\DelphiDoom.Tests.Models.StaticAse.pas',
   DelphiDoom.Tests.Models.StaticMd3 in 'Source\DelphiDoom.Tests.Models.StaticMd3.pas',
+  DelphiDoom.Tests.Models.StaticDoom3Data in 'Source\DelphiDoom.Tests.Models.StaticDoom3Data.pas',
   DelphiDoom.Tests.Models.StaticParity in 'Source\DelphiDoom.Tests.Models.StaticParity.pas',
   DelphiDoom.Tests.Models.Md5Golden in 'Source\DelphiDoom.Tests.Models.Md5Golden.pas',
   DelphiDoom.Tests.Models.Md5Parity in 'Source\DelphiDoom.Tests.Models.Md5Parity.pas',
