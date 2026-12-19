@@ -21,9 +21,12 @@ type
   ///   with a number counts 0) and then by name
   /// </summary>
   ISpeedContainer = interface
+    /// <summary>Returns the number of entries (backs the Count property).</summary>
     ['{7D2A4E91-5B03-4C68-A1F7-93E0C5B82D16}']
     function GetCount: Integer;
+    /// <summary>Returns the entry at the index (backs the Entries property).</summary>
     function GetEntry(AIndex: Integer): TSpeedContainerEntry;
+    /// <summary>Returns the size of the container in bytes (backs the Size property).</summary>
     function GetSize: Integer;
     /// <summary>The first entry with that name (the comparison is exact); -1 when there is none</summary>
     function IndexOf(const AName: string): Integer;
@@ -37,7 +40,9 @@ type
     function ReadAtLeast(AIndex, AMinimumSize: Integer): TBytes;
     /// <summary>The bytes of the entry with that name; false when there is none</summary>
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>The number of files in the container directory.</summary>
     property Count: Integer read GetCount;
+    /// <summary>The directory entries (name, position, size) in the order of the old translator.</summary>
     property Entries[AIndex: Integer]: TSpeedContainerEntry read GetEntry;
     /// <summary>The size of the whole container in bytes</summary>
     property Size: Integer read GetSize;
@@ -58,6 +63,7 @@ type
   /// <summary>PLAYPAL, COLORMAP and the colors from the palette of the game</summary>
   ISpeedPaletteBuilder = interface
     ['{E3B81F60-27C4-4D95-8A0E-6C1D5F9B7A32}']
+    /// <summary>Builds PLAYPAL, COLORMAP and the 256 colors from the 768 bytes of the palette file.</summary>
     /// <param name="AFilePalette">At least 768 bytes</param>
     function Build(const AFilePalette: TBytes): TSpeedPalette;
   end;
@@ -108,6 +114,7 @@ type
   /// <summary>The fonts of the game as patches: SFNT (8 x 8) and BFNT (16 x 16), in five colors</summary>
   ISpeedFontBuilder = interface
     ['{8B6D3E07-F5A1-4C92-A740-2E9C1D58B3F6}']
+    /// <summary>Adds the SFNT and BFNT font patches, drawn with the given palette colors, to the WAD.</summary>
     /// <param name="AColors">The 256 colors of the palette of the game, $00RRGGBB</param>
     procedure Build(const AColors: TArray<Cardinal>; const AWad: IGameWadComposer);
   end;

@@ -21,19 +21,33 @@ type
   /// </summary>
   TEngineModelRenderer = class(TInterfacedObject, IModelRenderer)
   public
+    /// <summary>Calls glBegin with the given primitive mode.</summary>
     procedure BeginPrimitive(const AMode: Integer);
+    /// <summary>Calls glEnd.</summary>
     procedure EndPrimitive;
+    /// <summary>Calls glTexCoord2f.</summary>
     procedure TexCoord2f(const AU, AV: Single);
+    /// <summary>Calls glVertex3f.</summary>
     procedure Vertex3f(const AX, AY, AZ: Single);
+    /// <summary>Calls glColor3f.</summary>
     procedure Color3f(const AR, AG, AB: Single);
+    /// <summary>Calls glColor4f.</summary>
     procedure Color4f(const AR, AG, AB, AA: Single);
+    /// <summary>Calls glNormal3f.</summary>
     procedure Normal3f(const ANX, ANY, ANZ: Single);
+    /// <summary>Calls glMatrixMode.</summary>
     procedure MatrixMode(const AMode: Integer);
+    /// <summary>Calls glPushMatrix.</summary>
     procedure PushMatrix;
+    /// <summary>Calls glPopMatrix.</summary>
     procedure PopMatrix;
+    /// <summary>Calls glTranslatef.</summary>
     procedure Translatef(const AX, AY, AZ: Single);
+    /// <summary>Calls glRotatef (angle in degrees around the given axis).</summary>
     procedure Rotatef(const AAngle, AX, AY, AZ: Single);
+    /// <summary>Calls glLoadIdentity.</summary>
     procedure LoadIdentity;
+    /// <summary>Calls glScalef.</summary>
     procedure Scalef(const AX, AY, AZ: Single);
   end;
 

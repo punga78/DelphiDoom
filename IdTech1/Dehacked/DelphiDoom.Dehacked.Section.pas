@@ -34,9 +34,14 @@ type
     function GetCount: Integer;
     function GetEntry(AIndex: Integer): TDehackedEntry;
   public
+    /// <summary>
+    /// Creates a block of AKind opened at ALine by AKeyword, with ATitle as the rest of the header and no entries
+    /// </summary>
     constructor Create(AKind: TDehackedSectionKind; ALine: Integer; const AKeyword, ATitle: string);
     destructor Destroy; override;
+    /// <summary>Appends AEntry to the entries of the block</summary>
     procedure AddEntry(const AEntry: TDehackedEntry);
+    /// <summary>Kind of the block (thing, frame, weapon, text ...)</summary>
     property Kind: TDehackedSectionKind read FKind;
     /// <summary>The line of the header, counting from 1</summary>
     property Line: Integer read FLine;
@@ -46,7 +51,9 @@ type
     property Title: string read FTitle;
     /// <summary>The element that the header names</summary>
     property Reference: TDehackedReference read FReference write FReference;
+    /// <summary>Number of entries read in the block</summary>
     property Count: Integer read GetCount;
+    /// <summary>The entry at AIndex, in the order of the lines (default property)</summary>
     property Entries[AIndex: Integer]: TDehackedEntry read GetEntry; default;
     /// <summary>
     ///   Things: the flags of the high bits that the fields BITS said (see IDehackedFlagSet): bit
@@ -56,8 +63,11 @@ type
     property ExtraFlags: Integer read FExtraFlags write FExtraFlags;
     /// <summary>Text: the string to replace and the new one, and their lengths as the block gave them</summary>
     property OldText: string read FOldText write FOldText;
+    /// <summary>Text blocks: the replacement text</summary>
     property NewText: string read FNewText write FNewText;
+    /// <summary>Text blocks: the length of the old text as given in the header</summary>
     property OldLength: Integer read FOldLength write FOldLength;
+    /// <summary>Text blocks: the length of the new text as given in the header</summary>
     property NewLength: Integer read FNewLength write FNewLength;
   end;
 

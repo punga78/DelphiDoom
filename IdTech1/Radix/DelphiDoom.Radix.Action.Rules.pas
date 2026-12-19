@@ -71,6 +71,9 @@ type
     class function SurfaceStep(ASpeed: Integer; ANewSurface: Boolean): Integer; static;
     /// <summary>A point of RADIX.DAT in the Doom map; ASplitMap is the level with two halves (E3M2)</summary>
     class function RadixToDoomX(ARadixX: Integer; ASplitMap: Boolean): Integer; static;
+    /// <summary>
+    /// The Doom Y of a RADIX.DAT point: scaled and offset, with the second offset for the right half of a split map (E3M2)
+    /// </summary>
     class function RadixToDoomY(ARadixX, ARadixY: Integer; ASplitMap: Boolean): Integer; static;
     /// <summary>
     ///   Where the "end of level" action goes: AReturnValue -1 is the end of the episode, 0 the

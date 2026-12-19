@@ -34,11 +34,24 @@ type
       ARed, AGreen, ABlue, AShift, ASteps: Integer);
     function Scaled(const ABasePalette: TBytes): TBytes;
   public
+    /// <summary>Stores the color matcher; raises EArgumentNilException when it is nil</summary>
     /// <param name="AMatcher">Finds the nearest color; EArgumentNilException when nil</param>
     constructor Create(const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Multiplies every value by 4 in place when all of them are below 64 (VGA palette), returning True; raises ERadixException when fewer than 768 bytes
+    /// </summary>
     function Scale(var APalette: TBytes): Boolean;
+    /// <summary>
+    /// Builds the 22 palettes (base plus red, yellow, green and white shifts); raises ERadixException for a short palette
+    /// </summary>
     function BuildPlayPal(const ABasePalette: TBytes): TBytes;
+    /// <summary>
+    /// Builds 32 light tables, an invulnerability table and a black one (34 x 256 bytes) matching the nearest color; ERadixException for a short palette
+    /// </summary>
     function BuildColorMap(const ABasePalette: TBytes): TBytes;
+    /// <summary>
+    /// For every color of the target palette finds the nearest color of the source palette; ERadixException when either is short
+    /// </summary>
     function BuildTranslation(const AFromPalette, AToPalette: TBytes): TBytes;
   end;
 

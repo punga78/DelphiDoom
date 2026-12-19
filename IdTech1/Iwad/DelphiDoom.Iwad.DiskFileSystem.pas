@@ -17,7 +17,11 @@ type
   /// <summary>The disk of the computer</summary>
   TIwadDiskFileSystem = class(TInterfacedObject, IIwadFileSystem)
   public
+    /// <summary>Returns True when the file exists on the disk.</summary>
     function FileExists(const APath: string): Boolean;
+    /// <summary>
+    /// Returns the complete path of the name; a name without folder is taken in the current folder.
+    /// </summary>
     function ExpandPath(const APath: string): string;
   end;
 

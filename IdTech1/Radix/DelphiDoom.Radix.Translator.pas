@@ -33,13 +33,21 @@ type
     FPakEntries: TArray<TRadixPakEntry>;
     FTextureNames: TArray<string>;
   public
+    /// <summary>
+    /// Keeps the steps, the patch builder and the WAD factory; raises EArgumentNilException when the builder or the factory is nil
+    /// </summary>
     /// <param name="AParts">The steps, in order</param>
     /// <param name="APatches">Makes patches; EArgumentNilException when nil</param>
     /// <param name="AWadFactory">Makes the WAD to fill; EArgumentNilException when nil</param>
     constructor Create(const AParts: TArray<IRadixPart>; const APatches: IGamePatchBuilder;
       const AWadFactory: TRadixWadFactory);
+    /// <summary>
+    /// Makes a WAD and runs every step on it, then writes the RADIXINF alias lump when there are aliases; raises EArgumentNilException for a nil container
+    /// </summary>
     function Translate(const AContainer: IRadixContainer): IGameWadComposer;
+    /// <summary>The PAK entries gathered by the last Translate</summary>
     function GetPakEntries: TArray<TRadixPakEntry>;
+    /// <summary>The texture names gathered by the last Translate</summary>
     function GetTextureNames: TArray<string>;
   end;
 

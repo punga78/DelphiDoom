@@ -27,7 +27,11 @@ type
       ALParam: LPARAM): LRESULT; stdcall; static;
   public
     destructor Destroy; override;
+    /// <summary>
+    /// Registers the window class on the first call and creates a hidden window that calls AOnNotify for every MM_MCINOTIFY; returns its handle, or 0 when it could not be made.
+    /// </summary>
     function Open(const AOnNotify: TMidiNotifyEvent): NativeUInt;
+    /// <summary>Destroys the window by sending it WM_CLOSE; no more notifications arrive.</summary>
     procedure Close(AHandle: NativeUInt);
   end;
 

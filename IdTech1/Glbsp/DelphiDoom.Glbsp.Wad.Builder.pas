@@ -35,6 +35,7 @@ type
     FMessages: TStringList;
     FTimeProvider: TFunc<string>;
   public
+    /// <summary>Stores the options and creates the list that collects the build messages</summary>
     constructor Create(const AOptions: TGlbspOptions);
     destructor Destroy; override;
 

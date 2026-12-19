@@ -56,36 +56,79 @@ type
     procedure FollowPlayerLocation(const APlayerX, APlayerY: TFixed);
     procedure SetScaleMapToFrame(const AValue: TFixed);
   public
+    /// <summary>Starts with the window following the player, the initial scale and no zoom</summary>
     constructor Create;
     // IAutomapView
+    /// <summary>Returns a copy of the window record</summary>
     function GetWindow: TAutomapWindow;
+    /// <summary>
+    /// Sets the position and size of the frame on the screen; the part of the map shown is not changed
+    /// </summary>
     procedure SetFrame(const AX, AY, AWidth, AHeight: Integer);
+    /// <summary>Converts a frame distance to map units with the current scale</summary>
     function FrameToMap(const AValue: Integer): Integer;
+    /// <summary>Converts a map distance to frame pixels with the current scale</summary>
     function MapToFrame(const AValue: Integer): Integer;
+    /// <summary>Converts a map x to a frame x, relative to the window and the frame position</summary>
     function MapToFrameX(const AValue: Integer): Integer;
+    /// <summary>
+    /// Converts a map y to a frame y, relative to the window and the frame position, flipped vertically
+    /// </summary>
     function MapToFrameY(const AValue: Integer): Integer;
+    /// <summary>
+    /// Clips the map line to the window through TAutomapLineClipper; returns False when it is all outside
+    /// </summary>
     function ClipLine(const AMapLine: TAutomapLine; var AFrameLine: TAutomapFrameLine): Boolean;
     // IAutomapNavigator
+    /// <summary>Returns whether the window follows the player</summary>
     function GetFollowPlayer: Boolean;
+    /// <summary>Sets whether the window follows the player</summary>
     procedure SetFollowPlayer(const AValue: Boolean);
+    /// <summary>Returns the pan step along x</summary>
     function GetPanX: TFixed;
+    /// <summary>Sets the pan step along x, applied at each Tick</summary>
     procedure SetPanX(const AValue: TFixed);
+    /// <summary>Returns the pan step along y</summary>
     function GetPanY: TFixed;
+    /// <summary>Sets the pan step along y, applied at each Tick</summary>
     procedure SetPanY(const AValue: TFixed);
+    /// <summary>Returns the per tic zoom factor of the map to frame scale</summary>
     function GetZoomMapToFrame: TFixed;
+    /// <summary>Returns the per tic zoom factor of the frame to map scale</summary>
     function GetZoomFrameToMap: TFixed;
+    /// <summary>Returns the smallest map to frame scale, set by FitToVertices</summary>
     function GetMinScale: TFixed;
+    /// <summary>Returns the largest map to frame scale, set by FitToVertices</summary>
     function GetMaxScale: TFixed;
+    /// <summary>
+    /// Finds the bounding box of the vertices (AStride bytes apart) as the level limits and derives MinScale and MaxScale; needs the frame size already set
+    /// </summary>
     procedure FitToVertices(const AVertices: PAutomapPoint; const ACount, AStride: Integer);
+    /// <summary>Sets the starting scale to MinScale divided by 0.7, or MinScale when that exceeds MaxScale</summary>
     procedure InitializeScale;
+    /// <summary>
+    /// Resets pan and zoom, sizes the window to the frame, centers it on the player when there is one, clamps it to the level and saves the place
+    /// </summary>
     procedure StartWindow(const AHasPlayer: Boolean; const APlayerX, APlayerY: TFixed);
+    /// <summary>Sets the zoom factors applied at each Tick; (FIXED_ONE, FIXED_ONE) stops the zoom</summary>
     procedure SetZoom(const AMapToFrame, AFrameToMap: TFixed);
+    /// <summary>Follows the player when asked, then applies the zoom and the pan that are active</summary>
     procedure Tick(const APlayerX, APlayerY: TFixed);
+    /// <summary>
+    /// Centers the window on the player, resizing it to the frame; the upper right corner is left as the tic set it
+    /// </summary>
     procedure CenterOnPlayer(const APlayerX, APlayerY: TFixed);
+    /// <summary>Forgets the last followed player position so that the next Tick recenters the window</summary>
     procedure ForgetPlayerLocation;
+    /// <summary>Saves the origin and size of the window in the map</summary>
     procedure SaveScaleAndLocation;
+    /// <summary>
+    /// Restores the saved size, and the saved origin unless the window follows the player (then it centers on APlayerX, APlayerY); recomputes the scale
+    /// </summary>
     procedure RestoreScaleAndLocation(const APlayerX, APlayerY: TFixed);
+    /// <summary>Zooms out to MinScale so that the whole level fits</summary>
     procedure MinOutWindowScale;
+    /// <summary>Zooms in to MaxScale</summary>
     procedure MaxOutWindowScale;
   end;
 

@@ -67,6 +67,7 @@ type
   TShutdownStep = record
     Announcement: string;
     Action: TProc;
+    /// <summary>Makes a shutdown step from the line to log and the action to run (nil for the line only).</summary>
     class function Make(const AAnnouncement: string; const AAction: TProc): TShutdownStep; static;
   end;
 

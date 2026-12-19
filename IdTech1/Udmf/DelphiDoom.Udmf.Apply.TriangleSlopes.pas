@@ -20,6 +20,9 @@ type
     function CornerFloor(const ACorner: TUdmfTriangleCorner; AFloorHeight: Integer): Single;
     function CornerCeiling(const ACorner: TUdmfTriangleCorner; ACeilingHeight: Integer): Single;
   public
+    /// <summary>
+    /// Builds the floor and ceiling planes through the three corners, using the sector height for a corner without its own; a surface without any own height stays flat.
+    /// </summary>
     function Solve(const ACorners: TUdmfTriangle; AFloorHeight, ACeilingHeight: Integer): TUdmfSurfaceSlopes;
   end;
 

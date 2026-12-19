@@ -28,6 +28,9 @@ type
   /// <summary>Finds the slopes of a triangular sector from the absolute heights of its vertexes</summary>
   IUdmfTriangleSlopes = interface
     ['{8E3A9D14-62B7-4C5F-B0D8-1F7A3E94C6B2}']
+    /// <summary>
+    /// Builds the floor and/or ceiling plane through the three corners; a surface slopes only if some corner has its own absolute height.
+    /// </summary>
     /// <param name="ACorners">The three vertexes of the sector</param>
     /// <param name="AFloorHeight">The floor height of the sector (fixed point), for the corners without their own</param>
     /// <param name="ACeilingHeight">The ceiling height of the sector (fixed point), for the corners without their own</param>
@@ -36,6 +39,9 @@ type
 
   /// <summary>Gives the special of a line the number that the engine uses for it</summary>
   IUdmfLineSpecialTranslator = interface
+    /// <summary>
+    /// Returns the number the engine uses for a line special, swapping the normal and UDMF ranges; other values are returned unchanged.
+    /// </summary>
     ['{C4F07B2E-9A18-4D63-8E5B-2A9D6F13B7C0}']
     function Translate(ASpecial: Integer): Integer;
   end;
@@ -43,6 +49,9 @@ type
   /// <summary>The fake contrast of the light of a wall</summary>
   IUdmfFakeContrast = interface
     ['{17D5A8C3-E2B4-4096-A1F7-6B0C9E38D452}']
+    /// <summary>
+    /// Returns the fake contrast of a wall from its end points: -1 horizontal, 1 vertical, 0 otherwise or when the side asks for none.
+    /// </summary>
     /// <returns>-1 for a horizontal wall, 1 for a vertical one, 0 otherwise or when the side asks for none</returns>
     function Calculate(ANoFakeContrast: Boolean; AX1, AY1, AX2, AY2: Integer): Integer;
   end;
@@ -50,6 +59,9 @@ type
   /// <summary>Applies one kind of entity of the converted map to the structures of the engine</summary>
   IUdmfMapPartApplier = interface
     ['{F2A61E9B-45C8-47D0-93B5-D8E70A1C6F34}']
+    /// <summary>
+    /// Applies the entities of the converted map to the structures of the engine; returns False when there is no UDMF data or the counts differ.
+    /// </summary>
     /// <returns>False when the map has no UDMF data or the counts do not match the ones of the engine</returns>
     function Apply: Boolean;
   end;

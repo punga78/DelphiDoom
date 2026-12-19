@@ -33,8 +33,17 @@ type
     procedure Carve(const ANode: Integer; var ALines: TArray<TGlDivLine>; const ACount: Integer;
       const AIsClosed: TGlSectorClosed);
   public
+    /// <summary>
+    /// Binds the carver to the BSP world and to the sink of polygons; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const AWorld: IGlFlatWorld; const ASink: IGlFlatLoopSink);
+    /// <summary>
+    /// Walks the BSP from the root and sends to the sink the polygon of every subsector of a sector that is not closed, cut by the partition lines above it and by its segs; raises EArgumentNilException when AIsClosed is nil.
+    /// </summary>
     procedure CarveFlats(const ARootNode: Integer; const AIsClosed: TGlSectorClosed);
+    /// <summary>
+    /// Sends to the sink the polygon of each subsector of a not closed sector made of the start points of its segs (GL nodes); subsectors with fewer than 3 segs are skipped.
+    /// </summary>
     procedure AddSubsectorLoops(const AIsClosed: TGlSectorClosed);
   end;
 

@@ -29,8 +29,14 @@ type
     FColorMapName: string;
     procedure BuildTranslations(const AContext: TRadixTranslationContext);
   public
+    /// <summary>
+    /// Uses the default lump names (RADIX_PALETTE_LUMP, RADIX_COLORMAP_LUMP); raises EArgumentNilException when the builder is nil
+    /// </summary>
     /// <param name="ABuilder">Makes the palettes; EArgumentNilException when nil</param>
     constructor Create(const ABuilder: IRadixPaletteBuilder); overload;
+    /// <summary>
+    /// Uses the given lump names for the palettes and the color maps; raises EArgumentNilException when the builder is nil
+    /// </summary>
     /// <param name="APaletteName">The name of the lump of the palettes (PALETTE in the old game)</param>
     /// <param name="AColorMapName">The name of the lump of the color maps (SHADES in the old game)</param>
     constructor Create(const ABuilder: IRadixPaletteBuilder; const APaletteName,

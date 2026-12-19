@@ -21,7 +21,11 @@ type
   /// <summary>The memory of the running process, checked with IsBadReadPtr before it is read</summary>
   TWindowsCrashMemory64 = class(TInterfacedObject, ICrashMemory64)
   public
+    /// <summary>
+    /// Returns whether the range can be read; false for a null address or one that does not fit a pointer of this process.
+    /// </summary>
     function IsReadable(AAddress: UInt64; ASize: Cardinal): Boolean;
+    /// <summary>Reads the 64 bit value at the address without any check.</summary>
     function ReadQWord(AAddress: UInt64): UInt64;
   end;
 

@@ -27,10 +27,14 @@ type
     FAliases: IActorDefSoundAliasTable;
     FListener: IActorDefSoundInfoListener;
   public
+    /// <summary>Binds the parser to the profile, the alias table and the optional listener for Hexen lines</summary>
     /// <param name="AAliases">Where the names go</param>
     /// <param name="AListener">What the engine does with $MAP and with the names (Hexen); may be nil</param>
     constructor Create(const AProfile: TActorDefProfile; const AAliases: IActorDefSoundAliasTable;
       const AListener: IActorDefSoundInfoListener);
+    /// <summary>
+    /// Reads the SNDINFO text line by line, adding NAME VALUE aliases and, in Hexen, sending $MAP songs to the listener
+    /// </summary>
     procedure Parse(const AText: string);
   end;
 

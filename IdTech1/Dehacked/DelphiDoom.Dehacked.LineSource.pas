@@ -26,12 +26,21 @@ type
     FLastNumber: Integer;
     FPushedBack: Boolean;
   public
+    /// <summary>Wraps the lines of a patch, positioned before the first one</summary>
     constructor Create(const ALines: TArray<string>);
+    /// <summary>
+    /// Gives the next significant line, trimmed and in upper case (lines that are blank or start with # or // are skipped; with ASkipBlank False a blank first line is returned as is); False at the end
+    /// </summary>
     function Next(out ALine: string; ASkipBlank: Boolean = True): Boolean;
+    /// <summary>True while there are lines left to read</summary>
     function HasMoreLines: Boolean;
+    /// <summary>The line that Next gave last</summary>
     function LastLine: string;
+    /// <summary>Position, counting from 1 in the original text, of the line that Next gave last</summary>
     function LineNumber: Integer;
+    /// <summary>Asks the parser to read the last line again as a header instead of as part of the block</summary>
     procedure PushBack;
+    /// <summary>Returns whether PushBack was called since the last time and clears the request</summary>
     function TakePushBack: Boolean;
   end;
 

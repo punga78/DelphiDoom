@@ -40,13 +40,24 @@ type
     function StagesLoad(const AShader: TQ3ShaderData): Boolean;
     function BundleLoads(const ABundle: TQ3TextureBundle): Boolean;
   public
+    /// <summary>
+    /// Binds the declaration finder and the image catalog; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const AFinder: IDeclFinder; const AImages: IQ3ImageCatalog);
     destructor Destroy; override;
+    /// <summary>
+    /// Handle (1 based) of the named shader, registering it on first use; 0 for an empty or too long name, a missing or default shader, or one whose stage images are missing
+    /// </summary>
     function Register(const AName: AnsiString): Integer;
+    /// <summary>Gives the data of a handle; returns False and default data for 0 or an unknown handle</summary>
     function GetShader(AHandle: Integer; out AShader: TQ3ShaderData): Boolean;
+    /// <summary>Number of shaders registered successfully</summary>
     function RegisteredCount: Integer;
+    /// <summary>Number of registered shaders that came from a script</summary>
     function DefinedCount: Integer;
+    /// <summary>Number of registered shaders that are the implicit shader of an image</summary>
     function ImplicitCount: Integer;
+    /// <summary>Names of the shaders that were refused as defective, in the order they were asked for</summary>
     function DefectiveNames: TArray<string>;
   end;
 

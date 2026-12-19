@@ -24,8 +24,14 @@ type
     FOptions: IIwadOptions;
     FVariables: TArray<string>;
   public
+    /// <summary>
+    /// Binds the source to the environment, the options and the variable names to read; raises EArgumentNilException when the environment or the options are nil.
+    /// </summary>
     constructor Create(const AEnvironment: IIwadEnvironment; const AOptions: IIwadOptions;
       const AVariables: TArray<string>);
+    /// <summary>
+    /// Returns every folder of the lists held by the variables, in the order of the variables; empty when the search of the WAD path is switched off.
+    /// </summary>
     function GetDirectories: TArray<string>;
   end;
 

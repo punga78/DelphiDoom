@@ -17,11 +17,14 @@ type
   /// <summary>The only place that knows the classes behind the MUSINFO contracts</summary>
   TMusInfoFactory = class
   public
+    /// <summary>Builds the parser of the MUSINFO text; the log may be nil.</summary>
     /// <param name="ALog">May be nil</param>
     class function CreateParser(const ALog: ILog): IMusInfoParser; static;
+    /// <summary>Builds the catalog that resolves music names with AMusic; the log may be nil.</summary>
     /// <param name="ALog">May be nil</param>
     class function CreateCatalog(const AMusic: IMusInfoMusicResolver;
       const ALog: ILog): IMusInfoCatalog; static;
+    /// <summary>Builds the loader that reads the MUSINFO text from the source and fills the catalog.</summary>
     class function CreateLoader(const ASource: IMusInfoTextSource; const AParser: IMusInfoParser;
       const ACatalog: IMusInfoCatalog): IMusInfoLoader; static;
   end;

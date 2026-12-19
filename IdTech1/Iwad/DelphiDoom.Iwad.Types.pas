@@ -45,6 +45,9 @@ type
     Searchable: Boolean;
     /// <summary>A second file that goes with this one when it is there (the voices of Strife); empty if none</summary>
     CompanionFileName: string;
+    /// <summary>
+    /// Builds an entry with no French or BFG flag, searchable everywhere and without a companion file; the mission defaults to unchanged.
+    /// </summary>
     class function Make(const AFileName: string; AMode: TIwadGameMode;
       AMission: TIwadMission = imsUnchanged): TIwadEntry; static;
   end;
@@ -62,6 +65,7 @@ type
     Trigger: string;
     Kind: TIwadCustomRuleKind;
     FileName: string;
+    /// <summary>Builds a rule with the file name that triggers it, its kind and the file it names.</summary>
     class function Make(const ATrigger: string; AKind: TIwadCustomRuleKind;
       const AFileName: string): TIwadCustomRule; static;
   end;

@@ -22,6 +22,9 @@ type
   public
     /// <summary>The names of the sounds of the DAT in the order of the enumeration radixsound_t</summary>
     class function SoundNames: TArray<string>; static;
+    /// <summary>
+    /// Copies each sound of the DAT that exists to a DS_nnnnn lump with an alias, and writes SNDINFO naming them radix/...; no SNDINFO when none exists
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

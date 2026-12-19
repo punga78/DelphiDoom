@@ -28,8 +28,17 @@ type
     FTicDup: Integer;
     procedure CheckPlayer(APlayer: Integer);
   public
+    /// <summary>
+    /// Sizes the per-player value history for the last NET_BACKUPTICS tics; raises ENetException when AMaxPlayers or ATicDup is below 1.
+    /// </summary>
     constructor Create(AMaxPlayers, ATicDup: Integer);
+    /// <summary>
+    /// Returns the value stored for APlayer at ATic (slot ATic mod NET_BACKUPTICS); raises ENetException for an unknown player.
+    /// </summary>
     function Expected(APlayer, ATic: Integer): SmallInt;
+    /// <summary>
+    /// Compares AReceived with the value stored for that tic and raises ENetConsistencyException on a mismatch (only once AGameTic exceeds the backup window), then stores the low 16 bits of ALocalValue.
+    /// </summary>
     procedure Verify(APlayer, AGameTic: Integer; AReceived: SmallInt; ALocalValue: Integer);
   end;
 

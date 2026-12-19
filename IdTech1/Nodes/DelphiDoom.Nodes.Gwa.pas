@@ -23,13 +23,19 @@ type
     FNodes: TArray<TNodesGlNode>;
     FSegs: TArray<TNodesGlSeg>;
   public
+    /// <summary>Keeps the version and the records read from a GWA as given.</summary>
     constructor Create(AVersion: Integer; const AGlVertexes: TArray<TNodesGlVertex>;
       const ASubsectors: TArray<TNodesGlSubsector>; const ANodes: TArray<TNodesGlNode>;
       const ASegs: TArray<TNodesGlSeg>);
+    /// <summary>Returns the GL version of the GWA: 0 for V1, otherwise 2..5.</summary>
     function GetVersion: Integer;
+    /// <summary>Returns the extra vertices of the GWA, in 16.16 fixed point.</summary>
     function GetGlVertexes: TArray<TNodesGlVertex>;
+    /// <summary>Returns the subsectors of the GWA.</summary>
     function GetSubsectors: TArray<TNodesGlSubsector>;
+    /// <summary>Returns the nodes of the GWA, always in the V5 form.</summary>
     function GetNodes: TArray<TNodesGlNode>;
+    /// <summary>Returns the segs of the GWA.</summary>
     function GetSegs: TArray<TNodesGlSeg>;
   end;
 

@@ -41,8 +41,11 @@ type
     TransparentIndex: Byte;
     PaletteLow: Integer;
     PaletteHigh: Integer;
+    /// <summary>Options of Mars3D: transparent index 0 and colors matched to palette entries 16..239.</summary>
     class function Mars: TGamePatchOptions; static;
+    /// <summary>Options of Rad-X: transparent index 254 and colors matched to the whole palette 0..255.</summary>
     class function Radix: TGamePatchOptions; static;
+    /// <summary>Options of Speed: transparent index 255 and colors matched to palette entries 16..239.</summary>
     class function Speed: TGamePatchOptions; static;
   end;
 

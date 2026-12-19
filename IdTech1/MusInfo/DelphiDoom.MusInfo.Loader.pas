@@ -25,8 +25,14 @@ type
     FParser: IMusInfoParser;
     FCatalog: IMusInfoCatalog;
   public
+    /// <summary>
+    /// Binds the loader to the text source, the parser and the catalog; raises EArgumentNilException when any is nil.
+    /// </summary>
     constructor Create(const ASource: IMusInfoTextSource; const AParser: IMusInfoParser;
       const ACatalog: IMusInfoCatalog);
+    /// <summary>
+    /// Reads the MUSINFO lump and adds every entry to the catalog; does nothing when there is no such lump.
+    /// </summary>
     procedure Load;
   end;
 

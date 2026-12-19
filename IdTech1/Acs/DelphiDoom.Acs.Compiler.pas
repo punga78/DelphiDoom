@@ -28,9 +28,15 @@ type
     FLog: ILog;
     procedure Say(const AText: string);
   public
+    /// <summary>
+    /// Binds the compiler to the provider of the included files and to an optional log used for progress messages
+    /// </summary>
     /// <param name="AProvider">Gives the files that the script includes</param>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AProvider: IAcsSourceProvider; const ALog: ILog);
+    /// <summary>
+    /// Compiles the script text to object code; raises EAcsCompileException on errors, logs a summary of lines and scripts
+    /// </summary>
     function Compile(const ASourceName: string; const ASource: TBytes): TBytes;
   end;
 

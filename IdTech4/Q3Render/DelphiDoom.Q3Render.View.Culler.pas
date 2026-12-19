@@ -29,10 +29,13 @@ type
     FOrientation: TQ3ViewOrientation;
     FNoCull: Boolean;
   public
+    /// <summary>When ANoCull is True every cull test answers CULL_CLIP (culling off)</summary>
     constructor Create(ANoCull: Boolean);
     /// <summary>The frustum of a view (viewParms.frustum) and tr.or</summary>
     procedure SetView(const AView: TQ3FrontViewParms; const AOrientation: TQ3ViewOrientation);
+    /// <summary>Sets only the entity orientation (tr.or), leaving the frustum alone</summary>
     procedure SetOrientation(const AOrientation: TQ3ViewOrientation);
+    /// <summary>The orientation used to bring local points and boxes into world space</summary>
     property Orientation: TQ3ViewOrientation read FOrientation;
     /// <summary>viewParms.frustum[AIndex]</summary>
     function FrustumPlane(AIndex: Integer): TQ3Plane;

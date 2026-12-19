@@ -42,7 +42,11 @@ type
     constructor Create(const AFormat: TVoxelFormatKind; const ASizeX, ASizeY, ASizeZ: Integer;
       const APivotX, APivotY, APivotZ: Integer; const ACells: TArray<Cardinal>;
       const AQuads: TArray<TVoxelQuad>);
+    /// <summary>
+    /// Returns the color of a voxel in file axes, or 0 when the coordinates are outside the model.
+    /// </summary>
     function Cell(const AX, AY, AZ: Integer): Cardinal;
+    /// <summary>Returns the mesh quad at the index (DDMESH only; the index must be in range).</summary>
     function Quad(const AIndex: Integer): TVoxelQuad;
   end;
 

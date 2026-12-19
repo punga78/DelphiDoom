@@ -48,16 +48,43 @@ type
     /// <summary>The allocator frees every block it still holds when it is destroyed</summary>
     constructor Create(const AMemory: IZoneMemory);
     destructor Destroy; override;
+    /// <summary>
+    /// Makes a block with a header from the memory source and registers it in the table; raises EZoneException for a negative size. A non-nil user pointer receives the block address.
+    /// </summary>
     function Allocate(ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>
+    /// Resizes a block: nil pointer allocates, size 0 frees and returns nil, same size returns the block. Otherwise copies the bytes that fit into a new block and frees the old one.
+    /// </summary>
     function Reallocate(APointer: Pointer; ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>
+    /// Frees a block and sets its user pointer to nil; raises EZoneException when the pointer is not a live block.
+    /// </summary>
     procedure FreeBlock(APointer: Pointer);
+    /// <summary>
+    /// Returns the size that was asked when the block was allocated; raises EZoneException for a bad pointer.
+    /// </summary>
     function BlockSize(APointer: Pointer): Integer;
+    /// <summary>Sets the tag of a block; raises EZoneException for a bad pointer.</summary>
     procedure ChangeTag(APointer: Pointer; ATag: Integer);
+    /// <summary>
+    /// Frees every block with a tag in the range (both ends included) and returns how many were freed.
+    /// </summary>
     function FreeTags(ALowTag, AHighTag: Integer): Integer;
+    /// <summary>
+    /// Re-points the user pointers that lie inside a moved memory area to the new area and returns how many were changed.
+    /// </summary>
     function MoveUsers(AOldStart: Pointer; AByteCount: NativeInt; ANewStart: Pointer): Integer;
+    /// <summary>
+    /// Checks the block table for holes, wrong header indexes and negative sizes; raises EZoneException at the first damage.
+    /// </summary>
     procedure CheckHeap;
+    /// <summary>Raises EZoneException when a user pointer is a small number instead of an address.</summary>
     procedure CheckUsers;
+    /// <summary>Returns the block count and the user, total (with headers) and purgable byte counts.</summary>
     function Statistics: TZoneStatistics;
+    /// <summary>
+    /// Returns a summary line, a tag range line and one line for each block whose tag is in the range.
+    /// </summary>
     function Describe(ALowTag, AHighTag: Integer): TArray<string>;
   end;
 

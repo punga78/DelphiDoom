@@ -23,9 +23,15 @@ type
   /// </summary>
   TLightStrifeFlickerRules = class(TInterfacedObject, ILightFlickerRules)
   public
+    /// <summary>
+    /// Returns the next darkening: 0, 8, 16 or 24 levels, from one random draw (taken before the wait).
+    /// </summary>
     function NextAmount(const ARandom: IGameRandom): Integer;
+    /// <summary>Returns a random wait of 1 to 4 tics, using one random draw.</summary>
     function NextCount(const ARandom: IGameRandom): Integer;
+    /// <summary>Returns the 2 tics before the first change.</summary>
     function InitialCount: Integer;
+    /// <summary>Returns the darkest level of a new flicker: the sector light minus 32, never below 0.</summary>
     function InitialMinLight(ASectorLightLevel, ALowestSurrounding: Integer): Integer;
   end;
 

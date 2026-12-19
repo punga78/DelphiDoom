@@ -21,8 +21,11 @@ type
   /// </summary>
   TNodesVanillaParser = class sealed
   public
+    /// <summary>Returns the whole SEGS records of the lump; a trailing partial record is dropped.</summary>
     class function ParseSegs(const ABytes: TBytes): TArray<TNodesVanillaSeg>; static;
+    /// <summary>Returns the whole SSECTORS records of the lump; a trailing partial record is dropped.</summary>
     class function ParseSubsectors(const ABytes: TBytes): TArray<TNodesVanillaSubsector>; static;
+    /// <summary>Returns the whole NODES records of the lump; a trailing partial record is dropped.</summary>
     class function ParseNodes(const ABytes: TBytes): TArray<TNodesVanillaNode>; static;
   end;
 

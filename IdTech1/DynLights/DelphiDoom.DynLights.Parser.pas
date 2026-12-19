@@ -46,8 +46,14 @@ type
     ///   The size and the offset of a light are divided by it: 1 for the software renderer and
     ///   128 for OpenGL (MAP_COEFF)
     /// </param>
+    /// <summary>
+    /// Stores the services and the log (may be nil); raises EArgumentNilException when the registry, random source, resolvers or binder are missing.
+    /// </summary>
     constructor Create(const AServices: TDynLightParserServices; const ALog: ILog;
       AMapCoefficient: Double);
+    /// <summary>
+    /// Parses one GLDEFS/LIGHTDEF text: lights go to the registry, then the frame lines are bound through the binder. Malformed parts are logged as warnings; in developer mode the text is first listed to the log.
+    /// </summary>
     procedure Parse(const AText: string);
   end;
 

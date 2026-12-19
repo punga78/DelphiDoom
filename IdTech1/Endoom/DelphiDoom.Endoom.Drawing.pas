@@ -38,6 +38,9 @@ type
     class procedure Line(const AScreen: IEndoomScreen; AX1, AY1, AX2, AY2, AColor: Integer); static;
     /// <summary>The outline of the rectangle between two corners, in background</summary>
     class procedure Rectangle(const AScreen: IEndoomScreen; AX1, AY1, AX2, AY2, AColor: Integer); static;
+    /// <summary>
+    /// Paints the background of every cell of the rectangle between two corners given in any order.
+    /// </summary>
     class procedure FillRectangle(const AScreen: IEndoomScreen; AX1, AY1, AX2, AY2, AColor: Integer); static;
     /// <summary>
     ///   The outline of an ellipse (midpoint algorithm) whose center is the first cell and
@@ -45,6 +48,9 @@ type
     /// </summary>
     class procedure EllipseOutline(const AScreen: IEndoomScreen; ACenterX, ACenterY, AX, AY,
       AColor: Integer); static;
+    /// <summary>
+    /// Paints the background of the filled ellipse centered on the first cell and passing through the second one.
+    /// </summary>
     class procedure EllipseFilled(const AScreen: IEndoomScreen; ACenterX, ACenterY, AX, AY,
       AColor: Integer); static;
     /// <summary>

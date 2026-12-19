@@ -24,6 +24,9 @@ type
   strict private
     class procedure Mark(const ATable: TArray<Boolean>; AIndex: Integer); static;
   public
+    /// <summary>
+    /// Returns one flag per flat, texture and sprite, set when the sectors, sides, extra entries or objects of the level use it
+    /// </summary>
     function Plan(const AInput: TRendererPrecacheInput): TRendererPrecachePlan;
   end;
 

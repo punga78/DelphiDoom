@@ -31,10 +31,19 @@ type
   public
     /// <summary>ARate: the tics in a second of the game (35)</summary>
     constructor Create(const AReal: IClock; const ASwitch: IParitySwitch; ARate: Integer);
+    /// <summary>Seconds of the virtual clock when the tools are on, of the real one otherwise</summary>
     function Seconds: Double;
+    /// <summary>Steps of the virtual clock when the tools are on, of the real one otherwise</summary>
     function Steps(ARate: Integer): Integer;
+    /// <summary>Scaled steps of the virtual clock when the tools are on, of the real one otherwise</summary>
     function ScaledSteps(ARate, AScale: Integer): Integer;
+    /// <summary>
+    /// With the tools on it advances the virtual clock by one tic without sleeping; otherwise it sleeps for real
+    /// </summary>
     procedure Sleep(AMilliseconds: Integer);
+    /// <summary>
+    /// With the tools on it advances the virtual clock by one tic without waiting; otherwise it waits for real
+    /// </summary>
     procedure Wait(AMilliseconds: Integer);
     /// <summary>The end of a frame: the virtual clock goes on by one tic (nothing if the tools are off)</summary>
     procedure AdvanceFrame;

@@ -23,8 +23,13 @@ type
   private
     FProfile: IDehackedProfile;
   public
+    /// <summary>Binds the parser to the profile that tells which reader takes each block</summary>
     constructor Create(const AProfile: IDehackedProfile);
+    /// <summary>Splits AText into lines and parses them</summary>
     function Parse(const AText: string): IDehackedPatch;
+    /// <summary>
+    /// Hands each block header to the reader of the profile; unknown lines are ignored except "Doom version" and "Patch format". Returns the blocks and whether the first line is the DeHackEd signature
+    /// </summary>
     function ParseLines(const ALines: TArray<string>): IDehackedPatch;
   end;
 

@@ -37,12 +37,18 @@ type
 
   /// <summary>What is around a sector, which a platform needs to decide where it goes</summary>
   IPlatSurroundings = interface
+    /// <summary>The lowest floor among the sectors around the given one.</summary>
     ['{91C6B3E2-0F5D-4A18-86D7-3AE4B1052C9F}']
     function LowestFloorSurrounding(ASector: Pointer): Integer;
+    /// <summary>The highest floor among the sectors around the given one.</summary>
     function HighestFloorSurrounding(ASector: Pointer): Integer;
+    /// <summary>The next floor above the given height among the sectors around.</summary>
     function NextHighestFloor(ASector: Pointer; AHeight: Integer): Integer;
+    /// <summary>The floor height of the sector.</summary>
     function GetFloorHeight(ASector: Pointer): Integer;
+    /// <summary>The ceiling height of the sector.</summary>
     function GetCeilingHeight(ASector: Pointer): Integer;
+    /// <summary>Sets the floor picture of the sector.</summary>
     procedure SetFloorPicture(ASector: Pointer; APicture: Integer);
     /// <summary>The sector stops having a type (it did damage, for instance)</summary>
     procedure ClearSpecial(ASector: Pointer);

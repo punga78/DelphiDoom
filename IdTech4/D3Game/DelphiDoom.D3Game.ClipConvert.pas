@@ -21,9 +21,13 @@ type
   /// <summary>Conversions between the game's vectors and matrices and the collision library's</summary>
   TD3ClipConvert = class sealed
   public
+    /// <summary>Copies a game vector into the collision library vector type.</summary>
     class function ToGeo(const AVector: TIdVec3): TGeoVec3; overload; static; inline;
+    /// <summary>Copies a game matrix into the collision library matrix type, row by row.</summary>
     class function ToGeo(const AMatrix: TIdMat3): TGeoMat3; overload; static;
+    /// <summary>Copies a collision library vector into the game vector type.</summary>
     class function ToId(const AVector: TGeoVec3): TIdVec3; overload; static; inline;
+    /// <summary>Copies a collision library matrix into the game matrix type, row by row.</summary>
     class function ToId(const AMatrix: TGeoMat3): TIdMat3; overload; static;
   end;
 

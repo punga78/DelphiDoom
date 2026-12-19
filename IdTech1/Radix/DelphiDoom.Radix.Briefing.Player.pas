@@ -55,6 +55,9 @@ type
     /// <summary>False when the command waits: the commands after it do not run at this tic</summary>
     function Run(var ASlot: TSlot): Boolean;
   public
+    /// <summary>
+    /// Copies the commands into slots that all start active at tic 0; AMap may be nil (briefing without a map)
+    /// </summary>
     constructor Create(const ACommands: TArray<TRadixBriefingCommand>; const AMap: IRadixBriefingMap);
     /// <summary>One tic; APilotActs is true at the tic in which fire or use goes down</summary>
     procedure Tick(APilotActs: Boolean);
@@ -64,6 +67,7 @@ type
     property Picture: string read FPicture;
     /// <summary>Where the map is scrolled to (a coordinate of RADIX.DAT)</summary>
     property MapPosition: Integer read FMapPosition;
+    /// <summary>True once every command has run to the end; Tick does nothing after that</summary>
     property Finished: Boolean read FFinished;
   end;
 

@@ -20,6 +20,9 @@ type
   /// </summary>
   TActorDefProfiles = class
   public
+    /// <summary>
+    /// Returns the profile with the values the old code had under the define of the game (flags, weapon fields, SNDINFO extensions)
+    /// </summary>
     class function ForGame(AGame: TActorDefGame): TActorDefProfile; static;
     /// <summary>DOOM, HERETIC, HEXEN or STRIFE</summary>
     class function NameOf(AGame: TActorDefGame): string; static;

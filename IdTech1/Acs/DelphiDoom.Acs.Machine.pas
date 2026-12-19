@@ -49,19 +49,46 @@ type
     function GetStore: TAcsStore;
     procedure SetStore(const AValue: TAcsStore);
   public
+    /// <summary>
+    /// Binds the machine to the host and builds its behavior, variables and interpreter; raises EArgumentNilException when AHost is nil
+    /// </summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AHost: IAcsHost; const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Loads the object code and starts its open scripts after one second; returns the script count, 0 if the code is wrong or empty
+    /// </summary>
     function Load(ACode: PByte; ASize: Integer): Integer;
+    /// <summary>Drops the loaded object code, leaving the machine without scripts</summary>
     procedure Unload;
+    /// <summary>
+    /// Starts the script by number; a script for another map goes to the store, a suspended one resumes, a running or unknown one gives False
+    /// </summary>
     function StartScript(ANumber, AMap: Integer; const AArguments: TAcsArguments;
       AActivator, ALine: Pointer; ASide: Integer): Boolean;
+    /// <summary>
+    /// Suspends a script that is active; False if the script does not exist or is inactive, suspended or terminating
+    /// </summary>
     function SuspendScript(ANumber: Integer): Boolean;
+    /// <summary>
+    /// Marks the script as terminating, so its next tic ends it; False if it does not exist or is not active
+    /// </summary>
     function TerminateScript(ANumber: Integer): Boolean;
+    /// <summary>
+    /// Starts, after one second, the stored scripts of the current map and frees their entries in the store
+    /// </summary>
     procedure CheckStore;
+    /// <summary>Clears the variables of the world and the store of the scripts for other maps</summary>
     procedure InitNewGame;
+    /// <summary>
+    /// Resumes the scripts waiting for the tag unless the host says a sector with that tag is still busy
+    /// </summary>
     procedure TagFinished(ATag: Integer);
+    /// <summary>Resumes the scripts waiting for the polyobject unless the host says it is still busy</summary>
     procedure PolyobjectFinished(APolyobject: Integer);
+    /// <summary>
+    /// Runs one tic of the script; ends a terminating script and releases it, and warns and releases a script with a bad table index
+    /// </summary>
     procedure Execute(AScript: PAcsScript);
   end;
 

@@ -20,6 +20,9 @@ type
     FSprites: IInfoSpriteSource;
     FStates: IInfoStateSource;
   public
+    /// <summary>
+    /// Binds the lookup to the sprite table and the state table; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const ASprites: IInfoSpriteSource; const AStates: IInfoStateSource);
     /// <summary>
     ///   ASprite is four characters (all the states of the sprite) or five (the fifth, a letter,

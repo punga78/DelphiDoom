@@ -16,21 +16,27 @@ uses
 type
   /// <summary>The things (mobjinfo) of the game</summary>
   IExportThingSource = interface
+    /// <summary>The number of things of the game.</summary>
     ['{5B1D7E32-9A04-4C68-B2F1-83E60D4A79C5}']
     function Count: Integer;
+    /// <summary>The thing at the index.</summary>
     function Get(AIndex: Integer): TExportThing;
   end;
 
   /// <summary>The states of the game, their names and their owners</summary>
   IExportStateSource = interface
+    /// <summary>The number of states of the game.</summary>
     ['{C9406A1F-3E7D-48B2-A5D0-12F8B7E63C94}']
     function Count: Integer;
+    /// <summary>The state at the index.</summary>
     function Get(AIndex: Integer): TExportState;
     /// <summary>How many states have a name of the engine (the states after them have none)</summary>
     function NameCount: Integer;
+    /// <summary>The engine name of the state, such as S_NAME.</summary>
     function StateName(AIndex: Integer): string;
     /// <summary>The numbers of the things that own the state; empty if nobody does</summary>
     function Owners(AIndex: Integer): TArray<Integer>;
+    /// <summary>The number of sprites of the game.</summary>
     function SpriteCount: Integer;
     /// <summary>The four characters of a sprite</summary>
     function SpriteName(AIndex: Integer): string;
@@ -65,8 +71,10 @@ type
 
   /// <summary>The weapons of the game in the order that the exports write them</summary>
   IExportWeaponSource = interface
+    /// <summary>The number of weapons.</summary>
     ['{E27A5C08-6D31-4F94-9B7E-A0C4D81F2563}']
     function Count: Integer;
+    /// <summary>The weapon at the index.</summary>
     function Get(AIndex: Integer): TExportWeapon;
   end;
 
@@ -77,6 +85,7 @@ type
     function CreatedWith: string;
     /// <summary>The name of the program and its arguments</summary>
     function CommandLine: string;
+    /// <summary>The number of ammo types.</summary>
     function AmmoCount: Integer;
     /// <summary>AValue 0 is the maximum, 1 is the ammo of a pick up</summary>
     function Ammo(AIndex, AValue: Integer): Integer;
@@ -86,16 +95,21 @@ type
     function Par(AEpisode, AMap: Integer): Integer;
     /// <summary>The par time of a map of Doom 2</summary>
     function CommercialPar(AMap: Integer): Integer;
+    /// <summary>The number of strings that a patch can replace.</summary>
     function StringCount: Integer;
+    /// <summary>The name of the string at the index.</summary>
     function StringName(AIndex: Integer): string;
+    /// <summary>The current value of the string at the index.</summary>
     function StringValue(AIndex: Integer): string;
     /// <summary>The songs are numbered from 1 up to MusicCount - 1</summary>
     function MusicCount: Integer;
+    /// <summary>The name of the song at the index.</summary>
     function MusicName(AIndex: Integer): string;
     /// <summary>The map that plays the song; empty if none does</summary>
     function MusicMapName(AIndex: Integer): string;
     /// <summary>The sounds are numbered from 1 up to SoundCount - 1</summary>
     function SoundCount: Integer;
+    /// <summary>The name of the sound at the index.</summary>
     function SoundName(AIndex: Integer): string;
   end;
 
@@ -117,21 +131,30 @@ type
 
   /// <summary>The names that the engine gives to things, sounds and tokens of patches</summary>
   IExportLookups = interface
+    /// <summary>The name of the thing at the index, as the exports write it.</summary>
     ['{2F94D5A8-B03E-4716-8C1D-E6A37B50924F}']
     function ThingName(AIndex: Integer): string;
+    /// <summary>The name of the sound, as the exports write it.</summary>
     function SoundName(ASound: Integer): string;
     /// <summary>The name of a blood colour; empty if it has none</summary>
     function BloodName(AColor: Integer): string;
+    /// <summary>The name of the value of a group of tokens.</summary>
     function GroupName(AGroup: TExportGroup; AValue: Integer): string;
+    /// <summary>The patch token of a render style value.</summary>
     function RenderStyleToken(AValue: Integer): string;
+    /// <summary>The patch token of a gender value.</summary>
     function GenderToken(AValue: Integer): string;
+    /// <summary>The patch token of the ammo at the index.</summary>
     function AmmoToken(AIndex: Integer): string;
+    /// <summary>The patch token of the weapon at the index.</summary>
     function WeaponToken(AIndex: Integer): string;
+    /// <summary>The patch token of the player class at the index.</summary>
     function PlayerClassToken(AIndex: Integer): string;
   end;
 
   /// <summary>Writes the tables as a patch (DEHACKED/BEX), one line per item</summary>
   IExportDehWriter = interface
+    /// <summary>Returns the patch as lines of text.</summary>
     ['{0E5A2D91-7C48-4B13-A6F0-D8349B1E7C50}']
     function Write: TArray<string>;
   end;
@@ -143,6 +166,7 @@ type
     function MobjInfo(const APatch: TArray<string>): TArray<string>;
     /// <summary>The states, from the lines of a patch</summary>
     function States(const APatch: TArray<string>): TArray<string>;
+    /// <summary>Returns the CSV of the sprite names.</summary>
     function Sprites: TArray<string>;
   end;
 
@@ -151,17 +175,20 @@ type
     ['{6D20C8B5-F347-4E91-A0D6-3B8E15F7A942}']
     /// <summary>Everything, one actor after the other</summary>
     function WriteAll: string;
+    /// <summary>Returns the ACTOR definition of the thing at the index.</summary>
     function Write(AIndex: Integer): string;
   end;
 
   /// <summary>Writes the weapons as WEAPON definitions</summary>
   IExportWeaponDefWriter = interface
+    /// <summary>Returns the WEAPON definitions of all the weapons.</summary>
     ['{B4F81E26-2A7D-43C0-9E59-C60D31A8E7F2}']
     function WriteAll: string;
   end;
 
   /// <summary>Writes what states belong to what things</summary>
   IExportStateOwnersWriter = interface
+    /// <summary>Returns one line per state with its owners.</summary>
     ['{19C3A7D0-E654-4B8F-82A1-F5D0937B2E46}']
     function Write: string;
   end;

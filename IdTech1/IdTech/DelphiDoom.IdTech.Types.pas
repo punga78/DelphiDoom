@@ -51,13 +51,21 @@ type
     function Number: Integer;
     /// <summary>'2.07'</summary>
     function ToString: string;
+    /// <summary>True when the two versions have the same number.</summary>
     class operator Equal(const ALeft, ARight: TIdTechVersion): Boolean;
+    /// <summary>True when the two versions have different numbers.</summary>
     class operator NotEqual(const ALeft, ARight: TIdTechVersion): Boolean;
+    /// <summary>True when the left version is older than the right one.</summary>
     class operator LessThan(const ALeft, ARight: TIdTechVersion): Boolean;
+    /// <summary>True when the left version is not newer than the right one.</summary>
     class operator LessThanOrEqual(const ALeft, ARight: TIdTechVersion): Boolean;
+    /// <summary>True when the left version is newer than the right one.</summary>
     class operator GreaterThan(const ALeft, ARight: TIdTechVersion): Boolean;
+    /// <summary>True when the left version is not older than the right one.</summary>
     class operator GreaterThanOrEqual(const ALeft, ARight: TIdTechVersion): Boolean;
+    /// <summary>The part before the dot (2 for 2.07).</summary>
     property Major: Integer read FMajor;
+    /// <summary>The part after the dot, 0 to 99 (7 for 2.07).</summary>
     property Minor: Integer read FMinor;
   end;
 

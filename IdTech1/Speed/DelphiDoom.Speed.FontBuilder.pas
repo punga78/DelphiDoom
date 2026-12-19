@@ -41,9 +41,15 @@ type
     procedure BuildSmallFont(const AColors: TArray<Cardinal>; const AWad: IGameWadComposer);
     procedure BuildBigFont(const AColors: TArray<Cardinal>; const AWad: IGameWadComposer);
   public
+    /// <summary>
+    /// Receives the patch builder and the color matcher used to draw the fonts; raises EArgumentNilException when either is nil.
+    /// </summary>
     /// <param name="APatches">Makes the patches (the options of Speed)</param>
     /// <param name="AMatcher">Matches the colors to the palette</param>
     constructor Create(const APatches: IGamePatchBuilder; const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Builds the small (SFNT) and the big (BFNT) fonts in five colors and adds their patches to the WAD; raises EArgumentNilException when the WAD is nil.
+    /// </summary>
     procedure Build(const AColors: TArray<Cardinal>; const AWad: IGameWadComposer);
   end;
 

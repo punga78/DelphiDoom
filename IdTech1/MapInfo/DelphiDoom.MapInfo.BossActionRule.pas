@@ -23,9 +23,15 @@ type
     FRequiresTag: Boolean;
     FExitSpecials: TArray<Integer>;
   public
+    /// <summary>
+    /// Chooses whether a tag is required and which special numbers are accepted without one (the array is copied).
+    /// </summary>
     /// <param name="ARequiresTag">False: every line is taken</param>
     /// <param name="AExitSpecials">The specials that end the level, taken without a tag</param>
     constructor Create(ARequiresTag: Boolean; const AExitSpecials: TArray<Integer>);
+    /// <summary>
+    /// True when the rule takes every line, when the tag is not 0, or when the special is one of the exit specials.
+    /// </summary>
     function IsAccepted(ASpecial, ATag: Integer): Boolean;
   end;
 

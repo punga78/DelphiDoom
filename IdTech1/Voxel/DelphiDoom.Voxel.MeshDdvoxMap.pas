@@ -23,7 +23,11 @@ type
     FMidZ: Single;
     FStep: Single;
   public
+    /// <summary>Stores the middle point and the step used to scale cube cells into engine space.</summary>
     constructor Create(const AMidX, AMidY, AMidZ, AStep: Single);
+    /// <summary>
+    /// Maps a cube vertex to engine space: x is mirrored around the middle, y and z are scaled and shifted, all by the step.
+    /// </summary>
     procedure Map(const AVertex: TVoxelMeshVertex; out AX, AY, AZ: Single);
   end;
 

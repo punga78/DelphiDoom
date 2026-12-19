@@ -23,10 +23,20 @@ type
   /// </summary>
   TRendererViewTables = class(TInterfacedObject, IRendererViewTables)
   public
+    /// <summary>
+    /// Returns the view size for a number of size slider blocks: whole screen from 11, full width at 10, otherwise a part of the width
+    /// </summary>
     function Dimensions(ASetBlocks, AScreenWidth, AScreenHeight, AFullViewHeight, ABlockBase,
       ABlockDivisor: Integer): TRendererViewDimensions;
+    /// <summary>
+    /// Returns the row tables: FixedDiv of the projection over the distance of each row centre from the horizon
+    /// </summary>
     function Slopes(AProjectionY, ACenterYFrac, AViewHeight: Integer): TRendererSlopeTables;
+    /// <summary>Returns for each column one over its cosine in fixed point</summary>
     function DistanceScales(const AColumnCosines: TArray<Integer>): TArray<Integer>;
+    /// <summary>
+    /// Returns how much of the colour is kept for each light level and column, ordered level times columns plus column
+    /// </summary>
     function LightLevels(ALevels, AColumns, AViewWidth, AScreenWidth: Integer;
       ADoomStyle: Boolean): TArray<Integer>;
   end;

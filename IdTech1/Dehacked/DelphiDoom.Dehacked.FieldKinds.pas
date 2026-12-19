@@ -26,10 +26,19 @@ type
     class procedure ResolveAliases(var ADefs: TArray<TDehackedFieldDef>; const ANames: TArray<string>;
       const AAliases, ATargets: array of string); static;
   public
+    /// <summary>
+    /// Gives each thing field of ANames its kind (state, name, fixed point, flag set, number ...); BITS2 is a flag set only when AHasFlags2, otherwise unsupported
+    /// </summary>
     /// <param name="ANames">The fields of the things of a game, in order</param>
     /// <param name="AHasFlags2">The game has BITS2 (Heretic and Hexen); Doom and Strife warn about it</param>
     class function ThingDefs(const ANames: TArray<string>; AHasFlags2: Boolean): TArray<TDehackedFieldDef>; static;
+    /// <summary>
+    /// Gives each frame field of ANames its kind: sprite name, sub number, next state, action pointer, flag sets or plain number
+    /// </summary>
     class function FrameDefs(const ANames: TArray<string>): TArray<TDehackedFieldDef>; static;
+    /// <summary>
+    /// Gives each weapon field of ANames its kind: ammo name, state, positive ammo per shot, level (1 or 2), flag set or plain number
+    /// </summary>
     class function WeaponDefs(const ANames: TArray<string>): TArray<TDehackedFieldDef>; static;
     /// <summary>Numbers, zero if the text is not one (ammunition, sounds)</summary>
     class function CountDefs(const ANames: TArray<string>): TArray<TDehackedFieldDef>; static;

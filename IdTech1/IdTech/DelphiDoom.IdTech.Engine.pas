@@ -24,10 +24,17 @@ type
     /// <summary>Raises EIdTechException when ASourcePort is empty</summary>
     constructor Create(AGeneration: TIdTechGeneration; const ASourcePort: string;
       const AVersion: TIdTechVersion);
+    /// <summary>Returns the id Tech generation given at creation.</summary>
     function GetGeneration: TIdTechGeneration;
+    /// <summary>Returns the source port name given at creation, trimmed.</summary>
     function GetSourcePort: string;
+    /// <summary>Returns the engine version given at creation.</summary>
     function GetVersion: TIdTechVersion;
+    /// <summary>Returns the name of the generation, for example 'id Tech 1'.</summary>
     function GetName: string;
+    /// <summary>
+    /// Returns the source port, version and generation as one text, for example 'DelphiDoom 2.07 (id Tech 1)'.
+    /// </summary>
     function GetDisplayName: string;
   end;
 

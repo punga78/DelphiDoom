@@ -33,14 +33,28 @@ type
     class function Contains(const ASpecials: TArray<Integer>; ASpecial: Integer): Boolean; static;
     function ManualKindOf(ASpecial: Integer): TDoorManualKind;
   public
+    /// <summary>
+    /// Takes the game profile and the sound and sector query services; raises EArgumentNilException when either service is nil.
+    /// </summary>
     constructor Create(const AProfile: TDoorProfile; const ASounds: IDoorSounds;
       const AQueries: IDoorSectorQueries);
+    /// <summary>
+    /// Makes the state of a door found by tag: sets direction, top height and speed of the kind and plays its sound.
+    /// </summary>
     function SpawnTagged(ASector: Pointer; ACeilingHeight: Integer; AKind: TDoorKind;
       const AInput: TDoorSpawnInput): TDoorState;
+    /// <summary>
+    /// Makes the state of a door opened by hand from the special of the line; AConsumeSpecial tells whether the engine must clear the line special.
+    /// </summary>
     function SpawnManual(ASector: Pointer; ASpecial: Integer; const AInput: TDoorSpawnInput;
       out AConsumeSpecial: Boolean): TDoorState;
+    /// <summary>Makes the state of a door that closes after 30 seconds.</summary>
     function CloseInThirtySeconds: TDoorState;
+    /// <summary>Makes the state of a door of the sector that opens after 5 minutes.</summary>
     function RaiseInFiveMinutes(ASector: Pointer): TDoorState;
+    /// <summary>
+    /// Decides what to do when a line is used again on a working door; returns False when the special does not touch a working door and a new door must be made.
+    /// </summary>
     function Retrigger(ASpecial, ADirection: Integer; AThingIsPlayer: Boolean;
       out AAction: TDoorRetrigger): Boolean;
   end;

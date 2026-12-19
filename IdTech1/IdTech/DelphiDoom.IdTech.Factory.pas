@@ -17,6 +17,9 @@ type
   /// <summary>The only place that knows the class behind IIdTechEngine</summary>
   TIdTechFactory = class
   public
+    /// <summary>
+    /// Creates an engine description for the generation, source port name and version; raises EIdTechException when the name is empty.
+    /// </summary>
     class function CreateEngine(AGeneration: TIdTechGeneration; const ASourcePort: string;
       const AVersion: TIdTechVersion): IIdTechEngine; static;
     /// <summary>

@@ -23,6 +23,9 @@ type
   /// </summary>
   TRendererSubsectorGridBuilder = class(TInterfacedObject, IRendererSubsectorGridBuilder)
   public
+    /// <summary>
+    /// Cuts the level in 32 unit cells and marks the subsector of each cell when its four corners are inside the same one
+    /// </summary>
     function Build(const AVertexX, AVertexY: TArray<Integer>;
       const ALocator: IRendererSubsectorLocator): TRendererSubsectorGrid;
   end;

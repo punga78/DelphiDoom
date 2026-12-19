@@ -111,6 +111,7 @@ type
     Cells: array[0..RADIX_MAX_GRID_POSITIONS - 1] of Integer;
     /// <summary>Adds a cell that is not there yet; a cell past the third is dropped</summary>
     procedure Add(ACell: Integer);
+    /// <summary>An empty set of cells</summary>
     class function Empty: TRadixGridPositions; static;
   end;
 

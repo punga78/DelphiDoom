@@ -33,6 +33,9 @@ type
     FHardLimit: Integer;
     FV5Switch: Integer;
   public
+    /// <summary>
+    /// Creates the level information with AFlags (zero or LEVEL_IS_GL) and an empty list of child lumps
+    /// </summary>
     constructor Create(const AFlags: Integer);
     destructor Destroy; override;
 
@@ -42,8 +45,11 @@ type
     property Children: TObjectList<TGlbspLump> read FChildren;
     /// <summary>For a normal level, the GL marker lump (not owned)</summary>
     property Buddy: TGlbspLump read FBuddy write FBuddy;
+    /// <summary>Soft limits (flags) the level exceeded</summary>
     property SoftLimit: Integer read FSoftLimit write FSoftLimit;
+    /// <summary>Hard limits (flags) the level exceeded</summary>
     property HardLimit: Integer read FHardLimit write FHardLimit;
+    /// <summary>Flags of the limits that forced the switch to the version 5 format</summary>
     property V5Switch: Integer read FV5Switch write FV5Switch;
   end;
 
@@ -60,6 +66,7 @@ type
     FData: TBytes;
     FLevelInfo: TGlbspLevelInfo;
   public
+    /// <summary>Creates an empty lump named AName, flagged LUMP_NEW and with no position in any file</summary>
     constructor Create(const AName: AnsiString);
     destructor Destroy; override;
 
@@ -67,6 +74,7 @@ type
     ///   Appends raw bytes at the end of the lump, as AppendLevelLump
     /// </summary>
     procedure Append(const AData; const ALength: Integer); overload;
+    /// <summary>Appends the bytes of AText at the end of the lump</summary>
     procedure Append(const AText: AnsiString); overload;
     /// <summary>Empties the lump (the name and the flags stay)</summary>
     procedure Truncate;
@@ -75,11 +83,17 @@ type
     /// <summary>Gives the lump its level information</summary>
     procedure AttachLevelInfo(const AFlags: Integer);
 
+    /// <summary>Name of the lump (up to 8 characters)</summary>
     property Name: AnsiString read FName;
+    /// <summary>Offset of the data in the input file, or -1 for a new lump</summary>
     property Start: Integer read FStart write FStart;
+    /// <summary>Offset of the data in the output file, set when the directory is recomputed</summary>
     property NewStart: Integer read FNewStart write FNewStart;
+    /// <summary>Size of the data in bytes</summary>
     property Length: Integer read FLength write FLength;
+    /// <summary>LUMP_ flags: new, to be read, copied from the input on write, or ignored on write</summary>
     property Flags: Integer read FFlags write FFlags;
+    /// <summary>Bytes of the lump when they are in memory; the buffer may be longer than Length</summary>
     property Data: TBytes read FData write FData;
     /// <summary>Level information, usually nil</summary>
     property LevelInfo: TGlbspLevelInfo read FLevelInfo;

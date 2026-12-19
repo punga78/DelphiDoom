@@ -18,6 +18,9 @@ type
   /// <summary>Chooses the corrections by the version that the checksum of the level says</summary>
   TRadixLevelFixSelector = class(TInterfacedObject, IRadixLevelFixSelector)
   public
+    /// <summary>
+    /// Identifies the version of the level from its name and checksum and returns the matching fix (V2, V1.1, V1.0), or one that does nothing
+    /// </summary>
     function Select(const AName: string; ACrc: Cardinal): IRadixLevelFix;
   end;
 

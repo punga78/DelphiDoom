@@ -46,7 +46,13 @@ type
     function ParseState: Boolean;
     procedure ParseSpriteShortcut(const AToken: string);
   public
+    /// <summary>
+    /// Binds the parser to the lookup of game states and sprites and to the log; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const ALookup: IVoxelDefinitionLookup; const ALog: ILog);
+    /// <summary>
+    /// Reads a VOXELDEF text and sends voxels, states and sprite replacements to the sink in written order; problems are logged as warnings. Raises EArgumentNilException when the sink is nil.
+    /// </summary>
     procedure Parse(const AText: string; const ASink: IVoxelDefinitionSink);
   end;
 

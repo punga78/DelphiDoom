@@ -43,30 +43,55 @@ type
     FLightmapCount: Integer;
     function PointInLeaf(const APoint: TQ3RenderVec3): Integer;
   public
+    /// <summary>
+    /// Stores the parts of the loaded world as given; no validation is done here (the loader builds them)
+    /// </summary>
     constructor Create(const ABsp: IBspFile; const ATree: TBspRenderTree; const AVisibility: TBspVisibility;
       const ALightGrid: TBspLightGrid; const ALightmaps: TArray<TBytes>; const AFaces: TArray<TBspFaceSurface>;
       const ATriangles: TArray<TBspTriangleSurface>; const AFlares: TArray<TBspFlareSurface>; APatchCount,
       ARefused, AFogCount: Integer; const AShaderNames: TArray<AnsiString>; const ASurfaces: TArray<TQ3WorldSurface>;
       const AGrids: TArray<IPatchGrid>; const AFogs: TArray<TQ3WorldFog>; ALightmapCount: Integer);
+    /// <summary>The parsed BSP file the world was built from</summary>
     function GetBsp: IBspFile;
+    /// <summary>The render tree (nodes and leafs)</summary>
     function GetTree: TBspRenderTree;
+    /// <summary>The visibility data: cluster rows of the PVS</summary>
     function GetVisibility: TBspVisibility;
+    /// <summary>The light grid used to light entities</summary>
     function GetLightGrid: TBspLightGrid;
+    /// <summary>The lightmaps as RGBA bytes, one array per lightmap</summary>
     function GetLightmaps: TArray<TBytes>;
+    /// <summary>The planar face surfaces</summary>
     function GetFaces: TArray<TBspFaceSurface>;
+    /// <summary>The triangle soup surfaces</summary>
     function GetTriangleSurfaces: TArray<TBspTriangleSurface>;
+    /// <summary>The flare surfaces</summary>
     function GetFlares: TArray<TBspFlareSurface>;
+    /// <summary>Number of patch surfaces that were turned into grids</summary>
     function PatchCount: Integer;
+    /// <summary>Number of surfaces in the BSP lump</summary>
     function SurfaceCount: Integer;
+    /// <summary>Number of surfaces the loader refused (data past the end of its lump) and left out</summary>
     function RefusedCount: Integer;
+    /// <summary>Number of fogs of the world</summary>
     function FogCount: Integer;
+    /// <summary>Number of submodels (brush models) in the BSP</summary>
     function SubmodelCount: Integer;
+    /// <summary>The shader names the surfaces refer to</summary>
     function ShaderNames: TArray<AnsiString>;
+    /// <summary>
+    /// True when the leaf of the second point is visible from the leaf of the first through the PVS; True when the world has no visibility data
+    /// </summary>
     function InPvs(const APoint1, APoint2: TQ3RenderVec3): Boolean;
+    /// <summary>Gives the bounds of a submodel; returns False and zero bounds for an index out of range</summary>
     function SubmodelBounds(AIndex: Integer; out AMins, AMaxs: TQ3RenderVec3): Boolean;
+    /// <summary>The world surfaces in drawing form</summary>
     function GetSurfaces: TArray<TQ3WorldSurface>;
+    /// <summary>The patch grids, one per patch surface</summary>
     function GetGrids: TArray<IPatchGrid>;
+    /// <summary>The fogs of the world</summary>
     function GetFogs: TArray<TQ3WorldFog>;
+    /// <summary>Number of lightmaps</summary>
     function GetLightmapCount: Integer;
   end;
 

@@ -16,10 +16,14 @@ uses
 type
   /// <summary>The BSP of the level as the carver reads it</summary>
   IGlFlatWorld = interface
+    /// <summary>Returns the number of subsectors of the BSP.</summary>
     ['{2F6B9D14-73A0-4C58-9E17-B8D05A3C61E2}']
     function GetSubsectorCount: Integer;
+    /// <summary>Returns the BSP node with the given index.</summary>
     function GetNode(const AIndex: Integer): TGlCarverNode;
+    /// <summary>Returns the subsector with the given index.</summary>
     function GetSubsector(const AIndex: Integer): TGlCarverSubsector;
+    /// <summary>Returns the seg with the given index.</summary>
     function GetSeg(const AIndex: Integer): TGlCarverSeg;
   end;
 
@@ -32,11 +36,16 @@ type
 
   /// <summary>The sectors and lines of the level as gld_PreprocessSectors reads and writes them</summary>
   IGlSectorWorld = interface
+    /// <summary>Returns the number of sectors of the level.</summary>
     ['{5C8E1A37-0B4D-4F62-A9D3-E71F20B96C48}']
     function GetSectorCount: Integer;
     /// <summary>The number of vertexes of the level</summary>
     function GetVertexCount: Integer;
+    /// <summary>Returns the number of lines of the sector.</summary>
     function GetLineCount(const ASector: Integer): Integer;
+    /// <summary>
+    /// Returns the record of a line of the sector, given the sector and the position of the line in it.
+    /// </summary>
     function GetLine(const ASector, ALine: Integer): TGlSectorLine;
     /// <summary>no_toptextures and no_bottomtextures of the sector (the special effects of r_bsp.c R_Subsector)</summary>
     procedure SetNoTextures(const ASector: Integer; const ANoTop, ANoBottom: Boolean);

@@ -22,16 +22,31 @@ type
     FIndexByName: TDictionary<string, Integer>;
     FIndexByHandler: TDictionary<Pointer, Integer>;
   public
+    /// <summary>Starts an empty registry with its name and handler indexes.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Adds an action (prefix stripped, name upper cased, defaults copied) and returns its index; raises EActionRegistryException when the name is already bound to another handler.
+    /// </summary>
     function Register(const AName: string; AHandler: Pointer;
       const ADefaultArguments: array of Integer; const ADeclaration: string): Integer;
+    /// <summary>Returns the number of registered entries.</summary>
     function Count: Integer;
+    /// <summary>
+    /// Returns a copy of the entry at AIndex; raises EActionRegistryException when the index is out of range.
+    /// </summary>
     function Entry(AIndex: Integer): TActionEntry;
+    /// <summary>Returns the index of the first entry with that name (normalized), or -1.</summary>
     function IndexOfName(const AName: string): Integer;
+    /// <summary>Returns the index of the first entry registered with that handler, or -1.</summary>
     function IndexOfHandler(AHandler: Pointer): Integer;
+    /// <summary>
+    /// Returns the name of the action registered with that handler, or an empty string when it is unknown.
+    /// </summary>
     function NameOfHandler(AHandler: Pointer): string;
+    /// <summary>Returns the names of all the entries in registration order, duplicates included.</summary>
     function Names: TArray<string>;
+    /// <summary>Returns the distinct names sorted with a case sensitive comparison.</summary>
     function SortedNames: TArray<string>;
   end;
 

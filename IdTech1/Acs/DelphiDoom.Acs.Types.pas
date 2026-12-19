@@ -43,13 +43,16 @@ type
     FSourceName: string;
     FHasPosition: Boolean;
   public
+    /// <summary>Creates the exception with the error code, optional position and the full message text</summary>
     constructor Create(ACode: Integer; AHasPosition: Boolean; ALine: Integer;
       const ASourceName, AMessage: string);
     /// <summary>One of the ERR_ codes of DelphiDoom.Acs.ErrorCodes</summary>
     property Code: Integer read FCode;
     /// <summary>The line in the source, when HasPosition</summary>
     property Line: Integer read FLine;
+    /// <summary>Name of the source file where the error was found, when HasPosition</summary>
     property SourceName: string read FSourceName;
+    /// <summary>True when the error has a line and file; False for errors not tied to a position</summary>
     property HasPosition: Boolean read FHasPosition;
   end;
 

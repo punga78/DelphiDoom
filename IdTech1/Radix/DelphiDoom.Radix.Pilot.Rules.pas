@@ -52,6 +52,9 @@ type
     MaxArmor: Integer;
     MaxPlasmaBombs: Integer;
     ReserveEnergy: Integer;
+    /// <summary>
+    /// The limits of the base game: shield 100, energy 100, armor 200, 99 plasma bombs, reserve energy 3
+    /// </summary>
     class function Default: TRadixPilotLimits; static;
   end;
 

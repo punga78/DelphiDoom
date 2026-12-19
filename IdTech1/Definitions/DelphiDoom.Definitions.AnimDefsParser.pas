@@ -25,8 +25,12 @@ type
     FCatalog: IDefAnimNameCatalog;
     FLog: ILog;
   public
+    /// <summary>Keeps the animation name catalog used to resolve names; ALog may be nil</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const ACatalog: IDefAnimNameCatalog; const ALog: ILog);
+    /// <summary>
+    /// Parses AnimDefs text (flat or texture animations with pic, tics and rand frames) into animations; bad words and short animations are logged as warnings
+    /// </summary>
     function Parse(const AText: string): TArray<TDefAnimation>;
   end;
 

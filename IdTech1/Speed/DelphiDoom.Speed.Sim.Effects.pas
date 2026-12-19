@@ -25,12 +25,19 @@ type
     FEngineSounds: Integer;
     FBrakeSounds: Integer;
   public
+    /// <summary>Only counts the request; no particle appears.</summary>
     procedure SpawnParticle(AKind: TRacingParticleKind; AX, AY, AZ, AMomentumX, AMomentumY: TFixed);
+    /// <summary>Counts the request and returns a fixed duration of 8 tics; nothing is played.</summary>
     function PlayEngineSound(AFormula: Boolean; AFraction: Integer): Integer;
+    /// <summary>Counts the request and returns a fixed duration of 12 tics; nothing is played.</summary>
     function PlayBrakeSound(AX, AY, AZ: TFixed): Integer;
+    /// <summary>Does nothing: the simulation has no selected car.</summary>
     procedure SelectCar(AKey: Cardinal);
+    /// <summary>How many particles were requested.</summary>
     property Particles: Integer read FParticles;
+    /// <summary>How many engine sounds were requested.</summary>
     property EngineSounds: Integer read FEngineSounds;
+    /// <summary>How many brake sounds were requested.</summary>
     property BrakeSounds: Integer read FBrakeSounds;
   end;
 

@@ -22,6 +22,9 @@ type
   /// </summary>
   TNodesMapScanner = class sealed
   public
+    /// <summary>
+    /// Returns the position of each lump of the map after its label, by name and first occurrence; near the end of the directory only the first lumps are scanned. Raises EArgumentNilException when the source is nil.
+    /// </summary>
     class function Scan(const ASource: INodesLumpSource; AMapLabel: Integer;
       AHexen: Boolean): TNodesMapLayout; static;
   end;

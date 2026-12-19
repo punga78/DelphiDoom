@@ -55,6 +55,7 @@ type
     procedure Sort;
     function GetEntry(AIndex: Integer): TRadixScoreEntry;
   public
+    /// <summary>Creates a table of ten empty rows</summary>
     constructor Create;
     /// <summary>Ten empty rows</summary>
     procedure Clear;

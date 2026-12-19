@@ -27,15 +27,21 @@ type
     FWorld: TAcsWorldVariables;
     FStore: TAcsStore;
   public
+    /// <summary>Creates the variables with the map, the world and the store all zeroed</summary>
     constructor Create;
+    /// <summary>The variables of the map, copied as a whole; read and write</summary>
     property Map: TAcsMapVariables read FMap write FMap;
+    /// <summary>The variables of the world, copied as a whole; read and write</summary>
     property World: TAcsWorldVariables read FWorld write FWorld;
+    /// <summary>The store of the scripts waiting for another map, copied as a whole; read and write</summary>
     property Store: TAcsStore read FStore write FStore;
+    /// <summary>Sets every variable of the map to zero, as at the start of a map</summary>
     procedure ClearMap;
     /// <summary>A new game: the variables of the world and the store are empty</summary>
     procedure ClearWorld;
     /// <summary>Where a variable of the map is; nil if the index is wrong</summary>
     function MapSlot(AIndex: Integer): PInteger;
+    /// <summary>Where a variable of the world is; nil if the index is wrong</summary>
     function WorldSlot(AIndex: Integer): PInteger;
     /// <summary>
     ///   Puts the script in the store. False if it is there already. Raises EAcsMachineException

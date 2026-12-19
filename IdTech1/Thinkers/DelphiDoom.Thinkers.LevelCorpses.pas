@@ -29,6 +29,7 @@ type
     FPlayers: TBodyQueue;
     FEnemies: TBodyQueue;
   public
+    /// <summary>Creates both corpse queues, empty.</summary>
     constructor Create;
     destructor Destroy; override;
 

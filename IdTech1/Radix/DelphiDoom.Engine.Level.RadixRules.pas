@@ -46,8 +46,17 @@ type
   public
     /// <summary>Remembers the lump of the map: the lumps of Radix are found from it</summary>
     procedure AfterNodes(AMapLump: Integer);
+    /// <summary>
+    /// After the lines are grouped, loads the RMAP lump (sloped floors/ceilings, flat angles) found from the map lump
+    /// </summary>
     procedure AfterGroupLines;
+    /// <summary>
+    /// Spawns a thing from the RTHINGS extras of the same index (skill, height, id); Doom rules otherwise, and skips types with no definition
+    /// </summary>
     procedure SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
+    /// <summary>
+    /// Spawns the pilot thinker, loads the level logic (triggers and actions), reports skipped things and starts the briefing
+    /// </summary>
     procedure AfterMapThingsSpawned;
   end;
 

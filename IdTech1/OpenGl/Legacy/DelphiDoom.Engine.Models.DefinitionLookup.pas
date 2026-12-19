@@ -25,6 +25,9 @@ type
   /// <summary>The state names (statenames) as the game has them</summary>
   TEngineModelDefinitionLookup = class(TInterfacedObject, IModelDefinitionLookup)
   public
+    /// <summary>
+    /// Returns the index of a state name in the game state names table, or the not found value of IndexOfToken.
+    /// </summary>
     function FindState(const AName: string): Integer;
   end;
 

@@ -26,10 +26,15 @@ type
     function IndexOfName(const AName: string): Integer;
     function ValueOf(const AName: string): string;
   public
+    /// <summary>Creates an empty alias table; the log receives the warnings about bad sound names</summary>
     constructor Create(const ALog: ILog);
     /// <summary>The text of SNDINFO is read as upper case with the quotes and the braces as spaces and \ as /</summary>
     class function Normalize(const AText: string): string; static;
+    /// <summary>Adds the line NAME=VALUE at the end of the list</summary>
     procedure Add(const AName, AValue: string);
+    /// <summary>
+    /// Returns the lump name for a sound or alias, following $random and one alias level; '0' with a warning if it is too long or has no alias
+    /// </summary>
     function Resolve(const ASound: string): string;
     /// <summary>The lines NAME=VALUE, in the order in which they were added</summary>
     function Lines: TArray<string>;

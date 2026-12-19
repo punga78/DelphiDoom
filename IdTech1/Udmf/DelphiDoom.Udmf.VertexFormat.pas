@@ -17,12 +17,22 @@ type
   /// <summary>The vertexes: the same in all the games</summary>
   TUdmfVertexFormat = class(TInterfacedObject, IUdmfVertexFormat)
   public
+    /// <summary>Clears the vertex.</summary>
     procedure Reset(var AVertex: TUdmfVertex);
+    /// <summary>
+    /// Reads the keys of a vertex (x, y, zfloor, zceiling); x and y are kept both as integers and in fixed point; False for an unknown key.
+    /// </summary>
     function Apply(const AKey: string; const AReader: IUdmfValueReader;
       var AVertex: TUdmfVertex): Boolean;
+    /// <summary>Returns 4, the size in bytes of one record of the lump VERTEXES.</summary>
     function GetBaseSize: Integer;
+    /// <summary>Returns 20, the size in bytes of one extra record of a vertex.</summary>
     function GetExtraSize: Integer;
+    /// <summary>Writes the record of the lump VERTEXES: x and y as 16 bit integers.</summary>
     procedure WriteBase(const AVertex: TUdmfVertex; const AWriter: TUdmfBinaryWriter);
+    /// <summary>
+    /// Writes the extra record of the vertex: flags, x and y in fixed point and the two absolute heights.
+    /// </summary>
     procedure WriteExtra(const AVertex: TUdmfVertex; const AWriter: TUdmfBinaryWriter);
   end;
 

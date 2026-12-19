@@ -26,9 +26,13 @@ type
   /// <summary>The nodes, subsectors and segs of the level (nodes, subsectors, segs of p_setup), read at each call</summary>
   TEngineGlFlatWorld = class(TInterfacedObject, IGlFlatWorld)
   public
+    /// <summary>Returns the number of subsectors of the loaded level.</summary>
     function GetSubsectorCount: Integer;
+    /// <summary>Returns the partition line and the two children of a BSP node of the loaded level.</summary>
     function GetNode(const AIndex: Integer): TGlCarverNode;
+    /// <summary>Returns the sector id, first seg and seg count of a subsector of the loaded level.</summary>
     function GetSubsector(const AIndex: Integer): TGlCarverSubsector;
+    /// <summary>Returns the start and end vertex of a seg of the loaded level.</summary>
     function GetSeg(const AIndex: Integer): TGlCarverSeg;
   end;
 

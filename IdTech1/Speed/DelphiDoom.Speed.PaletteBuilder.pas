@@ -31,8 +31,14 @@ type
     class procedure ColorShift(const AInput: TBytes; var AOutput: TBytes; AOffset, ARed, AGreen,
       ABlue, AShift, ASteps: Integer); static;
   public
+    /// <summary>
+    /// Receives the color matcher used to find the nearest palette colors; raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <param name="AMatcher">Matches colors to the palette; EArgumentNilException when nil</param>
     constructor Create(const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Builds PLAYPAL, COLORMAP and the color table from the palette file (scaled by 4 when its values are 6 bit); raises EGameDataException when it is shorter than 768 bytes.
+    /// </summary>
     function Build(const AFilePalette: TBytes): TSpeedPalette;
   end;
 

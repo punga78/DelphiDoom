@@ -218,7 +218,9 @@ type
   /// <summary>An 8 character name (a lump name or a texture name), padded with zeros</summary>
   TRadixName8 = packed record
     Chars: packed array[0..7] of AnsiChar;
+    /// <summary>Builds a name from a string: the first 8 characters, zero padded</summary>
     class function Make(const AName: string): TRadixName8; static;
+    /// <summary>Compares the 8 bytes of two names</summary>
     class operator Equal(const ALeft, ARight: TRadixName8): Boolean;
   end;
 

@@ -24,6 +24,9 @@ type
     FProfile: IUdmfProfile;
     FLog: ILog;
   public
+    /// <summary>
+    /// Keeps the profile of the game that tells what the keys mean; the log is optional and may be nil.
+    /// </summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AProfile: IUdmfProfile; const ALog: ILog);
     /// <summary>The caller frees the map</summary>

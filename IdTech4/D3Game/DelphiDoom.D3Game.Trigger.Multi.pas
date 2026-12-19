@@ -51,12 +51,23 @@ type
   public
     /// <summary>idTrigger_Multi::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>Registers the Touch, Activate and TriggerAction handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>
+    /// Seconds to wait after a firing before it can fire again; negative means fire once and remove.
+    /// </summary>
     property Wait: Single read FWait;
+    /// <summary>Seconds the firing is postponed after a touch or activation.</summary>
     property Delay: Single read FDelay;
+    /// <summary>Random variation (seconds) added to the delay.</summary>
     property RandomDelay: Single read FRandomDelay;
+    /// <summary>Random variation (seconds) added to the wait time.</summary>
     property Random: Single read FRandom;
+    /// <summary>Game time (ms) before which the trigger ignores new touches and activations.</summary>
     property NextTriggerTime: Integer read FNextTriggerTime;
+    /// <summary>
+    /// True while the first activation must be swallowed (triggerFirst key or toggleTriggerFirst).
+    /// </summary>
     property TriggerFirst: Boolean read FTriggerFirst;
   end;
 

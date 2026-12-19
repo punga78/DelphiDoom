@@ -34,6 +34,7 @@ type
     /// <summary>gameLocal.GetLocalPlayer(): nil (no player in this phase)</summary>
     function GetLocalPlayer: TD3Entity; virtual;
   public
+    /// <summary>Registers the Activate handler of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
   end;
 

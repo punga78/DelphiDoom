@@ -33,8 +33,15 @@ type
   strict private
     FMixes: TArray<TMix>;
   public
+    /// <summary>
+    /// Builds the table of every mix (background, different foreground, blank, three shades or full block) with its blended color.
+    /// </summary>
     constructor Create;
+    /// <summary>Returns eakDither.</summary>
     function GetKind: TEndoomTextArtKind;
+    /// <summary>
+    /// Sets background, foreground and character to the mix whose color is nearest to the average of the four pixels; a blank mix wins a tie.
+    /// </summary>
     procedure Convert(const ASamples: TEndoomTextArtSamples; var ACell: TEndoomTextArtCell);
   end;
 

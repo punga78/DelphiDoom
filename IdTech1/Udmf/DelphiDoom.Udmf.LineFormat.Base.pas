@@ -33,14 +33,27 @@ type
     function ApplyGameKey(const AKey: string; const AReader: IUdmfValueReader;
       var ALine: TUdmfLine): Boolean; virtual; abstract;
   public
+    /// <summary>
+    /// Builds the table of the flag keys from the flag bits of the game; a flag whose bit is 0 is left out because the game does not have it.
+    /// </summary>
     constructor Create(const AFlags: TUdmfLineFlags);
     destructor Destroy; override;
+    /// <summary>Clears the line and sets both its sides to -1.</summary>
     procedure Reset(var ALine: TUdmfLine); virtual;
+    /// <summary>
+    /// Reads the keys that every game has (id, moreids, v1, v2, special, flags, arg0..arg4, sidefront, sideback, comment); a side above 32768 becomes -1; other keys go to the game.
+    /// </summary>
     function Apply(const AKey: string; const AReader: IUdmfValueReader;
       var ALine: TUdmfLine): Boolean;
+    /// <summary>
+    /// Returns the size in bytes of one record of the lump LINEDEFS; each game format gives its own.
+    /// </summary>
     function GetBaseSize: Integer; virtual; abstract;
+    /// <summary>Returns the size in bytes of one extra record of a line; each game format gives its own.</summary>
     function GetExtraSize: Integer; virtual; abstract;
+    /// <summary>Writes the record of the lump LINEDEFS as the game lays it out.</summary>
     procedure WriteBase(const ALine: TUdmfLine; const AWriter: TUdmfBinaryWriter); virtual; abstract;
+    /// <summary>Writes the extra record of the line as the game lays it out.</summary>
     procedure WriteExtra(const ALine: TUdmfLine; const AWriter: TUdmfBinaryWriter); virtual; abstract;
   end;
 

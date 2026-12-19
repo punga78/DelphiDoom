@@ -39,9 +39,15 @@ type
     class function Missions(const ARadixFormat, AWadFormat: string; AWithAlias: Boolean): TArray<TRadixLumpMapping>;
       static;
   public
+    /// <summary>
+    /// Keeps the list of lumps to copy; with AFirstRequired the group is skipped when its first lump is missing
+    /// </summary>
     /// <param name="AMappings">The lumps, in order</param>
     /// <param name="AFirstRequired">True: nothing is copied when the first lump is missing</param>
     constructor Create(const AMappings: TArray<TRadixLumpMapping>; AFirstRequired: Boolean);
+    /// <summary>
+    /// Copies each listed lump of the DAT to the WAD under its WAD name and adds its alias line when asked; missing lumps are skipped
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
     /// <summary>D_INTRO and D_EiMj from "IntroMusic" and "MusicModule[i][j]"; none without the intro</summary>
     class function Music: IRadixPart; static;

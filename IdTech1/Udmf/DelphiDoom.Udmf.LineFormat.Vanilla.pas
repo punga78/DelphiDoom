@@ -28,6 +28,9 @@ type
     function ApplyGameKey(const AKey: string; const AReader: IUdmfValueReader;
       var ALine: TUdmfLine): Boolean; override;
   public
+    /// <summary>
+    /// Builds the table of the activator keys (repeat special, player cross and use, monster cross, impact, push, missile cross, old style) over the common flags.
+    /// </summary>
     constructor Create(const AFlags: TUdmfLineFlags);
     destructor Destroy; override;
     procedure Reset(var ALine: TUdmfLine); override;

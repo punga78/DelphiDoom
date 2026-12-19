@@ -30,7 +30,11 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>Keeps the optional log used to warn about unreadable JPEG files</summary>
     constructor Create(const ALog: ILog = nil);
+    /// <summary>
+    /// Decodes a 1 or 3 component JPEG into RGBA with alpha 255; returns False (with a warning) for empty, oversized, unreadable or damaged data
+    /// </summary>
     function Read(const AName: AnsiString; const AData: TBytes; out AImage: TQ3RenderImage): Boolean;
   end;
 

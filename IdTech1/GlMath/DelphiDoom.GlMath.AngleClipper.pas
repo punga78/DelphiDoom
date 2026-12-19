@@ -72,17 +72,31 @@ type
     procedure FreeNode(const ANode: Integer);
     procedure RemoveRange(const ARange: Integer);
   public
+    /// <summary>Creates an empty clipper with no nodes allocated</summary>
     constructor Create;
+    /// <summary>Empties the set and puts its nodes on the free list, keeping the memory</summary>
     procedure Clear;
+    /// <summary>Empties the set and frees the node array</summary>
     procedure Release;
     /// <summary>Adds a range that does not pass over the zero (start less or equal to finish)</summary>
     procedure AddRange(const AStart, AFinish: TGlAngle);
     /// <summary>False if the range (start less or equal to end) is all in the list</summary>
     function IsRangeVisible(const AStartAngle, AEndAngle: TGlAngle): Boolean;
+    /// <summary>Adds a range, split in two at the zero angle when AStartAngle is above AEndAngle</summary>
     procedure SafeAddRange(const AStartAngle, AEndAngle: TGlAngle);
+    /// <summary>
+    /// False when the range is all hidden; a range that passes over the zero is checked in two parts
+    /// </summary>
     function SafeCheckRange(const AStartAngle, AEndAngle: TGlAngle): Boolean;
+    /// <summary>Counts the ranges of the set by walking the list</summary>
     function GetRangeCount: Integer;
+    /// <summary>
+    /// Start angle of the range at AIndex in angle order; raises EGlMathException when AIndex is out of range
+    /// </summary>
     function GetRangeStart(const AIndex: Integer): TGlAngle;
+    /// <summary>
+    /// End angle of the range at AIndex in angle order; raises EGlMathException when AIndex is out of range
+    /// </summary>
     function GetRangeFinish(const AIndex: Integer): TGlAngle;
   end;
 

@@ -22,6 +22,9 @@ type
   /// </summary>
   TTextureDefsPatchNamesReader = class(TInterfacedObject, ITextureDefsPatchNamesReader)
   public
+    /// <summary>
+    /// Reads the names of PNAMES in upper case with spaces cut; raises ETextureDefsException when the lump is too short or the count does not fit
+    /// </summary>
     function Read(const ABytes: TBytes): TArray<string>;
   end;
 

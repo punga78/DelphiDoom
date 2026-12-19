@@ -19,7 +19,11 @@ type
   strict private
     FOptions: IIwadOptions;
   public
+    /// <summary>Binds the source to the options; raises EArgumentNilException when AOptions is nil.</summary>
     constructor Create(const AOptions: IIwadOptions);
+    /// <summary>
+    /// Returns the folders of the additionalwadpaths option, split at ';'; it is read at every call and is never switched off.
+    /// </summary>
     function GetDirectories: TArray<string>;
   end;
 

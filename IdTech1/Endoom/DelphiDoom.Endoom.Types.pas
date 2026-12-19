@@ -88,8 +88,11 @@ type
     Bottom: Integer;
     /// <summary>The rectangle between two corners given in any order</summary>
     class function Between(AX1, AY1, AX2, AY2: Integer): TEndoomRect; static;
+    /// <summary>Number of cells in a row of the rectangle (Right - Left + 1).</summary>
     function Width: Integer;
+    /// <summary>Number of rows of the rectangle (Bottom - Top + 1).</summary>
     function Height: Integer;
+    /// <summary>True when the cell (AX, AY) is inside the rectangle, borders included.</summary>
     function Contains(AX, AY: Integer): Boolean;
   end;
 

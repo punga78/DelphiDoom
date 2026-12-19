@@ -41,13 +41,22 @@ type
     function SpriteExistsInGame(const AName: string): Boolean;
     procedure ReadSpriteLumps;
   public
+    /// <summary>Takes the lump names of the game; raises EArgumentNilException when nil.</summary>
     constructor Create(const ALumps: IVoxelLumpNames);
     destructor Destroy; override;
     /// <summary>True if the extension (with the dot, in capital letters) is one of a voxel sprite</summary>
     class function IsVoxelExtension(const AExtension: string): Boolean; static;
+    /// <summary>
+    /// Keeps the file if it has a voxel extension (or none inside VOXELS), a five character name (or six ending in 0) and no sprite or entry of that name already exists.
+    /// </summary>
     procedure AddFileName(const AFileName: string);
+    /// <summary>Number of files kept so far.</summary>
     function Count: Integer;
+    /// <summary>Name plus extension of the kept file, in capital letters.</summary>
     function Entry(const AIndex: Integer): string;
+    /// <summary>
+    /// The sprite lump name of the kept file: the name before the dot, with a 0 appended when it has five characters.
+    /// </summary>
     function SpriteName(const AIndex: Integer): string;
   end;
 

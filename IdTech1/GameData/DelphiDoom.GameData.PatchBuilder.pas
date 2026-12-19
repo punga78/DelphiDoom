@@ -33,19 +33,36 @@ type
     function Recolor(const AImage: TBytes; AWidth, AHeight: Integer; const APalette: TBytes;
       ABackground: Integer; const ADefaultPalette: TArray<Cardinal>): TBytes;
   public
+    /// <summary>
+    /// Keeps the options of the game and the color matcher; raises EArgumentNilException when AMatcher is nil.
+    /// </summary>
     /// <param name="AOptions">What differs between the games</param>
     /// <param name="AMatcher">Matches colors to a palette; EArgumentNilException when nil</param>
     constructor Create(const AOptions: TGamePatchOptions; const AMatcher: IColorMatcher);
+    /// <summary>
+    /// Builds a patch lump from an image stored by columns; ASolid false makes holes of the transparent index. Raises EGameDataException when the image does not fit or is taller than 255.
+    /// </summary>
     function FromColumns(const AImage: TBytes; AWidth, AHeight: Integer; ASolid: Boolean;
       ALeftOffset, ATopOffset: Integer): TBytes; overload;
+    /// <summary>
+    /// Same as the version with offsets but uses the default offsets (half the width, the height).
+    /// </summary>
     function FromColumns(const AImage: TBytes; AWidth, AHeight: Integer;
       ASolid: Boolean): TBytes; overload;
+    /// <summary>Builds a patch lump from an image stored by rows, with offsets 0, 0.</summary>
     function FromRows(const AImage: TBytes; AWidth, AHeight: Integer; ASolid: Boolean): TBytes;
+    /// <summary>
+    /// Builds a patch from a row image whose indices refer to APalette (VGA 0..63 triplets), matching each color to the nearest of ADefaultPalette within the options' range. Raises EGameDataException on a bad palette size.
+    /// </summary>
     function FromPalettedRows(const AImage: TBytes; AWidth, AHeight: Integer;
       const APalette: TBytes; ASolid: Boolean; const ADefaultPalette: TArray<Cardinal>): TBytes;
+    /// <summary>Like FromPalettedRows, but the pixels whose palette index equals ABackground become transparent instead of being matched to a color.</summary>
     function FromPalettedRowsWithBackground(const AImage: TBytes; AWidth, AHeight: Integer;
       const APalette: TBytes; ABackground: Integer;
       const ADefaultPalette: TArray<Cardinal>): TBytes;
+    /// <summary>
+    /// Builds a solid sky patch from a column image, with offsets of half the width and the height.
+    /// </summary>
     function SkyFromColumns(const AImage: TBytes; AWidth, AHeight: Integer): TBytes;
   end;
 

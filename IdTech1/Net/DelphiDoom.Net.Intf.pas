@@ -28,6 +28,9 @@ type
     ///   written back into APacket.Checksum
     /// </summary>
     function Encode(var APacket: TNetPacket; AControl: Cardinal): TBytes;
+    /// <summary>
+    /// Reads the bytes of one datagram into APacket and returns ndsOk, or ndsBadLength / ndsBadChecksum when the datagram must be dropped.
+    /// </summary>
     function Decode(const AData: TBytes; out APacket: TNetPacket): TNetDecodeStatus;
   end;
 
@@ -44,6 +47,7 @@ type
 
   /// <summary>The players, which the engine owns (playeringame[])</summary>
   INetPlayers = interface
+    /// <summary>True when the engine considers APlayer to be in the game (playeringame[]).</summary>
     ['{7D1E8C25-0B94-4F63-B7A2-E49C3F158D06}']
     function IsPlayerInGame(APlayer: Integer): Boolean;
     /// <summary>
@@ -88,15 +92,23 @@ type
     procedure QuitNetGame;
     /// <summary>The command of a player for a tic of the net (tic div ticdup): CommandSize bytes</summary>
     function NetCommand(APlayer, ATic: Integer): TBytes;
+    /// <summary>Stores the command of a player for a net tic; ACommand must be CommandSize bytes.</summary>
     procedure SetNetCommand(APlayer, ATic: Integer; const ACommand: TBytes);
     /// <summary>Single tic mode: reads the devices and stores the command of the local player at MakeTic</summary>
     procedure BuildSingleTic;
     /// <summary>Single tic mode: the tic is done</summary>
     procedure EndSingleTic;
+    /// <summary>
+    /// Returns the number of tics received so far from ANode (nettics[]); raises ENetException for an unknown node.
+    /// </summary>
     function NetTic(ANode: Integer): Integer;
+    /// <summary>True while ANode takes part in the game; false after it sent an exit packet.</summary>
     function IsNodeInGame(ANode: Integer): Boolean;
+    /// <summary>Returns the tic that has not had its command made yet.</summary>
     function GetMakeTic: Integer;
+    /// <summary>Returns whether single tic mode is on.</summary>
     function GetSingleTics: Boolean;
+    /// <summary>Turns single tic mode on or off.</summary>
     procedure SetSingleTics(AValue: Boolean);
     /// <summary>The tic that has not had its command made yet</summary>
     property MakeTic: Integer read GetMakeTic;
@@ -122,6 +134,7 @@ type
     procedure VerifyCanRunTic;
     /// <summary>Lowest number of tics of the nodes that are in the game</summary>
     function LowTic: Integer;
+    /// <summary>Returns the time in tics taken at the start of the current pass of the loop.</summary>
     function GetEnterTime: Integer;
     /// <summary>Time in tics at the beginning of the pass (I_GetTime)</summary>
     property EnterTime: Integer read GetEnterTime;

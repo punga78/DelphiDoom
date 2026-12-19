@@ -45,9 +45,11 @@ type
     ///   and user too). Otherwise the block moves; the old user pointer is set to nil
     /// </summary>
     function Reallocate(APointer: Pointer; ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>Frees a block; its user pointer is set to nil.</summary>
     procedure FreeBlock(APointer: Pointer);
     /// <summary>The size that was asked for the block</summary>
     function BlockSize(APointer: Pointer): Integer;
+    /// <summary>Changes the tag of a block, that is how long it lives.</summary>
     procedure ChangeTag(APointer: Pointer; ATag: Integer);
     /// <summary>Frees every block whose tag is between the two (included); gives how many</summary>
     function FreeTags(ALowTag, AHighTag: Integer): Integer;
@@ -61,6 +63,7 @@ type
     procedure CheckHeap;
     /// <summary>Raises when a user pointer is a small number (a value that is not an address)</summary>
     procedure CheckUsers;
+    /// <summary>Returns the block count and the byte totals of the zone.</summary>
     function Statistics: TZoneStatistics;
     /// <summary>
     ///   A line of text for the zone and one for every block with a tag in the range, in

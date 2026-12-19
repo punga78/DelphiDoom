@@ -29,17 +29,27 @@ type
     function GetPixel(AX, AY: Integer): Byte;
     procedure SetPixel(AX, AY: Integer; AValue: Byte);
   public
+    /// <summary>Replaces every pixel with its entry in the 256-byte translation table</summary>
     procedure ApplyTranslationTable(const ATable: TBytes);
     /// <summary>Takes the size and the pixels of a buffer</summary>
     procedure AttachImage(const ABuffer: TBytes; AWidth, AHeight: Integer);
+    /// <summary>Fills the whole image with one palette index</summary>
     procedure Clear(AColor: Byte);
+    /// <summary>Resizes the image keeping the pixels that fit in the new size; new pixels are zero</summary>
     procedure Crop(ANewWidth, ANewHeight: Integer);
     /// <summary>Removes the last row when it is all 254 (a hole); false when it is not</summary>
     function BottomCrop: Boolean;
+    /// <summary>
+    /// Width in pixels (columns); setting a different value resizes the buffer (new bytes are zero)
+    /// </summary>
     property Width: Integer read FWidth write SetWidth;
+    /// <summary>
+    /// Height in pixels (rows per column); setting a different value resizes the buffer (new bytes are zero)
+    /// </summary>
     property Height: Integer read FHeight write SetHeight;
     /// <summary>A pixel outside of the image reads 0 and is not written</summary>
     property Pixels[AX, AY: Integer]: Byte read GetPixel write SetPixel; default;
+    /// <summary>The raw pixel buffer, stored column by column (index is X * Height + Y)</summary>
     property Image: TBytes read FImage;
   end;
 

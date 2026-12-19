@@ -24,14 +24,21 @@ type
     FVertexes: IUdmfVertexFormat;
     FSectors: IUdmfSectorFormat;
   public
+    /// <summary>Keeps the name of the game and its formats for things, lines, sides, vertexes and sectors.</summary>
     constructor Create(const AGameName: string; const AThings: IUdmfThingFormat;
       const ALines: IUdmfLineFormat; const ASides: IUdmfSideFormat;
       const AVertexes: IUdmfVertexFormat; const ASectors: IUdmfSectorFormat);
+    /// <summary>Returns the name of the game in capital letters.</summary>
     function GetGameName: string;
+    /// <summary>Returns the format of the things of the game.</summary>
     function GetThings: IUdmfThingFormat;
+    /// <summary>Returns the format of the lines of the game.</summary>
     function GetLines: IUdmfLineFormat;
+    /// <summary>Returns the format of the sides of the game.</summary>
     function GetSides: IUdmfSideFormat;
+    /// <summary>Returns the format of the vertexes of the game.</summary>
     function GetVertexes: IUdmfVertexFormat;
+    /// <summary>Returns the format of the sectors of the game.</summary>
     function GetSectors: IUdmfSectorFormat;
   end;
 

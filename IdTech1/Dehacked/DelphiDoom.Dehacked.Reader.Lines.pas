@@ -51,6 +51,9 @@ type
     /// <param name="AParenthesesClear">
     ///   [MUSIC] of Hexen: a value between parentheses clears a name instead of setting one (Cleared of the entry)
     /// </param>
+    /// <summary>
+    /// Stores the keywords, the log, the kind of line list this reader handles and, for Hexen music, whether a value in parentheses clears a name
+    /// </summary>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog; AKind: TDehackedLineKind;
       AParenthesesClear: Boolean = False);
     function Read(const AKeyword, ARest: string;

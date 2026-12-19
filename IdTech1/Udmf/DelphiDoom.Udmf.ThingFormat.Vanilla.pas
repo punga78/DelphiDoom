@@ -25,6 +25,9 @@ type
     FAlly: Integer;
     FTranslation: TUdmfSpecialTranslation;
   public
+    /// <summary>
+    /// Keeps the common flag bits, the bit of the ally key (0 if the game has none) and the translation of the specials.
+    /// </summary>
     /// <param name="AAlly">The bit of the keys strifeally; 0 if the game has none</param>
     constructor Create(const AFlags: TUdmfCommonThingFlags; AAlly: Integer;
       const ATranslation: TUdmfSpecialTranslation);

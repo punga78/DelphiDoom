@@ -76,27 +76,69 @@ type
       const AGame: IGameContext; const AInput: INetLocalInput; const APlayers: INetPlayers;
       const ATrace: INetTrace);
     { INetPacketPort }
+    /// <summary>
+    /// Encodes and sends the packet to ANode; node 0 only stores it for the next TryReceivePacket (rebound). Nothing is sent during demo playback; raises ENetException outside a net game.
+    /// </summary>
     procedure SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: Cardinal);
+    /// <summary>
+    /// Returns the pending packet of node 0 first, else the next good packet from the transport (wrong length or checksum are dropped and traced). False with ANode = -1 when there is none.
+    /// </summary>
     function TryReceivePacket(out APacket: TNetPacket; out ANode: Integer): Boolean;
     { INetTicSync }
+    /// <summary>
+    /// Builds the commands of the local player for the tics that elapsed, sends the packets to every node in the game and reads the incoming ones.
+    /// </summary>
     procedure NetUpdate;
+    /// <summary>
+    /// Sends several exit packets to the other nodes so they know this computer left; does nothing outside a net game or during a demo.
+    /// </summary>
     procedure QuitNetGame;
+    /// <summary>
+    /// Returns a copy of the command of APlayer at ATic, all zeroes if it was never set; raises ENetException for an unknown player.
+    /// </summary>
     function NetCommand(APlayer, ATic: Integer): TBytes;
+    /// <summary>
+    /// Stores a copy of ACommand for APlayer at ATic; raises ENetException for an unknown player or a command of the wrong size.
+    /// </summary>
     procedure SetNetCommand(APlayer, ATic: Integer; const ACommand: TBytes);
+    /// <summary>Single tic mode: polls the input and stores the local command at MakeTic.</summary>
     procedure BuildSingleTic;
+    /// <summary>Single tic mode: closes the tic by advancing MakeTic.</summary>
     procedure EndSingleTic;
+    /// <summary>
+    /// Returns how many tics have been received from ANode; raises ENetException for an unknown node.
+    /// </summary>
     function NetTic(ANode: Integer): Integer;
+    /// <summary>True while ANode is still in the game; raises ENetException for an unknown node.</summary>
     function IsNodeInGame(ANode: Integer): Boolean;
+    /// <summary>Returns the tic whose command has not been made yet.</summary>
     function GetMakeTic: Integer;
+    /// <summary>Returns whether updates are synchronous and send nothing.</summary>
     function GetSingleTics: Boolean;
+    /// <summary>Turns single tic mode on or off.</summary>
     procedure SetSingleTics(AValue: Boolean);
     { INetTicPlanner }
+    /// <summary>
+    /// Starts a pass of the loop: records the current time and returns the real tics elapsed since the previous pass.
+    /// </summary>
     function BeginRun: Integer;
+    /// <summary>
+    /// Decides how many tics to run for ARealTics given the commands available, never below 1, and adapts the speed of computers that are not the key player.
+    /// </summary>
     function PlanTics(ARealTics: Integer): Integer;
+    /// <summary>
+    /// True when the wait is too long and the menu must get a turn; never true during demo playback or recording.
+    /// </summary>
     function MustYield: Boolean;
+    /// <summary>
+    /// True when every node in the game has the commands for ACounts more tics; raises ENetException when a node is behind the game tic.
+    /// </summary>
     function TicsReady(ACounts: Integer): Boolean;
+    /// <summary>Raises ENetException when the game tic is ahead of the slowest node.</summary>
     procedure VerifyCanRunTic;
+    /// <summary>Returns the lowest number of tics received among the nodes that are in the game.</summary>
     function LowTic: Integer;
+    /// <summary>Returns the time in tics recorded by BeginRun.</summary>
     function GetEnterTime: Integer;
   end;
 

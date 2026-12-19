@@ -63,6 +63,9 @@ type
     class procedure FindLimitWorker(const ABlock: TGlbspSuperBlock;
       var ABBox: TGlbspBBox); static;
   public
+    /// <summary>
+    /// Binds the partitioner to the level data, the analyzer that creates split vertices, the options and the message list; creates the list of cuts
+    /// </summary>
     /// <param name="AData">Level being built</param>
     /// <param name="AAnalyzer">Creates the vertices of the splits</param>
     /// <param name="AOptions">Options; the factor weighs the cost of a split</param>

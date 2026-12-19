@@ -28,9 +28,13 @@ type
     function TicsPerSecond: Integer;
     /// <summary>The map that is being played: a script for another map waits in the store</summary>
     function CurrentMap: Integer;
+    /// <summary>Game time in tics since the level started</summary>
     function LevelTime: Integer;
+    /// <summary>Game type (single player, cooperative or deathmatch)</summary>
     function GameType: TAcsGameType;
+    /// <summary>Current skill level</summary>
     function GameSkill: Integer;
+    /// <summary>Number of players currently in the game</summary>
     function PlayerCount: Integer;
     /// <summary>The next number of the random table of the game, 0..255</summary>
     function NextRandom: Integer;
@@ -51,6 +55,7 @@ type
       ALine, AActivator: Pointer; ASide: Integer);
     /// <summary>True if something is still moving a sector with the tag</summary>
     function IsTagBusy(ATag: Integer): Boolean;
+    /// <summary>True while the polyobject with this tag is still moving or rotating</summary>
     function IsPolyobjectBusy(APolyobject: Integer): Boolean;
     /// <summary>The floor or the ceiling of every sector with the tag takes the flat</summary>
     procedure ChangeSectorFlat(ATag: Integer; const AFlatName: string; AFloor: Boolean);
@@ -59,17 +64,23 @@ type
     ///   Dead monsters are not counted
     /// </summary>
     function CountThings(AThingType, ATid: Integer): Integer;
+    /// <summary>Changes the texture of one side of the lines with this tag</summary>
     procedure SetLineTexture(ALineTag, ASide, APosition: Integer; const ATextureName: string);
+    /// <summary>Makes the lines with this tag blocking or not blocking</summary>
     procedure SetLineBlocking(ALineTag: Integer; ABlocking: Boolean);
+    /// <summary>Assigns a special with its arguments to the lines with this tag</summary>
     procedure SetLineSpecial(ALineTag, ASpecial: Integer;
       const AArguments: TAcsLineSpecialArguments);
+    /// <summary>Removes the special from the line that triggered the script</summary>
     procedure ClearLineSpecial(ALine: Pointer);
 
     /// <summary>A sound from the sector of the line (or from nowhere if there is no line)</summary>
     procedure PlaySectorSound(ALine: Pointer; const ASoundName: string; AVolume: Integer);
     /// <summary>The sound from every thing with the tid</summary>
     procedure PlayThingSound(ATid: Integer; const ASoundName: string; AVolume: Integer);
+    /// <summary>Plays an ambient sound at the given volume</summary>
     procedure PlayAmbientSound(const ASoundName: string; AVolume: Integer);
+    /// <summary>Starts the named sound sequence on the activator</summary>
     procedure StartSoundSequence(ALine: Pointer; const ASequenceName: string);
 
     /// <summary>The message goes to the player of the activator, or to the console player</summary>
@@ -96,29 +107,46 @@ type
     /// <summary>The machine has no scripts</summary>
     procedure Unload;
 
+    /// <summary>Number of scripts of the loaded object code</summary>
     function GetScriptCount: Integer;
+    /// <summary>Start of the object code of the loaded map; nil when none is loaded</summary>
     function GetCodeBase: PByte;
+    /// <summary>State of the script at the index</summary>
     function GetScriptState(AIndex: Integer): TAcsScriptState;
+    /// <summary>Sets the state of the script at the index</summary>
     procedure SetScriptState(AIndex: Integer; AValue: TAcsScriptState);
+    /// <summary>Value the script at the index is waiting for</summary>
     function GetScriptWaitValue(AIndex: Integer): Integer;
+    /// <summary>Sets the value the script at the index is waiting for</summary>
     procedure SetScriptWaitValue(AIndex: Integer; AValue: Integer);
+    /// <summary>Copy of the variables of the map</summary>
     function GetMapVariables: TAcsMapVariables;
+    /// <summary>Replaces the variables of the map (for example when loading a savegame)</summary>
     procedure SetMapVariables(const AValue: TAcsMapVariables);
+    /// <summary>Copy of the variables of the world</summary>
     function GetWorldVariables: TAcsWorldVariables;
+    /// <summary>Replaces the variables of the world (for example when loading a savegame)</summary>
     procedure SetWorldVariables(const AValue: TAcsWorldVariables);
+    /// <summary>Copy of the store of the scripts waiting for another map</summary>
     function GetStore: TAcsStore;
+    /// <summary>Replaces the store of the scripts waiting for another map</summary>
     procedure SetStore(const AValue: TAcsStore);
 
     /// <summary>How many scripts the object code has</summary>
     property ScriptCount: Integer read GetScriptCount;
     /// <summary>Where the object code is: the script that runs has its address from here</summary>
     property CodeBase: PByte read GetCodeBase;
+    /// <summary>State of the script at the index; read and write</summary>
     property ScriptState[AIndex: Integer]: TAcsScriptState read GetScriptState
       write SetScriptState;
+    /// <summary>Value the script at the index is waiting for; read and write</summary>
     property ScriptWaitValue[AIndex: Integer]: Integer read GetScriptWaitValue
       write SetScriptWaitValue;
+    /// <summary>The variables of the map; read and write</summary>
     property MapVariables: TAcsMapVariables read GetMapVariables write SetMapVariables;
+    /// <summary>The variables of the world; read and write</summary>
     property WorldVariables: TAcsWorldVariables read GetWorldVariables write SetWorldVariables;
+    /// <summary>The store of the scripts waiting for another map; read and write</summary>
     property Store: TAcsStore read GetStore write SetStore;
 
     /// <summary>
@@ -128,7 +156,9 @@ type
     /// </summary>
     function StartScript(ANumber, AMap: Integer; const AArguments: TAcsArguments;
       AActivator, ALine: Pointer; ASide: Integer): Boolean;
+    /// <summary>Suspends the running script with this number</summary>
     function SuspendScript(ANumber: Integer): Boolean;
+    /// <summary>Terminates the script with this number</summary>
     function TerminateScript(ANumber: Integer): Boolean;
     /// <summary>Starts the scripts of the store that belong to the map that is being played</summary>
     procedure CheckStore;
@@ -136,6 +166,7 @@ type
     procedure InitNewGame;
     /// <summary>A sector with the tag stopped moving: the scripts that wait for it can go on</summary>
     procedure TagFinished(ATag: Integer);
+    /// <summary>Wakes the scripts that wait for the polyobject with this number</summary>
     procedure PolyobjectFinished(APolyobject: Integer);
     /// <summary>
     ///   One tic of a script: the commands up to the first delay, wait, suspend or end. The

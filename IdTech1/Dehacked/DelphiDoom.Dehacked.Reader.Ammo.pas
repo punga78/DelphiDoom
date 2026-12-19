@@ -21,6 +21,9 @@ type
     FFields: TDehackedFieldReader;
     FAmmoCount: Integer;
   public
+    /// <summary>
+    /// Stores the keywords, the log, the field reader (owned) and the number of ammunition kinds the game has
+    /// </summary>
     /// <param name="AFields">The reader owns it</param>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog;
       AFields: TDehackedFieldReader; AAmmoCount: Integer);

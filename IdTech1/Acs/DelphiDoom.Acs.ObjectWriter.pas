@@ -37,16 +37,29 @@ type
     procedure CheckRoom(ASize, AAddress: Integer);
     procedure WriteAt(const ABytes: TBytes; AAddress: Integer);
   public
+    /// <summary>
+    /// Starts an object with the ACS marker and a reserved long for the offset of the script table
+    /// </summary>
     constructor Create(const ADiagnostics: TAcsDiagnostics);
     /// <summary>Where the next byte goes: the size of the object so far</summary>
     property Address: Integer read FAddress;
+    /// <summary>Number of scripts added so far with AddScript</summary>
     property ScriptCount: Integer read FScriptCount;
+    /// <summary>
+    /// Appends the bytes at the current address; fails with a compile error if the object would exceed its maximum size
+    /// </summary>
     procedure AppendBytes(const ABytes: TBytes);
+    /// <summary>Appends a 32 bit value in little endian order</summary>
     procedure AppendLong(AValue: Cardinal);
     /// <summary>The characters, one byte each, and a zero</summary>
     procedure AppendString(const AText: string);
+    /// <summary>Appends a command (p-code) as a 32 bit little endian value</summary>
     procedure AppendCmd(ACommand: Integer);
+    /// <summary>
+    /// Overwrites four bytes at the given address with a 32 bit little endian value, without moving the current address
+    /// </summary>
     procedure WriteLong(AValue: Cardinal; AAddress: Integer);
+    /// <summary>Reserves four bytes at the current address to be filled later with WriteLong</summary>
     procedure SkipLong;
     /// <summary>A script that starts at the current address</summary>
     procedure AddScript(ANumber, AArgCount: Integer);

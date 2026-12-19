@@ -23,6 +23,7 @@ type
   private
     FKind: TDehackedSectionKind;
   public
+    /// <summary>Stores the keywords, the log and the kind of section that the header alone produces</summary>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog; AKind: TDehackedSectionKind);
     function Read(const AKeyword, ARest: string;
       const ASource: IDehackedLineSource): TDehackedSection; override;

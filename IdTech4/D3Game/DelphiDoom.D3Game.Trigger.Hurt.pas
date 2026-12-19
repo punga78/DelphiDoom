@@ -39,9 +39,13 @@ type
   public
     /// <summary>idTrigger_Hurt::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>Registers the Touch and Activate (toggle) handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>True while the trigger is on and hurts what touches it.</summary>
     property IsOn: Boolean read FOn;
+    /// <summary>Game time (ms) before which the trigger will not hurt again.</summary>
     property NextTime: Integer read FNextTime;
+    /// <summary>Minimum seconds between two hurts.</summary>
     property Delay: Single read FDelay;
   end;
 

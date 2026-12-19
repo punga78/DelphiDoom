@@ -27,9 +27,14 @@ type
   strict private
     FExtended: Boolean;
   public
+    /// <summary>Chooses the six block characters (False) or the fifteen with frame pieces (True).</summary>
     /// <param name="AExtended">True for the fifteen characters, false for the first six</param>
     constructor Create(AExtended: Boolean);
+    /// <summary>Returns eakExtendedSpecialCharacters when extended, eakSpecialCharacters otherwise.</summary>
     function GetKind: TEndoomTextArtKind;
+    /// <summary>
+    /// Tries every background, foreground and character and keeps the one whose quarters are nearest to the four pixels; a blank wins a tie.
+    /// </summary>
     procedure Convert(const ASamples: TEndoomTextArtSamples; var ACell: TEndoomTextArtCell);
   end;
 

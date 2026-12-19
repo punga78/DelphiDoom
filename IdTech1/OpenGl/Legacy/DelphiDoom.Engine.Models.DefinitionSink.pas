@@ -30,8 +30,15 @@ type
   /// </summary>
   TEngineModelDefinitionSink = class(TInterfacedObject, IModelDefinitionSink)
   public
+    /// <summary>
+    /// Registers a MODELDEF model (name, procedure, offsets, scales, frame merge list) in gl_models and returns its index.
+    /// </summary>
     function AddModel(const AItem: TModelDefinitionItem): Integer;
+    /// <summary>Registers a model texture by name in gl_models and returns its index.</summary>
     function AddTexture(const AName: string): Integer;
+    /// <summary>
+    /// Registers the model state (model, texture, frame range, next frame, transparency) of a game state in gl_models.
+    /// </summary>
     procedure AddState(const AState: TModelDefinitionState);
   end;
 

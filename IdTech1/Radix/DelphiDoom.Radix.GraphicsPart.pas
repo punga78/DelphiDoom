@@ -39,6 +39,9 @@ type
     procedure BuildAdditional(const AContext: TRadixTranslationContext);
     class function Word16(const ABytes: TBytes; AOffset: Integer): Integer; static;
   public
+    /// <summary>
+    /// Adds the menu, status bar and screen pictures as patches, matched to the game palette when they carry their own
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

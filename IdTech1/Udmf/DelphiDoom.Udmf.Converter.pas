@@ -23,9 +23,14 @@ type
     FProfile: IUdmfProfile;
     FLog: ILog;
   public
+    /// <summary>Binds the converter to the profile of the game; the log is optional and may be nil.</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AProfile: IUdmfProfile; const ALog: ILog);
+    /// <summary>Returns the profile of the game used for the conversion.</summary>
     function GetProfile: IUdmfProfile;
+    /// <summary>
+    /// Parses the text of the map with the profile and writes the base and the extra records of every entity kind, and returns the converted map.
+    /// </summary>
     function Convert(const AText: string): IUdmfConvertedMap;
   end;
 

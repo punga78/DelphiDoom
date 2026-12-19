@@ -65,6 +65,7 @@ type
     function LastLump: Integer;
     /// <summary>The lump is a sprite that the game can use (read at its position from FirstLump)</summary>
     function IsPresent(ALump: Integer): Boolean;
+    /// <summary>Name of the lump at the given number in the sprite range</summary>
     function LumpName(ALump: Integer): TRendererLumpName;
     /// <summary>
     ///   The lump that a game with patched WADs uses for the sprite of this lump (the last one
@@ -112,8 +113,10 @@ type
 
   /// <summary>The directory of the lumps of the WAD, as the ranges of flats and sprites see it</summary>
   IRendererLumpDirectory = interface
+    /// <summary>Total number of lumps in the WAD directory</summary>
     ['{B7E20A4C-96D1-4F83-8C5A-3D0E71F4A862}']
     function LumpCount: Integer;
+    /// <summary>Name of the lump with the given number</summary>
     function LumpName(ALump: Integer): TRendererLumpName;
     /// <summary>The first lump with the name, or -1</summary>
     function FirstLumpNamed(const AName: string): Integer;
@@ -188,9 +191,14 @@ type
 
   /// <summary>Chooses the sorter that is fastest for the number of sprites of the frame</summary>
   IRendererSpriteSortPolicy = interface
+    /// <summary>
+    /// Returns the sorter to use for ACount sprites (radix, merge, quick or selection, from the biggest count down)
+    /// </summary>
     ['{91B4E7C2-5A3D-4F68-B0E9-2C7A18D3F456}']
     function Select(ACount: Integer): IRendererSpriteSorter;
+    /// <summary>Makes room in the sorters that allocate, before sorting runs in another thread</summary>
     procedure Reserve(ACount: Integer);
+    /// <summary>Releases the memory held by all the sorters</summary>
     procedure Release;
   end;
 

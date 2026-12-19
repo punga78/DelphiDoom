@@ -17,8 +17,17 @@ type
   /// <summary>Planes and effects of a sector from its flags</summary>
   TUdmfSectorInterpreter = class(TInterfacedObject, IUdmfSectorInterpreter)
   public
+    /// <summary>
+    /// Fills the ceiling plane (A, B, 1/C, D) and returns True only when all four ceiling plane flags are set and C is not 0; otherwise the plane is zeroed.
+    /// </summary>
     function TryGetCeilingPlane(const APlanes: TUdmfSectorPlanes; out APlane: TUdmfPlane): Boolean;
+    /// <summary>
+    /// Fills the floor plane (A, B, 1/C, D) and returns True only when all four floor plane flags are set and C is not 0; otherwise the plane is zeroed.
+    /// </summary>
     function TryGetFloorPlane(const APlanes: TUdmfSectorPlanes; out APlane: TUdmfPlane): Boolean;
+    /// <summary>
+    /// Converts the UDMF_SF_* flags of a sector into the set of its effects: ripple of ceiling or floor, fog, hidden, no jump, no crouch.
+    /// </summary>
     function GetEffects(AFlags: Integer): TUdmfSectorEffects;
   end;
 

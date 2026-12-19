@@ -25,17 +25,27 @@ type
     FSteamApplications: TArray<Integer>;
     FDirectPhaseVariable: string;
   public
+    /// <summary>
+    /// Keeps the data of the game as given; raises EIwadException when the list of IWAD entries is empty.
+    /// </summary>
     /// <exception cref="EIwadException">The game has no IWAD at all</exception>
     constructor Create(const AGameName: string; const AEntries: TArray<TIwadEntry>;
       const ACustomRules: TArray<TIwadCustomRule>; const ADirectoryVariables,
       APathVariables: TArray<string>; const ASteamApplications: TArray<Integer>;
       const ADirectPhaseVariable: string);
+    /// <summary>Returns the name of the game.</summary>
     function GetGameName: string;
+    /// <summary>Returns the IWAD entries, the first with the priority.</summary>
     function GetEntries: TArray<TIwadEntry>;
+    /// <summary>Returns the rules on the files chosen by the player.</summary>
     function GetCustomRules: TArray<TIwadCustomRule>;
+    /// <summary>Returns the variables that name a folder.</summary>
     function GetDirectoryVariables: TArray<string>;
+    /// <summary>Returns the variables that name a list of folders.</summary>
     function GetPathVariables: TArray<string>;
+    /// <summary>Returns the Steam application numbers.</summary>
     function GetSteamApplications: TArray<Integer>;
+    /// <summary>Returns the variable of the direct phase, empty if the game has none.</summary>
     function GetDirectPhaseVariable: string;
   end;
 

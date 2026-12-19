@@ -25,6 +25,9 @@ type
   /// </summary>
   TRadixSmallFontPart = class(TInterfacedObject, IRadixPart)
   public
+    /// <summary>
+    /// Builds SMALLFNT and the FNTAnnn patches (characters 33..128) from the SmallFont strip; does nothing when the lump is missing or has the wrong size
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

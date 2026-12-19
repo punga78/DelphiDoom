@@ -45,11 +45,17 @@ type
     procedure UnknownScriptToken;
     procedure SubmitPending;
   public
+    /// <summary>
+    /// Creates a scanner on the text and the readers of flags, states, actors and weapons that send to the sinks
+    /// </summary>
     constructor Create(const AText: string; const ALog: ILog; const AProfile: TActorDefProfile;
       const AFlags: IActorDefFlagCatalog; const ANames: IActorDefNameCatalog;
       const AActors: IActorDefActorCatalog; const ADefinitions: IActorDefDefinitionSink;
       const AThinkers: IActorDefThinkerSink; const AScripts: IActorDefScriptSink);
     destructor Destroy; override;
+    /// <summary>
+    /// Reads the whole text, sending each ACTOR, WEAPON, THINKER, script or patch declaration to its sink as it ends
+    /// </summary>
     procedure Run;
   end;
 

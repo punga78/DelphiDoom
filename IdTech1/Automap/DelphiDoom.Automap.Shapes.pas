@@ -29,7 +29,9 @@ type
   public
     /// <summary>Lines of the player arrow: 7 for Doom and Strife, 10 for Heretic and Hexen</summary>
     class function PlayerArrowLineCount(const AStyle: TAutomapShapeStyle): Integer; static;
+    /// <summary>Writes the 7 lines of the Doom and Strife player arrow into ALines</summary>
     class procedure FillPlayerArrowDoom(const ALines: PAutomapLine); static;
+    /// <summary>Writes the 10 lines of the Heretic and Hexen player arrow into ALines</summary>
     class procedure FillPlayerArrowRaven(const ALines: PAutomapLine); static;
     /// <summary>Writes the lines of the player arrow of the style (the array must have PlayerArrowLineCount lines)</summary>
     class procedure FillPlayerArrow(const ALines: PAutomapLine;

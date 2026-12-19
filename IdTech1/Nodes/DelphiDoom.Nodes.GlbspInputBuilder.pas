@@ -26,9 +26,18 @@ type
     FHexen: Boolean;
     function LumpOrEmpty(AMapLabel, AOffset: Integer): TBytes;
   public
+    /// <summary>
+    /// Binds the builder to the lump source and to the game kind; raises EArgumentNilException when the source is nil.
+    /// </summary>
     /// <param name="AHexen">True for the Hexen engine: its maps are already in the Hexen format</param>
     constructor Create(const ASource: INodesLumpSource; AHexen: Boolean);
+    /// <summary>
+    /// Copies the lumps of the map into a PWAD, padding to 11 entries (12 in Hexen); outside Hexen a map with BEHAVIOR has THINGS and LINEDEFS converted to the Hexen format.
+    /// </summary>
     function BuildForMap(AMapLabel: Integer): TBytes;
+    /// <summary>
+    /// Builds a PWAD with the lumps of the map found by the layout, using empty lumps for the ones the node builder fills and for the ones the map lacks; BEHAVIOR only in Hexen.
+    /// </summary>
     function BuildForMapWithoutNodes(AMapLabel: Integer; const ALayout: TNodesMapLayout): TBytes;
   end;
 

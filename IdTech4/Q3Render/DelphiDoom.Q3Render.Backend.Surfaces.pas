@@ -50,6 +50,9 @@ type
     procedure RailVectors(const AEntity: TQ3RefEntity; const AStart, AEnd: TQ3Vec3; out ALength: Integer;
       out ADirection, ARight: TQ3Vec3);
   public
+    /// <summary>
+    /// Takes the callbacks that flush and restart the current surface and the 1024 entry sine table; LOD curve error starts at 250
+    /// </summary>
     /// <param name="AEndSurface">RB_EndSurface: draws what is in the buffers</param>
     /// <param name="ABeginSurface">RB_BeginSurface(tess.shader, tess.fogNum): starts again with the same shader</param>
     /// <param name="ASinTable">tr.sinTable (1024 floats)</param>
@@ -60,6 +63,9 @@ type
     procedure SetView(const AOrientation: TQ3ViewOrientation; AIsMirror: Boolean);
     /// <summary>r_lodCurveError, r_railWidth, r_railCoreWidth and r_railSegmentLength</summary>
     procedure SetRailSettings(ARailWidth, ARailCoreWidth: Integer; ARailSegmentLength: Single);
+    /// <summary>
+    /// Sets the curve error divided by the distance to choose the LOD of grids; a negative value turns the LOD off
+    /// </summary>
     procedure SetLodCurveError(AValue: Single);
     /// <summary>RB_CheckOverflow</summary>
     procedure CheckOverflow(var ATess: TQ3ShaderTess; AVertexes, AIndexes: Integer);

@@ -20,9 +20,13 @@ type
   /// </summary>
   TEngineVoxelMeshRenderer = class(TInterfacedObject, IVoxelMeshRenderer)
   public
+    /// <summary>Calls glBegin(GL_QUADS).</summary>
     procedure BeginQuads;
+    /// <summary>Calls glTexCoord2f.</summary>
     procedure TexCoord(const ACoordS, ACoordT: Single);
+    /// <summary>Calls glVertex3f.</summary>
     procedure Vertex(const AX, AY, AZ: Single);
+    /// <summary>Calls glEnd.</summary>
     procedure EndQuads;
   end;
 

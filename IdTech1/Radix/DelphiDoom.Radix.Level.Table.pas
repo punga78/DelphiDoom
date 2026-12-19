@@ -34,6 +34,7 @@ type
     function Add(const AItem: T): Integer;
     /// <summary>The bytes of the first Count records, as they go in a lump</summary>
     function ToBytes: TBytes;
+    /// <summary>Number of records added so far</summary>
     property Count: Integer read FCount;
     /// <summary>The record at an index (checked); the pointer is valid until the next Add</summary>
     property Items[AIndex: Integer]: PItem read GetItem; default;

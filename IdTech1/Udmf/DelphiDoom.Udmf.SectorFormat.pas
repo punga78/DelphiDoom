@@ -26,14 +26,31 @@ type
     function ReadName(const AReader: IUdmfValueReader): TUdmfName8;
     procedure ReadMoreIds(const AReader: IUdmfValueReader; var ASector: TUdmfSector);
   public
+    /// <summary>
+    /// Keeps the layout of the extra record (panning, sound); the resolver of sounds may be nil only when the layout has no sound.
+    /// </summary>
     /// <param name="ASounds">Gives the number of a sound; it may be nil when the layout has no sound</param>
     constructor Create(const ALayout: TUdmfSectorLayout; const ASounds: IUdmfSoundResolver);
+    /// <summary>Clears the sector and sets the light level to 160 and the gravity to one unit (FRACUNIT).</summary>
     procedure Reset(var ASector: TUdmfSector);
+    /// <summary>
+    /// Reads the keys of a sector (heights, textures, light, special, ids, panning, rotation, gravity, planes, effects, sound, wind); panning and sound only when the layout has them; False for an unknown key.
+    /// </summary>
     function Apply(const AKey: string; const AReader: IUdmfValueReader;
       var ASector: TUdmfSector): Boolean;
+    /// <summary>Returns 26, the size in bytes of one record of the lump SECTORS.</summary>
     function GetBaseSize: Integer;
+    /// <summary>
+    /// Returns the size of the extra record: a fixed part, plus 16 bytes with panning and 4 bytes with sound.
+    /// </summary>
     function GetExtraSize: Integer;
+    /// <summary>
+    /// Writes the record of the lump SECTORS: heights, the two texture names, light, special and tag.
+    /// </summary>
     procedure WriteBase(const ASector: TUdmfSector; const AWriter: TUdmfBinaryWriter);
+    /// <summary>
+    /// Writes the extra record of the sector: flags, rotations, gravity, planes, ids and wind, with panning and sound when the layout has them.
+    /// </summary>
     procedure WriteExtra(const ASector: TUdmfSector; const AWriter: TUdmfBinaryWriter);
   end;
 

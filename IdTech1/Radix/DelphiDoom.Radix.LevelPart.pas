@@ -23,10 +23,14 @@ type
     FConverter: TRadixLevelConverter;
     FExtraInfo: Boolean;
   public
+    /// <summary>Takes ownership of the converter; raises EArgumentNilException when it is nil</summary>
     /// <param name="AConverter">Owned by the part</param>
     /// <param name="AExtraInfo">True for the game (GenerateLevels), false for GenerateSimpleLevels</param>
     constructor Create(const AConverter: TRadixLevelConverter; AExtraInfo: Boolean);
     destructor Destroy; override;
+    /// <summary>
+    /// Converts every WorldData[i][j] lump present (E1M1 to E3M9) and marks in the context the flats that the sectors use
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

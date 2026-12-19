@@ -47,42 +47,78 @@ type
     function Lookup<T: class>(const AList: TObjectList<T>; const AIndex: Integer;
       const AKind: string): T;
   public
+    /// <summary>Creates the empty object lists, which own their elements</summary>
     constructor Create;
     destructor Destroy; override;
 
+    /// <summary>Creates a vertex, adds it to Vertices and returns it</summary>
     function NewVertex: TGlbspVertex;
+    /// <summary>Creates a linedef, adds it to Linedefs and returns it</summary>
     function NewLinedef: TGlbspLinedef;
+    /// <summary>Creates a sidedef, adds it to Sidedefs and returns it</summary>
     function NewSidedef: TGlbspSidedef;
+    /// <summary>Creates a sector, adds it to Sectors and returns it</summary>
     function NewSector: TGlbspSector;
+    /// <summary>Creates a thing, adds it to Things and returns it</summary>
     function NewThing: TGlbspThing;
+    /// <summary>Creates a seg, adds it to Segs and returns it</summary>
     function NewSeg: TGlbspSeg;
+    /// <summary>Creates a subsector, adds it to Subsecs and returns it</summary>
     function NewSubsec: TGlbspSubsec;
+    /// <summary>Creates a node, adds it to Nodes and returns it</summary>
     function NewNode: TGlbspNode;
+    /// <summary>Creates a node of the existing tree, adds it to StaleNodes and returns it</summary>
     function NewStaleNode: TGlbspNode;
+    /// <summary>Creates a wall tip, adds it to WallTips and returns it</summary>
     function NewWallTip: TGlbspWallTip;
 
+    /// <summary>Returns the vertex at AIndex; raises EGlbspLevelException when out of range</summary>
     /// <exception cref="EGlbspLevelException">no object with that index</exception>
     function LookupVertex(const AIndex: Integer): TGlbspVertex;
+    /// <summary>Returns the linedef at AIndex; raises EGlbspLevelException when out of range</summary>
     function LookupLinedef(const AIndex: Integer): TGlbspLinedef;
+    /// <summary>Returns the sidedef at AIndex; raises EGlbspLevelException when out of range</summary>
     function LookupSidedef(const AIndex: Integer): TGlbspSidedef;
+    /// <summary>Returns the sector at AIndex; raises EGlbspLevelException when out of range</summary>
     function LookupSector(const AIndex: Integer): TGlbspSector;
+    /// <summary>
+    /// Returns the node of the existing tree at AIndex; raises EGlbspLevelException when out of range
+    /// </summary>
     function LookupStaleNode(const AIndex: Integer): TGlbspNode;
 
+    /// <summary>Vertices of the level, in index order; the list owns them</summary>
     property Vertices: TObjectList<TGlbspVertex> read FVertices;
+    /// <summary>Linedefs of the level, in index order; the list owns them</summary>
     property Linedefs: TObjectList<TGlbspLinedef> read FLinedefs;
+    /// <summary>Sidedefs of the level, in index order; the list owns them</summary>
     property Sidedefs: TObjectList<TGlbspSidedef> read FSidedefs;
+    /// <summary>Sectors of the level, in index order; the list owns them</summary>
     property Sectors: TObjectList<TGlbspSector> read FSectors;
+    /// <summary>Things of the level, in index order; the list owns them</summary>
     property Things: TObjectList<TGlbspThing> read FThings;
+    /// <summary>Segs created by the node builder; the list owns them</summary>
     property Segs: TObjectList<TGlbspSeg> read FSegs;
+    /// <summary>Subsectors created by the node builder; the list owns them</summary>
     property Subsecs: TObjectList<TGlbspSubsec> read FSubsecs;
+    /// <summary>Nodes of the tree being built; the list owns them</summary>
     property Nodes: TObjectList<TGlbspNode> read FNodes;
+    /// <summary>
+    /// Nodes read from the existing NODES lump, kept to reuse their partition lines; the list owns them
+    /// </summary>
     property StaleNodes: TObjectList<TGlbspNode> read FStaleNodes;
+    /// <summary>Wall tips (line directions around a vertex) of the level; the list owns them</summary>
     property WallTips: TObjectList<TGlbspWallTip> read FWallTips;
+    /// <summary>Number of normal (non GL) vertices, including those added by splits</summary>
     property NumNormalVert: Integer read FNumNormalVert write FNumNormalVert;
+    /// <summary>Number of GL-only vertices created while building</summary>
     property NumGlVert: Integer read FNumGlVert write FNumGlVert;
+    /// <summary>
+    /// Number of segs that are written to the lumps, counted by the node builder and checked by the writer
+    /// </summary>
     property NumCompleteSeg: Integer read FNumCompleteSeg write FNumCompleteSeg;
     /// <summary>The normal nodes are built too, not only the GL ones</summary>
     property DoingNormal: Boolean read FDoingNormal write FDoingNormal;
+    /// <summary>True when the level is in the Hexen format (a BEHAVIOR lump or the ForceHexen option)</summary>
     property DoingHexen: Boolean read FDoingHexen write FDoingHexen;
   end;
 

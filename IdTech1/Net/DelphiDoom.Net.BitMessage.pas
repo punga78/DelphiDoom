@@ -76,57 +76,132 @@ type
 
     /// <summary>The buffer (the array given to Init)</summary>
     function GetData: TBytes;
+    /// <summary>Returns the maximum size of the message in bytes, as given to Init.</summary>
     function GetMaxSize: Integer;
+    /// <summary>
+    /// Sets whether a write that does not fit resets the message and flags it as overflowed instead of raising an exception.
+    /// </summary>
     procedure SetAllowOverflow(AValue: Boolean);
+    /// <summary>
+    /// True when a write overflowed the buffer (only possible with AllowOverflow); cleared by BeginWriting.
+    /// </summary>
     function IsOverflowed: Boolean;
     /// <summary>The size of the message in bytes</summary>
     function GetSize: Integer;
     /// <summary>Sets the size, never more than the maximum</summary>
     procedure SetSize(ASize: Integer);
+    /// <summary>
+    /// Returns the position, 0 to 7, of the next bit to write inside the last byte (0 means byte aligned).
+    /// </summary>
     function GetWriteBit: Integer;
     /// <summary>Sets the bit of the last written byte; the bits above it are cleared</summary>
     procedure SetWriteBit(ABit: Integer);
+    /// <summary>
+    /// Returns the number of bits written so far, counting a partly filled last byte only for its used bits.
+    /// </summary>
     function GetNumBitsWritten: Integer;
+    /// <summary>Returns how many more bits fit in the buffer.</summary>
     function GetRemainingWriteBits: Integer;
+    /// <summary>
+    /// Stores the current size and write bit so that RestoreWriteState can roll back later writes.
+    /// </summary>
     procedure SaveWriteState(out ASize, ABit: Integer);
+    /// <summary>
+    /// Rolls the write position back to the saved size and bit, clearing the bits above the restored bit.
+    /// </summary>
     procedure RestoreWriteState(ASize, ABit: Integer);
 
+    /// <summary>Returns the number of bytes consumed by the reader so far.</summary>
     function GetReadCount: Integer;
+    /// <summary>Moves the read position to byte ABytes without touching the read bit.</summary>
     procedure SetReadCount(ABytes: Integer);
+    /// <summary>Returns the position, 0 to 7, of the next bit to read inside the current byte.</summary>
     function GetReadBit: Integer;
+    /// <summary>Sets the read bit; only the low three bits of ABit are used.</summary>
     procedure SetReadBit(ABit: Integer);
+    /// <summary>
+    /// Returns the number of bits read so far, counting a partly read last byte only for its used bits.
+    /// </summary>
     function GetNumBitsRead: Integer;
+    /// <summary>Returns how many bits of the written message are still unread.</summary>
     function GetRemainingReadBits: Integer;
+    /// <summary>Stores the current read position (byte count and bit) for a later RestoreReadState.</summary>
     procedure SaveReadState(out ACount, ABit: Integer);
+    /// <summary>Moves the reader back to a position stored by SaveReadState.</summary>
     procedure RestoreReadState(ACount, ABit: Integer);
 
+    /// <summary>
+    /// Empties the message (size 0, write bit 0) and clears the overflow flag so it can be written again.
+    /// </summary>
     procedure BeginWriting;
+    /// <summary>Returns the number of unused bytes in the buffer.</summary>
     function GetRemainingSpace: Integer;
+    /// <summary>Discards the rest of the current byte, so the next write starts on a byte boundary.</summary>
     procedure WriteByteAlign;
+    /// <summary>
+    /// Writes the low ANumBits of AValue (negative = signed); an out-of-range value only logs a warning and the bits that fit are written. Raises EBitMessageException when ANumBits is 0 or outside -31..32, or when the message is read-only.
+    /// </summary>
     procedure WriteBits(AValue, ANumBits: Integer);
+    /// <summary>Writes AValue as a signed 8-bit value.</summary>
     procedure WriteChar(AValue: Integer);
+    /// <summary>Writes AValue as an unsigned 8-bit value.</summary>
     procedure WriteByte(AValue: Integer);
+    /// <summary>Writes AValue as a signed 16-bit value.</summary>
     procedure WriteShort(AValue: Integer);
+    /// <summary>Writes AValue as an unsigned 16-bit value.</summary>
     procedure WriteUShort(AValue: Integer);
+    /// <summary>Writes AValue as a 32-bit integer.</summary>
     procedure WriteLong(AValue: Integer);
+    /// <summary>Writes the 32 raw bits of the single-precision float.</summary>
     procedure WriteFloat(AValue: Single); overload;
+    /// <summary>Writes the float in a reduced format of 1 sign bit, AExponentBits and AMantissaBits.</summary>
     procedure WriteFloat(AValue: Single; AExponentBits, AMantissaBits: Integer); overload;
+    /// <summary>Writes an angle in degrees as one byte (256 steps per full turn).</summary>
     procedure WriteAngle8(AValue: Single);
+    /// <summary>Writes an angle in degrees as 16 bits (65536 steps per full turn).</summary>
     procedure WriteAngle16(AValue: Single);
+    /// <summary>Writes the unit vector ADir packed in ANumBits bits (see DirToBits).</summary>
     procedure WriteDir(const ADir: TIdVec3; ANumBits: Integer);
+    /// <summary>
+    /// Writes AText as a zero-terminated byte string, cut to AMaxLength - 1 characters when AMaxLength is not -1; AMake7Bit replaces bytes above 127 with '.'. Raises EBitMessageException when AMaxLength is 0.
+    /// </summary>
     procedure WriteString(const AText: AnsiString; AMaxLength: Integer = -1; AMake7Bit: Boolean = True);
+    /// <summary>Writes ALength raw bytes from the AData pointer after byte alignment.</summary>
     procedure WriteData(AData: PByte; ALength: Integer); overload;
+    /// <summary>Writes all bytes of AData after byte alignment.</summary>
     procedure WriteData(const AData: TBytes); overload;
+    /// <summary>Writes the four address bytes followed by the port as an unsigned short.</summary>
     procedure WriteNetAddress(const AAddress: TBitMessageNetAddress);
 
+    /// <summary>Writes a 1 bit flag, then the signed 8-bit new value only when it differs from AOldValue.</summary>
     procedure WriteDeltaChar(AOldValue, ANewValue: Integer);
+    /// <summary>
+    /// Writes a 1 bit flag, then the unsigned 8-bit new value only when it differs from AOldValue.
+    /// </summary>
     procedure WriteDeltaByte(AOldValue, ANewValue: Integer);
+    /// <summary>Writes a 1 bit flag, then the signed 16-bit new value only when it differs from AOldValue.</summary>
     procedure WriteDeltaShort(AOldValue, ANewValue: Integer);
+    /// <summary>Writes a 1 bit flag, then the 32-bit new value only when it differs from AOldValue.</summary>
     procedure WriteDeltaLong(AOldValue, ANewValue: Integer);
+    /// <summary>
+    /// Writes a 1 bit flag, then the 32 float bits only when the value differs from AOldValue (compared bit by bit).
+    /// </summary>
     procedure WriteDeltaFloat(AOldValue, ANewValue: Single); overload;
+    /// <summary>
+    /// Like the plain float delta but using the reduced float format of AExponentBits and AMantissaBits.
+    /// </summary>
     procedure WriteDeltaFloat(AOldValue, ANewValue: Single; AExponentBits, AMantissaBits: Integer); overload;
+    /// <summary>
+    /// Writes a 3-bit count of the low bits that differ, followed by the new value's low bits; count 0 when equal.
+    /// </summary>
     procedure WriteDeltaByteCounter(AOldValue, ANewValue: Integer);
+    /// <summary>
+    /// Writes a 4-bit count of the low bits that differ, followed by the new value's low bits; count 0 when equal.
+    /// </summary>
     procedure WriteDeltaShortCounter(AOldValue, ANewValue: Integer);
+    /// <summary>
+    /// Writes a 5-bit count of the low bits that differ, followed by the new value's low bits; count 0 when equal.
+    /// </summary>
     procedure WriteDeltaLongCounter(AOldValue, ANewValue: Integer);
     /// <summary>
     ///   Writes the pairs of ADict that differ from ABase (all of them if ABase is nil), then an empty
@@ -135,33 +210,72 @@ type
     /// </summary>
     function WriteDeltaDict(const ADict: TIdDict; const ABase: TIdDict): Boolean;
 
+    /// <summary>Rewinds the reader to the start of the message.</summary>
     procedure BeginReading;
+    /// <summary>Returns the number of written bytes not yet consumed by the reader.</summary>
     function GetRemainingData: Integer;
+    /// <summary>Discards the rest of the current byte, so the next read starts on a byte boundary.</summary>
     procedure ReadByteAlign;
+    /// <summary>
+    /// Reads ANumBits (negative = signed, sign extended) and returns it; returns -1 when not enough bits remain. Raises EBitMessageException for an invalid ANumBits.
+    /// </summary>
     function ReadBits(ANumBits: Integer): Integer;
+    /// <summary>Reads a signed 8-bit value.</summary>
     function ReadChar: Integer;
+    /// <summary>Reads an unsigned 8-bit value.</summary>
     function ReadByte: Integer;
+    /// <summary>Reads a signed 16-bit value.</summary>
     function ReadShort: Integer;
+    /// <summary>Reads an unsigned 16-bit value.</summary>
     function ReadUShort: Integer;
+    /// <summary>Reads a 32-bit integer.</summary>
     function ReadLong: Integer;
+    /// <summary>Reads a single-precision float stored as 32 raw bits.</summary>
     function ReadFloat: Single; overload;
+    /// <summary>Reads a float stored in the reduced format of 1 sign bit, AExponentBits and AMantissaBits.</summary>
     function ReadFloat(AExponentBits, AMantissaBits: Integer): Single; overload;
+    /// <summary>Reads an angle written by WriteAngle8 and returns degrees.</summary>
     function ReadAngle8: Single;
+    /// <summary>Reads an angle written by WriteAngle16 and returns degrees.</summary>
     function ReadAngle16: Single;
+    /// <summary>Reads a vector packed in ANumBits bits and returns it normalized.</summary>
     function ReadDir(ANumBits: Integer): TIdVec3;
+    /// <summary>
+    /// Reads a zero-terminated string after byte alignment; text beyond ABufferSize - 1 characters is consumed but dropped, and '%' becomes '.'.
+    /// </summary>
     function ReadString(ABufferSize: Integer = BITMSG_MAX_STRING_CHARS): AnsiString;
+    /// <summary>
+    /// Copies up to ALength bytes into AData (which may be nil to skip them) and returns the number of bytes actually consumed.
+    /// </summary>
     function ReadData(AData: PByte; ALength: Integer): Integer; overload;
+    /// <summary>
+    /// Reads up to ALength bytes and returns them as an array trimmed to the bytes actually available.
+    /// </summary>
     function ReadData(ALength: Integer): TBytes; overload;
+    /// <summary>Reads four address bytes and an unsigned port.</summary>
     function ReadNetAddress: TBitMessageNetAddress;
 
+    /// <summary>Reads a signed 8-bit delta: the new value when the flag bit is set, otherwise AOldValue.</summary>
     function ReadDeltaChar(AOldValue: Integer): Integer;
+    /// <summary>
+    /// Reads an unsigned 8-bit delta: the new value when the flag bit is set, otherwise AOldValue.
+    /// </summary>
     function ReadDeltaByte(AOldValue: Integer): Integer;
+    /// <summary>Reads a signed 16-bit delta: the new value when the flag bit is set, otherwise AOldValue.</summary>
     function ReadDeltaShort(AOldValue: Integer): Integer;
+    /// <summary>Reads a 32-bit delta: the new value when the flag bit is set, otherwise AOldValue.</summary>
     function ReadDeltaLong(AOldValue: Integer): Integer;
+    /// <summary>Reads a float delta: the new 32-bit float when the flag bit is set, otherwise AOldValue.</summary>
     function ReadDeltaFloat(AOldValue: Single): Single; overload;
+    /// <summary>
+    /// Reads a delta float in the reduced format of AExponentBits and AMantissaBits, or returns AOldValue when unchanged.
+    /// </summary>
     function ReadDeltaFloat(AOldValue: Single; AExponentBits, AMantissaBits: Integer): Single; overload;
+    /// <summary>Reads a byte counter: the changed low bits replace those of AOldValue.</summary>
     function ReadDeltaByteCounter(AOldValue: Integer): Integer;
+    /// <summary>Reads a short counter: the changed low bits replace those of AOldValue.</summary>
     function ReadDeltaShortCounter(AOldValue: Integer): Integer;
+    /// <summary>Reads a long counter: the changed low bits replace those of AOldValue.</summary>
     function ReadDeltaLongCounter(AOldValue: Integer): Integer;
     /// <summary>
     ///   Reads a dictionary written by WriteDeltaDict: ADict starts as a copy of ABase (empty if nil),
@@ -174,11 +288,16 @@ type
     ///   component
     /// </summary>
     class function DirToBits(const ADir: TIdVec3; ANumBits: Integer): Integer; static;
+    /// <summary>Unpacks a direction produced by DirToBits (ANumBits per vector) into a normalized vector.</summary>
     class function BitsToDir(ABits, ANumBits: Integer): TIdVec3; static;
 
+    /// <summary>Write-only switch for the overflow behaviour (see SetAllowOverflow).</summary>
     property AllowOverflow: Boolean write SetAllowOverflow;
+    /// <summary>True when a write overflowed the buffer (see IsOverflowed).</summary>
     property Overflowed: Boolean read IsOverflowed;
+    /// <summary>Current message size in bytes; the setter clamps it to MaxSize.</summary>
     property Size: Integer read GetSize write SetSize;
+    /// <summary>Maximum message size in bytes, fixed at Init.</summary>
     property MaxSize: Integer read GetMaxSize;
   end;
 

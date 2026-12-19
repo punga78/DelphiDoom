@@ -27,7 +27,13 @@ type
     function HeaderSize: Integer;
     function PatchSize: Integer;
   public
+    /// <summary>
+    /// Binds the reader to the texture format (standard or Strife), which sets the header and patch sizes
+    /// </summary>
     constructor Create(AFormat: TTextureDefsFormat);
+    /// <summary>
+    /// Reads the textures of a TEXTUREx lump with their patches; raises ETextureDefsException when a texture does not fit or a patch index is outside PNAMES
+    /// </summary>
     function Read(const ABytes: TBytes; AOrigin: TTextureDefsOrigin;
       const APatchNames: TArray<string>): TArray<TTextureDefsTexture>;
   end;

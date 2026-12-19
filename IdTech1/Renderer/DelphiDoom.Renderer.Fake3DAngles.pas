@@ -29,6 +29,9 @@ type
       out AV1, AV2: Extended); static;
 {$ENDIF}
   public
+    /// <summary>
+    /// Returns the cosine of the view angle for each look direction from AMinIndex to AMaxIndex, following a circle through the extremes and the middle
+    /// </summary>
     function Cosines(AMinIndex, AMaxIndex: Integer): TArray<Double>;
   end;
 

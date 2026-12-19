@@ -27,7 +27,11 @@ type
   strict private
     FResampler: IImagingResampler;
   public
+    /// <summary>Binds the converter to the resampler; raises EArgumentNilException when AResampler is nil.</summary>
     constructor Create(const AResampler: IImagingResampler);
+    /// <summary>
+    /// Resamples the picture to 160x50, then gives each of the 80x25 cells to AMethod with its four pixels; raises EArgumentNilException when AScreen or AMethod is nil.
+    /// </summary>
     procedure Convert(const AScreen: IEndoomScreen; const APixels: TArray<Cardinal>; AWidth, AHeight: Integer;
       const AMethod: IEndoomTextArtMethod);
   end;

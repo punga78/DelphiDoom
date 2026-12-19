@@ -32,14 +32,30 @@ type
     FParticleTypes: array[TRacingParticleKind] of Integer;
     function DurationOf(const ALump: string): Integer;
   public
+    /// <summary>
+    /// Binds the effects to a lookup that maps a car key to its mobj; raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <param name="AFindCar">Gives the object (a Pmobj_t) of the car that has a key, or nil</param>
     constructor Create(const AFindCar: TFunc<Cardinal, Pointer>);
+    /// <summary>Chooses the car (by key) from which the engine and brake sounds are emitted.</summary>
     procedure SelectCar(AKey: Cardinal);
+    /// <summary>
+    /// Spawns the mobj of the given particle kind at the position with the given momentum; counts it even if the kind is unknown.
+    /// </summary>
     procedure SpawnParticle(AKind: TRacingParticleKind; AX, AY, AZ, AMomentumX, AMomentumY: TFixed);
+    /// <summary>
+    /// Starts the engine sound of the selected car (family and fraction select the lump); returns its duration in tics.
+    /// </summary>
     function PlayEngineSound(AFormula: Boolean; AFraction: Integer): Integer;
+    /// <summary>
+    /// Starts the brake sound on the selected car and returns its duration in tics; the position is not used.
+    /// </summary>
     function PlayBrakeSound(AX, AY, AZ: TFixed): Integer;
+    /// <summary>How many particles were requested so far.</summary>
     property Particles: Integer read FParticles;
+    /// <summary>How many engine sounds were requested so far.</summary>
     property EngineSounds: Integer read FEngineSounds;
+    /// <summary>How many brake sounds were requested so far.</summary>
     property BrakeSounds: Integer read FBrakeSounds;
   end;
 

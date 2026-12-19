@@ -21,6 +21,7 @@ type
     class function FindKind(const AEntries: array of TDefTerrainEntry; const AUpperName: string): TDefTerrainKind;
       static;
   public
+    /// <summary>A copy of the terrain entries compiled in for the game, without the END entry</summary>
     class function ForGame(AGame: TDefGame): TArray<TDefTerrainEntry>; static;
     /// <summary>
     ///   The terrain of a flat of the game (the case does not matter), Solid if the flat is

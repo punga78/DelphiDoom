@@ -50,12 +50,27 @@ type
   public
     /// <summary>ADetail False: no detail lines (the range is ignored)</summary>
     constructor Create(const ALog: IParityLog; ADetail: Boolean; ADetailFirstTic, ADetailLastTic: Integer);
+    /// <summary>
+    /// Adds a category named AName with its field names and returns its number, used by BeginObject
+    /// </summary>
     function RegisterCategory(const AName: string; const AFieldNames: array of string): Integer;
+    /// <summary>
+    /// Starts tic ATic: resets the category hashes and the scalars, and decides whether the detail lines are written
+    /// </summary>
     procedure BeginTic(ATic: Integer);
+    /// <summary>
+    /// Mixes the index of the object into the hash of its category; raises EParityException for an unregistered category
+    /// </summary>
     procedure BeginObject(ACategory: Integer; AIndex: Integer);
+    /// <summary>
+    /// Mixes AValue into the hash of the current category and, in the detail range, writes its D line; raises EParityException without BeginObject or with an undeclared field
+    /// </summary>
     procedure Field(AField: Integer; AValue: Int64);
+    /// <summary>Closes the current object</summary>
     procedure EndObject;
+    /// <summary>Records a named value of the tic, shown in the T line and mixed into the total</summary>
     procedure Scalar(const AName: string; AValue: Int64);
+    /// <summary>Writes the T line: the total hash, the hash of each category and the scalars</summary>
     procedure EndTic;
   end;
 

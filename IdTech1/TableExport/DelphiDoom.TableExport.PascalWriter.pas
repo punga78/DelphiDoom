@@ -39,13 +39,25 @@ type
     function Range(AStart, AFinish, ACount: Integer; out AFirst, ALast: Integer): Boolean;
     function EnumHeader(AKind: TExportEnum; AIndex: Integer): string;
   public
+    /// <summary>
+    /// Binds the writer to the game profile, to the current and the built-in thing tables (nil built-in table: AThings is used) and to the state, enum, flag and lookup sources; raises EArgumentNilException when a required source is nil.
+    /// </summary>
     /// <param name="ABuiltInThings">The table that the game had before any patch; nil to use AThings</param>
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     constructor Create(const AProfile: TExportProfile; const AThings, ABuiltInThings: IExportThingSource;
       const AStates: IExportStateSource; const AEnums: IExportEnumNames; const AFlags: IExportFlagNames;
       const ALookups: IExportLookups);
+    /// <summary>
+    /// Writes the assignments to mobjinfo[] for the things from AStart to AFinish; a negative AFinish means the last thing.
+    /// </summary>
     function Things(AStart: Integer = 0; AFinish: Integer = -1): string;
+    /// <summary>
+    /// Writes the things in the range as the constants of a typed array, using the built-in table for the built-in range.
+    /// </summary>
     function ThingConstants(AStart: Integer = 0; AFinish: Integer = -1): string;
+    /// <summary>
+    /// Writes the assignments to states[] for the states in the range; a negative AFinish means the last state.
+    /// </summary>
     function States(AStart: Integer = 0; AFinish: Integer = -1): string;
   end;
 

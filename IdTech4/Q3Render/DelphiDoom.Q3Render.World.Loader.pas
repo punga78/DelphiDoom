@@ -40,11 +40,17 @@ type
     FShift: Integer;
     FLog: ILog;
   public
+    /// <summary>
+    /// Stores the file source and the BSP loaders; AShift is the overbright shift of the lightmaps, ALog may be nil
+    /// </summary>
     constructor Create(const AFiles: IQ3RenderFiles; const AReader: IBspReader; const ATreeLoader: IBspTreeLoader;
       const AVisibilityLoader: IBspVisibilityLoader; const ALightmapLoader: IBspLightmapLoader;
       const ALightGridLoader: IBspLightGridLoader; const AFaceLoader: IBspFaceLoader;
       const ATriangleLoader: IBspTriangleLoader; const AFlareLoader: IBspFlareLoader;
       const APatchLoader: IBspPatchLoader; AShift: Integer; const ALog: ILog = nil);
+    /// <summary>
+    /// Reads and builds the world of a BSP file; returns nil when the file is not found, raises EQ3RenderException when the BSP is invalid
+    /// </summary>
     function Load(const AName: AnsiString): IQ3RenderWorld;
   end;
 

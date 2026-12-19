@@ -29,7 +29,11 @@ type
     function HeaderSize: Integer;
     function EntrySize: Integer;
   public
+    /// <summary>Binds the reader to the texture format (standard or Strife), which sets the entry sizes</summary>
     constructor Create(AFormat: TTextureDefsFormat);
+    /// <summary>
+    /// Reads the textures of the TEXTURE0 lump, each with exactly one patch of the same name; raises ETextureDefsException when the lump is truncated
+    /// </summary>
     function Read(const ABytes: TBytes): TArray<TTextureDefsTexture>;
   end;
 

@@ -28,8 +28,14 @@ type
     FSwitch: IParitySwitch;
     FRepeatable: TParityRandom;
   public
+    /// <summary>
+    /// Binds the real source, the switch and a repeatable generator started from ASeed; raises EArgumentNilException when AReal or ASwitch is nil
+    /// </summary>
     constructor Create(const AReal: IEntropySource; const ASwitch: IParitySwitch; ASeed: Cardinal);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns a number below ARange from the repeatable generator when the tools are on, from the real source otherwise
+    /// </summary>
     function Next(ARange: Integer): Integer;
   end;
 

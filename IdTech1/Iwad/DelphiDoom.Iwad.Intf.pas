@@ -23,6 +23,7 @@ type
 
   /// <summary>The file system, as much as the search needs</summary>
   IIwadFileSystem = interface
+    /// <summary>Returns True when the file exists.</summary>
     ['{C41F8D06-72A5-4B93-8E1D-5A09F6B3C278}']
     function FileExists(const APath: string): Boolean;
     /// <summary>The complete path of a name: a name without folder is in the current folder</summary>
@@ -44,10 +45,14 @@ type
   ///   (they are options of the configuration file)
   /// </summary>
   IIwadOptions = interface
+    /// <summary>Returns True when the folders of variables like DOOMWADDIR are searched.</summary>
     ['{57D90B34-E6A1-4C28-93F5-A81C7E04D2B6}']
     function GetSearchWadDirectory: Boolean;
+    /// <summary>Returns True when the lists of folders of variables like DOOMWADPATH are searched.</summary>
     function GetSearchWadPath: Boolean;
+    /// <summary>Returns True when the folders of the Steam applications are searched.</summary>
     function GetSearchSteamPaths: Boolean;
+    /// <summary>Returns the folders separated by ';' that the player added.</summary>
     function GetAdditionalPaths: string;
     /// <summary>Look in the folders of the variables like DOOMWADDIR</summary>
     property SearchWadDirectory: Boolean read GetSearchWadDirectory;
@@ -79,17 +84,28 @@ type
 
   /// <summary>What a game knows: its IWADs and where it looks for them</summary>
   IIwadProfile = interface
+    /// <summary>Returns the name of the game.</summary>
     ['{D9035E1A-47B8-4C62-A1F7-02B6C85E3D49}']
     function GetGameName: string;
+    /// <summary>Returns the IWAD files that the game knows, the first with the priority.</summary>
     function GetEntries: TArray<TIwadEntry>;
+    /// <summary>Returns the rules on the files that the player chooses with -iwad.</summary>
     function GetCustomRules: TArray<TIwadCustomRule>;
+    /// <summary>Returns the variables that name a folder, in the order to try.</summary>
     function GetDirectoryVariables: TArray<string>;
+    /// <summary>Returns the variables that name a list of folders, in the order to try.</summary>
     function GetPathVariables: TArray<string>;
+    /// <summary>Returns the Steam applications of the game, in the order to try.</summary>
     function GetSteamApplications: TArray<Integer>;
+    /// <summary>Returns the variable of the direct phase, or empty when the game has none.</summary>
     function GetDirectPhaseVariable: string;
+    /// <summary>Name of the game, for example DOOM.</summary>
     property GameName: string read GetGameName;
     /// <summary>The IWADs, the first has the priority</summary>
     property Entries: TArray<TIwadEntry> read GetEntries;
+    /// <summary>
+    /// Rules that apply when the player chooses an IWAD with -iwad: add-ons that need another IWAD and files that bring a companion.
+    /// </summary>
     property CustomRules: TArray<TIwadCustomRule> read GetCustomRules;
     /// <summary>The variables that name a folder, in the order to try (DOOMWADDIR)</summary>
     property DirectoryVariables: TArray<string> read GetDirectoryVariables;

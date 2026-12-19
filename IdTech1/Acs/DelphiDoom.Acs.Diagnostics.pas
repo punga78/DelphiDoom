@@ -25,7 +25,11 @@ type
   public
     /// <summary>Set when the tokenizer exists: until then an error has no position</summary>
     property Position: IAcsSourcePosition read FPosition write FPosition;
+    /// <summary>Raises EAcsCompileException for the error code, with the position when requested and known</summary>
     procedure Fail(ACode: Integer; AWithPosition: Boolean); overload;
+    /// <summary>
+    /// Raises EAcsCompileException with the error text of the code plus an extra formatted message
+    /// </summary>
     procedure Fail(ACode: Integer; AWithPosition: Boolean; const AFormat: string;
       const AArguments: array of const); overload;
   end;

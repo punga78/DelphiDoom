@@ -30,6 +30,9 @@ type
     class function PrintText(const AArguments: string): string; static;
     class function ReadNumber(const AWords: TArray<string>; AIndex, ALine: Integer): Integer; static;
   public
+    /// <summary>
+    /// Parses the briefing text into commands (at most MAX_COMMANDS, unknown lines skipped); raises ERadixException on a missing or wrong number
+    /// </summary>
     /// <param name="APilotName">What printname writes</param>
     class function Parse(const AText: string; const APilotName: string): TArray<TRadixBriefingCommand>; static;
   end;

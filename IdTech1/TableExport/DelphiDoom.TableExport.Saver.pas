@@ -24,9 +24,16 @@ type
     FOutput: ITableExportOutput;
     function FileNameFor(const AName, ADefaultExtension: string): string;
   public
+    /// <summary>
+    /// Binds the saver to the output that provides the file name, the file writing and the messages; raises EArgumentNilException when it is nil.
+    /// </summary>
     constructor Create(const AOutput: ITableExportOutput);
+    /// <summary>
+    /// Saves the lines to the named file, adding the default extension when the name has none; prints AMissingMessage and saves nothing when the name is empty, otherwise prints the saved message with the final file name.
+    /// </summary>
     procedure SaveLines(const AName, ADefaultExtension, AMissingMessage, ASavedFormat: string;
       const ALines: TFunc<TArray<string>>);
+    /// <summary>Splits the text produced by AText into lines and saves them as SaveLines does.</summary>
     procedure SaveText(const AName, ADefaultExtension, AMissingMessage, ASavedFormat: string;
       const AText: TFunc<string>);
   end;

@@ -29,10 +29,25 @@ type
   strict private
     class function RecordCount(const ABytes: TBytes; ARecordSize: Integer; const ALump: string): Integer; static;
   public
+    /// <summary>
+    /// Copies the 168 byte action records out of RACTION; raises ERadixException when the size is not a whole number of records
+    /// </summary>
     function ReadActions(const ABytes: TBytes): TArray<TRadixLevelAction>;
+    /// <summary>
+    /// Copies the trigger records out of RTRIGGER; raises ERadixException for a partial record or a trigger with an impossible action count
+    /// </summary>
     function ReadTriggers(const ABytes: TBytes): TArray<TRadixLevelTrigger>;
+    /// <summary>
+    /// Reads the RGRID width, height and cells; an empty lump gives a 0 x 0 grid of RADIX_NO_TRIGGER cells, a wrong size raises ERadixException
+    /// </summary>
     function ReadGrid(const ABytes: TBytes): TRadixTriggerGridData;
+    /// <summary>
+    /// Reads RMAPGRID into one map point per grid cell; an empty lump gives all zero points, a wrong size raises ERadixException
+    /// </summary>
     function ReadMapPoints(const ABytes: TBytes): TArray<TRadixLevelMapPoint>;
+    /// <summary>
+    /// Copies the per-thing Radix records out of RTHINGS; raises ERadixException when the size is not a whole number of records
+    /// </summary>
     function ReadThingExtras(const ABytes: TBytes): TArray<TRadixDoomThingExtra>;
   end;
 

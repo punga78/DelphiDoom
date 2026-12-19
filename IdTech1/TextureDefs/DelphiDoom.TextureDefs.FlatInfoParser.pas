@@ -24,8 +24,12 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>Creates the parser; the log receives the warnings and may be nil</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Reads FLATINFO text and returns the size of each named flat; unknown flats and tokens are warnings, a size outside 128 to 4096 is 64x64
+    /// </summary>
     function Parse(const AText: string; const ACatalog: ITextureDefsFlatCatalog): TArray<TTextureDefsFlatSize>;
   end;
 

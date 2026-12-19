@@ -244,6 +244,9 @@ type
 
     /// <summary>Frees the sub-blocks; the segs are not owned by the block</summary>
     destructor Destroy; override;
+    /// <summary>
+    /// True when the block is at most SUPERBLOCK_LEAF_SIZE units wide and high, so it is not split any further
+    /// </summary>
     function IsLeaf: Boolean;
   end;
 

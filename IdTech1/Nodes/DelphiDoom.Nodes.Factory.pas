@@ -17,8 +17,11 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the nodes</summary>
   TNodesFactory = class sealed
   public
+    /// <summary>Returns a detector of the GL nodes version that reads the lumps from the given source.</summary>
     class function CreateGlDetector(const ASource: INodesLumpSource): INodesGlDetector; static;
+    /// <summary>Returns a finder of the GL nodes of a map that reads the lumps from the given source.</summary>
     class function CreateGlMapFinder(const ASource: INodesLumpSource): INodesGlMapFinder; static;
+    /// <summary>Returns the builder of the WAD that glBSP reads, over the given lump source.</summary>
     /// <param name="AHexen">True for the Hexen engine: its maps are already in the Hexen format</param>
     class function CreateGlbspInputBuilder(const ASource: INodesLumpSource;
       AHexen: Boolean): INodesGlbspInputBuilder; static;

@@ -37,7 +37,11 @@ type
     /// </summary>
     constructor Create(const APlan: IShutdownPlan; const ALog: ILog;
       const ATerminate: TProc<Integer>);
+    /// <summary>Returns True once Run has started.</summary>
     function IsFinished: Boolean;
+    /// <summary>
+    /// Logs the end of the game, runs the plan steps in order (each one announced in the log) and calls the terminate procedure with the code; an exception of a step propagates and the process is not ended.
+    /// </summary>
     procedure Run(ACode: Integer);
   end;
 

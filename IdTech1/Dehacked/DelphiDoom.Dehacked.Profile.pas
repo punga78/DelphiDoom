@@ -24,9 +24,14 @@ type
     FGameName: string;
     FReaders: TDictionary<string, IDehackedSectionReader>;
   public
+    /// <summary>
+    /// Stores the game name and indexes the readers by each keyword they declare; a later reader replaces an earlier one with the same keyword
+    /// </summary>
     constructor Create(const AGameName: string; const AReaders: array of IDehackedSectionReader);
     destructor Destroy; override;
+    /// <summary>Name of the game, as given at creation</summary>
     function GameName: string;
+    /// <summary>Returns the reader registered for AKeyword, or nil when the game has no such block</summary>
     function FindReader(const AKeyword: string): IDehackedSectionReader;
   end;
 

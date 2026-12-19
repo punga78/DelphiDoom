@@ -37,11 +37,16 @@ type
     procedure AddStates(const AStates: TActorDefStates; const ANamePrefix, AOwnerName: string;
       AIsWeapon: Boolean; const AActor: TActorDefActor; const AWeapon: TActorDefWeapon);
   public
+    /// <summary>Binds the writer to the profile and catalogs and creates the resolver of gotos</summary>
     constructor Create(const AProfile: TActorDefProfile; const AActors: IActorDefActorCatalog;
       const AStates: IActorDefStateCatalog; const ASounds: IActorDefSoundResolver;
       const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Returns the patch text (Thing, Frame NewFrame lines) that creates or replaces the actor; the caller actor is not changed
+    /// </summary>
     function ActorText(const AActor: TActorDefActor): string;
+    /// <summary>Returns the patch text (WEAPON and frame lines) that defines the weapon</summary>
     function WeaponText(const AWeapon: TActorDefWeapon): string;
   end;
 

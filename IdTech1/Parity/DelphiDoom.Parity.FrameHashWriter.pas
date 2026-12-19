@@ -26,6 +26,9 @@ type
   strict private
     FLog: IParityLog;
   public
+    /// <summary>
+    /// Binds the writer to the log that receives the frame lines; raises EArgumentNilException when it is nil
+    /// </summary>
     constructor Create(const ALog: IParityLog);
     /// <summary>
     ///   Hashes one frame. APixels: the buffer of Width x Height pixels of ABytesPerPixel (1 or 4) bytes,

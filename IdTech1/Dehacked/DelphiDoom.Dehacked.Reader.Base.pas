@@ -26,9 +26,14 @@ type
     function CreateSection(AKind: TDehackedSectionKind; const AKeyword, ATitle: string;
       const ASource: IDehackedLineSource): TDehackedSection;
   public
+    /// <summary>Stores the keywords that open the blocks of this reader and the optional log</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog);
+    /// <summary>Returns the keywords that open a block of this reader</summary>
     function Keywords: TArray<string>;
+    /// <summary>
+    /// Reads one block that starts with AKeyword and returns its section, or nil when it produces none; abstract, each reader implements it
+    /// </summary>
     function Read(const AKeyword, ARest: string;
       const ASource: IDehackedLineSource): TDehackedSection; virtual; abstract;
   end;

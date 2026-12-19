@@ -51,7 +51,13 @@ type
     procedure CheckRotations(AFrame, ARotationCount: Integer);
     function ScanLumps: TArray<TNamedLump>;
   public
+    /// <summary>
+    /// Binds the builder to the sprite source and the log; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const ASource: IRendererSpriteSource; const ALog: ILog);
+    /// <summary>
+    /// Builds the frames and rotations of each sprite name from the sprite lumps; raises ERendererException on inconsistent lumps outside developer mode
+    /// </summary>
     function Build(const ANames: TArray<Integer>): TArray<TRendererSpriteDefinition>;
   end;
 

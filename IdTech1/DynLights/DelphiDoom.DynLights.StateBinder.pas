@@ -30,9 +30,16 @@ type
     function Matches(AState, ASprite, AFrame: Integer; AHasFrame: Boolean): Boolean;
     procedure BindState(AState, AObject, ALight: Integer);
   public
+    /// <summary>Binds the state table used to attach lights; raises EArgumentNilException when it is nil.</summary>
     constructor Create(const AStates: IDynLightStateTable);
     destructor Destroy; override;
+    /// <summary>
+    /// Starts a new text: forgets which states this text already bound, so lights from earlier texts can be replaced.
+    /// </summary>
     procedure BeginScript;
+    /// <summary>
+    /// Adds ALight to the matching states; the first time a text binds a state that has lights from another text, the lights of that object are removed first. Returns False when no state matched.
+    /// </summary>
     function Bind(AObject, ASprite, AFrame: Integer; AHasFrame: Boolean; ALight: Integer): Boolean;
   end;
 

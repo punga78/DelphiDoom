@@ -18,6 +18,7 @@ type
   /// <summary>The only place that knows the classes behind the ACS contracts</summary>
   TAcsFactory = class
   public
+    /// <summary>Builds the ACC compiler on top of the given source provider and optional log</summary>
     /// <param name="AProvider">The files that a script includes</param>
     /// <param name="ALog">May be nil</param>
     class function CreateCompiler(const AProvider: IAcsSourceProvider;

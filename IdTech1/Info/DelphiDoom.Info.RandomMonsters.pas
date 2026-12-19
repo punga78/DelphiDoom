@@ -32,6 +32,9 @@ type
       FReady: Boolean;
     function ClassOf(const AHealth: Integer): Integer;
   public
+    /// <summary>
+    /// Binds the selector to the mobj table, the game rules and the random source; raises EArgumentNilException when one is nil.
+    /// </summary>
     constructor Create(const AMobjs: IInfoMobjSource; const ARules: IInfoRandomRules;
       const ARandom: IInfoRandom);
     destructor Destroy; override;

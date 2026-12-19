@@ -24,13 +24,22 @@ type
   ///   truncated by the sector, and what is read back is what the sector kept
   /// </remarks>
   ILightSector = interface
+    /// <summary>Reads the light level of the sector.</summary>
     ['{4E7A1C93-5B28-4D60-9F13-A8C2E65D0B71}']
     function GetLightLevel: Integer;
+    /// <summary>Writes the light level; the sector may truncate it to 16 bits.</summary>
     procedure SetLightLevel(AValue: Integer);
+    /// <summary>Reads the special (type) of the sector.</summary>
     function GetSpecial: Integer;
+    /// <summary>Writes the special of the sector; the sector may truncate it to 16 bits.</summary>
     procedure SetSpecial(AValue: Integer);
+    /// <summary>Number of lines of the sector, each of which may have a neighbor.</summary>
     function GetNeighborCount: Integer;
+    /// <summary>
+    /// Returns the sector on the other side of the line at the index, or nil when the line has none.
+    /// </summary>
     function GetNeighbor(AIndex: Integer): ILightSector;
+    /// <summary>Returns the engine's own handle of the sector, so the host can find it again.</summary>
     function GetHandle: Pointer;
     /// <summary>The light level of the sector</summary>
     property LightLevel: Integer read GetLightLevel write SetLightLevel;
@@ -66,6 +75,9 @@ type
   /// <summary>Makes the thinker of one phased light: the host decides how a light is stored</summary>
   ILightPhaseSpawner = interface
     ['{7C25F8A1-0D4E-49B6-B3A7-1E58D9C02F64}']
+    /// <summary>
+    /// Creates the thinker of one phased light on the sector, starting from the given step or from the light level when the index is -1.
+    /// </summary>
     /// <param name="ABase">The base light level of the phase</param>
     /// <param name="AIndex">The first step of the phase, or -1 to take it from the light level</param>
     procedure SpawnPhased(const ASector: ILightSector; ABase, AIndex: Integer);

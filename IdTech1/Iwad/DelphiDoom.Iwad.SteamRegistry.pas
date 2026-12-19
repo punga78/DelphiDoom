@@ -22,6 +22,9 @@ type
   strict private
     class function ReadInstallLocation(AAccess, AApplicationId: Integer): string; static;
   public
+    /// <summary>
+    /// Returns the install folder of the application from the registry, trying the default, 64 bit and 32 bit views; the path ends with a backslash and is empty when it is not installed.
+    /// </summary>
     function GetInstallDirectory(AApplicationId: Integer): string;
   end;
 

@@ -38,9 +38,13 @@ type
     function Play(ADeviceId: Cardinal; ANotifyWindow: NativeUInt): Cardinal;
     /// <summary>Goes back to the start of the song; ANotifyWindow is told when it is done</summary>
     function SeekToStart(ADeviceId: Cardinal; ANotifyWindow: NativeUInt): Cardinal;
+    /// <summary>Stops playing on the device.</summary>
     procedure Stop(ADeviceId: Cardinal);
+    /// <summary>Closes the device.</summary>
     procedure Close(ADeviceId: Cardinal);
+    /// <summary>Pauses the song on the device.</summary>
     procedure Pause(ADeviceId: Cardinal);
+    /// <summary>Resumes a paused song on the device.</summary>
     procedure Resume(ADeviceId: Cardinal);
   end;
 
@@ -58,15 +62,22 @@ type
 
   /// <summary>The MIDI player of the legacy kind: a play list that the sequencer of Windows goes through</summary>
   ILegacyMidiPlayer = interface
+    /// <summary>Prepares the player and empties the play list.</summary>
     ['{E1A7C492-5D06-4B83-9F2E-8A0B3D6C7145}']
     procedure Initialize;
+    /// <summary>Stops the music and empties the play list.</summary>
     procedure ShutDown;
+    /// <summary>Appends a MIDI file to the play list.</summary>
     procedure AddFile(const AFileName: string);
+    /// <summary>Empties the play list.</summary>
     procedure ClearPlayList;
     /// <summary>Stops what plays and plays the file at AIndex of the play list</summary>
     procedure Play(AIndex: Integer);
+    /// <summary>Stops playing and releases the notification window.</summary>
     procedure Stop;
+    /// <summary>Pauses the current song.</summary>
     procedure Pause;
+    /// <summary>Resumes the current song.</summary>
     procedure Resume;
     /// <summary>The volume of the legacy player cannot be changed: nothing happens</summary>
     procedure SetVolume(ALevel: Integer);
@@ -76,19 +87,29 @@ type
 
   /// <summary>Where the module player gets the MikMod client from, and how it lets it go</summary>
   IMikModClientSource = interface
+    /// <summary>Returns the MikMod client, making it on the first call.</summary>
     ['{4F6D2A81-B7E3-4C95-A108-9D3E5B7F2C60}']
     function Client: TMikModClient;
+    /// <summary>Frees the MikMod client; the next call to Client makes a new one.</summary>
     procedure Release;
   end;
 
   /// <summary>The tracker music (MOD, S3M, XM, IT) of the engine</summary>
   IModuleMusicPlayer = interface
+    /// <summary>Starts the tracker; when it fails the player stays silent and the game goes on.</summary>
     ['{A5E93B17-C264-4D0F-8B71-3F2C6A9D0E58}']
     procedure Initialize;
+    /// <summary>Stops the tracker and releases its client.</summary>
     procedure ShutDown;
+    /// <summary>
+    /// Loads the module from memory and plays it, looping; does nothing when the player is not initialized.
+    /// </summary>
     procedure Play(AData: Pointer; ASize: Integer);
+    /// <summary>Pauses the module if it is not already paused.</summary>
     procedure Pause;
+    /// <summary>Resumes the module if it is paused.</summary>
     procedure Resume;
+    /// <summary>Stops the module.</summary>
     procedure Stop;
     /// <summary>ALevel is the 0..15 volume of the menu</summary>
     procedure SetVolume(ALevel: Integer);
@@ -117,10 +138,12 @@ type
   ///   The state (IsFailing) belongs to the engine: other units read it while the engine shuts down
   /// </summary>
   IFatalErrorSteps = interface
+    /// <summary>Whether a fatal error is already being handled.</summary>
     ['{1E94B7D3-58A0-4C26-9F1D-6D3A0C8E5B72}']
     function IsFailing: Boolean;
     /// <summary>Saves the output that is cached in memory</summary>
     procedure FlashOutput;
+    /// <summary>Records that a fatal error is being handled.</summary>
     procedure MarkFailing;
     /// <summary>Closes the demo that is being recorded</summary>
     procedure FinishDemo;
@@ -132,12 +155,14 @@ type
 
   /// <summary>The handler of the fatal errors of the engine (I_Error)</summary>
   IFatalErrorHandler = interface
+    /// <summary>Handles a fatal error: shows the message and shuts the engine down with code 1.</summary>
     ['{F2B8A5C0-7D43-4E19-A6E8-0B91D7C34F56}']
     procedure Handle(const AMessage: string);
   end;
 
   /// <summary>Where the crash report goes: a call that cannot allocate, because the heap may be corrupt</summary>
   ICrashSink = interface
+    /// <summary>Writes the zero-terminated text to the crash report; it must not allocate memory.</summary>
     ['{5C9E0A38-B4D7-4F61-8A25-D1E73F6B9084}']
     procedure Write(AText: PAnsiChar);
   end;
@@ -151,15 +176,19 @@ type
 
   /// <summary>What can be read of the memory of the program at the time of the crash</summary>
   ICrashMemory = interface
+    /// <summary>Returns whether the 32 bit range of memory can be read.</summary>
     ['{B3D61F94-2A7E-4C08-9E53-7F0A8C5D1E26}']
     function IsReadable(AAddress: Cardinal; ASize: Cardinal): Boolean;
+    /// <summary>Reads a 32 bit value at the address; call only after IsReadable.</summary>
     function ReadDWord(AAddress: Cardinal): Cardinal;
   end;
 
   /// <summary>What can be read of the memory of a 64 bit program at the time of the crash</summary>
   ICrashMemory64 = interface
+    /// <summary>Returns whether the 64 bit range of memory can be read in this process.</summary>
     ['{7A2E94C1-5D08-4B3F-A6E7-31C8F0B9D254}']
     function IsReadable(AAddress: UInt64; ASize: Cardinal): Boolean;
+    /// <summary>Reads a 64 bit value at the address; call only after IsReadable.</summary>
     function ReadQWord(AAddress: UInt64): UInt64;
   end;
 

@@ -25,6 +25,9 @@ type
     FWeaponCount: Integer;
     FHasClass: Boolean;
   public
+    /// <summary>
+    /// Stores the keywords, the log, the field reader (owned), the number of weapons of the game and whether the header names a player class
+    /// </summary>
     /// <param name="AFields">The reader owns it</param>
     /// <param name="AWeaponCount">The weapons of the game: a number from this on is wrong</param>
     /// <param name="AHasClass">The header says the class of the player too (Hexen)</param>

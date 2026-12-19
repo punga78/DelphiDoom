@@ -34,6 +34,9 @@ type
     class function IsZeroLength(const AStart, AEnd: TGlbspVertex): Boolean; static;
     procedure ConnectSidedefs(const ALine: TGlbspLinedef; const ARight, ALeft: Word);
   public
+    /// <summary>
+    /// Binds the loader to the WAD whose current level is read and to the data that receives the objects
+    /// </summary>
     /// <param name="AWad">WAD whose CurrentLevel is the level to read</param>
     /// <param name="AData">Receives the objects of the level</param>
     constructor Create(const AWad: TGlbspWad; const AData: TGlbspLevelData);
@@ -44,14 +47,28 @@ type
     /// </summary>
     function CheckForNormalNodes: Boolean;
 
+    /// <summary>Reads the VERTEXES lump into the level data</summary>
     /// <exception cref="EGlbspLevelException">no vertices</exception>
     procedure GetVertices;
+    /// <summary>
+    /// Reads the SECTORS lump into the level data; raises EGlbspLevelException when it is missing or empty
+    /// </summary>
     procedure GetSectors;
+    /// <summary>
+    /// Reads the SIDEDEFS lump into the level data, linking each sidedef to its sector; raises EGlbspLevelException when it is missing or empty
+    /// </summary>
     procedure GetSidedefs;
+    /// <summary>
+    /// Reads the Doom-format LINEDEFS lump, linking vertices and sidedefs; raises EGlbspLevelException when it is missing or empty
+    /// </summary>
     procedure GetLinedefs;
+    /// <summary>
+    /// Reads the Hexen-format LINEDEFS lump, linking vertices and sidedefs; raises EGlbspLevelException when it is missing or empty
+    /// </summary>
     procedure GetLinedefsHexen;
     /// <summary>Adds a warning, but no error, when the level has no things</summary>
     procedure GetThings;
+    /// <summary>Reads the Hexen-format THINGS lump; adds a warning, not an error, when there are none</summary>
     procedure GetThingsHexen;
     /// <summary>Reads the nodes of the level, only to reuse their lines</summary>
     procedure GetStaleNodes;

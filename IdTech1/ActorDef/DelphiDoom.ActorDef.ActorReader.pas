@@ -48,6 +48,9 @@ type
     function ReadReplaces: Boolean;
     procedure ReadStates;
   public
+    /// <summary>
+    /// Binds the reader to the scanner, flag and state readers, catalogs and sink; it keeps the actor being filled for its state owner
+    /// </summary>
     constructor Create(AScanner: TScriptScanner; const ALog: ILog; const AProfile: TActorDefProfile;
       AFlags: TActorDefFlagReader; const ANames: IActorDefNameCatalog;
       const AActors: IActorDefActorCatalog; AStates: TActorDefStateReader;
@@ -59,6 +62,7 @@ type
     function Read: Boolean;
     /// <summary>The actor is over: it goes to the sink (nothing happens if there is none)</summary>
     procedure Submit;
+    /// <summary>True while an actor has been read but not yet sent to the sink with Submit</summary>
     property Pending: Boolean read FPending;
   end;
 

@@ -58,9 +58,13 @@ type
   strict private
     FHandlers: TArray<TD3EventHandler>;
   public
+    /// <summary>Allocates a table with one handler slot per event number (all nil).</summary>
     constructor Create(const ACount: Integer);
     /// <summary>The handler of an event number; none (nil) for a number that the table does not have</summary>
     function Find(const AEventNum: Integer): TD3EventHandler;
+    /// <summary>
+    /// Stores the handler for an event number; the number must be within the table size given to the constructor.
+    /// </summary>
     procedure SetHandler(const AEventNum: Integer; const AHandler: TD3EventHandler);
   end;
 
@@ -85,6 +89,9 @@ type
     FLastChild: Integer;
     FNode: TIdHierarchy<TD3TypeInfo>;
   public
+    /// <summary>
+    /// Describes a game class by name, superclass name, factory, spawn procedure, abstract flag and printer; creates its hierarchy node.
+    /// </summary>
     /// <param name="AFactory">nil for an abstract class (ABSTRACT_DECLARATION): <c>CreateInstance</c> is an error</param>
     constructor Create(const AClassName, ASuperclassName: AnsiString; const AFactory: TD3InstanceFactory;
       const ASpawn: TD3SpawnProc; const AAbstract: Boolean; const APrinter: ID3GamePrinter);
@@ -122,13 +129,25 @@ type
     procedure RunSpawn(const AInstance: TD3Class);
     /// <summary>The code address of the spawn function: two classes that share a function have the same one</summary>
     function SpawnAddress: NativeUInt;
+    /// <summary>The class name (idTypeInfo::classname).</summary>
     property Name: AnsiString read FClassName;
+    /// <summary>The name of the superclass, empty for a root class.</summary>
     property SuperclassName: AnsiString read FSuperclassName;
+    /// <summary>The resolved superclass description, or nil when there is none or it is not declared yet.</summary>
     property Super: TD3TypeInfo read FSuper write FSuper;
+    /// <summary>
+    /// The event lookup table built by Init; nil before Init and after Shutdown. Shared with the superclass when the class adds no events.
+    /// </summary>
     property EventMap: TD3EventMap read FEventMap;
+    /// <summary>True when this class built its own event table and must free it on Shutdown.</summary>
     property FreeEventMap: Boolean read FFreeEventMap;
+    /// <summary>
+    /// The number of the class in hierarchy order, assigned by the class system; with LastChild it makes IsType a range test.
+    /// </summary>
     property TypeNum: Integer read FTypeNum write FTypeNum;
+    /// <summary>The highest type number among the descendants of this class.</summary>
     property LastChild: Integer read FLastChild write FLastChild;
+    /// <summary>The node of this class in the class hierarchy tree.</summary>
     property Node: TIdHierarchy<TD3TypeInfo> read FNode;
   end;
 
@@ -143,6 +162,9 @@ type
     FEventCanceller: ID3EventCanceller;
     function CallSpawnFunc(const AClass: TD3TypeInfo): TD3TypeInfo;
   public
+    /// <summary>
+    /// Creates the base object; the optional canceller is used by the destructor to cancel the events posted for the object.
+    /// </summary>
     constructor Create(const AEventCanceller: ID3EventCanceller = nil);
     /// <summary>idClass::~idClass: <c>idEvent::CancelEvents( this )</c></summary>
     destructor Destroy; override;

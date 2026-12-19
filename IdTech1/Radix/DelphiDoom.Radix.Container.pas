@@ -33,15 +33,28 @@ type
     procedure ReadDirectory;
     class function NameOf(const AName: array of AnsiChar): string; static;
   public
+    /// <summary>
+    /// Reads and checks the header and directory of the stream; raises EArgumentNilException for a nil stream and ERadixException when it is not a Radix container
+    /// </summary>
     /// <param name="AStream">The container; ERadixException when it is not a Radix one</param>
     /// <param name="AOwnsStream">True when the object frees the stream</param>
     constructor Create(const AStream: TStream; AOwnsStream: Boolean);
     destructor Destroy; override;
+    /// <summary>Number of lumps in the directory</summary>
     function GetCount: Integer;
+    /// <summary>The directory entry (name, position, length) of a lump; AIndex is not range checked</summary>
     function GetInfo(AIndex: Integer): TRadixLumpInfo;
+    /// <summary>Index of the first lump with that exact name; -1 when there is none</summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// Reads the bytes of a lump; raises ERadixException for a bad index or a lump that lies outside the container
+    /// </summary>
     function Read(AIndex: Integer): TBytes;
+    /// <summary>Reads the lump with that name; returns False and nil bytes when there is none</summary>
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    /// Reads ASize bytes at APosition; raises ERadixException when the range lies outside the container
+    /// </summary>
     function ReadAt(APosition, ASize: Integer): TBytes;
     /// <summary>The name of a record of the container: the bytes up to the first zero</summary>
     class function ReadName(const AName: array of AnsiChar): string; static;

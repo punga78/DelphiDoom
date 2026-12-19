@@ -22,6 +22,9 @@ type
     ///   characters of 8 bits: they are not decoded
     /// </summary>
     class function Decode(const ABuffer: TBytes; AOffset: Integer): string; static;
+    /// <summary>
+    /// Returns the text with the ASCII letters a to z in upper case, leaving other characters as they are
+    /// </summary>
     class function UpperAscii(const AText: string): string; static;
     /// <summary>Cuts the characters that are not above the space, at both ends (the old strtrim)</summary>
     class function Trim(const AText: string): string; static;

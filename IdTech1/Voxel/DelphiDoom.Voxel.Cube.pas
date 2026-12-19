@@ -26,8 +26,15 @@ type
   public
     /// <summary>ASize is the side; the cells are all empty and the caller fills them through Cells</summary>
     constructor Create(const ASize: Integer);
+    /// <summary>
+    /// Returns the color of a cell of the cube, or 0 (empty) when any coordinate is outside the cube.
+    /// </summary>
     function Cell(const AX, AY, AZ: Integer): Cardinal;
+    /// <summary>The side of the cube.</summary>
     property Size: Integer read GetSize;
+    /// <summary>
+    /// The cell array of Size^3 colors, indexed (X * Size + Y) * Size + Z; the caller writes into it directly.
+    /// </summary>
     property Cells: TArray<Cardinal> read GetCells;
   end;
 

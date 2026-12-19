@@ -69,15 +69,24 @@ type
       const ATable: TDictionary<string, TAcsSymbol>): TAcsSymbol;
     procedure DefineInternalFunctions;
   public
+    /// <summary>
+    /// Creates the table and defines the internal functions of the language (delay, random, tagwait and so on)
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The symbol is not found by name if there is one with the same name already</summary>
     function InsertGlobal(const AName: string; AKind: TAcsSymbolKind): TAcsSymbol;
+    /// <summary>
+    /// Adds a symbol visible only until FreeLocals; an existing local with the same name keeps priority
+    /// </summary>
     function InsertLocal(const AName: string; AKind: TAcsSymbolKind): TAcsSymbol;
     /// <summary>Globals first, then locals; nil if there is none</summary>
     function Find(const AName: string): TAcsSymbol;
+    /// <summary>The global symbol with the name; nil if there is none</summary>
     function FindGlobal(const AName: string): TAcsSymbol;
+    /// <summary>The local symbol with the name; nil if there is none</summary>
     function FindLocal(const AName: string): TAcsSymbol;
+    /// <summary>Forgets the local symbols; the symbol objects stay alive until the table is freed</summary>
     procedure FreeLocals;
   end;
 

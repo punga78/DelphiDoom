@@ -39,6 +39,9 @@ type
     FDynLights: IDynLightRenderCache;
     class function NewItem: Pdlsortitem_t; static;
   public
+    /// <summary>
+    /// Stores the dynamic lights cache used to find the lights of a sprite state; raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">The cache is nil</exception>
     constructor Create(const ADynLights: IDynLightRenderCache);
     /// <summary>The lights the state of the sprite has for the type of its mobj</summary>

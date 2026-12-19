@@ -40,12 +40,18 @@ type
     FFonts: ISpeedFontBuilder;
     FMapBitmaps: ISpeedMapBitmapBuilder;
   public
+    /// <summary>
+    /// Receives the log and every service used by the translation (matcher, patch builder, palette, IS2, circuit, level, font and map builders); raises EArgumentNilException when one is nil.
+    /// </summary>
     /// <param name="APatches">Makes the patches with the options of Speed</param>
     /// <exception cref="EArgumentNilException">When a dependency is nil</exception>
     constructor Create(const ALog: ILog; const AMatcher: IColorMatcher; const APatches: IGamePatchBuilder;
       const APalettes: ISpeedPaletteBuilder; const ABitmaps: ISpeedBitmapDecoder;
       const ACircuits: ISpeedCircuitReader; const ALevels: ISpeedLevelBuilder;
       const AFonts: ISpeedFontBuilder; const AMapBitmaps: ISpeedMapBitmapBuilder);
+    /// <summary>
+    /// Translates the whole container into lumps added to the WAD, skipping with a warning what is bad; returns the 3D model files that the engine must read from the container (MODELS\name).
+    /// </summary>
     function Translate(const AContainer: ISpeedContainer;
       const AWad: IGameWadComposer): TArray<TSpeedPakEntry>;
   end;

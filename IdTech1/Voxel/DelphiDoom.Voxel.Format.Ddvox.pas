@@ -26,9 +26,17 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>Keeps the log used by the text scanner; raises EArgumentNilException when it is nil.</summary>
     constructor Create(const ALog: ILog);
+    /// <summary>True when the extension is .DDVOX.</summary>
     function Handles(const AExtension: string): Boolean;
+    /// <summary>
+    /// Reads the named file through the source's voxel folders; returns False when it is not there.
+    /// </summary>
     function Locate(const ASource: IVoxelFileSource; const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    /// Decodes the text of a DDVOX file (side, then colors and "skip n" runs) into a cube model; raises EVoxelException for a bad side or a column overrun.
+    /// </summary>
     function Decode(const ABytes: TBytes): IVoxelModel;
   end;
 

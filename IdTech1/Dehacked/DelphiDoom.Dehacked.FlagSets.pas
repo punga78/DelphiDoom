@@ -19,9 +19,12 @@ type
   private
     FSets: TDictionary<string, IDehackedFlagSet>;
   public
+    /// <summary>Creates an empty registry of flag sets</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Registers ASet under AName, replacing a set already registered with that name</summary>
     procedure Add(const AName: string; const ASet: IDehackedFlagSet);
+    /// <summary>Returns the set registered under AName, or nil when there is none</summary>
     function Find(const AName: string): IDehackedFlagSet;
   end;
 

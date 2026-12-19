@@ -30,9 +30,13 @@ type
     class procedure WriteTexture(const AStream: TStream; const AName: string; AWidth, AHeight,
       APatchCount, AFirstPatch: Integer); static;
   public
+    /// <summary>Chooses the names of the patch names lump and the texture lump to write</summary>
     /// <param name="APnames">The name of the lump of the patch names (PNAMES0 or PNAMES)</param>
     /// <param name="ATexture">The name of the lump of the textures (TEXTURE0 or TEXTURE1)</param>
     constructor Create(const APnames, ATexture: string);
+    /// <summary>
+    /// Writes the RDXWnnnn patches of WallBitmaps, the three skies, the patch names and the texture lump; fills the context texture lists
+    /// </summary>
     procedure Build(const AContext: TRadixTranslationContext);
   end;
 

@@ -28,10 +28,13 @@ type
   public
     /// <summary>Starts again from the offset basis of FNV-1a</summary>
     procedure Reset;
+    /// <summary>Mixes one byte into the hash, as in FNV-1a</summary>
     procedure AddByte(AValue: Byte);
     /// <summary>A 32 bit value (negative ones included) as one step</summary>
     procedure AddInteger(AValue: Integer);
+    /// <summary>Mixes a 64 bit value as two 32 bit steps, low half first</summary>
     procedure AddInt64(AValue: Int64);
+    /// <summary>Mixes the length of the string and then its bytes</summary>
     procedure AddString(const AValue: AnsiString);
     /// <summary>
     ///   A block of memory: 4 bytes at a time while they last, then the remaining bytes one by one. The

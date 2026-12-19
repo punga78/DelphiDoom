@@ -22,7 +22,11 @@ type
   /// </summary>
   TEndoomTextArtBackgroundForeground = class(TInterfacedObject, IEndoomTextArtMethod)
   public
+    /// <summary>Returns eakBackgroundForeground.</summary>
     function GetKind: TEndoomTextArtKind;
+    /// <summary>
+    /// Picks the nearest of the 16 colors to the average: a background with a blank, or a foreground with a full block ($DB); the other color is untouched.
+    /// </summary>
     procedure Convert(const ASamples: TEndoomTextArtSamples; var ACell: TEndoomTextArtCell);
   end;
 

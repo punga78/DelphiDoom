@@ -19,12 +19,20 @@ type
   private
     function ReadName(const AReader: IUdmfValueReader): TUdmfName8;
   public
+    /// <summary>Clears the side and sets its three textures to the empty name '-'.</summary>
     procedure Reset(var ASide: TUdmfSide);
+    /// <summary>
+    /// Reads the keys of a side (offsets, textures, sector, nofakecontrast); a name longer than 8 characters is cut with a warning; False for an unknown key.
+    /// </summary>
     function Apply(const AKey: string; const AReader: IUdmfValueReader;
       var ASide: TUdmfSide): Boolean;
+    /// <summary>Returns 30, the size in bytes of one record of the lump SIDEDEFS.</summary>
     function GetBaseSize: Integer;
+    /// <summary>Returns 36, the size in bytes of one extra record of a side.</summary>
     function GetExtraSize: Integer;
+    /// <summary>Writes the record of the lump SIDEDEFS: offsets, the three texture names and the sector.</summary>
     procedure WriteBase(const ASide: TUdmfSide; const AWriter: TUdmfBinaryWriter);
+    /// <summary>Writes the extra record of the side: the offsets in fixed point and the extra flags.</summary>
     procedure WriteExtra(const ASide: TUdmfSide; const AWriter: TUdmfBinaryWriter);
   end;
 

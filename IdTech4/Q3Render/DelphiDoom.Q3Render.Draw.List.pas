@@ -32,6 +32,9 @@ type
     FEntityNumber: Integer;
     FShiftedEntityNumber: Cardinal;
   public
+    /// <summary>
+    /// Allocates the draw surface array; raises EArgumentNilException when the shader table is nil
+    /// </summary>
     constructor Create(const AShaders: IQ3ShaderTable);
     /// <summary>tr.refdef.numDrawSurfs = 0 (R_ToggleSmpFrame at the end of a frame)</summary>
     procedure Clear;
@@ -46,7 +49,9 @@ type
     /// <summary>The array: the sort works on it in place</summary>
     /// <summary>qsortFast of the ACount surfaces from AFirst (the range of one view, in the array)</summary>
     procedure SortRange(AFirst, ACount: Integer);
+    /// <summary>Number of surfaces added; can exceed the array size because the index wraps</summary>
     property Count: Integer read FCount write FCount;
+    /// <summary>The entity number set by SetEntity, used for the surfaces added next</summary>
     property EntityNumber: Integer read FEntityNumber;
   end;
 

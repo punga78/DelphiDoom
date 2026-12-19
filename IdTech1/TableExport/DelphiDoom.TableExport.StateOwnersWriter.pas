@@ -22,8 +22,14 @@ type
     FStates: IExportStateSource;
     FLookups: IExportLookups;
   public
+    /// <summary>
+    /// Binds the writer to the state source and to the name lookups; raises EArgumentNilException when either is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     constructor Create(const AStates: IExportStateSource; const ALookups: IExportLookups);
+    /// <summary>
+    /// Writes one line per state, "S_NAME=" followed by the quoted names of the things that own it.
+    /// </summary>
     function Write: string;
   end;
 

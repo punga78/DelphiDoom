@@ -67,9 +67,13 @@ type
     Flags: Cardinal;
     /// <summary>NumTics commands one after the other</summary>
     Commands: TBytes;
+    /// <summary>True when the NCMD_EXIT flag is set: the sender leaves the game.</summary>
     function IsExit: Boolean;
+    /// <summary>True when the NCMD_RETRANSMIT flag is set: RetransmitFrom is valid.</summary>
     function IsRetransmit: Boolean;
+    /// <summary>True when the NCMD_SETUP flag is set: the packet carries the start settings.</summary>
     function IsSetup: Boolean;
+    /// <summary>True when the NCMD_KILL flag is set: the game must be ended.</summary>
     function IsKill: Boolean;
   end;
 
@@ -87,11 +91,17 @@ type
     MapByte: Byte;
     /// <summary>Bit flags of the options of the engine (jumps, random monsters ...)</summary>
     Flags: Cardinal;
+    /// <summary>
+    /// Packs the settings into a packet with no tics: skill, deathmatch and option bits in RetransmitFrom, the map in StartTic, the engine version in Player.
+    /// </summary>
     function ToPacket: TNetPacket;
+    /// <summary>Reads the settings back from a setup packet written by ToPacket.</summary>
     class function FromPacket(const APacket: TNetPacket): TNetSetupInfo; static;
     /// <summary>Episode * 64 + map, as the games with episodes send it</summary>
     class function PackMap(AEpisode, AMap: Integer): Byte; static;
+    /// <summary>Returns the episode (the top two bits) of a map byte made by PackMap.</summary>
     class function UnpackEpisode(AMapByte: Byte): Integer; static;
+    /// <summary>Returns the map number (the low six bits) of a map byte made by PackMap.</summary>
     class function UnpackMap(AMapByte: Byte): Integer; static;
   end;
 
@@ -108,6 +118,9 @@ type
     ExtraTics: Integer;
     /// <summary>Tics in a second (TICRATE)</summary>
     TicRate: Integer;
+    /// <summary>
+    /// Returns settings for the given node count, player count and console player with no tic duplication, no extra tics and 35 tics per second.
+    /// </summary>
     class function Make(ANodeCount, AMaxPlayers, AConsolePlayer: Integer): TNetSyncSettings; static;
   end;
 

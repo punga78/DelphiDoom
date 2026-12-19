@@ -31,6 +31,7 @@ type
     FScripts: IActorDefScriptSink;
     FPreprocessor: IActorDefTextPreprocessor;
   public
+    /// <summary>Binds the parser to the profile, catalogs, sinks and the optional preprocessor of the text</summary>
     /// <param name="ALog">May be nil</param>
     /// <param name="APreprocessor">Prepares the text first; may be nil (the text is read as it is)</param>
     constructor Create(const AProfile: TActorDefProfile; const ALog: ILog;
@@ -38,6 +39,9 @@ type
       const AActors: IActorDefActorCatalog; const ADefinitions: IActorDefDefinitionSink;
       const AThinkers: IActorDefThinkerSink; const AScripts: IActorDefScriptSink;
       const APreprocessor: IActorDefTextPreprocessor);
+    /// <summary>
+    /// Preprocesses the text if there is a preprocessor, then reads it with a new document reader that is freed afterwards
+    /// </summary>
     procedure Parse(const AText: string);
   end;
 

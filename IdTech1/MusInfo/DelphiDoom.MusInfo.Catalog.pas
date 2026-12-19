@@ -26,14 +26,26 @@ type
     FLog: ILog;
     function IndexOf(AMusicId: Integer; const AUpperMapName: string): Integer;
   public
+    /// <summary>
+    /// Binds the catalog to the resolver that turns music names into numbers; the log is optional. Raises EArgumentNilException when the resolver is nil.
+    /// </summary>
     /// <param name="AMusic">Required</param>
     /// <param name="ALog">May be nil</param>
     constructor Create(const AMusic: IMusInfoMusicResolver; const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Upper-cases the names, resolves the music number and stores the entry, replacing one with the same map and id; returns False with a warning when the catalog is full.
+    /// </summary>
     function Add(const AEntry: TMusInfoEntry): Boolean;
+    /// <summary>Removes every entry.</summary>
     procedure Clear;
+    /// <summary>
+    /// Returns the music number of the entry with that id and map (any case), or -1 when there is none.
+    /// </summary>
     function Find(AMusicId: Integer; const AMapName: string): Integer;
+    /// <summary>Returns the number of entries held.</summary>
     function Count: Integer;
+    /// <summary>Returns the entry at the index.</summary>
     function GetEntry(AIndex: Integer): TMusInfoEntry;
   end;
 

@@ -24,8 +24,14 @@ type
     FOptions: IIwadOptions;
     FApplications: TArray<Integer>;
   public
+    /// <summary>
+    /// Binds the source to the Steam registry, the options and the applications; raises EArgumentNilException when the registry or the options are nil.
+    /// </summary>
     constructor Create(const ASteam: IIwadSteam; const AOptions: IIwadOptions;
       const AApplications: TArray<Integer>);
+    /// <summary>
+    /// Returns, for each installed application, its folder, base\ and base\wads\; empty when the search of Steam paths is switched off.
+    /// </summary>
     function GetDirectories: TArray<string>;
   end;
 

@@ -33,11 +33,22 @@ type
     FMissing: TList<string>;
     class function Key(const AName: AnsiString): string; static;
   public
+    /// <summary>
+    /// Binds the image loader; raises EArgumentNilException when nil. Pixels of loaded images are dropped unless AKeepPixels is True
+    /// </summary>
     constructor Create(const ALoader: IQ3ImageLoader; AKeepPixels: Boolean = False);
     destructor Destroy; override;
+    /// <summary>
+    /// Handle of the image with that name (case and slash insensitive), loading it on first use; 0 when it cannot be loaded
+    /// </summary>
     function Find(const AName: AnsiString): Integer;
+    /// <summary>
+    /// Gives the image of a handle (1 based); returns False and a default image for 0 or an unknown handle
+    /// </summary>
     function GetImage(AHandle: Integer; out AImage: TQ3RenderImage): Boolean;
+    /// <summary>Number of distinct images loaded so far</summary>
     function LoadedCount: Integer;
+    /// <summary>Names of the images that could not be loaded, in the order they were asked for</summary>
     function MissingNames: TArray<string>;
   end;
 

@@ -39,10 +39,20 @@ type
     function Run(const AWadPath, AGwaPath: string; AOptions: Cardinal): Integer;
   public
     // IGlbsp
+    /// <summary>
+    /// Validates paths, flags and timeout, then builds the nodes of the WAD in process and writes the output file; returns GLBSP_OK or an error code and never raises
+    /// </summary>
     function BuildNodes(AWadPath, AGwaPath: PAnsiChar; AOptions,
       ATimeoutMs: Cardinal): Integer; stdcall;
+    /// <summary>Returns the exit code of the last BuildNodes: 0, or 2 when the WAD or level was rejected</summary>
     function GetExitCode: Cardinal; stdcall;
+    /// <summary>
+    /// Copies the messages of the last build into ABuffer (nil allowed) and returns their full length
+    /// </summary>
     function GetOutput(ABuffer: PAnsiChar; ABufferSize: Cardinal): Cardinal; stdcall;
+    /// <summary>
+    /// Copies the error detail of the last failed build into ABuffer (nil allowed) and returns its full length
+    /// </summary>
     function GetErrorText(ABuffer: PAnsiChar; ABufferSize: Cardinal): Cardinal; stdcall;
   end;
 

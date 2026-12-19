@@ -23,9 +23,15 @@ type
   strict private
     FLog: IIdLibLog;
   public
+    /// <summary>Wraps the given log; every message of the printer is forwarded to it.</summary>
     constructor Create(const ALog: IIdLibLog);
+    /// <summary>Prints the text to the log as a plain message.</summary>
     procedure Printf(const AText: AnsiString);
+    /// <summary>Writes the text to the log as a warning.</summary>
     procedure Warning(const AText: AnsiString);
+    /// <summary>
+    /// Writes the text to the log as a warning, since the log has no error level; the game raises the exception itself.
+    /// </summary>
     procedure Error(const AText: AnsiString);
   end;
 

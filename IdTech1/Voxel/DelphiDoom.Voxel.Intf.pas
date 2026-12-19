@@ -21,28 +21,44 @@ type
   ///   renderers use (the DDVOX and DDMESH colors are already swapped); zero is no voxel.
   /// </summary>
   IVoxelModel = interface
+    /// <summary>The file format the model was read from.</summary>
     ['{5B1E7C20-9D43-4A86-B7F1-2C60E8A4D915}']
     function GetFormat: TVoxelFormatKind;
+    /// <summary>Size of the model along X.</summary>
     function GetSizeX: Integer;
+    /// <summary>Size of the model along Y.</summary>
     function GetSizeY: Integer;
+    /// <summary>Size of the model along Z.</summary>
     function GetSizeZ: Integer;
+    /// <summary>Pivot X in 1/256 of a voxel (KVX only).</summary>
     function GetPivotX: Integer;
+    /// <summary>Pivot Y in 1/256 of a voxel (KVX only).</summary>
     function GetPivotY: Integer;
+    /// <summary>Pivot Z in 1/256 of a voxel (KVX only).</summary>
     function GetPivotZ: Integer;
+    /// <summary>All the voxel colors, indexed (X * SizeY + Y) * SizeZ + Z.</summary>
     function GetCells: TArray<Cardinal>;
+    /// <summary>Number of mesh quads (DDMESH only).</summary>
     function GetQuadCount: Integer;
     /// <summary>The color of a voxel (zero outside the model): the index is (X * SizeY + Y) * SizeZ + Z</summary>
     function Cell(const AX, AY, AZ: Integer): Cardinal;
     /// <summary>A face of the mesh of a DDMESH file</summary>
     function Quad(const AIndex: Integer): TVoxelQuad;
+    /// <summary>The file format the model was read from.</summary>
     property Format: TVoxelFormatKind read GetFormat;
+    /// <summary>Size of the model along X.</summary>
     property SizeX: Integer read GetSizeX;
+    /// <summary>Size of the model along Y.</summary>
     property SizeY: Integer read GetSizeY;
+    /// <summary>Size of the model along Z.</summary>
     property SizeZ: Integer read GetSizeZ;
     /// <summary>The pivot of a KVX file in 1/256 of a voxel (zero for the other formats)</summary>
     property PivotX: Integer read GetPivotX;
+    /// <summary>Pivot Y in 1/256 of a voxel (KVX only).</summary>
     property PivotY: Integer read GetPivotY;
+    /// <summary>Pivot Z in 1/256 of a voxel (KVX only).</summary>
     property PivotZ: Integer read GetPivotZ;
+    /// <summary>All the voxel colors in file axes, indexed (X * SizeY + Y) * SizeZ + Z; zero is no voxel.</summary>
     property Cells: TArray<Cardinal> read GetCells;
     /// <summary>The faces of a DDMESH file (zero for the other formats)</summary>
     property QuadCount: Integer read GetQuadCount;
@@ -53,11 +69,16 @@ type
   ///   index of a cell is (X * Size + Y) * Size + Z and zero is no voxel
   /// </summary>
   IVoxelCube = interface
+    /// <summary>The side of the cube.</summary>
     ['{8E24D6B9-1F70-4C35-A2E8-6B9C0D3F7A41}']
     function GetSize: Integer;
+    /// <summary>All the cube cells, indexed (X * Size + Y) * Size + Z.</summary>
     function GetCells: TArray<Cardinal>;
+    /// <summary>The color of a cell, or zero when the coordinates are outside the cube.</summary>
     function Cell(const AX, AY, AZ: Integer): Cardinal;
+    /// <summary>The side of the cube.</summary>
     property Size: Integer read GetSize;
+    /// <summary>All the cube cells, indexed (X * Size + Y) * Size + Z.</summary>
     property Cells: TArray<Cardinal> read GetCells;
   end;
 
@@ -97,18 +118,23 @@ type
 
   /// <summary>Puts a model in a cube</summary>
   IVoxelCubeBuilder = interface
+    /// <summary>
+    /// Puts the model in a cube; the fit says whether the cube is for the renderer or for a sprite.
+    /// </summary>
     ['{4A9E52C7-D018-4B6F-83A1-7C25F9E0B684}']
     function Build(const AModel: IVoxelModel; const AFit: TVoxelCubeFit): IVoxelCube;
   end;
 
   /// <summary>The color of the palette of the game that is the nearest to a color of a voxel</summary>
   IVoxelColorMapper = interface
+    /// <summary>Returns the index of the game palette entry nearest to the color.</summary>
     ['{B0E3D749-82A5-4C1E-95F6-3D7A18C4E2B0}']
     function PaletteIndex(const AColor: Cardinal): Byte;
   end;
 
   /// <summary>Makes the patch of a sprite (the lump of Doom) from the top view of a cube</summary>
   IVoxelPatchBuilder = interface
+    /// <summary>Returns the bytes of the sprite patch made from the cube seen from the top.</summary>
     ['{7F5C2A18-3E94-4D60-B8A7-E1964D0C5F32}']
     function Build(const ACube: IVoxelCube): TBytes;
   end;
@@ -142,6 +168,7 @@ type
 
   /// <summary>The names of the lumps of the game, in the order of the directory</summary>
   IVoxelLumpNames = interface
+    /// <summary>Number of lumps in the game directory.</summary>
     ['{5D2C8E71-A0B4-4F39-9E62-71C3B8D40F5A}']
     function LumpCount: Integer;
     /// <summary>The name of a lump as the game has it (up to 8 characters, nothing after a #0)</summary>
@@ -157,6 +184,7 @@ type
     ['{A84F1E63-27C9-4B5D-8D10-E6F35B29C7A4}']
     /// <summary>Looks at a file of the file system of the game and keeps it if it is a sprite</summary>
     procedure AddFileName(const AFileName: string);
+    /// <summary>Number of voxel files kept as sprites.</summary>
     function Count: Integer;
     /// <summary>The name and the extension of a kept file, in capital letters (what the loader reads)</summary>
     function Entry(const AIndex: Integer): string;

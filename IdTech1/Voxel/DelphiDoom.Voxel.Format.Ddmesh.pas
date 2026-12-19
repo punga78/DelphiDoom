@@ -24,8 +24,15 @@ type
   /// </summary>
   TVoxelDdmeshFormat = class(TInterfacedObject, IVoxelFormat)
   public
+    /// <summary>True when the extension is .DDMESH.</summary>
     function Handles(const AExtension: string): Boolean;
+    /// <summary>
+    /// Reads the named file through the source's voxel folders; returns False when it is not there.
+    /// </summary>
     function Locate(const ASource: IVoxelFileSource; const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    /// Decodes a DDMESH file into a model with both the voxel cells and the mesh quads; raises EVoxelException for a wrong magic, version, size or truncated counts.
+    /// </summary>
     function Decode(const ABytes: TBytes): IVoxelModel;
   end;
 

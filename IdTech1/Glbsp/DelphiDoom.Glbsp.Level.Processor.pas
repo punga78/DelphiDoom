@@ -33,6 +33,9 @@ type
     FTimeProvider: TFunc<string>;
     function CurrentTimeText: string;
   public
+    /// <summary>
+    /// Binds the processor to the WAD whose current level it builds, the options and an optional message list
+    /// </summary>
     /// <param name="AWad">WAD already read; its CurrentLevel is processed</param>
     /// <param name="AOptions">Options of the build</param>
     /// <param name="AMessages">Receives the warnings; may be nil</param>

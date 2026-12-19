@@ -38,9 +38,13 @@ type
   public
     /// <summary>idTrigger_Count::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>Registers the Activate and TriggerAction handlers of the class in its event table.</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>Number of activations needed before firing; -1 once the trigger is exhausted.</summary>
     property Goal: Integer read FGoal;
+    /// <summary>Seconds between reaching the goal and activating the targets.</summary>
     property Delay: Single read FDelay;
+    /// <summary>Number of activations counted so far.</summary>
     property Count: Integer read FCount;
   end;
 

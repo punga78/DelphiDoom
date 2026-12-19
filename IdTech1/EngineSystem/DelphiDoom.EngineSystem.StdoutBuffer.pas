@@ -32,14 +32,18 @@ type
     function GetText: string;
     class function SplitLines(const AText: string): TArray<string>; static;
   public
+    /// <summary>Creates an empty buffer that starts on a new line.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds what was printed. An empty text is nothing; a single carriage return is an empty line</summary>
     procedure Append(const AText: string);
+    /// <summary>Removes all lines and starts again on a new line.</summary>
     procedure Clear;
     /// <summary>Writes the text, 8 bit, to a file; false if the file cannot be written. It never raises</summary>
     function SaveToFile(const AFileName: string): Boolean;
+    /// <summary>The number of lines held.</summary>
     property Count: Integer read GetCount;
+    /// <summary>The line at the index (default property).</summary>
     property Lines[AIndex: Integer]: string read GetLine; default;
     /// <summary>The lines, each one with CR LF at the end</summary>
     property Text: string read GetText;

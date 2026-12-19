@@ -73,6 +73,9 @@ type
     function GivesSomething: Boolean;
     /// <summary>Nothing of Radix was said of the actor</summary>
     function IsEmpty: Boolean;
+    /// <summary>
+    /// An info with nothing of Radix; the armor, energy and shield "Set" values start at -1 (not given)
+    /// </summary>
     class function Empty: TRadixActorInfo; static;
   end;
 
@@ -86,7 +89,9 @@ type
     ///   with that number, from 0 as mobjinfo; false when the patch said nothing but zeros
     /// </summary>
     function TryGetByNumber(ANumber: Integer; out AInfo: TRadixActorInfo): Boolean;
+    /// <summary>Number of actors that have Radix properties, kept by name</summary>
     function GetCount: Integer;
+    /// <summary>Number of actors that have Radix properties, kept by name</summary>
     property Count: Integer read GetCount;
   end;
 
@@ -118,15 +123,31 @@ type
     class function WeaponOf(const AToken: string): Integer; static;
     class function Key(const AName: string): string; static;
   public
+    /// <summary>
+    /// Keeps the log used for warnings about bad values (nil means no warnings) and prepares the tables by name and by number
+    /// </summary>
     /// <param name="ALog">Where the problems of the text go; may be nil</param>
     constructor Create(const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>
+    /// Starts an ACTOR block; an actor that inherits from a known one starts from the info of its parent
+    /// </summary>
     procedure BeginActor(const AName, AInheritsFrom: string);
+    /// <summary>
+    /// ACTORDEF side: reads a Radix property token and its values; returns False when the token is not a Radix one
+    /// </summary>
     function TryRead(const AToken: string; const ATokens: IActorDefTokenCursor): Boolean; overload;
     /// <summary>IDehackedExtraThingFields: a field of Rad-X of a Thing block of a patch</summary>
     function TryRead(const AThing: TDehackedReference; const AKey, AValue: string): Boolean; overload;
+    /// <summary>
+    /// Finds the info of an actor by name (case insensitive); returns False and an empty info when there is none
+    /// </summary>
     function TryGet(const AName: string; out AInfo: TRadixActorInfo): Boolean;
+    /// <summary>
+    /// Finds the info that a DEHACKED patch gave to the thing with that number (from 0); False and an empty info when none
+    /// </summary>
     function TryGetByNumber(ANumber: Integer; out AInfo: TRadixActorInfo): Boolean;
+    /// <summary>Number of actors that have Radix properties, kept by name</summary>
     function GetCount: Integer;
   end;
 

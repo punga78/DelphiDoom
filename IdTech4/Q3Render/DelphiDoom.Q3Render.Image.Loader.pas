@@ -42,10 +42,14 @@ type
     function LoadJpg(const AName: AnsiString; out AImage: TQ3RenderImage): Boolean;
     function LoadSearching(const AName: AnsiString; out AImage: TQ3RenderImage): Boolean;
   public
+    /// <summary>
+    /// Binds the file source; raises EArgumentNilException when nil. AExtensionSearch selects the ioquake3 extension search
+    /// </summary>
     constructor Create(const AFiles: IQ3RenderFiles; const ALog: ILog = nil; AExtensionSearch: Boolean = False);
     /// <summary>The files found in a format that is not decoded (png, pcx, bmp) while searching</summary>
     property UnsupportedFound: Integer read FUnsupported;
     destructor Destroy; override;
+    /// <summary>Loads the image by name: a tga falls back to the jpg of the same name; returns False when no file loads</summary>
     function Load(const AName: AnsiString; out AImage: TQ3RenderImage): Boolean;
   end;
 

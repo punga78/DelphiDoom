@@ -26,6 +26,9 @@ type
       FSource: IInfoMobjSource;
       FCache: TArray<Integer>;
   public
+    /// <summary>
+    /// Binds the lookup to the mobj table and allocates the 65536-entry cache; raises EArgumentNilException when the source is nil.
+    /// </summary>
     constructor Create(const ASource: IInfoMobjSource);
     /// <summary>
     ///   The thing with the number; -1 if none. The things added by patches (from the end of

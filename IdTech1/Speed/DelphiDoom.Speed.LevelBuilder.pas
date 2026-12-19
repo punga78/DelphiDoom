@@ -29,8 +29,14 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>
+    /// Binds the builder to the log that receives its warnings; raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <param name="ALog">Receives the warnings; EArgumentNilException when nil</param>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Turns the circuit files into the lumps of a Doom level (THINGS, LINEDEFS, SIDEDEFS, VERTEXES, SECTORS, PATH, empty node lumps) added to the WAD; returns False with a warning, adding nothing, when the files are too short or unusable.
+    /// </summary>
     function Build(const ALevelName, APrefix: string; const AMapData, ASectorData, APathData: TBytes;
       AScale: Integer; const AExtraFlat: string; const AWad: IGameWadComposer): Boolean;
   end;

@@ -26,8 +26,13 @@ type
     FManager: IDeclManager;
     function Wrap(const ADecl: IDecl): ID3EntityDef;
   public
+    /// <summary>Binds the adapter to the declaration manager that owns the entityDef declarations.</summary>
     constructor Create(const AManager: IDeclManager);
+    /// <summary>Looks up an entityDef by name without creating it; returns nil when it does not exist.</summary>
     function FindEntityDef(const AName: AnsiString): ID3EntityDef;
+    /// <summary>
+    /// Returns the entityDef at the given declaration index, or nil when the index does not give an entityDef.
+    /// </summary>
     function FindEntityDefByIndex(const AIndex: Integer): ID3EntityDef;
   end;
 

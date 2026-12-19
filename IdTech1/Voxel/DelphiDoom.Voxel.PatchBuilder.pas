@@ -26,7 +26,13 @@ type
   strict private
     FMapper: IVoxelColorMapper;
   public
+    /// <summary>
+    /// Keeps the color mapper that converts voxel colors to palette indexes; raises EArgumentNilException when it is nil.
+    /// </summary>
     constructor Create(const AMapper: IVoxelColorMapper);
+    /// <summary>
+    /// Builds the sprite patch bytes (header, column offsets, posts) from the first voxel along Z of each column; raises EArgumentNilException when the cube is nil.
+    /// </summary>
     function Build(const ACube: IVoxelCube): TBytes;
   end;
 

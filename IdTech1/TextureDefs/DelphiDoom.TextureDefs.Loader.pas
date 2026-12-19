@@ -28,10 +28,14 @@ type
     FPk3Reader: ITextureDefsPk3Reader;
     function ReadNeeded(const AName: string): TBytes;
   public
+    /// <summary>Binds the loader to the lump source and the readers of PNAMES, TEXTUREx and PK3 textures</summary>
     constructor Create(const ASource: ITextureDefsLumpSource;
       const APatchNamesReader: ITextureDefsPatchNamesReader;
       const ATextureReader: ITextureDefsTextureLumpReader;
       const APk3Reader: ITextureDefsPk3Reader);
+    /// <summary>
+    /// Reads PNAMES and TEXTURE1 (both needed), then TEXTURE2 and TEXTURE3 if present, then TEXTURE0 of the PK3 when requested; raises ETextureDefsException if a needed lump is missing
+    /// </summary>
     function Load(AIncludePk3: Boolean): TTextureDefsSet;
   end;
 

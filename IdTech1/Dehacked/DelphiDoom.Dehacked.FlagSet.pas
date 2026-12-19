@@ -25,6 +25,9 @@ type
     FExtraFrom: Integer;
     function IndexOfName(const AName: string): Integer;
   public
+    /// <summary>
+    /// Stores the flag names and the ways a name may be written (tried prefixes, removed prefixes, trimming); indexes the names, the first of equal names wins
+    /// </summary>
     /// <param name="ANames">The names in the order of the bits</param>
     /// <param name="APrefixes">Prefixes that are tried, in order, before the name as it is (MF_, MF_EX_ ...)</param>
     /// <param name="AStripped">Prefixes that are removed from a name before it is looked for; with them a name must not be empty</param>
@@ -33,7 +36,11 @@ type
     constructor Create(const ANames, APrefixes, AStripped: TArray<string>; ATrim: Boolean;
       AExtraFrom: Integer = -1);
     destructor Destroy; override;
+    /// <summary>Returns the names of the flags in the order of the bits</summary>
     function Names: TArray<string>;
+    /// <summary>
+    /// Turns a number or a list of flag names into a bit mask in AMask; flags beyond AExtraFrom go to AExtra. Returns False when no flag was found
+    /// </summary>
     function Resolve(const AText: string; ANumber: Integer; AIsNumber: Boolean;
       out AMask, AExtra: Integer): Boolean;
   end;

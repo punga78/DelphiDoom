@@ -27,8 +27,12 @@ type
     FHasSound: Boolean;
     function NameAt(const ABytes: TBytes; AOffset: Integer): string;
   public
+    /// <summary>Chooses the entry layout: with AHasSound each entry has a 4 byte sound number (Strife)</summary>
     /// <param name="AHasSound">True for the lump of Strife</param>
     constructor Create(AHasSound: Boolean);
+    /// <summary>
+    /// Reads every whole entry of the lump (two names, episode, optional sound); a trailing partial entry is dropped
+    /// </summary>
     function Read(const ABytes: TBytes): TArray<TDefSwitchPair>;
   end;
 

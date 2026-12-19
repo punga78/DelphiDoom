@@ -29,9 +29,14 @@ type
     FHandle: HMODULE;
     FGlbsp: IGlbsp;
   public
+    /// <summary>
+    /// Loads the DLL ALibraryName and obtains its IGlbsp; raises EGlbspException when the DLL cannot be loaded, lacks the export or its creation fails
+    /// </summary>
     constructor Create(const ALibraryName: string = DDGLBSP_LIBRARY_NAME);
     destructor Destroy; override;
+    /// <summary>Name of the DLL that was loaded</summary>
     property LibraryName: string read FLibraryName;
+    /// <summary>The IGlbsp created by the DLL; release it before the loader is destroyed</summary>
     property Glbsp: IGlbsp read FGlbsp;
   end;
 

@@ -23,6 +23,7 @@ type
   private
     FHexen: TUdmfHexenThingFlags;
   public
+    /// <summary>Keeps the common flag bits and the bits of Hexen for game type, dormant and classes.</summary>
     constructor Create(const AFlags: TUdmfCommonThingFlags; const AHexen: TUdmfHexenThingFlags);
     function Apply(const AKey: string; const AReader: IUdmfValueReader;
       var AThing: TUdmfThing): Boolean; override;

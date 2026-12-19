@@ -27,9 +27,15 @@ type
     FParser: IDynLightParser;
     procedure ParseText(const AText: string);
   public
+    /// <summary>
+    /// Binds the text source, optional text filter and parser; raises EArgumentNilException when ASource or AParser is nil.
+    /// </summary>
     /// <param name="AFilter">May be nil: the text goes to the parser as it is</param>
     constructor Create(const ASource: IDynLightTextSource; const AFilter: IDynLightTextFilter;
       const AParser: IDynLightParser);
+    /// <summary>
+    /// Parses every LIGHTDEF lump in the WADs and every LIGHTDEF/LIGHTDEF.txt entry in PAK/PK3 files, plus the GLDEFS ones when AGldefsAsLightDef; True if any lump or entry was found, even an empty one.
+    /// </summary>
     function Load(AGldefsAsLightDef: Boolean): Boolean;
   end;
 

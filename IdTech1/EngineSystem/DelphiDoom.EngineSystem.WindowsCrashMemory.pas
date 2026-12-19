@@ -20,7 +20,9 @@ type
   /// <summary>The memory of the running process, checked with IsBadReadPtr before it is read</summary>
   TWindowsCrashMemory = class(TInterfacedObject, ICrashMemory)
   public
+    /// <summary>Returns whether the range can be read, checked with IsBadReadPtr.</summary>
     function IsReadable(AAddress: Cardinal; ASize: Cardinal): Boolean;
+    /// <summary>Reads the 32 bit value at the address without any check.</summary>
     function ReadDWord(AAddress: Cardinal): Cardinal;
   end;
 

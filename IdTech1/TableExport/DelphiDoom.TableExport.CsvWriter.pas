@@ -28,10 +28,16 @@ type
     /// <summary>The position of the first line that is ALine; -1 if there is none</summary>
     class function IndexOfLine(const APatch: TArray<string>; const ALine: string): Integer; static;
   public
+    /// <summary>
+    /// Binds the writer to the state source and to the enum names; raises EArgumentNilException when either is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     constructor Create(const AStates: IExportStateSource; const AEnums: IExportEnumNames);
+    /// <summary>Builds the CSV of the things from the lines of a DEHACKED patch.</summary>
     function MobjInfo(const APatch: TArray<string>): TArray<string>;
+    /// <summary>Builds the CSV of the states from the lines of a DEHACKED patch, adding the state names.</summary>
     function States(const APatch: TArray<string>): TArray<string>;
+    /// <summary>Builds the CSV of the sprite names, one line per sprite of the game.</summary>
     function Sprites: TArray<string>;
   end;
 

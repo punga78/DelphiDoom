@@ -29,6 +29,9 @@ type
     class procedure Consider(const AFileName: string; const ACatalog: IRendererPk3Catalog;
       const ATextures, AFlats: TList<string>); static;
   public
+    /// <summary>
+    /// Returns the sorted, duplicate free names of the PK3 images that become textures and flats, skipping names that already exist
+    /// </summary>
     function Select(const AEntryNames: TArray<string>;
       const ACatalog: IRendererPk3Catalog): TRendererPk3Names;
   end;

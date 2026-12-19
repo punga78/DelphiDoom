@@ -37,6 +37,9 @@ type
     ///   old code printed; EArgumentNilException if one of them is nil
     /// </summary>
     constructor Create(const ACommandLine: ICommandLine; const ALog: ILog);
+    /// <summary>
+    /// Reads -dup (1..9), -extratic, -port, -left, -right, -back and -net with the player number and the host list, logging what the old code printed.
+    /// </summary>
     function Read(APreviousPort: Integer): TNetCommandLineOptions;
   end;
 

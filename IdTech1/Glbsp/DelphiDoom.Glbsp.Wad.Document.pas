@@ -68,6 +68,7 @@ type
     class function AlignLength(const ALength: Integer): Integer; static;
     class function LumpNameToString(const AName: array of AnsiChar): AnsiString; static;
   public
+    /// <summary>Creates an empty WAD with no lumps, levels or warnings</summary>
     constructor Create;
     destructor Destroy; override;
 
@@ -119,18 +120,30 @@ type
     /// </summary>
     procedure AddGLTextLine(const AKeyword, AValue: AnsiString);
 
+    /// <summary>Records in the current level that a soft limit (ASoft flag) was exceeded</summary>
     procedure MarkSoftFailure(const ASoft: Integer);
+    /// <summary>Records in the current level that a hard limit (AHard flag) was exceeded</summary>
     procedure MarkHardFailure(const AHard: Integer);
+    /// <summary>Records in the current level that the AV5 flag forced a switch to the version 5 format</summary>
     procedure MarkV5Switch(const AV5: Integer);
+    /// <summary>
+    /// Records in the current level that the ZDBSP format is used and clears the vertex limit flags
+    /// </summary>
     procedure MarkZDSwitch;
 
+    /// <summary>Kind of the WAD (IWAD or PWAD) read from the header</summary>
     property Kind: TGlbspWadKind read FKind;
+    /// <summary>Number of directory entries</summary>
     property NumEntries: Integer read FNumEntries;
+    /// <summary>Offset of the directory in the file</summary>
     property DirStart: Integer read FDirStart;
     /// <summary>Directory in the order it is written; the list owns it</summary>
     property Directory: TObjectList<TGlbspLump> read FDirectory;
+    /// <summary>Level that FindLevelLump and the Create methods work on; set by FindNextLevel</summary>
     property CurrentLevel: TGlbspLump read FCurrentLevel write FCurrentLevel;
+    /// <summary>Names of the levels found in the directory</summary>
     property LevelNames: TStringList read FLevelNames;
+    /// <summary>Warnings collected while reading and building; the WAD owns the list</summary>
     property Warnings: TStringList read FWarnings;
   end;
 

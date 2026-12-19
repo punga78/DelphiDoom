@@ -17,7 +17,9 @@ type
   /// <summary>The only place that knows the classes of the levels</summary>
   TRadixLevelFactory = class
   public
+    /// <summary>Creates the reader of the level bytes</summary>
     class function CreateReader: IRadixLevelReader; static;
+    /// <summary>Creates the selector of the corrections by version of the game</summary>
     class function CreateFixSelector: IRadixLevelFixSelector; static;
     /// <summary>The step of the translation that makes the levels (GenerateLevels: with the extra lumps)</summary>
     class function CreatePart(AExtraInfo: Boolean = True): IRadixPart; static;

@@ -149,6 +149,9 @@ type
     function DemandSymbol(const AName: string): TAcsSymbol;
     procedure Outside;
   public
+    /// <summary>
+    /// Binds the parser to the diagnostics, tables, writer and tokenizer it reads from and writes to
+    /// </summary>
     constructor Create(const ADiagnostics: TAcsDiagnostics; const ASymbols: TAcsSymbolTable;
       const AStrings: TAcsStringTable; const AWriter: TAcsObjectWriter;
       const ATokenizer: TAcsTokenizer);
@@ -158,7 +161,9 @@ type
     property ScriptCount: Integer read FScriptCount;
     /// <summary>Of those, the ones that start with the map (open)</summary>
     property OpenScriptCount: Integer read FOpenScriptCount;
+    /// <summary>Number of map variables declared so far</summary>
     property MapVarCount: Integer read FMapVarCount;
+    /// <summary>Number of world variables declared so far</summary>
     property WorldVarCount: Integer read FWorldVarCount;
   end;
 
