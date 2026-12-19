@@ -365,6 +365,8 @@ uses
   DelphiDoom.Tests.D3Game.RadiusScenario in 'Source\DelphiDoom.Tests.D3Game.RadiusScenario.pas',
   DelphiDoom.Tests.D3Game.RadiusParity in 'Source\DelphiDoom.Tests.D3Game.RadiusParity.pas',
   DelphiDoom.Tests.D3Game.ActorPain in 'Source\DelphiDoom.Tests.D3Game.ActorPain.pas',
+  DelphiDoom.Tests.D3Game.TraceParity in 'Source\DelphiDoom.Tests.D3Game.TraceParity.pas',
+  DelphiDoom.Tests.D3Game.MarsCityDamage in 'Source\DelphiDoom.Tests.D3Game.MarsCityDamage.pas',
   DelphiDoom.Tests.D3Game.MarsCityCombat in 'Source\DelphiDoom.Tests.D3Game.MarsCityCombat.pas',
   DelphiDoom.Tests.D3Game.AIWander in 'Source\DelphiDoom.Tests.D3Game.AIWander.pas',
   DelphiDoom.Tests.D3Game.ActorScript in 'Source\DelphiDoom.Tests.D3Game.ActorScript.pas',

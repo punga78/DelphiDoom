@@ -58,7 +58,7 @@ uses
   System.SysUtils, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SkinRemap,
-  DelphiDoom.D3Render.Transform, DelphiDoom.D3Game.LocalTrace, DelphiDoom.D3Game.Md5NearestJoint,
+  DelphiDoom.D3Render.Transform, DelphiDoom.D3Game.LocalTrace, DelphiDoom.D3Game.Md5SurfaceMeshes,
   DelphiDoom.Models.Anim.Intf, DelphiDoom.D3Game.AnimatedEntity;
 
 constructor TD3RenderModelTrace.Create(const AWorld: ID3RenderWorld; const AMaterials: ID3RenderMaterials;
@@ -104,8 +104,8 @@ var
   LMatrix: TD3Matrix4;
   LLocalStart, LLocalEnd: TGeoVec3;
   LLocal: TD3LocalTraceResult;
-  LIndex: Integer;
-  LMesh: IMd5Mesh;
+  LIndex, LMesh: Integer;
+  LMeshModel: IMd5Model;
 begin
   AHit := Default(TD3RenderModelHit);
   AHit.Fraction := 1.0;
@@ -167,10 +167,10 @@ begin
       AHit.Normal := TD3Transform.LocalVectorToGlobal(LMatrix, LLocal.Normal);
       AHit.Material := FCatalog.FindMaterial(string(LShader.Info.Name));
       // refEnt->hModel->NearestJoint( i, ... ): the mesh of the surface of the MD5 of the entity
-      LMesh := TD3Md5NearestJoint.MeshOfSurface(MeshModelOf(AEntity), LNames, LIndex);
-      if Assigned(LMesh) then
-        AHit.JointNumber := TD3Md5NearestJoint.OfTriangle(LMesh, LLocal.Indexes[0], LLocal.Indexes[1],
-          LLocal.Indexes[2])
+      LMeshModel := MeshModelOf(AEntity);
+      LMesh := TD3Md5SurfaceMeshes.MeshOfSurface(LMeshModel, LNames, LIndex);
+      if LMesh >= 0 then
+        AHit.JointNumber := LMeshModel.NearestJoint(LMesh, LLocal.Indexes[0], LLocal.Indexes[1], LLocal.Indexes[2])
       else
         AHit.JointNumber := 0;
     end;
