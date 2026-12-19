@@ -31,7 +31,9 @@ type
       'entityDef func_door { "spawnclass" "idDoor" }'#10 +
       'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
       'entityDef info_player_start { "spawnclass" "idPlayerStart" }'#10 +
-      'entityDef target_endlevel { "spawnclass" "idTarget_EndLevel" }'#10;
+      'entityDef target_endlevel { "spawnclass" "idTarget_EndLevel" }'#10 +
+      // the original stops the game in idPlayer::Init without it (idWeapon::GetAmmoNameForNum)
+      'entityDef ammo_types { "ammo_bullets" "1" }'#10;
     /// <summary>A file of the folder materials</summary>
     MATERIALS: AnsiString =
       'textures/solid { solid }'#10 +

@@ -43,6 +43,9 @@ type
 
 implementation
 
+uses
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Types;
+
 const
   SDamageDef = 'damage_moverCrush';
   SUsage = 'usage: damage <name of entity to damage> <damage>' + #10;
@@ -97,7 +100,8 @@ begin
     AGame.Printf(SNotFound);
     Exit;
   end;
-  LEntity.Damage(SDamageDef, AsciiToInt(AArgs.Argv(2)));
+  // gameLocal.world as inflictor and attacker (nil is the world), straight up
+  LEntity.Damage(nil, nil, TIdVec3.Create(0, 0, 1), SDamageDef, AsciiToInt(AArgs.Argv(2)), D3_INVALID_JOINT);
 end;
 
 end.

@@ -55,7 +55,7 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef;
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Types;
 
 const
   D3_CRUSH_DAMAGE_DEF: AnsiString = 'damage_moverCrush';
@@ -108,7 +108,7 @@ end;
 procedure TD3MoverPeriodic.EventPartBlocked(const ABlockingEntity: TD3Entity);
 begin
   if (FCrushDamage > 0) and Assigned(ABlockingEntity) then
-    ABlockingEntity.Damage(D3_CRUSH_DAMAGE_DEF, FCrushDamage);
+    ABlockingEntity.Damage(Self, Self, TIdVec3.Create(0, 0, 0), D3_CRUSH_DAMAGE_DEF, FCrushDamage, D3_INVALID_JOINT);
 end;
 
 end.
