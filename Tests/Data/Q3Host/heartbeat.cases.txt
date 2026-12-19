@@ -1,0 +1,72 @@
+# Cases of the heartbeat to the masters (issue #254): read by Tools\Verifica\254\hbgen.c (the real SV_MasterHeartbeat,
+# SV_MasterShutdown and SV_Heartbeat_f of 1.32) and by DelphiDoom.Tests.Q3Host.MasterHeartbeat; the answers are
+# Tests\Data\Q3Host\heartbeat.golden.txt
+resolve master.quake3arena.com 192.0.2.10
+resolve m2.example.net:1234 198.51.100.7:1234
+resolve m3.example.net fail
+resolve m4.example.net 203.0.113.9
+resolve : 10.1.2.3:40000
+# a LAN server and a listen server never send
+dedicated 0
+beat
+dedicated 1
+beat
+dump
+# an internet server: the first beat resolves and sends, then it waits 300 seconds
+dedicated 2
+time 0
+beat
+dump
+time 299999
+beat
+time 300000
+beat
+dump
+# the other masters: empty ones are skipped, a port in the name is ignored (PORT_MASTER wins)
+master 2 m2.example.net:1234
+master 3 m3.example.net
+master 4 m4.example.net
+time 600000
+beat
+dump
+# a failed name is cleared and is not resolved again
+time 900000
+beat
+dump
+# a cvar changed after it was resolved is resolved again; the same value changes nothing
+master 4 m4.example.net
+master 2 m4.example.net
+time 1200000
+beat
+# the only name that holds its port is ":" (the arguments of strstr are swapped in the C)
+master 5 :
+time 1500000
+beat
+dump
+# a name that is set again after the failure is tried again
+master 3 m3.example.net
+time 1800000
+beat
+# heartbeat command: the next frame sends
+time 1800001
+beat
+heartbeatf
+dump
+beat
+dump
+# shutdown: two heartbeats at once, whatever the time
+time 1800002
+shutdown
+dump
+# not dedicated 2: the shutdown sends nothing
+dedicated 1
+shutdown
+dump
+# negative and wrapped times
+dedicated 2
+time -500
+heartbeatf
+beat
+time 2147483000
+heartbeatf
+beat

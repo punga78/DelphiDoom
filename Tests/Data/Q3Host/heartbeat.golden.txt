@@ -1,0 +1,217 @@
+> resolve master.quake3arena.com 192.0.2.10
+> resolve m2.example.net:1234 198.51.100.7:1234
+> resolve m3.example.net fail
+> resolve m4.example.net 203.0.113.9
+> resolve : 10.1.2.3:40000
+> dedicated 0
+> beat
+> dedicated 1
+> beat
+> dump
+state next=0
+cvar sv_master1=[master.quake3arena.com] modified=1
+cvar sv_master2=[] modified=1
+cvar sv_master3=[] modified=1
+cvar sv_master4=[] modified=1
+cvar sv_master5=[] modified=1
+> dedicated 2
+> time 0
+> beat
+print: Resolving master.quake3arena.com\n
+resolve master.quake3arena.com
+print: master.quake3arena.com resolved to 192.0.2.10:27950\n
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+> dump
+state next=300000
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[] modified=1
+cvar sv_master3=[] modified=1
+cvar sv_master4=[] modified=1
+cvar sv_master5=[] modified=1
+> time 299999
+> beat
+> time 300000
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+> dump
+state next=600000
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[] modified=1
+cvar sv_master3=[] modified=1
+cvar sv_master4=[] modified=1
+cvar sv_master5=[] modified=1
+> master 2 m2.example.net:1234
+> master 3 m3.example.net
+> master 4 m4.example.net
+> time 600000
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Resolving m2.example.net:1234\n
+resolve m2.example.net:1234
+print: m2.example.net:1234 resolved to 198.51.100.7:27950\n
+print: Sending heartbeat to m2.example.net:1234\n
+send type=4 ip=198.51.100.7 port=27950 heartbeat QuakeArena-1\n
+print: Resolving m3.example.net\n
+resolve m3.example.net
+print: Couldn't resolve address: m3.example.net\n
+print: Resolving m4.example.net\n
+resolve m4.example.net
+print: m4.example.net resolved to 203.0.113.9:27950\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+> dump
+state next=900000
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m2.example.net:1234] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[] modified=1
+> time 900000
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m2.example.net:1234\n
+send type=4 ip=198.51.100.7 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+> dump
+state next=1200000
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m2.example.net:1234] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[] modified=1
+> master 4 m4.example.net
+> master 2 m4.example.net
+> time 1200000
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Resolving m4.example.net\n
+resolve m4.example.net
+print: m4.example.net resolved to 203.0.113.9:27950\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+> master 5 :
+> time 1500000
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Resolving :\n
+resolve :
+print: : resolved to 10.1.2.3:-25536\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
+> dump
+state next=1800000
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m4.example.net] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[:] modified=0
+> master 3 m3.example.net
+> time 1800000
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Resolving m3.example.net\n
+resolve m3.example.net
+print: Couldn't resolve address: m3.example.net\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
+> time 1800001
+> beat
+> heartbeatf
+> dump
+state next=-9999999
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m4.example.net] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[:] modified=0
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
+> dump
+state next=2100001
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m4.example.net] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[:] modified=0
+> time 1800002
+> shutdown
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
+> dump
+state next=2100002
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m4.example.net] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[:] modified=0
+> dedicated 1
+> shutdown
+> dump
+state next=-9999
+cvar sv_master1=[master.quake3arena.com] modified=0
+cvar sv_master2=[m4.example.net] modified=0
+cvar sv_master3=[] modified=0
+cvar sv_master4=[m4.example.net] modified=0
+cvar sv_master5=[:] modified=0
+> dedicated 2
+> time -500
+> heartbeatf
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
+> time 2147483000
+> heartbeatf
+> beat
+print: Sending heartbeat to master.quake3arena.com\n
+send type=4 ip=192.0.2.10 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to m4.example.net\n
+send type=4 ip=203.0.113.9 port=27950 heartbeat QuakeArena-1\n
+print: Sending heartbeat to :\n
+send type=4 ip=10.1.2.3 port=40000 heartbeat QuakeArena-1\n
