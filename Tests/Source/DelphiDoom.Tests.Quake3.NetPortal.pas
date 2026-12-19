@@ -7,9 +7,10 @@
 {  cgame of OpenArena adds the RT_PORTALSURFACE entities of the                }
 {  misc_portal_surface of the map; the front end of the client must find the   }
 {  surfaces of the mirror (textures/proto2/mirrorfloor) and render the view    }
-{  through them. The frames of those views are the cases of                    }
+{  through them when it is on the screen. One scene out of 30 with the entity   }
+{  of a mirror, with a view through it or not, is a case of                    }
 {  Tests\Data\Q3Render\portal.oa_dm2.live.cases.txt, that TTestQ3PortalParity  }
-{  replays against the real C                                                  }
+{  replays against the real C: the C gives a view for the same cases           }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -22,7 +23,8 @@ interface
 
 uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Clock.Intf, DelphiDoom.Quake3.DedicatedServer,
-  DelphiDoom.Tests.Quake3.UdpFake, DelphiDoom.Tests.Quake3.PcmOutputFake, DelphiDoom.GameHost.Audio.Intf;
+  DelphiDoom.Tests.Quake3.UdpFake, DelphiDoom.Tests.Quake3.PcmOutputFake, DelphiDoom.GameHost.Audio.Intf,
+  DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Tests.Q3Render.GlApiFake;
 
 type
   /// <summary>
@@ -44,6 +46,8 @@ type
     FSoundOutput: TQ3FakePcmOutput;
     FSoundOutputIntf: IGameHostPcmOutput;
     FCases: TStringList;
+    FGlApi: TQ3FakeGlApi;
+    FGlApiIntf: IQ3GlApi;
     function OpenArenaFolder: string;
     procedure CreateBoth;
     procedure Step(AFrames: Integer);
@@ -64,13 +68,15 @@ uses
   DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DummyClient,
   DelphiDoom.Quake3.Screen.Intf, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Q3Render.Host.Adapter,
   DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Tests.Quake3.ScreenFake,
-  DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.GlContextFake, DelphiDoom.Tests.Shared.Files,
+  DelphiDoom.Tests.Q3Render.GlContextFake, DelphiDoom.Tests.Shared.Files,
   DelphiDoom.Tests.Shared.Skip;
 
 const
-  // the views through a mirror that the test waits for, and the frames it gives them at most
-  WANTED_PORTAL_VIEWS = 60;
+  // the frames of the game, and one scene with the entity of a mirror out of so many is a case of the oracle
   MAXIMUM_FRAMES = 3000;
+  CASE_EVERY = 30;
+  // the views through a mirror of the C (portalgen.c) for those cases
+  CASE_VIEWS = 17;
   // ByteToDir(0), the axis 0 of the entity of a mirror (eventParm 0), as CG_Portal makes it: the same of portalgen.c
   MIRROR_AXIS_TEXT = ' bf06964f 00000000 3f59c444 ';
 
@@ -91,6 +97,7 @@ procedure TTestQ3NetPortal.TearDown;
 begin
   FreeAndNil(FClient);
   FreeAndNil(FServer);
+  FGlApiIntf := nil;
   FSoundOutputIntf := nil;
   FCases.Free;
   FClientOutput.Free;
@@ -127,7 +134,10 @@ begin
     end, nil, nil, nil, FNetwork.Machine(1));
   Assert.IsTrue(TQ3CommandLine.Parse(['-fs_homepath', TPath.Combine(FHome, '2'), '-fs_basepath', LFolder,
     '-cgame', '-glwindow', '+connect', '10.0.0.1'], LOptions, LError), LError);
-  LScreen := TQ3FakeScreen.Create(TQ3FakeGlContext.Create(TQ3FakeGlApi.Create));
+  // the calls of the backend arrive here: the clip plane of the views through a mirror among them
+  FGlApi := TQ3FakeGlApi.Create;
+  FGlApiIntf := FGlApi;
+  LScreen := TQ3FakeScreen.Create(TQ3FakeGlContext.Create(FGlApiIntf));
   FClient := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(FClock),
     procedure(AText: string)
     begin
@@ -210,7 +220,8 @@ var
   LPrevious: TQ3DrawSurfsEvent;
   LCases, LExpected: TStringList;
   LSummary, LCasesFile, LLine: string;
-  LMirrorAxes: Boolean;
+  LMirrorAxes, LSceneMirror: Boolean;
+  LCasesWithView, LClipPlanesBefore, LMirrorScenes: Integer;
 begin
   CreateBoth;
   LFrame := 0;
@@ -228,6 +239,10 @@ begin
   LPortalViews := 0;
   LPortalSurfaces := 0;
   LMirrorAxes := True;
+  LSceneMirror := False;
+  LCasesWithView := 0;
+  LMirrorScenes := 0;
+  LClipPlanesBefore := FGlApi.Count('ClipPlane');
   LCases := FCases;
   LViewsBefore := LFront.Stats.PortalViews;
   LPrevious := LFront.OnDrawSurfs;
@@ -238,26 +253,43 @@ begin
     var
       LEntity: Integer;
       LCase: string;
+      LPortals: Boolean;
     begin
       if AView.IsPortal then
       begin
-        // the scene of the view through the mirror, as a case of the oracle
+        // the view through a mirror comes before the main view of its scene
         Inc(LPortalViews);
         Inc(LPortalSurfaces, Length(ASurfaces));
-        LCase := CaseOf(ARefDef, AEntities);
-        LCases.Add(LCase);
-        LMirrorAxes := LMirrorAxes and LCase.Contains(MIRROR_AXIS_TEXT);
+        LSceneMirror := True;
       end
       else if (ARefDef.RdFlags and RDF_NOWORLDMODEL) = 0 then
+      begin
+        LPortals := False;
         for LEntity := 0 to High(AEntities) do
           if AEntities[LEntity].ReType = RT_PORTALSURFACE then
+          begin
             Inc(LPortalEntities);
+            LPortals := True;
+          end;
+        // the scenes with the entity of a mirror are the cases of the oracle, with a view through it or not
+        if LPortals then
+          Inc(LMirrorScenes);
+        if LPortals and (LMirrorScenes mod CASE_EVERY = 1) then
+        begin
+          LCase := CaseOf(ARefDef, AEntities);
+          LCases.Add(LCase);
+          LMirrorAxes := LMirrorAxes and LCase.Contains(MIRROR_AXIS_TEXT);
+          if LSceneMirror then
+            Inc(LCasesWithView);
+        end;
+        LSceneMirror := False;
+      end;
       LPrevious(AView, ARefDef, ASurfaces, AEntities, APolys, ADlights);
     end;
   try
     // the client goes at com_maxfps, the server at sv_fps: the client looks around where it was put
     LFrame := 0;
-    while (LFrame < MAXIMUM_FRAMES) and (LPortalViews < WANTED_PORTAL_VIEWS) do
+    while LFrame < MAXIMUM_FRAMES do
     begin
       Step(1);
       Inc(LFrame);
@@ -266,8 +298,8 @@ begin
     LFront.OnDrawSurfs := LPrevious;
   end;
   Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase), Both);
-  LSummary := Format('frames %d, portal entities %d, portal surfaces %d, portal views %d with %d drawSurfs, ' +
-    'offscreen %d, no entity %d', [LFrame, LPortalEntities, LFront.Stats.PortalSurfaces, LPortalViews,
+  LSummary := Format('frames %d, cases %d (%d with a view), portal entities %d, portal surfaces %d, ' +
+    'portal views %d with %d drawSurfs, offscreen %d, no entity %d', [LFrame, FCases.Count, LCasesWithView, LPortalEntities, LFront.Stats.PortalSurfaces, LPortalViews,
     LPortalSurfaces, LFront.Portal.Stats.Offscreen, LFront.Portal.Stats.NoPortalEntity]);
   TDUnitX.CurrentRunner.Log(TLogLevel.Information, LSummary);
   // the cases of Tests\Data\Q3Render\portal.oa_dm2.live.cases.txt come from here
@@ -275,9 +307,13 @@ begin
     FCases.SaveToFile(GetEnvironmentVariable('DELPHIDOOM_Q3_NETPORTAL_OUT'));
   Assert.IsTrue(LPortalEntities > 0, 'cgame adds the entities of the mirrors: ' + LSummary);
   Assert.IsTrue(LFront.Stats.PortalSurfaces > 0, 'the mirror surfaces are in the lists: ' + LSummary);
-  Assert.AreEqual(WANTED_PORTAL_VIEWS, LPortalViews, 'the views through a mirror: ' + LSummary);
+  Assert.IsTrue(LPortalViews > 0, 'the views through a mirror: ' + LSummary);
   Assert.AreEqual(LPortalViews, LFront.Stats.PortalViews - LViewsBefore, LSummary);
   Assert.IsTrue(LMirrorAxes, 'the entities of the mirrors of cgame are the ones portalgen.c makes');
+  // the cases with a view through the mirror are as many as the C gives for them (portal.oa_dm2.live.golden.txt)
+  Assert.AreEqual(CASE_VIEWS, LCasesWithView, LSummary);
+  // the backend clipped every view through a mirror to the mirror
+  Assert.AreEqual(LPortalViews, FGlApi.Count('ClipPlane') - LClipPlanesBefore, 'glClipPlane per view: ' + LSummary);
   // the game is the same at every run (manual clock): the views are the cases that the oracle answered
   LCasesFile := TTestFiles.FindFileUp('Tests\Data\Q3Render\portal.oa_dm2.live.cases.txt');
   Assert.IsTrue(LCasesFile <> '', 'portal.oa_dm2.live.cases.txt must be there');

@@ -9,8 +9,8 @@
 {  (Tools\Verifica\254\build-portal.sh, bcc32c, x87 at 24 bits) for the cases  }
 {  of portal.<map>.cases.txt, on maps/oa_dm1.bsp (a mirror) and maps/oa_dm3.bsp }
 {  (two portals with a swinging camera) of OpenArena 0.8.8, and on the frames  }
-{  of maps/oa_dm2.bsp in which the client of Tests.Quake3.NetPortal saw a      }
-{  mirror (portal.oa_dm2.live.cases.txt): one block per                        }
+{  of maps/oa_dm2.bsp in which the client of Tests.Quake3.NetPortal had the    }
+{  entity of a mirror (portal.oa_dm2.live.cases.txt): one block per           }
 {  R_AddDrawSurfCmd, the view through the portal first. The test runs the same }
 {  cases through TQ3FrontEnd with the shader table of portalgen.c. Ignored     }
 {  when OpenArena is not there                                                 }
@@ -379,11 +379,11 @@ begin
   CheckMap('oa_dm3', 'oa_dm3', 14);
 end;
 
-// the frames of the client of TTestQ3NetPortal (Tests.Quake3) that rendered a mirror, with the entities that cgame of
-// OpenArena made: each of them is a view through the mirror for the C too
+// 100 scenes of the client of TTestQ3NetPortal (Tests.Quake3) with the entities of the mirrors that cgame of
+// OpenArena made: 17 of them have a view through a mirror for the client, and for the C the same 17
 procedure TTestQ3PortalParity.GliSpecchiVistiDalClientInOaDm2DovrebberoDareLeVisteDelC;
 begin
-  CheckMap('oa_dm2', 'oa_dm2.live', 60);
+  CheckMap('oa_dm2', 'oa_dm2.live', 17);
 end;
 
 initialization
