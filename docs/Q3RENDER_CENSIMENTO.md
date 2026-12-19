@@ -86,3 +86,7 @@ Misure: primo fotogramma di cgame su `oa_dm1` invariato (57 drawSurf, 37 batch);
 3. **Il resto del backend**: griglie delle patch (`RB_SurfaceGrid`, LOD), cielo, flare, ombre, dlight e nebbia, superfici di entita' e md3 (`tr_surface.c`, `tr_mesh.c`, `tr_light.c`), specchi e portali.
 4. **Finestra, input, suono, menu**: il composition root `Quake3` (fase 7 di `docs\QUAKE3_CENSIMENTO.md`) che chiama `BeginFrame`/`EndFrame` dell'adattatore dal `SCR_UpdateScreen`, la tastiera e il mouse di `Framework\Sistema\Input`, il mixer di `Framework\Audio` (suono di Quake III gia' portato), il menu (`ui`) e i video RoQ (`Framework\Formati\Cinematic`).
 5. Una prova a occhio, che non si fa senza finestra: nessuna ondata senza finestra la copre.
+
+## `tr_marks.c` fatto (2026-12-20)
+
+La riga `tr_marks.c` della tabella del par. 1 ("non fatta") e' superata: `RE_MarkFragments` e' `TQ3MarkFragments` (`IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Fragments.pas`), collegata a `TQ3HostRendererAdapter.MarkFragments` quando c'e' un mondo e il renderer di R1. **Parita' sul C vero** (`tr_marks.c`, `tr_curve.c` e i caricatori di `tr_bsp.c` compilati con bcc32c, `Tools\Verifica\254\build-marks.sh`) su `oa_dm1` (facce) e `oa_ctf2` (griglie), uguale a Win32 e Win64. Numeri e differenze: `IdTech4\Q3Render\README.md`, "RE_MarkFragments"; perche' questa voce prima delle altre: `docs\QUAKE3_CENSIMENTO.md` par. 23. Restano di questa tabella: `R_LightForPoint`, `RE_RegisterFont` (solo Team Arena), specchi e portali, ombre con lo stencil.
