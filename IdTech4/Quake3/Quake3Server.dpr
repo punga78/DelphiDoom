@@ -29,6 +29,7 @@ uses
   DelphiDoom.Quake3.Screen.Intf,
   DelphiDoom.Quake3.Screen.Gl,
   DelphiDoom.Net.Datagram.WinsockUdp,
+  DelphiDoom.Net.Datagram6.WinsockUdp,
   DelphiDoom.Net.Http.Client;
 
 var
@@ -63,7 +64,9 @@ begin
       // the only place that can open a socket, and only "-listen" or "connect" ask for it
       TWinsockUdp.Create,
       // the only place that can fetch from the web, and only a server with sv_dlURL and "cl_allowDownload 1" ask for it
-      TNetHttpClient.Create);
+      TNetHttpClient.Create,
+      // IPv6 as a second network: a failure to open its socket leaves the program on IPv4
+      TWinsockUdp6.Create);
   except
     on E: Exception do
     begin

@@ -78,6 +78,8 @@ uses
   DelphiDoom.Tests.Quake3.NetLinks in 'Source\DelphiDoom.Tests.Quake3.NetLinks.pas',
   DelphiDoom.Tests.Quake3.MasterResolver in 'Source\DelphiDoom.Tests.Quake3.MasterResolver.pas',
   DelphiDoom.Tests.Quake3.NetPlay in 'Source\DelphiDoom.Tests.Quake3.NetPlay.pas',
+  DelphiDoom.Tests.Quake3.Udp6Fake in 'Source\DelphiDoom.Tests.Quake3.Udp6Fake.pas',
+  DelphiDoom.Tests.Quake3.NetIpv6 in 'Source\DelphiDoom.Tests.Quake3.NetIpv6.pas',
   DelphiDoom.Tests.Quake3.WindowSound in 'Source\DelphiDoom.Tests.Quake3.WindowSound.pas',
   DelphiDoom.Tests.Quake3.CinematicSession in 'Source\DelphiDoom.Tests.Quake3.CinematicSession.pas',
   DelphiDoom.Tests.Quake3.CinematicDriver in 'Source\DelphiDoom.Tests.Quake3.CinematicDriver.pas',

@@ -46,3 +46,5 @@ Tre classi nuove accanto a quelle della prima fetta, senza chiamanti nel motore 
 - **Resta**: `svc_voip`/`clc_voip` (il server di OpenArena li manda solo a chi li chiede), i master server (il `cp` dei server puri e' in `IdTech4\Q3Host`, 2026-12-16).
 
 **Indirizzo con IPv6 (issue #254, O6, 2026-12-19)**: `DelphiDoom.Net.Q3.AddressEx.Types` (`TQ3NetAddressEx`, 30 byte `packed`, e `TQ3NetAddressExType` nell'ordine di ioquake3). `TQ3NetAddress` (20 byte) **non cambia**: il netchan lo usa ancora. Le funzioni sono in `IdTech4\Q3Host` (`TQ3NetAddressesEx`); dettaglio, scelte non verificate sul C e cosa resta in `IdTech4\Q3Host\CLAUDE.md`.
+
+**P6 (issue #254, 2026-12-19)**: `TQ3NetAddressType` ha un valore in piu', `natIp6Peer = 7` (un peer IPv6 nei 20 byte di `TQ3NetAddress`: numero del peer in `Ip`, porta in ordine di rete; vedi `IdTech4\Q3Host\CLAUDE.md`, "IPv6 collegato"). Il layout di `TQ3NetAddress` e il test su `SizeOf` non cambiano; il netchan restituisce l'indirizzo al canale senza guardarlo, quindi non e' stato toccato.

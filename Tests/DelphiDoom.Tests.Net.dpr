@@ -101,7 +101,9 @@ uses
   DelphiDoom.Net.Datagram6.WinsockUdp in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockUdp.pas',
   DelphiDoom.Tests.Net.Ip6Text in 'Source\DelphiDoom.Tests.Net.Ip6Text.pas',
   DelphiDoom.Tests.Net.WinsockTransport in 'Source\DelphiDoom.Tests.Net.WinsockTransport.pas',
-  DelphiDoom.Tests.Net.Winsock6 in 'Source\DelphiDoom.Tests.Net.Winsock6.pas';
+  DelphiDoom.Tests.Net.Winsock6 in 'Source\DelphiDoom.Tests.Net.Winsock6.pas',
+  DelphiDoom.Net.Datagram6.PeerTransport in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.PeerTransport.pas',
+  DelphiDoom.Tests.Net.Datagram6PeerTransport in 'Source\DelphiDoom.Tests.Net.Datagram6PeerTransport.pas';
 
 var
   Runner: ITestRunner;

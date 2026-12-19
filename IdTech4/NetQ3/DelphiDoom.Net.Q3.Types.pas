@@ -173,7 +173,13 @@ type
     natBroadcast = 3,
     natIp = 4,
     natIpx = 5,
-    natBroadcastIpx = 6
+    natBroadcastIpx = 6,
+    /// <summary>
+    ///   Not in 1.32: a peer that is reached over IPv6. <c>Ip</c> holds the number of the peer in a table of the
+    ///   program (<c>TQ3PeerAddressTable</c>), <c>Port</c> its port in the order of the network, so the 20 bytes of
+    ///   <c>TQ3NetAddress</c> keep their layout and every comparison of the server by type and <c>Ip</c> works
+    /// </summary>
+    natIp6Peer = 7
   );
 
   /// <summary>

@@ -21,7 +21,8 @@ uses
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
-  DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
+  DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Q3Host.PeerAddressTable,
+  DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
   DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
   DelphiDoom.Wad.Fs.GameFolder.Intf;
@@ -43,7 +44,7 @@ type
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil;
       const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil;
-      const AHttp: INetHttp = nil): TQ3DedicatedServer; static;
+      const AHttp: INetHttp = nil; const AUdp6: INetUdp6 = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AOutput: IGameHostPcmOutput); static;
@@ -82,6 +83,9 @@ type
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
     class function MasterNameOf(const ACVars: IQ3CVarSystem): TFunc<string>; static;
+    class function PeerTextOf(const APeers: TQ3PeerAddressTable): TQ3NetAddressText; static;
+    class procedure AddIpv6Listener(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
+      var ASettings: TQ3ServerSettings); static;
     class function MaxPingOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
     class function ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
     class function LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>; static;
@@ -153,10 +157,11 @@ uses
   DelphiDoom.Q3Host.ClientUi, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection,
   DelphiDoom.Quake3.LocalGame, DelphiDoom.Quake3.LocalGame.CvarMirror, DelphiDoom.Quake3.Net.Listener,
-  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PacketChannel.Node,
+  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Q3Host.PacketChannel.Node,
   DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiPingList,
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
+  DelphiDoom.Q3Host.PacketChannel.Dual, DelphiDoom.Q3Host.DualDatagramSocket, DelphiDoom.Quake3.Net.Ip6MasterResolver,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Cinematic.RoqPlayerImage,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
@@ -483,6 +488,7 @@ begin
     LConsole := AServer.Parts.ClientConsole;
   LSettings := Default(TQ3RemoteSessionSettings);
   LSettings.Udp := AServer.Parts.Udp;
+  LSettings.Udp6 := AServer.Parts.Udp6;
   LSettings.Arguments := LConsole.Arguments;
   LSettings.CVars := LConsole.CVars;
   LSettings.Print := APrint;
@@ -525,6 +531,8 @@ begin
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
     AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
+  if Assigned(AServer.Parts.Udp6) then
+    AServer.Parts.Browser.UseIpv6(AServer.Parts.Udp6, TQ3Ip6MasterResolver.Make(AServer.Parts.Udp6));
   // the master of "globalservers" follows the protocol (a fixed name in 1.32); a variable here, as sv_master1 of
   // ioquake3
   TQ3ProtocolProfile.TryForVersion(AServer.Parts.Server.Protocol, LProfile);
@@ -607,6 +615,31 @@ begin
     end;
 end;
 
+// a function of its own: the closure keeps only the table
+class function TQuake3Factory.PeerTextOf(const APeers: TQ3PeerAddressTable): TQ3NetAddressText;
+begin
+  Result :=
+    function(const AAddress: DelphiDoom.Net.Q3.Types.TQ3NetAddress): AnsiString
+    begin
+      Result := APeers.Text(AAddress);
+    end;
+end;
+
+// the IPv6 socket of a listening server, next to the IPv4 one: the peers of the table and the text of their address
+// for the server. A machine without IPv6 leaves everything as it was
+class procedure TQuake3Factory.AddIpv6Listener(const AServer: TQ3DedicatedServer; const AOutput: IQ3HostConsole;
+  var ASettings: TQ3ServerSettings);
+begin
+  if not Assigned(AServer.Parts.Udp6) then
+    Exit;
+  AServer.Parts.ListenSocket6 := TQ3NetListener.Open6(AServer.Parts.Udp6, AServer.Parts.Console.CVars, AOutput);
+  if not Assigned(AServer.Parts.ListenSocket6) then
+    Exit;
+  AServer.Parts.Peers := TQ3PeerAddressTable.Create;
+  AServer.Parts.DualSocket := TQ3DualDatagramSocket.Create(AServer.Parts.ListenSocket, AServer.Parts.ListenSocket6);
+  ASettings.AddressText := PeerTextOf(AServer.Parts.Peers);
+end;
+
 // SV_Init: the server, and with a client the wire to it
 class procedure TQuake3Factory.AddServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
   const ACoder: IQ3HuffmanCoder);
@@ -624,7 +657,11 @@ begin
   end;
   if Assigned(AServer.Parts.ListenSocket) then
   begin
-    LRemote := TQ3UdpPacketChannel.Create(AServer.Parts.ListenSocket);
+    // the IPv6 socket, when the program has one, goes with the IPv4 one on the same channel
+    if Assigned(AServer.Parts.DualSocket) then
+      LRemote := TQ3DualPacketChannel.Create(AServer.Parts.DualSocket, AServer.Parts.Peers)
+    else
+      LRemote := TQ3UdpPacketChannel.Create(AServer.Parts.ListenSocket);
     if Assigned(LChannel) then
       LChannel := TQ3MergedPacketChannel.Create(LChannel, LRemote)
     else
@@ -1178,7 +1215,7 @@ end;
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
   const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput;
-  const AUdp: INetUdp; const AHttp: INetHttp): TQ3DedicatedServer;
+  const AUdp: INetUdp; const AHttp: INetHttp; const AUdp6: INetUdp6): TQ3DedicatedServer;
 var
   LServerName: string;
   LDemoName: string;
@@ -1245,6 +1282,9 @@ begin
     LServer.Parts.Print := LOutput;
     LServer.Parts.Clock := AClock;
     LServer.Parts.Udp := AUdp;
+    // IPv6 is a second network of a program that has the first
+    if Assigned(AUdp) then
+      LServer.Parts.Udp6 := AUdp6;
     LServer.Parts.Http := AHttp;
 
     // Cmd_ExecuteString ends here for a line that is not a command: the game of the server may take it ("addbot")
@@ -1375,7 +1415,10 @@ begin
     LSettings.EchoBroadcast := not AOptions.GlWindow;
     LSettings.CalcPings := True;
     if AOptions.Listen then
+    begin
       LServer.Parts.ListenSocket := TQ3NetListener.Open(AUdp, LServer.Parts.Console.CVars, LOutput);
+      AddIpv6Listener(LServer, LOutput, LSettings);
+    end;
     AddServer(LServer, LSettings, LCoder);
 
     if not AOptions.NoClient then

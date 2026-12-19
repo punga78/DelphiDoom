@@ -16,9 +16,11 @@ unit DelphiDoom.Quake3.Net.Browser;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Console.Q3.Intf,
+  System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram6.Types,
+  DelphiDoom.Net.Datagram6.Intf, DelphiDoom.Net.Q3.AddressEx.Types, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.UiLanServers, DelphiDoom.Q3Host.UiNetAddress,
-  DelphiDoom.Q3Host.MasterServers;
+  DelphiDoom.Q3Host.MasterServers, DelphiDoom.Q3Host.MasterExt.Types, DelphiDoom.Q3Host.MasterExtServers,
+  DelphiDoom.Q3Host.MasterDualServers;
 
 type
   /// <summary>
@@ -43,7 +45,14 @@ type
       FProtocol: Integer;
       FMaster: TQ3MasterServers;
       FMasterName: TFunc<string>;
+      FUdp6: INetUdp6;
+      FSocket6: INetDatagramSocket6;
+      FExt: TQ3MasterExtServers;
+      FDual: TQ3MasterDualServers;
     function OpenSocket: Boolean;
+    function OpenSocket6: Boolean;
+    procedure SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString);
+    procedure Frame6;
     procedure Send(const AAddress: TNetDatagramAddress; const AText: AnsiString);
     procedure SendGetInfo(AAddress: TQ3NetAddress);
     procedure Receive(const AFrom: TNetDatagramAddress; const AData: TBytes);
@@ -57,6 +66,15 @@ type
     constructor Create(const AUdp: INetUdp; const AArguments: IQ3CommandArguments; const APrint: IQ3HostConsole;
       const ALan: TQ3LanServers; AProtocol: Integer);
     destructor Destroy; override;
+    /// <summary>
+    ///   An IPv6 network for "globalservers": a master that AResolve says is IPv6 gets "getserversExt" on a socket
+    ///   of AUdp6 (opened by the first request) and its answers are read by <c>TQ3MasterDualServers</c>; any other
+    ///   master the way of 1.32. EArgumentNilException when something is missing. Not used by "localservers",
+    ///   "ping" or the menus: they stay IPv4
+    /// </summary>
+    procedure UseIpv6(const AUdp6: INetUdp6; const AResolve: TQ3MasterAddressResolve);
+    /// <summary>The IPv6 servers a master listed (getserversExtResponse); empty without UseIpv6</summary>
+    function Ipv6Servers: TArray<TQ3ExtServerAddress>;
     /// <summary>Adds "localservers", "ping" and "globalservers"</summary>
     procedure Register(const ACommands: IQ3CommandRegistry);
     /// <summary>CL_LocalServers_f</summary>
@@ -109,6 +127,8 @@ end;
 
 destructor TQ3ServerBrowser.Destroy;
 begin
+  FDual.Free;
+  FExt.Free;
   FMaster.Free;
   if Assigned(FLan) then
     FLan.UseGetInfo(nil);
@@ -206,7 +226,84 @@ begin
   if Assigned(FMasterName) then
     FMaster.MasterName := FMasterName();
   // fs_restrict (a demo version) does not exist here: no "demo" keyword
-  FMaster.GlobalServers(LArguments, False);
+  if Assigned(FDual) then
+    FDual.GlobalServers(LArguments, False)
+  else
+    FMaster.GlobalServers(LArguments, False);
+end;
+
+procedure TQ3ServerBrowser.UseIpv6(const AUdp6: INetUdp6; const AResolve: TQ3MasterAddressResolve);
+begin
+  if not Assigned(AUdp6) then
+    raise EArgumentNilException.Create('AUdp6');
+  if not Assigned(AResolve) then
+    raise EArgumentNilException.Create('AResolve');
+  FreeAndNil(FDual);
+  FreeAndNil(FExt);
+  FUdp6 := AUdp6;
+  FSocket6 := nil;
+  FExt := TQ3MasterExtServers.Create(FLan, PrintText);
+  FDual := TQ3MasterDualServers.Create(FLan, PrintText, FMaster, FExt, AResolve, SendToMaster6, '');
+end;
+
+function TQ3ServerBrowser.Ipv6Servers: TArray<TQ3ExtServerAddress>;
+begin
+  if Assigned(FExt) then
+    Result := FExt.Ipv6Servers
+  else
+    Result := nil;
+end;
+
+function TQ3ServerBrowser.OpenSocket6: Boolean;
+begin
+  if not Assigned(FSocket6) and Assigned(FUdp6) then
+    try
+      FSocket6 := FUdp6.Open(TNetDatagramAddress6.AnyHost(0));
+    except
+      on E: ENetException do
+        FPrint.Print(AnsiString(E.Message + #10));
+    end;
+  Result := Assigned(FSocket6);
+end;
+
+// NET_OutOfBandPrint to a master on IPv6
+procedure TQ3ServerBrowser.SendToMaster6(const AAddress: TQ3NetAddressEx; const AText: AnsiString);
+var
+  LData: TBytes;
+  LTo: TNetDatagramAddress6;
+begin
+  if not OpenSocket6 then
+    Exit;
+  SetLength(LData, 4 + Length(AText));
+  FillChar(LData[0], 4, $FF);
+  if Length(AText) > 0 then
+    Move(AText[1], LData[4], Length(AText));
+  LTo := Default(TNetDatagramAddress6);
+  Move(AAddress.Ip6[0], LTo.Ip[0], SizeOf(LTo.Ip));
+  LTo.ScopeId := AAddress.ScopeId;
+  LTo.Port := AAddress.Port;
+  try
+    FSocket6.Send(LTo, LData);
+  except
+    on E: ENetException do
+      FPrint.Print(AnsiString(E.Message + #10));
+  end;
+end;
+
+procedure TQ3ServerBrowser.Frame6;
+var
+  LFrom: TNetDatagramAddress6;
+  LData: TBytes;
+begin
+  if not Assigned(FSocket6) then
+    Exit;
+  try
+    while FSocket6.Receive(LFrom, LData) do
+      FDual.TryResponse(LData);
+  except
+    on E: ENetException do
+      FPrint.Print(AnsiString(E.Message + #10));
+  end;
 end;
 
 procedure TQ3ServerBrowser.Ping;
@@ -236,7 +333,12 @@ var
   LAddress: TQ3NetAddress;
 begin
   // CL_ServersResponsePacket
-  if FMaster.TryResponse(AData) then
+  if Assigned(FDual) then
+  begin
+    if FDual.TryResponse(AData) then
+      Exit;
+  end
+  else if FMaster.TryResponse(AData) then
     Exit;
   SetString(LText, PAnsiChar(AData), Length(AData));
   if Copy(LText, 1, Length(HEADER)) <> AnsiString(HEADER) then
@@ -262,6 +364,7 @@ var
   LFrom: TNetDatagramAddress;
   LData: TBytes;
 begin
+  Frame6;
   if not Assigned(FSocket) then
     Exit;
   try
