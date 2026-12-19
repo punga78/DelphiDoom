@@ -22,8 +22,11 @@ type
     function IsDeveloperMode: Boolean;
     /// <summary>True only if packets are broadcast</summary>
     function IsNetGame: Boolean;
+    /// <summary>True while a demo is being recorded</summary>
     function IsDemoRecording: Boolean;
+    /// <summary>True while a demo is being played back</summary>
     function IsDemoPlayback: Boolean;
+    /// <summary>True while the game is paused</summary>
     function IsPaused: Boolean;
     /// <summary>The tic of the game</summary>
     function GameTic: Integer;
