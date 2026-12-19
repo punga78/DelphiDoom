@@ -67,7 +67,7 @@ type
     procedure StartOn(const AGame: string);
     procedure SetGameVariable(const AGame: string);
   public
-    /// <summary>EArgumentNilException without the registry, the selection, the files, the variables or the buffer</summary>
+    /// <summary>EArgumentNilException without registry, selection, files, client variables or buffer</summary>
     constructor Create(const ASettings: TQ3GameFolderRestartSettings);
     /// <summary>IQ3GameFolderRestarter.CurrentGame</summary>
     function CurrentGame: string;

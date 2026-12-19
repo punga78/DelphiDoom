@@ -14,23 +14,9 @@ interface
 uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Quake3.VideoRestart, DelphiDoom.Quake3.Restart.Intf, DelphiDoom.Tests.Quake3.RestartFakes,
-  DelphiDoom.Quake3.GameFolder.Intf;
+  DelphiDoom.Quake3.GameFolder.Intf, DelphiDoom.Tests.Quake3.GameFolderFake;
 
 type
-  /// <summary>FS_Restart with a new fs_game that writes "game X" (or "game X invalid") and may refuse a folder</summary>
-  TQ3FakeGameFolder = class(TInterfacedObject, IQ3GameFolderRestarter)
-  strict private
-    FCalls: TStrings;
-    FCurrent: string;
-    FRefused: string;
-    FInvalid: string;
-  public
-    constructor Create(const ACalls: TStrings; const ARefused, AInvalid: string);
-    function CurrentGame: string;
-    function CanChange(const AGame: string): Boolean;
-    function Change(const AGame: string): Boolean;
-  end;
-
   [TestFixture]
   [Category('Quake3')]
   TTestQ3VideoRestart = class
@@ -104,40 +90,6 @@ begin
   FClient := nil;
   FreeAndNil(FCalls);
 end;
-
-{ TQ3FakeGameFolder }
-
-constructor TQ3FakeGameFolder.Create(const ACalls: TStrings; const ARefused, AInvalid: string);
-begin
-  inherited Create;
-  FCalls := ACalls;
-  FRefused := ARefused;
-  FInvalid := AInvalid;
-end;
-
-function TQ3FakeGameFolder.CurrentGame: string;
-begin
-  Result := FCurrent;
-end;
-
-function TQ3FakeGameFolder.CanChange(const AGame: string): Boolean;
-begin
-  Result := (FRefused = '') or (AGame <> FRefused);
-end;
-
-function TQ3FakeGameFolder.Change(const AGame: string): Boolean;
-begin
-  Result := (FInvalid = '') or (AGame <> FInvalid);
-  if Result then
-  begin
-    FCalls.Add('game ' + AGame);
-    FCurrent := AGame;
-  end
-  else
-    FCalls.Add('game ' + AGame + ' invalid');
-end;
-
-{ TTestQ3VideoRestart }
 
 procedure TTestQ3VideoRestart.CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean;
   const AGameFolder: IQ3GameFolderRestarter);

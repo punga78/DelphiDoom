@@ -85,6 +85,7 @@ uses
   DelphiDoom.Tests.Quake3.RestartRegistry in 'Source\DelphiDoom.Tests.Quake3.RestartRegistry.pas',
   DelphiDoom.Tests.Quake3.FileSystemCondition in 'Source\DelphiDoom.Tests.Quake3.FileSystemCondition.pas',
   DelphiDoom.Tests.Quake3.NetRestart in 'Source\DelphiDoom.Tests.Quake3.NetRestart.pas',
+  DelphiDoom.Tests.Quake3.GameFolderFake in 'Source\DelphiDoom.Tests.Quake3.GameFolderFake.pas',
   DelphiDoom.Tests.Quake3.GameFolderRestart in 'Source\DelphiDoom.Tests.Quake3.GameFolderRestart.pas',
   DelphiDoom.Tests.Quake3.NetGameFolder in 'Source\DelphiDoom.Tests.Quake3.NetGameFolder.pas';
 

@@ -9,6 +9,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Wad.GameFolderSelection;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
