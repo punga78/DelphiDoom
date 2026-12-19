@@ -34,16 +34,34 @@ type
     procedure Sort;
     function NameOf(const ARecord: TSpeedJclEntryRecord): string;
   public
+    /// <summary>
+    /// Reads the directory from the end of the stream and sorts the entries in the order of the old translator; raises EArgumentNilException for a nil stream and ESpeedException for an invalid header or directory. It frees the stream only when it owns it.
+    /// </summary>
     /// <param name="AStream">The container; ESpeedException when it is not a JCL one</param>
     /// <param name="AOwnsStream">True when the object frees the stream</param>
     constructor Create(const AStream: TStream; AOwnsStream: Boolean);
     destructor Destroy; override;
+    /// <summary>Returns the number of entries in the directory.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the entry at the index; raises ESpeedException when the index is out of range.</summary>
     function GetEntry(AIndex: Integer): TSpeedContainerEntry;
+    /// <summary>Returns the size of the whole container in bytes.</summary>
     function GetSize: Integer;
+    /// <summary>
+    /// Looks the name up in the dictionary built when the directory was read; returns -1 when it is missing.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    /// Reads the whole entry from the stream; raises ESpeedException when its position or size lie outside the container.
+    /// </summary>
     function Read(AIndex: Integer): TBytes;
+    /// <summary>
+    /// Reads the entry, extended up to AMinimumSize bytes when the container holds that many after its start; raises ESpeedException for an entry outside the container.
+    /// </summary>
     function ReadAtLeast(AIndex, AMinimumSize: Integer): TBytes;
+    /// <summary>
+    /// Reads the entry with that name; returns False and a nil buffer when there is no such entry.
+    /// </summary>
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
   end;
 

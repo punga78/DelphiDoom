@@ -21,7 +21,11 @@ type
   /// </summary>
   TEngineSpeedGeometry = class(TInterfacedObject, IRacingGeometry)
   public
+    /// <summary>Returns the angle from the first point to the second, using the renderer R_PointToAngle2.</summary>
     function PointToAngle(AX1, AY1, AX2, AY2: TFixed): TAngle;
+    /// <summary>
+    /// Returns the approximate distance between the point and the current view position (viewx, viewy).
+    /// </summary>
     function ApproximateDistanceFromView(AX, AY: TFixed): TFixed;
   end;
 

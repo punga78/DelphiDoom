@@ -22,10 +22,17 @@ type
     class function OpenContainer(const APath: string): ISpeedContainer; static;
     /// <summary>A container held in memory</summary>
     class function OpenContainerBytes(const ABytes: TBytes): ISpeedContainer; static;
+    /// <summary>Builds the palette builder with the standard color matcher.</summary>
     class function CreatePaletteBuilder: ISpeedPaletteBuilder; static;
+    /// <summary>Builds the decoder of IS2 pictures.</summary>
     class function CreateBitmapDecoder: ISpeedBitmapDecoder; static;
+    /// <summary>Builds the builder of the 4096 x 4096 circuit floors.</summary>
     class function CreateMapBitmapBuilder: ISpeedMapBitmapBuilder; static;
+    /// <summary>Builds the reader of CIRCUITS.LST that reports warnings to the given log.</summary>
     class function CreateCircuitReader(const ALog: ILog): ISpeedCircuitReader; static;
+    /// <summary>
+    /// Builds the converter of a circuit into the lumps of a Doom level, reporting warnings to the given log.
+    /// </summary>
     class function CreateLevelBuilder(const ALog: ILog): ISpeedLevelBuilder; static;
     /// <summary>The translator of the whole game, with the patch options of Speed</summary>
     class function CreateTranslator(const ALog: ILog): ISpeedTranslator; static;

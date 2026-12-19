@@ -27,6 +27,9 @@ type
   strict private
     class procedure RotateTile(var ATile: array of Byte; AAngle: Integer); static;
   public
+    /// <summary>
+    /// Assembles the 64 x 64 tiles, each rotated by its angle, into the 4096 x 4096 floor bitmap and returns the first tile; returns False when the map data are too short.
+    /// </summary>
     function Build(const AMapData, ATiles: TBytes; out ABitmap: TBytes; out AFirstTile: Integer): Boolean;
   end;
 

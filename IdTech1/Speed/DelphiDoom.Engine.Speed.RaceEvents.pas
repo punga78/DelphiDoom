@@ -37,21 +37,40 @@ type
     FLeft: Boolean;
     procedure Say(const AText: string);
   public
+    /// <summary>
+    /// Binds the events to a log and to a lookup that maps a car key to its mobj; raises EArgumentNilException when either is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">ALog is nil</exception>
     constructor Create(const ALog: ILog; const AFindCar: TFunc<Cardinal, Pointer>);
+    /// <summary>
+    /// Shows the message of the start step (Start your engines, 3, 2, 1, GO!), plays its sound and records step and tic.
+    /// </summary>
     procedure Countdown(AStep: TRacingCountdownStep);
+    /// <summary>Writes the start of the race, with the level tic, to the log.</summary>
     procedure RaceStarted;
+    /// <summary>
+    /// Records the tic of the lap; when it is a lap record also shows the message and plays the record sound.
+    /// </summary>
     procedure LapCompleted(const AScore: TRacingScore; AIsRecord: Boolean);
+    /// <summary>
+    /// Records the outcome (won or lost) and its tic, shows the message, plays the sound and logs position and total time.
+    /// </summary>
     procedure RaceFinished(const AScore: TRacingScore; AWon: Boolean);
+    /// <summary>Plays the crash sound on the car that has the first key.</summary>
     procedure Collision(AKeyA, AKeyB: Cardinal);
+    /// <summary>Marks the level as left and asks the game to exit the level.</summary>
     procedure LeaveLevel;
     /// <summary>The last step of the start that was announced (Ord of TRacingCountdownStep), -1 before the first</summary>
     property CountdownStep: Integer read FCountdownStep;
     /// <summary>The tic of the level at which it was announced</summary>
     property CountdownTic: Integer read FCountdownTic;
+    /// <summary>The outcome of the race (won or lost), as set by RaceFinished.</summary>
     property Outcome: TSpeedRaceOutcome read FOutcome;
+    /// <summary>The level tic at which the race finished, -1 before that.</summary>
     property OutcomeTic: Integer read FOutcomeTic;
+    /// <summary>The level tic of the last lap record, -1 when none.</summary>
     property LapRecordTic: Integer read FLapRecordTic;
+    /// <summary>The level tic of the last completed lap, -1 when none.</summary>
     property LapCompletedTic: Integer read FLapCompletedTic;
     /// <summary>True once the level has been asked to end</summary>
     property Left: Boolean read FLeft;

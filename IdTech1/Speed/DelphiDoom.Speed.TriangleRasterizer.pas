@@ -39,6 +39,9 @@ type
     FPixels: TBytes;
     FDepth: TArray<Single>;
   public
+    /// <summary>
+    /// Creates a pixel and depth buffer of the given size cleared to the transparent index; raises EArgumentException when the size is not positive.
+    /// </summary>
     /// <exception cref="EArgumentException">The size is not positive</exception>
     constructor Create(AWidth, AHeight: Integer; ATransparent: Byte);
     /// <summary>Every pixel transparent and as far as possible</summary>
@@ -52,8 +55,11 @@ type
       ATextureWidth, ATextureHeight: Integer; const AColorMap, AShadeMap: TBytes);
     /// <summary>A triangle of one color (the index of the picture)</summary>
     procedure DrawFlat(const A, B, C: TSpeedRasterVertex; AColor: Byte);
+    /// <summary>Width of the picture in pixels.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Height of the picture in pixels.</summary>
     property Height: Integer read FHeight;
+    /// <summary>The palette index that means no pixel.</summary>
     property Transparent: Byte read FTransparent;
     /// <summary>The image: Width * Height indexes, row after row from the top</summary>
     property Pixels: TBytes read FPixels;

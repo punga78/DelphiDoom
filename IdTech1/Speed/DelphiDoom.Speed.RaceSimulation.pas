@@ -43,6 +43,9 @@ type
     FRandom: IGameRandom;
     function FindLump(const AName: string; AFrom: Integer): Integer;
   public
+    /// <summary>
+    /// Binds the simulation to the WAD that holds the translated level and to a random generator; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const AWad: IGameWadComposer; const ARandom: IGameRandom);
     /// <summary>Runs the race and writes a report; gives True if every car completed the laps</summary>
     function Run(const AOptions: TSpeedRaceOptions; ALines: TStrings): Boolean;

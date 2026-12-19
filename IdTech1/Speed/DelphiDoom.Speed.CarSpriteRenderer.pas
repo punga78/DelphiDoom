@@ -92,6 +92,9 @@ type
     /// <exception cref="EArgumentNilException">A service is nil</exception>
     /// <exception cref="EArgumentException">A palette is too short</exception>
     destructor Destroy; override;
+    /// <summary>
+    /// Binds the parser, renderer and mesh builder and builds the color and shade maps from PLAYPAL and COLORMAP; raises EArgumentNilException for a nil service and EArgumentException when a palette is too short.
+    /// </summary>
     constructor Create(const AParser: II3dParser; const ARenderer: II3dModelRenderer;
       const AMesh: II3dMeshBuilder; const APlayPal, AColorMap: TBytes; ATransparent: Byte;
       const AAxes: TSpeedModelAxes; ALength, APitch: Single);
@@ -102,6 +105,9 @@ type
     function TextureIndexOf(const ATextureName: string): Integer;
     /// <summary>A picture in the place of a texture of the model, until ClearTextureOverrides</summary>
     procedure OverrideTexture(ATextureIndex: Integer; const APicture: TSpeedPalettePicture);
+    /// <summary>
+    /// Drops every texture picture set with OverrideTexture, so the model uses its own textures again.
+    /// </summary>
     procedure ClearTextureOverrides;
     /// <summary>The colors of the game that are nearest to the pixels of a picture of 4 bytes (R, G, B, A) each</summary>
     function ToPalette(const ARgba: TBytes; AWidth, AHeight: Integer): TSpeedPalettePicture;

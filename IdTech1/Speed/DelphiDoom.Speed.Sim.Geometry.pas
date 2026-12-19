@@ -29,9 +29,17 @@ type
     FViewX: TFixed;
     FViewY: TFixed;
   public
+    /// <summary>
+    /// Returns the exact angle from the first point to the second, normalized to 0..2*Pi, as a binary angle.
+    /// </summary>
     function PointToAngle(AX1, AY1, AX2, AY2: TFixed): TAngle;
+    /// <summary>
+    /// Returns the engine-style approximate distance between the point and the view (ViewX, ViewY).
+    /// </summary>
     function ApproximateDistanceFromView(AX, AY: TFixed): TFixed;
+    /// <summary>The X coordinate of the view that the program sets.</summary>
     property ViewX: TFixed read FViewX write FViewX;
+    /// <summary>The Y coordinate of the view that the program sets.</summary>
     property ViewY: TFixed read FViewY write FViewY;
   end;
 

@@ -62,27 +62,55 @@ type
     /// <summary>Called when the data of a level are cleared, before the next one is loaded</summary>
     property OnLevelCleared: TProc read FOnLevelCleared write FOnLevelCleared;
     // ILevelGameRules
+    /// <summary>Forwards to the Doom rules; Speed Haste adds nothing when level data are initialized.</summary>
     procedure InitializeData;
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure ShutDownData;
+    /// <summary>Returns whether the Doom rules trace the loading steps.</summary>
     function TracesSteps: Boolean;
+    /// <summary>Returns the name of the map as given by the Doom rules.</summary>
     function MapName(AEpisode, AMap: Integer): string;
+    /// <summary>Forwards the loading message to the Doom rules.</summary>
     procedure PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
+    /// <summary>Resets the level statistics through the Doom rules.</summary>
     procedure ResetStatistics;
+    /// <summary>
+    /// Drops the track (path, start positions, map lump), clears the Doom level data, then raises OnLevelCleared.
+    /// </summary>
     procedure ClearLevelData;
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure AfterBlockmap;
+    /// <summary>
+    /// Remembers the map lump, which is the anchor for finding THINGS and PATH later, then forwards to the Doom rules.
+    /// </summary>
     procedure AfterNodes(AMapLump: Integer);
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure BeforeThings;
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure AfterThings;
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure BeforeDeathmatchSpawn;
+    /// <summary>Forwards the spawn of a deathmatch player to the Doom rules.</summary>
     procedure SpawnDeathmatchPlayer(APlayer: Integer);
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure AfterDeathmatchSpawn;
+    /// <summary>Forwards to the Doom rules.</summary>
     procedure AfterSpecials;
+    /// <summary>
+    /// Runs the Doom rules, then reads the track (THINGS and PATH lumps) and raises OnTrackReady with the path.
+    /// </summary>
     procedure AfterLevel;
     // ILevelGeometryRules
+    /// <summary>Exposes the Doom geometry rules unchanged (the interface is implemented by delegation).</summary>
     property Geometry: ILevelGeometryRules read FGeometry implements ILevelGeometryRules;
     // ILevelThingRules
+    /// <summary>
+    /// Spawns the thing through the Doom rules unless it is a point of the path (type 512), which is not an object of the map.
+    /// </summary>
     procedure SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
+    /// <summary>Forwards to the Doom thing rules.</summary>
     procedure AfterMapThingsSpawned;
+    /// <summary>Forwards to the Doom thing rules.</summary>
     procedure AfterThingsLoaded;
   end;
 

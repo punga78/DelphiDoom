@@ -25,6 +25,9 @@ type
   /// </summary>
   TSpeedIs2Decoder = class(TInterfacedObject, ISpeedBitmapDecoder)
   public
+    /// <summary>
+    /// Decodes an IS2 picture into a column-major bitmap; uncovered pixels become 255, and False is returned when the signature, size or data are not valid.
+    /// </summary>
     function DecodeIs2(const AData: TBytes; out ABitmap: TSpeedBitmap): Boolean;
   end;
 

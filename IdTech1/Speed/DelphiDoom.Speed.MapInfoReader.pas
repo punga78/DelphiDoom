@@ -42,6 +42,9 @@ type
   /// </summary>
   TSpeedMapInfoReader = class
   public
+    /// <summary>
+    /// Parses the MAPDATA text of "key=value" lines into a TSpeedMapInfo; missing keys stay empty or 0, only the first line of a key counts, and unknown keys are skipped.
+    /// </summary>
     class function Parse(const AText: string): TSpeedMapInfo; static;
   end;
 

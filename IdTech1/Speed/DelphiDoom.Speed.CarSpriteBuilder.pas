@@ -42,6 +42,9 @@ type
     function Transpose(const AImage: TSpeedCarSpriteImage): TBytes;
     function SpriteNameOf(ACar: Integer): string;
   public
+    /// <summary>
+    /// Receives the 3D parser and renderer, a factory of meshes and the patch builder, plus model axes, car length in pixels, eye pitch in degrees and the transparent index; raises EArgumentNilException when a service is nil.
+    /// </summary>
     /// <param name="AMeshFactory">Makes a new mesh builder for each model (it keeps the triangles)</param>
     /// <param name="ALength">How many pixels long a car is</param>
     /// <param name="APitch">How high over the horizon the eye looks, in degrees</param>
@@ -64,6 +67,9 @@ type
     /// <returns>The ACTORDEF text of the scenery that has a picture (empty when there is none)</returns>
     /// <summary>Where the textures that the table of the cars names (f_1_4_01_03.png...) are read from; without it the cars get the colors of a variant</summary>
     property TextureSource: ISpeedTextureSource read FTextureSource write FTextureSource;
+    /// <summary>
+    /// Renders the scenery models as the sprites XPhh from five stored rotations and returns their ACTORDEF text; returns an empty text when PLAYPAL or COLORMAP are not yet in the WAD.
+    /// </summary>
     function BuildScenery(const AContainer: ISpeedContainer; const AWad: IGameWadComposer): string;
   end;
 

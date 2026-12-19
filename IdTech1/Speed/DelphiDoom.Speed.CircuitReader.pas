@@ -27,8 +27,14 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>
+    /// Binds the reader to the log that receives the scanner warnings; raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <param name="ALog">Receives the warnings of the scanner; EArgumentNilException when nil</param>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    /// Reads CIRCUITS.LST (name, number, level, length, best, two records, background) into a fixed table of SPEED_MAX_CIRCUITS entries; missing fields stay 0 or empty, empty text gives an all-empty table.
+    /// </summary>
     function Parse(const AText: string): TArray<TSpeedCircuit>;
   end;
 
