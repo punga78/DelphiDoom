@@ -34,7 +34,13 @@ type
     procedure MarkIsolatedLines(const ASector: Integer; var AUses: TArray<Integer>);
     class function VertexUses(const AUses: TArray<Integer>; const AVertex: Integer): Integer; static;
   public
+    /// <summary>
+    /// Binds the preprocessor to the world of sectors and lines; raises EArgumentNilException when it is nil.
+    /// </summary>
     constructor Create(const AWorld: IGlSectorWorld);
+    /// <summary>
+    /// For every sector sets the no top and no bottom texture flags and marks as isolated the lines whose two vertexes are used by fewer than two lines of the sector.
+    /// </summary>
     procedure Preprocess;
   end;
 
