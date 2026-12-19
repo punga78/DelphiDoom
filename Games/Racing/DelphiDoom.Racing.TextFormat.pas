@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.TextFormat;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 type

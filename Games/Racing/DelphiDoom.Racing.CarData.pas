@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.CarData;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses

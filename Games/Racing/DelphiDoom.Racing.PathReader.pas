@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.PathReader;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses

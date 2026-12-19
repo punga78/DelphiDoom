@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.RaceState;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses

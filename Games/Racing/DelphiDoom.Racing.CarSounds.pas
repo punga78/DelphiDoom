@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.CarSounds;
 
+{$I DelphiDoom.Racing.inc}
+
 {$Q-}
 {$R-}
 

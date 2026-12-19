@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Factory;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses

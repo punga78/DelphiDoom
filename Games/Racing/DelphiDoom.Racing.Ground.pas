@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Ground;
 
+{$I DelphiDoom.Racing.inc}
+
 // The product of the slip is a 32 bit integer that wraps, as in the old code
 {$Q-}
 {$R-}

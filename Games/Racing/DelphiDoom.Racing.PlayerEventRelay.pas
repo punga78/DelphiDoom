@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.PlayerEventRelay;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses

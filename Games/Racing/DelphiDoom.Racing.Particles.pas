@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Particles;
 
+{$I DelphiDoom.Racing.inc}
+
 // Positions are 16.16 fixed point and the products wrap as in the old code
 {$Q-}
 {$R-}

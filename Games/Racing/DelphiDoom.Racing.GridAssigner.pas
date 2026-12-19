@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.GridAssigner;
 
+{$I DelphiDoom.Racing.inc}
+
 {$Q-}
 {$R-}
 

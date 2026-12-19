@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.PlayerDriver;
 
+{$I DelphiDoom.Racing.inc}
+
 // Speeds, angles and forces are 16.16 fixed point and 32 bit integers that wrap as in the old code
 {$Q-}
 {$R-}

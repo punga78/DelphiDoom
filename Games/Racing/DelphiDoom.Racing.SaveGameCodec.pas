@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.SaveGameCodec;
 
+{$I DelphiDoom.Racing.inc}
+
 // Times and positions are 32 bit integers that wrap as in the old code
 {$Q-}
 {$R-}

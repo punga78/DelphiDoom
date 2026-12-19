@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.ScoreTable;
 
+{$I DelphiDoom.Racing.inc}
+
 {$Q-}
 {$R-}
 

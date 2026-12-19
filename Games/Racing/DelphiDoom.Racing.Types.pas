@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Types;
 
+{$I DelphiDoom.Racing.inc}
+
 // The speeds, the angles and the distances are 16.16 fixed point and wrap as in the old code
 {$Q-}
 {$R-}
