@@ -70,6 +70,8 @@ uses
   DelphiDoom.Q3Render.Texture.Store in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.Store.pas',
   DelphiDoom.Q3Render.Texture.ColorMappings in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Texture.ColorMappings.pas',
   DelphiDoom.Q3Render.Host.Tables in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Tables.pas',
+  DelphiDoom.Q3Render.Mark.Types in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Types.pas',
+  DelphiDoom.Q3Render.Mark.Fragments in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Mark.Fragments.pas',
   DelphiDoom.Tests.Q3Render.Textures in 'Source\DelphiDoom.Tests.Q3Render.Textures.pas',
   DelphiDoom.Tests.Q3Render.Support in 'Source\DelphiDoom.Tests.Q3Render.Support.pas',
   DelphiDoom.Tests.Q3Render.GlApiFake in 'Source\DelphiDoom.Tests.Q3Render.GlApiFake.pas',
@@ -100,7 +102,9 @@ uses
   DelphiDoom.Tests.Q3Render.EntityLighting in 'Source\DelphiDoom.Tests.Q3Render.EntityLighting.pas',
   DelphiDoom.Tests.Wad.MemoryDisk in 'Source\DelphiDoom.Tests.Wad.MemoryDisk.pas',
   DelphiDoom.Tests.Q3Render.ColorMappings in 'Source\DelphiDoom.Tests.Q3Render.ColorMappings.pas',
-  DelphiDoom.Tests.Q3Render.Restart in 'Source\DelphiDoom.Tests.Q3Render.Restart.pas';
+  DelphiDoom.Tests.Q3Render.Restart in 'Source\DelphiDoom.Tests.Q3Render.Restart.pas',
+  DelphiDoom.Tests.Q3Render.Marks in 'Source\DelphiDoom.Tests.Q3Render.Marks.pas',
+  DelphiDoom.Tests.Q3Render.AdapterMarks in 'Source\DelphiDoom.Tests.Q3Render.AdapterMarks.pas';
 
 var
   Runner: ITestRunner;

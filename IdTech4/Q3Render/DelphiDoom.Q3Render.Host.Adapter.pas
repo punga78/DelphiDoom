@@ -20,7 +20,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Qvm.Intf,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf,
-  DelphiDoom.Q3Render.Host.Tables, DelphiDoom.Models.Q3SkinRegistry.Intf;
+  DelphiDoom.Q3Render.Host.Tables, DelphiDoom.Models.Q3SkinRegistry.Intf, DelphiDoom.Q3Render.Mark.Fragments;
 
 type
   /// <summary>
@@ -35,10 +35,11 @@ type
   ///   no model, drawn as the three axes), RegisterSkin of a skin without surfaces is 0 as in RE_RegisterSkin (only
   ///   with a skin registry), RegisterShader and RegisterShaderNoMip of a defective shader are 0 as in
   ///   RE_RegisterShader, ModelBounds of a model that loaded and of handle 0 (zero), LerpTag of a tag that exists (the
-  ///   result is then 1), and InPVS once a world is loaded. Everything else (the scene, the 2D calls, fonts, decals,
-  ///   LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a TQ3Renderer
-  ///   (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and closed by
-  ///   EndFrame; the renderer changes no answer
+  ///   result is then 1), and InPVS once a world is loaded. Everything else (the scene, the 2D calls, fonts,
+  ///   LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a
+  ///   TQ3Renderer (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and
+  ///   closed by EndFrame; the renderer changes no answer but one: with a world loaded, MarkFragments answers as
+  ///   RE_MarkFragments (TQ3MarkFragments: the fragments and their points are written in the memory of the module)
   /// </summary>
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames,
     IQ3Render2DColor, IQ3RenderRawImage, IQ3RenderRestart)
@@ -58,8 +59,12 @@ type
     FSystem: IQ3RenderSystem;
     FTablesMaker: TQ3RenderTablesMaker;
     FStartupCount: Integer;
+    FMarks: TQ3MarkFragments;
+    FMarkCalls: Integer;
+    FMarkFragments: Integer;
     procedure Warn(const AText: string);
     procedure RegisterSkinShaders(const ASkin: IQ3Skin);
+    function MarksOfWorld: TQ3MarkFragments;
   public
     /// <summary>
     ///   The adapter over AInner; the tables are filled by the registrations of the module. Without ASkins the skins
@@ -156,13 +161,17 @@ type
     property Renderer: TQ3Renderer read FRenderer;
     /// <summary>The system of the tables in use (nil without AttachTables)</summary>
     property System: IQ3RenderSystem read FSystem;
+    /// <summary>The MarkFragments that RE_MarkFragments answered (a world and the renderer of R1 were there)</summary>
+    property MarkCalls: Integer read FMarkCalls;
+    /// <summary>The fragments those calls wrote in the memory of the modules</summary>
+    property MarkFragmentCount: Integer read FMarkFragments;
   end;
 
 implementation
 
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.Q3Host.Arguments,
-  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader;
+  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Scene.Reader, DelphiDoom.Q3Render.Mark.Types;
 
 resourcestring
   SNoSystem = 'The maker of the tables gave no system';
@@ -194,6 +203,7 @@ end;
 
 destructor TQ3HostRendererAdapter.Destroy;
 begin
+  FMarks.Free;
   FRenderer.Free;
   FHostSkins.Free;
   FHostShaders.Free;
@@ -211,6 +221,7 @@ procedure TQ3HostRendererAdapter.AttachRenderer(const ATable: IQ3ShaderTable; co
 begin
   FTable := ATable;
   FRenderer := ARenderer;
+  FreeAndNil(FMarks);
   if Assigned(FRenderer) and Assigned(FWorld) then
     FRenderer.LoadWorld(FWorld);
 end;
@@ -233,6 +244,7 @@ var
 begin
   // tr is cleared: no world, and no handle of a module means anything until it registers again
   FWorld := nil;
+  FreeAndNil(FMarks);
   FModelHandles.Clear;
   FHostShaders.Clear;
   FHostSkins.Clear;
@@ -319,6 +331,7 @@ end;
 procedure TQ3HostRendererAdapter.LoadWorld(const AName: AnsiString);
 begin
   FInner.LoadWorld(AName);
+  FreeAndNil(FMarks);
   try
     FWorld := FWorldLoader.Load(AName);
   except
@@ -581,11 +594,52 @@ begin
   FInner.RemapShader(AOldShader, ANewShader, ATimeOffset);
 end;
 
+function TQ3HostRendererAdapter.MarksOfWorld: TQ3MarkFragments;
+begin
+  // the flags of the surfaces come from the shader table of the renderer, so only R1 has them
+  if not Assigned(FMarks) and Assigned(FWorld) and Assigned(FRenderer) and Assigned(FTable) then
+    FMarks := TQ3MarkFragments.Create(FWorld,
+      TQ3MarkFragments.SurfaceFlagsOf(FWorld, FTable, FRenderer.Front.Settings));
+  Result := FMarks;
+end;
+
 function TQ3HostRendererAdapter.MarkFragments(const AMemory: IQvmMemory; ANumPoints, APointsAddress,
   AProjectionAddress, AMaxPoints, APointBufferAddress, AMaxFragments, AFragmentBufferAddress: Integer): Integer;
+var
+  LMarks: TQ3MarkFragments;
+  LPoints: TArray<TQ3Vec3>;
+  LProjection: TQ3Vec3;
+  LResult: TQ3MarkResult;
+  LIndex, LAxis: Integer;
 begin
+  // the inner renderer counts the call (and answers no fragments)
   Result := FInner.MarkFragments(AMemory, ANumPoints, APointsAddress, AProjectionAddress, AMaxPoints,
     APointBufferAddress, AMaxFragments, AFragmentBufferAddress);
+  LMarks := MarksOfWorld;
+  if not Assigned(LMarks) or (ANumPoints <= 0) then
+    Exit;
+  // vec3_t points[], vec3_t projection: 12 bytes a point
+  SetLength(LPoints, ANumPoints);
+  for LIndex := 0 to ANumPoints - 1 do
+    for LAxis := 0 to 2 do
+      LPoints[LIndex][LAxis] := TQ3SyscallArguments.ToSingle(AMemory.ReadInt32(APointsAddress + 12 * LIndex +
+        4 * LAxis));
+  for LAxis := 0 to 2 do
+    LProjection[LAxis] := TQ3SyscallArguments.ToSingle(AMemory.ReadInt32(AProjectionAddress + 4 * LAxis));
+  LResult := LMarks.Mark(LPoints, LProjection, AMaxPoints, AMaxFragments);
+  for LIndex := 0 to LResult.PointCount - 1 do
+    for LAxis := 0 to 2 do
+      AMemory.WriteInt32(APointBufferAddress + 12 * LIndex + 4 * LAxis,
+        TQ3SyscallArguments.FromSingle(LResult.Points[LIndex][LAxis]));
+  // markFragment_t: firstPoint, numPoints (8 bytes)
+  for LIndex := 0 to LResult.FragmentCount - 1 do
+  begin
+    AMemory.WriteInt32(AFragmentBufferAddress + 8 * LIndex, LResult.Fragments[LIndex].FirstPoint);
+    AMemory.WriteInt32(AFragmentBufferAddress + 8 * LIndex + 4, LResult.Fragments[LIndex].NumPoints);
+  end;
+  Inc(FMarkCalls);
+  Inc(FMarkFragments, LResult.FragmentCount);
+  Result := LResult.FragmentCount;
 end;
 
 function TQ3HostRendererAdapter.GlConfig: TBytes;
