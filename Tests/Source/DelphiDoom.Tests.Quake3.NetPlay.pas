@@ -71,6 +71,14 @@ type
     [Test]
     procedure GlobalserversDovrebbeChiedereAlMasterERiempireLaListaGlobale;
     [Test]
+    procedure UnServerDedicato2InAscoltoDovrebbeMandareHeartbeatAlMasterEAllaChiusura;
+    [Test]
+    procedure SenzaDedicato2NonDovrebbeMandareNessunHeartbeat;
+    [Test]
+    procedure IlComandoHeartbeatDovrebbeFarMandareIlHeartbeatAlFotogrammaSeguente;
+    [Test]
+    procedure IlMasterDelServerDovrebbeSeguireIlProtocollo;
+    [Test]
     procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
     [Test]
     procedure UnServerPuroDovrebbeRifiutareUnClientCheHaLettoUnFileDaUnaCartella;
@@ -563,6 +571,83 @@ begin
   Assert.Contains(FClientOutput.ToString, '2 servers parsed (total 2)');
   Assert.AreEqual<Integer>(2, FClient.Parts.LanServers.GetServerCount(Q3_AS_GLOBAL));
   Assert.AreEqual('10.0.0.3:27961', string(FClient.Parts.LanServers.GetServerAddressString(Q3_AS_GLOBAL, 1)));
+end;
+
+// the datagrams a master at 10.0.0.9 got, as text without the four bytes of the out of band header
+function CollectDatagrams(const AMaster: INetDatagramSocket): TArray<string>;
+var
+  LFrom: TNetDatagramAddress;
+  LData: TBytes;
+begin
+  Result := nil;
+  while AMaster.Receive(LFrom, LData) do
+  begin
+    Assert.IsTrue((Length(LData) >= 4) and (LData[0] = $FF) and (LData[3] = $FF), 'out of band');
+    Result := Result + [TEncoding.ASCII.GetString(LData, 4, Length(LData) - 4)];
+  end;
+end;
+
+procedure TTestQ3NetPlay.UnServerDedicato2InAscoltoDovrebbeMandareHeartbeatAlMasterEAllaChiusura;
+var
+  LMaster: INetDatagramSocket;
+  LTexts: TArray<string>;
+  LText: string;
+begin
+  // a master at 10.0.0.9, port 27950 (PORT_MASTER): the server resolves "10.0.0.9" through its network
+  LMaster := FNetwork.Open(9, 27950);
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '-listen', '+set', 'dedicated', '2', '+set',
+    'sv_master1', '10.0.0.9', '+set', 'g_gametype', '0', '+map', 'oa_dm1', '-frames', '6'], FServerOutput, 1);
+  Assert.AreEqual(Q3_EXIT_OK, FServer.Run, FServerOutput.ToString);
+  LTexts := CollectDatagrams(LMaster);
+  // one at the start of the level (SV_SpawnServer), none for the next ones (300 seconds), two when the program ends
+  Assert.AreEqual(3, Length(LTexts), FServerOutput.ToString);
+  for LText in LTexts do
+    Assert.AreEqual('heartbeat QuakeArena-1'#10, LText);
+  Assert.Contains(FServerOutput.ToString, 'Resolving 10.0.0.9');
+  Assert.Contains(FServerOutput.ToString, '10.0.0.9 resolved to 10.0.0.9:27950');
+end;
+
+procedure TTestQ3NetPlay.SenzaDedicato2NonDovrebbeMandareNessunHeartbeat;
+var
+  LMaster: INetDatagramSocket;
+begin
+  LMaster := FNetwork.Open(9, 27950);
+  // "dedicated 1" is for lan play; without the variable (0) it is the same
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '-listen', '+set', 'dedicated', '1', '+set',
+    'sv_master1', '10.0.0.9', '+set', 'g_gametype', '0', '+map', 'oa_dm1', '-frames', '6'], FServerOutput, 1);
+  Assert.AreEqual(Q3_EXIT_OK, FServer.Run, FServerOutput.ToString);
+  Assert.AreEqual(0, Length(CollectDatagrams(LMaster)));
+  Assert.DoesNotContain(FServerOutput.ToString, 'Resolving');
+end;
+
+procedure TTestQ3NetPlay.IlComandoHeartbeatDovrebbeFarMandareIlHeartbeatAlFotogrammaSeguente;
+var
+  LMaster: INetDatagramSocket;
+  LFrame: Integer;
+begin
+  LMaster := FNetwork.Open(9, 27950);
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '-listen', '+set', 'dedicated', '2', '+set',
+    'sv_master1', '10.0.0.9', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  for LFrame := 1 to 4 do
+    FServer.Parts.Loop.RunFrame;
+  Assert.AreEqual(1, Length(CollectDatagrams(LMaster)), 'partenza');
+  FServer.Parts.Console.Commands.ExecuteString('heartbeat');
+  Assert.AreEqual(0, Length(CollectDatagrams(LMaster)), 'il comando non invia da solo');
+  FServer.Parts.Loop.RunFrame;
+  Assert.AreEqual(1, Length(CollectDatagrams(LMaster)), 'fotogramma seguente');
+end;
+
+procedure TTestQ3NetPlay.IlMasterDelServerDovrebbeSeguireIlProtocollo;
+begin
+  // no level, no heartbeat: only the variables the server made
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient'], FServerOutput, 1);
+  Assert.AreEqual('master.quake3arena.com', string(FServer.Parts.Console.CVars.VariableString('sv_master1')));
+  Assert.AreEqual('', string(FServer.Parts.Console.CVars.VariableString('sv_master2')));
+  Assert.AreEqual(0, FServer.Parts.Console.CVars.VariableIntegerValue('dedicated'));
+  FreeAndNil(FServer);
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '+set', 'com_protocol', '71'],
+    FServerOutput, 1);
+  Assert.AreEqual('dpmaster.deathmask.net', string(FServer.Parts.Console.CVars.VariableString('sv_master1')));
 end;
 
 // a pak that only the server has (host 1): it holds a cgame of its own, which the pure server touches (and so

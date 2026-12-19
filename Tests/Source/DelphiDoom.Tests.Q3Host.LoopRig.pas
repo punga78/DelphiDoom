@@ -14,7 +14,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Net.Transport.Intf,
   DelphiDoom.Net.LoopbackTransport,
-  DelphiDoom.Q3Host.ServerNetwork, DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Console.Q3.Factory,
+  DelphiDoom.Q3Host.ServerNetwork, DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.MasterHeartbeat.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.EntityStateCodec, DelphiDoom.Net.Q3.PlayerStateCodec,
   DelphiDoom.Net.Q3.ServerMessageParser, DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Q3Host.Services.Intf,
@@ -94,7 +94,8 @@ type
     FPrinted: TStringList;
   public
     constructor Create(const AFiles: IGameFileSystem; const AConsole: TQ3Console; const ALimits: TQvmLimits;
-      const ASources: TQ3SourceHandles; const AOutput: IQ3ServerOutput);
+      const ASources: TQ3SourceHandles; const AOutput: IQ3ServerOutput;
+      const AMasterResolver: IQ3MasterResolver = nil);
     destructor Destroy; override;
     /// <summary>The system calls that qagame made (of the last machine; a new level starts again)</summary>
     function GameCalls: Integer;
@@ -166,9 +167,11 @@ type
     procedure SendMemoryPacket;
     function ServerIdOfClient: Integer;
     function GetServer: TQ3Server;
+    function GetOutOfBand: TStringList;
     procedure AddWalkCommand;
   public
-    constructor Create(const AFiles: IGameFileSystem; ANetwork: Boolean);
+    constructor Create(const AFiles: IGameFileSystem; ANetwork: Boolean;
+      ADedicated: Integer = 0; const AMasterResolver: IQ3MasterResolver = nil);
     destructor Destroy; override;
     /// <summary>The server loads the map, the client connects and gets the gamestate, cgame starts</summary>
     procedure Connect(const AMap: AnsiString);
@@ -197,6 +200,10 @@ type
     property ServerSide: TQ3LoopServer read FServerSide;
     property Slot: Integer read FSlot;
     property Frames: Integer read FFrame;
+    /// <summary>The console of the process (the variables of the server are on it)</summary>
+    property Console: TQ3Console read FConsole;
+    /// <summary>The out of band texts the server sent (print, heartbeat...)</summary>
+    property OutOfBandTexts: TStringList read GetOutOfBand;
     property Stage: string read FStage;
   end;
 
@@ -350,7 +357,8 @@ end;
 
 { TQ3LoopSession }
 
-constructor TQ3LoopSession.Create(const AFiles: IGameFileSystem; ANetwork: Boolean);
+constructor TQ3LoopSession.Create(const AFiles: IGameFileSystem; ANetwork: Boolean; ADedicated: Integer;
+  const AMasterResolver: IQ3MasterResolver);
 var
   LLimits: TQvmLimits;
 begin
@@ -359,13 +367,16 @@ begin
   FConsole := TQ3Console.Create(nil, nil, nil, TQ3ConsoleInfoWriter.Create);
   FConsole.Init;
   RegisterBotCvars(FConsole);
+  // "+set dedicated 2" of the command line: com_dedicated is latched, the server takes the value it finds
+  if ADedicated <> 0 then
+    FConsole.CVars.Set2('dedicated', AnsiString(IntToStr(ADedicated)), True);
   // OpenArena runs on ioquake3: a bot's qagame copies a literal that does not start on a dword
   LLimits := TQvmLimits.Default;
   LLimits.UnalignedBlockCopy := True;
   FClient := TQ3LoopClient.Create(AFiles, FConsole, LLimits);
   FOutput := TQ3MemoryOutput.Create;
   FOutputIntf := FOutput;
-  FServerSide := TQ3LoopServer.Create(AFiles, FConsole, LLimits, FClient.Sources, FOutputIntf);
+  FServerSide := TQ3LoopServer.Create(AFiles, FConsole, LLimits, FClient.Sources, FOutputIntf, AMasterResolver);
   FSlot := -1;
   FOutgoing := 1;
   if FNetwork then
@@ -396,6 +407,11 @@ begin
   FClient.Free;
   FConsole.Free;
   inherited Destroy;
+end;
+
+function TQ3LoopSession.GetOutOfBand: TStringList;
+begin
+  Result := FOutput.OutOfBand;
 end;
 
 function TQ3LoopSession.GetServer: TQ3Server;
@@ -603,7 +619,8 @@ end;
 { TQ3LoopServer }
 
 constructor TQ3LoopServer.Create(const AFiles: IGameFileSystem; const AConsole: TQ3Console;
-  const ALimits: TQvmLimits; const ASources: TQ3SourceHandles; const AOutput: IQ3ServerOutput);
+  const ALimits: TQvmLimits; const ASources: TQ3SourceHandles; const AOutput: IQ3ServerOutput;
+  const AMasterResolver: IQ3MasterResolver);
 var
   LSettings: TQ3ServerSettings;
 begin
@@ -620,6 +637,7 @@ begin
   LSettings.Sources := ASources;
   LSettings.Protocol := 68;
   LSettings.ClientRunning := True;
+  LSettings.MasterResolver := AMasterResolver;
   LSettings.WrapGameHost :=
     function(AHost: IQvmHost): IQvmHost
     begin

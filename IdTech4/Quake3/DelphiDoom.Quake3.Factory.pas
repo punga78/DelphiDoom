@@ -165,7 +165,7 @@ uses
   DelphiDoom.Quake3.Restart.Registry, DelphiDoom.Quake3.Restart.Client, DelphiDoom.Quake3.Restart.Condition,
   DelphiDoom.Quake3.Restart.FileSystem, DelphiDoom.Quake3.Restart.Ui, DelphiDoom.Quake3.Restart.ClientGame,
   DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound, DelphiDoom.Quake3.Renderer.Cvars,
-  DelphiDoom.Quake3.GameFolderRestart,
+  DelphiDoom.Quake3.GameFolderRestart, DelphiDoom.Quake3.Net.MasterResolver,
   DelphiDoom.Q3Render.Backend.Gl.Api;
 
 resourcestring
@@ -1220,6 +1220,7 @@ var
   LExecFilesIntf: IQ3FileSystem;
   LMaxPackets, LTimeNudge: TFunc<Integer>;
   LModPaths: TQ3ModListPaths;
+  LProfile: TQ3ProtocolProfile;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -1354,7 +1355,13 @@ begin
     // OpenArena runs on ioquake3: the qagame of a bot copies a literal that does not start on a dword
     LSettings.Limits.UnalignedBlockCopy := True;
     LSettings.Sources := LServer.Parts.Sources;
-    LSettings.Protocol := ProtocolOf(LServer.Parts.Console.CVars, LOutput).Version;
+    LProfile := ProtocolOf(LServer.Parts.Console.CVars, LOutput);
+    LSettings.Protocol := LProfile.Version;
+    // sv_master1 of the server is the one of the browser; the heartbeat goes out only on a program that listens on the
+    // network (and, as in the C, only with "dedicated 2")
+    LSettings.MasterServer := AnsiString(LProfile.MasterServer);
+    if AOptions.Listen then
+      LSettings.MasterResolver := TQ3UdpMasterResolver.Create(AUdp);
     LPaks.DemoExtension := '.dm_' + IntToStr(LSettings.Protocol);
     LPure.DemoExtension := LPaks.DemoExtension;
     LSettings.Paks := LServer.Parts.Paks;

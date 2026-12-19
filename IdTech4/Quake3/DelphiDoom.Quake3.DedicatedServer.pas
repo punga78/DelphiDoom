@@ -371,6 +371,9 @@ begin
       Parts.Remote.Quit;
     if Assigned(Parts.ServerNetwork) then
       Parts.ServerNetwork.Farewell;
+    // SV_Shutdown: the masters are told the server goes (nothing without a resolver)
+    if Assigned(Parts.Server) then
+      Parts.Server.MasterShutdown;
     // CL_Shutdown
     if Assigned(Parts.ClientGame) then
       Parts.ClientGame.Stop;
