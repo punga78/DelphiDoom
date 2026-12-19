@@ -52,38 +52,38 @@ type
     /// <summary>
     /// Returns the vector with both signs flipped.
     /// </summary>
-    class operator Negative(const A: TIdVec2): TIdVec2;
+    class operator Negative(const AValue: TIdVec2): TIdVec2;
     /// <summary>
     /// Returns the component-wise sum.
     /// </summary>
-    class operator Add(const A, B: TIdVec2): TIdVec2;
+    class operator Add(const ALeft, ARight: TIdVec2): TIdVec2;
     /// <summary>
-    /// Returns the component-wise difference A - B.
+    /// Returns the component-wise difference ALeft - ARight.
     /// </summary>
-    class operator Subtract(const A, B: TIdVec2): TIdVec2;
+    class operator Subtract(const ALeft, ARight: TIdVec2): TIdVec2;
     /// <summary>The dot product</summary>
-    class operator Multiply(const A, B: TIdVec2): Single;
+    class operator Multiply(const ALeft, ARight: TIdVec2): Single;
     /// <summary>
     /// Returns the vector scaled by a factor.
     /// </summary>
-    class operator Multiply(const A: TIdVec2; const B: Single): TIdVec2;
+    class operator Multiply(const ALeft: TIdVec2; const ARight: Single): TIdVec2;
     /// <summary>
     /// Returns the vector scaled by a factor, with the factor on the left.
     /// </summary>
-    class operator Multiply(const A: Single; const B: TIdVec2): TIdVec2;
+    class operator Multiply(const ALeft: Single; const ARight: TIdVec2): TIdVec2;
     /// <summary>
-    /// Returns the vector divided by B, computed as a multiplication by 1 / B like idVec2::operator/.
+    /// Returns the vector divided by ARight, computed as a multiplication by 1 / ARight like idVec2::operator/.
     /// Dividing by zero follows float rules and is not trapped.
     /// </summary>
-    class operator Divide(const A: TIdVec2; const B: Single): TIdVec2;
+    class operator Divide(const ALeft: TIdVec2; const ARight: Single): TIdVec2;
     /// <summary>Exact comparison (idVec2::Compare / operator==)</summary>
-    class operator Equal(const A, B: TIdVec2): Boolean;
+    class operator Equal(const ALeft, ARight: TIdVec2): Boolean;
     /// <summary>
     /// Exact component comparison, the negation of Equal.
     /// </summary>
-    class operator NotEqual(const A, B: TIdVec2): Boolean;
+    class operator NotEqual(const ALeft, ARight: TIdVec2): Boolean;
     /// <summary>The comparison with a tolerance per component</summary>
-    function Compare(const A: TIdVec2; const AEpsilon: Single): Boolean;
+    function Compare(const AValue: TIdVec2; const AEpsilon: Single): Boolean;
     /// <summary>
     /// Euclidean length computed with TIdMath.Sqrt, the fast inverse-square-root version (Port of idVec2::Length).
     /// </summary>
@@ -167,65 +167,65 @@ begin
   PSingle(PByte(@X) + AIndex * SizeOf(Single))^ := AValue;
 end;
 
-class operator TIdVec2.Negative(const A: TIdVec2): TIdVec2;
+class operator TIdVec2.Negative(const AValue: TIdVec2): TIdVec2;
 begin
-  Result.X := -A.X;
-  Result.Y := -A.Y;
+  Result.X := -AValue.X;
+  Result.Y := -AValue.Y;
 end;
 
-class operator TIdVec2.Add(const A, B: TIdVec2): TIdVec2;
+class operator TIdVec2.Add(const ALeft, ARight: TIdVec2): TIdVec2;
 begin
-  Result.X := A.X + B.X;
-  Result.Y := A.Y + B.Y;
+  Result.X := ALeft.X + ARight.X;
+  Result.Y := ALeft.Y + ARight.Y;
 end;
 
-class operator TIdVec2.Subtract(const A, B: TIdVec2): TIdVec2;
+class operator TIdVec2.Subtract(const ALeft, ARight: TIdVec2): TIdVec2;
 begin
-  Result.X := A.X - B.X;
-  Result.Y := A.Y - B.Y;
+  Result.X := ALeft.X - ARight.X;
+  Result.Y := ALeft.Y - ARight.Y;
 end;
 
-class operator TIdVec2.Multiply(const A, B: TIdVec2): Single;
+class operator TIdVec2.Multiply(const ALeft, ARight: TIdVec2): Single;
 begin
-  Result := A.X * B.X + A.Y * B.Y;
+  Result := ALeft.X * ARight.X + ALeft.Y * ARight.Y;
 end;
 
-class operator TIdVec2.Multiply(const A: TIdVec2; const B: Single): TIdVec2;
+class operator TIdVec2.Multiply(const ALeft: TIdVec2; const ARight: Single): TIdVec2;
 begin
-  Result.X := A.X * B;
-  Result.Y := A.Y * B;
+  Result.X := ALeft.X * ARight;
+  Result.Y := ALeft.Y * ARight;
 end;
 
-class operator TIdVec2.Multiply(const A: Single; const B: TIdVec2): TIdVec2;
+class operator TIdVec2.Multiply(const ALeft: Single; const ARight: TIdVec2): TIdVec2;
 begin
-  Result.X := B.X * A;
-  Result.Y := B.Y * A;
+  Result.X := ARight.X * ALeft;
+  Result.Y := ARight.Y * ALeft;
 end;
 
-class operator TIdVec2.Divide(const A: TIdVec2; const B: Single): TIdVec2;
+class operator TIdVec2.Divide(const ALeft: TIdVec2; const ARight: Single): TIdVec2;
 var
   LInverse: Single;
 begin
-  LInverse := 1.0 / B;
-  Result.X := A.X * LInverse;
-  Result.Y := A.Y * LInverse;
+  LInverse := 1.0 / ARight;
+  Result.X := ALeft.X * LInverse;
+  Result.Y := ALeft.Y * LInverse;
 end;
 
-class operator TIdVec2.Equal(const A, B: TIdVec2): Boolean;
+class operator TIdVec2.Equal(const ALeft, ARight: TIdVec2): Boolean;
 begin
-  Result := (A.X = B.X) and (A.Y = B.Y);
+  Result := (ALeft.X = ARight.X) and (ALeft.Y = ARight.Y);
 end;
 
-class operator TIdVec2.NotEqual(const A, B: TIdVec2): Boolean;
+class operator TIdVec2.NotEqual(const ALeft, ARight: TIdVec2): Boolean;
 begin
-  Result := not ((A.X = B.X) and (A.Y = B.Y));
+  Result := not ((ALeft.X = ARight.X) and (ALeft.Y = ARight.Y));
 end;
 
-function TIdVec2.Compare(const A: TIdVec2; const AEpsilon: Single): Boolean;
+function TIdVec2.Compare(const AValue: TIdVec2; const AEpsilon: Single): Boolean;
 begin
-  if TIdMath.Fabs(X - A.X) > AEpsilon then
+  if TIdMath.Fabs(X - AValue.X) > AEpsilon then
     Exit(False);
-  if TIdMath.Fabs(Y - A.Y) > AEpsilon then
+  if TIdMath.Fabs(Y - AValue.Y) > AEpsilon then
     Exit(False);
   Result := True;
 end;

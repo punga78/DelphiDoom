@@ -206,7 +206,7 @@ begin
     Exit(nil);
   LNode := FParent.FChild;
   LPrevious := nil;
-  while (LNode <> Self) and (LNode <> nil) do
+  while (LNode <> Self) and Assigned(LNode) do
   begin
     LPrevious := LNode;
     LNode := LNode.FSibling;
@@ -233,7 +233,7 @@ begin
   if Assigned(FChild) then
     Exit(FChild.FOwner);
   LNode := Self;
-  while Assigned(LNode) and (LNode.FSibling = nil) do
+  while Assigned(LNode) and not Assigned(LNode.FSibling) do
     LNode := LNode.FParent;
   if Assigned(LNode) then
     Result := LNode.FSibling.FOwner
@@ -253,7 +253,7 @@ begin
     Exit(LNode.FOwner);
   end;
   LNode := Self;
-  while Assigned(LNode) and (LNode.FSibling = nil) do
+  while Assigned(LNode) and not Assigned(LNode.FSibling) do
     LNode := LNode.FParent;
   if Assigned(LNode) then
   begin

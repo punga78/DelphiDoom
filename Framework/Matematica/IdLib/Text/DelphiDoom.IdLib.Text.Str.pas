@@ -74,15 +74,15 @@ type
     /// <summary>
     /// Concatenates two strings into a new one (Port of idStr::operator+).
     /// </summary>
-    class operator Add(const A, B: TIdStr): TIdStr;
+    class operator Add(const ALeft, ARight: TIdStr): TIdStr;
     /// <summary>
     /// Compares two strings with Cmp, so equality is case sensitive and stops at an embedded #0.
     /// </summary>
-    class operator Equal(const A, B: TIdStr): Boolean;
+    class operator Equal(const ALeft, ARight: TIdStr): Boolean;
     /// <summary>
     /// Negation of Equal: case sensitive comparison that stops at an embedded #0.
     /// </summary>
-    class operator NotEqual(const A, B: TIdStr): Boolean;
+    class operator NotEqual(const ALeft, ARight: TIdStr): Boolean;
 
     /// <summary>
     /// The raw 8-bit text. Assigning replaces the whole content; no #0 trimming is done.
@@ -474,19 +474,19 @@ begin
   Result := AValue.FText;
 end;
 
-class operator TIdStr.Add(const A, B: TIdStr): TIdStr;
+class operator TIdStr.Add(const ALeft, ARight: TIdStr): TIdStr;
 begin
-  Result.FText := A.FText + B.FText;
+  Result.FText := ALeft.FText + ARight.FText;
 end;
 
-class operator TIdStr.Equal(const A, B: TIdStr): Boolean;
+class operator TIdStr.Equal(const ALeft, ARight: TIdStr): Boolean;
 begin
-  Result := TIdStrings.Cmp(A.FText, B.FText) = 0;
+  Result := TIdStrings.Cmp(ALeft.FText, ARight.FText) = 0;
 end;
 
-class operator TIdStr.NotEqual(const A, B: TIdStr): Boolean;
+class operator TIdStr.NotEqual(const ALeft, ARight: TIdStr): Boolean;
 begin
-  Result := TIdStrings.Cmp(A.FText, B.FText) <> 0;
+  Result := TIdStrings.Cmp(ALeft.FText, ARight.FText) <> 0;
 end;
 
 function TIdStr.GetChar(const AIndex: Integer): AnsiChar;

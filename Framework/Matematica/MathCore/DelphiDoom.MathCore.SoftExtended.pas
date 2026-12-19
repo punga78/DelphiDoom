@@ -32,9 +32,9 @@ type
     FNegative: Boolean;
     class function Normalized(ANegative: Boolean; AHigh, ALow: UInt64; AExponent: Integer;
       ASticky: Boolean): TSoftExtended; static;
-    class procedure Multiply128(const A, B: UInt64; out AHigh, ALow: UInt64); static;
+    class procedure Multiply128(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64); static;
     class function CompareMagnitude(const ALeft, ARight: TSoftExtended): Integer; static;
-    class procedure WideMultiplyHigh(const AHigh, ALow, BHigh, BLow: UInt64; out RHigh, RLow: UInt64); static;
+    class procedure WideMultiplyHigh(const AHigh, ALow, ABHigh, ABLow: UInt64; out ARHigh, ARLow: UInt64); static;
     class procedure WideDivideSmall(var AHigh, ALow: UInt64; ADivisor: Cardinal); static;
     class function Circular(const AValue: TSoftExtended; ACosine: Boolean): TSoftExtended; static;
   public
@@ -151,16 +151,16 @@ const
 
 { TSoftExtended }
 
-class procedure TSoftExtended.Multiply128(const A, B: UInt64; out AHigh, ALow: UInt64);
+class procedure TSoftExtended.Multiply128(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64);
 var
   LA0, LA1, LB0, LB1: UInt64;
   LP00, LP01, LP10, LP11: UInt64;
   LMiddle: UInt64;
 begin
-  LA0 := A and $FFFFFFFF;
-  LA1 := A shr 32;
-  LB0 := B and $FFFFFFFF;
-  LB1 := B shr 32;
+  LA0 := ALeft and $FFFFFFFF;
+  LA1 := ALeft shr 32;
+  LB0 := ARight and $FFFFFFFF;
+  LB1 := ARight shr 32;
   LP00 := LA0 * LB0;
   LP01 := LA0 * LB1;
   LP10 := LA1 * LB0;
@@ -624,7 +624,7 @@ begin
 end;
 
 // the high 128 bits of the 256 bit product of two 128 bit numbers (the low half is dropped, not rounded)
-class procedure TSoftExtended.WideMultiplyHigh(const AHigh, ALow, BHigh, BLow: UInt64; out RHigh, RLow: UInt64);
+class procedure TSoftExtended.WideMultiplyHigh(const AHigh, ALow, ABHigh, ABLow: UInt64; out ARHigh, ARLow: UInt64);
 var
   LHighHigh, LHighLow: UInt64;
   LCrossAHigh, LCrossALow: UInt64;
@@ -635,10 +635,10 @@ var
   LSum: UInt64;
   LResultHigh, LResultLow: UInt64;
 begin
-  Multiply128(AHigh, BHigh, LHighHigh, LHighLow);
-  Multiply128(AHigh, BLow, LCrossAHigh, LCrossALow);
-  Multiply128(ALow, BHigh, LCrossBHigh, LCrossBLow);
-  Multiply128(ALow, BLow, LLowHigh, LLowLow);
+  Multiply128(AHigh, ABHigh, LHighHigh, LHighLow);
+  Multiply128(AHigh, ABLow, LCrossAHigh, LCrossALow);
+  Multiply128(ALow, ABHigh, LCrossBHigh, LCrossBLow);
+  Multiply128(ALow, ABLow, LLowHigh, LLowLow);
   LCarry := 0;
   LMiddle := LCrossALow + LCrossBLow;
   if LMiddle < LCrossALow then
@@ -656,8 +656,8 @@ begin
   LResultLow := LSum + LCarry;
   if LResultLow < LSum then
     Inc(LResultHigh);
-  RHigh := LResultHigh;
-  RLow := LResultLow;
+  ARHigh := LResultHigh;
+  ARLow := LResultLow;
 end;
 
 // (AHigh:ALow) div ADivisor, by 32 bit digits

@@ -98,21 +98,21 @@ type
     /// </summary>
     property AxisValid: Boolean read FAxisValid;
     /// <summary>Flips the rotation (negates the angle)</summary>
-    class operator Negative(const A: TIdRotation): TIdRotation;
+    class operator Negative(const AValue: TIdRotation): TIdRotation;
     /// <summary>
     /// Multiplies the angle by a factor. Origin and axis do not change.
     /// </summary>
-    class operator Multiply(const A: TIdRotation; const B: Single): TIdRotation;
+    class operator Multiply(const ALeft: TIdRotation; const ARight: Single): TIdRotation;
     /// <summary>
     /// Multiplies the angle by a factor. Origin and axis do not change.
     /// </summary>
-    class operator Multiply(const A: Single; const B: TIdRotation): TIdRotation;
+    class operator Multiply(const ALeft: Single; const ARight: TIdRotation): TIdRotation;
     /// <summary>
     /// Divides the angle by a factor; no check for zero.
     /// </summary>
-    class operator Divide(const A: TIdRotation; const B: Single): TIdRotation;
+    class operator Divide(const ALeft: TIdRotation; const ARight: Single): TIdRotation;
     /// <summary>Rotates the vector; the cache is not updated (use <c>Rotate</c> in a loop)</summary>
-    class operator Multiply(const A: TIdRotation; const B: TIdVec3): TIdVec3;
+    class operator Multiply(const ALeft: TIdRotation; const ARight: TIdVec3): TIdVec3;
     /// <summary>The rotation matrix, computed and cached</summary>
     function ToMat3: TIdMat3;
     /// <summary>
@@ -201,32 +201,32 @@ begin
   ToMat3;
 end;
 
-class operator TIdRotation.Negative(const A: TIdRotation): TIdRotation;
+class operator TIdRotation.Negative(const AValue: TIdRotation): TIdRotation;
 begin
-  Result.SetValues(A.FOrigin, A.FVector, -A.FAngle);
+  Result.SetValues(AValue.FOrigin, AValue.FVector, -AValue.FAngle);
 end;
 
-class operator TIdRotation.Multiply(const A: TIdRotation; const B: Single): TIdRotation;
+class operator TIdRotation.Multiply(const ALeft: TIdRotation; const ARight: Single): TIdRotation;
 begin
-  Result.SetValues(A.FOrigin, A.FVector, A.FAngle * B);
+  Result.SetValues(ALeft.FOrigin, ALeft.FVector, ALeft.FAngle * ARight);
 end;
 
-class operator TIdRotation.Multiply(const A: Single; const B: TIdRotation): TIdRotation;
+class operator TIdRotation.Multiply(const ALeft: Single; const ARight: TIdRotation): TIdRotation;
 begin
-  Result.SetValues(B.FOrigin, B.FVector, B.FAngle * A);
+  Result.SetValues(ARight.FOrigin, ARight.FVector, ARight.FAngle * ALeft);
 end;
 
-class operator TIdRotation.Divide(const A: TIdRotation; const B: Single): TIdRotation;
+class operator TIdRotation.Divide(const ALeft: TIdRotation; const ARight: Single): TIdRotation;
 begin
-  Result.SetValues(A.FOrigin, A.FVector, A.FAngle / B);
+  Result.SetValues(ALeft.FOrigin, ALeft.FVector, ALeft.FAngle / ARight);
 end;
 
-class operator TIdRotation.Multiply(const A: TIdRotation; const B: TIdVec3): TIdVec3;
+class operator TIdRotation.Multiply(const ALeft: TIdRotation; const ARight: TIdVec3): TIdVec3;
 var
   LCopy: TIdRotation;
 begin
-  LCopy := A;
-  Result := LCopy.Rotate(B);
+  LCopy := ALeft;
+  Result := LCopy.Rotate(ARight);
 end;
 
 function TIdRotation.ToMat3: TIdMat3;
