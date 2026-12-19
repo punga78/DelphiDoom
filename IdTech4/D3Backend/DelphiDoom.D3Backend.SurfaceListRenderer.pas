@@ -2,8 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 backend - a list of surfaces with a function            }
 {                                                                              }
-{  Port of RB_EnterWeaponDepthHack, RB_EnterModelDepthHack, RB_LeaveDepthHack  }
-{  and RB_RenderDrawSurfListWithFunction (tr_render.cpp) of the Doom 3 GPL     }
+{  Port of RB_RenderDrawSurfListWithFunction (tr_render.cpp; the depth hacks   }
+{  are in DelphiDoom.D3Backend.DepthHack) of the Doom 3 GPL                    }
 {  Source Code. Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media       }
 {  company. This unit is derived from the Doom 3 GPL source code and is        }
 {  therefore available under the GNU General Public License, version 3 or (at  }
@@ -39,9 +39,6 @@ type
     FDevice: ID3GlDevice;
     FSettings: ID3BackendSettings;
     FViewState: TD3BackendViewState;
-    procedure EnterWeaponDepthHack(const AView: TD3BackendView);
-    procedure EnterModelDepthHack(const AView: TD3BackendView; const ADepth: Single);
-    procedure LeaveDepthHack(const AView: TD3BackendView);
   public
     /// <summary>EArgumentNilException if a dependency is nil; the view state is not owned</summary>
     constructor Create(const ADevice: ID3GlDevice; const ASettings: ID3BackendSettings;
@@ -57,9 +54,9 @@ implementation
 
 uses
   System.SysUtils,
-  dglOpenGL,
   DelphiDoom.D3Render.ScreenRect,
-  DelphiDoom.D3Render.Types;
+  DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Backend.DepthHack;
 
 resourcestring
   SSurfaceListDeviceNil = 'The surface list needs a device';
@@ -81,46 +78,6 @@ begin
   FDevice := ADevice;
   FSettings := ASettings;
   FViewState := AViewState;
-end;
-
-procedure TD3SurfaceListRenderer.EnterWeaponDepthHack(const AView: TD3BackendView);
-var
-  LMatrix: TD3Matrix4;
-begin
-  FDevice.DepthRange(0, 0.5);
-
-  LMatrix := AView.ProjectionMatrix;
-  LMatrix[14] := LMatrix[14] * 0.25;
-
-  FDevice.MatrixMode(GL_PROJECTION);
-  FDevice.LoadMatrixf(@LMatrix[0]);
-  FDevice.MatrixMode(GL_MODELVIEW);
-end;
-
-procedure TD3SurfaceListRenderer.EnterModelDepthHack(const AView: TD3BackendView; const ADepth: Single);
-var
-  LMatrix: TD3Matrix4;
-begin
-  FDevice.DepthRange(0, 1);
-
-  LMatrix := AView.ProjectionMatrix;
-  LMatrix[14] := LMatrix[14] - ADepth;
-
-  FDevice.MatrixMode(GL_PROJECTION);
-  FDevice.LoadMatrixf(@LMatrix[0]);
-  FDevice.MatrixMode(GL_MODELVIEW);
-end;
-
-procedure TD3SurfaceListRenderer.LeaveDepthHack(const AView: TD3BackendView);
-var
-  LMatrix: TD3Matrix4;
-begin
-  FDevice.DepthRange(0, 1);
-
-  LMatrix := AView.ProjectionMatrix;
-  FDevice.MatrixMode(GL_PROJECTION);
-  FDevice.LoadMatrixf(@LMatrix[0]);
-  FDevice.MatrixMode(GL_MODELVIEW);
 end;
 
 procedure TD3SurfaceListRenderer.RenderDrawSurfList(const AFirst, ACount: Integer;
@@ -149,10 +106,10 @@ begin
     end;
 
     if LSpace.WeaponDepthHack then
-      EnterWeaponDepthHack(LView);
+      TD3DepthHack.EnterWeapon(FDevice, LView);
 
     if LSpace.ModelDepthHack <> 0 then
-      EnterModelDepthHack(LView, LSpace.ModelDepthHack);
+      TD3DepthHack.EnterModel(FDevice, LView, LSpace.ModelDepthHack);
 
     // change the scissor if needed
     if FSettings.UseScissor and not FViewState.CurrentScissor.Equals(LSurface.ScissorRect) then
@@ -167,7 +124,7 @@ begin
     AFunction(LSurface);
 
     if LSpace.WeaponDepthHack or (LSpace.ModelDepthHack <> 0) then
-      LeaveDepthHack(LView);
+      TD3DepthHack.Leave(FDevice, LView);
 
     FViewState.CurrentSpace := LSurface.Space;
   end;

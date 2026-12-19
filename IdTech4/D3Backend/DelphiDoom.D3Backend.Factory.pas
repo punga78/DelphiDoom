@@ -33,7 +33,13 @@ uses
   DelphiDoom.D3Backend.ElementsDrawer,
   DelphiDoom.D3Backend.StageTexturing,
   DelphiDoom.D3Backend.DepthPass,
-  DelphiDoom.D3Backend.Backend;
+  DelphiDoom.D3Backend.Backend,
+  DelphiDoom.D3Backend.LightPassSettings.Intf,
+  DelphiDoom.D3Backend.ShadowCache.Intf,
+  DelphiDoom.D3Backend.InteractionDrawer.Intf,
+  DelphiDoom.D3Backend.SurfaceChainRenderer,
+  DelphiDoom.D3Backend.StencilShadowPass,
+  DelphiDoom.D3Backend.LightInteractionPass;
 
 type
   /// <summary>
@@ -55,6 +61,9 @@ type
     FStageTexturing: TD3StageTexturing;
     FDepthPass: TD3DepthPass;
     FBackend: TD3Backend;
+    FSurfaceChain: TD3SurfaceChainRenderer;
+    FShadowPass: TD3StencilShadowPass;
+    FLightPass: TD3LightInteractionPass;
   public
     /// <summary>
     ///   The GL state on the device; EArgumentNilException if a dependency is nil, EArgumentOutOfRangeException for
@@ -73,6 +82,12 @@ type
     /// </summary>
     function CreateBackend(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
       const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow): TD3Backend;
+    /// <summary>
+    ///   The light loop with the stencil shadows (slice 3), made once (ED3BackendException the second time):
+    ///   the passes of ID3BackendViewPasses.DrawInteractions; EArgumentNilException if a collaborator is nil
+    /// </summary>
+    function CreateLightInteractionPass(const AImages: ID3BackendImages; const AShadowCache: ID3ShadowCache;
+      const ASettings: ID3LightPassSettings; const AInteractions: ID3BackendInteractionDrawer): TD3LightInteractionPass;
     /// <summary>The GL state</summary>
     property State: ID3GlState read FState;
     /// <summary>The state of the view shared by the passes (tr.viewportOffset is set here)</summary>
@@ -90,6 +105,7 @@ uses
 resourcestring
   SFactoryDrawSettingsNil = 'The backend needs the settings of the drawing';
   SFactoryBackendMade = 'The backend of this factory is already made';
+  SFactoryLightPassMade = 'The light loop of this factory is already made';
 
 { TD3BackendFactory }
 
@@ -114,6 +130,9 @@ end;
 
 destructor TD3BackendFactory.Destroy;
 begin
+  FLightPass.Free;
+  FShadowPass.Free;
+  FSurfaceChain.Free;
   FBackend.Free;
   FDepthPass.Free;
   FStageTexturing.Free;
@@ -149,6 +168,26 @@ begin
     raise;
   end;
   Result := FBackend;
+end;
+
+function TD3BackendFactory.CreateLightInteractionPass(const AImages: ID3BackendImages;
+  const AShadowCache: ID3ShadowCache; const ASettings: ID3LightPassSettings;
+  const AInteractions: ID3BackendInteractionDrawer): TD3LightInteractionPass;
+begin
+  if Assigned(FLightPass) then
+    raise ED3BackendException.Create(SFactoryLightPassMade);
+  FSurfaceChain := TD3SurfaceChainRenderer.Create(FDevice, FSettings, FViewState);
+  try
+    FShadowPass := TD3StencilShadowPass.Create(FDevice, FState, FDrawSettings, ASettings, AImages, AShadowCache,
+      FConfig, FViewState, FSurfaceChain);
+    FLightPass := TD3LightInteractionPass.Create(FDevice, FState, FSettings, ASettings, FViewState, FShadowPass,
+      AInteractions);
+  except
+    FreeAndNil(FShadowPass);
+    FreeAndNil(FSurfaceChain);
+    raise;
+  end;
+  Result := FLightPass;
 end;
 
 end.

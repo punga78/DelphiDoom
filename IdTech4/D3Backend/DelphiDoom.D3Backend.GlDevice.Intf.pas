@@ -110,6 +110,17 @@ type
     procedure DrawBuffer(const AMode: Cardinal);
     /// <summary>glFinish</summary>
     procedure Finish;
+    // slice 3: the stencil shadows
+    /// <summary>glStencilOp</summary>
+    procedure StencilOp(const AFail, ADepthFail, ADepthPass: Cardinal);
+    /// <summary>glBindProgramARB</summary>
+    procedure BindProgram(const ATarget, AProgram: Cardinal);
+    /// <summary>glProgramEnvParameter4fvARB: AParameters points to 4 floats</summary>
+    procedure ProgramEnvParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+    /// <summary>glDepthBoundsEXT</summary>
+    procedure DepthBounds(const AMinimum, AMaximum: Double);
+    /// <summary>glColor3f</summary>
+    procedure Color3f(const ARed, AGreen, ABlue: Single);
   end;
 
 implementation

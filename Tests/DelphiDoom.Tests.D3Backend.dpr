@@ -59,6 +59,17 @@ uses
   DelphiDoom.D3Backend.LightScale in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightScale.pas',
   DelphiDoom.D3Backend.DepthPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DepthPass.pas',
   DelphiDoom.D3Backend.Backend in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Backend.pas',
+  DelphiDoom.D3Backend.Shadow.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Shadow.Types.pas',
+  DelphiDoom.D3Backend.ShadowCache.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowCache.Intf.pas',
+  DelphiDoom.D3Backend.ShadowCache in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShadowCache.pas',
+  DelphiDoom.D3Backend.LightPassSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightPassSettings.Intf.pas',
+  DelphiDoom.D3Backend.LightPassSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightPassSettings.pas',
+  DelphiDoom.D3Backend.DepthHack in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DepthHack.pas',
+  DelphiDoom.D3Backend.SurfaceChain.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceChain.Types.pas',
+  DelphiDoom.D3Backend.SurfaceChainRenderer in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.SurfaceChainRenderer.pas',
+  DelphiDoom.D3Backend.StencilShadowPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.StencilShadowPass.pas',
+  DelphiDoom.D3Backend.InteractionDrawer.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionDrawer.Intf.pas',
+  DelphiDoom.D3Backend.LightInteractionPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightInteractionPass.pas',
   DelphiDoom.D3Backend.Factory in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Factory.pas',
   DelphiDoom.Tests.Shared.Files in 'Source\DelphiDoom.Tests.Shared.Files.pas',
   DelphiDoom.Tests.Shared.Golden in 'Source\DelphiDoom.Tests.Shared.Golden.pas',
@@ -83,7 +94,12 @@ uses
   DelphiDoom.Tests.D3Backend.GlStateImages in 'Source\DelphiDoom.Tests.D3Backend.GlStateImages.pas',
   DelphiDoom.Tests.D3Backend.Backend in 'Source\DelphiDoom.Tests.D3Backend.Backend.pas',
   DelphiDoom.Tests.D3Backend.DrawSettings in 'Source\DelphiDoom.Tests.D3Backend.DrawSettings.pas',
-  DelphiDoom.Tests.D3Backend.MarsCity in 'Source\DelphiDoom.Tests.D3Backend.MarsCity.pas';
+  DelphiDoom.Tests.D3Backend.MarsCity in 'Source\DelphiDoom.Tests.D3Backend.MarsCity.pas',
+  DelphiDoom.Tests.D3Backend.FakeInteractionDrawer in 'Source\DelphiDoom.Tests.D3Backend.FakeInteractionDrawer.pas',
+  DelphiDoom.Tests.D3Backend.ShadowScenario in 'Source\DelphiDoom.Tests.D3Backend.ShadowScenario.pas',
+  DelphiDoom.Tests.D3Backend.ShadowParity in 'Source\DelphiDoom.Tests.D3Backend.ShadowParity.pas',
+  DelphiDoom.Tests.D3Backend.ShadowCache in 'Source\DelphiDoom.Tests.D3Backend.ShadowCache.pas',
+  DelphiDoom.Tests.D3Backend.LightInteractionPass in 'Source\DelphiDoom.Tests.D3Backend.LightInteractionPass.pas';
 
 var
   Runner: ITestRunner;

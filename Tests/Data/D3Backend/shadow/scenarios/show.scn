@@ -1,0 +1,55 @@
+# r_showShadows 1 (lines), 2 (filled), 3 (external green): the colors with overBright 1 and 2, every branch of the colors
+# (turbo with every index and without the caps; static with every index, without the front caps, without the caps)
+config units=4 imageunits=16 stencil=8
+default
+view 0 0 639 479 0 0 639 479 0
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+light 1 0 0 0 0 0 2 16 32 600 440 100 -50 200
+shadow global 0 16 32 600 440 0 1 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+shadow global 0 16 32 600 440 0 1 0 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+shadow global 0 16 32 600 440 0 1 1 2 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+shadow global 0 16 32 600 440 0 1 1 4 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+light 1 0 0 0 0 1 63 16 32 600 440 100 -50 200
+shadow global 0 16 32 600 440 0 1 1 4 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+cvar r_showShadows 1
+draw
+cvar r_showShadows 2
+draw
+cvar r_showShadows 3
+draw
+overbright 2
+draw
+cvar r_showShadows 1
+draw
+overbright #3F99C0F6
+draw

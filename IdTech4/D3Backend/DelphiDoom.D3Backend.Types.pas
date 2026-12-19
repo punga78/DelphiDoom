@@ -69,8 +69,18 @@ type
     /// </summary>
     StencilBits: Integer;
     /// <summary>
+    ///   glConfig.depthBoundsTestAvailable (GL_EXT_depth_bounds_test, slice 3): the shadow volumes are clipped to the
+    ///   depth range of their scissor
+    /// </summary>
+    DepthBoundsTestAvailable: Boolean;
+    /// <summary>
+    ///   GL_EXT_stencil_wrap (slice 3): tr.stencilIncr and tr.stencilDecr are GL_INCR_WRAP_EXT and GL_DECR_WRAP_EXT,
+    ///   otherwise GL_INCR and GL_DECR
+    /// </summary>
+    StencilWrapAvailable: Boolean;
+    /// <summary>
     ///   A configuration with the given size and units; 3D and cube textures available (as on every card that has the
-    ///   ARB2 path), an 8 bit stencil buffer
+    ///   ARB2 path), an 8 bit stencil buffer, the stencil wrap and no depth bounds test
     /// </summary>
     class function Make(const AVidWidth, AVidHeight, AMaxTextureUnits, AMaxTextureImageUnits: Integer): TD3GlConfig;
       static;
@@ -90,6 +100,8 @@ begin
   Result.Texture3DAvailable := True;
   Result.CubeMapAvailable := True;
   Result.StencilBits := 8;
+  Result.DepthBoundsTestAvailable := False;
+  Result.StencilWrapAvailable := True;
 end;
 
 end.

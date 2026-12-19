@@ -1,0 +1,70 @@
+# the chain of the shadows: three spaces (identity, translated, turned by 90 degrees) for the light origin of the vertex
+# program, a space twice in a row (no new origin), the weapon and model depth hacks, scissors that change and repeat,
+# a shadow without cache (the origin is set before it is skipped), no caps with zero indexes, r_singleTriangle, r_useScissor 0
+config units=8 imageunits=16 stencil=8
+default
+view 4 8 643 487 0 0 639 479 0
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 10 20 30 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -20 -30 -10 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 5 -7 2 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 10 20 30 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -20 -30 -10 1
+light 2 0 1 0 0 0 0 16 32 600 440 100 -50 200
+shadow global 1 16 32 600 440 0 1 0 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+shadow global 1 20 40 300 300 0 1 0 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 0 6 7 0 7 1 2 6 4 7 5 3
+vert -8 4 2
+vert 16 4 2
+vert 4 -12 2
+vert 4 4 30
+shadow global 0 20 40 300 300 0 1 1 64 18 21 none
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+shadow global 2 0 0 639 479 0 1 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+shadow global 3 0 0 639 479 0 1 0 2 0 0 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+shadow local 3 8 8 100 100 0 1 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 0 6 7 0 7 1 2 6 4 7 5 3
+vert -8 4 2
+vert 16 4 2
+vert 4 -12 2
+vert 4 4 30
+shadow local 0 8 8 100 100 0 1 0 64 18 21 private
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+svert 0 0 0 1
+svert 0 0 0 0
+svert 64 0 0 1
+svert 64 0 0 0
+svert 0 32 16 1
+svert 0 32 16 0
+draw
+cvar r_singleTriangle 1
+draw
+cvar r_singleTriangle 0
+cvar r_useScissor 0
+draw
+cvar r_useScissor 1
+# a mirror: the faces swapped
+view 0 0 639 479 0 0 639 479 1
+projection 1 0 0 0 0 1.5 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+light 1 0 0 0 0 0 0 0 0 639 479 1 2 3
+shadow global 0 0 0 639 479 0 1 1 64 18 21 vp
+idx 0 2 3 0 3 1 2 4 5 2 5 3 4 0 1 4 1 5 5 3 1 0 2 4
+vert 0 0 0
+vert 64 0 0
+vert 0 32 16
+draw
