@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.XmiMusicConverter;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

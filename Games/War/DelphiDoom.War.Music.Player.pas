@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.Player;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

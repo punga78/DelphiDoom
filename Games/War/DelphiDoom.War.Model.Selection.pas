@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Selection;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

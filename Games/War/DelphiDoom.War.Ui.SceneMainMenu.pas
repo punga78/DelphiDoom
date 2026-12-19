@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneMainMenu;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

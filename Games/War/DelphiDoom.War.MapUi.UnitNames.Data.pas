@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.UnitNames.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

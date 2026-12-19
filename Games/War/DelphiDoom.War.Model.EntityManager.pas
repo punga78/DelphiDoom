@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.EntityManager;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

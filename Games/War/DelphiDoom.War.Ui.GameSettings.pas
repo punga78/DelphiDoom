@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.GameSettings;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

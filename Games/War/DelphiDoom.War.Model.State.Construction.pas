@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Construction;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

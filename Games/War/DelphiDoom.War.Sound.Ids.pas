@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Sound.Ids;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

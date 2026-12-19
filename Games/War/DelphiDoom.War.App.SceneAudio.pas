@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.SceneAudio;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

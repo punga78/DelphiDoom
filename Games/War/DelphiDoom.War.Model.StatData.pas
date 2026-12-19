@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.StatData;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

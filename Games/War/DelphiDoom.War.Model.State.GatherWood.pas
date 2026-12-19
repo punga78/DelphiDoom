@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.GatherWood;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

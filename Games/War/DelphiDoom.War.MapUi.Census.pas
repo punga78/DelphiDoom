@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Census;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

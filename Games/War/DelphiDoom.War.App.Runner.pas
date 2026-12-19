@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.Runner;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.LittleEndian;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

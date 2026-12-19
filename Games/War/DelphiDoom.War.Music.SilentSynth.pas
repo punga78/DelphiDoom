@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.SilentSynth;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

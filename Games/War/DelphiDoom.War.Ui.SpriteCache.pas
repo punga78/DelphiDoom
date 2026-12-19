@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SpriteCache;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

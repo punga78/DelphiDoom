@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.MidiSynth;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

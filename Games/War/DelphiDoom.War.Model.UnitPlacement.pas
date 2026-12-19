@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitPlacement;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

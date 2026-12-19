@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Commands.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

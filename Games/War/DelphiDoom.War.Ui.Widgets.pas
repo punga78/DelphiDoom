@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.Widgets;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

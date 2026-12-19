@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Font.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

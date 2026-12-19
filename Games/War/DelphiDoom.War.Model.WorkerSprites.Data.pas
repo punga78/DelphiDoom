@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.WorkerSprites.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

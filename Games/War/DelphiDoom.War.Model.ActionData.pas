@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.ActionData;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

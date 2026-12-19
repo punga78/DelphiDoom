@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Autotile.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

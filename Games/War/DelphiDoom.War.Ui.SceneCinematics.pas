@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneCinematics;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

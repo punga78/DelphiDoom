@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Graphics.CursorDecoder;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

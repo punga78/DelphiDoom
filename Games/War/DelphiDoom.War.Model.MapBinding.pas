@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.MapBinding;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

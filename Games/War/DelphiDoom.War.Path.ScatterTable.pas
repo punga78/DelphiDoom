@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Path.ScatterTable;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

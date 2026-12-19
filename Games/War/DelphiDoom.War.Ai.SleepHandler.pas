@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.SleepHandler;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitClassifier;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Stats.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

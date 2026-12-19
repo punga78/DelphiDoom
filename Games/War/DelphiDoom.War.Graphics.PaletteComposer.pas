@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Graphics.PaletteComposer;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

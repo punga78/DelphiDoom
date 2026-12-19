@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Rescue.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

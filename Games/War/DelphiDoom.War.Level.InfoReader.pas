@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Level.InfoReader;
 
+{$I DelphiDoom.War.inc}
+
 // Word(x - 2) wraps like the u16 of the original
 {$Q-}
 {$R-}

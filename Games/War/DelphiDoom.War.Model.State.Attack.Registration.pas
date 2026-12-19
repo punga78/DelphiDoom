@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Attack.Registration;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

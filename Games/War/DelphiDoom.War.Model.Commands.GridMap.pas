@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Commands.GridMap;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

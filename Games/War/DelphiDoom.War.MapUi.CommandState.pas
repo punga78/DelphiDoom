@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.CommandState;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

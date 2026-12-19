@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Attenuation;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

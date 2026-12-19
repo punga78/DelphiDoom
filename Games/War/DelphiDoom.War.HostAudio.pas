@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.HostAudio;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

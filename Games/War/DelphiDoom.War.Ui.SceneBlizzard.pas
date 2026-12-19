@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneBlizzard;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

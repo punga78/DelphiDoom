@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitSearch;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

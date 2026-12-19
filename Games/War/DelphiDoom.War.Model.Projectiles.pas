@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Projectiles;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

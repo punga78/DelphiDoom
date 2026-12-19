@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Factory;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

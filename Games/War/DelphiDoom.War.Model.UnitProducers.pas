@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitProducers;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

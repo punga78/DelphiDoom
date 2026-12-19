@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Level.Loader;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

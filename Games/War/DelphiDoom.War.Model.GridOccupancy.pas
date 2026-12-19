@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.GridOccupancy;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.SessionEventSink;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.PcmSource;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

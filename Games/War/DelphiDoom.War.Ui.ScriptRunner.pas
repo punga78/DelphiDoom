@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.ScriptRunner;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

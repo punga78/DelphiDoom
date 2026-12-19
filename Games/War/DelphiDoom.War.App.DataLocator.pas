@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.DataLocator;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

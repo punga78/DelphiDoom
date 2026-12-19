@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Catalog.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

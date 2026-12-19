@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Tables.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

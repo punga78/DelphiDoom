@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Math;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitSprites;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

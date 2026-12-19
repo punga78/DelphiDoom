@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SettingsCheatEffects;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

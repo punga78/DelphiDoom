@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.Strings;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

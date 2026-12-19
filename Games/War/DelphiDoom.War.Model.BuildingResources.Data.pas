@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.BuildingResources.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

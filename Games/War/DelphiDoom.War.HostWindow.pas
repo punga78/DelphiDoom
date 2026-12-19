@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.HostWindow;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

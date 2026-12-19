@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Registry;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

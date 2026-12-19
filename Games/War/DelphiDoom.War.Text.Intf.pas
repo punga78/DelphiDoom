@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Text.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

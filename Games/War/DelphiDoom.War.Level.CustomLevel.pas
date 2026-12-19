@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Level.CustomLevel;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

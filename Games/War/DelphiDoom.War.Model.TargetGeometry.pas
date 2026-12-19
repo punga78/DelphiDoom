@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.TargetGeometry;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

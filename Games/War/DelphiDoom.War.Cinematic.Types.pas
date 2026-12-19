@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Cinematic.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

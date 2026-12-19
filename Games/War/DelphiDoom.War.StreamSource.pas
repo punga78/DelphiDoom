@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.StreamSource;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

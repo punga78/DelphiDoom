@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.DebugNearUnits;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

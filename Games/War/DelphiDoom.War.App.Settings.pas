@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.Settings;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

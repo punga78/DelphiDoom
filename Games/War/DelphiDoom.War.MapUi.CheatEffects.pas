@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.CheatEffects;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

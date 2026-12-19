@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Database;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

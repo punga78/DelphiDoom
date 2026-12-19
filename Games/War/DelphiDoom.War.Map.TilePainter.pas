@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.TilePainter;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

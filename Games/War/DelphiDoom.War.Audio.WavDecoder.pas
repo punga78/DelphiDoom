@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.WavDecoder;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

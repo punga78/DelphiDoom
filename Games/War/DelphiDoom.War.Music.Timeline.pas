@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.Timeline;
 
+{$I DelphiDoom.War.inc}
+
 {$Q-}
 {$R-}
 // the ticks are unsigned numbers that wrap around, as in the original

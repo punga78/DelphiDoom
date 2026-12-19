@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Commands.Dispatcher;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

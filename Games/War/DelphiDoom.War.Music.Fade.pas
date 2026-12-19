@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.Fade;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

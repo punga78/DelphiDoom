@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Cinematic.Director;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Mixer;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

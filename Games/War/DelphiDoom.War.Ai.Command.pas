@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Command;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

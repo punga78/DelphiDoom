@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Level.MapReader;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

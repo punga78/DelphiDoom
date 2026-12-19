@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneFactory;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

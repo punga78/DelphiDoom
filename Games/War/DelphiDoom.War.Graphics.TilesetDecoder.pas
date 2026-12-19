@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Graphics.TilesetDecoder;
 
+{$I DelphiDoom.War.inc}
+
 {$Q-                                                                           }
 {$R-}
 
