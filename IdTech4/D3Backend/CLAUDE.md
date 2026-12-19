@@ -192,9 +192,11 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   dei rettangoli (zmin/zmax sono 0 dal frontend, non portati: la configurazione esportata non ha il depth bounds test).
 - **Frontend (D3Render)**: `TD3SceneLight.ViewSeesShadowPlaneBits` (prima non calcolato) e `GlobalLightOrigin`;
   `TD3FrontendView.ViewSeesShadowPlaneBits` porta il ciclo di `R_SetLightDefViewLight` sui piani 5 dei frustum d'ombra
-  (`INSIDE_LIGHT_FRUSTUM_SLOP` 32, 63 dentro la luce). **Senza oracolo proprio**: il valore entra nello scenario di
-  mars_city1 e i due lati leggono lo stesso numero; e' solo il ciclo del sorgente, sui frustum di
-  `TD3ShadowFrustumBuilder` (con la loro parita'). `Doom3 -headless` su mars_city1: cifre invariate (337 ombre, 25505 e
+  (`INSIDE_LIGHT_FRUSTUM_SLOP` 32, 63 dentro la luce). **Non confrontato con il C++**: il valore entra nello scenario di
+  mars_city1 e i due lati leggono lo stesso numero (17 dei 25 volumi scelgono 'senza tappi davanti' su di lui); e' il
+  ciclo del sorgente sui frustum di `TD3ShadowFrustumBuilder` (con la loro parita'), provato da
+  `TTestD3RenderShadowPlaneBits` (4 test, attesi calcolati a mano: dentro la luce 63, un piano oltre l'occhio, un piano a
+  12 unita', un piano a 32 unita' esatte non acceso). `Doom3 -headless` su mars_city1: cifre invariate (337 ombre, 25505 e
   25488 aggiornamenti a Win32 e Win64 come prima).
 - **Difetti conservati** (nei golden): `PP_LIGHT_ORIGIN` si scrive prima del controllo della cache (anche per una
   superficie che poi non disegna) e solo quando lo spazio cambia; lo stencil si pulisce anche con `r_shadows` 0; con
@@ -208,10 +210,11 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `TD3DrawPass.ClearStencil`, che dice la stessa cosa dal frontend); `tr.backEndRendererHasVertexPrograms` e' vero (ARB2).
 - **Precisione**: l'origine della luce nello spazio della superficie (`R_GlobalPointToLocal` = `TD3Transform`) e' esatta
   negli scenari sintetici (assi allineati, traslazioni intere) e su mars_city1 (25 su 25 uguali bit per bit a Win32 e
-  Win64, anche per gli spazi delle entita'); un'entita' ruotata di un angolo qualsiasi potrebbe differire nell'ultimo
-  bit tra l'x87 del C++ e l'SSE di Win64 (non visto).
+  Win64); i 5 spazi della vista di mars_city1 sono **tutti ad assi allineati** (identita', con un -0 in 4: entita' con
+  ngle 0), quindi su dati veri la rotazione arbitraria non e' provata: potrebbe differire nell'ultimo bit tra l'x87
+  del C++ e l'SSE di Win64.
 - **Non provato**: nessun contesto GL vero, nessun `shadow.vp` (i programmi sono della fetta 4: qui si lega il nome 5),
   nessun collegamento a `Doom3` (fetta 9), le interazioni (fetta 5: stub). Il percorso CPU (`r_useShadowVertexProgram`
   0) e' provato solo nel backend: il frontend fa i volumi del vertex program per default.
 - **Test**: `Tests.D3Backend` 104 (20 nuovi: parita' 6, cache d'ombra 6, ciclo e ombre con finti 7, mars_city1 1; il
-  conteggio del dispositivo e' 45), Win32 e Win64; `Tests.D3Render` 201 (1 nuovo) a Win32 e Win64.
+  conteggio del dispositivo e' 45), Win32 e Win64; `Tests.D3Render` 205 (5 nuovi) e `Tests.D3Game` 202 a Win32 e Win64.
