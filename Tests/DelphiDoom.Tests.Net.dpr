@@ -93,7 +93,15 @@ uses
   DelphiDoom.Tests.Net.ConsistencyTracker in 'Source\DelphiDoom.Tests.Net.ConsistencyTracker.pas',
   DelphiDoom.Tests.Net.StartArbiter in 'Source\DelphiDoom.Tests.Net.StartArbiter.pas',
   DelphiDoom.Tests.Net.NodeListParser in 'Source\DelphiDoom.Tests.Net.NodeListParser.pas',
-  DelphiDoom.Tests.Net.WinsockTransport in 'Source\DelphiDoom.Tests.Net.WinsockTransport.pas';
+  DelphiDoom.Net.Datagram6.Types in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Types.pas',
+  DelphiDoom.Net.Datagram6.Intf in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.Intf.pas',
+  DelphiDoom.Net.Ip6.Text in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Ip6.Text.pas',
+  DelphiDoom.Net.Datagram6.WinsockTypes in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockTypes.pas',
+  DelphiDoom.Net.Datagram6.WinsockSocket in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockSocket.pas',
+  DelphiDoom.Net.Datagram6.WinsockUdp in '..\Framework\Sistema\NetTransport\DelphiDoom.Net.Datagram6.WinsockUdp.pas',
+  DelphiDoom.Tests.Net.Ip6Text in 'Source\DelphiDoom.Tests.Net.Ip6Text.pas',
+  DelphiDoom.Tests.Net.WinsockTransport in 'Source\DelphiDoom.Tests.Net.WinsockTransport.pas',
+  DelphiDoom.Tests.Net.Winsock6 in 'Source\DelphiDoom.Tests.Net.Winsock6.pas';
 
 var
   Runner: ITestRunner;
