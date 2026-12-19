@@ -7,7 +7,7 @@
 {  there (DELPHIDOOM_DOOM3_BASE or Reference\_dati\doom3, the folder that has  }
 {  base\pak000.pk4); the data are not in the repository. The head of the       }
 {  soldier marscity_soldier_young_pda_1 (def_head, an idAFAttachment) is       }
-{  presented and has its combat model; a bullet of the sentry shot at it hits  }
+{  presented and has its combat model; a bullet created in front of it hits   }
 {  the head and the body takes the damage.                                     }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
@@ -43,8 +43,8 @@ type
     [Test]
     procedure LaTestaDovrebbeEsserePresentataEColpibile;
     /// <summary>
-    ///   A bullet of the sentry (projectile_sentry_bullet) shot at the head from in front of it hits the head:
-    ///   idAFAttachment::Damage passes the 5 of damage_sentry_bullet to the soldier
+    ///   A bullet of the sentry (projectile_sentry_bullet, the sentry as owner) created 48 units in front of the head
+    ///   and launched at it hits the head: idAFAttachment::Damage passes the 5 of damage_sentry_bullet to the soldier
     /// </summary>
     [Test]
     procedure IlColpoAllaTestaDovrebbeDanneggiareIlCorpo;
