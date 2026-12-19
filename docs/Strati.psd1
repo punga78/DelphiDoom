@@ -189,7 +189,8 @@
   # meno unit e' una eccezione da ridurre. Ciclo = insieme di aree che si usano a vicenda.
   Eccezioni = @(
     # --- #225: librerie miste (la parte generica va separata da quella di Doom) ---
-    @{ Da = 'IdTech1\Speed'; A = 'Games\Racing'; Massimo = 9; Issue = 226
+    # Massimo 9 -> 19 con la #265 (S05): Racing.Intf separata in una unit per interfaccia, le stesse dipendenze contano piu' unit
+    @{ Da = 'IdTech1\Speed'; A = 'Games\Racing'; Massimo = 19; Issue = 226
        Motivo = 'la cartella Speed ha Speed32 (corse, usa Racing) e SpeedHaste32 (motore id; ActorDefinitions, CarSpriteBuilder e SkyTextures usano Racing.Types e Racing.CarData): Speed32 usa anche le unit di IdTech1\Speed (modulo IdTech1), quindi spostarlo in Games cambierebbe questa eccezione in una Games -> IdTech1 senza toglierla'
     }
   )
