@@ -185,7 +185,7 @@ var
   LByte: Byte;
 begin
   AFramesRead := 0;
-  if (AFrames < 0) or ((AFrames > 0) and (ABuffer = nil)) then
+  if (AFrames < 0) or ((AFrames > 0) and not Assigned(ABuffer)) then
     Exit(SNDFILE_ERR_INVALID_ARGUMENT);
 
   if AFrames = 0 then

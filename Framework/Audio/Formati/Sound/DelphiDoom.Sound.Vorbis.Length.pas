@@ -210,7 +210,7 @@ begin
     while NextPage do
     begin
       LProcessor := LSet.Find(@LPage);
-      if LProcessor = nil then
+      if not Assigned(LProcessor) then
       begin
         Result := 0;
         Break;
@@ -232,7 +232,7 @@ begin
         while TOggStream.PacketOut(@LProcessor.Stream, @LPacket) > 0 do
           if LProcessor.DoneHeaders < 3 then
           begin
-            if LProcessor.Info = nil then
+            if not Assigned(LProcessor.Info) then
               Continue;
             if LProcessor.Info.HeaderIn(@LPacket) < 0 then
               Continue;

@@ -291,7 +291,7 @@ begin
     ASizeRead := ASizeToRead;
     Exit(ASizeToRead);
   end;
-  if (not FHasFile) or (ABuffer = nil) then
+  if (not FHasFile) or not Assigned(ABuffer) then
     Exit(-1);
   // idFile::Read: what there is up to the end of the file, not of the data chunk
   if FPosition < 0 then

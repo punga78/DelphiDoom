@@ -253,7 +253,7 @@ begin
   for LI := 0 to LCount - 1 do
   begin
     FBooks[LI] := TVorbisCodebook.Unpack(AOpb);
-    if FBooks[LI] = nil then
+    if not Assigned(FBooks[LI]) then
     begin
       // the books after the failed one were never made
       SetLength(FBooks, LI);
@@ -292,7 +292,7 @@ begin
       Exit(Fail);
     end;
     FFloors[LI] := TVorbisFloor1.Unpack(AOpb, Length(FBooks));
-    if FFloors[LI] = nil then
+    if not Assigned(FFloors[LI]) then
     begin
       SetLength(FFloors, LI);
       Exit(Fail);
@@ -313,7 +313,7 @@ begin
       Exit(Fail);
     end;
     FResidues[LI] := TVorbisResidue.Unpack(AOpb, LType, FBooks);
-    if FResidues[LI] = nil then
+    if not Assigned(FResidues[LI]) then
     begin
       SetLength(FResidues, LI);
       Exit(Fail);
@@ -334,7 +334,7 @@ begin
       Exit(Fail);
     end;
     FMappings[LI] := TVorbisMapping.Unpack(AOpb, FChannels, Length(FFloors), Length(FResidues));
-    if FMappings[LI] = nil then
+    if not Assigned(FMappings[LI]) then
     begin
       SetLength(FMappings, LI);
       Exit(Fail);
@@ -370,7 +370,7 @@ var
   LPackType, LIndex: Integer;
   LName: array[0..5] of Byte;
 begin
-  if APacket = nil then
+  if not Assigned(APacket) then
     Exit(OV_EBADHEADER);
 
   TOggBitPacker.ReadInit(@LOpb, APacket.Packet, APacket.Bytes);

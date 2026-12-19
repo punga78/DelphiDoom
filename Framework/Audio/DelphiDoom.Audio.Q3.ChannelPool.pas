@@ -195,7 +195,7 @@ begin
   Result := False;
   for LIndex := 0 to Q3_MAX_CHANNELS - 1 do
   begin
-    if FState.Channels[LIndex].Sfx = nil then
+    if not Assigned(FState.Channels[LIndex].Sfx) then
       Continue;
     // started this frame: it begins mixing at the very first sample
     if FState.Channels[LIndex].StartSample = Q3_START_SAMPLE_IMMEDIATE then

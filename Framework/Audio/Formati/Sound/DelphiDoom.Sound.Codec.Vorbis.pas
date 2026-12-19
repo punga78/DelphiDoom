@@ -107,7 +107,7 @@ end;
 
 function TVorbisFileDecoder.Channels: Integer;
 begin
-  if FInfo = nil then
+  if not Assigned(FInfo) then
     Result := 0
   else
     Result := FInfo.Channels;
@@ -115,7 +115,7 @@ end;
 
 function TVorbisFileDecoder.Rate: Integer;
 begin
-  if FInfo = nil then
+  if not Assigned(FInfo) then
     Result := 0
   else
     Result := FInfo.Rate;
@@ -222,7 +222,7 @@ begin
   AData := nil;
   AFrames := 0;
   LFill := 0;
-  if (FInfo = nil) or (FDsp = nil) or (FInfo.Channels < 1) then
+  if not Assigned(FInfo) or not Assigned(FDsp) or (FInfo.Channels < 1) then
     Exit;
 
   // the packets left from the headers first

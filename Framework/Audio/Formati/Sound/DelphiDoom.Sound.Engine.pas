@@ -86,7 +86,7 @@ var
   LEmbedded: Boolean;
 begin
   ASoundFile := nil;
-  if (ASource = nil) or (ASourceSize = 0) or (ASourceSize > MAX_SOURCE_SIZE) then
+  if not Assigned(ASource) or (ASourceSize = 0) or (ASourceSize > MAX_SOURCE_SIZE) then
     Exit(SNDFILE_ERR_INVALID_ARGUMENT);
 
   try

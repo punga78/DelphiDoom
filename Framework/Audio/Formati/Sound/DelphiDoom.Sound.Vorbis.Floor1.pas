@@ -423,7 +423,7 @@ function TVorbisFloor1.Inverse2(const AMemo: TArray<Integer>; AOut: PSingle;
 var
   LJ, LHx, LLx, LLy, LHy, LCurrent: Integer;
 begin
-  if AMemo <> nil then
+  if Assigned(AMemo) then
   begin
     LHx := 0;
     LLx := 0;

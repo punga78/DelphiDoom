@@ -132,7 +132,7 @@ begin
   AEvents := nil;
   ADivision := 0;
   Result := False;
-  if (AData = nil) or (ASize <= 0) then
+  if not Assigned(AData) or (ASize <= 0) then
   begin
     if Assigned(ALog) then
       ALog.Warning(SNoData);

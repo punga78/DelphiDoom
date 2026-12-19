@@ -236,7 +236,7 @@ begin
     end;
   end;
 
-  if LBuffer = nil then
+  if not Assigned(LBuffer) then
     Exit;
 
   if (FState.Dma.SampleBits = 16) and (FState.Dma.Channels = 2) then
@@ -329,7 +329,7 @@ begin
     for LIndex := 0 to Q3_MAX_CHANNELS - 1 do
     begin
       LSfx := FState.Channels[LIndex].Sfx;
-      if (LSfx = nil) or ((FState.Channels[LIndex].LeftVolume <= 0) and
+      if not Assigned(LSfx) or ((FState.Channels[LIndex].LeftVolume <= 0) and
         (FState.Channels[LIndex].RightVolume <= 0)) then
         Continue;
       if FState.Channels[LIndex].StartSample = Q3_START_SAMPLE_IMMEDIATE then
@@ -349,7 +349,7 @@ begin
     for LIndex := 0 to FState.NumLoopChannels - 1 do
     begin
       LSfx := FState.LoopChannels[LIndex].Sfx;
-      if (LSfx = nil) or ((FState.LoopChannels[LIndex].LeftVolume = 0) and
+      if not Assigned(LSfx) or ((FState.LoopChannels[LIndex].LeftVolume = 0) and
         (FState.LoopChannels[LIndex].RightVolume = 0)) then
         Continue;
       if LSfx.SoundLength = 0 then
