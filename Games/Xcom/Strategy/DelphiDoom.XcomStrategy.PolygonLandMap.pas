@@ -7,6 +7,7 @@
 {  see Games\Xcom\Formats\README.md for the license of this unit               }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomStrategy.PolygonLandMap;
 
 interface
@@ -27,6 +28,11 @@ type
     constructor Create(const ARules: TXcomRuleGlobe);
     /// <summary>getPolygonFromLonLat: the first polygon that has the point inside, nil if none</summary>
     function PolygonAt(ALongitude, ALatitude: Double): TXcomPolygon;
+    /// <summary>
+    ///   getPolygonFromLonLat on the polygons of the rules, without a map: the first polygon that has the point inside,
+    ///   nil if none (the globe of Geoscape asks it too)
+    /// </summary>
+    class function FindPolygon(const ARules: TXcomRuleGlobe; ALongitude, ALatitude: Double): TXcomPolygon; static;
     /// <summary>Tells whether the point at the given longitude and latitude is inside a land polygon.</summary>
     function InsideLand(ALongitude, ALatitude: Double): Boolean;
   end;
@@ -44,6 +50,12 @@ begin
 end;
 
 function TXcomPolygonLandMap.PolygonAt(ALongitude, ALatitude: Double): TXcomPolygon;
+begin
+  Result := FindPolygon(FRules, ALongitude, ALatitude);
+end;
+
+class function TXcomPolygonLandMap.FindPolygon(const ARules: TXcomRuleGlobe;
+  ALongitude, ALatitude: Double): TXcomPolygon;
 const
   Z_DISCARD = 0.75;
 var
@@ -55,7 +67,7 @@ begin
   Result := nil;
   LCosLat := Cos(ALatitude);
   LSinLat := Sin(ALatitude);
-  for LPolygon in FRules.Polygons do
+  for LPolygon in ARules.Polygons do
   begin
     LZ := 0;
     for LPoint := 0 to LPolygon.Points - 1 do

@@ -299,7 +299,8 @@ uses
   DelphiDoom.XcomSave.Waypoint, DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomSave.AlienBase,
   DelphiDoom.XcomSurface.Gfx, DelphiDoom.XcomSurface.Enlarger, DelphiDoom.XcomSurface.Stroke, DelphiDoom.XcomEngine.Language,
   DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomUi.Types, DelphiDoom.XcomEngine.GlobeOptions,
-  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks, DelphiDoom.XcomGeoscape.CRandom;
+  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks, DelphiDoom.MathCore.MsvcRandom,
+  DelphiDoom.XcomStrategy.PolygonLandMap;
 
 const
   SGlobeNoiseSize = 'XcomGlobe: the noise has 60 x 60 values';
@@ -419,7 +420,7 @@ end;
 constructor TXcomGlobe.Create(AHost: TXcomStateHost; ASave: TXcomSavedGame; ARuleset: TXcomRuleset;
   ATexture, AMarkerSet: TXcomSurfaceSet; ACenX, ACenY, AWidth, AHeight, AX, AY: Integer);
 var
-  LRandom: TXcomCRandom;
+  LRandom: TMsvcRandom;
   LIndex: Integer;
 begin
   inherited Create(AWidth, AHeight, AX, AY);
@@ -460,7 +461,7 @@ begin
   SetupRadii(AWidth, AHeight);
   SetZoom(FZoom);
   SetLength(FNoise, NOISE_SIZE * NOISE_SIZE);
-  LRandom := TXcomCRandom.Create(1);
+  LRandom := TMsvcRandom.Create(1);
   for LIndex := 0 to High(FNoise) do
     FNoise[LIndex] := LRandom.Next mod 4;
   CachePolygons;
@@ -594,49 +595,8 @@ begin
 end;
 
 function TXcomGlobe.GetPolygonFromLonLat(ALon, ALat: Double): TXcomPolygon;
-const
-  Z_DISCARD = 0.75;
-var
-  LCosLat, LSinLat, LX, LY, LZ, LX2, LY2, LCLat, LCLon: Double;
-  LPolygon: TXcomPolygon;
-  LPoint, LNext: Integer;
-  LOdd: Boolean;
 begin
-  Result := nil;
-  LCosLat := Cos(ALat);
-  LSinLat := Sin(ALat);
-  for LPolygon in FRules.Polygons do
-  begin
-    LZ := 0;
-    for LPoint := 0 to LPolygon.Points - 1 do
-    begin
-      LZ := LCosLat * Cos(LPolygon.GetLatitude(LPoint)) * Cos(LPolygon.GetLongitude(LPoint) - ALon) +
-        LSinLat * Sin(LPolygon.GetLatitude(LPoint));
-      if LZ < Z_DISCARD then
-        Break;
-    end;
-    if LZ < Z_DISCARD then
-      Continue;
-    LOdd := False;
-    LCLat := LPolygon.GetLatitude(0);
-    LCLon := LPolygon.GetLongitude(0);
-    LX := Cos(LCLat) * Sin(LCLon - ALon);
-    LY := LCosLat * Sin(LCLat) - LSinLat * Cos(LCLat) * Cos(LCLon - ALon);
-    for LPoint := 0 to LPolygon.Points - 1 do
-    begin
-      LNext := (LPoint + 1) mod LPolygon.Points;
-      LCLat := LPolygon.GetLatitude(LNext);
-      LCLon := LPolygon.GetLongitude(LNext);
-      LX2 := Cos(LCLat) * Sin(LCLon - ALon);
-      LY2 := LCosLat * Sin(LCLat) - LSinLat * Cos(LCLat) * Cos(LCLon - ALon);
-      if ((LY > 0) <> (LY2 > 0)) and (0 < (LX2 - LX) * (0 - LY) / (LY2 - LY) + LX) then
-        LOdd := not LOdd;
-      LX := LX2;
-      LY := LY2;
-    end;
-    if LOdd then
-      Exit(LPolygon);
-  end;
+  Result := TXcomPolygonLandMap.FindPolygon(FRules, ALon, ALat);
 end;
 
 function TXcomGlobe.InsideLand(ALon, ALat: Double): Boolean;

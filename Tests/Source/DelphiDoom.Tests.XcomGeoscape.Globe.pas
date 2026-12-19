@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.XcomGeoscape.Globe;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomGeoscape.Globe, DelphiDoom.XcomGeoscape.CRandom;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomGeoscape.Globe, DelphiDoom.MathCore.MsvcRandom;
 
 type
   [TestFixture]
@@ -29,10 +29,10 @@ implementation
 
 procedure TTestXcomGlobe.DovrebbeDareLaSequenzaDiRandDelRuntimeDiWindows;
 var
-  LRandom: TXcomCRandom;
+  LRandom: TMsvcRandom;
 begin
   // the first values of rand() of msvcrt after no srand
-  LRandom := TXcomCRandom.Create(1);
+  LRandom := TMsvcRandom.Create(1);
   Assert.AreEqual(41, LRandom.Next);
   Assert.AreEqual(18467, LRandom.Next);
   Assert.AreEqual(6334, LRandom.Next);
@@ -42,10 +42,10 @@ end;
 
 procedure TTestXcomGlobe.DovrebbeTenereIlRandNelleSuePrimeQuattroCifreInPartenza;
 var
-  LRandom: TXcomCRandom;
+  LRandom: TMsvcRandom;
   LIndex: Integer;
 begin
-  LRandom := TXcomCRandom.Create(1);
+  LRandom := TMsvcRandom.Create(1);
   for LIndex := 1 to 1000 do
     Assert.IsTrue((LRandom.Next >= 0) and (LRandom.Next <= $7FFF));
 end;
