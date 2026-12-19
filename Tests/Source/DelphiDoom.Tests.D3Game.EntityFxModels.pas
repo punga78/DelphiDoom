@@ -54,6 +54,12 @@ type
     /// <summary>The model actions draw no random number</summary>
     [Test]
     procedure NonDovrebbeEstrarrePerIModelli;
+    /// <summary>
+    ///   Loading a map again frees the definition of the old effect (MapClear, before the render world of the new map
+    ///   is loaded) and the new effect adds its own
+    /// </summary>
+    [Test]
+    procedure DovrebbeLiberareIlModelloPrimaDellaMappaNuova;
   end;
 
 implementation
@@ -216,6 +222,24 @@ begin
   FRig.Frames(FEW_FRAMES);
   Assert.AreEqual(1, FFake.Count(TD3FakeFxRenderModels.TCallKind.FxAdd));
   AssertDraws(0);
+end;
+
+procedure TTestD3GameEntityFxModels.DovrebbeLiberareIlModelloPrimaDellaMappaNuova;
+var
+  LFirst: Integer;
+begin
+  Load('"fx" "rig_model"'#10'"start" "1"'#10);
+  FRig.Frames(FEW_FRAMES);
+  Assert.AreEqual(1, FFake.Calls.Count);
+  LFirst := FFake.Calls[0].Handle;
+  // LoadMap unloads first: the entities go away while the render world is still the one of the old map
+  FRig.Runner.LoadMap('maps/' + SMapName);
+  Assert.AreEqual(2, FFake.Calls.Count);
+  Assert.IsTrue(FFake.Calls[1].Kind = TD3FakeFxRenderModels.TCallKind.FxFree);
+  Assert.AreEqual(LFirst, FFake.Calls[1].Handle);
+  FRig.Frames(FEW_FRAMES);
+  Assert.AreEqual(3, FFake.Calls.Count);
+  Assert.IsTrue(FFake.Calls[2].Kind = TD3FakeFxRenderModels.TCallKind.FxAdd);
 end;
 
 initialization

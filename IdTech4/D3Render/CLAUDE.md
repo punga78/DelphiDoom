@@ -425,7 +425,12 @@ mover), creato da `TD3GameComposition`.
   cubes), 380 surfaces, 40176 vertexes, 86817 indexes`; i "models without a render model" del presentatore passano da
   490 a **0** (le 490 entita' il presentatore le conta tra i "models of the .proc", 492 -> 982); entita' aggiunte 556 ->
   1046, interazioni 722 -> 1193, superfici ambiente 374 -> 587; aggiornamenti 25505 a Win32 e 25488 a Win64 (la stessa
-  differenza di 17 di prima, x87 contro SSE). Entita' 2055, avvisi 1, emettitori 112 invariati.
+  differenza di 17 di prima, x87 contro SSE). Entita' 2055, avvisi 1, emettitori 112 invariati. Riepilogo intero
+  confrontato riga per riga con l'eseguibile di `f13de32ae` (Win32): cambiano solo le righe del rendering; oltre alle
+  cifre sopra, ombre 48 -> 337 (volumi turbo 26 -> 248, statici 0 -> 67), superfici di luce 463 -> 736, modelli con
+  una skin 5 -> 32, passate di disegno 173 -> 222 (luci disegnate 41 -> 51), superfici gui 2 -> 32 (le gui delle
+  entita' con un modello statico: quad disegnati 586 -> 3974, materiali delle gui 64 -> 132), stesso avviso delle gui
+  (`idDict::FindKey: empty key`, 16 volte); le due righe nuove in coda.
 - **Uguale alla prova della libreria**: il test sui dati veri `D3Game.MarsCityModels` (progetto `Tests.D3Host`) legge con
   questo risolutore, su un gestore senza materiali, i 154 modelli di `Tests\Data\Models\static\mars_city1.models.txt`:
   **154 modelli, 0 cubi, 365 superfici, 40004 vertici, 86559 indici**, i totali della parita' col C++ di
@@ -438,7 +443,7 @@ mover), creato da `TD3GameComposition`.
 - **Licenza**: `StaticFileModel`, `StaticFileModels` derivano da `Model.cpp`/`ModelManager.cpp` (GPL v3 con gli
   Additional Terms), `StaticFileFactory` e' GPL v3 perche' le collega; `StaticFileModel.Intf`, `EntityHandles.Intf` e i
   test sono GPL v2 o successiva.
-- **Test**: `Tests.D3Render` 199 (+10: `D3Render.StaticFileModels` con i cubi di `Tests\Data\Models\static` in memoria:
+- **Test**: `Tests.D3Render` 199 (10 nuovi in `D3Render.StaticFileModels` con i cubi di `Tests\Data\Models\static` in memoria:
   stesso modello per lo stesso nome, altri nomi ignorati senza leggere file, superfici uguali a quelle del modello
   statico per LWO e ASE, cubo di default, senza pulizia nessun triangolo, gestore nil); verdi a Win32 e Win64.
 - **Particelle dei `func_fx`**: il "punto di aggancio" della sezione "Particelle" e' collegato (`IdTech4\D3Game\CLAUDE.md`,
