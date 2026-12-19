@@ -34,6 +34,8 @@ type
     procedure CountDefinitions(var AResult: TD3RenderSummaryResult);
     procedure CountDecals(var AResult: TD3RenderSummaryResult);
     procedure CountParticleEntities(var AResult: TD3RenderSummaryResult);
+    procedure CountStaticFileEntities(var AResult: TD3RenderSummaryResult);
+    function GetEntityDef(const AHandle: Integer; out AParms: TD3RenderEntityParms): Boolean;
     class procedure CountParticleSurface(const ASurface: TD3DrawSurf; var AResult: TD3RenderSummaryResult); static;
     procedure CountSubviews(const AScene: TD3SceneResult; const ADepth: Integer;
       var AResult: TD3RenderSummaryResult);
@@ -59,7 +61,8 @@ uses
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.D3Render.Decal.Types,
   DelphiDoom.D3Render.Decals.Intf, DelphiDoom.D3Render.ParticleModel.Intf,
-  DelphiDoom.D3Render.ParticleSurface.Intf;
+  DelphiDoom.D3Render.ParticleSurface.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf,
+  DelphiDoom.D3Render.StaticFileModel.Intf, DelphiDoom.D3Render.EntityHandles.Intf;
 
 const
   // pm_normalviewheight of the player
@@ -189,6 +192,7 @@ begin
   CountDefinitions(Result);
   CountDecals(Result);
   CountParticleEntities(Result);
+  CountStaticFileEntities(Result);
 end;
 
 class procedure TD3RenderSummary.CountParticleSurface(const ASurface: TD3DrawSurf;
@@ -203,6 +207,19 @@ begin
   Inc(AResult.ParticleIndexes, ASurface.Ambient.NumIndexes);
 end;
 
+function TD3RenderSummary.GetEntityDef(const AHandle: Integer; out AParms: TD3RenderEntityParms): Boolean;
+var
+  LHandles: ID3RenderEntityHandles;
+begin
+  // a freed handle (the effects free their definitions) is skipped without the message of GetRenderEntity
+  if Supports(FGame.RenderWorld, ID3RenderEntityHandles, LHandles) and not LHandles.IsEntityDef(AHandle) then
+  begin
+    AParms := Default(TD3RenderEntityParms);
+    Exit(False);
+  end;
+  Result := FGame.RenderWorld.Defs.GetRenderEntity(AHandle, AParms);
+end;
+
 procedure TD3RenderSummary.CountParticleEntities(var AResult: TD3RenderSummaryResult);
 var
   LDefs: ID3RenderDefs;
@@ -211,10 +228,43 @@ var
 begin
   LDefs := FGame.RenderWorld.Defs;
   for LHandle := 0 to LDefs.NumEntityDefs - 1 do
-    if LDefs.GetRenderEntity(LHandle, LParms) and Supports(LParms.Model, ID3ParticleRenderModel) then
+    if GetEntityDef(LHandle, LParms) and Supports(LParms.Model, ID3ParticleRenderModel) then
       Inc(AResult.ParticleEntities);
 end;
 
+procedure TD3RenderSummary.CountStaticFileEntities(var AResult: TD3RenderSummaryResult);
+var
+  LDefs: ID3RenderDefs;
+  LParms: TD3RenderEntityParms;
+  LSeen: TList<Pointer>;
+  LModel: ID3StaticFileModel;
+  LSurfaces: ID3RenderModelSurfaces;
+  LHandle: Integer;
+begin
+  LDefs := FGame.RenderWorld.Defs;
+  // the distinct models by their address (the resolver gives the same model for the same name)
+  LSeen := TList<Pointer>.Create;
+  try
+    for LHandle := 0 to LDefs.NumEntityDefs - 1 do
+    begin
+      if not GetEntityDef(LHandle, LParms) or not Supports(LParms.Model, ID3StaticFileModel, LModel) then
+        Continue;
+      Inc(AResult.StaticFileEntities);
+      if LSeen.Contains(Pointer(LModel)) then
+        Continue;
+      LSeen.Add(Pointer(LModel));
+      Inc(AResult.StaticFileModels);
+      if LModel.IsDefaultModel then
+        Inc(AResult.StaticFileDefaultModels);
+      if Supports(LModel, ID3RenderModelSurfaces, LSurfaces) then
+        Inc(AResult.StaticFileSurfaces, LSurfaces.NumSurfaces);
+      Inc(AResult.StaticFileVertexes, LModel.NumVertexes);
+      Inc(AResult.StaticFileIndexes, LModel.NumIndexes);
+    end;
+  finally
+    LSeen.Free;
+  end;
+end;
 procedure TD3RenderSummary.CountDecals(var AResult: TD3RenderSummaryResult);
 var
   LDecals: ID3RenderDecals;
@@ -230,7 +280,7 @@ begin
   LDefs := FGame.RenderWorld.Defs;
   for LHandle := 0 to LDefs.NumEntityDefs - 1 do
   begin
-    if not LDefs.GetRenderEntity(LHandle, LParms) then
+    if not GetEntityDef(LHandle, LParms) then
       Continue;
     LStats := LDecals.DecalStats(LHandle);
     if LStats.Indexes > 0 then

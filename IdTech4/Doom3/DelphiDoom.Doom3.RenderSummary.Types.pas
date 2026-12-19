@@ -58,6 +58,13 @@ type
     ///   the ambient surfaces of particles, the particles alive in them and their indexes
     /// </summary>
     ParticleEntities, ParticleSurfaces, LiveParticles, ParticleIndexes: Integer;
+    /// <summary>
+    ///   The static models of the files (.ase, .lwo, .ma: idRenderModelStatic): the entity definitions with one, the
+    ///   distinct models they use, how many of those are the default cube, and the surfaces, vertexes and indexes of
+    ///   the distinct models (back sides included)
+    /// </summary>
+    StaticFileEntities, StaticFileModels, StaticFileDefaultModels, StaticFileSurfaces, StaticFileVertexes,
+      StaticFileIndexes: Integer;
   end;
 
 implementation
