@@ -1,0 +1,4 @@
+# portal shaders of maps/oa_dm2.bsp (OpenArena 0.8.8, scripts/clown2.shader of pak0.pk3: portal, no alphaGen portal)
+portalshader textures/proto2/mirrorfloor 0
+# the cases are not made by "gen": they are the views through a mirror of the client of TTestQ3NetPortal
+# (Tests.Quake3, two programs in memory on oa_dm2 with two bots), the entities as cgame of OpenArena made them

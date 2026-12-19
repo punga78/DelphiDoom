@@ -8,7 +8,9 @@
 {  R_GetPortalOrientations), tr_world.c and tr_bsp.c of Quake III              }
 {  (Tools\Verifica\254\build-portal.sh, bcc32c, x87 at 24 bits) for the cases  }
 {  of portal.<map>.cases.txt, on maps/oa_dm1.bsp (a mirror) and maps/oa_dm3.bsp }
-{  (two portals with a swinging camera) of OpenArena 0.8.8: one block per      }
+{  (two portals with a swinging camera) of OpenArena 0.8.8, and on the frames  }
+{  of maps/oa_dm2.bsp in which the client of Tests.Quake3.NetPortal saw a      }
+{  mirror (portal.oa_dm2.live.cases.txt): one block per                        }
 {  R_AddDrawSurfCmd, the view through the portal first. The test runs the same }
 {  cases through TQ3FrontEnd with the shader table of portalgen.c. Ignored     }
 {  when OpenArena is not there                                                 }
@@ -30,12 +32,14 @@ type
   [Category('OpenArena')]
   TTestQ3PortalParity = class
   strict private
-    procedure CheckMap(const AMap: string; AExpectedPortalViews: Integer);
+    procedure CheckMap(const AMap, ACases: string; AExpectedPortalViews: Integer);
   public
     [Test]
     procedure LoSpecchioDiOaDm1DovrebbeDareLeVisteDelC;
     [Test]
     procedure IPortaliConLaCameraDiOaDm3DovrebberoDareLeVisteDelC;
+    [Test]
+    procedure GliSpecchiVistiDalClientInOaDm2DovrebberoDareLeVisteDelC;
   end;
 
 implementation
@@ -300,7 +304,7 @@ begin
   end;
 end;
 
-procedure TTestQ3PortalParity.CheckMap(const AMap: string; AExpectedPortalViews: Integer);
+procedure TTestQ3PortalParity.CheckMap(const AMap, ACases: string; AExpectedPortalViews: Integer);
 var
   LFolder, LSpecFile, LCasesFile, LGoldenFile: string;
   LFiles: IGameFileSystem;
@@ -316,8 +320,8 @@ var
 begin
   LFolder := TTestSupport.OpenArenaFolder;
   LSpecFile := TTestFiles.FindFileUp('Tests\Data\Q3Render\portal.' + AMap + '.spec.txt');
-  LCasesFile := TTestFiles.FindFileUp('Tests\Data\Q3Render\portal.' + AMap + '.cases.txt');
-  LGoldenFile := TTestFiles.FindFileUp('Tests\Data\Q3Render\portal.' + AMap + '.golden.txt');
+  LCasesFile := TTestFiles.FindFileUp('Tests\Data\Q3Render\portal.' + ACases + '.cases.txt');
+  LGoldenFile := TTestFiles.FindFileUp('Tests\Data\Q3Render\portal.' + ACases + '.golden.txt');
   Assert.IsTrue((LSpecFile <> '') and (LCasesFile <> '') and (LGoldenFile <> ''), 'the portal data of ' + AMap);
   LFiles := TTestSupport.OpenArenaFiles(LFolder, 'baseoa');
   LSpec := TStringList.Create;
@@ -349,7 +353,7 @@ begin
         Inc(LNumber);
       end;
     if GetEnvironmentVariable('DELPHIDOOM_Q3RENDER_PORTAL_OUT') <> '' then
-      LActual.SaveToFile(GetEnvironmentVariable('DELPHIDOOM_Q3RENDER_PORTAL_OUT') + '.' + AMap);
+      LActual.SaveToFile(GetEnvironmentVariable('DELPHIDOOM_Q3RENDER_PORTAL_OUT') + '.' + ACases);
     LGolden := TTestFiles.Lines(LGoldenFile);
     try
       TTestGolden.AssertSameLines(LGolden, LActual);
@@ -367,12 +371,19 @@ end;
 
 procedure TTestQ3PortalParity.LoSpecchioDiOaDm1DovrebbeDareLeVisteDelC;
 begin
-  CheckMap('oa_dm1', 10);
+  CheckMap('oa_dm1', 'oa_dm1', 10);
 end;
 
 procedure TTestQ3PortalParity.IPortaliConLaCameraDiOaDm3DovrebberoDareLeVisteDelC;
 begin
-  CheckMap('oa_dm3', 14);
+  CheckMap('oa_dm3', 'oa_dm3', 14);
+end;
+
+// the frames of the client of TTestQ3NetPortal (Tests.Quake3) that rendered a mirror, with the entities that cgame of
+// OpenArena made: each of them is a view through the mirror for the C too
+procedure TTestQ3PortalParity.GliSpecchiVistiDalClientInOaDm2DovrebberoDareLeVisteDelC;
+begin
+  CheckMap('oa_dm2', 'oa_dm2.live', 60);
 end;
 
 initialization

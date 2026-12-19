@@ -20,6 +20,7 @@
  *                                               with the portal entities of the spec as CG_Portal makes them
  *     portalgen run <map.bsp> <spec> <cases>    runs R_RenderView for every case
  *     portalgen info <map.bsp> <spec>           the portal faces of the map (centre and plane)
+ *     portalgen point <map.bsp> <spec> <x> <y> <z> <yaw> <pitch> <time>   one case for a viewpoint
  *
  * Spec: "portalshader <name> <portalRange>" and "portalent <origin x y z> <origin2 x y z> <yaw> <powerups> <frame>
  * <clientNum>": the entityState_t of a misc_portal_surface as locateCamera of g_misc.c fills it (yaw is the angle of
@@ -492,7 +493,14 @@ int main(int argc, char **argv) {
 	if (argc < 4) { fprintf(stderr, "portalgen gen|info <map.bsp> <spec> | run <map.bsp> <spec> <cases>\n"); return 1; }
 	read_spec(argv[3]);
 	load_map(argv[2]);
-	if (!strcmp(argv[1], "gen") || !strcmp(argv[1], "info")) {
+	if (!strcmp(argv[1], "point") && argc > 9) {
+		/* one case for a viewpoint: x y z yaw pitch time */
+		vec3_t origin, angles;
+		read_spec_entities(argv[3]);
+		origin[0] = (float)atof(argv[4]); origin[1] = (float)atof(argv[5]); origin[2] = (float)atof(argv[6]);
+		angles[PITCH] = (float)atof(argv[8]); angles[YAW] = (float)atof(argv[7]); angles[ROLL] = 0;
+		print_case(origin, angles, atoi(argv[9]), 0, 0, 0);
+	} else if (!strcmp(argv[1], "gen") || !strcmp(argv[1], "info")) {
 		read_spec_entities(argv[3]);
 		generate(!strcmp(argv[1], "info"));
 	} else if (argc > 4) {
