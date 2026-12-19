@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Menu.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type

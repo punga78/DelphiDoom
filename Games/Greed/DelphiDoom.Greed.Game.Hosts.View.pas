@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Game.Hosts.View;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

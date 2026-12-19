@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Game.Hosts.Render;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

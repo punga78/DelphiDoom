@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.CheatCodes;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions of the sprites are 16.16 fixed point numbers: the arithmetic wraps as in the original
 {$Q-}
 {$R-}

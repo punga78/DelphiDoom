@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Slopes;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type

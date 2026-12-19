@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.LinkedPool;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

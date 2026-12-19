@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SpriteLogic;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers and the angles wrap: the arithmetic is the one of the original
 {$Q-}
 {$R-}

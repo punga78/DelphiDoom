@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Render.SpriteInterpolator;
 
+{$I DelphiDoom.Greed.inc}
+
 {$Q-}
 {$R-}
 

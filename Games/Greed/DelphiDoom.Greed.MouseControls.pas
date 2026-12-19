@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MouseControls;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

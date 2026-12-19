@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Demo.Types;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.HostAudio;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

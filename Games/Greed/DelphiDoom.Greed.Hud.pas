@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Hud;
 
+{$I DelphiDoom.Greed.inc}
+
 // the rotating map multiplies map positions by 16.16 steps and lets the product wrap, as the original does
 {$Q-}
 {$R-}

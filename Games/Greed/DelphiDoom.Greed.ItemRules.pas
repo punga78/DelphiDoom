@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ItemRules;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers and the clock is added to the random numbers as an unsigned
 // 32 bit number: the arithmetic wraps as in the original
 {$Q-}

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PngExporter;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.FlatDecoder;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

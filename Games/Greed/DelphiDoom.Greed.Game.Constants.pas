@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Game.Constants;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 // The constants of protos_h.pas with their original names after GREED_ (S_ the kinds of the sprites that the game

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SoundVolumes;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

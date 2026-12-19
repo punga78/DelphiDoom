@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Net.Session;
 
+{$I DelphiDoom.Greed.inc}
+
 // the tics and the positions are 32 bit numbers that wrap as in the original
 {$Q-}
 {$R-}

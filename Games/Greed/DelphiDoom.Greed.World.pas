@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.World;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

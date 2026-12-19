@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Demo.Reader;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

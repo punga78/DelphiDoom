@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ScanCodes;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type

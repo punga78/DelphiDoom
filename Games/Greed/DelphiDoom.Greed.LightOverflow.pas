@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.LightOverflow;
 
+{$I DelphiDoom.Greed.inc}
+
 // the integers of the original wrap
 {$Q-}
 {$R-}

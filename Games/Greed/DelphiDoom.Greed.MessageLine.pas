@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MessageLine;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

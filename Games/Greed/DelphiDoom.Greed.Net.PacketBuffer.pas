@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Net.PacketBuffer;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

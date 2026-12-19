@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ScreenView;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

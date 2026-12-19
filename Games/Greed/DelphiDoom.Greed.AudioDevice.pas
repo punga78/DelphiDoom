@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.AudioDevice;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

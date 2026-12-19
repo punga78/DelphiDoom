@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.LittleEndian;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

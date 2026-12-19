@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SaveGames;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

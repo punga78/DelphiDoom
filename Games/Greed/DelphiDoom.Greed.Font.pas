@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Font;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Elevator.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

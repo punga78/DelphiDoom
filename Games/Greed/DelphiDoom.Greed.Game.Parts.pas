@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Game.Parts;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Inventory;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

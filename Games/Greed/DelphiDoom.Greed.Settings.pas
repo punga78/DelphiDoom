@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Settings;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

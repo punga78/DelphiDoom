@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ScriptControls;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

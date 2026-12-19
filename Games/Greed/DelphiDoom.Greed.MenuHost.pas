@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MenuHost;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

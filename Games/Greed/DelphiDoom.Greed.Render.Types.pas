@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Render.Types;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

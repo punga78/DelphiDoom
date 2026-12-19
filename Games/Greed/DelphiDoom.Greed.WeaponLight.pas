@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.WeaponLight;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

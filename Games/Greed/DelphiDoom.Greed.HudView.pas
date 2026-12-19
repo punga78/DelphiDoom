@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.HudView;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PictureDecoder;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

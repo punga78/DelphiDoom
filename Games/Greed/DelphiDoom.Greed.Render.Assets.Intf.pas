@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Render.Assets.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

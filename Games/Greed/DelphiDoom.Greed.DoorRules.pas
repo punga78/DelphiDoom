@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.DoorRules;
 
+{$I DelphiDoom.Greed.inc}
+
 // the sizes are 16.16 fixed point numbers that wrap as in the original
 {$Q-}
 {$R-}

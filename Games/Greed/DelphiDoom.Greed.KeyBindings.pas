@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.KeyBindings;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

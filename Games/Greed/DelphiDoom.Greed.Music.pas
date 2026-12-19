@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Music;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

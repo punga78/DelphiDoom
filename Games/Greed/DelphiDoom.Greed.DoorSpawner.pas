@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.DoorSpawner;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

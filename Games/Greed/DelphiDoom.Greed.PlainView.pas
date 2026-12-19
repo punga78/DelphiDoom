@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PlainView;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

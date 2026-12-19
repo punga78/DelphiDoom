@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PaletteFader;
 
+{$I DelphiDoom.Greed.inc}
+
 // the bytes of the palette and the counters of VI_FadeIn (shortint in the original) wrap around on purpose
 {$Q-}
 {$R-}

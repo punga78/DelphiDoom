@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MapRenderer;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

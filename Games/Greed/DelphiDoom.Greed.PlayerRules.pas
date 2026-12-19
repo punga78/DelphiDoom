@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PlayerRules;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

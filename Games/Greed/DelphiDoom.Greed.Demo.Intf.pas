@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Demo.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type

@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ScreenScript;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

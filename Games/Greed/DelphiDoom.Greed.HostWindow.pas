@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.HostWindow;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

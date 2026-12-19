@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.WallDecoder;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
