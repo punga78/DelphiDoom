@@ -30,9 +30,18 @@ type
     FLog: ILog;
     function FormatOf(const AName: string): IVoxelFormat;
   public
+    /// <summary>
+    /// Takes the list of known formats, the file source and the log; raises EArgumentNilException when the source or the log is nil.
+    /// </summary>
     constructor Create(const AFormats: TArray<IVoxelFormat>; const ASource: IVoxelFileSource;
       const ALog: ILog);
+    /// <summary>
+    /// True when a registered format handles the extension of the name (case insensitive for a to z).
+    /// </summary>
     function IsSupported(const AName: string): Boolean;
+    /// <summary>
+    /// Loads the model of the file; returns nil silently when the extension is unknown or the file is missing, and nil with a log warning when the file is invalid.
+    /// </summary>
     function Load(const AName: string): IVoxelModel;
   end;
 

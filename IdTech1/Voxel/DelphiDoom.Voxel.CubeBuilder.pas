@@ -35,6 +35,9 @@ type
     class function BuildKvx(const AModel: IVoxelModel; const AFit: TVoxelCubeFit): IVoxelCube; static;
     class function BuildSlab6(const AModel: IVoxelModel): IVoxelCube; static;
   public
+    /// <summary>
+    /// Places the model in a new cube according to its format (DDVOX/DDMESH copied as is, KVX placed by its pivot, VOX centered); raises EArgumentNilException when the model is nil.
+    /// </summary>
     function Build(const AModel: IVoxelModel; const AFit: TVoxelCubeFit): IVoxelCube;
   end;
 

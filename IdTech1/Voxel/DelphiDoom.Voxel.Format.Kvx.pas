@@ -25,8 +25,15 @@ type
   /// </summary>
   TVoxelKvxFormat = class(TInterfacedObject, IVoxelFormat)
   public
+    /// <summary>True when the extension is .KVX or empty.</summary>
     function Handles(const AExtension: string): Boolean;
+    /// <summary>
+    /// Looks for the file in the voxel folders, then in the program directory, then with .KVX appended when the name has no dot, and finally as a WAD lump named like the file without folders and extension.
+    /// </summary>
     function Locate(const ASource: IVoxelFileSource; const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    /// Decodes a KVX file (sizes, pivot, slabs, palette) into a model; raises EVoxelException when the data is invalid.
+    /// </summary>
     function Decode(const ABytes: TBytes): IVoxelModel;
   end;
 

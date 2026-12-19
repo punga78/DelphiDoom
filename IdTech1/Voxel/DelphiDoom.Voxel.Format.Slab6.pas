@@ -22,8 +22,15 @@ type
   /// </summary>
   TVoxelSlab6Format = class(TInterfacedObject, IVoxelFormat)
   public
+    /// <summary>True when the extension is .VOX.</summary>
     function Handles(const AExtension: string): Boolean;
+    /// <summary>
+    /// Reads the named file through the source's voxel folders; returns False when it is not there.
+    /// </summary>
     function Locate(const ASource: IVoxelFileSource; const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    /// Decodes a Slab6 VOX file (sizes, one palette index per voxel, palette at the end) into a model; raises EVoxelException when the file is too short, has bad sizes or is truncated.
+    /// </summary>
     function Decode(const ABytes: TBytes): IVoxelModel;
   end;
 

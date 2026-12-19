@@ -38,6 +38,7 @@ type
     procedure SortQuadVertexes(const q: PVoxelMeshQuad);
     procedure InnerOptimize;
   public
+    /// <summary>Starts an empty mesh with no quads.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a quad; one that is not parallel to an axis is kept but marked not valid</summary>
@@ -48,7 +49,9 @@ type
     function FastOptimize: TVoxelMeshOptimizeResult;
     /// <summary>Sends the valid quads to ARenderer, the vertexes placed by AMap</summary>
     procedure Render(const ARenderer: IVoxelMeshRenderer; const AMap: IVoxelMeshVertexMap);
+    /// <summary>The quad array; entries past the count are unused.</summary>
     property quads: PVoxelMeshQuadArray read fquads;
+    /// <summary>Number of quads added so far (invalid ones included).</summary>
     property numquads: integer read fnumquads;
   end;
 
