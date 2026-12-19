@@ -90,6 +90,7 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **Ddc** — Compilatore da riga di comando degli script. (`Framework\Scripting\Ddc`) (paragrafo in `Framework\Scripting\ScriptHost`)
 - **D3Game** — Lato gioco di Doom 3 senza renderer. (`IdTech4\D3Game`)
 - **D3Render** — Mondo di rendering di Doom 3 senza OpenGL: aree, portali, definizioni, visibilita' (fase 8, prima fetta). (`IdTech4\D3Render`)
+- **D3Backend** — Backend ARB2 di Doom 3 (fetta 1: dispositivo GL e macchina a stati di `tr_backend.cpp`, non collegato). (`IdTech4\D3Backend`)
 - **D3Host** — Parti di `idCommon` e `idEventLoop` di Doom 3 senza sessione, renderer e gioco. (`IdTech4\D3Host`)
 - **D3Sound** — Mondo del suono di Doom 3 (emettitori, canali, ascoltatore, mixaggio) su un dispositivo nullo. (`IdTech4\D3Sound`)
 - **Decl** — Gestore delle dichiarazioni di id Tech 4. (`IdTech4\Decl`)

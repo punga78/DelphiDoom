@@ -120,7 +120,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | Fetta | Contenuto | Prova | Stima |
 |---|---|---|---|
 | 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 (**fatta**, nona fetta: `Framework\Sistema\OpenGlBinding\Recorder\CLAUDE.md`) |
-| 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 |
+| 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 (**fatta**, 2026-12-19: vedi §8) |
 | 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 |
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 |
 | 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 |
@@ -145,3 +145,17 @@ Additional Terms; `ID3GlDevice`, il finto e i test GPL v2 o successiva.
   solo se il materiale ha stadi.
 - **Non si fa**: i percorsi NV10, NV20, R200, CG (`draw_nv10.cpp`, `draw_nv20.cpp`, `draw_r200.cpp`, `draw_exp.cpp`),
   `r_useShadowVertexProgram 0` (volumi CPU: gia' fatti nel frontend, non serve un secondo backend).
+
+## 8. Fetta 1 fatta (2026-12-19): dispositivo GL e macchina a stati
+
+Cartella nuova `IdTech4\D3Backend` (riga in `docs\Strati.psd1`, modulo `IdTech4`): `ID3GlDevice` (23 funzioni, solo
+quelle della macchina a stati), `TD3GlDevice` su `dglOpenGL`, `TD3RecordingGlDevice` (stesso `TGlCallEncoder` e stessi
+tipi degli argomenti dei thunk), `ID3BackendSettings` (`r_useStateCaching`, `r_useScissor`), `ID3GlState`/`TD3GlState`
+(`RB_SetDefaultGLState`, `GL_SelectTexture`, `GL_Cull`, `GL_TexEnv`, `GL_ClearStateDelta`, `GL_State`, `RB_SetGL2D`).
+Oracolo: `Tools\Verifica\255\Build-Harness-GlState.ps1` (le sette funzioni vere tagliate da `tr_backend.cpp`, bcc32c,
+`qgl*` che scrivono le righe dell'encoder, nessuna idlib); 13 scenari in `Tests\Data\D3Backend\glstate`, uguali riga
+per riga a Win32 e Win64; `TD3GlDevice` provato sotto i thunk del registratore con funzioni finte (stesse righe del
+dispositivo che registra). Suite `Tests\DelphiDoom.Tests.D3Backend`: 44 test. Difetti conservati, differenze e cose
+non provate (nessun contesto vero, nessuna scena reale) in `IdTech4\D3Backend\CLAUDE.md`. Rispetto al §4: `TD3GlState`
+ha anche un'interfaccia (`ID3GlState`) perche' le passate delle fette successive dipendano dal contratto; i campi delle
+immagini di `tmu_t` restano alla fetta 4.
