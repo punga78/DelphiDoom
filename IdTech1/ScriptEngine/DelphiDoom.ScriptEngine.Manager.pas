@@ -56,17 +56,17 @@ type
       TScriptItemArray = array[0..$FFF] of TScriptItem;
       PScriptItemArray = ^TScriptItemArray;
   private
-    fList: PScriptItemArray;
-    fNumItems: integer;
-    compiler: TDoomCompiler;
-    importer: TPSDoomRuntimeClassImporter;
-    globalexec: TDoomExec;
-    feventsexec: TDoomExec;
-    fevents: IScriptEvents;
-    globalindex: integer;
-    fGlobalInterface: string;
-    fGlobalImplementation: string;
-    fGlobalInitialization: string;
+    FList: PScriptItemArray;
+    FNumItems: integer;
+    FCompiler: TDoomCompiler;
+    FImporter: TPSDoomRuntimeClassImporter;
+    FGlobalExec: TDoomExec;
+    FEventsExec: TDoomExec;
+    FEvents: IScriptEvents;
+    FGlobalIndex: integer;
+    FGlobalInterface: string;
+    FGlobalImplementation: string;
+    FGlobalInitialization: string;
     FServices: IScriptHostServices;
     FActorContext: IEngineScriptActorContext;
     FLog: ILog;
@@ -77,20 +77,20 @@ type
     constructor Create(const AServices: IScriptHostServices; const AActorContext: IEngineScriptActorContext;
       const ALog: ILog; const AOnExportCheck: TPSOnExportCheck; const AVerbose: TFunc<Boolean>);
     destructor Destroy; override;
-    function IndexOf(const id: string): integer;
-    function AddNormalSourceFile(const id: string; const value: string): integer;
-    function AddGlobalSourceFile(const id: string; const value: string): integer;
-    function AddSourceFile(const id: string; const value: string; const typ: TScriptKind): integer;
-    function AddCompiledFile(const id: string; const value: string): integer;
-    procedure CompileScript(const id: Integer);
+    function IndexOf(const AId: string): integer;
+    function AddNormalSourceFile(const AId: string; const AValue: string): integer;
+    function AddGlobalSourceFile(const AId: string; const AValue: string): integer;
+    function AddSourceFile(const AId: string; const AValue: string; const ATyp: TScriptKind): integer;
+    function AddCompiledFile(const AId: string; const AValue: string): integer;
+    procedure CompileScript(const AId: Integer);
     procedure CompileAllScripts;
-    function RunScript(actor: Pmobj_t; const scid: integer): boolean;
-    procedure LinkScriptEvents(const mapname: string);
-    property Count: integer read fNumItems;
-    property Events: IScriptEvents read fevents;
-    property EventsExec: TDoomExec read feventsexec;
-    property DoomCompiler: TDoomCompiler read compiler;
-    property DoomImporter: TPSDoomRuntimeClassImporter read importer;
+    function RunScript(AActor: Pmobj_t; const AScid: integer): boolean;
+    procedure LinkScriptEvents(const AMapname: string);
+    property Count: integer read FNumItems;
+    property Events: IScriptEvents read FEvents;
+    property EventsExec: TDoomExec read FEventsExec;
+    property DoomCompiler: TDoomCompiler read FCompiler;
+    property DoomImporter: TPSDoomRuntimeClassImporter read FImporter;
   end;
 
 implementation
@@ -122,18 +122,18 @@ begin
   FActorContext := AActorContext;
   FLog := ALog;
   FVerbose := AVerbose;
-  fList := nil;
-  fNumItems := 0;
-  globalindex := -1;
-  fGlobalInterface := '';
-  fGlobalImplementation := '';
-  fGlobalInitialization := '';
-  compiler := TDoomCompiler.CreateDoomCompiler(FServices);
-  compiler.OnExportCheck := AOnExportCheck;
-  importer := TPSDoomRuntimeClassImporter.CreateDoomImporter(FServices);
-  globalexec := nil;
-  feventsexec := TDoomExec.CreateDoomExec(importer, FServices);
-  fevents := TScriptHostFactory.CreateEvents(feventsexec, FLog);
+  FList := nil;
+  FNumItems := 0;
+  FGlobalIndex := -1;
+  FGlobalInterface := '';
+  FGlobalImplementation := '';
+  FGlobalInitialization := '';
+  FCompiler := TDoomCompiler.CreateDoomCompiler(FServices);
+  FCompiler.OnExportCheck := AOnExportCheck;
+  FImporter := TPSDoomRuntimeClassImporter.CreateDoomImporter(FServices);
+  FGlobalExec := nil;
+  FEventsExec := TDoomExec.CreateDoomExec(FImporter, FServices);
+  FEvents := TScriptHostFactory.CreateEvents(FEventsExec, FLog);
   AddNormalSourceFile('GLOBAL', '');
 end;
 
@@ -144,23 +144,23 @@ end;
 //==============================================================================
 destructor TScriptManager.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  if fNumItems > 0 then
+  if FNumItems > 0 then
   begin
-    for i := 0 to fNumItems - 1 do
+    for LI := 0 to FNumItems - 1 do
     begin
-      fList[i].source.Free;
-      fList[i].data.Free;
-      fList[i].id.Free;
-      fList[i].exec.Free;
+      FList[LI].source.Free;
+      FList[LI].data.Free;
+      FList[LI].id.Free;
+      FList[LI].exec.Free;
     end;
-    TDelphiRoutines.memfree(pointer(fList), fNumItems * SizeOf(TScriptItem));
+    TDelphiRoutines.memfree(pointer(FList), FNumItems * SizeOf(TScriptItem));
   end;
-  compiler.Free;
-  importer.Free;
-  fevents := nil;
-  feventsexec.Free;
+  FCompiler.Free;
+  FImporter.Free;
+  FEvents := nil;
+  FEventsExec.Free;
 end;
 
 //==============================================================================
@@ -168,28 +168,28 @@ end;
 // TScriptManager.AddNormalSourceFile
 //
 //==============================================================================
-function TScriptManager.AddNormalSourceFile(const id: string; const value: string): integer;
+function TScriptManager.AddNormalSourceFile(const AId: string; const AValue: string): integer;
 var
-  uid: string;
+  LUid: string;
 begin
-  uid := TDelphiRoutines.strupper(id);
-  Result := IndexOf(uid);
+  LUid := TDelphiRoutines.strupper(AId);
+  Result := IndexOf(LUid);
   if Result <> - 1 then
   begin
-    I_Warning('TScriptManager.AddNormalSourceFile(): Script id="' + uid + '" already exists.'#13#10);
+    I_Warning('TScriptManager.AddNormalSourceFile(): Script id="' + LUid + '" already exists.'#13#10);
     exit;
   end;
 
-  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(TScriptItem), (fNumItems + 1) * SizeOf(TScriptItem));
-  fList[fNumItems].source := TString.Create(value);
-  fList[fNumItems].exec := nil;
-  fList[fNumItems].id := TString.Create(uid);
-  fList[fNumItems].data := nil;
-  fList[fNumItems].kind := skNormal;
-  fList[fNumItems].valid := False;
-  Result := fNumItems;
+  TDelphiRoutines.realloc(pointer(FList), FNumItems * SizeOf(TScriptItem), (FNumItems + 1) * SizeOf(TScriptItem));
+  FList[FNumItems].source := TString.Create(AValue);
+  FList[FNumItems].exec := nil;
+  FList[FNumItems].id := TString.Create(LUid);
+  FList[FNumItems].data := nil;
+  FList[FNumItems].kind := skNormal;
+  FList[FNumItems].valid := False;
+  Result := FNumItems;
 
-  inc(fNumItems);
+  inc(FNumItems);
 end;
 
 //==============================================================================
@@ -197,58 +197,58 @@ end;
 // TScriptManager.AddGlobalSourceFile
 //
 //==============================================================================
-function TScriptManager.AddGlobalSourceFile(const id: string; const value: string): integer;
+function TScriptManager.AddGlobalSourceFile(const AId: string; const AValue: string): integer;
 var
-  slist: TDStringList;
-  i: integer;
-  section: integer;
-  s, token: string;
+  LSlist: TDStringList;
+  LI: integer;
+  LSection: integer;
+  LS, LToken: string;
 begin
-  slist := TDStringList.Create;
-  slist.Text := value;
+  LSlist := TDStringList.Create;
+  LSlist.Text := AValue;
 
   // JVAL: Split the input source to sections
-  fGlobalInterface :=
-    fGlobalInterface +
-      '// --- "' + id + '" Interface --- '#13#10;
-  fGlobalImplementation :=
-    fGlobalImplementation +
-      '// --- "' + id + '" Implementation --- '#13#10;
-  fGlobalInitialization :=
-    fGlobalInitialization +
-      '// --- "' + id + '" Initialization --- '#13#10;
+  FGlobalInterface :=
+    FGlobalInterface +
+      '// --- "' + AId + '" Interface --- '#13#10;
+  FGlobalImplementation :=
+    FGlobalImplementation +
+      '// --- "' + AId + '" Implementation --- '#13#10;
+  FGlobalInitialization :=
+    FGlobalInitialization +
+      '// --- "' + AId + '" Initialization --- '#13#10;
 
-  section := 0; // Means "interface"
-  for i := 0 to slist.Count - 1 do
+  LSection := 0; // Means "interface"
+  for LI := 0 to LSlist.Count - 1 do
   begin
-    s := slist.Strings[i];
-    token := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(s));
-    if token = 'INTERFACE' then
-      section := 0
-    else if token = 'IMPLEMENTATION' then
-      section := 1
-    else if token = 'INITIALIZATION' then
-      section := 2
+    LS := LSlist.Strings[LI];
+    LToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(LS));
+    if LToken = 'INTERFACE' then
+      LSection := 0
+    else if LToken = 'IMPLEMENTATION' then
+      LSection := 1
+    else if LToken = 'INITIALIZATION' then
+      LSection := 2
     else
     begin
-      case section of
+      case LSection of
         0:
           begin
-            fGlobalInterface := fGlobalInterface + s + #13#10;
+            FGlobalInterface := FGlobalInterface + LS + #13#10;
           end;
         1:
           begin
-            fGlobalImplementation := fGlobalImplementation + s + #13#10;
+            FGlobalImplementation := FGlobalImplementation + LS + #13#10;
           end;
         2:
           begin
-            if TDelphiRoutines.strupper(TDelphiRoutines.strtrim(s)) <> 'END.' then
-              fGlobalInitialization := fGlobalInitialization + s + #13#10;
+            if TDelphiRoutines.strupper(TDelphiRoutines.strtrim(LS)) <> 'END.' then
+              FGlobalInitialization := FGlobalInitialization + LS + #13#10;
           end;
       end;
     end;
   end;
-  slist.Free;
+  LSlist.Free;
   Result := IndexOf('GLOBAL');
 end;
 
@@ -257,13 +257,13 @@ end;
 // TScriptManager.AddSourceFile
 //
 //==============================================================================
-function TScriptManager.AddSourceFile(const id: string; const value: string;
-      const typ: TScriptKind): integer;
+function TScriptManager.AddSourceFile(const AId: string; const AValue: string;
+      const ATyp: TScriptKind): integer;
 begin
-  if typ = skGlobal then
-    result := AddGlobalSourceFile(id, value)
-  else if typ = skNormal then
-    result := AddNormalSourceFile(id, value)
+  if ATyp = skGlobal then
+    result := AddGlobalSourceFile(AId, AValue)
+  else if ATyp = skNormal then
+    result := AddNormalSourceFile(AId, AValue)
   else
   begin
     I_Warning('TScriptManager.AddSourceFile(): Internal error! Unidentified script type.'#13#10);
@@ -276,28 +276,28 @@ end;
 // TScriptManager.AddCompiledFile
 //
 //==============================================================================
-function TScriptManager.AddCompiledFile(const id: string; const value: string): integer;
+function TScriptManager.AddCompiledFile(const AId: string; const AValue: string): integer;
 var
-  uid: string;
+  LUid: string;
 begin
-  uid := TDelphiRoutines.strupper(id);
-  Result := IndexOf(uid);
+  LUid := TDelphiRoutines.strupper(AId);
+  Result := IndexOf(LUid);
   if Result <> - 1 then
   begin
-    I_Warning('TScriptManager.AddCompiledFile(): Script id="' + uid + '" already exists.'#13#10);
+    I_Warning('TScriptManager.AddCompiledFile(): Script id="' + LUid + '" already exists.'#13#10);
     exit;
   end;
 
-  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(TScriptItem), (fNumItems + 1) * SizeOf(TScriptItem));
-  fList[fNumItems].source := nil;
-  fList[fNumItems].exec := nil;
-  fList[fNumItems].id := TString.Create(uid);
-  fList[fNumItems].data := TString.Create(value);
-  fList[fNumItems].kind := skNormal;
-  fList[fNumItems].valid := False;
-  Result := fNumItems;
+  TDelphiRoutines.realloc(pointer(FList), FNumItems * SizeOf(TScriptItem), (FNumItems + 1) * SizeOf(TScriptItem));
+  FList[FNumItems].source := nil;
+  FList[FNumItems].exec := nil;
+  FList[FNumItems].id := TString.Create(LUid);
+  FList[FNumItems].data := TString.Create(AValue);
+  FList[FNumItems].kind := skNormal;
+  FList[FNumItems].valid := False;
+  Result := FNumItems;
 
-  inc(fNumItems);
+  inc(FNumItems);
 end;
 
 //==============================================================================
@@ -335,73 +335,73 @@ end;
 // TScriptManager.CompileScript
 //
 //==============================================================================
-procedure TScriptManager.CompileScript(const id: Integer);
+procedure TScriptManager.CompileScript(const AId: Integer);
 var
-  clist: TDStringList;
-  i: integer;
-  data: TbtString;
-  DE: TDoomExec;
+  LClist: TDStringList;
+  LI: integer;
+  LData: TbtString;
+  LDE: TDoomExec;
 begin
-  if fList[id].valid then
+  if FList[AId].valid then
     exit;
 
-  if flist[id].source = nil then
+  if not Assigned(FList[AId].source) then
   begin
-    if fList[id].exec = nil then
-      fList[id].exec := TDoomExec.CreateDoomExec(importer, FServices);
-    DE := fList[id].exec;
-    fList[id].valid := DE.LoadData(PS_StrToBytes(fList[id].data.str)); // Load the data from the Data string.
-    if not fList[id].valid then
+    if not Assigned(FList[AId].exec) then
+      FList[AId].exec := TDoomExec.CreateDoomExec(FImporter, FServices);
+    LDE := FList[AId].exec;
+    FList[AId].valid := LDE.LoadData(PS_StrToBytes(FList[AId].data.str)); // Load the data from the Data string.
+    if not FList[AId].valid then
     begin
       { For some reason the script could not be loaded. This is usually the case when a
         library that has been used at compile time isn't registered at runtime. }
       // JVAL: This could happen if script was compiled with previous version of pscomp
       I_Warning('TScriptManager.Add(): Internal error! Can not load script assembly.'#13#10);
-      I_Warning(string(TIFErrorToString(DE.ExceptionCode, DE.ExceptionString)) + #13#10);
+      I_Warning(string(TIFErrorToString(LDE.ExceptionCode, LDE.ExceptionString)) + #13#10);
     end;
     exit;
   end;
 
-  if compiler.CompileDoomScript(TbtString(flist[id].source.str), data) then
+  if FCompiler.CompileDoomScript(TbtString(FList[AId].source.str), LData) then
   begin
-    fList[id].data := TString.Create(PS_BytesToStr(data));
-    if fList[id].exec = nil then
-      fList[id].exec := TDoomExec.CreateDoomExec(importer, FServices);
-    DE := fList[id].exec;
-    fList[id].valid := DE.LoadData(data); // Load the data from the Data string.
-    if not fList[id].valid then
+    FList[AId].data := TString.Create(PS_BytesToStr(LData));
+    if not Assigned(FList[AId].exec) then
+      FList[AId].exec := TDoomExec.CreateDoomExec(FImporter, FServices);
+    LDE := FList[AId].exec;
+    FList[AId].valid := LDE.LoadData(LData); // Load the data from the Data string.
+    if not FList[AId].valid then
     begin
       { For some reason the script could not be loaded. This is usually the case when a
         library that has been used at compile time isn't registered at runtime. }
       // JVAL: This could happen if script was compiled with previous version of pscomp
       I_Warning('TScriptManager.Add(): Internal error! Can not load script assembly.'#13#10);
-      I_Warning(string(TIFErrorToString(DE.ExceptionCode, DE.ExceptionString)) + #13#10);
+      I_Warning(string(TIFErrorToString(LDE.ExceptionCode, LDE.ExceptionString)) + #13#10);
     end;
     if Assigned(FVerbose) and FVerbose() then
     begin
-      clist := TDStringList.Create;
-      clist.Text := flist[id].source.str;
-      for i := 0 to clist.Count - 1 do
-        TDelphiRoutines.printf(TDelphiRoutines.IntToStrZfill(6, i + 1) + ': ' + clist.Strings[i] + #13#10);
-      clist.Free;
+      LClist := TDStringList.Create;
+      LClist.Text := FList[AId].source.str;
+      for LI := 0 to LClist.Count - 1 do
+        TDelphiRoutines.printf(TDelphiRoutines.IntToStrZfill(6, LI + 1) + ': ' + LClist.Strings[LI] + #13#10);
+      LClist.Free;
     end;
   end
   else
   begin
     I_Warning('TScriptManager.Add(): Can not compile script:'#13#10);
-    clist := TDStringList.Create;
-    clist.Text := flist[id].source.str;
-    for i := 0 to clist.Count - 1 do
-      I_Warning(TDelphiRoutines.IntToStrZfill(6, i + 1) + ': ' + clist.Strings[i] + #13#10);
-    for i := 0 to compiler.MsgCount - 1 do
+    LClist := TDStringList.Create;
+    LClist.Text := FList[AId].source.str;
+    for LI := 0 to LClist.Count - 1 do
+      I_Warning(TDelphiRoutines.IntToStrZfill(6, LI + 1) + ': ' + LClist.Strings[LI] + #13#10);
+    for LI := 0 to FCompiler.MsgCount - 1 do
     begin
       I_Warning('//---------------------------------------------------------'#13#10);
-      I_Warning(' Pos: ' + TDelphiRoutines.IntToStrZfill(6, compiler.Msg[i].Pos) +
-                ' Compiler: ' + string(compiler.Msg[i].MessageToString) + #13#10);
-      I_Warning(' <<' + Copy(flist[id].source.str, compiler.Msg[i].Pos, 80) + '>>'#13#10);
+      I_Warning(' Pos: ' + TDelphiRoutines.IntToStrZfill(6, FCompiler.Msg[LI].Pos) +
+                ' Compiler: ' + string(FCompiler.Msg[LI].MessageToString) + #13#10);
+      I_Warning(' <<' + Copy(FList[AId].source.str, FCompiler.Msg[LI].Pos, 80) + '>>'#13#10);
       I_Warning('//---------------------------------------------------------'#13#10);
     end;
-    clist.Free;
+    LClist.Free;
   end;
 end;
 
@@ -412,42 +412,42 @@ end;
 //==============================================================================
 procedure TScriptManager.CompileAllScripts;
 var
-  i: integer;
-  globalsource: string;
+  LI: integer;
+  LGlobalsource: string;
 begin
-  globalindex := IndexOf('GLOBAL');
-  if globalindex < 0 then // JVAL: Should not happen
+  FGlobalIndex := IndexOf('GLOBAL');
+  if FGlobalIndex < 0 then // JVAL: Should not happen
     I_Warning('TScriptManager.CompileAllScripts(): GLOBAL Script not found.'#13#10)
   else
   begin
-    globalsource :=
+    LGlobalsource :=
       'uses all;'#13#10 +
-      fGlobalInterface +
-      fGlobalImplementation +
+      FGlobalInterface +
+      FGlobalImplementation +
       'begin'#13#10 +
-      fGlobalInitialization +
+      FGlobalInitialization +
       'end.'#13#10;
-    fList[globalindex].source.str := globalsource;
-    fList[globalindex].exec := globalexec;
-    fList[globalindex].data := nil;
-    fList[globalindex].kind := skGlobal;
-    fList[globalindex].valid := False;
+    FList[FGlobalIndex].source.str := LGlobalsource;
+    FList[FGlobalIndex].exec := FGlobalExec;
+    FList[FGlobalIndex].data := nil;
+    FList[FGlobalIndex].kind := skGlobal;
+    FList[FGlobalIndex].valid := False;
   end;
 
-  for i := 0 to fNumItems - 1 do
+  for LI := 0 to FNumItems - 1 do
   begin
-    CompileScript(i);
-    if fList[i].valid then
-      TDelphiRoutines.printf(' "%s"...success'#13#10, [fList[i].id.str])
+    CompileScript(LI);
+    if FList[LI].valid then
+      TDelphiRoutines.printf(' "%s"...success'#13#10, [FList[LI].id.str])
     else
     begin
-      I_Warning(' "%s"...failed'#13#10, [fList[i].id.str]);
+      I_Warning(' "%s"...failed'#13#10, [FList[LI].id.str]);
       I_Warning('//---------------------------------------------------------'#13#10);
       I_Warning(#13#10);
     end;
   end;
 
-  globalexec := fList[globalindex].exec;
+  FGlobalExec := FList[FGlobalIndex].exec;
 end;
 
 //==============================================================================
@@ -455,23 +455,23 @@ end;
 // TScriptManager.RunScript
 //
 //==============================================================================
-function TScriptManager.RunScript(actor: Pmobj_t; const scid: integer): boolean;
+function TScriptManager.RunScript(AActor: Pmobj_t; const AScid: integer): boolean;
 var
-  DE: TDoomExec;
+  LDE: TDoomExec;
 begin
-  if scid > - 1 then
-    if fList[scid].valid then
+  if AScid > - 1 then
+    if FList[AScid].valid then
     begin
-      FActorContext.Enter(actor);
-      DE := fList[scid].exec;
-      result := DE.RunScript;
-      if DE.ExceptionCode <> erNoError then
+      FActorContext.Enter(AActor);
+      LDE := FList[AScid].exec;
+      result := LDE.RunScript;
+      if LDE.ExceptionCode <> erNoError then
         I_Warning('[Runtime Error] : ' +
-          string(TIFErrorToString(DE.ExceptionCode, DE.ExceptionString)) +
+          string(TIFErrorToString(LDE.ExceptionCode, LDE.ExceptionString)) +
           ' in ' +
-          TDelphiRoutines.itoa(DE.ExceptionProcNo) +
+          TDelphiRoutines.itoa(LDE.ExceptionProcNo) +
           ' at ' +
-          TDelphiRoutines.itoa(DE.ExceptionPos));
+          TDelphiRoutines.itoa(LDE.ExceptionPos));
       FActorContext.Leave;
       exit;
     end;
@@ -484,110 +484,110 @@ end;
 // TScriptManager.LinkScriptEvents
 //
 //==============================================================================
-procedure TScriptManager.LinkScriptEvents(const mapname: string);
+procedure TScriptManager.LinkScriptEvents(const AMapname: string);
 var
-  idx: Integer;
+  LIdx: Integer;
 
-  function ValidateVarType(aType: TPSTypeRec): string;
+  function ValidateVarType(AAType: TPSTypeRec): string;
   var
-    I: Integer;
+    LI: Integer;
   begin
     //Check against our set of allowed types
-    if not (aType.BaseType in SCRIPT_SERIALIZABLE_TYPES) then
+    if not (AAType.BaseType in SCRIPT_SERIALIZABLE_TYPES) then
     begin
       TDelphiRoutines.sprintf(Result, 'TScriptManager.LinkScriptEvents(): Unsupported global variable type %d (%s)'#13#10,
-        [aType.BaseType, aType.ExportName]);
+        [AAType.BaseType, AAType.ExportName]);
       Exit;
     end;
 
     //Check elements of arrays/records are valid too
-    case aType.BaseType of
+    case AAType.BaseType of
       btArray,
       btStaticArray:
-        Result := ValidateVarType(TPSTypeRec_Array(aType).ArrayType);
+        Result := ValidateVarType(TPSTypeRec_Array(AAType).ArrayType);
       btRecord:
         begin
           Result := '';
-          for I := 0 to TPSTypeRec_Record(aType).FieldTypes.Count - 1 do
-            Result := Result + ValidateVarType(TPSTypeRec_Record(aType).FieldTypes[I]);
+          for LI := 0 to TPSTypeRec_Record(AAType).FieldTypes.Count - 1 do
+            Result := Result + ValidateVarType(TPSTypeRec_Record(AAType).FieldTypes[LI]);
         end;
     end;
   end;
 
 var
-  i, j: integer;
-  V: PIFVariant;
-  errstr: string;
-  errlst: TDStringList;
-  data: string;
-  uS: string;
+  LI, LJ: integer;
+  LV: PIFVariant;
+  LErrstr: string;
+  LErrlst: TDStringList;
+  LData: string;
+  LUS: string;
 begin
-  fevents.Clear;
-  idx := IndexOf(mapname);
-  if idx < 0 then
+  FEvents.Clear;
+  LIdx := IndexOf(AMapname);
+  if LIdx < 0 then
   begin
-    data := FServices.Sources.ReadText(mapname + '.ddout');
-    if data <> '' then
-      idx := AddCompiledFile(mapname, data);
-    if idx < 0 then
+    LData := FServices.Sources.ReadText(AMapname + '.ddout');
+    if LData <> '' then
+      LIdx := AddCompiledFile(AMapname, LData);
+    if LIdx < 0 then
     begin
-      data := FServices.Sources.ReadText(mapname + '.ddscript');
-      if data <> '' then
-        idx := AddNormalSourceFile(mapname, data);
-      if idx < 0 then
+      LData := FServices.Sources.ReadText(AMapname + '.ddscript');
+      if LData <> '' then
+        LIdx := AddNormalSourceFile(AMapname, LData);
+      if LIdx < 0 then
       begin
-        feventsexec.Clear;
+        FEventsExec.Clear;
         Exit;
       end;
-      CompileScript(idx);
+      CompileScript(LIdx);
     end;
   end;
 
-  if not fList[idx].valid then
+  if not FList[LIdx].valid then
     Exit;
 
-  if not feventsexec.LoadData(PS_StrToBytes(fList[idx].data.str)) then
+  if not FEventsExec.LoadData(PS_StrToBytes(FList[LIdx].data.str)) then
   begin
     I_Warning('TScriptManager.LinkScriptEvents(): Internal error! Can not load script assembly.'#13#10);
-    I_Warning(string(TIFErrorToString(feventsexec.ExceptionCode, feventsexec.ExceptionString)) + #13#10);
-    feventsexec.Clear;
+    I_Warning(string(TIFErrorToString(FEventsExec.ExceptionCode, FEventsExec.ExceptionString)) + #13#10);
+    FEventsExec.Clear;
     Exit;
   end;
 
-  errstr := '';
-  for i := 0 to feventsexec.GetVarCount - 1 do
+  LErrstr := '';
+  for LI := 0 to FEventsExec.GetVarCount - 1 do
   begin
-    V := feventsexec.GetVarNo(I);
-    uS := TDelphiRoutines.strupper(string(V.FType.ExportName));
-    if (uS = '!TACTORS') or
-       (uS = '!TMAPFLOATS') or
-       (uS = '!TMAPINTEGERS') or
-       (uS = '!TMAPSTRINGS') or
-       (uS = '!TWORLDFLOATS') or
-       (uS = '!TWORLDINTEGERS') or
-       (uS = '!TWORLDSTRINGS') or
-       (uS = '!TVERTEXES') or
-       (uS = '!TSIDES') or
-       (uS = '!TLINES') or
-       (uS = '!TSECTORS') or
-       (uS = '!TOVERLAY') or
-       (uS = '!TMOBJINFO') then
+    LV := FEventsExec.GetVarNo(LI);
+    LUS := TDelphiRoutines.strupper(string(LV.FType.ExportName));
+    if (LUS = '!TACTORS') or
+       (LUS = '!TMAPFLOATS') or
+       (LUS = '!TMAPINTEGERS') or
+       (LUS = '!TMAPSTRINGS') or
+       (LUS = '!TWORLDFLOATS') or
+       (LUS = '!TWORLDINTEGERS') or
+       (LUS = '!TWORLDSTRINGS') or
+       (LUS = '!TVERTEXES') or
+       (LUS = '!TSIDES') or
+       (LUS = '!TLINES') or
+       (LUS = '!TSECTORS') or
+       (LUS = '!TOVERLAY') or
+       (LUS = '!TMOBJINFO') then
       Continue;
 
-    errstr := ValidateVarType(V.FType);
-    if errstr <> '' then
+    LErrstr := ValidateVarType(LV.FType);
+    if LErrstr <> '' then
     begin
-      errlst := TDStringList.Create;
-      errlst.Text := errstr;
-      for j := 0 to errlst.Count - 1 do
-        I_Warning(errlst.Strings[j]);
-      errlst.Free;
+      LErrlst := TDStringList.Create;
+      LErrlst.Text := LErrstr;
+      for LJ := 0 to LErrlst.Count - 1 do
+        I_Warning(LErrlst.Strings[LJ]);
+      LErrlst.Free;
       //Don't allow the script to run
-      feventsexec.Clear;
+      FEventsExec.Clear;
       Exit;
     end;
   end;
-  fevents.LinkEvents;
+  FEvents.LinkEvents;
 end;
 
 //==============================================================================
@@ -595,16 +595,16 @@ end;
 // TScriptManager.IndexOf
 //
 //==============================================================================
-function TScriptManager.IndexOf(const id: string): integer;
+function TScriptManager.IndexOf(const AId: string): integer;
 var
-  check: string;
-  i: integer;
+  LCheck: string;
+  LI: integer;
 begin
-  check := TDelphiRoutines.strupper(id);
-  for i := 0 to fNumItems - 1 do
-    if flist[i].id.str = check then
+  LCheck := TDelphiRoutines.strupper(AId);
+  for LI := 0 to FNumItems - 1 do
+    if FList[LI].id.str = LCheck then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
   result := -1;
