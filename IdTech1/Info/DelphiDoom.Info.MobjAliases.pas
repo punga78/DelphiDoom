@@ -23,6 +23,7 @@ type
     FEntries: TList<string>;
     class function NormalizeAlias(const AText: string): string; static;
   public
+    /// <summary>Creates an empty list of aliases.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds the name for the thing, if the same pair is not there already</summary>
@@ -33,6 +34,7 @@ type
     ///   and without blanks
     /// </summary>
     function Find(const AName: string; const ACount: Integer): Integer;
+    /// <summary>The number of aliases added.</summary>
     function Count: Integer;
   end;
 

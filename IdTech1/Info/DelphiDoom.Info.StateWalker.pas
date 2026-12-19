@@ -20,6 +20,9 @@ type
     FMobjs: IInfoMobjSource;
     FStates: IInfoStateSource;
   public
+    /// <summary>
+    /// Binds the walker to the mobj table and the state table; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const AMobjs: IInfoMobjSource; const AStates: IInfoStateSource);
     /// <summary>
     ///   The states of a thing, in the order they are found: the chain that starts at each of
