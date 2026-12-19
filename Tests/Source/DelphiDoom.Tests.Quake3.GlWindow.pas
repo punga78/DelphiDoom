@@ -80,7 +80,7 @@ type
     [Test]
     procedure IComandiDelMenuPrincipaleNonServitiNonDovrebberoFermareIlProgramma;
     [Test]
-    procedure UnaModSceltaDovrebbeFermareIlCicloPerRipartire;
+    procedure UnaModSceltaDovrebbeCambiareIlFileSystemSulPosto;
     [Test]
     procedure IFilmatiDiCgameEUiDovrebberoEssereDisegnatiDalRenderer;
     [Test]
@@ -305,15 +305,18 @@ begin
   Assert.IsTrue(FOutput.ToString.Contains('Unknown command "connect"'), FOutput.ToString);
 end;
 
-// the menu Mods: trap_Cvar_Set( "fs_game", ... ), "vid_restart;"
-procedure TTestQ3GlWindow.UnaModSceltaDovrebbeFermareIlCicloPerRipartire;
+// the menu Mods: trap_Cvar_Set( "fs_game", ... ), "vid_restart;". Since 2026-12-19 the file system moves in place
+// (FS_Restart in the stage of the loop) instead of starting the program again. The folder of the test has neither
+// default.cfg nor vm/ui.qvm (the C would end in ERR_FATAL there): the stage itself is tested on the data of
+// OpenArena (Tests.Quake3.NetGameFolder)
+procedure TTestQ3GlWindow.UnaModSceltaDovrebbeCambiareIlFileSystemSulPosto;
 begin
   FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
   FServer.Parts.ClientConsole.CVars.SetValueText('fs_game', 'missionpack');
   FServer.Parts.ClientConsole.Commands.ExecuteString('vid_restart');
-  Assert.IsTrue(FServer.Parts.Loop.IsQuitRequested);
-  Assert.IsTrue(FServer.Parts.RestartRequested);
-  Assert.AreEqual('missionpack', FServer.Parts.RestartGame);
+  Assert.IsTrue(FServer.Parts.VideoRestart.IsPending);
+  Assert.IsFalse(FServer.Parts.Loop.IsQuitRequested);
+  Assert.IsFalse(FServer.Parts.RestartRequested);
 end;
 
 // no map: the client is not connected, so the line that nobody takes is said to be unknown

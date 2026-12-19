@@ -13,9 +13,24 @@ interface
 
 uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Console.Q3.Factory,
-  DelphiDoom.Quake3.VideoRestart, DelphiDoom.Quake3.Restart.Intf, DelphiDoom.Tests.Quake3.RestartFakes;
+  DelphiDoom.Quake3.VideoRestart, DelphiDoom.Quake3.Restart.Intf, DelphiDoom.Tests.Quake3.RestartFakes,
+  DelphiDoom.Quake3.GameFolder.Intf;
 
 type
+  /// <summary>FS_Restart with a new fs_game that writes "game X" (or "game X invalid") and may refuse a folder</summary>
+  TQ3FakeGameFolder = class(TInterfacedObject, IQ3GameFolderRestarter)
+  strict private
+    FCalls: TStrings;
+    FCurrent: string;
+    FRefused: string;
+    FInvalid: string;
+  public
+    constructor Create(const ACalls: TStrings; const ARefused, AInvalid: string);
+    function CurrentGame: string;
+    function CanChange(const AGame: string): Boolean;
+    function Change(const AGame: string): Boolean;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   TTestQ3VideoRestart = class
@@ -26,7 +41,8 @@ type
     FRestart: TQ3VideoRestart;
     FRegistry: IQ3RestartRegistry;
     FClient: TQ3FakeRestartClient;
-    procedure CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean = False);
+    procedure CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean = False;
+      const AGameFolder: IQ3GameFolderRestarter = nil);
     function Calls: string;
   public
     [Setup]
@@ -55,6 +71,14 @@ type
     procedure UnaModNuovaConIlRegistroDovrebbeAncoraFarRipartireIlProgramma;
     [Test]
     procedure DopoDetachVidRestartNonDovrebbeRiavviareNulla;
+    [Test]
+    procedure UnaModNuovaFuoriPartitaDovrebbeCambiareIlFileSystemSulPosto;
+    [Test]
+    procedure UnaCartellaInvalidaDovrebbeRiavviareComunqueRendererEUi;
+    [Test]
+    procedure UnaModCheNonSiPuoScrivereDovrebbeFarRipartireIlProgramma;
+    [Test]
+    procedure UnaModNuovaInPartitaDovrebbeAspettareAncheSulPosto;
   end;
 
 implementation
@@ -81,7 +105,42 @@ begin
   FreeAndNil(FCalls);
 end;
 
-procedure TTestQ3VideoRestart.CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean);
+{ TQ3FakeGameFolder }
+
+constructor TQ3FakeGameFolder.Create(const ACalls: TStrings; const ARefused, AInvalid: string);
+begin
+  inherited Create;
+  FCalls := ACalls;
+  FRefused := ARefused;
+  FInvalid := AInvalid;
+end;
+
+function TQ3FakeGameFolder.CurrentGame: string;
+begin
+  Result := FCurrent;
+end;
+
+function TQ3FakeGameFolder.CanChange(const AGame: string): Boolean;
+begin
+  Result := (FRefused = '') or (AGame <> FRefused);
+end;
+
+function TQ3FakeGameFolder.Change(const AGame: string): Boolean;
+begin
+  Result := (FInvalid = '') or (AGame <> FInvalid);
+  if Result then
+  begin
+    FCalls.Add('game ' + AGame);
+    FCurrent := AGame;
+  end
+  else
+    FCalls.Add('game ' + AGame + ' invalid');
+end;
+
+{ TTestQ3VideoRestart }
+
+procedure TTestQ3VideoRestart.CreateRestart(const ACurrentGame: string; AWithRegistry: Boolean;
+  const AGameFolder: IQ3GameFolderRestarter);
 var
   LSettings: TQ3VideoRestartSettings;
   LCalls: TStringList;
@@ -118,6 +177,7 @@ begin
     begin
       LCalls.Add('restart ' + AGame);
     end;
+  LSettings.GameFolder := AGameFolder;
   FRestart := TQ3VideoRestart.Create(LSettings);
   FRestart.Register(FConsole.Commands);
 end;
@@ -246,6 +306,62 @@ begin
   FConsole.Commands.ExecuteString('vid_restart');
   Assert.AreEqual<Integer>(1, FCalls.Count, FCalls.Text);
   Assert.StartsWith('vid_restart: the renderer is not started again', FCalls[0]);
+end;
+
+procedure TTestQ3VideoRestart.UnaModNuovaFuoriPartitaDovrebbeCambiareIlFileSystemSulPosto;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, '', ''));
+  FClient.InGame := False;
+  FConsole.CVars.SetValueText('fs_game', 'missionpack');
+  FConsole.Commands.ExecuteString('vid_restart');
+  Assert.AreEqual('', Calls, 'the program does not start again: Frame does the work');
+  Assert.IsTrue(FRestart.IsPending);
+  FRestart.Frame;
+  // CL_Vid_Restart_f with FS_ConditionalRestart that sees fs_game modified: FS_Restart on the new folder
+  Assert.AreEqual('down ui,down cgame,down renderer,vdr,game missionpack,up renderer,up ui,up cgame', Calls);
+  // the game in use is the new one: the same fs_game is a plain vid_restart, without the file system
+  FCalls.Clear;
+  FConsole.Commands.ExecuteString('vid_restart');
+  FRestart.Frame;
+  Assert.AreEqual('down ui,down cgame,down renderer,vdr,up renderer,up ui,up cgame', Calls);
+  // and back to the base game in place
+  FCalls.Clear;
+  FConsole.CVars.SetValueText('fs_game', '');
+  FConsole.Commands.ExecuteString('vid_restart');
+  FRestart.Frame;
+  Assert.AreEqual('down ui,down cgame,down renderer,vdr,game ,up renderer,up ui,up cgame', Calls);
+end;
+
+procedure TTestQ3VideoRestart.UnaCartellaInvalidaDovrebbeRiavviareComunqueRendererEUi;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, '', 'broken'));
+  FClient.InGame := False;
+  FConsole.CVars.SetValueText('fs_game', 'broken');
+  FConsole.Commands.ExecuteString('vid_restart');
+  FRestart.Frame;
+  // ERR_DROP: CL_FlushMemory starts the renderer and ui again on the game of before
+  Assert.AreEqual('down ui,down cgame,down renderer,vdr,game broken invalid,up renderer,up ui,up cgame', Calls);
+  Assert.IsFalse(Calls.Contains('restart '), Calls);
+end;
+
+procedure TTestQ3VideoRestart.UnaModCheNonSiPuoScrivereDovrebbeFarRipartireIlProgramma;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, 'missionpack', ''));
+  FClient.InGame := False;
+  FConsole.CVars.SetValueText('fs_game', 'missionpack');
+  FConsole.Commands.ExecuteString('vid_restart');
+  Assert.AreEqual('vid_restart: fs_game "missionpack", the program starts again,restart missionpack', Calls);
+  Assert.IsFalse(FRestart.IsPending);
+end;
+
+procedure TTestQ3VideoRestart.UnaModNuovaInPartitaDovrebbeAspettareAncheSulPosto;
+begin
+  CreateRestart('', True, TQ3FakeGameFolder.Create(FCalls, '', ''));
+  FInGame := True;
+  FConsole.CVars.SetValueText('fs_game', 'missionpack');
+  FConsole.Commands.ExecuteString('vid_restart');
+  Assert.AreEqual('vid_restart: fs_game "missionpack" waits: leave the game first', Calls);
+  Assert.IsFalse(FRestart.IsPending);
 end;
 
 end.

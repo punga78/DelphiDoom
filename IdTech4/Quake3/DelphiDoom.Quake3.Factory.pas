@@ -23,7 +23,8 @@ uses
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
   DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf,
-  DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types;
+  DelphiDoom.Net.Http.Intf, DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Quake3.GameFolder.Intf,
+  DelphiDoom.Wad.Fs.GameFolder.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -103,7 +104,11 @@ type
     class procedure AddCinematicTable(const AServer: TQ3DedicatedServer); static;
     class function ModuleCinematicsOf(const AServer: TQ3DedicatedServer): IQ3HostCinematics; static;
     class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
-      const AGame, ABaseGame: string); static;
+      const AGame, ABaseGame: string; const AGameFolder: IQ3GameFolderRestarter); static;
+    class function MayWriteOf(const AHomePath, ASavePath, ABasePath, AGameBase: string): TFunc<string, Boolean>; static;
+    class function GameFolderOf(const AServer: TQ3DedicatedServer; const ASelection: IGameFolderSelection;
+      const AStartGame, ABaseGame: string; ASafe: Boolean; const AMayWrite: TFunc<string, Boolean>;
+      const APrint: IQ3HostConsole): IQ3GameFolderRestarter; static;
     class procedure AddRestarts(const AServer: TQ3DedicatedServer; const AFiles: IGameFileSystem); static;
     class procedure AddRestartServices(const AServer: TQ3DedicatedServer); static;
     class function RenderStartupOf(const ACVars: IQ3CVarSystem; const APrint: IQ3HostConsole;
@@ -160,6 +165,7 @@ uses
   DelphiDoom.Quake3.Restart.Registry, DelphiDoom.Quake3.Restart.Client, DelphiDoom.Quake3.Restart.Condition,
   DelphiDoom.Quake3.Restart.FileSystem, DelphiDoom.Quake3.Restart.Ui, DelphiDoom.Quake3.Restart.ClientGame,
   DelphiDoom.Quake3.Restart.Renderer, DelphiDoom.Quake3.Restart.Sound, DelphiDoom.Quake3.Renderer.Cvars,
+  DelphiDoom.Quake3.GameFolderRestart,
   DelphiDoom.Q3Render.Backend.Gl.Api;
 
 resourcestring
@@ -810,9 +816,47 @@ begin
   AServer.Parts.ClientDriver.Cinematic := AServer.Parts.Cinematic;
 end;
 
-// "vid_restart" of the menus: a new fs_game ends the loop, and TQ3Application.Run starts the program again on it
+// a game folder may be written in place when fs_homepath is not used (the files go to the folder of the fallback) or
+// when what goes below it for that folder is not in the data of the game (the rule of TQ3WriteFolder.Resolve)
+class function TQuake3Factory.MayWriteOf(const AHomePath, ASavePath, ABasePath,
+  AGameBase: string): TFunc<string, Boolean>;
+begin
+  Result :=
+    function(AFolder: string): Boolean
+    begin
+      Result := (ASavePath <> AHomePath) or (TQ3WriteFolder.Resolve(AHomePath, ABasePath, AGameBase, AFolder, '') <> '');
+    end;
+end;
+
+// FS_Restart with a new fs_game on the one file system of the program: its stage of the registry, its game folder
+// and the console of the client; nil without a registry (no client)
+class function TQuake3Factory.GameFolderOf(const AServer: TQ3DedicatedServer; const ASelection: IGameFolderSelection;
+  const AStartGame, ABaseGame: string; ASafe: Boolean; const AMayWrite: TFunc<string, Boolean>;
+  const APrint: IQ3HostConsole): IQ3GameFolderRestarter;
+var
+  LSettings: TQ3GameFolderRestartSettings;
+begin
+  if not Assigned(AServer.Parts.Restarts) or not Assigned(ASelection) or not Assigned(AServer.Parts.ClientConsole) then
+    Exit(nil);
+  LSettings := Default(TQ3GameFolderRestartSettings);
+  LSettings.Registry := AServer.Parts.Restarts;
+  LSettings.Selection := ASelection;
+  LSettings.Files := AServer.Parts.Files;
+  LSettings.ClientCVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.ServerCVars := AServer.Parts.Console.CVars;
+  LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
+  LSettings.Safe := ASafe;
+  LSettings.BaseGame := ABaseGame;
+  LSettings.StartGame := AStartGame;
+  LSettings.MayWrite := AMayWrite;
+  LSettings.Print := APrint;
+  Result := TQ3GameFolderRestart.Create(LSettings);
+end;
+
+// "vid_restart" of the menus: a new fs_game moves the file system in place (AGameFolder), or ends the loop and
+// TQ3Application.Run starts the program again on it
 class procedure TQuake3Factory.AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
-  const AGame, ABaseGame: string);
+  const AGame, ABaseGame: string; const AGameFolder: IQ3GameFolderRestarter);
 var
   LSettings: TQ3VideoRestartSettings;
 begin
@@ -840,6 +884,7 @@ begin
   LSettings.FileSystem := AServer.Parts.FileSystemRestarter;
   LSettings.Paks := AServer.Parts.Paks;
   LSettings.Sound := AServer.Parts.Sound;
+  LSettings.GameFolder := AGameFolder;
   AServer.Parts.VideoRestart := TQ3VideoRestart.Create(LSettings);
   AServer.Parts.VideoRestart.Register(AServer.Parts.ClientConsole.Commands);
 end;
@@ -1151,6 +1196,7 @@ var
   LClientCVars: IQ3CVarSystem;
   LPure: TQ3PureClientPaks;
   LControl: IGameSearchControl;
+  LSelection: IGameFolderSelection;
   LSettings: TQ3ServerSettings;
   LLines: TArray<AnsiString>;
   LLine: AnsiString;
@@ -1490,8 +1536,13 @@ begin
     begin
       LServer.Parts.ClientConsole.Commands.AddCommand('quit', LServer.Parts.Loop.Quit);
       LServer.Parts.LocalGame.Register(LServer.Parts.ClientConsole.Commands);
+      // FS_Restart on a new fs_game moves the one file system (not the wrapper that references the paks) in place
+      if not Supports(LDiskFiles, IGameFolderSelection, LSelection) then
+        LSelection := nil;
       AddVideoRestart(LServer, LOutput, string(LServer.Parts.Console.CVars.VariableString('fs_game')),
-        LFsSettings.GameBase);
+        LFsSettings.GameBase, GameFolderOf(LServer, LSelection,
+        string(LServer.Parts.Console.CVars.VariableString('fs_game')), LFsSettings.GameBase, LSafe,
+        MayWriteOf(LHomePath, LFsSettings.SavePath, LBasePath, LFsSettings.GameBase), LOutput));
     end;
     // the messages of the window; closing it ends the loop after this frame (as Esc does out of a game)
     if Assigned(LServer.Parts.Screen) then
