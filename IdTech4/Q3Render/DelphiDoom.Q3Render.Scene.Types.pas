@@ -180,6 +180,8 @@ type
     Frustum: array[0..3] of TQ3Plane;
     VisBounds: array[0..1] of TQ3Vec3;
     ZFar: Single;
+    /// <summary>The plane that clips what is behind the portal (the backend gives it to glClipPlane)</summary>
+    PortalPlane: TQ3Plane;
   end;
 
   /// <summary>The kinds of surface a drawSurf_t can point at (surfaceType_t)</summary>
@@ -261,6 +263,10 @@ type
     /// <summary>r_ambientScale and r_directedScale (what the light grid gives to the models)</summary>
     AmbientScale: Single;
     DirectedScale: Single;
+    /// <summary>r_noportals: no view through a portal or a mirror</summary>
+    NoPortals: Boolean;
+    /// <summary>r_portalOnly: the view through the portal and not the one that sees it (a debug option)</summary>
+    PortalOnly: Boolean;
     /// <summary>The cvars with their defaults</summary>
     class function Defaults: TQ3RenderSettings; static;
     /// <summary>
@@ -301,6 +307,8 @@ type
     EntitySurfaces: Integer;
     Leafs: Integer;
     PortalSurfaces: Integer;
+    /// <summary>The views through a portal or a mirror (R_MirrorViewBySurface that rendered)</summary>
+    PortalViews: Integer;
     Scenes: Integer;
   end;
 

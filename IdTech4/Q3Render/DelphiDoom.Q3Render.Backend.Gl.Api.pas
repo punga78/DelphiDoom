@@ -78,6 +78,8 @@ type
     procedure Ortho(ALeft, ARight, ABottom, ATop, ANear, AFar: Double);
     /// <summary>glPolygonMode</summary>
     procedure PolygonMode(AFace, AMode: Cardinal);
+    /// <summary>glClipPlane: four doubles</summary>
+    procedure ClipPlane(APlane: Cardinal; AEquation: Pointer);
     /// <summary>glPolygonOffset</summary>
     procedure PolygonOffset(AFactor, AUnits: Single);
     /// <summary>glPushMatrix</summary>

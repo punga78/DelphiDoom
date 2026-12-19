@@ -228,7 +228,7 @@ implementation
 uses
   System.Math, DelphiDoom.MapFile.Bsp.Intf, DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.Types,
   DelphiDoom.Decl.Q3Shader.Calc.StageColors, DelphiDoom.Decl.Q3Shader.Calc.LightCalc,
-  DelphiDoom.Q3Render.View.Setup, DelphiDoom.Q3Render.Draw.List;
+  DelphiDoom.Q3Render.View.Setup, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Portal;
 
 resourcestring
   SOverflowVertexes = 'RB_CheckOverflow: verts > MAX (%d > %d)';
@@ -725,6 +725,9 @@ end;
 procedure TQ3Backend.DrawMultitextured(const AStage: TQ3ShaderStage);
 begin
   FState.State(AStage.StateBits);
+  // the hack of the C for a GeForce driver bug with multitexture and clip planes
+  if FView.IsPortal then
+    FSink.Call('glPolygonMode', [TQ3GlArg.FromEnum(GL_FRONT_AND_BACK), TQ3GlArg.FromEnum(GL_FILL)]);
   // the base
   FState.SelectTexture(0);
   SetPointer('glTexCoordPointer', 2, 0, PTR_SV_TEXCOORDS0);
@@ -1297,6 +1300,8 @@ end;
 procedure TQ3Backend.BeginDrawingView;
 var
   LBits: Cardinal;
+  LPlane: TQ3PortalClipPlane;
+  LBytes: TBytes;
 begin
   // the projection is changed before 2D images are drawn again
   FProjection2D := False;
@@ -1314,7 +1319,18 @@ begin
   LBits := GL_DEPTH_BUFFER_BIT;
   FSink.Call('glClear', [TQ3GlArg.FromInt(LBits)]);
   FState.ForgetFaceCulling;
-  FSink.Call('glDisable', [TQ3GlArg.FromEnum(GL_CLIP_PLANE0)]);
+  // the view through a portal is clipped to the plane of the portal
+  if FView.IsPortal then
+  begin
+    LPlane := TQ3PortalView.ClipPlane(FView);
+    SetLength(LBytes, SizeOf(LPlane));
+    Move(LPlane, LBytes[0], SizeOf(LPlane));
+    MatrixCall('glLoadMatrixf', Q3FlipMatrix);
+    FSink.Call('glClipPlane', [TQ3GlArg.FromEnum(GL_CLIP_PLANE0), TQ3GlArg.FromBytes(LBytes)]);
+    FSink.Call('glEnable', [TQ3GlArg.FromEnum(GL_CLIP_PLANE0)]);
+  end
+  else
+    FSink.Call('glDisable', [TQ3GlArg.FromEnum(GL_CLIP_PLANE0)]);
 end;
 
 procedure TQ3Backend.RenderDrawSurfList(const ASurfaces: TArray<TQ3DrawSurf>);

@@ -1,0 +1,6 @@
+# portal shaders of maps/oa_dm3.bsp (OpenArena 0.8.8, scripts/acc.shader of pak0.pk3: alphaGen portal 1024)
+portalshader textures/acc_dm3/fx_portal 1024
+# the two misc_portal_surface of the map and their misc_portal_camera (angle, roll / 360 * 256; no spawnflags:
+# powerups 1, the camera swings; frame 0)
+portalent 1208 -904 8 1328 608 104 270 1 0 128
+portalent -528 -448 8 184 -360 80 45 1 0 64
