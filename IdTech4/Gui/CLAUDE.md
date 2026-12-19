@@ -59,3 +59,15 @@ Con questa fetta la #111 e' conclusa, tranne il collegamento al motore (nessun c
 - **Differenze volute**: il materiale dei controlli (`background` di una barra di scorrimento) si da' a mano (`SetBackgroundMaterial`), quello dei `.gui` si cerca per nome; il `Size()` dei gui non c'e' (`ListGuis` scrive 0.0k); `EndLevelLoad` chiede a una funzione data (`GlobalGuiCheck`) se un materiale usa ancora il gui; `ReadFromDemoFile`/`WriteToDemoFile` (file di demo) e l'editor `rvGEWindowWrapper` non sono portati.
 - **Test**: `Tests\DelphiDoom.Tests.Gui` 412 (Win32 e Win64), copertura di `IdTech4\Gui` 95%; ogni unit nuova sopra il 90%. Fuzzing: gui mutate (150), controlli con eventi a caso (120), flussi di salvataggio alterati (200): nessuna access violation.
 - **Resta fuori** (voluto, nessun consumatore): il collegamento al motore (adattatori di `IGuiDeviceContext`, `IGuiMaterialLookup`, `IGuiRenderHost`...), i minigiochi (`gameSSDDef`, `gameBearShootDef`, `gameBustOutDef`), i file di demo.
+
+## Collegamento a Doom3 -headless (2026-12-19, #255)
+
+Il primo consumatore della GUI di Doom 3: `TD3GuiSystem` di `IdTech4\Doom3` crea un `TGuiUserInterfaceManager` sul file
+system del gioco, con `TD3GuiModelDeviceContext` di `IdTech4\D3Render` come `IGuiDeviceContext` (il gui model del
+renderer), le tabelle delle dichiarazioni come `IGuiTables` e `strings/english.lang` come `IGuiLanguage`; le gui delle
+entita' si disegnano sulle superfici gui delle viste del riepilogo (`IdTech4\D3Render\CLAUDE.md`, sezione "Gui
+disegnate"). Le gui di `mars_city1` (96 nel gestore, solo `windowDef`) si leggono con un solo avviso distinto (`idDict::FindKey:
+empty key`, 16 volte, origine non cercata). **Senza `IGuiTables`** le espressioni con una tabella (`pdinout[ time *
+0.001 ]`) danno "expected ','" e "Unexpected end of file" (senza tabelle e dizionario le 2 superfici visibili non emettevano
+niente): chi crea il gestore per le gui
+vere deve dare le tabelle. Resta fuori: input (`HandleEvent` dal gioco), HUD, immagini e cinematiche dei materiali.

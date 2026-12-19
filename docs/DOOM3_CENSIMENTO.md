@@ -193,3 +193,16 @@ Il passo successivo di allora (composition root e programma `Doom3 -headless`, f
 **Fatto nell'ondata 41**: `idActor` e `idAI` con il solo stato allo spawn e l'attivazione (dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato, test scritti e non eseguiti, mappa vera non provata. **Passo successivo**: la macchina a stati dello script (`idAnimState`, costruttore e thread dell'attore, eventi di animazione di `idActor`), poi testa e allegati (`idAFAttachment`, bind a un giunto).
 
 **Fatto nell'ondata 42**: `idEntity::BindToJoint` vero sui giunti dell'animator (anche `bindanim` e l'evento `bindToJoint`), testa (`def_head`, `idAFAttachment`) e allegati (`def_attach`) di `idActor`; dettagli e deviazioni in `IdTech4\D3Game\CLAUDE.md`; test scritti e non eseguiti, mappa vera non eseguita. **Passo successivo**: la macchina a stati dello script.
+
+**Gui disegnate (N5, 2026-12-19)**: dalle gui di `IdTech4\Gui` (gia' portate con parita', #111) ai comandi di disegno.
+Fatti `idGuiModel` (`TD3GuiModel`), il device context del renderer (`TD3GuiModelDeviceContext`), `R_SurfaceToTextureAxis`
+e `R_RenderGuiSurf` (`TD3GuiSurfaceRenderer`) con parita' sul C++ vero (harness bcc32c, compresi i 3198 quad dei golden
+veri della gui), le coordinate di texture delle superfici pulite, e in `Doom3 -headless` le gui delle entita'
+(`AddRenderGui`, `UpdateGuiParms`, tabelle delle dichiarazioni e dizionario `strings/english.lang`) disegnate sulle
+superfici gui delle 8 viste: su `mars_city1` 96 gui lette, 2 superfici disegnate, 28 superfici e 2344 vertici emessi,
+uguale a Win32 e Win64 (dettagli in `IdTech4\D3Render\CLAUDE.md` e `IdTech4\Doom3\README.md`). **Non fatto**: le
+superfici emesse non entrano nella vista (`R_AddDrawSurf`, gui ricorsive), l'HUD del giocatore (`idPlayer::DrawHUD`,
+`EmitFullScreen`: serve il giocatore intero), il disegno vero (backend ARB2), le immagini dei materiali (larghezza 0) e
+le cinematiche delle gui, l'input delle gui (`HandleEvent` dal gioco), gli stati che il gioco scrive nelle gui durante la
+partita (le gui si leggono alla fine dei fotogrammi). Nessuna decisione dell'utente richiesta: i font `.dat` sono nei
+dati, l'input non serve per disegnare.

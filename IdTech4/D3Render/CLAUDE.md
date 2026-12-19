@@ -296,6 +296,39 @@ mover), creato da `TD3GameComposition`.
   riferimento; tempo a singola precisione bit per bit; espressioni `parm0 * 2`, `time`, `global1`; colori dello stadio
   0; luce con un colore azzerato; luce spenta. **Nessun harness del C++** per la scelta degli ingressi. `Doom3
   -headless` su mars_city1: numeri uguali a prima a Win32 e Win64.
+## Gui disegnate: gui model e R_RenderGuiSurf (2026-12-19, #255)
+
+- **Unit** (GPL v3 con gli Additional Terms, tranne `RenderGui.Intf`, `SurfaceTextureCoordinates.Intf` e
+  `TexturedTriSurface`, GPL v2 o successiva): `GuiModel` (`TD3GuiModel` = `idGuiModel` senza demo e senza
+  `EmitFullScreen`), `GuiModel.Types`, `GuiModelDeviceContext` (`TD3GuiModelDeviceContext`: `IGuiDeviceContext` di
+  `IdTech4\Gui` verso il gui model, come `idRenderSystemLocal::SetColor`/`DrawStretchPic`), `GuiSurfaceAxis`
+  (`R_SurfaceToTextureAxis` e la matrice di `R_RenderGuiSurf`), `GuiSurfaceRenderer` (`R_RenderGuiSurf` senza
+  `R_AddDrawSurf`: le superfici emesse si restituiscono, non entrano nella vista), `MatrixProduct` (`myGlMultMatrix`),
+  `RenderGui.Intf` (`ID3RenderGui.Redraw`). `D3Render` usa ora `IdTech4\Gui` (stesso modulo: ammesso da `docs\Strati.psd1`).
+- **Coordinate di texture**: `TD3ModelsSurfaceCleanup` da' ora un `TD3TexturedTriSurface` (`TD3TriSurface` piu'
+  `ID3SurfaceTextureCoordinates`, le `st` dopo la separazione dei vertici speculari); gli MD5 (`TD3DeformedTriSurface`)
+  non le danno: una gui su un MD5 conta come "senza coordinate".
+- **Regole che costano**: con `clip` ogni triangolo passa dal winding anche se e' dentro lo schermo (un quad ruotato
+  da' 6 vertici, uno dritto 4); il rettangolo e' quello dei default di `RenderSystem.h` (0, 0, 640, 480: la dichiarazione
+  di `tr_local.h` ha `h = 0`, ma `idDeviceContext` chiama attraverso `idRenderSystem`); il materiale si confronta per
+  identita' (chi da' i materiali deve dare lo stesso oggetto per lo stesso nome); `SetColor` dopo dei vertici apre una
+  superficie; la superficie iniziale e' bianca con `_default`. `floor`, `1.0 / area` e `/ 640.0` in `Double`, un solo
+  arrotondamento a `Single`. Con un primo triangolo senza area in texture gli assi sono zero e l'origine resta quella
+  data (l'originale lascia quella non inizializzata di `R_RenderGuiSurf`: qui zero).
+- **Deviazioni dichiarate**: il gui model si comporta come con un renderer inizializzato (`glConfig.isInitialized`: il
+  Doom 3 vero senza renderer non disegna nulla); nessuna ricorsione (una gui di una gui non si raggiunge: le superfici
+  emesse non passano da `R_AddDrawSurf`); un ultimo triangolo incompleto degli indici non si disegna (il C++ legge oltre).
+- **Parita'**: `Tools\Verifica\255\Build-Harness-GuiModel.ps1` (+ `harness_guimodel.cpp`, ricetta della 108, cartelle
+  `%TEMP%\dd255guimodel*`) compila il vero `GuiModel.cpp` (senza demo ed `EmitFullScreen`), `myGlMultMatrix`,
+  `R_SurfaceToTextureAxis` e `R_RenderGuiSurf`; ingressi: 2 scenari scritti per il test (`Tests\Data\D3Render\guimodel\
+  scenarios`: colori, materiali, ritaglio dentro, sui bordi e fuori, rettangoli, triangoli; gui su un muro, entita'
+  girate, `st` spostate di cicli interi, triangolo degenere, `r_skipGuiShaders`, limite di ricorsione) **e le chiamate di
+  disegno del codice vero della gui** gia' nei golden di `Tests\Data\Gui\draw` (righe `C` e `Q` del harness 111: 3198
+  quad). `TTestD3RenderGuiModelParity` (11 casi) confronta riga per riga: interi, indici e materiali uguali, float entro
+  4 ULP o 1e-6 vicino a 0, Win32 e Win64. Trappola del harness: le `idStr` oltre 20 caratteri vogliono `idStr::InitMemory`.
+- **Test**: `Tests.D3Render` 172 (25 nuovi: `D3Render.GuiModel` 14 con finti, `GuiModelParity` 11), Win32 e Win64.
+- **Collegamento**: `Doom3 -headless` (`IdTech4\Doom3\CLAUDE.md`, `TD3GuiSystem`).
+
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
