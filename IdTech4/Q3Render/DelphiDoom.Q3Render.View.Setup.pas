@@ -32,12 +32,12 @@ type
     class function RoundedCos(const AAngle: Single): Single; static;
     class function RoundedSqrt(const AValue: Single): Single; static;
     class function ScaledTan(const AScale, AAngle: Single): Single; static;
-    class function Sum4(const A0, B0, A1, B1, A2, B2, A3, B3: Single): Single; static;
-    class function Sum3(const A0, B0, A1, B1, A2, B2: Single): Single; static;
+    class function Sum4(const AX0, AY0, AX1, AY1, AX2, AY2, AX3, AY3: Single): Single; static;
+    class function Sum3(const AX0, AY0, AX1, AY1, AX2, AY2: Single): Single; static;
     class procedure SetFarClip(var AView: TQ3FrontViewParms; ARdFlags: Integer); static;
   public
     /// <summary>myGlMultMatrix: out = a * b, the matrices are 16 floats in the order of OpenGL</summary>
-    class procedure MultiplyMatrices(const A, B: array of Single; var AOut: array of Single); static;
+    class procedure MultiplyMatrices(const ALeft, ARight: array of Single; var AOut: array of Single); static;
     /// <summary>
     ///   R_RotateForViewer: the orientation of the world (the identity axes, the viewer as origin of the view
     ///   and the model matrix with the flip to the coordinate system of OpenGL); it is also view.World
@@ -102,38 +102,39 @@ begin
   Result := LProduct;
 end;
 
-class function TQ3ViewSetup.Sum4(const A0, B0, A1, B1, A2, B2, A3, B3: Single): Single;
+class function TQ3ViewSetup.Sum4(const AX0, AY0, AX1, AY1, AX2, AY2, AX3, AY3: Single): Single;
 var
   LFirst, LSecond, LThird, LFourth: Single;
 begin
-  LFirst := A0 * B0;
-  LSecond := A1 * B1;
+  LFirst := AX0 * AY0;
+  LSecond := AX1 * AY1;
   Result := LFirst + LSecond;
-  LThird := A2 * B2;
+  LThird := AX2 * AY2;
   Result := Result + LThird;
-  LFourth := A3 * B3;
+  LFourth := AX3 * AY3;
   Result := Result + LFourth;
 end;
 
-class function TQ3ViewSetup.Sum3(const A0, B0, A1, B1, A2, B2: Single): Single;
+class function TQ3ViewSetup.Sum3(const AX0, AY0, AX1, AY1, AX2, AY2: Single): Single;
 var
   LFirst, LSecond, LThird: Single;
 begin
-  LFirst := A0 * B0;
-  LSecond := A1 * B1;
+  LFirst := AX0 * AY0;
+  LSecond := AX1 * AY1;
   Result := LFirst + LSecond;
-  LThird := A2 * B2;
+  LThird := AX2 * AY2;
   Result := Result + LThird;
 end;
 
-class procedure TQ3ViewSetup.MultiplyMatrices(const A, B: array of Single; var AOut: array of Single);
+class procedure TQ3ViewSetup.MultiplyMatrices(const ALeft, ARight: array of Single; var AOut: array of Single);
 var
   LRow, LColumn: Integer;
 begin
   for LRow := 0 to 3 do
     for LColumn := 0 to 3 do
-      AOut[LRow * 4 + LColumn] := Sum4(A[LRow * 4 + 0], B[0 * 4 + LColumn], A[LRow * 4 + 1], B[1 * 4 + LColumn],
-        A[LRow * 4 + 2], B[2 * 4 + LColumn], A[LRow * 4 + 3], B[3 * 4 + LColumn]);
+      AOut[LRow * 4 + LColumn] := Sum4(ALeft[LRow * 4 + 0], ARight[0 * 4 + LColumn], ALeft[LRow * 4 + 1],
+        ARight[1 * 4 + LColumn], ALeft[LRow * 4 + 2], ARight[2 * 4 + LColumn], ALeft[LRow * 4 + 3],
+        ARight[3 * 4 + LColumn]);
 end;
 
 class function TQ3ViewSetup.IdentityOrientation: TQ3ViewOrientation;

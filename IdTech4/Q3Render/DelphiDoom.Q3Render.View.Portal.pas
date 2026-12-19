@@ -33,7 +33,7 @@ type
   TQ3PortalClipPlane = array[0..3] of Double;
 
   /// <summary>Why a portal surface did not give a view (the counters of TQ3PortalView)</summary>
-  TQ3PortalViewStats = record
+  TQ3PortalViewStats = record // stile-ok: S05 i record dei risultati della sola TQ3PortalView
     /// <summary>The view that was asked for is itself through a portal: no recursion</summary>
     Recursive: Integer;
     /// <summary>r_noportals or r_fastsky 1</summary>
