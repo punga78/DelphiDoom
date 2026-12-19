@@ -15,7 +15,8 @@ unit DelphiDoom.Keen.Fader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.Fader.Intf;
 
 const
   /// <summary>The levels of colors[][]: 0 all black, 3 the colors of the game, 5 all white</summary>

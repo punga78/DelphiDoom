@@ -14,7 +14,8 @@ unit DelphiDoom.Keen.GameLoader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkSource.Intf, DelphiDoom.Keen.DataFiles.Intf,
+  DelphiDoom.Keen.GameData.Intf, DelphiDoom.Keen.MapSource.Intf;
 
 type
   /// <summary>

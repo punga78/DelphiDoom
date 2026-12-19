@@ -15,7 +15,7 @@ unit DelphiDoom.Keen.UserState;
 interface
 
 uses
-  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.UserIntf;
+  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.UserState.Intf;
 
 type
   /// <summary>The four globals of the user manager that the game code reads and writes, as one object</summary>

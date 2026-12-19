@@ -12,7 +12,9 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.StateTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Tests.Keen.VideoFakes;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.ObjectList.Intf,
+  DelphiDoom.Keen.Random.Intf, DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SpriteCache.Intf,
+  DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Tests.Keen.VideoFakes;
 
 type
   [TestFixture]

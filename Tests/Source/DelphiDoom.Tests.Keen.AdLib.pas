@@ -12,7 +12,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.AdLibSound, DelphiDoom.Keen.AdLibPlayer;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.AdLibPort.Intf, DelphiDoom.Keen.ChunkSource.Intf,
+  DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.GameData.Intf, DelphiDoom.Keen.SoundManager.Intf,
+  DelphiDoom.Keen.Speaker.Intf, DelphiDoom.Keen.AdLibSound, DelphiDoom.Keen.AdLibPlayer;
 
 type
   [TestFixture]

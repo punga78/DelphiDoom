@@ -14,6 +14,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.Joysticks.Intf,
   DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
 
 type

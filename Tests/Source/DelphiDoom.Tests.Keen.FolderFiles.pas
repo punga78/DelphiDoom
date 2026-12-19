@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Keen.FolderFiles;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.DataFiles.Intf;
 
 type
   [TestFixture]

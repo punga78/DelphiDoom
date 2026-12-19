@@ -19,7 +19,10 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.StateMachine, DelphiDoom.Keen.ActorMover;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.Actions.Intf, DelphiDoom.Keen.GameEvents.Intf,
+  DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.PlayState.Intf,
+  DelphiDoom.Keen.Random.Intf, DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.StateTable.Intf,
+  DelphiDoom.Keen.StateMachine, DelphiDoom.Keen.ActorMover;
 
 type
   /// <summary>

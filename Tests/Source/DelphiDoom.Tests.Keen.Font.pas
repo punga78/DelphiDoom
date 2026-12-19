@@ -37,7 +37,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.Factory, DelphiDoom.Tests.Keen.UiWorld, DelphiDoom.Tests.Keen.RealData,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.Factory, DelphiDoom.Tests.Keen.UiWorld, DelphiDoom.Tests.Keen.RealData,
   DelphiDoom.Tests.Shared.Skip;
 
 { TTestKeenFont }

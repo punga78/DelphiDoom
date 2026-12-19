@@ -18,7 +18,8 @@ unit DelphiDoom.Keen.AudioMixer;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AudioLock.Intf,
+  DelphiDoom.Keen.AudioMixer.Intf, DelphiDoom.Keen.SampleSource.Intf, DelphiDoom.Keen.SoundManager.Intf;
 
 type
   /// <summary>

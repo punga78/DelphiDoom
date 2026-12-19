@@ -13,7 +13,8 @@ unit DelphiDoom.Keen.HostAudio;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Clock.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AudioMixer.Intf, DelphiDoom.GameHost.Audio.Intf,
+  DelphiDoom.Clock.Intf;
 
 type
   /// <summary>

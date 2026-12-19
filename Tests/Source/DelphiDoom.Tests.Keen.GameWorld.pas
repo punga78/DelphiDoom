@@ -11,7 +11,12 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActorMover, DelphiDoom.Keen.StateMachine,
+  DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Actions.Intf,
+  DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.Graphics.Intf,
+  DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.Random.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SpriteCache.Intf, DelphiDoom.Keen.StateTable.Intf,
+  DelphiDoom.Keen.TileInfo.Intf, DelphiDoom.Keen.Video.Intf, DelphiDoom.Keen.WorkingMap.Intf,
+  DelphiDoom.Keen.ActorMover, DelphiDoom.Keen.StateMachine,
   DelphiDoom.Keen.PlayLoop, DelphiDoom.Keen.LevelScanner, DelphiDoom.Tests.Keen.VideoFakes,
   DelphiDoom.Tests.Keen.GameFakes;
 

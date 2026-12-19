@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.GameSaver,
+  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.PlayState.Intf,
+  DelphiDoom.Keen.WorkingMap.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.LevelSetup.Intf, DelphiDoom.Keen.GameSaver,
   DelphiDoom.Tests.Keen.GameWorld;
 
 type

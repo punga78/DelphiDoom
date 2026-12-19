@@ -12,7 +12,8 @@ unit DelphiDoom.Keen.HelpFiles;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.HelpTexts.Intf;
 
 const
   /// <summary>The files of the three help buttons, in their order: "I'm lost", the controls, the story</summary>

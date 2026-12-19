@@ -15,7 +15,10 @@ unit DelphiDoom.Keen.DemoLoop;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf,
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.Video.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.BufferedVideo.Intf, DelphiDoom.Keen.ControlPanel.Intf, DelphiDoom.Keen.Game.Intf,
+  DelphiDoom.Keen.HighScores.Intf, DelphiDoom.Keen.UserState.Intf, DelphiDoom.Keen.UserWindows.Intf,
   DelphiDoom.Keen.Shape;
 
 const

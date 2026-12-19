@@ -11,7 +11,9 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Tests.Keen.VideoFakes, DelphiDoom.Tests.Keen.InputFakes;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.InputPump.Intf,
+  DelphiDoom.Keen.Joysticks.Intf, DelphiDoom.Keen.Mouse.Intf, DelphiDoom.Tests.Keen.VideoFakes,
+  DelphiDoom.Tests.Keen.InputFakes;
 
 type
   [TestFixture]

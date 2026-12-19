@@ -10,7 +10,9 @@ unit DelphiDoom.Tests.Keen.Video;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.SpriteCache.Intf,
+  DelphiDoom.Keen.Video.Intf;
 
 type
   [TestFixture]

@@ -11,7 +11,9 @@ unit DelphiDoom.Tests.Keen.EgaMemory;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.Map.Intf, DelphiDoom.Keen.Video.Intf,
+  DelphiDoom.Keen.WorkingMap.Intf;
 
 type
   [TestFixture]

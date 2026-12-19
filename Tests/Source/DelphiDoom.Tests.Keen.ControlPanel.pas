@@ -12,7 +12,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf,
+  DelphiDoom.Keen.GameData.Intf, DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.SoundManager.Intf,
+  DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.ControlPanel.Intf,
+  DelphiDoom.Keen.GameHooks.Intf,
+  DelphiDoom.Keen.HelpTexts.Intf,
+  DelphiDoom.Keen.SaveSlots.Intf,
+  DelphiDoom.Keen.UserState.Intf,
   DelphiDoom.Tests.Keen.UiWorld;
 
 type

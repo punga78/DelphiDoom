@@ -13,7 +13,8 @@ unit DelphiDoom.Keen.DisplayCapture;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.EgaMemory.Intf,
+  DelphiDoom.Keen.Video.Intf;
 
 type
   /// <summary>

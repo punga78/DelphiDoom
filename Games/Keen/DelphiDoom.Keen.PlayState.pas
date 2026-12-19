@@ -14,7 +14,8 @@ unit DelphiDoom.Keen.PlayState;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.PlayState.Intf;
 
 type
   /// <summary>

@@ -14,7 +14,10 @@ unit DelphiDoom.Tests.Keen.RefreshRealData;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.GameData.Intf, DelphiDoom.Keen.Map.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SpriteCache.Intf, DelphiDoom.Keen.Video.Intf,
+  DelphiDoom.Keen.WorkingMap.Intf;
 
 type
   [TestFixture]

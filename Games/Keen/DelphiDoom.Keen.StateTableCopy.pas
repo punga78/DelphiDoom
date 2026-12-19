@@ -13,7 +13,8 @@ unit DelphiDoom.Keen.StateTableCopy;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.StateTable.Intf;
 
 type
   /// <summary>

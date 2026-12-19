@@ -15,7 +15,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes,
-  DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.SaveFormat, DelphiDoom.Keen.SaveSlots, DelphiDoom.Tests.Keen.UiWorld;
+  DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.GameHooks.Intf, DelphiDoom.Keen.SaveFormat,
+  DelphiDoom.Keen.SaveSlots, DelphiDoom.Tests.Keen.UiWorld;
 
 /// <summary>
 ///   What follows the header in a file that this port can load: the state of the game, three empty planes and two

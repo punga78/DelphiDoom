@@ -14,7 +14,7 @@ unit DelphiDoom.Keen.TileInfo;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.TileInfo.Intf;
 
 type
   /// <summary>

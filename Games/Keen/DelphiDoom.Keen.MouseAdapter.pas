@@ -13,7 +13,7 @@ unit DelphiDoom.Keen.MouseAdapter;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Mouse.Intf, DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
 
 type
   /// <summary>

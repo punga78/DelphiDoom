@@ -12,7 +12,9 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Keen.Types,
-  DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf, DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
+  DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Input.Intf,
+  DelphiDoom.Keen.InputPump.Intf, DelphiDoom.Keen.Joysticks.Intf, DelphiDoom.Keen.Mouse.Intf,
+  DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
 
 type
   [TestFixture]

@@ -15,7 +15,11 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.ScriptedHost;
+  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkSource.Intf,
+  DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.Input.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SpriteCache.Intf, DelphiDoom.Keen.Video.Intf,
+  DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.BufferedVideo.Intf, DelphiDoom.Keen.UpdateBlocks.Intf,
+  DelphiDoom.Keen.UserWindows.Intf, DelphiDoom.Keen.ScriptedHost;
 
 const
   UI_FONT_HEIGHT = 10;

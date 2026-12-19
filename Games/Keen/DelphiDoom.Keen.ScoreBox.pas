@@ -18,7 +18,9 @@ unit DelphiDoom.Keen.ScoreBox;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.ActionView.Intf, DelphiDoom.Keen.Graphics.Intf,
+  DelphiDoom.Keen.SpriteCache.Intf;
 
 type
   /// <summary>

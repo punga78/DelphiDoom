@@ -14,7 +14,8 @@ unit DelphiDoom.Tests.Keen.Script;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Script,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.Rlew.Intf, DelphiDoom.Keen.Script,
   DelphiDoom.Keen.ScriptedHost;
 
 type

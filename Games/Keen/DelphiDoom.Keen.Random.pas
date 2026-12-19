@@ -14,7 +14,7 @@ unit DelphiDoom.Keen.Random;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Random.Intf;
 
 type
   /// <summary>A table of 256 bytes read in a ring: the numbers are always the same from the same start</summary>

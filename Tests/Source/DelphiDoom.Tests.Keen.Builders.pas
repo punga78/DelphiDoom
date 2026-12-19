@@ -13,7 +13,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections,
-  DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.MemoryFiles;
+  DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.MemoryFiles;
 
 const
   /// <summary>The RLEW tag of the files made here</summary>

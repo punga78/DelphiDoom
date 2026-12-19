@@ -15,7 +15,8 @@ unit DelphiDoom.Tests.Keen.Lzh;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.Video.Intf;
 
 type
   /// <summary>

@@ -12,7 +12,7 @@ unit DelphiDoom.Keen.AudioLock;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AudioLock.Intf;
 
 type
   /// <summary>A monitor: the thread that has it can enter again</summary>

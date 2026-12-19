@@ -19,7 +19,11 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.InputTypes,
-  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf;
+  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.Joysticks.Intf,
+  DelphiDoom.Keen.SoundManager.Intf, DelphiDoom.Keen.Video.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.BufferedVideo.Intf, DelphiDoom.Keen.ControlPanel.Intf, DelphiDoom.Keen.GameHooks.Intf,
+  DelphiDoom.Keen.HelpTexts.Intf, DelphiDoom.Keen.SaveSlots.Intf, DelphiDoom.Keen.UserState.Intf,
+  DelphiDoom.Keen.UserWindows.Intf;
 
 type
   /// <summary>

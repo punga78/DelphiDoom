@@ -14,7 +14,8 @@ unit DelphiDoom.Keen.MapRenderer;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Graphics.Intf,
+  DelphiDoom.Keen.Map.Intf, DelphiDoom.Keen.MapRenderer.Intf;
 
 type
   /// <summary>

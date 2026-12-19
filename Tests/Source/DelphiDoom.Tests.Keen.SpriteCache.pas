@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Keen.SpriteCache;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.SpriteCache.Intf;
 
 type
   [TestFixture]

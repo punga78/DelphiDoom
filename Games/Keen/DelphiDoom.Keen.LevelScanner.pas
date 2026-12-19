@@ -14,7 +14,8 @@ unit DelphiDoom.Keen.LevelScanner;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActorSpawner.Intf, DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.WorkingMap.Intf;
 
 const
   /// <summary>The groups of graphics that the level needs (lumpneeded[] of kd_play.c): which actors are on the map</summary>

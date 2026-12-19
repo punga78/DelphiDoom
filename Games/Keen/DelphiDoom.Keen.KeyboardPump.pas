@@ -13,7 +13,8 @@ unit DelphiDoom.Keen.KeyboardPump;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.InputPump.Intf,
+  DelphiDoom.Input.Types, DelphiDoom.Input.Intf;
 
 type
   /// <summary>

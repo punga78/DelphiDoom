@@ -17,7 +17,8 @@ unit DelphiDoom.Keen.ObjectList;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.Refresh.Intf;
 
 type
   /// <summary>

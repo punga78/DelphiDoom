@@ -14,7 +14,8 @@ unit DelphiDoom.Keen.Graphics;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkSource.Intf,
+  DelphiDoom.Keen.Graphics.Intf;
 
 type
   /// <summary>

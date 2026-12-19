@@ -13,7 +13,15 @@ unit DelphiDoom.Keen.Factory;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Keen.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkSource.Intf,
+  DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.Huffman.Intf, DelphiDoom.Keen.Input.Intf,
+  DelphiDoom.Keen.InputPump.Intf, DelphiDoom.Keen.Joysticks.Intf, DelphiDoom.Keen.Map.Intf,
+  DelphiDoom.Keen.MapRenderer.Intf, DelphiDoom.Keen.MapSource.Intf, DelphiDoom.Keen.Mouse.Intf,
+  DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.OffsetTable.Intf, DelphiDoom.Keen.Random.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.Rlew.Intf, DelphiDoom.Keen.SpriteCache.Intf,
+  DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.TileInfo.Intf, DelphiDoom.Keen.Video.Intf,
+  DelphiDoom.Keen.WorkingMap.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the contracts of the keen library</summary>

@@ -14,7 +14,9 @@ unit DelphiDoom.Keen.ChunkSource;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ChunkLayout.Intf, DelphiDoom.Keen.ChunkSource.Intf, DelphiDoom.Keen.Huffman.Intf,
+  DelphiDoom.Keen.OffsetTable.Intf;
 
 const
   /// <summary>The largest chunk the code accepts once expanded: a larger length is a corrupted file</summary>

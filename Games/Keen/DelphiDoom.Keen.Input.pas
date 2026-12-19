@@ -18,6 +18,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.InputPump.Intf, DelphiDoom.Keen.Joysticks.Intf,
+  DelphiDoom.Keen.Mouse.Intf,
   DelphiDoom.Keen.DemoTape;
 
 type

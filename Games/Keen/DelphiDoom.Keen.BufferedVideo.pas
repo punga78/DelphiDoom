@@ -20,7 +20,9 @@ unit DelphiDoom.Keen.BufferedVideo;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.Font;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.EgaMemory.Intf,
+  DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.SpriteCache.Intf, DelphiDoom.Keen.Video.Intf,
+  DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.BufferedVideo.Intf, DelphiDoom.Keen.UpdateBlocks.Intf, DelphiDoom.Keen.Font;
 
 type
   /// <summary>

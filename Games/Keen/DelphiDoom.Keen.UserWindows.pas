@@ -20,8 +20,11 @@ unit DelphiDoom.Keen.UserWindows;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf,
-  DelphiDoom.Keen.UserIntf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.UserTypes,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.Input.Intf,
+  DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.BufferedVideo.Intf,
+  DelphiDoom.Keen.UserWindows.Intf;
 
 type
   /// <summary>

@@ -14,7 +14,8 @@ unit DelphiDoom.Keen.SpriteCache;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Graphics.Intf,
+  DelphiDoom.Keen.SpriteCache.Intf;
 
 type
   /// <summary>

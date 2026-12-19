@@ -12,7 +12,12 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameActions, DelphiDoom.Keen.PlayState,
+  DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActionContext.Intf,
+  DelphiDoom.Keen.ActionGroup.Intf, DelphiDoom.Keen.Actions.Intf, DelphiDoom.Keen.ActionView.Intf,
+  DelphiDoom.Keen.ActorPhysics.Intf, DelphiDoom.Keen.ActorSpawner.Intf, DelphiDoom.Keen.Graphics.Intf,
+  DelphiDoom.Keen.Huffman.Intf, DelphiDoom.Keen.PlayerFunctions.Intf, DelphiDoom.Keen.PlayState.Intf,
+  DelphiDoom.Keen.SpriteCache.Intf, DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.GameActions,
+  DelphiDoom.Keen.PlayState,
   DelphiDoom.Tests.Keen.GameWorld;
 
 type

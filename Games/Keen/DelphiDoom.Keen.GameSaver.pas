@@ -18,7 +18,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.UserTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.PlayState.Intf,
+  DelphiDoom.Keen.Rlew.Intf, DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.WorkingMap.Intf,
+  DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.LevelSetup.Intf;
 
 type
   /// <summary>

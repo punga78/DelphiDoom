@@ -11,6 +11,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ChunkSource.Intf, DelphiDoom.Keen.Graphics.Intf,
   DelphiDoom.Tests.Keen.Builders;
 
 type

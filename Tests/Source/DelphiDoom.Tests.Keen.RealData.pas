@@ -10,7 +10,7 @@ unit DelphiDoom.Tests.Keen.RealData;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf;
 
 type
   /// <summary>

@@ -13,7 +13,7 @@ unit DelphiDoom.Keen.OffsetTable;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.OffsetTable.Intf;
 
 type
   /// <summary>

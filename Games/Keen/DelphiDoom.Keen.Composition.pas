@@ -11,7 +11,11 @@ unit DelphiDoom.Keen.Composition;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf, DelphiDoom.Clock.Intf,
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.AudioLock.Intf, DelphiDoom.Keen.AudioMixer.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.Joysticks.Intf, DelphiDoom.Keen.MapExporter.Intf, DelphiDoom.Keen.Mouse.Intf,
+  DelphiDoom.Keen.SampleSource.Intf, DelphiDoom.Keen.SoundManager.Intf, DelphiDoom.Keen.StateTable.Intf,
+  DelphiDoom.Keen.ViewExporter.Intf, DelphiDoom.Clock.Intf,
   DelphiDoom.Clock.TimerResolutionLease.Intf,
   DelphiDoom.Keen.HostAudio, DelphiDoom.Input.Intf, DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.Win.Window;
 

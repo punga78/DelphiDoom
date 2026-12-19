@@ -13,7 +13,7 @@ unit DelphiDoom.Keen.FileNames;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf;
 
 type
   /// <summary>

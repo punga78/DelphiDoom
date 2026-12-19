@@ -16,6 +16,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.GameHooks.Intf, DelphiDoom.Keen.SaveSlots.Intf,
   DelphiDoom.Keen.SaveFormat;
 
 type

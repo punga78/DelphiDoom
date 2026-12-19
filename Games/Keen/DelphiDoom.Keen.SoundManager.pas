@@ -19,7 +19,9 @@ unit DelphiDoom.Keen.SoundManager;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.PcSpeaker,
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.AdLibPort.Intf, DelphiDoom.Keen.ChunkSource.Intf, DelphiDoom.Keen.SoundManager.Intf,
+  DelphiDoom.Keen.Speaker.Intf, DelphiDoom.Keen.PcSpeaker,
   DelphiDoom.Keen.AdLibSound, DelphiDoom.Keen.AdLibPlayer;
 
 type

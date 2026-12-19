@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Actions.Intf,
+  DelphiDoom.Keen.ActorSpawner.Intf, DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.ObjectList.Intf;
 
 type
   /// <summary>The functions of the states: each id has the procedure that the test gave it; the calls are written down</summary>

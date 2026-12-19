@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf,
-  DelphiDoom.Keen.UserIntf, DelphiDoom.Tests.Keen.UiWorld;
+  DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.Fader.Intf, DelphiDoom.Tests.Keen.UiWorld;
 
 type
   [TestFixture]
