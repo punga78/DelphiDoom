@@ -92,8 +92,13 @@ const
 type
   TRTLActor = class(TObject)
   public
+    /// <summary>
+    /// Script call: plays the named sound at this actor (the actor is a handle cast to the object)
+    /// </summary>
     procedure PlaySound(const snd: string);
+    /// <summary>Script call: removes this actor from the game</summary>
     procedure Remove;
+    /// <summary>Script call: moves this actor to the given position (fixed point coordinates)</summary>
     procedure SetPosition(const x, y, z: Integer);
   end;
 
@@ -101,15 +106,27 @@ type
   protected
     function GetActorKey(key: Cardinal): Cardinal;
   public
+    /// <summary>Script call: all actors of the map</summary>
     function AllActors: TActorArray;
+    /// <summary>Script call: the monsters that are alive</summary>
     function AllMonstersAlive: TActorArray;
+    /// <summary>Script call: the monsters that are dead</summary>
     function AllMonstersDead: TActorArray;
+    /// <summary>Script call: all monsters, alive or dead</summary>
     function AllMonsters: TActorArray;
+    /// <summary>Script call: all missiles</summary>
     function AllMissiles: TActorArray;
+    /// <summary>Script call: the actors in the sector with that number</summary>
     function AllAtSector(const sec: Integer): TActorArray;
+    /// <summary>Script call: the actors in the sectors with that tag</summary>
     function AllAtSectorTag(const tag: Integer): TActorArray;
+    /// <summary>Script call: the actors whose editor number (doomednum) is the given one</summary>
     function AllEditorNumber(const dn: Integer): TActorArray;
+    /// <summary>Script call: the actors of the given mobj type</summary>
     function AllType(const typ: Integer): TActorArray;
+    /// <summary>
+    /// Script property: the actor handle for a key, or the invalid handle when the key is not an actor
+    /// </summary>
     property Actor[key: Cardinal]: Cardinal read GetActorKey; default;
   end;
 
@@ -120,6 +137,7 @@ type
   protected
     function GetVertex(id: Integer): TRTLVertex;
   public
+    /// <summary>Script property: the vertex handle (index + 1) for a valid index, VERTEX_INVALID otherwise</summary>
     property Vertex[id: Integer]: TRTLVertex read GetVertex; default;
   end;
 
@@ -130,6 +148,7 @@ type
   protected
     function GetSide(id: Integer): TRTLSide;
   public
+    /// <summary>Script property: the side handle (index + 1) for a valid index, SIDE_INVALID otherwise</summary>
     property Side[id: Integer]: TRTLSide read GetSide; default;
   end;
 
@@ -140,15 +159,20 @@ type
   protected
     function GetLine(id: Integer): TRTLLine;
   public
+    /// <summary>Script property: the line handle (index + 1) for a valid index, LINE_INVALID otherwise</summary>
     property Line[id: Integer]: TRTLLine read GetLine; default;
   end;
 
 type
   TRTLSector = class(TObject)
   public
+    /// <summary>Script call: plays the named sound from this sector (the sector is a handle: index + 1)</summary>
     procedure PlaySound(const snd: string);
+    /// <summary>Script call: moves the floor of this sector by dz (fixed point)</summary>
     procedure MoveZ(const dz: Integer);
+    /// <summary>Script call: gives the floor of this sector a slope through three points</summary>
     procedure SetFloorSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
+    /// <summary>Script call: gives the ceiling of this sector a slope through three points</summary>
     procedure SetCeilingSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
   end;
 
@@ -156,6 +180,7 @@ type
   protected
     function GetSector(id: Integer): TRTLSector;
   public
+    /// <summary>Script property: the sector handle (index + 1) for a valid index, SECTOR_INVALID otherwise</summary>
     property Sector[id: Integer]: TRTLSector read GetSector; default;
   end;
 
@@ -166,6 +191,7 @@ type
   protected
     function GetItem(id: Integer): TRTLMobjInfoItem;
   public
+    /// <summary>Script property: the mobj info item for a valid mobj type number, invalid otherwise</summary>
     property Item[id: Integer]: TRTLMobjInfoItem read GetItem; default;
   end;
 

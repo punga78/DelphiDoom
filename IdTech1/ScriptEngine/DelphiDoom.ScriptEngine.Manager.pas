@@ -77,19 +77,47 @@ type
     constructor Create(const AServices: IScriptHostServices; const AActorContext: IEngineScriptActorContext;
       const ALog: ILog; const AOnExportCheck: TPSOnExportCheck; const AVerbose: TFunc<Boolean>);
     destructor Destroy; override;
+    /// <summary>Index of the script with that id (case insensitive); -1 when there is none</summary>
     function IndexOf(const id: string): integer;
+    /// <summary>
+    /// Adds a source script under the upper cased id and returns its index; warns and returns the existing index when the id is already there
+    /// </summary>
     function AddNormalSourceFile(const id: string; const value: string): integer;
+    /// <summary>
+    /// Splits the source into interface, implementation and initialization sections that are appended to the merged GLOBAL script; returns the index of GLOBAL
+    /// </summary>
     function AddGlobalSourceFile(const id: string; const value: string): integer;
+    /// <summary>Adds a source script of the given kind (global or normal); warns and returns -1 for skNone</summary>
     function AddSourceFile(const id: string; const value: string; const typ: TScriptKind): integer;
+    /// <summary>
+    /// Adds a script that is already compiled (its bytecode is loaded when it is compiled); warns and returns the existing index when the id is there
+    /// </summary>
     function AddCompiledFile(const id: string; const value: string): integer;
+    /// <summary>
+    /// Compiles the script at that index, or loads its bytecode; does nothing when it is already valid. Failures are logged as warnings and leave it invalid
+    /// </summary>
     procedure CompileScript(const id: Integer);
+    /// <summary>
+    /// Builds the GLOBAL source from the merged sections, then compiles every script and prints success or failure for each
+    /// </summary>
     procedure CompileAllScripts;
+    /// <summary>
+    /// Runs a valid script with the actor as context; returns False for an invalid script or id, and logs runtime errors as warnings
+    /// </summary>
     function RunScript(actor: Pmobj_t; const scid: integer): boolean;
+    /// <summary>
+    /// Loads the script of the map (.ddout, else .ddscript, compiled on the spot) into the events interpreter and links its events; clears the events when there is no script or a global variable has an unsupported type
+    /// </summary>
     procedure LinkScriptEvents(const mapname: string);
+    /// <summary>Number of scripts held</summary>
     property Count: integer read fNumItems;
+    /// <summary>The events of the map script, linked by LinkScriptEvents</summary>
     property Events: IScriptEvents read fevents;
+    /// <summary>The interpreter that the events of the map run in</summary>
     property EventsExec: TDoomExec read feventsexec;
+    /// <summary>The compiler of the scripts</summary>
     property DoomCompiler: TDoomCompiler read compiler;
+    /// <summary>The importer that registers the runtime classes</summary>
     property DoomImporter: TPSDoomRuntimeClassImporter read importer;
   end;
 
