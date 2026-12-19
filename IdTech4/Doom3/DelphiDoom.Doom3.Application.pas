@@ -47,7 +47,9 @@ implementation
 
 uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types,
-  DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types;
+  DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types, DelphiDoom.Doom3.GuiSystem,
+  DelphiDoom.Doom3.GuiDrawing.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -80,6 +82,12 @@ const
     'blocks (%d triangles), %d with overlays; %d subview scenes, depth %d';
   SSummaryRenderParticles = 'render particles: %d entities with a particle model; %d particle surfaces in the ' +
     'views, %d particles alive (%d indexes)';
+  SSummaryRenderGuiDrawing = 'render guis drawn: %d guis loaded (%d unique) for %d gui keys of %d entities ' +
+    '(%d not read), %d materials; %d gui surfaces in the views, %d drawn (%d without a gui, %d without texture ' +
+    'coordinates, %d of decals), %d quads drawn by the guis; the gui model emitted %d surfaces, %d vertexes, ' +
+    '%d indexes; %d gui warnings ' +
+    '(%d distinct)';
+  SGuiWarning = 'gui warning: %s';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -229,16 +237,38 @@ var
   LSummary: TD3RenderSummary;
   LResult: TD3RenderSummaryResult;
   LStats: TD3RenderPresentStats;
+  LGuis: TD3GuiSystem;
+  LDrawn: TD3GuiDrawStats;
+  LGuiLine, LWarning: string;
+  LGuiWarnings: TArray<string>;
 begin
   // after the warnings: the definitions the game presented and what the frontend makes of them, with their geometry
   if not Assigned(AEngine.Game.Presenter) then
     Exit;
   LStats := AEngine.Game.Presenter.Stats;
-  LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter, AEngine.Game.RenderMaterials);
+  // the guis of the entities, drawn on the gui surfaces of the eight views (the last lines of the summary)
+  LGuis := TD3GuiSystem.Create(AEngine.Files, AEngine.DeclManager);
   try
-    LResult := LSummary.Run;
+    LGuis.LoadGame(AEngine.Game.Game);
+    LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter, AEngine.Game.RenderMaterials);
+    try
+      LSummary.OnScene := procedure(const AView: TD3RenderView; const AScene: TD3SceneResult)
+        begin
+          LGuis.DrawScene(AView, AScene);
+        end;
+      LResult := LSummary.Run;
+    finally
+      LSummary.Free;
+    end;
+    LDrawn := LGuis.Stats;
+    LGuiLine := Format(SSummaryRenderGuiDrawing, [LGuis.GuiCount, LGuis.UniqueGuiCount, LGuis.EntityGuis.Keys,
+      LGuis.EntityGuis.EntityCount, LGuis.EntityGuis.Failed, LGuis.Materials.Count, LDrawn.Surfaces, LDrawn.Drawn,
+      LDrawn.WithoutGui, LDrawn.WithoutTextureCoordinates, LDrawn.Decals, LGuis.Quads, LDrawn.EmittedSurfaces,
+      LDrawn.EmittedVerts,
+      LDrawn.EmittedIndexes, LGuis.Log.WarningCount, LGuis.Log.Warnings.Count]);
+    LGuiWarnings := LGuis.Log.Warnings.ToStringArray;
   finally
-    LSummary.Free;
+    LGuis.Free;
   end;
   Print(Format(SSummaryRenderDefs, [LStats.PointLights, LStats.PrelightLights, LStats.ProjectedLights,
     LStats.ProjectedLightsInAreas, LStats.InlineModels, LStats.Md5Models, LStats.OtherModels]));
@@ -259,6 +289,9 @@ begin
     LResult.SubviewDepth]));
   Print(Format(SSummaryRenderParticles, [LResult.ParticleEntities, LResult.ParticleSurfaces, LResult.LiveParticles,
     LResult.ParticleIndexes]));
+  Print(LGuiLine);
+  for LWarning in LGuiWarnings do
+    Print(Format(SGuiWarning, [LWarning]));
 end;
 
 end.

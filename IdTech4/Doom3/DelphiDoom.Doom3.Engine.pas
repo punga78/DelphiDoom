@@ -27,7 +27,7 @@ uses
   DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
   DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
   DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem,
-  DelphiDoom.Doom3.EngineSound;
+  DelphiDoom.Doom3.EngineSound, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf;
 
 type
   /// <summary>
@@ -55,6 +55,9 @@ type
     FUsercmdRef: ID3UsercmdGenerator;
     FLifecycleRef: IInterface;
     FSoundRef: IInterface;
+    FFiles: IIdLibFileSystem;
+    // not counted: the steps, the sound and the life cycle keep it alive
+    FDeclarations: TD3DeclSubsystem;
     FInitialized: Boolean;
     procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
       const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
@@ -62,6 +65,7 @@ type
     procedure BuildLifecycle(const AFiles: TD3EngineFiles; const ACVars: TD3EngineCVars;
       const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs; const ADeclarations: TD3DeclSubsystem);
     function GetGame: TD3GameComposition;
+    function GetDeclManager: IDeclManager;
   public
     /// <summary>Builds every object of the engine; nothing is started</summary>
     constructor Create(const AEnvironment: TD3EngineEnvironment);
@@ -83,13 +87,17 @@ type
     property Game: TD3GameComposition read GetGame;
     /// <summary>The sound system on the null device</summary>
     property Sound: TD3EngineSound read FSound;
+    /// <summary>The file system of the game (pk4 and folders), for the guis of the summary</summary>
+    property Files: IIdLibFileSystem read FFiles;
+    /// <summary>The manager of the declarations (raises before Init), for the guis of the summary</summary>
+    property DeclManager: IDeclManager read GetDeclManager;
   end;
 
 implementation
 
 uses
   DelphiDoom.IdLib.Core.Intf,
-  DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
+  DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
   DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls;
 
 const
@@ -115,6 +123,7 @@ begin
   // "exec" reads from the file system, which finds nothing before it is started
   LFiles := TD3EngineFiles.Create(AEnvironment.Disk, AEnvironment.DiskWriter);
   LFilesRef := LFiles;
+  FFiles := LFilesRef;
   FConsole := TIdTech4Console.Create(FLog, nil, LFilesRef);
   LFiles.Attach(FConsole.CVars);
   LCVars := TD3EngineCVars.Create(FConsole.CVars);
@@ -131,6 +140,7 @@ begin
 
   LDeclarations := TD3DeclSubsystem.Create(LFiles, FLog);
   LDeclarationsRef := LDeclarations;
+  FDeclarations := LDeclarations;
   FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog);
   FSoundRef := FSound as IInterface;
   FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
@@ -243,6 +253,11 @@ begin
   FConsole.Free;
   FLogRef := nil;
   inherited Destroy;
+end;
+
+function TD3Engine.GetDeclManager: IDeclManager;
+begin
+  Result := FDeclarations.Manager;
 end;
 
 function TD3Engine.GetGame: TD3GameComposition;

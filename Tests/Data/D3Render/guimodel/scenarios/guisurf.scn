@@ -1,0 +1,67 @@
+# Issue #255: R_SurfaceToTextureAxis and R_RenderGuiSurf (written for the test). A float is its bits when it has exactly 8
+# hex digits, otherwise a decimal number. render <time> <depthHack> and the model matrix of the surface (16 floats).
+view 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+## a wall of 64 by 48 units in the plane x = 100, st 0..1
+surface
+v 100 -32 64 0 0
+v 100 32 64 1 0
+v 100 32 16 1 1
+v 100 -32 16 0 1
+i 0 1 2
+i 0 2 3
+gui
+C 1 1 1 1
+Q white 0 0 0 0 0 0 640 0 0 1 0 640 480 0 1 1 0 480 0 0 1
+C 0.5 1 0.5 1
+Q fonts/an 0 100 100 0 0 0 110 100 0 1 0 110 112 0 1 1 100 112 0 0 1
+Q fonts/an 1 600 400 0 0 0 700 400 0 1 0 700 500 0 1 1 600 500 0 0 1
+endgui
+render 1000 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1
+render 2016 1 0 1 0 0 -1 0 0 0 0 0 1 0 50 -20 8 1
+## st offset by whole cycles and turned
+surface
+v 0 0 0 2.25 3.5
+v 0 0 10 2.25 2.75
+v 20 5 10 3.25 2.75
+v 20 5 0 3.25 3.5
+i 0 1 2
+i 0 2 3
+gui
+TRI white 10 10 50 10 30 40 0 0 1 0 0.5 1
+PIC white -10 470 30 20 0 0 1 1
+endgui
+render 33 0 0.6 0.8 0 0 -0.8 0.6 0 0 0 0 1 0 -10 4 2 1
+## a first triangle with no area in texture space
+surface
+v 0 0 0 0.5 0.5
+v 10 0 0 0.5 0.5
+v 0 10 0 1 1
+i 0 1 2
+axis
+## r_skipGuiShaders 1 and the recursion limit draw nothing
+surface
+v 0 0 0 0 0
+v 10 0 0 1 0
+v 0 10 0 0 1
+i 0 1 2
+gui
+PIC white 0 0 10 10 0 0 1 1
+endgui
+skip 1
+render 5 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1
+skip 0
+recursion 4
+render 5 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1
+recursion 3
+render 5 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1
+recursion 0
+## a gui that draws nothing
+surface
+v 0 0 0 0 0
+v 10 0 0 1 0
+v 0 10 0 0 1
+i 0 1 2
+gui
+C 0 0 0 1
+endgui
+render 7 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1

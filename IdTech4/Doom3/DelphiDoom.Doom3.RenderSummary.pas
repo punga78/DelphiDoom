@@ -17,7 +17,7 @@ interface
 uses
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf,
   DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.RenderPresentation.Intf, DelphiDoom.Doom3.RenderSummary.Types;
+  DelphiDoom.D3Game.RenderPresentation.Intf, DelphiDoom.Doom3.RenderSummary.Types, DelphiDoom.Doom3.SceneObserver;
 
 type
   /// <summary>
@@ -30,6 +30,7 @@ type
     FGame: TD3GameLocal;
     FPresenter: ID3RenderPresentation;
     FMaterials: ID3RenderMaterials;
+    FOnScene: TD3SceneObserver;
     procedure CountDefinitions(var AResult: TD3RenderSummaryResult);
     procedure CountDecals(var AResult: TD3RenderSummaryResult);
     procedure CountParticleEntities(var AResult: TD3RenderSummaryResult);
@@ -46,6 +47,8 @@ type
       const AMaterials: ID3RenderMaterials = nil);
     /// <summary>Renders and counts; without a render world or a player the result is zero</summary>
     function Run: TD3RenderSummaryResult;
+    /// <summary>Called with every view rendered by Run (the guis of the summary); nil: nobody</summary>
+    property OnScene: TD3SceneObserver read FOnScene write FOnScene;
   end;
 
 implementation
@@ -111,6 +114,8 @@ begin
     LView.ZNear := D3_DEFAULT_ZNEAR;
     LView.Time := FGame.GetTime;
     LScene := LScenes.RenderScene(LView);
+    if Assigned(FOnScene) then
+      FOnScene(LView, LScene);
     Inc(Result.Views);
     for LPass in TD3DrawViewPlan.Plan(LScene) do
     begin

@@ -63,6 +63,26 @@ nelle 8 viste (ricorsive, con la profondita' massima). Su `mars_city1` (600 foto
 `the game projected 0 decals and 0 overlays; 0 entities with 0 decal blocks (0 triangles), 0 with overlays; 0
 subview scenes, depth 0` (nessun `func_splat` nella mappa e nessun `func_fx` con decalcomania nei primi 9,6 s).
 
+L'ultima riga (gui disegnate, 2026-12-19, in coda: le righe di prima non cambiano) viene da `TD3GuiSystem`: le gui
+delle chiavi `gui`, `gui2`, `gui3` di ogni entita' del gioco lette dal gestore delle gui di `IdTech4\Gui`
+(`AddRenderGui`/`UpdateGuiParms`: uniche se l'entita' ha un `gui_parm`), poi `R_RenderGuiSurf` su ogni superficie gui
+delle 8 viste (`TD3GuiSurfaceRenderer` e `TD3GuiModel` di `IdTech4\D3Render`) e i conteggi di cio' che il gui model
+emette. Segue una riga `gui warning: <testo>` per ogni avviso distinto delle gui (non passano dal log del motore, la riga
+`warnings:` non cambia).
+
+```
+render guis drawn: <gui nel gestore> guis loaded (<uniche>) for <chiavi gui> gui keys of <entita'> entities (<non lette>), <materiali> materials; <superfici gui nelle viste> gui surfaces in the views, <disegnate> drawn (<senza gui>, <senza coordinate di texture>, <di decalcomanie>), <quad> quads drawn by the guis; the gui model emitted <superfici> surfaces, <vertici> vertexes, <indici> indexes; <avvisi> gui warnings (<distinti>)
+```
+
+Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `96 guis loaded (46 unique) for 156 gui keys of 113 entities
+(0 not read), 64 materials; 2 gui surfaces in the views, 2 drawn (0 without a gui, 0 without texture coordinates, 0 of
+decals), 586 quads drawn by the guis; the gui model emitted 28 surfaces, 2344 vertexes, 3516 indexes; 16 gui warnings
+(1 distinct)` e
+`gui warning: idDict::FindKey: empty key`. Le gui sono lette alla fine dei fotogrammi (l'originale le legge allo spawn):
+cio' che il gioco fa alle gui durante la partita (stati, `Trigger`) non c'e', e tutte si ridisegnano al tempo di fine
+partita. I quad sono le chiamate `DrawStretchPic` del device context (anche quelli tagliati via). Le cifre di
+`mars_city1` non hanno un confronto col C++: lo hanno i pezzi (gui di `IdTech4\Gui`, gui model e `R_RenderGuiSurf`).
+
 Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
 (`IdTech4\D3Game`, collegato da `TD3GameComposition` con le `ID3RenderModels` di `TD3Md5RenderModels`) presenta al
 mondo di rendering le luci non nascoste e i modelli delle entita' (modelli del `.proc` e MD5 posati dall'animator),
