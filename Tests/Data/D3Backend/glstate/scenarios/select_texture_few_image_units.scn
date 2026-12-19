@@ -1,0 +1,8 @@
+# more texture units than image units: the units of the fixed pipeline are enough
+config units=8 imageunits=4
+default
+tmu 5
+tmu 7
+tmu 8
+tmu 4
+dump

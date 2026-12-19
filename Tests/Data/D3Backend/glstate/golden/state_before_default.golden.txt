@@ -1,0 +1,16 @@
+> config units=2 imageunits=2
+> state 0
+> state 0x10000
+glDepthFunc($0207)
+> state 0x10000
+> dump
+STATE tmu=0 cull=0 bits=00010000 force=0 env=0,0,0,0,0,0,0,0
+> cull 0
+> cull 2
+glDisable($0B44)
+> tmu 0
+> tmu 1
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+> dump
+STATE tmu=1 cull=2 bits=00010000 force=0 env=0,0,0,0,0,0,0,0

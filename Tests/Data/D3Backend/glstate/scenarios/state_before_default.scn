@@ -1,0 +1,11 @@
+# GL_State before RB_SetDefaultGLState: the state vector is zero and forceGlState is false, the delta is taken against 0
+config units=2 imageunits=2
+state 0
+state 0x10000
+state 0x10000
+dump
+cull 0
+cull 2
+tmu 0
+tmu 1
+dump

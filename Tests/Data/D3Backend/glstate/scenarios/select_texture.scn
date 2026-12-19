@@ -1,0 +1,12 @@
+# GL_SelectTexture: unit < 0 || unit >= maxTextureUnits && unit >= maxTextureImageUnits is a warning
+config units=4 imageunits=16
+default
+tmu 2
+tmu 2
+tmu 3
+tmu 7
+tmu 15
+tmu 16
+tmu -1
+tmu 0
+dump

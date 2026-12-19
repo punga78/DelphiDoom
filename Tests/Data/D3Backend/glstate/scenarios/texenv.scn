@@ -1,0 +1,17 @@
+# GL_TexEnv keeps one environment per unit
+config units=4 imageunits=16
+default
+dump
+texenv 0x2100
+texenv 0x1E01
+texenv 0x1E01
+texenv 0x2101
+texenv 0x0104
+texenv 0x8570
+tmu 1
+texenv 0x8570
+tmu 3
+texenv 0x0104
+tmu 0
+texenv 0x2100
+dump

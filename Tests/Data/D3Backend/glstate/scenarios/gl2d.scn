@@ -1,0 +1,12 @@
+# RB_SetGL2D: the 2D view of the tools, with and without r_useScissor
+config units=4 imageunits=16 width=800 height=600
+default
+gl2d
+gl2d
+scissor 0
+cleardelta
+gl2d
+mirror 1
+cull 1
+gl2d
+dump

@@ -1,0 +1,90 @@
+> config units=4 imageunits=16
+> default
+glClearDepth(#3FF0000000000000)
+glColor4f(#3F800000,#3F800000,#3F800000,#3F800000)
+glEnableClientState($8074)
+glEnableClientState($8078)
+glDisableClientState($8076)
+glColorMask(1,1,1,1)
+glEnable($0B71)
+glEnable($0BE2)
+glEnable($0C11)
+glEnable($0B44)
+glDisable($0B50)
+glDisable($0B24)
+glDisable($0B90)
+glPolygonMode($0408,$1B02)
+glDepthMask(1)
+glDepthFunc($0207)
+glCullFace($0408)
+glShadeModel($1D01)
+glScissor(0,0,640,480)
+glActiveTextureARB($84C3)
+glClientActiveTextureARB($84C3)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+glActiveTextureARB($84C2)
+glClientActiveTextureARB($84C2)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+glActiveTextureARB($84C0)
+glClientActiveTextureARB($84C0)
+glTexGenf($2000,$2500,#46100400)
+glTexGenf($2001,$2500,#46100400)
+glTexGenf($2002,$2500,#46100400)
+glTexGenf($2003,$2500,#46100400)
+glTexEnvi($2300,$2200,8448)
+glDisable($0DE1)
+glDisable($806F)
+glDisable($8513)
+> dump
+STATE tmu=0 cull=0 bits=00000000 force=1 env=8448,8448,8448,8448,0,0,0,0
+> texenv 0x2100
+> texenv 0x1E01
+glTexEnvi($2300,$2200,7681)
+> texenv 0x1E01
+> texenv 0x2101
+glTexEnvi($2300,$2200,8449)
+> texenv 0x0104
+glTexEnvi($2300,$2200,260)
+> texenv 0x8570
+glTexEnvi($2300,$2200,34160)
+> tmu 1
+glActiveTextureARB($84C1)
+glClientActiveTextureARB($84C1)
+> texenv 0x8570
+glTexEnvi($2300,$2200,34160)
+> tmu 3
+glActiveTextureARB($84C3)
+glClientActiveTextureARB($84C3)
+> texenv 0x0104
+glTexEnvi($2300,$2200,260)
+> tmu 0
+glActiveTextureARB($84C0)
+glClientActiveTextureARB($84C0)
+> texenv 0x2100
+glTexEnvi($2300,$2200,8448)
+> dump
+STATE tmu=0 cull=0 bits=00000000 force=1 env=8448,34160,8448,260,0,0,0,0
