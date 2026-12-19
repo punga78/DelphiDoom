@@ -1,0 +1,87 @@
+# A mirror subview with a clip plane: the alpha notch image on the second unit with its texgen, the plane brought into the space
+# of every surface (only when the space changes) and moved half a unit; the culling swapped by the mirror; a subview surface
+# (sort -3) down-modulated by the overbright of a light brighter than tr.backEndRendererMaxLight (999); a light without
+# interactions and a fog light without surfaces do not count; a surface that is not drawn on a new space still moves
+# the clip plane. Then the main view, after the subview in the same frame.
+config units=4 imageunits=16 width=640 height=480 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+image textures/grate 1 20
+material solid 1 1 0 0 0
+stage 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0
+material mirror 1 1 -3 0 0
+stage 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0
+material grate 1 2 0 0 0
+stage 0 1 2 0 0 0 3 textures/grate 0 0 0 0 0 0 0 0 0
+material bright 1 1 0 0 0
+stage 0 0 0 2 3 4 0 - 0 0 0 0 0 0 0 0 0
+stage 0 0 0 4 4 4 0 - 0 0 0 0 0 0 0 0 0
+material fog 1 1 0 0 0
+material hidden 0 1 0 0 0
+stage 0 0 0 2 2 2 0 - 0 0 0 0 0 0 0 0 0
+setbuffer 0x0405 4
+view 1 1 0 0 639 479 100 50 400 300
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+clip 1 0 0 -64
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 0 1 0 0 -1 0 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 0 -1 0 0 1 0 0 0 -8 4 -16 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 -32 1
+light bright 1 0 0 0 0 1 0 600 1 1
+light bright 0 0 0 0 0 1 0 5000 5000 5000
+light fog 0 0 0 1 0 1 0 900
+surf 0 solid 100 50 400 300 1
+regs 1 0 0.5 0.75
+idx 0 1 2
+vert 0 0 0 0 0
+vert 64 0 0 1 0
+vert 0 64 0 0 1
+surf 0 mirror 100 50 400 300 1
+regs 1 0 0.5 0.75
+idx 0 1 2
+vert 0 0 4 0 0
+vert 64 0 4 1 0
+vert 0 64 4 0 1
+surf 1 grate 120 60 380 280 1
+regs 1 0 0.5 0.75
+idx 0 1 2
+vert 1 2 3 0 0
+vert 4 5 6 1 0
+vert 7 8 9 0 1
+surf 1 solid 120 60 380 280 1
+regs 1 0 0.5 0.75
+idx 0 1 2
+vert 1 2 3 0 0
+vert 4 5 6 1 0
+vert 7 8 9 0 1
+surf 2 hidden 100 50 400 300 1
+regs 1 0 0.5 0.75
+idx 0 1 2
+vert 1 2 3 0 0
+vert 4 5 6 1 0
+vert 7 8 9 0 1
+surf 2 solid 100 50 400 300 1
+regs 1 0 0.5 0.75
+idx 0 1 2
+vert 1 2 3 0 0
+vert 4 5 6 1 0
+vert 7 8 9 0 1
+surf 0 grate 100 50 400 300 1
+regs 1 0 0.5 0.75
+idx 1 2 0
+vert 1 2 3 0 0
+vert 4 5 6 1 0
+vert 7 8 9 0 1
+drawview
+view 1 0 0 0 639 479 0 0 639 479
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+surf 0 mirror 0 0 639 479 1
+regs 1 0
+idx 0 1 2
+vert 0 0 4 0 0
+vert 64 0 4 1 0
+vert 0 64 4 0 1
+drawview
+swap
+execute
+dump

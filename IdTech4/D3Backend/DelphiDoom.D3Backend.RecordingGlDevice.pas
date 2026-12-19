@@ -86,6 +86,43 @@ type
     procedure LoadIdentity;
     /// <summary>glOrtho with the bits of the six doubles</summary>
     procedure Ortho(const ALeft, ARight, ABottom, ATop, ANear, AFar: Double);
+    /// <summary>glLoadMatrixf with the hash of the 16 floats</summary>
+    procedure LoadMatrixf(const AMatrix: PSingle);
+    /// <summary>glDepthRange with the bits of the two doubles</summary>
+    procedure DepthRange(const ANear, AFar: Double);
+    /// <summary>glVertexPointer: the encoder follows the array, the pointer is written as ptr</summary>
+    procedure VertexPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glTexCoordPointer of the client unit: the encoder follows the array</summary>
+    procedure TexCoordPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glDrawElements with the hash of the indexes and of the elements of every enabled array</summary>
+    procedure DrawElements(const AMode: Cardinal; const ACount: Integer; const AType: Cardinal;
+      const AIndexes: Pointer);
+    /// <summary>glPolygonOffset with the bits of the two floats</summary>
+    procedure PolygonOffset(const AFactor, AUnits: Single);
+    /// <summary>glStencilFunc($function,reference,mask)</summary>
+    procedure StencilFunc(const AFunction: Cardinal; const AReference: Integer; const AMask: Cardinal);
+    /// <summary>glStencilMask(mask)</summary>
+    procedure StencilMask(const AMask: Cardinal);
+    /// <summary>glClearStencil(value)</summary>
+    procedure ClearStencil(const AValue: Integer);
+    /// <summary>glClear(mask) as an integer, as the thunk writes a GLbitfield</summary>
+    procedure Clear(const AMask: Cardinal);
+    /// <summary>glClearColor with the bits of the four floats</summary>
+    procedure ClearColor(const ARed, AGreen, ABlue, AAlpha: Single);
+    /// <summary>glColor4fv with the hash of the 4 floats</summary>
+    procedure Color4fv(const AColor: PSingle);
+    /// <summary>glTexGenfv with the hash of the floats (1 for the mode, 4 for a plane)</summary>
+    procedure TexGenfv(const ACoordinate, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glTexCoord2f with the bits of the two floats</summary>
+    procedure TexCoord2f(const ASCoordinate, ATCoordinate: Single);
+    /// <summary>glBindTexture($target,texture)</summary>
+    procedure BindTexture(const ATarget, ATexture: Cardinal);
+    /// <summary>glDrawBuffer($mode)</summary>
+    procedure DrawBuffer(const AMode: Cardinal);
+    /// <summary>glFinish()</summary>
+    procedure Finish;
   end;
 
 implementation
@@ -242,6 +279,100 @@ procedure TD3RecordingGlDevice.Ortho(const ALeft, ARight, ABottom, ATop, ANear, 
 begin
   Write('glOrtho', [TGlValue.FromDouble(ALeft), TGlValue.FromDouble(ARight), TGlValue.FromDouble(ABottom),
     TGlValue.FromDouble(ATop), TGlValue.FromDouble(ANear), TGlValue.FromDouble(AFar)]);
+end;
+
+procedure TD3RecordingGlDevice.LoadMatrixf(const AMatrix: PSingle);
+begin
+  Write('glLoadMatrixf', [TGlValue.FromPointer(AMatrix)]);
+end;
+
+procedure TD3RecordingGlDevice.DepthRange(const ANear, AFar: Double);
+begin
+  Write('glDepthRange', [TGlValue.FromDouble(ANear), TGlValue.FromDouble(AFar)]);
+end;
+
+procedure TD3RecordingGlDevice.VertexPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+  const APointer: Pointer);
+begin
+  Write('glVertexPointer', [TGlValue.FromInteger(ASize), TGlValue.FromEnum(AType), TGlValue.FromInteger(AStride),
+    TGlValue.FromPointer(APointer)]);
+end;
+
+procedure TD3RecordingGlDevice.TexCoordPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+  const APointer: Pointer);
+begin
+  Write('glTexCoordPointer', [TGlValue.FromInteger(ASize), TGlValue.FromEnum(AType), TGlValue.FromInteger(AStride),
+    TGlValue.FromPointer(APointer)]);
+end;
+
+procedure TD3RecordingGlDevice.DrawElements(const AMode: Cardinal; const ACount: Integer; const AType: Cardinal;
+  const AIndexes: Pointer);
+begin
+  Write('glDrawElements', [TGlValue.FromEnum(AMode), TGlValue.FromInteger(ACount), TGlValue.FromEnum(AType),
+    TGlValue.FromPointer(AIndexes)]);
+end;
+
+procedure TD3RecordingGlDevice.PolygonOffset(const AFactor, AUnits: Single);
+begin
+  Write('glPolygonOffset', [TGlValue.FromSingle(AFactor), TGlValue.FromSingle(AUnits)]);
+end;
+
+procedure TD3RecordingGlDevice.StencilFunc(const AFunction: Cardinal; const AReference: Integer;
+  const AMask: Cardinal);
+begin
+  Write('glStencilFunc', [TGlValue.FromEnum(AFunction), TGlValue.FromInteger(AReference),
+    TGlValue.FromInteger(Int64(AMask))]);
+end;
+
+procedure TD3RecordingGlDevice.StencilMask(const AMask: Cardinal);
+begin
+  Write('glStencilMask', [TGlValue.FromInteger(Int64(AMask))]);
+end;
+
+procedure TD3RecordingGlDevice.ClearStencil(const AValue: Integer);
+begin
+  Write('glClearStencil', [TGlValue.FromInteger(AValue)]);
+end;
+
+procedure TD3RecordingGlDevice.Clear(const AMask: Cardinal);
+begin
+  Write('glClear', [TGlValue.FromInteger(Int64(AMask))]);
+end;
+
+procedure TD3RecordingGlDevice.ClearColor(const ARed, AGreen, ABlue, AAlpha: Single);
+begin
+  Write('glClearColor', [TGlValue.FromSingle(ARed), TGlValue.FromSingle(AGreen), TGlValue.FromSingle(ABlue),
+    TGlValue.FromSingle(AAlpha)]);
+end;
+
+procedure TD3RecordingGlDevice.Color4fv(const AColor: PSingle);
+begin
+  Write('glColor4fv', [TGlValue.FromPointer(AColor)]);
+end;
+
+procedure TD3RecordingGlDevice.TexGenfv(const ACoordinate, AName: Cardinal; const AParameters: PSingle);
+begin
+  Write('glTexGenfv', [TGlValue.FromEnum(ACoordinate), TGlValue.FromEnum(AName), TGlValue.FromPointer(AParameters)]);
+end;
+
+procedure TD3RecordingGlDevice.TexCoord2f(const ASCoordinate, ATCoordinate: Single);
+begin
+  Write('glTexCoord2f', [TGlValue.FromSingle(ASCoordinate), TGlValue.FromSingle(ATCoordinate)]);
+end;
+
+procedure TD3RecordingGlDevice.BindTexture(const ATarget, ATexture: Cardinal);
+begin
+  Write('glBindTexture', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(ATexture))]);
+end;
+
+procedure TD3RecordingGlDevice.DrawBuffer(const AMode: Cardinal);
+begin
+  Write('glDrawBuffer', [TGlValue.FromEnum(AMode)]);
+end;
+
+procedure TD3RecordingGlDevice.Finish;
+begin
+  Write('glFinish', []);
 end;
 
 end.

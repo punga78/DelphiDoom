@@ -1,0 +1,50 @@
+# The commands of a frame (RB_ExecuteBackEndCommands): a single RC_NOP does nothing, every other list resets the GL state and
+# ends with the 2D texture of the unit 0 unbound; RB_SetBuffer with the r_clear modes; RB_SwapBuffers with r_finish and
+# r_frontBuffer; a view without surfaces draws nothing.
+config units=4 imageunits=16 width=800 height=600 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+execute
+nop
+execute
+nop
+nop
+execute
+setbuffer 0x0405 7
+execute
+cvar r_clear 0
+setbuffer 0x0405 8
+execute
+cvar r_clear 1
+setbuffer 0x0404 9
+execute
+cvar r_clear 0.25 0.5 0.75
+setbuffer 0x0405 10
+execute
+cvar r_clear 2.5
+setbuffer 0x0405 11
+execute
+cvar r_clear 3 4
+setbuffer 0x0405 12
+execute
+cvar r_clear x
+setbuffer 0x0405 13
+execute
+cvar r_clear xy
+setbuffer 0x0405 14
+execute
+cvar r_clear 2
+swap
+execute
+cvar r_finish 1
+swap
+execute
+cvar r_frontBuffer 1
+swap
+execute
+cvar r_finish 0
+cvar r_frontBuffer 0
+view 1 0 0 0 799 599 0 0 799 599
+drawview
+execute
+dump

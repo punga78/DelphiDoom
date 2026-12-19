@@ -65,6 +65,7 @@ uses
   DelphiDoom.Logging.Intf,
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Backend.Types,
+  DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.Settings.Intf,
   DelphiDoom.D3Backend.Settings,
   DelphiDoom.D3Backend.GlState,
@@ -73,11 +74,15 @@ uses
   DelphiDoom.Tests.D3Backend.FakeLog;
 
 const
-  // the functions that TD3GlDevice calls
-  DEVICE_FUNCTION_COUNT = 23;
+  // the functions that TD3GlDevice calls (23 of slice 1, 17 of slice 2)
+  DEVICE_FUNCTION_COUNT = 40;
+  // the data the pointers of CallEveryMethod point to
+  GMatrix: array[0..15] of Single = (1, 2, 3, 4, 0.5, 0.25, 0.125, 1, -1, 0, 0, 64.5, 0, 0, -2, 0);
+  GIndexes: array[0..2] of Integer = (2, 0, 1);
 
 var
   GFakeCalls: Integer;
+  GVertices: array[0..2] of TD3DrawVert;
   GColorMaskBytes: array[0..3] of Byte;
   GDepthMaskByte: Byte;
 
@@ -202,6 +207,91 @@ begin
   Inc(GFakeCalls);
 end;
 
+procedure FakeLoadMatrixf(const AMatrix: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeDepthRange(ANear: GLclampd; AFar: GLclampd); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeVertexPointer(ASize: GLint; AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeTexCoordPointer(ASize: GLint; AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeDrawElements(AMode: GLenum; ACount: GLsizei; AType: GLenum; const AIndexes: PGLvoid); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakePolygonOffset(AFactor: GLfloat; AUnits: GLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeStencilFunc(AFunction: GLenum; AReference: GLint; AMask: GLuint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeStencilMask(AMask: GLuint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeClearStencil(AValue: GLint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeClear(AMask: GLbitfield); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeClearColor(ARed: GLclampf; AGreen: GLclampf; ABlue: GLclampf; AAlpha: GLclampf); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeColor4fv(const AColor: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeTexGenfv(ACoordinate: GLenum; AName: GLenum; const AParameters: PGLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeTexCoord2f(ASCoordinate: GLfloat; ATCoordinate: GLfloat); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeBindTexture(ATarget: GLenum; ATexture: GLuint); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeDrawBuffer(AMode: GLenum); stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
+procedure FakeFinish; stdcall;
+begin
+  Inc(GFakeCalls);
+end;
+
 { TTestD3BackendGlDevice }
 
 procedure TTestD3BackendGlDevice.AddFake(const ASlot: PPointer; const AFake: Pointer);
@@ -212,8 +302,17 @@ begin
 end;
 
 procedure TTestD3BackendGlDevice.Setup;
+var
+  LIndex: Integer;
 begin
   GFakeCalls := 0;
+  for LIndex := 0 to High(GVertices) do
+  begin
+    GVertices[LIndex] := Default(TD3DrawVert);
+    GVertices[LIndex].Xyz[0] := LIndex * 8;
+    GVertices[LIndex].Xyz[2] := -LIndex;
+    GVertices[LIndex].St[1] := LIndex * 0.25;
+  end;
   AddFake(@@glClearDepth, @FakeClearDepth);
   AddFake(@@glColor4f, @FakeColor4f);
   AddFake(@@glEnableClientState, @FakeEnableClientState);
@@ -237,6 +336,23 @@ begin
   AddFake(@@glMatrixMode, @FakeMatrixMode);
   AddFake(@@glLoadIdentity, @FakeLoadIdentity);
   AddFake(@@glOrtho, @FakeOrtho);
+  AddFake(@@glLoadMatrixf, @FakeLoadMatrixf);
+  AddFake(@@glDepthRange, @FakeDepthRange);
+  AddFake(@@glVertexPointer, @FakeVertexPointer);
+  AddFake(@@glTexCoordPointer, @FakeTexCoordPointer);
+  AddFake(@@glDrawElements, @FakeDrawElements);
+  AddFake(@@glPolygonOffset, @FakePolygonOffset);
+  AddFake(@@glStencilFunc, @FakeStencilFunc);
+  AddFake(@@glStencilMask, @FakeStencilMask);
+  AddFake(@@glClearStencil, @FakeClearStencil);
+  AddFake(@@glClear, @FakeClear);
+  AddFake(@@glClearColor, @FakeClearColor);
+  AddFake(@@glColor4fv, @FakeColor4fv);
+  AddFake(@@glTexGenfv, @FakeTexGenfv);
+  AddFake(@@glTexCoord2f, @FakeTexCoord2f);
+  AddFake(@@glBindTexture, @FakeBindTexture);
+  AddFake(@@glDrawBuffer, @FakeDrawBuffer);
+  AddFake(@@glFinish, @FakeFinish);
   FInstaller := TGlHookInstaller.Create(CreateGlHookTable);
 end;
 
@@ -329,6 +445,24 @@ begin
   ADevice.MatrixMode(GL_PROJECTION);
   ADevice.LoadIdentity;
   ADevice.Ortho(0, 640, 480, 0, -1, 1);
+  // slice 2: the pointers are read by the encoder (hashes of the matrix, the color, the plane and the elements)
+  ADevice.LoadMatrixf(@GMatrix[0]);
+  ADevice.DepthRange(0, 0.5);
+  ADevice.VertexPointer(3, GL_FLOAT, SizeOf(TD3DrawVert), @GVertices[0].Xyz[0]);
+  ADevice.TexCoordPointer(2, GL_FLOAT, SizeOf(TD3DrawVert), @GVertices[0].St[0]);
+  ADevice.DrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, @GIndexes[0]);
+  ADevice.PolygonOffset(0, -600);
+  ADevice.StencilFunc(GL_ALWAYS, 128, 255);
+  ADevice.StencilMask($FF);
+  ADevice.ClearStencil(128);
+  ADevice.Clear(GL_DEPTH_BUFFER_BIT or GL_STENCIL_BUFFER_BIT);
+  ADevice.ClearColor(0.4, 0, 0.25, 1);
+  ADevice.Color4fv(@GMatrix[4]);
+  ADevice.TexGenfv(GL_S, GL_OBJECT_PLANE, @GMatrix[8]);
+  ADevice.TexCoord2f(1, 0.5);
+  ADevice.BindTexture(GL_TEXTURE_CUBE_MAP_ARB, 30);
+  ADevice.DrawBuffer(GL_BACK);
+  ADevice.Finish;
 end;
 
 class procedure TTestD3BackendGlDevice.DriveTheState(const ADevice: ID3GlDevice);
@@ -368,6 +502,11 @@ begin
   LThunks := RecordThroughThunks(CallEveryMethod);
   Assert.AreEqual(DEVICE_FUNCTION_COUNT, GFakeCalls, 'chiamate arrivate ai finti');
   Assert.AreEqual(RecordDirectly(CallEveryMethod), LThunks);
+  // the hashes are made from the data, not from the addresses: a call that kept 'ptr' would hide a difference
+  Assert.Contains(LThunks, 'glDrawElements($0004,3,$1405,h:');
+  Assert.Contains(LThunks, ',vertex=h:');
+  Assert.Contains(LThunks, 'glLoadMatrixf(h:');
+  Assert.Contains(LThunks, 'glTexGenfv($2000,$2501,h:');
 end;
 
 procedure TTestD3BackendGlDevice.DovrebbeScrivereLeStesseRigheConLoStato;

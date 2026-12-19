@@ -31,7 +31,7 @@ uses
   DelphiDoom.OpenGl.Recorder.HookTable;
 
 const
-  FUNCTION_COUNT = 101;
+  FUNCTION_COUNT = 104;
 
 var
   GOriginals: array[0..FUNCTION_COUNT - 1] of Pointer;
@@ -528,118 +528,136 @@ begin
   TglBindProgramARB(GOriginals[81])(ATarget, AProgram);
 end;
 
+procedure Hook_glClearStencil(ASValue: GLint); stdcall;
+begin
+  GlSessionRecord('glClearStencil', [TGlValue.FromInteger(Int64(ASValue))]);
+  TglClearStencil(GOriginals[82])(ASValue);
+end;
+
 procedure Hook_glClientActiveTextureARB(ATexture: GLenum); stdcall;
 begin
   GlSessionRecord('glClientActiveTextureARB', [TGlValue.FromEnum(ATexture)]);
-  TglClientActiveTextureARB(GOriginals[82])(ATexture);
+  TglClientActiveTextureARB(GOriginals[83])(ATexture);
 end;
 
 procedure Hook_glColorPointer(ASize: GLint; AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
 begin
   GlSessionRecord('glColorPointer', [TGlValue.FromInteger(Int64(ASize)), TGlValue.FromEnum(AType), TGlValue.FromInteger(Int64(AStride)), TGlValue.FromPointer(Pointer(APointer))]);
-  TglColorPointer(GOriginals[83])(ASize, AType, AStride, APointer);
+  TglColorPointer(GOriginals[84])(ASize, AType, AStride, APointer);
 end;
 
 procedure Hook_glCompressedTexImage2DARB(ATarget: GLenum; ALevel: GLint; AInternalformat: GLenum; AWidth: GLsizei; AHeight: GLsizei; ABorder: GLint; AImageSize: GLsizei; const AData: PGLvoid); stdcall;
 begin
   GlSessionRecord('glCompressedTexImage2DARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(ALevel)), TGlValue.FromEnum(AInternalformat), TGlValue.FromInteger(Int64(AWidth)), TGlValue.FromInteger(Int64(AHeight)), TGlValue.FromInteger(Int64(ABorder)), TGlValue.FromInteger(Int64(AImageSize)), TGlValue.FromPointer(Pointer(AData))]);
-  TglCompressedTexImage2DARB(GOriginals[84])(ATarget, ALevel, AInternalformat, AWidth, AHeight, ABorder, AImageSize, AData);
+  TglCompressedTexImage2DARB(GOriginals[85])(ATarget, ALevel, AInternalformat, AWidth, AHeight, ABorder, AImageSize, AData);
 end;
 
 procedure Hook_glCopyTexSubImage2D(ATarget: GLenum; ALevel: GLint; AXoffset: GLint; AYoffset: GLint; AX: GLint; AY: GLint; AWidth: GLsizei; AHeight: GLsizei); stdcall;
 begin
   GlSessionRecord('glCopyTexSubImage2D', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(ALevel)), TGlValue.FromInteger(Int64(AXoffset)), TGlValue.FromInteger(Int64(AYoffset)), TGlValue.FromInteger(Int64(AX)), TGlValue.FromInteger(Int64(AY)), TGlValue.FromInteger(Int64(AWidth)), TGlValue.FromInteger(Int64(AHeight))]);
-  TglCopyTexSubImage2D(GOriginals[85])(ATarget, ALevel, AXoffset, AYoffset, AX, AY, AWidth, AHeight);
+  TglCopyTexSubImage2D(GOriginals[86])(ATarget, ALevel, AXoffset, AYoffset, AX, AY, AWidth, AHeight);
 end;
 
 procedure Hook_glCullFace(AMode: GLenum); stdcall;
 begin
   GlSessionRecord('glCullFace', [TGlValue.FromEnum(AMode)]);
-  TglCullFace(GOriginals[86])(AMode);
+  TglCullFace(GOriginals[87])(AMode);
 end;
 
 procedure Hook_glDeleteProgramsARB(AN: GLsizei; const APrograms: PGLuint); stdcall;
 begin
   GlSessionRecord('glDeleteProgramsARB', [TGlValue.FromInteger(Int64(AN)), TGlValue.FromPointer(Pointer(APrograms))]);
-  TglDeleteProgramsARB(GOriginals[87])(AN, APrograms);
+  TglDeleteProgramsARB(GOriginals[88])(AN, APrograms);
 end;
 
 procedure Hook_glDepthBoundsEXT(AZmin: GLclampd; AZmax: GLclampd); stdcall;
 begin
   GlSessionRecord('glDepthBoundsEXT', [TGlValue.FromDouble(AZmin), TGlValue.FromDouble(AZmax)]);
-  TglDepthBoundsEXT(GOriginals[88])(AZmin, AZmax);
+  TglDepthBoundsEXT(GOriginals[89])(AZmin, AZmax);
+end;
+
+procedure Hook_glDepthRange(AZNear: GLclampd; AZFar: GLclampd); stdcall;
+begin
+  GlSessionRecord('glDepthRange', [TGlValue.FromDouble(AZNear), TGlValue.FromDouble(AZFar)]);
+  TglDepthRange(GOriginals[90])(AZNear, AZFar);
 end;
 
 procedure Hook_glDisableVertexAttribArrayARB(AIndex: GLuint); stdcall;
 begin
   GlSessionRecord('glDisableVertexAttribArrayARB', [TGlValue.FromInteger(Int64(AIndex))]);
-  TglDisableVertexAttribArrayARB(GOriginals[89])(AIndex);
+  TglDisableVertexAttribArrayARB(GOriginals[91])(AIndex);
+end;
+
+procedure Hook_glDrawBuffer(AMode: GLenum); stdcall;
+begin
+  GlSessionRecord('glDrawBuffer', [TGlValue.FromEnum(AMode)]);
+  TglDrawBuffer(GOriginals[92])(AMode);
 end;
 
 procedure Hook_glDrawElements(AMode: GLenum; ACount: GLsizei; AType: GLenum; const AIndices: PGLvoid); stdcall;
 begin
   GlSessionRecord('glDrawElements', [TGlValue.FromEnum(AMode), TGlValue.FromInteger(Int64(ACount)), TGlValue.FromEnum(AType), TGlValue.FromPointer(Pointer(AIndices))]);
-  TglDrawElements(GOriginals[90])(AMode, ACount, AType, AIndices);
+  TglDrawElements(GOriginals[93])(AMode, ACount, AType, AIndices);
 end;
 
 procedure Hook_glEnableVertexAttribArrayARB(AIndex: GLuint); stdcall;
 begin
   GlSessionRecord('glEnableVertexAttribArrayARB', [TGlValue.FromInteger(Int64(AIndex))]);
-  TglEnableVertexAttribArrayARB(GOriginals[91])(AIndex);
+  TglEnableVertexAttribArrayARB(GOriginals[94])(AIndex);
 end;
 
 procedure Hook_glGenProgramsARB(AN: GLsizei; APrograms: PGLuint); stdcall;
 begin
   GlSessionRecord('glGenProgramsARB', [TGlValue.FromInteger(Int64(AN)), TGlValue.FromPointer(Pointer(APrograms))]);
-  TglGenProgramsARB(GOriginals[92])(AN, APrograms);
+  TglGenProgramsARB(GOriginals[95])(AN, APrograms);
 end;
 
 procedure Hook_glLoadMatrixf(const AM: PGLfloat); stdcall;
 begin
   GlSessionRecord('glLoadMatrixf', [TGlValue.FromPointer(Pointer(AM))]);
-  TglLoadMatrixf(GOriginals[93])(AM);
+  TglLoadMatrixf(GOriginals[96])(AM);
 end;
 
 procedure Hook_glNormalPointer(AType: GLenum; AStride: GLsizei; const APointer: PGLvoid); stdcall;
 begin
   GlSessionRecord('glNormalPointer', [TGlValue.FromEnum(AType), TGlValue.FromInteger(Int64(AStride)), TGlValue.FromPointer(Pointer(APointer))]);
-  TglNormalPointer(GOriginals[94])(AType, AStride, APointer);
+  TglNormalPointer(GOriginals[97])(AType, AStride, APointer);
 end;
 
 procedure Hook_glPolygonOffset(AFactor: GLfloat; AUnits: GLfloat); stdcall;
 begin
   GlSessionRecord('glPolygonOffset', [TGlValue.FromSingle(AFactor), TGlValue.FromSingle(AUnits)]);
-  TglPolygonOffset(GOriginals[95])(AFactor, AUnits);
+  TglPolygonOffset(GOriginals[98])(AFactor, AUnits);
 end;
 
 procedure Hook_glProgramEnvParameter4fvARB(ATarget: GLenum; AIndex: GLuint; const AParams: PGLfloat); stdcall;
 begin
   GlSessionRecord('glProgramEnvParameter4fvARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromPointer(Pointer(AParams))]);
-  TglProgramEnvParameter4fvARB(GOriginals[96])(ATarget, AIndex, AParams);
+  TglProgramEnvParameter4fvARB(GOriginals[99])(ATarget, AIndex, AParams);
 end;
 
 procedure Hook_glProgramLocalParameter4fvARB(ATarget: GLenum; AIndex: GLuint; const AParams: PGLfloat); stdcall;
 begin
   GlSessionRecord('glProgramLocalParameter4fvARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromPointer(Pointer(AParams))]);
-  TglProgramLocalParameter4fvARB(GOriginals[97])(ATarget, AIndex, AParams);
+  TglProgramLocalParameter4fvARB(GOriginals[100])(ATarget, AIndex, AParams);
 end;
 
 procedure Hook_glProgramStringARB(ATarget: GLenum; AFormat: GLenum; ALen: GLsizei; const AString: PGLvoid); stdcall;
 begin
   GlSessionRecord('glProgramStringARB', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AFormat), TGlValue.FromInteger(Int64(ALen)), TGlValue.FromPointer(Pointer(AString))]);
-  TglProgramStringARB(GOriginals[98])(ATarget, AFormat, ALen, AString);
+  TglProgramStringARB(GOriginals[101])(ATarget, AFormat, ALen, AString);
 end;
 
 procedure Hook_glStencilMask(AMask: GLuint); stdcall;
 begin
   GlSessionRecord('glStencilMask', [TGlValue.FromInteger(Int64(AMask))]);
-  TglStencilMask(GOriginals[99])(AMask);
+  TglStencilMask(GOriginals[102])(AMask);
 end;
 
 procedure Hook_glVertexAttribPointerARB(AIndex: GLuint; ASize: GLint; AType: GLenum; ANormalized: GLboolean; AStride: GLsizei; const APointer: PGLvoid); stdcall;
 begin
   GlSessionRecord('glVertexAttribPointerARB', [TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromInteger(Int64(ASize)), TGlValue.FromEnum(AType), TGlValue.FromInteger(Int64(ANormalized)), TGlValue.FromInteger(Int64(AStride)), TGlValue.FromPointer(Pointer(APointer))]);
-  TglVertexAttribPointerARB(GOriginals[100])(AIndex, ASize, AType, ANormalized, AStride, APointer);
+  TglVertexAttribPointerARB(GOriginals[103])(AIndex, ASize, AType, ANormalized, AStride, APointer);
 end;
 
 function CreateGlHookTable: IGlHookTable;
@@ -729,6 +747,7 @@ begin
   LTable.Add('glViewport', @@glViewport, @Hook_glViewport);
   LTable.Add('glActiveStencilFaceEXT', @@glActiveStencilFaceEXT, @Hook_glActiveStencilFaceEXT);
   LTable.Add('glBindProgramARB', @@glBindProgramARB, @Hook_glBindProgramARB);
+  LTable.Add('glClearStencil', @@glClearStencil, @Hook_glClearStencil);
   LTable.Add('glClientActiveTextureARB', @@glClientActiveTextureARB, @Hook_glClientActiveTextureARB);
   LTable.Add('glColorPointer', @@glColorPointer, @Hook_glColorPointer);
   LTable.Add('glCompressedTexImage2DARB', @@glCompressedTexImage2DARB, @Hook_glCompressedTexImage2DARB);
@@ -736,7 +755,9 @@ begin
   LTable.Add('glCullFace', @@glCullFace, @Hook_glCullFace);
   LTable.Add('glDeleteProgramsARB', @@glDeleteProgramsARB, @Hook_glDeleteProgramsARB);
   LTable.Add('glDepthBoundsEXT', @@glDepthBoundsEXT, @Hook_glDepthBoundsEXT);
+  LTable.Add('glDepthRange', @@glDepthRange, @Hook_glDepthRange);
   LTable.Add('glDisableVertexAttribArrayARB', @@glDisableVertexAttribArrayARB, @Hook_glDisableVertexAttribArrayARB);
+  LTable.Add('glDrawBuffer', @@glDrawBuffer, @Hook_glDrawBuffer);
   LTable.Add('glDrawElements', @@glDrawElements, @Hook_glDrawElements);
   LTable.Add('glEnableVertexAttribArrayARB', @@glEnableVertexAttribArrayARB, @Hook_glEnableVertexAttribArrayARB);
   LTable.Add('glGenProgramsARB', @@glGenProgramsARB, @Hook_glGenProgramsARB);

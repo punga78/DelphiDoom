@@ -2,7 +2,8 @@
 
 Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACKEND_ARB2.md`). Strato: modulo
 `IdTech4` (`docs\Strati.psd1`); usa `Framework\Sistema\OpenGlBinding` e il suo `Recorder` (L3), `Framework\Base\Logging`
-(L0) e `IdTech4\Decl` (i `GLS_*` e `TMaterialCullType`). **Non e' collegato a nulla**: nessun eseguibile lo usa ancora
+(L0), `IdTech4\Decl` (i `GLS_*`, `TMaterialCullType`, `TMaterialStage`) e, dalla fetta 2, `IdTech4\D3Render`
+(`TD3ScreenRect`, `TD3Matrix4`, `TD3Transform`, `TD3MatrixProduct`, `TD3DrawPass`; `D3_SS_SUBVIEW` di `Frontend.Types`). **Non e' collegato a nulla**: nessun eseguibile lo usa ancora
 (il collegamento e' la fetta 9).
 
 ## Fetta 1 (2026-12-19): dispositivo GL e macchina a stati
@@ -42,3 +43,92 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
 - **Non provato**: nessun contesto GL vero (ne' finestra ne' driver), nessun dato di `mars_city1` (la fetta 1 non ne ha
   bisogno: la macchina a stati non dipende dalla scena; le sequenze di `GL_State` di una scena vera arrivano con le
   passate, dalla fetta 2). `RB_LogComment` e' vuota come nell'originale senza `r_logFile`.
+
+## Fetta 2 (2026-12-19): comandi del fotogramma, vista e riempimento della profondita'
+
+- **Cosa c'e'**: `TD3Backend` (`RB_ExecuteBackEndCommands`, `RB_SetBuffer`, `RB_SwapBuffers`, `RB_DrawView`,
+  `RB_STD_DrawView`, `RB_BeginDrawingView`, la parte di `RB_RenderDebugTools` che gira con gli strumenti spenti),
+  `TD3DepthPass` (`RB_STD_FillDepthBuffer`, `RB_T_FillDepthBuffer`), `TD3SurfaceListRenderer`
+  (`RB_RenderDrawSurfListWithFunction` e i tre depth hack), `TD3ElementsDrawer` (`RB_DrawElementsWithCounters` senza
+  index buffer e senza contatori), `TD3StageTexturing` (`RB_Get/LoadShaderTextureMatrix`, `RB_Prepare/
+  FinishStageTexturing`), `TD3LightScale` (`RB_DetermineLightScale`, `tr.backEndRendererMaxLight` 999 di ARB2),
+  `TD3VertexCache` (cache temporanea del fotogramma in memoria client, maniglie da 1), `TD3BackendViewState` (i membri
+  di `backEnd` condivisi), `TD3BackendImage`/`TD3BackendImages` (immagini gia' caricate: la parte GL di
+  `idImage::Bind` e `BindNull` e' in `TD3GlState`), `TD3BackendFactory` (composition root). Contratti nuovi:
+  `ID3BackendMaterial`, `ID3BackendImage`, `ID3BackendImages`, `ID3VertexCache`, `ID3BackendViewPasses`,
+  `ID3BackendWindow`, `ID3BackendDrawSettings`. Ingresso: `TD3BackendView` (`View.Types`: `viewDef_t` con spazi,
+  superfici con maniglia della cache, luci per la scala e le passate di `TD3DrawViewPlan`) e `TD3BackendCommand`.
+- **Le passate dopo la profondita'** (interazioni, scala della luce, passate degli shader, nebbia e fusione: fette 3-7)
+  sono `ID3BackendViewPasses`, chiamate **nell'ordine di `RB_STD_DrawView` e sempre** (anche senza passate, come il
+  C++ chiama le sue funzioni): `DrawInteractions` riceve le passate di luce del piano, `DrawShaderPasses` la prima e
+  la seconda `ShaderPasses`, `FogAllLights` le `FogLight`/`BlendLight`. Le `SubviewView` del piano sono comandi
+  propri (prima della vista), la vista non le disegna.
+- **Oracolo**: `Tools\Verifica\255\Build-Harness-Backend.ps1` + `harness_backend.cpp` tagliano il codice vero
+  (elenco nell'intestazione del driver: 11 funzioni di `tr_backend.cpp`, 10 di `tr_render.cpp`, 5 di
+  `draw_common.cpp`, `RB_RenderDebugTools`, `idImage::Bind`, `idImageManager::BindNull`, 4 di `tr_main.cpp`, tipi di
+  `Material.h`, `tr_local.h`, `Image.h`) e li compilano con bcc32c senza idlib (finti di `idDrawVert` a 60 byte,
+  `idMaterial`, `idImage`, `viewDef_t`, `backEndState_t`...). I `qgl*` scrivono la riga di `TGlCallEncoder`;
+  **l'encoder e' riscritto in C** (array client per unita', ordine di `EnabledStates`, FNV-1a dei blocchi e degli
+  elementi di `glDrawElements`): l'impronta di un `glDrawElements` copre indici, posizioni e coordinate di texture.
+  Le passate delle fette successive sono stub che scrivono `PASS ...` (con i bit di `lightScale`/`overBright` e le
+  superfici delle passate degli shader); gli strumenti di `RB_RenderDebugTools` sono stub vuoti (ogni `r_show*` e'
+  spento di default: controllato sul sorgente). Scenari in `Tests\Data\D3Backend\backend\scenarios` (grammatica in
+  `README.txt`): `commands` (NOP, `r_clear` 0/1/2/2.5/"r g b"/"3 4"/x/xy, swap con `r_finish` e `r_frontBuffer`),
+  `depth_opaque` (due spazi, scissor, non disegnata, senza indici, traslucida, senza cache con `PRINTF`, stadi
+  spenti, offset del poligono, post process), `depth_perforated` (stadi alfa con alfa 0, solo stadi spenti, matrice
+  delle texture con scorrimento oltre 40, offset privato con e senza `MF_POLYGONOFFSET`, texgen diffuse cube, screen e
+  screen2, immagini 2D e cubo), `depth_mirror` (piano di taglio e alpha notch sulla seconda unita', specchio, sottovista
+  `SS_SUBVIEW` con overbright da una luce oltre 999, luce senza interazioni e di nebbia ignorate, due viste in un
+  fotogramma), `depth_hacks` (weapon e model depth hack, `r_singleTriangle`, `r_useScissor` 0, `r_useStateCaching` 0,
+  `tr.viewportOffset`, stencil a 7 bit, vista 2D, `r_skipRender`, vista senza superfici). `TTestD3BackendParity`:
+  **5 scenari uguali riga per riga** (1689 righe) a Win32 e Win64.
+- **mars_city1** (dati commerciali, solo a richiesta): con `DD_D3BACKEND_FOLDER=<cartella fuori dal repository>`
+  `TTestD3RenderMarsCityBackend` (Tests.D3Render) scrive `mars_city1.scn` (due viste di `info_player_start`, 0 e 180
+  gradi, con le sole aree del `.proc`: 60 superfici, 37 materiali, 109 immagini; float come bit), `Build-Harness-
+  Backend.ps1 -NoBuild -External <cartella>` scrive il golden del C++, `TTestD3BackendMarsCity` lo confronta: **434
+  righe uguali a Win32 e Win64** (60 `glDrawElements`); lo scenario esportato e' identico a Win32 e Win64. Cosa prova:
+  la logica del backend su una scena di forma vera (materiali, registri, scissor, vertici e indici del frontend);
+  **non** prova l'estrazione dei vertici (i due lati leggono lo stesso file esportato dal Delphi) ne' le luci (il
+  mondo esportato non ne ha: `overBright` 1). Solo 3 stadi alfa perforati, tutti `TG_EXPLICIT`. Cancellare la
+  cartella dopo.
+- **`TD3GlDevice`**: 17 funzioni nuove (40), provate sotto i thunk del registratore come quelle della fetta 1, con le
+  impronte dei dati (matrice, colore, piano, elementi) e non degli indirizzi. Il registratore ha ora anche
+  `glClearStencil`, `glDepthRange`, `glDrawBuffer` (`Genera-Thunks.ps1`, 104 thunk; `Tests.OpenGl` 258 verdi a Win32 e Win64).
+- **Difetti conservati** (nei golden): la matrice di ogni spazio si carica anche per le superfici che poi non
+  disegnano nulla; il piano di taglio si aggiorna prima dei controlli, anche per una superficie non disegnata
+  (`depth_mirror`); `RB_RenderDebugTools` rimette `GL_State(GLS_DEFAULT)` e lo scissor della vista a ogni vista 3D;
+  `faceCulling = -1` di `RB_BeginDrawingView` non riabilita `GL_CULL_FACE`: dopo due facce, invalidazione e una faccia
+  il culling resta spento (scenario `cull_invalidate` della fetta 1, comando `invalidatecull` aggiunto al driver: 14
+  scenari; dalla fetta 3 una passata che lascia due facce lo lascia spento per il resto del fotogramma); alla fine dei
+  comandi `tmu[0].current2DMap` diventa -1 qualunque sia l'unita' corrente (provato da un test con finti, non dai
+  golden: il reset dei comandi seguenti lo azzera); `r_clear`
+  "2.5" e' nero (`GetInteger` e' `(int)atof`), "3 4" (due numeri soli) e "xy" puliscono in viola, "x" non pulisce.
+- **Differenze dall'originale**: i texgen `TG_SKYBOX_CUBE`/`TG_WOBBLESKY_CUBE` (coordinate dinamiche del frontend),
+  `TG_GLASSWARP` e `TG_REFLECT_CUBE` (programmi ARB) di uno stadio perforato danno `ED3BackendException` (fetta 6; il
+  C++ li disegna); uno stadio alfa senza immagine da' `ED3BackendException` (il C++ dereferenzia NULL);
+  `RC_COPY_RENDER` da' `ED3BackendException` (fetta 8); `BindImage`/`BindNullImage` su un'unita' >= 8 (permessa da
+  `GL_SelectTexture` fino a `maxTextureImageUnits`) da' `ED3BackendException` dove il C++ scrive oltre `tmu[8]`; una maniglia della cache sconosciuta o un'allocazione vuota da'
+  `ED3BackendException`; nessun contatore `backEnd.pc` (solo `MaxLightValue` di `TD3LightScale`), nessun
+  `Sys_Milliseconds`, nessun `r_debugRenderToTexture`, `r_skipRenderContext`, `r_showOverDraw`, `r_showImages`,
+  `r_lockSurfaces`, `r_singleArea` (spenti), nessun index buffer (`r_useIndexBuffers` 0, il default), nessun
+  caricamento d'immagine (le immagini arrivano gia' con il loro texnum: fetta 4). `TD3ShadowCache` (`R_Create*
+  ShadowCache`) e' rinviata alla fetta 3: nella fetta 2 non ha un consumatore da confrontare.
+- **Precisione**: le impronte dei blocchi sono esatte (nessuna tolleranza): ogni float che il C++ consuma arriva dallo
+  scenario come bit. Calcoli: `R_GlobalPlaneToLocal` del piano di taglio, `1/overBright`, `RB_GetShaderTextureMatrix`,
+  `myGlMultMatrix` del texgen di schermo (`TD3MatrixProduct`), le scale della luce. Piano di taglio e texgen di
+  schermo negli scenari sintetici hanno valori esatti (assi allineati, traslazioni intere); le scale della luce di
+  `depth_mirror` no: `overBright` = 1200/999 (`#3F99C0F6`), `lightScale` `#3FD51EB8` e il colore `1/overBright` nell'
+  impronta di `glColor4fv` coincidono a Win32 e Win64. Un piano o una matrice non esatti potrebbero differire
+  nell'ultimo bit tra l'x87 del C++ e l'SSE di Win64 (non provato).
+- **Limite del contratto per la fetta 6**: `ID3BackendViewPasses.DrawShaderPasses` non restituisce nulla; nel C++
+  `RB_STD_DrawShaderPasses` restituisce le superfici fatte e decide la seconda chiamata (`r_skipAmbient`,
+  `r_skipPostProcess`): qui la seconda chiamata viene dalla seconda passata `ShaderPasses` del piano.
+- **Non provato**: nessun contesto GL vero (ne' finestra ne' driver), nessun collegamento al gioco (fetta 9),
+  nessuna luce reale, nessun texgen di schermo o cubo su dati veri (mars_city1 non ne ha negli stadi perforati).
+  **Nessun adattatore di produzione** da `TD3SceneResult` a `TD3BackendView`: quello che c'e' e' nel test
+  `TTestD3RenderMarsCityBackend.AddView` e copre le sole aree (matrice identita': niente entita', luci, piani di
+  taglio); va scritto con il collegamento. `DelphiDoom.OpenGl.Recorder.Thunks.pas` e' generato: in caso di conflitto
+  di unione si rilancia `Genera-Thunks.ps1`, non si unisce a mano.
+- **Test**: `Tests.D3Backend` 84 (40 nuovi: `cull_invalidate`, parita' 5 + mars_city1 1, dispositivo, cache, scala, texturing, immagini
+  nello stato, backend, impostazioni, tipi), Win32 e Win64; i 13 scenari della fetta 1 sono rimasti uguali con i campi
+  nuovi di `tmu_t` nello stato. `Tests.D3Render` (che ha l'esportazione di mars_city1) 190 verdi a Win32.

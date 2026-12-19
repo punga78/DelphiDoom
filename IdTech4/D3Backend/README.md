@@ -10,11 +10,21 @@ passate).
 | Unit | Contenuto |
 |---|---|
 | `DelphiDoom.D3Backend.Types` | `GLS_POLYMODE_LINE`, `GLS_ATEST_*`, `GLS_DEFAULT` (gli altri `GLS_*` sono in `DelphiDoom.Decl.Material.Types`), `MAX_MULTITEXTURE_UNITS`, `ED3BackendException`, `TD3GlConfig` (i campi di `glconfig_t` che lo stato legge) |
-| `DelphiDoom.D3Backend.GlDevice.Intf` | `ID3GlDevice`: le 23 funzioni GL della fetta 1, un metodo per funzione, tipi Delphi |
+| `DelphiDoom.D3Backend.GlDevice.Intf` | `ID3GlDevice`: le 23 funzioni GL della fetta 1 e le 17 della fetta 2, un metodo per funzione, tipi Delphi |
 | `DelphiDoom.D3Backend.GlDevice` | `TD3GlDevice`: `ID3GlDevice` sul contesto corrente, l'unica unit del backend che usa `dglOpenGL` per chiamare |
 | `DelphiDoom.D3Backend.RecordingGlDevice` | `TD3RecordingGlDevice`: `ID3GlDevice` senza contesto, ogni chiamata diventa la riga di `TGlCallEncoder` su un `IGlCallRecorder` |
 | `DelphiDoom.D3Backend.Settings.Intf` / `.Settings` | `ID3BackendSettings` (`r_useStateCaching`, `r_useScissor`) e `TD3BackendSettings` con i valori di default dell'originale |
-| `DelphiDoom.D3Backend.GlState.Intf` / `.GlState` | `ID3GlState` / `TD3GlState`: `RB_SetDefaultGLState`, `GL_SelectTexture`, `GL_Cull`, `GL_TexEnv`, `GL_ClearStateDelta`, `GL_State`, `RB_SetGL2D` e il vettore `glstate_t` |
+| `DelphiDoom.D3Backend.GlState.Intf` / `.GlState` | `ID3GlState` / `TD3GlState`: `RB_SetDefaultGLState`, `GL_SelectTexture`, `GL_Cull`, `GL_TexEnv`, `GL_ClearStateDelta`, `GL_State`, `RB_SetGL2D` e il vettore `glstate_t`; dalla fetta 2 anche la parte GL di `idImage::Bind` e `BindNull` |
+| `DelphiDoom.D3Backend.DrawSettings.Intf` / `.DrawSettings` | `ID3BackendDrawSettings` (`r_offsetfactor`, `r_offsetunits`, `r_lightScale`, `r_singleTriangle`, `r_skipRender`, `r_clear`, `r_finish`, `r_frontBuffer`) con i default dell'originale (fetta 2) |
+| `DelphiDoom.D3Backend.View.Types` | `TD3DrawVert` (`idDrawVert`, 60 byte), `TD3BackendSpace`, `TD3BackendTriangles`, `TD3BackendSurface`, `TD3BackendLight`, `TD3BackendView` (`viewDef_t` con le passate di `TD3DrawViewPlan`), `TD3BackendCommand` |
+| `DelphiDoom.D3Backend.Material.Intf`, `.Image.Intf`, `.Images.Intf`, `.VertexCache.Intf`, `.ViewPasses.Intf`, `.Window.Intf` | i contratti di materiale, immagine, immagini di ogni vista, cache dei vertici, passate dopo la profondita' (fette 3-7) e finestra |
+| `DelphiDoom.D3Backend.Image` / `.Images` | un'immagine gia' caricata (`idImage::Bind` sullo stato) e le immagini `_white`/`_alphaNotch` con `BindNull` |
+| `DelphiDoom.D3Backend.VertexCache` | `TD3VertexCache`: la cache temporanea del fotogramma in memoria client |
+| `DelphiDoom.D3Backend.ViewState` | `TD3BackendViewState`: i membri di `backEnd` condivisi dalle passate |
+| `DelphiDoom.D3Backend.ElementsDrawer` / `.SurfaceListRenderer` / `.StageTexturing` / `.LightScale` | `RB_DrawElementsWithCounters`; `RB_RenderDrawSurfListWithFunction` e depth hack; matrice e texgen di uno stadio; `RB_DetermineLightScale` |
+| `DelphiDoom.D3Backend.DepthPass` | `TD3DepthPass`: `RB_STD_FillDepthBuffer`, `RB_T_FillDepthBuffer` |
+| `DelphiDoom.D3Backend.Backend` | `TD3Backend`: `RB_ExecuteBackEndCommands`, `RB_SetBuffer`, `RB_SwapBuffers`, `RB_DrawView`, `RB_STD_DrawView`, `RB_BeginDrawingView` |
+| `DelphiDoom.D3Backend.Factory` | `TD3BackendFactory`: il composition root del backend |
 
 ## Uso
 
@@ -27,4 +37,17 @@ LState.State(GLS_SRCBLEND_ONE or GLS_DSTBLEND_ONE or GLS_DEPTHMASK or GLS_DEPTHF
 LState.Cull(Material.GetCullType);
 ```
 
-Test: `Tests\DelphiDoom.Tests.D3Backend` (44, Win32 e Win64). Oracolo C++: `Tools\Verifica\255\Build-Harness-GlState.ps1`.
+Test: `Tests\DelphiDoom.Tests.D3Backend` (84, Win32 e Win64). Oracoli C++: `Tools\Verifica\255\Build-Harness-GlState.ps1`
+(fetta 1) e `Build-Harness-Backend.ps1` (fetta 2; con `-External` anche su mars_city1, dati fuori dal repository).
+
+**Fetta 2** (2026-12-19): i comandi del fotogramma, la vista e il riempimento della profondita' (dettagli in
+`CLAUDE.md`):
+
+```pascal
+LFactory := TD3BackendFactory.Create(Device, Settings, TD3BackendDrawSettings.Create, Log, Config);
+LImages := LFactory.CreateImages(LFactory.CreateImage('_white', TD3TextureType.Texture2D, 5),
+  LFactory.CreateImage('_alphaNotch', TD3TextureType.Texture2D, 6));
+LBackend := LFactory.CreateBackend(LImages, VertexCache, ViewPasses, Window);
+LBackend.ExecuteCommands([TD3BackendCommand.MakeSetBuffer(GL_BACK, Frame), TD3BackendCommand.MakeDrawView(View),
+  TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers)]);
+```

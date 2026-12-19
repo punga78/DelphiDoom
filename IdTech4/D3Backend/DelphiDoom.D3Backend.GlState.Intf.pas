@@ -16,7 +16,8 @@ unit DelphiDoom.D3Backend.GlState.Intf;
 interface
 
 uses
-  DelphiDoom.Decl.Material.Types;
+  DelphiDoom.Decl.Material.Types,
+  DelphiDoom.D3Backend.Types;
 
 type
   /// <summary>
@@ -58,6 +59,25 @@ type
     function ForceState: Boolean;
     /// <summary>glState.tmu[AUnit].texEnv (0 after the reset); AUnit in 0..MAX_MULTITEXTURE_UNITS - 1</summary>
     function TextureEnvironment(const AUnit: Integer): Integer;
+    // slice 2
+    /// <summary>
+    ///   glState.faceCulling = -1 (RB_BeginDrawingView): the next Cull sets the faces whatever the current type
+    /// </summary>
+    procedure InvalidateCull;
+    /// <summary>
+    ///   The GL part of idImage::Bind on the current unit: the texture kind enabled when it changes (only on the units
+    ///   of the fixed pipeline), then glBindTexture if the texture is not the bound one of its kind
+    /// </summary>
+    procedure BindImage(const AType: TD3TextureType; const ATexture: Cardinal);
+    /// <summary>idImageManager::BindNull: the texture kind of the current unit disabled</summary>
+    procedure BindNullImage;
+    /// <summary>
+    ///   The end of RB_ExecuteBackEndCommands: glBindTexture(GL_TEXTURE_2D, 0) and the 2D texture of the unit 0
+    ///   forgotten (the original writes tmu[0] whatever the current unit)
+    /// </summary>
+    procedure UnbindTexture2D;
+    /// <summary>glState.tmu[AUnit].textureType</summary>
+    function TextureType(const AUnit: Integer): TD3TextureType;
   end;
 
 implementation

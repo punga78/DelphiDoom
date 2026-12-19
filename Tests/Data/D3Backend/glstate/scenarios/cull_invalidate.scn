@@ -1,0 +1,23 @@
+# backEnd.glState.faceCulling = -1 (RB_BeginDrawingView, slice 2): the next GL_Cull sets the faces whatever the type was, and
+# since -1 is not CT_TWO_SIDED it does not enable GL_CULL_FACE again: after two sided, invalidated, front sided the culling
+# stays disabled (no glEnable). The dump never follows an invalidation (the driver would print -1).
+config units=4 imageunits=16
+default
+cull 2
+invalidatecull
+cull 0
+dump
+cull 1
+invalidatecull
+cull 1
+dump
+mirror 1
+invalidatecull
+cull 0
+cull 2
+invalidatecull
+cull 2
+dump
+mirror 0
+cull 0
+dump
