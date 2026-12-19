@@ -31,6 +31,10 @@ type
   /// </summary>
   TEngineTexturePaletteSource = class(TInterfacedObject, ITexturePaletteSource)
   public
+    /// <summary>
+    ///   Returns a copy of the first TEXTURE_PALETTE_SIZE colors of the default_palette of the video unit; every
+    ///   color is 0 (black) while the palette is not loaded yet.
+    /// </summary>
     function GetColors: TTexturePixels;
   end;
 

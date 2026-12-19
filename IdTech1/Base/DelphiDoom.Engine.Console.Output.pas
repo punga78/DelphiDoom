@@ -22,6 +22,10 @@ type
   /// </summary>
   TEngineConsoleOutput = class(TInterfacedObject, IConsoleOutput)
   public
+    /// <summary>
+    ///   Sends AText to printf of d_delphi, so the text reaches the output chain currently listening: the startup
+    ///   window, the in-game console and the stdout log file.
+    /// </summary>
     procedure Write(const AText: string);
   end;
 

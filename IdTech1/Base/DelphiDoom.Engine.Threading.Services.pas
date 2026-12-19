@@ -24,11 +24,30 @@ type
   /// </summary>
   TEngineThreadServices = class(TInterfacedObject, IWorkerMessages, IWorkerMemoryOps)
   public
+    /// <summary>
+    ///   Writes AText to the warning log of the engine (I_Warning).
+    /// </summary>
     procedure Warning(const AText: string);
+    /// <summary>
+    ///   Reports AText with I_Error, which stops the game with a fatal error.
+    /// </summary>
     procedure Error(const AText: string);
+    /// <summary>
+    ///   Clears ACount bytes at ADest to zero with the ZeroMemory of d_delphi.
+    /// </summary>
     procedure Zero(ADest: Pointer; ACount: Integer);
+    /// <summary>
+    ///   Sets ACount bytes at ADest to the byte AValue with memset of d_delphi, so a chunk is filled as the single
+    ///   thread code does.
+    /// </summary>
     procedure Fill(ADest: Pointer; AValue, ACount: Integer);
+    /// <summary>
+    ///   Fills ACount 32 bit integers at ADest with AValue using memseti of d_delphi.
+    /// </summary>
     procedure FillInteger(ADest: Pointer; AValue, ACount: Integer);
+    /// <summary>
+    ///   Copies ACount bytes from ASource to ADest with memcpy of d_delphi; the blocks must not overlap.
+    /// </summary>
     procedure Copy(ADest, ASource: Pointer; ACount: Integer);
   end;
 

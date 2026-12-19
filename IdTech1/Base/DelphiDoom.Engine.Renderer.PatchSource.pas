@@ -24,6 +24,11 @@ type
   /// </summary>
   TEngineRendererPatchSource = class(TInterfacedObject, IRendererPatchSource)
   public
+    /// <summary>
+    ///   Caches the lump ALump with PU_STATIC and returns an object that reads its columns; the lump goes back to
+    ///   PU_CACHE when the object is released. In Doom it returns nil when the lump is negative or is not flagged as
+    ///   a patch or sprite.
+    /// </summary>
     function Open(ALump: Integer): IRendererPatchColumns;
   end;
 

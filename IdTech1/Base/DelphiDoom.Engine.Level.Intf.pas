@@ -121,14 +121,38 @@ type
 
   /// <summary>The lumps of a classic map in the structures of the engine</summary>
   ILevelMapReader = interface
+    /// <summary>
+    ///   Loads the VERTEXES lump ALump of a classic map into the vertex array of the level.
+    /// </summary>
     ['{2F9C6E18-D403-4B5A-8E71-A0C3B5D947E2}']
     procedure LoadVertexes(ALump: Integer);
+    /// <summary>
+    ///   Loads the SECTORS lump ALump of a classic map into the sector array of the level.
+    /// </summary>
     procedure LoadSectors(ALump: Integer);
+    /// <summary>
+    ///   Loads the SIDEDEFS lump ALump of a classic map into the side array of the level.
+    /// </summary>
     procedure LoadSideDefs(ALump: Integer);
+    /// <summary>
+    ///   Loads the LINEDEFS lump ALump of a classic map into the line array of the level.
+    /// </summary>
     procedure LoadLineDefs(ALump: Integer);
+    /// <summary>
+    ///   Loads the SSECTORS lump ALump of a classic map into the subsector array of the level.
+    /// </summary>
     procedure LoadSubsectors(ALump: Integer);
+    /// <summary>
+    ///   Loads the NODES lump ALump of a classic map into the BSP node array of the level.
+    /// </summary>
     procedure LoadNodes(ALump: Integer);
+    /// <summary>
+    ///   Loads the SEGS lump ALump of a classic map into the seg array of the level.
+    /// </summary>
     procedure LoadSegs(ALump: Integer);
+    /// <summary>
+    ///   Loads the REJECT lump ALump of a classic map, the table used to skip line of sight tests between sectors.
+    /// </summary>
     procedure LoadReject(ALump: Integer);
     /// <summary>The lines of each sector, the sector of each subsector and the block boxes</summary>
     procedure GroupLines;
@@ -136,6 +160,9 @@ type
 
   /// <summary>The things of the map: the easy slopes first, then every thing</summary>
   ILevelThings = interface
+    /// <summary>
+    ///   Loads the THINGS lump ALump of the map: the easy slopes are processed first, then every thing is spawned.
+    /// </summary>
     ['{91E5D2A4-6C17-4F38-B0E9-3D84A7C1F052}']
     procedure Load(ALump: Integer);
   end;
@@ -154,22 +181,46 @@ type
     function FindGlMapLump(AMapLump: Integer): Integer;
     /// <summary>The version of the GL nodes after the lump GL_xxx, 0 if there are none</summary>
     function DetectGlNodesVersion(AGlMapLump: Integer): Integer;
+    /// <summary>
+    ///   Loads the vertexes of the map from lump ALump, adding those of the GL nodes read from AGwa (the GWA built by
+    ///   glBSP or the GL lumps in the WAD).
+    /// </summary>
     procedure LoadVertexes(ALump: Integer; const AGwa: INodesGwa);
+    /// <summary>
+    ///   Loads the subsectors of the GL nodes described by AGwa.
+    /// </summary>
     procedure LoadSubsectors(const AGwa: INodesGwa);
+    /// <summary>
+    ///   Loads the BSP nodes of the GL nodes described by AGwa.
+    /// </summary>
     procedure LoadNodes(const AGwa: INodesGwa);
+    /// <summary>
+    ///   Loads the segs of the GL nodes described by AGwa.
+    /// </summary>
     procedure LoadSegs(const AGwa: INodesGwa);
   end;
 
   /// <summary>The nodes of the old engine, for the demos of the versions before 1.10 (only Doom)</summary>
   ILevelVanillaNodes = interface
+    /// <summary>
+    ///   Loads the nodes of the map at AMapLump the way the old engine did, so demos recorded with versions before
+    ///   1.10 stay in sync (Doom only).
+    /// </summary>
     ['{B3E07D52-4A96-4E1C-8F25-1C69D0A8E7B4}']
     procedure Load(AMapLump: Integer);
   end;
 
   /// <summary>The blockmap of the level and the removal of the slime trails</summary>
   ILevelBlockmap = interface
+    /// <summary>
+    ///   Loads the BLOCKMAP lump ALump into the blockmap structures of the level.
+    /// </summary>
     ['{6E14A8C3-B759-4D20-91F6-E2A0C47B3D85}']
     procedure Load(ALump: Integer);
+    /// <summary>
+    ///   Corrects the vertexes of the level that cause slime trails, a known flaw of the node builders, after the
+    ///   blockmap is loaded.
+    /// </summary>
     procedure RemoveSlimeTrails;
   end;
 
@@ -184,9 +235,23 @@ type
     ///   map (UDMF_Check)
     /// </summary>
     function Prepare(const AMapName: string): Boolean;
+    /// <summary>
+    ///   Copies the extra values of the UDMF map to the side structures. Returns True if something was applied.
+    /// </summary>
     function ApplySides: Boolean;
+    /// <summary>
+    ///   Copies the extra values of the UDMF map (flags, arguments, ids) to the line structures. Returns True if
+    ///   something was applied.
+    /// </summary>
     function ApplyLines: Boolean;
+    /// <summary>
+    ///   Copies the extra values of the UDMF map to the seg structures. Returns True if something was applied.
+    /// </summary>
     function ApplySegs: Boolean;
+    /// <summary>
+    ///   Copies the extra values of the UDMF map (light, planes, flags) to the sector structures. Returns True if
+    ///   something was applied.
+    /// </summary>
     function ApplySectors: Boolean;
   end;
 

@@ -29,19 +29,65 @@ type
     FInner: IZoneAllocator;
     FShutdown: IEngineShutdown;
   public
+    /// <summary>
+    ///   Keeps the real allocator AInner, shared with z_zone, and the shutdown service AShutdown used to stop the
+    ///   game. Raises EArgumentNilException when either is nil.
+    /// </summary>
     /// <param name="AShutdown">Stops the game when the zone refuses a pointer (I_Error)</param>
     /// <remarks>Raises EArgumentNilException if AInner or AShutdown is nil</remarks>
     constructor Create(const AInner: IZoneAllocator; const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Allocates ASize bytes with tag ATag and optional user pointer AUser, forwarding to the inner allocator. The
+    ///   block is not cleared.
+    /// </summary>
     function Allocate(ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>
+    ///   Resizes APointer through the inner allocator. If the zone rejects the pointer (EZoneException) the game is
+    ///   stopped with the message Z_Realloc and nil is returned.
+    /// </summary>
     function Reallocate(APointer: Pointer; ASize: Integer; ATag: Integer; AUser: PPointer): Pointer;
+    /// <summary>
+    ///   Frees APointer through the inner allocator. A pointer that is not a zone block (double free, never
+    ///   allocated) stops the game with a Z_Free message instead of raising.
+    /// </summary>
     procedure FreeBlock(APointer: Pointer);
+    /// <summary>
+    ///   Returns the size requested for the block APointer. An invalid pointer stops the game with a Z_Size message
+    ///   and gives 0.
+    /// </summary>
     function BlockSize(APointer: Pointer): Integer;
+    /// <summary>
+    ///   Changes the tag of the block APointer to ATag (for example from PU_STATIC to PU_CACHE), forwarding to the
+    ///   inner allocator.
+    /// </summary>
     procedure ChangeTag(APointer: Pointer; ATag: Integer);
+    /// <summary>
+    ///   Frees every block whose tag is between ALowTag and AHighTag inclusive and returns how many were freed.
+    /// </summary>
     function FreeTags(ALowTag, AHighTag: Integer): Integer;
+    /// <summary>
+    ///   After a table that holds user pointers moved, updates the pointers inside AOldStart for AByteCount bytes to
+    ///   follow it to ANewStart. Returns how many were changed.
+    /// </summary>
     function MoveUsers(AOldStart: Pointer; AByteCount: NativeInt; ANewStart: Pointer): Integer;
+    /// <summary>
+    ///   Checks the table of the blocks and every header of the zone; the inner allocator raises on the first damage
+    ///   found.
+    /// </summary>
     procedure CheckHeap;
+    /// <summary>
+    ///   Checks that no user pointer holds a small number instead of an address; the inner allocator raises when one
+    ///   does.
+    /// </summary>
     procedure CheckUsers;
+    /// <summary>
+    ///   Returns the usage figures of the zone (TZoneStatistics) as computed by the inner allocator.
+    /// </summary>
     function Statistics: TZoneStatistics;
+    /// <summary>
+    ///   Returns text lines describing the zone and every block with a tag between ALowTag and AHighTag, in table
+    ///   order, for the zone dump commands.
+    /// </summary>
     function Describe(ALowTag, AHighTag: Integer): TArray<string>;
   end;
 

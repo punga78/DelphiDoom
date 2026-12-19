@@ -71,10 +71,34 @@ type
   /// </summary>
   TRendererAlphaDrawers = class sealed
   public
+    /// <summary>
+    ///   Lowest detail 8 bit translucent column drawer. Draws only even columns, 2 pixels wide and 3 rows per texture
+    ///   sample, blending each pixel with the screen through the current trans8 table. Reads the dc_ registers of the
+    ///   column drawer.
+    /// </summary>
     class procedure R_DrawColumnAlphaLowest; static;
+    /// <summary>
+    ///   Low detail 8 bit translucent column drawer: each texture sample covers 3 rows, blended with the screen
+    ///   through the current trans8 table (curtrans8table). Reads the dc_ registers (dc_x, dc_yl, dc_yh, dc_iscale,
+    ///   dc_texturemid, dc_source, dc_colormap).
+    /// </summary>
     class procedure R_DrawColumnAlphaLow; static;
+    /// <summary>
+    ///   Medium detail 8 bit translucent column drawer: one screen row per sample, each pixel blended with the
+    ///   existing screen pixel through the current trans8 table. Reads the dc_ registers of the column drawer and
+    ///   writes the foreground screen.
+    /// </summary>
     class procedure R_DrawColumnAlphaMedium; static;
+    /// <summary>
+    ///   8 bit translucency done by dithering regardless of dc_alpha: draws only every other pixel (a checkerboard
+    ///   from the parity of dc_x and dc_yl) without blending. The dc_yl and dc_yh values are made even first, which
+    ///   modifies them.
+    /// </summary>
     class procedure R_DrawColumnAlphaMediumDiher; static;
+    /// <summary>
+    ///   32 bit translucent column drawer: blends each texture color of dc_colormap32 with the destination pixel of
+    ///   the 32 bit screen by the factor dc_alpha, channel by channel, writing every row of the column.
+    /// </summary>
     class procedure R_DrawColumnAlphaHi; static;
   end;
 

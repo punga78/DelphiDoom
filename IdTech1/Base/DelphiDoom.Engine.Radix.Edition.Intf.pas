@@ -24,7 +24,14 @@ type
     function GetEdition: TRadixEdition;
     /// <summary>The CRC-32 of the last file translated; 0 when there is none</summary>
     function GetCrc32: Cardinal;
+    /// <summary>
+    ///   Edition of the RADIX.DAT last translated, reUnknown until one is translated or when the file is not in the
+    ///   table of known editions.
+    /// </summary>
     property Edition: TRadixEdition read GetEdition;
+    /// <summary>
+    ///   CRC-32 of the last RADIX.DAT translated, or 0 when none has been translated.
+    /// </summary>
     property Crc32: Cardinal read GetCrc32;
   end;
 

@@ -24,7 +24,15 @@ type
     FLastName: string;
     FLastValue: string;
   public
+    /// <summary>
+    ///   Tells whether AName is a script constant (SC_GetConst). When it is, the name and its value as text are
+    ///   remembered for the next ValueOf call.
+    /// </summary>
     function Contains(const AName: string): Boolean;
+    /// <summary>
+    ///   Returns the value of the script constant AName as text, using the one remembered by Contains when the name
+    ///   is the same, otherwise looking it up. An unknown name gives the string 0.
+    /// </summary>
     function ValueOf(const AName: string): string;
   end;
 

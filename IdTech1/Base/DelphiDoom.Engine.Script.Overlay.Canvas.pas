@@ -23,16 +23,55 @@ type
   /// <summary>The overlay canvas of the game: v_video, r_hires, w_wad, hu_stuff and the level time</summary>
   TEngineOverlayCanvas = class(TInterfacedObject, IOverlayCanvas)
   public
+    /// <summary>
+    ///   Returns the width in pixels of the foreground screen (SCN_FG) as given by V_GetScreenWidth.
+    /// </summary>
     function ScreenWidth: Integer;
+    /// <summary>
+    ///   Returns the height in pixels of the foreground screen (SCN_FG) as given by V_GetScreenHeight.
+    /// </summary>
     function ScreenHeight: Integer;
+    /// <summary>
+    ///   Returns the level time in tics (TTickState.LevelTime) for overlay scripts.
+    /// </summary>
     function LevelTime: Integer;
+    /// <summary>
+    ///   Returns the palette index closest to the RGB color (ARed, AGreen, ABlue) in the current video palette
+    ///   (V_FindAproxColorIndex).
+    /// </summary>
     function FindColorIndex(const ARed, AGreen, ABlue: Byte): Byte;
+    /// <summary>
+    ///   Returns the lump number of the patch or sprite named AName, or a negative value if there is none
+    ///   (W_CheckNumForName restricted to TYPE_PATCH or TYPE_SPRITE).
+    /// </summary>
     function FindPatchLump(const AName: string): Integer;
+    /// <summary>
+    ///   Loads the lump ALump into the zone with the PU_STATIC tag and returns the pointer, so it stays resident
+    ///   until freed.
+    /// </summary>
     function CachePatch(const ALump: Integer): Pointer;
+    /// <summary>
+    ///   Returns the HUD font patch for AChar when it lies in the font range of the game (HU_FONTSTART up to
+    ///   HU_FONTEND in Doom and Strife, HU_CFONTEND in Heretic and Hexen), otherwise nil.
+    /// </summary>
     function FontPatch(const AChar: Char): Pointer;
+    /// <summary>
+    ///   Returns the firstinterpolation flag of the net loop: True for the first interpolated frame of a game tic.
+    /// </summary>
     function IsFirstInterpolation: Boolean;
+    /// <summary>
+    ///   Writes AText to the engine warning log (I_Warning).
+    /// </summary>
     procedure Warning(const AText: string);
+    /// <summary>
+    ///   Sets needsbackscreen so the renderer redraws the background behind the view on the next frame.
+    /// </summary>
     procedure MarkScreenDirty;
+    /// <summary>
+    ///   Copies the overlay in AData onto the frame: for each overlay pixel that is not 0 it writes the palette index
+    ///   (8 bit screen) or the videopal color (32 bit screen). Large areas are split across worker threads when
+    ///   multithreading is on, OpenGL always uses the 32 bit path.
+    /// </summary>
     procedure Flash(const AData: TOverlayFlashData);
   end;
 

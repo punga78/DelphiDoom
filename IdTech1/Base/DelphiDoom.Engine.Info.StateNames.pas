@@ -48,10 +48,23 @@ type
     FNames: TInfoStateNames;
     function InfoOf(const AActor: Pmobj_t): TInfoMobj;
   public
+    /// <summary>
+    ///   Keeps the mobj table source ATables and creates the state-name resolver (TInfoStateNames) from the state
+    ///   tokens (ATokens), the thing names (AThings) and the state text (AText).
+    /// </summary>
     constructor Create(const ATables: IInfoMobjSource; const ATokens: IInfoStateTokens;
       const AThings: IInfoThingNames; const AText: IInfoStateText);
     destructor Destroy; override;
+    /// <summary>
+    ///   Resolves the state label AText for the actor AActor, using the mobjinfo entry of its type. Result of the
+    ///   P_GetStateFromName lookup: the state number, as the actions of a script expect it.
+    /// </summary>
     function StateFromName(const AActor: Pmobj_t; const AText: string): Integer;
+    /// <summary>
+    ///   Resolves AText (a label with an optional offset) for AActor, also passing the index of its current state
+    ///   (computed from the state pointer), so the offset is relative to it. Used by
+    ///   P_GetStateFromNameWithOffsetCheck in the jump actions.
+    /// </summary>
     function StateFromNameWithOffset(const AActor: Pmobj_t; const AText: string): Integer;
   end;
 

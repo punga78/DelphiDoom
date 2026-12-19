@@ -22,7 +22,14 @@ type
   strict private
     FMatcher: IColorMatcher;
   public
+    /// <summary>
+    ///   Keeps the color matcher AMatcher of the Palette library. Raises EArgumentNilException when it is nil.
+    /// </summary>
     constructor Create(const AMatcher: IColorMatcher);
+    /// <summary>
+    ///   Finds the index of the palette color closest to AColor within the range ALow..AHigh of APalette, delegating
+    ///   to FindApproximateIndex of the matcher (the role of V_FindAproxColorIndex).
+    /// </summary>
     function Nearest(const APalette: TImagingPixels; AColor: Cardinal;
       ALow, AHigh: Integer): Integer;
   end;

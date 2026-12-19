@@ -67,22 +67,44 @@ type
     // P_CheckSight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns True when t2 can be seen from the eyes of t1. First rejects through the REJECT table and the heights
+    ///   of the 3D floor and height sectors, then walks the BSP (or the blockmap in Hexen and for old demos) testing
+    ///   the lines on the way.
+    /// </summary>
     class function P_CheckSight(t1: Pmobj_t; t2: Pmobj_t): boolean; static;
     //==============================================================================
     //
     // P_CheckSightXYZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Same line of sight test as P_CheckSight, but from the point (x, y, z) instead of a thing: used by the player
+    ///   trace code. Fully implemented only in Doom; in the other games it calls P_CheckCameraSight with the same
+    ///   arguments.
+    /// </summary>
     class function P_CheckSightXYZ(const x, y, z: fixed_t; t2: Pmobj_t): boolean; static;
 {$IFDEF HEXEN}
     // P_SightPathTraverse
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only. Traverses the blockmap from (x1, y1) to (x2, y2) using the sight slopes and returns False when a
+    ///   line blocks the view. Chooses the 64 bit version on large maps or with the internal blockmap format.
+    /// </summary>
     class function P_SightPathTraverse(x1, y1, x2, y2: fixed_t): boolean; static;
 {$ENDIF}
 {$IFDEF HEXEN}
+    /// <summary>
+    ///   Hexen version: tells whether the chase camera at (camx, camy, camz) can see mo. Sets the sight slopes from
+    ///   the height of mo and then traverses the path to its position; False when mo is nil.
+    /// </summary>
     class function P_CheckCameraSight(camx, camy, camz: fixed_t; mo: Pmobj_t): boolean; static;
 {$ELSE}
+    /// <summary>
+    ///   Used by the chase camera view: tells whether the camera at (camx, camy, camz) can see mo (normally the
+    ///   player). Builds the line of sight from the camera to the target and walks the BSP; False when mo is nil.
+    /// </summary>
     class function P_CheckCameraSight(const camx, camy, camz: fixed_t; const mo: Pmobj_t): boolean; static;
 {$ENDIF}
   end;

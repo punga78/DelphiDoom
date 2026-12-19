@@ -62,9 +62,26 @@ type
   /// </summary>
   TRendererSubtractiveDrawers = class sealed
   public
+    /// <summary>
+    ///   Lowest detail 8 bit subtractive column drawer. Draws only even columns, 2 pixels wide and 3 rows per sample,
+    ///   combining the texture with the screen through the current subtract8 table. Reads the dc_ registers.
+    /// </summary>
     class procedure R_DrawColumnSubtractLowest; static;
+    /// <summary>
+    ///   Low detail 8 bit subtractive column drawer: each texture sample covers 3 rows, combined with the screen
+    ///   through the current subtract8 table (cursubtract8table).
+    /// </summary>
     class procedure R_DrawColumnSubtractLow; static;
+    /// <summary>
+    ///   Medium detail 8 bit subtractive column drawer: one row per sample, the screen pixel is looked up with the
+    ///   texture color in cursubtract8table, which darkens the background. Reads the dc_ registers and writes the
+    ///   foreground screen.
+    /// </summary>
     class procedure R_DrawColumnSubtractMedium; static;
+    /// <summary>
+    ///   32 bit subtractive column drawer: subtracts, channel by channel and not below 0, the texture color (scaled
+    ///   by dc_alpha when below FRACUNIT) from the pixel of the 32 bit screen.
+    /// </summary>
     class procedure R_DrawColumnSubtractHi; static;
   end;
 

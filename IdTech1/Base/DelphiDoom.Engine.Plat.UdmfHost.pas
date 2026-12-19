@@ -24,12 +24,33 @@ type
   /// </summary>
   TEngineUdmfPlatHost = class(TInterfacedObject, IPlatHost)
   public
+    /// <summary>
+    ///   Moves the floor of ASector toward ADestination at ASpeed in direction ADirection with TH_MovePlane (crush
+    ///   mode from ACrush, no ceiling flag) and maps its result to Crushed, PastDestination or Ok.
+    /// </summary>
     function MovePlane(ASector: Pointer; ASpeed, ADestination: Integer; ACrush: Boolean;
       ADirection: Integer): TPlatMoveResult;
+    /// <summary>
+    ///   Returns the current floor height of ASector (floorheight field).
+    /// </summary>
     function GetFloorHeight(ASector: Pointer): Integer;
+    /// <summary>
+    ///   Plays or stops the platform sound at the sector sound origin. In Hexen it starts or stops a sound sequence
+    ///   (SEQ_PLATFORM plus the sector seqType); in the other games it uses S_StartSound with seqType as the sound,
+    ///   or S_StopSound.
+    /// </summary>
     procedure PlaySound(ASector: Pointer; ASound: TPlatSound);
+    /// <summary>
+    ///   Returns the level time in tics (TTickState.LevelTime).
+    /// </summary>
     function GetLevelTime: Integer;
+    /// <summary>
+    ///   Always returns True: scripted platforms behave the same whatever the engine version of the demo.
+    /// </summary>
     function IsModernEngine: Boolean;
+    /// <summary>
+    ///   Removes the plat APlat from the list of active platforms (PH_RemoveActivePlat).
+    /// </summary>
     procedure RemovePlat(APlat: Pointer);
   end;
 

@@ -21,8 +21,16 @@ type
   strict private
     FSaveFileNames: ISaveFileNames;
   public
+    /// <summary>
+    ///   Keeps the object ASaveFileNames that places a file in the folder of the saved files. Raises
+    ///   EArgumentNilException when it is nil.
+    /// </summary>
     /// <param name="ASaveFileNames">Gives the name that a file has in the folder of the saved files</param>
     constructor Create(const ASaveFileNames: ISaveFileNames);
+    /// <summary>
+    ///   Returns the full path of ARelativeName in the folder of the saved files (screenshots go next to the
+    ///   savegames), as resolved by ISaveFileNames.
+    /// </summary>
     function PathOf(const ARelativeName: string): string;
   end;
 

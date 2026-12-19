@@ -27,11 +27,25 @@ type
   strict private
     FVariables: TList<IConsoleVariable>;
   public
+    /// <summary>
+    ///   Builds the list of console variables from ATable, wrapping every row of the options table that is not a
+    ///   group (cikGroup) in a console variable, in table order. Raises EArgumentNilException when ATable is nil.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if ATable is nil</remarks>
     constructor Create(const ATable: IConfigurationTable);
     destructor Destroy; override;
+    /// <summary>
+    ///   Returns the number of console variables, that is the rows of the options table that are not groups.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Returns the console variable at AIndex, in the order of the options table. AIndex must be inside 0..Count-1.
+    /// </summary>
     function Item(AIndex: Integer): IConsoleVariable;
+    /// <summary>
+    ///   Returns the first variable whose name equals AName (exact, case sensitive comparison), as the old loop over
+    ///   the table did, or nil when there is none.
+    /// </summary>
     function Find(const AName: string): IConsoleVariable;
   end;
 

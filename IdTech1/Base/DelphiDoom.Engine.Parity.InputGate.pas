@@ -26,7 +26,15 @@ type
     FReal: IInputGate;
     FSwitch: IParitySwitch;
   public
+    /// <summary>
+    ///   Keeps the real input gate (AReal) and the parity switch (ASwitch) that tells whether the parity tools are
+    ///   active. Raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const AReal: IInputGate; const ASwitch: IParitySwitch);
+    /// <summary>
+    ///   Returns False while the parity tools are active, so no keyboard, mouse or joystick event reaches the game
+    ///   during a recorded demo; otherwise returns what the real gate says.
+    /// </summary>
     function IsInputAllowed: Boolean;
   end;
 
