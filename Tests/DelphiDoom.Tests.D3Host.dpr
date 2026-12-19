@@ -368,6 +368,7 @@ uses
   DelphiDoom.Tests.D3Game.EventCatalog in 'Source\DelphiDoom.Tests.D3Game.EventCatalog.pas',
   DelphiDoom.Tests.D3Game.SysWorldEvents in 'Source\DelphiDoom.Tests.D3Game.SysWorldEvents.pas',
   DelphiDoom.Tests.Doom3.Application in 'Source\DelphiDoom.Tests.Doom3.Application.pas',
+  DelphiDoom.Tests.Doom3.Guis in 'Source\DelphiDoom.Tests.Doom3.Guis.pas',
   DelphiDoom.Tests.Doom3.CVars in 'Source\DelphiDoom.Tests.Doom3.CVars.pas',
   DelphiDoom.Tests.D3Game.PlayerMapLoader in 'Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas';
 
