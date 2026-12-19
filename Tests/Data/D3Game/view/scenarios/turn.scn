@@ -1,0 +1,85 @@
+# Doom 3 view harness scenario: turning (GunTurningOffset after 64 frames), the pitch clamp, centerView, the zoom, a tilted gravity.
+origin 32 32 0
+spawn 0 0 0
+weapon 4 0.5 3 300 0.01 40
+time 16 60 16
+think
+weaponpos
+cmd 0 0 0 0 0 0
+time 32 61 16
+think
+cmd 0 0 0 2000 0 0
+time 48 62 16
+think
+cmd 0 0 0 4000 0 0
+time 64 63 16
+think
+weaponpos
+cmd 0 0 0 6000 0 0
+time 80 64 16
+think
+weaponpos
+cmd 0 0 0 9000 0 0
+time 96 65 16
+think
+weaponpos
+cmd 0 0 1000 12000 0 0
+time 112 66 16
+think
+weaponpos
+cmd 0 0 1000 32000 0 0
+time 128 67 16
+think
+weaponpos
+cmd 0 0 1000 -32000 0 0
+time 144 68 16
+think
+weaponpos
+# looking far down: the pitch is clamped
+cmd 0 0 20000 -32000 0 0
+time 160 69 16
+think
+weaponpos
+# mouse look released: centerView brings the pitch back in 200 ms
+cmd 0 0 20000 -32000 0 16
+time 176 70 16
+think
+cmd 0 0 20000 -32000 0 0
+time 192 71 16
+think
+time 288 72 16
+think
+time 400 73 16
+think
+# the zoom
+fov
+cmd 0 0 20000 -32000 0 4
+time 416 74 16
+think
+fov
+time 516 75 16
+fov
+time 700 76 16
+fov
+cmd 0 0 20000 -32000 0 0
+time 716 77 16
+think
+fov
+time 816 78 16
+fov
+# no weapon: no zoom
+weapon 0
+fov
+weapon 4 0.5 3 300 0.01 40
+# a tilted gravity
+gravity 300 0 -1000
+motion 50 50 0 0 0 0 1 0 0 0
+cmd 127 0 0 -32000 0 0
+time 900 79 16
+think
+weaponpos
+time 916 80 16
+think
+weaponpos
+gravity 0 0 -1066
+bobtable

@@ -35,6 +35,7 @@ type
     function Play(const AEngine: TD3Engine): Integer;
     procedure PrintSummary(const AEngine: TD3Engine);
     procedure PrintRenderSummary(const AEngine: TD3Engine);
+    procedure PrintPlayerView(const AEngine: TD3Engine);
     function Execute(const AArguments: TArray<string>): Integer;
   public
     /// <summary>A program on the given environment</summary>
@@ -50,7 +51,9 @@ uses
   DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types, DelphiDoom.Doom3.GuiSystem,
   DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.SmokeParticles,
-  DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel;
+  DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
+  DelphiDoom.D3Game.PlayerWeapon.Intf;
 
 const
   SHeadlessOption = '-headless';
@@ -99,6 +102,9 @@ const
     '%d damages passed to the body';
   SSummarySmoke = 'smoke: %d particles emitted, %d alive in %d stages; the last view that made the smoke drew %d ' +
     'particles in %d surfaces';
+  SSummaryPlayerView = 'player view: eye %s, fov %s x %s, %d recoil kicks, %d damage kicks, largest kick %s ' +
+    'degrees; view weapon placed %d times, largest gun angle %s degrees, muzzle rise in %d frames; muzzle flash ' +
+    'lights %d added, %d freed';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -324,6 +330,47 @@ begin
   if Supports(AEngine.Game.DamageStats, ID3HeadStats, LHeads) then
     Print(Format(SSummaryHeads, [LHeads.GetHeads, LHeads.GetPresented, LHeads.GetLinked,
       LHeads.GetAttachmentDamages]));
+  PrintPlayerView(AEngine);
+end;
+
+
+procedure TD3HeadlessApplication.PrintPlayerView(const AEngine: TD3Engine);
+var
+  LEntity: TD3Entity;
+  LPlayer: TD3Player;
+  LWeapon: ID3PlayerWeapon;
+  LMuzzleRises: Integer;
+  LFlashAdded: Integer;
+  LFlashFreed: Integer;
+
+  // two decimals: x87 and SSE can differ in the last bit of a float
+  function Round2(const AValue: Single): string;
+  begin
+    Result := FormatFloat('0.00', AValue, TFormatSettings.Invariant);
+  end;
+
+begin
+  LEntity := AEngine.Game.Game.GetLocalPlayer;
+  if not (LEntity is TD3Player) then
+    Exit;
+  LPlayer := TD3Player(LEntity);
+  LMuzzleRises := 0;
+  LFlashAdded := 0;
+  LFlashFreed := 0;
+  LWeapon := LPlayer.Weapons.GetWeapon;
+  if Assigned(LWeapon) and (LWeapon.GetEntity is TD3Weapon) then
+  begin
+    LMuzzleRises := TD3Weapon(LWeapon.GetEntity).MuzzleRise.Applied;
+    if Assigned(TD3Weapon(LWeapon.GetEntity).FlashLight) then
+    begin
+      LFlashAdded := TD3Weapon(LWeapon.GetEntity).FlashLight.Added;
+      LFlashFreed := TD3Weapon(LWeapon.GetEntity).FlashLight.Freed;
+    end;
+  end;
+  Print(Format(SSummaryPlayerView, [Round2(LPlayer.View.Bob.EyeHeight), Round2(LPlayer.RenderView.FovX),
+    Round2(LPlayer.RenderView.FovY), LPlayer.View.Feedback.RecoilKicks, LPlayer.View.Feedback.DamageKicks,
+    Round2(LPlayer.View.LargestKick), LPlayer.View.WeaponPlacements, Round2(LPlayer.View.LargestGunAngle),
+    LMuzzleRises, LFlashAdded, LFlashFreed]));
 end;
 
 end.

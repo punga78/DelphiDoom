@@ -31,7 +31,10 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Weapon.Fire, DelphiDoom.D3Game.Weapon.Script,
-  DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf;
+  DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerView.Types,
+  DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.WeaponViewOwner.Intf,
+  DelphiDoom.D3Game.Weapon.MuzzleRise, DelphiDoom.D3Game.WeaponFlashLight, DelphiDoom.D3Game.WeaponFlash.Types,
+  DelphiDoom.D3Render.Defs.Intf;
 
 type
   /// <summary>weaponStatus_t</summary>
@@ -44,7 +47,7 @@ type
   ///   <para>The player sees it as <c>ID3PlayerWeapon</c>, with no reference counting: the table of the game owns
   ///   the entity, as the game owns itself behind <c>ID3EntityGame</c>.</para>
   /// </summary>
-  TD3Weapon = class(TD3AnimatedEntity, ID3PlayerWeapon)
+  TD3Weapon = class(TD3AnimatedEntity, ID3PlayerWeapon, ID3WeaponView)
   strict private
     FOwner: ID3WeaponOwner;
     FScript: TD3WeaponScript;
@@ -68,6 +71,13 @@ type
     FFlashJointWorld: Integer;
     FBarrelJointWorld: Integer;
     FEjectJointWorld: Integer;
+    FMuzzleRise: TD3WeaponMuzzleRise;
+    FViewOffsets: TD3WeaponViewOffsets;
+    FFlashLight: TD3WeaponFlashLight;
+    FFlashJointView: Integer;
+    FPlayerViewAxis: TIdMat3;
+    function RenderDefs: ID3RenderDefs;
+    function FlashPlacement: TD3FlashPlacement;
     procedure CreateFire;
     procedure InitWorldModel(const ADef: TIdDict);
     procedure ResetShaderParms;
@@ -85,6 +95,14 @@ type
   public
     /// <summary>The entity itself (ID3PlayerWeapon)</summary>
     function GetEntity: TD3Entity;
+    /// <summary>The offsets of the view weapon and the zoom of the def (ID3WeaponView)</summary>
+    function GetViewOffsets: TD3WeaponViewOffsets;
+    /// <summary>The kick of a repeat firing weapon on the view model (MuzzleRise)</summary>
+    property MuzzleRise: TD3WeaponMuzzleRise read FMuzzleRise;
+    /// <summary>The muzzle flash lights (nil in a world that is not a game)</summary>
+    property FlashLight: TD3WeaponFlashLight read FFlashLight;
+    /// <summary>idWeapon::MuzzleFlashLight: the lights of the flash of a shot</summary>
+    procedure MuzzleFlashLight;
     /// <summary>A weapon with no def; its thread and world model come at the spawn</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
       const AAnimation: ID3Animation);
@@ -198,7 +216,7 @@ uses
   System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
-  DelphiDoom.D3Game.ShotWorld;
+  DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf;
 
 type
   /// <summary>The weapon and its owner as the fire sees them (idWeapon and owner of Event_LaunchProjectiles)</summary>
@@ -363,7 +381,7 @@ end;
 
 procedure TD3WeaponFireHost.MuzzleFlashLight;
 begin
-  // the light of the flash needs the render lights of the weapon: not ported
+  FWeapon.MuzzleFlashLight;
 end;
 
 { TD3Weapon }
@@ -377,6 +395,10 @@ begin
   FBarrelJointWorld := D3_INVALID_JOINT;
   FEjectJointWorld := D3_INVALID_JOINT;
   FAllowDrop := True;
+  FMuzzleRise := TD3WeaponMuzzleRise.Create;
+  FFlashJointView := D3_INVALID_JOINT;
+  FPlayerViewAxis := TIdMat3.Identity;
+  FViewOffsets := TD3WeaponViewOffsets.Cleared;
 end;
 
 destructor TD3Weapon.Destroy;
@@ -390,6 +412,8 @@ begin
     LWorldModel.Free;
   FreeAndNil(FFire);
   FreeAndNil(FScript);
+  FreeAndNil(FMuzzleRise);
+  FreeAndNil(FFlashLight);
   FOwner := nil;
   inherited Destroy;
 end;
@@ -406,6 +430,7 @@ begin
   LWorldModel := LWeapon.Game.SpawnEntityClass(SAnimatedEntityClass, nil);
   LWeapon.FWorldModel := TD3EntityPtr.Make(LWeapon.Game, LWorldModel);
   LWeapon.FScript := TD3WeaponScript.Create(LWeapon.Game.GetActorScripts, LWeapon.World, LWeapon.EntityNumber);
+  LWeapon.FFlashLight := TD3WeaponFlashLight.Create(TD3GameShotWorld.Create(LWeapon.Game, LWeapon.World));
   LWeapon.CreateFire;
   // the constructor of the original clears the weapon before the spawn: the thread did not exist then
   LWeapon.Clear;
@@ -451,6 +476,36 @@ end;
 function TD3Weapon.GetEntity: TD3Entity;
 begin
   Result := Self;
+end;
+
+function TD3Weapon.RenderDefs: ID3RenderDefs;
+var
+  LGame: ID3PlayerGame;
+begin
+  Result := nil;
+  if Supports(Game, ID3PlayerGame, LGame) and Assigned(LGame.GetRenderWorld) then
+    Result := LGame.GetRenderWorld.Defs;
+end;
+
+function TD3Weapon.FlashPlacement: TD3FlashPlacement;
+begin
+  // idWeapon::UpdateFlashPosition: the joints of the two models in world space
+  FFire.GetGlobalJointTransform(True, FFlashJointView, Result.ViewOrigin, Result.ViewAxis);
+  FFire.GetGlobalJointTransform(False, FFlashJointWorld, Result.WorldOrigin, Result.WorldAxis);
+  Result.PlayerViewAxis := FPlayerViewAxis;
+  Result.Owner := OwnerEntity;
+end;
+
+procedure TD3Weapon.MuzzleFlashLight;
+begin
+  if Assigned(FFlashLight) then
+    FFlashLight.MuzzleFlashLight(RenderDefs, FFlashJointView <> D3_INVALID_JOINT, FFire.LightOn, Time,
+      GetShaderParm(D3_SHADERPARM_ACTIVE), FlashPlacement);
+end;
+
+function TD3Weapon.GetViewOffsets: TD3WeaponViewOffsets;
+begin
+  Result := FViewOffsets;
 end;
 
 function TD3Weapon.WeaponTime: Integer;
@@ -555,6 +610,11 @@ begin
   FEjectJointWorld := D3_INVALID_JOINT;
   FAllowDrop := True;
   FSoundHum := '';
+  FViewOffsets := TD3WeaponViewOffsets.Cleared;
+  FMuzzleRise.Clear;
+  if Assigned(FFlashLight) then
+    FFlashLight.Clear(RenderDefs);
+  FFlashJointView := D3_INVALID_JOINT;
   // the ammo, the kick and the views of the fire
   if Assigned(Game) then
     CreateFire;
@@ -598,6 +658,7 @@ var
   LAmmoType, LClip, LAmmoAvail, LLength: Integer;
   LName, LObjectType: AnsiString;
   LObjects: ID3ScriptObjects;
+  LOwner: TD3Entity;
 begin
   Clear;
 
@@ -625,6 +686,7 @@ begin
 
   // find some joints in the model for locating effects
   FBarrelJointView := Animator.GetJointHandle('barrel');
+  FFlashJointView := Animator.GetJointHandle('flash');
 
   LName := LDict.GetString('def_projectile');
   if (LName <> '') and not Assigned(World.FindEntityDef(LName)) then
@@ -650,6 +712,11 @@ begin
       LClip := LAmmoAvail;
   end;
   FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, LClip);
+  FMuzzleRise.ReadWeaponDef(LDict);
+  LOwner := OwnerEntity;
+  if Assigned(FFlashLight) and Assigned(LOwner) then
+    FFlashLight.ReadWeaponDef(LDict, LOwner.EntityNumber);
+  FViewOffsets := TD3WeaponViewOffsets.FromWeaponDef(LDict);
 
   if not LDict.GetString('weapon_scriptobject', '', LObjectType) then
     World.Error(AnsiString(Format(SNoScriptObject, [string(AObjectName)])));
@@ -674,12 +741,21 @@ end;
 procedure TD3Weapon.PresentWeapon(const AViewOrigin: TIdVec3; const AViewAxis: TIdMat3);
 var
   LViewOrigin: TIdVec3;
+  LViewAxis: TIdMat3;
   LFraction: Single;
+  LViewOwner: ID3WeaponViewOwner;
 begin
   FFire.SetPlayerView(AViewOrigin, AViewAxis);
+  FPlayerViewAxis := AViewAxis;
 
-  // idPlayer::CalculateViewWeaponPos is not ported (no bobbing, no gun offsets): the weapon is at the view
-  LViewOrigin := AViewOrigin;
+  // calculate weapon position based on player movement bobbing (an owner that cannot: the weapon is at the view)
+  if Supports(FOwner, ID3WeaponViewOwner, LViewOwner) then
+    LViewOwner.CalculateViewWeaponPos(FViewOffsets, LViewOrigin, LViewAxis)
+  else
+  begin
+    LViewOrigin := AViewOrigin;
+    LViewAxis := AViewAxis;
+  end;
 
   // hide offset is for dropping the gun when approaching a GUI or NPC
   // This is simpler to manage than doing the weapon put-away animation
@@ -701,14 +777,15 @@ begin
     if FHide and FDisabled then
       Hide;
   end;
-  LViewOrigin := LViewOrigin + AViewAxis.Rows[2] * FHideOffset;
+  LViewOrigin := LViewOrigin + LViewAxis.Rows[2] * FHideOffset;
 
-  // MuzzleRise is not ported: the kick moves only the view model
-  FFire.SetViewWeapon(LViewOrigin, AViewAxis);
+  // kick up based on repeat firing
+  FMuzzleRise.Apply(FFire.KickEndTime, Time, LViewOrigin, LViewAxis);
+  FFire.SetViewWeapon(LViewOrigin, LViewAxis);
 
   // set the physics position and orientation
   GetPhysics.SetOrigin(LViewOrigin);
-  GetPhysics.SetAxis(AViewAxis);
+  GetPhysics.SetAxis(LViewAxis);
   UpdateVisuals;
 
   // update the weapon script
@@ -719,6 +796,10 @@ begin
 
   // present the model
   Present;
+
+  // remove the muzzle flash light when it's done, else update it, so it moves with the gun
+  if Assigned(FFlashLight) then
+    FFlashLight.Present(RenderDefs, IsHidden, FFire.LightOn, Time, FlashPlacement);
 
   if (FStatus <> wpReady) and (FSoundHum <> '') then
     StopSound(D3_SND_CHANNEL_BODY);

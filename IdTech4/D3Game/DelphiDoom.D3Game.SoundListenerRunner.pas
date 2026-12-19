@@ -4,9 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): the call of gameSoundWorld->PlaceListener in  }
 {  idPlayerView::SingleView (game\PlayerView.cpp): the view of the player, its }
-{  entity number plus one and the time of the game. Without a renderer the     }
-{  view is the eye of the player (origin, pm_normalviewheight, view angles)    }
-{  or the camera of a cinematic.                                               }
+{  entity number plus one and the time of the game. The view is the one the    }
+{  player calculated for the tic (first person or the camera of a cinematic);  }
+{  before the first one, the eye of the player (pm_normalviewheight).          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -81,7 +81,6 @@ end;
 procedure TD3SoundListenerRunner.PlaceListener;
 var
   LEntity: TD3Entity;
-  LCamera: TD3Entity;
   LPlayer: TD3Player;
   LOrigin: TIdVec3;
   LAxis: TIdMat3;
@@ -93,8 +92,8 @@ begin
   if not (LEntity is TD3Player) then
     Exit;
   LPlayer := TD3Player(LEntity);
-  LCamera := FGame.GetCamera;
-  if Assigned(LCamera) and LPlayer.HasRenderViewAt(FGame.Time) then
+  // the view of the player calculated for this tic: the camera or the first person view (idPlayerView::SingleView)
+  if LPlayer.HasRenderViewAt(FGame.Time) then
   begin
     LOrigin := LPlayer.RenderView.Origin;
     LAxis := LPlayer.RenderView.Axis;

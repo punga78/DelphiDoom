@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.World.Intf,
   DelphiDoom.Geometry.TexturedPoint, DelphiDoom.D3Render.Decal.Types, DelphiDoom.D3Render.Decals.Intf,
   DelphiDoom.D3Render.DecalProjector, DelphiDoom.D3Render.ModelResolver.Intf, DelphiDoom.D3Render.ModelResolution.Intf,
-  DelphiDoom.D3Render.EntityHandles.Intf;
+  DelphiDoom.D3Render.EntityHandles.Intf, DelphiDoom.D3Render.LightHandles.Intf;
 
 type
   /// <summary>
@@ -48,7 +48,7 @@ type
   /// </summary>
   TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
     ID3RenderViews, ID3RenderScenes, ID3RenderSettings, ID3RenderDecals, ID3RenderModelResolution,
-    ID3RenderEntityHandles)
+    ID3RenderEntityHandles, ID3RenderLightHandles)
   strict private
     FReader: IProcFileReader;
     FLog: IIdLibLog;
@@ -148,6 +148,8 @@ type
     function DecalStats(const AEntityHandle: Integer): TD3DecalStats;
     // ID3RenderEntityHandles
     function IsEntityDef(const AHandle: Integer): Boolean;
+    // ID3RenderLightHandles
+    function IsLightDef(const AHandle: Integer): Boolean;
   end;
 
 implementation
@@ -462,6 +464,11 @@ end;
 function TD3RenderWorld.IsEntityDef(const AHandle: Integer): Boolean;
 begin
   Result := Assigned(FEntities.Find(AHandle));
+end;
+
+function TD3RenderWorld.IsLightDef(const AHandle: Integer): Boolean;
+begin
+  Result := Assigned(FLights.Find(AHandle));
 end;
 
 function TD3RenderWorld.NumLightDefs: Integer;

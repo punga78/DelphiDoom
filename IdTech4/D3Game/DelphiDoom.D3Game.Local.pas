@@ -35,7 +35,8 @@ uses
   DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Portals.Intf,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf,
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
-  DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf;
+  DelphiDoom.D3Game.DamageStats.Intf, DelphiDoom.D3Game.RadiusDamage.Intf, DelphiDoom.D3Game.UserInfo.Intf,
+  DelphiDoom.D3Game.PlayerGame.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -97,6 +98,8 @@ type
     ///   dormant)
     /// </summary>
     Dormancy: ID3DormancyControl;
+    /// <summary>gameLocal.userInfo of the clients; may be nil (the defaults of the cvars)</summary>
+    UserInfo: ID3UserInfo;
   end;
 
   /// <summary>
@@ -113,7 +116,7 @@ type
   ///   as an interface only to ask.</para>
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
-    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame)
+    ID3GamePortals, ID3GameDormancy, ID3DamageEffectGame, ID3PlayerGame)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -403,6 +406,14 @@ type
     function IsSkippingCinematic: Boolean;
     /// <summary>gameLocal.msec</summary>
     function GetMsec: Integer;
+    /// <summary>gameLocal.framenum (ID3PlayerGame)</summary>
+    function GetFrameNum: Integer;
+    /// <summary>g_skill of the settings, 1 without them (ID3PlayerGame)</summary>
+    function GetPlayerSkill: Integer;
+    /// <summary>The user info of the services, the default without them (ID3PlayerGame)</summary>
+    function GetUserInfoBool(const AClientNum: Integer; const AKey: AnsiString; const ADefault: Boolean): Boolean;
+    /// <summary>The render world of the services (ID3PlayerGame)</summary>
+    function GetRenderWorld: ID3RenderWorld;
     /// <summary>idGameLocal::CalcFov with <c>AspectRatio</c>; an error if the result is not positive</summary>
     procedure CalcViewFov(const ABaseFov: Single; out AFovX, AFovY: Single);
     /// <summary>
@@ -1736,6 +1747,31 @@ end;
 function TD3GameLocal.IsSkippingCinematic: Boolean;
 begin
   Result := FSkipCinematic;
+end;
+
+function TD3GameLocal.GetFrameNum: Integer;
+begin
+  Result := FFrameNum;
+end;
+
+function TD3GameLocal.GetPlayerSkill: Integer;
+begin
+  Result := 1;
+  if Assigned(FServices.Settings) then
+    Result := FServices.Settings.GetSkill;
+end;
+
+function TD3GameLocal.GetUserInfoBool(const AClientNum: Integer; const AKey: AnsiString;
+  const ADefault: Boolean): Boolean;
+begin
+  Result := ADefault;
+  if Assigned(FServices.UserInfo) then
+    Result := FServices.UserInfo.GetUserInfoBool(AClientNum, AKey);
+end;
+
+function TD3GameLocal.GetRenderWorld: ID3RenderWorld;
+begin
+  Result := FServices.RenderWorld;
 end;
 
 function TD3GameLocal.GetMsec: Integer;
