@@ -48,6 +48,9 @@ type
     class function CreateDataTool(const AThings: IExportThingSource; const AStates: IExportStateSource;
       const ASounds: IExportSoundSource; const AActions: IExportActionCheck;
       const AFiles: IExportDataFiles): IExportDataTool; static;
+    /// <summary>The writer of the Pascal unit with the data of a game, a record per line (issue #272)</summary>
+    class function CreateInfoDataWriter(AGame: TExportGame; const AThings: IExportThingSource;
+      const AStates: IExportStateSource; const ASounds: IExportSoundSource): IExportInfoDataWriter; static;
   end;
 
 implementation
@@ -56,7 +59,8 @@ uses
   DelphiDoom.TableExport.Profiles, DelphiDoom.TableExport.DehWriter, DelphiDoom.TableExport.CsvWriter,
   DelphiDoom.TableExport.ActorDefWriter, DelphiDoom.TableExport.WeaponDefWriter,
   DelphiDoom.TableExport.StateOwnersWriter, DelphiDoom.TableExport.PascalWriter,
-  DelphiDoom.TableExport.DataTool;
+  DelphiDoom.TableExport.DataTool, DelphiDoom.TableExport.InfoDataProfiles,
+  DelphiDoom.TableExport.InfoDataWriter;
 
 { TTableExportFactory }
 
@@ -108,6 +112,13 @@ class function TTableExportFactory.CreateDataTool(const AThings: IExportThingSou
   const AFiles: IExportDataFiles): IExportDataTool;
 begin
   Result := TExportDataTool.Create(AThings, AStates, ASounds, AActions, AFiles);
+end;
+
+class function TTableExportFactory.CreateInfoDataWriter(AGame: TExportGame; const AThings: IExportThingSource;
+  const AStates: IExportStateSource; const ASounds: IExportSoundSource): IExportInfoDataWriter;
+begin
+  Result := TExportInfoDataWriter.Create(TExportProfiles.ForGame(AGame), TExportInfoDataProfiles.ForGame(AGame),
+    AThings, AStates, ASounds);
 end;
 
 end.

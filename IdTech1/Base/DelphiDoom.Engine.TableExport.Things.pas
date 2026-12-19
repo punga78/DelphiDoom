@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.TableExport.Things;
+
+{$I Doom32.inc}
 
 interface
 
@@ -20,16 +21,27 @@ type
   TEngineExportThings = class(TInterfacedObject, IExportThingSource)
   strict private
     FBuiltIn: Boolean;
+    FTable: Pointer;
+    FTableCount: Integer;
   public
+    /// <summary>The current table, or the built in one</summary>
     /// <param name="ABuiltIn">True for the table that the game had before any patch</param>
-    constructor Create(ABuiltIn: Boolean);
+    constructor Create(ABuiltIn: Boolean); overload;
+    /// <summary>
+    ///   A table of things that is not the one of the engine (the generated one): ATable points to ACount
+    ///   records of mobjinfo_t (issue #272, slice 4)
+    /// </summary>
+    constructor Create(ATable: Pointer; ACount: Integer); overload;
+    /// <summary>How many things the table has</summary>
     function Count: Integer;
+    /// <summary>The thing AIndex of the table</summary>
     function Get(AIndex: Integer): TExportThing;
   end;
 
 implementation
 
 uses
+  System.SysUtils,
   info_h,
   info,
   info_common;
@@ -42,9 +54,21 @@ begin
   FBuiltIn := ABuiltIn;
 end;
 
+constructor TEngineExportThings.Create(ATable: Pointer; ACount: Integer);
+begin
+  inherited Create;
+  if not Assigned(ATable) then
+    raise EArgumentNilException.Create('ATable');
+  FTable := ATable;
+  FTableCount := ACount;
+end;
+
 function TEngineExportThings.Count: Integer;
 begin
-  Result := TInfoRoutines.nummobjtypes;
+  if Assigned(FTable) then
+    Result := FTableCount
+  else
+    Result := TInfoRoutines.nummobjtypes;
 end;
 
 function TEngineExportThings.Get(AIndex: Integer): TExportThing;
@@ -65,7 +89,9 @@ var
 
 begin
   Result := Default(TExportThing);
-  if FBuiltIn then
+  if Assigned(FTable) then
+    LInfo := Pmobjinfo_t(NativeInt(FTable) + AIndex * SizeOf(mobjinfo_t))
+  else if FBuiltIn then
     LInfo := @TInfoRoutines.pDO_mobjinfo[AIndex]
   else
     LInfo := @TInfoRoutines.mobjinfo[AIndex];

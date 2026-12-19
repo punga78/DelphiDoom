@@ -470,6 +470,8 @@ uses
   DelphiDoom.Engine.TableExport.DataFiles,
   DelphiDoom.Engine.TableExport.Sounds,
   DelphiDoom.Engine.TableExport.Actions,
+  DelphiDoom.Engine.TableExport.BuiltInTables,
+  DelphiDoom.Engine.TableExport.GeneratedTables,
   DelphiDoom.Engine.TableExport.DataOptions,
   DelphiDoom.Info.Intf,
   DelphiDoom.Engine.ActorDef.ParamRandom,
@@ -1821,6 +1823,26 @@ begin
       procedure(ACode: Integer)
       begin
         TSystemRoutines.I_Destroy(ACode);
+      end,
+      function: IExportDataTool
+      var
+        LBuiltInThings: IExportThingSource;
+        LBuiltInStates: IExportStateSource;
+        LBuiltInSounds: IExportSoundSource;
+      begin
+        TEngineBuiltInTables.Sources(LBuiltInThings, LBuiltInStates, LBuiltInSounds);
+        Result := TTableExportFactory.CreateDataTool(LBuiltInThings, LBuiltInStates, LBuiltInSounds,
+          TEngineExportActions.Create, TEngineExportDataFiles.Create);
+      end,
+      function: IExportDataTool
+      var
+        LGeneratedThings: IExportThingSource;
+        LGeneratedStates: IExportStateSource;
+        LGeneratedSounds: IExportSoundSource;
+      begin
+        TEngineGeneratedTables.Sources(LGeneratedThings, LGeneratedStates, LGeneratedSounds);
+        Result := TTableExportFactory.CreateDataTool(LGeneratedThings, LGeneratedStates, LGeneratedSounds,
+          TEngineExportActions.Create, TEngineExportDataFiles.Create);
       end));
 end;
 

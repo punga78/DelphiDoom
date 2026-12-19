@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.TableExport.States;
+
+{$I Doom32.inc}
 
 interface
 
@@ -18,13 +19,32 @@ uses
 type
   /// <summary>The table of the states, the names of the engine for them and the sprites</summary>
   TEngineExportStates = class(TInterfacedObject, IExportStateSource)
+  strict private
+    FTable: Pointer;
+    FTableCount: Integer;
+    FTableSprites: TArray<string>;
+    function StateAt(AIndex: Integer): Pointer;
   public
+    /// <summary>The current table of the states of the engine</summary>
+    constructor Create; overload;
+    /// <summary>
+    ///   A table of the states that is not the one of the engine (the built in one, the generated one): ATable
+    ///   points to ACount records of state_t, ASpriteNames are the sprites it uses (issue #272, slice 4)
+    /// </summary>
+    constructor Create(ATable: Pointer; ACount: Integer; const ASpriteNames: TArray<string>); overload;
+    /// <summary>How many states the table has</summary>
     function Count: Integer;
+    /// <summary>The state AIndex of the table</summary>
     function Get(AIndex: Integer): TExportState;
+    /// <summary>How many states have a name of the engine</summary>
     function NameCount: Integer;
+    /// <summary>The name of the state AIndex</summary>
     function StateName(AIndex: Integer): string;
+    /// <summary>The things that own the state; empty for a table of its own</summary>
     function Owners(AIndex: Integer): TArray<Integer>;
+    /// <summary>How many sprites the table has</summary>
     function SpriteCount: Integer;
+    /// <summary>The four characters of the sprite AIndex</summary>
     function SpriteName(AIndex: Integer): string;
   end;
 
@@ -39,14 +59,43 @@ uses
 
 { TEngineExportStates }
 
+constructor TEngineExportStates.Create;
+begin
+  inherited Create;
+end;
+
+constructor TEngineExportStates.Create(ATable: Pointer; ACount: Integer; const ASpriteNames: TArray<string>);
+begin
+  inherited Create;
+  if not Assigned(ATable) then
+    raise EArgumentNilException.Create('ATable');
+  FTable := ATable;
+  FTableCount := ACount;
+  FTableSprites := ASpriteNames;
+end;
+
+function TEngineExportStates.StateAt(AIndex: Integer): Pointer;
+begin
+  if Assigned(FTable) then
+    Result := Pointer(NativeInt(FTable) + AIndex * SizeOf(state_t))
+  else
+    Result := @TInfoRoutines.states[AIndex];
+end;
+
 function TEngineExportStates.Count: Integer;
 begin
-  Result := TInfoRoutines.numstates;
+  if Assigned(FTable) then
+    Result := FTableCount
+  else
+    Result := TInfoRoutines.numstates;
 end;
 
 function TEngineExportStates.NameCount: Integer;
 begin
   Result := TStateNamesRoutines.statenames.Count;
+  // a table of its own has no names for the states it has not
+  if Assigned(FTable) and (Result > FTableCount) then
+    Result := FTableCount;
 end;
 
 function TEngineExportStates.StateName(AIndex: Integer): string;
@@ -56,13 +105,18 @@ end;
 
 function TEngineExportStates.SpriteCount: Integer;
 begin
-  Result := TInfoRoutines.numsprites;
+  if Assigned(FTable) then
+    Result := Length(FTableSprites)
+  else
+    Result := TInfoRoutines.numsprites;
 end;
 
 function TEngineExportStates.SpriteName(AIndex: Integer): string;
 var
   LBytes: PByteArray;
 begin
+  if Assigned(FTable) then
+    Exit(FTableSprites[AIndex]);
   LBytes := PByteArray(@TInfoRoutines.sprnames[AIndex]);
   Result := Char(LBytes[0]) + Char(LBytes[1]) + Char(LBytes[2]) + Char(LBytes[3]);
 end;
@@ -71,7 +125,9 @@ function TEngineExportStates.Owners(AIndex: Integer): TArray<Integer>;
 var
   LIndex: Integer;
 begin
-  if TInfoRoutines.states[AIndex].owners = nil then
+  if Assigned(FTable) then
+    Exit(nil);
+  if not Assigned(TInfoRoutines.states[AIndex].owners) then
     Exit(nil);
   SetLength(Result, TInfoRoutines.states[AIndex].owners.Count);
   for LIndex := 0 to High(Result) do
@@ -83,7 +139,7 @@ var
   LState: Pstate_t;
 begin
   Result := Default(TExportState);
-  LState := @TInfoRoutines.states[AIndex];
+  LState := StateAt(AIndex);
   Result.Numbers[sfSprite] := LState.sprite;
   Result.Numbers[sfFrame] := LState.frame;
   Result.Numbers[sfTics] := LState.tics;
@@ -95,10 +151,10 @@ begin
   Result.Numbers[sfMbf21Bits] := LState.mbf21bits;
   Result.HasAction := Assigned(LState.action.acv);
   Result.ActionName := TDehBaseRoutines.DEH_ActionName(LState.action);
-  Result.HasParams := LState.params <> nil;
+  Result.HasParams := Assigned(LState.params);
   if Result.HasParams then
     Result.Params := LState.params.Declaration;
-  if (LState.sprite >= 0) and (LState.sprite < TInfoRoutines.numsprites) then
+  if (LState.sprite >= 0) and (LState.sprite < SpriteCount) then
     Result.SpriteName := SpriteName(LState.sprite);
 end;
 

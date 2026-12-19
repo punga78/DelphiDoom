@@ -37,6 +37,9 @@ uses
   DelphiDoom.TableExport.DataFiles.Intf in '..\IdTech1\TableExport\DelphiDoom.TableExport.DataFiles.Intf.pas',
   DelphiDoom.TableExport.DataTool.Intf in '..\IdTech1\TableExport\DelphiDoom.TableExport.DataTool.Intf.pas',
   DelphiDoom.TableExport.DataTool in '..\IdTech1\TableExport\DelphiDoom.TableExport.DataTool.pas',
+  DelphiDoom.TableExport.InfoDataProfile in '..\IdTech1\TableExport\DelphiDoom.TableExport.InfoDataProfile.pas',
+  DelphiDoom.TableExport.InfoDataProfiles in '..\IdTech1\TableExport\DelphiDoom.TableExport.InfoDataProfiles.pas',
+  DelphiDoom.TableExport.InfoDataWriter in '..\IdTech1\TableExport\DelphiDoom.TableExport.InfoDataWriter.pas',
   DelphiDoom.Tests.TableExport.Fakes in 'Source\DelphiDoom.Tests.TableExport.Fakes.pas',
   DelphiDoom.Tests.TableExport.Text in 'Source\DelphiDoom.Tests.TableExport.Text.pas',
   DelphiDoom.Tests.TableExport.Profiles in 'Source\DelphiDoom.Tests.TableExport.Profiles.pas',
@@ -53,7 +56,8 @@ uses
   DelphiDoom.Tests.TableExport.DataReader in 'Source\DelphiDoom.Tests.TableExport.DataReader.pas',
   DelphiDoom.Tests.TableExport.DataComparer in 'Source\DelphiDoom.Tests.TableExport.DataComparer.pas',
   DelphiDoom.Tests.TableExport.DataTool in 'Source\DelphiDoom.Tests.TableExport.DataTool.pas',
-  DelphiDoom.Tests.TableExport.DataSounds in 'Source\DelphiDoom.Tests.TableExport.DataSounds.pas';
+  DelphiDoom.Tests.TableExport.DataSounds in 'Source\DelphiDoom.Tests.TableExport.DataSounds.pas',
+  DelphiDoom.Tests.TableExport.InfoDataWriter in 'Source\DelphiDoom.Tests.TableExport.InfoDataWriter.pas';
 
 var
   Runner: ITestRunner;

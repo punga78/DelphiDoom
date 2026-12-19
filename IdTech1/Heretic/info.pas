@@ -85,6 +85,7 @@ type
       sprnames: PIntegerArray;
       mobjinfo: PmobjinfoArray_t;
       pDO_mobjinfo: PmobjinfoArray_t;
+      pDO_states: Pstate_t;
   public
     /// <summary>
     ///   Builds the tables of states, sprites and things from the built in ones
@@ -27639,6 +27640,7 @@ begin
   TInfoCommonRoutines.Info_InitDnLookUp;
 
   TInfoRoutines.pDO_mobjinfo := @DO_mobjinfo;
+  TInfoRoutines.pDO_states := @DO_states[0];
   if not Assigned(TInfoRoutines.states) then
   begin
     TInfoRoutines.states := TDelphiRoutines.malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
