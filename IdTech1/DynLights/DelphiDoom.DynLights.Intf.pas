@@ -24,6 +24,9 @@ type
   /// <summary>The number of a thing type of the game by its name</summary>
   IDynLightObjectResolver = interface
     ['{91C4F6A2-0B83-47D5-AE19-5D3F8C20B764}']
+    /// <summary>
+    /// Returns the number of the game object with that upper-case name, or a negative number when there is none.
+    /// </summary>
     /// <param name="AUpperName">The name in upper case</param>
     /// <returns>The number, or a negative one if the game has no such thing</returns>
     function ObjectForName(const AUpperName: string): Integer;
@@ -32,6 +35,9 @@ type
   /// <summary>The number of a sprite of the game by its four letters</summary>
   IDynLightSpriteResolver = interface
     ['{E7B30D58-A1C9-4F42-8B66-2C94F1D07A35}']
+    /// <summary>
+    /// Returns the number of the sprite with those four upper-case letters, or a negative number when there is none.
+    /// </summary>
     /// <param name="AUpperName">Four letters in upper case</param>
     /// <returns>The number, or a negative one if the game has no such sprite</returns>
     function SpriteForName(const AUpperName: string): Integer;
@@ -42,17 +48,22 @@ type
   ///   of states, which keeps the lights of each state as a list of (object, light) pairs
   /// </summary>
   IDynLightStateTable = interface
+    /// <summary>Returns the number of states in the game's state table.</summary>
     ['{5D2A9E80-73F6-4C1B-A08D-B4E619C7F352}']
     function StateCount: Integer;
+    /// <summary>Returns the sprite number of the state AState.</summary>
     function SpriteOf(AState: Integer): Integer;
     /// <summary>The frame without the flags (the full bright bit...)</summary>
     function FrameOf(AState: Integer): Integer;
     /// <summary>The states that an object goes through; none if it has none or if it is unknown (-1)</summary>
     function StatesOfObject(AObject: Integer): TArray<Integer>;
+    /// <summary>True when the state already has a list of lights.</summary>
     function HasLights(AState: Integer): Boolean;
+    /// <summary>Creates an empty list of lights for the state.</summary>
     procedure CreateLights(AState: Integer);
     /// <summary>Takes away the lights that were bound to that object</summary>
     procedure RemoveLightsOfObject(AState, AObject: Integer);
+    /// <summary>Adds the pair (AObject, ALight) to the lights of the state.</summary>
     procedure AddLight(AState, AObject, ALight: Integer);
   end;
 
@@ -61,6 +72,9 @@ type
     ['{C08F3B74-2E5A-4D91-B7A6-19D8E4F05C23}']
     /// <summary>Called once for each text: the states that were bound before are not touched</summary>
     procedure BeginScript;
+    /// <summary>
+    /// Binds ALight to every state of the sprite (and frame, when AHasFrame) that the object goes through, falling back to all states; returns False when no state matched.
+    /// </summary>
     /// <param name="AObject">The thing the light is for, or a negative number for any</param>
     /// <param name="AHasFrame">False: every frame of the sprite</param>
     /// <returns>False if there was no state to bind the light to</returns>
@@ -74,8 +88,11 @@ type
     function Add(const ADefinition: TDynLightDefinition): Integer;
     /// <summary>The last light with that name (the name is put in upper case), or -1</summary>
     function Find(const AName: string): Integer;
+    /// <summary>Returns the number of definitions stored.</summary>
     function Count: Integer;
+    /// <summary>Returns the definition at AIndex.</summary>
     function Get(AIndex: Integer): TDynLightDefinition;
+    /// <summary>Removes all definitions.</summary>
     procedure Clear;
   end;
 
@@ -90,6 +107,9 @@ type
 
   /// <summary>The common preprocessor of the scripts (#define, #include...), done before the parser</summary>
   IDynLightTextFilter = interface
+    /// <summary>
+    /// Runs the shared script preprocessor (#define, #include...) on AText and returns the resulting text.
+    /// </summary>
     ['{2C6D0F85-91B3-4A7E-B0D4-E58A1F3C9726}']
     function Filter(const AText: string): string;
   end;
@@ -107,6 +127,9 @@ type
   /// <summary>Finds the lumps of lights and gives each one to the parser</summary>
   IDynLightLoader = interface
     ['{08D3E7B6-5C42-4A19-A6F0-3E91B8D25C74}']
+    /// <summary>
+    /// Reads every lights lump (LIGHTDEF, and GLDEFS when AGldefsAsLightDef) from the WADs and PAK/PK3 files and parses each one; True if at least one lump or file entry exists.
+    /// </summary>
     /// <param name="AGldefsAsLightDef">GLDEFS lumps are read as LIGHTDEF</param>
     /// <returns>True if there is at least one lump or file entry of lights, even an empty one</returns>
     function Load(AGldefsAsLightDef: Boolean): Boolean;
@@ -115,6 +138,7 @@ type
   /// <summary>The color, radius and offset of a light at a given time</summary>
   IDynLightAnimator = interface
     ['{6B91C5F2-3E08-4D74-82A7-D01F5E9C3B48}']
+    /// <summary>Returns the render values of light AIndex at the given level tic.</summary>
     /// <param name="ALevelTime">The tic of the level</param>
     function GetRender(AIndex, ALevelTime: Integer): TDynLightRender;
     /// <summary>Forgets what it computed; to call when the registry is cleared and filled again</summary>

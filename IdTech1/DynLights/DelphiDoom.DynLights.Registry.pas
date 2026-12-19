@@ -23,12 +23,22 @@ type
   private
     FLights: TList<TDynLightDefinition>;
   public
+    /// <summary>Creates an empty list of definitions.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Appends ADefinition with its name upper-cased and cut to 32 characters and returns its index.
+    /// </summary>
     function Add(const ADefinition: TDynLightDefinition): Integer;
+    /// <summary>
+    /// Returns the index of the last definition with that name (case-insensitive), or -1; names longer than 32 characters are never found.
+    /// </summary>
     function Find(const AName: string): Integer;
+    /// <summary>Returns the number of definitions.</summary>
     function Count: Integer;
+    /// <summary>Returns the definition at AIndex.</summary>
     function Get(AIndex: Integer): TDynLightDefinition;
+    /// <summary>Removes every definition.</summary>
     procedure Clear;
   end;
 

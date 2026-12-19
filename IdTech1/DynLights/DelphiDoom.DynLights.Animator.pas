@@ -45,8 +45,17 @@ type
     procedure AnimatePulse(AIndex: Integer; const ALight: TDynLightDefinition;
       var ARender: TDynLightRender; ALevelTime: Integer);
   public
+    /// <summary>
+    /// Binds the registry (light definitions) and the random source used by flicker and random offsets; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const ARegistry: IDynLightRegistry; const ARandom: IDynLightRandom);
+    /// <summary>
+    /// Returns the color, radius and offset of light AIndex at ALevelTime, animating it as a point, flicker or pulse light and caching the result for the next call. The shadow flag is always off.
+    /// </summary>
     function GetRender(AIndex, ALevelTime: Integer): TDynLightRender;
+    /// <summary>
+    /// Forgets all cached definitions and animation state; call it when the registry is cleared and filled again.
+    /// </summary>
     procedure Reset;
   end;
 

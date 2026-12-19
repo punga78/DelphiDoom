@@ -35,6 +35,9 @@ type
   /// <summary>Tells which word of a light definition a text is (the text in upper case)</summary>
   TDynLightTokens = class
   public
+    /// <summary>
+    /// Maps an upper-case keyword (including its aliases such as COLOR1 or PRIMARYCOLOR) to its token, or Unknown.
+    /// </summary>
     class function Classify(const AUpperWord: string): TDynLightToken; static;
   end;
 

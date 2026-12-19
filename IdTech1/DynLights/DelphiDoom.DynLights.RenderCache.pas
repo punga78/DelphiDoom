@@ -31,9 +31,17 @@ type
     /// <summary>Raises EArgumentNilException if one of them is nil</summary>
     constructor Create(const ALoader: IDynLightLoader; const ARegistry: IDynLightRegistry;
       const AAnimator: IDynLightAnimator);
+    /// <summary>
+    /// Clears the registry and animator, reloads the lights through the loader and sizes one render record per light; returns what the loader says.
+    /// </summary>
     function Load(AGldefsAsLightDef: Boolean): Boolean;
+    /// <summary>Clears the registry and animator and discards all render records.</summary>
     procedure Clear;
+    /// <summary>Returns the number of render records, one per light.</summary>
     function Count: Integer;
+    /// <summary>
+    /// Returns the stable record of light AIndex, recomputed from the animator only the first time it is asked at ALevelTime; the shadow flag is always off. The index is not checked.
+    /// </summary>
     function GetLight(AIndex, ALevelTime: Integer): PDynLightRender;
   end;
 
