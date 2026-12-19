@@ -7,9 +7,9 @@
 {  the spectator flag, the angles of the view (idTrigger_Multi::CheckFacing),   }
 {  an inventory of named items (idGameLocal::RequirementMet), what a picked up  }
 {  idItem gives (health, stamina, heartRate, armor, ammo, weapons) and the      }
-{  think that touches the triggers (idEntity::TouchTriggers). No movement,      }
-{  idWeapon, powerups, view, HUD or script object: those need the engine        }
-{  around.                                                                      }
+{  think that touches the triggers (idEntity::TouchTriggers), the usercmd and   }
+{  the weapons (TD3PlayerWeapons). No movement, powerups, view, HUD or script   }
+{  object: those need the engine around.                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -31,7 +31,7 @@ uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Camera.Types;
+  DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons, DelphiDoom.D3Host.Input.Types;
 
 type
   /// <summary>
@@ -53,7 +53,16 @@ type
     FRenderView: TD3ViewParms;
     FRenderViewTime: Integer;
     FHasRenderView: Boolean;
+    FWeapons: TD3PlayerWeapons;
+    FUsercmd: TD3Usercmd;
+    FNextUsercmd: TD3Usercmd;
+    FOldButtons: Integer;
+    FOldFlags: Integer;
+    FUsercmdFlagsSet: Boolean;
     function GiveHealth(const AValue: AnsiString): Boolean;
+    function WeaponLinks: TD3PlayerWeaponLinks;
+    procedure EvaluateWeaponControls;
+    procedure UpdateWeapon;
     function GiveStamina(const AValue: AnsiString): Boolean;
     function GiveArmor(const AValue: AnsiString): Boolean;
     procedure WarnUnknownStat(const AStatName: AnsiString);
@@ -131,17 +140,33 @@ type
     property Armor: Integer read FArmor;
     /// <summary>The stamina</summary>
     property Stamina: Single read FStamina;
+    /// <summary>
+    ///   gameLocal.usercmds[ entityNumber ]: the command of the frame to come, that the next think latches (with no
+    ///   command the player presses nothing)
+    /// </summary>
+    procedure SetUsercmd(const AUsercmd: TD3Usercmd);
+    /// <summary><c>give health</c>: the health is inventory.maxHealth</summary>
+    procedure FillHealth;
+    /// <summary><c>give armor</c>: the armor is inventory.maxarmor</summary>
+    procedure FillArmor;
+    /// <summary>usercmd: the command of the last think</summary>
+    property Usercmd: TD3Usercmd read FUsercmd;
+    /// <summary>The weapons (the weapon entity, the slots, the change of weapon, the fire)</summary>
+    property Weapons: TD3PlayerWeapons read FWeapons;
   end;
 
 implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera;
 
 const
   D3_MAX_STAMINA = 100;
   D3_TIP_SECONDS = 5.0;
+  // pm_normalviewheight: the eye above the origin of a player who stands
+  D3_NORMAL_VIEW_HEIGHT = 68;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
 
@@ -151,6 +176,7 @@ begin
   FItemNames := TStringList.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
   FJournal := TD3PlayerJournal.Create;
+  FWeapons := TD3PlayerWeapons.Create(Self, AWorld, FInventory, WeaponLinks);
   FItemNames.CaseSensitive := False;
   FItemNames.Duplicates := dupIgnore;
   FItemNames.Sorted := True;
@@ -158,6 +184,8 @@ end;
 
 destructor TD3Player.Destroy;
 begin
+  // ~idPlayer deletes the weapon before the members go
+  FWeapons.Free;
   FJournal.Free;
   FInventory.Free;
   FItemNames.Free;
@@ -179,16 +207,100 @@ begin
   LPlayer.BecomeActive(D3_TH_THINK);
   // allow thinking during cinematics
   LPlayer.MakeCinematic;
+  // the weapon entity (none if the game has no class idWeapon)
+  LPlayer.FWeapons.SetupWeaponEntity;
+end;
+
+function TD3Player.WeaponLinks: TD3PlayerWeaponLinks;
+var
+  LSelf: TD3Player;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result.IsSpectating :=
+    function: Boolean
+    begin
+      Result := LSelf.FSpectating;
+    end;
+  Result.IsTipUp :=
+    function: Boolean
+    begin
+      Result := LSelf.FJournal.TipVisible;
+    end;
+  Result.HideTip :=
+    procedure
+    begin
+      LSelf.HideTip;
+    end;
+  Result.PdaCount :=
+    function: Integer
+    begin
+      Result := LSelf.FJournal.Pdas.Count;
+    end;
+  Result.ShowTip :=
+    procedure(ATitle, AText: AnsiString)
+    begin
+      LSelf.ShowTip(ATitle, AText, True);
+    end;
+end;
+
+procedure TD3Player.SetUsercmd(const AUsercmd: TD3Usercmd);
+begin
+  FNextUsercmd := AUsercmd;
+end;
+
+procedure TD3Player.FillHealth;
+begin
+  ChangeHealth(FMaxHealth);
+end;
+
+procedure TD3Player.FillArmor;
+begin
+  FArmor := FMaxArmor;
+end;
+
+procedure TD3Player.EvaluateWeaponControls;
+begin
+  // if this is the very first frame of the map, the impulse sequence of the usercmd is the one to compare to
+  if not FUsercmdFlagsSet then
+  begin
+    FUsercmdFlagsSet := True;
+    FOldFlags := FUsercmd.Flags;
+  end;
+  // idPlayer::EvaluateControls: the impulses (only the ones of the weapons are ported)
+  if (FUsercmd.Flags and UCF_IMPULSE_SEQUENCE) <> (FOldFlags and UCF_IMPULSE_SEQUENCE) then
+    FWeapons.PerformImpulse(FUsercmd.Impulse);
+  FOldFlags := FUsercmd.Flags;
+end;
+
+procedure TD3Player.UpdateWeapon;
+var
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  // idPlayer::CalculateFirstPersonView, reduced: the eye above the origin, the axis of the view angles (no bob,
+  // no kick, no smoothing)
+  LOrigin := GetPhysics.GetOrigin;
+  LOrigin.Z := LOrigin.Z + D3_NORMAL_VIEW_HEIGHT;
+  LAxis := TIdRotationConversions.AnglesToMat(FViewAngles);
+  FWeapons.UpdateWeapon(FUsercmd, FOldButtons, LOrigin, LAxis);
 end;
 
 procedure TD3Player.Think;
 begin
+  // latch button actions
+  FOldButtons := FUsercmd.Buttons;
+  // grab out usercmd
+  FUsercmd := FNextUsercmd;
   if Assigned(Game) and Game.IsInCinematic and Game.IsSkippingCinematic then
     Exit;
+  EvaluateWeaponControls;
   inherited Think;
   if (not FSpectating) and (Health > 0) and (not IsHidden) then
     TouchTriggers;
   CalculateRenderView;
+  if (not FSpectating) and (Health > 0) then
+    UpdateWeapon;
 end;
 
 procedure TD3Player.Damage(const ADamageDefName: AnsiString; const AScale: Single);
@@ -201,11 +313,13 @@ end;
 procedure TD3Player.EnterCinematic;
 begin
   Hide;
+  FWeapons.EnterCinematic;
 end;
 
 procedure TD3Player.ExitCinematic;
 begin
   Show;
+  FWeapons.ExitCinematic;
 end;
 
 procedure TD3Player.CalculateRenderView;
@@ -257,8 +371,11 @@ end;
 
 procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngles);
 begin
+  // idPlayer::Init: the weapons of the inventory and the ideal one; then the end of idPlayer::Spawn
+  FWeapons.InitWeapons;
   SetOrigin(AOrigin);
   FViewAngles := AAngles;
+  FWeapons.ApplyWorldRules;
 end;
 
 class procedure TD3Player.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
@@ -370,6 +487,8 @@ begin
 end;
 
 function TD3Player.Give(const AStatName, AValue: AnsiString): Boolean;
+var
+  LIdealWeapon: Integer;
 begin
   // AI_DEAD
   if Health <= 0 then
@@ -392,7 +511,13 @@ begin
     Exit(True);
   end;
   if TIdStrings.Icmp(AStatName, 'weapon') = 0 then
-    Exit(FInventory.GiveWeapons(AValue));
+  begin
+    // idInventory::Give with &idealWeapon: a weapon taken becomes the ideal one
+    LIdealWeapon := FWeapons.IdealWeapon;
+    Result := FInventory.GiveWeapons(AValue, LIdealWeapon);
+    FWeapons.IdealWeapon := LIdealWeapon;
+    Exit;
+  end;
 
   WarnUnknownStat(AStatName);
   Result := False;

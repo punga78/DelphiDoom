@@ -34,7 +34,7 @@ uses
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
   DelphiDoom.D3Game.ProjectileStats.Intf, DelphiDoom.D3Game.FxRenderModels.Intf,
-  DelphiDoom.D3Game.FxRenderModelStats.Intf;
+  DelphiDoom.D3Game.FxRenderModelStats.Intf, DelphiDoom.D3Game.TestUsercmds, DelphiDoom.D3Game.Usercmds.Intf;
 
 type
   /// <summary>
@@ -77,6 +77,9 @@ type
     FRenderModels: ID3RenderModels;
     FPresenter: ID3RenderPresentation;
     FFxRenderStats: ID3FxRenderModelStats;
+    // the class reference is for the console command, the interface keeps the object alive
+    FTestUsercmds: TD3TestUsercmds;
+    FTestUsercmdsRef: ID3UsercmdSource;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
       const AEntityDefs: ID3EntityDefs): ID3AasMaps;
@@ -120,6 +123,11 @@ type
     ///   What the model and particle actions of the effects did to the render world; nil without render models
     /// </summary>
     property FxRenderStats: ID3FxRenderModelStats read FFxRenderStats;
+    /// <summary>
+    ///   The usercmd of the local player in every frame: a synthetic one, set by the command <c>testUsercmd</c> (the
+    ///   usercmd generator of the session is not connected to the game); empty unless told otherwise
+    /// </summary>
+    property TestUsercmds: TD3TestUsercmds read FTestUsercmds;
   end;
 
 implementation
@@ -153,7 +161,8 @@ uses
   DelphiDoom.D3Game.AI.Classes, DelphiDoom.D3Game.AasMaps, DelphiDoom.D3Game.DeveloperLog,
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
   DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Game.RenderPresentRunner, DelphiDoom.D3Game.RenderPresenter,
-  DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels;
+  DelphiDoom.D3Render.Factory, DelphiDoom.D3Game.FxRenderModels, DelphiDoom.D3Game.Weapon.Classes,
+  DelphiDoom.D3Game.UsercmdRunner;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -381,6 +390,8 @@ begin
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation, FFigures, FGravity);
   TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity, FFigures);
+  // idWeapon, under idAnimatedEntity, and the weapon events of idPlayer
+  TD3WeaponClasses.Declare(FClasses, FMachine.Events, FGame, FAnimation);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;
@@ -411,7 +422,10 @@ begin
     TD3MapCollision.Create(FCollision, FCatalog, AFiles, TProcFileFactory.CreateReader(AFiles, ALog),
       ACollisionLog),
     TD3MapScript.Create(FMachine), LClock);
-  FRunner := LRunner;
+  // gameLocal.usercmds of each frame
+  FTestUsercmds := TD3TestUsercmds.Create;
+  FTestUsercmdsRef := FTestUsercmds;
+  FRunner := TD3UsercmdRunner.Create(LRunner, FTestUsercmdsRef, FGame);
   // idPlayerView places the listener after the frame: the sounds that end are found out there
   if Assigned(FSoundWorld) then
     FRunner := TD3SoundListenerRunner.Create(FRunner, FSoundWorld, FGame);
