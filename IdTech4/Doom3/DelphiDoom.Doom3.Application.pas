@@ -35,6 +35,7 @@ type
     function Play(const AEngine: TD3Engine): Integer;
     procedure PrintSummary(const AEngine: TD3Engine);
     procedure PrintRenderSummary(const AEngine: TD3Engine);
+    procedure PrintPlayerView(const AEngine: TD3Engine);
     function Execute(const AArguments: TArray<string>): Integer;
   public
     /// <summary>A program on the given environment</summary>
@@ -49,7 +50,8 @@ uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types,
   DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types, DelphiDoom.Doom3.GuiSystem,
-  DelphiDoom.Doom3.GuiDrawing.Types;
+  DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
+  DelphiDoom.D3Game.PlayerWeapon.Intf;
 
 const
   SHeadlessOption = '-headless';
@@ -94,6 +96,8 @@ const
   SGuiWarning = 'gui warning: %s';
   SSummaryProjectiles = 'projectiles: %d launched, %d exploded, %d fizzled';
   SSummaryDamage = 'damage: %d hits, %d health, %d killed, %d splash, %d splash victims';
+  SSummaryPlayerView = 'player view: eye %s, fov %s x %s, %d recoil kicks, %d damage kicks, largest kick %s ' +
+    'degrees; view weapon placed %d times, largest gun angle %s degrees, muzzle rise in %d frames';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -311,6 +315,36 @@ begin
     Print(Format(SSummaryDamage, [AEngine.Game.DamageStats.GetHits, AEngine.Game.DamageStats.GetHealth,
       AEngine.Game.DamageStats.GetKilled, AEngine.Game.DamageStats.GetRadiusDamages,
       AEngine.Game.DamageStats.GetRadiusVictims]));
+  PrintPlayerView(AEngine);
+end;
+
+
+procedure TD3HeadlessApplication.PrintPlayerView(const AEngine: TD3Engine);
+var
+  LEntity: TD3Entity;
+  LPlayer: TD3Player;
+  LWeapon: ID3PlayerWeapon;
+  LMuzzleRises: Integer;
+
+  // two decimals: x87 and SSE can differ in the last bit of a float
+  function Round2(const AValue: Single): string;
+  begin
+    Result := FormatFloat('0.00', AValue, TFormatSettings.Invariant);
+  end;
+
+begin
+  LEntity := AEngine.Game.Game.GetLocalPlayer;
+  if not (LEntity is TD3Player) then
+    Exit;
+  LPlayer := TD3Player(LEntity);
+  LMuzzleRises := 0;
+  LWeapon := LPlayer.Weapons.GetWeapon;
+  if Assigned(LWeapon) and (LWeapon.GetEntity is TD3Weapon) then
+    LMuzzleRises := TD3Weapon(LWeapon.GetEntity).MuzzleRise.Applied;
+  Print(Format(SSummaryPlayerView, [Round2(LPlayer.View.Bob.EyeHeight), Round2(LPlayer.RenderView.FovX),
+    Round2(LPlayer.RenderView.FovY), LPlayer.View.Feedback.RecoilKicks, LPlayer.View.Feedback.DamageKicks,
+    Round2(LPlayer.View.LargestKick), LPlayer.View.WeaponPlacements, Round2(LPlayer.View.LargestGunAngle),
+    LMuzzleRises]));
 end;
 
 end.

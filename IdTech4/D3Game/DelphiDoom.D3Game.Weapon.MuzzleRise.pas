@@ -36,6 +36,7 @@ type
     FMaxTime: Integer;
     FAngles: TIdAngles;
     FOffset: TIdVec3;
+    FApplied: Integer;
   public
     /// <summary>
     ///   The keys of idWeapon::GetWeaponDef: <c>muzzle_kick_maxtime</c> (SEC2MS), <c>muzzle_kick_angles</c>,
@@ -50,6 +51,8 @@ type
     procedure SetKick(const AMaxTime: Integer; const AAngles: TIdAngles; const AOffset: TIdVec3);
     /// <summary>idWeapon::MuzzleRise: <c>AKickEndTime</c> is kick_endtime, <c>ATime</c> gameLocal.time</summary>
     procedure Apply(const AKickEndTime, ATime: Integer; var AOrigin: TIdVec3; var AAxis: TIdMat3);
+    /// <summary>The frames the kick moved the gun (a count for the summaries, not in the original)</summary>
+    property Applied: Integer read FApplied;
   end;
 
 implementation
@@ -103,6 +106,7 @@ begin
   LAngles := FAngles * LAmount;
   LOffset := FOffset * LAmount;
 
+  Inc(FApplied);
   AOrigin := AOrigin - AAxis * LOffset;
   AAxis := TIdRotationConversions.AnglesToMat(LAngles) * AAxis;
 end;

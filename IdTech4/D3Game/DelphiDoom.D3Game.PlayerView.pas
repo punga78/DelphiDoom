@@ -45,6 +45,10 @@ type
     FZoomFov: TD3ViewInterpolate;
     FFirstPersonViewOrigin: TIdVec3;
     FFirstPersonViewAxis: TIdMat3;
+    FLargestKick: Single;
+    FWeaponPlacements: Integer;
+    FLargestGunAngle: Single;
+    class function LargestAngle(const AAngles: TIdAngles): Single; static;
   public
     /// <summary><c>ARandomInt</c> is gameLocal.random.RandomInt() (the blobs of the damage)</summary>
     constructor Create(const ASettings: TD3PlayerViewSettings; const ARandomInt: TFunc<Integer>);
@@ -91,6 +95,15 @@ type
     property FirstPersonViewOrigin: TIdVec3 read FFirstPersonViewOrigin;
     /// <summary>firstPersonViewAxis</summary>
     property FirstPersonViewAxis: TIdMat3 read FFirstPersonViewAxis;
+    /// <summary>The largest angle of the kick added to the view so far, in degrees (a count for the summaries)</summary>
+    property LargestKick: Single read FLargestKick;
+    /// <summary>The calls of CalculateViewWeaponPos (a count for the summaries)</summary>
+    property WeaponPlacements: Integer read FWeaponPlacements;
+    /// <summary>
+    ///   The largest angle of the gun against the view so far (bob, turning, idle drift), in degrees (a count for
+    ///   the summaries)
+    /// </summary>
+    property LargestGunAngle: Single read FLargestGunAngle;
   end;
 
 implementation
@@ -187,6 +200,7 @@ procedure TD3PlayerView.GetViewPos(const AMotion: TD3PlayerMotion; const AHealth
   out AOrigin: TIdVec3; out AAxis: TIdMat3);
 var
   LAngles: TIdAngles;
+  LKick: TIdAngles;
 begin
   // if dead, fix the angle and don't add any kick
   if AHealth <= 0 then
@@ -200,7 +214,10 @@ begin
   else
   begin
     AOrigin := FBob.EyePosition(AMotion) + FBob.ViewBob;
-    LAngles := FAngles.ViewAngles + FBob.ViewBobAngles + FFeedback.AngleOffset(ATime);
+    LKick := FFeedback.AngleOffset(ATime);
+    if LargestAngle(LKick) > FLargestKick then
+      FLargestKick := LargestAngle(LKick);
+    LAngles := FAngles.ViewAngles + FBob.ViewBobAngles + LKick;
 
     AAxis := TIdRotationConversions.AnglesToMat(LAngles) * AMotion.GravityAxis;
 
@@ -270,7 +287,21 @@ begin
   LAngles.Yaw := LAngles.Yaw + LFracSin;
   LAngles.Pitch := LAngles.Pitch + LFracSin;
 
+  Inc(FWeaponPlacements);
+  if LargestAngle(LAngles) > FLargestGunAngle then
+    FLargestGunAngle := LargestAngle(LAngles);
+
   AAxis := TIdRotationConversions.AnglesToMat(LAngles) * FFirstPersonViewAxis;
+end;
+
+class function TD3PlayerView.LargestAngle(const AAngles: TIdAngles): Single;
+var
+  LIndex: Integer;
+begin
+  Result := 0;
+  for LIndex := 0 to 2 do
+    if Abs(AAngles[LIndex]) > Result then
+      Result := Abs(AAngles[LIndex]);
 end;
 
 end.

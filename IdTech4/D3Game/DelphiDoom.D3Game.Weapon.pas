@@ -91,6 +91,8 @@ type
     function GetEntity: TD3Entity;
     /// <summary>The offsets of the view weapon and the zoom of the def (ID3WeaponView)</summary>
     function GetViewOffsets: TD3WeaponViewOffsets;
+    /// <summary>The kick of a repeat firing weapon on the view model (MuzzleRise)</summary>
+    property MuzzleRise: TD3WeaponMuzzleRise read FMuzzleRise;
     /// <summary>A weapon with no def; its thread and world model come at the spawn</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
       const AAnimation: ID3Animation);

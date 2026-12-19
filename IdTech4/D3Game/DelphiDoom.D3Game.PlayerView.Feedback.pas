@@ -39,6 +39,8 @@ type
     FKickFinishTime: Integer;
     FKickAngles: TIdAngles;
     FLastDamageTime: Single;
+    FDamageKicks: Integer;
+    FRecoilKicks: Integer;
     FScreenBlobs: array[0..D3_MAX_SCREEN_BLOBS - 1] of TD3ScreenBlob;
     function GetScreenBlob: Integer;
     function GetBlob(const AIndex: Integer): TD3ScreenBlob;
@@ -68,6 +70,10 @@ type
     property DvFinishTime: Integer read FDvFinishTime;
     /// <summary>lastDamageTime, in seconds</summary>
     property LastDamageTime: Single read FLastDamageTime;
+    /// <summary>The kicks of the head started by a damage (a count for the summaries, not in the original)</summary>
+    property DamageKicks: Integer read FDamageKicks;
+    /// <summary>The kicks of the recoil of a weapon (a count for the summaries, not in the original)</summary>
+    property RecoilKicks: Integer read FRecoilKicks;
     /// <summary>screenBlobs</summary>
     property Blobs[const AIndex: Integer]: TD3ScreenBlob read GetBlob;
   end;
@@ -142,6 +148,7 @@ begin
   begin
     LSum := ATime + FSettings.KickTime * LKickTime;
     FKickFinishTime := Trunc(LSum);
+    Inc(FDamageKicks);
     // forward / back kick will pitch view
     FKickAngles.Pitch := ALocalKickDir.X;
     // side kick will yaw view
@@ -193,6 +200,7 @@ begin
     FKickAngles := AWeaponDef.GetAngles('recoilAngles', '5 0 0');
     LSum := ATime + FSettings.KickTime * LRecoilTime;
     FKickFinishTime := Trunc(LSum);
+    Inc(FRecoilKicks);
   end;
 end;
 
