@@ -22,15 +22,22 @@ type
     FPatchFormat: Integer;
     FHasSignature: Boolean;
   public
+    /// <summary>Creates an empty patch whose version and format are -1</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>The patch owns the section</summary>
     procedure Add(ASection: TDehackedSection);
+    /// <summary>Sets the values read from the header lines of the patch</summary>
     procedure SetHeader(ADoomVersion, APatchFormat: Integer; AHasSignature: Boolean);
+    /// <summary>Number of blocks added so far</summary>
     function SectionCount: Integer;
+    /// <summary>The block at AIndex, in the order of the file</summary>
     function Section(AIndex: Integer): TDehackedSection;
+    /// <summary>Value of "Doom version", or -1 when the patch does not say</summary>
     function DoomVersion: Integer;
+    /// <summary>Value of "Patch format", or -1 when the patch does not say</summary>
     function PatchFormat: Integer;
+    /// <summary>True when the first line of the patch is the DeHackEd signature</summary>
     function HasSignature: Boolean;
   end;
 

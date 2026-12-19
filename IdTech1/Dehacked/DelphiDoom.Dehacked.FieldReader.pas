@@ -48,6 +48,9 @@ type
     procedure ReadFlags(const ADef: TDehackedFieldDef; var AEntry: TDehackedEntry;
       ASection: TDehackedSection);
   public
+    /// <summary>
+    /// Stores the field table (which the reader owns), the flag sets, the optional log, the quote stripping choice and the warning texts
+    /// </summary>
     /// <param name="ATable">The fields; the reader owns it</param>
     /// <param name="AFlagSets">The sets of flags by name</param>
     /// <param name="ALog">May be nil</param>
@@ -55,9 +58,13 @@ type
     constructor Create(ATable: TDehackedFieldTable; const AFlagSets: IDehackedFlagSets;
       const ALog: ILog; AStripQuotes: Boolean; const AMessages: TDehackedFieldMessages);
     destructor Destroy; override;
+    /// <summary>
+    /// Adds to ASection an entry for each "field = value" line of the block; stops, giving the line back with PushBack, at a line without "=" or with an unknown field. Bad values are warned about and skipped
+    /// </summary>
     /// <param name="AReference">The number of the element, for the warnings</param>
     procedure Read(const ASource: IDehackedLineSource; ASection: TDehackedSection;
       AReference: Integer);
+    /// <summary>The table of fields that this reader understands</summary>
     property Table: TDehackedFieldTable read FTable;
     /// <summary>
     ///   Who reads the fields that the table does not have (the reader of the things of a game with

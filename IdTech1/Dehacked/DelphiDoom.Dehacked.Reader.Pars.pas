@@ -33,6 +33,7 @@ type
   private
     FLimits: TDehackedParsLimits;
   public
+    /// <summary>Stores the keywords, the log and the ranges that the par times of the game accept</summary>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog;
       const ALimits: TDehackedParsLimits);
     function Read(const AKeyword, ARest: string;

@@ -84,8 +84,10 @@ type
 
   /// <summary>What a parser reads out of a patch: the blocks in the order of the file</summary>
   IDehackedPatch = interface
+    /// <summary>Number of blocks read from the patch</summary>
     ['{2E86B1D7-F530-4A9C-8D24-A0C7E39B5168}']
     function SectionCount: Integer;
+    /// <summary>The block at AIndex, in the order of the file</summary>
     function Section(AIndex: Integer): TDehackedSection;
     /// <summary>The value of "Doom version"; -1 if the patch does not say</summary>
     function DoomVersion: Integer;
@@ -114,8 +116,10 @@ type
   end;
 
   IDehackedParser = interface
+    /// <summary>Reads the text of a patch (DEH or BEX) and returns its blocks and header values</summary>
     ['{91D4A6F2-83B7-4E15-AC60-D58E2F17B934}']
     function Parse(const AText: string): IDehackedPatch;
+    /// <summary>Same as Parse for a patch already split into lines</summary>
     function ParseLines(const ALines: TArray<string>): IDehackedPatch;
   end;
 

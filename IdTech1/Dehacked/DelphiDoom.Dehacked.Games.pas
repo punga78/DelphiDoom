@@ -34,6 +34,9 @@ type
     ///   The fields of the things that only the game of the program has (a game that runs on the
     ///   profile of another one: Radix on Doom); nil for the four games
     /// </param>
+    /// <summary>
+    /// Builds the profile of AGame: the readers of its blocks with field tables, flag sets, ammo and weapon counts and par limits of that game; AExtraThingFields adds game specific thing fields
+    /// </summary>
     class function CreateProfile(AGame: TDehackedGame; const ALog: ILog;
       const AExtraThingFields: IDehackedExtraThingFields = nil): IDehackedProfile; static;
   end;

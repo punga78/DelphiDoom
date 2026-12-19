@@ -28,7 +28,9 @@ type
     destructor Destroy; override;
     /// <summary>The position of a name (upper case); -1 if the game has no such field</summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>Number of fields in the table, aliases included</summary>
     function Count: Integer;
+    /// <summary>Definition of the field at AIndex (a position returned by IndexOf)</summary>
     function Field(AIndex: Integer): TDehackedFieldDef;
   end;
 

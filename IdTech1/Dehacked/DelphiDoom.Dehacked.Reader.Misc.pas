@@ -23,6 +23,7 @@ type
   private
     FTable: TDehackedFieldTable;
   public
+    /// <summary>Stores the keywords, the log and the table of the Misc fields (owned)</summary>
     /// <param name="ATable">The reader owns it</param>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog; ATable: TDehackedFieldTable);
     destructor Destroy; override;

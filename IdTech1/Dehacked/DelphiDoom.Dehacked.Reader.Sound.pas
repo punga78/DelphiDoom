@@ -25,6 +25,7 @@ type
   private
     FFields: TDehackedFieldReader;
   public
+    /// <summary>Stores the keywords, the log and the field reader (owned) used for the lines of the block</summary>
     /// <param name="AFields">The reader owns it</param>
     constructor Create(const AKeywords: TArray<string>; const ALog: ILog; AFields: TDehackedFieldReader);
     destructor Destroy; override;

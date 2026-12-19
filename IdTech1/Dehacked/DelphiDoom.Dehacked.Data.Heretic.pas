@@ -17,6 +17,9 @@ type
   /// <summary>The tokens of the patches of Heretic, in the order of deh_main.pas of the game (the order is the index of a field)</summary>
   TDehackedHereticData = class
   public
+    /// <summary>
+    /// Returns the Heretic tables of field and flag names in the order of the game's deh_main.pas; the order is the field index
+    /// </summary>
     class function Build: TDehackedGameData; static;
   end;
 

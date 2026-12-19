@@ -17,6 +17,9 @@ type
   /// <summary>The tokens of the patches of Doom, in the order of deh_main.pas of the game (the order is the index of a field)</summary>
   TDehackedDoomData = class
   public
+    /// <summary>
+    /// Returns the Doom tables of field and flag names (things, frames, weapons, flags ...) in the order of deh_main.pas; the order is the field index
+    /// </summary>
     class function Build: TDehackedGameData; static;
   end;
 
