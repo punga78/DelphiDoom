@@ -142,51 +142,51 @@ end;
 
 procedure TEngineGlInitializer.InitLightTable;
 var
-  sc: TScriptScanner;
-  lump: integer;
-  i, j: integer;
+  LSc: TScriptScanner;
+  LLump: integer;
+  LI, LJ: integer;
 begin
   if FLightTableInitialized then
     Exit;
 
-  lump := TWadRoutines.W_CheckNumForName('GLGAMMA');
-  if lump > 0 then
+  LLump := TWadRoutines.W_CheckNumForName('GLGAMMA');
+  if LLump > 0 then
   begin
 
-    sc := TScriptScanner.Create(TWadRoutines.W_TextLumpNum(lump), TEngineScannerLog.Create);
-    for i := 0 to GAMMASIZE - 1 do
-      for j := 0 to 255 do
+    LSc := TScriptScanner.Create(TWadRoutines.W_TextLumpNum(LLump), TEngineScannerLog.Create);
+    for LI := 0 to GAMMASIZE - 1 do
+      for LJ := 0 to 255 do
       begin
-        sc.MustGetFloat;
-        FLightTable^[i, j] := sc.AsFloat;
+        LSc.MustGetFloat;
+        FLightTable^[LI, LJ] := LSc.AsFloat;
       end;
-    sc.Free;
+    LSc.Free;
   end;
 
-  for i := 0 to GAMMASIZE - 1 do
-    for j := 0 to 255 do
-      FLightTable^[i, j] := Sqrt(FLightTable^[i, j]);
+  for LI := 0 to GAMMASIZE - 1 do
+    for LJ := 0 to 255 do
+      FLightTable^[LI, LJ] := Sqrt(FLightTable^[LI, LJ]);
 
   FLightTableInitialized := true;
 end;
 
 procedure TEngineGlInitializer.Initialize(const AWidth, AHeight: Integer; const ADynamicLights: IDynLightRenderCache);
 var
-  params: array[0..3] of TGLfloat;
-  BlackFogColor: array[0..3] of TGLfloat;
-  ext_lst: TDStringList;
-  i, tf_id: integer;
-  extensions,
-  extensions_l: string;
+  LParams: array[0..3] of TGLfloat;
+  LBlackFogColor: array[0..3] of TGLfloat;
+  LExt_lst: TDStringList;
+  LI, LTf_id: integer;
+  LExtensions,
+  LExtensions_l: string;
 begin
-  params[0] := 0.0;
-  params[1] := 0.0;
-  params[2] := 1.0;
-  params[3] := 0.0;
-  BlackFogColor[0] := 0.0;
-  BlackFogColor[1] := 0.0;
-  BlackFogColor[2] := 0.0;
-  BlackFogColor[3] := 0.0;
+  LParams[0] := 0.0;
+  LParams[1] := 0.0;
+  LParams[2] := 1.0;
+  LParams[3] := 0.0;
+  LBlackFogColor[0] := 0.0;
+  LBlackFogColor[1] := 0.0;
+  LBlackFogColor[2] := 0.0;
+  LBlackFogColor[3] := 0.0;
 
   TDelphiRoutines.printf('GL_VENDOR: %s'#13#10 , [glGetString(GL_VENDOR)]);
   TDelphiRoutines.printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
@@ -195,18 +195,18 @@ begin
   if TMainRoutines.devparm then
     TDelphiRoutines.printf('GL_EXTENSIONS:'#13#10);
 
-  extensions := TDelphiRoutines.StringVal(glGetString(GL_EXTENSIONS));
-  extensions_l := TGlExtensionList.Normalize(extensions);
+  LExtensions := TDelphiRoutines.StringVal(glGetString(GL_EXTENSIONS));
+  LExtensions_l := TGlExtensionList.Normalize(LExtensions);
 
-  ext_lst := TDStringList.Create;
+  LExt_lst := TDStringList.Create;
   try
-    ext_lst.Text := extensions_l;
+    LExt_lst.Text := LExtensions_l;
     if TMainRoutines.devparm then
-      for i := 0 to ext_lst.count - 1 do
-        TDelphiRoutines.printf('  %s'#13#10, [ext_lst.strings[i]]);
-    InitExtensions(ext_lst);
+      for LI := 0 to LExt_lst.count - 1 do
+        TDelphiRoutines.printf('  %s'#13#10, [LExt_lst.strings[LI]]);
+    InitExtensions(LExt_lst);
   finally
-    ext_lst.Free;
+    LExt_lst.Free;
   end;
 
   TGlTextureRoutines.gld_InitPalettedTextures;
@@ -243,12 +243,12 @@ begin
   glDisable(GL_CULL_FACE);
   glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-  glTexGenfv(GL_Q, GL_EYE_PLANE, @params);
+  glTexGenfv(GL_Q, GL_EYE_PLANE, @LParams);
   glTexGenf(GL_S,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glTexGenf(GL_T,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glTexGenf(GL_Q,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glFogi(GL_FOG_MODE, GL_EXP);
-  glFogfv(GL_FOG_COLOR, @BlackFogColor);
+  glFogfv(GL_FOG_COLOR, @LBlackFogColor);
   glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
   glHint(GL_FOG_HINT, GL_NICEST);
   glFogf(GL_FOG_START, 0.0);
@@ -264,16 +264,16 @@ begin
 // Texture format
   TGlDefsState.gl_tex_format := DEF_TEX_FORMAT;
   TGlDefsState.gl_tex_format_string := TDelphiRoutines.strupper(TGlDefsState.gl_tex_format_string);
-  tf_id := -1;
-  for i := 0 to NUM_GL_TEX_FORMATS - 1 do
-    if TGlDefsState.gl_tex_format_string = gl_tex_formats[i].desc then
+  LTf_id := -1;
+  for LI := 0 to NUM_GL_TEX_FORMATS - 1 do
+    if TGlDefsState.gl_tex_format_string = gl_tex_formats[LI].desc then
     begin
-      TGlDefsState.gl_tex_format := gl_tex_formats[i].tex_format;
-      tf_id := i;
+      TGlDefsState.gl_tex_format := gl_tex_formats[LI].tex_format;
+      LTf_id := LI;
       break;
     end;
 
-  if tf_id < 0 then
+  if LTf_id < 0 then
     TDelphiRoutines.printf('Using default texture format.'#13#10)
   else
     TDelphiRoutines.printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
@@ -282,7 +282,7 @@ begin
 
   InitLightTable;
   TGlSkyRoutines.gld_CalculateSky(100000.0);
-  if ADynamicLights = nil then
+  if not Assigned(ADynamicLights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   TDelphiRoutines.printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if ADynamicLights.Load(TRendererDynLights.gldefs_as_lightdef) then

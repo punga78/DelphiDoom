@@ -330,7 +330,7 @@ class procedure TEngineGlSceneWallPainter.SetupFloodedPlaneLight(const AWall: PG
 var
   LLight: float;
 begin
-  if AWall.glseg.backsector <> nil then
+  if Assigned(AWall.glseg.backsector) then
   begin
     LLight := TGlRenderRoutines.gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (TRendererMain.extralight shr 5));
     TGlRenderRoutines.gld_StaticLightAlpha(LLight, AWall.alpha);
@@ -424,7 +424,7 @@ begin
       glDisable(GL_BLEND);
 
     LFrontSlope := LSeg.frontsector.renderflags and SRF_SLOPED <> 0;
-    if LSeg.backsector = nil then
+    if not Assigned(LSeg.backsector) then
       LBackSlope := False
     else
       LBackSlope := LSeg.backsector.renderflags and SRF_SLOPED <> 0;

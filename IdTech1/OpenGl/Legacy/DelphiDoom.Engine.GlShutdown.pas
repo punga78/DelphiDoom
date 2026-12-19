@@ -64,11 +64,11 @@ uses
 
 class procedure TEngineGlShutdown.FreeSectorLists;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
-    if (TGlRenderRoutines.sectorloops[i].list <> 0) and (TGlRenderRoutines.sectorloops[i].list <> GL_BAD_LIST) then
-      glDeleteLists(TGlRenderRoutines.sectorloops[i].list, 1);
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
+    if (TGlRenderRoutines.sectorloops[LI].list <> 0) and (TGlRenderRoutines.sectorloops[LI].list <> GL_BAD_LIST) then
+      glDeleteLists(TGlRenderRoutines.sectorloops[LI].list, 1);
 end;
 
 class procedure TEngineGlShutdown.CleanMemory;
@@ -84,7 +84,7 @@ begin
   if TGlMainRoutines.GL_Initialized then
   begin
     TGlSkyRoutines.gld_SkyDone;
-    if ADynamicLights <> nil then
+    if Assigned(ADynamicLights) then
       ADynamicLights.Clear;
     TRendererDynLights.R_FreeDynamicLightItems;
     TGlShadowRoutines.gld_DynamicShadowsDone;

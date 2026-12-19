@@ -258,16 +258,16 @@ end;
 procedure TEngineGlLightmapCalculator.ClearMark(const AMark: PLightmapMark);
 var
   LIndexX, LIndexY, LIndexZ: integer;
-  x_offs, xy_offs: integer;
+  LX_offs, LXy_offs: integer;
   LCell: PLightmapCell;
 begin
   for LIndexX := AMark.x1 to AMark.x2 do
   begin
-    x_offs := LIndexX * (LIGHTMAPSIZEX * LIGHTMAPSIZEY);
+    LX_offs := LIndexX * (LIGHTMAPSIZEX * LIGHTMAPSIZEY);
     for LIndexY := AMark.y1 to AMark.y2 do
     begin
-      xy_offs := x_offs + LIndexY * LIGHTMAPSIZEX;
-      LCell := @FRealTimeMap[xy_offs + AMark.z1];
+      LXy_offs := LX_offs + LIndexY * LIGHTMAPSIZEX;
+      LCell := @FRealTimeMap[LXy_offs + AMark.z1];
       for LIndexZ := AMark.z1 to AMark.z2 do
       begin
         LCell.r := 0.0;
@@ -618,34 +618,34 @@ end;
 //==============================================================================
 procedure TEngineGlLightmapCalculator.Export(const AFileName: string);
 var
-  x, y, z: integer;
-  lst: TDStringList;
-  tmp: string;
-  c: Cardinal;
-  skips: integer;
-  blancline: boolean;
-  lp: PLightmapExport;
+  LX, LY, LZ: integer;
+  LLst: TDStringList;
+  LTmp: string;
+  LC: Cardinal;
+  LSkips: integer;
+  LBlancline: boolean;
+  LLp: PLightmapExport;
 
-  function _get_color(const rl: TLightmapCell): Cardinal;
+  function _get_color(const ARl: TLightmapCell): Cardinal;
   var
-    r, g, b: integer;
+    LR, LG, LB: integer;
   begin
-    r := Round(rl.r * 256);
-    if r < 0 then
-      r := 0
-    else if r > 255 then
-      r := 255;
-    g := Round(rl.g * 256);
-    if r < 0 then
-      g := 0
-    else if g > 255 then
-      g := 255;
-    b := Round(rl.b * 256);
-    if b < 0 then
-      b := 0
-    else if b > 255 then
-      b := 255;
-    Result := b shl 16 + g shl 8 + r;
+    LR := Round(ARl.r * 256);
+    if LR < 0 then
+      LR := 0
+    else if LR > 255 then
+      LR := 255;
+    LG := Round(ARl.g * 256);
+    if LR < 0 then
+      LG := 0
+    else if LG > 255 then
+      LG := 255;
+    LB := Round(ARl.b * 256);
+    if LB < 0 then
+      LB := 0
+    else if LB > 255 then
+      LB := 255;
+    Result := LB shl 16 + LG shl 8 + LR;
   end;
 
 begin
@@ -655,47 +655,47 @@ begin
     exit;
   end;
 
-  lp := TDelphiRoutines.mallocz(SizeOf(TLightmapExport));
+  LLp := TDelphiRoutines.mallocz(SizeOf(TLightmapExport));
 
-  for x := 0 to LIGHTMAPSIZEX - 1 do
-    for y := 0 to LIGHTMAPSIZEY - 1 do
-      for z := 0 to LIGHTMAPSIZEZ - 1 do
-        lp[x, y, z] := _get_color(FRealTimeMap[x * (LIGHTMAPSIZEX * LIGHTMAPSIZEY) + y * LIGHTMAPSIZEX + z]);
+  for LX := 0 to LIGHTMAPSIZEX - 1 do
+    for LY := 0 to LIGHTMAPSIZEY - 1 do
+      for LZ := 0 to LIGHTMAPSIZEZ - 1 do
+        LLp[LX, LY, LZ] := _get_color(FRealTimeMap[LX * (LIGHTMAPSIZEX * LIGHTMAPSIZEY) + LY * LIGHTMAPSIZEX + LZ]);
 
-  lst := TDStringList.Create;
+  LLst := TDStringList.Create;
   try
-    lst.Add(TDelphiRoutines.itoa(LIGHTMAPSIZEX));
-    for x := 0 to LIGHTMAPSIZEX - 1 do
-      for y := 0 to LIGHTMAPSIZEX - 1 do
+    LLst.Add(TDelphiRoutines.itoa(LIGHTMAPSIZEX));
+    for LX := 0 to LIGHTMAPSIZEX - 1 do
+      for LY := 0 to LIGHTMAPSIZEX - 1 do
       begin
-        tmp := '';
-        blancline := True;
-        skips := 0;
-        for z := 0 to LIGHTMAPSIZEX - 1 do
+        LTmp := '';
+        LBlancline := True;
+        LSkips := 0;
+        for LZ := 0 to LIGHTMAPSIZEX - 1 do
         begin
-          c := lp[LIGHTMAPSIZEX - 1 - x, LIGHTMAPSIZEX - 1 - y, z];
-          if c <> 0 then
-            blancline := False
-          else if blancline then
-            inc(skips);
-          if not blancline then
-            tmp := tmp + ' ' + TDelphiRoutines.itoa(c);
+          LC := LLp[LIGHTMAPSIZEX - 1 - LX, LIGHTMAPSIZEX - 1 - LY, LZ];
+          if LC <> 0 then
+            LBlancline := False
+          else if LBlancline then
+            inc(LSkips);
+          if not LBlancline then
+            LTmp := LTmp + ' ' + TDelphiRoutines.itoa(LC);
         end;
-        if blancline then
-          lst.Add('skip ' + TDelphiRoutines.itoa(LIGHTMAPSIZEX))
+        if LBlancline then
+          LLst.Add('skip ' + TDelphiRoutines.itoa(LIGHTMAPSIZEX))
         else
         begin
-          if skips > 0 then
-            lst.Add('skip ' + TDelphiRoutines.itoa(skips) + ' ' + tmp)
+          if LSkips > 0 then
+            LLst.Add('skip ' + TDelphiRoutines.itoa(LSkips) + ' ' + LTmp)
           else
-            lst.Add(tmp);
+            LLst.Add(LTmp);
         end;
       end;
-    lst.SaveToFile(AFileName);
+    LLst.SaveToFile(AFileName);
   finally
-    lst.Free;
+    LLst.Free;
   end;
-  freemem(pointer(lp), SizeOf(TLightmapExport));
+  freemem(pointer(LLp), SizeOf(TLightmapExport));
 end;
 
 end.

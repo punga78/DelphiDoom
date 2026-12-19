@@ -45,23 +45,23 @@ uses
 type
   TDDModel = class(TBaseModel)
   protected
-    fmdl: IModelCommandStream;
-    fRenderer: IModelRenderer;
-    fNumFrames: integer;
-    precalc: PGLuintArray;
-    fname: string;
-    fxoffset, fyoffset, fzoffset: float;
-    fxscale, fyscale, fzscale: float;
-    procedure LoadFrom(const fn: string); virtual;
-    procedure DrawSimpleIdx(const idx: integer); virtual;
+    FMdl: IModelCommandStream;
+    FRenderer: IModelRenderer;
+    FNumFrames: integer;
+    FPrecalc: PGLuintArray;
+    FName: string;
+    FXOffset, FYOffset, FZOffset: float;
+    FXScale, FYScale, FZScale: float;
+    procedure LoadFrom(const AFn: string); virtual;
+    procedure DrawSimpleIdx(const AIdx: integer); virtual;
   public
-    constructor Create(const name: string;
-      const xoffset, yoffset, zoffset: float;
-      const xscale, yscale, zscale: float;
-      const additionalframes: TDStringList); override;
+    constructor Create(const AName: string;
+      const AXoffset, AYoffset, AZoffset: float;
+      const AXscale, AYscale, AZscale: float;
+      const AAdditionalframes: TDStringList); override;
     destructor Destroy; override;
-    procedure Draw(const frm1, frm2: integer; const offset: float); override;
-    procedure DrawSimple(const frm: integer); override;
+    procedure Draw(const AFrm1, AFrm2: integer; const AOffset: float); override;
+    procedure DrawSimple(const AFrm: integer); override;
   end;
 
 implementation
@@ -84,38 +84,38 @@ uses
 // TDDModel.Create
 //
 //==============================================================================
-constructor TDDModel.Create(const name: string;
-  const xoffset, yoffset, zoffset: float;
-  const xscale, yscale, zscale: float;
-  const additionalframes: TDStringList);
+constructor TDDModel.Create(const AName: string;
+  const AXoffset, AYoffset, AZoffset: float;
+  const AXscale, AYscale, AZscale: float;
+  const AAdditionalframes: TDStringList);
 var
-  i: integer;
+  LI: integer;
 begin
   Inherited;
-  TDelphiRoutines.printf('  Found external model %s'#13#10, [name]);
-  fname := name;
-  fxoffset := xoffset / MAP_COEFF;
-  fyoffset := yoffset / MAP_COEFF;
-  fzoffset := zoffset / MAP_COEFF;
-  fxscale := xscale / MAP_COEFF;
-  fyscale := yscale / MAP_COEFF;
-  fzscale := zscale / MAP_COEFF;
+  TDelphiRoutines.printf('  Found external model %s'#13#10, [AName]);
+  FName := AName;
+  FXOffset := AXoffset / MAP_COEFF;
+  FYOffset := AYoffset / MAP_COEFF;
+  FZOffset := AZoffset / MAP_COEFF;
+  FXScale := AXscale / MAP_COEFF;
+  FYScale := AYscale / MAP_COEFF;
+  FZScale := AZscale / MAP_COEFF;
 
   // an empty list of commands of Framework\Formati\Models: a value of this model, without dependencies
-  fmdl := TModelsFactory.CreateCommandStream;
-  fRenderer := TEngineModelRenderer.Create;
-  fNumFrames := 0;
-  precalc := nil;
+  FMdl := TModelsFactory.CreateCommandStream;
+  FRenderer := TEngineModelRenderer.Create;
+  FNumFrames := 0;
+  FPrecalc := nil;
 
-  LoadFrom(name);
+  LoadFrom(AName);
 
-  if additionalframes <> nil then
-    for i := 0 to additionalframes.Count - 1 do
-      LoadFrom(additionalframes.Strings[i]);
+  if Assigned(AAdditionalframes) then
+    for LI := 0 to AAdditionalframes.Count - 1 do
+      LoadFrom(AAdditionalframes.Strings[LI]);
 
-  fNumFrames := fmdl.FrameCount;
+  FNumFrames := FMdl.FrameCount;
 
-  precalc := TDelphiRoutines.mallocz(fNumFrames * SizeOf(GLuint));
+  FPrecalc := TDelphiRoutines.mallocz(FNumFrames * SizeOf(GLuint));
 end;
 
 //==============================================================================
@@ -123,46 +123,46 @@ end;
 // TDDModel.LoadFrom
 //
 //==============================================================================
-procedure TDDModel.LoadFrom(const fn: string);
+procedure TDDModel.LoadFrom(const AFn: string);
 var
-  strm: TPakStream;
-  ext: string;
-  source: TDStringList;
-  bytes: TBytes;
+  LStrm: TPakStream;
+  LExt: string;
+  LSource: TDStringList;
+  LBytes: TBytes;
 begin
   // JVAL: the file opened is always the one of the model, not fn (as the old code did)
-  strm := TPakStream.Create(fname, pm_prefered, TGameDefState.gamedirectories);
-  if strm.IOResult <> 0 then
+  LStrm := TPakStream.Create(FName, pm_prefered, TGameDefState.gamedirectories);
+  if LStrm.IOResult <> 0 then
   begin
-    strm.Free;
-    strm := TPakStream.Create(fname, pm_short, '', FOLDER_MODELS);
+    LStrm.Free;
+    LStrm := TPakStream.Create(FName, pm_short, '', FOLDER_MODELS);
   end;
-  if strm.IOResult <> 0 then
-    I_Error('TDDModel.LoadFrom(): Can not find model %s!', [fname]);
+  if LStrm.IOResult <> 0 then
+    I_Error('TDDModel.LoadFrom(): Can not find model %s!', [FName]);
 
-  ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(fn));
-  if (ext = '.DDMODEL') or (ext = '.TXT') then
+  LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(AFn));
+  if (LExt = '.DDMODEL') or (LExt = '.TXT') then
   begin
-    source := TDStringList.Create;
-    source.LoadFromStream(strm);
-    TModelScriptModelRoutines.MDL_AppendFromScript(fmdl, source.Text);
-    source.Free;
+    LSource := TDStringList.Create;
+    LSource.LoadFromStream(LStrm);
+    TModelScriptModelRoutines.MDL_AppendFromScript(FMdl, LSource.Text);
+    LSource.Free;
   end
-  else if ext = '.DMX' then
+  else if LExt = '.DMX' then
   begin
-    SetLength(bytes, strm.Size);
-    if Length(bytes) > 0 then
-      strm.Read(bytes[0], Length(bytes));
+    SetLength(LBytes, LStrm.Size);
+    if Length(LBytes) > 0 then
+      LStrm.Read(LBytes[0], Length(LBytes));
     try
-      fmdl.LoadFromBytes(bytes);
+      FMdl.LoadFromBytes(LBytes);
     except
       on E: EModelsException do
-        I_Error('TDDModel.LoadFrom(): %s (%s)', [E.Message, fname]);
+        I_Error('TDDModel.LoadFrom(): %s (%s)', [E.Message, FName]);
     end;
   end
   else
-    I_Error('TDDModel.LoadFrom(): Invalid model type %s!', [fname]);
-  strm.Free;
+    I_Error('TDDModel.LoadFrom(): Invalid model type %s!', [FName]);
+  LStrm.Free;
 end;
 
 //==============================================================================
@@ -172,15 +172,15 @@ end;
 //==============================================================================
 destructor TDDModel.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumFrames - 1 do
-    if precalc[i] > 0 then
-      glDeleteLists(precalc[i], 1);
+  for LI := 0 to FNumFrames - 1 do
+    if FPrecalc[LI] > 0 then
+      glDeleteLists(FPrecalc[LI], 1);
 
-  TDelphiRoutines.memfree(pointer(precalc), fNumFrames * SizeOf(GLuint));
-  fmdl := nil;
-  fRenderer := nil;
+  TDelphiRoutines.memfree(pointer(FPrecalc), FNumFrames * SizeOf(GLuint));
+  FMdl := nil;
+  FRenderer := nil;
 
   Inherited;
 end;
@@ -190,41 +190,41 @@ end;
 // TDDModel.Draw
 //
 //==============================================================================
-procedure TDDModel.Draw(const frm1, frm2: integer; const offset: float);
+procedure TDDModel.Draw(const AFrm1, AFrm2: integer; const AOffset: float);
 var
-  idx1, idx2: integer;
-  idx: integer;
+  LIdx1, LIdx2: integer;
+  LIdx: integer;
 begin
-  if (frm1 = frm2) or (frm2 < 0) or (offset < 0.01) then
+  if (AFrm1 = AFrm2) or (AFrm2 < 0) or (AOffset < 0.01) then
   begin
-    DrawSimple(frm1);
+    DrawSimple(AFrm1);
     Exit;
   end;
-  if offset > 0.999 then
+  if AOffset > 0.999 then
   begin
-    DrawSimple(frm2);
+    DrawSimple(AFrm2);
     exit;
   end;
 
-  idx1 := fmdl.IndexOfFrame(frm1);
-  idx2 := fmdl.IndexOfFrame(frm2);
+  LIdx1 := FMdl.IndexOfFrame(AFrm1);
+  LIdx2 := FMdl.IndexOfFrame(AFrm2);
 
-  if (idx1 >= 0) and (idx2 >= 0) then
+  if (LIdx1 >= 0) and (LIdx2 >= 0) then
   begin
-    idx := Round(idx1 * (1.0 - offset) + idx2 * offset);
-    DrawSimpleIdx(idx);
+    LIdx := Round(LIdx1 * (1.0 - AOffset) + LIdx2 * AOffset);
+    DrawSimpleIdx(LIdx);
     Exit;
   end;
 
-  if idx1 >= 0 then
+  if LIdx1 >= 0 then
   begin
-    DrawSimpleIdx(idx1);
+    DrawSimpleIdx(LIdx1);
     Exit;
   end;
 
-  if idx2 >= 0 then
+  if LIdx2 >= 0 then
   begin
-    DrawSimpleIdx(idx2);
+    DrawSimpleIdx(LIdx2);
     Exit;
   end;
 end;
@@ -234,22 +234,22 @@ end;
 // TDDModel.DrawSimpleIdx
 //
 //==============================================================================
-procedure TDDModel.DrawSimpleIdx(const idx: integer);
+procedure TDDModel.DrawSimpleIdx(const AIdx: integer);
 begin
-  if precalc[idx] > 0 then
-    glCallList(precalc[idx])
+  if FPrecalc[AIdx] > 0 then
+    glCallList(FPrecalc[AIdx])
   else
   begin
-    precalc[idx] := glGenLists(1);
+    FPrecalc[AIdx] := glGenLists(1);
 
-    glNewList(precalc[idx], GL_COMPILE_AND_EXECUTE);
+    glNewList(FPrecalc[AIdx], GL_COMPILE_AND_EXECUTE);
 
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix;
-    glScalef(fxscale, fyscale, fzscale);
-    glTranslatef(fxoffset, fyoffset, fzoffset);
+    glScalef(FXScale, FYScale, FZScale);
+    glTranslatef(FXOffset, FYOffset, FZOffset);
 
-    fmdl.Play(fmdl.Frames[idx], fRenderer);
+    FMdl.Play(FMdl.Frames[AIdx], FRenderer);
 
     glPopMatrix;
 
@@ -262,17 +262,17 @@ end;
 // TDDModel.DrawSimple
 //
 //==============================================================================
-procedure TDDModel.DrawSimple(const frm: integer);
+procedure TDDModel.DrawSimple(const AFrm: integer);
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := fmdl.IndexOfFrame(frm);
-  if idx >= 0 then
+  LIdx := FMdl.IndexOfFrame(AFrm);
+  if LIdx >= 0 then
   begin
-    DrawSimpleIdx(idx);
+    DrawSimpleIdx(LIdx);
     Exit;
   end;
-  if fmdl.FrameCount = 1 then
+  if FMdl.FrameCount = 1 then
     DrawSimpleIdx(0);
 end;
 

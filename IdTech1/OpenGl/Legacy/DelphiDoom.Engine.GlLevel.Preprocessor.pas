@@ -123,7 +123,7 @@ var
   LVertex: PGLVertex;
 begin
   AddGlobalVertexes(ACount);
-  if (TGlRenderRoutines.gld_vertexes <> nil) and (TGlRenderRoutines.gld_texcoords <> nil) then
+  if (Assigned(TGlRenderRoutines.gld_vertexes)) and (Assigned(TGlRenderRoutines.gld_texcoords)) then
   begin
     LSector := @TGlRenderRoutines.sectorloops[ASectorId];
     LSector.loops := TZoneRoutines.Z_Realloc(LSector.loops, SizeOf(GLLoopDef) * (LSector.loopcount + 1), PU_LEVEL, nil);
@@ -156,12 +156,12 @@ var
   LSectorClosed: PBooleanArray;
 begin
   LSectorClosed := TZoneRoutines.Z_Malloc2(TSetupBaseRoutines.numsectors * SizeOf(Boolean), PU_LEVEL, nil);
-  if LSectorClosed = nil then
+  if not Assigned(LSectorClosed) then
     I_Error('gld_PreprocessSectors(): Not enough memory for array sectorclosed');
   ZeroMemory(LSectorClosed, SizeOf(Boolean) * TSetupBaseRoutines.numsectors);
 
   TGlRenderRoutines.sectorloops := TZoneRoutines.Z_Malloc2(TSetupBaseRoutines.numsectors * SizeOf(GLSector), PU_LEVEL, nil);
-  if TGlRenderRoutines.sectorloops = nil then
+  if not Assigned(TGlRenderRoutines.sectorloops) then
     I_Error('gld_PreprocessSectors(): Not enough memory for array sectorloops');
   ZeroMemory(TGlRenderRoutines.sectorloops, TSetupBaseRoutines.numsectors * SizeOf(GLSector));
 

@@ -45,32 +45,32 @@ uses
 
 class procedure TEngineGlSceneLightSorter.QuickSort(ALeft, ARight: Integer);
 var
-  i, j: Integer;
-  tmp: dlsortitem_t;
-  squaredist: Single;
+  LI, LJ: Integer;
+  LTmp: dlsortitem_t;
+  LSquaredist: Single;
 begin
   repeat
-    i := ALeft;
-    j := ARight;
-    squaredist := TRendererDynLights.dlbuffer[(ALeft + ARight) shr 1].squaredist;
+    LI := ALeft;
+    LJ := ARight;
+    LSquaredist := TRendererDynLights.dlbuffer[(ALeft + ARight) shr 1].squaredist;
     repeat
-      while TRendererDynLights.dlbuffer[i].squaredist < squaredist do
-        inc(i);
-      while TRendererDynLights.dlbuffer[j].squaredist > squaredist do
-        dec(j);
-      if i <= j then
+      while TRendererDynLights.dlbuffer[LI].squaredist < LSquaredist do
+        inc(LI);
+      while TRendererDynLights.dlbuffer[LJ].squaredist > LSquaredist do
+        dec(LJ);
+      if LI <= LJ then
       begin
-        tmp := TRendererDynLights.dlbuffer[i];
-        TRendererDynLights.dlbuffer[i] := TRendererDynLights.dlbuffer[j];
-        TRendererDynLights.dlbuffer[j] := tmp;
-        inc(i);
-        dec(j);
+        LTmp := TRendererDynLights.dlbuffer[LI];
+        TRendererDynLights.dlbuffer[LI] := TRendererDynLights.dlbuffer[LJ];
+        TRendererDynLights.dlbuffer[LJ] := LTmp;
+        inc(LI);
+        dec(LJ);
       end;
-    until i > j;
-    if ALeft < j then
-      QuickSort(ALeft, j);
-    ALeft := i;
-  until i >= ARight;
+    until LI > LJ;
+    if ALeft < LJ then
+      QuickSort(ALeft, LJ);
+    ALeft := LI;
+  until LI >= ARight;
 end;
 
 procedure TEngineGlSceneLightSorter.Sort;

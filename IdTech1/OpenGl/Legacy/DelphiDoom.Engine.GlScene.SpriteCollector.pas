@@ -134,7 +134,7 @@ begin
       LSprite.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5));
   end;
   LSprite.cm := -1;
-  if LMobj.translationtable <> nil then
+  if Assigned(LMobj.translationtable) then
     for LIndex := 0 to Ord(CR_LIMIT) - 1 do
       if TRendererDraw.colorregions[LIndex] = LMobj.translationtable then
       begin
@@ -149,7 +149,7 @@ begin
   if not TDelphiRoutines.IsIntegerInRange(LSprite.cm, 0, CR_INVUL) then
     LSprite.cm := Ord(CR_LIMIT);
   LSprite.gltexture := TGlTextureRoutines.gld_RegisterPatch(AVisSprite.patch + TRendererData.firstspritelump, LSprite.cm);
-  if LSprite.gltexture = nil then
+  if not Assigned(LSprite.gltexture) then
     Exit;
 
   LTexture := LSprite.gltexture;
@@ -258,7 +258,7 @@ begin
   if LSprite.aproxdist < DLIGHTSDRAWRANGE then
     FLights.MarkLights(@LSprite);
 
-  if TGlShadowRoutines.gl_drawshadows and (LSprite.dlights = nil) then
+  if TGlShadowRoutines.gl_drawshadows and (not Assigned(LSprite.dlights)) then
     if LSprite.aproxdist < SHADOWSDRAWRANGE then
       if LMobj.flags2_ex and MF2_EX_DONOTRENDERSHADOW = 0 then // JVAL: VERSION 204
         FLights.MarkShadow(@LSprite);

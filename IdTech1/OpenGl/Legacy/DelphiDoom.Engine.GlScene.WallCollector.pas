@@ -387,7 +387,7 @@ begin
     LOther := ASeg.backsector
   else
     LOther := nil;
-  if LOther = nil then
+  if not Assigned(LOther) then
   begin
     LWall.light2 := LWall.light;
     LWall.whitefog2 := LWall.whitefog;
@@ -434,7 +434,7 @@ begin
     Exit;
 
   LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[LTextureId], true);
-  if LTexture <> nil then
+  if Assigned(LTexture) then
   begin
     LWall.gltexture := LTexture;
     SetThickSideCoords(
@@ -467,7 +467,7 @@ begin
   // mark the segment as visible for auto map
   ASeg.linedef.flags := ASeg.linedef.flags or ML_MAPPED;
 
-  if FSegAdded = nil then
+  if not Assigned(FSegAdded) then
     Exit;
 
   if FSegAdded[ASeg.iSegID] = FMarker then
@@ -475,7 +475,7 @@ begin
 
   FSegAdded[ASeg.iSegID] := FMarker;
 
-  if ASeg.frontsector = nil then
+  if not Assigned(ASeg.frontsector) then
     Exit;
 
 {$IFDEF DOOM_OR_STRIFE}
@@ -517,7 +517,7 @@ begin
     LWall.doublelight := False;
   end;
 
-  if ASeg.backsector <> nil then
+  if Assigned(ASeg.backsector) then
     if ASeg.backsector.midsec >= 0 then
       AddMidWall(ASeg, ASeg.backsector, @TSetupBaseRoutines.sectors[ASeg.backsector.midsec]);
 
@@ -544,7 +544,7 @@ begin
     LWall.ytop := ASector.ceilingheight / MAP_SCALE;
     LWall.ybottom := ASector.floorheight / MAP_SCALE;
     LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
-    if LTexture <> nil then
+    if Assigned(LTexture) then
     begin
       LWall.gltexture := LTexture;
       SetOneSidedCoords(
@@ -556,7 +556,7 @@ begin
     Exit;
   end;
 
-  if ASeg.backsector = nil then // onesided
+  if not Assigned(ASeg.backsector) then // onesided
   begin
     if LFrontSector.ceilingpic = TRendererSky.skyflatnum then
     begin
@@ -573,7 +573,7 @@ begin
       Append(@LWall);
     end;
     LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
-    if (LTexture <> nil) and (LFrontSector.ceilingheight > LFrontSector.floorheight) then
+    if (Assigned(LTexture)) and (LFrontSector.ceilingheight > LFrontSector.floorheight) then
     begin
       LWall.gltexture := LTexture;
       SetHeights(@LWall, LLineHeight, LFrontSector.floorheight, LFrontSector.ceilingheight);
@@ -602,7 +602,7 @@ begin
       Append(@LWall);
     end;
     LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.toptexture], true);
-    if LTexture <> nil then
+    if Assigned(LTexture) then
     begin
       LWall.gltexture := LTexture;
       SetHeights(@LWall, LLineHeight, LFrontSector.floorheight, LFrontSector.ceilingheight);
@@ -671,7 +671,7 @@ begin
       if not ((LFrontSector.ceilingpic = TRendererSky.skyflatnum) and (LBackSector.ceilingpic = TRendererSky.skyflatnum)) then
       begin
         LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.toptexture], true);
-        if LTexture <> nil then
+        if Assigned(LTexture) then
         begin
           LWall.gltexture := LTexture;
           SetSignedHeights(@LWall, LLineHeight, LFloorHeight, LCeilingHeight);
@@ -681,13 +681,13 @@ begin
           );
           Append(@LWall);
         end
-        else if (LBackSector <> nil) and (ASeg.linedef.renderflags and LRF_ISOLATED = 0) and
+        else if (Assigned(LBackSector)) and (ASeg.linedef.renderflags and LRF_ISOLATED = 0) and
                 (LFrontSector.ceilingpic <> TRendererSky.skyflatnum) and (LBackSector.ceilingpic <> TRendererSky.skyflatnum) then
         begin
           LWall.ytop := LCeilingHeight / MAP_SCALE + SMALL_DELTA;
           LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
           LTexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.ceilingpic), true, ASeg.backsector.ceilingpic);
-          if LTexture <> nil then
+          if Assigned(LTexture) then
           begin
             LWall.flag := GLDWF_TOPFLUD;
             LWall.gltexture := LTexture;
@@ -700,7 +700,7 @@ begin
 
     // midtexture
     LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
-    if LTexture <> nil then
+    if Assigned(LTexture) then
     begin
       LWall.gltexture := LTexture;
       if ASeg.linedef.flags and ML_DONTPEGBOTTOM > 0 then
@@ -793,7 +793,7 @@ bottomtexture:
         if LWall.ytop <= FCameraZ then
         begin
           LTexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.floorpic), true, ASeg.backsector.floorpic);
-          if LTexture <> nil then
+          if Assigned(LTexture) then
           begin
             LWall.flag := GLDWF_BOTFLUD;
             LWall.gltexture := LTexture;
@@ -805,7 +805,7 @@ bottomtexture:
       else
       begin
         LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.bottomtexture], true);
-        if LTexture <> nil then
+        if Assigned(LTexture) then
         begin
           LWall.gltexture := LTexture;
           SetSignedHeights(@LWall, LLineHeight, LFloorHeight, LCeilingHeight);
@@ -816,7 +816,7 @@ bottomtexture:
           );
           Append(@LWall);
         end
-        else if (LBackSector <> nil) and (ASeg.linedef.renderflags and LRF_ISOLATED = 0) and
+        else if (Assigned(LBackSector)) and (ASeg.linedef.renderflags and LRF_ISOLATED = 0) and
                 (LFrontSector.ceilingpic <> TRendererSky.skyflatnum) and (LBackSector.ceilingpic <> TRendererSky.skyflatnum) then
         begin
           FFlats.AddExtra(

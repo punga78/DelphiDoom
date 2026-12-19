@@ -83,20 +83,20 @@ end;
 
 procedure TEngineGlSceneLightMarker.MarkShadow(const ASprite: PGLSprite);
 var
-  dx, dy, dz: single;
-  xdist, ydist, zdist: single;
+  LDx, LDy, LDz: single;
+  LXdist, LYdist, LZdist: single;
   LItem: Pdlsortitem_t;
 begin
-  xdist := TGlDefsState.camera.position[0] - ASprite.x;
-  ydist := TGlDefsState.camera.position[1] - ASprite.y;
-  zdist := TGlDefsState.camera.position[2] - ASprite.z;
+  LXdist := TGlDefsState.camera.position[0] - ASprite.x;
+  LYdist := TGlDefsState.camera.position[1] - ASprite.y;
+  LZdist := TGlDefsState.camera.position[2] - ASprite.z;
 
   LItem := NewItem;
   LItem.l := TGlShadowRoutines.gld_GetDynamicShadow(ASprite.mo.info.radius div FRACUNIT);
-  dx := xdist;
-  dy := ydist;
-  dz := zdist;
-  LItem.squaredist := dx * dx + dy * dy + dz * dz;
+  LDx := LXdist;
+  LDy := LYdist;
+  LDz := LZdist;
+  LItem.squaredist := LDx * LDx + LDy * LDy + LDz * LDz;
   LItem.x := ASprite.x;
   LItem.y := ASprite.mo.floorz / MAP_SCALE;
   LItem.z := ASprite.z;
@@ -107,16 +107,16 @@ procedure TEngineGlSceneLightMarker.MarkLights(const ASprite: PGLSprite);
 var
   LLight: PGLDRenderLight;
   LIndex: Integer;
-  dx, dy, dz: single;
-  xdist, ydist, zdist: single;
+  LDx, LDy, LDz: single;
+  LXdist, LYdist, LZdist: single;
   LItem: Pdlsortitem_t;
 begin
-  if ASprite.dlights = nil then
+  if not Assigned(ASprite.dlights) then
     Exit;
 
-  xdist := TGlDefsState.camera.position[0] - ASprite.x;
-  ydist := TGlDefsState.camera.position[1] - ASprite.y;
-  zdist := TGlDefsState.camera.position[2] - ASprite.z;
+  LXdist := TGlDefsState.camera.position[0] - ASprite.x;
+  LYdist := TGlDefsState.camera.position[1] - ASprite.y;
+  LZdist := TGlDefsState.camera.position[2] - ASprite.z;
 
   for LIndex := 0 to ASprite.dlights.Count - 1 do
     if ASprite.dlights[LIndex].num1 = ASprite.mo._type then
@@ -124,10 +124,10 @@ begin
       LLight := FDynLights.GetLight(ASprite.dlights[LIndex].num2, TTickState.LevelTime);
       LItem := NewItem;
       LItem.l := LLight;
-      dx := xdist - LLight.x;
-      dy := ydist - LLight.y;
-      dz := zdist - LLight.z;
-      LItem.squaredist := dx * dx + dy * dy + dz * dz;
+      LDx := LXdist - LLight.x;
+      LDy := LYdist - LLight.y;
+      LDz := LZdist - LLight.z;
+      LItem.squaredist := LDx * LDx + LDy * LDy + LDz * LDz;
       LItem.x := ASprite.x + LLight.x;
       LItem.y := ASprite.y + LLight.y;
       LItem.z := ASprite.z + LLight.z;
