@@ -147,12 +147,25 @@ type
   public
     OnBeginBusy: PProcedure;
     OnEndBusy: PProcedure;
+    /// <summary>
+    /// Resets the pending I/O error code to 0; the concrete stream classes set it after each operation.
+    /// </summary>
     constructor Create;
+    /// <summary>Reads up to Count bytes into Buffer and returns the number of bytes actually read.</summary>
     function Read(var Buffer; Count: Integer): Integer; virtual; abstract;
+    /// <summary>Writes Count bytes from Buffer and returns the number of bytes actually written.</summary>
     function Write(const Buffer; Count: Integer): Integer; virtual; abstract;
+    /// <summary>
+    /// Moves the position (Origin is sFromBeginning, sFromCurrent or sFromEnd) and returns the new position.
+    /// </summary>
     function Seek(Offset: Integer; Origin: Word): Integer; virtual; abstract;
+    /// <summary>Returns the size of the stream in bytes.</summary>
     function Size: Integer; virtual; abstract;
+    /// <summary>Returns the current position in bytes from the start.</summary>
     function Position: integer; virtual; abstract;
+    /// <summary>
+    /// Returns the I/O error code of the last operation and resets it to 0, so a second call returns 0.
+    /// </summary>
     function IOResult: integer;
   end;
 
@@ -167,6 +180,7 @@ type
   public
     OnBeginBusy: PProcedure;
     OnEndBusy: PProcedure;
+    /// <summary>Starts an empty stream with no memory allocated, size 0 and position 0.</summary>
     constructor Create;
     destructor Destroy; override;
     function Read(var ABuffer; ACount: Integer): Integer; override;
@@ -174,6 +188,9 @@ type
     function Seek(Offset: Integer; Origin: Word): Integer; override;
     function Size: Integer; override;
     function Position: integer; override;
+    /// <summary>
+    /// Exposes the pointer to the internal buffer (nil while the stream is empty); it can move when the stream grows.
+    /// </summary>
     property Memory: pointer read FMemory;
   end;
 
@@ -185,8 +202,12 @@ type
   public
     OnBeginBusy: PProcedure;
     OnEndBusy: PProcedure;
+    /// <summary>Starts a stream with no memory attached, size 0 and position 0.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    /// Points the stream at an external block of asize bytes and rewinds to 0; the block is not copied and not owned.
+    /// </summary>
     procedure Attach(const amemory: pointer; const asize: integer); virtual;
     function Read(var ABuffer; ACount: Integer): Integer; override;
     function Write(const ABuffer; ACount: Integer): Integer; override;
@@ -199,6 +220,9 @@ type
   private
     f: file;
   public
+    /// <summary>
+    /// Opens FileName with fCreate, fOpenReadOnly or fOpenReadWrite through TDelphiRoutines.fopen; failure shows in IOResult.
+    /// </summary>
     constructor Create(const FileName: string; const mode: integer);
     destructor Destroy; override;
     function Read(var Buffer; Count: Integer): Integer; override;
@@ -221,6 +245,9 @@ type
     procedure SetSize(NewSize: Integer); virtual;
     procedure ResetBuffer; virtual;
   public
+    /// <summary>
+    /// Opens the file and allocates a read buffer of ABufSize bytes (reduced to the file size when the file is smaller).
+    /// </summary>
     constructor Create(const FileName: string; mode: word; ABufSize: integer = $FFFF); virtual;
     destructor Destroy; override;
     function Read(var Buffer; Count: Integer): Integer; override;
@@ -239,16 +266,28 @@ type
     function Get(Index: Integer): byte; virtual;
     procedure Put(Index: Integer; const value: byte); virtual;
   public
+    /// <summary>Starts an empty list with no storage allocated.</summary>
     constructor Create; virtual;
     destructor Destroy; override;
     /// <summary>Appends a value and returns its index.</summary>
     function Add(const AValue: byte): integer; overload; virtual;
+    /// <summary>
+    /// Removes the item at Index shifting the following ones down; returns False when the index is out of range.
+    /// </summary>
     function Delete(const Index: integer): boolean;
+    /// <summary>Returns the index of the first item equal to value, or -1 when it is not found.</summary>
     function IndexOf(const value: byte): integer; virtual;
+    /// <summary>Removes every item and releases the storage.</summary>
     procedure Clear;
+    /// <summary>Sets the count to 0 but keeps the allocated storage for reuse.</summary>
     procedure FastClear;
+    /// <summary>Number of items in the list.</summary>
     property Count: integer read fNumItems;
+    /// <summary>Default indexed access; reading an out of range index returns 0.</summary>
     property Bytes[Index: Integer]: byte read Get write Put; default;
+    /// <summary>
+    /// Direct pointer to the underlying array (nil while empty), for fast access without range checks.
+    /// </summary>
     property List: PByteArray read fList;
   end;
 
@@ -261,19 +300,34 @@ type
     function Get(Index: Integer): integer; virtual;
     procedure Put(Index: Integer; const value: integer); virtual;
   public
+    /// <summary>Starts an empty list with no storage allocated.</summary>
     constructor Create; virtual;
     destructor Destroy; override;
     /// <summary>Appends a value and returns its index.</summary>
     function Add(const AValue: integer): integer; overload; virtual;
+    /// <summary>Appends every number of another list, in order.</summary>
     procedure Add(const nlist: TDNumberList); overload; virtual;
+    /// <summary>
+    /// Removes the item at Index shifting the following ones down; returns False when the index is out of range.
+    /// </summary>
     function Delete(const Index: integer): boolean;
+    /// <summary>Returns the index of the first item equal to value, or -1 when it is not found.</summary>
     function IndexOf(const value: integer): integer; virtual;
+    /// <summary>Removes every item and releases the storage.</summary>
     procedure Clear;
+    /// <summary>Sets the count to 0 but keeps the allocated storage for reuse.</summary>
     procedure FastClear;
+    /// <summary>Sorts the numbers in ascending order (quick sort).</summary>
     procedure Sort; virtual;
+    /// <summary>Returns the sum of all the numbers; 0 when the list is empty.</summary>
     function Sum: integer;
+    /// <summary>Number of items in the list.</summary>
     property Count: integer read fNumItems;
+    /// <summary>Default indexed access; reading an out of range index returns 0.</summary>
     property Numbers[Index: Integer]: integer read Get write Put; default;
+    /// <summary>
+    /// Direct pointer to the underlying array (nil while empty), for fast access without range checks.
+    /// </summary>
     property List: PIntegerArray read fList;
   end;
 
@@ -293,18 +347,32 @@ type
     function Get(Index: Integer): twointeger_t; virtual;
     procedure Put(Index: Integer; const value: twointeger_t); virtual;
   public
+    /// <summary>Starts an empty list of number pairs with no storage allocated.</summary>
     constructor Create; virtual;
     destructor Destroy; override;
     /// <summary>Appends a pair of values and returns its index.</summary>
     function Add(const AValue1, AValue2: integer): integer; overload; virtual;
+    /// <summary>Appends a pair given as a record and returns its index.</summary>
     function Add(const value: twointeger_t): integer; overload; virtual;
+    /// <summary>Appends every pair of another list, in order.</summary>
     procedure Add(const nlist: T2DNumberList); overload; virtual;
+    /// <summary>
+    /// Removes the pair at Index shifting the following ones down; returns False when the index is out of range.
+    /// </summary>
     function Delete(const Index: integer): boolean;
+    /// <summary>Returns the index of the first pair whose two numbers match, or -1 when it is not found.</summary>
     function IndexOf(const value1, value2: integer): integer; virtual;
+    /// <summary>Removes every pair and releases the storage.</summary>
     procedure Clear;
+    /// <summary>Sets the count to 0 but keeps the allocated storage for reuse.</summary>
     procedure FastClear;
+    /// <summary>Number of pairs in the list.</summary>
     property Count: integer read fNumItems;
+    /// <summary>Default indexed access; reading an out of range index returns a pair of zeros.</summary>
     property Numbers[Index: Integer]: twointeger_t read Get write Put; default;
+    /// <summary>
+    /// Direct pointer to the underlying array (nil while empty), for fast access without range checks.
+    /// </summary>
     property List: Ptwointeger_tArray read fList;
   end;
 
@@ -313,6 +381,9 @@ type
     fLimit: integer;
   public
     constructor Create; override;
+    /// <summary>
+    /// Starts a list that keeps at most v items (when v is not positive the limit stays at MaxInt).
+    /// </summary>
     constructor CreateLimited(const v: Integer); virtual;
     function Add(const value: integer): integer; overload; override;
   end;
@@ -325,19 +396,30 @@ type
     function Get(Index: Integer): float; virtual;
     procedure Put(Index: Integer; const value: float); virtual;
   public
+    /// <summary>Starts an empty list with no storage allocated.</summary>
     constructor Create; virtual;
     destructor Destroy; override;
     /// <summary>Appends a value and returns its index.</summary>
     function Add(const AValue: float): integer; overload; virtual;
+    /// <summary>Appends every value of another list, in order.</summary>
     procedure Add(const nlist: TDFloatList); overload; virtual;
     /// <summary>Removes the item at AIndex; false when the index is out of range.</summary>
     function Delete(const AIndex: integer): boolean; virtual;
+    /// <summary>Returns the index of the first item equal to value, or -1 when it is not found.</summary>
     function IndexOf(const value: float): integer; virtual;
+    /// <summary>Removes every item and releases the storage.</summary>
     procedure Clear; virtual;
+    /// <summary>Sorts the values in ascending order (quick sort).</summary>
     procedure Sort; virtual;
+    /// <summary>Returns the sum of all the values; 0.0 when the list is empty.</summary>
     function Sum: float;
+    /// <summary>Number of items in the list.</summary>
     property Count: integer read fNumItems;
+    /// <summary>Default indexed access; reading an out of range index returns 0.</summary>
     property Floats[Index: Integer]: float read Get write Put; default;
+    /// <summary>
+    /// Direct pointer to the underlying array (nil while empty), for fast access without range checks.
+    /// </summary>
     property List: PFloatArray read fList;
   end;
 
@@ -350,17 +432,32 @@ type
     function Get(Index: Integer): pointer; virtual;
     procedure Put(Index: Integer; const value: pointer); virtual;
   public
+    /// <summary>Starts an empty list with no storage allocated.</summary>
     constructor Create; virtual;
     destructor Destroy; override;
     /// <summary>Appends a pointer and returns its index.</summary>
     function Add(const AValue: pointer): integer; overload; virtual;
+    /// <summary>Appends every pointer of another list, in order.</summary>
     procedure Add(const nlist: TDPointerList); overload; virtual;
+    /// <summary>
+    /// Removes the item at Index shifting the following ones down; returns False when the index is out of range.
+    /// </summary>
     function Delete(const Index: integer): boolean;
+    /// <summary>
+    /// Returns the index of the first item equal to value (pointer comparison), or -1 when it is not found.
+    /// </summary>
     function IndexOf(const value: pointer): integer; virtual;
+    /// <summary>Removes every item and releases the storage; the pointed objects are not freed.</summary>
     procedure Clear;
+    /// <summary>Sets the count to 0 but keeps the allocated storage for reuse.</summary>
     procedure FastClear;
+    /// <summary>Number of items in the list.</summary>
     property Count: integer read fNumItems;
+    /// <summary>Default indexed access to the stored pointers.</summary>
     property Pointers[Index: Integer]: pointer read Get write Put; default;
+    /// <summary>
+    /// Direct pointer to the underlying array (nil while empty), for fast access without range checks.
+    /// </summary>
     property List: PPointerArray read fList;
   end;
 
@@ -379,6 +476,9 @@ type
     constructor Create; override;
     function IndexOf(const value: integer): integer; override;
     procedure Sort; override;
+    /// <summary>
+    /// True while the list is known to be in ascending order (enables binary search in IndexOf); cleared by an out of order Add.
+    /// </summary>
     property sorted: boolean read fsorted;
   end;
 
@@ -395,16 +495,26 @@ type
     function Get(Index: Integer): string; virtual;
     procedure Put(Index: Integer; const value: string); virtual;
   public
+    /// <summary>Starts an empty text list with no storage allocated.</summary>
     constructor Create; virtual;
     destructor Destroy; override;
     /// <summary>Appends a text and returns its index.</summary>
     function Add(const AValue: string): integer; overload; virtual;
+    /// <summary>Appends every text of another list, in order.</summary>
     procedure Add(const nlist: TDTextList); overload; virtual;
     /// <summary>Removes the item at AIndex; false when the index is out of range.</summary>
     function Delete(const AIndex: integer): boolean;
+    /// <summary>
+    /// Returns the index of the first item equal to value (case sensitive), or -1 when it is not found.
+    /// </summary>
     function IndexOf(const value: string): integer;
+    /// <summary>Removes every item and releases the storage.</summary>
     procedure Clear;
+    /// <summary>Number of items in the list.</summary>
     property Count: integer read fNumItems;
+    /// <summary>
+    /// Default indexed access; items are stored as short strings (255 characters at most) and an out of range read returns an empty string.
+    /// </summary>
     property Strings[Index: Integer]: string read Get write Put; default;
   end;
 
@@ -442,40 +552,76 @@ type
     procedure SetTextStr(const Value: string); virtual;
     procedure SetByteStr(const A: PByteArray; const Size: integer); virtual;
   public
+    /// <summary>Appends the line at the end by inserting it at index Count; returns its index.</summary>
     function Add(const S: string): Integer; overload; virtual;
     /// <summary>Appends the text formatted with AFmt and returns its index.</summary>
     function Add(const AFmt: string; const AArgs: array of const): Integer; overload; virtual;
+    /// <summary>Appends the line and attaches AObject to it; returns the index.</summary>
     function AddObject(const S: string; AObject: TObject): Integer; virtual;
+    /// <summary>Appends a line (same as Add, without a result).</summary>
     procedure Append(const S: string);
+    /// <summary>Appends every line of another list together with its object.</summary>
     procedure AddStrings(Strings: TDStrings); virtual;
+    /// <summary>Removes every line; implemented by the descendants.</summary>
     procedure Clear; virtual; abstract;
+    /// <summary>Removes the line at Index; implemented by the descendants.</summary>
     procedure Delete(Index: Integer); virtual; abstract;
+    /// <summary>
+    /// True when both lists have the same number of lines and every line is identical (case sensitive); objects are ignored.
+    /// </summary>
     function Equals(Strings: TDStrings): Boolean; reintroduce;
+    /// <summary>Swaps two lines together with their objects.</summary>
     procedure Exchange(Index1, Index2: Integer); virtual;
+    /// <summary>
+    /// Returns a newly allocated PChar copy of the whole text (lines joined by CR LF); the caller must free it with StrDispose.
+    /// </summary>
     function GetText: PChar; virtual;
+    /// <summary>Index of the first line equal to S, comparing without case; -1 when it is missing.</summary>
     function IndexOf(const S: string): Integer; virtual;
     /// <summary>The index of the first "name=value" line with the name, -1 when it is missing.</summary>
     function IndexOfName(const AName: string): Integer;
+    /// <summary>Index of the first line whose object is AObject; -1 when it is missing.</summary>
     function IndexOfObject(AObject: TObject): Integer;
+    /// <summary>Inserts a line before Index; implemented by the descendants.</summary>
     procedure Insert(Index: Integer; const S: string); virtual; abstract;
+    /// <summary>Inserts a line before Index and attaches AObject to it.</summary>
     procedure InsertObject(Index: Integer; const S: string;
       AObject: TObject);
     /// <summary>Replaces the lines with the content of a file; false when it cannot be read.</summary>
     function LoadFromFile(const AFileName: string): boolean; virtual;
     /// <summary>Replaces the lines with the content of a stream; false when it cannot be read.</summary>
     function LoadFromStream(const AStream: TDStream): boolean; virtual;
+    /// <summary>
+    /// Moves the line at CurIndex (with its object) to NewIndex; does nothing when they are equal.
+    /// </summary>
     procedure Move(CurIndex, NewIndex: Integer); virtual;
     /// <summary>Writes the lines to a file; false when it fails.</summary>
     function SaveToFile(const AFileName: string): boolean; virtual;
+    /// <summary>Replaces all the lines with the text of a PChar, splitting on CR, LF or CR LF.</summary>
     procedure SetText(Text: PChar); virtual;
+    /// <summary>Number of lines the list can hold before growing; the base class reports Count.</summary>
     property Capacity: Integer read GetCapacity write SetCapacity;
+    /// <summary>
+    /// All the lines as one comma separated string, quoting a line that has spaces, commas or quotes; settable.
+    /// </summary>
     property CommaText: string read GetCommaText write SetCommaText;
+    /// <summary>Number of lines.</summary>
     property Count: Integer read GetCount;
+    /// <summary>The part before the first = of the line at Index (empty when the line has no =).</summary>
     property Names[Index: Integer]: string read GetName;
+    /// <summary>The object attached to each line (nil in the base class, which stores none).</summary>
     property Objects[Index: Integer]: TObject read GetObject write PutObject;
+    /// <summary>
+    /// The value of the "Name=Value" line with that name; empty when the line is missing. Assigning updates or adds the line.
+    /// </summary>
     property Values[const Name: string]: string read GetValue write SetValue;
+    /// <summary>The part after the = of the line at Index.</summary>
     property ValuesIdx[const idx: integer]: string read GetValueIdx;
+    /// <summary>Default indexed access to the lines.</summary>
     property Strings[Index: Integer]: string read Get write Put; default;
+    /// <summary>
+    /// The whole content as one string with CR LF after every line; assigning replaces all the lines.
+    /// </summary>
     property Text: string read GetTextStr write SetTextStr;
   end;
 
@@ -515,6 +661,9 @@ type
     procedure Delete(Index: Integer); override;
     procedure Exchange(Index1, Index2: Integer); override;
     procedure Insert(Index: Integer; const S: string); override;
+    /// <summary>
+    /// Sorts the lines in ascending order with a quick sort on plain string comparison, moving the objects along.
+    /// </summary>
     procedure Sort; virtual;
   end;
 
@@ -557,16 +706,19 @@ type
 type
   TString = class
     str: string;
+    /// <summary>Stores the string in the str field.</summary>
     constructor Create(const astring: string);
   end;
 
   TInteger = class
     intnum: integer;
+    /// <summary>Stores the number in the intnum field.</summary>
     constructor Create(const aint: integer);
   end;
 
   TFloat = class
     floatnum: float;
+    /// <summary>Stores the value in the floatnum field.</summary>
     constructor Create(const aflt: float);
   end;
 
