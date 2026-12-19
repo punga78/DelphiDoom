@@ -139,7 +139,7 @@ uses
   DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
-  DelphiDoom.D3Game.NightmareCVar.Intf,
+  DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.UserInfoCVars,
   DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.CVars, DelphiDoom.D3Game.LogPrinter,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
@@ -345,6 +345,8 @@ begin
   LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog, FRenderMaterials, FSurfaceCleanup);
   // gameLocal.pvs: made when a map is loaded, only with g_dormancy on
   LServices.Dormancy := TD3GameDormancy.Create(TD3PVS.Create(LServices.RenderWorld, APrinter), LCVars);
+  // gameLocal.userInfo[ 0 ]: the cvars CVAR_USERINFO of the single player
+  LServices.UserInfo := TD3UserInfoCVars.Create(ACVars);
   FFxDecls := TD3DeclFxDecls.Create(AManager);
   FFigures := TD3DeclArticulatedFigures.Create(AManager);
 

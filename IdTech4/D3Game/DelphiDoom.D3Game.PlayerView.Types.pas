@@ -168,6 +168,10 @@ type
     DriftAmount: Single;
   end;
 
+  /// <summary>idPlayer::CalculateViewWeaponPos as the weapons of the player call it</summary>
+  TD3ViewWeaponPosProc = reference to procedure(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3;
+    out AAxis: TIdMat3);
+
   /// <summary>The part of usercmd_t the view reads</summary>
   TD3ViewUsercmd = record
     ForwardMove: Integer;

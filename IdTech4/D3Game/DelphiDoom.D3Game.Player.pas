@@ -8,8 +8,9 @@
 {  an inventory of named items (idGameLocal::RequirementMet), what a picked up  }
 {  idItem gives (health, stamina, heartRate, armor, ammo, weapons) and the      }
 {  think that touches the triggers (idEntity::TouchTriggers), the usercmd and   }
-{  the weapons (TD3PlayerWeapons). No movement, powerups, view, HUD or script   }
-{  object: those need the engine around.                                        }
+{  the weapons (TD3PlayerWeapons), the first person view of Think and          }
+{  CalculateRenderView (TD3PlayerView), the kick of Damage, ui_autoSwitch. No  }
+{  movement (idPhysics_Player), powerups, HUD or script object.                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -31,7 +32,8 @@ uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons, DelphiDoom.D3Host.Input.Types;
+  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
+  DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView;
 
 type
   /// <summary>
@@ -42,7 +44,10 @@ type
   TD3Player = class(TD3Entity)
   strict private
     FSpectating: Boolean;
-    FViewAngles: TIdAngles;
+    FView: TD3PlayerView;
+    FViewAxis: TIdMat3;
+    FSpawnAngles: TIdAngles;
+    FSpawnAnglesSet: Boolean;
     FItemNames: TStringList;
     FInventory: TD3Inventory;
     FJournal: TD3PlayerJournal;
@@ -66,6 +71,14 @@ type
     function GiveStamina(const AValue: AnsiString): Boolean;
     function GiveArmor(const AValue: AnsiString): Boolean;
     procedure WarnUnknownStat(const AStatName: AnsiString);
+    function GetViewAngles: TIdAngles;
+    procedure SetViewAnglesValue(const AAngles: TIdAngles);
+    function Motion: TD3PlayerMotion;
+    function FrameNum: Integer;
+    function AutoSwitch: Boolean;
+    function WeaponViewOffsets(out AOffsets: TD3WeaponViewOffsets): Boolean;
+    procedure UpdateViewAngles;
+    class function ViewUsercmd(const AUsercmd: TD3Usercmd): TD3ViewUsercmd; static;
   public
     /// <summary>A player with an empty inventory; the limits are read at the spawn</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
@@ -82,7 +95,8 @@ type
     procedure Think; override;
     /// <summary>
     ///   idPlayer::Damage (reduced): nothing happens to the player in a cinematic, otherwise the damage of idEntity
-    ///   (armor, knockback, damage_scale of the skill, god mode and the view kick are not ported)
+    ///   (armor, knockback, damage_scale of the skill and god mode are not ported), after the kick of the view
+    ///   (idPlayerView::DamageImpulse) of a player alive
     /// </summary>
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
@@ -91,13 +105,13 @@ type
     /// <summary>idPlayer::ExitCinematic (reduced): the player shows again</summary>
     procedure ExitCinematic;
     /// <summary>
-    ///   idPlayer::CalculateRenderView (reduced to the view of a camera): asks the camera of the game for its view,
-    ///   which also lets an animation end. The first person view is not ported: the record stays empty.
+    ///   idPlayer::CalculateRenderView: the view of the camera of the game (which also lets an animation end), else
+    ///   the first person view with the field of view of CalcFov (the third person views are not ported)
     /// </summary>
     procedure CalculateRenderView;
     /// <summary>The view was calculated at that time (<c>renderView->time</c>)</summary>
     function HasRenderViewAt(const ATime: Integer): Boolean;
-    /// <summary>The view of the last calculation (the one of the camera; empty for the eyes of the player)</summary>
+    /// <summary>The view of the last calculation (the camera or the first person view)</summary>
     property RenderView: TD3ViewParms read FRenderView;
     function IsPlayer: Boolean; override;
     function FindInventoryItem(const AName: AnsiString): Boolean; override;
@@ -128,8 +142,10 @@ type
     function Give(const AStatName, AValue: AnsiString): Boolean;
     /// <summary>The spectator flag: a spectator touches no trigger</summary>
     property Spectating: Boolean read FSpectating write FSpectating;
-    /// <summary>The angles of the view</summary>
-    property ViewAngles: TIdAngles read FViewAngles write FViewAngles;
+    /// <summary>The angles of the view; writing them is idPlayer::SetViewAngles (the deltas follow the usercmd)</summary>
+    property ViewAngles: TIdAngles read GetViewAngles write SetViewAnglesValue;
+    /// <summary>The first person view: angles, bob, kicks, eye, field of view, view weapon</summary>
+    property View: TD3PlayerView read FView;
     /// <summary>The ammo and the weapons</summary>
     property Inventory: TD3Inventory read FInventory;
     /// <summary>The tips, PDAs, emails, videos and objectives</summary>
@@ -163,20 +179,38 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.PlayerGame.Intf,
+  DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf;
 
 const
   D3_MAX_STAMINA = 100;
   D3_TIP_SECONDS = 5.0;
-  // pm_normalviewheight: the eye above the origin of a player who stands
-  D3_NORMAL_VIEW_HEIGHT = 68;
+  // idRandom::MAX_RAND + 1: RandomInt( max ) is RandomInt() % max, so this is RandomInt()
+  D3_RANDOM_RANGE = 32768;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
+  SAutoSwitch = 'ui_autoSwitch';
+  SIgnorePlayer = 'ignore_player';
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
+var
+  LSelf: TD3Player;
 begin
   inherited Create(AWorld, AEventCanceller);
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  FView := TD3PlayerView.Create(TD3PlayerViewSettings.Defaults,
+    function: Integer
+    begin
+      Result := 0;
+      if Assigned(LSelf.Game) then
+        Result := LSelf.Game.RandomInt(D3_RANDOM_RANGE);
+    end);
+  FViewAxis := TIdMat3.Identity;
+  // the original sets the spawn angles at the first think after idPlayer::SpawnToPoint; a player that was not placed
+  // keeps its angles
+  FSpawnAnglesSet := True;
   FItemNames := TStringList.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
   FJournal := TD3PlayerJournal.Create;
@@ -193,6 +227,7 @@ begin
   FJournal.Free;
   FInventory.Free;
   FItemNames.Free;
+  FView.Free;
   inherited Destroy;
 end;
 
@@ -246,6 +281,101 @@ begin
     begin
       LSelf.ShowTip(ATitle, AText, True);
     end;
+  Result.WeaponFireFeedback :=
+    procedure(AWeaponDef: TIdDict)
+    begin
+      // idPlayer::WeaponFireFeedback: blink_time and AI_WEAPON_FIRED belong to the player script (not ported)
+      if Assigned(LSelf.Game) then
+        LSelf.FView.Feedback.WeaponFireFeedback(AWeaponDef, LSelf.Game.GetTime);
+    end;
+  Result.CalculateViewWeaponPos :=
+    procedure(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3; out AAxis: TIdMat3)
+    var
+      LTime: Integer;
+    begin
+      LTime := 0;
+      if Assigned(LSelf.Game) then
+        LTime := LSelf.Game.GetTime;
+      LSelf.FView.CalculateViewWeaponPos(LSelf.Motion, LTime, LSelf.FrameNum, AOffsets, AOrigin, AAxis);
+    end;
+  Result.Skill :=
+    function: Integer
+    var
+      LGame: ID3PlayerGame;
+    begin
+      Result := 1;
+      if Supports(LSelf.Game, ID3PlayerGame, LGame) then
+        Result := LGame.GetPlayerSkill;
+    end;
+end;
+
+function TD3Player.GetViewAngles: TIdAngles;
+begin
+  Result := FView.Angles.ViewAngles;
+end;
+
+procedure TD3Player.SetViewAnglesValue(const AAngles: TIdAngles);
+begin
+  FView.Angles.SetViewAngles(AAngles, ViewUsercmd(FUsercmd));
+end;
+
+class function TD3Player.ViewUsercmd(const AUsercmd: TD3Usercmd): TD3ViewUsercmd;
+var
+  LIndex: Integer;
+begin
+  Result.ForwardMove := AUsercmd.ForwardMove;
+  Result.RightMove := AUsercmd.RightMove;
+  for LIndex := 0 to 2 do
+    Result.Angles[LIndex] := AUsercmd.Angles[LIndex];
+  Result.Buttons := AUsercmd.Buttons;
+end;
+
+function TD3Player.Motion: TD3PlayerMotion;
+begin
+  // idPhysics_Player is not ported: the player stands still on the ground, the gravity is straight down
+  Result := TD3PlayerMotion.Standing(GetPhysics.GetOrigin, TIdVec3.Create(0, 0, -1));
+end;
+
+function TD3Player.AutoSwitch: Boolean;
+var
+  LGame: ID3PlayerGame;
+begin
+  // the default of the cvar when the game has no user info
+  Result := True;
+  if Supports(Game, ID3PlayerGame, LGame) then
+    Result := LGame.GetUserInfoBool(EntityNumber, SAutoSwitch, True);
+end;
+
+function TD3Player.FrameNum: Integer;
+var
+  LGame: ID3PlayerGame;
+begin
+  Result := 0;
+  if Supports(Game, ID3PlayerGame, LGame) then
+    Result := LGame.GetFrameNum;
+end;
+
+function TD3Player.WeaponViewOffsets(out AOffsets: TD3WeaponViewOffsets): Boolean;
+var
+  LWeapon: ID3PlayerWeapon;
+  LView: ID3WeaponView;
+begin
+  AOffsets := TD3WeaponViewOffsets.Cleared;
+  LWeapon := FWeapons.GetWeapon;
+  Result := Assigned(LWeapon);
+  if Result and Supports(LWeapon, ID3WeaponView, LView) then
+    AOffsets := LView.GetViewOffsets;
+end;
+
+procedure TD3Player.UpdateViewAngles;
+var
+  LFrozen: Boolean;
+begin
+  // idPlayer::UpdateViewAngles (noclip, the private camera, the influences and the objective system are not ported)
+  LFrozen := Game.IsInCinematic or Assigned(Game.GetCamera);
+  if FView.Angles.Update(ViewUsercmd(FUsercmd), LFrozen, Health, Game.GetTime, FrameNum) then
+    // orient the model towards the direction we're looking (idEntity::SetAngles of an actor: the view axis only)
+    FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, FView.Angles.ViewAngles.Yaw, 0));
 end;
 
 procedure TD3Player.SetUsercmd(const AUsercmd: TD3Usercmd);
@@ -278,30 +408,57 @@ begin
 end;
 
 procedure TD3Player.UpdateWeapon;
-var
-  LOrigin: TIdVec3;
-  LAxis: TIdMat3;
 begin
-  // idPlayer::CalculateFirstPersonView, reduced: the eye above the origin, the axis of the view angles (no bob,
-  // no kick, no smoothing)
-  LOrigin := GetPhysics.GetOrigin;
-  LOrigin.Z := LOrigin.Z + D3_NORMAL_VIEW_HEIGHT;
-  LAxis := TIdRotationConversions.AnglesToMat(FViewAngles);
-  FWeapons.UpdateWeapon(FUsercmd, FOldButtons, LOrigin, LAxis);
+  // the view weapon is placed from the first person view (idWeapon::PresentWeapon asks for
+  // CalculateViewWeaponPos)
+  FWeapons.UpdateWeapon(FUsercmd, FOldButtons, FView.FirstPersonViewOrigin, FView.FirstPersonViewAxis);
 end;
 
 procedure TD3Player.Think;
+var
+  LOldCmd: TD3Usercmd;
+  LOffsets: TD3WeaponViewOffsets;
+  LHasWeapon: Boolean;
 begin
   // latch button actions
   FOldButtons := FUsercmd.Buttons;
   // grab out usercmd
+  LOldCmd := FUsercmd;
   FUsercmd := FNextUsercmd;
   if Assigned(Game) and Game.IsInCinematic and Game.IsSkippingCinematic then
     Exit;
+  if Assigned(Game) then
+  begin
+    // if this is the very first frame of the map, set the delta view angles based on the usercmd angles
+    if not FSpawnAnglesSet then
+    begin
+      FSpawnAnglesSet := True;
+      FView.Angles.SetViewAngles(FSpawnAngles, ViewUsercmd(FUsercmd));
+    end;
+    if Game.IsInCinematic then
+    begin
+      FUsercmd.ForwardMove := 0;
+      FUsercmd.RightMove := 0;
+      FUsercmd.UpMove := 0;
+    end;
+    // the log of the moves, centerView and zoomFov
+    LHasWeapon := WeaponViewOffsets(LOffsets);
+    FView.BeginThink(ViewUsercmd(LOldCmd), ViewUsercmd(FUsercmd), LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
+  end;
+  // idPlayer::EvaluateControls: the impulses, then the view angles
   EvaluateWeaponControls;
+  if Assigned(Game) then
+    UpdateViewAngles;
+  // idPlayer::Move: the physics, the eye and the bob
   inherited Think;
+  if Assigned(Game) then
+    FView.Move(Motion, ViewUsercmd(FUsercmd), FSpectating, Health, Game.GetTime, Game.GetMsec);
   if (not FSpectating) and (Health > 0) and (not IsHidden) then
     TouchTriggers;
+  // calculate the exact bobbed view position, which is used to position the view weapon, among other things
+  if Assigned(Game) then
+    FView.CalculateFirstPersonView(Motion, Health, Game.GetTime);
+  // this may use firstPersonView, or a thirdPeroson / camera view
   CalculateRenderView;
   if (not FSpectating) and (Health > 0) then
     UpdateWeapon;
@@ -309,9 +466,23 @@ end;
 
 procedure TD3Player.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
   const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
+var
+  LDef: ID3EntityDef;
+  LDamageFrom: TIdVec3;
+  LLocalDamageVector: TIdVec3;
 begin
   if Assigned(Game) and Game.IsInCinematic then
     Exit;
+  // the kick of the view of idPlayer::Damage (armor, knockback and the damage scale of the skill are not ported):
+  // the direction of the attack in the space of the body, only while the player is alive
+  LDef := World.FindEntityDef(ADamageDefName);
+  if Assigned(Game) and Assigned(LDef) and (not LDef.GetDict.GetBool(SIgnorePlayer)) and (Health > 0) then
+  begin
+    LDamageFrom := ADir;
+    LDamageFrom.Normalize;
+    FViewAxis.ProjectVector(LDamageFrom, LLocalDamageVector);
+    FView.Feedback.DamageImpulse(LLocalDamageVector, LDef.GetDict, Game.GetTime);
+  end;
   inherited Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, ALocation);
 end;
 
@@ -330,15 +501,29 @@ end;
 procedure TD3Player.CalculateRenderView;
 var
   LCamera: TD3Entity;
+  LOffsets: TD3WeaponViewOffsets;
+  LHasWeapon: Boolean;
+  LFov: Single;
 begin
   if not Assigned(Game) then
     Exit;
   FRenderView := Default(TD3ViewParms);
   FRenderViewTime := Game.GetTime;
   FHasRenderView := True;
+  // check if we should be drawing from a camera's POV
   LCamera := Game.GetCamera;
   if Assigned(LCamera) then
-    TD3Camera(LCamera).GetViewParms(FRenderView);
+    TD3Camera(LCamera).GetViewParms(FRenderView)
+  else
+  begin
+    // the first person view (the third person views are not ported)
+    FRenderView.Origin := FView.FirstPersonViewOrigin;
+    FRenderView.Axis := FView.FirstPersonViewAxis;
+    // field of view (an error if it is not positive, as renderView->fov_y == 0)
+    LHasWeapon := WeaponViewOffsets(LOffsets);
+    LFov := FView.CalcFov(True, FUsercmd.Buttons, LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
+    Game.CalcViewFov(LFov, FRenderView.FovX, FRenderView.FovY);
+  end;
 end;
 
 function TD3Player.HasRenderViewAt(const ATime: Integer): Boolean;
@@ -379,7 +564,14 @@ begin
   // idPlayer::Init: the weapons of the inventory and the ideal one; then the end of idPlayer::Spawn
   FWeapons.InitWeapons;
   SetOrigin(AOrigin);
-  FViewAngles := AAngles;
+  // if this is the first spawn of the map, we don't have a usercmd yet, so the delta angles won't be correct. This
+  // will be fixed on the first think.
+  FView.Angles.ClearViewAngles;
+  FView.Angles.SetDeltaViewAngles(TIdAngles.Create(0, 0, 0));
+  FView.Angles.SetViewAngles(AAngles, ViewUsercmd(FUsercmd));
+  FSpawnAngles := AAngles;
+  FSpawnAnglesSet := False;
+  FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AAngles.Yaw, 0));
   FWeapons.ApplyWorldRules;
 end;
 
@@ -517,7 +709,10 @@ begin
   end;
   if TIdStrings.Icmp(AStatName, 'weapon') = 0 then
   begin
-    // idInventory::Give with &idealWeapon: a weapon taken becomes the ideal one
+    // idInventory::Give with &idealWeapon: a weapon taken becomes the ideal one if ui_autoSwitch of the user info
+    // is on
+    if not AutoSwitch then
+      Exit(FInventory.GiveWeapons(AValue));
     LIdealWeapon := FWeapons.IdealWeapon;
     Result := FInventory.GiveWeapons(AValue, LIdealWeapon);
     FWeapons.IdealWeapon := LIdealWeapon;

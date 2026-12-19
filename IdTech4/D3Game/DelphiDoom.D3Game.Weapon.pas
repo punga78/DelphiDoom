@@ -31,7 +31,9 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Weapon.Fire, DelphiDoom.D3Game.Weapon.Script,
-  DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf;
+  DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerView.Types,
+  DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.WeaponViewOwner.Intf,
+  DelphiDoom.D3Game.Weapon.MuzzleRise;
 
 type
   /// <summary>weaponStatus_t</summary>
@@ -44,7 +46,7 @@ type
   ///   <para>The player sees it as <c>ID3PlayerWeapon</c>, with no reference counting: the table of the game owns
   ///   the entity, as the game owns itself behind <c>ID3EntityGame</c>.</para>
   /// </summary>
-  TD3Weapon = class(TD3AnimatedEntity, ID3PlayerWeapon)
+  TD3Weapon = class(TD3AnimatedEntity, ID3PlayerWeapon, ID3WeaponView)
   strict private
     FOwner: ID3WeaponOwner;
     FScript: TD3WeaponScript;
@@ -68,6 +70,8 @@ type
     FFlashJointWorld: Integer;
     FBarrelJointWorld: Integer;
     FEjectJointWorld: Integer;
+    FMuzzleRise: TD3WeaponMuzzleRise;
+    FViewOffsets: TD3WeaponViewOffsets;
     procedure CreateFire;
     procedure InitWorldModel(const ADef: TIdDict);
     procedure ResetShaderParms;
@@ -85,6 +89,8 @@ type
   public
     /// <summary>The entity itself (ID3PlayerWeapon)</summary>
     function GetEntity: TD3Entity;
+    /// <summary>The offsets of the view weapon and the zoom of the def (ID3WeaponView)</summary>
+    function GetViewOffsets: TD3WeaponViewOffsets;
     /// <summary>A weapon with no def; its thread and world model come at the spawn</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
       const AAnimation: ID3Animation);
@@ -377,6 +383,8 @@ begin
   FBarrelJointWorld := D3_INVALID_JOINT;
   FEjectJointWorld := D3_INVALID_JOINT;
   FAllowDrop := True;
+  FMuzzleRise := TD3WeaponMuzzleRise.Create;
+  FViewOffsets := TD3WeaponViewOffsets.Cleared;
 end;
 
 destructor TD3Weapon.Destroy;
@@ -390,6 +398,7 @@ begin
     LWorldModel.Free;
   FreeAndNil(FFire);
   FreeAndNil(FScript);
+  FreeAndNil(FMuzzleRise);
   FOwner := nil;
   inherited Destroy;
 end;
@@ -451,6 +460,11 @@ end;
 function TD3Weapon.GetEntity: TD3Entity;
 begin
   Result := Self;
+end;
+
+function TD3Weapon.GetViewOffsets: TD3WeaponViewOffsets;
+begin
+  Result := FViewOffsets;
 end;
 
 function TD3Weapon.WeaponTime: Integer;
@@ -555,6 +569,8 @@ begin
   FEjectJointWorld := D3_INVALID_JOINT;
   FAllowDrop := True;
   FSoundHum := '';
+  FViewOffsets := TD3WeaponViewOffsets.Cleared;
+  FMuzzleRise.Clear;
   // the ammo, the kick and the views of the fire
   if Assigned(Game) then
     CreateFire;
@@ -650,6 +666,8 @@ begin
       LClip := LAmmoAvail;
   end;
   FFire.ReadWeaponDef(AObjectName, LDict, LAmmoType, FBarrelJointView, LClip);
+  FMuzzleRise.ReadWeaponDef(LDict);
+  FViewOffsets := TD3WeaponViewOffsets.FromWeaponDef(LDict);
 
   if not LDict.GetString('weapon_scriptobject', '', LObjectType) then
     World.Error(AnsiString(Format(SNoScriptObject, [string(AObjectName)])));
@@ -674,12 +692,20 @@ end;
 procedure TD3Weapon.PresentWeapon(const AViewOrigin: TIdVec3; const AViewAxis: TIdMat3);
 var
   LViewOrigin: TIdVec3;
+  LViewAxis: TIdMat3;
   LFraction: Single;
+  LViewOwner: ID3WeaponViewOwner;
 begin
   FFire.SetPlayerView(AViewOrigin, AViewAxis);
 
-  // idPlayer::CalculateViewWeaponPos is not ported (no bobbing, no gun offsets): the weapon is at the view
-  LViewOrigin := AViewOrigin;
+  // calculate weapon position based on player movement bobbing (an owner that cannot: the weapon is at the view)
+  if Supports(FOwner, ID3WeaponViewOwner, LViewOwner) then
+    LViewOwner.CalculateViewWeaponPos(FViewOffsets, LViewOrigin, LViewAxis)
+  else
+  begin
+    LViewOrigin := AViewOrigin;
+    LViewAxis := AViewAxis;
+  end;
 
   // hide offset is for dropping the gun when approaching a GUI or NPC
   // This is simpler to manage than doing the weapon put-away animation
@@ -701,14 +727,15 @@ begin
     if FHide and FDisabled then
       Hide;
   end;
-  LViewOrigin := LViewOrigin + AViewAxis.Rows[2] * FHideOffset;
+  LViewOrigin := LViewOrigin + LViewAxis.Rows[2] * FHideOffset;
 
-  // MuzzleRise is not ported: the kick moves only the view model
-  FFire.SetViewWeapon(LViewOrigin, AViewAxis);
+  // kick up based on repeat firing
+  FMuzzleRise.Apply(FFire.KickEndTime, Time, LViewOrigin, LViewAxis);
+  FFire.SetViewWeapon(LViewOrigin, LViewAxis);
 
   // set the physics position and orientation
   GetPhysics.SetOrigin(LViewOrigin);
-  GetPhysics.SetAxis(AViewAxis);
+  GetPhysics.SetAxis(LViewAxis);
   UpdateVisuals;
 
   // update the weapon script

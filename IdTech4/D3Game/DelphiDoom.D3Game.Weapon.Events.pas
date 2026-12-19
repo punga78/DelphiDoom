@@ -44,11 +44,26 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Weapon;
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
+  DelphiDoom.D3Game.Weapon, DelphiDoom.D3Game.PlayerGame.Intf;
 
 const
-  // ui_autoReload of the user info: "1" by default (the user info is not ported)
-  D3_AUTO_RELOAD = 1.0;
+  // ui_autoReload of the user info: "1" by default (a game without user info)
+  SAutoReload = 'ui_autoReload';
+
+// gameLocal.userInfo[ owner->entityNumber ].GetBool( "ui_autoReload" )
+function AutoReload(const AGame: ID3EntityGame; const AWeapon: TD3Weapon): Single;
+var
+  LGame: ID3PlayerGame;
+  LClient: Integer;
+begin
+  Result := 1.0;
+  LClient := 0;
+  if Assigned(AWeapon.Owner) and Assigned(AWeapon.Owner.GetOwnerEntity) then
+    LClient := AWeapon.Owner.GetOwnerEntity.EntityNumber;
+  if Supports(AGame, ID3PlayerGame, LGame) and not LGame.GetUserInfoBool(LClient, SAutoReload, True) then
+    Result := 0.0;
+end;
 
 procedure ReturnFloat(const AGame: ID3EntityGame; const AValue: Single);
 var
@@ -213,7 +228,7 @@ begin
   AType.AddEvent(ARegistry.Define('autoReload', '', 'f'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      ReturnFloat(LGame, D3_AUTO_RELOAD);
+      ReturnFloat(LGame, AutoReload(LGame, TD3Weapon(ATarget)));
     end);
   AType.AddEvent(ARegistry.Define('isInvisible', '', 'f'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

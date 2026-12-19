@@ -32,7 +32,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Host.Input.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerWeapon.Intf,
-  DelphiDoom.D3Game.WeaponOwner.Intf;
+  DelphiDoom.D3Game.WeaponOwner.Intf, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerView.Types,
+  DelphiDoom.D3Game.WeaponViewOwner.Intf;
 
 type
   /// <summary>What the weapons ask of the rest of the player (it is not a class they know)</summary>
@@ -47,6 +48,12 @@ type
     PdaCount: TFunc<Integer>;
     /// <summary>idPlayer::ShowTip( title, text, true )</summary>
     ShowTip: TProc<AnsiString, AnsiString>;
+    /// <summary>idPlayerView::WeaponFireFeedback with the def of the weapon that fired (the recoil of the view)</summary>
+    WeaponFireFeedback: TProc<TIdDict>;
+    /// <summary>idPlayer::CalculateViewWeaponPos</summary>
+    CalculateViewWeaponPos: TD3ViewWeaponPosProc;
+    /// <summary>g_skill (weapon_nightmare at 3); 1 if missing</summary>
+    Skill: TFunc<Integer>;
   end;
 
   /// <summary>
@@ -145,6 +152,14 @@ type
     function IdealWeaponName: AnsiString;
     /// <summary>idPlayer::AddProjectilesFired</summary>
     procedure AddProjectilesFired(const ACount: Integer);
+    /// <summary>
+    ///   idPlayer::WeaponFireFeedback: the recoil of the view from the def of the current weapon (blink_time and
+    ///   AI_WEAPON_FIRED belong to the player script, which is not ported)
+    /// </summary>
+    procedure WeaponFireFeedback;
+    /// <summary>idPlayer::CalculateViewWeaponPos (the view gives it); the view itself without it</summary>
+    procedure CalculateViewWeaponPos(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3;
+      out AAxis: TIdMat3);
     /// <summary>The owner the weapon entity sees</summary>
     property OwnerLink: ID3WeaponOwner read FOwnerLink;
     /// <summary>currentWeapon</summary>
@@ -170,7 +185,7 @@ uses
 
 type
   /// <summary>The player as its weapon sees it; it is detached when the weapons go</summary>
-  TD3WeaponOwnerLink = class(TInterfacedObject, ID3WeaponOwner)
+  TD3WeaponOwnerLink = class(TInterfacedObject, ID3WeaponOwner, ID3WeaponViewOwner)
   strict private
     FWeapons: TD3PlayerWeapons;
     FPlayer: TD3Entity;
@@ -187,6 +202,8 @@ type
     procedure WeaponFireFeedback;
     procedure WeaponRisingCallback;
     procedure WeaponLoweringCallback;
+    procedure CalculateViewWeaponPos(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3;
+      out AAxis: TIdMat3);
   end;
 
 const
@@ -197,6 +214,8 @@ const
   SToggleKey = 'weapon%d_toggle';
   SAllowEmptyKey = 'weapon%d_allowempty';
   SNoWeaponsKey = 'no_Weapons';
+  SWeaponKeyName = 'weapon';
+  SNightmareWeaponKey = 'weapon_nightmare';
 
   SInvalidWeapon = 'Invalid weapon' + #10;
   SNotCarrying = '%s is not carrying weapon ''%s''';
@@ -266,7 +285,17 @@ end;
 
 procedure TD3WeaponOwnerLink.WeaponFireFeedback;
 begin
-  // blink_time, AI_WEAPON_FIRED and the view feedback belong to the player script and view: not ported
+  if Assigned(FWeapons) then
+    FWeapons.WeaponFireFeedback;
+end;
+
+procedure TD3WeaponOwnerLink.CalculateViewWeaponPos(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3;
+  out AAxis: TIdMat3);
+begin
+  AOrigin.Zero;
+  AAxis := TIdMat3.Identity;
+  if Assigned(FWeapons) then
+    FWeapons.CalculateViewWeaponPos(AOffsets, AOrigin, AAxis);
 end;
 
 procedure TD3WeaponOwnerLink.WeaponRisingCallback;
@@ -400,6 +429,7 @@ end;
 procedure TD3PlayerWeapons.InitWeapons;
 var
   LWeapon: ID3PlayerWeapon;
+  LSkill: Integer;
 begin
   LWeapon := GetWeapon;
   if not Assigned(LWeapon) then
@@ -413,8 +443,14 @@ begin
   FWeaponSoulcube := SlotForWeapon('weapon_soulcube');
   FWeaponPda := SlotForWeapon('weapon_pda');
   FWeaponFists := SlotForWeapon('weapon_fists');
-  // RestorePersistantInfo: weapon_nightmare (g_skill 3) is not read, the skill is not known here
-  FInventory.RestoreAmmoAndWeapons(FPlayer.SpawnArgs, FPlayer.SpawnArgs.GetString('weapon'));
+  // RestorePersistantInfo with idInventory::RestoreInventory: weapon_nightmare at skill 3 or more
+  LSkill := 1;
+  if Assigned(FLinks.Skill) then
+    LSkill := FLinks.Skill();
+  if LSkill >= 3 then
+    FInventory.RestoreAmmoAndWeapons(FPlayer.SpawnArgs, FPlayer.SpawnArgs.GetString(SNightmareWeaponKey))
+  else
+    FInventory.RestoreAmmoAndWeapons(FPlayer.SpawnArgs, FPlayer.SpawnArgs.GetString(SWeaponKeyName));
   FIdealWeapon := FPlayer.SpawnArgs.GetInt('current_weapon', '1');
   SetupWeaponEntity;
   FCurrentWeapon := -1;
@@ -835,6 +871,25 @@ end;
 procedure TD3PlayerWeapons.AddProjectilesFired(const ACount: Integer);
 begin
   Inc(FProjectilesFired, ACount);
+end;
+
+procedure TD3PlayerWeapons.WeaponFireFeedback;
+var
+  LWeapon: ID3PlayerWeapon;
+begin
+  LWeapon := GetWeapon;
+  // the spawn args of a linked weapon are its def (idWeapon::GetWeaponDef)
+  if Assigned(LWeapon) and Assigned(FLinks.WeaponFireFeedback) then
+    FLinks.WeaponFireFeedback(LWeapon.GetEntity.SpawnArgs);
+end;
+
+procedure TD3PlayerWeapons.CalculateViewWeaponPos(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3;
+  out AAxis: TIdMat3);
+begin
+  AOrigin.Zero;
+  AAxis := TIdMat3.Identity;
+  if Assigned(FLinks.CalculateViewWeaponPos) then
+    FLinks.CalculateViewWeaponPos(AOffsets, AOrigin, AAxis);
 end;
 
 end.
