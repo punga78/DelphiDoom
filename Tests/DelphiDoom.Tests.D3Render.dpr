@@ -24,6 +24,7 @@ uses
   DelphiDoom.Tests.D3Render.FakeMaterials in 'Source\DelphiDoom.Tests.D3Render.FakeMaterials.pas',
   DelphiDoom.Tests.D3Render.Frontend in 'Source\DelphiDoom.Tests.D3Render.Frontend.pas',
   DelphiDoom.Tests.D3Render.MarsCityFrontend in 'Source\DelphiDoom.Tests.D3Render.MarsCityFrontend.pas',
+  DelphiDoom.Tests.D3Render.MarsCityBackend in 'Source\DelphiDoom.Tests.D3Render.MarsCityBackend.pas',
   DelphiDoom.Tests.D3Render.ShadowParity in 'Source\DelphiDoom.Tests.D3Render.ShadowParity.pas',
   DelphiDoom.Tests.D3Render.LightParity in 'Source\DelphiDoom.Tests.D3Render.LightParity.pas',
   DelphiDoom.Tests.D3Render.LightVolumes in 'Source\DelphiDoom.Tests.D3Render.LightVolumes.pas',

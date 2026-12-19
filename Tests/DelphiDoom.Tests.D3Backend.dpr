@@ -82,7 +82,8 @@ uses
   DelphiDoom.Tests.D3Backend.StageTexturing in 'Source\DelphiDoom.Tests.D3Backend.StageTexturing.pas',
   DelphiDoom.Tests.D3Backend.GlStateImages in 'Source\DelphiDoom.Tests.D3Backend.GlStateImages.pas',
   DelphiDoom.Tests.D3Backend.Backend in 'Source\DelphiDoom.Tests.D3Backend.Backend.pas',
-  DelphiDoom.Tests.D3Backend.DrawSettings in 'Source\DelphiDoom.Tests.D3Backend.DrawSettings.pas';
+  DelphiDoom.Tests.D3Backend.DrawSettings in 'Source\DelphiDoom.Tests.D3Backend.DrawSettings.pas',
+  DelphiDoom.Tests.D3Backend.MarsCity in 'Source\DelphiDoom.Tests.D3Backend.MarsCity.pas';
 
 var
   Runner: ITestRunner;
