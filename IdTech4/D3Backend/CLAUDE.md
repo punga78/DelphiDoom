@@ -132,3 +132,86 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
 - **Test**: `Tests.D3Backend` 84 (40 nuovi: `cull_invalidate`, parita' 5 + mars_city1 1, dispositivo, cache, scala, texturing, immagini
   nello stato, backend, impostazioni, tipi), Win32 e Win64; i 13 scenari della fetta 1 sono rimasti uguali con i campi
   nuovi di `tmu_t` nello stato. `Tests.D3Render` (che ha l'esportazione di mars_city1) 190 verdi a Win32.
+
+## Fetta 3 (2026-12-19): ciclo delle luci e ombre a stencil
+
+- **Cosa c'e'**: `TD3LightInteractionPass` (`RB_ARB2_DrawInteractions`: per ogni passata `BeginLight` del piano lo
+  stencil pulito allo scissor della luce se ha ombre, altrimenti `glStencilFunc(GL_ALWAYS, 128, 255)`; con
+  `r_useShadowVertexProgram` `glEnable`/`glBindProgramARB(VPROG_STENCIL_SHADOW = 5)` prima di **ognuna** delle due
+  passate d'ombra anche senza ombre, come il C++; ombre globali, interazioni locali, ombre locali, interazioni globali,
+  traslucide con `GLS_DEPTHFUNC_LESS`, `r_skipTranslucent`), `TD3StencilShadowPass` (`RB_StencilShadowPass`,
+  `RB_T_Shadow`, `RB_DrawShadowElementsWithCounters` senza index buffer e contatori), `TD3ShadowCache`
+  (`R_CreateVertexProgramShadowCache` con `idSIMD_Generic::CreateVertexProgramShadowCache`, `R_CreatePrivateShadowCache`;
+  blocchi di `TD3ShadowCacheVertex` a 16 byte, maniglie da 1, come `TD3VertexCache`), `TD3SurfaceChainRenderer`
+  (`RB_RenderDrawSurfChainWithFunction` su `TD3SurfaceChainLink`, riusabile dalla fetta 5), `TD3DepthHack` (i tre depth
+  hack, ora condivisi: `TD3SurfaceListRenderer` li chiama, i 5 golden della fetta 2 sono rimasti uguali),
+  `ID3LightPassSettings`/`TD3LightPassSettings` (`r_shadows`, `r_useExternalShadows`, `r_showShadows`,
+  `r_shadowPolygonFactor`/`Offset`, `r_useDepthBoundsTest`, `r_useShadowVertexProgram`, `r_useTwoSidedStencil`,
+  `r_skipTranslucent`), `TD3BackendFactory.CreateLightInteractionPass`. Contratto nuovo:
+  `ID3BackendInteractionDrawer.CreateDrawInteractions(Vista, Luce, Lista)` = `RB_ARB2_CreateDrawInteractions` (fetta 5),
+  chiamato per ogni lista anche vuota come il C++. Ingresso: `TD3BackendLight.Shadows` (`TD3BackendLightShadows` di
+  `Shadow.Types`: scissor, `globalLightOrigin`, `viewInsideLight`, `viewSeesShadowPlaneBits`, ombre globali e locali come
+  `TD3BackendShadowSurface`). `ID3GlDevice` + 5 funzioni (45): `StencilOp`, `BindProgram`, `ProgramEnvParameter4fv`,
+  `DepthBounds`, `Color3f` (i thunk c'erano gia': `Genera-Thunks.ps1` non rilanciato); `TD3GlConfig` +
+  `DepthBoundsTestAvailable` (falso in `Make`) e `StencilWrapAvailable` (vero: `tr.stencilIncr/Decr`).
+- **Il doppio stencil non esiste nel sorgente GPL**: `qglActiveStencilFaceEXT` e' solo caricato in
+  `RenderSystem_init.cpp`, `r_useTwoSidedStencil` serve solo a un messaggio all'avvio; `RB_T_Shadow` disegna le due facce
+  in due chiamate (`GL_Cull` davanti e dietro). La "scelta del metodo" e' il flag `external`: senza tappi (o senza i
+  tappi davanti) e senza precarico se la vista non e' nella proiezione dell'ombra o, per un volume non infinito, fuori
+  dalla luce; altrimenti il "patent-free work around" (precarico con `stencilDecr` davanti e `stencilIncr` dietro sul
+  depth fail e pass, poi depth pass). `r_useTwoSidedStencil` e' una cvar inerte: lo scenario `stencil` ha due disegni con
+  0 e 1 e il test `DovrebbeIgnorareIlDoppioStencilComeLOriginale` prova che il golden del C++ li ha uguali. La tabella §3
+  di `docs\DOOM3_BACKEND_ARB2.md` (due facce con `glActiveStencilFaceEXT`) non corrispondeva al sorgente.
+- **Oracolo**: `Tools\Verifica\255\Build-Harness-StencilShadow.ps1` + `harness_stencilshadow.cpp` tagliano il codice vero
+  (`RB_ARB2_DrawInteractions`, `RB_StencilShadowPass`, `RB_T_Shadow`, `RB_DrawShadowElementsWithCounters`,
+  `RB_RenderDrawSurfChainWithFunction`, i tre depth hack, `R_Create*ShadowCache`, `idSIMD_Generic::
+  CreateVertexProgramShadowCache`, le sei funzioni di stato di `tr_backend.cpp`, `BindNull`, `idScreenRect::Equals`,
+  `R_GlobalPointToLocal`, `program_t`, `programParameter_t`); l'encoder e gli stub `qgl*` sono **copiati** da
+  `harness_backend.cpp` (non tagliati: un altro agente puo' aggiungere gli stessi stub li') con `glStencilOp`,
+  `glProgramEnvParameter4fvARB`, `glDepthBoundsEXT`; `RB_ARB2_CreateDrawInteractions` e' uno stub `PASS` con luce, lista,
+  numero di superfici e `backEnd.depthFunc`. Scenari in `Tests\Data\D3Backend\shadow\scenarios` (grammatica in
+  `README.txt`): `external` (`r_useExternalShadows` 0/1/2, dentro e fuori dalla proiezione e dalla luce, turbo e statico,
+  piani visti si' e no, locale), `spaces` (quattro spazi con traslazione e rotazione esatte per l'origine della luce del
+  programma, stesso spazio di seguito, weapon e model depth hack, scissor che cambia, ombra senza cache con l'origine gia'
+  scritta, zero indici senza tappi, `r_singleTriangle`, `r_useScissor` 0, vista specchio), `stencil` (senza stencil wrap,
+  depth bounds con e senza `r_useDepthBoundsTest`, offset spento, solo fattore, entrambi, doppio stencil 0 e 1, vertex
+  program spento, `r_shadows` 0), `show` (`r_showShadows` 1/2/3 con `overBright` 1, 2 e 1200/999, ogni ramo dei colori),
+  `lights` (luci di nebbia e fusione e senza interazioni saltate, senza ombre, solo locali, solo traslucide, solo ombre
+  locali, `r_skipTranslucent`, vertex program spento, vista senza luci). `TTestD3BackendShadowParity`: **5 scenari uguali
+  riga per riga** (2511 righe) a Win32 e Win64; il test e' stato visto fallire cambiando un bit di un colore del golden.
+- **mars_city1** (dati commerciali, solo a richiesta): con `DD_D3SHADOW_FOLDER=<cartella fuori dal repository>`
+  `TTestD3RenderMarsCityFrontend.DovrebbeScrivereUnaVistaConOmbrePerIlBackend` (Tests.D3Render) scrive `mars_city1.scn`:
+  dal mondo con la geometria, le 460 luci puntiformi e i modelli del `.proc`, la vista di `info_player_start` (delle otto
+  direzioni) con piu' volumi, 135 gradi: 32 luci, 25 volumi di 21 luci (4 sui vertici raddoppiati del programma, 21 con
+  vertici propri), con le cvar di default 22 esterni (5 senza tappi, 17 senza i tappi davanti) e 3 con precarico; uno
+  spazio per entita' con la matrice della sua definizione (`GetRenderEntity`, `AxisToModelMatrix`). `Build-Harness-
+  StencilShadow.ps1 -NoBuild -External <cartella>` scrive il golden, `TTestD3BackendMarsCityShadows` lo confronta: **860
+  righe uguali a Win32 e Win64** (56 `glDrawElements`, 25 origini della luce); lo scenario esportato a Win64 e' identico
+  byte per byte a quello a Win32. Cancellare la cartella dopo. Cosa prova: la logica del backend su volumi, luci,
+  scissor e spazi veri del frontend; **non** prova il calcolo dei volumi (gia' provato in D3Render) ne' le profondita'
+  dei rettangoli (zmin/zmax sono 0 dal frontend, non portati: la configurazione esportata non ha il depth bounds test).
+- **Frontend (D3Render)**: `TD3SceneLight.ViewSeesShadowPlaneBits` (prima non calcolato) e `GlobalLightOrigin`;
+  `TD3FrontendView.ViewSeesShadowPlaneBits` porta il ciclo di `R_SetLightDefViewLight` sui piani 5 dei frustum d'ombra
+  (`INSIDE_LIGHT_FRUSTUM_SLOP` 32, 63 dentro la luce). **Senza oracolo proprio**: il valore entra nello scenario di
+  mars_city1 e i due lati leggono lo stesso numero; e' solo il ciclo del sorgente, sui frustum di
+  `TD3ShadowFrustumBuilder` (con la loro parita'). `Doom3 -headless` su mars_city1: cifre invariate (337 ombre, 25505 e
+  25488 aggiornamenti a Win32 e Win64 come prima).
+- **Difetti conservati** (nei golden): `PP_LIGHT_ORIGIN` si scrive prima del controllo della cache (anche per una
+  superficie che poi non disegna) e solo quando lo spazio cambia; lo stencil si pulisce anche con `r_shadows` 0; con
+  `r_showShadows` gli stati di stencil del precarico non si fanno e il colore e' `0.1/overBright` in double;
+  `GL_Cull(CT_FRONT_SIDED)` a fine passata; `r_shadowPolygonOffset` -1 (default) da' sempre `glPolygonOffset(0, 1)` e
+  `GL_POLYGON_OFFSET_FILL`.
+- **Differenze dall'originale**: una luce di una passata fuori da `View.Lights` e una maniglia della cache d'ombra
+  sconosciuta danno `ED3BackendException`; nessun index buffer per le ombre (`r_useIndexBuffers` 0), nessun contatore
+  `backEnd.pc`; il ciclo e' guidato dalle passate `BeginLight` del piano (che ha gia' saltato nebbia, fusione e luci
+  senza interazioni) e lo stencil si pulisce secondo le ombre di `TD3BackendLight.Shadows` (non secondo
+  `TD3DrawPass.ClearStencil`, che dice la stessa cosa dal frontend); `tr.backEndRendererHasVertexPrograms` e' vero (ARB2).
+- **Precisione**: l'origine della luce nello spazio della superficie (`R_GlobalPointToLocal` = `TD3Transform`) e' esatta
+  negli scenari sintetici (assi allineati, traslazioni intere) e su mars_city1 (25 su 25 uguali bit per bit a Win32 e
+  Win64, anche per gli spazi delle entita'); un'entita' ruotata di un angolo qualsiasi potrebbe differire nell'ultimo
+  bit tra l'x87 del C++ e l'SSE di Win64 (non visto).
+- **Non provato**: nessun contesto GL vero, nessun `shadow.vp` (i programmi sono della fetta 4: qui si lega il nome 5),
+  nessun collegamento a `Doom3` (fetta 9), le interazioni (fetta 5: stub). Il percorso CPU (`r_useShadowVertexProgram`
+  0) e' provato solo nel backend: il frontend fa i volumi del vertex program per default.
+- **Test**: `Tests.D3Backend` 104 (20 nuovi: parita' 6, cache d'ombra 6, ciclo e ombre con finti 7, mars_city1 1; il
+  conteggio del dispositivo e' 45), Win32 e Win64; `Tests.D3Render` 201 (1 nuovo) a Win32 e Win64.
