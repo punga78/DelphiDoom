@@ -1,7 +1,6 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: 3D models library - IQ3SkinParser                               }
-{  the files of a player model: contracts                                      }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): renderer\       }
 {  tr_image.c (RE_RegisterSkin), renderer\tr_model.c, renderer\tr_mesh.c and   }

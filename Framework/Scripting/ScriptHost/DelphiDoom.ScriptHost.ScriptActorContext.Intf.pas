@@ -1,7 +1,6 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: script host - IScriptActorContext                               }
-{  the engine                                                                  }
 {  Copyright (C) 2004-2022 by Jim Valavanis (original DelphiDoom)              }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }

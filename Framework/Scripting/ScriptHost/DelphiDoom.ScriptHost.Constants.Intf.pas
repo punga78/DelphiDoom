@@ -11,9 +11,9 @@ unit DelphiDoom.ScriptHost.Constants.Intf;
 {$I DelphiDoom.ScriptHost.inc}
 
 interface
+
 uses
   DelphiDoom.ScriptHost.ScriptConstantTable.Intf;
-
 
 type
   /// <summary>

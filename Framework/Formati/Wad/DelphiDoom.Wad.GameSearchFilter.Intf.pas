@@ -1,7 +1,6 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: WAD library - IGameSearchFilter                                 }
-{  the search list                                                             }
 {                                                                              }
 {  Written from the behaviour of the pure client of Quake III Arena            }
 {  (qcommon\files.c: FS_PakIsPure, FS_ReorderPurePaks); licensed under the     }
