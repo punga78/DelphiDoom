@@ -27,6 +27,9 @@ type
     class function NameOf(AGame: TIwadGame): string; static;
     /// <summary>The game of a name, whatever the case of the letters; false if it is none of the six</summary>
     class function TryFromName(const AName: string; out AGame: TIwadGame): Boolean; static;
+    /// <summary>
+    /// Returns the profile of the game: its IWAD files in priority order, add-on rules, the variables and the Steam applications it uses.
+    /// </summary>
     class function CreateProfile(AGame: TIwadGame): IIwadProfile; static;
   end;
 

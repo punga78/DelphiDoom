@@ -24,6 +24,9 @@ type
     class function CreateLocator(const AProfile: IIwadProfile;
       const AEnvironment: IIwadEnvironment; const AFileSystem: IIwadFileSystem;
       const ASteam: IIwadSteam; const AOptions: IIwadOptions): IIwadLocator; static;
+    /// <summary>
+    /// Returns the identifier that chooses the IWAD of the profile, using the given locator, file system, environment and options.
+    /// </summary>
     class function CreateIdentifier(const AProfile: IIwadProfile; const ALocator: IIwadLocator;
       const AFileSystem: IIwadFileSystem; const AEnvironment: IIwadEnvironment;
       const AOptions: IIwadOptions): IIwadIdentifier; static;

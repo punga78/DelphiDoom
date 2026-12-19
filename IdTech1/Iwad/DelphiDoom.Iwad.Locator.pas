@@ -24,8 +24,14 @@ type
     FFileSystem: IIwadFileSystem;
     FSearchPaths: TArray<IIwadSearchPath>;
   public
+    /// <summary>
+    /// Keeps the file system and the search paths to try in order; raises EArgumentNilException when the file system or any search path is nil.
+    /// </summary>
     /// <param name="ASearchPaths">In the order to try</param>
     constructor Create(const AFileSystem: IIwadFileSystem; const ASearchPaths: TArray<IIwadSearchPath>);
+    /// <summary>
+    /// Returns the name itself when the file exists; otherwise the first file with the same short name found in the folders of the search paths, or the name unchanged when none has it.
+    /// </summary>
     function Locate(const AFileName: string): string;
   end;
 

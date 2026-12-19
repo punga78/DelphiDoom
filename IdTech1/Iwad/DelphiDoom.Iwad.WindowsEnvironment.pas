@@ -17,6 +17,9 @@ type
   /// <summary>The environment of the process</summary>
   TIwadWindowsEnvironment = class(TInterfacedObject, IIwadEnvironment)
   public
+    /// <summary>
+    /// Returns the value of the environment variable with the spaces around it removed; empty if it is not set.
+    /// </summary>
     function GetValue(const AName: string): string;
   end;
 

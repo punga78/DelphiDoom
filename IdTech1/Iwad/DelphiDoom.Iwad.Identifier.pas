@@ -30,11 +30,20 @@ type
     function Describe(const AEntry: TIwadEntry; const APath: string): TIwadIdentification;
     class function NotFound: TIwadIdentification; static;
   public
+    /// <summary>
+    /// Keeps the profile and the services of the search; raises EArgumentNilException when any of them is nil.
+    /// </summary>
     constructor Create(const AProfile: IIwadProfile; const ALocator: IIwadLocator;
       const AFileSystem: IIwadFileSystem; const AEnvironment: IIwadEnvironment;
       const AOptions: IIwadOptions);
+    /// <summary>
+    /// Tries the file named by the player (-iwad); False when the name is empty or the file is not there, unless a prerequisite rule accepts it. Fills the files to add and the voices of a companion rule.
+    /// </summary>
     function TryIdentifyCustom(const AName: string;
       out AIdentification: TIwadIdentification): Boolean;
+    /// <summary>
+    /// Chooses the first IWAD of the profile that exists, looking first in the folder of the direct phase variable when the profile has one; returns a not-found answer when there is none.
+    /// </summary>
     function IdentifyKnown: TIwadIdentification;
   end;
 
