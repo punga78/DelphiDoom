@@ -178,3 +178,23 @@ Win64. Difetti conservati, differenze (texgen di cielo, vetro e riflesso negli s
 eccezione) e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 84 test (con `cull_invalidate`, 14 scenari della macchina a stati). Limite noto per la fetta 6: `ID3BackendViewPasses.DrawShaderPasses` non restituisce le superfici fatte (nel C++ decidono la seconda chiamata con `r_skipAmbient`/`r_skipPostProcess`); la seconda chiamata viene dal piano.
 **Passo successivo**: fetta 3 (`TD3ShadowPass`, `TD3ShadowCache`, `glStencilOp`/`glActiveStencilFaceEXT`, il
 programma `shadow.vp` di prova), dentro `ID3BackendViewPasses.DrawInteractions`.
+
+## 10. Adattatore della scena fatto (2026-12-19, ondata P2): prerequisito della fetta 9
+
+`TD3BackendSceneAdapter` (`IdTech4\D3Backend\DelphiDoom.D3Backend.SceneAdapter`) fa di un `TD3SceneResult` la
+`TD3BackendView` e i comandi del fotogramma: un `viewEntity_t` per entita' della vista (e lo spazio del mondo per il
+prelight), superfici ambiente, decalcomanie e di luce con materiale (`TD3BackendDeclMaterials` sopra `IdTech4\Decl`),
+registri, scissor e vertici interi nella cache (`ID3VertexCacheAllocator`), luci con materiale, registri, scissor,
+proiezione, nebbia e le tre liste di interazioni (`TD3BackendLight` in `View.Types` ha ora le liste e `Parms`), le
+passate di `TD3DrawViewPlan`, le sottoviste prima della vista (`RC_COPY_RENDER` dopo uno stadio: fetta 8). Le ombre
+entrano da `ID3BackendShadowAdapter` (fetta 3; senza: `ED3BackendException` per una luce con ombre); le immagini da
+`ID3BackendImageResolver` (fetta 4). Per i vertici, `IdTech4\D3Render` tiene ora i vertici interi delle superfici
+statiche (`ID3SurfaceDrawVertsCleanup`, normali del `.proc` e tangenti di `R_CleanupTriangles`).
+**Prova su mars_city1** (8 viste del riepilogo di `Doom3 -headless` dopo 100 fotogrammi: 587 superfici, 54 luci, 736
+interazioni): lo scenario esportato dall'adattatore da' 2461 righe GL uguali con il vero backend (`Build-Harness-
+Backend.ps1 -External`); i vertici interi delle 1788 superfici delle aree sono uguali bit per bit al vero
+`R_CleanupTriangles` sul `.proc` letto dal vero `idLexer` (`Build-Harness-BackendScene.ps1`, nuovo); matrici dei modelli
+esatte, vista e model view entro 4 ULP di 4096. Trovato e corretto un difetto di `Framework\Formati\Models`
+(`NegativePolarity`). Cosa e' provato su dati indipendenti e cosa su scenari condivisi: `IdTech4\D3Backend\CLAUDE.md`.
+**Resta per la fetta 9**: il composition root (fabbrica del backend con l'adattatore), il caricamento delle immagini
+(fetta 4), `depthHack` delle particelle, le gui.

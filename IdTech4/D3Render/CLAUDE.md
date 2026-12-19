@@ -471,3 +471,24 @@ mover), creato da `TD3GameComposition`.
   confronto dei parametri del `Present`. Gia' collegati: porte e mover, `SpreadLocations`/`LocationForPoint`,
   `idLocationSeparatorEntity` (`IdTech4\D3Game\CLAUDE.md`, ondata 55).
 - **`-viewmap`**: puo' usare `FindView` per scartare le aree non viste (non fatto: va provato con la finestra).
+
+## Vertici interi delle superfici statiche per il backend (2026-12-19, #255, ondata P2)
+
+- **`ID3SurfaceDrawVertsCleanup`** (`DrawVertsCleanup.Intf`, GPL v2; `DrawVertsCleanup.Types`: `TD3SurfaceTangents`
+  Keep/WithoutNormals/Unsmoothed, `TD3SourceDrawVertex`) e' implementata anche da `TD3ModelsSurfaceCleanup` (i passi di pulizia sono in `Clean`, comuni
+  a `Cleanup` e a `CleanupDrawVerts`): **gli stessi triangoli** (indici, silhouette, bordi, posizioni: provato) e in
+  piu' i vertici interi dopo la separazione dei vertici speculari, in `TD3DrawVertTriSurface` (`DrawVertTriSurface`, GPL
+  v3: `TD3TexturedTriSurface` + `ID3SurfaceVertexes`). Le tangenti sono l'ultimo passo di `R_CleanupTriangles` e si
+  derivano **alla prima richiesta di `DrawVerts`** (il frontend non le chiede: `Doom3 -headless` non le paga).
+- **`.proc`**: `TD3ProcAreaModel` passa le normali del file (`TProcVertex.Normal`; per un lato posteriore `0 - n`, come
+  `R_ReverseTriangles`, prima della pulizia) e sceglie `WithoutNormals` (`generateNormals` falso:
+  `R_DeriveTangentsWithoutNormals`) o `Unsmoothed` (materiale con `UseUnsmoothedTangents`, se il mondo ha i materiali).
+  **Modelli dei file**: `TD3StaticFileModel` passa i vertici finiti di `FinishSurfaces` con `Keep` (normali, tangenti e
+  colore del modello). Con una pulizia senza l'interfaccia (finti dei test) nulla cambia.
+- **Parita'**: le 1788 superfici delle aree di mars_city1 uguali bit per bit al vero `R_CleanupTriangles`
+  (`Build-Harness-BackendScene.ps1`, sezione "Adattatore della scena" di `IdTech4\D3Backend\CLAUDE.md`), dopo la
+  correzione di `NegativePolarity` in `Framework\Formati\Models` (una superficie aveva 3 vertici speculari in piu').
+  I modelli dei file (`Keep`) non hanno un confronto col C++ in questa ondata (i loro vertici finiti hanno la parita'
+  di `Framework\Formati\Models` su file sintetici).
+- **Test**: `Tests\DelphiDoom.Tests.D3BackendScene` (`D3Render.DrawVertTriSurface` 6, confronto con
+  `TStaticSurfaceFinisher.Cleanup`); `Tests.D3Render` invariato (200).
