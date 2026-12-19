@@ -94,6 +94,8 @@ type
     /// <inheritdoc/>
     procedure PolygonMode(AFace, AMode: Cardinal);
     /// <inheritdoc/>
+    procedure ClipPlane(APlane: Cardinal; AEquation: Pointer);
+    /// <inheritdoc/>
     procedure PolygonOffset(AFactor, AUnits: Single);
     /// <inheritdoc/>
     procedure PushMatrix;
@@ -318,6 +320,14 @@ end;
 procedure TQ3FakeGlApi.PolygonMode(AFace, AMode: Cardinal);
 begin
   Add(Format('PolygonMode %.4x %.4x', [AFace, AMode]));
+end;
+
+procedure TQ3FakeGlApi.ClipPlane(APlane: Cardinal; AEquation: Pointer);
+var
+  LEquation: PDouble;
+begin
+  LEquation := AEquation;
+  Add(Format('ClipPlane %.4x %s', [APlane, Bits(LEquation^)]));
 end;
 
 procedure TQ3FakeGlApi.PolygonOffset(AFactor, AUnits: Single);

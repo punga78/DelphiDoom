@@ -69,10 +69,12 @@ resourcestring
   SUnknownCall = 'The GL call %s of the backend is not known';
   SWrongArguments = 'The GL call %s does not take these arguments';
   SBadMatrix = 'A matrix of %d bytes instead of 64';
+  SBadPlane = 'A clip plane of %d bytes instead of 32';
   SNoVertexes = 'glDrawElements of %d indexes without vertexes';
 
 const
   MATRIX_BYTES = 16 * SizeOf(Single);
+  PLANE_BYTES = 4 * SizeOf(Double);
 
 constructor TQ3GlDispatchSink.Create(const AApi: IQ3GlApi);
 begin
@@ -238,6 +240,13 @@ begin
       if Length(AArguments[0].Block) <> MATRIX_BYTES then
         raise EQ3RenderException.CreateFmt(SBadMatrix, [Length(AArguments[0].Block)]);
       FApi.LoadMatrix(DataOf(AArguments[0].Block));
+    end);
+  Add('glClipPlane', 'eb',
+    procedure(const AArguments: TArguments)
+    begin
+      if Length(AArguments[1].Block) <> PLANE_BYTES then
+        raise EQ3RenderException.CreateFmt(SBadPlane, [Length(AArguments[1].Block)]);
+      FApi.ClipPlane(Cardinal(AArguments[0].IntValue), DataOf(AArguments[1].Block));
     end);
   Add('glOrtho', 'dddddd',
     procedure(const AArguments: TArguments)

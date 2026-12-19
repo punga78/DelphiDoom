@@ -88,6 +88,8 @@ type
     /// <inheritdoc/>
     procedure PolygonMode(AFace, AMode: Cardinal);
     /// <inheritdoc/>
+    procedure ClipPlane(APlane: Cardinal; AEquation: Pointer);
+    /// <inheritdoc/>
     procedure PolygonOffset(AFactor, AUnits: Single);
     /// <inheritdoc/>
     procedure PushMatrix;
@@ -304,6 +306,11 @@ end;
 procedure TQ3OpenGlApi.PolygonMode(AFace, AMode: Cardinal);
 begin
   glPolygonMode(AFace, AMode);
+end;
+
+procedure TQ3OpenGlApi.ClipPlane(APlane: Cardinal; AEquation: Pointer);
+begin
+  glClipPlane(APlane, AEquation);
 end;
 
 procedure TQ3OpenGlApi.PolygonOffset(AFactor, AUnits: Single);

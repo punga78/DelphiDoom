@@ -19,9 +19,10 @@ unit DelphiDoom.Q3Render.Scene.FrontEnd;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf,
-  DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.Buffers,
-  DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Culler, DelphiDoom.Q3Render.World.Surfaces;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf,
+  DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf,
+  DelphiDoom.Q3Render.Scene.Buffers, DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Culler,
+  DelphiDoom.Q3Render.World.Surfaces, DelphiDoom.Q3Render.View.Portal;
 
 type
   /// <summary>Turns a handle of the module (the host numbers) into the index of the renderer's own table</summary>
@@ -48,12 +49,14 @@ type
   ///   view (TQ3DrawList) that the backend draws
   /// </summary>
   /// <remarks>
-  ///   Not ported: the views through a portal or a mirror (R_MirrorViewBySurface: the surfaces whose shader sorts as
-  ///   SS_PORTAL are counted in Stats.PortalSurfaces and stay in the list), the lighting of the entities and MD4
-  ///   models
+  ///   The surfaces whose shader sorts as SS_PORTAL are counted in Stats.PortalSurfaces; the first of them that
+  ///   gives a view (R_MirrorViewBySurface, TQ3PortalView) makes a view through the portal or the mirror before the
+  ///   view that sees it, one level deep. Not ported: the lighting of the entities and MD4 models
   /// </remarks>
   TQ3FrontEnd = class // stile-ok: S05 il record del risultato e il front end che lo scrive
   strict private
+    FPortal: TQ3PortalView;
+    FSceneViews: TList<TQ3ViewResult>;
     FShaders: IQ3ShaderTable;
     FModels: IQ3ModelRegistry;
     FShaderMapper: TQ3HandleMapper;
@@ -90,7 +93,8 @@ type
     function SpriteFogNumber(const AEntity: TQ3RefEntity): Integer;
     function ModelFogNumber(const AEntity: TQ3RefEntity; const AModel: IMd3Model): Integer;
     procedure GenerateDrawSurfs(var AView: TQ3FrontViewParms);
-    procedure SortDrawSurfs(AFirst, ACount: Integer);
+    function SortDrawSurfs(AFirst, ACount: Integer; const AView: TQ3FrontViewParms): Boolean;
+    function GetSceneViews: TArray<TQ3ViewResult>;
     procedure RenderView(var AParms: TQ3FrontViewParms);
     function CustomSkinOf(const AEntity: TQ3RefEntity): IQ3Skin;
     function Md3SurfaceShader(const AEntity: TQ3RefEntity; const ASkin: IQ3Skin;
@@ -124,8 +128,15 @@ type
     property DrawList: TQ3DrawList read FList;
     /// <summary>The counters of the front end</summary>
     property Stats: TQ3FrontEndStats read FStats;
-    /// <summary>The view of the last RenderScene and where its sorted drawSurfs are in the list</summary>
+    /// <summary>The main view of the last RenderScene and where its sorted drawSurfs are in the list</summary>
     property LastResult: TQ3ViewResult read FLastResult;
+    /// <summary>
+    ///   The views of the last RenderScene in the order of R_AddDrawSurfCmd: the view through a portal comes before
+    ///   the view that sees it; with r_portalOnly the main view is not there
+    /// </summary>
+    property SceneViews: TArray<TQ3ViewResult> read GetSceneViews;
+    /// <summary>What happened to the portal surfaces (no view, why)</summary>
+    property Portal: TQ3PortalView read FPortal;
     /// <summary>The height of the window (glConfig.vidHeight): the viewport of a view is counted from the bottom</summary>
     property VidHeight: Integer read FVidHeight write FVidHeight;
     /// <summary>The cvars the front end was built with</summary>
@@ -164,11 +175,15 @@ begin
   FBuffers := TQ3SceneBuffers.Create(ASettings.MaxPolys, ASettings.MaxPolyVerts);
   FList := TQ3DrawList.Create(AShaders);
   FCuller := TQ3ViewCuller.Create(ASettings.NoCull);
+  FPortal := TQ3PortalView.Create(nil, AShaders, ASettings);
+  FSceneViews := TList<TQ3ViewResult>.Create;
   FVidHeight := 480;
 end;
 
 destructor TQ3FrontEnd.Destroy;
 begin
+  FSceneViews.Free;
+  FPortal.Free;
   FAdder.Free;
   FCuller.Free;
   FList.Free;
@@ -179,6 +194,8 @@ end;
 procedure TQ3FrontEnd.SetWorld(const AWorld: IQ3RenderWorld);
 begin
   FreeAndNil(FAdder);
+  FreeAndNil(FPortal);
+  FPortal := TQ3PortalView.Create(AWorld, FShaders, FSettings);
   FWorld := AWorld;
   if Assigned(AWorld) then
   begin
@@ -629,12 +646,14 @@ begin
   Inc(FStats.EntitySurfaces, FList.Count - LDelta);
 end;
 
-procedure TQ3FrontEnd.SortDrawSurfs(AFirst, ACount: Integer);
+function TQ3FrontEnd.SortDrawSurfs(AFirst, ACount: Integer; const AView: TQ3FrontViewParms): Boolean;
 var
   LIndex: Integer;
   LEntity, LSortedShader, LFog, LDlight: Integer;
   LEntry: TQ3ShaderEntry;
+  LPortalView: TQ3FrontViewParms;
 begin
+  Result := True;
   // a view can have no surfaces at all
   if ACount < 1 then
     Exit;
@@ -644,7 +663,7 @@ begin
   if AFirst + ACount > Q3_MAX_DRAWSURFS then
     ACount := Q3_MAX_DRAWSURFS - AFirst;
   FList.SortRange(AFirst, ACount);
-  // pass through drawing (portals and mirrors) comes first in the order: counted, not rendered
+  // pass through drawing (portals and mirrors) comes first in the order: it may render another view first
   for LIndex := AFirst to AFirst + ACount - 1 do
   begin
     TQ3DrawList.Decompose(FList.Item(LIndex).Sort, LEntity, LSortedShader, LFog, LDlight);
@@ -654,14 +673,31 @@ begin
     if LEntry.Data.Sort = SS_BAD then
       raise EQ3RenderException.CreateFmt(SQ3RenderBadShaderSort, [string(LEntry.Name)]);
     Inc(FStats.PortalSurfaces);
+    // a mirror that was clipped away completely: another surface may give the view
+    if FPortal.MirrorViewBySurface(FList.Item(LIndex), LEntity, AView, FRefDef, FEntities, FPolys, LPortalView) then
+    begin
+      RenderView(LPortalView);
+      Inc(FStats.PortalViews);
+      // r_portalOnly, a debug option to see exactly what is mirrored: the view that sees the portal is not drawn
+      if FSettings.PortalOnly then
+        Exit(False);
+      // one mirror view at a time
+      Break;
+    end;
   end;
+end;
+
+function TQ3FrontEnd.GetSceneViews: TArray<TQ3ViewResult>;
+begin
+  Result := FSceneViews.ToArray;
 end;
 
 procedure TQ3FrontEnd.RenderView(var AParms: TQ3FrontViewParms);
 var
-  LFirst, LIndex: Integer;
+  LFirst, LCount, LIndex: Integer;
   LWorld: TQ3ViewOrientation;
   LSurfaces: TArray<TQ3DrawSurf>;
+  LResult: TQ3ViewResult;
 begin
   if (AParms.ViewportWidth <= 0) or (AParms.ViewportHeight <= 0) then
     Exit;
@@ -673,13 +709,20 @@ begin
   TQ3ViewSetup.SetupFrustum(AParms);
   FCuller.SetView(AParms, LWorld);
   GenerateDrawSurfs(AParms);
-  SortDrawSurfs(LFirst, FList.Count - LFirst);
-  FLastResult.View := AParms;
-  FLastResult.FirstDrawSurf := LFirst;
-  FLastResult.NumDrawSurfs := FList.Count - LFirst;
+  // the count of this view is taken before the sort: a view through a portal adds its surfaces after these
+  LCount := FList.Count - LFirst;
+  LResult.View := AParms;
+  LResult.FirstDrawSurf := LFirst;
+  LResult.NumDrawSurfs := LCount;
+  // the view through a portal is not the main view of the scene
+  if not AParms.IsPortal then
+    FLastResult := LResult;
+  if not SortDrawSurfs(LFirst, LCount, AParms) then
+    Exit;
+  FSceneViews.Add(LResult);
   if Assigned(FOnDrawSurfs) then
   begin
-    SetLength(LSurfaces, FLastResult.NumDrawSurfs);
+    SetLength(LSurfaces, LCount);
     for LIndex := 0 to High(LSurfaces) do
       LSurfaces[LIndex] := FList.Item(LFirst + LIndex);
     FOnDrawSurfs(AParms, FRefDef, LSurfaces, FEntities, FPolys, FDlights);
@@ -729,6 +772,7 @@ begin
     LParms.Orientation.Axis[LIndex] := FRefDef.ViewAxis[LIndex];
   LParms.PvsOrigin := FRefDef.ViewOrigin;
   FLastResult := Default(TQ3ViewResult);
+  FSceneViews.Clear;
   RenderView(LParms);
   // the next scene of the frame goes after this one
   FFirstSceneDrawSurf := FList.Count;

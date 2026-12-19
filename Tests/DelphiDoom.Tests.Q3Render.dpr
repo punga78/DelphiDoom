@@ -21,6 +21,7 @@ uses
   DelphiDoom.Q3Render.Intf in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Intf.pas',
   DelphiDoom.Q3Render.View.Setup in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.View.Setup.pas',
   DelphiDoom.Q3Render.View.Culler in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.View.Culler.pas',
+  DelphiDoom.Q3Render.View.Portal in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.View.Portal.pas',
   DelphiDoom.Q3Render.Draw.Sorter in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Draw.Sorter.pas',
   DelphiDoom.Q3Render.Draw.List in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Draw.List.pas',
   DelphiDoom.Q3Render.Shader.Table in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Shader.Table.pas',
@@ -104,7 +105,9 @@ uses
   DelphiDoom.Tests.Q3Render.ColorMappings in 'Source\DelphiDoom.Tests.Q3Render.ColorMappings.pas',
   DelphiDoom.Tests.Q3Render.Restart in 'Source\DelphiDoom.Tests.Q3Render.Restart.pas',
   DelphiDoom.Tests.Q3Render.Marks in 'Source\DelphiDoom.Tests.Q3Render.Marks.pas',
-  DelphiDoom.Tests.Q3Render.AdapterMarks in 'Source\DelphiDoom.Tests.Q3Render.AdapterMarks.pas';
+  DelphiDoom.Tests.Q3Render.AdapterMarks in 'Source\DelphiDoom.Tests.Q3Render.AdapterMarks.pas',
+  DelphiDoom.Tests.Q3Render.PortalParity in 'Source\DelphiDoom.Tests.Q3Render.PortalParity.pas',
+  DelphiDoom.Tests.Q3Render.Portal in 'Source\DelphiDoom.Tests.Q3Render.Portal.pas';
 
 var
   Runner: ITestRunner;

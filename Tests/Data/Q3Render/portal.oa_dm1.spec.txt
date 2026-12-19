@@ -1,0 +1,4 @@
+# portal shaders of maps/oa_dm1.bsp (OpenArena 0.8.8, scripts/common.shader of pak0.pk3: no alphaGen portal, so the range is 0)
+portalshader textures/common/portal 0
+# misc_portal_surface without target: a mirror (origin2 = origin)
+portalent 272 1600 -80 272 1600 -80 0 0 0 0

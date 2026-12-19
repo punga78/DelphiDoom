@@ -13,11 +13,16 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.View.Setup;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
 uses
   System.SysUtils, DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types;
+
+const
+  /// <summary>s_flipMatrix: from the system of the game (looking down X) to the one of OpenGL (looking down -Z)</summary>
+  Q3FlipMatrix: array[0..15] of Single = (0, 0, -1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);
 
 type
   /// <summary>The set up of a view: the modelview matrix, the frustum and the projection</summary>
@@ -58,9 +63,8 @@ uses
   System.Math, DelphiDoom.Collision.Q3.Math;
 
 const
-  // s_flipMatrix: from the system of the game (looking down X) to the one of OpenGL (looking down -Z)
+  // M_PI of q_shared.h, a float constant
   ViewPi: Single = 3.14159265358979323846;
-  FlipMatrix: array[0..15] of Single = (0, 0, -1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);
 
 // sin, cos, tan and sqrt of the C library work on a double: the result is a double that is then stored in a float.
 // A double local makes the 32 bit x87 code round to a double first, as the C does
@@ -168,7 +172,7 @@ begin
   LViewer[7] := 0;
   LViewer[11] := 0;
   LViewer[15] := 1;
-  MultiplyMatrices(LViewer, FlipMatrix, AOrientation.ModelMatrix);
+  MultiplyMatrices(LViewer, Q3FlipMatrix, AOrientation.ModelMatrix);
   AView.World := AOrientation;
 end;
 
