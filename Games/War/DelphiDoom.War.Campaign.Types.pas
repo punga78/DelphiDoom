@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Campaign.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

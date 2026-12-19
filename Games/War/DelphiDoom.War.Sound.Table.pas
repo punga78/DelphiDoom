@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Sound.Table;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

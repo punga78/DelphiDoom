@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattlescape.Explosion;
 
+{$I DelphiDoom.XcomBattlescape.inc}
+
 interface
 
 uses

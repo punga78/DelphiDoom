@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.EquipmentLayoutItem;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.AbortMissionState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

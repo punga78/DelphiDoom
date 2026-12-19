@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.StartState;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses

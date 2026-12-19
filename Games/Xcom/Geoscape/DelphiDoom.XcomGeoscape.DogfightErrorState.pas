@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.DogfightErrorState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

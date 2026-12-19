@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.FontImageLoader;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

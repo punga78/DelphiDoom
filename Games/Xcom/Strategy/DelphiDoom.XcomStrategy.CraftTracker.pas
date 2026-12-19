@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.CraftTracker;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

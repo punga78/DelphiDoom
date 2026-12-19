@@ -12,7 +12,8 @@ unit DelphiDoom.Tests.War.UiRig;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Types, DelphiDoom.War.Ui.Game,
+  System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Graphics.Types, DelphiDoom.War.Ui.Game,
   DelphiDoom.War.Ui.Intf, DelphiDoom.War.Model.Rescue.Intf;
 
 type

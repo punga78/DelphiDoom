@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.ToggleTextButton;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

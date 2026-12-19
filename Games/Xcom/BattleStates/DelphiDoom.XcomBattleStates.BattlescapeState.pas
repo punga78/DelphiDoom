@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.BattlescapeState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses
@@ -21,7 +23,8 @@ uses
   DelphiDoom.XcomSave.BattleUnitKills, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomBattle.View.Intf,
   DelphiDoom.XcomBattle.BattlescapeGame, DelphiDoom.XcomBattle.Options, DelphiDoom.XcomBattleStates.Session.Intf,
-  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.MapWidget,
+  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.BattleAudio.Intf,
+  DelphiDoom.XcomBattleStates.Screens.Types, DelphiDoom.XcomBattleStates.MapWidget,
   DelphiDoom.XcomBattleStates.WarningMessage, DelphiDoom.XcomBattleStates.Comforts;
 
 const

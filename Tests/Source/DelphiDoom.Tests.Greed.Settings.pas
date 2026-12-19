@@ -14,7 +14,9 @@ unit DelphiDoom.Tests.Greed.Settings;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Settings.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.SaveFiles.Intf, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Settings.Types,
+  DelphiDoom.Greed.SettingsStore.Intf;
 
 type
   [TestFixture]

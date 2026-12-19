@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Events.Intf;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

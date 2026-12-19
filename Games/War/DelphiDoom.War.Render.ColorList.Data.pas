@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Render.ColorList.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

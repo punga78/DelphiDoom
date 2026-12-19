@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleTerrain;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ActionContext;
 
+{$I DelphiDoom.Keen.inc}
+
 // the int and the unsigned of the C are 16 bit and wrap: the arithmetic here does the same
 {$Q-}
 {$R-}
@@ -17,7 +19,11 @@ unit DelphiDoom.Keen.ActionContext;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.StateTypes,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.ActionView.Intf,
+  DelphiDoom.Keen.ActorPhysics.Intf, DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.ObjectList.Intf,
+  DelphiDoom.Keen.PlayState.Intf, DelphiDoom.Keen.Random.Intf, DelphiDoom.Keen.StateTable.Intf,
+  DelphiDoom.Keen.TileInfo.Intf, DelphiDoom.Keen.WorkingMap.Intf;
 
 type
   /// <summary>The parts of the game that the actions need and the helpers that more than one group uses</summary>

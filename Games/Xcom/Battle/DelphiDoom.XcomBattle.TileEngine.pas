@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.TileEngine;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses
@@ -16,6 +18,8 @@ uses
   DelphiDoom.XcomMod.MapData, DelphiDoom.XcomMod.MapDataSet,
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Directions,
   DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.BattleTileEngine.Intf, DelphiDoom.XcomBattle.GeneratorTileEngine.Intf,
+  DelphiDoom.XcomBattle.ProjectileEngine.Intf,
   DelphiDoom.XcomBattle.Pathfinding, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomBattle.Host.Intf,
   DelphiDoom.XcomBattle.ThrowRange, DelphiDoom.XcomBattle.Trajectory, DelphiDoom.XcomMod.RuleInventory;
 

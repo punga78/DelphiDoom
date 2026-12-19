@@ -45,6 +45,7 @@ implementation
 
 uses
   DelphiDoom.Logging.Intf, DelphiDoom.Midi.Intf, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicSynth.Intf,
   DelphiDoom.War.Music.Factory, DelphiDoom.War.Music.SilentSynth, DelphiDoom.War.Sound.Types,
   DelphiDoom.Tests.M2m.MidiBuilder;
 

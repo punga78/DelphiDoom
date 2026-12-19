@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.McdReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

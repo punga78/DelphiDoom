@@ -13,10 +13,13 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Game.Hosts.Render;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.Listener.Intf,
   DelphiDoom.Greed.Spawner.Intf, DelphiDoom.Greed.Game.Parts;
 
 type

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.MissionSites;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.CutsceneCatalog.Intf;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

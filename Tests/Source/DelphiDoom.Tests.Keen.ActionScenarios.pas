@@ -15,7 +15,11 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.Generics.Defaults, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.StateTypes, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.Actions.Intf, DelphiDoom.Keen.ActionView.Intf,
+  DelphiDoom.Keen.ActorPhysics.Intf, DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.ObjectList.Intf,
+  DelphiDoom.Keen.PlayState.Intf, DelphiDoom.Keen.Random.Intf, DelphiDoom.Keen.StateTable.Intf,
+  DelphiDoom.Keen.WorkingMap.Intf;
 
 const
   SCENARIO_FIELDS = 35;

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.SaveNames;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

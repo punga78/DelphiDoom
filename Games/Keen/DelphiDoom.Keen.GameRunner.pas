@@ -13,7 +13,10 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameFactory, DelphiDoom.Keen.SoundJournal, DelphiDoom.Keen.Composition;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.ImageEncoder.Intf, DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.Joysticks.Intf,
+  DelphiDoom.Keen.SoundManager.Intf, DelphiDoom.Keen.GameFactory, DelphiDoom.Keen.SoundJournal,
+  DelphiDoom.Keen.Composition;
 
 type
   /// <summary>How Keen32 runs the game</summary>

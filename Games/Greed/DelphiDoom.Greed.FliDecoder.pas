@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.FliDecoder;
 
+{$I DelphiDoom.Greed.inc}
+
 // the 6 bit colors times 4 and the line count of a chunk (a word) wrap around on purpose, as in the original
 {$Q-}
 {$R-}

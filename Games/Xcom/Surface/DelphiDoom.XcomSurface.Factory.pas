@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Factory;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

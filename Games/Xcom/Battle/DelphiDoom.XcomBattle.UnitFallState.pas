@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.UnitFallState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

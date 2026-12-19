@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.StateMachine;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
@@ -16,7 +18,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.StateTypes,
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActorMover;
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.Actions.Intf, DelphiDoom.Keen.ObjectList.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.ActorMover;
 
 type
   /// <summary>

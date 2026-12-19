@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Net.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
@@ -88,35 +90,6 @@ type
     property FragCount[APlayer: Integer]: Integer read GetFragCount;
     /// <summary>Network name of a player.</summary>
     property NetName[APlayer: Integer]: AnsiString read GetNetName;
-  end;
-
-  /// <summary>
-  ///   NetWaitStart cut in steps: the players tell each other who they are until player 0 says that everybody
-  ///   knows everybody. The program calls Step while the clock of the game goes on
-  /// </summary>
-  IGreedNetStart = interface
-    ['{C8417A2E-3B5D-4960-8E72-F4A09D1B6C35}']
-    /// <summary>The beginning of NetWaitStart: nobody is known but this player; the time-out starts now</summary>
-    procedure BeginWaitStart;
-    /// <summary>
-    ///   One turn of the loop of NetWaitStart. True when the game starts: the clock of the game is then at its
-    ///   start, the others were told where the player is and the first packets were read. EGreedNetException after
-    ///   10 minutes, or if somebody plays another map
-    /// </summary>
-    function WaitStartStep: Boolean;
-  end;
-
-  /// <summary>What net.pas calls of the other units of the game when a packet says so</summary>
-  IGreedNetHost = interface
-    ['{2F90D6B3-71E8-4C45-B3A7-6D5E18C4029A}']
-    /// <summary>TryDoor(x, y) of raven.pas</summary>
-    procedure TryDoor(ACenterX, ACenterY: TGreedFixed);
-    /// <summary>CheckItems(tilex, tiley, false, chartype) of raven.pas: another player took what is on the tile</summary>
-    procedure CheckItems(ATileX, ATileY: Integer; AUseIt: Boolean; ACharType: Integer);
-    /// <summary>CheckHere(false, x, y, angle) of raven.pas: another player used a switch or a trigger</summary>
-    procedure CheckHere(AUseIt: Boolean; ACenterX, ACenterY: TGreedFixed; AAngle: Integer);
-    /// <summary>oldgoalitem := -1 (display.pas): the goal of the status bar is drawn again</summary>
-    procedure RefreshGoalItem;
   end;
 
 implementation

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.Frame;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

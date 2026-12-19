@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.NewPossibleResearchState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

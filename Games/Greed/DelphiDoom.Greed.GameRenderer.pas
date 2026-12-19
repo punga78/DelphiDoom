@@ -21,7 +21,9 @@ uses
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf,
   DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.Render.Types,
   DelphiDoom.Greed.Render.Assets.Intf, DelphiDoom.Greed.Render.ArchiveAssets,
-  DelphiDoom.Greed.Render.FrameRenderer, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.Render.FrameRenderer, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteLogic.Types,
+  DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.RenderMemory.Intf, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.TileLights.Intf,
   DelphiDoom.Greed.WeaponLight;
 
 type

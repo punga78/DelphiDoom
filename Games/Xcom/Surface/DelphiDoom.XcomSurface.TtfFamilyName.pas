@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.TtfFamilyName;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

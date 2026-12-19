@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.AutoPlayInput;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

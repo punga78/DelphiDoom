@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Attack.Registration;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -31,7 +33,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Model.CombatServices,
+  System.SysUtils, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Combat.Intf,
+  DelphiDoom.War.CombatEvents.Intf, DelphiDoom.War.Model.CombatServices,
   DelphiDoom.War.Model.State.Attack, DelphiDoom.War.Model.State.Follow, DelphiDoom.War.Model.State.Patrol,
   DelphiDoom.War.Model.State.Cast;
 

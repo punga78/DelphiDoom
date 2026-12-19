@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.NumberText;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.SoldierDiaryMissionState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

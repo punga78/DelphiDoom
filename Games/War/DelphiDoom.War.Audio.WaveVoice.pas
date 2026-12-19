@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.WaveVoice;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

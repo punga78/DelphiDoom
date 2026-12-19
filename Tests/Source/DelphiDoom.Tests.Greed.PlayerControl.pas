@@ -21,8 +21,10 @@ uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types,
   DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.World,
   DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Tables, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.EventRunner.Intf, DelphiDoom.Greed.GreedSpawner.Intf,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.PlayerMovement, DelphiDoom.Greed.PlayerControl.Intf,
   DelphiDoom.Greed.PlayerWeapons, DelphiDoom.Greed.PlayerControl, DelphiDoom.Greed.Level.Intf,
+  DelphiDoom.Greed.SwitchHost.Intf,
   DelphiDoom.Greed.SwitchRules, DelphiDoom.Greed.LevelRules, DelphiDoom.Tests.Greed.PlayerScenarios;
 
 type

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Build;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

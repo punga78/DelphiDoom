@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Idle;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

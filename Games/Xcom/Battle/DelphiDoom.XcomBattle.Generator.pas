@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.Generator;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses
@@ -17,6 +19,7 @@ uses
   DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.MissionSite,
   DelphiDoom.XcomSave.AlienBase, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf,
   DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.GeneratorTileEngine.Intf,
   DelphiDoom.XcomBattle.LegacyRandom, DelphiDoom.XcomBattle.GeneratorState, DelphiDoom.XcomBattle.MapGenerator,
   DelphiDoom.XcomBattle.UnitDeployer, DelphiDoom.XcomBattle.AIModule;
 

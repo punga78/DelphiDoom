@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.OptionTable;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

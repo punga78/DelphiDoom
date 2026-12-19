@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.SoldierMemorialState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.IntroHost;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

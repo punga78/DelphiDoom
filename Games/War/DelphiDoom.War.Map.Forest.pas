@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Forest;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

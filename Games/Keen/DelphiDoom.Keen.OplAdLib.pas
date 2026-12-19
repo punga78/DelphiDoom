@@ -7,13 +7,16 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.OplAdLib;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Opl.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AdLibPort.Intf, DelphiDoom.Keen.SampleSource.Intf,
+  DelphiDoom.Opl.Intf;
 
 const
   /// <summary>The clock of the YM3812 of an AdLib card, in Hz</summary>

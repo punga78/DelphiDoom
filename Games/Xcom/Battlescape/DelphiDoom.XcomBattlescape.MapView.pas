@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattlescape.MapView;
 
+{$I DelphiDoom.XcomBattlescape.inc}
+
 interface
 
 uses

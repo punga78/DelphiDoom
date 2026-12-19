@@ -15,7 +15,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Keen.Types,
-  DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.LzExe, DelphiDoom.Keen.DosStateLocator,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.LzExe,
+  DelphiDoom.Keen.DosStateLocator,
   DelphiDoom.Keen.DosSaveConverter;
 
 type

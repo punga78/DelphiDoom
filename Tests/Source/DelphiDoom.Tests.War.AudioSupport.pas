@@ -14,7 +14,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Intf,
-  DelphiDoom.War.Audio.Intf;
+  DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Audio.Intf,
+  DelphiDoom.War.MusicConverter.Intf;
 
 type
   /// <summary>

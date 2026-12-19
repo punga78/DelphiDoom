@@ -9,10 +9,17 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Factory;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses
-  DelphiDoom.MathCore.Intf, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.MathCore.Intf, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarSounds.Intf,
+  DelphiDoom.Racing.Driver.Intf, DelphiDoom.Racing.Effects.Intf, DelphiDoom.Racing.GridAssigner.Intf,
+  DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Particles.Intf, DelphiDoom.Racing.Physics.Intf,
+  DelphiDoom.Racing.PlayerDriver.Intf, DelphiDoom.Racing.PlayerEvents.Intf,
+  DelphiDoom.Racing.RaceSettings.Intf, DelphiDoom.Racing.RaceState.Intf, DelphiDoom.Racing.ScoreTable.Intf,
+  DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the interfaces of the racing library</summary>

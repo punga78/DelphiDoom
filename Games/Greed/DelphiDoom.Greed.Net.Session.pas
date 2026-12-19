@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Net.Session;
 
+{$I DelphiDoom.Greed.inc}
+
 // the tics and the positions are 32 bit numbers that wrap as in the original
 {$Q-}
 {$R-}
@@ -22,8 +24,11 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Net.Transport.Intf, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.SaveTypes,
-  DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Net.Types,
-  DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.Net.PacketBuffer;
+  DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
+  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Net.Types,
+  DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.NetHost.Intf, DelphiDoom.Greed.NetStart.Intf,
+  DelphiDoom.Greed.Net.PacketBuffer;
 
 type
   /// <summary>

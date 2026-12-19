@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MenuInput;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

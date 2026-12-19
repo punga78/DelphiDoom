@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.ArticleStateVehicle;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextList,
-  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
+  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
 
 type
   /// <summary>An article of a vehicle: title, the statistics of the unit, of its armor and of its weapon, and a text</summary>

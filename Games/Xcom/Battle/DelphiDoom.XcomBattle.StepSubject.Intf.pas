@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.StepSubject.Intf;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

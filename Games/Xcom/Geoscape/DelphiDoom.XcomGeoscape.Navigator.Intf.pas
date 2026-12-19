@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.Navigator.Intf;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

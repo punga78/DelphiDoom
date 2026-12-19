@@ -88,7 +88,8 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.TilePainter, DelphiDoom.Tests.War.MapSupport;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.TilePainter.Intf,
+  DelphiDoom.War.Map.TilePainter, DelphiDoom.Tests.War.MapSupport;
 
 { TTestWarMinimap }
 

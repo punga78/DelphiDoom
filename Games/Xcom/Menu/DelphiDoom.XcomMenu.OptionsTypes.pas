@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.OptionsTypes;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 type

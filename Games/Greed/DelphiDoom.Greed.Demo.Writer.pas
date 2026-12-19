@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Demo.Writer;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

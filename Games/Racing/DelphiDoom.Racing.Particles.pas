@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Particles;
 
+{$I DelphiDoom.Racing.inc}
+
 // Positions are 16.16 fixed point and the products wrap as in the old code
 {$Q-}
 {$R-}
@@ -18,7 +20,8 @@ unit DelphiDoom.Racing.Particles;
 interface
 
 uses
-  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Effects.Intf,
+  DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Particles.Intf, DelphiDoom.Racing.RaceState.Intf;
 
 type
   /// <summary>

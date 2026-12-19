@@ -21,8 +21,10 @@ interface
 uses
   System.SysUtils, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Selection,
   DelphiDoom.War.Model.Gather.Intf, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.Map.Intf,
-  DelphiDoom.War.Map.Fog, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.Sprites,
-  DelphiDoom.War.Model.Combat.Intf;
+  DelphiDoom.War.Map.Fog, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapAudioAt.Intf,
+  DelphiDoom.War.MapUi.Sprites,
+  DelphiDoom.War.Model.Combat.Intf,
+  DelphiDoom.War.CombatEvents.Intf;
 
 type
   /// <summary>The message that the status bar flashes for a while: the text and the real time it ends</summary>

@@ -10,7 +10,7 @@ unit DelphiDoom.Tests.Racing.Track;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Track.Intf,
   DelphiDoom.Tests.Racing.Fakes;
 
 type

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.GeneratorState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses
@@ -16,6 +18,7 @@ uses
   DelphiDoom.XcomMod.MapDataLoader, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.Craft,
   DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomSave.Base, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Model,
   DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.GeneratorTileEngine.Intf,
   DelphiDoom.XcomBattle.ItemEquipper, DelphiDoom.XcomBattle.LegacyRandom;
 
 type

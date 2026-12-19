@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.MedikitView;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

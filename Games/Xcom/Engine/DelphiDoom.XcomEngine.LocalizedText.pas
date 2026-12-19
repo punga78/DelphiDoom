@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.LocalizedText;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

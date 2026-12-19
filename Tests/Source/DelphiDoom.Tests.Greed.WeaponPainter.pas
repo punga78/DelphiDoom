@@ -13,7 +13,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Render.Assets.Intf, DelphiDoom.Greed.Render.Types,
-  DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Hud.Intf, DelphiDoom.Greed.TileLights.Intf,
   DelphiDoom.Greed.WeaponLight, DelphiDoom.Greed.WeaponPictures, DelphiDoom.Greed.WeaponPainter,
   DelphiDoom.Tests.Greed.HudScenarios;
 

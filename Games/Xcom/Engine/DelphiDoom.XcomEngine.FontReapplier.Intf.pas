@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FontReapplier.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

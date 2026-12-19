@@ -15,6 +15,7 @@ uses
   System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.XcomMod.MapBlock,
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.MapData, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Model,
   DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.ProjectileEngine.Intf,
   DelphiDoom.XcomBattle.Host.Intf, DelphiDoom.XcomBattle.Trajectory;
 
 type

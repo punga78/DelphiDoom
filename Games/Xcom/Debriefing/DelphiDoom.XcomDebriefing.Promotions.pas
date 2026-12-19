@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.Promotions;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

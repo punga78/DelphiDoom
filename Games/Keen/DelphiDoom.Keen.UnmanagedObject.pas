@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.UnmanagedObject;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 type

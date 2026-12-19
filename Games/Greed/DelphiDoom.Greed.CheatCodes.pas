@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.CheatCodes;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions of the sprites are 16.16 fixed point numbers: the arithmetic wraps as in the original
 {$Q-}
 {$R-}
@@ -22,7 +24,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
   DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Intf,
-  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Level.Intf;
+  DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.PlayerHealth.Intf, DelphiDoom.Greed.SpriteKiller.Intf,
+  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.CheatHost.Intf;
 
 const
   /// <summary>WALL_COLOR of r_public_h.pas: a wall that the player has seen, on its map</summary>

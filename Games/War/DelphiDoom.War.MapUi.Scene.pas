@@ -21,7 +21,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
-  DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.Intf,
+  DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Census.Intf, DelphiDoom.War.Campaign.Types,
+  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.Intf,
   DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Builder, DelphiDoom.War.Map.Game, DelphiDoom.War.Text.Types,
   DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.Model.MapBinding,
   DelphiDoom.War.Model.Rescue.Types, DelphiDoom.War.Model.Rescue.Intf, DelphiDoom.War.Model.Rescue,
@@ -29,7 +30,8 @@ uses
   DelphiDoom.War.Ai.Players, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Camera, DelphiDoom.War.MapUi.Sprites,
   DelphiDoom.War.MapUi.Renderer, DelphiDoom.War.MapUi.Hud, DelphiDoom.War.MapUi.Host, DelphiDoom.War.MapUi.Census,
-  DelphiDoom.War.MapUi.Picker, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.Selecting,
+  DelphiDoom.War.MapUi.Picker, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapCheatTarget.Intf,
+  DelphiDoom.War.MapMenuHost.Intf, DelphiDoom.War.MapMenuSessions.Intf, DelphiDoom.War.MapUi.Selecting,
   DelphiDoom.War.MapUi.CommandPanel, DelphiDoom.War.MapUi.CommandState, DelphiDoom.War.MapUi.CommandRunner,
   DelphiDoom.War.MapUi.CommandPreview, DelphiDoom.War.MapUi.Menu, DelphiDoom.War.MapUi.MenuView,
   DelphiDoom.War.Ui.CheatsPanel, DelphiDoom.War.MapUi.CheatEffects, DelphiDoom.War.MapUi.DebugView, DelphiDoom.War.MapUi.Editing;
@@ -200,7 +202,8 @@ uses
   DelphiDoom.War.Model.Factory, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Context,
   DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Commands.Types,
   DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.State.Types, DelphiDoom.War.MapUi.CommandCatalog,
-  DelphiDoom.War.MapUi.CommandCursor, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Sound.Factory,
+  DelphiDoom.War.MapUi.CommandCursor, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.CombatEvents.Intf,
+  DelphiDoom.War.Sound.Factory,
   DelphiDoom.War.MapUi.Audio, DelphiDoom.War.Ui.Imui, System.Math, DelphiDoom.War.Render.Types,
   DelphiDoom.War.Model.Snapshot, DelphiDoom.War.StreamFields;
 

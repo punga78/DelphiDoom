@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.Types;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses

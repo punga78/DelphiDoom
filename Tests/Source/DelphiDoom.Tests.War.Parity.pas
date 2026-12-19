@@ -12,6 +12,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf,
+  DelphiDoom.War.Archive.Intf,
   DelphiDoom.War.Factory, DelphiDoom.MathCore.Crc32, DelphiDoom.Tests.War.RealData;
 
 type

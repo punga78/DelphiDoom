@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Graphics.PaletteDecoder;
 
+{$I DelphiDoom.War.inc}
+
 {$Q-                                                                           }
 {$R-}
 

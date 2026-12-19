@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.YamlFields;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

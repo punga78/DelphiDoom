@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Types;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

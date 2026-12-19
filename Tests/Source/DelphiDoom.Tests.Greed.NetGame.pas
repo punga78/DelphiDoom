@@ -11,7 +11,8 @@ unit DelphiDoom.Tests.Greed.NetGame;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Net.Intf, DelphiDoom.Tests.Greed.GameFakes,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.NetStart.Intf,
+  DelphiDoom.Tests.Greed.GameFakes,
   DelphiDoom.Tests.Greed.NetFakes;
 
 const

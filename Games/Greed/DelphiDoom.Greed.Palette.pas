@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Palette;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

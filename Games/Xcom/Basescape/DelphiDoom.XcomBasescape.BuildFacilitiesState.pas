@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.BuildFacilitiesState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

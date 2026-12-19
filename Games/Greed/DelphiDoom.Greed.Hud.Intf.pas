@@ -13,19 +13,11 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Hud.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type
-  /// <summary>
-  ///   reallight: the light that the sprites leave on the tiles (shots, explosions, the heat of the monsters). The
-  ///   heat sensor of the HUD shows it. In the program it is TGreedRenderState.RealLight of the renderer
-  /// </summary>
-  IGreedTileLights = interface
-    ['{5A0E7C31-B84D-4F26-9D13-C7E2A6F80B49}']
-    /// <summary>reallight[mapspot]; 0 for a tile outside the map</summary>
-    function RealLight(AMapSpot: Integer): Integer;
-  end;
-
   /// <summary>
   ///   The light on the weapon in the hands: the choice of the color table at the start of
   ///   VI_DrawMaskedPicToBuffer2 (TGreedWeaponLight in the program)

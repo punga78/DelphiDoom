@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.GlyphLevels;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

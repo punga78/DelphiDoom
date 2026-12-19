@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.TerminalFont;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

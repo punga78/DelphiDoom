@@ -9,13 +9,16 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ObjectList;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.Refresh.Intf;
 
 type
   /// <summary>

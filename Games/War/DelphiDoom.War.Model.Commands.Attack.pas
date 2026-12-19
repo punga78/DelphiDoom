@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Commands.Attack;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

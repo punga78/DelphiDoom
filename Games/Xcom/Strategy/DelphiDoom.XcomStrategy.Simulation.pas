@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Simulation;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

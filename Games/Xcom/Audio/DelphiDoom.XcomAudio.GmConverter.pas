@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.GmConverter;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses

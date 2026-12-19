@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.War.MusicTimeline;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicTimeline.Intf;
 
 type
   [TestFixture]

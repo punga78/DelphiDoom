@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FolderOpener.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

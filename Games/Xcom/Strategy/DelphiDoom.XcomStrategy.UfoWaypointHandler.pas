@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.UfoWaypointHandler;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

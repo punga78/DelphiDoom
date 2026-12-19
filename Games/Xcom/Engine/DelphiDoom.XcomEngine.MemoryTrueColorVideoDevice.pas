@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.MemoryTrueColorVideoDevice;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

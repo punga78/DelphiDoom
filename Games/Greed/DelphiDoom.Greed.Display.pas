@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Display;
 
+{$I DelphiDoom.Greed.inc}
+
 // the 6 bit values of a palette lump times 4 wrap around in the byte, as in the original
 {$Q-}
 {$R-}

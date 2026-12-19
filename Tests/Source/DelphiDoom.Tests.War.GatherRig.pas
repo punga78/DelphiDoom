@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.GatherRig;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.Map.Fog,
+  System.SysUtils, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Intf, DelphiDoom.War.TilePainter.Intf,
+  DelphiDoom.War.Map.Fog,
   DelphiDoom.War.Map.Forests, DelphiDoom.War.Map.Forest, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.GatherWorld,
   DelphiDoom.Tests.War.ModelRig, DelphiDoom.Tests.War.GatherScenario;
 

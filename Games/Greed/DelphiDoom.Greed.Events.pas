@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Events;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers: the arithmetic wraps as in the original
 {$Q-}
 {$R-}
@@ -22,7 +24,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Actor.Types,
   DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Game.Constants,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State, DelphiDoom.Greed.ScriptScanner,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf, DelphiDoom.Greed.GreedSpawner.Intf,
+  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.ScriptScanner,
   DelphiDoom.Greed.Events.Intf;
 
 type

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Campaign.Catalog;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

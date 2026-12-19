@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.RescueReal;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Level.Intf, DelphiDoom.War.Graphics.Intf,
+  DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Level.Intf, DelphiDoom.War.LevelLoader.Intf, DelphiDoom.War.Graphics.Intf,
   DelphiDoom.War.Map.Game, DelphiDoom.War.Model.MapBinding, DelphiDoom.War.Model.Rescue,
   DelphiDoom.War.Sound.Intf, DelphiDoom.War.Sound.SeededRandom,
   DelphiDoom.War.Model.Rescue.Types;

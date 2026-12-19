@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Gather.NullEvents;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

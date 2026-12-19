@@ -18,7 +18,8 @@ uses
   DelphiDoom.XcomMod.RuleInventory, DelphiDoom.XcomMod.RuleUnit, DelphiDoom.XcomMod.ModOffsets,
   DelphiDoom.XcomMod.RulesetSettings, DelphiDoom.XcomMod.UnitStats, DelphiDoom.XcomBattle.Types,
   DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Context, DelphiDoom.XcomBattle.Model,
-  DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.Directions,
+  DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.BattleTileEngine.Intf,
+  DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.Directions,
   DelphiDoom.XcomSave.Node, DelphiDoom.XcomBattle.PathfindingNode, DelphiDoom.XcomBattle.PathfindingOpenSet,
   DelphiDoom.XcomBattle.Pathfinding;
 

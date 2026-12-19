@@ -9,13 +9,15 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SpeakerSynth;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.SampleSource.Intf, DelphiDoom.Keen.Speaker.Intf;
 
 const
   /// <summary>How loud the square wave of the speaker is (a 16 bit sample goes to 32767)</summary>

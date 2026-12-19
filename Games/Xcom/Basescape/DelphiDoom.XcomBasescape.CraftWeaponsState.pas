@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.CraftWeaponsState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

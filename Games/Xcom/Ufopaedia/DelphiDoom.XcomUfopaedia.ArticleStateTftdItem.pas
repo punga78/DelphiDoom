@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.ArticleStateTftdItem;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextList,
   DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf,
   DelphiDoom.XcomUfopaedia.ArticleStateTftd;
 
 type

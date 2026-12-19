@@ -10,13 +10,17 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ActorMover;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.SpriteCache.Intf,
+  DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.TileInfo.Intf, DelphiDoom.Keen.WorkingMap.Intf;
 
 type
   /// <summary>

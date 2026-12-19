@@ -10,7 +10,9 @@ unit DelphiDoom.Tests.War.MusicFakes;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf, DelphiDoom.War.Sound.Intf,
+  System.SysUtils, System.Classes, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicDevice.Intf, DelphiDoom.War.MusicSynth.Intf, DelphiDoom.War.MusicTimeline.Intf,
+  DelphiDoom.War.Sound.Intf,
   DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf;
 
 type

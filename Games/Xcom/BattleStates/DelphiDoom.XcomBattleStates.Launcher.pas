@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.Launcher;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomBattleStates.Screens.Intf;
+  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.BattleAudio.Intf;
 
 type
   /// <summary>Starts the screen of a battle on the game of a host</summary>

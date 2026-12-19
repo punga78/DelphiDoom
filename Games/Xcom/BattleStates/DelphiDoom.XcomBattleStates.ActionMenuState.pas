@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.ActionMenuState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

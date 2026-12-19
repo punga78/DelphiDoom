@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.Archive;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf,
+  DelphiDoom.War.Archive.Intf, DelphiDoom.War.Archive,
   DelphiDoom.War.Catalog, DelphiDoom.Tests.War.Builders;
 
 type

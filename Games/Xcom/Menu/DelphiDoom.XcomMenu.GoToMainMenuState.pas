@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.GoToMainMenuState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

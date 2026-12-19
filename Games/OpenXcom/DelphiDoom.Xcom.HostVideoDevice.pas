@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.HostVideoDevice;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.OptionsNoAudioState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.DiskModCatalog;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.WorldReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

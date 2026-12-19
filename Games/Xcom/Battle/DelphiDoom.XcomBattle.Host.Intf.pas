@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.Host.Intf;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

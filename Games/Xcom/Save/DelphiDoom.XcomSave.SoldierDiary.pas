@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.SoldierDiary;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

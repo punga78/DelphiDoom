@@ -11,10 +11,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Mixer;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, System.SyncObjs, DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf, DelphiDoom.War.Audio.WaveVoice,
+  System.SysUtils, System.SyncObjs, DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf,
+  DelphiDoom.War.AudioLibrary.Intf, DelphiDoom.War.Audio.WaveVoice,
   DelphiDoom.AudioMix.Intf, DelphiDoom.AudioMix.VoiceList;
 
 type

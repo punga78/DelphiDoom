@@ -15,6 +15,7 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.XcomSurface.SurfaceSet,
   DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf,
   DelphiDoom.XcomUfopaedia.Navigator, DelphiDoom.Tests.XcomEngine.World, DelphiDoom.Tests.XcomUfopaedia.Fakes;
 
 type

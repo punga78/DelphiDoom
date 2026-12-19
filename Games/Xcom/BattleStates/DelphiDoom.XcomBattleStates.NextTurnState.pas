@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.NextTurnState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

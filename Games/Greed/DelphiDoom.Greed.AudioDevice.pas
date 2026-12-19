@@ -12,10 +12,13 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.AudioDevice;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Audio.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Greed.Sound.Intf;
+  System.SysUtils, DelphiDoom.Audio.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.EffectChannel.Intf, DelphiDoom.Greed.MusicChannel.Intf;
 
 type
   /// <summary>

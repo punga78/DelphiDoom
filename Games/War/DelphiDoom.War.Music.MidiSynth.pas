@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.MidiSynth;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Midi.Output.Intf, DelphiDoom.War.Music.Intf;
+  System.SysUtils, DelphiDoom.Midi.Output.Intf, DelphiDoom.War.Music.Intf, DelphiDoom.War.MusicDevice.Intf,
+  DelphiDoom.War.MusicSynth.Intf;
 
 type
   /// <summary>

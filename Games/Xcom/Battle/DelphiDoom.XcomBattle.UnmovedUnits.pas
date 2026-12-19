@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.UnmovedUnits;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

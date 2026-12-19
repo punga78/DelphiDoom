@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SpriteLoader;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

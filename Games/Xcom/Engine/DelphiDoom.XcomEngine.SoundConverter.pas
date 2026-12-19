@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.SoundConverter;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

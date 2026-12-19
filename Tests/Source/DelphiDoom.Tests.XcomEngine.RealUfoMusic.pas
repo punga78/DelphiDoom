@@ -16,7 +16,8 @@ uses
   DelphiDoom.Tests.Shared.Fnv,
   System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.Yaml.Factory,
   DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Intf, DelphiDoom.XcomEngine.Language,
-  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.GameLoader.Intf, DelphiDoom.XcomEngine.ModGameLoader,
+  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types,
+  DelphiDoom.XcomEngine.GameLoader.Intf, DelphiDoom.XcomEngine.ModGameLoader,
   DelphiDoom.XcomEngine.DiskFileSystem, DelphiDoom.XcomEngine.Options, DelphiDoom.XcomEngine.Music.Intf,
   DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomAudio.ManualOutput, DelphiDoom.XcomAudio.Factory,
   DelphiDoom.XcomAudio.CatSongs, DelphiDoom.Png.Provider;

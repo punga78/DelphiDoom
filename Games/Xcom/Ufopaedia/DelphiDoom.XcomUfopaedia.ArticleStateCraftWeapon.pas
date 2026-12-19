@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.ArticleStateCraftWeapon;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextList,
-  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
+  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf, DelphiDoom.XcomUfopaedia.ArticleState;
 
 type
   /// <summary>An article of a craft weapon: a full screen picture, a title, a big list of statistics and a text</summary>

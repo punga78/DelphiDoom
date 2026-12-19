@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.TrigTables;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

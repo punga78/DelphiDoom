@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Factory;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

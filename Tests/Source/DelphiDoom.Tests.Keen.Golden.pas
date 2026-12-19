@@ -16,7 +16,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DUnitX.TestFramework,
-  DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.Map.Intf;
 
 type
   [TestFixture]

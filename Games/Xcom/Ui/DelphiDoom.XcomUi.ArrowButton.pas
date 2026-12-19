@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.ArrowButton;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

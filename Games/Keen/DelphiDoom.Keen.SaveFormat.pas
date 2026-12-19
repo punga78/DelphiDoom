@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SaveFormat;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

@@ -13,6 +13,7 @@ interface
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
   DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.GameHooks.Intf, DelphiDoom.Keen.HighScores.Intf, DelphiDoom.Keen.SaveSlots.Intf,
   DelphiDoom.Tests.Keen.UiWorld;
 
 type

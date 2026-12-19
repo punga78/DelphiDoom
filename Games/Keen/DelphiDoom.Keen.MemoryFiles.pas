@@ -8,11 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MemoryFiles;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.Generics.Defaults,
-  DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf;
 
 type
   /// <summary>The files of the game as arrays of bytes with a name (the names do not care about the case)</summary>

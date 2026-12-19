@@ -14,10 +14,14 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Game.Hosts.View;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.Events.Intf,
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.CheatHost.Intf,
+  DelphiDoom.Greed.ItemHost.Intf, DelphiDoom.Greed.LevelHost.Intf, DelphiDoom.Greed.LevelNetHost.Intf,
+  DelphiDoom.Greed.Events.Intf,
   DelphiDoom.Greed.MapSession.Intf, DelphiDoom.Greed.Game.Parts;
 
 type

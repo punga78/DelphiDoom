@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.SavedGameLoader;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Session.Intf,
+  DelphiDoom.XcomEngine.SavedGameLoader.Intf,
   DelphiDoom.XcomGeoscape.NewGameStarter;
 
 type

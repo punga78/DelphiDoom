@@ -17,7 +17,8 @@ uses
   DelphiDoom.XcomUi.Window, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomUi.Frame,
   DelphiDoom.XcomUi.ComboBox, DelphiDoom.XcomUi.Slider, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.Random,
   DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Craft,
-  DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomMenu.NewBattle.Intf;
+  DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomMenu.NewBattle.Intf,
+  DelphiDoom.XcomMenu.NewBattle.Types, DelphiDoom.XcomMenu.NewBattleStore.Intf;
 
 type
   /// <summary>

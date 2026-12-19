@@ -16,7 +16,8 @@ unit DelphiDoom.Greed.Briefing;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Font,
+  System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.Font,
   DelphiDoom.Greed.TextPrinter, DelphiDoom.Greed.Display, DelphiDoom.Greed.MenuInput, DelphiDoom.Greed.FliPlayer,
   DelphiDoom.Greed.ScreenScript;
 

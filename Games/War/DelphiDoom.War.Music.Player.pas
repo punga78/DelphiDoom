@@ -12,10 +12,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.Player;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
   System.SysUtils, System.SyncObjs, DelphiDoom.War.Music.Types, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicDevice.Intf, DelphiDoom.War.MusicSynth.Intf, DelphiDoom.War.MusicTimeline.Intf,
   DelphiDoom.War.Music.Fade;
 
 type

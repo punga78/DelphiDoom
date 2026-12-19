@@ -13,10 +13,13 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ScreenView;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.Application.Intf;
+  System.SysUtils, DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameView.Types,
+  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.Screens.Intf;
 
 type
   /// <summary>

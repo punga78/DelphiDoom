@@ -12,7 +12,9 @@ unit DelphiDoom.XcomSave.RuleAdapters;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomMod.AlienDeployment,
+  System.SysUtils, DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.CraftWeaponRule.Intf,
+  DelphiDoom.XcomSave.FacilityRule.Intf, DelphiDoom.XcomSave.ItemRule.Intf,
+  DelphiDoom.XcomSave.MissionRule.Intf, DelphiDoom.XcomMod.AlienDeployment,
   DelphiDoom.XcomMod.RuleAlienMission, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.RuleBaseFacility,
   DelphiDoom.XcomMod.RuleCraftWeapon;
 

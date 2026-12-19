@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.AtomicFileWriter;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

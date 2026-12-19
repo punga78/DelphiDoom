@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Autotile.Forest;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

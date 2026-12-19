@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.Keen.VideoFakes;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkSource.Intf,
+  DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.Graphics.Intf;
 
 const
   /// <summary>Tiles of the fake background and foreground that have data (the others are sparse)</summary>

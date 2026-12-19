@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Font.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

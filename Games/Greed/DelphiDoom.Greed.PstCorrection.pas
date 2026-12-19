@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PstCorrection;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 const

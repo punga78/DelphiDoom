@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.KeyNames;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

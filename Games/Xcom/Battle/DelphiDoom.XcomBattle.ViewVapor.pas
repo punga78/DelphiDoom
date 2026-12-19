@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.ViewVapor;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

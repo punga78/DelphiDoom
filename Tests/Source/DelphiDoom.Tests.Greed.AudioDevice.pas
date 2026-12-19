@@ -12,6 +12,7 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Audio.Intf,
   DelphiDoom.Logging.Intf, DelphiDoom.Tests.Audio.Fakes, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.EffectChannel.Intf, DelphiDoom.Greed.MusicChannel.Intf,
   DelphiDoom.Greed.AudioDevice;
 
 type

@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.Keen.Rlew;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Rlew.Intf;
 
 type
   [TestFixture]

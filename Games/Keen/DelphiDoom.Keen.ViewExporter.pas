@@ -8,10 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ViewExporter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Platform.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.ImageEncoder.Intf, DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SpriteCache.Intf,
+  DelphiDoom.Keen.Video.Intf, DelphiDoom.Keen.ViewExporter.Intf, DelphiDoom.Platform.Intf;
 
 type
   /// <summary>

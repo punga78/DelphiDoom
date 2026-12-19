@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.VocDecoder;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

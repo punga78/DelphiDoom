@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.BattlescapePalette;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

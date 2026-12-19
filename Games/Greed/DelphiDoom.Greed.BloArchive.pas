@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.BloArchive;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

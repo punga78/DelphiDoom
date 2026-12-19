@@ -12,7 +12,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Types, DelphiDoom.War.Intf,
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf, DelphiDoom.MathCore.Crc32, DelphiDoom.Tests.War.RealData;
+  DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf, DelphiDoom.War.LevelLoader.Intf,
+  DelphiDoom.MathCore.Crc32, DelphiDoom.Tests.War.RealData;
 
 type
   /// <summary>

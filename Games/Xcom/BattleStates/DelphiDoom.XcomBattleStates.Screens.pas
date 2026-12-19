@@ -13,7 +13,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Action,
-  DelphiDoom.XcomBattleStates.Screens.Intf;
+  DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.Screens.Types;
 
 type
   /// <summary>Makes the debriefing screen of the battle of a battlescape state (the saved game is changed there)</summary>

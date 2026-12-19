@@ -13,6 +13,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.XcomEngine.Resources.Intf,
+  DelphiDoom.XcomEngine.Resources.Types,
   DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomAudio.Intf;
 
 type

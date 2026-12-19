@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.MapData;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

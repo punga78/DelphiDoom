@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Physics;
 
+{$I DelphiDoom.Racing.inc}
+
 // Speeds, angles and forces are 16.16 fixed point and 32 bit integers that wrap as in the old
 // code; the operations keep the types of the old ones (angles unsigned, some products Int64)
 {$Q-}
@@ -21,7 +23,9 @@ unit DelphiDoom.Racing.Physics;
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarSounds.Intf,
+  DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Particles.Intf, DelphiDoom.Racing.Physics.Intf,
+  DelphiDoom.Racing.RaceState.Intf, DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>

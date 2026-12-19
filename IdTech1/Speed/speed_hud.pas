@@ -76,6 +76,7 @@ uses
   speed_race,
   speed_text,
   DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.RaceState.Intf,
   DelphiDoom.Racing.RaceController,
   DelphiDoom.Racing.TextFormat;
 

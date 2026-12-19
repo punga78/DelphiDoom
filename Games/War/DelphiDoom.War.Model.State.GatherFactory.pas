@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.GatherFactory;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

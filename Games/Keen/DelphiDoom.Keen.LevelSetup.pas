@@ -9,13 +9,19 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LevelSetup;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf,
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.MapSource.Intf, DelphiDoom.Keen.PlayerFunctions.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.WorkingMap.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.Fader.Intf, DelphiDoom.Keen.LevelSetup.Intf, DelphiDoom.Keen.RefreshTiming.Intf,
+  DelphiDoom.Keen.UserWindows.Intf,
   DelphiDoom.Keen.LevelScanner, DelphiDoom.Keen.ActorMover, DelphiDoom.Keen.PlayLoop;
 
 type

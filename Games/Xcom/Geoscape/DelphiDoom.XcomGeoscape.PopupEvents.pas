@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.PopupEvents;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses
@@ -16,7 +18,10 @@ uses
   DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.MissionSite,
   DelphiDoom.XcomSave.AlienBase, DelphiDoom.XcomSave.Waypoint, DelphiDoom.XcomSave.BaseFacility,
   DelphiDoom.XcomStrategy.Types, DelphiDoom.XcomStrategy.NullEvents, DelphiDoom.XcomGeoscape.Control.Intf,
-  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomStrategy.BaseDefense.Intf,
+  DelphiDoom.XcomGeoscape.DogfightControl.Intf, DelphiDoom.XcomGeoscape.GeoscapeAware.Intf,
+  DelphiDoom.XcomGeoscape.MissionControl.Intf,
+  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomGeoscape.MissionLauncher.Types,
+  DelphiDoom.XcomStrategy.BaseDefense.Intf,
   System.Generics.Collections, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomGeoscape.Events.Types,
   DelphiDoom.XcomGeoscape.Events.Intf;
 

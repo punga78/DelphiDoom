@@ -10,13 +10,18 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.PlayerActions;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.InputTypes, DelphiDoom.Keen.Intf,
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.InputTypes,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.ActionGroup.Intf,
+  DelphiDoom.Keen.FlowerChanger.Intf, DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.Graphics.Intf,
+  DelphiDoom.Keen.PlayState.Intf, DelphiDoom.Keen.SpriteCache.Intf,
   DelphiDoom.Keen.UnmanagedObject, DelphiDoom.Keen.ScoreBox;
 
 type

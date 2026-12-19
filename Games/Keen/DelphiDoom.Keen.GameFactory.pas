@@ -13,7 +13,17 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.InputTypes,
-  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.Shape,
+  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActionContext.Intf,
+  DelphiDoom.Keen.Actions.Intf, DelphiDoom.Keen.EgaMemory.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.GameEvents.Intf, DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.Input.Intf,
+  DelphiDoom.Keen.Joysticks.Intf, DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.PlayState.Intf,
+  DelphiDoom.Keen.Random.Intf, DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SoundManager.Intf,
+  DelphiDoom.Keen.SpriteCache.Intf, DelphiDoom.Keen.StateTable.Intf, DelphiDoom.Keen.TileInfo.Intf,
+  DelphiDoom.Keen.Video.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.BufferedVideo.Intf,
+  DelphiDoom.Keen.ControlPanel.Intf, DelphiDoom.Keen.Fader.Intf, DelphiDoom.Keen.Game.Intf,
+  DelphiDoom.Keen.HelpTexts.Intf, DelphiDoom.Keen.HighScores.Intf, DelphiDoom.Keen.LevelSetup.Intf,
+  DelphiDoom.Keen.SaveSlots.Intf, DelphiDoom.Keen.UserState.Intf, DelphiDoom.Keen.UserWindows.Intf,
+  DelphiDoom.Keen.Shape,
   DelphiDoom.Keen.ActorMover, DelphiDoom.Keen.StateMachine, DelphiDoom.Keen.PlayLoop, DelphiDoom.Keen.LevelScanner,
   DelphiDoom.Keen.GameSaver, DelphiDoom.Keen.DemoLoop, DelphiDoom.Keen.ConfigStore, DelphiDoom.Keen.LateActions,
   DelphiDoom.Keen.LateEvents;

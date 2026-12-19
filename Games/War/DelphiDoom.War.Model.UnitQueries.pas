@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitQueries;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

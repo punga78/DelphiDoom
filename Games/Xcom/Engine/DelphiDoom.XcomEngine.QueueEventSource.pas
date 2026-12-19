@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.QueueEventSource;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

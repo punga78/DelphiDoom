@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Widget;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

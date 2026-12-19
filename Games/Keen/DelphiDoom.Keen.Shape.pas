@@ -16,7 +16,8 @@ unit DelphiDoom.Keen.Shape;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.EgaMemory.Intf,
+  DelphiDoom.Keen.Video.Intf;
 
 type
   /// <summary>struct Shape: the header of the bitmap, the bytes of a row and the body (rows of planes, packed or not)</summary>

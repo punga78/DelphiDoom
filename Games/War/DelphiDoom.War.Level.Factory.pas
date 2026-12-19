@@ -7,10 +7,14 @@
 {******************************************************************************}
 unit DelphiDoom.War.Level.Factory;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  DelphiDoom.War.Intf, DelphiDoom.War.Level.Intf, DelphiDoom.War.Campaign.Intf;
+  DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Level.Intf,
+  DelphiDoom.War.LevelLoader.Intf, DelphiDoom.War.Campaign.Intf,
+  DelphiDoom.War.Objectives.Intf;
 
 type
   /// <summary>The place that knows the concrete classes of levels, campaigns and objectives</summary>

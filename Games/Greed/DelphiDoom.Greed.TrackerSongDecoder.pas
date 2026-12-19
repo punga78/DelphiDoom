@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.TrackerSongDecoder;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

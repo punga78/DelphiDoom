@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleGlobe;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

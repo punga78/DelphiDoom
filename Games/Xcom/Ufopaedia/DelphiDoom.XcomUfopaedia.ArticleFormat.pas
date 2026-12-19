@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.ArticleFormat;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses

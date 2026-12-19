@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.ItemSizes;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

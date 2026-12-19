@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.UnitDeployer;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

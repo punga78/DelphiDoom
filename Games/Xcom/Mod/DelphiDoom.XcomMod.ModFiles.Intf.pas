@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.ModFiles.Intf;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

@@ -9,12 +9,15 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.ConfirmLandingState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.State,
   DelphiDoom.XcomUi.Types, DelphiDoom.XcomUi.Window, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton,
-  DelphiDoom.XcomSave.Craft, DelphiDoom.XcomGeoscape.MissionLauncher.Intf;
+  DelphiDoom.XcomSave.Craft, DelphiDoom.XcomGeoscape.MissionLauncher.Intf,
+  DelphiDoom.XcomGeoscape.MissionLauncher.Types;
 
 type
   /// <summary>"Craft ready to land near Target. Begin mission?": Yes starts the mission, No sends the craft home</summary>

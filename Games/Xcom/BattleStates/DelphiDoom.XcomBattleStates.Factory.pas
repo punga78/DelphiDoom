@@ -9,12 +9,15 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.Factory;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattleStates.Graphics.Intf, DelphiDoom.XcomBattleStates.Session.Intf,
-  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.Screens;
+  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.BattleAudio.Intf,
+  DelphiDoom.XcomBattleStates.Screens;
 
 type
   /// <summary>Assembles the battle of the game of a host (its saved game, its rules, its files)</summary>

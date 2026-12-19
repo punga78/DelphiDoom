@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.StateTable;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

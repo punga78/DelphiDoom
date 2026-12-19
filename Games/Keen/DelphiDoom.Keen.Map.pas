@@ -9,10 +9,12 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Map;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Map.Intf;
 
 type
   /// <summary>

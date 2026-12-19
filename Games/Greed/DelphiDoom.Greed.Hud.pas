@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Hud;
 
+{$I DelphiDoom.Greed.inc}
+
 // the rotating map multiplies map positions by 16.16 steps and lets the product wrap, as the original does
 {$Q-}
 {$R-}
@@ -25,7 +27,7 @@ uses
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.SaveTypes,
   DelphiDoom.Greed.Elevator.Intf, DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Tables,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter,
-  DelphiDoom.Greed.Inventory, DelphiDoom.Greed.Hud.Intf;
+  DelphiDoom.Greed.Inventory, DelphiDoom.Greed.Hud.Intf, DelphiDoom.Greed.TileLights.Intf;
 
 const
   SGreedBadMapMode = 'PlayLoop(): mapmode = %d';

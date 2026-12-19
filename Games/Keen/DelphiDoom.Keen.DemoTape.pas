@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.DemoTape;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

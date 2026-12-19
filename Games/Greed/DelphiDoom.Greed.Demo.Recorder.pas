@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Demo.Recorder;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

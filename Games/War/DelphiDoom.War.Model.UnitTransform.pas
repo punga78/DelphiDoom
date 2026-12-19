@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitTransform;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

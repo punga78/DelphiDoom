@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.BaseNameState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ScriptScanner;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.CommandCursor;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

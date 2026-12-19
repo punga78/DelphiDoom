@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.LightOverflow;
 
+{$I DelphiDoom.Greed.inc}
+
 // the integers of the original wrap
 {$Q-}
 {$R-}
@@ -21,7 +23,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.SpriteLogic.Intf,
-  DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.PlayerControl;
+  DelphiDoom.Greed.LightOverflow.Intf,
+  DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.RenderMemory.Intf, DelphiDoom.Greed.PlayerControl;
 
 type
   /// <summary>

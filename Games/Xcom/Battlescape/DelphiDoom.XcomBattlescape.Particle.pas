@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattlescape.Particle;
 
+{$I DelphiDoom.XcomBattlescape.inc}
+
 interface
 
 uses

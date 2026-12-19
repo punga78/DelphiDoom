@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.Directions;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

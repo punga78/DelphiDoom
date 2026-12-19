@@ -11,13 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.ScoreTable;
 
+{$I DelphiDoom.Racing.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.ScoreTable.Intf;
 
 type
   /// <summary>

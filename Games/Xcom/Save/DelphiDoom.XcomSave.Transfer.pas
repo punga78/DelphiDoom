@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Transfer;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

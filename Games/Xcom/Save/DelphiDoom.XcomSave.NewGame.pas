@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.NewGame;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.FrameConverter;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

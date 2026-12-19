@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.BriefingState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

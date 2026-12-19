@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Speed.RaceEvents;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.RaceEvents.Intf;
 
 type
   /// <summary>How the race of the player ended, for the display</summary>

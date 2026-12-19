@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.MemoryVideoDevice;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.CheatEffects;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -18,7 +20,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Economy, DelphiDoom.War.Ui.Intf,
-  DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf;
+  DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapCheatTarget.Intf;
 
 type
   /// <summary>

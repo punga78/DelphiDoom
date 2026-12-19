@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.GameRules;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

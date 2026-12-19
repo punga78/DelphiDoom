@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.SceneBriefing;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

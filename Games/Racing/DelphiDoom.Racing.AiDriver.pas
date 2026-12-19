@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.AiDriver;
 
+{$I DelphiDoom.Racing.inc}
+
 // Speeds, angles and forces are 16.16 fixed point and 32 bit integers that wrap as in the old
 // code; the angles are unsigned and the divisions by a signed factor are Int64 as in the old code
 {$Q-}
@@ -21,7 +23,8 @@ unit DelphiDoom.Racing.AiDriver;
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Driver.Intf,
+  DelphiDoom.Racing.RaceState.Intf, DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>

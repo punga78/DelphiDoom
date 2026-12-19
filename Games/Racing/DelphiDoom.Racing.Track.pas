@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Track;
 
+{$I DelphiDoom.Racing.inc}
+
 // Positions and distances are 16.16 fixed point and the angles unsigned: they wrap as in the old code
 {$Q-}
 {$R-}
@@ -19,7 +21,8 @@ unit DelphiDoom.Racing.Track;
 interface
 
 uses
-  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.RaceState.Intf, DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>

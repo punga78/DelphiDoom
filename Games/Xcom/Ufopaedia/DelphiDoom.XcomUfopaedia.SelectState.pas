@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.SelectState;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.FundingState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

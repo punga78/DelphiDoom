@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.TransferBaseState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

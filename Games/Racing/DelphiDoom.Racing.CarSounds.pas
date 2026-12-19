@@ -11,13 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.CarSounds;
 
+{$I DelphiDoom.Racing.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarSounds.Intf, DelphiDoom.Racing.Effects.Intf;
 
 type
   /// <summary>

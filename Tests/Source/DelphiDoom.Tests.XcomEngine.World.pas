@@ -17,7 +17,8 @@ uses
   DelphiDoom.XcomSurface.Font, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Intf,
   DelphiDoom.XcomEngine.Options, DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomEngine.Language,
   DelphiDoom.XcomEngine.Game, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.RuleInterface,
-  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.XcomEngine.QueueEventSource,
+  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types, DelphiDoom.Clock.ManualClock,
+  DelphiDoom.XcomEngine.QueueEventSource,
   DelphiDoom.XcomEngine.MemoryVideoDevice, DelphiDoom.XcomEngine.InteractiveSurface;
 
 type

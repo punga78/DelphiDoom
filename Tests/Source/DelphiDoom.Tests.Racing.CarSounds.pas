@@ -11,6 +11,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.CarSounds.Intf, DelphiDoom.Racing.Effects.Intf,
   DelphiDoom.Tests.Racing.Fakes;
 
 type

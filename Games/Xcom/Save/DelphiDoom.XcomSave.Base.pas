@@ -19,6 +19,7 @@ uses
   DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.ItemContainer,
   DelphiDoom.XcomSave.Transfer, DelphiDoom.XcomSave.ResearchProject, DelphiDoom.XcomSave.Production,
   DelphiDoom.XcomSave.TargetLookup.Intf, DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomSave.Rules.Intf,
+  DelphiDoom.XcomSave.FacilityRule.Intf,
   DelphiDoom.XcomSave.ProductionOrder;
 
 type

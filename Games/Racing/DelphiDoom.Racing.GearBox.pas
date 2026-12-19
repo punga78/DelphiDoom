@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.GearBox;
 
+{$I DelphiDoom.Racing.inc}
+
 // Speeds are 16.16 fixed point: the products and the divisions wrap as in the old code
 {$Q-}
 {$R-}

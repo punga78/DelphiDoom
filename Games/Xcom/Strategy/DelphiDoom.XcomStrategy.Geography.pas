@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Geography;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

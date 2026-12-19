@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MovementHost;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

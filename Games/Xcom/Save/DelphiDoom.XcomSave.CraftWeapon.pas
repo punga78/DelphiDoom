@@ -8,11 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.CraftWeapon;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses
   System.SysUtils, System.Math, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMod.NodeReader, DelphiDoom.XcomSave.Types,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.NodeWriter;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.CraftWeaponRule.Intf, DelphiDoom.XcomSave.NodeWriter;
 
 type
   /// <summary>Represents a craft weapon equipped on a craft: its ammo and whether it is rearming</summary>

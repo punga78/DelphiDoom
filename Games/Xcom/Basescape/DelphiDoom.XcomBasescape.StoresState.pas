@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.StoresState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

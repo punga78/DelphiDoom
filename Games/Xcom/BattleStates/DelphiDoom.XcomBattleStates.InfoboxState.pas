@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.InfoboxState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

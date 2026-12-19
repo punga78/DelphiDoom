@@ -11,33 +11,14 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.War.Audio.Types;
 
 type
-  /// <summary>Turns the bytes of an XMI song into a standard MIDI file: how the game gets its music</summary>
-  IWarMusicConverter = interface
-    ['{4D1B7E93-0A26-4C58-9E3F-71B2C86D5A04}']
-    /// <summary>False if the data are not a convertible song</summary>
-    function TryConvert(const AXmi: TBytes; out AMidi: TBytes): Boolean;
-  end;
-
-  /// <summary>The sounds and the songs of DATA.WAR, ready to play</summary>
-  IWarAudioLibrary = interface
-    ['{A2E58C10-93D7-4F46-B8A1-0C5D3E92F7B6}']
-    /// <summary>What the record AIndex plays; EWarException if it is not a song or a sound</summary>
-    function KindOf(AIndex: Integer): TWarAudioKind;
-    /// <summary>
-    ///   The sound of a VOC or WAVE record at WAR_PLAYBACK_RATE (wres_loadVoc, wres_loadWave); the mixer reads
-    ///   it as 8 bit unsigned mono. EWarException if it is not a sound or cannot be decoded
-    /// </summary>
-    function GetSound(AIndex: Integer): TWarPcmBuffer;
-    /// <summary>The standard MIDI file of an XMID record (wres_loadXmi); EWarException if it cannot be converted</summary>
-    function GetMusic(AIndex: Integer): TBytes;
-  end;
-
   /// <summary>The effects of the game: voices that play a sound, mixed to 16 bit mono at WAR_PLAYBACK_RATE</summary>
   IWarSoundMixer = interface
     ['{7C3F90D2-18B4-4E65-A0D9-5B6E21C48F37}']

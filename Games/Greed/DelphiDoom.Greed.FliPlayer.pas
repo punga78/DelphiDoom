@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.FliPlayer;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

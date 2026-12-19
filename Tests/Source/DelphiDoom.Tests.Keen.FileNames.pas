@@ -10,7 +10,7 @@ unit DelphiDoom.Tests.Keen.FileNames;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.DataFiles.Intf,
   DelphiDoom.Keen.MemoryFiles;
 
 type

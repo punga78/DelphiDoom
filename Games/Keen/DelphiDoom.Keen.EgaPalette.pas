@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.EgaPalette;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

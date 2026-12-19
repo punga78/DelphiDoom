@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.SetWindowedRootState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

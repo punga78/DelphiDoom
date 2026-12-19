@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.FolderFiles;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Platform.FolderFiles.Intf, DelphiDoom.Keen.Types,
-  DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.DataFiles.Intf;
 
 type
   /// <summary>

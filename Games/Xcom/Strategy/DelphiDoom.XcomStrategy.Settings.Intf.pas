@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Settings.Intf;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 type

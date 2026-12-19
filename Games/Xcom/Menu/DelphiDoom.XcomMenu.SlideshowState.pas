@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.SlideshowState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

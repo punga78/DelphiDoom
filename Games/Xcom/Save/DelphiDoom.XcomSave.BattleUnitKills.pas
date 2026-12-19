@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.BattleUnitKills;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

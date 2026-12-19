@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Gfx;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

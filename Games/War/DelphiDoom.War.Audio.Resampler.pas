@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Resampler;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

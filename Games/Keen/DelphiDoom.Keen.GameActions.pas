@@ -9,10 +9,15 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GameActions;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.ActionGroup.Intf, DelphiDoom.Keen.Actions.Intf,
+  DelphiDoom.Keen.ActorSpawner.Intf, DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.PlayerFunctions.Intf,
+  DelphiDoom.Keen.SpriteCache.Intf,
   DelphiDoom.Keen.CommonActions, DelphiDoom.Keen.Act1Actions, DelphiDoom.Keen.Act2Actions,
   DelphiDoom.Keen.PlayerActions;
 

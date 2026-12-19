@@ -10,7 +10,7 @@ unit DelphiDoom.Tests.War.CinematicCatalog;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Cinematic.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.CinematicCatalog.Intf;
 
 type
   [TestFixture]

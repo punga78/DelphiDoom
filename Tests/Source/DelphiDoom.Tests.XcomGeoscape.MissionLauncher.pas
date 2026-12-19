@@ -15,7 +15,8 @@ uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Widget,
   DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Ufo,
   DelphiDoom.XcomMod.RuleCraft, DelphiDoom.XcomMod.RuleUfo, DelphiDoom.XcomGeoscape.Control.Intf,
-  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.Tests.XcomEngine.World;
+  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomGeoscape.MissionLauncher.Types,
+  DelphiDoom.Tests.XcomEngine.World;
 
 type
   /// <summary>The launcher of the tests: keeps the requests it receives</summary>

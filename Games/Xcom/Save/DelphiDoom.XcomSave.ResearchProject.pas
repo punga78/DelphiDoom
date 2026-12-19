@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.ResearchProject;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

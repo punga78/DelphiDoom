@@ -13,11 +13,15 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MenuHost;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Game, DelphiDoom.Greed.Menu.Intf,
-  DelphiDoom.Greed.Application.Intf;
+  System.SysUtils, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.SettingsStore.Intf, DelphiDoom.Greed.Game,
+  DelphiDoom.Greed.Menu.Intf,
+  DelphiDoom.Greed.Application.Intf,
+  DelphiDoom.Greed.ViewSize.Intf;
 
 type
   /// <summary>

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.MenuOptionsNavigator;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

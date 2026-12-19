@@ -13,7 +13,8 @@ unit DelphiDoom.Tests.XcomUfopaedia.RealData;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.Tests.XcomGeoscape.World;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf, DelphiDoom.Tests.XcomGeoscape.World;
 
 type
   [TestFixture]

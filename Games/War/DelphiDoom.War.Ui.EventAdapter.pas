@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.EventAdapter;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

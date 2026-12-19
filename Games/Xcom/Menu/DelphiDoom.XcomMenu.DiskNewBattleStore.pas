@@ -8,10 +8,12 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.DiskNewBattleStore;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMenu.NewBattle.Intf;
+  System.SysUtils, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMenu.NewBattle.Intf, DelphiDoom.XcomMenu.NewBattleStore.Intf;
 
 type
   /// <summary>

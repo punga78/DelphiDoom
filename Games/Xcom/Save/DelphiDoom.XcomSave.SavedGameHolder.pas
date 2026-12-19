@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.SavedGameHolder;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

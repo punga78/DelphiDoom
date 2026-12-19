@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Championship;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses

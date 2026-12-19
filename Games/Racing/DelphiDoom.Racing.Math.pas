@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.Math;
 
+{$I DelphiDoom.Racing.inc}
+
 // The distances wrap and the products are Int64 as in the old code
 {$Q-}
 {$R-}

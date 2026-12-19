@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.FogRevealer;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

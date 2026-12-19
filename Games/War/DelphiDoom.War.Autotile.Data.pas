@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Autotile.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

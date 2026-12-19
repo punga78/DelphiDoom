@@ -11,7 +11,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.MathCore.Types, DelphiDoom.MathCore.Intf,
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarSounds.Intf,
+  DelphiDoom.Racing.Driver.Intf, DelphiDoom.Racing.Effects.Intf, DelphiDoom.Racing.Ground.Intf,
+  DelphiDoom.Racing.Particles.Intf, DelphiDoom.Racing.Physics.Intf, DelphiDoom.Racing.PlayerDriver.Intf,
+  DelphiDoom.Racing.PlayerEvents.Intf, DelphiDoom.Racing.RaceSettings.Intf, DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>The geometry of the scenarios: the view is a point that the test sets</summary>

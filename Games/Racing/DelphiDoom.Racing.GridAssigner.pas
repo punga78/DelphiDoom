@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.GridAssigner;
 
+{$I DelphiDoom.Racing.inc}
+
 {$Q-}
 {$R-}
 
@@ -18,7 +20,8 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.Types,
-  DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.GridAssigner.Intf;
 
 type
   /// <summary>

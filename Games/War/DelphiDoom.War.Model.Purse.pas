@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Purse;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

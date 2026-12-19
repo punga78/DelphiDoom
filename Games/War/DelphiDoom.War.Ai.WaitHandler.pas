@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.WaitHandler;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

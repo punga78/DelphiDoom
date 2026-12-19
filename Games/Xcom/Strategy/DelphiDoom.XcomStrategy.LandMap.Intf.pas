@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.LandMap.Intf;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 type

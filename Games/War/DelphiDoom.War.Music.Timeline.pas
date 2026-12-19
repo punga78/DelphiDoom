@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Music.Timeline;
 
+{$I DelphiDoom.War.inc}
+
 {$Q-}
 {$R-}
 // the ticks are unsigned numbers that wrap around, as in the original
@@ -20,7 +22,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Midi.Types, DelphiDoom.Midi.Intf, DelphiDoom.War.Music.Types,
-  DelphiDoom.War.Music.Intf;
+  DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicTimeline.Intf;
 
 type
   /// <summary>

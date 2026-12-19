@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.ConfirmLoadState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

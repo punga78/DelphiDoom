@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Animations;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.ActionTable;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

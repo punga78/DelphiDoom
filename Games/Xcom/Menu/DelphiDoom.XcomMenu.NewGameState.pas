@@ -9,12 +9,14 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.NewGameState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Types,
   DelphiDoom.XcomUi.Window, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton,
-  DelphiDoom.XcomUi.ToggleTextButton, DelphiDoom.XcomEngine.Session.Intf;
+  DelphiDoom.XcomUi.ToggleTextButton, DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.NewGameStarter.Intf;
 
 type
   /// <summary>

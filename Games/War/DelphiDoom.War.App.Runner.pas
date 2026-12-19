@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.Runner;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.War.Ui.Intf, DelphiDoom.War.App.Intf,
+  DelphiDoom.War.App.Types, DelphiDoom.War.SaveStorage.Intf,
   DelphiDoom.War.App.Session;
 
 type

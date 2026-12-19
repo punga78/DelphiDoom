@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Keen.LevelScanner;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.ActorSpawner.Intf,
   DelphiDoom.Keen.LevelScanner, DelphiDoom.Tests.Keen.GameWorld, DelphiDoom.Tests.Keen.GameFakes;
 
 type

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Environment;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Sprites;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

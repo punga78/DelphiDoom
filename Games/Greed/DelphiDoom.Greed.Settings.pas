@@ -12,10 +12,14 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Settings;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Settings.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types,
+  DelphiDoom.Greed.Settings.Intf,
+  DelphiDoom.Greed.Settings.Types;
 
 type
   /// <summary>

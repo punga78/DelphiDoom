@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MapLoader;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

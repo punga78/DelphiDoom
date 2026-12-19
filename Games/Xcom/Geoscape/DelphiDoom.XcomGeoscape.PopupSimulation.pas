@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.PopupSimulation;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.XcomStrategy.Simulation.Intf, DelphiDoom.XcomGeoscape.Control.Intf,
+  DelphiDoom.XcomGeoscape.GeoscapeAware.Intf,
   DelphiDoom.XcomGeoscape.Events.Intf, DelphiDoom.XcomEngine.State;
 
 type

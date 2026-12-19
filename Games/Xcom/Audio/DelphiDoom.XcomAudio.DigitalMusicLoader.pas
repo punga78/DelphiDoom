@@ -13,7 +13,8 @@ unit DelphiDoom.XcomAudio.DigitalMusicLoader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomAudio.Types;
+  System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types,
+  DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomAudio.Types;
 
 type
   /// <summary>

@@ -12,11 +12,14 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.GameRendererFactory;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
-  DelphiDoom.Greed.Random, DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.GameRenderer.Intf;
+  DelphiDoom.Greed.Random, DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.GameRenderer.Intf,
+  DelphiDoom.Greed.GameRendererFactory.Intf;
 
 type
   /// <summary>The first person renderer of the library on the lumps of an archive (GREED.BLO)</summary>

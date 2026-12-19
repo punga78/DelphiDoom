@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.TextPrinter;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

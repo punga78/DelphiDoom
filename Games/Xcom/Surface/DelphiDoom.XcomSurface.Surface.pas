@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Surface;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.GlobeNightShade;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

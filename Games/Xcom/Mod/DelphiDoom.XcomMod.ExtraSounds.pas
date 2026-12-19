@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.ExtraSounds;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

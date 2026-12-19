@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Factory;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.HoldRepeater;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

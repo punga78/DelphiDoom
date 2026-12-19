@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.EventTitles;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

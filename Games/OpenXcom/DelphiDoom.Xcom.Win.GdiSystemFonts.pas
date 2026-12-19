@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Win.GdiSystemFonts;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

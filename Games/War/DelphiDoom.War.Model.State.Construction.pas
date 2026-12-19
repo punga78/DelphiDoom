@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Construction;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -35,6 +37,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Construction.Intf,
+  DelphiDoom.War.OccupancyProbe.Intf,
   DelphiDoom.War.Model.State.Collapse, DelphiDoom.War.Model.State.Train, DelphiDoom.War.Model.State.Upgrade,
   DelphiDoom.War.Model.State.Build, DelphiDoom.War.Model.State.Repair, DelphiDoom.War.Model.State.Repairing;
 

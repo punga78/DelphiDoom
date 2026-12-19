@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.UfoTracker;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

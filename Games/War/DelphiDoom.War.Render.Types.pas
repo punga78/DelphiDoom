@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Render.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

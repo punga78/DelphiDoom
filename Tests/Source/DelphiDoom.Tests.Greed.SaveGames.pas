@@ -15,7 +15,7 @@ interface
 uses
   DelphiDoom.Tests.Shared.Fnv,
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.Greed.Types,
-  DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf;
+  DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Save.Types, DelphiDoom.Greed.SaveFiles.Intf;
 
 type
   /// <summary>Files in memory</summary>

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.Pathfinding;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

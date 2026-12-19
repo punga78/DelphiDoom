@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.DefaultSettings;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

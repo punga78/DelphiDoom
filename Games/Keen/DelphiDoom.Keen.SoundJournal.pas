@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SoundJournal;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.SoundManager.Intf;
 
 type
   /// <summary>

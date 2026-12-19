@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PlayerWeapons;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers: the arithmetic wraps as in the original
 {$Q-}
 {$R-}
@@ -20,7 +22,8 @@ unit DelphiDoom.Greed.PlayerWeapons;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GreedSpawner.Intf,
+  DelphiDoom.Greed.Game.State,
   DelphiDoom.Greed.PlayerControl.Intf;
 
 type

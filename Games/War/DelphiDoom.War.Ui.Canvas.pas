@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.Canvas;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.DosFontData;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 const

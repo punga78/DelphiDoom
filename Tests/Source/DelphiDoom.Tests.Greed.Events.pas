@@ -21,7 +21,8 @@ interface
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.World,
-  DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Game.State,
   DelphiDoom.Greed.Events.Intf, DelphiDoom.Greed.Events, DelphiDoom.Tests.Greed.EventScenarios;
 
 type

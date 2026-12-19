@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.UserFiles;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.CannotReequipState;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

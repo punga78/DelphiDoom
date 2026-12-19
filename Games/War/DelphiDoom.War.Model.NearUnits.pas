@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.NearUnits;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

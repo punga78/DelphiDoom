@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Demo.Player;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

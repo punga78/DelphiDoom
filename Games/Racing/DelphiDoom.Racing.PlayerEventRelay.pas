@@ -8,10 +8,12 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.PlayerEventRelay;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.PlayerEvents.Intf;
 
 type
   /// <summary>A method that gets the result of the player</summary>

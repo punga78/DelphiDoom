@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.RouteReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

@@ -11,11 +11,14 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.PlainView;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Frame.Intf,
-  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.GameView.Intf;
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.GameView.Intf,
+  DelphiDoom.Greed.GameView.Types;
 
 type
   /// <summary>

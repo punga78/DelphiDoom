@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.MapUiMenu;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.Menu;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Intf,
+  DelphiDoom.War.MapMenuHost.Intf, DelphiDoom.War.MapMenuSessions.Intf, DelphiDoom.War.MapUi.Menu;
 
 type
   /// <summary>A host that counts what the menus ask of it</summary>

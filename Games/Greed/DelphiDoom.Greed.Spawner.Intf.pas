@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Spawner.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type

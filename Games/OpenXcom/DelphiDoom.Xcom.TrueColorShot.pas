@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.TrueColorShot;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

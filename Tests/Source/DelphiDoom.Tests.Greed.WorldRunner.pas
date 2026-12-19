@@ -97,7 +97,8 @@ implementation
 uses
   System.IOUtils, DelphiDoom.Greed.Factory, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf,
   DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Music.Intf, DelphiDoom.Greed.SoundEffects.Intf,
+  DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Messages.Intf,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.CommandState,
   DelphiDoom.Greed.GameView.Intf, DelphiDoom.Greed.GameRendererFactory, DelphiDoom.Greed.HudView,
   DelphiDoom.Greed.Demo.Types, DelphiDoom.Greed.Demo.Intf, DelphiDoom.Greed.Demo.Writer, DelphiDoom.Greed.Demo.Reader,

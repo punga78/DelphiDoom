@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.SystemFonts.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

@@ -15,7 +15,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
-  DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.AudioLock.Intf,
+  DelphiDoom.Keen.AudioMixer.Intf,
+  DelphiDoom.Keen.ChunkSource.Intf,
+  DelphiDoom.Keen.DataFiles.Intf,
+  DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.SampleSource.Intf,
+  DelphiDoom.Keen.SoundManager.Intf;
 
 type
   [TestFixture]

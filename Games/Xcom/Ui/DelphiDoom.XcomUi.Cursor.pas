@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.Cursor;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

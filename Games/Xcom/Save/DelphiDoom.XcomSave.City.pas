@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.City;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.CraftErrorState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

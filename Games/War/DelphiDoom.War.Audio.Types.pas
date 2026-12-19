@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

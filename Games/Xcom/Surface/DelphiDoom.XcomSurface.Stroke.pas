@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Stroke;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

@@ -9,10 +9,14 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MapSource;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Huffman.Intf,
+  DelphiDoom.Keen.Map.Intf, DelphiDoom.Keen.MapSource.Intf, DelphiDoom.Keen.Rlew.Intf,
+  DelphiDoom.Keen.TileInfo.Intf;
 
 type
   /// <summary>

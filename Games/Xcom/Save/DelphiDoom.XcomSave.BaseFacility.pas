@@ -8,11 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.BaseFacility;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMod.NodeReader, DelphiDoom.XcomSave.Types,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.NodeWriter;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.FacilityRule.Intf, DelphiDoom.XcomSave.NodeWriter;
 
 type
   /// <summary>

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.Keys;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 const

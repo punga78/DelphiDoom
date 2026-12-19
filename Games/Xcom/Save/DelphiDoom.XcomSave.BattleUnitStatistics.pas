@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.BattleUnitStatistics;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

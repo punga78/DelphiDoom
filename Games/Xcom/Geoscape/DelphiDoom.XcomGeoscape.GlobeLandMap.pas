@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.GlobeLandMap;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

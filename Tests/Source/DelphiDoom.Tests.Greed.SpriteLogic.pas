@@ -93,7 +93,8 @@ implementation
 
 uses
   DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
-  DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteLogic,
+  DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteLogic.Types,
+  DelphiDoom.Greed.SpriteLogic,
   DelphiDoom.Greed.SpriteMovement, DelphiDoom.Greed.SpriteScan, DelphiDoom.Greed.TargetAngles,
   DelphiDoom.Greed.World, DelphiDoom.Tests.Greed.RealData;
 

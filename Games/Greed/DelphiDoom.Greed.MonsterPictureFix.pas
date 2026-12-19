@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MonsterPictureFix;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

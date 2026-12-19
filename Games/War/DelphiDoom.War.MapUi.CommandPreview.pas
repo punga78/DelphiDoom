@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.CommandPreview;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

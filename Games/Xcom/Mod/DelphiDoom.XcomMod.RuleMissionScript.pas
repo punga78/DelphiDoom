@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleMissionScript;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

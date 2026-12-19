@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Gather.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

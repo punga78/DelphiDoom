@@ -8,12 +8,15 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.AIModule;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMod.NodeReader,
   DelphiDoom.XcomSave.Node, DelphiDoom.XcomSave.NodeWriter,
-  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Model,
+  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.UnitAI.Intf,
+  DelphiDoom.XcomBattle.Model,
   DelphiDoom.XcomBattle.Action;
 
 const

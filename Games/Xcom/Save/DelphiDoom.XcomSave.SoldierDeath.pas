@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.SoldierDeath;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

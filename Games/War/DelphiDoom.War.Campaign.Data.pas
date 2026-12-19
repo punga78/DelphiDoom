@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Campaign.Data;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

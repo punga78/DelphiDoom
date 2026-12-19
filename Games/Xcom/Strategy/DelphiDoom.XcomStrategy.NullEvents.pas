@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.NullEvents;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

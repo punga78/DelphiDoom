@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LockedSoundManager;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AudioLock.Intf,
+  DelphiDoom.Keen.SoundManager.Intf;
 
 type
   /// <summary>

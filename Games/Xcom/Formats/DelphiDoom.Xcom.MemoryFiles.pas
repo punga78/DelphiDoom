@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.MemoryFiles;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

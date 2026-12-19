@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.BdyDecoder;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

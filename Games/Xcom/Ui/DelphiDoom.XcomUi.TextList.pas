@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.TextList;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

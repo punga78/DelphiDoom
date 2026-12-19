@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.GameLoop;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.WidgetInk;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

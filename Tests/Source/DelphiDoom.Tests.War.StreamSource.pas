@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, DUnitX.TestFramework, DelphiDoom.War.Types,
-  DelphiDoom.War.Intf, DelphiDoom.War.StreamSource, DelphiDoom.War.Factory, DelphiDoom.Tests.War.Builders;
+  DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Source.Intf, DelphiDoom.War.StreamSource,
+  DelphiDoom.War.Factory, DelphiDoom.Tests.War.Builders;
 
 type
   [TestFixture]

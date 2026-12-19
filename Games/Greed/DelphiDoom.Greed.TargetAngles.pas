@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.TargetAngles;
 
+{$I DelphiDoom.Greed.inc}
+
 // the products of the table are 16.16 fixed point numbers: the arithmetic wraps as in the original
 {$Q-}
 {$R-}

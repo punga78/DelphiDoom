@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.PaletteReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

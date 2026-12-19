@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Font.Metrics;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.NodeWriter;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

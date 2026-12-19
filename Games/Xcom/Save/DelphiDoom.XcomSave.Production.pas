@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Production;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

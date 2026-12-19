@@ -8,10 +8,13 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GameData;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkSource.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.Graphics.Intf, DelphiDoom.Keen.MapSource.Intf;
 
 type
   /// <summary>Graphics, maps and audio of the game, each with its own header and dictionary</summary>

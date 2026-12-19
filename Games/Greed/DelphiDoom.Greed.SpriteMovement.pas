@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SpriteMovement;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers: the arithmetic wraps as in the original
 {$Q-}
 {$R-}

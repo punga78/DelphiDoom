@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.MapPicture;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

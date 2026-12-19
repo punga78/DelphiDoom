@@ -11,7 +11,10 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Keen.Types, DelphiDoom.Keen.InputTypes,
-  DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.InputPump.Intf,
+  DelphiDoom.Keen.Joysticks.Intf,
+  DelphiDoom.Keen.Mouse.Intf;
 
 type
   TFakeKeenMouse = class(TInterfacedObject, IKeenMouse)

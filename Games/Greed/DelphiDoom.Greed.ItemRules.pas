@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.ItemRules;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers and the clock is added to the random numbers as an unsigned
 // 32 bit number: the arithmetic wraps as in the original
 {$Q-}
@@ -23,8 +25,11 @@ interface
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.LinkedPool,
   DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Constants,
-  DelphiDoom.Greed.Game.Tables, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
-  DelphiDoom.Greed.Level.Intf;
+  DelphiDoom.Greed.Game.Tables, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
+  DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.Level.Intf,
+  DelphiDoom.Greed.ItemHost.Intf;
 
 const
   /// <summary>MAXAMMO of raven.pas</summary>

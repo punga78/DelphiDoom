@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.CommandCatalog;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

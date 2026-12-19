@@ -8,10 +8,12 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ScriptedDevices;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Joysticks.Intf, DelphiDoom.Keen.Mouse.Intf;
 
 const
   /// <summary>Where the stick of a scripted joystick is at the start: the centre of the game port</summary>

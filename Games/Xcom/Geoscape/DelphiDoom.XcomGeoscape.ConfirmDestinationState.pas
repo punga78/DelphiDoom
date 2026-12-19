@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.ConfirmDestinationState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

@@ -12,10 +12,13 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SoundVolumes;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  DelphiDoom.Greed.Sound.Intf;
+  DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.SoundVolumes.Intf;
 
 type
   /// <summary>

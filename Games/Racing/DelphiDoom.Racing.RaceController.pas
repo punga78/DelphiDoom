@@ -20,7 +20,10 @@ unit DelphiDoom.Racing.RaceController;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.PlayerEventRelay;
+  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Driver.Intf,
+  DelphiDoom.Racing.Physics.Intf, DelphiDoom.Racing.PlayerDriver.Intf, DelphiDoom.Racing.RaceEvents.Intf,
+  DelphiDoom.Racing.RaceSettings.Intf, DelphiDoom.Racing.ScoreTable.Intf, DelphiDoom.Racing.Track.Intf,
+  DelphiDoom.Racing.PlayerEventRelay;
 
 const
   /// <summary>The tic of the level of "Start your engines" (the first state of MT_RACESTART)</summary>

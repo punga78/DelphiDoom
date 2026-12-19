@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.Factory;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUfopaedia.Intf;
+  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf;
 
 type
   /// <summary>

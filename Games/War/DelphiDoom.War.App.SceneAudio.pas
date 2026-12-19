@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.SceneAudio;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Audio.Intf, DelphiDoom.War.Music.Intf, DelphiDoom.War.Ui.Intf;
+  System.SysUtils, DelphiDoom.War.Audio.Intf, DelphiDoom.War.AudioLibrary.Intf, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.Ui.Intf;
 
 type
   /// <summary>

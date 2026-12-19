@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Canvas;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

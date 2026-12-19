@@ -15,7 +15,7 @@ unit DelphiDoom.Keen.DosStateLocator;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.StateTable.Intf;
 
 const
   /// <summary>sizeof(statetype) of the original: eight words, three far pointers (think, contact, react) and a near pointer</summary>

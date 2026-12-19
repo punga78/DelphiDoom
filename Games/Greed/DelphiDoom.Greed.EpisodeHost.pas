@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.EpisodeHost;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

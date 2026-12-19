@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.CrosshairAccuracy;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

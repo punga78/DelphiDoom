@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.GatherRegistry;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

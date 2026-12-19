@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleCraftWeapon;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

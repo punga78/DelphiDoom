@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FontChoices;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

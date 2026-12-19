@@ -20,8 +20,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
-  DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Settings.Intf,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter,
+  DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.SaveFiles.Intf,
+  DelphiDoom.Greed.Settings.Intf,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.SoundVolumes.Intf, DelphiDoom.Greed.Canvas,
+  DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter,
   DelphiDoom.Greed.Display, DelphiDoom.Greed.MenuInput, DelphiDoom.Greed.Menu.Intf, DelphiDoom.Greed.Menu,
   DelphiDoom.Input.Types, DelphiDoom.Input.Intf, DelphiDoom.Greed.Mouse.Intf, DelphiDoom.Greed.Mouse,
   DelphiDoom.Greed.MouseCursor, DelphiDoom.Greed.Frame.Intf;

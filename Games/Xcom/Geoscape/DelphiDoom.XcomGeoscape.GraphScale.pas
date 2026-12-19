@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.GraphScale;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 type

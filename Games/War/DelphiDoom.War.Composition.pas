@@ -17,9 +17,11 @@ unit DelphiDoom.War.Composition;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Graphics.Types,
-  DelphiDoom.War.Font.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.Audio.Intf,
-  DelphiDoom.War.Music.Intf, DelphiDoom.Midi.Output.Intf,
+  System.SysUtils, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Graphics.Intf,
+  DelphiDoom.War.Graphics.Types,
+  DelphiDoom.War.Font.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Cinematic.Intf,
+  DelphiDoom.War.Audio.Intf, DelphiDoom.War.AudioLibrary.Intf,
+  DelphiDoom.War.Music.Intf, DelphiDoom.War.MusicSynth.Intf, DelphiDoom.Midi.Output.Intf,
   DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.Game, DelphiDoom.War.App.Options, DelphiDoom.War.App.Settings,
   DelphiDoom.War.App.SceneAudio, DelphiDoom.War.App.SessionTypes, DelphiDoom.War.App.Session;
 
@@ -94,7 +96,7 @@ uses
   DelphiDoom.War.Sound.Intf, DelphiDoom.War.Audio.Factory, DelphiDoom.War.Audio.Types,
   DelphiDoom.War.Music.Factory, DelphiDoom.War.Ui.Factory, DelphiDoom.War.Ui.FontImageLoader,
   DelphiDoom.War.Ui.ScriptRunner, DelphiDoom.War.MapUi.Launcher, DelphiDoom.War.App.DataLocator,
-  DelphiDoom.War.App.Intf, DelphiDoom.War.App.Runner,
+  DelphiDoom.War.App.Intf, DelphiDoom.War.SaveStorage.Intf, DelphiDoom.War.App.Runner,
   DelphiDoom.War.App.UiSessionGame, DelphiDoom.War.App.SessionEventSink, DelphiDoom.War.App.FrameConverter,
   DelphiDoom.War.HostWindow, DelphiDoom.War.HostAudio, DelphiDoom.War.FileSaveStorage,
   DelphiDoom.War.Cinematic.Factory, DelphiDoom.War.Sound.Factory, DelphiDoom.Cinematic.Flic.SceneFactory;

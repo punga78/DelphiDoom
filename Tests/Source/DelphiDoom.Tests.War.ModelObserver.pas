@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.War.ModelObserver;
 interface
 
 uses
-  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Combat.Intf,
+  DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf,
+  DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.CombatEvents.Intf,
   DelphiDoom.War.Model.Gather.Intf;
 
 type

@@ -11,6 +11,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.Music.Intf, DelphiDoom.Greed.SoundVolumes.Intf, DelphiDoom.Greed.Tics.Intf,
   DelphiDoom.Greed.Music, DelphiDoom.Tests.Greed.SoundFakes;
 
 type

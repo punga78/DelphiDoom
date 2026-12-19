@@ -40,7 +40,8 @@ type
 implementation
 
 uses
-  System.IOUtils, System.Math, DelphiDoom.Midi.Intf, DelphiDoom.Midi.Factory, DelphiDoom.War.Music.Intf, DelphiDoom.War.Music.Types,
+  System.IOUtils, System.Math, DelphiDoom.Midi.Intf, DelphiDoom.Midi.Factory, DelphiDoom.War.Music.Intf,
+  DelphiDoom.War.MusicSynth.Intf, DelphiDoom.War.Music.Types,
   DelphiDoom.War.Music.Factory, DelphiDoom.War.Music.Player, DelphiDoom.War.Audio.Types,
   DelphiDoom.Tests.War.MusicFakes, DelphiDoom.Tests.War.RealData;
 

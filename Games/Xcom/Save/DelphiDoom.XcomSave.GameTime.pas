@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.GameTime;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

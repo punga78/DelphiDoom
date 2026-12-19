@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Game;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
@@ -17,7 +19,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.InputTypes,
-  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.PlayLoop,
+  DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameEvents.Intf,
+  DelphiDoom.Keen.Input.Intf, DelphiDoom.Keen.PlayerFunctions.Intf, DelphiDoom.Keen.PlayState.Intf,
+  DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SoundManager.Intf, DelphiDoom.Keen.UserIntf,
+  DelphiDoom.Keen.BufferedVideo.Intf, DelphiDoom.Keen.ControlPanel.Intf, DelphiDoom.Keen.Fader.Intf,
+  DelphiDoom.Keen.Game.Intf, DelphiDoom.Keen.GameHooks.Intf, DelphiDoom.Keen.HighScores.Intf,
+  DelphiDoom.Keen.LevelSetup.Intf, DelphiDoom.Keen.RefreshTiming.Intf, DelphiDoom.Keen.UserState.Intf,
+  DelphiDoom.Keen.UserWindows.Intf,
+  DelphiDoom.Keen.PlayLoop,
   DelphiDoom.Keen.GameSaver;
 
 const

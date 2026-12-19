@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.CommonActions;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
@@ -16,6 +18,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActionContext.Intf, DelphiDoom.Keen.ActionGroup.Intf, DelphiDoom.Keen.FlowerChanger.Intf,
   DelphiDoom.Keen.UnmanagedObject;
 
 type

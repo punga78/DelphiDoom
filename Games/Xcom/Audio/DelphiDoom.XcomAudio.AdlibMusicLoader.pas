@@ -12,7 +12,8 @@ unit DelphiDoom.XcomAudio.AdlibMusicLoader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomAdlib.Intf, DelphiDoom.XcomAudio.Intf,
+  System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types,
+  DelphiDoom.XcomAdlib.Intf, DelphiDoom.XcomAudio.Intf,
   DelphiDoom.XcomAudio.Types;
 
 type

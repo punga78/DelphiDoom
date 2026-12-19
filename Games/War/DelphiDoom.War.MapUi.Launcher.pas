@@ -17,8 +17,11 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
-  DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Map.Intf, DelphiDoom.War.Sound.Intf,
-  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.Model.Rescue.Intf;
+  DelphiDoom.War.LevelLoader.Intf,
+  DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Objectives.Intf,
+  DelphiDoom.War.Map.Intf, DelphiDoom.War.Sound.Intf,
+  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Intf,
+  DelphiDoom.War.MapServicesTarget.Intf, DelphiDoom.War.Model.Rescue.Intf;
 
 type
   /// <summary>

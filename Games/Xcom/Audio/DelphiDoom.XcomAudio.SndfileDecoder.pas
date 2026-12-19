@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.SndfileDecoder;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses

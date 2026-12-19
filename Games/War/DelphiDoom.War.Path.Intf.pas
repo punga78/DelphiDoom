@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Path.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

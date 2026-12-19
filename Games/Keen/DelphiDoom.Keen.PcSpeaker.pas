@@ -15,7 +15,7 @@ unit DelphiDoom.Keen.PcSpeaker;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.Speaker.Intf;
 
 const
   /// <summary>Times per second that the sound service runs for the PC speaker (the timer 0 goes at 2 * TickBase)</summary>

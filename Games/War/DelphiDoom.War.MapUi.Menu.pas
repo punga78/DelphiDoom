@@ -19,7 +19,8 @@ unit DelphiDoom.War.MapUi.Menu;
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types,
+  DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapMenuHost.Intf, DelphiDoom.War.MapMenuSessions.Intf;
 
 type
   /// <summary>

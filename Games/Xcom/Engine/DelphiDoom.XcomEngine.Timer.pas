@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Timer;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

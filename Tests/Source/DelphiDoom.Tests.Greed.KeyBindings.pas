@@ -14,7 +14,8 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, DUnitX.TestFramework, DelphiDoom.GameHost.Types,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.Win.MessageTranslator, DelphiDoom.GameHost.KeyState,
-  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.CommandState, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Settings,
+  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.CommandState, DelphiDoom.Greed.Settings.Intf,
+  DelphiDoom.Greed.Settings.Types, DelphiDoom.Greed.Settings,
   DelphiDoom.Greed.KeyBindings.Intf, DelphiDoom.Greed.KeyBindings, DelphiDoom.Greed.HostControls,
   DelphiDoom.Tests.GameHost.Fakes;
 

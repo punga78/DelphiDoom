@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Text.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

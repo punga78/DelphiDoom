@@ -8,11 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.MissionSite;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMod.NodeReader, DelphiDoom.XcomSave.Types,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.NodeWriter, DelphiDoom.XcomSave.Target;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.MissionRule.Intf, DelphiDoom.XcomSave.NodeWriter,
+  DelphiDoom.XcomSave.Target;
 
 type
   /// <summary>MissionSite: a place on the globe where aliens carry out a mission</summary>

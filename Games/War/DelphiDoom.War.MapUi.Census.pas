@@ -12,10 +12,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Census;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Level.Types, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Model.Context;
+  System.SysUtils, DelphiDoom.War.Level.Types, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Census.Intf,
+  DelphiDoom.War.Model.Context;
 
 type
   /// <summary>IWarCensus on the model of the game in course. Not counted by reference: the scene owns the model it reads</summary>

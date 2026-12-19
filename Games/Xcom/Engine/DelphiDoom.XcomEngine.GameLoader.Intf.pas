@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.GameLoader.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

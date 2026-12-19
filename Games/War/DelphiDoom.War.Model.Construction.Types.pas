@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Construction.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

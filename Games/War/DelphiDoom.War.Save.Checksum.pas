@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Save.Checksum;
 
+{$I DelphiDoom.War.inc}
+
 // the multiplication of the hash wraps around on purpose
 {$Q-}
 {$R-}

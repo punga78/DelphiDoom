@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.StepUndo;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

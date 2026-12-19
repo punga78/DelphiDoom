@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.Recovery;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

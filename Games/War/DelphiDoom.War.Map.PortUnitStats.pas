@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.PortUnitStats;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

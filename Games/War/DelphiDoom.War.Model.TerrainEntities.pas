@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.TerrainEntities;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

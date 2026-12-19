@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.AckThrottle;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 type

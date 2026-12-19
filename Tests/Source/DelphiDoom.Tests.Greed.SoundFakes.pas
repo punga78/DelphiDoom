@@ -11,7 +11,11 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
-  DelphiDoom.Greed.Sound.Intf;
+  DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.EffectChannel.Intf,
+  DelphiDoom.Greed.Listener.Intf,
+  DelphiDoom.Greed.MusicChannel.Intf,
+  DelphiDoom.Greed.Tics.Intf;
 
 type
   TFakeEffectChannel = class(TInterfacedObject, IGreedEffectChannel)

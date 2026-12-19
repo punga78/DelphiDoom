@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Types;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

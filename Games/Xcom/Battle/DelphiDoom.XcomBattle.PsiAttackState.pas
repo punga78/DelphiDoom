@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.PsiAttackState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

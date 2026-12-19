@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.FontOverlayBuilder;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

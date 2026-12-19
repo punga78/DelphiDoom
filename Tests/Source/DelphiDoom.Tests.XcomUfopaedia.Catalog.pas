@@ -14,7 +14,8 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.XcomMod.Ruleset,
-  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomUfopaedia.Intf;
+  DelphiDoom.XcomMod.ArticleDefinition, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomUfopaedia.Intf,
+  DelphiDoom.XcomUfopaedia.UfopaediaCatalog.Intf;
 
 type
   [TestFixture]

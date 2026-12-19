@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.Door.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
@@ -25,13 +27,6 @@ type
     function GetTimeCount: Integer;
     /// <summary>SoundEffect(SN_DOOR, 15, x, y)</summary>
     procedure PlayDoorSound(AX, AY: TGreedFixed);
-  end;
-
-  /// <summary>The wall number of the picture of each kind of door (the lumps door_1 .. door_7 of the archive)</summary>
-  IGreedDoorPictures = interface
-    ['{4A9D2C61-E7B3-4015-8F6A-C1D3E5B70924}']
-    /// <summary>ADoorKind is 1..7</summary>
-    function PictureOf(ADoorKind: Integer): Integer;
   end;
 
 implementation

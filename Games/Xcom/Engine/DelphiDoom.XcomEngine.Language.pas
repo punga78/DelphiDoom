@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Language;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

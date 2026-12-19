@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.TransferRow;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

@@ -11,7 +11,9 @@ unit DelphiDoom.Tests.Keen.LevelScannerRealData;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ActorSpawner.Intf, DelphiDoom.Keen.DataFiles.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.ObjectList.Intf, DelphiDoom.Keen.Refresh.Intf, DelphiDoom.Keen.SpriteCache.Intf;
 
 type
   [TestFixture]

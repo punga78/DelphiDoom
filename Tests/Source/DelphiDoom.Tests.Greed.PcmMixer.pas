@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Logging.Intf, DelphiDoom.GameHost.Audio.Intf,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.PcmMixer;
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.EffectChannel.Intf, DelphiDoom.Greed.MusicChannel.Intf,
+  DelphiDoom.Greed.PcmMixer;
 
 type
   /// <summary>A song of one constant sample on each side</summary>

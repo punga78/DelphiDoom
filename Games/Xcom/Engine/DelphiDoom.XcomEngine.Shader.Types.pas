@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Shader.Types;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

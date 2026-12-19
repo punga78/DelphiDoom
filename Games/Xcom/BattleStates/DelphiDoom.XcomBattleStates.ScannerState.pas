@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.ScannerState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

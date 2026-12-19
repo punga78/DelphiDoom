@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.RandomMission;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

@@ -9,10 +9,13 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ExplicitLayout;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  DelphiDoom.Keen.Intf;
+  DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.ChunkLayout.Intf;
 
 type
   /// <summary>The layout of the audio file: every chunk starts with the expanded length (a 32 bit number)</summary>

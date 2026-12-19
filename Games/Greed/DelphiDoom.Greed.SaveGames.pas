@@ -13,10 +13,13 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SaveGames;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Save.Intf,
+  DelphiDoom.Greed.Save.Types, DelphiDoom.Greed.SaveFiles.Intf;
 
 type
   /// <summary>

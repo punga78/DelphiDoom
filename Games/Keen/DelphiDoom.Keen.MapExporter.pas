@@ -8,10 +8,14 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MapExporter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Platform.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameData.Intf,
+  DelphiDoom.Keen.ImageEncoder.Intf, DelphiDoom.Keen.MapExporter.Intf, DelphiDoom.Keen.MapRenderer.Intf,
+  DelphiDoom.Platform.Intf;
 
 type
   /// <summary>Loads a map, draws it with the renderer, encodes the picture and writes the file</summary>

@@ -13,7 +13,8 @@ interface
 uses
   System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.Yaml.Intf, DelphiDoom.XcomMod.NodeReader,
   DelphiDoom.XcomMod.Types, DelphiDoom.XcomMod.RuleCraft, DelphiDoom.XcomSave.NodeWriter,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomSave.Target,
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.CraftWeaponRule.Intf, DelphiDoom.XcomSave.ItemRule.Intf,
+  DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomSave.Target,
   DelphiDoom.XcomSave.MovingTarget, DelphiDoom.XcomSave.ItemContainer, DelphiDoom.XcomSave.CraftWeapon,
   DelphiDoom.XcomSave.Vehicle, DelphiDoom.XcomSave.TargetLookup.Intf, DelphiDoom.XcomSave.Types,
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.RuleCraftWeapon,

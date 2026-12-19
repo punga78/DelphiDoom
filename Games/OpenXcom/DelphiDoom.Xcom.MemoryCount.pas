@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.MemoryCount;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 type

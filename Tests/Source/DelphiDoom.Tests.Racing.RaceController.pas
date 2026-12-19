@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Racing.Types,
-  DelphiDoom.Racing.Intf, DelphiDoom.Racing.RaceController, DelphiDoom.Racing.PlayerEventRelay,
+  DelphiDoom.Racing.Intf, DelphiDoom.Racing.PlayerEvents.Intf, DelphiDoom.Racing.RaceEvents.Intf,
+  DelphiDoom.Racing.ScoreTable.Intf, DelphiDoom.Racing.RaceController, DelphiDoom.Racing.PlayerEventRelay,
   DelphiDoom.Tests.Racing.Fakes;
 
 type

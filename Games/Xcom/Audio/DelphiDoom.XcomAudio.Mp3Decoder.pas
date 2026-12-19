@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.Mp3Decoder;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses

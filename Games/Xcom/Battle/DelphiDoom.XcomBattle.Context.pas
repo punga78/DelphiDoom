@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.Context;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

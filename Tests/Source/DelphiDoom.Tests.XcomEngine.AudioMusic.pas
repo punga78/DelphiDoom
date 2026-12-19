@@ -14,6 +14,7 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomEngine.Intf, DelphiDoom.XcomEngine.Resources.Intf,
+  DelphiDoom.XcomEngine.Resources.Types,
   DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomEngine.Options, DelphiDoom.XcomAdlib.Intf,
   DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomAudio.Mixer, DelphiDoom.XcomAudio.ManualOutput,
   DelphiDoom.XcomAudio.MusicPlayer, DelphiDoom.XcomAudio.CatSongs, DelphiDoom.XcomAudio.Factory,

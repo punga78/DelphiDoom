@@ -59,7 +59,8 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarData,
+  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.RaceSettings.Intf, DelphiDoom.Racing.CarData,
   DelphiDoom.Racing.Championship, DelphiDoom.Racing.Factory;
 
 { TTestRacingCarData }

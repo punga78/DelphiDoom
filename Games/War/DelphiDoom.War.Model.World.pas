@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.World;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

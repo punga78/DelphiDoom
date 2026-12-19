@@ -15,8 +15,10 @@ interface
 uses
   DelphiDoom.XcomEngine.Ticks,
   System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Base,
-  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomBattleStates.Session.Intf,
-  DelphiDoom.XcomBattleStates.Screens.Intf;
+  DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomGeoscape.MissionLauncher.Types,
+  DelphiDoom.XcomBattleStates.Session.Intf,
+  DelphiDoom.XcomBattleStates.Screens.Intf,
+  DelphiDoom.XcomBattleStates.BattleAudio.Intf;
 
 type
   /// <summary>
@@ -50,7 +52,9 @@ implementation
 
 uses
   DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomGeoscape.Strategy,
-  DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Services.Intf, DelphiDoom.XcomBattle.SavedBattleGame, DelphiDoom.XcomBattle.TileEngine,
+  DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Services.Intf,
+  DelphiDoom.XcomBattle.GeneratorTileEngine.Intf, DelphiDoom.XcomBattle.SavedBattleGame,
+  DelphiDoom.XcomBattle.TileEngine,
   DelphiDoom.XcomBattle.Generator, DelphiDoom.XcomBattle.LegacyRandom, DelphiDoom.XcomBattleStates.Graphics.Intf,
   DelphiDoom.XcomBattleStates.Factory, DelphiDoom.XcomBattleStates.BattlescapeState,
   DelphiDoom.XcomBattleStates.BriefingState, DelphiDoom.XcomBattleStates.AliensCrashState,

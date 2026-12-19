@@ -11,10 +11,13 @@
 {******************************************************************************}
 unit DelphiDoom.Racing.RaceState;
 
+{$I DelphiDoom.Racing.inc}
+
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.RaceSettings.Intf,
+  DelphiDoom.Racing.RaceState.Intf;
 
 type
   /// <summary>

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.SoldierDiaryTypes;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 type

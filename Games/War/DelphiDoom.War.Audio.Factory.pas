@@ -7,10 +7,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Factory;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.War.Intf, DelphiDoom.War.Audio.Intf, DelphiDoom.War.Music.Intf;
+  DelphiDoom.GameHost.Audio.Intf, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Audio.Intf,
+  DelphiDoom.War.AudioLibrary.Intf, DelphiDoom.War.MusicConverter.Intf, DelphiDoom.War.Music.Intf;
 
 type
   /// <summary>

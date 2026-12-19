@@ -13,7 +13,8 @@ interface
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.Tests.War.RealData,
   DelphiDoom.Tests.War.PathScenario, DelphiDoom.Tests.War.MoveScenario, DelphiDoom.Tests.War.CombatScenario,
-  DelphiDoom.Tests.War.FullScenario, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Factory,
+  DelphiDoom.Tests.War.FullScenario, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Factory,
   DelphiDoom.War.Level.MapReader;
 
 type

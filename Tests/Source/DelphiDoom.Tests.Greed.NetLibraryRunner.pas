@@ -15,8 +15,10 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Actor.Types,
-  DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf,
-  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.Net.Session,
+  DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Random,
+  DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf, DelphiDoom.Greed.GreedSpawner.Intf,
+  DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
+  DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.NetHost.Intf, DelphiDoom.Greed.Net.Session,
   DelphiDoom.Tests.Greed.NetScenarios, DelphiDoom.Tests.Greed.NetRunner, DelphiDoom.Tests.Greed.NetFakes;
 
 type

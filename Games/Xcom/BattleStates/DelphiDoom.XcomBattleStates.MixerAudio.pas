@@ -12,7 +12,8 @@ unit DelphiDoom.XcomBattleStates.MixerAudio;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomBattleStates.Screens.Intf;
+  System.SysUtils, DelphiDoom.XcomEngine.State, DelphiDoom.XcomAudio.Intf,
+  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.BattleAudio.Intf;
 
 type
   /// <summary>

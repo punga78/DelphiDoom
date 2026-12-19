@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SpriteLogic;
 
+{$I DelphiDoom.Greed.inc}
+
 // the positions are 16.16 fixed point numbers and the angles wrap: the arithmetic is the one of the original
 {$Q-}
 {$R-}
@@ -22,8 +24,11 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Actor.Types, DelphiDoom.Greed.World.Intf,
-  DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.Game.State,
-  DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.SpriteMovement, DelphiDoom.Greed.SpriteScan;
+  DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.Random, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.PlayerHealth.Intf, DelphiDoom.Greed.SpriteKiller.Intf,
+  DelphiDoom.Greed.Game.State,
+  DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.LightOverflow.Intf, DelphiDoom.Greed.SpriteLogic.Types,
+  DelphiDoom.Greed.SpriteMovement, DelphiDoom.Greed.SpriteScan;
 
 type
   /// <summary>

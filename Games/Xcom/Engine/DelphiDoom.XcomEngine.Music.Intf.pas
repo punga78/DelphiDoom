@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Music.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

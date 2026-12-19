@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Net.Transport.Intf, DelphiDoom.Greed.Net.Types,
-  DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.Net.PacketBuffer, DelphiDoom.Greed.Net.Session,
+  DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.NetHost.Intf, DelphiDoom.Greed.NetStart.Intf,
+  DelphiDoom.Greed.Net.PacketBuffer, DelphiDoom.Greed.Net.Session,
   DelphiDoom.Tests.Greed.GameFakes, DelphiDoom.Tests.Greed.NetFakes;
 
 type
@@ -146,7 +147,8 @@ implementation
 
 uses
   DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf, DelphiDoom.Greed.Random, DelphiDoom.Greed.SaveTypes,
-  DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Intf,
+  DelphiDoom.Greed.Game.Constants, DelphiDoom.Greed.Game.Intf, DelphiDoom.Greed.EventRunner.Intf,
+  DelphiDoom.Greed.GreedSpawner.Intf, DelphiDoom.Greed.Messages.Intf, DelphiDoom.Greed.PlayerHealth.Intf,
   DelphiDoom.Greed.Game.State, DelphiDoom.Greed.Game, DelphiDoom.Greed.PlayerControl.Intf,
   DelphiDoom.Greed.Net.Factory, DelphiDoom.Tests.Greed.NetScenarios;
 

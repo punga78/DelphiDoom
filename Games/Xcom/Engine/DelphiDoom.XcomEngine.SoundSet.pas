@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.SoundSet;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

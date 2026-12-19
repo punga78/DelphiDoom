@@ -8,13 +8,16 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ScreenPicture;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.UserTypes, DelphiDoom.Keen.Intf,
+  DelphiDoom.Keen.Video.Intf, DelphiDoom.Keen.UserIntf;
 
 type
   /// <summary>The 16 colors of a picture as red, green and blue (8 bits each), three bytes a color</summary>

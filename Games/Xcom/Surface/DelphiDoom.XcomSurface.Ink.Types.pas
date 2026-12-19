@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Ink.Types;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

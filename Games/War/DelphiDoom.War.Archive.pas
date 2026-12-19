@@ -11,13 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Archive;
 
+{$I DelphiDoom.War.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf;
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf, DelphiDoom.War.Source.Intf;
 
 type
   /// <summary>

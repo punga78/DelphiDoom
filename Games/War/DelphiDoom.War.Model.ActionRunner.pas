@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.ActionRunner;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

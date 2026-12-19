@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.SessionRequests;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

@@ -17,13 +17,15 @@ uses
   System.SysUtils, System.Classes, System.IOUtils, System.ZLib, DelphiDoom.Yaml.Types, DelphiDoom.Yaml.Intf,
   DelphiDoom.Yaml.Factory, DelphiDoom.Xcom.Types, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSurface.SurfaceSet,
   DelphiDoom.XcomSurface.Font, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.RuleInterface,
-  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.State, DelphiDoom.XcomMod.Ruleset,
+  DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types, DelphiDoom.XcomEngine.State,
+  DelphiDoom.XcomMod.Ruleset,
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.RulesetRules,
   DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.Context,
   DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomBattle.SaveLink, DelphiDoom.XcomBattlescape.Sprites.Intf, DelphiDoom.XcomBattleStates.Graphics.Intf,
   DelphiDoom.XcomBattleStates.Session.Intf, DelphiDoom.XcomBattleStates.Session,
-  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.Tests.XcomMod.RealData;
+  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.Screens.Types,
+  DelphiDoom.Tests.XcomMod.RealData;
 
 type
   /// <summary>The resources of the test world plus the interface "battlescape" with the elements of the popups (TFTD)</summary>

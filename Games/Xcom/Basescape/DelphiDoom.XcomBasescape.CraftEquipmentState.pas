@@ -78,7 +78,8 @@ uses
   DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomGeoscape.Strategy, DelphiDoom.XcomMenu.ErrorMessageState,
   DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.RuleCraft, DelphiDoom.XcomMod.RuleUnit,
   DelphiDoom.XcomMod.Armor, DelphiDoom.XcomSave.Vehicle, DelphiDoom.XcomSave.SavedGame,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomBasescape.Names,
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.ItemRule.Intf, DelphiDoom.XcomSave.RulesetRules,
+  DelphiDoom.XcomBasescape.Names,
   DelphiDoom.XcomSave.ItemContainer, DelphiDoom.XcomSave.CraftLoadouts;
 
 const

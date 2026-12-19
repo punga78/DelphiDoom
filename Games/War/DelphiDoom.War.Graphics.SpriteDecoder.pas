@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Graphics.SpriteDecoder;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

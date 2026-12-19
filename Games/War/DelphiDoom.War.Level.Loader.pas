@@ -11,10 +11,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Level.Loader;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf;
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf, DelphiDoom.War.LevelLoader.Intf;
 
 type
   /// <summary>

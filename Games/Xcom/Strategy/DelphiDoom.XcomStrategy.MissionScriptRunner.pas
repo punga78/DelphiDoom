@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.MissionScriptRunner;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

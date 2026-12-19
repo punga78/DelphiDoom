@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.TargetNames;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

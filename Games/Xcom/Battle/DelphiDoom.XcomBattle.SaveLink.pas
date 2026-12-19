@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.SaveLink;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

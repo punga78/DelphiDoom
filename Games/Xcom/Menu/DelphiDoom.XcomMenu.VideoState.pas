@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.VideoState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

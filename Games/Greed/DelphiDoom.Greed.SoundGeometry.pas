@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.SoundGeometry;
 
+{$I DelphiDoom.Greed.inc}
+
 {$Q-}
 {$R-}
 

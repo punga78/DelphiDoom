@@ -10,13 +10,16 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.AdLibPlayer;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AdLibSound;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.AdLibPort.Intf,
+  DelphiDoom.Keen.AdLibSound;
 
 const
   // the registers of the AdLib card (id_sd.h)

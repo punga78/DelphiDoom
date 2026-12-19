@@ -10,7 +10,7 @@ unit DelphiDoom.Tests.War.Builders;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Source.Intf;
 
 type
   /// <summary>A fake of the file: the bytes in memory and a count of the reads</summary>

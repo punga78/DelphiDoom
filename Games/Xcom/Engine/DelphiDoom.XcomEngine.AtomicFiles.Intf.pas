@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.AtomicFiles.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

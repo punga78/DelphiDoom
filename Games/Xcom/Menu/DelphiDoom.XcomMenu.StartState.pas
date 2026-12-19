@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.StartState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

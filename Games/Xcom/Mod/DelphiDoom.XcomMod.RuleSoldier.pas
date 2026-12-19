@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleSoldier;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

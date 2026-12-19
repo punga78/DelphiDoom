@@ -8,10 +8,12 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LateEvents;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameEvents.Intf;
 
 type
   /// <summary>

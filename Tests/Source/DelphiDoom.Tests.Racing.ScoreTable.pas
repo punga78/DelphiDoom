@@ -10,7 +10,8 @@ unit DelphiDoom.Tests.Racing.ScoreTable;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.ScoreTable.Intf;
 
 type
   [TestFixture]

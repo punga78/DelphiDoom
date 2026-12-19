@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.RequestHandler;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

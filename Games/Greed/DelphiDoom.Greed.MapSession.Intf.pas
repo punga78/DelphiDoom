@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.MapSession.Intf;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 type

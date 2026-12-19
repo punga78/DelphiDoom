@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.BaseDefense.Intf;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

@@ -15,7 +15,9 @@ uses
   System.SysUtils, System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.XcomEngine.Types,
   DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Widget, DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Craft,
   DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomMod.RuleCraft, DelphiDoom.XcomUi.TextButton,
-  DelphiDoom.XcomGeoscape.Globe, DelphiDoom.XcomGeoscape.Control.Intf, DelphiDoom.XcomStrategy.Simulation.Intf,
+  DelphiDoom.XcomGeoscape.Globe, DelphiDoom.XcomGeoscape.Control.Intf,
+  DelphiDoom.XcomGeoscape.GeoscapeAware.Intf, DelphiDoom.XcomGeoscape.GeoscapeScreens.Intf,
+  DelphiDoom.XcomStrategy.Simulation.Intf,
   DelphiDoom.XcomGeoscape.BaseNavigator.Intf, DelphiDoom.Tests.XcomEngine.World;
 
 type

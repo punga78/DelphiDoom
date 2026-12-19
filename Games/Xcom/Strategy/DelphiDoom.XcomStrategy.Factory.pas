@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Factory;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

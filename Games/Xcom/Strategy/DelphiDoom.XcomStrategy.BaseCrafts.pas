@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.BaseCrafts;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

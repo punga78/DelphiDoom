@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.GeoscapeState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses
@@ -17,7 +19,10 @@ uses
   DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomEngine.Rules.Intf, DelphiDoom.XcomSave.SavedGame,
   DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomGeoscape.Globe,
   DelphiDoom.XcomStrategy.Simulation.Intf, DelphiDoom.XcomGeoscape.Navigator.Intf,
-  DelphiDoom.Xcom.Types, DelphiDoom.XcomGeoscape.Control.Intf, DelphiDoom.XcomGeoscape.Screens, DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.Base, DelphiDoom.XcomGeoscape.BaseNavigator.Intf,
+  DelphiDoom.Xcom.Types, DelphiDoom.XcomGeoscape.Control.Intf, DelphiDoom.XcomGeoscape.DogfightControl.Intf,
+  DelphiDoom.XcomGeoscape.GeoscapeAware.Intf, DelphiDoom.XcomGeoscape.GeoscapeScreens.Intf,
+  DelphiDoom.XcomGeoscape.MissionControl.Intf, DelphiDoom.XcomGeoscape.Screens, DelphiDoom.XcomSave.Target,
+  DelphiDoom.XcomSave.Base, DelphiDoom.XcomGeoscape.BaseNavigator.Intf,
   DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomGeoscape.DogfightState;
 
 type

@@ -9,10 +9,12 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GraphicsLayout;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.Intf, DelphiDoom.Keen.ChunkLayout.Intf;
 
 type
   /// <summary>

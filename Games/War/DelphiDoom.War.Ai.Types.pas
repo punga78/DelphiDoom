@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 const

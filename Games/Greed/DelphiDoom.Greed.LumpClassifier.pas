@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.LumpClassifier;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

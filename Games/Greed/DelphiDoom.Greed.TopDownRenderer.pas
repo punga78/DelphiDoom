@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.TopDownRenderer;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses

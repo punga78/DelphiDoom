@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FontGridGenerator;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

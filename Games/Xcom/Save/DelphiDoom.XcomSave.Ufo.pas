@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Ufo;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

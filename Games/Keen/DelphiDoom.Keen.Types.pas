@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Types;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

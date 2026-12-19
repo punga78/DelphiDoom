@@ -51,7 +51,9 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Driver.Intf,
+  DelphiDoom.Racing.Effects.Intf, DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Physics.Intf,
+  DelphiDoom.Racing.RaceSettings.Intf, DelphiDoom.Racing.Track.Intf,
   DelphiDoom.Racing.CarData, DelphiDoom.Racing.Factory, DelphiDoom.Racing.PathReader,
   DelphiDoom.Speed.Sim.Geometry, DelphiDoom.Speed.Sim.Effects;
 

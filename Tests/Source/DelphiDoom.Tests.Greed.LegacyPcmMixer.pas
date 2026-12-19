@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, System.SyncObjs, System.Generics.Collections, DelphiDoom.Logging.Intf,
-  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.PcmMixer;
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.EffectChannel.Intf, DelphiDoom.Greed.MusicChannel.Intf,
+  DelphiDoom.Greed.PcmMixer;
 
 type
   /// <summary>

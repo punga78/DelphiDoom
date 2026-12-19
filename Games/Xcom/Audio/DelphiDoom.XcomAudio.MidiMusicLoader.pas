@@ -12,7 +12,8 @@ unit DelphiDoom.XcomAudio.MidiMusicLoader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.Xcom.Intf, DelphiDoom.AudioMix.Intf,
+  System.SysUtils, DelphiDoom.XcomEngine.Resources.Intf, DelphiDoom.XcomEngine.Resources.Types,
+  DelphiDoom.Xcom.Intf, DelphiDoom.AudioMix.Intf,
   DelphiDoom.AudioMix.PcmMidiSynth.Intf,
   DelphiDoom.XcomAudio.Intf, DelphiDoom.XcomAudio.Types;
 

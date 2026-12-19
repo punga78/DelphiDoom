@@ -15,7 +15,8 @@ unit DelphiDoom.Tests.War.CinematicFiles;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Cinematic.Intf, DelphiDoom.Tests.War.MusicFakes;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Cinematic.Intf, DelphiDoom.War.CinematicCatalog.Intf,
+  DelphiDoom.Tests.War.MusicFakes;
 
 type
   [TestFixture]

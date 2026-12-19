@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.Names;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

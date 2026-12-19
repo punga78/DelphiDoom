@@ -22,6 +22,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
   DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.Sound.Intf,
+  DelphiDoom.Greed.SoundVolumes.Intf,
   DelphiDoom.Greed.Canvas, DelphiDoom.Greed.Font, DelphiDoom.Greed.TextPrinter, DelphiDoom.Greed.Display,
   DelphiDoom.Greed.MenuInput, DelphiDoom.Greed.Menu.Intf, DelphiDoom.Greed.Menu, DelphiDoom.Greed.FliPlayer,
   DelphiDoom.Greed.Intro, DelphiDoom.Greed.Briefing, DelphiDoom.Greed.EndGame,

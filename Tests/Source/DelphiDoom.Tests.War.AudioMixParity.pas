@@ -12,7 +12,8 @@ unit DelphiDoom.Tests.War.AudioMixParity;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf,
+  DelphiDoom.War.AudioLibrary.Intf;
 
 type
   /// <summary>Sounds made from the index: the same bytes every time, loops short and long</summary>

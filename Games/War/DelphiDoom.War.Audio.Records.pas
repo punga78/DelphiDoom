@@ -11,11 +11,14 @@
 {******************************************************************************}
 unit DelphiDoom.War.Audio.Records;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Intf,
-  DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf;
+  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Intf, DelphiDoom.War.Archive.Intf,
+  DelphiDoom.War.Audio.Types, DelphiDoom.War.Audio.Intf, DelphiDoom.War.AudioLibrary.Intf,
+  DelphiDoom.War.MusicConverter.Intf;
 
 type
   /// <summary>

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.TargetLookup.Intf;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

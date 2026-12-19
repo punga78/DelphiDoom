@@ -14,10 +14,13 @@
 {******************************************************************************}
 unit DelphiDoom.Greed.WeaponLight;
 
+{$I DelphiDoom.Greed.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Hud.Intf;
+  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Render.State, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.TileLights.Intf;
 
 type
   /// <summary>
