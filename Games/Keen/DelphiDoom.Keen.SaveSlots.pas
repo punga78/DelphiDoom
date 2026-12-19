@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SaveSlots;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LittleEndian;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Factory;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

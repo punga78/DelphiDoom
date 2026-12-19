@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.PlayerActions;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

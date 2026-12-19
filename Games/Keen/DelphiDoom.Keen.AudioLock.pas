@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.AudioLock;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

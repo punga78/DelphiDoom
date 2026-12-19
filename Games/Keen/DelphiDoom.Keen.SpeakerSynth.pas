@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SpeakerSynth;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

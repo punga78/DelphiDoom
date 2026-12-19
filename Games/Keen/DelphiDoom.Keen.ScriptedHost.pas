@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ScriptedHost;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

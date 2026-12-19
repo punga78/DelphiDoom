@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MouseAdapter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

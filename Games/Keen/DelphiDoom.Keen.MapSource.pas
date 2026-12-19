@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MapSource;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

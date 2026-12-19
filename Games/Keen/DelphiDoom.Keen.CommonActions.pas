@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.CommonActions;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SoundManager;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

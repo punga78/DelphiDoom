@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SpriteCache;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

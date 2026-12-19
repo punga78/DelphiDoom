@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GraphicsLayout;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

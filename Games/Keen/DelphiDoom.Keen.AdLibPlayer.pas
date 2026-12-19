@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.AdLibPlayer;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

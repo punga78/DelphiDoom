@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.JoystickAdapter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

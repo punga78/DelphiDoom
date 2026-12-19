@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Rlew;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

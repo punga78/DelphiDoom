@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SpriteShifter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

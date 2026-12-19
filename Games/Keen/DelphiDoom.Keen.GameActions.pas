@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GameActions;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

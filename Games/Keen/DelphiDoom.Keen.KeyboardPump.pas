@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.KeyboardPump;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

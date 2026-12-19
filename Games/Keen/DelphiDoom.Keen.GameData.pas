@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GameData;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

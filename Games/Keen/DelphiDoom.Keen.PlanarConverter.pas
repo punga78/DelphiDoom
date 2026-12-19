@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.PlanarConverter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

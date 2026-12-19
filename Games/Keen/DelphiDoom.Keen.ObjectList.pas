@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ObjectList;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

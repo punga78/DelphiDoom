@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MemoryFiles;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

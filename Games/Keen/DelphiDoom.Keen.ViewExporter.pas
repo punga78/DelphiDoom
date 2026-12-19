@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ViewExporter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

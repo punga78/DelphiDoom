@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ExplicitLayout;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ManualClock;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

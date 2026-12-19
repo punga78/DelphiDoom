@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.StateTypes;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 type

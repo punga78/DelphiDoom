@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.HighScores;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

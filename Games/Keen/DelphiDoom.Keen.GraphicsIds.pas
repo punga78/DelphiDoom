@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GraphicsIds;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 const

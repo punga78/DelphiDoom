@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ScreenPicture;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

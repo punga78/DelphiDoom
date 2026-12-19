@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.SoundJournal;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

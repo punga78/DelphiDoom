@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ActionContext;
 
+{$I DelphiDoom.Keen.inc}
+
 // the int and the unsigned of the C are 16 bit and wrap: the arithmetic here does the same
 {$Q-}
 {$R-}

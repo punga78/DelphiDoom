@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Fader;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

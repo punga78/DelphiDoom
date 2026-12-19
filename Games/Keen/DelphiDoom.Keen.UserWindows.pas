@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.UserWindows;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

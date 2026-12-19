@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.DemoLoop;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

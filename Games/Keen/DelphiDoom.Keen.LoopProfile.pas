@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LoopProfile;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

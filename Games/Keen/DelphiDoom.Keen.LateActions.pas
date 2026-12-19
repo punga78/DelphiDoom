@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LateActions;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

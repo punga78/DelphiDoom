@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.UserState;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

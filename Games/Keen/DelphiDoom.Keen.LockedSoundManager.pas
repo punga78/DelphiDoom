@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LockedSoundManager;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

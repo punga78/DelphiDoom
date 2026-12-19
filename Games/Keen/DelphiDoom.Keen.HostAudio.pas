@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.HostAudio;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

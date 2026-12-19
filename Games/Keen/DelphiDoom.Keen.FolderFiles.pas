@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.FolderFiles;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

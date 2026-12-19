@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.AudioIds;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 const

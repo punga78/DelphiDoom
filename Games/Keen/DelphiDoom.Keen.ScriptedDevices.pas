@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ScriptedDevices;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

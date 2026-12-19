@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ScanTables;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.DisplayCapture;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

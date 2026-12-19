@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.StateMachine;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

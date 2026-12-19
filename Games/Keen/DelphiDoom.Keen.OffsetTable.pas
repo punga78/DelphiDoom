@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.OffsetTable;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

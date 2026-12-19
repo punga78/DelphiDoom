@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Video;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

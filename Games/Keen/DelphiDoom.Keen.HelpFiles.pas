@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.HelpFiles;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

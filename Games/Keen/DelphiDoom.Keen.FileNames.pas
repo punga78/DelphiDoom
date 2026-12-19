@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.FileNames;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

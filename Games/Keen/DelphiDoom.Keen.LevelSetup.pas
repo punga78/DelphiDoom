@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LevelSetup;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

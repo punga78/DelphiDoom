@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.EgaMemory;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

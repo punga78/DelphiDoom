@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.BufferedVideo;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

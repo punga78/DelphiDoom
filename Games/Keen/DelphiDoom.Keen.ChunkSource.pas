@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ChunkSource;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

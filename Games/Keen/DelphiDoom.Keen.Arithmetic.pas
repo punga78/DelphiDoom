@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Arithmetic;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 type

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Random;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

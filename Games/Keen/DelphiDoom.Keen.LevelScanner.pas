@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.LevelScanner;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

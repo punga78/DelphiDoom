@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.StateTableCopy;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

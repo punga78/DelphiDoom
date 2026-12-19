@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.MapExporter;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.ControlPanel;
 
+{$I DelphiDoom.Keen.inc}
+
 {$Q-}
 {$R-}
 

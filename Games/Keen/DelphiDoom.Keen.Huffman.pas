@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.Huffman;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

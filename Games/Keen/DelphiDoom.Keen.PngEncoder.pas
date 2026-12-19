@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.PngEncoder;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.TileInfo;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

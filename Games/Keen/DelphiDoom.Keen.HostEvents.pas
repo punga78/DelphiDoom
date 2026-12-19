@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.HostEvents;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

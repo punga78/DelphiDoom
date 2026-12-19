@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.GameLoader;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses

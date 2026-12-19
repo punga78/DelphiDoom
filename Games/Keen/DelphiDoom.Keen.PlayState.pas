@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Keen.PlayState;
 
+{$I DelphiDoom.Keen.inc}
+
 interface
 
 uses
