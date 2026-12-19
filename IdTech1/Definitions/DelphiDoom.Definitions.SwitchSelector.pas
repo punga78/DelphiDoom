@@ -25,8 +25,12 @@ type
     FLog: ILog;
     function Resolve(const AName: string): Integer;
   public
+    /// <summary>Keeps the texture lookup used to resolve the names; ALog may be nil</summary>
     /// <param name="ALog">May be nil</param>
     constructor Create(const ATextures: IDefTextureLookup; const ALog: ILog);
+    /// <summary>
+    /// Takes the entries up to the table terminator that are not above AMaxEpisode and whose two textures exist; unknown textures are warned about
+    /// </summary>
     function Select(const ATable: TArray<TDefSwitchPair>; AMaxEpisode: Integer): TArray<TDefResolvedSwitch>;
   end;
 

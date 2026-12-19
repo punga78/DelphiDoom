@@ -24,6 +24,7 @@ type
   strict private
     class function CopyRows(const ARows: array of TDefSwitchPair): TArray<TDefSwitchPair>; static;
   public
+    /// <summary>A copy of the switch table compiled in for the game, without the terminator</summary>
     class function ForGame(AGame: TDefGame): TArray<TDefSwitchPair>; static;
   end;
 

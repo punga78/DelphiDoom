@@ -67,7 +67,9 @@ type
     ['{B8E1D045-2A9C-4F73-86D1-7C0E5A3B9F28}']
     /// <summary>The terrain of the flat (the case does not matter); Solid if the flat is not in the table</summary>
     function KindForName(const AFlatName: string): TDefTerrainKind;
+    /// <summary>Number of entries in the table</summary>
     function Count: Integer;
+    /// <summary>The entry at that index (flat name and terrain kind)</summary>
     function Entry(AIndex: Integer): TDefTerrainEntry;
   end;
 

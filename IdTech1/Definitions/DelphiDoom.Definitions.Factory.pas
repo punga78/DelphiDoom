@@ -17,16 +17,22 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the library</summary>
   TDefinitionsFactory = class
   public
+    /// <summary>Creates the parser of AnimDefs text that resolves names through the catalog</summary>
     /// <param name="ALog">May be nil</param>
     class function CreateAnimDefsParser(const ACatalog: IDefAnimNameCatalog;
       const ALog: ILog): IDefAnimDefsParser; static;
+    /// <summary>
+    /// Creates the reader of the SWITCHES lump; AHasSound selects the 24 byte entries of Strife instead of 20
+    /// </summary>
     /// <param name="AHasSound">True for the lump of Strife (24 bytes an entry)</param>
     class function CreateSwitchLumpReader(AHasSound: Boolean): IDefSwitchLumpReader; static;
+    /// <summary>Creates the selector that turns a switch table into pairs of existing texture numbers</summary>
     /// <param name="ALog">May be nil</param>
     class function CreateSwitchSelector(const ATextures: IDefTextureLookup;
       const ALog: ILog): IDefSwitchSelector; static;
     /// <summary>The table that was compiled in the game, without the terminator</summary>
     class function CreateSwitchTable(AGame: TDefGame): TArray<TDefSwitchPair>; static;
+    /// <summary>Creates the terrain table compiled in for the game</summary>
     class function CreateTerrainTable(AGame: TDefGame): IDefTerrainTable; static;
     /// <summary>A list of the caller (tests, tools)</summary>
     class function CreateTerrainTableFrom(const AEntries: TArray<TDefTerrainEntry>): IDefTerrainTable; static;

@@ -23,9 +23,15 @@ type
   private
     FEntries: TArray<TDefTerrainEntry>;
   public
+    /// <summary>Takes a copy of the entries; the first entry that matches a name wins</summary>
     constructor Create(const AEntries: TArray<TDefTerrainEntry>);
+    /// <summary>
+    /// Terrain kind of the flat (name compared in capitals); Solid when the flat is not in the table
+    /// </summary>
     function KindForName(const AFlatName: string): TDefTerrainKind;
+    /// <summary>Number of entries in the table</summary>
     function Count: Integer;
+    /// <summary>The entry at that index; the index is not range checked</summary>
     function Entry(AIndex: Integer): TDefTerrainEntry;
   end;
 
