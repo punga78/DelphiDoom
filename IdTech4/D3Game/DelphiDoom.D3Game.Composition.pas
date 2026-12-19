@@ -32,7 +32,8 @@ uses
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
-  DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf;
+  DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf,
+  DelphiDoom.D3Game.ProjectileStats.Intf;
 
 type
   /// <summary>
@@ -58,6 +59,7 @@ type
     FClip: TD3Clip;
     FClasses: TD3ClassSystem;
     FGravity: ID3GravityCVar;
+    FProjectileStats: ID3ProjectileStats;
     FCollisionModels: ID3CollisionModels;
     FFxDecls: ID3FxDecls;
     FFigures: ID3ArticulatedFigures;
@@ -110,6 +112,8 @@ type
     property RenderMaterials: ID3RenderMaterials read FRenderMaterials;
     /// <summary>The presentation of the entities to the render world; nil without render models</summary>
     property Presenter: ID3RenderPresentation read FPresenter;
+    /// <summary>The projectiles launched, exploded and fizzled since the creation</summary>
+    property ProjectileStats: ID3ProjectileStats read FProjectileStats;
   end;
 
 implementation
@@ -136,7 +140,7 @@ uses
   DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
-  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects,
+  DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
@@ -345,7 +349,9 @@ begin
   TD3Moveable.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3MoveableItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3MoveablePdaItem.Declare(FClasses, FMachine.Events, FGame, FGravity, FCollisionModels);
-  TD3Projectile.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
+  FProjectileStats := TD3ProjectileStats.Create;
+  TD3Projectile.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FProjectileStats);
+  TD3ProjectileClasses.Declare(FClasses, FMachine.Events, FGame, FGravity, FProjectileStats);
   // the damage effects of the projectiles and the hits, over the game
   FGame.DamageEffects := TD3DamageEffects.Create(FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);

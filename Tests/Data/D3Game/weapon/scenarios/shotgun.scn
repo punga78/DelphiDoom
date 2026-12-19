@@ -1,0 +1,24 @@
+# a shotgun: 13 pellets in a cone of 9 degrees, pushed by the velocity of the player, from a barrel that is not used
+seed 2026
+time 1000
+view -30 40 132 0.70710677 0.70710677 0 -0.70710677 0.70710677 0 0 0 1
+owner -46 24 64 -14 56 138
+def projectile_bullet_shotgun spawnclass idProjectile velocity 4000_0_0 launchFromBarrel 0
+projectile projectile_bullet_shotgun
+projbounds -0.5 -0.5 -0.5 0.5 0.5 0.5
+ammo 2 1 8 0 0
+kick 0.25 0.75
+brass 150
+push 120 -40 8
+inv 2 24
+clip 8
+barrel 3
+vjoint 3 12 -4 -6 1 0 0 0 1 0 0 0 1
+trace 0.4
+launch 13 9 0 1 1
+time 2500
+launch 13 9 0 1 1
+# silent and with no clip
+ammo 2 1 0 0 1
+launch 2 9 0.5 1.5 2
+query

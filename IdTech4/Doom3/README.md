@@ -156,3 +156,10 @@ I test su dati sintetici non sono stati eseguiti dall'autore. Vedi `CLAUDE.md`.
 superfici ambiente di particelle, le particelle vive e i loro indici. Su `mars_city1` (600 fotogrammi, Win32 e Win64
 uguali): `72 entities with a particle model; 37 particle surfaces in the views, 340 particles alive (2760 indexes)`;
 le altre righe del rendering cambiano di conseguenza (dettagli in `IdTech4\D3Render\CLAUDE.md`, sezione "Particelle").
+**Combattimento (2026-12-19, #255)**: il riepilogo ha in coda la riga `projectiles: <lanciati> launched, <esplosi> exploded, <spenti> fizzled` (`TD3GameComposition.ProjectileStats`) e c'e' il comando del gioco `script <testo>` (`Cmd_Script_f`, `TD3ScriptCommand`, come `damage` richiede il giocatore locale). Gli argomenti perdono le virgolette (come `idCmdArgs::Args`): lo script va passato come un solo argomento e senza stringhe letterali. Esempio deterministico su `mars_city1` (da PowerShell, con `Start-Process -ArgumentList` come stringa unica; da Git Bash le virgolette interne arrivano come `\"`):
+
+```
+Doom3.exe -headless -frames 600 +set fs_basepath <cartella> +set fs_savepath <cartella> +map game/mars_city1 +wait 100 +script "$tim_char_sentry_1.fireMissileAtTarget( $player1.getKey( $player1.getName() ), $player1.getName() )"
+```
+
+Senza comandi la riga dice 0 (nessuno spara su `mars_city1`, anche nel C++); con tre colpi (`fireMissileAtTarget`, `attackMissile`, `fireMissileAtTarget` a 30 fotogrammi l'uno dall'altro) `3 launched, 3 exploded, 0 fizzled` e 3 decalcomanie del gioco, a Win32 e Win64.

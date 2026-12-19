@@ -1,0 +1,43 @@
+# a pistol: one bullet per shot from the view, clip of 12, ammo 1 (bullets)
+seed 31
+time 4000
+view 100 200 68 0 1 0 -1 0 0 0 0 1
+owner 84 184 0 116 216 74
+def projectile_bullet_pistol spawnclass idProjectile velocity 7200_0_0 launchFromBarrel 0
+projectile projectile_bullet_pistol
+projbounds -1 -1 -1 1 1 1
+ammo 1 1 12 0 0
+kick 0.1 0.3
+brass 0
+inv 1 48
+clip 12
+query
+launch 1 0 0 1 1
+time 4400
+launch 1 0 0 1 1
+time 4416
+launch 1 0 0 1 1
+launch 1 0 0 1 1
+launch 1 0 0 1 1
+# a spread of 2 degrees and the light already on
+light 1
+launch 1 2 0 1 1
+query
+useammo 3
+query
+addtoclip 12
+query
+# empty clip: nothing
+clip 0
+launch 1 0 0 1 1
+# hidden: nothing
+clip 5
+hidden 1
+launch 1 0 0 1 1
+hidden 0
+# out of ammo
+inv 1 0
+launch 1 0 0 1 1
+query
+addtoclip 5
+query

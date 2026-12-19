@@ -29,7 +29,8 @@ uses
   DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.IdLib.IdLibFileData, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Intf,
   DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
-  DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound;
+  DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound,
+  DelphiDoom.D3Game.SysCmds.Script;
 
 type
   /// <summary>
@@ -53,8 +54,10 @@ type
     FSession: TD3Session;
     FGame: TD3GameComposition;
     FSound: TD3EngineSound;
+    FScriptCommand: TD3ScriptCommand;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
+    procedure ScriptCommand(const AArgs: TIdCmdArgs);
   public
     /// <summary>
     ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
@@ -111,6 +114,7 @@ constructor TD3EngineSteps.Create(const AEngineCVars: TD3EngineCVars; const ACVa
   const ASound: TD3EngineSound);
 begin
   inherited Create;
+  FScriptCommand := TD3ScriptCommand.Create;
   FSound := ASound;
   FEngineCVars := AEngineCVars;
   FEngineCVarsRef := AEngineCVars;
@@ -128,6 +132,7 @@ end;
 destructor TD3EngineSteps.Destroy;
 begin
   UnloadGameDLL;
+  FreeAndNil(FScriptCommand);
   inherited Destroy;
 end;
 
@@ -162,6 +167,13 @@ begin
     TD3DamageCommand.Execute(FGame.Game, AArgs);
 end;
 
+procedure TD3EngineSteps.ScriptCommand(const AArgs: TIdCmdArgs);
+begin
+  // a command of the game: nothing while there is no game
+  if Assigned(FGame) then
+    FScriptCommand.Execute(FGame.Game, FGame.Game, FGame.Machine, AArgs);
+end;
+
 procedure TD3EngineSteps.InitSIMD;
 begin
 end;
@@ -176,6 +188,8 @@ begin
   FCommands.AddCommand(SMapCommand, MapCommand, CMD_FL_SYSTEM, SMapDescription);
   FCommands.AddCommand(TD3DamageCommand.CommandName, DamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
     TD3DamageCommand.CommandDescription);
+  FCommands.AddCommand(TD3ScriptCommand.CommandName, ScriptCommand, CMD_FL_GAME or CMD_FL_CHEAT,
+    TD3ScriptCommand.CommandDescription);
 end;
 
 procedure TD3EngineSteps.InitLanguageDict;

@@ -1,0 +1,684 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 game library - the scenarios of the         }
+{  missiles of idAI                                                            }
+{                                                                              }
+{  The fakes of Tools\Verifica\255\harness_missile.cpp written in Delphi: the  }
+{  game (random numbers, entityDefs, the traces of the clip, the spawn of the  }
+{  projectiles, the aim of the target), the monster that shoots and the        }
+{  projectile. Every call writes the line of the golden format; the scenario   }
+{  runs on TD3AIMissile and TD3AITrajectory.                                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.MissileScenario;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  System.Classes, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Random,
+  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Scanner.IdDict,
+  DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.AI.Missile;
+
+type
+  /// <summary>The clip model of the harness: its bounds and its axis</summary>
+  TD3MissileFakeClipModel = class
+  public
+    /// <summary>The bounds</summary>
+    Bounds: TGeoBounds;
+    /// <summary>The axis</summary>
+    Axis: TIdMat3;
+  end;
+
+  /// <summary>A projectile of the harness: writes CREATE, LAUNCH and DELETE</summary>
+  // stile-ok: S05 i finti dell'harness stanno con il pilota che li usa
+  TD3MissileFakeProjectile = class(TInterfacedObject, ID3MissileProjectile)
+  strict private
+    FOut: TStringList;
+    FClipModel: TD3MissileFakeClipModel;
+  public
+    /// <summary>A projectile with that clip model (owned) that writes to that list</summary>
+    constructor Create(const AOut: TStringList; const ABounds: TGeoBounds; const AAxis: TIdMat3);
+    destructor Destroy; override;
+    /// <inheritdoc/>
+    function GetEntity: TObject;
+    /// <inheritdoc/>
+    procedure CreateAt(const AOwner: TObject; const AStart, ADir: TIdVec3);
+    /// <inheritdoc/>
+    procedure Launch(const AStart, ADir, APushVelocity: TIdVec3; const ATimeSinceFire, ALaunchPower,
+      ADamagePower: Single);
+    /// <inheritdoc/>
+    function GetClipModel: TObject;
+    /// <inheritdoc/>
+    function GetBounds: TGeoBounds;
+    /// <inheritdoc/>
+    function GetClipModelAxis: TIdMat3;
+    /// <inheritdoc/>
+    function GetAxis: TIdMat3;
+    /// <inheritdoc/>
+    procedure Delete;
+    /// <inheritdoc/>
+    procedure PostRemove;
+  end;
+
+  /// <summary>The game and the monster of the harness, and the commands of its scenarios</summary>
+  TD3MissileScenarioRunner = class(TInterfacedObject, ID3ShotWorld, ID3MissileShooter)
+  strict private
+    FOut: TStringList;
+    FRandom: TIdRandom;
+    FTime: Integer;
+    FEntityNumber: Integer;
+    FName: AnsiString;
+    FYaw: Single;
+    FView: TIdMat3;
+    FOrigin: TIdVec3;
+    FBounds: TGeoBounds;
+    FAbsBounds: TGeoBounds;
+    FGravityNormal: TIdVec3;
+    FGravityAxis: TIdMat3;
+    FSpawnArgs: TIdDict;
+    FDefs: TObjectDictionary<string, TIdDict>;
+    FProjectileBounds: TGeoBounds;
+    FProjectileAxis: TIdMat3;
+    FJointNames: TList<AnsiString>;
+    FJointOrigins: TList<TIdVec3>;
+    FJointAxes: TList<TIdMat3>;
+    FFractions: TList<Single>;
+    FHits: TList<Integer>;
+    FTargetKind: Integer;
+    FTargetAbsBounds: TGeoBounds;
+    FTargetHead: TIdVec3;
+    FTargetChest: TIdVec3;
+    FTimeOffset: Single;
+    FDiversity: Single;
+    FSelf: TObject;
+    FTarget: TObject;
+    FWorldEntity: TObject;
+    FMissile: TD3AIMissile;
+    function Target: TObject;
+    procedure Command(const AWords: TArray<string>);
+    function Action(const AWords: TArray<string>): Boolean;
+  public
+    /// <summary>A runner with the state of the harness at the start (seed 0, identity axes)</summary>
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>Runs every line of the scenario</summary>
+    procedure Run(const AScenario: TStrings);
+    /// <summary>The lines written</summary>
+    property Output: TStringList read FOut;
+    { ID3ShotWorld }
+    /// <inheritdoc/>
+    function GetTime: Integer;
+    /// <inheritdoc/>
+    function RandomFloat: Single;
+    /// <inheritdoc/>
+    function CRandomFloat: Single;
+    /// <inheritdoc/>
+    function SpawnProjectile(const ADefName: AnsiString): ID3MissileProjectile;
+    /// <inheritdoc/>
+    function FindEntityDefDict(const ADefName: AnsiString): TIdDict;
+    /// <inheritdoc/>
+    function Translation(const AStart, AEnd: TIdVec3; const AModel: TObject; const AAxis: TIdMat3;
+      const AContentMask: Integer; const APassEntity: TObject): TD3ShotTrace;
+    /// <inheritdoc/>
+    function CreateBoxModel(const ABounds: TGeoBounds): TObject;
+    /// <inheritdoc/>
+    function DescribeTarget(const AEntity: TObject): TD3AimTarget;
+    /// <inheritdoc/>
+    procedure Warning(const AText: AnsiString);
+    /// <inheritdoc/>
+    procedure Error(const AText: AnsiString);
+    { ID3MissileShooter }
+    /// <inheritdoc/>
+    function GetEntity: TObject;
+    /// <inheritdoc/>
+    function GetEntityNumber: Integer;
+    /// <inheritdoc/>
+    function GetName: AnsiString;
+    /// <inheritdoc/>
+    function GetEntityDefName: AnsiString;
+    /// <inheritdoc/>
+    function GetSpawnArgs: TIdDict;
+    /// <inheritdoc/>
+    function GetOrigin: TIdVec3;
+    /// <inheritdoc/>
+    function GetBounds: TGeoBounds;
+    /// <inheritdoc/>
+    function GetAbsBounds: TGeoBounds;
+    /// <inheritdoc/>
+    function GetGravityNormal: TIdVec3;
+    /// <inheritdoc/>
+    function GetGravityAxis: TIdMat3;
+    /// <inheritdoc/>
+    function GetViewAxis: TIdMat3;
+    /// <inheritdoc/>
+    function GetCurrentYaw: Single;
+    /// <inheritdoc/>
+    function GetJointWorldTransform(const AJointName: AnsiString; out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
+    /// <inheritdoc/>
+    procedure SetMuzzleFlashParms(const ATimeOffset, ADiversity: Single);
+    /// <inheritdoc/>
+    procedure BindProjectile(const AProjectile: TObject; const AJointName: AnsiString);
+  end;
+
+implementation
+
+uses
+  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.AI.Trajectory;
+
+const
+  TARGET_NONE = 0;
+  TARGET_ENTITY = 1;
+  TARGET_ACTOR = 2;
+  HIT_NONE = -1;
+  HIT_TARGET = 0;
+  HIT_WORLD = 1;
+  SUnknownCommand = 'ERROR unknown command %s';
+  SDefaultDefName = 'monster_test';
+
+function Bits(const AValue: Single): string;
+var
+  LValue: Single;
+begin
+  LValue := AValue;
+  Result := IntToHex(PCardinal(@LValue)^, 8);
+end;
+
+function VectorBits(const AVector: TIdVec3): string;
+begin
+  Result := ' ' + Bits(AVector.X) + ' ' + Bits(AVector.Y) + ' ' + Bits(AVector.Z);
+end;
+
+function MatrixBits(const AMatrix: TIdMat3): string;
+begin
+  Result := VectorBits(AMatrix.Rows[0]) + VectorBits(AMatrix.Rows[1]) + VectorBits(AMatrix.Rows[2]);
+end;
+
+// atof of the harness: the value as a float
+function Value(const AText: string): Single;
+begin
+  Result := TIdCNumbers.Atof(AnsiString(AText));
+end;
+
+function Vector(const AWords: TArray<string>; const AIndex: Integer): TIdVec3;
+begin
+  Result := TIdVec3.Create(Value(AWords[AIndex]), Value(AWords[AIndex + 1]), Value(AWords[AIndex + 2]));
+end;
+
+function Matrix(const AWords: TArray<string>; const AIndex: Integer): TIdMat3;
+begin
+  Result := TIdMat3.Create(Vector(AWords, AIndex), Vector(AWords, AIndex + 3), Vector(AWords, AIndex + 6));
+end;
+
+function Box(const AWords: TArray<string>; const AIndex: Integer): TGeoBounds;
+begin
+  Result := TGeoBounds.Make(TD3ClipConvert.ToGeo(Vector(AWords, AIndex)), TD3ClipConvert.ToGeo(Vector(AWords, AIndex + 3)));
+end;
+
+function Joint(const AWord: string): AnsiString;
+begin
+  if AWord = '-' then
+    Result := ''
+  else
+    Result := AnsiString(AWord);
+end;
+
+{ TD3MissileFakeProjectile }
+
+constructor TD3MissileFakeProjectile.Create(const AOut: TStringList; const ABounds: TGeoBounds; const AAxis: TIdMat3);
+begin
+  inherited Create;
+  FOut := AOut;
+  FClipModel := TD3MissileFakeClipModel.Create;
+  FClipModel.Bounds := ABounds;
+  FClipModel.Axis := AAxis;
+end;
+
+destructor TD3MissileFakeProjectile.Destroy;
+begin
+  FClipModel.Free;
+  inherited Destroy;
+end;
+
+function TD3MissileFakeProjectile.GetEntity: TObject;
+begin
+  Result := Self;
+end;
+
+procedure TD3MissileFakeProjectile.CreateAt(const AOwner: TObject; const AStart, ADir: TIdVec3);
+begin
+  FOut.Add('CREATE' + VectorBits(AStart) + VectorBits(ADir));
+end;
+
+procedure TD3MissileFakeProjectile.Launch(const AStart, ADir, APushVelocity: TIdVec3; const ATimeSinceFire,
+  ALaunchPower, ADamagePower: Single);
+begin
+  FOut.Add('LAUNCH' + VectorBits(AStart) + VectorBits(ADir) + VectorBits(APushVelocity) + ' ' + Bits(ATimeSinceFire) +
+    ' ' + Bits(ALaunchPower) + ' ' + Bits(ADamagePower));
+end;
+
+function TD3MissileFakeProjectile.GetClipModel: TObject;
+begin
+  Result := FClipModel;
+end;
+
+function TD3MissileFakeProjectile.GetBounds: TGeoBounds;
+begin
+  Result := FClipModel.Bounds;
+end;
+
+function TD3MissileFakeProjectile.GetClipModelAxis: TIdMat3;
+begin
+  Result := FClipModel.Axis;
+end;
+
+function TD3MissileFakeProjectile.GetAxis: TIdMat3;
+begin
+  Result := FClipModel.Axis;
+end;
+
+procedure TD3MissileFakeProjectile.Delete;
+begin
+  FOut.Add('DELETE');
+end;
+
+procedure TD3MissileFakeProjectile.PostRemove;
+begin
+end;
+
+{ TD3MissileScenarioRunner }
+
+constructor TD3MissileScenarioRunner.Create;
+begin
+  inherited Create;
+  FOut := TStringList.Create;
+  FRandom := TIdRandom.Create(0);
+  FName := 'monster';
+  FView := TIdMat3.Identity;
+  FBounds := TGeoBounds.Make(TGeoVec3.Origin, TGeoVec3.Origin);
+  FAbsBounds := FBounds;
+  FTargetAbsBounds := FBounds;
+  FProjectileBounds := FBounds;
+  FProjectileAxis := TIdMat3.Identity;
+  FGravityNormal := TIdVec3.Create(0, 0, -1);
+  FGravityAxis := TIdMat3.Identity;
+  FSpawnArgs := TIdDict.Create;
+  FSpawnArgs.SetValue('classname', SDefaultDefName);
+  FDefs := TObjectDictionary<string, TIdDict>.Create([doOwnsValues]);
+  FJointNames := TList<AnsiString>.Create;
+  FJointOrigins := TList<TIdVec3>.Create;
+  FJointAxes := TList<TIdMat3>.Create;
+  FFractions := TList<Single>.Create;
+  FHits := TList<Integer>.Create;
+  FSelf := TObject.Create;
+  FTarget := TObject.Create;
+  FWorldEntity := TObject.Create;
+end;
+
+destructor TD3MissileScenarioRunner.Destroy;
+begin
+  FreeAndNil(FMissile);
+  FWorldEntity.Free;
+  FTarget.Free;
+  FSelf.Free;
+  FHits.Free;
+  FFractions.Free;
+  FJointAxes.Free;
+  FJointOrigins.Free;
+  FJointNames.Free;
+  FDefs.Free;
+  FSpawnArgs.Free;
+  FOut.Free;
+  inherited Destroy;
+end;
+
+function TD3MissileScenarioRunner.Target: TObject;
+begin
+  if FTargetKind = TARGET_NONE then
+    Result := nil
+  else
+    Result := FTarget;
+end;
+
+procedure TD3MissileScenarioRunner.Run(const AScenario: TStrings);
+var
+  LLine: string;
+  LWords: TArray<string>;
+begin
+  // the missile holds the runner by its interfaces: it goes at the end of the run, so that the runner can go
+  FMissile := TD3AIMissile.Create(Self, Self);
+  try
+    for LLine in AScenario do
+    begin
+      LWords := Trim(LLine).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
+      if (Length(LWords) = 0) or LWords[0].StartsWith('#') then
+        Continue;
+      FOut.Add('CMD ' + TrimRight(LLine));
+      Command(LWords);
+    end;
+  finally
+    FreeAndNil(FMissile);
+  end;
+end;
+
+procedure TD3MissileScenarioRunner.Command(const AWords: TArray<string>);
+var
+  LIndex: Integer;
+  LDict: TIdDict;
+  LCommand: string;
+begin
+  LCommand := AWords[0];
+  if LCommand = 'seed' then
+    FRandom.SetSeed(StrToInt(AWords[1]))
+  else if LCommand = 'time' then
+    FTime := StrToInt(AWords[1])
+  else if LCommand = 'entnum' then
+    FEntityNumber := StrToInt(AWords[1])
+  else if LCommand = 'name' then
+    FName := AnsiString(AWords[1])
+  else if LCommand = 'yaw' then
+    FYaw := Value(AWords[1])
+  else if LCommand = 'view' then
+    FView := Matrix(AWords, 1)
+  else if LCommand = 'origin' then
+    FOrigin := Vector(AWords, 1)
+  else if LCommand = 'bounds' then
+    FBounds := Box(AWords, 1)
+  else if LCommand = 'abs' then
+    FAbsBounds := Box(AWords, 1)
+  else if LCommand = 'gravnormal' then
+    FGravityNormal := Vector(AWords, 1)
+  else if LCommand = 'gravaxis' then
+    FGravityAxis := Matrix(AWords, 1)
+  else if LCommand = 'key' then
+    FSpawnArgs.SetValue(AnsiString(AWords[1]), AnsiString(AWords[2]))
+  else if LCommand = 'def' then
+  begin
+    LDict := TIdDict.Create;
+    LIndex := 2;
+    while LIndex + 1 < Length(AWords) do
+    begin
+      // '_' in a value stands for a space (vectors)
+      LDict.SetValue(AnsiString(AWords[LIndex]), AnsiString(StringReplace(AWords[LIndex + 1], '_', ' ', [rfReplaceAll])));
+      Inc(LIndex, 2);
+    end;
+    FDefs.AddOrSetValue(LowerCase(AWords[1]), LDict);
+  end
+  else if LCommand = 'projbounds' then
+    FProjectileBounds := Box(AWords, 1)
+  else if LCommand = 'projaxis' then
+    FProjectileAxis := Matrix(AWords, 1)
+  else if LCommand = 'joint' then
+  begin
+    FJointNames.Add(AnsiString(AWords[1]));
+    FJointOrigins.Add(Vector(AWords, 2));
+    FJointAxes.Add(Matrix(AWords, 5));
+  end
+  else if LCommand = 'trace' then
+  begin
+    FFractions.Add(Value(AWords[1]));
+    if AWords[2] = 'target' then
+      FHits.Add(HIT_TARGET)
+    else if AWords[2] = 'world' then
+      FHits.Add(HIT_WORLD)
+    else
+      FHits.Add(HIT_NONE);
+  end
+  else if LCommand = 'target' then
+  begin
+    if AWords[1] = 'entity' then
+      FTargetKind := TARGET_ENTITY
+    else if AWords[1] = 'actor' then
+      FTargetKind := TARGET_ACTOR
+    else
+      FTargetKind := TARGET_NONE;
+  end
+  else if LCommand = 'targetabs' then
+    FTargetAbsBounds := Box(AWords, 1)
+  else if LCommand = 'targetaim' then
+  begin
+    FTargetHead := Vector(AWords, 1);
+    FTargetChest := Vector(AWords, 4);
+  end
+  else if Action(AWords) then
+  begin
+    if (LCommand = 'launch') or (LCommand = 'missile') then
+      FOut.Add('FLASH ' + Bits(FTimeOffset) + ' ' + Bits(FDiversity));
+    FOut.Add('RANDOM ' + IntToStr(FRandom.GetSeed));
+  end;
+end;
+
+function TD3MissileScenarioRunner.Action(const AWords: TArray<string>): Boolean;
+var
+  LCommand, LLine: string;
+  LDir, LMuzzle: TIdVec3;
+  LAxis: TIdMat3;
+  LResult: Boolean;
+  LProjectile: ID3MissileProjectile;
+  LBallistics: TD3BallisticsPair;
+  LCount, LIndex: Integer;
+begin
+  Result := True;
+  LCommand := AWords[0];
+  if LCommand = 'spawn' then
+  begin
+    FMissile.Spawn;
+    FOut.Add('MEASURE ' + Bits(FMissile.ProjectileRadius) + ' ' + Bits(FMissile.ProjectileSpeed) +
+      VectorBits(FMissile.ProjectileGravity));
+  end
+  else if LCommand = 'launch' then
+  begin
+    LProjectile := FMissile.LaunchProjectile(Joint(AWords[1]), Target, StrToInt(AWords[2]) <> 0);
+    FOut.Add('RESULT ' + IntToStr(Ord(Assigned(LProjectile))));
+  end
+  else if LCommand = 'aim' then
+  begin
+    LResult := FMissile.GetAimDir(Vector(AWords, 1), Target, FSelf, LDir);
+    FOut.Add('AIM ' + IntToStr(Ord(LResult)) + VectorBits(LDir));
+  end
+  else if LCommand = 'missile' then
+  begin
+    LProjectile := FMissile.LaunchMissile(Vector(AWords, 1), Vector(AWords, 4));
+    FOut.Add('RETURN ' + IntToStr(Ord(Assigned(LProjectile))));
+  end
+  else if LCommand = 'muzzle' then
+  begin
+    LMuzzle.Zero;
+    LAxis := TIdMat3.Identity;
+    FMissile.GetMuzzle(Joint(AWords[1]), LMuzzle, LAxis);
+    FOut.Add('MUZZLE' + VectorBits(LMuzzle));
+  end
+  else if LCommand = 'ballistics' then
+  begin
+    LCount := TD3AITrajectory.Ballistics(Vector(AWords, 1), Vector(AWords, 4), Value(AWords[7]), Value(AWords[8]),
+      LBallistics);
+    LLine := 'BAL ' + IntToStr(LCount);
+    for LIndex := 0 to LCount - 1 do
+      LLine := LLine + ' ' + Bits(LBallistics[LIndex].Angle) + ' ' + Bits(LBallistics[LIndex].Time);
+    FOut.Add(LLine);
+  end
+  else
+  begin
+    FOut.Add(Format(SUnknownCommand, [LCommand]));
+    Result := False;
+  end;
+end;
+
+function TD3MissileScenarioRunner.GetTime: Integer;
+begin
+  Result := FTime;
+end;
+
+function TD3MissileScenarioRunner.RandomFloat: Single;
+begin
+  Result := FRandom.RandomFloat;
+end;
+
+function TD3MissileScenarioRunner.CRandomFloat: Single;
+begin
+  Result := FRandom.CRandomFloat;
+end;
+
+function TD3MissileScenarioRunner.SpawnProjectile(const ADefName: AnsiString): ID3MissileProjectile;
+begin
+  FOut.Add('SPAWN ' + string(ADefName));
+  Result := TD3MissileFakeProjectile.Create(FOut, FProjectileBounds, FProjectileAxis);
+end;
+
+function TD3MissileScenarioRunner.FindEntityDefDict(const ADefName: AnsiString): TIdDict;
+begin
+  if not FDefs.TryGetValue(LowerCase(string(ADefName)), Result) then
+    Result := nil;
+end;
+
+function TD3MissileScenarioRunner.Translation(const AStart, AEnd: TIdVec3; const AModel: TObject;
+  const AAxis: TIdMat3; const AContentMask: Integer; const APassEntity: TObject): TD3ShotTrace;
+var
+  LLine: string;
+  LHit: Integer;
+begin
+  LLine := 'TRACE' + VectorBits(AStart) + VectorBits(AEnd);
+  if AModel is TD3MissileFakeClipModel then
+    LLine := LLine + VectorBits(TD3ClipConvert.ToId(TD3MissileFakeClipModel(AModel).Bounds.Mins)) +
+      VectorBits(TD3ClipConvert.ToId(TD3MissileFakeClipModel(AModel).Bounds.Maxs))
+  else
+    LLine := LLine + VectorBits(TIdVec3.Create(0, 0, 0)) + VectorBits(TIdVec3.Create(0, 0, 0));
+  FOut.Add(LLine + MatrixBits(AAxis) + ' ' + IntToStr(AContentMask));
+  Result.Fraction := 1;
+  LHit := HIT_NONE;
+  if FFractions.Count > 0 then
+  begin
+    Result.Fraction := FFractions[0];
+    LHit := FHits[0];
+    FFractions.Delete(0);
+    FHits.Delete(0);
+  end;
+  Result.EndPos := AStart + (AEnd - AStart) * Result.Fraction;
+  case LHit of
+    HIT_TARGET: Result.Entity := Target;
+    HIT_WORLD: Result.Entity := FWorldEntity;
+  else
+    Result.Entity := nil;
+  end;
+end;
+
+function TD3MissileScenarioRunner.CreateBoxModel(const ABounds: TGeoBounds): TObject;
+var
+  LModel: TD3MissileFakeClipModel;
+begin
+  LModel := TD3MissileFakeClipModel.Create;
+  LModel.Bounds := ABounds;
+  LModel.Axis := TIdMat3.Identity;
+  Result := LModel;
+end;
+
+function TD3MissileScenarioRunner.DescribeTarget(const AEntity: TObject): TD3AimTarget;
+begin
+  Result := Default(TD3AimTarget);
+  Result.Entity := AEntity;
+  Result.AbsBounds := FTargetAbsBounds;
+  Result.IsActor := FTargetKind = TARGET_ACTOR;
+  Result.HeadPos := FTargetHead;
+  Result.ChestPos := FTargetChest;
+end;
+
+procedure TD3MissileScenarioRunner.Warning(const AText: AnsiString);
+begin
+  FOut.Add('WARNING ' + string(AText));
+end;
+
+procedure TD3MissileScenarioRunner.Error(const AText: AnsiString);
+begin
+  FOut.Add('ERROR ' + string(AText));
+  Abort;
+end;
+
+function TD3MissileScenarioRunner.GetEntity: TObject;
+begin
+  Result := FSelf;
+end;
+
+function TD3MissileScenarioRunner.GetEntityNumber: Integer;
+begin
+  Result := FEntityNumber;
+end;
+
+function TD3MissileScenarioRunner.GetName: AnsiString;
+begin
+  Result := FName;
+end;
+
+function TD3MissileScenarioRunner.GetEntityDefName: AnsiString;
+begin
+  Result := FSpawnArgs.GetString('classname');
+end;
+
+function TD3MissileScenarioRunner.GetSpawnArgs: TIdDict;
+begin
+  Result := FSpawnArgs;
+end;
+
+function TD3MissileScenarioRunner.GetOrigin: TIdVec3;
+begin
+  Result := FOrigin;
+end;
+
+function TD3MissileScenarioRunner.GetBounds: TGeoBounds;
+begin
+  Result := FBounds;
+end;
+
+function TD3MissileScenarioRunner.GetAbsBounds: TGeoBounds;
+begin
+  Result := FAbsBounds;
+end;
+
+function TD3MissileScenarioRunner.GetGravityNormal: TIdVec3;
+begin
+  Result := FGravityNormal;
+end;
+
+function TD3MissileScenarioRunner.GetGravityAxis: TIdMat3;
+begin
+  Result := FGravityAxis;
+end;
+
+function TD3MissileScenarioRunner.GetViewAxis: TIdMat3;
+begin
+  Result := FView;
+end;
+
+function TD3MissileScenarioRunner.GetCurrentYaw: Single;
+begin
+  Result := FYaw;
+end;
+
+function TD3MissileScenarioRunner.GetJointWorldTransform(const AJointName: AnsiString; out AOrigin: TIdVec3;
+  out AAxis: TIdMat3): Boolean;
+var
+  LIndex: Integer;
+begin
+  LIndex := FJointNames.IndexOf(AJointName);
+  Result := LIndex >= 0;
+  if Result then
+  begin
+    AOrigin := FJointOrigins[LIndex];
+    AAxis := FJointAxes[LIndex];
+  end;
+end;
+
+procedure TD3MissileScenarioRunner.SetMuzzleFlashParms(const ATimeOffset, ADiversity: Single);
+begin
+  FTimeOffset := ATimeOffset;
+  FDiversity := ADiversity;
+end;
+
+procedure TD3MissileScenarioRunner.BindProjectile(const AProjectile: TObject; const AJointName: AnsiString);
+begin
+end;
+
+end.

@@ -88,6 +88,7 @@ const
     '%d indexes; %d gui warnings ' +
     '(%d distinct)';
   SGuiWarning = 'gui warning: %s';
+  SSummaryProjectiles = 'projectiles: %d launched, %d exploded, %d fizzled';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -292,6 +293,9 @@ begin
   Print(LGuiLine);
   for LWarning in LGuiWarnings do
     Print(Format(SGuiWarning, [LWarning]));
+  if Assigned(AEngine.Game.ProjectileStats) then
+    Print(Format(SSummaryProjectiles, [AEngine.Game.ProjectileStats.GetLaunched,
+      AEngine.Game.ProjectileStats.GetExploded, AEngine.Game.ProjectileStats.GetFizzled]));
 end;
 
 end.

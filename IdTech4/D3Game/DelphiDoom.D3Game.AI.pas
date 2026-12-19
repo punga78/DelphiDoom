@@ -30,7 +30,8 @@ uses
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn,
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
-  DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf;
+  DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.D3Game.AI.Missile,
+  DelphiDoom.D3Game.Missile.Intf;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -63,6 +64,8 @@ type
     FAvoidance: TD3AIAvoidance;
     FAvoidBody: IAvoidBody;
     FKick: TD3AIKick;
+    // nil in a world that is not a game
+    FMissile: TD3AIMissile;
     procedure SpawnAI;
     procedure InstallAvoidance;
     function AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
@@ -86,6 +89,7 @@ type
     procedure UpdateAIScript;
     procedure ClearFrameFlags;
     procedure SpawnDrops;
+    function CreateShooter: ID3MissileShooter;
   public
     /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
@@ -158,6 +162,8 @@ type
     property Activated: Boolean read FActivated;
     /// <summary>idAI::chat_time: when the next idle sound would be, 0 if the AI has none</summary>
     property ChatTime: Integer read FChatTime;
+    /// <summary>The missiles (<c>def_projectile</c>); nil in a world that is not a game</summary>
+    property Missile: TD3AIMissile read FMissile;
   end;
 
 implementation
@@ -169,7 +175,8 @@ uses
   DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF, DelphiDoom.D3Game.ShotWorld,
+  DelphiDoom.D3Game.ActorShooter;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -217,12 +224,28 @@ begin
   FGravity := AGravity;
   FTurning := TD3AITurn.Create;
   FMovement := TD3AIMovement.Create(Game, CreateMoveBody);
+  if Assigned(Game) then
+    FMissile := TD3AIMissile.Create(TD3GameShotWorld.Create(Game, World), CreateShooter);
+end;
+
+function TD3AI.CreateShooter: ID3MissileShooter;
+var
+  LSelf: TD3AI;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result := TD3ActorShooter.Create(Self,
+    function: Single
+    begin
+      Result := LSelf.Turning.CurrentYaw;
+    end);
 end;
 
 destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FMissile);
   FreeAndNil(FKick);
   FreeAndNil(FAvoidance);
   FAvoidBody := nil;
@@ -332,6 +355,9 @@ begin
   end;
   SetAas;
   InstallAvoidance;
+  // the projectile is spawned once to be measured, then deleted
+  if Assigned(FMissile) then
+    FMissile.Spawn;
 
   if (FNumCinematics <> 0) or SpawnArgs.GetBool('hide') or SpawnArgs.GetBool('teleport') or
     SpawnArgs.GetBool('trigger_anim') then
@@ -824,7 +850,9 @@ var
   LLength: Integer;
   LModelDeath: AnsiString;
 begin
-  // EndAttack: no attacks; the inflictor is not known here, so there is no special damage
+  if Assigned(FMissile) then
+    FMissile.EndAttack;
+  // the inflictor is not known here, so there is no special damage
   if Assigned(Game) and Assigned(Game.GetActorScripts) then
     Game.GetActorScripts.SetFloat(EntityNumber, SSpecialDamage, 0);
   if GetFlag(SDead) then
@@ -854,7 +882,9 @@ begin
   ActivateTargets(nil);
 
   RemoveAttachments;
-  // RemoveProjectile, ClearEnemy: no projectile, no enemy
+  if Assigned(FMissile) then
+    FMissile.RemoveProjectile;
+  // ClearEnemy: no enemy
   FMovement.StopMove(TD3MoveStatus.Done);
   SetFlag(SDead, True);
 
