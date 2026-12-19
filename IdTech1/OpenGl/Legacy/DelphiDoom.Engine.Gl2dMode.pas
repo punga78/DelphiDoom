@@ -49,15 +49,15 @@ uses
 
 class procedure TEngineGl2dMode.Enable;
 var
-  vPort: array[0..3] of GLInt;
+  LVPort: array[0..3] of GLInt;
 begin
-  glGetIntegerv(GL_VIEWPORT, @vPort);
+  glGetIntegerv(GL_VIEWPORT, @LVPort);
 
   glMatrixMode(GL_PROJECTION);
   glPushMatrix;
   glLoadIdentity;
 
-  glOrtho(0, vPort[2], 0, vPort[3], -1, 1);
+  glOrtho(0, LVPort[2], 0, LVPort[3], -1, 1);
   glMatrixMode(GL_MODELVIEW);
   glPushMatrix;
   glLoadIdentity;

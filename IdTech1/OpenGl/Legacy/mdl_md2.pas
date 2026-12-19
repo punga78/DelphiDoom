@@ -45,30 +45,30 @@ uses
 type
   TMD2Model = class(TBaseModel)
   protected
-    fNumFrames: integer;
-    fNumVertexes: integer;
-    fdata: IMd2Model;
+    FNumFrames: integer;
+    FNumVertexes: integer;
+    FData: IMd2Model;
     // the vertexes of each frame and the texture points: the memory is of fdata, the draw does
     // not call the interface
-    fframes: array of PGLVertex;
-    UV: PGLTexcoord;
-    precalc: PGLuintArray;
-    fname: string;
+    FFrames: array of PGLVertex;
+    FUV: PGLTexcoord;
+    FPrecalc: PGLuintArray;
+    FName: string;
     procedure RefreshFrames;
   public
-    constructor Create(const name: string;
-      const xoffset, yoffset, zoffset: float;
-      const xscale, yscale, zscale: float;
-      const additionalframes: TDStringList); override;
+    constructor Create(const AName: string;
+      const AXoffset, AYoffset, AZoffset: float;
+      const AXscale, AYscale, AZscale: float;
+      const AAdditionalframes: TDStringList); override;
     destructor Destroy; override;
-    function MergeFrames(const m: TBaseModel): boolean; virtual;
-    procedure Draw(const frm1, frm2: integer; const offset: float); override;
-    procedure DrawSimple(const frm: integer); override;
-    function StartFrame(const i: integer): integer; overload; virtual;
-    function EndFrame(const i: integer): integer; overload; virtual;
-    function StartFrame(const frame: string): integer; overload; virtual;
-    function EndFrame(const frame: string): integer; overload; virtual;
-    function FrameName(const i: integer): string; virtual;
+    function MergeFrames(const AM: TBaseModel): boolean; virtual;
+    procedure Draw(const AFrm1, AFrm2: integer; const AOffset: float); override;
+    procedure DrawSimple(const AFrm: integer); override;
+    function StartFrame(const AI: integer): integer; overload; virtual;
+    function EndFrame(const AI: integer): integer; overload; virtual;
+    function StartFrame(const AFrame: string): integer; overload; virtual;
+    function EndFrame(const AFrame: string): integer; overload; virtual;
+    function FrameName(const AI: integer): string; virtual;
   end;
 
 implementation
@@ -92,66 +92,66 @@ uses
 // TMD2Model.Create
 //
 //==============================================================================
-constructor TMD2Model.Create(const name: string;
-  const xoffset, yoffset, zoffset: float;
-  const xscale, yscale, zscale: float;
-  const additionalframes: TDStringList);
+constructor TMD2Model.Create(const AName: string;
+  const AXoffset, AYoffset, AZoffset: float;
+  const AXscale, AYscale, AZscale: float;
+  const AAdditionalframes: TDStringList);
 var
-  strm: TPakStream;
-  i: Integer;
-  m: TMD2Model;
-  placement: TModelPlacement;
-  bytes: TBytes;
+  LStrm: TPakStream;
+  LI: Integer;
+  LM: TMD2Model;
+  LPlacement: TModelPlacement;
+  LBytes: TBytes;
 begin
   Inherited;
-  TDelphiRoutines.printf('  Found external model %s'#13#10, [name]);
-  fname := name;
-  fNumFrames := 0;
-  fNumVertexes := 0;
-  UV := nil;
+  TDelphiRoutines.printf('  Found external model %s'#13#10, [AName]);
+  FName := AName;
+  FNumFrames := 0;
+  FNumVertexes := 0;
+  FUV := nil;
   // the offsets and the scales are in map units: the library gets them divided by MAP_COEFF
-  placement.OffsetX := xoffset / MAP_COEFF;
-  placement.OffsetY := yoffset / MAP_COEFF;
-  placement.OffsetZ := zoffset / MAP_COEFF;
-  placement.ScaleX := xscale / MAP_COEFF;
-  placement.ScaleY := yscale / MAP_COEFF;
-  placement.ScaleZ := zscale / MAP_COEFF;
-  strm := TPakStream.Create(fname, pm_prefered, TGameDefState.gamedirectories);
-  if strm.IOResult <> 0 then
+  LPlacement.OffsetX := AXoffset / MAP_COEFF;
+  LPlacement.OffsetY := AYoffset / MAP_COEFF;
+  LPlacement.OffsetZ := AZoffset / MAP_COEFF;
+  LPlacement.ScaleX := AXscale / MAP_COEFF;
+  LPlacement.ScaleY := AYscale / MAP_COEFF;
+  LPlacement.ScaleZ := AZscale / MAP_COEFF;
+  LStrm := TPakStream.Create(FName, pm_prefered, TGameDefState.gamedirectories);
+  if LStrm.IOResult <> 0 then
   begin
-    strm.Free;
-    strm := TPakStream.Create(fname, pm_short, '', FOLDER_MODELS);
+    LStrm.Free;
+    LStrm := TPakStream.Create(FName, pm_short, '', FOLDER_MODELS);
   end;
-  if strm.IOResult <> 0 then
-    I_Error('TMD2Model.Create(): Can not find model %s!', [fname]);
+  if LStrm.IOResult <> 0 then
+    I_Error('TMD2Model.Create(): Can not find model %s!', [FName]);
 
-  SetLength(bytes, strm.Size);
-  if Length(bytes) > 0 then
-    strm.Read(bytes[0], Length(bytes));
-  strm.Free;
+  SetLength(LBytes, LStrm.Size);
+  if Length(LBytes) > 0 then
+    LStrm.Read(LBytes[0], Length(LBytes));
+  LStrm.Free;
 
   try
     // the reader of MD2 files has no state and no dependencies: one for each file
-    fdata := TModelsFactory.CreateMd2Parser.Parse(bytes, placement);
+    FData := TModelsFactory.CreateMd2Parser.Parse(LBytes, LPlacement);
   except
     on E: EModelsException do
-      I_Error('TMD2Model.Create(): %s (%s)', [E.Message, fname]);
+      I_Error('TMD2Model.Create(): %s (%s)', [E.Message, FName]);
   end;
 
-  fNumFrames := fdata.FrameCount;
-  fNumVertexes := fdata.VertexCount;
+  FNumFrames := FData.FrameCount;
+  FNumVertexes := FData.VertexCount;
   RefreshFrames;
-  precalc := TDelphiRoutines.mallocz(fNumFrames * SizeOf(GLuint));
+  FPrecalc := TDelphiRoutines.mallocz(FNumFrames * SizeOf(GLuint));
 
-  if additionalframes <> nil then
-    for i := 0 to additionalframes.Count - 1 do
+  if Assigned(AAdditionalframes) then
+    for LI := 0 to AAdditionalframes.Count - 1 do
     begin
-      m := TMD2Model.Create(additionalframes.strings[i],
-        xoffset, yoffset, zoffset,
-        xscale, yscale, zscale, nil);
-      if not MergeFrames(m) then
-        I_Error('TMD2Model.MergeFrames(): Can not merge model "%s" into model "%s"', [additionalframes.strings[i], fname]);
-      m.Free;
+      LM := TMD2Model.Create(AAdditionalframes.strings[LI],
+        AXoffset, AYoffset, AZoffset,
+        AXscale, AYscale, AZscale, nil);
+      if not MergeFrames(LM) then
+        I_Error('TMD2Model.MergeFrames(): Can not merge model "%s" into model "%s"', [AAdditionalframes.strings[LI], FName]);
+      LM.Free;
     end;
 
 end;
@@ -163,12 +163,12 @@ end;
 //==============================================================================
 procedure TMD2Model.RefreshFrames;
 var
-  i: integer;
+  LI: integer;
 begin
-  SetLength(fframes, fdata.FrameCount);
-  for i := 0 to fdata.FrameCount - 1 do
-    fframes[i] := PGLVertex(fdata.GetFrameVertices(i));
-  UV := PGLTexcoord(fdata.GetTexCoords);
+  SetLength(FFrames, FData.FrameCount);
+  for LI := 0 to FData.FrameCount - 1 do
+    FFrames[LI] := PGLVertex(FData.GetFrameVertices(LI));
+  FUV := PGLTexcoord(FData.GetTexCoords);
 end;
 
 //==============================================================================
@@ -176,33 +176,33 @@ end;
 // TMD2Model.MergeFrames
 //
 //==============================================================================
-function TMD2Model.MergeFrames(const m: TBaseModel): boolean;
+function TMD2Model.MergeFrames(const AM: TBaseModel): boolean;
 var
-  model: TMD2Model;
-  oldframes: integer;
-  i: integer;
+  LModel: TMD2Model;
+  LOldframes: integer;
+  LI: integer;
 begin
-  if not (m is TMD2Model) then
+  if not (AM is TMD2Model) then
   begin
     Result := False;
     Exit;
   end;
 
-  model := m as TMD2Model;
-  if not fdata.MergeFrames(model.fdata) then
+  LModel := AM as TMD2Model;
+  if not FData.MergeFrames(LModel.fdata) then
   begin
     Result := False;
     Exit;
   end;
 
-  oldframes := fNumFrames;
-  fNumFrames := fdata.FrameCount;
+  LOldframes := FNumFrames;
+  FNumFrames := FData.FrameCount;
 
-  TDelphiRoutines.realloc(pointer(precalc),
-    oldframes * SizeOf(GLuint),
-    fNumFrames * SizeOf(GLuint));
-  for i := oldframes to fNumFrames - 1 do
-    precalc[i] := 0;
+  TDelphiRoutines.realloc(pointer(FPrecalc),
+    LOldframes * SizeOf(GLuint),
+    FNumFrames * SizeOf(GLuint));
+  for LI := LOldframes to FNumFrames - 1 do
+    FPrecalc[LI] := 0;
 
   RefreshFrames;
 
@@ -216,15 +216,15 @@ end;
 //==============================================================================
 destructor TMD2Model.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumFrames - 1 do
-    if precalc[i] > 0 then
-      glDeleteLists(precalc[i], 1);
-  TDelphiRoutines.memfree(pointer(precalc), fNumFrames * SizeOf(GLuint));
-  fframes := nil;
-  UV := nil;
-  fdata := nil;
+  for LI := 0 to FNumFrames - 1 do
+    if FPrecalc[LI] > 0 then
+      glDeleteLists(FPrecalc[LI], 1);
+  TDelphiRoutines.memfree(pointer(FPrecalc), FNumFrames * SizeOf(GLuint));
+  FFrames := nil;
+  FUV := nil;
+  FData := nil;
 
   Inherited;
 end;
@@ -234,46 +234,46 @@ end;
 // TMD2Model.Draw
 //
 //==============================================================================
-procedure TMD2Model.Draw(const frm1, frm2: integer; const offset: float);
+procedure TMD2Model.Draw(const AFrm1, AFrm2: integer; const AOffset: float);
 var
-  w2: float;
-  v1, v2, mark: PGLVertex;
-  x, y, z: float;
-  coord: PGLTexcoord;
+  LW2: float;
+  LV1, LV2, LMark: PGLVertex;
+  LX, LY, LZ: float;
+  LCoord: PGLTexcoord;
 begin
 {$IFDEF DEBUG}
-  TDelphiRoutines.printf('gametic=%d, frm1=%d, frm2=%d, offset=%2.2f'#13#10, [TGameSession.GameTic, frm1, frm2, offset]);
+  TDelphiRoutines.printf('gametic=%d, frm1=%d, frm2=%d, offset=%2.2f'#13#10, [TGameSession.GameTic, AFrm1, AFrm2, AOffset]);
 {$ENDIF}
-  if (frm1 = frm2) or (frm2 < 0) or (offset < 0.01) then
+  if (AFrm1 = AFrm2) or (AFrm2 < 0) or (AOffset < 0.01) then
   begin
-    DrawSimple(frm1);
+    DrawSimple(AFrm1);
     exit;
   end;
 
-  if offset > 0.99 then
+  if AOffset > 0.99 then
   begin
-    DrawSimple(frm2);
+    DrawSimple(AFrm2);
     exit;
   end;
 
-  w2 := 1.0 - offset;
+  LW2 := 1.0 - AOffset;
 
-  v1 := fframes[frm1];
-  mark := PGLVertex(NativeUInt(fframes[frm1]) + NativeUInt(fNumVertexes) * SizeOf(GLVertex));
-  v2 := fframes[frm2];
-  coord := UV;
+  LV1 := FFrames[AFrm1];
+  LMark := PGLVertex(NativeUInt(FFrames[AFrm1]) + NativeUInt(FNumVertexes) * SizeOf(GLVertex));
+  LV2 := FFrames[AFrm2];
+  LCoord := FUV;
 
   glBegin(GL_TRIANGLES);
-    while NativeUInt(v1) < NativeUInt(mark) do
+    while NativeUInt(LV1) < NativeUInt(LMark) do
     begin
-      x := v1.x * w2 + v2.x * offset;
-      y := v1.y * w2 + v2.y * offset;
-      z := v1.z * w2 + v2.z * offset;
-      glTexCoord2fv(@coord.u);
-      glVertex3f(x, y, z);
-      inc(v1);
-      inc(v2);
-      inc(coord);
+      LX := LV1.x * LW2 + LV2.x * AOffset;
+      LY := LV1.y * LW2 + LV2.y * AOffset;
+      LZ := LV1.z * LW2 + LV2.z * AOffset;
+      glTexCoord2fv(@LCoord.u);
+      glVertex3f(LX, LY, LZ);
+      inc(LV1);
+      inc(LV2);
+      inc(LCoord);
     end;
   glEnd;
 end;
@@ -283,29 +283,29 @@ end;
 // TMD2Model.DrawSimple
 //
 //==============================================================================
-procedure TMD2Model.DrawSimple(const frm: integer);
+procedure TMD2Model.DrawSimple(const AFrm: integer);
 var
-  i: integer;
-  vert: PGLVertex;
-  coord: PGLTexcoord;
+  LI: integer;
+  LVert: PGLVertex;
+  LCoord: PGLTexcoord;
 begin
-  if precalc[frm] > 0 then
-    glCallList(precalc[frm])
+  if FPrecalc[AFrm] > 0 then
+    glCallList(FPrecalc[AFrm])
   else
   begin
-    precalc[frm] := glGenLists(1);
+    FPrecalc[AFrm] := glGenLists(1);
 
-    glNewList(precalc[frm], GL_COMPILE_AND_EXECUTE);
+    glNewList(FPrecalc[AFrm], GL_COMPILE_AND_EXECUTE);
 
-      vert := fframes[frm];
-      coord := UV;
+      LVert := FFrames[AFrm];
+      LCoord := FUV;
       glBegin(GL_TRIANGLES);
-        for i := 0 to fNumVertexes - 1 do
+        for LI := 0 to FNumVertexes - 1 do
         begin
-          glTexCoord2f(coord.u, coord.v);
-          glVertex3fv(@vert.x);
-          inc(vert);
-          inc(coord);
+          glTexCoord2f(LCoord.u, LCoord.v);
+          glVertex3fv(@LVert.x);
+          inc(LVert);
+          inc(LCoord);
         end;
       glEnd;
 
@@ -318,9 +318,9 @@ end;
 // TMD2Model.StartFrame
 //
 //==============================================================================
-function TMD2Model.StartFrame(const i: integer): integer;
+function TMD2Model.StartFrame(const AI: integer): integer;
 begin
-  result := fdata.GetGroupStartFrame(i);
+  result := FData.GetGroupStartFrame(AI);
 end;
 
 //==============================================================================
@@ -328,9 +328,9 @@ end;
 // TMD2Model.EndFrame
 //
 //==============================================================================
-function TMD2Model.EndFrame(const i: integer): integer;
+function TMD2Model.EndFrame(const AI: integer): integer;
 begin
-  result := fdata.GetGroupEndFrame(i);
+  result := FData.GetGroupEndFrame(AI);
 end;
 
 //==============================================================================
@@ -338,11 +338,11 @@ end;
 // TMD2Model.StartFrame
 //
 //==============================================================================
-function TMD2Model.StartFrame(const frame: string): integer;
+function TMD2Model.StartFrame(const AFrame: string): integer;
 begin
-  result := StartFrame(fdata.FindGroup(frame));
+  result := StartFrame(FData.FindGroup(AFrame));
   if result = -1 then
-    result := StartFrame(fdata.FindGroup(TDelphiRoutines.strupper(frame)));
+    result := StartFrame(FData.FindGroup(TDelphiRoutines.strupper(AFrame)));
 end;
 
 //==============================================================================
@@ -350,11 +350,11 @@ end;
 // TMD2Model.EndFrame
 //
 //==============================================================================
-function TMD2Model.EndFrame(const frame: string): integer;
+function TMD2Model.EndFrame(const AFrame: string): integer;
 begin
-  result := EndFrame(fdata.FindGroup(frame));
+  result := EndFrame(FData.FindGroup(AFrame));
   if result = -1 then
-    result := EndFrame(fdata.FindGroup(TDelphiRoutines.strupper(frame)));
+    result := EndFrame(FData.FindGroup(TDelphiRoutines.strupper(AFrame)));
 end;
 
 //==============================================================================
@@ -362,9 +362,9 @@ end;
 // TMD2Model.FrameName
 //
 //==============================================================================
-function TMD2Model.FrameName(const i: integer): string;
+function TMD2Model.FrameName(const AI: integer): string;
 begin
-  result := fdata.GetGroupName(i);
+  result := FData.GetGroupName(AI);
 end;
 
 //------------------------------------------------------------------------------

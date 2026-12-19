@@ -124,7 +124,7 @@ begin
 
   LVoxelItem := @TVoxelRoutines.voxelmanager.items[LInfo.voxelidx];
   // the model is made with the voxel (VX_AddVoxel): it is nil only after VX_VoxelsDone
-  if LVoxelItem.voxel = nil then
+  if not Assigned(LVoxelItem.voxel) then
   begin
     I_Warning('gld_DrawVoxel(): Can not load voxel %s'#13#10, [LVoxelItem.name]);
     if LRestoreBlend then

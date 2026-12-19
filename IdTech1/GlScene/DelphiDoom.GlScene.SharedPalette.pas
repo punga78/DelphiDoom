@@ -49,7 +49,7 @@ var
 begin
   for LIndex := 0 to GL_SHARED_PALETTE_COLORS - 1 do
   begin
-    if AColormap <> nil then
+    if Assigned(AColormap) then
       LSource := 3 * AColormap[LIndex]
     else
       LSource := 3 * LIndex;

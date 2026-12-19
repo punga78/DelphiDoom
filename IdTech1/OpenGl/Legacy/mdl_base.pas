@@ -41,13 +41,13 @@ type
   TBaseModel = class(TObject)
   protected
   public
-    constructor Create(const name: string;
-      const xoffset, yoffset, zoffset: float;
-      const xscale, yscale, zscale: float;
-      const additionalframes: TDStringList); virtual;
+    constructor Create(const AName: string;
+      const AXoffset, AYoffset, AZoffset: float;
+      const AXscale, AYscale, AZscale: float;
+      const AAdditionalframes: TDStringList); virtual;
     destructor Destroy; override;
-    procedure Draw(const frm1, frm2: integer; const offset: float); virtual; abstract;
-    procedure DrawSimple(const frm: integer); virtual; abstract;
+    procedure Draw(const AFrm1, AFrm2: integer; const AOffset: float); virtual; abstract;
+    procedure DrawSimple(const AFrm: integer); virtual; abstract;
   end;
 
 implementation
@@ -57,10 +57,10 @@ implementation
 // TBaseModel.Create
 //
 //==============================================================================
-constructor TBaseModel.Create(const name: string;
-  const xoffset, yoffset, zoffset: float;
-  const xscale, yscale, zscale: float;
-  const additionalframes: TDStringList);
+constructor TBaseModel.Create(const AName: string;
+  const AXoffset, AYoffset, AZoffset: float;
+  const AXscale, AYscale, AZscale: float;
+  const AAdditionalframes: TDStringList);
 begin
   Inherited Create;
 end;

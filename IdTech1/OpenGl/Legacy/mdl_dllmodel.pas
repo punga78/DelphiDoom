@@ -45,25 +45,25 @@ type
 type
   TDLLModel = class(TBaseModel)
   protected
-    fname: string;
-    drawprocs: TSmartPointerList;
-    libs: TDStringList;
-    fxoffset, fyoffset, fzoffset: float;
-    fxscale, fyscale, fzscale: float;
-    finitialprocname: string;
-    procedure LoadFrom(const libname: string);
+    FName: string;
+    FDrawProcs: TSmartPointerList;
+    FLibs: TDStringList;
+    FXOffset, FYOffset, FZOffset: float;
+    FXScale, FYScale, FZScale: float;
+    FInitialProcName: string;
+    procedure LoadFrom(const ALibname: string);
   public
-    constructor Create(const name: string;
-      const xoffset, yoffset, zoffset: float;
-      const xscale, yscale, zscale: float;
-      const additionalframes: TDStringList); override;
-    constructor CreateWithProc(const name, proc: string;
-      const xoffset, yoffset, zoffset: float;
-      const xscale, yscale, zscale: float;
-      const additionalframes: TDStringList); virtual;
+    constructor Create(const AName: string;
+      const AXoffset, AYoffset, AZoffset: float;
+      const AXscale, AYscale, AZscale: float;
+      const AAdditionalframes: TDStringList); override;
+    constructor CreateWithProc(const AName, AProc: string;
+      const AXoffset, AYoffset, AZoffset: float;
+      const AXscale, AYscale, AZscale: float;
+      const AAdditionalframes: TDStringList); virtual;
     destructor Destroy; override;
-    procedure Draw(const frm1, frm2: integer; const offset: float); override;
-    procedure DrawSimple(const frm: integer); override;
+    procedure Draw(const AFrm1, AFrm2: integer; const AOffset: float); override;
+    procedure DrawSimple(const AFrm: integer); override;
   end;
 
 implementation
@@ -79,12 +79,12 @@ uses
 // TDLLModel.Create
 //
 //==============================================================================
-constructor TDLLModel.Create(const name: string;
-  const xoffset, yoffset, zoffset: float;
-  const xscale, yscale, zscale: float;
-  const additionalframes: TDStringList);
+constructor TDLLModel.Create(const AName: string;
+  const AXoffset, AYoffset, AZoffset: float;
+  const AXscale, AYscale, AZscale: float;
+  const AAdditionalframes: TDStringList);
 begin
-  CreateWithProc(name, '', xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
+  CreateWithProc(AName, '', AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
 end;
 
 //==============================================================================
@@ -92,32 +92,32 @@ end;
 // TDLLModel.CreateWithProc
 //
 //==============================================================================
-constructor TDLLModel.CreateWithProc(const name, proc: string;
-  const xoffset, yoffset, zoffset: float;
-  const xscale, yscale, zscale: float;
-  const additionalframes: TDStringList);
+constructor TDLLModel.CreateWithProc(const AName, AProc: string;
+  const AXoffset, AYoffset, AZoffset: float;
+  const AXscale, AYscale, AZscale: float;
+  const AAdditionalframes: TDStringList);
 var
-  i: integer;
+  LI: integer;
 begin
-  Inherited Create(name, xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
-  TDelphiRoutines.printf('  Found external model %s'#13#10, [name]);
-  fname := name;
-  finitialprocname := proc;
-  fxoffset := xoffset / MAP_COEFF;
-  fyoffset := yoffset / MAP_COEFF;
-  fzoffset := zoffset / MAP_COEFF;
-  fxscale := xscale / MAP_COEFF;
-  fyscale := yscale / MAP_COEFF;
-  fzscale := zscale / MAP_COEFF;
+  Inherited Create(AName, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
+  TDelphiRoutines.printf('  Found external model %s'#13#10, [AName]);
+  FName := AName;
+  FInitialProcName := AProc;
+  FXOffset := AXoffset / MAP_COEFF;
+  FYOffset := AYoffset / MAP_COEFF;
+  FZOffset := AZoffset / MAP_COEFF;
+  FXScale := AXscale / MAP_COEFF;
+  FYScale := AYscale / MAP_COEFF;
+  FZScale := AZscale / MAP_COEFF;
 
-  drawprocs := TSmartPointerList.Create;
-  libs := TDStringList.Create;
+  FDrawProcs := TSmartPointerList.Create;
+  FLibs := TDStringList.Create;
 
-  LoadFrom(name);
+  LoadFrom(AName);
 
-  if additionalframes <> nil then
-    for i := 0 to additionalframes.Count - 1 do
-      LoadFrom(additionalframes.Strings[i]);
+  if Assigned(AAdditionalframes) then
+    for LI := 0 to AAdditionalframes.Count - 1 do
+      LoadFrom(AAdditionalframes.Strings[LI]);
 end;
 
 //==============================================================================
@@ -125,33 +125,33 @@ end;
 // TDLLModel.LoadFrom
 //
 //==============================================================================
-procedure TDLLModel.LoadFrom(const libname: string);
+procedure TDLLModel.LoadFrom(const ALibname: string);
 var
-  handle: NativeUInt;
-  proc: drawproc_t;
+  LHandle: NativeUInt;
+  LProc: drawproc_t;
 begin
-  proc := nil;
-  handle := PS_PAKLoadDll(libname);
-  if handle <> 0 then
+  LProc := nil;
+  LHandle := PS_PAKLoadDll(ALibname);
+  if LHandle <> 0 then
   begin
-    if finitialprocname <> '' then
+    if FInitialProcName <> '' then
     begin
-      proc := GetProcAddress(handle, PAnsiChar(AnsiString(finitialprocname)));
-      if not assigned(proc) then
-        proc := GetProcAddress(handle, PAnsiChar(AnsiString('_' + finitialprocname)));
+      LProc := GetProcAddress(LHandle, PAnsiChar(AnsiString(FInitialProcName)));
+      if not assigned(LProc) then
+        LProc := GetProcAddress(LHandle, PAnsiChar(AnsiString('_' + FInitialProcName)));
     end;
-    if not assigned(proc) then
+    if not assigned(LProc) then
     begin
-      proc := GetProcAddress(handle, 'draw');
-      if not assigned(proc) then
-        proc := GetProcAddress(handle, '_draw');
+      LProc := GetProcAddress(LHandle, 'draw');
+      if not assigned(LProc) then
+        LProc := GetProcAddress(LHandle, '_draw');
     end;
-    if assigned(proc) then
-      drawprocs.AddItem(@proc);
+    if assigned(LProc) then
+      FDrawProcs.AddItem(@LProc);
   end;
-  if not Assigned(proc) then
-    I_Error('TDLLModel.LoadFrom(): Can not load model %s', [libname]);
-  libs.Add(libname);
+  if not Assigned(LProc) then
+    I_Error('TDLLModel.LoadFrom(): Can not load model %s', [ALibname]);
+  FLibs.Add(ALibname);
 end;
 
 //==============================================================================
@@ -161,13 +161,13 @@ end;
 //==============================================================================
 destructor TDLLModel.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to libs.Count - 1 do
-    PS_PAKUnLoadDll(libs.Strings[i]);
+  for LI := 0 to FLibs.Count - 1 do
+    PS_PAKUnLoadDll(FLibs.Strings[LI]);
 
-  libs.Free;
-  drawprocs.Free;
+  FLibs.Free;
+  FDrawProcs.Free;
   Inherited;
 end;
 
@@ -176,17 +176,17 @@ end;
 // TDLLModel.Draw
 //
 //==============================================================================
-procedure TDLLModel.Draw(const frm1, frm2: integer; const offset: float);
+procedure TDLLModel.Draw(const AFrm1, AFrm2: integer; const AOffset: float);
 var
-  i: integer;
+  LI: integer;
 begin
   glMatrixMode(GL_MODELVIEW);
   glPushMatrix;
-  glScalef(fxscale, fyscale, fzscale);
-  glTranslatef(fxoffset, fyoffset, fzoffset);
+  glScalef(FXScale, FYScale, FZScale);
+  glTranslatef(FXOffset, FYOffset, FZOffset);
 
-  for i := 0 to drawprocs.Count - 1 do
-    if drawproc_t(drawprocs.List[i])(frm1, frm2, offset) then
+  for LI := 0 to FDrawProcs.Count - 1 do
+    if drawproc_t(FDrawProcs.List[LI])(AFrm1, AFrm2, AOffset) then
       Break;
 
   glPopMatrix;
@@ -197,9 +197,9 @@ end;
 // TDLLModel.DrawSimple
 //
 //==============================================================================
-procedure TDLLModel.DrawSimple(const frm: integer);
+procedure TDLLModel.DrawSimple(const AFrm: integer);
 begin
-  Draw(frm, frm, 0.0);
+  Draw(AFrm, AFrm, 0.0);
 end;
 
 end.

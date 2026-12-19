@@ -198,11 +198,11 @@ class function TRadixHudGauges.RadarOffset(APlayerX, APlayerY, AThingX, AThingY,
     Result := Result div RADAR_RANGE_FACTOR;
   end;
 
-  function FixedMul(A, B: Integer): Integer;
+  function FixedMul(AA, AB: Integer): Integer;
   begin
-    Result := Integer((Int64(A) * Int64(B)) div FRACUNIT);
+    Result := Integer((Int64(AA) * Int64(AB)) div FRACUNIT);
     // FixedMul of the engine is an arithmetic shift: it rounds down, div rounds to zero
-    if ((Int64(A) * Int64(B)) < 0) and ((Int64(A) * Int64(B)) mod FRACUNIT <> 0) then
+    if ((Int64(AA) * Int64(AB)) < 0) and ((Int64(AA) * Int64(AB)) mod FRACUNIT <> 0) then
       Dec(Result);
   end;
 

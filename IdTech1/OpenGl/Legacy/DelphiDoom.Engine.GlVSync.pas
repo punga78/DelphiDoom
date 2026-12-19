@@ -56,15 +56,15 @@ uses
 
 function TEngineGlVSync.Apply(const AMode: TGlVSyncMode): Boolean;
 var
-  i: Integer;
+  LI: Integer;
 begin
   if WGL_EXT_swap_control then
   begin
     Result := True;
-    i := wglGetSwapIntervalEXT;
+    LI := wglGetSwapIntervalEXT;
     case AMode of
-      vsmSync: if i <> 1 then wglSwapIntervalEXT(1);
-      vsmNoSync: if i <> 0 then wglSwapIntervalEXT(0);
+      vsmSync: if LI <> 1 then wglSwapIntervalEXT(1);
+      vsmNoSync: if LI <> 0 then wglSwapIntervalEXT(0);
     else
       Assert(False);
     end;
@@ -91,13 +91,13 @@ end;
 
 procedure TEngineGlVSync.Update;
 var
-  syncret: Boolean;
+  LSyncret: Boolean;
 begin
   if (FLastSync <> TGlDefsState.gl_screensync) or not FDidFirstSync then
   begin
     if TGlDefsState.gl_screensync then
     begin
-      syncret := Apply(vsmSync);
+      LSyncret := Apply(vsmSync);
       if not FDidFirstSync then
       begin
         Apply(vsmNoSync);
@@ -106,7 +106,7 @@ begin
     end
     else
     begin
-      syncret := Apply(vsmNoSync);
+      LSyncret := Apply(vsmNoSync);
       if not FDidFirstSync then
       begin
         Apply(vsmSync);
@@ -114,7 +114,7 @@ begin
       end;
     end;
     FLastSync := TGlDefsState.gl_screensync;
-    FDidFirstSync := syncret;
+    FDidFirstSync := LSyncret;
   end;
 end;
 

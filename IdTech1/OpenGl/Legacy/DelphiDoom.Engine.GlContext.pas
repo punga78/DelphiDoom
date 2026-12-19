@@ -76,34 +76,34 @@ uses
 
 procedure TEngineGlContext.Open(const AWindowProc: TFNWndProc);
 var
-  WindowClass: TWndClass;
-  dwStyle: DWORD;              // Window styles
-  dwExStyle: DWORD;            // Extended window styles
-  dmScreenSettings: DEVMODE;   // Screen settings (fullscreen, etc...)
-  PixelFormat: GLuint;         // Settings for the OpenGL rendering
-  h_Instance: HINST;           // Current instance
-  pfd: TPIXELFORMATDESCRIPTOR;  // Settings for the OpenGL window
-  caption: string;
+  LWindowClass: TWndClass;
+  LDwStyle: DWORD;              // Window styles
+  LDwExStyle: DWORD;            // Extended window styles
+  LDmScreenSettings: DEVMODE;   // Screen settings (fullscreen, etc...)
+  LPixelFormat: GLuint;         // Settings for the OpenGL rendering
+  LH_Instance: HINST;           // Current instance
+  LPfd: TPIXELFORMATDESCRIPTOR;  // Settings for the OpenGL window
+  LCaption: string;
 begin
   InitOpenGL;                               // New call to initialize and bind the OpenGL dll
   FInitialized := True;
 
-  h_Instance := GetModuleHandle(nil);       //Grab An Instance For Our Window
-  ZeroMemory(@WindowClass, SizeOf(TWndClass));  // Clear the window class structure
+  LH_Instance := GetModuleHandle(nil);       //Grab An Instance For Our Window
+  ZeroMemory(@LWindowClass, SizeOf(TWndClass));  // Clear the window class structure
 
-  with WindowClass do                    // Set up the window class
+  with LWindowClass do                    // Set up the window class
   begin
     style         := CS_HREDRAW or    // Redraws entire window if length changes
                      CS_VREDRAW or    // Redraws entire window if height changes
                      CS_OWNDC;        // Unique device context for the window
     lpfnWndProc   := AWindowProc;     // Set the window procedure to our func WndProc
     hbrBackground := GetStockObject(BLACK_BRUSH); // Black background
-    hInstance     := h_Instance;
+    hInstance     := LH_Instance;
     hCursor       := LoadCursor(0, IDC_ARROW);
     lpszClassName := 'Doom32';
   end;
 
-  if RegisterClass(WindowClass) = 0 then  // Attemp to register the window class
+  if RegisterClass(LWindowClass) = 0 then  // Attemp to register the window class
   begin
     I_Error('GL_InitGraphics(): Failed to register the window class!');
     Exit;
@@ -112,35 +112,35 @@ begin
   // Change to fullscreen if so desired
   if TGameDefState.gl_fullscreen then
   begin
-    TGlFullScreenMode.Describe(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, dmScreenSettings);
+    TGlFullScreenMode.Describe(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LDmScreenSettings);
 
     // Try to change screen mode to fullscreen
-    if ChangeDisplaySettings(dmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
+    if ChangeDisplaySettings(LDmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
     begin
       I_Error('GL_InitGraphics(): Unable to switch to fullscreen!');
       TGameDefState.gl_fullscreen := False;
     end;
   end;
 
-  dwStyle := 0;
-  dwExStyle := WINDOW_STYLE_FS;
+  LDwStyle := 0;
+  LDwExStyle := WINDOW_STYLE_FS;
 
   ShowCursor(False);  // Turn of the cursor (gets in the way)
 
-  caption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
+  LCaption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
 
   // Attempt to create the actual window
   TGameWindowRoutines.hMainWnd := CreateWindowEx(
-    dwExStyle,      // Extended window styles
-    WindowClass.lpszClassName,
-    PChar(caption),
-    dwStyle,        // Window styles
+    LDwExStyle,      // Extended window styles
+    LWindowClass.lpszClassName,
+    PChar(LCaption),
+    LDwStyle,        // Window styles
     0, 0,           // Window position
     TGameDefState.SCREENWIDTH,
     TGameDefState.SCREENHEIGHT,
     0,              // No parent window
     0,              // No menu
-    h_Instance,     // Instance
+    LH_Instance,     // Instance
     nil             // Pass nothing to WM_CREATE
   );
 
@@ -161,11 +161,11 @@ begin
   end;
 
   // Settings for the OpenGL window
-  TGlPixelFormat.Describe(pfd);
+  TGlPixelFormat.Describe(LPfd);
 
   // Attempts to find the pixel format supported by a device context that is the best match to a given pixel format specification.
-  PixelFormat := ChoosePixelFormat(FDeviceContext, @pfd);
-  if PixelFormat = 0 then
+  LPixelFormat := ChoosePixelFormat(FDeviceContext, @LPfd);
+  if LPixelFormat = 0 then
   begin
     Close;
     I_Error('GL_InitGraphics(): Unable to find a suitable pixel format');
@@ -173,7 +173,7 @@ begin
   end;
 
   // Sets the specified device context's pixel format to the format specified by the PixelFormat.
-  if not SetPixelFormat(FDeviceContext, PixelFormat, @pfd) then
+  if not SetPixelFormat(FDeviceContext, LPixelFormat, @LPfd) then
   begin
     Close;
     I_Error('GL_InitGraphics(): Unable to set the pixel format');
@@ -236,16 +236,16 @@ end;
 
 procedure TEngineGlContext.ApplyFullScreen(const AFull: Boolean);
 var
-  dmScreenSettings: DEVMODE;   // Screen settings (fullscreen, etc...)
+  LDmScreenSettings: DEVMODE;   // Screen settings (fullscreen, etc...)
 begin
   TGameDefState.gl_fullscreen := AFull;
   // Change to fullscreen if so desired
   if TGameDefState.gl_fullscreen then
   begin
-    TGlFullScreenMode.Describe(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, dmScreenSettings);
+    TGlFullScreenMode.Describe(TGameDefState.SCREENWIDTH, TGameDefState.SCREENHEIGHT, LDmScreenSettings);
 
     // Try to change screen mode to fullscreen
-    if ChangeDisplaySettings(dmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
+    if ChangeDisplaySettings(LDmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
       I_Warning('GL_ChangeFullScreen(): Can not change to fullscreen mode'#13#10);
   end
   else

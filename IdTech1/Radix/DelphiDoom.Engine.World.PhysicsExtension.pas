@@ -41,11 +41,11 @@ type
     ///   P_DamageMobj of Rad-X: a hit to a craft is scaled by the skill (damage * (1 + skill) div 5
     ///   below nightmare) and by a random factor ((128 + P_Random) div 384); never less than 1
     /// </summary>
-    class function PlayerDamage(target, inflictor: Pmobj_t; damage: integer): integer; static;
+    class function PlayerDamage(ATarget, AInflictor: Pmobj_t; ADamage: integer): integer; static;
     /// <summary>PIT_CheckThing of Rad-X: the touch damage of the two things that overlap</summary>
-    class procedure ThingContact(thing, toucher: Pmobj_t); static;
+    class procedure ThingContact(AThing, AToucher: Pmobj_t); static;
     /// <summary>P_XYMovement of Rad-X: RX_PlaneHitWall</summary>
-    class procedure PlayerHitWall(mo: Pmobj_t; tryx, tryy: fixed_t); static;
+    class procedure PlayerHitWall(AMo: Pmobj_t; ATryx, ATryy: fixed_t); static;
     /// <summary>
     ///   PIT_CheckLine and P_XYMovement of Rad-X, before the explosion: true when the line that
     ///   stopped the missile is a wall that can be shot (RX_ShootableLine). A one sided line is
@@ -54,9 +54,9 @@ type
     ///   the walls of Radix are made). The line is remembered, because the explosion runs states
     ///   that move things and change what the movement code leaves behind
     /// </summary>
-    class function MissileBlocked(mo: Pmobj_t): boolean; static;
+    class function MissileBlocked(AMo: Pmobj_t): boolean; static;
     /// <summary>P_ExplodeMissile of Rad-X: a missile that can damage walls damages the line that MissileBlocked remembered</summary>
-    class procedure MissileExploded(mo: Pmobj_t); static;
+    class procedure MissileExploded(AMo: Pmobj_t); static;
     /// <summary>
     ///   True while a thing that has bounced on the floor or on the ceiling is moved in z (a missile
     ///   that bounced does not explode in that tic); false at the start of every vertical movement
@@ -68,32 +68,32 @@ type
     ///   P_ZMovement of Rad-X, the thing is at or under the floor: the bounce on the floor (and the end of
     ///   a bouncing missile on a sky floor); false when the missile exploded and the movement is over
     /// </summary>
-    class function FloorBounce(mo: Pmobj_t): boolean; static;
+    class function FloorBounce(AMo: Pmobj_t): boolean; static;
     /// <summary>
     ///   P_ZMovement of Rad-X, the thing is above the ceiling: the bounce on the ceiling; false when the
     ///   missile exploded and the movement is over
     /// </summary>
-    class function CeilingBounce(mo: Pmobj_t): boolean; static;
+    class function CeilingBounce(AMo: Pmobj_t): boolean; static;
     /// <summary>
     ///   P_XYMovement of Rad-X, a thing with MF3_EX_WALLBOUNCE was blocked: it bounces, skims, or the
     ///   missile explodes or is removed (Removed: the movement is over). Always true
     /// </summary>
-    class function WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t): boolean; static;
+    class function WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t): boolean; static;
     /// <summary>
     ///   P_TryMove of Rad-X: a player with floorslidetics (A_PlayerFloorSlide) does not check the heights of
     ///   the place it goes to. The check that the ceiling and the floor leave room for the height of
     ///   the craft stays (P_TryMove of the engine does it before the rules are asked)
     /// </summary>
-    class function SlidesOnPlanes(thing: Pmobj_t): boolean; static;
+    class function SlidesOnPlanes(AThing: Pmobj_t): boolean; static;
     /// <summary>P_GetThingDamage of Rad-X: the damage of a missile or of a skull</summary>
-    class function ThingDamage(th: Pmobj_t): integer; static;
+    class function ThingDamage(ATh: Pmobj_t): integer; static;
     /// <summary>
     ///   P_CheckPosition, after the base planes of the sector are set: a missile or a thing that flies
     ///   through skies (THRUSKY) may go past a sky ceiling and below a sky floor
     /// </summary>
     class procedure AdjustCheckedPlanes; static;
     /// <summary>P_ZMovement: how far a thing can rise past the ceiling of its sector (a sky)</summary>
-    class function CeilingOffset(mo: Pmobj_t): fixed_t; static;
+    class function CeilingOffset(AMo: Pmobj_t): fixed_t; static;
     /// <summary>The missile of the last WallBounce has been removed</summary>
     class var Removed: Boolean;
   end;
@@ -113,38 +113,38 @@ uses
   DelphiDoom.Engine.World.RadixSky,
   DelphiDoom.Radix.Physics.Damage;
 
-class function TPhysicsExtension.PlayerDamage(target, inflictor: Pmobj_t; damage: integer): integer;
+class function TPhysicsExtension.PlayerDamage(ATarget, AInflictor: Pmobj_t; ADamage: integer): integer;
 var
   LRandom: integer;
 begin
   LRandom := TEngineRandomRoutines.P_Random;
-  result := TRadixDamageRules.CraftDamage(damage, Ord(TGameSession.GameSkill), LRandom);
+  result := TRadixDamageRules.CraftDamage(ADamage, Ord(TGameSession.GameSkill), LRandom);
 end;
 
-class procedure TPhysicsExtension.ThingContact(thing, toucher: Pmobj_t);
+class procedure TPhysicsExtension.ThingContact(AThing, AToucher: Pmobj_t);
 begin
-  TRadixPhysicsRoutines.RX_ThingTouched(thing, toucher);
+  TRadixPhysicsRoutines.RX_ThingTouched(AThing, AToucher);
 end;
 
-class procedure TPhysicsExtension.PlayerHitWall(mo: Pmobj_t; tryx, tryy: fixed_t);
+class procedure TPhysicsExtension.PlayerHitWall(AMo: Pmobj_t; ATryx, ATryy: fixed_t);
 begin
-  TRadixPhysicsRoutines.RX_PlayerHitsWall(Pplayer_t(mo.player), tryx, tryy);
+  TRadixPhysicsRoutines.RX_PlayerHitsWall(Pplayer_t(AMo.player), ATryx, ATryy);
 end;
 
-class function TPhysicsExtension.MissileBlocked(mo: Pmobj_t): boolean;
+class function TPhysicsExtension.MissileBlocked(AMo: Pmobj_t): boolean;
 begin
-  FHitLine := TRadixWallsRoutines.RX_MissileTargetLine(mo);
-  result := FHitLine <> nil;
+  FHitLine := TRadixWallsRoutines.RX_MissileTargetLine(AMo);
+  result := Assigned(FHitLine);
 end;
 
-class procedure TPhysicsExtension.MissileExploded(mo: Pmobj_t);
+class procedure TPhysicsExtension.MissileExploded(AMo: Pmobj_t);
 var
   LLine: Pline_t;
 begin
   LLine := FHitLine;
   FHitLine := nil;
-  if LLine <> nil then
-    TRadixWallsRoutines.RX_MissileHitsLine(mo, LLine);
+  if Assigned(LLine) then
+    TRadixWallsRoutines.RX_MissileHitsLine(AMo, LLine);
 end;
 
 class procedure TPhysicsExtension.BeginZMovement;
@@ -152,26 +152,26 @@ begin
   Bouncing := False;
 end;
 
-class function TPhysicsExtension.FloorBounce(mo: Pmobj_t): boolean;
+class function TPhysicsExtension.FloorBounce(AMo: Pmobj_t): boolean;
 begin
-  result := TRadixBounceEngine.FloorBounce(mo, Bouncing);
+  result := TRadixBounceEngine.FloorBounce(AMo, Bouncing);
 end;
 
-class function TPhysicsExtension.CeilingBounce(mo: Pmobj_t): boolean;
+class function TPhysicsExtension.CeilingBounce(AMo: Pmobj_t): boolean;
 begin
-  result := TRadixBounceEngine.CeilingBounce(mo, Bouncing);
+  result := TRadixBounceEngine.CeilingBounce(AMo, Bouncing);
 end;
 
-class function TPhysicsExtension.SlidesOnPlanes(thing: Pmobj_t): boolean;
+class function TPhysicsExtension.SlidesOnPlanes(AThing: Pmobj_t): boolean;
 begin
   result := false;
-  if thing.player <> nil then
-    result := not TRadixCraftImpactRules.ChecksHeights(TRadixPlayerStateRoutines.RX_PlayerState(Pplayer_t(thing.player)).floorslidetics);
+  if Assigned(AThing.player) then
+    result := not TRadixCraftImpactRules.ChecksHeights(TRadixPlayerStateRoutines.RX_PlayerState(Pplayer_t(AThing.player)).floorslidetics);
 end;
 
-class function TPhysicsExtension.ThingDamage(th: Pmobj_t): integer;
+class function TPhysicsExtension.ThingDamage(ATh: Pmobj_t): integer;
 begin
-  result := TRadixPickupsRoutines.RX_ThingDamage(th);
+  result := TRadixPickupsRoutines.RX_ThingDamage(ATh);
 end;
 
 class procedure TPhysicsExtension.AdjustCheckedPlanes;
@@ -179,14 +179,14 @@ begin
   TRadixSkyEngine.AdjustCheckedPlanes;
 end;
 
-class function TPhysicsExtension.CeilingOffset(mo: Pmobj_t): fixed_t;
+class function TPhysicsExtension.CeilingOffset(AMo: Pmobj_t): fixed_t;
 begin
-  result := TRadixSkyEngine.Offset(mo, Psubsector_t(mo.subsector).sector, true);
+  result := TRadixSkyEngine.Offset(AMo, Psubsector_t(AMo.subsector).sector, true);
 end;
 
-class function TPhysicsExtension.WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t): boolean;
+class function TPhysicsExtension.WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t): boolean;
 begin
-  result := TRadixBounceEngine.WallBounce(mo, xmove, ymove, Removed);
+  result := TRadixBounceEngine.WallBounce(AMo, AXmove, AYmove, Removed);
 end;
 
 end.

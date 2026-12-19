@@ -20,7 +20,7 @@ type
     ///   A / B with 16 bits of fraction, truncated toward zero; a result that does not fit is
     ///   the largest (or the smallest) integer, and a division by zero too
     /// </summary>
-    class function Divide(A, B: Integer): Integer; static;
+    class function Divide(AA, AB: Integer): Integer; static;
   end;
 
 implementation
@@ -36,19 +36,19 @@ end;
 
 { TDynLightFixedMath }
 
-class function TDynLightFixedMath.Divide(A, B: Integer): Integer;
+class function TDynLightFixedMath.Divide(AA, AB: Integer): Integer;
 const
   FRACBITS = 16;
 begin
-  if ShiftRight14(Abs(A)) >= Abs(B) then
+  if ShiftRight14(Abs(AA)) >= Abs(AB) then
   begin
-    if (A xor B) < 0 then
+    if (AA xor AB) < 0 then
       Result := Low(Integer)
     else
       Result := High(Integer);
   end
   else
-    Result := Integer((Int64(A) shl FRACBITS) div B);
+    Result := Integer((Int64(AA) shl FRACBITS) div AB);
 end;
 
 end.

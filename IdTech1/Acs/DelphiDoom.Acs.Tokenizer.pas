@@ -337,7 +337,7 @@ var
   LSymbol: TAcsSymbol;
 begin
   LSymbol := FSymbols.FindGlobal(FTokenText);
-  if (LSymbol = nil) or (LSymbol.typ <> SY_SPECIAL) then
+  if (not Assigned(LSymbol)) or (LSymbol.typ <> SY_SPECIAL) then
   begin
     Result := False;
     Exit;
@@ -354,7 +354,7 @@ var
   LSymbol: TAcsSymbol;
 begin
   LSymbol := FSymbols.FindGlobal(FTokenText);
-  if (LSymbol = nil) or (LSymbol.typ <> SY_CONSTANT) then
+  if (not Assigned(LSymbol)) or (LSymbol.typ <> SY_CONSTANT) then
   begin
     Result := False;
     Exit;

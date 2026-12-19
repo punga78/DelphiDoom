@@ -111,7 +111,7 @@ begin
   if FParticleTypes[AKind] < 0 then
     Exit;
   LMobj := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, FParticleTypes[AKind]);
-  if LMobj <> nil then
+  if Assigned(LMobj) then
   begin
     LMobj.momx := AMomentumX;
     LMobj.momy := AMomentumY;

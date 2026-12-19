@@ -160,7 +160,7 @@ begin
 
   if AIsFloor then
   begin
-    if FFloorExtraAdded = nil then
+    if not Assigned(FFloorExtraAdded) then
       Exit;
 
     if FFloorExtraAdded[ASectorNum] = FMarker then
@@ -170,7 +170,7 @@ begin
   end
   else
   begin
-    if FCeilingExtraAdded = nil then
+    if not Assigned(FCeilingExtraAdded) then
       Exit;
 
     if FCeilingExtraAdded[ASectorNum] = FMarker then
@@ -189,7 +189,7 @@ begin
   // get the texture. flattranslation is maintained by doom and
   // contains the number of the current animation frame
   LFlat.gltexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(APic), true, APic);
-  if LFlat.gltexture = nil then
+  if not Assigned(LFlat.gltexture) then
     Exit;
   LFlat.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5));
   // calculate texture offsets
@@ -236,7 +236,7 @@ begin
   if ASectorNum < 0 then
     Exit;
 
-  if FMidFloorAdded = nil then
+  if not Assigned(FMidFloorAdded) then
     Exit;
 
   if FMidFloorAdded[ASectorNum] = FMarker then
@@ -254,7 +254,7 @@ begin
   // get the texture. flattranslation is maintained by doom and
   // contains the number of the current animation frame
   LFlat.gltexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(APic), true, APic);
-  if LFlat.gltexture = nil then
+  if not Assigned(LFlat.gltexture) then
     Exit;
   LFlat.light := LightLevel(ALight + (TRendererMain.extralight shl 5));
   // calculate texture offsets
@@ -314,7 +314,7 @@ begin
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
     LFlat.gltexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(LSector.ceilingpic), true, LSector.ceilingpic);
-    if LFlat.gltexture = nil then
+    if not Assigned(LFlat.gltexture) then
       Exit;
     LFlat.light := LightLevel(
 {$IFDEF DOOM_OR_STRIFE}LSector.ceilinglightlevel
@@ -359,7 +359,7 @@ begin
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
     LFlat.gltexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(LSector.floorpic), true, LSector.floorpic);
-    if LFlat.gltexture = nil then
+    if not Assigned(LFlat.gltexture) then
       Exit;
 
     if LSector.midsec >= 0 then  // JVAL: 3d Floors
@@ -425,17 +425,17 @@ var
   LMidSector: Psector_t; // JVAL: 3d floors
 begin
   // no level yet
-  if FSectorAdded = nil then
+  if not Assigned(FSectorAdded) then
     Exit;
 
   LSectorId := TSetupBaseRoutines.subsectors[ASubsectorNum].sector.iSectorID;
   if FSectorAdded[LSectorId] <> FMarker then
   begin
     LSector := @TSetupBaseRoutines.sectors[LSectorId];
-    if AFloor <> nil then
+    if Assigned(AFloor) then
       if (AFloor.height < TRendererMain.viewz) or (LSector.renderflags and SRF_SLOPEFLOOR <> 0) then
         Add(LSectorId, false, AFloor);
-    if ACeiling <> nil then
+    if Assigned(ACeiling) then
       if (ACeiling.height > TRendererMain.viewz) or (LSector.renderflags and SRF_SLOPECEILING <> 0) then
         Add(LSectorId, true, ACeiling);
 

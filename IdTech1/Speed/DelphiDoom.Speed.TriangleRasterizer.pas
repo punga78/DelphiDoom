@@ -48,10 +48,10 @@ type
     ///   (256 bytes: the color of the picture for each index), then through AShadeMap (256 bytes, or
     ///   nil for none: the darker version of each color)
     /// </summary>
-    procedure DrawTextured(const A, B, C: TSpeedRasterVertex; const ATexture: TBytes;
+    procedure DrawTextured(const AA, AB, AC: TSpeedRasterVertex; const ATexture: TBytes;
       ATextureWidth, ATextureHeight: Integer; const AColorMap, AShadeMap: TBytes);
     /// <summary>A triangle of one color (the index of the picture)</summary>
-    procedure DrawFlat(const A, B, C: TSpeedRasterVertex; AColor: Byte);
+    procedure DrawFlat(const AA, AB, AC: TSpeedRasterVertex; AColor: Byte);
     property Width: Integer read FWidth;
     property Height: Integer read FHeight;
     property Transparent: Byte read FTransparent;
@@ -91,35 +91,35 @@ begin
     FDepth[LIndex] := MaxSingle;
 end;
 
-procedure TSpeedTriangleRasterizer.DrawTextured(const A, B, C: TSpeedRasterVertex;
+procedure TSpeedTriangleRasterizer.DrawTextured(const AA, AB, AC: TSpeedRasterVertex;
   const ATexture: TBytes; ATextureWidth, ATextureHeight: Integer; const AColorMap, AShadeMap: TBytes);
 var
   LArea, LW0, LW1, LW2, LDepth, LU, LV: Single;
   LMinX, LMaxX, LMinY, LMaxY, LX, LY, LIndex, LTexelX, LTexelY: Integer;
   LColor: Byte;
 begin
-  LArea := (B.X - A.X) * (C.Y - A.Y) - (B.Y - A.Y) * (C.X - A.X);
+  LArea := (AB.X - AA.X) * (AC.Y - AA.Y) - (AB.Y - AA.Y) * (AC.X - AA.X);
   if Abs(LArea) < 1E-6 then
     Exit;
-  LMinX := Max(0, Floor(Min(A.X, Min(B.X, C.X))));
-  LMaxX := Min(FWidth - 1, Ceil(Max(A.X, Max(B.X, C.X))));
-  LMinY := Max(0, Floor(Min(A.Y, Min(B.Y, C.Y))));
-  LMaxY := Min(FHeight - 1, Ceil(Max(A.Y, Max(B.Y, C.Y))));
+  LMinX := Max(0, Floor(Min(AA.X, Min(AB.X, AC.X))));
+  LMaxX := Min(FWidth - 1, Ceil(Max(AA.X, Max(AB.X, AC.X))));
+  LMinY := Max(0, Floor(Min(AA.Y, Min(AB.Y, AC.Y))));
+  LMaxY := Min(FHeight - 1, Ceil(Max(AA.Y, Max(AB.Y, AC.Y))));
   for LY := LMinY to LMaxY do
     for LX := LMinX to LMaxX do
     begin
       // the barycentric weights of the center of the pixel
-      LW0 := ((B.X - (LX + 0.5)) * (C.Y - (LY + 0.5)) - (B.Y - (LY + 0.5)) * (C.X - (LX + 0.5))) / LArea;
-      LW1 := ((C.X - (LX + 0.5)) * (A.Y - (LY + 0.5)) - (C.Y - (LY + 0.5)) * (A.X - (LX + 0.5))) / LArea;
+      LW0 := ((AB.X - (LX + 0.5)) * (AC.Y - (LY + 0.5)) - (AB.Y - (LY + 0.5)) * (AC.X - (LX + 0.5))) / LArea;
+      LW1 := ((AC.X - (LX + 0.5)) * (AA.Y - (LY + 0.5)) - (AC.Y - (LY + 0.5)) * (AA.X - (LX + 0.5))) / LArea;
       LW2 := 1 - LW0 - LW1;
       if (LW0 < 0) or (LW1 < 0) or (LW2 < 0) then
         Continue;
-      LDepth := LW0 * A.Depth + LW1 * B.Depth + LW2 * C.Depth;
+      LDepth := LW0 * AA.Depth + LW1 * AB.Depth + LW2 * AC.Depth;
       LIndex := LY * FWidth + LX;
       if LDepth >= FDepth[LIndex] then
         Continue;
-      LU := LW0 * A.U + LW1 * B.U + LW2 * C.U;
-      LV := LW0 * A.V + LW1 * B.V + LW2 * C.V;
+      LU := LW0 * AA.U + LW1 * AB.U + LW2 * AC.U;
+      LV := LW0 * AA.V + LW1 * AB.V + LW2 * AC.V;
       LU := LU - Floor(LU);
       LV := LV - Floor(LV);
       LTexelX := Min(ATextureWidth - 1, Trunc(LU * ATextureWidth));
@@ -132,27 +132,27 @@ begin
     end;
 end;
 
-procedure TSpeedTriangleRasterizer.DrawFlat(const A, B, C: TSpeedRasterVertex; AColor: Byte);
+procedure TSpeedTriangleRasterizer.DrawFlat(const AA, AB, AC: TSpeedRasterVertex; AColor: Byte);
 var
   LArea, LW0, LW1, LW2, LDepth: Single;
   LMinX, LMaxX, LMinY, LMaxY, LX, LY, LIndex: Integer;
 begin
-  LArea := (B.X - A.X) * (C.Y - A.Y) - (B.Y - A.Y) * (C.X - A.X);
+  LArea := (AB.X - AA.X) * (AC.Y - AA.Y) - (AB.Y - AA.Y) * (AC.X - AA.X);
   if Abs(LArea) < 1E-6 then
     Exit;
-  LMinX := Max(0, Floor(Min(A.X, Min(B.X, C.X))));
-  LMaxX := Min(FWidth - 1, Ceil(Max(A.X, Max(B.X, C.X))));
-  LMinY := Max(0, Floor(Min(A.Y, Min(B.Y, C.Y))));
-  LMaxY := Min(FHeight - 1, Ceil(Max(A.Y, Max(B.Y, C.Y))));
+  LMinX := Max(0, Floor(Min(AA.X, Min(AB.X, AC.X))));
+  LMaxX := Min(FWidth - 1, Ceil(Max(AA.X, Max(AB.X, AC.X))));
+  LMinY := Max(0, Floor(Min(AA.Y, Min(AB.Y, AC.Y))));
+  LMaxY := Min(FHeight - 1, Ceil(Max(AA.Y, Max(AB.Y, AC.Y))));
   for LY := LMinY to LMaxY do
     for LX := LMinX to LMaxX do
     begin
-      LW0 := ((B.X - (LX + 0.5)) * (C.Y - (LY + 0.5)) - (B.Y - (LY + 0.5)) * (C.X - (LX + 0.5))) / LArea;
-      LW1 := ((C.X - (LX + 0.5)) * (A.Y - (LY + 0.5)) - (C.Y - (LY + 0.5)) * (A.X - (LX + 0.5))) / LArea;
+      LW0 := ((AB.X - (LX + 0.5)) * (AC.Y - (LY + 0.5)) - (AB.Y - (LY + 0.5)) * (AC.X - (LX + 0.5))) / LArea;
+      LW1 := ((AC.X - (LX + 0.5)) * (AA.Y - (LY + 0.5)) - (AC.Y - (LY + 0.5)) * (AA.X - (LX + 0.5))) / LArea;
       LW2 := 1 - LW0 - LW1;
       if (LW0 < 0) or (LW1 < 0) or (LW2 < 0) then
         Continue;
-      LDepth := LW0 * A.Depth + LW1 * B.Depth + LW2 * C.Depth;
+      LDepth := LW0 * AA.Depth + LW1 * AB.Depth + LW2 * AC.Depth;
       LIndex := LY * FWidth + LX;
       if LDepth >= FDepth[LIndex] then
         Continue;

@@ -95,13 +95,13 @@ type
     procedure OuterSpecialDef;
     procedure OuterDefine;
     procedure OuterInclude;
-    function ProcessStatement(const owner: statement_t): boolean;
-    procedure LeadingCompoundStatement(const owner: statement_t);
+    function ProcessStatement(const AOwner: statement_t): boolean;
+    procedure LeadingCompoundStatement(const AOwner: statement_t);
     procedure LeadingVarDeclare;
     procedure LeadingLineSpecial;
     procedure LeadingIdentifier;
-    procedure LeadingInternFunc(const sym: TAcsSymbol);
-    procedure ProcessInternFunc(const sym: TAcsSymbol);
+    procedure LeadingInternFunc(const ASym: TAcsSymbol);
+    procedure ProcessInternFunc(const ASym: TAcsSymbol);
     procedure LeadingPrint;
     procedure LeadingIf;
     procedure LeadingFor;
@@ -110,7 +110,7 @@ type
     procedure LeadingSwitch;
     procedure LeadingCase;
     procedure LeadingDefault;
-    procedure PushCase(const value: integer; const isDefault: boolean);
+    procedure PushCase(const AValue: integer; const AIsDefault: boolean);
     function GetCaseInfo: PcaseInfo_t;
     function DefaultInCurrent: boolean;
     procedure LeadingBreak;
@@ -119,10 +119,10 @@ type
     function BreakAncestor: boolean;
     procedure LeadingContinue;
     procedure PushContinue;
-    procedure WriteContinues(const address: integer);
+    procedure WriteContinues(const AAddress: integer);
     function ContinueAncestor: boolean;
-    procedure LeadingVarAssign(sym: TAcsSymbol);
-    function GetAssignPCD(token: integer; symbol: TAcsSymbolKind): Integer;
+    procedure LeadingVarAssign(ASym: TAcsSymbol);
+    function GetAssignPCD(AToken: integer; ASymbol: TAcsSymbolKind): Integer;
     procedure LeadingSuspend;
     procedure LeadingTerminate;
     procedure LeadingRestart;
@@ -140,13 +140,13 @@ type
     procedure ExprLevJ;
     procedure ExprFactor;
     procedure ConstExprFactor;
-    procedure SendExprCommand(const pcd: integer);
-    procedure PushExStk(const value: integer);
+    procedure SendExprCommand(const APcd: integer);
+    procedure PushExStk(const AValue: integer);
     function PopExStk: integer;
-    function TokenToPCD(token: integer): integer;
-    function GetPushVarPCD(const symType: TAcsSymbolKind): Integer;
-    function GetIncDecPCD(token: integer; symbol: TAcsSymbolKind): Integer;
-    function DemandSymbol(const name: string): TAcsSymbol;
+    function TokenToPCD(AToken: integer): integer;
+    function GetPushVarPCD(const ASymType: TAcsSymbolKind): Integer;
+    function GetIncDecPCD(AToken: integer; ASymbol: TAcsSymbolKind): Integer;
+    function DemandSymbol(const AName: string): TAcsSymbol;
     procedure Outside;
   public
     constructor Create(const ADiagnostics: TAcsDiagnostics; const ASymbols: TAcsSymbolTable;
@@ -284,8 +284,8 @@ end;
 //==============================================================================
 procedure TAcsParser.OuterScript;
 var
-  scriptNumber: integer;
-  sym: TAcsSymbol;
+  LScriptNumber: integer;
+  LSym: TAcsSymbol;
 begin
   FBreakIndex := 0;
   FCaseIndex := 0;
@@ -293,7 +293,7 @@ begin
   FScriptVarCount := 0;
   FSymbols.FreeLocals;
   FTokenizer.NextToken;
-  scriptNumber := EvalConstExpression;
+  LScriptNumber := EvalConstExpression;
   if FTokenizer.Token = TK_LPAREN then
   begin
     if FTokenizer.NextToken = TK_VOID then
@@ -304,13 +304,13 @@ begin
       repeat
         FTokenizer.NextTokenMustBe(TK_INT, ERR_BAD_VAR_TYPE);
         FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INVALID_IDENTIFIER);
-        if FSymbols.FindLocal(FTokenizer.Text) <> nil then
+        if Assigned(FSymbols.FindLocal(FTokenizer.Text)) then
         begin  // Redefined
           FDiagnostics.Fail(ERR_REDEFINED_IDENTIFIER, true,
             'Identifier: %s', [FTokenizer.Text]);
         end;
-        sym := FSymbols.InsertLocal(FTokenizer.Text, SY_SCRIPTVAR);
-        sym.info.svar.index := FScriptVarCount;
+        LSym := FSymbols.InsertLocal(FTokenizer.Text, SY_SCRIPTVAR);
+        LSym.info.svar.index := FScriptVarCount;
         Inc(FScriptVarCount);
         FTokenizer.NextToken;
       until FTokenizer.Token <> TK_COMMA;
@@ -321,12 +321,12 @@ begin
   end
   else if FTokenizer.Token = TK_OPEN then
   begin
-    scriptNumber := scriptNumber + OPEN_SCRIPTS_BASE;
+    LScriptNumber := LScriptNumber + OPEN_SCRIPTS_BASE;
     Inc(FOpenScriptCount);
   end
   else
     FDiagnostics.Fail(ERR_BAD_SCRIPT_DECL, true, '', []);
-  FWriter.AddScript(scriptNumber, FScriptVarCount);
+  FWriter.AddScript(LScriptNumber, FScriptVarCount);
   FTokenizer.NextToken;
   if not ProcessStatement(STMT_SCRIPT) then
     FDiagnostics.Fail(ERR_INVALID_STATEMENT, True, '', []);
@@ -341,19 +341,19 @@ end;
 //==============================================================================
 procedure TAcsParser.OuterMapVar;
 var
-  sym: TAcsSymbol;
+  LSym: TAcsSymbol;
 begin
   repeat
     if FMapVarCount = MAX_MAP_VARIABLES then
       FDiagnostics.Fail(ERR_TOO_MANY_MAP_VARS, True, '', []);
     FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INVALID_IDENTIFIER);
-    if FSymbols.FindGlobal(FTokenizer.Text) <> nil then
+    if Assigned(FSymbols.FindGlobal(FTokenizer.Text)) then
     begin  // Redefined
       FDiagnostics.Fail(ERR_REDEFINED_IDENTIFIER, true,
         'Identifier: %s', [FTokenizer.Text]);
     end;
-    sym := FSymbols.InsertGlobal(FTokenizer.Text, SY_MAPVAR);
-    sym.info.svar.index := FMapVarCount;
+    LSym := FSymbols.InsertGlobal(FTokenizer.Text, SY_MAPVAR);
+    LSym.info.svar.index := FMapVarCount;
     Inc(FMapVarCount);
     FTokenizer.NextToken;
   until FTokenizer.Token <> TK_COMMA;
@@ -368,8 +368,8 @@ end;
 //==============================================================================
 procedure TAcsParser.OuterWorldVar;
 var
-  index: integer;
-  sym: TAcsSymbol;
+  LIndex: integer;
+  LSym: TAcsSymbol;
 begin
   if FTokenizer.NextToken <> TK_INT then
     FTokenizer.TokenMustBe(TK_STR, ERR_BAD_VAR_TYPE);
@@ -379,16 +379,16 @@ begin
     begin
       FDiagnostics.Fail(ERR_BAD_WVAR_INDEX, True, '', []);
     end;
-    index := FTokenizer.Num;
+    LIndex := FTokenizer.Num;
     FTokenizer.NextTokenMustBe(TK_COLON, ERR_MISSING_WVAR_COLON);
     FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INVALID_IDENTIFIER);
-    if FSymbols.FindGlobal(FTokenizer.Text) <> nil then
+    if Assigned(FSymbols.FindGlobal(FTokenizer.Text)) then
     begin  // Redefined
       FDiagnostics.Fail(ERR_REDEFINED_IDENTIFIER, true,
         'Identifier: %s', [FTokenizer.Text]);
     end;
-    sym := FSymbols.InsertGlobal(FTokenizer.Text, SY_WORLDVAR);
-    sym.info.svar.index := index;
+    LSym := FSymbols.InsertGlobal(FTokenizer.Text, SY_WORLDVAR);
+    LSym.info.svar.index := LIndex;
     FTokenizer.NextToken;
     inc(FWorldVarCount);
   until FTokenizer.Token <> TK_COMMA;
@@ -403,24 +403,24 @@ end;
 //==============================================================================
 procedure TAcsParser.OuterSpecialDef;
 var
-  special: integer;
-  sym: TAcsSymbol;
+  LSpecial: integer;
+  LSym: TAcsSymbol;
 begin
   repeat
     FTokenizer.NextTokenMustBe(TK_NUMBER, ERR_MISSING_SPEC_VAL);
-    special := FTokenizer.Num;
+    LSpecial := FTokenizer.Num;
     FTokenizer.NextTokenMustBe(TK_COLON, ERR_MISSING_SPEC_COLON);
     FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INVALID_IDENTIFIER);
-    if FSymbols.FindGlobal(FTokenizer.Text) <> nil then
+    if Assigned(FSymbols.FindGlobal(FTokenizer.Text)) then
     begin  // Redefined
       FDiagnostics.Fail(ERR_REDEFINED_IDENTIFIER, true,
         'Identifier: %s', [FTokenizer.Text]);
     end;
-    sym := FSymbols.InsertGlobal(FTokenizer.Text, SY_SPECIAL);
+    LSym := FSymbols.InsertGlobal(FTokenizer.Text, SY_SPECIAL);
     FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
     FTokenizer.NextTokenMustBe(TK_NUMBER, ERR_MISSING_SPEC_ARGC);
-    sym.info.special.value := special;
-    sym.info.special.argCount := FTokenizer.Num;
+    LSym.info.special.value := LSpecial;
+    LSym.info.special.argCount := FTokenizer.Num;
     FTokenizer.NextTokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
     FTokenizer.NextToken;
   until FTokenizer.Token <> TK_COMMA;
@@ -435,19 +435,19 @@ end;
 //==============================================================================
 procedure TAcsParser.OuterDefine;
 var
-  value: integer;
-  sym: TAcsSymbol;
+  LValue: integer;
+  LSym: TAcsSymbol;
 begin
   FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INVALID_IDENTIFIER);
-  if FSymbols.FindGlobal(FTokenizer.Text) <> nil then
+  if Assigned(FSymbols.FindGlobal(FTokenizer.Text)) then
   begin  // Redefined
     FDiagnostics.Fail(ERR_REDEFINED_IDENTIFIER, true,
       'Identifier: %s', [FTokenizer.Text]);
   end;
-  sym := FSymbols.InsertGlobal(FTokenizer.Text, SY_CONSTANT);
+  LSym := FSymbols.InsertGlobal(FTokenizer.Text, SY_CONSTANT);
   FTokenizer.NextToken;
-  value := EvalConstExpression;
-  sym.info.constant.value := value;
+  LValue := EvalConstExpression;
+  LSym.info.constant.value := LValue;
 end;
 
 //==============================================================================
@@ -467,12 +467,12 @@ end;
 // ProcessStatement
 //
 //==============================================================================
-function TAcsParser.ProcessStatement(const owner: statement_t): boolean;
+function TAcsParser.ProcessStatement(const AOwner: statement_t): boolean;
 begin
   if FStatementIndex = MAX_STATEMENT_DEPTH then
     FDiagnostics.Fail(ERR_STATEMENT_OVERFLOW, True, '', []);
 
-  FStatementHistory[FStatementIndex] := owner;
+  FStatementHistory[FStatementIndex] := AOwner;
   Inc(FStatementIndex);
   case FTokenizer.Token of
     TK_INT,
@@ -504,13 +504,13 @@ begin
       LeadingSwitch;
     TK_CASE:
       begin
-        if owner <> STMT_SWITCH then
+        if AOwner <> STMT_SWITCH then
           FDiagnostics.Fail(ERR_CASE_NOT_IN_SWITCH, True, '', []);
         LeadingCase;
       end;
     TK_DEFAULT:
       begin
-        if owner <> STMT_SWITCH then
+        if AOwner <> STMT_SWITCH then
           FDiagnostics.Fail(ERR_DEFAULT_NOT_IN_SWITCH, True, '', []);
         if DefaultInCurrent then
           FDiagnostics.Fail(ERR_MULTIPLE_DEFAULT, True, '', []);
@@ -529,7 +529,7 @@ begin
         LeadingContinue;
       end;
     TK_LBRACE:
-      LeadingCompoundStatement(owner);
+      LeadingCompoundStatement(AOwner);
     TK_SEMICOLON:
       FTokenizer.NextToken;
   else
@@ -546,14 +546,14 @@ end;
 // LeadingCompoundStatement
 //
 //==============================================================================
-procedure TAcsParser.LeadingCompoundStatement(const owner: statement_t);
+procedure TAcsParser.LeadingCompoundStatement(const AOwner: statement_t);
 begin
-  FStatementLevel := FStatementLevel + AdjustStmtLevel[owner];
+  FStatementLevel := FStatementLevel + AdjustStmtLevel[AOwner];
   FTokenizer.NextToken; // Eat the TK_LBRACE
-  repeat until not ProcessStatement(owner);
+  repeat until not ProcessStatement(AOwner);
   FTokenizer.TokenMustBe(TK_RBRACE, ERR_INVALID_STATEMENT);
   FTokenizer.NextToken;
-  FStatementLevel := FStatementLevel - AdjustStmtLevel[owner];
+  FStatementLevel := FStatementLevel - AdjustStmtLevel[AOwner];
 end;
 
 //==============================================================================
@@ -563,19 +563,19 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingVarDeclare;
 var
-  sym: TAcsSymbol;
+  LSym: TAcsSymbol;
 begin
   repeat
     if FScriptVarCount = MAX_SCRIPT_VARIABLES then
       FDiagnostics.Fail(ERR_TOO_MANY_SCRIPT_VARS, True, '', []);
     FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INVALID_IDENTIFIER);
-    if FSymbols.FindLocal(FTokenizer.Text) <> nil then
+    if Assigned(FSymbols.FindLocal(FTokenizer.Text)) then
     begin  // Redefined
       FDiagnostics.Fail(ERR_REDEFINED_IDENTIFIER, True,
         'Identifier: %s', [FTokenizer.Text]);
     end;
-    sym := FSymbols.InsertLocal(FTokenizer.Text, SY_SCRIPTVAR);
-    sym.info.svar.index := FScriptVarCount;
+    LSym := FSymbols.InsertLocal(FTokenizer.Text, SY_SCRIPTVAR);
+    LSym.info.svar.index := FScriptVarCount;
     Inc(FScriptVarCount);
     FTokenizer.NextToken;
   until FTokenizer.Token <> TK_COMMA;
@@ -590,45 +590,45 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingLineSpecial;
 var
-  i: integer;
-  argCount: integer;
-  specialValue: integer;
-  direct: boolean;
+  LI: integer;
+  LArgCount: integer;
+  LSpecialValue: integer;
+  LDirect: boolean;
 begin
-  argCount := FTokenizer.SpecialArgCount;
-  specialValue := FTokenizer.SpecialValue;
+  LArgCount := FTokenizer.SpecialArgCount;
+  LSpecialValue := FTokenizer.SpecialValue;
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
   if FTokenizer.NextToken = TK_CONST then
   begin
     FTokenizer.NextTokenMustBe(TK_COLON, ERR_MISSING_COLON);
-    FWriter.AppendCmd(PCD_LSPEC1DIRECT + (argCount - 1));
-    FWriter.AppendLong(specialValue);
-    direct := True;
+    FWriter.AppendCmd(PCD_LSPEC1DIRECT + (LArgCount - 1));
+    FWriter.AppendLong(LSpecialValue);
+    LDirect := True;
   end
   else
   begin
     FTokenizer.Undo;
-    direct := False;
+    LDirect := False;
   end;
-  i := 0;
+  LI := 0;
   repeat
-    if i = argCount then
+    if LI = LArgCount then
       FDiagnostics.Fail(ERR_BAD_LSPEC_ARG_COUNT, True, '', []);
     FTokenizer.NextToken;
-    if direct then
+    if LDirect then
       FWriter.AppendLong(EvalConstExpression)
     else
       EvalExpression;
-    inc(i);
+    inc(LI);
   until FTokenizer.Token <> TK_COMMA;
-  if i <> argCount then
+  if LI <> LArgCount then
     FDiagnostics.Fail(ERR_BAD_LSPEC_ARG_COUNT, True, '', []);
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
   FTokenizer.NextTokenMustBe(TK_SEMICOLON, ERR_MISSING_SEMICOLON);
-  if not direct then
+  if not LDirect then
   begin
-    FWriter.AppendCmd(PCD_LSPEC1 + (argCount - 1));
-    FWriter.AppendLong(specialValue);
+    FWriter.AppendCmd(PCD_LSPEC1 + (LArgCount - 1));
+    FWriter.AppendLong(LSpecialValue);
   end;
   FTokenizer.NextToken;
 end;
@@ -640,16 +640,16 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingIdentifier;
 var
-  sym: TAcsSymbol;
+  LSym: TAcsSymbol;
 begin
-  sym := DemandSymbol(FTokenizer.Text);
-  case sym.typ of
+  LSym := DemandSymbol(FTokenizer.Text);
+  case LSym.typ of
     SY_SCRIPTVAR,
     SY_MAPVAR,
     SY_WORLDVAR:
-      LeadingVarAssign(sym);
+      LeadingVarAssign(LSym);
     SY_INTERNFUNC:
-      LeadingInternFunc(sym);
+      LeadingInternFunc(LSym);
   end;
 end;
 
@@ -658,10 +658,10 @@ end;
 // LeadingInternFunc
 //
 //==============================================================================
-procedure TAcsParser.LeadingInternFunc(const sym: TAcsSymbol);
+procedure TAcsParser.LeadingInternFunc(const ASym: TAcsSymbol);
 begin
-  ProcessInternFunc(sym);
-  if sym.info.internFunc.hasReturnValue then
+  ProcessInternFunc(ASym);
+  if ASym.info.internFunc.hasReturnValue then
     FWriter.AppendCmd(PCD_DROP);
   FTokenizer.TokenMustBe(TK_SEMICOLON, ERR_MISSING_SEMICOLON);
   FTokenizer.NextToken;
@@ -672,45 +672,45 @@ end;
 // ProcessInternFunc
 //
 //==============================================================================
-procedure TAcsParser.ProcessInternFunc(const sym: TAcsSymbol);
+procedure TAcsParser.ProcessInternFunc(const ASym: TAcsSymbol);
 var
-  i: integer;
-  argCount: integer;
-  direct: boolean;
+  LI: integer;
+  LArgCount: integer;
+  LDirect: boolean;
 begin
-  argCount := sym.info.internFunc.argCount;
+  LArgCount := ASym.info.internFunc.argCount;
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
   if FTokenizer.NextToken = TK_CONST then
   begin
     FTokenizer.NextTokenMustBe(TK_COLON, ERR_MISSING_COLON);
-    if sym.info.internFunc.directCommand = PCD_NOP then
+    if ASym.info.internFunc.directCommand = PCD_NOP then
       FDiagnostics.Fail(ERR_NO_DIRECT_VER, True, '', []);
-    FWriter.AppendCmd(sym.info.internFunc.directCommand);
-    direct := True;
+    FWriter.AppendCmd(ASym.info.internFunc.directCommand);
+    LDirect := True;
     FTokenizer.NextToken;
   end
   else
-    direct := False;
-  i :=  0;
-  if argCount > 0 then
+    LDirect := False;
+  LI :=  0;
+  if LArgCount > 0 then
   begin
     FTokenizer.Undo; // Adjust for first expression
     repeat
-      if i = argCount then
+      if LI = LArgCount then
         FDiagnostics.Fail(ERR_BAD_ARG_COUNT, True, '', []);
       FTokenizer.NextToken;
-      if direct then
+      if LDirect then
         FWriter.AppendLong(EvalConstExpression)
       else
         EvalExpression;
-      Inc(i);
+      Inc(LI);
     until FTokenizer.Token <> TK_COMMA;
   end;
-  if i <> argCount then
+  if LI <> LArgCount then
     FDiagnostics.Fail(ERR_BAD_ARG_COUNT, True, '', []);
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
-  if not direct then
-    FWriter.AppendCmd(sym.info.internFunc.stackCommand);
+  if not LDirect then
+    FWriter.AppendCmd(ASym.info.internFunc.stackCommand);
   FTokenizer.NextToken;
 end;
 
@@ -721,32 +721,32 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingPrint;
 var
-  printCmd: Integer;
-  stmtToken: integer;
+  LPrintCmd: Integer;
+  LStmtToken: integer;
 begin
-  stmtToken := FTokenizer.Token; // Will be TK_PRINT or TK_PRINTBOLD
+  LStmtToken := FTokenizer.Token; // Will be TK_PRINT or TK_PRINTBOLD
   FWriter.AppendCmd(PCD_BEGINPRINT);
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
   repeat
-    printCmd := PCD_NOP; // Shut up compiler warning
+    LPrintCmd := PCD_NOP; // Shut up compiler warning
     case FTokenizer.NextCharacter of
       Ord('s'): // string
-        printCmd := PCD_PRINTSTRING;
+        LPrintCmd := PCD_PRINTSTRING;
       Ord('i'), // integer
       Ord('d'): // decimal
-        printCmd := PCD_PRINTNUMBER;
+        LPrintCmd := PCD_PRINTNUMBER;
       Ord('c'): // character
-        printCmd := PCD_PRINTCHARACTER;
+        LPrintCmd := PCD_PRINTCHARACTER;
     else
       FDiagnostics.Fail(ERR_UNKNOWN_PRTYPE, True, '', []);
     end;
     FTokenizer.NextTokenMustBe(TK_COLON, ERR_MISSING_COLON);
     FTokenizer.NextToken;
     EvalExpression;
-    FWriter.AppendCmd(printCmd);
+    FWriter.AppendCmd(LPrintCmd);
   until FTokenizer.Token <> TK_COMMA;
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
-  if stmtToken = TK_PRINT then
+  if LStmtToken = TK_PRINT then
     FWriter.AppendCmd(PCD_ENDPRINT)
   else
     FWriter.AppendCmd(PCD_ENDPRINTBOLD);
@@ -760,15 +760,15 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingIf;
 var
-  jumpAddrPtr1: integer;
-  jumpAddrPtr2: integer;
+  LJumpAddrPtr1: integer;
+  LJumpAddrPtr2: integer;
 begin
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
   FTokenizer.NextToken;
   EvalExpression;
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
   FWriter.AppendCmd(PCD_IFNOTGOTO);
-  jumpAddrPtr1 := FWriter.Address;
+  LJumpAddrPtr1 := FWriter.Address;
   FWriter.SkipLong;
   FTokenizer.NextToken;
   if not ProcessStatement(STMT_IF) then
@@ -776,16 +776,16 @@ begin
   if FTokenizer.Token = TK_ELSE then
   begin
     FWriter.AppendCmd(PCD_GOTO);
-    jumpAddrPtr2 := FWriter.Address;
+    LJumpAddrPtr2 := FWriter.Address;
     FWriter.SkipLong;
-    FWriter.WriteLong(FWriter.Address, jumpAddrPtr1);
+    FWriter.WriteLong(FWriter.Address, LJumpAddrPtr1);
     FTokenizer.NextToken;
     if not ProcessStatement(STMT_ELSE) then
       FDiagnostics.Fail(ERR_INVALID_STATEMENT, True, '', []);
-    FWriter.WriteLong(FWriter.Address, jumpAddrPtr2);
+    FWriter.WriteLong(FWriter.Address, LJumpAddrPtr2);
   end
   else
-    FWriter.WriteLong(FWriter.Address, jumpAddrPtr1);
+    FWriter.WriteLong(FWriter.Address, LJumpAddrPtr1);
 end;
 
 //==============================================================================
@@ -807,31 +807,31 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingWhileUntil;
 var
-  stmtToken: integer;
-  topAddr: integer;
-  outAddrPtr: integer;
+  LStmtToken: integer;
+  LTopAddr: integer;
+  LOutAddrPtr: integer;
 begin
-  stmtToken := FTokenizer.Token;
-  topAddr := FWriter.Address;
+  LStmtToken := FTokenizer.Token;
+  LTopAddr := FWriter.Address;
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
   FTokenizer.NextToken;
   EvalExpression;
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
-  if stmtToken = TK_WHILE then
+  if LStmtToken = TK_WHILE then
     FWriter.AppendCmd(PCD_IFNOTGOTO)
   else
     FWriter.AppendCmd(PCD_IFGOTO);
-  outAddrPtr := FWriter.Address;
+  LOutAddrPtr := FWriter.Address;
   FWriter.SkipLong;
   FTokenizer.NextToken;
   if not ProcessStatement(STMT_WHILEUNTIL) then
     FDiagnostics.Fail(ERR_INVALID_STATEMENT, True, '', []);
   FWriter.AppendCmd(PCD_GOTO);
-  FWriter.AppendLong(topAddr);
+  FWriter.AppendLong(LTopAddr);
 
-  FWriter.WriteLong(FWriter.Address, outAddrPtr);
+  FWriter.WriteLong(FWriter.Address, LOutAddrPtr);
 
-  WriteContinues(topAddr);
+  WriteContinues(LTopAddr);
   WriteBreaks;
 end;
 
@@ -842,29 +842,29 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingDo;
 var
-  topAddr: integer;
-  exprAddr: integer;
-  stmtToken: integer;
+  LTopAddr: integer;
+  LExprAddr: integer;
+  LStmtToken: integer;
 begin
-  topAddr := FWriter.Address;
+  LTopAddr := FWriter.Address;
   FTokenizer.NextToken;
   if not ProcessStatement(STMT_DO) then
     FDiagnostics.Fail(ERR_INVALID_STATEMENT, True, '', []);
   if (FTokenizer.Token <> TK_WHILE) and (FTokenizer.Token <> TK_UNTIL) then
     FDiagnostics.Fail(ERR_BAD_DO_STATEMENT, True, '', []);
-  stmtToken := FTokenizer.Token;
+  LStmtToken := FTokenizer.Token;
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
-  exprAddr := FWriter.Address;
+  LExprAddr := FWriter.Address;
   FTokenizer.NextToken;
   EvalExpression;
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
   FTokenizer.NextTokenMustBe(TK_SEMICOLON, ERR_MISSING_SEMICOLON);
-  if stmtToken = TK_WHILE then
+  if LStmtToken = TK_WHILE then
     FWriter.AppendCmd(PCD_IFGOTO)
   else
     FWriter.AppendCmd(PCD_IFNOTGOTO);
-  FWriter.AppendLong(topAddr);
-  WriteContinues(exprAddr);
+  FWriter.AppendLong(LTopAddr);
+  WriteContinues(LExprAddr);
   WriteBreaks;
   FTokenizer.NextToken;
 end;
@@ -876,10 +876,10 @@ end;
 //==============================================================================
 procedure TAcsParser.LeadingSwitch;
 var
-  switcherAddrPtr: integer;
-  outAddrPtr: integer;
-  cInfo: PcaseInfo_t;
-  defaultAddress: integer;
+  LSwitcherAddrPtr: integer;
+  LOutAddrPtr: integer;
+  LCInfo: PcaseInfo_t;
+  LDefaultAddress: integer;
 begin
 
   FTokenizer.NextTokenMustBe(TK_LPAREN, ERR_MISSING_LPAREN);
@@ -888,7 +888,7 @@ begin
   FTokenizer.TokenMustBe(TK_RPAREN, ERR_MISSING_RPAREN);
 
   FWriter.AppendCmd(PCD_GOTO);
-  switcherAddrPtr := FWriter.Address;
+  LSwitcherAddrPtr := FWriter.Address;
   FWriter.SkipLong;
 
   FTokenizer.NextToken;
@@ -896,34 +896,34 @@ begin
     FDiagnostics.Fail(ERR_INVALID_STATEMENT, True, '', []);
 
   FWriter.AppendCmd(PCD_GOTO);
-  outAddrPtr := FWriter.Address;
+  LOutAddrPtr := FWriter.Address;
   FWriter.SkipLong;
 
-  FWriter.WriteLong(FWriter.Address, switcherAddrPtr);
-  defaultAddress := 0;
+  FWriter.WriteLong(FWriter.Address, LSwitcherAddrPtr);
+  LDefaultAddress := 0;
   while True do
   begin
-    cInfo := GetCaseInfo;
-    if cInfo = nil then
+    LCInfo := GetCaseInfo;
+    if not Assigned(LCInfo) then
       Break;
-    if cInfo.isDefault then
+    if LCInfo.isDefault then
     begin
-      defaultAddress := cInfo.address;
+      LDefaultAddress := LCInfo.address;
       continue;
     end;
     FWriter.AppendCmd(PCD_CASEGOTO);
-    FWriter.AppendLong(cInfo.value);
-    FWriter.AppendLong(cInfo.address);
+    FWriter.AppendLong(LCInfo.value);
+    FWriter.AppendLong(LCInfo.address);
   end;
   FWriter.AppendCmd(PCD_DROP);
 
-  if defaultAddress <> 0 then
+  if LDefaultAddress <> 0 then
   begin
     FWriter.AppendCmd(PCD_GOTO);
-    FWriter.AppendLong(defaultAddress);
+    FWriter.AppendLong(LDefaultAddress);
   end;
 
-  FWriter.WriteLong(FWriter.Address, outAddrPtr);
+  FWriter.WriteLong(FWriter.Address, LOutAddrPtr);
 
   WriteBreaks;
 end;
@@ -958,13 +958,13 @@ end;
 // PushCase
 //
 //==============================================================================
-procedure TAcsParser.PushCase(const value: integer; const isDefault: boolean);
+procedure TAcsParser.PushCase(const AValue: integer; const AIsDefault: boolean);
 begin
   if FCaseIndex = MAX_CASE then
     FDiagnostics.Fail(ERR_CASE_OVERFLOW, True, '', []);
   FCaseInfo[FCaseIndex].level := FStatementLevel;
-  FCaseInfo[FCaseIndex].value := value;
-  FCaseInfo[FCaseIndex].isDefault := isDefault;
+  FCaseInfo[FCaseIndex].value := AValue;
+  FCaseInfo[FCaseIndex].isDefault := AIsDefault;
   FCaseInfo[FCaseIndex].address := FWriter.Address;
   Inc(FCaseIndex);
 end;
@@ -997,11 +997,11 @@ end;
 //==============================================================================
 function TAcsParser.DefaultInCurrent: boolean;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to FCaseIndex - 1 do
+  for LI := 0 to FCaseIndex - 1 do
   begin
-    if FCaseInfo[i].isDefault and (FCaseInfo[i].level = FStatementLevel) then
+    if FCaseInfo[LI].isDefault and (FCaseInfo[LI].level = FStatementLevel) then
     begin
       result := true;
       exit;
@@ -1064,11 +1064,11 @@ end;
 //==============================================================================
 function TAcsParser.BreakAncestor: boolean;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to FStatementIndex - 1 do
+  for LI := 0 to FStatementIndex - 1 do
   begin
-    if IsBreakRoot[FStatementHistory[i]] then
+    if IsBreakRoot[FStatementHistory[LI]] then
     begin
       result := True;
       exit;
@@ -1110,14 +1110,14 @@ end;
 // WriteContinues
 //
 //==============================================================================
-procedure TAcsParser.WriteContinues(const address: integer);
+procedure TAcsParser.WriteContinues(const AAddress: integer);
 begin
   if FContinueIndex = 0 then
     exit;
   while FContinueInfo[FContinueIndex - 1].level > FStatementLevel do
   begin
     Dec(FContinueIndex);
-    FWriter.WriteLong(address, FContinueInfo[FContinueIndex].addressPtr);
+    FWriter.WriteLong(AAddress, FContinueInfo[FContinueIndex].addressPtr);
   end;
 end;
 
@@ -1128,11 +1128,11 @@ end;
 //==============================================================================
 function TAcsParser.ContinueAncestor: boolean;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to FStatementIndex - 1 do
+  for LI := 0 to FStatementIndex - 1 do
   begin
-    if IsContinueRoot[FStatementHistory[i]] then
+    if IsContinueRoot[FStatementHistory[LI]] then
     begin
       result := True;
       Exit;
@@ -1146,44 +1146,44 @@ end;
 // LeadingVarAssign
 //
 //==============================================================================
-procedure TAcsParser.LeadingVarAssign(sym: TAcsSymbol);
+procedure TAcsParser.LeadingVarAssign(ASym: TAcsSymbol);
 var
-  done: boolean;
-  assignToken: integer;
+  LDone: boolean;
+  LAssignToken: integer;
 begin
-  done := false;
+  LDone := false;
   repeat
     FTokenizer.NextToken; // Fetch assignment operator
     if (FTokenizer.Token = TK_INC) or (FTokenizer.Token = TK_DEC) then
     begin  // Postfix increment or decrement
-      FWriter.AppendCmd(GetIncDecPCD(FTokenizer.Token, sym.typ));
-      FWriter.AppendLong(sym.info.svar.index);
+      FWriter.AppendCmd(GetIncDecPCD(FTokenizer.Token, ASym.typ));
+      FWriter.AppendLong(ASym.info.svar.index);
       FTokenizer.NextToken;
     end
     else
     begin  // Normal operator
       if not FTokenizer.Member(AssignOps) then
         FDiagnostics.Fail(ERR_MISSING_ASSIGN_OP, True, '', []);
-      assignToken := FTokenizer.Token;
+      LAssignToken := FTokenizer.Token;
       FTokenizer.NextToken;
       EvalExpression;
-      FWriter.AppendCmd(GetAssignPCD(assignToken, sym.typ));
-      FWriter.AppendLong(sym.info.svar.index);
+      FWriter.AppendCmd(GetAssignPCD(LAssignToken, ASym.typ));
+      FWriter.AppendLong(ASym.info.svar.index);
     end;
     if FTokenizer.Token = TK_COMMA then
     begin
       FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_BAD_ASSIGNMENT);
-      sym := DemandSymbol(FTokenizer.Text);
-      if (sym.typ <> SY_SCRIPTVAR) and (sym.typ <> SY_MAPVAR) and (sym.typ <> SY_WORLDVAR) then
+      ASym := DemandSymbol(FTokenizer.Text);
+      if (ASym.typ <> SY_SCRIPTVAR) and (ASym.typ <> SY_MAPVAR) and (ASym.typ <> SY_WORLDVAR) then
         FDiagnostics.Fail(ERR_BAD_ASSIGNMENT, True, '', []);
     end
     else
     begin
       FTokenizer.TokenMustBe(TK_SEMICOLON, ERR_MISSING_SEMICOLON);
       FTokenizer.NextToken;
-      done := True;
+      LDone := True;
     end;
-  until done;
+  until LDone;
 end;
 
 type
@@ -1223,19 +1223,19 @@ const
 // GetAssignPCD
 //
 //==============================================================================
-function TAcsParser.GetAssignPCD(token: integer; symbol: TAcsSymbolKind): Integer;
+function TAcsParser.GetAssignPCD(AToken: integer; ASymbol: TAcsSymbolKind): Integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  i := 0;
-  while assignmentLookup[i].token <> TK_NONE do
+  LI := 0;
+  while assignmentLookup[LI].token <> TK_NONE do
   begin
-    if (assignmentLookup[i].token = token) and (assignmentLookup[i].symbol = symbol) then
+    if (assignmentLookup[LI].token = AToken) and (assignmentLookup[LI].symbol = ASymbol) then
     begin
-      result := assignmentLookup[i].pcd;
+      result := assignmentLookup[LI].pcd;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
   result := PCD_NOP;
 end;
@@ -1395,15 +1395,15 @@ end;
 //==============================================================================
 procedure TAcsParser.ExprLevF;
 var
-  token: integer;
+  LToken: integer;
 begin
   ExprLevG;
   while FTokenizer.Member(LevFOps) do
   begin
-    token := FTokenizer.Token;
+    LToken := FTokenizer.Token;
     FTokenizer.NextToken;
     ExprLevG;
-    SendExprCommand(TokenToPCD(token));
+    SendExprCommand(TokenToPCD(LToken));
   end;
 end;
 
@@ -1415,15 +1415,15 @@ end;
 //==============================================================================
 procedure TAcsParser.ExprLevG;
 var
-  token: integer;
+  LToken: integer;
 begin
   ExprLevH;
   while FTokenizer.Member(LevGOps) do
   begin
-    token := FTokenizer.Token;
+    LToken := FTokenizer.Token;
     FTokenizer.NextToken;
     ExprLevH;
-    SendExprCommand(TokenToPCD(token));
+    SendExprCommand(TokenToPCD(LToken));
   end;
 end;
 
@@ -1435,15 +1435,15 @@ end;
 //==============================================================================
 procedure TAcsParser.ExprLevH;
 var
-  token: integer;
+  LToken: integer;
 begin
   ExprLevI;
   while FTokenizer.Member(LevHOps) do
   begin
-    token := FTokenizer.Token;
+    LToken := FTokenizer.Token;
     FTokenizer.NextToken;
     ExprLevI;
-    SendExprCommand(TokenToPCD(token));
+    SendExprCommand(TokenToPCD(LToken));
   end;
 end;
 
@@ -1455,15 +1455,15 @@ end;
 //==============================================================================
 procedure TAcsParser.ExprLevI;
 var
-  token: integer;
+  LToken: integer;
 begin
   ExprLevJ;
   while FTokenizer.Member(LevIOps) do
   begin
-    token := FTokenizer.Token;
+    LToken := FTokenizer.Token;
     FTokenizer.NextToken;
     ExprLevJ;
-    SendExprCommand(TokenToPCD(token));
+    SendExprCommand(TokenToPCD(LToken));
   end;
 end;
 
@@ -1475,30 +1475,30 @@ end;
 //==============================================================================
 procedure TAcsParser.ExprLevJ;
 var
-  token: integer;
-  unaryMinus: boolean;
+  LToken: integer;
+  LUnaryMinus: boolean;
 begin
-  unaryMinus := False;
+  LUnaryMinus := False;
   if FTokenizer.Token = TK_MINUS then
   begin
-    unaryMinus := True;
+    LUnaryMinus := True;
     FTokenizer.NextToken;
   end;
   if FConstantExpression then
     ConstExprFactor
   else
     ExprFactor;
-  if unaryMinus then
+  if LUnaryMinus then
     SendExprCommand(PCD_UNARYMINUS);
   while FTokenizer.Member(LevJOps) do
   begin
-    token := FTokenizer.Token;
+    LToken := FTokenizer.Token;
     FTokenizer.NextToken;
     if FConstantExpression then
       ConstExprFactor
     else
       ExprFactor;
-    SendExprCommand(TokenToPCD(token));
+    SendExprCommand(TokenToPCD(LToken));
   end;
 end;
 
@@ -1509,8 +1509,8 @@ end;
 //==============================================================================
 procedure TAcsParser.ExprFactor;
 var
-  sym: TAcsSymbol;
-  opToken: integer;
+  LSym: TAcsSymbol;
+  LOpToken: integer;
 begin
   case FTokenizer.Token of
     TK_STRING:
@@ -1542,40 +1542,40 @@ begin
     TK_INC,
     TK_DEC:
       begin
-        opToken := FTokenizer.Token;
+        LOpToken := FTokenizer.Token;
         FTokenizer.NextTokenMustBe(TK_IDENTIFIER, ERR_INCDEC_OP_ON_NON_VAR);
-        sym :=  DemandSymbol(FTokenizer.Text);
-        if (sym.typ <> SY_SCRIPTVAR) and (sym.typ <> SY_MAPVAR) and (sym.typ <> SY_WORLDVAR) then
+        LSym :=  DemandSymbol(FTokenizer.Text);
+        if (LSym.typ <> SY_SCRIPTVAR) and (LSym.typ <> SY_MAPVAR) and (LSym.typ <> SY_WORLDVAR) then
           FDiagnostics.Fail(ERR_INCDEC_OP_ON_NON_VAR, True, '', []);
-        FWriter.AppendCmd(GetIncDecPCD(opToken, sym.typ));
-        FWriter.AppendLong(sym.info.svar.index);
-        FWriter.AppendCmd(GetPushVarPCD(sym.typ));
-        FWriter.AppendLong(sym.info.svar.index);
+        FWriter.AppendCmd(GetIncDecPCD(LOpToken, LSym.typ));
+        FWriter.AppendLong(LSym.info.svar.index);
+        FWriter.AppendCmd(GetPushVarPCD(LSym.typ));
+        FWriter.AppendLong(LSym.info.svar.index);
         FTokenizer.NextToken;
       end;
     TK_IDENTIFIER:
       begin
-        sym := DemandSymbol(FTokenizer.Text);
-        case sym.typ of
+        LSym := DemandSymbol(FTokenizer.Text);
+        case LSym.typ of
           SY_SCRIPTVAR,
           SY_MAPVAR,
           SY_WORLDVAR:
             begin
-              FWriter.AppendCmd(GetPushVarPCD(sym.typ));
-              FWriter.AppendLong(sym.info.svar.index);
+              FWriter.AppendCmd(GetPushVarPCD(LSym.typ));
+              FWriter.AppendLong(LSym.info.svar.index);
               FTokenizer.NextToken;
               if (FTokenizer.Token = TK_INC) or (FTokenizer.Token = TK_DEC) then
               begin
-                FWriter.AppendCmd(GetIncDecPCD(FTokenizer.Token, sym.typ));
-                FWriter.AppendLong(sym.info.svar.index);
+                FWriter.AppendCmd(GetIncDecPCD(FTokenizer.Token, LSym.typ));
+                FWriter.AppendLong(LSym.info.svar.index);
                 FTokenizer.NextToken;
               end;
             end;
           SY_INTERNFUNC:
             begin
-              if not sym.info.internFunc.hasReturnValue then
+              if not LSym.info.internFunc.hasReturnValue then
                 FDiagnostics.Fail(ERR_EXPR_FUNC_NO_RET_VAL, True, '', []);
-              ProcessInternFunc(sym);
+              ProcessInternFunc(LSym);
             end;
         else
           FDiagnostics.Fail(ERR_ILLEGAL_EXPR_IDENT, True, 'Identifier: %s', [FTokenizer.Text]);
@@ -1628,19 +1628,19 @@ end;
 // SendExprCommand
 //
 //==============================================================================
-procedure TAcsParser.SendExprCommand(const pcd: integer);
+procedure TAcsParser.SendExprCommand(const APcd: integer);
 var
-  operand1: integer;
-  operand2: integer;
+  LOperand1: integer;
+  LOperand2: integer;
 begin
   if not FConstantExpression then
   begin
-    FWriter.AppendCmd(pcd);
+    FWriter.AppendCmd(APcd);
     exit;
   end;
 
   // the expression is folded: the operands are on the stack, the second one on top
-  case pcd of
+  case APcd of
     PCD_NEGATELOGICAL:
       PushExStk(IntVal(PopExStk = 0));
     PCD_UNARYMINUS:
@@ -1664,53 +1664,53 @@ begin
     PCD_LSHIFT,
     PCD_RSHIFT:
       begin
-        operand2 := PopExStk;
-        operand1 := PopExStk;
-        case pcd of
+        LOperand2 := PopExStk;
+        LOperand1 := PopExStk;
+        case APcd of
           PCD_ADD:
-            PushExStk(operand1 + operand2);
+            PushExStk(LOperand1 + LOperand2);
           PCD_SUBTRACT:
-            PushExStk(operand1 - operand2);
+            PushExStk(LOperand1 - LOperand2);
           PCD_MULTIPLY:
-            PushExStk(operand1 * operand2);
+            PushExStk(LOperand1 * LOperand2);
           PCD_DIVIDE:
             begin
-              if operand2 = 0 then
+              if LOperand2 = 0 then
                 FDiagnostics.Fail(ERR_DIVISION_BY_ZERO, True);
-              PushExStk(operand1 div operand2);
+              PushExStk(LOperand1 div LOperand2);
             end;
           PCD_MODULUS:
             begin
-              if operand2 = 0 then
+              if LOperand2 = 0 then
                 FDiagnostics.Fail(ERR_DIVISION_BY_ZERO, True);
-              PushExStk(operand1 mod operand2);
+              PushExStk(LOperand1 mod LOperand2);
             end;
           PCD_EQ:
-            PushExStk(IntVal(operand1 = operand2));
+            PushExStk(IntVal(LOperand1 = LOperand2));
           PCD_NE:
-            PushExStk(IntVal(operand1 <> operand2));
+            PushExStk(IntVal(LOperand1 <> LOperand2));
           PCD_LT:
-            PushExStk(IntVal(operand1 < operand2));
+            PushExStk(IntVal(LOperand1 < LOperand2));
           PCD_GT:
-            PushExStk(IntVal(operand1 > operand2));
+            PushExStk(IntVal(LOperand1 > LOperand2));
           PCD_LE:
-            PushExStk(IntVal(operand1 <= operand2));
+            PushExStk(IntVal(LOperand1 <= LOperand2));
           PCD_GE:
-            PushExStk(IntVal(operand1 >= operand2));
+            PushExStk(IntVal(LOperand1 >= LOperand2));
           PCD_ANDLOGICAL:
-            PushExStk(IntVal((operand1 <> 0) and (operand2 <> 0)));
+            PushExStk(IntVal((LOperand1 <> 0) and (LOperand2 <> 0)));
           PCD_ORLOGICAL:
-            PushExStk(IntVal((operand1 <> 0) or (operand2 <> 0)));
+            PushExStk(IntVal((LOperand1 <> 0) or (LOperand2 <> 0)));
           PCD_ANDBITWISE:
-            PushExStk(operand1 and operand2);
+            PushExStk(LOperand1 and LOperand2);
           PCD_ORBITWISE:
-            PushExStk(operand1 or operand2);
+            PushExStk(LOperand1 or LOperand2);
           PCD_EORBITWISE:
-            PushExStk(operand1 xor operand2);
+            PushExStk(LOperand1 xor LOperand2);
           PCD_LSHIFT:
-            PushExStk(ShiftLeft(operand1, operand2));
+            PushExStk(ShiftLeft(LOperand1, LOperand2));
           PCD_RSHIFT:
-            PushExStk(ShiftRight(operand1, operand2));
+            PushExStk(ShiftRight(LOperand1, LOperand2));
         end;
       end;
   else
@@ -1722,11 +1722,11 @@ end;
 // PushExStk
 //
 //==============================================================================
-procedure TAcsParser.PushExStk(const value: integer);
+procedure TAcsParser.PushExStk(const AValue: integer);
 begin
   if FExprStackIndex = EXPR_STACK_DEPTH then
     FDiagnostics.Fail(ERR_EXPR_STACK_OVERFLOW, True, '', []);
-  FExprStack[FExprStackIndex] := value;
+  FExprStack[FExprStackIndex] := AValue;
   Inc(FExprStackIndex);
 end;
 
@@ -1774,19 +1774,19 @@ const
 // TokenToPCD
 //
 //==============================================================================
-function TAcsParser.TokenToPCD(token: integer): integer;
+function TAcsParser.TokenToPCD(AToken: integer): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  i := 0;
-  while operatorLookup[i].token <> TK_NONE do
+  LI := 0;
+  while operatorLookup[LI].token <> TK_NONE do
   begin
-    if operatorLookup[i].token = token then
+    if operatorLookup[LI].token = AToken then
     begin
-      result := operatorLookup[i].pcd;
+      result := operatorLookup[LI].pcd;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
   result := PCD_NOP;
 end;
@@ -1796,9 +1796,9 @@ end;
 // GetPushVarPCD
 //
 //==============================================================================
-function TAcsParser.GetPushVarPCD(const symType: TAcsSymbolKind): Integer;
+function TAcsParser.GetPushVarPCD(const ASymType: TAcsSymbolKind): Integer;
 begin
-  case symType of
+  case ASymType of
     SY_SCRIPTVAR:
       result := PCD_PUSHSCRIPTVAR;
     SY_MAPVAR:
@@ -1827,19 +1827,19 @@ const
 // GetIncDecPCD
 //
 //==============================================================================
-function TAcsParser.GetIncDecPCD(token: integer; symbol: TAcsSymbolKind): Integer;
+function TAcsParser.GetIncDecPCD(AToken: integer; ASymbol: TAcsSymbolKind): Integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  i := 0;
-  while incDecLookup[i].token <> TK_NONE do
+  LI := 0;
+  while incDecLookup[LI].token <> TK_NONE do
   begin
-    if (incDecLookup[i].token = token) and (incDecLookup[i].symbol = symbol) then
+    if (incDecLookup[LI].token = AToken) and (incDecLookup[LI].symbol = ASymbol) then
     begin
-      result := incDecLookup[i].pcd;
+      result := incDecLookup[LI].pcd;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
   result := PCD_NOP;
 end;
@@ -1849,11 +1849,11 @@ end;
 // DemandSymbol
 //
 //==============================================================================
-function TAcsParser.DemandSymbol(const name: string): TAcsSymbol;
+function TAcsParser.DemandSymbol(const AName: string): TAcsSymbol;
 begin
-  result := FSymbols.Find(name);
-  if result = nil then
-    FDiagnostics.Fail(ERR_UNKNOWN_IDENTIFIER, True, 'Identifier: %s', [name]);
+  result := FSymbols.Find(AName);
+  if not Assigned(result) then
+    FDiagnostics.Fail(ERR_UNKNOWN_IDENTIFIER, True, 'Identifier: %s', [AName]);
 end;
 
 //==============================================================================
@@ -1863,14 +1863,14 @@ end;
 //==============================================================================
 procedure TAcsParser.Outside;
 var
-  done: boolean;
+  LDone: boolean;
 begin
-  done := false;
-  while not done do
+  LDone := false;
+  while not LDone do
   begin
     case FTokenizer.Token of
       TK_EOF:
-        done := true;
+        LDone := true;
       TK_SCRIPT:
         OuterScript;
       TK_INT,

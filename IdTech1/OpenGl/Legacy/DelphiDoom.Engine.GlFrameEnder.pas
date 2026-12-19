@@ -313,7 +313,7 @@ end;
 procedure TEngineGlFrameEnder.FinishOverlay(const ADoFlush: Boolean);
 {$IFDEF DOOM}
 var
-  sub_y1, y1, y2, yovr: Integer;
+  LSub_y1, LY1, LY2, LYovr: Integer;
 {$ENDIF}
 begin
   glPushAttrib(GL_ALL_ATTRIB_BITS);
@@ -337,30 +337,30 @@ begin
         end
         else
         begin
-          y1 := FConsole.Position;
-          yovr := TScriptOverlayImports.OVR_OverlayHeight;
-          if yovr > y1 then
-            y1 := yovr;
-          sub_y1 := TVideoRoutines.V_PreserveY(THudRoutines.HU_Height);
-          if sub_y1 > y1 then
-            y1 := sub_y1;
-          sub_y1 := TVideoRoutines.V_PreserveY(TRendererDraw.diskbusy_height);
-          if sub_y1 > y1 then
-            y1 := sub_y1;
+          LY1 := FConsole.Position;
+          LYovr := TScriptOverlayImports.OVR_OverlayHeight;
+          if LYovr > LY1 then
+            LY1 := LYovr;
+          LSub_y1 := TVideoRoutines.V_PreserveY(THudRoutines.HU_Height);
+          if LSub_y1 > LY1 then
+            LY1 := LSub_y1;
+          LSub_y1 := TVideoRoutines.V_PreserveY(TRendererDraw.diskbusy_height);
+          if LSub_y1 > LY1 then
+            LY1 := LSub_y1;
           if FLastY1 = MAXINT then
             FLastY1 := TVideoDataRoutines.GLDRAWTEXHEIGHT;
-          if FLastY1 > y1 then
+          if FLastY1 > LY1 then
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, TVideoDataRoutines.GLDRAWWIDTH, FLastY1, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32)
           else
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, TVideoDataRoutines.GLDRAWWIDTH, y1, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
-          FLastY1 := y1;
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, TVideoDataRoutines.GLDRAWWIDTH, LY1, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
+          FLastY1 := LY1;
           if (TRendererMain.screenblocks < 12) or (FOverlayUpdateTic = 0) then
-            y2 := FSubY2
+            LY2 := FSubY2
           else
-            y2 := TVideoDataRoutines.GLDRAWHEIGHT;
+            LY2 := TVideoDataRoutines.GLDRAWHEIGHT;
           if TGameSession.DemoPlayback then
-            y2 := y2 - TVideoRoutines.V_PreserveY(10);
-          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y2, TVideoDataRoutines.GLDRAWWIDTH, TVideoDataRoutines.GLDRAWHEIGHT - y2, GL_BGRA, GL_UNSIGNED_BYTE, @TVideoDataRoutines.screen32[y2 * TVideoDataRoutines.GLDRAWWIDTH]);
+            LY2 := LY2 - TVideoRoutines.V_PreserveY(10);
+          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, LY2, TVideoDataRoutines.GLDRAWWIDTH, TVideoDataRoutines.GLDRAWHEIGHT - LY2, GL_BGRA, GL_UNSIGNED_BYTE, @TVideoDataRoutines.screen32[LY2 * TVideoDataRoutines.GLDRAWWIDTH]);
         end;
       end
       else

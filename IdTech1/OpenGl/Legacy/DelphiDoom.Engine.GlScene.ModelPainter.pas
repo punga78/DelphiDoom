@@ -93,7 +93,7 @@ begin
     Exit;
   end;
   LState := @TInfoRoutines.states[LStateNumber];
-  if LState.models = nil then
+  if not Assigned(LState.models) then
   begin
     I_DevWarning('gld_FindNextModelFrame(): Missing model information on state %s'#13#10,
       [TStateNamesRoutines.statenames.Strings[LStateNumber]]);
@@ -199,7 +199,7 @@ begin
     glBindTexture(GL_TEXTURE_2D, 0);
 
   LModelItem := @TGlModelRoutines.modelmanager.items[LInfo.modelidx];
-  if LModelItem.model = nil then
+  if not Assigned(LModelItem.model) then
   begin
     LModelItem.model :=
       TModel.Create(string(LModelItem.name), string(LModelItem.proc),
@@ -207,7 +207,7 @@ begin
         LModelItem.xscale, LModelItem.yscale, LModelItem.zscale,
         LModelItem.framemerge
       );
-    if LModelItem.model = nil then
+    if not Assigned(LModelItem.model) then
     begin
       I_Warning('gld_DrawModel(): Can not load model %s'#13#10, [LModelItem.name]);
       Exit;

@@ -100,20 +100,20 @@ end;
 
 procedure TEngineGlSceneLightPainter.DrawLight(const ALight: Pdlsortitem_t);
 var
-  i: Integer;
-  sz: float;
+  LI: Integer;
+  LSz: float;
 begin
   glPushMatrix;
   glTranslatef(ALight.x, ALight.y, ALight.z);
   glRotatef(FInverseYaw, 0.0, 1.0, 0.0);
 
-  sz := ALight.l.radius;
+  LSz := ALight.l.radius;
   glBegin(GL_TRIANGLE_FAN);
     glColor4f(ALight.l.r * 0.2, ALight.l.g * 0.2, ALight.l.b * 0.2, 0.1);
     glVertex3f(0.0, 0.0, 0.05);
     glColor4f(0.0, 0.0, 0.0, 0.1);
-    for i := 0 to 16 do
-      glVertex3f(sz * COS16TABLE[i], sz * SIN16TABLE[i], 0.05);
+    for LI := 0 to 16 do
+      glVertex3f(LSz * COS16TABLE[LI], LSz * SIN16TABLE[LI], 0.05);
   glEnd;
 
   glPopMatrix;

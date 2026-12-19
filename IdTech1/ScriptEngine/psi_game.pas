@@ -92,24 +92,24 @@ const
 type
   TRTLActor = class(TObject)
   public
-    procedure PlaySound(const snd: string);
+    procedure PlaySound(const ASnd: string);
     procedure Remove;
-    procedure SetPosition(const x, y, z: Integer);
+    procedure SetPosition(const AX, AY, AZ: Integer);
   end;
 
   TRTLActors = class(TObject)
   protected
-    function GetActorKey(key: Cardinal): Cardinal;
+    function GetActorKey(AKey: Cardinal): Cardinal;
   public
     function AllActors: TActorArray;
     function AllMonstersAlive: TActorArray;
     function AllMonstersDead: TActorArray;
     function AllMonsters: TActorArray;
     function AllMissiles: TActorArray;
-    function AllAtSector(const sec: Integer): TActorArray;
-    function AllAtSectorTag(const tag: Integer): TActorArray;
-    function AllEditorNumber(const dn: Integer): TActorArray;
-    function AllType(const typ: Integer): TActorArray;
+    function AllAtSector(const ASec: Integer): TActorArray;
+    function AllAtSectorTag(const ATag: Integer): TActorArray;
+    function AllEditorNumber(const ADn: Integer): TActorArray;
+    function AllType(const ATyp: Integer): TActorArray;
     property Actor[key: Cardinal]: Cardinal read GetActorKey; default;
   end;
 
@@ -118,7 +118,7 @@ type
 
   TRTLVertexes = class(TObject)
   protected
-    function GetVertex(id: Integer): TRTLVertex;
+    function GetVertex(AId: Integer): TRTLVertex;
   public
     property Vertex[id: Integer]: TRTLVertex read GetVertex; default;
   end;
@@ -128,7 +128,7 @@ type
 
   TRTLSides = class(TObject)
   protected
-    function GetSide(id: Integer): TRTLSide;
+    function GetSide(AId: Integer): TRTLSide;
   public
     property Side[id: Integer]: TRTLSide read GetSide; default;
   end;
@@ -138,7 +138,7 @@ type
 
   TRTLLines = class(TObject)
   protected
-    function GetLine(id: Integer): TRTLLine;
+    function GetLine(AId: Integer): TRTLLine;
   public
     property Line[id: Integer]: TRTLLine read GetLine; default;
   end;
@@ -146,15 +146,15 @@ type
 type
   TRTLSector = class(TObject)
   public
-    procedure PlaySound(const snd: string);
-    procedure MoveZ(const dz: Integer);
-    procedure SetFloorSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
-    procedure SetCeilingSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
+    procedure PlaySound(const ASnd: string);
+    procedure MoveZ(const ADz: Integer);
+    procedure SetFloorSlope(const AX1, AY1, AZ1: Integer; const AX2, AY2, AZ2: Integer; const AX3, AY3, AZ3: Integer);
+    procedure SetCeilingSlope(const AX1, AY1, AZ1: Integer; const AX2, AY2, AZ2: Integer; const AX3, AY3, AZ3: Integer);
   end;
 
   TRTLSectors = class(TObject)
   protected
-    function GetSector(id: Integer): TRTLSector;
+    function GetSector(AId: Integer): TRTLSector;
   public
     property Sector[id: Integer]: TRTLSector read GetSector; default;
   end;
@@ -164,7 +164,7 @@ type
 
   TRTLMobjInfo = class(TObject)
   protected
-    function GetItem(id: Integer): TRTLMobjInfoItem;
+    function GetItem(AId: Integer): TRTLMobjInfoItem;
   public
     property Item[id: Integer]: TRTLMobjInfoItem read GetItem; default;
   end;
@@ -725,9 +725,9 @@ end;
 // TRTLActor.PlaySound
 //
 //==============================================================================
-procedure TRTLActor.PlaySound(const snd: string);
+procedure TRTLActor.PlaySound(const ASnd: string);
 begin
-  TScriptGameImports.PS_Actors.ActorPlaySound(Cardinal(self), snd);
+  TScriptGameImports.PS_Actors.ActorPlaySound(Cardinal(self), ASnd);
 end;
 
 //==============================================================================
@@ -745,9 +745,9 @@ end;
 // TRTLActor.SetPosition
 //
 //==============================================================================
-procedure TRTLActor.SetPosition(const x, y, z: Integer);
+procedure TRTLActor.SetPosition(const AX, AY, AZ: Integer);
 begin
-  TScriptGameImports.PS_Actors.SetActorPosition(Cardinal(self), x, y, z);
+  TScriptGameImports.PS_Actors.SetActorPosition(Cardinal(self), AX, AY, AZ);
 end;
 
 // ------------------------ TRTLActors -----------------------------------------
@@ -757,9 +757,9 @@ end;
 // TRTLActors.GetActorKey
 //
 //==============================================================================
-function TRTLActors.GetActorKey(key: Cardinal): Cardinal;
+function TRTLActors.GetActorKey(AKey: Cardinal): Cardinal;
 begin
-  Result := TScriptGameImports.PS_Actors.TActor(key);
+  Result := TScriptGameImports.PS_Actors.TActor(AKey);
 end;
 
 //==============================================================================
@@ -817,9 +817,9 @@ end;
 // TRTLActors.AllAtSector
 //
 //==============================================================================
-function TRTLActors.AllAtSector(const sec: Integer): TActorArray;
+function TRTLActors.AllAtSector(const ASec: Integer): TActorArray;
 begin
-  Result := TActorArray(TScriptGameImports.PS_Actors.AllAtSector(sec));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllAtSector(ASec));
 end;
 
 //==============================================================================
@@ -827,9 +827,9 @@ end;
 // TRTLActors.AllAtSectorTag
 //
 //==============================================================================
-function TRTLActors.AllAtSectorTag(const tag: Integer): TActorArray;
+function TRTLActors.AllAtSectorTag(const ATag: Integer): TActorArray;
 begin
-  Result := TActorArray(TScriptGameImports.PS_Actors.AllAtSectorTag(tag));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllAtSectorTag(ATag));
 end;
 
 //==============================================================================
@@ -837,9 +837,9 @@ end;
 // TRTLActors.AllEditorNumber
 //
 //==============================================================================
-function TRTLActors.AllEditorNumber(const dn: Integer): TActorArray;
+function TRTLActors.AllEditorNumber(const ADn: Integer): TActorArray;
 begin
-  Result := TActorArray(TScriptGameImports.PS_Actors.AllEditorNumber(dn));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllEditorNumber(ADn));
 end;
 
 //==============================================================================
@@ -847,9 +847,9 @@ end;
 // TRTLActors.AllType
 //
 //==============================================================================
-function TRTLActors.AllType(const typ: Integer): TActorArray;
+function TRTLActors.AllType(const ATyp: Integer): TActorArray;
 begin
-  Result := TActorArray(TScriptGameImports.PS_Actors.AllType(typ));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllType(ATyp));
 end;
 
 //
@@ -1893,10 +1893,10 @@ end;
 // TRTLVertexes.GetVertex
 //
 //==============================================================================
-function TRTLVertexes.GetVertex(id: Integer): TRTLVertex;
+function TRTLVertexes.GetVertex(AId: Integer): TRTLVertex;
 begin
-  if TScriptGameImports.PS_Vertices.IsValidVertex(id) then
-    Result := TRTLVertex(id + 1)
+  if TScriptGameImports.PS_Vertices.IsValidVertex(AId) then
+    Result := TRTLVertex(AId + 1)
   else
     Result := TRTLVertex(VERTEX_INVALID);
 end;
@@ -1979,10 +1979,10 @@ end;
 // TRTLSides.GetSide
 //
 //==============================================================================
-function TRTLSides.GetSide(id: Integer): TRTLSide;
+function TRTLSides.GetSide(AId: Integer): TRTLSide;
 begin
-  if TScriptGameImports.PS_Sides.IsValidSide(id) then
-    Result := TRTLSide(id + 1)
+  if TScriptGameImports.PS_Sides.IsValidSide(AId) then
+    Result := TRTLSide(AId + 1)
   else
     Result := TRTLSide(SIDE_INVALID);
 end;
@@ -2257,10 +2257,10 @@ end;
 // TRTLLines.GetLine
 //
 //==============================================================================
-function TRTLLines.GetLine(id: Integer): TRTLLine;
+function TRTLLines.GetLine(AId: Integer): TRTLLine;
 begin
-  if TScriptGameImports.PS_Lines.IsValidLine(id) then
-    Result := TRTLLine(id + 1)
+  if TScriptGameImports.PS_Lines.IsValidLine(AId) then
+    Result := TRTLLine(AId + 1)
   else
     Result := TRTLLine(LINE_INVALID);
 end;
@@ -2609,9 +2609,9 @@ end;
 // TRTLSector.PlaySound
 //
 //==============================================================================
-procedure TRTLSector.PlaySound(const snd: string);
+procedure TRTLSector.PlaySound(const ASnd: string);
 begin
-  TScriptGameImports.PS_Sectors.SectorPlaySound(Integer(self) - 1, snd);
+  TScriptGameImports.PS_Sectors.SectorPlaySound(Integer(self) - 1, ASnd);
 end;
 
 //==============================================================================
@@ -2619,9 +2619,9 @@ end;
 // TRTLSector.MoveZ
 //
 //==============================================================================
-procedure TRTLSector.MoveZ(const dz: Integer);
+procedure TRTLSector.MoveZ(const ADz: Integer);
 begin
-  TScriptGameImports.PS_Sectors.SectorMoveZ(Integer(self) - 1, dz);
+  TScriptGameImports.PS_Sectors.SectorMoveZ(Integer(self) - 1, ADz);
 end;
 
 //==============================================================================
@@ -2629,9 +2629,9 @@ end;
 // TRTLSector.SetFloorSlope
 //
 //==============================================================================
-procedure TRTLSector.SetFloorSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
+procedure TRTLSector.SetFloorSlope(const AX1, AY1, AZ1: Integer; const AX2, AY2, AZ2: Integer; const AX3, AY3, AZ3: Integer);
 begin
-  TScriptGameImports.PS_Sectors.SetSectorFloorSlope(Integer(self) - 1, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+  TScriptGameImports.PS_Sectors.SetSectorFloorSlope(Integer(self) - 1, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
 end;
 
 //==============================================================================
@@ -2639,9 +2639,9 @@ end;
 // TRTLSector.SetCeilingSlope
 //
 //==============================================================================
-procedure TRTLSector.SetCeilingSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
+procedure TRTLSector.SetCeilingSlope(const AX1, AY1, AZ1: Integer; const AX2, AY2, AZ2: Integer; const AX3, AY3, AZ3: Integer);
 begin
-  TScriptGameImports.PS_Sectors.SetSectorCeilingSlope(Integer(self) - 1, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+  TScriptGameImports.PS_Sectors.SetSectorCeilingSlope(Integer(self) - 1, AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3);
 end;
 
 // ---------------------- TRTLSectors ------------------------------------------
@@ -2651,10 +2651,10 @@ end;
 // TRTLSectors.GetSector
 //
 //==============================================================================
-function TRTLSectors.GetSector(id: Integer): TRTLSector;
+function TRTLSectors.GetSector(AId: Integer): TRTLSector;
 begin
-  if (id >= 0) and (id < TSetupBaseRoutines.numsectors) then
-    Result := TRTLSector(id + 1)
+  if (AId >= 0) and (AId < TSetupBaseRoutines.numsectors) then
+    Result := TRTLSector(AId + 1)
   else
     Result := TRTLSector(SECTOR_INVALID);
 end;
@@ -3346,10 +3346,10 @@ end;
 // TRTLMobjInfo.GetItem
 //
 //==============================================================================
-function TRTLMobjInfo.GetItem(id: Integer): TRTLMobjInfoItem;
+function TRTLMobjInfo.GetItem(AId: Integer): TRTLMobjInfoItem;
 begin
-  if (id >= 0) and (id < TInfoRoutines.nummobjtypes) then
-    Result := TRTLMobjInfoItem(id + 1)
+  if (AId >= 0) and (AId < TInfoRoutines.nummobjtypes) then
+    Result := TRTLMobjInfoItem(AId + 1)
   else
     Result := TRTLMobjInfoItem(MOBJTYPE_INVALID);
 end;

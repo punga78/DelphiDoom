@@ -93,125 +93,125 @@ end;
 class procedure TEngineGlHudPainter.DrawNumPatch(const AX, AY: Integer; const ALump: Integer;
   const AColorMap: Integer; const AFlags: Integer; const AZoomX: float; const AZoomY: float);
 var
-  gltexture: PGLTexture;
-  fU1, fU2, fV1, fV2: float;
-  width, height: float;
-  xpos, ypos: float;
-  dx, dy: float;
+  LGltexture: PGLTexture;
+  LFU1, LFU2, LFV1, LFV2: float;
+  LWidth, LHeight: float;
+  LXpos, LYpos: float;
+  LDx, LDy: float;
 begin
   if AFlags and VPT_TRANS <> 0 then
   begin
-    gltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, AColorMap, AFlags and VPT_NOUNLOAD = 0);
-    TGlTextureRoutines.gld_BindPatch(gltexture, AColorMap);
+    LGltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, AColorMap, AFlags and VPT_NOUNLOAD = 0);
+    TGlTextureRoutines.gld_BindPatch(LGltexture, AColorMap);
   end
   else
   begin
-    gltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
-    TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
+    LGltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
+    TGlTextureRoutines.gld_BindPatch(LGltexture, Ord(CR_DEFAULT));
   end;
-  if gltexture = nil then
+  if not Assigned(LGltexture) then
     exit;
-  fV1 := 0.0;
-  fV2 := gltexture.height / gltexture.tex_height;
+  LFV1 := 0.0;
+  LFV2 := LGltexture.height / LGltexture.tex_height;
   if AFlags and VPT_FLIP <> 0 then
   begin
-    fU1 := gltexture.width / gltexture.tex_width;
-    fU2 := 0.0;
+    LFU1 := LGltexture.width / LGltexture.tex_width;
+    LFU2 := 0.0;
   end
   else
   begin
-    fU1 := 0.0;
-    fU2 := gltexture.width / gltexture.tex_width;
+    LFU1 := 0.0;
+    LFU2 := LGltexture.width / LGltexture.tex_width;
   end;
-  xpos := ScaleX(AX - gltexture.leftoffset, AFlags);
-  ypos := ScaleY(AY - gltexture.topoffset, AFlags);
-  width := ScaleX(gltexture.realtexwidth, AFlags);
-  height := ScaleY(gltexture.realtexheight, AFlags);
+  LXpos := ScaleX(AX - LGltexture.leftoffset, AFlags);
+  LYpos := ScaleY(AY - LGltexture.topoffset, AFlags);
+  LWidth := ScaleX(LGltexture.realtexwidth, AFlags);
+  LHeight := ScaleY(LGltexture.realtexheight, AFlags);
   if (AZoomX <> 1.0) or (AZoomY <> 1.0) then
   begin
-    dx := width * AZoomX - width;
-    dy := height * AZoomY - height;
-    xpos := xpos - dx / 2;
-    ypos := ypos - dy / 2;
-    width := width + dx;
-    height := height + dy;
+    LDx := LWidth * AZoomX - LWidth;
+    LDy := LHeight * AZoomY - LHeight;
+    LXpos := LXpos - LDx / 2;
+    LYpos := LYpos - LDy / 2;
+    LWidth := LWidth + LDx;
+    LHeight := LHeight + LDy;
   end;
 
   glBegin(GL_TRIANGLE_STRIP);
-    glTexCoord2f(fU1, fV1);
-    glVertex2f(xpos, ypos);
-    glTexCoord2f(fU1, fV2);
-    glVertex2f(xpos, ypos + height);
-    glTexCoord2f(fU2, fV1);
-    glVertex2f(xpos + width, ypos);
-    glTexCoord2f(fU2, fV2);
-    glVertex2f(xpos + width, ypos + height);
+    glTexCoord2f(LFU1, LFV1);
+    glVertex2f(LXpos, LYpos);
+    glTexCoord2f(LFU1, LFV2);
+    glVertex2f(LXpos, LYpos + LHeight);
+    glTexCoord2f(LFU2, LFV1);
+    glVertex2f(LXpos + LWidth, LYpos);
+    glTexCoord2f(LFU2, LFV2);
+    glVertex2f(LXpos + LWidth, LYpos + LHeight);
   glEnd;
 end;
 
 class procedure TEngineGlHudPainter.DrawBackground(const AName: string);
 var
-  gltexture: PGLTexture;
-  fU1, fU2, fV1, fV2: float;
-  width, height: float;
+  LGltexture: PGLTexture;
+  LFU1, LFU2, LFV1, LFV2: float;
+  LWidth, LHeight: float;
 {$IFDEF DOOM}
-  sbar: Integer;
+  LSbar: Integer;
 {$ENDIF}
 begin
-  gltexture := TGlTextureRoutines.gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
-  TGlTextureRoutines.gld_BindFlat(gltexture, -1);
-  if gltexture = nil then
+  LGltexture := TGlTextureRoutines.gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
+  TGlTextureRoutines.gld_BindFlat(LGltexture, -1);
+  if not Assigned(LGltexture) then
     exit;
-  fU1 := 0;
-  fV1 := 0;
-  fU2 := 320 / gltexture.realtexwidth;
+  LFU1 := 0;
+  LFV1 := 0;
+  LFU2 := 320 / LGltexture.realtexwidth;
 {$IFDEF DOOM}
   if TVideoRoutines.statusbarstretch then
-    sbar := 0
+    LSbar := 0
   else
-    sbar := ST_HEIGHT;
+    LSbar := ST_HEIGHT;
 {$ENDIF}
-  fV2 := (200
-{$IFDEF DOOM} - sbar
-{$ENDIF}) / gltexture.realtexheight;
-  width := TGameDefState.SCREENWIDTH;
-  height := TGameDefState.SCREENHEIGHT
-{$IFDEF DOOM} - sbar * TGameDefState.SCREENHEIGHT / 200
+  LFV2 := (200
+{$IFDEF DOOM} - LSbar
+{$ENDIF}) / LGltexture.realtexheight;
+  LWidth := TGameDefState.SCREENWIDTH;
+  LHeight := TGameDefState.SCREENHEIGHT
+{$IFDEF DOOM} - LSbar * TGameDefState.SCREENHEIGHT / 200
 {$ENDIF};
 
   glBegin(GL_TRIANGLE_STRIP);
-    glTexCoord2f(fU1, fV1);
+    glTexCoord2f(LFU1, LFV1);
     glVertex2f(0.0, 0.0);
-    glTexCoord2f(fU1, fV2);
-    glVertex2f(0.0, height);
-    glTexCoord2f(fU2, fV1);
-    glVertex2f(width, 0);
-    glTexCoord2f(fU2, fV2);
-    glVertex2f(width, height);
+    glTexCoord2f(LFU1, LFV2);
+    glVertex2f(0.0, LHeight);
+    glTexCoord2f(LFU2, LFV1);
+    glVertex2f(LWidth, 0);
+    glTexCoord2f(LFU2, LFV2);
+    glVertex2f(LWidth, LHeight);
   glEnd;
 end;
 
 class procedure TEngineGlHudPainter.DrawBackgroundFrame;
 var
-  x1, x2, y1, y2: integer;
+  LX1, LX2, LY1, LY2: integer;
 begin
   if (TRendererDraw.viewwindowx <= 0) and (TRendererDraw.viewwindowy <= 0) then
     Exit;
 
-  x1 := TRendererDraw.viewwindowx - 1;
-  x2 := x1 + TRendererDraw.viewwidth + 2;
-  y1 := TRendererDraw.viewwindowy - 1;
-  y2 := y1 + TRendererDraw.viewheight + 2;
+  LX1 := TRendererDraw.viewwindowx - 1;
+  LX2 := LX1 + TRendererDraw.viewwidth + 2;
+  LY1 := TRendererDraw.viewwindowy - 1;
+  LY2 := LY1 + TRendererDraw.viewheight + 2;
 
   glDisable(GL_TEXTURE_2D);
 
   glColor4f(0.5, 0.5, 0.5, 1.0);
   glBegin(GL_LINE_STRIP);
-    glVertex2i(x1, y1);
-    glVertex2i(x2, y1);
-    glVertex2i(x2, y2);
-    glVertex2i(x1, y2);
-    glVertex2i(x1, y1);
+    glVertex2i(LX1, LY1);
+    glVertex2i(LX2, LY1);
+    glVertex2i(LX2, LY2);
+    glVertex2i(LX1, LY2);
+    glVertex2i(LX1, LY1);
   glEnd;
 
   glEnable(GL_TEXTURE_2D);
@@ -220,27 +220,27 @@ end;
 class procedure TEngineGlHudPainter.DrawWeapon(const AWeaponLump: Integer; const AVisSprite: Pvissprite_t;
   const ALightLevel: Integer);
 var
-  gltexture: PGLTexture;
-  fU1, fU2, fV1, fV2: float;
-  x1, y1, x2, y2: integer;
-  scale: float;
-  light: float;
-  restoreblend: boolean;
+  LGltexture: PGLTexture;
+  LFU1, LFU2, LFV1, LFV2: float;
+  LX1, LY1, LX2, LY2: integer;
+  LScale: float;
+  LLight: float;
+  LRestoreblend: boolean;
 begin
-  gltexture := TGlTextureRoutines.gld_RegisterPatch(TRendererData.firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
-  if gltexture = nil then
+  LGltexture := TGlTextureRoutines.gld_RegisterPatch(TRendererData.firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
+  if not Assigned(LGltexture) then
     exit;
-  TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
-  fU1 := 0.0;
-  fV1 := 0.0;
-  fU2 := gltexture.width / gltexture.tex_width;
-  fV2 := gltexture.height / gltexture.tex_height;
-  x1 := TRendererDraw.viewwindowx + AVisSprite.x1;
-  x2 := TRendererDraw.viewwindowx + AVisSprite.x2;
-  scale := AVisSprite.scale / FRACUNIT;
-  y1 := TRendererDraw.viewwindowy + TRendererMain.centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
-  y2 := y1 + round(gltexture.realtexheight * scale) + 1;
-  light := TGlRenderRoutines.gld_CalcLightLevel(ALightLevel);
+  TGlTextureRoutines.gld_BindPatch(LGltexture, Ord(CR_DEFAULT));
+  LFU1 := 0.0;
+  LFV1 := 0.0;
+  LFU2 := LGltexture.width / LGltexture.tex_width;
+  LFV2 := LGltexture.height / LGltexture.tex_height;
+  LX1 := TRendererDraw.viewwindowx + AVisSprite.x1;
+  LX2 := TRendererDraw.viewwindowx + AVisSprite.x2;
+  LScale := AVisSprite.scale / FRACUNIT;
+  LY1 := TRendererDraw.viewwindowy + TRendererMain.centery - round((AVisSprite.texturemid / FRACUNIT) * LScale);
+  LY2 := LY1 + round(LGltexture.realtexheight * LScale) + 1;
+  LLight := TGlRenderRoutines.gld_CalcLightLevel(ALightLevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
   if TRendererMain.viewplayer.mo.flags and MF_SHADOW <> 0 then
@@ -248,33 +248,33 @@ begin
     glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.1);
     glColor4f(0.2, 0.2, 0.2, 0.33);
-    restoreblend := true;
+    LRestoreblend := true;
   end
   else
   begin
     if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
        (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
     begin
-      TGlRenderRoutines.gld_StaticLightAlpha(light, TGlDefsState.tran_filter_pct / 100.0);
-      restoreblend := true;
+      TGlRenderRoutines.gld_StaticLightAlpha(LLight, TGlDefsState.tran_filter_pct / 100.0);
+      LRestoreblend := true;
     end
     else
     begin
-      TGlRenderRoutines.gld_StaticLight(light);
-      restoreblend := false;
+      TGlRenderRoutines.gld_StaticLight(LLight);
+      LRestoreblend := false;
     end;
   end;
   glBegin(GL_TRIANGLE_STRIP);
-    glTexCoord2f(fU1, fV1);
-    glVertex2f(x1, y1);
-    glTexCoord2f(fU1, fV2);
-    glVertex2f(x1, y2);
-    glTexCoord2f(fU2, fV1);
-    glVertex2f(x2, y1);
-    glTexCoord2f(fU2, fV2);
-    glVertex2f(x2, y2);
+    glTexCoord2f(LFU1, LFV1);
+    glVertex2f(LX1, LY1);
+    glTexCoord2f(LFU1, LFV2);
+    glVertex2f(LX1, LY2);
+    glTexCoord2f(LFU2, LFV1);
+    glVertex2f(LX2, LY1);
+    glTexCoord2f(LFU2, LFV2);
+    glVertex2f(LX2, LY2);
   glEnd;
-  if restoreblend then
+  if LRestoreblend then
   begin
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.5);

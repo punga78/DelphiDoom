@@ -35,12 +35,12 @@ type
     ///   missile has exploded (a sky floor) and the movement is over. ABouncing tells that the thing
     ///   bounced
     /// </summary>
-    class function FloorBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean; static;
+    class function FloorBounce(AMo: Pmobj_t; var ABouncing: Boolean): Boolean; static;
     /// <summary>
     ///   P_ZMovement, the thing is above the ceiling: the bounce on the ceiling, or the end of a
     ///   missile. False when the missile has exploded
     /// </summary>
-    class function CeilingBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean; static;
+    class function CeilingBounce(AMo: Pmobj_t; var ABouncing: Boolean): Boolean; static;
     /// <summary>
     ///   P_XYMovement, a thing with WALLBOUNCE (not a player) was blocked: it bounces on the line
     ///   (unless it is a wall that can be shot, or the thing is within the opening of a line with
@@ -50,7 +50,7 @@ type
     ///   TMobjGameRules.BlockedMove); ARemoved is true when the missile has been removed and the
     ///   movement is over
     /// </summary>
-    class function WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t; var ARemoved: Boolean): Boolean; static;
+    class function WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t; var ARemoved: Boolean): Boolean; static;
   end;
 
 implementation
@@ -113,59 +113,59 @@ begin
   AMo.reactiontime := AState.ReactionTime;
 end;
 
-class function TRadixBounceEngine.FloorBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean;
+class function TRadixBounceEngine.FloorBounce(AMo: Pmobj_t; var ABouncing: Boolean): Boolean;
 var
   LState: TRadixBounceState;
 begin
   // the thing at rest on the floor asks every tic: only a thing that bounces on floors has anything to do
-  if mo.flags3_ex and MF3_EX_FLOORBOUNCE = 0 then
+  if AMo.flags3_ex and MF3_EX_FLOORBOUNCE = 0 then
   begin
     Result := True;
     Exit;
   end;
-  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(AMo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.FloorImpact(LState,
-    Psubsector_t(mo.subsector).sector.floorpic = TRendererSky.skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID);
+    Psubsector_t(AMo.subsector).sector.floorpic = TRendererSky.skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(AMo) <> FLOOR_SOLID);
   ABouncing := LState.Bouncing;
-  TWorldRadixBounceLocalRoutines.StoreState(mo, LState);
+  TWorldRadixBounceLocalRoutines.StoreState(AMo, LState);
   if not Result then
-    TMobjBaseRoutines.P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(AMo);
 end;
 
-class function TRadixBounceEngine.CeilingBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean;
+class function TRadixBounceEngine.CeilingBounce(AMo: Pmobj_t; var ABouncing: Boolean): Boolean;
 var
   LState: TRadixBounceState;
 begin
-  if mo.momz <= 0 then
+  if AMo.momz <= 0 then
   begin
     Result := True;
     Exit;
   end;
   // no bounce on ceilings: a missile explodes, the rest stops (no need to look for the count)
-  if mo.flags3_ex and MF3_EX_CEILINGBOUNCE = 0 then
+  if AMo.flags3_ex and MF3_EX_CEILINGBOUNCE = 0 then
   begin
-    Result := mo.flags and MF_MISSILE = 0;
+    Result := AMo.flags and MF_MISSILE = 0;
     if Result then
     begin
-      mo.momz := 0;
+      AMo.momz := 0;
       ABouncing := True;
     end
     else
-      TMobjBaseRoutines.P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(AMo);
     Exit;
   end;
-  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(AMo, LState);
   LState.Bouncing := ABouncing;
-  Result := TRadixBounceRules.CeilingImpact(LState, Psubsector_t(mo.subsector).sector.ceilingpic = TRendererSky.skyflatnum);
+  Result := TRadixBounceRules.CeilingImpact(LState, Psubsector_t(AMo.subsector).sector.ceilingpic = TRendererSky.skyflatnum);
   ABouncing := LState.Bouncing;
   if Result then
-    TWorldRadixBounceLocalRoutines.StoreState(mo, LState)
+    TWorldRadixBounceLocalRoutines.StoreState(AMo, LState)
   else
-    TMobjBaseRoutines.P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(AMo);
 end;
 
-class function TRadixBounceEngine.WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t; var ARemoved: Boolean): Boolean;
+class function TRadixBounceEngine.WallBounce(AMo: Pmobj_t; var AXmove, AYmove: fixed_t; var ARemoved: Boolean): Boolean;
 var
   LState: TRadixBounceState;
   LLine: Pline_t;
@@ -178,7 +178,7 @@ begin
   ARemoved := False;
   Result := True;
   LLine := TMapCheck.BounceLine;
-  if LLine <> nil then
+  if Assigned(LLine) then
   begin
     LSolid := (LLine.flags and ML_BLOCKING <> 0) or (LLine.sidenum[1] = -1) or (LLine.sidenum[0] = -1);
     LOpeningBottom := 0;
@@ -195,63 +195,63 @@ begin
         LOpeningBottom := LBack.floorheight;
     end;
     LBounced := TRadixBounceRules.BouncesOnLine(LSolid, TRadixWallsRoutines.RX_ShootableLine(TDelphiRoutines.pDiff(LLine, @TSetupBaseRoutines.lines[0], SizeOf(line_t))),
-      mo.z, LOpeningBottom, LOpeningTop);
+      AMo.z, LOpeningBottom, LOpeningTop);
     if LBounced then
-      TBouncingRoutines.P_WallBounceMobj(mo, LLine);
+      TBouncingRoutines.P_WallBounceMobj(AMo, LLine);
   end
   else
   begin
     // not a line: scale the momentum, then turn it on the axis that is blocked
     LBounced := True;
-    LParameter := TMobjParamRoutines.P_GetMobjCustomParam(mo, S_PARAM_WALLBOUNCEFACTOR);
-    if LParameter <> nil then
+    LParameter := TMobjParamRoutines.P_GetMobjCustomParam(AMo, S_PARAM_WALLBOUNCEFACTOR);
+    if Assigned(LParameter) then
     begin
-      mo.momx := TRadixBounceRules.SlowDown(mo.momx, True, LParameter.value);
-      mo.momy := TRadixBounceRules.SlowDown(mo.momy, True, LParameter.value);
+      AMo.momx := TRadixBounceRules.SlowDown(AMo.momx, True, LParameter.value);
+      AMo.momy := TRadixBounceRules.SlowDown(AMo.momy, True, LParameter.value);
     end
     else
     begin
-      mo.momx := TRadixBounceRules.SlowDown(mo.momx, False, 0);
-      mo.momy := TRadixBounceRules.SlowDown(mo.momy, False, 0);
+      AMo.momx := TRadixBounceRules.SlowDown(AMo.momx, False, 0);
+      AMo.momy := TRadixBounceRules.SlowDown(AMo.momy, False, 0);
     end;
-    TRadixBounceRules.Mirror(mo.momx, mo.momy, TMapBaseRoutines.P_TryMove(mo, mo.x - xmove, ymove + mo.y));
-    mo.angle := TRendererMain.R_PointToAngle2(0, 0, -mo.momx, -mo.momy);
+    TRadixBounceRules.Mirror(AMo.momx, AMo.momy, TMapBaseRoutines.P_TryMove(AMo, AMo.x - AXmove, AYmove + AMo.y));
+    AMo.angle := TRendererMain.R_PointToAngle2(0, 0, -AMo.momx, -AMo.momy);
   end;
 
   // read after the movement: P_WallBounceMobj and P_TryMove ran
-  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(AMo, LState);
   if LBounced then
   begin
     TRadixBounceRules.Resolve(LState);
-    TWorldRadixBounceLocalRoutines.StoreState(mo, LState);
-    xmove := 0;
-    ymove := 0;
+    TWorldRadixBounceLocalRoutines.StoreState(AMo, LState);
+    AXmove := 0;
+    AYmove := 0;
   end
   else if LState.Missile then
   begin
-    LSector := Psubsector_t(mo.subsector).sector;
-    case TRadixBounceRules.MissileSkim(LState.FloorBounce, LState.CeilingBounce, mo.z <= mo.floorz,
-      mo.z >= mo.ceilingz, LSector.floorpic = TRendererSky.skyflatnum, LSector.ceilingpic = TRendererSky.skyflatnum) of
+    LSector := Psubsector_t(AMo.subsector).sector;
+    case TRadixBounceRules.MissileSkim(LState.FloorBounce, LState.CeilingBounce, AMo.z <= AMo.floorz,
+      AMo.z >= AMo.ceilingz, LSector.floorpic = TRendererSky.skyflatnum, LSector.ceilingpic = TRendererSky.skyflatnum) of
       TRadixMissileSkim.Explode:
         // as the missile of the engine against a wall (TMobjGameRules.BlockedMove): not against a sky
-        if (TMapCheck.CeilingLine <> nil) and (TMapCheck.CeilingLine.backsector <> nil) and
+        if (Assigned(TMapCheck.CeilingLine)) and (Assigned(TMapCheck.CeilingLine.backsector)) and
            (TMapCheck.CeilingLine.backsector.ceilingpic = TRendererSky.skyflatnum) and
-           (mo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
+           (AMo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
         begin
-          TMobjBaseRoutines.P_RemoveMobj(mo);
+          TMobjBaseRoutines.P_RemoveMobj(AMo);
           ARemoved := True;
         end
         else
-          TMobjBaseRoutines.P_ExplodeMissile(mo);
+          TMobjBaseRoutines.P_ExplodeMissile(AMo);
       TRadixMissileSkim.Remove:
         begin
-          TMobjBaseRoutines.P_RemoveMobj(mo);
+          TMobjBaseRoutines.P_RemoveMobj(AMo);
           ARemoved := True;
         end;
       TRadixMissileSkim.Up:
-        mo.momz := mo.info.speed;
+        AMo.momz := AMo.info.speed;
       TRadixMissileSkim.Down:
-        mo.momz := -mo.info.speed;
+        AMo.momz := -AMo.info.speed;
     end;
   end;
 end;

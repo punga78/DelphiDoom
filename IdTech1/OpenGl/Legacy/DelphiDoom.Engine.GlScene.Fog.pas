@@ -64,7 +64,7 @@ begin
     if TGameSession.Players[TGameSession.displayplayer].fixedcolormap = 0 then
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if TRendererColormapsState.customcolormap <> nil then
+      if Assigned(TRendererColormapsState.customcolormap) then
       begin
         glFogf(GL_FOG_DENSITY, TRendererColormapsState.customcolormap.fog_density * TGlDefsState.fog_density / 1000.0);
 
@@ -132,7 +132,7 @@ begin
       glFogf(GL_FOG_DENSITY, TGlDefsState.white_fog_density / 1000.0);
 
 {$IFDEF DOOM_OR_STRIFE}
-      if TRendererColormapsState.customcolormap <> nil then
+      if Assigned(TRendererColormapsState.customcolormap) then
       begin
         LFogColor[0] := (TRendererColormapsState.customcolormap.fog_r + 1.0) / 2.0;
         LFogColor[1] := (TRendererColormapsState.customcolormap.fog_g + 1.0) / 2.0;
