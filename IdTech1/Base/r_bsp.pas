@@ -1507,7 +1507,7 @@ begin
   end;
 
 {$IFDEF OPENGL}
-  if gl_add_all_lines then
+  if TGlDefsState.gl_add_all_lines then
   begin
     while count <> 0 do
     begin

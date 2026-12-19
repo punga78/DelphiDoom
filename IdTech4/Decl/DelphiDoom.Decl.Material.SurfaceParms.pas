@@ -27,6 +27,20 @@ type
   ///   the table <c>infoParms</c>
   /// </summary>
   TMaterialSurfaceParms = class sealed
+  private
+    type
+      TInfoParm = record
+        Name: AnsiString;
+        ClearSolid: Boolean;
+        SurfaceFlags: Integer;
+        Contents: Integer;
+      end;
+    class var
+      FInfoParms: TArray<TInfoParm>;
+    class function Parm(const AName: AnsiString; const AClearSolid: Boolean;
+      const ASurface, AContents: Integer): TInfoParm; static;
+    /// <summary>Fills the table; called by the initialization of the unit</summary>
+    class procedure BuildTable; static;
   public
     /// <summary>
     ///   If the word is one of them (case is ignored) it changes the flags and the result is true. A surface
@@ -49,15 +63,10 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Decl.Material.Types;
 
-type
-  TInfoParm = record
-    Name: AnsiString;
-    ClearSolid: Boolean;
-    SurfaceFlags: Integer;
-    Contents: Integer;
-  end;
+{ TMaterialSurfaceParms }
 
-function Parm(const AName: AnsiString; const AClearSolid: Boolean; const ASurface, AContents: Integer): TInfoParm;
+class function TMaterialSurfaceParms.Parm(const AName: AnsiString; const AClearSolid: Boolean;
+  const ASurface, AContents: Integer): TInfoParm;
 begin
   Result.Name := AName;
   Result.ClearSolid := AClearSolid;
@@ -65,12 +74,9 @@ begin
   Result.Contents := AContents;
 end;
 
-var
-  InfoParms: TArray<TInfoParm>;
-
-procedure BuildTable;
+class procedure TMaterialSurfaceParms.BuildTable;
 begin
-  InfoParms := [
+  FInfoParms := [
     // game relevant attributes
     Parm('solid', False, 0, CONTENTS_SOLID),
     Parm('water', True, 0, CONTENTS_WATER),
@@ -116,14 +122,12 @@ begin
   ];
 end;
 
-{ TMaterialSurfaceParms }
-
 class function TMaterialSurfaceParms.Apply(const AWord: AnsiString; var ASurfaceFlags,
   AContentFlags: Integer): Boolean;
 var
   LParm: TInfoParm;
 begin
-  for LParm in InfoParms do
+  for LParm in FInfoParms do
     if TIdStrings.Icmp(AWord, LParm.Name) = 0 then
     begin
       if (LParm.SurfaceFlags and SURF_TYPE_MASK) <> 0 then
@@ -140,15 +144,15 @@ end;
 
 class function TMaterialSurfaceParms.Count: Integer;
 begin
-  Result := Length(InfoParms);
+  Result := Length(FInfoParms);
 end;
 
 class function TMaterialSurfaceParms.WordAt(const AIndex: Integer): AnsiString;
 begin
-  Result := InfoParms[AIndex].Name;
+  Result := FInfoParms[AIndex].Name;
 end;
 
 initialization
-  BuildTable;
+  TMaterialSurfaceParms.BuildTable;
 
 end.

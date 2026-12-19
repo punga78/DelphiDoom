@@ -125,7 +125,7 @@ begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-      if gl_texture_filter_anisotropic then
+      if TGlDefsState.gl_texture_filter_anisotropic then
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
     end
     else

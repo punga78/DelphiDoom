@@ -22,6 +22,10 @@ type
   ///   same unit, no virtual call and no interface
   /// </summary>
   TLauncherSystemRoutines = class sealed
+  private
+    // the handle of the mutex that keeps a second Launcher from starting; set by the initialization of the unit
+    class var
+      FMutexHandle: THandle;
   strict private
     class function CreateNetResourceList(AResourceType: DWord;
                                   ANetResource: PNetResource;
@@ -410,11 +414,8 @@ begin
   FreeLibrary(LDllinst);
 end;
 
-var
-  mHandle: THandle;    // Mutexhandle
-
 initialization
-  mHandle := CreateMutex(nil, True, 'DelphiDoom Launcher');
+  TLauncherSystemRoutines.FMutexHandle := CreateMutex(nil, True, 'DelphiDoom Launcher');
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
     ShowMessage('Program is already running!');
@@ -422,8 +423,8 @@ initialization
   end;
 
 finalization
-  if mHandle <> 0 then
-    CloseHandle(mHandle);
+  if TLauncherSystemRoutines.FMutexHandle <> 0 then
+    CloseHandle(TLauncherSystemRoutines.FMutexHandle);
 
 end.
 

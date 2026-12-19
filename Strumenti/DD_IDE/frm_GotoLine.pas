@@ -39,10 +39,10 @@ type
     property Line : Integer read GetLine write setLine;
     /// <summary>The line and the column to go to</summary>
     property CaretXY:TBufferCoord read GetCaret write SetCaret;
+    class var
+      /// <summary>The form, when a program creates it</summary>
+      Instance: TfrmGotoLine;
   end;
-
-var
-  frmGotoLine: TfrmGotoLine;
 
 implementation
 

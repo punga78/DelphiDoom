@@ -143,15 +143,15 @@ var
 begin
   Application.Initialize;
   Application.Title := 'DelphiDOOM Script IDE';
-  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TForm1, TForm1.Instance);
   Application.CreateForm(TPageSetupDlg, PageSetupDlg);
   Application.CreateForm(TScriptPrintPreviewDlg, ScriptPrintPreviewDlg);
   // the composition root: the main window owns the services from here on
-  Form1.Configure(TIdeServices.Create(Application.Title));
+  TForm1.Instance.Configure(TIdeServices.Create(Application.Title));
   if ParamCount > 0 then
     CommandLineProject := ParamStr(1)
   else
     CommandLineProject := '';
-  Form1.Start(CommandLineProject);
+  TForm1.Instance.Start(CommandLineProject);
   Application.Run;
 end.

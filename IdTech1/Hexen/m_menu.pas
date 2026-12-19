@@ -3615,11 +3615,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeVoxelOptimization(choice: integer);
 begin
-  vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
-  if vx_maxoptimizerpasscount = MAX_VX_OPTIMIZE then
-    vx_maxoptimizerpasscount := 0
+  TGlVoxelRoutines.vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(TGlVoxelRoutines.vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
+  if TGlVoxelRoutines.vx_maxoptimizerpasscount = MAX_VX_OPTIMIZE then
+    TGlVoxelRoutines.vx_maxoptimizerpasscount := 0
   else
-    vx_maxoptimizerpasscount := vx_maxoptimizerpasscount + 1;
+    TGlVoxelRoutines.vx_maxoptimizerpasscount := TGlVoxelRoutines.vx_maxoptimizerpasscount + 1;
 end;
 
 const
@@ -3638,9 +3638,9 @@ var
 begin
   M_DrawDisplayOptions;
 
-  vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
+  TGlVoxelRoutines.vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(TGlVoxelRoutines.vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
   ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.x, TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.y + TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.itemheight * Ord(od_glv_optimize), 'Voxel mesh optimization: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, str_voxeloptimizemethod[vx_maxoptimizerpasscount]);
+  M_WriteWhiteText3(ppos.x, ppos.y, str_voxeloptimizemethod[TGlVoxelRoutines.vx_maxoptimizerpasscount]);
 end;
 
 //==============================================================================
@@ -3666,7 +3666,7 @@ begin
   M_DrawDisplayOptions;
 
   ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayOpenGLFilterDef.x, TMenuDefinitions.OptionsDisplayOpenGLFilterDef.y + TMenuDefinitions.OptionsDisplayOpenGLFilterDef.itemheight * Ord(od_glf_texture_filter), 'Filter: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, gl_tex_filter_string);
+  M_WriteWhiteText3(ppos.x, ppos.y, TGlDefsState.gl_tex_filter_string);
 end;
 
 //==============================================================================
@@ -3691,7 +3691,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeFogDensity(choice: integer);
 begin
-  _ChangeFogDensity(choice, fog_density);
+  _ChangeFogDensity(choice, TGlDefsState.fog_density);
 end;
 
 //==============================================================================
@@ -3701,7 +3701,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeWhiteFogDensity(choice: integer);
 begin
-  _ChangeFogDensity(choice, white_fog_density);
+  _ChangeFogDensity(choice, TGlDefsState.white_fog_density);
 end;
 
 //==============================================================================
@@ -3739,10 +3739,10 @@ begin
 
   M_DrawThermo(
     TMenuDefinitions.OptionsDisplayOpenGLFogDef.x, TMenuDefinitions.OptionsDisplayOpenGLFogDef.y + TMenuDefinitions.OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_fog_density) + 1),
-    25, _fog_thermo_index(fog_density), NUMFOGDENSITIES);
+    25, _fog_thermo_index(TGlDefsState.fog_density), NUMFOGDENSITIES);
   M_DrawThermo(
     TMenuDefinitions.OptionsDisplayOpenGLFogDef.x, TMenuDefinitions.OptionsDisplayOpenGLFogDef.y + TMenuDefinitions.OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_white_fog_density) + 1),
-    25, _fog_thermo_index(white_fog_density), NUMFOGDENSITIES);
+    25, _fog_thermo_index(TGlDefsState.white_fog_density), NUMFOGDENSITIES);
 end;
 {$ENDIF}
 
@@ -6045,7 +6045,7 @@ begin
   pmi.cmd := 'fixstallhack';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
 {$IFDEF OPENGL}
-  pmi.pBoolVal := @soft_fixstallhack;
+  pmi.pBoolVal := @TGlMainRoutines.soft_fixstallhack;
 {$ELSE}
   pmi.pBoolVal := @fixstallhack;
 {$ENDIF}
@@ -6529,7 +6529,7 @@ begin
   pmi.name := '!Draw Sky';
   pmi.cmd := 'gl_drawsky';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_drawsky;
+  pmi.pBoolVal := @TGlDefsState.gl_drawsky;
   pmi.alphaKey := 's';
 {$ENDIF}
 
@@ -6538,7 +6538,7 @@ begin
   pmi.name := '!Use stencil buffer for sky';
   pmi.cmd := 'gl_stencilsky';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_stencilsky;
+  pmi.pBoolVal := @TGlDefsState.gl_stencilsky;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -6546,7 +6546,7 @@ begin
   pmi.name := '!Render wireframe';
   pmi.cmd := 'gl_renderwireframe';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_renderwireframe;
+  pmi.pBoolVal := @TGlDefsState.gl_renderwireframe;
   pmi.alphaKey := 'w';
 
   inc(pmi);
@@ -6554,7 +6554,7 @@ begin
   pmi.name := '!Use lightmaps';
   pmi.cmd := 'gl_uselightmaps';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_uselightmaps;
+  pmi.pBoolVal := @TGlLightmapRoutines.gl_uselightmaps;
   pmi.alphaKey := 'l';
 
   inc(pmi);
@@ -6562,7 +6562,7 @@ begin
   pmi.name := '!Draw shadows';
   pmi.cmd := 'gl_drawshadows';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_drawshadows;
+  pmi.pBoolVal := @TGlShadowRoutines.gl_drawshadows;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -6570,7 +6570,7 @@ begin
   pmi.name := '!Draw all linedefs';
   pmi.cmd := 'gl_add_all_lines';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_add_all_lines;
+  pmi.pBoolVal := @TGlDefsState.gl_add_all_lines;
   pmi.alphaKey := 'l';
 
   inc(pmi);
@@ -6594,7 +6594,7 @@ begin
   pmi.name := '!Limit framerate to screen sync';
   pmi.cmd := 'gl_screensync';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_screensync;
+  pmi.pBoolVal := @TGlDefsState.gl_screensync;
   pmi.alphaKey := 'y';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -6618,7 +6618,7 @@ begin
   pmi.name := '!Draw models instead of sprites';
   pmi.cmd := 'gl_drawmodels';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_drawmodels;
+  pmi.pBoolVal := @TGlModelRoutines.gl_drawmodels;
   pmi.alphaKey := 'd';
 
   inc(pmi);
@@ -6626,7 +6626,7 @@ begin
   pmi.name := '!Smooth md2 model movement';
   pmi.cmd := 'gl_smoothmodelmovement';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_smoothmodelmovement;
+  pmi.pBoolVal := @TGlModelRoutines.gl_smoothmodelmovement;
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -6634,7 +6634,7 @@ begin
   pmi.name := '!Precache model textures';
   pmi.cmd := 'gl_precachemodeltextures';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_precachemodeltextures;
+  pmi.pBoolVal := @TGlModelRoutines.gl_precachemodeltextures;
   pmi.alphaKey := 'p';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -6657,7 +6657,7 @@ begin
   pmi.name := '!Draw voxels instead of sprites';
   pmi.cmd := 'gl_drawvoxels';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_drawvoxels;
+  pmi.pBoolVal := @TGlVoxelRoutines.gl_drawvoxels;
   pmi.alphaKey := 'd';
 
   inc(pmi);
@@ -6674,7 +6674,7 @@ begin
   pmi.name := '!Generate sprites from voxels';
   pmi.cmd := 'r_generatespritesfromvoxels';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_generatespritesfromvoxels;
+  pmi.pBoolVal := @TGlVoxelRoutines.gl_generatespritesfromvoxels;
   pmi.alphaKey := 'g';
 {$ENDIF}
 
@@ -6706,7 +6706,7 @@ begin
   pmi.name := '!Anisotropic texture filtering';
   pmi.cmd := 'gl_texture_filter_anisotropic';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_texture_filter_anisotropic;
+  pmi.pBoolVal := @TGlDefsState.gl_texture_filter_anisotropic;
   pmi.alphaKey := 'a';
 
   inc(pmi);
@@ -6714,7 +6714,7 @@ begin
   pmi.name := '!Linear HUD filtering';
   pmi.cmd := 'gl_linear_hud';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @gl_linear_hud;
+  pmi.pBoolVal := @TGlDefsState.gl_linear_hud;
   pmi.alphaKey := 'l';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -6737,7 +6737,7 @@ begin
   pmi.name := '!Normal fog';
   pmi.cmd := 'use_fog';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @use_fog;
+  pmi.pBoolVal := @TGlDefsState.use_fog;
   pmi.alphaKey := 'n';
 
   inc(pmi);
@@ -6769,7 +6769,7 @@ begin
   pmi.name := '!White sector fog';
   pmi.cmd := 'use_white_fog';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @use_white_fog;
+  pmi.pBoolVal := @TGlDefsState.use_white_fog;
   pmi.alphaKey := 'w';
 
   inc(pmi);

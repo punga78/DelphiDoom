@@ -100,8 +100,8 @@ end;
 
 procedure TEngineGlInitializer.InitExtensions(const AExtensions: TDStringList);
 begin
-  gl_texture_filter_anisotropic := AExtensions.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
-  if gl_texture_filter_anisotropic then
+  TGlDefsState.gl_texture_filter_anisotropic := AExtensions.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
+  if TGlDefsState.gl_texture_filter_anisotropic then
     TDelphiRoutines.printf('enabled anisotropic texture filtering'#13#10);
   if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
@@ -126,7 +126,7 @@ begin
   if not TGlLightmapRoutines.canuselightmaps then
   begin
     I_Warning('gld_InitExtensions(): GL_ARB_MULTITEXTURE extension not supported, lightmap will be disabled'#13#10);
-    gl_uselightmaps := false;
+    TGlLightmapRoutines.gl_uselightmaps := false;
   end
   else
   begin
@@ -134,7 +134,7 @@ begin
     if not TGlLightmapRoutines.canuselightmaps then
     begin
       I_Warning('gld_InitExtensions(): GL_EXT_TEXTURE3D extension not supported, lightmap will be disabled'#13#10);
-      gl_uselightmaps := false;
+      TGlLightmapRoutines.gl_uselightmaps := false;
     end;
   end;
   TGlAutomapRoutines.gld_InitAutomap;
@@ -249,7 +249,7 @@ begin
   glTexGenf(GL_Q,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glFogi(GL_FOG_MODE, GL_EXP);
   glFogfv(GL_FOG_COLOR, @BlackFogColor);
-  glFogf(GL_FOG_DENSITY, fog_density / 1000.0);
+  glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
   glHint(GL_FOG_HINT, GL_NICEST);
   glFogf(GL_FOG_START, 0.0);
   glFogf(GL_FOG_END, 1.0);

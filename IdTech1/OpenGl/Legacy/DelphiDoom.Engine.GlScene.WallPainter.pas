@@ -364,7 +364,7 @@ var
   LMiddleV: float;
   LCoords: TStripCoords;
 begin
-  if not gl_drawsky and (AWall.flag >= GLDWF_SKY) then
+  if not TGlDefsState.gl_drawsky and (AWall.flag >= GLDWF_SKY) then
     Exit;
 
   if AWall.gltexture.index = 0 then

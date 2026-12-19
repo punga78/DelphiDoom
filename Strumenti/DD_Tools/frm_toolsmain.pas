@@ -118,10 +118,10 @@ type
     procedure ShowChoices(ATool: TEndoomEditorTool; AForeground, ABackground, ASpecial1, ASpecial2: Integer);
     /// <summary>Closes the window</summary>
     procedure CloseWindow;
+    class var
+      /// <summary>The main window, created by the program</summary>
+      Instance: TToolsMainForm;
   end;
-
-var
-  ToolsMainForm: TToolsMainForm;
 
 implementation
 

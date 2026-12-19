@@ -47,9 +47,6 @@ uses
 type
   TGlobalVariablesList = IScriptVariables;
 
-var
-  mapvars: IScriptVariables;
-  worldvars: IScriptVariables;
 
 // Script Runtime Helpers
 // Global strings
@@ -147,6 +144,12 @@ type
   ///   the old names are gone)
   /// </summary>
   TScriptGlobalImports = class sealed
+  public
+    class var
+      /// <summary>The variables of the scripts of the map</summary>
+      mapvars: IScriptVariables;
+      /// <summary>The variables of the scripts of the world</summary>
+      worldvars: IScriptVariables;
   strict private
     class function PS_NewVariables: IScriptVariables; static;
     class procedure CmdGetVar(const AFirst, ASecond: string; const AVariables: IScriptVariables;
@@ -261,7 +264,7 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_GetMapStr(const AName: string): string;
 begin
-  Result := mapvars.StrVal[AName];
+  Result := TScriptGlobalImports.mapvars.StrVal[AName];
 end;
 
 //==============================================================================
@@ -271,7 +274,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_SetMapStr(const AName: string; const AValue: string);
 begin
-  mapvars.StrVal[AName] := AValue;
+  TScriptGlobalImports.mapvars.StrVal[AName] := AValue;
 end;
 
 //==============================================================================
@@ -281,7 +284,7 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_GetMapInt(const AName: string): integer;
 begin
-  Result := mapvars.IntVal[AName];
+  Result := TScriptGlobalImports.mapvars.IntVal[AName];
 end;
 
 //==============================================================================
@@ -291,7 +294,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_SetMapInt(const AName: string; const AValue: integer);
 begin
-  mapvars.IntVal[AName] := AValue;
+  TScriptGlobalImports.mapvars.IntVal[AName] := AValue;
 end;
 
 //==============================================================================
@@ -301,7 +304,7 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_GetMapFloat(const AName: string): float;
 begin
-  Result := mapvars.FloatVal[AName];
+  Result := TScriptGlobalImports.mapvars.FloatVal[AName];
 end;
 
 //==============================================================================
@@ -311,7 +314,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_SetMapFloat(const AName: string; const AValue: float);
 begin
-  mapvars.FloatVal[AName] := AValue;
+  TScriptGlobalImports.mapvars.FloatVal[AName] := AValue;
 end;
 
 //==============================================================================
@@ -321,7 +324,7 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_GetWorldStr(const AName: string): string;
 begin
-  Result := worldvars.StrVal[AName];
+  Result := TScriptGlobalImports.worldvars.StrVal[AName];
 end;
 
 //==============================================================================
@@ -331,7 +334,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_SetWorldStr(const AName: string; const AValue: string);
 begin
-  worldvars.StrVal[AName] := AValue;
+  TScriptGlobalImports.worldvars.StrVal[AName] := AValue;
 end;
 
 //==============================================================================
@@ -341,7 +344,7 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_GetWorldInt(const AName: string): integer;
 begin
-  Result := worldvars.IntVal[AName];
+  Result := TScriptGlobalImports.worldvars.IntVal[AName];
 end;
 
 //==============================================================================
@@ -351,7 +354,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_SetWorldInt(const AName: string; const AValue: integer);
 begin
-  worldvars.IntVal[AName] := AValue;
+  TScriptGlobalImports.worldvars.IntVal[AName] := AValue;
 end;
 
 //==============================================================================
@@ -361,7 +364,7 @@ end;
 //==============================================================================
 class function TScriptGlobalImports.PS_GetWorldFloat(const AName: string): float;
 begin
-  Result := worldvars.FloatVal[AName];
+  Result := TScriptGlobalImports.worldvars.FloatVal[AName];
 end;
 
 //==============================================================================
@@ -371,7 +374,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_SetWorldFloat(const AName: string; const AValue: float);
 begin
-  worldvars.FloatVal[AName] := AValue;
+  TScriptGlobalImports.worldvars.FloatVal[AName] := AValue;
 end;
 
 //==============================================================================
@@ -416,7 +419,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.CmdGetWorldVar(const AFirst, ASecond: string);
 begin
-  CmdGetVar(AFirst, ASecond, worldvars, 'world');
+  CmdGetVar(AFirst, ASecond, TScriptGlobalImports.worldvars, 'world');
 end;
 
 //==============================================================================
@@ -426,7 +429,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.CmdGetMapVar(const AFirst, ASecond: string);
 begin
-  CmdGetVar(AFirst, ASecond, mapvars, 'map');
+  CmdGetVar(AFirst, ASecond, TScriptGlobalImports.mapvars, 'map');
 end;
 
 //==============================================================================
@@ -479,7 +482,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.CmdSetWorldVar(const AFirst, ASecond: string);
 begin
-  CmdSetVar(AFirst, ASecond, worldvars, 'world');
+  CmdSetVar(AFirst, ASecond, TScriptGlobalImports.worldvars, 'world');
 end;
 
 //==============================================================================
@@ -489,7 +492,7 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.CmdSetMapVar(const AFirst, ASecond: string);
 begin
-  CmdSetVar(AFirst, ASecond, mapvars, 'map');
+  CmdSetVar(AFirst, ASecond, TScriptGlobalImports.mapvars, 'map');
 end;
 
 //==============================================================================
@@ -499,8 +502,8 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_InitGlobals;
 begin
-  mapvars := PS_NewVariables;
-  worldvars := PS_NewVariables;
+  TScriptGlobalImports.mapvars := PS_NewVariables;
+  TScriptGlobalImports.worldvars := PS_NewVariables;
 
   TPsiGlobalsData.RTL_MapVarS := TMapStrings.Create;
   TPsiGlobalsData.RTL_WorldVarS := TWorldStrings.Create;
@@ -529,8 +532,8 @@ begin
   TPsiGlobalsData.RTL_MapVarF.Free;
   TPsiGlobalsData.RTL_WorldVarF.Free;
 
-  mapvars := nil;
-  worldvars := nil;
+  TScriptGlobalImports.mapvars := nil;
+  TScriptGlobalImports.worldvars := nil;
 end;
 
 //==============================================================================
@@ -573,7 +576,7 @@ end;
 //==============================================================================
 constructor TMapStrings.Create;
 begin
-  inherited Create(mapvars);
+  inherited Create(TScriptGlobalImports.mapvars);
 end;
 
 //==============================================================================
@@ -583,7 +586,7 @@ end;
 //==============================================================================
 constructor TWorldStrings.Create;
 begin
-  inherited Create(worldvars);
+  inherited Create(TScriptGlobalImports.worldvars);
 end;
 
 //==============================================================================
@@ -626,7 +629,7 @@ end;
 //==============================================================================
 constructor TMapIntegers.Create;
 begin
-  inherited Create(mapvars);
+  inherited Create(TScriptGlobalImports.mapvars);
 end;
 
 //==============================================================================
@@ -636,7 +639,7 @@ end;
 //==============================================================================
 constructor TWorldIntegers.Create;
 begin
-  inherited Create(worldvars);
+  inherited Create(TScriptGlobalImports.worldvars);
 end;
 
 //==============================================================================
@@ -679,7 +682,7 @@ end;
 //==============================================================================
 constructor TMapFloats.Create;
 begin
-  inherited Create(mapvars);
+  inherited Create(TScriptGlobalImports.mapvars);
 end;
 
 //==============================================================================
@@ -689,7 +692,7 @@ end;
 //==============================================================================
 constructor TWorldFloats.Create;
 begin
-  inherited Create(worldvars);
+  inherited Create(TScriptGlobalImports.worldvars);
 end;
 
 (* === run-time registration functions === *)

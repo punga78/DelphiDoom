@@ -40,9 +40,6 @@ uses
   m_fixed,
   r_dynlights;
 
-var
-  gl_drawshadows: boolean = true;
-
 const
   SHADOWSDRAWRANGE = 2048 * FRACUNIT;
 
@@ -53,6 +50,9 @@ type
   /// </summary>
   TGlShadowRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variable
+    const
+      gl_drawshadows: boolean = true;
     /// <summary>Creates the texture of the dynamic shadows</summary>
     class procedure gld_InitDynamicShadows; static;
     /// <summary>Releases the texture of the dynamic shadows</summary>

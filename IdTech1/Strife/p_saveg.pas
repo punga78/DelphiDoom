@@ -2121,7 +2121,7 @@ end;
 //==============================================================================
 class procedure TSaveGameRoutines.P_ArchiveMapVariables;
 begin
-  TSaveGameRoutines.P_ArchiveGlobalVariables(mapvars, TSaveGameRoutines.save_p);
+  TSaveGameRoutines.P_ArchiveGlobalVariables(TScriptGlobalImports.mapvars, TSaveGameRoutines.save_p);
 end;
 
 //==============================================================================
@@ -2135,10 +2135,10 @@ var
   LPp: pointer;
   LPpt: PByteArray;
 begin
-  LLen := worldvars.StructureSize + SizeOf(integer);
+  LLen := TScriptGlobalImports.worldvars.StructureSize + SizeOf(integer);
   LPp := TDelphiRoutines.malloc(LLen);
   LPpt := LPp;
-  TSaveGameRoutines.P_ArchiveGlobalVariables(worldvars, LPpt);
+  TSaveGameRoutines.P_ArchiveGlobalVariables(TScriptGlobalImports.worldvars, LPpt);
   TSaveGameRoutines.P_Files.WriteFile(AFname, LPp, LLen);
   TDelphiRoutines.memfree(LPp, LLen);
 end;
@@ -2168,7 +2168,7 @@ end;
 //==============================================================================
 class procedure TSaveGameRoutines.P_UnArchiveMapVariables;
 begin
-  TSaveGameRoutines.P_UnArchiveGlobalVariables(mapvars, TSaveGameRoutines.save_p);
+  TSaveGameRoutines.P_UnArchiveGlobalVariables(TScriptGlobalImports.mapvars, TSaveGameRoutines.save_p);
 end;
 
 //==============================================================================
@@ -2188,7 +2188,7 @@ begin
   begin
     TSaveGameRoutines.P_Files.ReadFile(AFname, LPp);
     LPpt := LPp;
-    TSaveGameRoutines.P_UnArchiveGlobalVariables(worldvars, LPpt);
+    TSaveGameRoutines.P_UnArchiveGlobalVariables(TScriptGlobalImports.worldvars, LPpt);
     TZoneRoutines.Z_Free(LPp);
   end;
 end;

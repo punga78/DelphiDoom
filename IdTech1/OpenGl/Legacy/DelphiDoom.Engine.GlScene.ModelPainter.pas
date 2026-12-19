@@ -236,7 +236,7 @@ begin
         1.0 - (ASprite.mo.tics - TRendererInterpolation.ticfrac / FRACUNIT) / ASprite.mo.state.tics);
     end;
   end
-  else if gl_smoothmodelmovement and not TTickState.isgamesuspended and
+  else if TGlModelRoutines.gl_smoothmodelmovement and not TTickState.isgamesuspended and
     ((ASprite.aproxdist < MODELINTERPOLATERANGE) or (LModelItem.model.modeltype = mt_dll)) then
   begin
     LNextFrame := FindNextFrame(ASprite.mo, LInfo.modelidx);
@@ -256,7 +256,7 @@ procedure TEngineGlSceneModelPainter.Draw(const ASprite: PGLSprite);
 var
   LIndex: Integer;
 begin
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);
@@ -309,7 +309,7 @@ begin
 
   glPopMatrix;
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);

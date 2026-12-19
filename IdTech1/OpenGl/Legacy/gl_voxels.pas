@@ -40,12 +40,6 @@ uses
   DelphiDoom.Voxel.Types,
   DelphiDoom.Voxel.Intf;
 
-var
-  gl_drawvoxels: boolean = true;
-  // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture): the option
-  // r_generatespritesfromvoxels of the file, named apart from the variable of r_voxels (issue #252)
-  gl_generatespritesfromvoxels: boolean = true;
-
 type
   /// <summary>
   ///   The voxel model of the OpenGL renderer: a display list for each frame. Named apart from TVoxelModel of
@@ -64,11 +58,6 @@ type
     procedure Draw(const AFrm: Integer; const ARot: angle_t);
   end;
 
-var
-  // When = 0 we use TVoxelMeshOptimizer.FastOptimize(),
-  // otherwize indicate the pass count for TVoxelMeshOptimizer.Optimize()
-  vx_maxoptimizerpasscount: integer = 0;  // OpenGL
-
 const
   MAX_VX_OPTIMIZE = 3;
 
@@ -80,6 +69,15 @@ type
   // stile-ok: S05 the class of the routines beside the voxel model TGlVoxelModel
   TGlVoxelRoutines = class sealed
   public
+    // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
+    const
+      gl_drawvoxels: boolean = true;
+      // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture): the option
+      // r_generatespritesfromvoxels of the file, named apart from the variable of r_voxels (issue #252)
+      gl_generatespritesfromvoxels: boolean = true;
+      // When = 0 we use TVoxelMeshOptimizer.FastOptimize(),
+      // otherwize indicate the pass count for TVoxelMeshOptimizer.Optimize()
+      vx_maxoptimizerpasscount: integer = 0;  // OpenGL
     /// <summary>Loads the voxels</summary>
     class procedure gld_InitVoxels; static;
     /// <summary>Releases the voxels</summary>
@@ -171,8 +169,9 @@ var
   LOptimized: TVoxelMeshOptimizeResult;
   LRenderer: IVoxelMeshRenderer;
 begin
-  vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
-  LOptimized := AVmx.Optimize(vx_maxoptimizerpasscount);
+  TGlVoxelRoutines.vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(
+    TGlVoxelRoutines.vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
+  LOptimized := AVmx.Optimize(TGlVoxelRoutines.vx_maxoptimizerpasscount);
   if LOptimized.Kind = vokFast then
   begin
     if LOptimized.OldQuadCount > LOptimized.NewQuadCount then

@@ -31,6 +31,15 @@ type
   /// </remarks>
   TRendererX87 = class
   strict private
+    const
+      SINE_CACHE_BITS = 11;
+      SINE_CACHE_SIZE = 1 shl SINE_CACHE_BITS;
+    // The sines already computed, one table per thread (no lock, nothing shared): a slot holds the last angle
+    // that fell on it
+    class threadvar
+      FSineCacheAngles: array[0..SINE_CACHE_SIZE - 1] of Cardinal;
+      FSineCacheValues: array[0..SINE_CACHE_SIZE - 1] of TSoftExtended;
+      FSineCacheUsed: array[0..SINE_CACHE_SIZE - 1] of Boolean;
     class function AngleToRadians: TSoftExtended; static;
     class function TrySingle(const AValue: TSoftExtended; out ASingle: Single): Boolean; static;
   public
@@ -140,15 +149,6 @@ const
   PI_EXPONENT = -62;
   FRACTION_UNIT = 65536;
   MIN_SCALE = 256;
-  SINE_CACHE_BITS = 11;
-  SINE_CACHE_SIZE = 1 shl SINE_CACHE_BITS;
-
-// The sines already computed, one table per thread (no lock, nothing shared): a slot holds the last angle
-// that fell on it
-threadvar
-  SineCacheAngles: array[0..SINE_CACHE_SIZE - 1] of Cardinal;
-  SineCacheValues: array[0..SINE_CACHE_SIZE - 1] of TSoftExtended;
-  SineCacheUsed: array[0..SINE_CACHE_SIZE - 1] of Boolean;
 
 { TRendererX87 }
 
@@ -163,12 +163,12 @@ var
 begin
   // the angle of a column of the screen comes back at every frame: its sine is kept
   LSlot := Integer((AAngle * Cardinal(2654435761)) shr (32 - SINE_CACHE_BITS));
-  if SineCacheUsed[LSlot] and (SineCacheAngles[LSlot] = AAngle) then
-    Exit(SineCacheValues[LSlot]);
+  if FSineCacheUsed[LSlot] and (FSineCacheAngles[LSlot] = AAngle) then
+    Exit(FSineCacheValues[LSlot]);
   Result := TSoftExtended.Sin(TSoftExtended.FromInt64(AAngle) * AngleToRadians);
-  SineCacheAngles[LSlot] := AAngle;
-  SineCacheValues[LSlot] := Result;
-  SineCacheUsed[LSlot] := True;
+  FSineCacheAngles[LSlot] := AAngle;
+  FSineCacheValues[LSlot] := Result;
+  FSineCacheUsed[LSlot] := True;
 end;
 
 class function TRendererX87.AngleSineSingle(AAngle: Int64): Single;

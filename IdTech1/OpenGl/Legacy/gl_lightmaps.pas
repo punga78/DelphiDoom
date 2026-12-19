@@ -41,9 +41,6 @@ uses
   dglOpenGL,
   DelphiDoom.Engine.GlLightmap.Types;
 
-var
-  gl_uselightmaps: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -54,6 +51,7 @@ type
     // writable typed constants ({$J+} of Doom32.inc): initialized data, as the former variables
     const
       canuselightmaps: boolean = true;
+      gl_uselightmaps: boolean = true;
   strict private
     class procedure Vox_ExportLightmap(const AFname: string); static;
   public

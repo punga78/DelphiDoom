@@ -24,6 +24,6 @@ begin
 
   Application.Initialize;
   Application.Title := 'DelphiDoom Launcher';
-  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TForm1, TForm1.Instance);
   Application.Run;
 end.

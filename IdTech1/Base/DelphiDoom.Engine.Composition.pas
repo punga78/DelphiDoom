@@ -1879,7 +1879,7 @@ begin
     begin
       // the option is read at each call: the .ini is read after the composition
 {$IFDEF OPENGL}
-      Result := gl_generatespritesfromvoxels;
+      Result := TGlVoxelRoutines.gl_generatespritesfromvoxels;
 {$ELSE}
       Result := TRendererVoxels.r_generatespritesfromvoxels;
 {$ENDIF}

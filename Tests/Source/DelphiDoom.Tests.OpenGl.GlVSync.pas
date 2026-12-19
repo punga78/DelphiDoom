@@ -115,8 +115,8 @@ end;
 // The sync part of gld_Init of before the class
 procedure OldInitSync;
 begin
-  OldVSync(gl_screensync);
-  OldLastSync := gl_screensync;
+  OldVSync(TGlDefsState.gl_screensync);
+  OldLastSync := TGlDefsState.gl_screensync;
 end;
 
 // The sync part of gld_StartDrawScene of before the class
@@ -124,9 +124,9 @@ procedure OldStartDrawSync;
 var
   syncret: Boolean;
 begin
-  if (OldLastSync <> gl_screensync) or not OldDidFirstSync then
+  if (OldLastSync <> TGlDefsState.gl_screensync) or not OldDidFirstSync then
   begin
-    if gl_screensync then
+    if TGlDefsState.gl_screensync then
     begin
       syncret := OldVSync(True);
       if not OldDidFirstSync then
@@ -144,7 +144,7 @@ begin
         OldVSync(False);
       end;
     end;
-    OldLastSync := gl_screensync;
+    OldLastSync := TGlDefsState.gl_screensync;
     OldDidFirstSync := syncret;
   end;
 end;
@@ -162,7 +162,7 @@ begin
   wglSwapIntervalEXT := FakeSwapInterval;
   WGL_EXT_swap_control := True;
   FakeInterval := 0;
-  gl_screensync := True;
+  TGlDefsState.gl_screensync := True;
   FWarnings := TStringList.Create;
   i_system.WarningLog := FWarnings;
 end;
@@ -174,7 +174,7 @@ begin
   wglGetSwapIntervalEXT := SavedGetSwapInterval;
   wglSwapIntervalEXT := SavedSwapInterval;
   WGL_EXT_swap_control := SavedExtension;
-  gl_screensync := True;
+  TGlDefsState.gl_screensync := True;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
 end;
@@ -185,7 +185,7 @@ var
   LIndex: Integer;
 begin
   FakeInterval := AInterval;
-  gl_screensync := AInitialSync;
+  TGlDefsState.gl_screensync := AInitialSync;
   OldWarned := False;
   OldDidFirstSync := False;
   TFakeGlLog.Clear;
@@ -194,7 +194,7 @@ begin
   for LIndex := 1 to Length(AToggles) do
   begin
     if AToggles[LIndex] = '1' then
-      gl_screensync := not gl_screensync;
+      TGlDefsState.gl_screensync := not TGlDefsState.gl_screensync;
     OldStartDrawSync;
   end;
 end;
@@ -205,7 +205,7 @@ var
   LIndex: Integer;
 begin
   FakeInterval := AInterval;
-  gl_screensync := AInitialSync;
+  TGlDefsState.gl_screensync := AInitialSync;
   TFakeGlLog.Clear;
   FWarnings.Clear;
   LVSync := TEngineGlVSync.Create;
@@ -214,7 +214,7 @@ begin
     for LIndex := 1 to Length(AToggles) do
     begin
       if AToggles[LIndex] = '1' then
-        gl_screensync := not gl_screensync;
+        TGlDefsState.gl_screensync := not TGlDefsState.gl_screensync;
       LVSync.Update;
     end;
   finally
@@ -265,12 +265,12 @@ var
 begin
   LVSync := TEngineGlVSync.Create;
   try
-    gl_screensync := False;
+    TGlDefsState.gl_screensync := False;
     FakeInterval := 1;
     LVSync.Start;
     Assert.AreEqual<Integer>(0, FakeInterval);
     LVSync.Update;
-    gl_screensync := True;
+    TGlDefsState.gl_screensync := True;
     LVSync.Update;
     Assert.AreEqual<Integer>(1, FakeInterval);
   finally
@@ -286,7 +286,7 @@ var
 begin
   LVSync := TEngineGlVSync.Create;
   try
-    gl_screensync := True;
+    TGlDefsState.gl_screensync := True;
     FakeInterval := 0;
     LVSync.Start;
     TFakeGlLog.Clear;

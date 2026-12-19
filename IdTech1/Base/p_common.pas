@@ -3477,7 +3477,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3497,7 +3497,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3517,7 +3517,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3537,7 +3537,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3557,7 +3557,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3577,7 +3577,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3597,7 +3597,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3617,7 +3617,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3637,7 +3637,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3657,7 +3657,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3677,7 +3677,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3697,7 +3697,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3717,7 +3717,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3737,7 +3737,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3757,7 +3757,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3777,7 +3777,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3797,7 +3797,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -3817,7 +3817,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
   begin
     offset := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @TInfoRoutines.states[offset] <> actor.state then
@@ -4202,7 +4202,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4230,7 +4230,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4258,7 +4258,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.mapvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4284,7 +4284,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4310,7 +4310,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4336,7 +4336,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.mapvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4362,7 +4362,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4388,7 +4388,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4414,7 +4414,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.mapvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4442,7 +4442,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] = actor.state.params.StrVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4470,7 +4470,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] < actor.state.params.StrVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4498,7 +4498,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
+  if TScriptGlobalImports.worldvars.StrVal[actor.state.params.StrVal[0]] > actor.state.params.StrVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4524,7 +4524,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] = actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4550,7 +4550,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] < actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4576,7 +4576,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
+  if TScriptGlobalImports.worldvars.IntVal[actor.state.params.StrVal[0]] > actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4602,7 +4602,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] = actor.state.params.FloatVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4628,7 +4628,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] < actor.state.params.FloatVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4654,7 +4654,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if Worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
+  if TScriptGlobalImports.worldvars.FloatVal[actor.state.params.StrVal[0]] > actor.state.params.FloatVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin

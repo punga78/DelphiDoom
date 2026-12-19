@@ -119,8 +119,8 @@ var
 
 procedure OldInitExtensions(ext_list: TDStringList);
 begin
-  gl_texture_filter_anisotropic := ext_list.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
-  if gl_texture_filter_anisotropic then
+  TGlDefsState.gl_texture_filter_anisotropic := ext_list.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
+  if TGlDefsState.gl_texture_filter_anisotropic then
     TDelphiRoutines.printf('enabled anisotropic texture filtering'#13#10);
   if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
@@ -145,7 +145,7 @@ begin
   if not TGlLightmapRoutines.canuselightmaps then
   begin
     I_Warning('gld_InitExtensions(): GL_ARB_MULTITEXTURE extension not supported, lightmap will be disabled'#13#10);
-    gl_uselightmaps := false;
+    TGlLightmapRoutines.gl_uselightmaps := false;
   end
   else
   begin
@@ -153,7 +153,7 @@ begin
     if not TGlLightmapRoutines.canuselightmaps then
     begin
       I_Warning('gld_InitExtensions(): GL_EXT_TEXTURE3D extension not supported, lightmap will be disabled'#13#10);
-      gl_uselightmaps := false;
+      TGlLightmapRoutines.gl_uselightmaps := false;
     end;
   end;
   ShimEvent('gld_InitAutomap');
@@ -301,7 +301,7 @@ begin
   glTexGenf(GL_Q,GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
   glFogi(GL_FOG_MODE, GL_EXP);
   glFogfv(GL_FOG_COLOR, @BlackFogColor);
-  glFogf(GL_FOG_DENSITY, fog_density / 1000.0);
+  glFogf(GL_FOG_DENSITY, TGlDefsState.fog_density / 1000.0);
   glHint(GL_FOG_HINT, GL_NICEST);
   glFogf(GL_FOG_START, 0.0);
   glFogf(GL_FOG_END, 1.0);
@@ -330,7 +330,7 @@ begin
   else
     TDelphiRoutines.printf('Using texture format %s.'#13#10, [TGlDefsState.gl_tex_format_string]);
 
-  if gl_screensync then
+  if TGlDefsState.gl_screensync then
     OldVSync(vsmSync)
   else
     OldVSync(vsmNoSync);
@@ -363,7 +363,7 @@ begin
   TFakeGlLog.MaxTexture3DSize := 512;
   TGameDefState.SCREENWIDTH := 800;
   TGameDefState.SCREENHEIGHT := 600;
-  fog_density := 150;
+  TGlDefsState.fog_density := 150;
   WGL_EXT_swap_control := False;
 end;
 
@@ -408,13 +408,13 @@ begin
   TGlDefsState.gl_use_shared_texture_palette := ACase.UseSharedPalette;
   TMainRoutines.devparm := ACase.DeveloperMode;
   TGlDefsState.gl_tex_format_string := ACase.TextureFormat;
-  gl_screensync := ACase.ScreenSync;
-  gl_texture_filter_anisotropic := False;
+  TGlDefsState.gl_screensync := ACase.ScreenSync;
+  TGlDefsState.gl_texture_filter_anisotropic := False;
   TGlDefsState.gl_paletted_texture := False;
   TGlDefsState.gl_shared_texture_palette := False;
   TGlDefsState.gld_ColorTableEXT := nil;
   TGlLightmapRoutines.canuselightmaps := True;
-  gl_uselightmaps := True;
+  TGlLightmapRoutines.gl_uselightmaps := True;
   TRendererDynLights.lightdeflumppresent := False;
   TGlTextureRoutines.gld_max_texturesize := 0;
   TGlTextureRoutines.gld_max_texturesize3d := 0;
@@ -437,9 +437,9 @@ end;
 function TTestOpenGlInitializer.Summary: string;
 begin
   Result := Format('aniso=%s pal=%s shared=%s colortable=%s lightmaps=%s/%s max=%d/%d format=%d "%s" lightdef=%s',
-    [BoolToStr(gl_texture_filter_anisotropic, True), BoolToStr(TGlDefsState.gl_paletted_texture, True),
+    [BoolToStr(TGlDefsState.gl_texture_filter_anisotropic, True), BoolToStr(TGlDefsState.gl_paletted_texture, True),
      BoolToStr(TGlDefsState.gl_shared_texture_palette, True), BoolToStr(Assigned(TGlDefsState.gld_ColorTableEXT), True),
-     BoolToStr(TGlLightmapRoutines.canuselightmaps, True), BoolToStr(gl_uselightmaps, True), TGlTextureRoutines.gld_max_texturesize,
+     BoolToStr(TGlLightmapRoutines.canuselightmaps, True), BoolToStr(TGlLightmapRoutines.gl_uselightmaps, True), TGlTextureRoutines.gld_max_texturesize,
      TGlTextureRoutines.gld_max_texturesize3d, TGlDefsState.gl_tex_format, TGlDefsState.gl_tex_format_string, BoolToStr(TRendererDynLights.lightdeflumppresent, True)]);
 end;
 

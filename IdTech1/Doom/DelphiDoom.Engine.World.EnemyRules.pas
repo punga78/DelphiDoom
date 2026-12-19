@@ -2538,7 +2538,7 @@ begin
 
   // find all the target spots
   fnumbraintargets := 0;
-  mapvars.IntVal[S_BRAINTARGETON] := 0;
+  TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON] := 0;
 
   thinker := TTickState.ThinkerCap.next;
   while Pointer(thinker) <> Pointer(@TTickState.ThinkerCap) do
@@ -2548,14 +2548,14 @@ begin
       m := Pmobj_t(thinker);
       if m._type = Ord(MT_BOSSTARGET) then
       begin
-        mapvars.IntValArray[S_BRAINTARGETS, fnumbraintargets] := m.key;
+        TScriptGlobalImports.mapvars.IntValArray[S_BRAINTARGETS, fnumbraintargets] := m.key;
         inc(fnumbraintargets);
       end;
     end;
     thinker := thinker.next;
   end;
 
-  mapvars.IntVal[S_NUMBRAINSTARGETS] := fnumbraintargets;
+  TScriptGlobalImports.mapvars.IntVal[S_NUMBRAINSTARGETS] := fnumbraintargets;
 
   TSoundRoutines.S_StartSound(nil, Ord(sfx_bossit));
 end;
@@ -2692,13 +2692,13 @@ begin
     Exit;
   end;
 
-  fbraineasy := mapvars.IntVal[S_EASY];
+  fbraineasy := TScriptGlobalImports.mapvars.IntVal[S_EASY];
   fbraineasy := fbraineasy xor 1;
-  mapvars.IntVal[S_EASY] := fbraineasy;
+  TScriptGlobalImports.mapvars.IntVal[S_EASY] := fbraineasy;
   if (TGameSession.GameSkill <= sk_easy) and (fbraineasy = 0) then
     exit;
 
-  fnumbraintargets := mapvars.IntVal[S_NUMBRAINSTARGETS];
+  fnumbraintargets := TScriptGlobalImports.mapvars.IntVal[S_NUMBRAINSTARGETS];
 
   if fnumbraintargets = 0 then // JVAL
   begin
@@ -2707,9 +2707,9 @@ begin
   end;
 
   // shoot a cube at current target
-  fbraintargeton := mapvars.IntVal[S_BRAINTARGETON];
+  fbraintargeton := TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON];
   fbraintargeton := TDelphiRoutines.GetIntegerInRange(fbraintargeton, 0, fnumbraintargets - 1);
-  targ := TMobjBaseRoutines.P_FindMobjFromKey(mapvars.IntValArray[S_BRAINTARGETS, fbraintargeton]);
+  targ := TMobjBaseRoutines.P_FindMobjFromKey(TScriptGlobalImports.mapvars.IntValArray[S_BRAINTARGETS, fbraintargeton]);
   if targ = nil then
   begin
     A_BrainAwake(mo);
@@ -2717,7 +2717,7 @@ begin
   end;
 
   fbraintargeton := (fbraintargeton + 1) mod fnumbraintargets;
-  mapvars.IntVal[S_BRAINTARGETON] := fbraintargeton;
+  TScriptGlobalImports.mapvars.IntVal[S_BRAINTARGETON] := fbraintargeton;
 
   // spawn brain missile
   newmobj := TMobjBaseRoutines.P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));

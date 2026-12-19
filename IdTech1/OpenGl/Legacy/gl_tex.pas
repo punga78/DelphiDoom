@@ -505,7 +505,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ATexmode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-    if gl_texture_filter_anisotropic then
+    if TGlDefsState.gl_texture_filter_anisotropic then
       glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
   end
   else
@@ -565,7 +565,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ATexmode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-    if gl_texture_filter_anisotropic then
+    if TGlDefsState.gl_texture_filter_anisotropic then
       glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
   end
   else
@@ -705,7 +705,7 @@ begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-      if gl_texture_filter_anisotropic then
+      if TGlDefsState.gl_texture_filter_anisotropic then
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
     end
     else
@@ -744,7 +744,7 @@ begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-      if gl_texture_filter_anisotropic then
+      if TGlDefsState.gl_texture_filter_anisotropic then
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
     end
     else
@@ -911,7 +911,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-    if gl_texture_filter_anisotropic then
+    if TGlDefsState.gl_texture_filter_anisotropic then
       glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
   end
   else
@@ -1228,7 +1228,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
-    if gl_texture_filter_anisotropic then
+    if TGlDefsState.gl_texture_filter_anisotropic then
       glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
   end
   else
@@ -1467,16 +1467,16 @@ end;
 //==============================================================================
 class function TGlTextureRoutines.gld_GetCurrTexFiltering: gl_filter_t;
 begin
-  gl_tex_filter_string := TDelphiRoutines.strupper(gl_tex_filter_string);
-  if gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)] then
+  TGlDefsState.gl_tex_filter_string := TDelphiRoutines.strupper(TGlDefsState.gl_tex_filter_string);
+  if TGlDefsState.gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)] then
     result := FLT_NEAREST_MIPMAP_NEAREST
-  else if gl_tex_filter_string = gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)] then
+  else if TGlDefsState.gl_tex_filter_string = gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)] then
     result := FLT_LINEAR_MIPMAP_NEAREST
-  else if gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_LINEAR)] then
+  else if TGlDefsState.gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_LINEAR)] then
     result := FLT_NEAREST_MIPMAP_LINEAR
-  else if gl_tex_filter_string = gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_LINEAR)] then
+  else if TGlDefsState.gl_tex_filter_string = gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_LINEAR)] then
     result := FLT_LINEAR_MIPMAP_LINEAR
-  else if gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST)] then
+  else if TGlDefsState.gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST)] then
     result := FLT_NEAREST
   else
     result := FLT_LINEAR;
@@ -1497,7 +1497,7 @@ begin
     TDelphiRoutines.printf('Using GL_NEAREST_MIPMAP_NEAREST for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_NEAREST;
     TGlDefsState.gl_mipmap_filter := GL_NEAREST_MIPMAP_NEAREST;
-    gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)];
+    TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)];
   end
   else if AFlt = FLT_LINEAR_MIPMAP_NEAREST then
   begin
@@ -1507,7 +1507,7 @@ begin
     TDelphiRoutines.printf('Using GL_LINEAR_MIPMAP_NEAREST for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_LINEAR;
     TGlDefsState.gl_mipmap_filter := GL_LINEAR_MIPMAP_NEAREST;
-    gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)];
+    TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)];
   end
   else if AFlt = FLT_NEAREST_MIPMAP_LINEAR then
   begin
@@ -1517,7 +1517,7 @@ begin
     TDelphiRoutines.printf('Using GL_NEAREST_MIPMAP_LINEAR for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_NEAREST;
     TGlDefsState.gl_mipmap_filter := GL_NEAREST_MIPMAP_LINEAR;
-    gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_LINEAR)];
+    TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_LINEAR)];
   end
   else if AFlt = FLT_LINEAR_MIPMAP_LINEAR then
   begin
@@ -1527,7 +1527,7 @@ begin
     TDelphiRoutines.printf('Using GL_LINEAR_MIPMAP_LINEAR for mipmap textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_LINEAR;
     TGlDefsState.gl_mipmap_filter := GL_LINEAR_MIPMAP_LINEAR;
-    gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_LINEAR)];
+    TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_LINEAR)];
   end
   else if AFlt = FLT_NEAREST then
   begin
@@ -1535,7 +1535,7 @@ begin
     TDelphiRoutines.printf('Using GL_NEAREST for textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_NEAREST;
     TGlDefsState.gl_mipmap_filter := GL_NEAREST;
-    gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST)];
+    TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST)];
   end
   else // Default
   begin
@@ -1543,7 +1543,7 @@ begin
     TDelphiRoutines.printf('Using GL_LINEAR for textures.'#13#10);
     TGlDefsState.gl_tex_filter := GL_LINEAR;
     TGlDefsState.gl_mipmap_filter := GL_LINEAR;
-    gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR)];
+    TGlDefsState.gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR)];
   end;
 end;
 

@@ -162,7 +162,7 @@ begin
       LGlSector.list := GL_BAD_LIST;
   end;
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);
@@ -317,7 +317,7 @@ begin
     glMatrixMode(GL_MODELVIEW);
   end;
 {$ENDIF}
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);

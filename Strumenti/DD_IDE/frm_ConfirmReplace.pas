@@ -29,10 +29,10 @@ type
     /// <summary>Sets the question for the text and places the form near the occurrence inside the editor rectangle</summary>
     procedure PrepareShow(const AEditorRect: TRect; AX, AY1, AY2: integer;
       const AReplaceText: string);
+    class var
+      /// <summary>The question form of the editor, nil while it is not shown</summary>
+      Instance: TConfirmReplaceDialog;
   end;
-
-var
-  ConfirmReplaceDialog: TConfirmReplaceDialog;
 
 implementation
 
@@ -60,7 +60,7 @@ end;
 //==============================================================================
 procedure TConfirmReplaceDialog.FormDestroy(Sender: TObject);
 begin
-  ConfirmReplaceDialog := nil;
+  TConfirmReplaceDialog.Instance := nil;
 end;
 
 //==============================================================================

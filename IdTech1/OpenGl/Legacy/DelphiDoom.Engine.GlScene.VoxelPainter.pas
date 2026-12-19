@@ -164,7 +164,7 @@ procedure TEngineGlSceneVoxelPainter.Draw(const ASprite: PGLSprite);
 var
   LIndex: Integer;
 begin
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);
@@ -217,7 +217,7 @@ begin
 
   glPopMatrix;
 
-  if gl_uselightmaps then
+  if TGlLightmapRoutines.gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glMatrixMode(GL_TEXTURE);

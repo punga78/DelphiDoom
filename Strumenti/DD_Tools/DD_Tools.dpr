@@ -165,24 +165,24 @@ uses
 begin
   Application.Initialize;
   Application.Title := 'DelphiDoom Tools';
-  Application.CreateForm(TToolsMainForm, ToolsMainForm);
+  Application.CreateForm(TToolsMainForm, TToolsMainForm.Instance);
   // the composition root: the main window owns the services from here on
-  ToolsMainForm.Configure(TToolsServices.Create(Application.Title));
+  TToolsMainForm.Instance.Configure(TToolsServices.Create(Application.Title));
   // a project of the font editor (.ddp) opens that module, any other file is a text screen of the endoom editor
   if (ParamCount > 0) and SameText(ExtractFileExt(ParamStr(1)), '.ddp') then
   begin
-    ToolsMainForm.Start('');
-    ToolsMainForm.ShowFontEditor(ParamStr(1));
+    TToolsMainForm.Instance.Start('');
+    TToolsMainForm.Instance.ShowFontEditor(ParamStr(1));
   end
   // a voxel of the voxel editor (.ddvox) opens that module
   else if (ParamCount > 0) and SameText(ExtractFileExt(ParamStr(1)), '.ddvox') then
   begin
-    ToolsMainForm.Start('');
-    ToolsMainForm.ShowVoxelEditor(ParamStr(1));
+    TToolsMainForm.Instance.Start('');
+    TToolsMainForm.Instance.ShowVoxelEditor(ParamStr(1));
   end
   else if ParamCount > 0 then
-    ToolsMainForm.Start(ParamStr(1))
+    TToolsMainForm.Instance.Start(ParamStr(1))
   else
-    ToolsMainForm.Start('');
+    TToolsMainForm.Instance.Start('');
   Application.Run;
 end.

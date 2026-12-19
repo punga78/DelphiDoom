@@ -2048,7 +2048,7 @@ begin
   end;
   LMapvars_buffer := TAcsScriptRoutines.P_ACSMachine.MapVariables;
   StreamOutBuffer(@LMapvars_buffer, SizeOf(LMapvars_buffer));
-  SV_ArchiveGlobalVariables(mapvars);
+  SV_ArchiveGlobalVariables(TScriptGlobalImports.mapvars);
   SV_ArchivePSMapScript;
   SV_ArchiveOverlay;
 end;
@@ -2072,7 +2072,7 @@ begin
   TDelphiRoutines.memcpy(@LMapvars_buffer, THexenSaveData.saveptr, SizeOf(LMapvars_buffer));
   TDelphiRoutines.incp(THexenSaveData.saveptr, SizeOf(LMapvars_buffer));
   TAcsScriptRoutines.P_ACSMachine.MapVariables := LMapvars_buffer;
-  SV_UnArchiveGlobalVariables(mapvars);
+  SV_UnArchiveGlobalVariables(TScriptGlobalImports.mapvars);
   SV_UnArchivePSMapScript;
   SV_UnArchiveOverlay;
 end;
@@ -2457,7 +2457,7 @@ begin
 
   TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [THexenSaveRoutines.SAVEPATH, BASE_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
-  worldvars.SaveToFile(LFileName);
+  TScriptGlobalImports.worldvars.SaveToFile(LFileName);
 
   // Clear all save files at destination slot
   THexenSaveRoutines.ClearSaveSlot(ASlot);
@@ -2482,7 +2482,7 @@ begin
   TDelphiRoutines.sprintf(LFileName, _SAVEGLOBALSNAME, [THexenSaveRoutines.SAVEPATH, BASE_SLOT]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   if TDelphiRoutines.fexists(LFileName) then
-    worldvars.LoadFromFile(LFileName);
+    TScriptGlobalImports.worldvars.LoadFromFile(LFileName);
 
   // Remove all thinkers
   RemoveAllThinkers;
@@ -2711,7 +2711,7 @@ begin
     TDelphiRoutines.sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [THexenSaveRoutines.SAVEPATH, BASE_SLOT]);
     LFileName := TArgvRoutines.M_SaveFileName(LFileName);
     if TDelphiRoutines.fexists(LFileName) then
-      worldvars.LoadFromFile(LFileName);
+      TScriptGlobalImports.worldvars.LoadFromFile(LFileName);
 
     // Destroy all freshly spawned players
     for LI := 0 to MAXPLAYERS - 1 do

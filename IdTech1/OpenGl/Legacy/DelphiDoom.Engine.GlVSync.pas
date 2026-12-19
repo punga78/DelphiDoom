@@ -82,20 +82,20 @@ end;
 
 procedure TEngineGlVSync.Start;
 begin
-  if gl_screensync then
+  if TGlDefsState.gl_screensync then
     Apply(vsmSync)
   else
     Apply(vsmNoSync);
-  FLastSync := gl_screensync;
+  FLastSync := TGlDefsState.gl_screensync;
 end;
 
 procedure TEngineGlVSync.Update;
 var
   syncret: Boolean;
 begin
-  if (FLastSync <> gl_screensync) or not FDidFirstSync then
+  if (FLastSync <> TGlDefsState.gl_screensync) or not FDidFirstSync then
   begin
-    if gl_screensync then
+    if TGlDefsState.gl_screensync then
     begin
       syncret := Apply(vsmSync);
       if not FDidFirstSync then
@@ -113,7 +113,7 @@ begin
         Apply(vsmNoSync);
       end;
     end;
-    FLastSync := gl_screensync;
+    FLastSync := TGlDefsState.gl_screensync;
     FDidFirstSync := syncret;
   end;
 end;
