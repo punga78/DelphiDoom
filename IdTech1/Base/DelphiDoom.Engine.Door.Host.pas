@@ -30,14 +30,47 @@ type
   strict private
     FFlavor: TDoorFlavor;
   public
+    /// <summary>
+    ///   Creates the door host for AFlavor, which selects between classic doors (T_MovePlane, fixed sounds) and
+    ///   scripted UDMF doors (TH_MovePlane, sound number kept in the sector).
+    /// </summary>
     constructor Create(AFlavor: TDoorFlavor);
+    /// <summary>
+    ///   Moves the floor or ceiling of ASector (a Psector_t) toward ADestination at ASpeed. Classic doors use
+    ///   T_MovePlane, scripted doors and Hexen use TH_MovePlane; the engine result is mapped to Ok, Crushed or
+    ///   PastDest.
+    /// </summary>
     function MovePlane(ASector: Pointer; ASpeed, ADestination: Integer; ACrush: Boolean;
       AFloorOrCeiling, ADirection: Integer): TDoorPlaneResult;
+    /// <summary>
+    ///   Plays the door sound at the sound origin of the sector. Hexen starts the sector sound sequence; scripted
+    ///   doors of the other games play the sound number stored in the sector; classic doors pick open, close or blaze
+    ///   sounds (Strife takes them from AState; Heretic has no blaze sounds).
+    /// </summary>
     procedure Play(ASector: Pointer; ASound: TDoorSound; const AState: TDoorState);
+    /// <summary>
+    ///   Stops the sound of the sector: the sound sequence in Hexen, otherwise the sound playing at the sector sound
+    ///   origin.
+    /// </summary>
     procedure Stop(ASector: Pointer);
+    /// <summary>
+    ///   Returns the lowest ceiling height among the sectors around ASector, using P_FindLowestCeilingSurrounding of
+    ///   p_spec.
+    /// </summary>
     function LowestCeilingSurrounding(ASector: Pointer): Integer;
+    /// <summary>
+    ///   Returns the lowest floor height among the sectors around ASector, using P_FindLowestFloorSurrounding of
+    ///   p_spec.
+    /// </summary>
     function LowestFloorSurrounding(ASector: Pointer): Integer;
+    /// <summary>
+    ///   Returns the highest floor height among the sectors around ASector, using P_FindHighestFloorSurrounding of
+    ///   p_spec.
+    /// </summary>
     function HighestFloorSurrounding(ASector: Pointer): Integer;
+    /// <summary>
+    ///   Returns the compatibility mode flag of the game session. Always False in Hexen, which has no such mode.
+    /// </summary>
     function GetCompatibilityMode: Boolean;
   end;
 

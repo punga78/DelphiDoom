@@ -36,25 +36,81 @@ type
     FPakFiles: IPakFileSystem;
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Keeps the script preprocessor (APreprocessor), the PAK file system (APakFiles), the generator of the
+    ///   animation bytes (ARandom) and the WAD lumps (ALumps). Raises EArgumentNilException when any of them is nil.
+    /// </summary>
     /// <param name="APreprocessor">The script preprocessor of Filter (includes, directives, defines)</param>
     /// <param name="APakFiles">The PAK file system that has the GLDEFS and LIGHTDEF files</param>
     /// <param name="ARandom">The generator of the animation bytes (NextWithIndex)</param>
     /// <param name="ALumps">The lumps of the loaded WADs</param>
     constructor Create(const APreprocessor: IScriptTextPreprocessor; const APakFiles: IPakFileSystem;
       const ARandom: IGameRandom; const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the next random byte for the light animation, taken from the game generator with a private index
+    ///   (FRandomIndex) that is not reset between calls.
+    /// </summary>
     function NextByte: Integer;
+    /// <summary>
+    ///   Returns the mobjinfo number for the object named AUpperName using Info_GetMobjNumForName of the info tables
+    ///   (negative when it is not found).
+    /// </summary>
     function ObjectForName(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Returns the sprite number for AUpperName with Info_CheckSpriteNumForName, which does not stop the game when
+    ///   the sprite is unknown.
+    /// </summary>
     function SpriteForName(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Returns numstates, the number of entries of the engine state table.
+    /// </summary>
     function StateCount: Integer;
+    /// <summary>
+    ///   Returns the sprite number stored in states[AState] of the engine state table.
+    /// </summary>
     function SpriteOf(AState: Integer): Integer;
+    /// <summary>
+    ///   Returns the frame number of states[AState], with the full bright and flag bits removed (mask FF_FRAMEMASK).
+    /// </summary>
     function FrameOf(AState: Integer): Integer;
+    /// <summary>
+    ///   Returns the numbers of all the states reachable from the object AObject (Info_GetStatesForMobjInfo), or an
+    ///   empty array when AObject is negative. The temporary list is freed here.
+    /// </summary>
     function StatesOfObject(AObject: Integer): TArray<Integer>;
+    /// <summary>
+    ///   Tells whether states[AState] already has a list of dynamic lights attached (its dlights field is not nil).
+    /// </summary>
     function HasLights(AState: Integer): Boolean;
+    /// <summary>
+    ///   Attaches a new empty list of dynamic lights (T2DNumberList) to states[AState], replacing the dlights field
+    ///   without freeing a previous list.
+    /// </summary>
     procedure CreateLights(AState: Integer);
+    /// <summary>
+    ///   Deletes from the light list of states[AState] every entry registered for the object AObject, scanning
+    ///   backwards. The list must exist.
+    /// </summary>
     procedure RemoveLightsOfObject(AState, AObject: Integer);
+    /// <summary>
+    ///   Appends the pair (AObject, ALight) to the light list of states[AState]. The list must have been created with
+    ///   CreateLights.
+    /// </summary>
     procedure AddLight(AState, AObject, ALight: Integer);
+    /// <summary>
+    ///   Returns the text of every lump named AName in the loaded WADs, one string per lump in lump order (they are
+    ///   not joined), or an empty array when none exists.
+    /// </summary>
     function WadLumpTexts(const AName: string): TArray<string>;
+    /// <summary>
+    ///   Returns the texts of the files AFileName found by the PAK file system (GLDEFS or LIGHTDEF files in PAK or
+    ///   folders).
+    /// </summary>
     function PakTexts(const AFileName: string): TArray<string>;
+    /// <summary>
+    ///   Preprocesses AText with the script preprocessor (includes, directives, defines, second flag False) before
+    ///   the light parser reads it.
+    /// </summary>
     function Filter(const AText: string): string;
   end;
 

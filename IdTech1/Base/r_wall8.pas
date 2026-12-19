@@ -82,42 +82,69 @@ type
     // R_StoreWallColumn8
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds the wall column described by the dc_ registers to the batch at wallcache index AIdx^ (mid, lower or
+    ///   upper walls). A batch is flushed when the column is not adjacent to the previous one, the texture height
+    ///   changes or MAXBATCHWALLS columns are collected.
+    /// </summary>
     class procedure R_StoreWallColumn8(const AIdx: PInteger); static;
     //==============================================================================
     //
     // R_FlashWallColumns8
     //
     //==============================================================================
+    /// <summary>
+    ///   Sends the batch at wallcache index AIdx^ for drawing, doing nothing if it is empty: queued for the worker
+    ///   threads when multithreading is on, drawn at once otherwise.
+    /// </summary>
     class procedure R_FlashWallColumns8(const AIdx: PInteger); static;
     //==============================================================================
     //
     // R_InitWallsCache8
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates the cache of wall column batches (six entries for mid, lower and upper, with the 3D floor variants),
+    ///   and starts the worker threads, one fewer than the cpus unless forced (at least 1, at most MAXWALLTHREADS8).
+    /// </summary>
     class procedure R_InitWallsCache8; static;
     //==============================================================================
     //
     // R_ShutDownWallsCache8
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the wall worker threads and the memory of the wall cache at shutdown.
+    /// </summary>
     class procedure R_ShutDownWallsCache8; static;
     //==============================================================================
     //
     // R_ClearWallsCache8
     //
     //==============================================================================
+    /// <summary>
+    ///   Resets the wall cache for a new frame: restores the six standard batch indexes and a cache size of 6.
+    /// </summary>
     class procedure R_ClearWallsCache8; static;
     //==============================================================================
     //
     // R_RenderMultiThreadWalls8
     //
     //==============================================================================
+    /// <summary>
+    ///   Splits the wall cache batches among the worker threads (creating or freeing threads if the wanted number
+    ///   changed) and activates each thread with its range; the threads draw the batches in parallel.
+    /// </summary>
     class procedure R_RenderMultiThreadWalls8; static;
     //==============================================================================
     //
     // R_WaitWallsCache8
     //
     //==============================================================================
+    /// <summary>
+    ///   Waits until every wall worker thread has finished drawing its batches, so the frame can continue with the
+    ///   next stage.
+    /// </summary>
     class procedure R_WaitWallsCache8; static;
   end;
 

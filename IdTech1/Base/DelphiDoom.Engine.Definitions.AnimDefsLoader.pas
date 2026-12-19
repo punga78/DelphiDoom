@@ -36,7 +36,17 @@ type
     /// </summary>
     constructor Create(const AParser: IDefAnimDefsParser; const ALumps: IEngineLumps;
       const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Reads the lump ANIMDEFS with the parser, creates the animated flat and texture lists if missing, and refills
+    ///   AnimDefs, FrameDefs and the lists of p_animdefs from it, resolving flat and texture names through r_data. A
+    ///   parse error stops the game via the shutdown service; a game without the lump keeps the animations it already
+    ///   had.
+    /// </summary>
     procedure Load;
+    /// <summary>
+    ///   Frees and clears the lists of animated flats and animated textures of p_animdefs; called when the engine
+    ///   shuts the animations down.
+    /// </summary>
     procedure Release;
   end;
 

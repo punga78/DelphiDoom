@@ -58,6 +58,11 @@ type
     // TELEPORTATION
     //
     //==============================================================================
+    /// <summary>
+    ///   Teleports thing to x, y with the given angle and floor and ceiling heights: moves it (P_TeleportMove, False
+    ///   if blocked), sets its height, optionally spawns fog at both ends, freezes a player for a moment, fixes foot
+    ///   clipping and sets the momentum. The result is False if the destination is blocked.
+    /// </summary>
     class function PH_Teleport(thing: Pmobj_t; x, y: fixed_t; angle: angle_t; useFog: boolean; floorz, ceilingz: fixed_t): boolean; static;
 
     //==============================================================================
@@ -65,6 +70,11 @@ type
     // EVH_Teleport
     //
     //==============================================================================
+    /// <summary>
+    ///   Teleports thing to a randomly chosen map spot with thing id tid; fog tells whether teleport fog and a reset
+    ///   of momentum are used. Returns False for a nil thing, a thing that cannot teleport or when no spot exists;
+    ///   stops the game if the chosen spot cannot be found.
+    /// </summary>
     class function EVH_Teleport(tid: integer; thing: Pmobj_t; fog: boolean): boolean; static;
   end;
 

@@ -78,66 +78,116 @@ type
     // P_AproxDistance
     //
     //==============================================================================
+    /// <summary>
+    ///   Approximate distance between the origin and (dx, dy) in fixed point, the usual Doom estimate from the larger
+    ///   and smaller offsets. Uses 64 bit arithmetic on large maps (largemap) and 32 bit otherwise.
+    /// </summary>
     class function P_AproxDistance(dx: fixed_t; dy: fixed_t): fixed_t; static;
     //==============================================================================
     //
     // P_PointOnLineSide
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns 0 when the point (x, y) is on the front side of line, 1 when on the back side. Handles vertical and
+    ///   horizontal lines directly and uses a fixed point cross product otherwise.
+    /// </summary>
     class function P_PointOnLineSide(x: fixed_t; y: fixed_t; line: Pline_t): integer; static;
     //==============================================================================
     //
     // P_BoxOnLineSide
     //
     //==============================================================================
+    /// <summary>
+    ///   Considers the line infinite and tests the box tmbox (BOX_TOP, BOTTOM, LEFT, RIGHT) against it. Returns side
+    ///   0 or 1, or -1 when the box crosses the line. Stops the game on an unknown slope type.
+    /// </summary>
     class function P_BoxOnLineSide(tmbox: Pfixed_tArray; ld: Pline_t): integer; static;
     //==============================================================================
     //
     // P_InterceptVector
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the fractional position along the divline v1 where it meets v2 (fixed point), or 0 when they are
+    ///   parallel. Used by the traversers that add lines and things to the intercept list.
+    /// </summary>
     class function P_InterceptVector(v2: Pdivline_t; v1: Pdivline_t): fixed_t; static;
     //==============================================================================
     //
     // P_LineOpening
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes the opening through a two sided linedef: sets opentop, openbottom, openrange and lowfloor, plus the
+    ///   floor picture of the check. A one sided line gives openrange 0. When check3dfloor is True the 3D floor
+    ///   control sectors of both sides are taken into account using the thing in the move check.
+    /// </summary>
     class procedure P_LineOpening(linedef: Pline_t; check3dfloor: boolean); static;
     //==============================================================================
     //
     // P_LineOpeningTM
     //
     //==============================================================================
+    /// <summary>
+    ///   Slope aware version of P_LineOpening used while a thing moves: floor and ceiling heights are taken at the
+    ///   thing position, on the side it is on. Sets opentop, openbottom, openrange, lowfloor and the floor picture,
+    ///   optionally with 3D floors.
+    /// </summary>
     class procedure P_LineOpeningTM(linedef: Pline_t; check3dfloor: boolean); static;
     //==============================================================================
     //
     // P_UnsetThingPosition
     //
     //==============================================================================
+    /// <summary>
+    ///   Unlinks thing from the sector thing list of its subsector and from the blockmap (and from the secnode lists
+    ///   where the game uses them). Must be called before the position of the thing changes.
+    /// </summary>
     class procedure P_UnsetThingPosition(thing: Pmobj_t); static;
     //==============================================================================
     //
     // P_SetThingPosition
     //
     //==============================================================================
+    /// <summary>
+    ///   Links thing into the subsector and sector found at its x, y, then into the blockmap block (unless flagged
+    ///   MF_NOSECTOR or MF_NOBLOCKMAP). A thing off the map is left unlinked from the blockmap. Doom also keeps the
+    ///   vanilla block links for old demos.
+    /// </summary>
     class procedure P_SetThingPosition(thing: Pmobj_t); static;
     //==============================================================================
     //
     // P_BlockLinesIterator
     //
     //==============================================================================
+    /// <summary>
+    ///   Calls func for every line of block (x, y), plus polyobject lines, skipping lines already checked in this
+    ///   validcount pass. Returns False as soon as func returns False, True when all were checked or the block is
+    ///   outside the map.
+    /// </summary>
     class function P_BlockLinesIterator(x, y: integer; func: ltraverser_t): boolean; static;
     //==============================================================================
     //
     // P_BlockThingsIterator
     //
     //==============================================================================
+    /// <summary>
+    ///   Calls func for every thing linked in blockmap block (x, y). Returns False as soon as func returns False,
+    ///   True otherwise or when the block is outside the map. Doom uses the old linked list for demos recorded before
+    ///   1.10.
+    /// </summary>
     class function P_BlockThingsIterator(x, y: integer; func: ttraverser_t): boolean; static;
     //==============================================================================
     //
     // P_PathTraverse
     //
     //==============================================================================
+    /// <summary>
+    ///   Traces the line from (x1, y1) to (x2, y2) through the blockmap, collecting the lines and things crossed
+    ///   (according to flags such as PT_ADDLINES, PT_ADDTHINGS, PT_EARLYOUT) and calls trav on them in order of
+    ///   distance. Returns False if trav stopped it.
+    /// </summary>
     class function P_PathTraverse(x1, y1, x2, y2: fixed_t; flags: integer;
       trav: traverser_t): boolean; static;
     //==============================================================================
@@ -145,12 +195,19 @@ type
     // P_PointOnDivlineSide
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns 0 for the front and 1 for the back side of the divline for the point (x, y). Uses 64 bit arithmetic
+    ///   on large maps, 32 bit otherwise.
+    /// </summary>
     class function P_PointOnDivlineSide(x: fixed_t; y: fixed_t; line: Pdivline_t): integer; static;
     //==============================================================================
     //
     // P_MakeDivline
     //
     //==============================================================================
+    /// <summary>
+    ///   Fills the divline dl from the linedef li: start point is v1 and the deltas are the dx and dy of the line.
+    /// </summary>
     class procedure P_MakeDivline(li: Pline_t; dl: Pdivline_t); static;
 {$IFDEF HEXEN}
     //==============================================================================
@@ -158,6 +215,10 @@ type
     // P_RoughMonsterSearch
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only. Searches the blockmap blocks around mo, in rings up to distance blocks, for a monster or player
+    ///   it can target, and returns the first found or nil.
+    /// </summary>
     class function P_RoughMonsterSearch(mo: Pmobj_t; distance: integer): Pmobj_t; static;
 {$ENDIF}
     //==============================================================================
@@ -165,18 +226,31 @@ type
     // P_InitIntercepts
     //
     //==============================================================================
+    /// <summary>
+    ///   Allocates the intercepts array with room for MAXINTERCEPTS entries in the zone with the PU_LEVEL tag; called
+    ///   when a level is set up.
+    /// </summary>
     class procedure P_InitIntercepts; static;
     //==============================================================================
     //
     // P_GrowIntercepts
     //
     //==============================================================================
+    /// <summary>
+    ///   Enlarges the intercepts array by 64 entries (reallocated in the zone with PU_LEVEL) when intercept_p has
+    ///   reached its capacity, avoiding the vanilla overflow.
+    /// </summary>
     class procedure P_GrowIntercepts; static;
     //==============================================================================
     //
     // P_LineTrace
     //
     //==============================================================================
+    /// <summary>
+    ///   Traces from (fromx, fromy, fromz) toward (tox, toy, toz) over the blockmap and returns in newx, newy, newz
+    ///   the point where the path is stopped by the nearest one sided line, or the end point if none; newz is limited
+    ///   to the 3D floor and ceiling height there.
+    /// </summary>
     class procedure P_LineTrace(const fromx, fromy, fromz: fixed_t; const tox, toy, toz: fixed_t; out newx, newy, newz: fixed_t); static;
   end;
 

@@ -67,48 +67,81 @@ type
     // R_InitInterpolations
     //
     //==============================================================================
+    /// <summary>
+    ///   Empties the interpolation item lists (player, lines, polyobjects, sectors, mobjs) at startup and registers
+    ///   the console commands interpolate and interpolateoncapped.
+    /// </summary>
     class procedure R_InitInterpolations; static;
     //==============================================================================
     //
     // R_ResetInterpolationBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the interpolation item arrays and resets the sector and mobj counts, called when the level changes so
+    ///   no old data is interpolated.
+    /// </summary>
     class procedure R_ResetInterpolationBuffer; static;
     //==============================================================================
     //
     // R_StoreInterpolationData
     //
     //==============================================================================
+    /// <summary>
+    ///   Called once per game tic (it returns if the tic was already stored). Records the current and previous values
+    ///   of what is interpolated: display player view data and weapon sprites, sectors seen by the renderer,
+    ///   scrolling lines, polyobjects and mobjs, so frames between tics can be computed.
+    /// </summary>
     class procedure R_StoreInterpolationData(const tick: integer; const counts: integer); static;
     //==============================================================================
     //
     // R_RestoreInterpolationData
     //
     //==============================================================================
+    /// <summary>
+    ///   After the interpolated frame is drawn, puts back the real (non interpolated) values of sectors, mobjs and
+    ///   the other items, with worker threads when multithreading is on and there are many items on at least 4 cpus.
+    /// </summary>
     class procedure R_RestoreInterpolationData; static;
     //==============================================================================
     //
     // R_RestoreInterpolationPolys
     //
     //==============================================================================
+    /// <summary>
+    ///   Restores the true position or rotation of the interpolated polyobjects after drawing. Does nothing when
+    ///   interpolatepolyobjs is off.
+    /// </summary>
     class procedure R_RestoreInterpolationPolys; static;
     //==============================================================================
     //
     // R_Interpolate
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes the fraction of the current tic from the frame time (ticfrac) and sets the interpolated values of
+    ///   players, sectors, lines, polyobjects and mobjs before the frame is drawn. Returns False when interpolation
+    ///   is being skipped (after a teleport or level load), True when the frame was interpolated.
+    /// </summary>
     class function R_Interpolate: boolean; static;
     //==============================================================================
     //
     // R_InterpolateTicker
     //
     //==============================================================================
+    /// <summary>
+    ///   Called once per game tic; counts down the number of tics for which interpolation is skipped.
+    /// </summary>
     class procedure R_InterpolateTicker; static;
     //==============================================================================
     //
     // R_SetInterpolateSkipTicks
     //
     //==============================================================================
+    /// <summary>
+    ///   Disables interpolation for the next ticks game tics (after a teleport, a level load or a similar jump) and
+    ///   resets the frame time.
+    /// </summary>
     class procedure R_SetInterpolateSkipTicks(const ticks: integer); static;
   end;
 

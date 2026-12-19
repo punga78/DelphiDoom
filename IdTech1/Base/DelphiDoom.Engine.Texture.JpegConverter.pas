@@ -33,9 +33,18 @@ type
   strict private
     FShutdown: IEngineShutdown;
   public
+    /// <summary>
+    ///   AShutdown is called to stop the game when a JPEG cannot be decoded; it is kept. Raises EArgumentNilException
+    ///   if it is nil.
+    /// </summary>
     /// <param name="AShutdown">Stops the game on a file that can not be decoded (I_Error)</param>
     /// <remarks>Raises EArgumentNilException if AShutdown is nil</remarks>
     constructor Create(const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Decodes the JPEG bytes in ASource with the JPEG library of the engine and returns the picture as the bytes
+    ///   of a BMP file; empty input gives nil. A decoding error stops the game via the shutdown service (and raises
+    ///   ETextureException if it returns).
+    /// </summary>
     function ToBitmap(const ASource: TBytes): TBytes;
   end;
 

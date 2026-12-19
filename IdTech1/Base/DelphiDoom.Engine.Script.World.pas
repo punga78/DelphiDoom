@@ -26,57 +26,237 @@ type
     class function TextureNameFromId(const AId: Integer): string; static;
     class function LineFlagMask(const AFlag: TScriptLineFlag): Integer; static;
   public
+    /// <summary>
+    ///   Returns the number of vertexes of the loaded level (numvertexes of p_setup).
+    /// </summary>
     function VertexCount: Integer;
+    /// <summary>
+    ///   Returns the x coordinate, in fixed point, of vertex AIndex of the level. The index is not checked here.
+    /// </summary>
     function VertexX(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the y coordinate, in fixed point, of vertex AIndex of the level. The index is not checked here.
+    /// </summary>
     function VertexY(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the number of sidedefs of the loaded level (numsides).
+    /// </summary>
     function SideCount: Integer;
+    /// <summary>
+    ///   Returns the texture offset of side AIndex selected by AKind: the horizontal texture offsets (general, top,
+    ///   bottom, middle) or the row offsets (general, top, bottom).
+    /// </summary>
     function SideOffset(const AIndex: Integer; const AKind: TScriptSideOffset): Integer;
+    /// <summary>
+    ///   Sets the offset of side AIndex selected by AKind to AValue (a texture offset or a row offset of the
+    ///   sidedef). Takes effect on the next frame drawn.
+    /// </summary>
     procedure SetSideOffset(const AIndex: Integer; const AKind: TScriptSideOffset; const AValue: Integer);
+    /// <summary>
+    ///   Returns the name of the top, bottom or middle texture of side AIndex according to APart. The empty string
+    ///   means no texture (invalid id or the name of a dash).
+    /// </summary>
     function SideTexture(const AIndex: Integer; const APart: TScriptSidePart): string;
+    /// <summary>
+    ///   Sets the top, bottom or middle texture of side AIndex, according to APart, to the texture named AName. An
+    ///   unknown name leaves the side unchanged.
+    /// </summary>
     procedure SetSideTexture(const AIndex: Integer; const APart: TScriptSidePart; const AName: string);
+    /// <summary>
+    ///   Returns the sector number (iSectorID) of the sector that side AIndex faces.
+    /// </summary>
     function SideSectorId(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the number of linedefs of the loaded level (numlines).
+    /// </summary>
     function LineCount: Integer;
+    /// <summary>
+    ///   Returns the index of the first vertex of line AIndex, or of the second one when ASecond is True, computed as
+    ///   the distance of the vertex pointer from the vertexes array.
+    /// </summary>
     function LineVertex(const AIndex: Integer; const ASecond: Boolean): Integer;
+    /// <summary>
+    ///   Returns dx of line AIndex, the x difference between its two vertexes, in fixed point.
+    /// </summary>
     function LineDeltaX(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns dy of line AIndex, the y difference between its two vertexes, in fixed point.
+    /// </summary>
     function LineDeltaY(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the special (the action number) of line AIndex.
+    /// </summary>
     function LineSpecial(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Sets the special of line AIndex to AValue, changing the action that crossing or using the line triggers.
+    /// </summary>
     procedure SetLineSpecial(const AIndex: Integer; const AValue: Integer);
+    /// <summary>
+    ///   Returns argument number AArgument (0 to 4, any other value gives the fifth) of the special of line AIndex.
+    /// </summary>
     function LineArgument(const AIndex: Integer; const AArgument: Integer): Integer;
+    /// <summary>
+    ///   Sets argument number AArgument (0 to 4, any other value sets the fifth) of the special of line AIndex to the
+    ///   byte AValue.
+    /// </summary>
     procedure SetLineArgument(const AIndex: Integer; const AArgument: Integer; const AValue: Byte);
+    /// <summary>
+    ///   Returns the tag of line AIndex. In Hexen the lines have arguments and no tag, so it always returns 0.
+    /// </summary>
     function LineTag(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Sets the tag of line AIndex to AValue. In Hexen the lines have no tag and the call does nothing.
+    /// </summary>
     procedure SetLineTag(const AIndex: Integer; const AValue: Integer);
+    /// <summary>
+    ///   True when line AIndex has the flag AFlag: blocking, block monsters or trigger scripts in the line flags, and
+    ///   transparent in the render flags (not available in Hexen).
+    /// </summary>
     function LineHasFlag(const AIndex: Integer; const AFlag: TScriptLineFlag): Boolean;
+    /// <summary>
+    ///   Sets or clears the flag AFlag of line AIndex according to AValue: blocking, block monsters or trigger
+    ///   scripts in the line flags, transparent in the render flags (not in Hexen).
+    /// </summary>
     procedure SetLineFlag(const AIndex: Integer; const AFlag: TScriptLineFlag; const AValue: Boolean);
+    /// <summary>
+    ///   Returns the sidedef number of the first side of line AIndex, or of the second side when ASecond is True.
+    /// </summary>
     function LineSideNumber(const AIndex: Integer; const ASecond: Boolean): Integer;
+    /// <summary>
+    ///   Returns the number of the front sector of line AIndex, or of the back sector when ASecond is True;
+    ///   SCRIPT_WORLD_NO_SECTOR when that side has no sector.
+    /// </summary>
     function LineSectorId(const AIndex: Integer; const ASecond: Boolean): Integer;
+    /// <summary>
+    ///   Returns the number of sectors of the loaded level (numsectors).
+    /// </summary>
     function SectorCount: Integer;
+    /// <summary>
+    ///   Returns the floor height or the ceiling height, according to APlane, of sector AIndex, in fixed point.
+    /// </summary>
     function SectorHeight(const AIndex: Integer; const APlane: TScriptPlane): Integer;
+    /// <summary>
+    ///   Sets the floor or ceiling height of sector AIndex to AValue and runs P_ChangeSector without crushing, so the
+    ///   things in the sector are adjusted to the new height.
+    /// </summary>
     procedure SetSectorHeight(const AIndex: Integer; const APlane: TScriptPlane; const AValue: Integer);
+    /// <summary>
+    ///   Returns the name of the floor or ceiling flat of sector AIndex, according to APlane; empty when the flat
+    ///   number is not valid.
+    /// </summary>
     function SectorPicture(const AIndex: Integer; const APlane: TScriptPlane): string;
+    /// <summary>
+    ///   Sets the floor or ceiling flat of sector AIndex to the flat named AName. A name that is not a flat leaves
+    ///   the sector unchanged.
+    /// </summary>
     procedure SetSectorPicture(const AIndex: Integer; const APlane: TScriptPlane; const AName: string);
+    /// <summary>
+    ///   Returns the light level of sector AIndex.
+    /// </summary>
     function SectorLightLevel(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Sets the light level of sector AIndex to AValue.
+    /// </summary>
     procedure SetSectorLightLevel(const AIndex: Integer; const AValue: Integer);
+    /// <summary>
+    ///   Returns the special of sector AIndex (damage, light effect and so on).
+    /// </summary>
     function SectorSpecial(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the tag of sector AIndex, the number that the specials of lines use to find it.
+    /// </summary>
     function SectorTag(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Sets the tag of sector AIndex to AValue.
+    /// </summary>
     procedure SetSectorTag(const AIndex: Integer; const AValue: Integer);
+    /// <summary>
+    ///   Counts the things in the thing list of sector AIndex, walking its sector links (snext).
+    /// </summary>
     function SectorActorCount(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the keys of the actors in sector AIndex, collected with the same function that the actor routines
+    ///   use, so the order and the duplicates are those of the actor functions.
+    /// </summary>
     function SectorActorKeys(const AIndex: Integer): TArray<Cardinal>;
+    /// <summary>
+    ///   Returns the number of lines that bound sector AIndex (linecount).
+    /// </summary>
     function SectorLineCount(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the number of the line at position AOrder in the list of lines of sector AIndex, computed as the
+    ///   distance of the line pointer from the lines array.
+    /// </summary>
     function SectorLineNumber(const AIndex: Integer; const AOrder: Integer): Integer;
+    /// <summary>
+    ///   Returns the x or y offset of the floor or ceiling texture of sector AIndex according to AKind. Heretic and
+    ///   Hexen sectors have no such offsets and return 0.
+    /// </summary>
     function SectorOffset(const AIndex: Integer; const AKind: TScriptSectorOffset): Integer;
+    /// <summary>
+    ///   Sets the x or y offset of the floor or ceiling texture of sector AIndex according to AKind. Does nothing in
+    ///   Heretic and Hexen.
+    /// </summary>
     procedure SetSectorOffset(const AIndex: Integer; const AKind: TScriptSectorOffset; const AValue: Integer);
+    /// <summary>
+    ///   Returns the rotation angle of sector AIndex selected by AKind: the floor or ceiling angle and the x and y
+    ///   pivot angles used by the flats.
+    /// </summary>
     function SectorAngle(const AIndex: Integer; const AKind: TScriptSectorAngle): Integer;
+    /// <summary>
+    ///   Sets the rotation angle of sector AIndex selected by AKind and marks the sector with the interpolate-rotate
+    ///   render flag so the change is smoothed.
+    /// </summary>
     procedure SetSectorAngle(const AIndex: Integer; const AKind: TScriptSectorAngle; const AValue: Integer);
+    /// <summary>
+    ///   True when the render flag AFlag is on for sector AIndex: ripple floor, ripple ceiling, interpolation (the
+    ///   engine keeps no-interpolate) or fog (the engine keeps the opposite).
+    /// </summary>
     function SectorFlag(const AIndex: Integer; const AFlag: TScriptSectorFlag): Boolean;
+    /// <summary>
+    ///   Sets or clears the render flag AFlag of sector AIndex according to AValue. For interpolation and fog the
+    ///   engine bit means the opposite, so the value is inverted before it is stored.
+    /// </summary>
     procedure SetSectorFlag(const AIndex: Integer; const AFlag: TScriptSectorFlag; const AValue: Boolean);
+    /// <summary>
+    ///   Returns the gravity, wind thrust or wind angle of sector AIndex according to AKind.
+    /// </summary>
     function SectorValue(const AIndex: Integer; const AKind: TScriptSectorValue): Integer;
+    /// <summary>
+    ///   Sets the gravity, wind thrust or wind angle of sector AIndex according to AKind.
+    /// </summary>
     procedure SetSectorValue(const AIndex: Integer; const AKind: TScriptSectorValue; const AValue: Integer);
+    /// <summary>
+    ///   Returns midsec of sector AIndex, the number of the sector used for its 3D middle section.
+    /// </summary>
     function SectorMidSector(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the number of the sector that gives the slope to sector AIndex (slopesec), or SCRIPT_WORLD_NO_SECTOR
+    ///   when it has none.
+    /// </summary>
     function SectorSlopeSectorId(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the name of the flat that is used as the sky of the current level (skyflatnum).
+    /// </summary>
     function SkyPicture: string;
+    /// <summary>
+    ///   Moves floor and ceiling of sector AIndex together by ADelta fixed point units and runs P_ChangeSector
+    ///   without crushing to adjust the things inside.
+    /// </summary>
     procedure MoveSectorZ(const AIndex: Integer; const ADelta: Integer);
+    /// <summary>
+    ///   Plays the sound named AName from the sound origin of sector AIndex.
+    /// </summary>
     procedure PlaySectorSound(const AIndex: Integer; const AName: string);
+    /// <summary>
+    ///   Gives the floor of sector AIndex a slope through the three points given by their x, y and z coordinates
+    ///   (PS_SetFloorSlope).
+    /// </summary>
     procedure SetFloorSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
+    /// <summary>
+    ///   Gives the ceiling of sector AIndex a slope through the three points given by their x, y and z coordinates
+    ///   (PS_SetCeilingSlope).
+    /// </summary>
     procedure SetCeilingSlope(const AIndex: Integer; const AX1, AY1, AZ1, AX2, AY2, AZ2, AX3, AY3, AZ3: Integer);
   end;
 

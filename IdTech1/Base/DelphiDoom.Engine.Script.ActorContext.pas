@@ -24,11 +24,32 @@ type
   strict private
     FActor: Pmobj_t;
   public
+    /// <summary>
+    ///   Creates the context with no current actor.
+    /// </summary>
     constructor Create;
+    /// <summary>
+    ///   Returns the key of the current actor, or SCRIPT_INVALID_ID when there is none. The library knows the actor
+    ///   only by this key.
+    /// </summary>
     function CurrentKey: Cardinal;
+    /// <summary>
+    ///   Makes AActor the current actor of the scripts, replacing any previous one without remembering it.
+    /// </summary>
     procedure Enter(const AActor: Pmobj_t);
+    /// <summary>
+    ///   Clears the current actor. The previous actor is not restored, so a script run inside another one leaves the
+    ///   first without an actor.
+    /// </summary>
     procedure Leave;
+    /// <summary>
+    ///   Returns the mobj that is the current actor, or nil when no script is running for an actor.
+    /// </summary>
     function Current: Pmobj_t;
+    /// <summary>
+    ///   Returns the mobj for AKey as scripts mean it: key 0 gives the current actor directly, SCRIPT_INVALID_ID
+    ///   gives nil, any other key is searched in the mobj list (FindMobjFromKey).
+    /// </summary>
     function MobjFromKey(const AKey: Cardinal): Pmobj_t;
   end;
 

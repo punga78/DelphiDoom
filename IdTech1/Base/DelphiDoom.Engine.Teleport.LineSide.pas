@@ -21,7 +21,14 @@ type
   strict private
     FLine: Pline_t;
   public
+    /// <summary>
+    ///   Keeps ALine, the exit line of a silent line teleport; it is not owned and not checked for nil.
+    /// </summary>
     constructor Create(ALine: Pline_t);
+    /// <summary>
+    ///   Returns on which side of the exit line the point (AX, AY) lies, using P_PointOnLineSide: 0 for the front
+    ///   side and 1 for the back side.
+    /// </summary>
     function PointOnSide(AX, AY: Integer): Integer;
   end;
 

@@ -56,6 +56,11 @@ type
     // FLOORS
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves the floor (floorOrCeiling 0) or ceiling (1) of the sector at speed toward dest in dir with the UDMF
+    ///   plane rules, crushing things if crush is set. Returns RES_PASTDEST at the destination, RES_CRUSHED when
+    ///   blocked and RES_OK otherwise.
+    /// </summary>
     class function TH_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
       crush: boolean; floorOrCeiling: integer; dir: integer): result_e; static;
 
@@ -64,6 +69,12 @@ type
     // TH_MoveFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a UDMF floor mover: handles the reset and stair delay counters, moves the plane with
+    ///   TH_MovePlane, and for build step floors starts the delay at each step height. At the destination it stops
+    ///   the sound and, if no reset is pending, clears specialdata, undoes the texture change, notifies ACS and
+    ///   removes the thinker.
+    /// </summary>
     class procedure TH_MoveFloor(floor: Pfloormove_t); static;
 
     //==============================================================================
@@ -71,6 +82,11 @@ type
     // EVH_DoFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a floor thinker of type floortype in every sector with the tag args[0] (or tag1 if not negative) that
+    ///   is not busy; speed from args[1] and destination, direction and texture changes depending on the type, with
+    ///   the other args as values. Returns True if at least one floor was started.
+    /// </summary>
     class function EVH_DoFloor(line: Pline_t; args: PByteArray; floortype: floor_e; const tag1: integer = -1): boolean; static;
 
     //==============================================================================
@@ -78,6 +94,11 @@ type
     // EVH_BuildStairs
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds stairs for every unmoving sector with the tag args[0]: dir gives the direction, args[1] speed,
+    ///   args[2] step height, args[3] and args[4] the delays (for phased stairs the texture change). It queues the
+    ///   sectors, then processes the queue to create one floor thinker per step. Always returns True.
+    /// </summary>
     class function EVH_BuildStairs(line: Pline_t; args: PByteArray; dir: integer;
       stairsType: stairs_e): boolean; static;
 
@@ -86,6 +107,11 @@ type
     // EVH_BuildPillar
     //
     //==============================================================================
+    /// <summary>
+    ///   Closes the sectors with the tag args[0]: floor and ceiling move toward each other to the middle (or to
+    ///   args[2] above the floor) with speeds chosen so they arrive together. Skips busy sectors and already closed
+    ///   ones. Crush is applied only if crush and args[3] are set. Returns True if a pillar was started.
+    /// </summary>
     class function EVH_BuildPillar(line: Pline_t; args: PByteArray; crush: boolean): boolean; static;
 
     //==============================================================================
@@ -93,6 +119,11 @@ type
     // EVH_OpenPillar
     //
     //==============================================================================
+    /// <summary>
+    ///   Opens the closed pillars with tag args[0]: floor goes down (to the lowest neighbour floor or by args[2]) and
+    ///   ceiling up (to the highest neighbour ceiling or by args[3]) with matched speeds from args[1]. Only sectors
+    ///   with floor and ceiling at the same height and not busy are used. Returns True if any started.
+    /// </summary>
     class function EVH_OpenPillar(line: Pline_t; args: PByteArray): boolean; static;
 
     //==============================================================================
@@ -100,6 +131,10 @@ type
     // EVH_FloorCrushStop
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops every active floor thinker of the crushing type FLEV_RAISEFLOORCRUSH: stops its sound, clears the
+    ///   sector specialdata, notifies ACS and removes the thinker. Returns True if at least one was removed.
+    /// </summary>
     class function EVH_FloorCrushStop(line: Pline_t; args: PByteArray): boolean; static;
 
     //==============================================================================
@@ -107,6 +142,11 @@ type
     // EVH_DoFloorAndCeiling
     //
     //==============================================================================
+    /// <summary>
+    ///   Raises (doraise True) or lowers a sector floor and ceiling together by the value in args[2]: it starts the
+    ///   floor mover, frees the sector specialdata so that the ceiling mover can use it, then starts the ceiling
+    ///   mover. Returns True if either one started.
+    /// </summary>
     class function EVH_DoFloorAndCeiling(line: Pline_t; args: PByteArray; doraise: boolean): boolean; static;
 
     //==============================================================================
@@ -114,6 +154,11 @@ type
     // EVH_StartFloorWaggle
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a waggle (wave moving) thinker on the floor of every sector with the given tag that is not busy:
+    ///   height is the amplitude, speed the wave speed, offset the starting phase and timer the duration in seconds
+    ///   (0 means no end). Returns True if at least one started.
+    /// </summary>
     class function EVH_StartFloorWaggle(tag: integer; height: integer; speed: integer;
       offset: integer; timer: integer): boolean; static;
 
@@ -122,6 +167,11 @@ type
     // TH_BuildPillar
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a pillar: moves the floor in the pillar direction and the ceiling the opposite way each
+    ///   tic. When both reach their destination it clears specialdata, stops the sound, notifies ACS and removes the
+    ///   thinker.
+    /// </summary>
     class procedure TH_BuildPillar(pillar: Ppillar_t); static;
 
     //==============================================================================
@@ -129,6 +179,11 @@ type
     // TH_FloorWaggle
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a floor waggle: advances the wave state with the plane waggle library on a copy of the
+    ///   fields, which moves the floor up and down, and writes the changes back. When the library reports that it
+    ///   finished it clears specialdata, notifies ACS and removes the thinker.
+    /// </summary>
     class procedure TH_FloorWaggle(waggle: PfloorWaggle_t); static;
   end;
 

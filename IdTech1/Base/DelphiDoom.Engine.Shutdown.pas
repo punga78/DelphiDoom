@@ -22,7 +22,14 @@ type
   /// </summary>
   TEngineShutdown = class(TInterfacedObject, IEngineShutdown)
   public
+    /// <summary>
+    ///   Stops the game with a fatal error: calls I_Error with AText, which flushes the output, closes a demo that is
+    ///   being recorded, reports the message and runs I_Destroy. It does not return to the caller.
+    /// </summary>
     procedure Fail(const AText: string);
+    /// <summary>
+    ///   Leaves the game normally through I_Quit of i_system.
+    /// </summary>
     procedure Quit;
   end;
 

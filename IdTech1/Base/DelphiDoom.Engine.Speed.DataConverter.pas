@@ -24,8 +24,18 @@ type
     FLog: ILog;
     FModels: TArray<TSpeedPakEntry>;
   public
+    /// <summary>
+    ///   Keeps ALog, where the translator reports its progress and problems; raises EArgumentNilException when it is
+    ///   nil.
+    /// </summary>
     /// <param name="ALog">Where the problems of the file go; EArgumentNilException when nil</param>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    ///   Opens AFileName as a Speed Haste container and, when it is one, translates it into a WAD in AWad: the lumps
+    ///   of the translator, font and picture aliases, car sprites and scenery, an ACTORDEF lump, and a UMAPINFO lump
+    ///   with circuit names and skies. Returns False and a nil AWad when the file is not a container. Also stores the
+    ///   3D model entries in Models.
+    /// </summary>
     function TryConvert(const AFileName: string; out AWad: TBytes): Boolean;
     /// <summary>
     ///   The 3D models (MODELS\name.I3D) of the last container converted: where they lie inside the

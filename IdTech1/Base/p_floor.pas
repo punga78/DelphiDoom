@@ -57,6 +57,11 @@ type
     // FLOORS
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves the floor (floorOrCeiling 0) or ceiling (1) of a sector by speed toward dest in the given direction,
+    ///   using the floor plane rules, and crushes things when crush is set. Returns ok while moving, pastdest when
+    ///   the destination was reached and crushed when a thing blocks the plane.
+    /// </summary>
     class function T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
       crush: boolean; floorOrCeiling: integer; direction: integer): result_e; static;
 
@@ -65,6 +70,11 @@ type
     // T_MoveFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a floor mover: moves the sector floor with T_MovePlane and plays sfx_stnmov every eighth
+    ///   tic. On arrival it clears floordata, applies the special and texture transfers of the floor kind, removes
+    ///   the thinker, releases the stair lock chain of generalized stairs and plays sfx_pstop.
+    /// </summary>
     class procedure T_MoveFloor(floor: Pfloormove_t); static;
 
     //==============================================================================
@@ -72,6 +82,12 @@ type
     // T_MoveElevator
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of an elevator: moves floor and ceiling of the sector together toward their destinations
+    ///   (the order depends on the direction, and the second plane moves only if the first was not blocked). Plays
+    ///   sfx_stnmov every eighth tic; when the destination is reached it clears floordata and ceilingdata, removes
+    ///   the thinker and plays sfx_pstop.
+    /// </summary>
     class procedure T_MoveElevator(elevator: Pelevator_t); static;
 
     //==============================================================================
@@ -79,6 +95,11 @@ type
     // EV_DoFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a floor thinker (T_MoveFloor) of kind floortype in every sector with the tag of the line that is not
+    ///   already moving. Direction, speed, destination height and the texture and special to copy come from the floor
+    ///   plan of the kind and from neighbouring sectors. Returns 1 if at least one sector was started, otherwise 0.
+    /// </summary>
     class function EV_DoFloor(line: Pline_t; floortype: floor_e): integer; static;
 
     //==============================================================================
@@ -86,6 +107,12 @@ type
     // EV_BuildStairs
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a staircase from every sector tagged like the line that is not moving: raises the first sector, then
+    ///   follows the two sided lines to the neighbour sectors with the same floor texture and gives each one a floor
+    ///   thinker with a destination one step higher. Speed, step size and crushing depend on the stair kind and on
+    ///   the game. Returns 1 if a sector was started.
+    /// </summary>
     class function EV_BuildStairs(line: Pline_t; _type: stair_e): integer; static;
 
     //==============================================================================
@@ -93,6 +120,12 @@ type
     // EV_DoDonut
     //
     //==============================================================================
+    /// <summary>
+    ///   Donut special: for every tagged pillar sector it raises the surrounding pool sector to the floor height and
+    ///   texture of the next sector outside the pool while lowering the pillar to the same height, using two floor
+    ///   thinkers at half the normal floor speed. With the modern engine option it uses the corrected version that
+    ///   checks that the pool and the pillar are not already moving. Returns 1 if a donut was started.
+    /// </summary>
     class function EV_DoDonut(line: Pline_t): integer; static;
 
     //==============================================================================
@@ -100,6 +133,11 @@ type
     // EV_DoChange
     //
     //==============================================================================
+    /// <summary>
+    ///   Changes the floor texture and special of every sector with the tag of the line without moving it:
+    ///   trigChangeOnly copies them from the front sector of the line, numChangeOnly from the model sector found for
+    ///   the current floor height (nothing changes if there is none). Returns 1 if any sector was found.
+    /// </summary>
     class function EV_DoChange(line: Pline_t; changetype: change_e): integer; static;
 
     //==============================================================================
@@ -107,6 +145,12 @@ type
     // EV_DoElevator
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts an elevator thinker (T_MoveElevator) in every tagged sector whose floor and ceiling are both idle.
+    ///   The kind sets the direction and the destination: next lower floor, next higher floor, or the floor height of
+    ///   the front sector of the line; the ceiling keeps its distance from the floor. Returns 1 if any elevator was
+    ///   created.
+    /// </summary>
     class function EV_DoElevator(line: Pline_t; elevtype: elevator_e): integer; static;
   end;
 

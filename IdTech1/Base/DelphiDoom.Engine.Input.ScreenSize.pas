@@ -18,7 +18,13 @@ type
   /// <summary>SCREENWIDTH and SCREENHEIGHT, read every time because they change with the video mode</summary>
   TEngineScreenSize = class(TInterfacedObject, IScreenSize)
   public
+    /// <summary>
+    ///   Returns the current SCREENWIDTH global, read at each call because it changes with the video mode.
+    /// </summary>
     function GetWidth: Integer;
+    /// <summary>
+    ///   Returns the current SCREENHEIGHT global, read at each call because it changes with the video mode.
+    /// </summary>
     function GetHeight: Integer;
   end;
 

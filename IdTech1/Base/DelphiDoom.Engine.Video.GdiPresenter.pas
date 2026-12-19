@@ -25,8 +25,17 @@ type
   strict private
     FWindow: TFunc<THandle>;
   public
+    /// <summary>
+    ///   Keeps AWindow, a function that returns the window handle of the game each time it is called (the window does
+    ///   not exist yet at composition). Raises EArgumentNilException if it is nil.
+    /// </summary>
     /// <param name="AWindow">Gives the window of the game; 0 when there is none yet</param>
     constructor Create(const AWindow: TFunc<THandle>);
+    /// <summary>
+    ///   Draws the frame buffer AFrame (AWidth by AHeight) into ADestination of the game window with the GDI blitter,
+    ///   repeated ATimes. Takes the device context for the call and releases it; does nothing when the window does
+    ///   not exist or no device context is available.
+    /// </summary>
     procedure Present(AFrame: Pointer; AWidth, AHeight: Integer; const ADestination: TRect; ATimes: Integer);
   end;
 

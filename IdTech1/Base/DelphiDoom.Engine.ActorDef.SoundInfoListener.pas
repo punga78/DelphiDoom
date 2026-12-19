@@ -22,7 +22,16 @@ type
   /// </summary>
   TEngineSoundInfoListener = class(TInterfacedObject, IActorDefSoundInfoListener)
   public
+    /// <summary>
+    ///   Handles the $MAP line of SNDINFO: when AMapId is greater than 0 and below the number of songs, it writes
+    ///   ASongName into the name of S_music[AMapId], so Hexen plays that song for the map. Out of range map numbers
+    ///   are ignored.
+    /// </summary>
     procedure SongForMap(AMapId: Integer; const ASongName: string);
+    /// <summary>
+    ///   Handles a SNDINFO line that names a sound of the game: every S_sfx entry whose tag name, in upper case,
+    ///   equals AName gets AValue as its lump name. Names that match no sound are ignored.
+    /// </summary>
     procedure AliasDeclared(const AName, AValue: string);
   end;
 

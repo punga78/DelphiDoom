@@ -20,7 +20,14 @@ type
   /// </summary>
   TEngineDisplaySettingsResolution = class(TInterfacedObject, IEngineDisplayResolution)
   public
+    /// <summary>
+    ///   Switches the Windows display to AWidth x AHeight at 32 bits per pixel with ChangeDisplaySettings and
+    ///   CDS_FULLSCREEN. Returns True when Windows accepts the mode.
+    /// </summary>
     function Change(AWidth, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Gives back the desktop display mode saved by the registry by calling ChangeDisplaySettings with no mode.
+    /// </summary>
     procedure Restore;
   end;
 

@@ -97,8 +97,22 @@ type
       // start of a 64*64 tile image
       ds_source: PByteArray;
   public
+    /// <summary>
+    ///   Draws a horizontal floor or ceiling span in 8 bit low detail (blocky pixels, each texel covers several
+    ///   screen pixels), from ds_x1 to ds_x2 on row ds_y, with the flat chosen by ds_size and ds_scale; the ripple
+    ///   variant is used when a ripple table is active.
+    /// </summary>
     class procedure R_DrawSpanLow; static;
+    /// <summary>
+    ///   Draws an 8 bit span of a flat from ds_x1 to ds_x2 on row ds_y at normal resolution, stepping through the
+    ///   64x64 flat with ds_xfrac, ds_yfrac and the steps and mapping each texel through ds_colormap. Does nothing
+    ///   for an empty span.
+    /// </summary>
     class procedure R_DrawSpanMedium; static;
+    /// <summary>
+    ///   Same as R_DrawSpanMedium but with the water ripple effect: the ripple table (TRendererRipple.ds_ripple)
+    ///   displaces the texture coordinates per pixel.
+    /// </summary>
     class procedure R_DrawSpanMedium_Ripple; static;
   end;
 

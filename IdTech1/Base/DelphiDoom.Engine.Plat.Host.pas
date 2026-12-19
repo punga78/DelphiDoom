@@ -26,12 +26,33 @@ type
   /// </summary>
   TEnginePlatHost = class(TInterfacedObject, IPlatHost)
   public
+    /// <summary>
+    ///   Moves the floor of ASector (a Psector_t) toward ADestination at ASpeed using T_MovePlane with the floor
+    ///   selected, and maps the engine result to Ok, Crushed or PastDestination.
+    /// </summary>
     function MovePlane(ASector: Pointer; ASpeed, ADestination: Integer; ACrush: Boolean;
       ADirection: Integer): TPlatMoveResult;
+    /// <summary>
+    ///   Returns the current floor height of ASector (a Psector_t).
+    /// </summary>
     function GetFloorHeight(ASector: Pointer): Integer;
+    /// <summary>
+    ///   Plays the platform sound (moving, start or stop) at the sound origin of ASector, using the stone move,
+    ///   platform start or platform stop effects.
+    /// </summary>
     procedure PlaySound(ASector: Pointer; ASound: TPlatSound);
+    /// <summary>
+    ///   Returns the level time in tics kept by p_tick.
+    /// </summary>
     function GetLevelTime: Integer;
+    /// <summary>
+    ///   Tells whether the engine version being played is newer than 1.15. In Doom and Heretic it compares
+    ///   G_PlayingEngineVersion; Strife always answers True.
+    /// </summary>
     function IsModernEngine: Boolean;
+    /// <summary>
+    ///   Removes the platform APlat (a Pplat_t) from the list of active platforms with P_RemoveActivePlat of p_plats.
+    /// </summary>
     procedure RemovePlat(APlat: Pointer);
   end;
 

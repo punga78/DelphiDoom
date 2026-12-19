@@ -43,9 +43,27 @@ type
   /// </summary>
   TEngineInfoRandomRules = class(TInterfacedObject, IInfoRandomRules)
   public
+    /// <summary>
+    ///   Returns the four health limits that divide the monsters into classes for random placement. Doom and Strife
+    ///   use 80, 400, 1200, 2500; Heretic uses 90, 120, 220, 1000 after version 1.10 and the Doom values before;
+    ///   Hexen returns 1000000 four times, so all monsters fall in one class.
+    /// </summary>
     function Thresholds: TArray<Integer>;
+    /// <summary>
+    ///   True when AMobj is a monster for random placement: its doomed number is above MAXPLAYERS, it is shootable,
+    ///   and it counts as a kill (or, outside Hexen, has a missile or melee state). Hexen also excludes the player
+    ///   numbers 9100 to 9103.
+    /// </summary>
     function IsMonster(const AMobj: TInfoMobj): Boolean;
+    /// <summary>
+    ///   Tells whether ADoomedNum is a number that the current game can place; forwards to P_GameValidThing of
+    ///   p_setup, which knows the numbers of each game.
+    /// </summary>
     function IsValidThing(const ADoomedNum: Integer): Boolean;
+    /// <summary>
+    ///   Returns how many random numbers are thrown away before the choice: the value of M_GetSystemRandomSeed in
+    ///   Doom, Heretic and Strife, and 0 in Hexen.
+    /// </summary>
     function DiscardCount: Integer;
   end;
 

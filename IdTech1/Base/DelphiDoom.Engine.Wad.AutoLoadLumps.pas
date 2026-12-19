@@ -20,9 +20,22 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Receives the lump directory of the engine that the AUTOLOAD scanner reads. Raises EArgumentNilException when
+    ///   ALumps is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the number of lumps in the engine directory.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   Returns the name of lump AIndex in the engine directory.
+    /// </summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the content of lump AIndex as text.
+    /// </summary>
     function TextOf(AIndex: Integer): string;
   end;
 

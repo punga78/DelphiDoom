@@ -71,10 +71,32 @@ type
   /// </summary>
   TRendererAverageDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a translucent column in the 8 bit screen at lowest detail, averaging the lit source color with the
+    ///   screen through averagetrans8table: skips odd dc_x, steps three rows at a time and writes each result two
+    ///   pixels wide and three rows high.
+    /// </summary>
     class procedure R_DrawColumnAverageLowest; static;
+    /// <summary>
+    ///   Draws a translucent column in the 8 bit screen at low detail, averaging with averagetrans8table: steps the
+    ///   texture three rows at a time and writes the result to three consecutive rows.
+    /// </summary>
     class procedure R_DrawColumnAverageLow; static;
+    /// <summary>
+    ///   Draws a translucent column in the 8 bit screen at full vertical detail, from dc_yl to dc_yh at dc_x: each
+    ///   screen pixel is the average, through averagetrans8table, of itself and the lit source color.
+    /// </summary>
     class procedure R_DrawColumnAverageMedium; static;
+    /// <summary>
+    ///   Draws a translucent column in the 32 bit screen, averaging the source color with the screen pixel. When the
+    ///   texture step is larger than three quarters of a texel it uses a plain loop, otherwise a loop that reuses the
+    ///   previous color while the texel does not change.
+    /// </summary>
     class procedure R_DrawColumnAverageHi; static;
+    /// <summary>
+    ///   Draws a translucent column in the 32 bit screen with the highest quality: interpolates between neighbouring
+    ///   source texels and averages the result with the screen pixel.
+    /// </summary>
     class procedure R_DrawColumnAverageUltra; static;
   end;
 

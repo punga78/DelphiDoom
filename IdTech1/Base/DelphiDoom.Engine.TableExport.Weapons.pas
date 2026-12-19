@@ -22,7 +22,16 @@ type
   /// </summary>
   TEngineExportWeapons = class(TInterfacedObject, IExportWeaponSource)
   public
+    /// <summary>
+    ///   Returns the number of weapon rows to export: NUMWEAPONS for Doom and Strife, two levels of NUMWEAPONS for
+    ///   Heretic, and NUMCLASSES times NUMWEAPONS for Hexen.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Builds the export record for row AIndex: weapon number is AIndex modulo NUMWEAPONS, with level (Heretic) or
+    ///   player class (Hexen) from the quotient. Fills ammo or mana, ammo per shot and the up, down, ready, attack,
+    ///   hold, flash states and MBF21 bits from the game weapon info tables.
+    /// </summary>
     function Get(AIndex: Integer): TExportWeapon;
   end;
 

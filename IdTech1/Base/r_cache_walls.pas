@@ -86,60 +86,101 @@ type
     // The external textures (useexternaltextures), given by the composition root
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives the external texture loader (AFiles) from the composition root and keeps it for the wall column
+    ///   cache. It must be called before the cache loads an external hi-resolution wall texture.
+    /// </summary>
     class procedure R_ConfigureWallTextures(const AFiles: IEngineTextureFiles); static;
     //==============================================================================
     //
     // R_ReadDC32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the 32 bit source column for column rcol of wall texture rtex ready in the column cache and sets
+    ///   dc_source32 of the column drawers. It tries the external hi-resolution texture first, else the internal one
+    ///   (Hexen sky textures have their own path), and counts the access in c_ctot.
+    /// </summary>
     class procedure R_ReadDC32Cache(const rtex, rcol: integer); static;
     //==============================================================================
     //
     // R_Precache32bittexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Loads column 0 of wall texture rtex into the cache by calling R_ReadDC32Cache, so the texture is converted
+    ///   before it is drawn.
+    /// </summary>
     class procedure R_Precache32bittexture(const rtex: integer); static;
     //==============================================================================
     //
     // R_ClearDC32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees every external 32 bit texture of the texture table and every cached column and cache bucket, leaving
+    ///   the hash table empty. Called when the textures are reloaded and by R_ShutDownDC32Cache.
+    /// </summary>
     class procedure R_ClearDC32Cache; static;
     //==============================================================================
     //
     // R_ResetDC32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Invalidates the whole column cache without freeing memory: the UID of every cached item is set to $FFFFFFFF,
+    ///   so the next reads recompute the columns. Used when something that changes the columns changes, such as the
+    ///   palette or gamma.
+    /// </summary>
     class procedure R_ResetDC32Cache; static;
     //==============================================================================
     //
     // R_InitDC32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets every bucket of the dc32cache hash table to nil. Called when the renderer starts, before any column is
+    ///   cached.
+    /// </summary>
     class procedure R_InitDC32Cache; static;
     //==============================================================================
     //
     // R_ShutDownDC32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the column cache (R_ClearDC32Cache) and the buckets that remain, at renderer shutdown.
+    /// </summary>
     class procedure R_ShutDownDC32Cache; static;
     //==============================================================================
     //
     // R_GetHash
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the slot of the column cache for texture tex, column col and texture modifier dmod: a simple hash of
+    ///   the three values masked to COL32CACHESIZE, which hits the right slot about 98 to 99.9 percent of the time.
+    /// </summary>
     class function R_GetHash(const tex, col, dmod: integer): integer; static;
     //==============================================================================
     //
     // R_GetUID
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the unique id of a cached column: the texture number in the low bits, the column from bit 15 and the
+    ///   modifier dmod from bit 25. It tells apart columns that hash to the same slot.
+    /// </summary>
     class function R_GetUID(const tex, col, dmod: integer): Cardinal; static;
     //==============================================================================
     //
     // R_Get_dc32
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the column buffer of cache item p for a column of columnsize pixels: allocates it the first time and
+    ///   reallocates it when the size changed. The buffer has one extra entry.
+    /// </summary>
     class function R_Get_dc32(p: Pdc32cacheitem_t; columnsize: integer): Pdc32_t; static;
   end;
 

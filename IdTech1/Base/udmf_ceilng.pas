@@ -53,6 +53,11 @@ type
     // TH_MoveCeiling
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a ceiling mover of the UDMF and Hexen specials: moves the ceiling up toward topheight or
+    ///   down toward bottomheight (crushing if set). At the destination it stops the sound; crushers reverse
+    ///   direction and change speed, other types remove the ceiling from the active list.
+    /// </summary>
     class procedure TH_MoveCeiling(ceiling: Pceiling_t); static;
 
     //==============================================================================
@@ -60,6 +65,11 @@ type
     // EVH_DoCeiling
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a ceiling thinker of the given type for every sector with the tag args[0] that is not busy: speed
+    ///   from args[1], crush flag and heights from the other args according to the type. Registers it in the active
+    ///   ceilings, starts the sound and updates dynamic slopes. Returns True if a ceiling was started.
+    /// </summary>
     class function EVH_DoCeiling(line: Pline_t; args: PByteArray; _type: ceiling_e): boolean; static;
 
     //==============================================================================
@@ -67,6 +77,10 @@ type
     // PH_AddActiveCeiling
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds ceiling c to the list of active ceilings in the world (used to find them for crush stop and saves);
+    ///   only a warning is printed if the list is full.
+    /// </summary>
     class procedure PH_AddActiveCeiling(c: Pceiling_t); static;
 
     //==============================================================================
@@ -74,6 +88,11 @@ type
     // EVH_CeilingCrushStop
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops the active crushing ceiling whose tag is args[0]: stops its sound, clears the sector specialdata,
+    ///   removes the thinker, notifies ACS that the tag finished and releases it from the list. Returns True if one
+    ///   was found.
+    /// </summary>
     class function EVH_CeilingCrushStop(line: Pline_t; args: PByteArray): boolean; static;
   end;
 

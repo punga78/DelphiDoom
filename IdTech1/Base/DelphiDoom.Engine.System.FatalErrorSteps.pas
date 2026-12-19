@@ -26,11 +26,33 @@ type
   public
     /// <summary>ALog shows the error (the error file, the message box and the output); EArgumentNilException if nil</summary>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    ///   True when an error is already being handled (the in_i_error variable of i_system), so a second error during
+    ///   shutdown does not start the sequence again.
+    /// </summary>
     function IsFailing: Boolean;
+    /// <summary>
+    ///   Flushes the output that the startup console has cached (I_FlashCachedOutput), so the lines printed before
+    ///   the error are shown.
+    /// </summary>
     procedure FlashOutput;
+    /// <summary>
+    ///   Sets in_i_error of i_system, which the renderer data unit reads while the engine shuts down.
+    /// </summary>
     procedure MarkFailing;
+    /// <summary>
+    ///   Closes the demo with G_CheckDemoStatus when one is being recorded, so the file is complete before the game
+    ///   stops.
+    /// </summary>
     procedure FinishDemo;
+    /// <summary>
+    ///   Shows AMessage: sets the window handle of the startup console for the dialog, then logs the error, which
+    ///   goes to the error file, the message box and the output.
+    /// </summary>
     procedure Report(const AMessage: string);
+    /// <summary>
+    ///   Ends the program with I_Destroy and exit code 1.
+    /// </summary>
     procedure Terminate;
   end;
 

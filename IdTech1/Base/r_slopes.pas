@@ -63,36 +63,62 @@ type
     // R_StoreSlopeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Handles a wall segment of a sloped sector between screen columns start and stop (inclusive) during the BSP
+    ///   walk. It creates a drawseg for the current line, sets the wall scale, texture and height values for the
+    ///   range and marks the line as mapped for the automap; it does nothing if no drawseg is available.
+    /// </summary>
     class procedure R_StoreSlopeRange(const start: integer; const stop: integer); static;
     //==============================================================================
     //
     // R_VisSlopesFromSubsector
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets floorslope and ceilingslope for the subsector ssector: the vis slope of its sector if the sector has a
+    ///   sloped floor or ceiling (render flags), otherwise nil. Called by the BSP code when a subsector is drawn.
+    /// </summary>
     class procedure R_VisSlopesFromSubsector(const ssector: Psubsector_t); static;
     //==============================================================================
     //
     // R_DoDrawSlope
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the sloped visplane pl, in the plane drawing phase. It finds the vis slope (or falls back to the flat
+    ///   plane drawer if none), picks the flat, light level and fog table, sets the span registers and draws each
+    ///   column range as sloped spans.
+    /// </summary>
     class procedure R_DoDrawSlope(const pl: Pvisplane_t); static;
     //==============================================================================
     //
     // R_DrawSlopeMedium
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws one span of a sloped floor or ceiling in the 8 bit screen, from ds_x1 to ds_x2 on row ds_y, with the
+    ///   texture coordinates and steps of the slope. No ripple distortion.
+    /// </summary>
     class procedure R_DrawSlopeMedium; static;
     //==============================================================================
     //
     // R_DrawSlopeMedium_Ripple
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as R_DrawSlopeMedium but distorts the texture lookup with the ripple table ds_ripple, for sloped
+    ///   surfaces that ripple (water).
+    /// </summary>
     class procedure R_DrawSlopeMedium_Ripple; static;
     //==============================================================================
     //
     // R_ClearVisSlopes
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the screen left, screen right and depth arrays of every allocated vis slope and resets maxvisslope.
+    ///   Called when the display mode changes because those arrays depend on the screen height.
+    /// </summary>
     class procedure R_ClearVisSlopes; static;
   end;
 

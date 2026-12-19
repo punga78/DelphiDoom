@@ -22,11 +22,32 @@ type
   /// </summary>
   TEngineScriptGameInfo = class(TInterfacedObject, IScriptGameInfoSource)
   public
+    /// <summary>
+    ///   Returns the name of the game being played (the _GAME constant of the build).
+    /// </summary>
     function GameName: string;
+    /// <summary>
+    ///   Returns the current skill level as its number (gameskill of the game session).
+    /// </summary>
     function Skill: Integer;
+    /// <summary>
+    ///   Returns the number of the map being played (gamemap of the game session).
+    /// </summary>
     function MapNumber: Integer;
+    /// <summary>
+    ///   Returns the current episode in Doom and Heretic; Hexen and Strife have no episodes and it always gives 0.
+    /// </summary>
     function Episode: Integer;
+    /// <summary>
+    ///   Starts an earthquake on every player in the game: quaketics becomes ATics in tics times FRACUNIT and
+    ///   quakeintensity is set to FRACUNIT.
+    /// </summary>
     procedure GlobalEarthQuake(const ATics: Integer);
+    /// <summary>
+    ///   Shakes the players within AMaxDistance (3D approximate distance) of the point AX, AY, AZ: raises their
+    ///   quaketics to ATics and their quakeintensity to AIntensity scaled by a cosine of the distance fraction, never
+    ///   lowering a stronger value they already have.
+    /// </summary>
     procedure LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer; const AIntensity: Integer;
       const AMaxDistance: Integer);
   end;

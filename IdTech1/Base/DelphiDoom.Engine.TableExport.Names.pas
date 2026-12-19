@@ -22,17 +22,57 @@ type
   /// </summary>
   TEngineExportNames = class(TInterfacedObject, IExportFlagNames, IExportEnumNames, IExportLookups)
   public
+    /// <summary>
+    ///   Returns the list of flag names for ASet (mobj flag words, state flags, MBF21 weapon flags) from the deh_main
+    ///   lists; an empty array when the set does not exist in this game.
+    /// </summary>
     function Names(ASet: TExportFlagSet): TArray<string>;
+    /// <summary>
+    ///   Returns how many values the enumeration AKind has in this game build (states, sprites, sounds, mobj types,
+    ///   genders, render styles, weapons, ammo, Hexen player classes), 0 when it does not apply.
+    /// </summary>
     function Count(AKind: TExportEnum): Integer;
+    /// <summary>
+    ///   Returns the identifier of value AOrdinal of the enumeration AKind, read from the type information of the
+    ///   enum; empty for player classes outside Hexen.
+    /// </summary>
     function Name(AKind: TExportEnum; AOrdinal: Integer): string;
+    /// <summary>
+    ///   Returns the name of the mobj type AIndex (Info_GetMobjName).
+    /// </summary>
     function ThingName(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the name of the sound effect number ASound (S_GetSoundNameForNum).
+    /// </summary>
     function SoundName(ASound: Integer): string;
+    /// <summary>
+    ///   Returns the name of the blood color AColor from the translation blood table.
+    /// </summary>
     function BloodName(AColor: Integer): string;
+    /// <summary>
+    ///   Returns the name of the group AValue in the infighting, projectile or splash groups, as AGroup selects.
+    /// </summary>
     function GroupName(AGroup: TExportGroup; AValue: Integer): string;
+    /// <summary>
+    ///   Returns the DEH token of the render style AValue from renderstyle_tokens of deh_main.
+    /// </summary>
     function RenderStyleToken(AValue: Integer): string;
+    /// <summary>
+    ///   Returns the name of the gender AValue as the obituary library knows it.
+    /// </summary>
     function GenderToken(AValue: Integer): string;
+    /// <summary>
+    ///   Returns the DEH token of the ammo type AIndex from ammotype_tokens of deh_main.
+    /// </summary>
     function AmmoToken(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the DEH token of the weapon type AIndex from weapontype_tokens of deh_main.
+    /// </summary>
     function WeaponToken(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the token of the player class AIndex from playerclass_tokens in Hexen; an empty string in the other
+    ///   games.
+    /// </summary>
     function PlayerClassToken(AIndex: Integer): string;
   end;
 

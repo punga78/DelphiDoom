@@ -85,30 +85,54 @@ type
     // R_CalcSectors
     //
     //==============================================================================
+    /// <summary>
+    ///   Measures the sector heights of the level: gathers all floor and ceiling heights and asks the level precalc
+    ///   service for the lowest floor, the highest ceiling and whether the level needs tall walls; stores them in
+    ///   lowestfloor, highestceiling and level_needs_tall_walls, which R_SetDrawSegFunctions uses.
+    /// </summary>
     class procedure R_CalcSectors; static;
     //==============================================================================
     //
     // R_PrecalcSegs
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes for every seg of the level its length in map units and its inverse by passing the vertex
+    ///   coordinates to the level precalc service, and stores them in the map_length and inv_length fields used later
+    ///   by R_DistToSeg and R_CalcSegOffset.
+    /// </summary>
     class procedure R_PrecalcSegs; static;
     //==============================================================================
     //
     // R_ConfigureLevelPrecalc
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives from the composition root the level precalc service (IRendererLevelPrecalc) used by R_CalcSectors
+    ///   and R_PrecalcSegs; calling them before it is configured stops the game with I_Error.
+    /// </summary>
     class procedure R_ConfigureLevelPrecalc(const APrecalc: IRendererLevelPrecalc); static;
     //==============================================================================
     //
     // R_DistToSeg
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the absolute distance in fixed units from the view point to the line of seg (the fix of entryway for
+    ///   wiggling tall sectors): the plain difference for horizontal and vertical segs, otherwise the cross product
+    ///   scaled by inv_length (the same result as the 32 bit FPU on 64 bit builds).
+    /// </summary>
     class function R_DistToSeg(const seg: Pseg_t): fixed_t; static;
     //==============================================================================
     //
     // R_CalcSegOffset
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the absolute distance of the view point projection along seg from its first vertex, using the dot
+    ///   product scaled by inv_length; used to compute the horizontal texture offset of a wall in the double
+    ///   precision wall renderer.
+    /// </summary>
     class function R_CalcSegOffset(const seg: Pseg_t): fixed_t; static;
     //==============================================================================
     // R_SetUpDrawSegLists
@@ -117,24 +141,44 @@ type
     // Screen orientation for drawsegs and vissprites
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the lookup lists of drawsegs for the frame, after the BSP walk: splits the view width in slices (and
+    ///   in finer overlapping slices when there are more than MANY_DRAWSEGS drawsegs) and puts each drawseg that has
+    ///   a silhouette, masked or thick texture column in the left, right and slice lists it overlaps. Sprites then
+    ///   fetch only nearby segs with R_GetDrawsegsForRange.
+    /// </summary>
     class procedure R_SetUpDrawSegLists; static;
     //==============================================================================
     //
     // R_GetDrawsegsForVissprite
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns in fdrawsegs and fcnt the list of drawsegs that can cover the columns of the vissprite fvis, by
+    ///   calling R_GetDrawsegsForRange with its x1 and x2.
+    /// </summary>
     class procedure R_GetDrawsegsForVissprite(const fvis: Pvissprite_t; var fdrawsegs: Pdrawsegsbuffer_t; var fcnt: integer); static;
     //==============================================================================
     //
     // R_GetDrawsegsForRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Picks the smallest prepared list of drawsegs that contains the screen columns x1 to x2 (swapped if
+    ///   reversed): one of the fine slices if the range fits, then the other slice sets, then the left or right half
+    ///   list, and sets fdrawsegs and fcnt to it.
+    /// </summary>
     class procedure R_GetDrawsegsForRange(x1, x2: integer; var fdrawsegs: Pdrawsegsbuffer_t; var fcnt: integer); static;
     //==============================================================================
     //
     // R_SetDrawSegFunctions
     //
     //==============================================================================
+    /// <summary>
+    ///   Chooses, for the current frame, which of the sixteen wall rendering loops (f_RenderSegLoop and its dbl,
+    ///   3dFloors, Vis and SO variants) to call, by testing whether the level needs tall walls, the video mode (32
+    ///   bit or 8 bit), the optimized column rendering option and whether the z buffer is active.
+    /// </summary>
     class procedure R_SetDrawSegFunctions; static;
   end;
 

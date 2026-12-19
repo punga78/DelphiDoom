@@ -25,7 +25,15 @@ type
   /// <summary>The state names (statenames) and the states that use a sprite (info_fnd), as the game has them</summary>
   TEngineVoxelDefinitionLookup = class(TInterfacedObject, IVoxelDefinitionLookup)
   public
+    /// <summary>
+    ///   Returns the state number for the state name AName, searched in the table of state names of the game
+    ///   (statenames); the not found value is the one of IndexOfToken.
+    /// </summary>
     function FindState(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the numbers of all the states that show the sprite named ASpriteName, found with
+    ///   Info_FindStatesFromSprite; the temporary list is freed.
+    /// </summary>
     function FindStatesOfSprite(const ASpriteName: string): TArray<Integer>;
   end;
 

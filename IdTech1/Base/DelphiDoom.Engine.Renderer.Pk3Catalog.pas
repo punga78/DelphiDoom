@@ -25,9 +25,24 @@ type
   strict private
     FFiles: IEngineTextureFiles;
   public
+    /// <summary>
+    ///   Receives the texture files service that knows the image extensions the decoders read. Raises
+    ///   EArgumentNilException when AFiles is nil.
+    /// </summary>
     constructor Create(const AFiles: IEngineTextureFiles);
+    /// <summary>
+    ///   Tells whether AExtension is one of the image extensions that the engine decoders can read, asking the
+    ///   texture files service.
+    /// </summary>
     function IsTextureExtension(const AExtension: string): Boolean;
+    /// <summary>
+    ///   Returns True when the WAD directory has a lump called AName (W_CheckNumForName).
+    /// </summary>
     function HasLump(const AName: string): Boolean;
+    /// <summary>
+    ///   Returns the number of the already loaded texture called AName, or a negative value when there is none
+    ///   (R_CheckTextureNumForName).
+    /// </summary>
     function TextureNumber(const AName: string): Integer;
   end;
 

@@ -31,12 +31,25 @@ type
     class procedure FreeMaps(var AInfo: umapinfo_t); static;
     class procedure MakeMapEntry(const AEntry: TMapInfoEntry; AEngineEntry: Pmapentry_t); static;
   public
+    /// <summary>
+    ///   Receives the UMAPINFO loader, which reads the lumps and merges the maps, and the catalog where it puts the
+    ///   maps and the defaults. Raises EArgumentNilException when either is nil.
+    /// </summary>
     /// <param name="ALoader">Reads the lumps and merges the maps into the catalog</param>
     /// <param name="ACatalog">The maps and the defaults that the loader made</param>
     constructor Create(const ALoader: IMapInfoLoader; const ACatalog: IMapInfoCatalog);
     /// <summary>The text of a record of the engine, up to the terminator (was ubigstringtostring)</summary>
     class function BigStringToString(const ABigString: ubigstring_t): string; static;
+    /// <summary>
+    ///   Loads the UMAPINFO lump ALumpName with the library loader (AIsDefault says whether it is the default set)
+    ///   and rebuilds the mapentry_t records of the engine: default_mapinfo in level memory and u_mapinfo in static
+    ///   memory, in p_umapinfo, freeing the previous ones.
+    /// </summary>
     procedure Load(AIsDefault: Boolean; const ALumpName: string);
+    /// <summary>
+    ///   Frees the maps of u_mapinfo (their boss actions and the array) and clears the maps of the library catalog.
+    ///   default_mapinfo is not touched.
+    /// </summary>
     procedure Release;
   end;
 

@@ -21,22 +21,75 @@ type
   strict private
     FCommandLine: ICommandLine;
   public
+    /// <summary>
+    ///   Receives the command line object whose arguments are written in the exported patch. Raises
+    ///   EArgumentNilException when ACommandLine is nil.
+    /// </summary>
     /// <param name="ACommandLine">What CommandLine writes in the patch</param>
     constructor Create(const ACommandLine: ICommandLine);
+    /// <summary>
+    ///   Returns the engine version and build text, used in the header of the exported patch.
+    /// </summary>
     function CreatedWith: string;
+    /// <summary>
+    ///   Returns the program name followed by the arguments of the command line, separated by spaces; empty when
+    ///   there are no arguments (as in the ddc compiler libraries).
+    /// </summary>
     function CommandLine: string;
+    /// <summary>
+    ///   Returns the number of ammo types (NUMAMMO); 0 in Hexen, which uses mana instead.
+    /// </summary>
     function AmmoCount: Integer;
+    /// <summary>
+    ///   Returns the maxammo entry for AIndex when AValue is 0, otherwise the clipammo entry (0 in Heretic and Hexen,
+    ///   which have no clip table).
+    /// </summary>
     function Ammo(AIndex, AValue: Integer): Integer;
+    /// <summary>
+    ///   Returns the AIndex-th miscellaneous gameplay value of the DEHACKED Misc section from the game globals (max
+    ///   health, armor classes, soulsphere and so on); the list differs per game and unknown indexes give 0.
+    /// </summary>
     function Misc(AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the par time in seconds of map AMap of episode AEpisode from the session pars table; 0 in Hexen and
+    ///   Strife.
+    /// </summary>
     function Par(AEpisode, AMap: Integer): Integer;
+    /// <summary>
+    ///   Returns the par time of map AMap of the Doom II map set from the cpars table; 0 for the other games.
+    /// </summary>
     function CommercialPar(AMap: Integer): Integer;
+    /// <summary>
+    ///   Returns the number of replaceable game strings in the DEHACKED strings table.
+    /// </summary>
     function StringCount: Integer;
+    /// <summary>
+    ///   Returns the name of the AIndex-th entry of the DEHACKED strings table.
+    /// </summary>
     function StringName(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the current text of the AIndex-th entry of the DEHACKED strings table.
+    /// </summary>
     function StringValue(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the number of musics in the sound data (nummusic).
+    /// </summary>
     function MusicCount: Integer;
+    /// <summary>
+    ///   Returns the name of music AIndex from the S_music table.
+    /// </summary>
     function MusicName(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the map name associated with music AIndex in the S_music table.
+    /// </summary>
     function MusicMapName(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the number of sound effects in the sound data (numsfx).
+    /// </summary>
     function SoundCount: Integer;
+    /// <summary>
+    ///   Returns the name of sound effect AIndex from the S_sfx table.
+    /// </summary>
     function SoundName(AIndex: Integer): string;
   end;
 

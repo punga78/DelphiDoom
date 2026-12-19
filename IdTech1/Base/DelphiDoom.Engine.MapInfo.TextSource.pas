@@ -29,11 +29,27 @@ type
     FLumps: IEngineLumps;
     class procedure CollectText(const AText: string); static;
   public
+    /// <summary>
+    ///   Keeps APreprocessor, used by Filter, and ALumps, the lumps of the loaded WADs; raises EArgumentNilException
+    ///   if either is nil.
+    /// </summary>
     /// <param name="APreprocessor">The script preprocessor of Filter</param>
     /// <param name="ALumps">The lumps of the loaded WADs</param>
     constructor Create(const APreprocessor: IScriptTextPreprocessor; const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Concatenates, separated by CR LF, the text of every lump whose name equals AUpperName and returns it as a
+    ///   one element array, or nil when no such lump exists.
+    /// </summary>
     function WadLumpTexts(const AUpperName: string): TArray<string>;
+    /// <summary>
+    ///   Collects with PAK_StringIterator the text of each matching file of the PAK file system for AFileName, one
+    ///   array item per file, using a temporary class variable that is cleared before returning.
+    /// </summary>
     function PakTexts(const AFileName: string): TArray<string>;
+    /// <summary>
+    ///   Runs AText through the script preprocessor (without the include handling flag) and returns the preprocessed
+    ///   text for the map info parser.
+    /// </summary>
     function Filter(const AText: string): string;
   end;
 

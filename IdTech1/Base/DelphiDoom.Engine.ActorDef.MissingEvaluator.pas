@@ -44,8 +44,20 @@ type
     FDeclaration: string;
     procedure Fail;
   public
+    /// <summary>
+    ///   Keeps ADeclaration, the text of the parameter list that was built without an expression evaluator, only to
+    ///   quote it in the error message raised if the list is ever evaluated.
+    /// </summary>
     constructor Create(const ADeclaration: string);
+    /// <summary>
+    ///   Never evaluates anything: it stops the game with I_Error quoting the parameter declaration, because a list
+    ///   of plain numbers has no evaluator for AContext and AExpression. The empty result is never reached.
+    /// </summary>
     function Evaluate(AContext: Pointer; const AExpression: string): string;
+    /// <summary>
+    ///   Never answers: it stops the game with I_Error quoting the parameter declaration, since this stand-in has no
+    ///   evaluator to decide whether AToken is a single token.
+    /// </summary>
     function IsSingleToken(const AToken: string): Boolean;
   end;
 

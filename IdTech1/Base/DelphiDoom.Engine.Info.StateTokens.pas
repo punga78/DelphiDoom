@@ -37,6 +37,10 @@ type
   /// <summary>The names of the states of the scripts (statenames of sc_states), read when they are asked</summary>
   TEngineInfoStateTokens = class(TInterfacedObject, IInfoStateTokens)
   public
+    /// <summary>
+    ///   Looks AToken up in statenames of sc_states and returns its index; answers -1 when the list does not exist
+    ///   yet, because it is created by the first reading of the script states.
+    /// </summary>
     function IndexOfToken(const AToken: string): Integer;
   end;
 

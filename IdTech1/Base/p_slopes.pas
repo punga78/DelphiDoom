@@ -53,44 +53,80 @@ type
     // P_FloorHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the floor height of sector SEC at (X, Y): the value of the floor plane equation when the sector has
+    ///   SRF_SLOPEFLOOR, otherwise its flat floorheight.
+    /// </summary>
     class function P_FloorHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_FloorHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the sector of the subsector at (X, Y) with R_PointInSubSector and returns its floor height there,
+    ///   taking a sloped floor into account.
+    /// </summary>
     class function P_FloorHeight(const x, y: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_CeilingHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the ceiling height of sector SEC at (X, Y): the value of the ceiling plane equation when the sector
+    ///   has SRF_SLOPECEILING, otherwise its flat ceilingheight.
+    /// </summary>
     class function P_CeilingHeight(const sec: Psector_t; const x, y: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_CeilingHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Finds the sector of the subsector at (X, Y) with R_PointInSubSector and returns its ceiling height there,
+    ///   taking a sloped ceiling into account.
+    /// </summary>
     class function P_CeilingHeight(const x, y: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_SlopesSetup
     //
     //==============================================================================
+    /// <summary>
+    ///   Called when a level is loaded: scans all lines and, for the slope specials (386 to 391 in Doom, Heretic and
+    ///   Strife, 252 in Hexen), aligns the floor and/or ceiling plane of the front or back sector to the other side
+    ///   with P_SlopesAlignPlane.
+    /// </summary>
     class procedure P_SlopesSetup; static;
     //==============================================================================
     //
     // P_DynamicSlope
     //
     //==============================================================================
+    /// <summary>
+    ///   Recomputes the slope planes of sector SEC (or of its slopesec) from its slope line when the heights of the
+    ///   reference sector change, using the same special numbers as P_SlopesSetup, then fixes the mobjs standing in
+    ///   the sector with P_FixSlopedMobjs. Does nothing if the sector has no slope line.
+    /// </summary>
     class procedure P_DynamicSlope(const sec: Psector_t); static;
     //==============================================================================
     //
     // P_SlopesAlignPlane
     //
     //==============================================================================
+    /// <summary>
+    ///   Tilts the floor or ceiling (FLAG is SRF_SLOPEFLOOR or SRF_SLOPECEILING) of SEC so that it reaches the height
+    ///   of the reference sector across LINE, storing the plane coefficients in the sector and the per line slope
+    ///   steps used by the renderer. With CALCPIVOTLINE False the plane already in the sector is kept and only the
+    ///   steps are computed.
+    /// </summary>
     class procedure P_SlopesAlignPlane(const sec: Psector_t; const line: Pline_t; const flag: Cardinal;
       const calcpivotline: boolean = true); static;
+    /// <summary>
+    ///   Computes the plane through the three points (X1,Y1,Z1), (X2,Y2,Z2), (X3,Y3,Z3) as the cross product of two
+    ///   edge vectors: FA, FB, FC are the normal and FD the constant so that FA*x + FB*y + FC*z + FD = 0.
+    /// </summary>
     class procedure calc_slope_plane(
       const x1, y1, z1: float;
       const x2, y2, z2: float;
@@ -101,6 +137,12 @@ type
     // PS_SetFloorSlope
     //
     //==============================================================================
+    /// <summary>
+    ///   Script entry point that sets the floor of sector SECID from three points. If the three Z values are equal
+    ///   the floor becomes flat at that height (slope flags cleared, P_ChangeSector called); otherwise the plane is
+    ///   computed, the slope flags and interpolation are set and the mobjs of the sector are repositioned. Ignores an
+    ///   invalid sector number.
+    /// </summary>
     class procedure PS_SetFloorSlope(const secid: integer; const x1, y1, z1: fixed_t;
       const x2, y2, z2: fixed_t; const x3, y3, z3: fixed_t); static;
     //==============================================================================
@@ -108,6 +150,12 @@ type
     // PS_SetCeilingSlope
     //
     //==============================================================================
+    /// <summary>
+    ///   Script entry point that sets the ceiling of sector SECID from three points. If the three Z values are equal
+    ///   the ceiling becomes flat at that height (slope flags cleared, P_ChangeSector called); otherwise the plane is
+    ///   computed, the slope flags and interpolation are set and the mobjs of the sector are repositioned. Ignores an
+    ///   invalid sector number.
+    /// </summary>
     class procedure PS_SetCeilingSlope(const secid: integer; const x1, y1, z1: fixed_t;
       const x2, y2, z2: fixed_t; const x3, y3, z3: fixed_t); static;
   end;

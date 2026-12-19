@@ -22,7 +22,16 @@ type
     FSpecialTranslator: IUdmfLineSpecialTranslator;
     procedure ApplyLine(const ALineIndex: Integer);
   public
+    /// <summary>
+    ///   Keeps ASpecialTranslator, used to translate line specials of a foreign namespace into the specials of the
+    ///   game. Raises EArgumentNilException if it is nil.
+    /// </summary>
     constructor Create(const ASpecialTranslator: IUdmfLineSpecialTranslator);
+    /// <summary>
+    ///   Copies the extra UDMF data of each line (arguments 1 to 5, activators, special translation when the
+    ///   namespace needs it, and more ids; Hexen only copies more ids) into lines[]. Returns False and does nothing
+    ///   when there is no UDMF data or the count differs from the number of lines.
+    /// </summary>
     function Apply: Boolean;
   end;
 

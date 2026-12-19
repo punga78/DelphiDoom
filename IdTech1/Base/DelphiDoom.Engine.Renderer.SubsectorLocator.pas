@@ -23,6 +23,11 @@ type
   /// </summary>
   TEngineRendererSubsectorLocator = class(TInterfacedObject, IRendererSubsectorLocator)
   public
+    /// <summary>
+    ///   Finds the subsector containing the point AX, AY with R_PointInSubSectorClassic and returns its index in the
+    ///   subsectors array. Returns -1 if the point lies on the side of one of the segs of that subsector, so the
+    ///   precalculated lookup does not use it.
+    /// </summary>
     function Locate(AX, AY: Integer): Integer;
   end;
 

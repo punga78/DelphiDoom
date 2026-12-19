@@ -49,24 +49,85 @@ type
     constructor Create(const AServices: IEngineWadServices);
     destructor Destroy; override;
     { IPakContainers }
+    /// <summary>
+    ///   Starts a new empty PAK file system: discards the index, resolver and the list of containers, and marks the
+    ///   system as initialized so that files added later are loaded at once. Files queued earlier stay pending until
+    ///   LoadPending or the next AddFile.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Forgets every container and index entry and marks the system as not initialized; later AddFile and
+    ///   AddDirectory calls are queued again.
+    /// </summary>
     procedure ShutDown;
+    /// <summary>
+    ///   Adds a PAK, PK3, PK4, WAD, WAD2/3 or ZIP, or a folder (its PAK, PK3, PK4, WAD and IWAD files). Before
+    ///   Initialize the name is queued and False is returned. Returns False with a warning if the file is already
+    ///   added, cannot be opened or has an unknown type.
+    /// </summary>
     function AddFile(const AFileName: string): Boolean;
+    /// <summary>
+    ///   Adds every PAK, PK3, PK4, WAD and IWAD file found in APath as containers. Before Initialize the path is
+    ///   queued instead. ZIP files are not added from a folder.
+    /// </summary>
     procedure AddDirectory(const APath: string);
+    /// <summary>
+    ///   Adds the files and folders that were queued before Initialize (folders through AddDirectory, files as
+    ///   containers) and clears the queue.
+    /// </summary>
     procedure LoadPending;
     { IPakFileSystem }
+    /// <summary>
+    ///   Returns a read only TPakFileStream for AFileName, resolved with the lookup mode, the preferred directories
+    ///   and ADirectory given. IOResult of the stream is not 0 when nothing was found; the caller frees it.
+    /// </summary>
     function Open(const AFileName: string; AMode: TPakLookupMode;
       const APreferred: TArray<string>; const ADirectory: string): TDStream;
+    /// <summary>
+    ///   Returns a read only stream on the PAK entry number AIndex; IOResult is not 0 when the index is out of range
+    ///   or the entry cannot be read. The caller frees it.
+    /// </summary>
     function OpenEntry(AIndex: Integer): TDStream;
+    /// <summary>
+    ///   Applies the path rules of the PAK resolver to AFileName and calls ADisk for a disk file or AEntry with an
+    ///   entry index until one of them accepts it. Returns True when the name was opened by one of them.
+    /// </summary>
     function Locate(const AFileName: string; AMode: TPakLookupMode; const APreferred: TArray<string>;
       const ADirectory: string; const ADisk: TPakDiskOpener; const AEntry: TPakEntryOpener): Boolean;
+    /// <summary>
+    ///   Creates a reader on the bytes of the entry AIndex from the container that holds it. If the WAD library
+    ///   raises an error, logs a warning and returns nil. The caller frees the reader.
+    /// </summary>
     function ReadEntry(AIndex: Integer): TPakEntryReader;
+    /// <summary>
+    ///   Returns the indices of the entries whose short name matches AName, in the order they were added.
+    /// </summary>
     function MatchingEntries(const AName: string): TArray<Integer>;
+    /// <summary>
+    ///   Returns the number of files in the index, over all the added containers.
+    /// </summary>
     function EntryCount: Integer;
+    /// <summary>
+    ///   Returns the upper case path of the entry number AIndex as stored in the index.
+    /// </summary>
     function EntryName(AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the text of every readable entry that matches AName, in the order added; entries that cannot be read
+    ///   are skipped.
+    /// </summary>
     function Texts(const AName: string): TArray<string>;
+    /// <summary>
+    ///   Returns the text of the last added entry that matches AName, or an empty string if there is none or it
+    ///   cannot be read.
+    /// </summary>
     function ReadText(const AName: string): string;
+    /// <summary>
+    ///   Concatenates the texts of all entries that match AName, each followed by a carriage return and line feed.
+    /// </summary>
     function ReadAllTexts(const AName: string): string;
+    /// <summary>
+    ///   Returns the hash of all entries of the index, used to name the cache files of PK3 textures.
+    /// </summary>
     function GlobalHash: Cardinal;
   end;
 

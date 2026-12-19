@@ -22,6 +22,11 @@ type
   public
     /// <summary>Raises EArgumentNilException when AContainers is nil</summary>
     constructor Create(const AContainers: IPakContainers);
+    /// <summary>
+    ///   Adds the file or directory AFileName found by an AUTOLOAD list to the engine PAK file system, exactly as the
+    ///   command line does for its files and directories. It forwards to the AddFile method of the IPakContainers
+    ///   received at construction.
+    /// </summary>
     procedure AddFile(const AFileName: string);
   end;
 

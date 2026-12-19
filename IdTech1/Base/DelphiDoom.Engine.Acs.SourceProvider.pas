@@ -19,6 +19,11 @@ type
   /// <summary>An included file is looked for like the files of the game: on disk first, then in the PAKs</summary>
   TEngineAcsSourceProvider = class(TInterfacedObject, IAcsSourceProvider)
   public
+    /// <summary>
+    ///   Loads an ACS include file by name through TPakStream, which looks on disk first and then in the PAKs.
+    ///   Returns False when the stream reports an error; otherwise reads the whole file into AText and returns True
+    ///   only if every byte was read (an empty file succeeds).
+    /// </summary>
     function TryLoad(const AName: string; out AText: TBytes): Boolean;
   end;
 

@@ -52,6 +52,11 @@ type
     // T_PlatRaise
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a lift or platform: loads the plat_t record into a TPlatState, lets PlatMachine.Tick
+    ///   move the sector floor for the platform kind, and stores the state back. The thinker stays the plat_t record
+    ///   that savegames know.
+    /// </summary>
     class procedure T_PlatRaise(plat: Pplat_t); static;
 
     //==============================================================================
@@ -59,6 +64,13 @@ type
     // EV_DoPlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts the platform action of type _type for every sector with the tag of line. Toggle types wake up
+    ///   platforms in stasis with the same tag (result 1), perpetualRaise also wakes them; otherwise each non busy
+    ///   sector gets a new plat_t thinker (zone allocated, PU_LEVSPEC) configured by PlatMachine with the floor
+    ///   picture of the line side for the change types and amount where the type needs it. Returns 1 if anything was
+    ///   started or woken, else 0.
+    /// </summary>
     class function EV_DoPlat(line: Pline_t; _type: plattype_e; amount: integer): integer; static;
 
     //==============================================================================
@@ -66,6 +78,11 @@ type
     // P_ActivateInStasis
     //
     //==============================================================================
+    /// <summary>
+    ///   Wakes every active platform with the given tag that is in stasis: its status becomes the one
+    ///   PlatMachine.WakeUpStatus gives (the toggle goes the other way, the others resume what they were doing) and
+    ///   the thinker function is set back to T_PlatRaise.
+    /// </summary>
     class procedure P_ActivateInStasis(tag: integer); static;
 
     //==============================================================================
@@ -73,6 +90,11 @@ type
     // EV_StopPlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Puts to stasis every active platform with the tag of line that is moving: PlatMachine.Pause saves the old
+    ///   status, the status changes to in stasis and the thinker function is cleared so it stops running. Returns 1
+    ///   if at least one platform was stopped, else 0.
+    /// </summary>
     class function EV_StopPlat(line: Pline_t): integer; static;
 
     //==============================================================================
@@ -80,6 +102,10 @@ type
     // P_AddActivePlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores plat in the first free slot of the world list of active platforms (ActivePlats); stops the game with
+    ///   I_Error when the list is full.
+    /// </summary>
     class procedure P_AddActivePlat(plat: Pplat_t); static;
 
     //==============================================================================
@@ -87,6 +113,10 @@ type
     // P_RemoveActivePlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes plat from the active platforms list: detaches it from its sector, removes its thinker with
+    ///   P_RemoveThinker and releases the slot. Stops the game with I_Error when the platform is not in the list.
+    /// </summary>
     class procedure P_RemoveActivePlat(plat: Pplat_t); static;
   end;
 

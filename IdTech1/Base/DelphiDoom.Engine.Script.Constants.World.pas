@@ -19,6 +19,11 @@ type
   /// <summary>The invalid values of the numbers, the units of the position and the angles, as constants of the scripts</summary>
   TEngineScriptWorldConstants = class(TInterfacedObject, IScriptConstantProvider)
   public
+    /// <summary>
+    ///   Adds to ATable the world constants of the scripts: ONFLOORZ, ONCEILINGZ, TICRATE, FRACUNIT, the many
+    ///   *_INVALID values, the angle constants (ANG45, ANG90 and so on) and the fine angle and slope table sizes. The
+    ///   float Z constant is FLOATRANDZ in Hexen and ONFLOATZ elsewhere.
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 

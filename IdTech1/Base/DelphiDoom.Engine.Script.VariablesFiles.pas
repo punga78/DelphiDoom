@@ -27,8 +27,19 @@ type
   strict private
     FFiles: IEngineFiles;
   public
+    /// <summary>
+    ///   Receives the whole-file service of the engine that reads and writes the script variable files. Raises
+    ///   EArgumentNilException when AFiles is nil.
+    /// </summary>
     constructor Create(const AFiles: IEngineFiles);
+    /// <summary>
+    ///   Reads file AName through the engine file service into a byte array, then frees the zone block the service
+    ///   allocated.
+    /// </summary>
     function ReadFile(const AName: string): TBytes;
+    /// <summary>
+    ///   Writes ABytes to file AName through the engine file service; an empty array writes nothing.
+    /// </summary>
     procedure WriteFile(const AName: string; const ABytes: TBytes);
   end;
 

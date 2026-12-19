@@ -53,18 +53,33 @@ type
     // R_PrecalcPointInSubSector
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds, at level load, a grid of 32 map unit cells covering the vertexes where each cell stores the
+    ///   subsector at its center (zone memory, PU_LEVEL), using the configured grid builder and locator; sets
+    ///   map_max_bound and prints the hit rate. Stops the game with I_Error if R_ConfigureSubsectorGrid was not
+    ///   called or building fails.
+    /// </summary>
     class procedure R_PrecalcPointInSubSector; static;
     //==============================================================================
     //
     // R_PointInSubsectorPrecalc
     //
     //==============================================================================
+    /// <summary>
+    ///   Looks up in the precalculated grid the subsector for the point x, y and returns it, or nil when the point
+    ///   lies outside the grid; it is a fast approximation that can be nil or inexact where cells do not fall inside
+    ///   a single subsector.
+    /// </summary>
     class function R_PointInSubsectorPrecalc(const x: fixed_t; const y: fixed_t): Psubsector_t; static;
     //==============================================================================
     //
     // R_ConfigureSubsectorGrid
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives from the composition root the grid builder and the point to subsector locator used later by
+    ///   R_PrecalcPointInSubSector; must be called before the level is loaded.
+    /// </summary>
     class procedure R_ConfigureSubsectorGrid(const ABuilder: IRendererSubsectorGridBuilder;
       const ALocator: IRendererSubsectorLocator); static;
   end;

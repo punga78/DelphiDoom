@@ -22,9 +22,21 @@ type
   /// </summary>
   TEngineScriptEnvironment = class(TInterfacedObject, IScriptSystemEnvironment)
   public
+    /// <summary>
+    ///   Returns the level time in tics (TTickState.LevelTime) for the scripts.
+    /// </summary>
     function LevelTime: Integer;
+    /// <summary>
+    ///   Returns the engine fixed point sine table value at AAngle, an angle_t index masked with FINEMASK.
+    /// </summary>
     function FineSine(const AAngle: Cardinal): Integer;
+    /// <summary>
+    ///   Returns the fixed point cosine table value at AAngle, masked with FINEMASK.
+    /// </summary>
     function FineCosine(const AAngle: Cardinal): Integer;
+    /// <summary>
+    ///   Returns the fixed point tangent table value at AAngle, masked with FINEMASK.
+    /// </summary>
     function FineTangent(const AAngle: Cardinal): Integer;
   end;
 

@@ -28,14 +28,46 @@ type
     FConsole: IEngineConsole;
     FDefaults: IEngineDefaults;
   public
+    /// <summary>
+    ///   Keeps AConsole, where commands are queued, and ADefaults, the configuration used to read and force
+    ///   variables; raises EArgumentNilException if either is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If a dependency is nil</exception>
     constructor Create(const AConsole: IEngineConsole; const ADefaults: IEngineDefaults);
+    /// <summary>
+    ///   Queues ACommand in the engine console so it is executed with the console commands of the next tic.
+    /// </summary>
     procedure AddCommand(const ACommand: string);
+    /// <summary>
+    ///   Returns the actual value of the configuration variable AName (case insensitive) as text: integers are
+    ///   formatted and booleans become true or false. Gives an empty string for an unknown variable. A forced
+    ///   variable returns its current value.
+    /// </summary>
     function GetString(const AName: string): string;
+    /// <summary>
+    ///   Returns the actual value of the variable AName as an integer: texts are parsed (0 if not numbers) and
+    ///   booleans give 1 or 0. Gives 0 for an unknown variable.
+    /// </summary>
     function GetInteger(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the actual value of the variable AName as a boolean: a text is true when not empty and an integer
+    ///   when not 0. Gives False for an unknown variable.
+    /// </summary>
     function GetBoolean(const AName: string): Boolean;
+    /// <summary>
+    ///   Forces the string variable AName to AValue through IEngineDefaults, locking it as a forced option; False if
+    ///   no string option has that name.
+    /// </summary>
     function SetString(const AName, AValue: string): Boolean;
+    /// <summary>
+    ///   Forces the integer variable AName to AValue through IEngineDefaults; False if no integer option has that
+    ///   name.
+    /// </summary>
     function SetInteger(const AName: string; const AValue: Integer): Boolean;
+    /// <summary>
+    ///   Forces the boolean variable AName to AValue through IEngineDefaults; False if no boolean option has that
+    ///   name.
+    /// </summary>
     function SetBoolean(const AName: string; const AValue: Boolean): Boolean;
   end;
 

@@ -216,12 +216,36 @@ type
     procedure AddChild(APolyNode: TPolyNode);
     function  GetNextSiblingUp: TPolyNode;
   public
+    /// <summary>
+    ///   Returns the next node when walking the polygon tree depth first: the first child if there is one, otherwise
+    ///   the next sibling of this node or of the nearest ancestor that has one; nil at the end of the tree.
+    /// </summary>
     function  GetNext: TPolyNode;
+    /// <summary>
+    ///   Number of direct children of this node, that is of the polygons contained in it (holes of an outline, or
+    ///   outlines inside a hole).
+    /// </summary>
     property  ChildCount: Integer read FCount;
+    /// <summary>
+    ///   Returns the direct child number AIndex of this node, counting from 0.
+    /// </summary>
     property  Childs[index: Integer]: TPolyNode read GetChild;
+    /// <summary>
+    ///   The node that contains this one; nil for the root of the tree.
+    /// </summary>
     property  Parent: TPolyNode read FParent;
+    /// <summary>
+    ///   True when this polygon is a hole, which is decided by how many ancestors it has (odd nesting depth).
+    /// </summary>
     property  IsHole: Boolean read IsHoleNode;
+    /// <summary>
+    ///   True when the path of this node is an open polyline and not a closed polygon (only possible for subject
+    ///   paths of the clipper).
+    /// </summary>
     property  IsOpen: Boolean read FIsOpen;
+    /// <summary>
+    ///   The path of integer points that makes the outline of this node.
+    /// </summary>
     property  Contour: TPath read FPath;
   end;
 
@@ -230,9 +254,21 @@ type
     FAllNodes: TArrayOfPolyNode; //container for ALL PolyNodes
     function GetTotal: Integer;
   public
+    /// <summary>
+    ///   Frees every node of the tree and leaves the root empty, ready for a new Execute. Also called by the
+    ///   destructor.
+    /// </summary>
     procedure Clear;
+    /// <summary>
+    ///   Returns the first top level polygon of the tree, or nil when the result is empty; combine it with GetNext to
+    ///   visit all nodes.
+    /// </summary>
     function GetFirst: TPolyNode;
     destructor Destroy; override;
+    /// <summary>
+    ///   Number of polygon nodes in the tree, not counting the hidden outer polygon that appears with negative
+    ///   offsets.
+    /// </summary>
     property Total: Integer read GetTotal;
   end;
 
@@ -370,8 +406,17 @@ type
     procedure UpdateEdgeIntoAEL(var AE: PEdge);
     property HasOpenPaths: Boolean read FHasOpenPaths;
   public
+    /// <summary>
+    ///   Creates the lists of edges, local minima and output polygons that the clipper uses and sets the default 32
+    ///   bit coordinate range. Paths are added later with AddPath or AddPaths. Clipper is the polygon clipping
+    ///   library used for the slope and 3D floor geometry of the renderer.
+    /// </summary>
     constructor Create; virtual;
     destructor Destroy; override;
+    /// <summary>
+    ///   Throws away all paths added so far (edges and local minima) and resets the coordinate range and the open
+    ///   paths flag, so the object can be reused for a new operation.
+    /// </summary>
     procedure Clear; virtual;
 
     /// <summary>Adds a path of the given type; False if it has too few vertexes to be clipped</summary>
@@ -380,6 +425,10 @@ type
     function AddPaths(const APaths: TPaths; APolyType: TPolyType; AClosed: Boolean): Boolean;
     //PreserveCollinear: Prevents removal of 'inner' vertices when three or
     //more vertices are collinear in solution polygons.
+    /// <summary>
+    ///   When True the inner vertices of three or more collinear points are kept in the solution polygons; when False
+    ///   (default) they are removed.
+    /// </summary>
     property PreserveCollinear: Boolean
       read FPreserveCollinear write FPreserveCollinear;
   end;
@@ -483,10 +532,21 @@ type
     constructor Create(AInitOptions: TInitOptions = []); reintroduce; overload;
     destructor Destroy; override;
     //ReverseSolution: reverses the default orientation
+    /// <summary>
+    ///   When True the orientation of the output polygons is reversed from the default one.
+    /// </summary>
     property ReverseSolution: Boolean read FReverseOutput write FReverseOutput;
     //StrictlySimple: when False (the default) solutions are 'weakly' simple
+    /// <summary>
+    ///   When True the solution polygons are strictly simple (no vertex touching or edge overlapping); the default
+    ///   False gives only weakly simple polygons, which is faster.
+    /// </summary>
     property StrictlySimple: Boolean read FStrictSimple write FStrictSimple;
 {$IFDEF use_xyz}
+    /// <summary>
+    ///   Callback called by the clipper to fill the Z value of the new vertices created at intersections. Available
+    ///   only when the unit is compiled with the use_xyz option.
+    /// </summary>
     property ZFillFunction: TZFillCallback read FZFillCallback write FZFillCallback;
 {$ENDIF}
   public
@@ -751,12 +811,23 @@ type
     procedure AddPath(const APath: TPath; AJoinType: TJoinType; AEndType: TEndType);
     /// <summary>Adds several paths to offset</summary>
     procedure AddPaths(const APaths: TPaths; AJoinType: TJoinType; AEndType: TEndType);
+    /// <summary>
+    ///   Frees the paths added to the offsetter and resets it, ready for a new offset operation.
+    /// </summary>
     procedure Clear;
     /// <summary>Offsets the paths by ADelta and gives the paths of the solution</summary>
     procedure Execute(out ASolution: TPaths; ADelta: Double); overload;
     /// <summary>Offsets the paths by ADelta and gives the tree of the solution</summary>
     procedure Execute(out ASolution: TPolyTree; ADelta: Double); overload;
+    /// <summary>
+    ///   Maximum ratio of the distance of a mitered corner to the offset delta before the corner is squared off
+    ///   (default 2), used for the miter join type.
+    /// </summary>
     property MiterLimit: double read FMiterLimit write FMiterLimit;
+    /// <summary>
+    ///   Maximum allowed deviation of the segments that approximate round joins and caps from a true arc; smaller
+    ///   values give smoother arcs with more vertices.
+    /// </summary>
     property ArcTolerance: double read FArcTolerance write FArcTolerance;
 
   end;

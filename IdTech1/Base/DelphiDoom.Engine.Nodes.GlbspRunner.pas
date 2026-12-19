@@ -28,7 +28,17 @@ type
   public
     /// <summary>AHexen: the maps are in the Hexen format and glBSP is told so; EArgumentNilException if ALog is nil</summary>
     constructor Create(AHexen: Boolean; const ALog: ILog);
+    /// <summary>
+    ///   Builds the nodes of AWadFile into AGwaFile with the glBSP client using AOptions and a maximum timeout;
+    ///   prints the glBSP output on the console. Returns True on success, False (after printing the error message)
+    ///   when glBSP raises EGlbspException.
+    /// </summary>
     function Run(const AWadFile, AGwaFile: string; const AOptions: TGlbspOptions): Boolean;
+    /// <summary>
+    ///   Prints a banner and calls Run with quiet and no-progress options (plus the Hexen option when the runner was
+    ///   created for Hexen) to produce GL-friendly nodes. On failure it logs a warning with the WAD name. Returns the
+    ///   result of Run.
+    /// </summary>
     function BuildGlFriendly(const AWadFile, AGwaFile: string): Boolean;
   end;
 

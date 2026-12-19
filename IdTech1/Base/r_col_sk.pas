@@ -63,9 +63,29 @@ type
   /// </summary>
   TRendererColSkDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a sky column in the 8 bit screen at the low quality detail: from dc_yl to dc_yh at column dc_x of the
+    ///   screen, it samples dc_source (the sky texture column) once every three rows and writes each sample to three
+    ///   rows, then finishes the remaining rows one by one. The texture row is chosen per game (Hexen, Strife and the
+    ///   others differ).
+    /// </summary>
     class procedure R_DrawSkyColumnLow; static;
+    /// <summary>
+    ///   Draws a sky column in the 8 bit screen at the standard detail: one texture sample per screen row from dc_yl
+    ///   to dc_yh at column dc_x, reading dc_source and starting from the texture position given by dc_texturemid and
+    ///   the view center (in Hexen from the sky top). Used in the column drawing phase for the sky.
+    /// </summary>
     class procedure R_DrawSkyColumn; static;
+    /// <summary>
+    ///   Draws a sky column in the 32 bit screen buffer (ylookupl) for the high resolution textures: the texture step
+    ///   is scaled by dc_texturefactorbits and rows come from dc_source with the sky height rules of each game. Used
+    ///   in the column drawing phase for the sky.
+    /// </summary>
     class procedure R_DrawSkyColumnHi; static;
+    /// <summary>
+    ///   Same as the high resolution sky column drawer, writing to the 32 bit screen buffer, but it averages the
+    ///   colors of two neighbouring texture rows (separate red, green and blue) for a smoother sky.
+    /// </summary>
     class procedure R_DrawSkyColumnUltra; static;
   end;
 

@@ -36,6 +36,11 @@ type
     class procedure CollectText(const AText: string); static;
     class function PakTexts(const AFileName: string): TArray<string>; static;
   public
+    /// <summary>
+    ///   Receives the ACTORDEF parser, the SNDINFO reader, the script preprocessor, the console command registry and
+    ///   the lump directory, and keeps them for the parsing methods. Raises EArgumentNilException when any of them is
+    ///   nil.
+    /// </summary>
     /// <param name="AParser">The parser of ACTORDEF, with the sinks of the engine</param>
     /// <param name="AParseSoundInfo">Reads the whole text of SNDINFO into the sound aliases</param>
     /// <param name="APreprocessor">The script preprocessor, for the SNDINFO files of the PAKs</param>
@@ -44,10 +49,33 @@ type
     constructor Create(const AParser: IActorDefParser; const AParseSoundInfo: TProc<string>;
       const APreprocessor: IScriptTextPreprocessor; const ACommands: ICommandRegistry;
       const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Initializes the script constants (SC_InitConsts) and registers the console commands that print or save the
+    ///   actordef, weapondef and state owner tables (DEH_PrintActordef, DEH_SaveActordef and so on). The saving
+    ///   commands take the file name from the first parameter.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Frees the list of state names and the script constants. The parser is deliberately kept because an I_Error
+    ///   raised while a text is being parsed ends up here with the parser still on the stack.
+    /// </summary>
     procedure ShutDown;
+    /// <summary>
+    ///   Joins every SNDINFO lump of the WAD directory and the SNDINFO and SNDINFO.txt files found in the PAKs
+    ///   (preprocessed) into one text, separated by line breaks, and gives it to the SNDINFO reader. Called once at
+    ///   startup after the WADs are loaded.
+    /// </summary>
     procedure ParseSoundInfoLumps;
+    /// <summary>
+    ///   Parses the state definitions, then every ACTORDEF lump (and DECORATE lumps when decorate_as_actordef is
+    ///   set), then the same files inside the PAKs. The startup console is disabled and a secondary progress bar is
+    ///   shown while the lumps are parsed.
+    /// </summary>
     procedure ParseActorDefLumps;
+    /// <summary>
+    ///   Gives AText to the ACTORDEF parser, which creates or changes things, states and weapons in the engine
+    ///   tables.
+    /// </summary>
     procedure ParseText(const AText: string);
   end;
 

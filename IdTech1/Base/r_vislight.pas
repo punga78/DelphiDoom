@@ -86,6 +86,10 @@ type
     // R_NewVisLight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the next free vislight of the fixed array of MAXVISLIGHTS (1024) for the current frame and advances
+    ///   the counter; when the array is full it keeps returning the last entry instead of failing.
+    /// </summary>
     class function R_NewVisLight: Pvislight_t; static;
   end;
 

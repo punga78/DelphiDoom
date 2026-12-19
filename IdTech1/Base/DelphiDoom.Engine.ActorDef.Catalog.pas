@@ -30,16 +30,63 @@ type
     class function WordsOf(ACategory: TActorDefFlagCategory): TArray<string>; static;
     function BitsToWords(ABits: Integer; ACategory: TActorDefFlagCategory): string;
   public
+    /// <summary>
+    ///   Returns the names of the bits of the flag word of ACategory (mobj flags, flags2 in Heretic and Hexen, the
+    ///   extended flag words, or the MBF21 weapon flags), taken from the lists of deh_main. The array is read the
+    ///   first time a category is asked, because the DEH lists exist only after the DEH subsystem started, then
+    ///   cached.
+    /// </summary>
     function Flags(ACategory: TActorDefFlagCategory): TArray<string>;
+    /// <summary>
+    ///   Translates a weapon name written in an ACTORDEF into its engine weapon number by calling DEH_WeaponType;
+    ///   AName is the token as written by the script.
+    /// </summary>
     function WeaponType(const AName: string): Integer;
+    /// <summary>
+    ///   Translates an ammo name written in an ACTORDEF into the engine ammo number by calling DEH_AmmoType; AName is
+    ///   the token as written by the script.
+    /// </summary>
     function AmmoType(const AName: string): Integer;
+    /// <summary>
+    ///   Translates a player class name into its number with DEH_PlayerClass in Hexen; in the other games there are
+    ///   no classes and it always answers -1.
+    /// </summary>
     function PlayerClass(const AName: string): Integer;
+    /// <summary>
+    ///   Resolves AName to a render style with R_GetRenderstyleForName and returns the canonical token of that style
+    ///   from the renderstyle_tokens table of deh_main.
+    /// </summary>
     function RenderStyleToken(const AName: string): string;
+    /// <summary>
+    ///   Looks AName up among the genders of the obituary library and returns the canonical name of the gender found.
+    /// </summary>
     function GenderName(const AName: string): string;
+    /// <summary>
+    ///   Looks AName up in the table of the actors (mobjinfo) and, when found, returns its index in AIndex and fills
+    ///   AActor with a copy of its properties: sounds as numbers, flag bits turned into word lists, radius and height
+    ///   in map units, original state numbers shifted by the ACTORDEF original state marker and the matching
+    ///   StatesDefined bits. The friction is reset to the default 0.90625 and ReplacesId to -1. Returns False when
+    ///   the name is unknown.
+    /// </summary>
     function Find(const AName: string; out AIndex: Integer; out AActor: TActorDefActor): Boolean;
+    /// <summary>
+    ///   Returns the name of the actor at AIndex in the mobjinfo table, via Info_GetMobjName.
+    /// </summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>
+    ///   Registers AOtherName as another name for the actor known as AName through Info_AddMobjNameAlias; returns
+    ///   False when neither name is known.
+    /// </summary>
     function AddAlias(const AName, AOtherName: string): Boolean;
+    /// <summary>
+    ///   Returns the index of the state name AToken in the global statenames list of sc_states, as the script parser
+    ///   needs it to resolve state labels.
+    /// </summary>
     function IndexOfToken(const AToken: string): Integer;
+    /// <summary>
+    ///   Appends the state name AEntry to the global statenames list of sc_states, so that states defined by a script
+    ///   can be referred to by name.
+    /// </summary>
     procedure Add(const AEntry: string);
   end;
 

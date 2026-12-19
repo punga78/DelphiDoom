@@ -47,10 +47,28 @@ type
     FKind: TEngineInfoGroupKind;
     function List: TObject;
   public
+    /// <summary>
+    ///   Stores which of the deh_main group lists (infighting, projectile or splash, given by AKind) this adapter
+    ///   reads; the list itself is looked up at each call, since DEH_Init creates it after the engine is composed.
+    /// </summary>
     constructor Create(const AKind: TEngineInfoGroupKind);
+    /// <summary>
+    ///   Returns the number of names in the selected deh_main group list, or 0 while the list has not been created
+    ///   yet.
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Returns the group name stored at AIndex in the selected deh_main list; the list must already exist.
+    /// </summary>
     function Name(const AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the position of AName in the selected deh_main group list, or -1 if it is not there.
+    /// </summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>
+    ///   Appends AName to the selected deh_main group list and returns its new index, so that a patch can define a
+    ///   new group.
+    /// </summary>
     function Add(const AName: string): Integer;
   end;
 

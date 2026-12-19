@@ -23,6 +23,11 @@ type
   /// </summary>
   TEngineScriptMobjConstants = class(TInterfacedObject, IScriptConstantProvider)
   public
+    /// <summary>
+    ///   Fills ATable with the constants scripts use for mobjs: overlay alignments alLeft, alRight, alCenter, one
+    ///   constant per flag name numbered by word (flags from 0, flags2 from 32 in Heretic and Hexen, the extended
+    ///   words from 64 to 224), the state names with their indexes, and one constant per mobj type.
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 

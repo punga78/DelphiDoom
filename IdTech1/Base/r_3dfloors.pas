@@ -72,36 +72,63 @@ type
     // R_RenderThickSideRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the masked thick side (the side of a 3D floor control sector) of drawseg ds for columns x1 to x2. Does
+    ///   nothing if ds has no midsec; picks the one or two range version, normal or double precision according to the
+    ///   ds data. Called during masked rendering.
+    /// </summary>
     class procedure R_RenderThickSideRange(const ds: Pdrawseg_t; const x1, x2: integer); static;
     //==============================================================================
     //
     // R_StoreThickSideRange
     //
     //==============================================================================
+    /// <summary>
+    ///   During wall rendering, stores in ds the 3D floor side to draw later: sets maskedtexture and the column
+    ///   array, the control sector midsec, its side and the vertical ranges (with light and fog) that are not hidden.
+    ///   Handles control sectors on both sides or on the back only.
+    /// </summary>
     class procedure R_StoreThickSideRange(const ds: Pdrawseg_t; const frontsector, backsector: Psector_t); static;
     //==============================================================================
     //
     // R_3dVisplaneFromSubsector
     //
     //==============================================================================
+    /// <summary>
+    ///   Called from the BSP traversal for each subsector in a sector with a 3D floor. Takes the lightlevel of the
+    ///   control sector into floorlightlevel^, builds the clipped visplane of the virtual floor or ceiling and stores
+    ///   it in the visplane3d list (curmidvis). Does nothing without control sector.
+    /// </summary>
     class procedure R_3dVisplaneFromSubsector(const ssector: Psubsector_t; const floorlightlevel: Psmallint); static;
     //==============================================================================
     //
     // R_DrawFFloors
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the stored 3D floor visplanes, from the last to the first, skipping those flagged SRF_DONOTDRAW, after
+    ///   starting the depth buffer. Single thread version, called after the walls of the frame.
+    /// </summary>
     class procedure R_DrawFFloors; static;
     //==============================================================================
     //
     // R_DrawFFloorsMultiThread
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as R_DrawFFloors but, after drawing the planes, also flashes the depth buffer spans with the worker
+    ///   threads (R_FlashSpansToDepthBufferMT).
+    /// </summary>
     class procedure R_DrawFFloorsMultiThread; static;
     //==============================================================================
     //
     // R_ClearVisPlanes3d
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the buffers (top, bottom, real top and bottom) of every allocated 3D visplane and resets
+    ///   maxvisplane3d, since they depend on the screen width; called when the display mode changes.
+    /// </summary>
     class procedure R_ClearVisPlanes3d; static;
   end;
 

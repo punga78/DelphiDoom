@@ -41,12 +41,31 @@ type
   strict private
     FMonsters: TInfoRandomMonsters;
   public
+    /// <summary>
+    ///   Builds the monster sorter of the info library over AMobjs (the things table), ARules (the game rules for
+    ///   classes and skips) and ARandom (the random number source) and owns it until Destroy.
+    /// </summary>
     constructor Create(const AMobjs: IInfoMobjSource; const ARules: IInfoRandomRules;
       const ARandom: IInfoRandom);
     destructor Destroy; override;
+    /// <summary>
+    ///   Sorts the monsters of the things table into the health classes used for random placement; the thresholds are
+    ///   read at the first call and a second call does nothing.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Forgets the monster classes so that a later Initialize rebuilds them, for instance after the things table
+    ///   was changed by a patch.
+    /// </summary>
     procedure ShutDown;
+    /// <summary>
+    ///   Picks at random a monster of the same health class as AType, after the rules throw away the right number of
+    ///   random numbers; the sorter must have been initialized.
+    /// </summary>
     function SelectMonster(const AType: Integer): Integer;
+    /// <summary>
+    ///   Tells whether the thing type AType counts as a monster under the rules of the current game.
+    /// </summary>
     function IsMonster(const AType: Integer): Boolean;
   end;
 

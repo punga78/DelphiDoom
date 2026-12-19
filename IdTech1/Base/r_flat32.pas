@@ -71,6 +71,11 @@ type
   /// </summary>
   TRendererFlat32Drawers = class sealed
   public
+    /// <summary>
+    ///   Draws one horizontal span of a flat on the 32 bit screen from a parameter record (fi, Pflatrenderinfo32_t:
+    ///   source, row, x1 and x2, texture fractions and steps, light level, fog), used by the flat worker threads.
+    ///   With a light level of 0 or more it uses the precalculated light tables, otherwise the inverse colormap.
+    /// </summary>
     class procedure R_DrawSpanNormalMT(const fi: pointer); static;
   end;
 

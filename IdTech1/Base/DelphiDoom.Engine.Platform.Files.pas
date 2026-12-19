@@ -31,13 +31,29 @@ type
     FZone: IZoneAllocator;
     FShutdown: IEngineShutdown;
   public
+    /// <summary>
+    ///   Receives the file store, the zone allocator that holds what ReadFile reads, and the shutdown service used to
+    ///   report unreadable files as I_Error. Raises EArgumentNilException when one is nil.
+    /// </summary>
     /// <param name="AZone">Holds what ReadFile reads</param>
     /// <param name="AShutdown">Stops the game when a file can not be read (I_Error)</param>
     /// <remarks>Raises EArgumentNilException if AStore, AZone or AShutdown is nil</remarks>
     constructor Create(const AStore: IFileStore; const AZone: IZoneAllocator;
       const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Writes ALength bytes from ASource to the file AName through the file store, replacing it; returns True on
+    ///   success. Replaces M_WriteFile.
+    /// </summary>
     function WriteFile(const AName: string; const ASource: Pointer; const ALength: Integer): Boolean;
+    /// <summary>
+    ///   Appends ALength bytes from ASource to the file AName through the file store and returns the value the store
+    ///   gives. Replaces M_AppendFile.
+    /// </summary>
     function AppendFile(const AName: string; const ASource: Pointer; const ALength: Integer): Integer;
+    /// <summary>
+    ///   Reads the whole file AName into a block allocated in the zone (static tag) and returns its length in
+    ///   ABuffer; the caller frees it with Z_Free. A file that cannot be read stops the game with an I_Error.
+    /// </summary>
     function ReadFile(const AName: string; var ABuffer: Pointer): Integer;
   end;
 

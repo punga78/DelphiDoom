@@ -38,6 +38,10 @@ type
   /// <summary>The random numbers of the action parameters and of the things placed at random: N_Random, the generator outside the demos</summary>
   TEngineParamRandom = class(TInterfacedObject, IActorDefParamRandom, IInfoRandom)
   public
+    /// <summary>
+    ///   Returns the next value of N_Random, the engine generator that is not tied to the demo sequence, so random
+    ///   action parameters and random placement do not disturb demo playback.
+    /// </summary>
     function Next: Integer;
   end;
 

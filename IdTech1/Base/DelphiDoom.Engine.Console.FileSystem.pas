@@ -22,8 +22,19 @@ type
   /// </summary>
   TEngineConsoleFileSystem = class(TInterfacedObject, IConsoleFileSystem)
   public
+    /// <summary>
+    ///   Expands AFileName to a full path with fexpand of d_delphi, as the old C_ExecCommandFile did before opening a
+    ///   console script.
+    /// </summary>
     function ExpandFileName(const AFileName: string): string;
+    /// <summary>
+    ///   Tells whether AFileName exists on disk, using fexists of d_delphi.
+    /// </summary>
     function FileExists(const AFileName: string): Boolean;
+    /// <summary>
+    ///   Reads the text file AFileName line by line into an array, stopping at the end of the file or at the first
+    ///   I/O error. A missing or unreadable file gives the lines read so far (possibly none) and raises nothing.
+    /// </summary>
     function ReadLines(const AFileName: string): TArray<string>;
   end;
 

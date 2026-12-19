@@ -23,8 +23,20 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Receives the lumps service used to check that a flat exists and keeps it. Textures are checked through the
+    ///   renderer texture table instead. Raises EArgumentNilException when ALumps is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   True when a lump with the name AName exists among the loaded files (CheckNumForName is not -1). The ANIMDEFS
+    ///   parser uses it to leave out the animation of a flat that does not exist.
+    /// </summary>
     function HasFlat(const AName: string): Boolean;
+    /// <summary>
+    ///   True when the texture table of the renderer has a texture named AName (R_CheckTextureNumForName is not -1).
+    ///   The ANIMDEFS parser uses it to leave out the animation of a missing texture.
+    /// </summary>
     function HasTexture(const AName: string): Boolean;
   end;
 

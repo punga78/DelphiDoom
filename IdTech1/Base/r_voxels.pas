@@ -60,6 +60,10 @@ type
     constructor Create(const name: string; const offset, scale: fixed_t; flags: Cardinal;
       const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
     destructor Destroy; override;
+    /// <summary>
+    ///   Radius of the voxel model: the largest range among the columns of its frames, in fixed point, computed when
+    ///   the model is created.
+    /// </summary>
     property radius: fixed_t read fradius;
   end;
 
@@ -83,24 +87,40 @@ type
     // The default palette, that gives the colors of the voxels: given by the composition root
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives the default palette from the composition root; it gives the colors of the voxels. Voxel columns
+    ///   cannot be built until this is called, otherwise R_VoxelColumnFromBuffer stops the game with I_Error.
+    /// </summary>
     class procedure R_ConfigureVoxelPalette(const APalette: IEngineDefaultPalette); static;
     //==============================================================================
     //
     // R_InitVoxels
     //
     //==============================================================================
+    /// <summary>
+    ///   Loads the voxels of the game: allocates a temporary voxel buffer, runs VX_InitVoxels to read the voxel
+    ///   definitions and models, and frees the buffer. Called from R_Init.
+    /// </summary>
     class procedure R_InitVoxels; static;
     //==============================================================================
     //
     // R_VoxelsDone
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the voxel models and the voxel manager through VX_VoxelsDone. Called at renderer shutdown.
+    /// </summary>
     class procedure R_VoxelsDone; static;
     //==============================================================================
     //
     // R_DrawVoxel
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the voxels of the visible sprite vis during the sprite pass: clips them against the drawsegs that
+    ///   obscure the screen range vx1 to vx2 and against the floor and ceiling clips, then draws the voxel models of
+    ///   the thing.
+    /// </summary>
     class procedure R_DrawVoxel(const vis: Pvissprite_t); static;
   end;
 

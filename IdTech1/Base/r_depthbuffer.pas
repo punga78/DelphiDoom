@@ -59,96 +59,169 @@ type
     // R_DrawSpanToDepthBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Writes the current distance db_distance into the 32 bit depth buffer for the span ds_y, ds_x1 to ds_x2 (the
+    ///   span registers of r_span). Used as the span hook when the renderer is single threaded; floors and ceilings
+    ///   thus record their depth for the 3D floor and sprite depth tests.
+    /// </summary>
     class procedure R_DrawSpanToDepthBuffer; static;
     //==============================================================================
     //
     // R_StoreSpanToDepthBufferMT
     //
     //==============================================================================
+    /// <summary>
+    ///   Multi threaded variant of the span depth write: instead of writing, it stores the destination, distance and
+    ///   length of the span ds_y, ds_x1 to ds_x2 in a cache and widens the min and max rows touched.
+    ///   R_FlashSpansToDepthBufferMT writes the cache later.
+    /// </summary>
     class procedure R_StoreSpanToDepthBufferMT; static;
     //==============================================================================
     //
     // R_FlashSpansToDepthBufferMT
     //
     //==============================================================================
+    /// <summary>
+    ///   Writes the cached spans to the depth buffer, splitting the touched rows into 4 or 8 ranges (by CPU count)
+    ///   run on worker threads; small ranges (under 16 rows) run in the calling thread. Empties the span cache
+    ///   afterwards.
+    /// </summary>
     class procedure R_FlashSpansToDepthBufferMT; static;
     //==============================================================================
     //
     // R_DrawColumnWithDepthBufferCheckWrite
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the current column with cfunc only on the rows where the depth buffer is not nearer than this column,
+    ///   and updates the buffer there. The depth is computed from dc_iscale as the reciprocal in fixed point. Calls
+    ///   cfunc once per run of visible rows, temporarily changing dc_yl and dc_yh, and restores them.
+    /// </summary>
     class procedure R_DrawColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure); overload; static;
     //==============================================================================
     //
     // R_DrawColumnWithDepthBufferCheckWrite
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as the other overload but with the depth given in depth instead of computed from dc_iscale. Rows whose
+    ///   stored depth is not greater than depth are written with depth and drawn by cfunc in runs; dc_yl and dc_yh
+    ///   are restored afterwards.
+    /// </summary>
     class procedure R_DrawColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DrawBatchColumnWithDepthBufferCheckWrite
     //
     //==============================================================================
+    /// <summary>
+    ///   Batch column version of the write check: derives the depth from dc_iscale and runs the depth test and cfunc
+    ///   for each of the num_batch_columns columns starting at dc_x, updating the depth buffer for the rows that
+    ///   pass.
+    /// </summary>
     class procedure R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure); overload; static;
     //==============================================================================
     //
     // R_DrawBatchColumnWithDepthBufferCheckWrite
     //
     //==============================================================================
+    /// <summary>
+    ///   Batch column depth test with the depth given in depth. For each column from dc_x it writes depth into the
+    ///   buffer for the rows that pass and calls cfunc on the runs; it forces num_batch_columns to 1 while calling
+    ///   and restores dc_x, dc_yl, dc_yh and the count.
+    /// </summary>
     class procedure R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DrawColumnWithDepthBufferCheckOnly
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the current column with cfunc only on the rows where the depth buffer is not nearer, without writing
+    ///   the depth buffer (used for translucent or masked parts). Depth is derived from dc_iscale.
+    /// </summary>
     class procedure R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure); overload; static;
     //==============================================================================
     //
     // R_DrawColumnWithDepthBufferCheckOnly
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as the other check only overload but the depth is given in depth. Calls cfunc on runs of rows that pass
+    ///   the test and restores dc_yl and dc_yh; the depth buffer is not modified.
+    /// </summary>
     class procedure R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DrawBatchColumnWithDepthBufferCheckOnly
     //
     //==============================================================================
+    /// <summary>
+    ///   Batch column check only variant: derives the depth from dc_iscale and runs the depth test for each batch
+    ///   column without modifying the depth buffer.
+    /// </summary>
     class procedure R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure); overload; static;
     //==============================================================================
     //
     // R_DrawBatchColumnWithDepthBufferCheckOnly
     //
     //==============================================================================
+    /// <summary>
+    ///   Batch column check only variant with the depth given in depth. For each column from dc_x it calls cfunc on
+    ///   runs of rows that pass the test, with num_batch_columns forced to 1 meanwhile; the depth buffer is not
+    ///   modified and the column registers are restored.
+    /// </summary>
     class procedure R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DepthBufferAt
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the depth value stored at screen position x, y (relative to the view window) in the current depth
+    ///   buffer. Used for example by the voxel drawer to compare against a depth.
+    /// </summary>
     class function R_DepthBufferAt(const x, y: integer): Cardinal; static;
     //==============================================================================
     //
     // R_InitDepthBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Allocates and clears the 32 bit depth buffer sized to the screen, resets the span cache limits and creates
+    ///   the worker thread that clears the buffer between frames. Leaves the depth buffer inactive.
+    /// </summary>
     class procedure R_InitDepthBuffer; static;
     //==============================================================================
     //
     // R_ShutDownDepthBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Waits for the clearing thread, frees the thread, the depth buffers and the span cache. Called when the
+    ///   renderer shuts down.
+    /// </summary>
     class procedure R_ShutDownDepthBuffer; static;
     //==============================================================================
     //
     // R_StartDepthBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts depth buffering for the frame (called by the 3D floor code): picks the span hook (cached multi
+    ///   threaded or direct), recomputes the row lookup when the view or screen size changed, advances to the next
+    ///   buffer and marks the depth buffer active. Does nothing if already active.
+    /// </summary>
     class procedure R_StartDepthBuffer; static;
     //==============================================================================
     //
     // R_StopDepthBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Marks the depth buffer inactive and, if it was used this frame, hands the buffer to the worker thread to
+    ///   clear for the next frame. Called at the end of the things drawing.
+    /// </summary>
     class procedure R_StopDepthBuffer; static;
   end;
 

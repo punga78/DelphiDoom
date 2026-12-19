@@ -30,35 +30,133 @@ type
     FRandom: IGameRandom;
     FZone: IZoneAllocator;
   public
+    /// <summary>
+    ///   Receives the random generator and the zone allocator and keeps them. NextRandom reads the play series of
+    ///   ARandom; AllocateScript takes the script thinkers from AZone. Raises EArgumentNilException when either is
+    ///   nil.
+    /// </summary>
     /// <param name="ARandom">The generator whose play series NextRandom reads</param>
     /// <param name="AZone">Holds the thinkers of the scripts (PU_LEVSPEC)</param>
     constructor Create(const ARandom: IGameRandom; const AZone: IZoneAllocator);
+    /// <summary>
+    ///   Returns the engine constant TICRATE, the number of game tics in one second, so the ACS machine can convert
+    ///   script delays.
+    /// </summary>
     function TicsPerSecond: Integer;
+    /// <summary>
+    ///   Returns the number of the map being played, read from the game session global (GameMap).
+    /// </summary>
     function CurrentMap: Integer;
+    /// <summary>
+    ///   Returns the tics elapsed since the level started, read from the tick state (LevelTime).
+    /// </summary>
     function LevelTime: Integer;
+    /// <summary>
+    ///   Maps the session globals to the ACS game type: single player when not in a net game, net deathmatch when
+    ///   DeathMatch is not 0, otherwise net cooperative.
+    /// </summary>
     function GameType: TAcsGameType;
+    /// <summary>
+    ///   Returns the current skill level of the session as its ordinal number.
+    /// </summary>
     function GameSkill: Integer;
+    /// <summary>
+    ///   Counts the player slots flagged as in game in the session, up to MAXPLAYERS.
+    /// </summary>
     function PlayerCount: Integer;
+    /// <summary>
+    ///   Returns the next value of the play random series of the injected generator, so scripts stay in sync with the
+    ///   deterministic game state.
+    /// </summary>
     function NextRandom: Integer;
+    /// <summary>
+    ///   Allocates a zeroed acs_t in the zone (PU_LEVSPEC), sets its thinker function to TH_InterpretACS and adds it
+    ///   to the thinker list. Returns the script record that follows the thinker header.
+    /// </summary>
     function AllocateScript: PAcsScript;
+    /// <summary>
+    ///   Takes the thinker header that precedes AScript and removes it from the thinker list with P_RemoveThinker,
+    ///   which frees the zone block on a later tick.
+    /// </summary>
     procedure ReleaseScript(AScript: PAcsScript);
+    /// <summary>
+    ///   Runs a line special for a script: casts ALine and AActivator to Pline_t and Pmobj_t and calls
+    ///   P_ExecuteLineSpecial with ASpecial, the argument array and ASide. In the non-Hexen games it goes through the
+    ///   UDMF special routines.
+    /// </summary>
     procedure ExecuteLineSpecial(ASpecial: Integer; const AArguments: TAcsSpecialArguments;
       ALine, AActivator: Pointer; ASide: Integer);
+    /// <summary>
+    ///   Returns True when any sector with tag ATag has specialdata set, meaning a door, floor, platform or similar
+    ///   thinker is already working on it. Scans all sectors with the tag.
+    /// </summary>
     function IsTagBusy(ATag: Integer): Boolean;
+    /// <summary>
+    ///   Forwards to PO_Busy and tells whether polyobject number APolyobject is currently moving or rotating.
+    /// </summary>
     function IsPolyobjectBusy(APolyobject: Integer): Boolean;
+    /// <summary>
+    ///   Looks up AFlatName with R_FlatNumForName and stores it in the floorpic (AFloor True) or ceilingpic of every
+    ///   sector with tag ATag.
+    /// </summary>
     procedure ChangeSectorFlat(ATag: Integer; const AFlatName: string; AFloor: Boolean);
+    /// <summary>
+    ///   Counts map objects. With ATid not 0 it walks the objects with that tid, filtering by the translated type
+    ///   unless AThingType is 0; without ATid it walks the thinker list for mobjs of that type. Dead monsters
+    ///   (MF_COUNTKILL with health 0 or less) are never counted, and unknown types give 0.
+    /// </summary>
     function CountThings(AThingType, ATid: Integer): Integer;
+    /// <summary>
+    ///   Resolves ATextureName and writes it to the middle, bottom or top texture (by APosition) of side ASide of
+    ///   every line with tag ALineTag.
+    /// </summary>
     procedure SetLineTexture(ALineTag, ASide, APosition: Integer; const ATextureName: string);
+    /// <summary>
+    ///   Sets or clears the ML_BLOCKING flag in the flags of every line with tag ALineTag, according to ABlocking.
+    /// </summary>
     procedure SetLineBlocking(ALineTag: Integer; ABlocking: Boolean);
+    /// <summary>
+    ///   Assigns ASpecial and the five arguments to every line with tag ALineTag. In the non-Hexen games the special
+    ///   number is first remapped between the normal and the UDMF special ranges.
+    /// </summary>
     procedure SetLineSpecial(ALineTag, ASpecial: Integer;
       const AArguments: TAcsLineSpecialArguments);
+    /// <summary>
+    ///   Sets the special of line ALine to 0 so it cannot be triggered again; does nothing when ALine is nil.
+    /// </summary>
     procedure ClearLineSpecial(ALine: Pointer);
+    /// <summary>
+    ///   Plays the sound named ASoundName at AVolume from the sound origin of the front sector of ALine; with a nil
+    ///   line the sound is played without origin.
+    /// </summary>
     procedure PlaySectorSound(ALine: Pointer; const ASoundName: string; AVolume: Integer);
+    /// <summary>
+    ///   Plays ASoundName at AVolume from every map object with tid ATid, one sound per object found.
+    /// </summary>
     procedure PlayThingSound(ATid: Integer; const ASoundName: string; AVolume: Integer);
+    /// <summary>
+    ///   Plays ASoundName at AVolume with no origin, so it is heard at the same level by everyone.
+    /// </summary>
     procedure PlayAmbientSound(const ASoundName: string; AVolume: Integer);
+    /// <summary>
+    ///   Starts a sound sequence at the front sector sound origin of ALine (nil origin if no line). Hexen starts the
+    ///   named sequence; the other games just play the sound with that name.
+    /// </summary>
     procedure StartSoundSequence(ALine: Pointer; const ASequenceName: string);
+    /// <summary>
+    ///   Shows AText to the player that owns AActivator, or to the console player when the activator is nil or not a
+    ///   player. Hexen uses P_SetMessage; the other games store the text in the player message field.
+    /// </summary>
     procedure ShowMessage(AActivator: Pointer; const AText: string);
+    /// <summary>
+    ///   Sets the message of every player slot flagged as in game to AText (P_SetMessage in Hexen, the player message
+    ///   field elsewhere).
+    /// </summary>
     procedure ShowMessageToAll(const AText: string);
+    /// <summary>
+    ///   Sets the message of the console player only to AText (P_SetMessage in Hexen, the player message field
+    ///   elsewhere).
+    /// </summary>
     procedure ShowConsoleMessage(const AText: string);
   end;
 

@@ -40,6 +40,11 @@ type
     function ReadData(ALump: Integer): TBlockmapData;
     procedure StoreData(const AData: TBlockmapData);
   public
+    /// <summary>
+    ///   Receives the blockmap builder, the lump reader and the slime trail remover of the library, the command line
+    ///   (for -blockmap), the lumps, the zone allocator for the level memory and the shutdown service for fatal
+    ///   errors. Raises EArgumentNilException when any of them is nil.
+    /// </summary>
     /// <param name="ACommandLine">Where -blockmap (always build the blockmap) is looked for</param>
     /// <param name="ALumps">Gives the lump BLOCKMAP</param>
     /// <param name="AZone">The memory of the level</param>
@@ -47,6 +52,12 @@ type
     constructor Create(const ABuilder: IBlockmapBuilder; const ALumpReader: IBlockmapLumpReader;
       const ASlimeTrails: ISlimeTrailRemover; const ACommandLine: ICommandLine;
       const ALumps: IEngineLumps; const AZone: IZoneAllocator; const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Loads the blockmap of the level whose BLOCKMAP lump is ALump: it uses the lump when it is usable (not with
+    ///   -blockmap or a large map), otherwise builds it from vertexes and lines. It stores it in level zone memory in
+    ///   blockmaplump, blockmap, bmaporgx, bmaporgy, bmapwidth, bmapheight and clears blocklinks. A library error
+    ///   stops the game.
+    /// </summary>
     procedure Load(ALump: Integer);
     /// <summary>
     ///   Slime trails are inherent to Doom's coordinate system: a node builder cannot avoid them

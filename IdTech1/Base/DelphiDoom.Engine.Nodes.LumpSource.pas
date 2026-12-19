@@ -24,11 +24,31 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Receives the lump directory of the engine (w_wad) that the nodes library reads from. Raises
+    ///   EArgumentNilException when ALumps is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the number of lumps in the engine directory.
+    /// </summary>
     function GetLumpCount: Integer;
+    /// <summary>
+    ///   Returns the name of lump ALump as stored in the directory, or an empty string when the index is out of
+    ///   range.
+    /// </summary>
     function LumpName(ALump: Integer): string;
+    /// <summary>
+    ///   Returns the size in bytes of lump ALump.
+    /// </summary>
     function LumpLength(ALump: Integer): Integer;
+    /// <summary>
+    ///   Copies the whole content of lump ALump into a new byte array; an empty lump gives an empty array.
+    /// </summary>
     function ReadLump(ALump: Integer): TBytes;
+    /// <summary>
+    ///   Returns the number of the lump called AName, or a negative value when it does not exist (CheckNumForName).
+    /// </summary>
     function FindLump(const AName: string): Integer;
   end;
 

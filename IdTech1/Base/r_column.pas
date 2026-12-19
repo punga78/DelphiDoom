@@ -80,10 +80,35 @@ type
       // first pixel in a column (possibly virtual)
       dc_source: PByteArray;
   public
+    /// <summary>
+    ///   Software renderer column drawer for the lowest detail level: draws a wall or sprite column in 8 bit, three
+    ///   rows per texture lookup and two pixels wide, and skips odd columns. Reads dc_x, dc_yl, dc_yh, dc_source,
+    ///   dc_colormap, dc_iscale and dc_texturemid and writes the 8 bit screen buffer directly.
+    /// </summary>
     class procedure DrawLowest; static;
+    /// <summary>
+    ///   Software renderer column drawer for low detail: 8 bit column of dc_x from dc_yl to dc_yh, sampling the
+    ///   texture once for every three screen rows. Uses dc_source, dc_colormap, dc_iscale and dc_texturemid and
+    ///   writes the 8 bit screen buffer.
+    /// </summary>
     class procedure DrawLow; static;
+    /// <summary>
+    ///   Standard 8 bit column drawer, the classic Doom R_DrawColumn: for each row from dc_yl to dc_yh it looks up
+    ///   the texel in dc_source (128 row mask), maps it through dc_colormap and writes it to the 8 bit screen buffer,
+    ///   with the loop unrolled.
+    /// </summary>
     class procedure DrawMedium; static;
+    /// <summary>
+    ///   True color column drawer for high detail: draws the column into the 32 bit screen buffer using the light
+    ///   tables of the current light level, the fog flag and the texture factor bits for hi resolution textures, with
+    ///   variants for large and small texture steps. Inverse colormaps are handled when the light level is negative.
+    /// </summary>
     class procedure DrawHi; static;
+    /// <summary>
+    ///   True color column drawer for ultra detail: like DrawHi but it blends the neighbouring texels (linear
+    ///   filtering) before applying the light tables, writing the 32 bit screen buffer. Uses dc_texturefactorbits for
+    ///   hi resolution textures and handles inverse colormaps.
+    /// </summary>
     class procedure DrawUltra; static;
   end;
 implementation

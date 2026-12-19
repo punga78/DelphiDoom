@@ -66,10 +66,28 @@ type
       const ASectors, ALines, ASides, ASegs: IUdmfMapPartApplier;
       const ASaveFileNames: ISaveFileNames; const ALumps: IEngineLumps;
       const AZone: IZoneAllocator; const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Prepares map AMapName for loading. For a TEXTMAP map it converts the text, stores the extra records in the
+    ///   zone with the level tag, writes the vanilla lumps to a PWAD in DATA\WADS named after the map and the TEXTMAP
+    ///   CRC32, loads that file at runtime and returns True. For a vanilla map it only reads the extra lumps (THINGS2
+    ///   and similar) and returns False.
+    /// </summary>
     function Prepare(const AMapName: string): Boolean;
+    /// <summary>
+    ///   Writes the extra UDMF data into sides[] through the sides applier. Returns the applier result.
+    /// </summary>
     function ApplySides: Boolean;
+    /// <summary>
+    ///   Writes the extra UDMF data into lines[] through the lines applier. Returns the applier result.
+    /// </summary>
     function ApplyLines: Boolean;
+    /// <summary>
+    ///   Writes the extra UDMF data into segs[] through the segs applier. Returns the applier result.
+    /// </summary>
     function ApplySegs: Boolean;
+    /// <summary>
+    ///   Writes the extra UDMF data into sectors[] through the sectors applier. Returns the applier result.
+    /// </summary>
     function ApplySectors: Boolean;
   end;
 

@@ -82,30 +82,51 @@ type
     // P_InitThinkers
     //
     //==============================================================================
+    /// <summary>
+    ///   Empties the thinker list of the world; called when a level is set up, before any thinker is added. Stops the
+    ///   game with an error if the world was not configured.
+    /// </summary>
     class procedure P_InitThinkers; static;
     //==============================================================================
     //
     // P_AddThinker
     //
     //==============================================================================
+    /// <summary>
+    ///   Appends thinker to the end of the thinker list of the world. The zone memory of the thinker must come from
+    ///   Z_Malloc and its first field be thinker_t.
+    /// </summary>
     class procedure P_AddThinker(thinker: Pthinker_t); static;
     //==============================================================================
     //
     // P_RemoveThinker
     //
     //==============================================================================
+    /// <summary>
+    ///   Marks the thinker for removal in the thinker list; it is not freed immediately but when its turn in the list
+    ///   comes up.
+    /// </summary>
     class procedure P_RemoveThinker(thinker: Pthinker_t); static;
     //==============================================================================
     //
     // P_Ticker
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs one game tic of the level. Does nothing while paused, while the menu is open in a single player game,
+    ///   or while the console is open outside demos. Otherwise it fires script events, thinks each player, runs all
+    ///   thinkers, updates specials, animated surfaces and respawns, fires tick and timer script events, and
+    ///   increments the level time.
+    /// </summary>
     class procedure P_Ticker; static;
     //==============================================================================
     //
     // P_ThinkerIsRemoved
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns True when thinker has been marked as removed from the list and is waiting to be freed.
+    /// </summary>
     class function P_ThinkerIsRemoved(thinker: Pthinker_t): boolean; static;
     //==============================================================================
     //
@@ -113,6 +134,9 @@ type
     // The console, given by the composition root
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the console AConsole, given by the composition root, that P_Ticker asks whether it is active.
+    /// </summary>
     class procedure P_ConfigureTickerConsole(const AConsole: IEngineConsole); static;
     //==============================================================================
     //
@@ -120,6 +144,10 @@ type
     // Where the time of the level is kept, for the world of the composition root
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the pointers to the level time, the frozen flag, the suspended flag (and, in Hexen, the timer game)
+    ///   kept in TTickState, so the world can read the time of the level.
+    /// </summary>
     class function P_WorldTime: TEngineWorldTime; static;
     //==============================================================================
     //
@@ -127,6 +155,10 @@ type
     // The world, given by the composition root; p_tick owns it from here on
     //
     //==============================================================================
+    /// <summary>
+    ///   Installs AWorld as the world of the level, freeing the previous one if it is a different object. From then
+    ///   on p_tick owns it and frees it at finalization.
+    /// </summary>
     class procedure P_ConfigureWorld(const AWorld: TEngineWorld); static;
     //==============================================================================
     //
@@ -135,6 +167,9 @@ type
     // their state in it (I_Error if P_ConfigureWorld() was not called)
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the world of the level. Stops the game with an error if P_ConfigureWorld was never called.
+    /// </summary>
     class function P_World: TEngineWorld; static;
     //==============================================================================
     //
@@ -143,6 +178,9 @@ type
     // walk the list from here (thinkercap stays the memory behind it)
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the head of the thinker list of the world, from which the saved games walk the list.
+    /// </summary>
     class function P_ThinkerHead: Pthinker_t; static;
   end;
 

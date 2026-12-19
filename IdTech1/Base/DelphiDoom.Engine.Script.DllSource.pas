@@ -27,9 +27,21 @@ type
     FTempFiles: ITempFiles;
     class function GameFolders: TArray<string>; static;
   public
+    /// <summary>
+    ///   APakFiles finds the DLL in the PAK file system and ATempFiles names the temporary copy; both are kept.
+    ///   Raises EArgumentNilException if either is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If a dependency is nil</exception>
     constructor Create(const APakFiles: IPakFileSystem; const ATempFiles: ITempFiles);
+    /// <summary>
+    ///   Returns the upper case short file name (no folders) of AName, used as the key that identifies a script DLL.
+    /// </summary>
     function KeyOf(const AName: string): string;
+    /// <summary>
+    ///   Looks for AName in the PAK system with the game folders as preferred places, then by short name in the DLL
+    ///   folder. If found, copies the stream to a temporary file and returns True with its path in APath; otherwise
+    ///   returns False with APath empty.
+    /// </summary>
     function Extract(const AName: string; out APath: string): Boolean;
   end;
 

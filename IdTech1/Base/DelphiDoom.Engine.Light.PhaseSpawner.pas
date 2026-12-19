@@ -22,6 +22,11 @@ type
   /// </summary>
   TEngineLightPhaseSpawner = class(TInterfacedObject, ILightPhaseSpawner)
   public
+    /// <summary>
+    ///   Spawns the phased light thinker (phase_t in zone memory) for the sector behind ASector, using ABase and
+    ///   AIndex, by calling P_SpawnPhasedLight of udmf_lights. Kept separate from the light facade to avoid a
+    ///   circular dependency.
+    /// </summary>
     procedure SpawnPhased(const ASector: ILightSector; ABase, AIndex: Integer);
   end;
 

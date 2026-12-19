@@ -45,13 +45,42 @@ type
     FProjectile: TInfoGroupNames;
     FSplash: TInfoGroupNames;
   public
+    /// <summary>
+    ///   Builds the name tables of the infighting (IG_), projectile (PG_) and splash (SG_) groups, each with its
+    ///   fixed constants and the group names read from the definitions, and registers the constants with the engine
+    ///   constants sink. PG_BARON exists only in the Doom build.
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>
+    ///   Returns the text of the infighting group number AValue, using the fixed names IG_DEFAULT and IG_INVALID and
+    ///   the groups named by the definitions. Used when a group is written back as text.
+    /// </summary>
     function InfightingToText(const AValue: Integer): string;
+    /// <summary>
+    ///   Returns the infighting group number for the text AText, using the fixed IG_ names and the groups named by
+    ///   the definitions. The inverse of InfightingToText.
+    /// </summary>
     function InfightingToValue(const AText: string): Integer;
+    /// <summary>
+    ///   Returns the text of the projectile group number AValue (PG_GROUPLESS, PG_INVALID, PG_DEFAULT, PG_BARON in
+    ///   Doom, or a group named by the definitions).
+    /// </summary>
     function ProjectileToText(const AValue: Integer): string;
+    /// <summary>
+    ///   Returns the projectile group number for the text AText, using the fixed PG_ names and the groups named by
+    ///   the definitions. The inverse of ProjectileToText.
+    /// </summary>
     function ProjectileToValue(const AText: string): Integer;
+    /// <summary>
+    ///   Returns the text of the splash group number AValue (SG_DEFAULT, SG_INVALID or a group named by the
+    ///   definitions).
+    /// </summary>
     function SplashToText(const AValue: Integer): string;
+    /// <summary>
+    ///   Returns the splash group number for the text AText, using the fixed SG_ names and the groups named by the
+    ///   definitions. The inverse of SplashToText.
+    /// </summary>
     function SplashToValue(const AText: string): Integer;
   end;
 

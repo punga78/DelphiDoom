@@ -39,9 +39,25 @@ type
   public
     /// <summary>The problems of the headers go to ALog; EArgumentNilException if it is nil</summary>
     constructor Create(const ALog: ILog);
+    /// <summary>
+    ///   Makes sure the samples of sound ASoundId are cached (external WAV file first if useexternalwav allows it,
+    ///   else the WAD lump, decoded when compressed) and returns the sample description built from the stored
+    ///   parameters and S_sfx data pointer.
+    /// </summary>
     function Load(ASoundId: Integer): TSfxSample;
+    /// <summary>
+    ///   Marks the external file of ASoundId as failed, so it is not tried again, frees its samples from the zone and
+    ///   clears S_sfx data; the next Load then falls back to the WAD lump.
+    /// </summary>
     procedure DiscardExternal(ASoundId: Integer);
+    /// <summary>
+    ///   Records AAverageBytes as the average bytes per second in the stored wave format of sound ASoundId, for a
+    ///   value the audio library computes after decoding.
+    /// </summary>
     procedure StoreAverageBytes(ASoundId: Integer; AAverageBytes: Cardinal);
+    /// <summary>
+    ///   Returns the name of sound ASoundId as written in the S_sfx table.
+    /// </summary>
     function NameOf(ASoundId: Integer): string;
   end;
 

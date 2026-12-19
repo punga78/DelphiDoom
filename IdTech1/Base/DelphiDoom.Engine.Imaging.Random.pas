@@ -24,7 +24,15 @@ type
   strict private
     FRandom: IGameRandom;
   public
+    /// <summary>
+    ///   Receives the game random generator that supplies the unpredictable series and keeps it. Raises
+    ///   EArgumentNilException when ARandom is nil.
+    /// </summary>
     constructor Create(const ARandom: IGameRandom);
+    /// <summary>
+    ///   Returns the low byte of the next number of the unpredictable (I_Random) series, which does not advance the
+    ///   play series that demos and net games depend on.
+    /// </summary>
     function NextByte: Byte;
   end;
 

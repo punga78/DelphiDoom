@@ -124,24 +124,41 @@ type
     // R_VideoErase
     //
     //==============================================================================
+    /// <summary>
+    ///   Restores count bytes at offset ofs of the foreground screen from the background screen SCN_BG (the border
+    ///   fill). In 32 bit mode converts each index with videopal, otherwise a plain memory copy.
+    /// </summary>
     class procedure R_VideoErase(const ofs: integer; const count: integer); static;
     //==============================================================================
     //
     // R_VideoBlanc
     //
     //==============================================================================
+    /// <summary>
+    ///   Fills count pixels from offset ofs of screen scn with the color index black (default 0). On the foreground
+    ///   in 32 bit mode it writes the palette color of that index to the 32 bit screen, otherwise it sets bytes.
+    /// </summary>
     class procedure R_VideoBlanc(const scn: integer; const ofs: integer; const count: integer; const black: byte = 0); static;
     //==============================================================================
     //
     // R_PlayerViewBlanc
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears the whole 3D view window of the foreground screen to the color index black, row by row, for the
+    ///   scaled view width and the view height.
+    /// </summary>
     class procedure R_PlayerViewBlanc(const black: byte); static;
     //==============================================================================
     //
     // R_InitBuffer
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets up the view window for width by height: computes viewwindowx and viewwindowy (centered above the status
+    ///   bar when the view is smaller than the screen), fills columnofs and, in software modes, the ylookup tables of
+    ///   row start addresses of the 8 bit and 32 bit screens.
+    /// </summary>
     class procedure R_InitBuffer(width, height: integer); static;
     //==============================================================================
     //
@@ -150,6 +167,10 @@ type
     // (not in Hexen: it reads its tables from the lumps TRANTBL)
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the player color ramp translations (ATranslations) given by the composition root;
+    ///   R_InitTranslationTables uses it to build the tables. Not used in Hexen, which reads TRANTBL lumps.
+    /// </summary>
     class procedure R_ConfigurePlayerTranslations(const ATranslations: IPlayerTranslations); static;
     //==============================================================================
     // R_InitTranslationTables
@@ -158,6 +179,11 @@ type
     //  for player rendering etc.
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the player translation tables (green ramp to gray, brown, red; Hexen reads the TRANTBL lumps, Strife
+    ///   loads XLATAB) and loads the color region tables from the CR_START lumps, or identity tables with a warning
+    ///   when the WAD has none. Stops the game if the translations were not configured.
+    /// </summary>
     class procedure R_InitTranslationTables; static;
     //==============================================================================
     // R_FillBackScreen
@@ -165,6 +191,11 @@ type
     // Rendering function.
     //
     //==============================================================================
+    /// <summary>
+    ///   Fills the background screen with the tiled border flat of the game (FLOOR7_2 or GRNROCK in Doom, FLOOR04 or
+    ///   FLAT513 in Heretic, F_022 in Hexen, F_PAVE01 in Strife) and the bevelled border patches around the view. In
+    ///   OpenGL it draws the background instead; nothing happens when the view is full screen.
+    /// </summary>
     class procedure R_FillBackScreen; static;
 {$IFDEF DOOM}
 {$IFNDEF OPENGL}
@@ -173,6 +204,11 @@ type
     // R_FillBackStatusbar
     //
     //==============================================================================
+    /// <summary>
+    ///   Doom software only. Fills the SCN_ST2 screen with the border flat under the status bar, and the top border
+    ///   patch when the view is full size, only when needsstatusbarback is set or screenblocks changes between 10 and
+    ///   other sizes. Speed Haste has no status bar and just clears the flag.
+    /// </summary>
     class procedure R_FillBackStatusbar; static;
 {$ENDIF}
 {$ELSE}
@@ -183,6 +219,10 @@ type
     // If the view size is not full screen, draws a border around it.
     //
     //==============================================================================
+    /// <summary>
+    ///   If the view is smaller than the screen and the game is in a level without the full automap, copies the
+    ///   prepared background SCN_BG to the foreground with transparency to show the border.
+    /// </summary>
     class procedure R_DrawViewBorder; static;
     //==============================================================================
     // R_DrawDiskBusy
@@ -190,6 +230,11 @@ type
     // Draw disk busy patch
     //
     //==============================================================================
+    /// <summary>
+    ///   When displaydiskbusyicon is on, draws the disk or CD busy patch (STDISK, or STCDROM with the CDROM
+    ///   parameter) at the top right of the foreground screen, finding and caching the lump the first time. A missing
+    ///   lump logs a warning. In OpenGL Doom and Strife it also sets diskbusy_height.
+    /// </summary>
     class procedure R_DrawDiskBusy; static;
   end;
 

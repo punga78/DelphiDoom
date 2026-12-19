@@ -29,6 +29,10 @@ type
   ///   that the buttons change. It was P_InitSwitchList of Doom
   /// </summary>
   IEngineSwitchListLoader = interface
+    /// <summary>
+    ///   Makes the list of switches of the game, from the SWITCHES lump or the table of the game, so that buttons can
+    ///   change them. Same as the old P_InitSwitchList.
+    /// </summary>
     ['{4D97B0E6-1F25-4A83-9C5E-07B2A6E8D391}']
     procedure Load;
   end;

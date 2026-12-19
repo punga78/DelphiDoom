@@ -26,37 +26,140 @@ type
   strict private
     FContext: IEngineScriptActorContext;
   public
+    /// <summary>
+    ///   Keeps the actor context AContext, used to resolve actor keys into map objects. Raises EArgumentNilException
+    ///   when it is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the context is nil</exception>
     constructor Create(const AContext: IEngineScriptActorContext);
+    /// <summary>
+    ///   Returns MAXPLAYERS, the size of the players array.
+    /// </summary>
     function MaxPlayers: Integer;
+    /// <summary>
+    ///   Tells whether player APlayer is in the game (playeringame). No range check: the library validates the index.
+    /// </summary>
     function InGame(const APlayer: Integer): Boolean;
+    /// <summary>
+    ///   Returns the number of key types of the game: NUMCARDS in Doom and Strife, NUMKEYCARDS in Heretic and Hexen.
+    /// </summary>
     function KeyCount: Integer;
+    /// <summary>
+    ///   Tells whether APlayer holds the key AKey: the cards array in Doom and Strife, the keys array in Heretic, a
+    ///   bit of the keys mask in Hexen.
+    /// </summary>
     function HasKey(const APlayer: Integer; const AKey: Integer): Boolean;
+    /// <summary>
+    ///   Gives or takes the key AKey of APlayer according to AValue, writing the cards or keys array, or the bit of
+    ///   the keys mask in Hexen.
+    /// </summary>
     procedure SetKey(const APlayer: Integer; const AKey: Integer; const AValue: Boolean);
+    /// <summary>
+    ///   Returns NUMARTIFACTS in Heretic and Hexen, and 0 in Doom and Strife that have no artifacts.
+    /// </summary>
     function ArtifactCount: Integer;
+    /// <summary>
+    ///   Makes APlayer use artifact AArtifact (P_PlayerUseArtifact). Only in Heretic and Hexen; does nothing in the
+    ///   other games.
+    /// </summary>
     procedure UseArtifact(const APlayer: Integer; const AArtifact: Integer);
+    /// <summary>
+    ///   Gives artifact AArtifact to APlayer with P_GiveArtifact and returns its result. Always False in Doom and
+    ///   Strife.
+    /// </summary>
     function GiveArtifact(const APlayer: Integer; const AArtifact: Integer): Boolean;
+    /// <summary>
+    ///   Returns the count of artifact AArtifact in the inventory slots of APlayer, 0 when absent. Always 0 in Doom
+    ///   and Strife.
+    /// </summary>
     function ArtifactAmount(const APlayer: Integer; const AArtifact: Integer): Integer;
+    /// <summary>
+    ///   Returns NUMWEAPONS, the number of weapons of the game.
+    /// </summary>
     function WeaponCount: Integer;
+    /// <summary>
+    ///   Tells whether APlayer owns weapon AWeapon (weaponowned, an integer in Doom and Heretic, a boolean in Strife
+    ///   and Hexen).
+    /// </summary>
     function HasWeapon(const APlayer: Integer; const AWeapon: Integer): Boolean;
+    /// <summary>
+    ///   Marks weapon AWeapon as owned by APlayer in weaponowned, without giving ammunition.
+    /// </summary>
     procedure GiveWeapon(const APlayer: Integer; const AWeapon: Integer);
+    /// <summary>
+    ///   Returns the number of ammunition kinds: NUMMANA in Hexen, NUMAMMO in the other games.
+    /// </summary>
     function ReserveCount: Integer;
+    /// <summary>
+    ///   Returns the ammunition of kind AKind held by APlayer: the mana array in Hexen, the ammo array elsewhere.
+    /// </summary>
     function Reserve(const APlayer: Integer; const AKind: Integer): Integer;
+    /// <summary>
+    ///   Sets to AValue the ammunition of kind AKind of APlayer (mana in Hexen, ammo elsewhere), without clamping to
+    ///   the maximum.
+    /// </summary>
     procedure SetReserve(const APlayer: Integer; const AKind: Integer; const AValue: Integer);
+    /// <summary>
+    ///   Returns the player class (fighter, cleric, mage) in Hexen; 0 in the other games.
+    /// </summary>
     function PlayerClass(const APlayer: Integer): Integer;
+    /// <summary>
+    ///   Returns the current HUD message of APlayer (the _message field) as a string.
+    /// </summary>
     function Message(const APlayer: Integer): string;
+    /// <summary>
+    ///   Sets the HUD message of APlayer to AText (stored in a ShortString, so it is cut at 255 characters).
+    /// </summary>
     procedure SetMessage(const APlayer: Integer; const AText: string);
+    /// <summary>
+    ///   Returns the extralight value of APlayer, the added light of the view (powerup flash or weapon fire).
+    /// </summary>
     function ExtraLight(const APlayer: Integer): Integer;
+    /// <summary>
+    ///   Writes AValue into the extralight field of APlayer.
+    /// </summary>
     procedure SetExtraLight(const APlayer: Integer; const AValue: Integer);
+    /// <summary>
+    ///   Returns NUMPOWERS, the size of the powers array.
+    /// </summary>
     function PowerCount: Integer;
+    /// <summary>
+    ///   Returns the tics left of power APower for APlayer (the powers array).
+    /// </summary>
     function PowerTicks(const APlayer: Integer; const APower: Integer): Integer;
+    /// <summary>
+    ///   Sets to ATicks the tics left of power APower for APlayer, which gives or removes the power.
+    /// </summary>
     procedure SetPowerTicks(const APlayer: Integer; const APower: Integer; const ATicks: Integer);
+    /// <summary>
+    ///   Returns the viewz of APlayer, the eye height in fixed point map units.
+    /// </summary>
     function ViewZ(const APlayer: Integer): Integer;
+    /// <summary>
+    ///   Returns the viewheight of APlayer, the current eye offset above the floor in fixed point units.
+    /// </summary>
     function ViewHeight(const APlayer: Integer): Integer;
+    /// <summary>
+    ///   Returns the key that identifies the map object of APlayer for the scripts, or ACTOR_INVALID when the player
+    ///   has no mobj or reading it fails.
+    /// </summary>
     function ActorKey(const APlayer: Integer): Cardinal;
+    /// <summary>
+    ///   Returns the number of the console player, the one playing at this computer.
+    /// </summary>
     function ConsolePlayer: Integer;
+    /// <summary>
+    ///   Returns the questflags of APlayer in Strife (the story items done); 0 in the other games.
+    /// </summary>
     function QuestFlags(const APlayer: Integer): Cardinal;
+    /// <summary>
+    ///   Writes AFlags into the questflags of APlayer. Only in Strife; does nothing in the other games.
+    /// </summary>
     procedure SetQuestFlags(const APlayer: Integer; const AFlags: Cardinal);
+    /// <summary>
+    ///   Makes the status bar face of APlayer look at the actor with key AActorKey for ATicks tics
+    ///   (P_PlayerFaceMobj). Only in Doom and Strife; ignored when the key is unknown.
+    /// </summary>
     procedure FaceActor(const APlayer: Integer; const AActorKey: Cardinal; const ATicks: Integer);
   end;
 

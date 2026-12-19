@@ -25,6 +25,10 @@ type
   protected
     function GetSize: Int64; override;
   public
+    /// <summary>
+    ///   Wraps the engine stream AStream (not owned, the caller keeps it alive). Raises EArgumentNilException when it
+    ///   is nil.
+    /// </summary>
     constructor Create(const AStream: TDStream);
     function Read(var ABuffer; ACount: Integer): Integer; override;
     function Write(const ABuffer; ACount: Integer): Integer; override;

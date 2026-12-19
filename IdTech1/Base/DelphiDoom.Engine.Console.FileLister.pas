@@ -22,8 +22,19 @@ type
   /// </summary>
   TEngineConsoleFileLister = class(TInterfacedObject, IConsoleFileLister)
   public
+    /// <summary>
+    ///   Lists the files matching AMask using findfiles of d_delphi and copies the names into an array; the temporary
+    ///   string list is freed before returning.
+    /// </summary>
     function FindFiles(const AMask: string): TArray<string>;
+    /// <summary>
+    ///   Loads the text file AFileName with TDStringList.LoadFromFile and returns its lines as an array. Errors of
+    ///   the load are not caught here.
+    /// </summary>
     function ReadTextLines(const AFileName: string): TArray<string>;
+    /// <summary>
+    ///   Returns the current directory of the process using GetDir with drive 0.
+    /// </summary>
     function CurrentDirectory: string;
   end;
 

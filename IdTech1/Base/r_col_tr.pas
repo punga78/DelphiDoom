@@ -52,7 +52,16 @@ type
   /// </summary>
   TRendererColTrDrawers = class sealed
   public
+    /// <summary>
+    ///   8 bit column drawer for sprites with color translation (player shirts and recolored monsters): from dc_yl to
+    ///   dc_yh each source pixel goes through dc_translation and dc_colormap and is written to the 8 bit screen, one
+    ///   row per step of dc_iscale.
+    /// </summary>
     class procedure R_DrawTranslatedColumn; static;
+    /// <summary>
+    ///   Truecolor version of R_DrawTranslatedColumn: the source pixel goes through dc_translation and the 32 bit
+    ///   colormap and is written to the 32 bit screen buffer.
+    /// </summary>
     class procedure R_DrawTranslatedColumnHi; static;
   end;
 

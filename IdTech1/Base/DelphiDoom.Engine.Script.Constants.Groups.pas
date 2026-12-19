@@ -19,6 +19,10 @@ type
   /// <summary>The infighting, projectile and splash groups and the flags of the weapons of MBF21, as constants of the scripts</summary>
   TEngineScriptGroupConstants = class(TInterfacedObject, IScriptConstantProvider)
   public
+    /// <summary>
+    ///   Adds to ATable the MBF21 group constants: IG_ infighting, PG_ projectile and SG_ splash groups (INVALID, the
+    ///   names read from DEHACKED lists with their index, END) and the WPF_ weapon flags.
+    /// </summary>
     procedure Describe(const ATable: IScriptConstantTable);
   end;
 

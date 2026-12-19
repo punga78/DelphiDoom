@@ -25,7 +25,16 @@ type
   /// </summary>
   TEngineScriptRoutines = class
   public
+    /// <summary>
+    ///   Returns the table of the routines of the SYSTEM script unit, one per function in the declaration order of
+    ///   the group: the PS_ imports of psi_system and psi_globals, the P_Random generator and the range tests of
+    ///   d_delphi.
+    /// </summary>
     class function SystemRoutines: TScriptSystemRoutines; static;
+    /// <summary>
+    ///   Returns the table of the routines of the PS_FIXED unit: fixed point multiply, divide, square root and the
+    ///   conversions between fixed and float, double and extended (m_fixed).
+    /// </summary>
     class function FixedRoutines: TScriptFixedRoutines; static;
   end;
 

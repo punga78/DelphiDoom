@@ -20,6 +20,11 @@ type
   strict private
     procedure ApplySide(const ASideIndex: Integer);
   public
+    /// <summary>
+    ///   Copies the UDMF texture offsets (overall, top, middle, bottom, in x and y) and the flags of each side into
+    ///   sides[]. Returns False without touching anything when there is no UDMF data or the number of UDMF sidedefs
+    ///   differs from the loaded sides.
+    /// </summary>
     function Apply: Boolean;
   end;
 

@@ -42,11 +42,32 @@ type
   TEngineInfoTables = class(TInterfacedObject, IInfoMobjSource, IInfoStateSource, IInfoSpriteSource)
   public
     // IInfoMobjSource
+    /// <summary>
+    ///   Returns the number of entries of mobjinfo, including the ones added at run time by DECORATE and DEHACKED
+    ///   definitions (nummobjtypes).
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Returns the number of entries that the game table has before any definition adds more (DO_NUMMOBJTYPES).
+    /// </summary>
     function BuiltInCount: Integer;
+    /// <summary>
+    ///   Copies the fields of mobjinfo[AIndex] that the library needs (name, doomed number, parent, spawn health,
+    ///   flags and every state number) into a TInfoMobj. The index is not checked.
+    /// </summary>
     function Get(const AIndex: Integer): TInfoMobj;
+    /// <summary>
+    ///   Returns the name of mobjinfo[AIndex] as Info_GetMobjName gives it. The index is not checked.
+    /// </summary>
     function Name(const AIndex: Integer): string;
+    /// <summary>
+    ///   Returns the editor (doomed) number of mobjinfo[AIndex]. The index is not checked.
+    /// </summary>
     function DoomedNum(const AIndex: Integer): Integer;
+    /// <summary>
+    ///   Returns the index of the thing that mobjinfo[AIndex] inherits from, the field inheritsfrom set by DECORATE
+    ///   definitions. The index is not checked.
+    /// </summary>
     function InheritsFrom(const AIndex: Integer): Integer;
   strict private
     // IInfoStateSource and IInfoSpriteSource share the names of Count and Get with the first one:
@@ -60,6 +81,10 @@ type
     function IInfoSpriteSource.Count = SpriteCount;
     function IInfoSpriteSource.Code = SpriteCode;
   public
+    /// <summary>
+    ///   True when the state AState has an owners list and AMobj is in it. The owners list records which things use
+    ///   the state.
+    /// </summary>
     function IsOwnedBy(const AState, AMobj: Integer): Boolean;
   end;
 

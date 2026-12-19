@@ -39,8 +39,20 @@ type
   public
     /// <summary>Raises EArgumentNilException when APakFiles or ALumps is nil</summary>
     constructor Create(const APakFiles: IPakFileSystem; const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Opens AName in the PAK file system with the preferred lookup, in the voxel folder of the game directories,
+    ///   and reads all its bytes. Returns False when the file cannot be opened.
+    /// </summary>
     function TryReadFile(const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    ///   Opens AName only as a file in the voxel folder of the program directory (no PAK, no game folders) and reads
+    ///   all its bytes. Returns False when it cannot be opened.
+    /// </summary>
     function TryReadDirectoryFile(const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>
+    ///   Looks for the voxel lump AName in the loaded WADs (TYPE_VOXEL) and reads its bytes. Returns False, with no
+    ///   bytes, when no such lump exists.
+    /// </summary>
     function TryReadLump(const AName: string; out ABytes: TBytes): Boolean;
   end;
 

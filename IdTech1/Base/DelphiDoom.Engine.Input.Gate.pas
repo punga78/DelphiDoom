@@ -18,6 +18,10 @@ type
   /// <summary>Not when the game is over, in the background, minimized or not in the foreground</summary>
   TEngineInputGate = class(TInterfacedObject, IInputGate)
   public
+    /// <summary>
+    ///   True when the game should read input: the game is not finished, it is not in the background, the main window
+    ///   is not minimized and it is the foreground window. Otherwise keyboard, mouse and joystick are ignored.
+    /// </summary>
     function IsInputAllowed: Boolean;
   end;
 

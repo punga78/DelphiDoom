@@ -34,7 +34,15 @@ type
   strict private
     FFields: IDehackedExtraThingFields;
   public
+    /// <summary>
+    ///   Stores the reader of the extra thing fields of a game (for example Radix running on the Doom profile). From
+    ///   then on TryRead forwards to it. Raises EArgumentNilException when AFields is nil.
+    /// </summary>
     procedure Attach(const AFields: IDehackedExtraThingFields);
+    /// <summary>
+    ///   Offers the key and value AKey and AValue of thing AThing to the attached reader and returns its answer.
+    ///   Returns False when no reader was attached, as for the four standard games.
+    /// </summary>
     function TryRead(const AThing: TDehackedReference; const AKey, AValue: string): Boolean;
   end;
 

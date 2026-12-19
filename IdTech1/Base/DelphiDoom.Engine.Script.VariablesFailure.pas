@@ -19,6 +19,10 @@ type
   /// <summary>A failure of the variables of the scripts stops the game (I_Error), as it always did</summary>
   TEngineScriptVariablesFailure = class(TInterfacedObject, IScriptVariablesFailure)
   public
+    /// <summary>
+    ///   Stops the game with I_Error and AMessage; it is how a failure of the script variables is reported to the
+    ///   player.
+    /// </summary>
     procedure Report(const AMessage: string);
   end;
 

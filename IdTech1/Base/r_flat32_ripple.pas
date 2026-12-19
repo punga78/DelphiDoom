@@ -46,6 +46,11 @@ type
   /// </summary>
   TRendererFlat32RippleDrawers = class sealed
   public
+    /// <summary>
+    ///   Multithreaded 32 bit floor and ceiling span drawer with the underwater ripple effect. It reads everything
+    ///   from the flat render info record FI (source, y, x1, x2, fractions, steps, ripple table, light level), and
+    ///   uses the hi detail light tables or the inverse colormap when the light level is negative.
+    /// </summary>
     class procedure R_DrawSpanNormal_RippleMT(const fi: pointer); static;
   end;
 

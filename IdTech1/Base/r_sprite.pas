@@ -242,33 +242,147 @@ type
   /// </summary>
   TRendererSpriteDrawers = class sealed
   public
+    /// <summary>
+    ///   Multithreaded 8 bit sprite column drawer for the lowest detail: it only draws even columns, 2 pixels wide
+    ///   and 3 rows per texel, mapping the texel through dc_colormap. Takes its column data from the job record P.
+    /// </summary>
     class procedure R_DrawColumnLowestMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Multithreaded 8 bit sprite column drawer for low detail: draws each texel of the column over 3 rows of the 8
+    ///   bit screen, using dc_colormap. The column data come from the job record P.
+    /// </summary>
     class procedure R_DrawColumnLowMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Multithreaded 8 bit sprite column drawer for normal detail, one texel per row, mapped through dc_colormap
+    ///   with an unrolled inner loop. The column position and texture data come from the job record P.
+    /// </summary>
     class procedure R_DrawColumnMediumMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Lowest detail 8 bit sprite column drawn additively over the screen through the add translation table
+    ///   (curadd8table); only even columns, 3 rows and 2 pixels per texel.
+    /// </summary>
     class procedure R_DrawColumnAddLowestMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Low detail 8 bit sprite column drawn additively over the screen with the add translation table
+    ///   (curadd8table).
+    /// </summary>
     class procedure R_DrawColumnAddLowMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Normal detail 8 bit sprite column drawn additively over the screen with the add translation table
+    ///   (curadd8table), for translucent sprites that add light.
+    /// </summary>
     class procedure R_DrawColumnAddMediumMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit sprite column drawn additively over the screen: each texel color from the colormap is added to the
+    ///   destination pixel scaled by the alpha factor dc_alpha, per color component, with clamping.
+    /// </summary>
     class procedure R_DrawColumnAddHiMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Variant of the 32 bit additive sprite column for a small texture step (the column is magnified): the scaled
+    ///   add colors of the 256 palette entries are precomputed in a buffer so each texel is not recomputed for every
+    ///   row it covers.
+    /// </summary>
     class procedure R_DrawColumnAddHi_SmallStepMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Lowest detail 8 bit sprite column drawn subtractively through the subtract translation table
+    ///   (cursubtract8table); only even columns, 3 rows and 2 pixels per texel.
+    /// </summary>
     class procedure R_DrawColumnSubtractLowestMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Low detail 8 bit sprite column drawn subtractively through the subtract translation table
+    ///   (cursubtract8table).
+    /// </summary>
     class procedure R_DrawColumnSubtractLowMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Normal detail 8 bit sprite column drawn subtractively through the subtract translation table
+    ///   (cursubtract8table).
+    /// </summary>
     class procedure R_DrawColumnSubtractMediumMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit sprite column drawn subtractively: the texel color from the colormap is subtracted from the
+    ///   destination pixel, scaled by dc_alpha, per color component with a floor at 0.
+    /// </summary>
     class procedure R_DrawColumnSubtractHiMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Lowest detail 8 bit sprite column drawn as a 50 percent blend with the screen through the average
+    ///   translation table (averagetrans8table); only even columns, 3 rows and 2 pixels per texel.
+    /// </summary>
     class procedure R_DrawColumnAverageLowestMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Low detail 8 bit sprite column drawn as a 50 percent blend with the screen through the average translation
+    ///   table (averagetrans8table).
+    /// </summary>
     class procedure R_DrawColumnAverageLowMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Normal detail 8 bit sprite column drawn as a 50 percent blend with the screen through the average
+    ///   translation table (averagetrans8table).
+    /// </summary>
     class procedure R_DrawColumnAverageMediumMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit sprite column drawn as a 50 percent blend: each color component of the texel (from dc_colormap32) is
+    ///   averaged with the destination pixel using the average_byte table.
+    /// </summary>
     class procedure R_DrawColumnAverageHiMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit multithreaded drawer for an opaque masked (sprite or middle texture) column with light: each texel is
+    ///   lit by the hi detail light level tables, or by the inverse or custom colormap when the light level is
+    ///   negative or a custom colormap is set.
+    /// </summary>
     class procedure R_DrawMaskedColumnNormalMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Low detail 8 bit batch drawer: the same texel is written to num_batch_columns adjacent screen columns, with
+    ///   each texel covering 3 rows, to draw several equal columns in one pass.
+    /// </summary>
     class procedure R_DrawColumnLow_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   Normal detail 8 bit batch drawer: every texel of the column is written to num_batch_columns adjacent screen
+    ///   pixels on its row through dc_colormap.
+    /// </summary>
     class procedure R_DrawColumnMedium_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   8 bit batch drawer with alpha: each texel is blended with the screen through the alpha translation table and
+    ///   written to num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnAlphaMedium_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   8 bit batch drawer with additive blending: each texel is added to the screen through the add translation
+    ///   table and written to num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnAddMedium_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   8 bit batch drawer with subtractive blending: each texel is subtracted from the screen through the subtract
+    ///   translation table and written to num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnSubtractMedium_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit batch drawer for opaque columns: every texel is lit with the hi detail light tables (or the palette
+    ///   for custom colormaps) and written to num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnHi_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   8 bit batch drawer that blends each texel 50 percent with the screen through the average table, written to
+    ///   num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnAverageMedium_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit batch drawer that blends each texel 50 percent with the screen, per color component, written to
+    ///   num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnAverageHi_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit batch drawer that blends each texel with the screen using the alpha factor dc_alpha (texel weight
+    ///   alpha, screen weight the rest), written to num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnAlphaHi_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit batch drawer that adds each texel, scaled by dc_alpha, to the screen pixels with clamping, written to
+    ///   num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnAddHi_BatchMT(p: Pspriterenderinfo_t); static;
+    /// <summary>
+    ///   32 bit batch drawer that subtracts each texel, scaled by dc_alpha, from the screen pixels with a floor at 0,
+    ///   written to num_batch_columns adjacent pixels per row.
+    /// </summary>
     class procedure R_DrawColumnSubtractHi_BatchMT(p: Pspriterenderinfo_t); static;
   end;
 
@@ -284,12 +398,22 @@ type
     // R_SpriteAddMTInfo
     //
     //==============================================================================
+    /// <summary>
+    ///   Reserves the next job record of the sprite jobs array (growing it in the zone when full) and returns it so
+    ///   the caller can fill the column parameters and the drawing proc. Used while sprites are drawn, when the
+    ///   multithreaded renderer delays the column drawing.
+    /// </summary>
     class function R_SpriteAddMTInfo: Pspriterenderinfo_t; static;
     //==============================================================================
     //
     // R_SpriteRenderMT
     //
     //==============================================================================
+    /// <summary>
+    ///   Executes the queued sprite column jobs: splits them over up to MAXSPRITETHREADS (16) worker threads, limited
+    ///   by the CPU count, each thread running the jobs whose index is its thread number modulo the thread count.
+    ///   Does nothing when no jobs are queued.
+    /// </summary>
     class procedure R_SpriteRenderMT; static;
   end;
 

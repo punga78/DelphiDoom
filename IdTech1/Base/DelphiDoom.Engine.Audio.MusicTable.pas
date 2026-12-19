@@ -21,10 +21,29 @@ type
   /// </summary>
   TEngineMusicTable = class(TInterfacedObject, IMusicTable)
   public
+    /// <summary>
+    ///   Returns the number of music slots in use, read from the global nummusic of the sound data
+    ///   (TSoundDataState.nummusic).
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   Writes AValue into the global nummusic of the sound data, changing how many entries of the S_music table are
+    ///   valid.
+    /// </summary>
     procedure SetCount(AValue: Integer);
+    /// <summary>
+    ///   Returns MAX_MUS, the fixed size of the S_music array of the game.
+    /// </summary>
     function Capacity: Integer;
+    /// <summary>
+    ///   Looks for the music whose S_music name matches AUpperName, scanning from slot 1 up to nummusic minus 1 with
+    ///   the sound-name comparison of the audio library. Returns its index, or -1 when there is none.
+    /// </summary>
     function FindByName(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Fills slot AIndex of S_music with the name AName and the lump number ALumpNumber, replacing the previous
+    ///   entry. No range check is made.
+    /// </summary>
     procedure Define(AIndex: Integer; const AName: string; ALumpNumber: Integer);
   end;
 

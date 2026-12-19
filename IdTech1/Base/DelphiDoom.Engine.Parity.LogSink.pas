@@ -29,7 +29,15 @@ type
     FReal: ILogSink;
     FSwitch: IParitySwitch;
   public
+    /// <summary>
+    ///   Wraps the real log sink AReal and the parity switch ASwitch that says whether the parity tools are active.
+    ///   Raises EArgumentNilException if either is nil.
+    /// </summary>
     constructor Create(const AReal: ILogSink; const ASwitch: IParitySwitch);
+    /// <summary>
+    ///   Forwards the text to the real sink, except dialog messages (such as the message box of I_Error) while the
+    ///   parity tools are active: they are dropped so unattended runs do not block waiting for a click.
+    /// </summary>
     procedure Write(AChannel: TLogChannel; const AText: string);
   end;
 

@@ -73,6 +73,11 @@ type
     class procedure WorldThinkerRelease(ANode: PThinkerNode); static;
     class function WorldThinkerRunsWhenFrozen(ANode: PThinkerNode): Boolean; static;
   public
+    /// <summary>
+    ///   Builds the world of the level: the thinker list on AThinkerCap, with hooks that keep the map object list in
+    ///   step, plus the queues of corpses and item respawns, the level totals and the active ceiling and platform
+    ///   slots. Raises EArgumentNilException if a required time callback or ARandom is nil.
+    /// </summary>
     /// <param name="AThinkerCap">The head of the list of the thinkers (it stays where the saved games look for it)</param>
     /// <param name="ATime">Where the time of the level is kept; only TimerGame may be nil</param>
     /// <param name="ARandom">The random numbers of the game (the ones of P_Random)</param>
@@ -84,8 +89,19 @@ type
     /// <summary>The turn of the thinkers of a tic, all of them or only the ones that run while frozen</summary>
     procedure RunThinkers;
 
+    /// <summary>
+    ///   The list of thinkers of the level, headed by the cap given at construction. Added, removed and cleared
+    ///   thinkers also update the map object index.
+    /// </summary>
     property Thinkers: TThinkerList read FThinkers;
+    /// <summary>
+    ///   The pointers to the time of the level (level time, frozen and suspended flags, and for Hexen the timer game)
+    ///   that this world reads.
+    /// </summary>
     property Time: TEngineWorldTime read FTime;
+    /// <summary>
+    ///   The random number source of the game, the one behind P_Random, as given at construction.
+    /// </summary>
     property Random: IGameRandom read FRandom;
     /// <summary>The items that come back in a deathmatch 2 game (not written in the saved games)</summary>
     property ItemRespawn: TRespawnQueue<mapthing_t> read FItemRespawn;

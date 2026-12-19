@@ -49,72 +49,125 @@ type
     // P_3dFloorNumber
     //
     //==============================================================================
+    /// <summary>
+    ///   Tells which of the two levels of a 3D floor sector the mobj M is on: finds the subsector of its x and y and
+    ///   returns 0 when the sector has no middle sector (midsec) or M.z is at or below the middle sector floor,
+    ///   otherwise 1.
+    /// </summary>
     class function P_3dFloorNumber(const m: Pmobj_t): integer; overload; static;
     //==============================================================================
     //
     // P_3dFloorNumber
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as the mobj version but for sector S and height Z: returns 0 if S has no middle sector (midsec) or Z is
+    ///   at or below the middle sector floorheight, else 1 (above the 3D floor).
+    /// </summary>
     class function P_3dFloorNumber(const s: Psector_t; const z: fixed_t): integer; overload; static;
     //==============================================================================
     //
     // P_3dFloorFindMapthingFloorZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes the floor height for a map thing at spawn time, in fixed point. A thing without MTF_ONMIDSECTOR
+    ///   gets the (sloped) floor of its sector; with the flag it stands on the top of the 3D floor, the ceilingheight
+    ///   of the middle sector, when one exists.
+    /// </summary>
     class function P_3dFloorFindMapthingFloorZ(const m: Pmapthing_t): fixed_t; static;
     //==============================================================================
     //
     // P_3dFloorFindMapthingCeilingZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes the ceiling height for a map thing at spawn time. A thing with MTF_ONMIDSECTOR gets the (sloped)
+    ///   ceiling of its sector; otherwise the ceiling is the underside of the 3D floor (the floorheight of the middle
+    ///   sector) when one exists.
+    /// </summary>
     class function P_3dFloorFindMapthingCeilingZ(const m: Pmapthing_t): fixed_t; static;
     //==============================================================================
     //
     // P_3dFloorHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the floor a point at height Z stands on at (X, Y): the sloped floor of the sector when Z is at or
+    ///   below the middle sector floor or there is no 3D floor, otherwise the top of the middle sector (its
+    ///   ceilingheight).
+    /// </summary>
     class function P_3dFloorHeight(const x, y, z: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dCeilingHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the ceiling above a point at height Z at (X, Y): the sloped ceiling of the sector when Z is above
+    ///   the middle sector floor or there is no 3D floor, otherwise the underside of the middle sector (its
+    ///   floorheight).
+    /// </summary>
     class function P_3dCeilingHeight(const x, y, z: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dFloorHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Convenience version for a mobj: calls the x, y, z version with the position of M.
+    /// </summary>
     class function P_3dFloorHeight(const m: Pmobj_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dCeilingHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Convenience version for a mobj: calls the x, y, z version with the position of M.
+    /// </summary>
     class function P_3dCeilingHeight(const m: Pmobj_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dFloorHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Like the x, y, z version but for a known sector S, skipping the subsector search: returns the sloped floor
+    ///   of S, or the top of its middle sector when Z is above the middle sector floor.
+    /// </summary>
     class function P_3dFloorHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_3dCeilingHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Like the x, y, z version but for a known sector S: returns the sloped ceiling of S, or the underside of its
+    ///   middle sector when Z is at or below the middle sector floor.
+    /// </summary>
     class function P_3dCeilingHeight(const s: Psector_t; const x, y, z: fixed_t): fixed_t; overload; static;
     //==============================================================================
     //
     // P_PtInSolidFloor2
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns True when the point (X, Y, Z) is inside the solid slab of a 3D floor, that is between the floor and
+    ///   ceiling heights of the middle sector of the sector at (X, Y), widened by Radious on both sides. False when
+    ///   there is no middle sector.
+    /// </summary>
     class function P_PtInSolidFloor2(const x, y, z: fixed_t; const radious: fixed_t): boolean; static;
     //==============================================================================
     //
     // P_3dFloorSetupSegs
     //
     //==============================================================================
+    /// <summary>
+    ///   Called at level setup: for each line with the 3D floor special (253 in Hexen, 281 elsewhere), takes the
+    ///   front sector of the line as the 3D floor and stores it in midsec, and the line in midline, of every sector
+    ///   that has the line tag.
+    /// </summary>
     class procedure P_3dFloorSetupSegs; static;
   end;
 

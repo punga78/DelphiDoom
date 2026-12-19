@@ -30,7 +30,13 @@ type
     function Read(var ABuffer; ACount: Integer): Integer;
     /// <summary>False when APosition is outside the entry</summary>
     function Seek(APosition: Integer): Boolean;
+    /// <summary>
+    ///   Returns the length in bytes of the entry held in memory.
+    /// </summary>
     function Size: Integer;
+    /// <summary>
+    ///   Current read position inside the entry, in bytes from its start; it advances with Read and is set by Seek.
+    /// </summary>
     property Position: Integer read FPosition;
   end;
 

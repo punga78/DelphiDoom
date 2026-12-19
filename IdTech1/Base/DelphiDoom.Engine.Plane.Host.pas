@@ -21,7 +21,15 @@ type
   /// </summary>
   TEnginePlaneHost = class(TInterfacedObject, IPlaneSectorHost)
   public
+    /// <summary>
+    ///   Called when a moving plane has changed the height of ASector: runs P_ChangeSector on it, with ACrush telling
+    ///   whether things that no longer fit are crushed, and returns its result (True when something blocks the move).
+    /// </summary>
     function ChangeSector(ASector: Pointer; ACrush: Boolean): Boolean;
+    /// <summary>
+    ///   Called after a plane of ASector moved: recomputes the dynamic slopes that depend on the sector with
+    ///   P_DynamicSlope.
+    /// </summary>
     procedure PlaneMoved(ASector: Pointer);
   end;
 

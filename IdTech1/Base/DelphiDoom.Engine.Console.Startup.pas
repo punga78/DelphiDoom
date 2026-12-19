@@ -29,15 +29,40 @@ type
     FSaveFileNames: ISaveFileNames;
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Receives the command line (where -con is looked up), the save file names (where the default autoexec is
+    ///   written) and the lumps (the source of the AUTOEXEC texts), and keeps them. Raises EArgumentNilException when
+    ///   any of them is nil.
+    /// </summary>
     /// <param name="ACommandLine">Where -con is looked for</param>
     /// <param name="ASaveFileNames">Where the default autoexec file is written</param>
     /// <param name="ALumps">The lumps with the AUTOEXEC text</param>
     constructor Create(const ACommandLine: ICommandLine; const ASaveFileNames: ISaveFileNames;
       const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Returns the name of the autoexec file configured in the console options (the autoexecfile option kept by
+    ///   TConsoleOptionState), which the console runs at startup.
+    /// </summary>
     function AutoExecFileName: string;
+    /// <summary>
+    ///   True when the default autoexec file of the game (DEFAUTOEXEC, for example Doom32.con) already exists on
+    ///   disk, checked with fexists.
+    /// </summary>
     function DefaultAutoExecExists: Boolean;
+    /// <summary>
+    ///   Writes ALines, one per line, to the default autoexec file. The name is resolved through the save file names,
+    ///   so the file lands in the folder of the saved files.
+    /// </summary>
     procedure CreateDefaultAutoExec(const ALines: TArray<string>);
+    /// <summary>
+    ///   Returns the text of every lump named AUTOEXEC among the loaded files, in lump order, so that the console can
+    ///   run the scripts that WADs and PK3s carry.
+    /// </summary>
     function AutoExecLumpTexts: TArray<string>;
+    /// <summary>
+    ///   Returns the argument that follows -con on the command line, the name of a console script to run at startup.
+    ///   Returns an empty string when -con is missing or is the last argument.
+    /// </summary>
     function CommandLineFileName: string;
   end;
 

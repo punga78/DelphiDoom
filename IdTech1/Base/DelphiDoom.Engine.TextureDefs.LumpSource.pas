@@ -24,7 +24,15 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Receives the lump directory of the engine used to find the texture definition lumps. Raises
+    ///   EArgumentNilException when ALumps is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Finds lump AName (PNAMES, TEXTURE1 and so on) in the directory, taking the one that wins, and copies its
+    ///   bytes to ABytes. Returns False with ABytes nil when no such lump exists.
+    /// </summary>
     function TryReadLump(const AName: string; out ABytes: TBytes): Boolean;
   end;
 

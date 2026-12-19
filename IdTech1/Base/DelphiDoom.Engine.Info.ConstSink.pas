@@ -37,6 +37,10 @@ type
   /// <summary>The names of the groups that are added while a patch is read become constants of the scripts (SC_AddConst)</summary>
   TEngineInfoConstSink = class(TInterfacedObject, IInfoConstSink)
   public
+    /// <summary>
+    ///   Registers AName with value AValue as a script constant (SC_AddConst), so scripts can use the group names
+    ///   created while a patch is read.
+    /// </summary>
     procedure AddConst(const AName: string; const AValue: Integer);
   end;
 

@@ -30,8 +30,20 @@ type
   /// </summary>
   TEngineTexturePngSettings = class(TInterfacedObject, ITexturePngSettings)
   public
+    /// <summary>
+    ///   Returns the first PNG transparent color (PngTransparentColor of TEngineTextureSettings, set by the
+    ///   configuration file) as a Cardinal, in COLORREF byte order.
+    /// </summary>
     function GetTransparentColor: Cardinal;
+    /// <summary>
+    ///   Returns the second PNG transparent color (PngTransparentColor2 of TEngineTextureSettings) as a Cardinal,
+    ///   read each time a PNG is decoded.
+    /// </summary>
     function GetTransparentColor2: Cardinal;
+    /// <summary>
+    ///   Returns the AssumeCommonTransparentColors option of TEngineTextureSettings: whether colors made only of 00
+    ///   and FF bytes (magenta, cyan and similar) are also treated as transparent.
+    /// </summary>
     function GetAssumeCommonColors: Boolean;
   end;
 

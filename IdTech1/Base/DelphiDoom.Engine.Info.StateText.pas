@@ -37,6 +37,10 @@ type
   /// <summary>The text of a parameter that names a state, with RANDOMPICK and RANDOM computed (SC_EvalString)</summary>
   TEngineInfoStateText = class(TInterfacedObject, IInfoStateText)
   public
+    /// <summary>
+    ///   Evaluates the text of a parameter that names a state, computing the RANDOMPICK and RANDOM expressions, and
+    ///   returns the resulting text. Forwards to SC_EvalString of sc_params.
+    /// </summary>
     function Evaluate(const AText: string): string;
   end;
 

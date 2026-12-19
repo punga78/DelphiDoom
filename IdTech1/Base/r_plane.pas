@@ -55,7 +55,17 @@ type
   /// </summary>
   TRendererPlaneMappers = class sealed
   public
+    /// <summary>
+    ///   Maps one horizontal span of a flat (row Y, columns X1 to X2) in the software renderer: computes steps and
+    ///   start fractions from the view (cached per row), picks the colormap or 32 bit light level from the distance,
+    ///   sets the ds_* registers and calls the span drawer, then writes the depth and Z buffers when active.
+    /// </summary>
     class procedure R_MapPlane(const y: integer; const x1, x2: integer); static;
+    /// <summary>
+    ///   Variant of R_MapPlane for planes with a texture angle (JVAL 20200221): the steps and start fractions are
+    ///   computed with the rotated view sine and cosine of the plane, then lighting, the span drawer and the depth
+    ///   and Z buffers are handled as in R_MapPlane.
+    /// </summary>
     class procedure R_MapPlaneAngle(const y: integer; const x1, x2: integer); static;
   end;
 
@@ -186,12 +196,20 @@ type
     // R_InitPlanes
     //
     //==============================================================================
+    /// <summary>
+    ///   Called once at renderer startup; intentionally empty.
+    /// </summary>
     class procedure R_InitPlanes; static;
     //==============================================================================
     //
     // R_ClearPlanes
     //
     //==============================================================================
+    /// <summary>
+    ///   Called at the start of each frame: resets the floor and ceiling clip arrays to the view bounds, empties the
+    ///   visplane hash and counters (including 3D floor and slope visplanes), reallocates the openings buffer for the
+    ///   screen size and clears the cached plane heights. OpenGL builds only reset the visplane hash and count.
+    /// </summary>
     class procedure R_ClearPlanes; static;
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -199,29 +217,55 @@ type
     // R_MakeSpans
     //
     //==============================================================================
+    /// <summary>
+    ///   Called for each screen column X while a visplane is drawn, with the top and bottom rows of the previous
+    ///   column (T1, B1) and of this one (T2, B2). Spans that ended are drawn by calling FUNC(row, start, x - 1) and
+    ///   rows that begin a new span record their start column.
+    /// </summary>
     class procedure R_MakeSpans(x, t1, b1, t2, b2: integer; const func: mapplanefunc_t); static;
     //==============================================================================
     //
     // R_DrawPlanes
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws all the visplanes of the frame after the walls, in the software renderer. Sloped planes go to
+    ///   R_DoDrawSlope and the others to R_DoDrawPlane; first it decides whether the fake 3D span check applies (z
+    ///   axis shift).
+    /// </summary>
     class procedure R_DrawPlanes; static;
     //==============================================================================
     //
     // R_DoDrawPlane
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws one visplane PL. Sky planes are drawn column by column with the sky column function (the sky texture
+    ///   chosen per game and per sector), other planes set up the plane height, light table and flat source (with
+    ///   scrolling and ripple variants) and then walk the columns, calling R_MakeSpans with R_MapPlane or
+    ///   R_MapPlaneAngle.
+    /// </summary>
     class procedure R_DoDrawPlane(const pl: Pvisplane_t); static;
 {$ENDIF}
 {$IFDEF HEXEN}
     // R_CalcPlaneOffsets
     //
     //==============================================================================
+    /// <summary>
+    ///   Hexen only: sets ds_xoffset and ds_yoffset of the plane from its special number, scrolling the flat with the
+    ///   level time for the Scroll_* specials (201 to 206 and the diagonal ones) when flat scrolling is enabled.
+    /// </summary>
     class procedure R_CalcPlaneOffsets(const pl: Pvisplane_t); static;
 {$ENDIF}
     // R_FindPlane
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the visplane that matches the given height, picture, light, offsets or special, flags, texture angle
+    ///   and slope id, searching the hash first and then all planes; if none matches a new visplane is created and
+    ///   filled with these values. All sky planes are merged by normalizing their parameters; stops with an I_Error
+    ///   when MAXVISPLANES is reached.
+    /// </summary>
     class function R_FindPlane(height: fixed_t; picnum: integer; lightlevel: integer;
 {$IF DEFINED(HERETIC)}
       flags: Cardinal; const floor_or_ceiling: boolean;
@@ -239,12 +283,22 @@ type
     // R_DupPlane
     //
     //==============================================================================
+    /// <summary>
+    ///   Creates a new visplane that copies all the attributes of PL (height, picture, light, offsets, flags, slope,
+    ///   angle) and covers columns START to STOP, registering it in the hash; used when a plane must be split because
+    ///   its columns overlap.
+    /// </summary>
     class function R_DupPlane(pl: Pvisplane_t; start: integer; stop: integer): Pvisplane_t; static;
     //==============================================================================
     //
     // R_CheckPlane
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks whether visplane PL can be extended to columns START to STOP: if the columns already used in the
+    ///   overlap are free (iVISEND) the plane limits are widened and PL is returned, otherwise a duplicate for the
+    ///   new range is made with R_DupPlane.
+    /// </summary>
     class function R_CheckPlane(pl: Pvisplane_t; start: integer; stop: integer): Pvisplane_t; static;
 {$ENDIF}
 {$IFNDEF OPENGL}
@@ -253,12 +307,20 @@ type
     // R_InitializeVisplanes
     //
     //==============================================================================
+    /// <summary>
+    ///   Resets the top (to iVISEND) and bottom (to 0) column arrays of every visplane used in the frame; software
+    ///   renderer only.
+    /// </summary>
     class procedure R_InitializeVisplanes; static;
     //==============================================================================
     //
     // R_ClearVisPlanes
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees from the zone the top and bottom arrays of all the visplanes allocated so far and sets maxvisplane to
+    ///   -1; software renderer only.
+    /// </summary>
     class procedure R_ClearVisPlanes; static;
 {$ENDIF}
   end;

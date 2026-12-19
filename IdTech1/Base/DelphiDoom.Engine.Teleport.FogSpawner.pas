@@ -21,6 +21,10 @@ type
   /// </summary>
   TEngineTeleportFogSpawner = class(TInterfacedObject, ITeleportFogSpawner)
   public
+    /// <summary>
+    ///   Spawns an MT_TFOG mobj at AX, AY, AZ with P_SpawnMobj and, if ASound is True, starts the teleport sound on
+    ///   it (SFX_TELEPORT in Hexen, sfx_telept in the other games).
+    /// </summary>
     procedure SpawnFog(AX, AY, AZ: Integer; ASound: Boolean);
   end;
 

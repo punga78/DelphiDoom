@@ -37,13 +37,41 @@ type
     constructor Create(const ASequencers: IMidiStreamSequencerFactory; const ALog: ILog;
       ASelectDevice: TMidiDeviceSelector);
     destructor Destroy; override;
+    /// <summary>
+    ///   Starts playing the MIDI file AFileName in a loop: stops the previous song, reads the file, makes a sequencer
+    ///   and loads it. A file that is empty or not a playable MIDI file gives a warning and no song; failing to set
+    ///   up the stream buffer stops the game with I_Error.
+    /// </summary>
     procedure Play(const AFileName: string);
+    /// <summary>
+    ///   Stops the current song and frees the stream player. Does nothing when no song is playing.
+    /// </summary>
     procedure Stop;
+    /// <summary>
+    ///   Pauses the current song. Does nothing when no song is playing.
+    /// </summary>
     procedure Pause;
+    /// <summary>
+    ///   Resumes the song paused by Pause. Does nothing when no song is playing.
+    /// </summary>
     procedure Resume;
+    /// <summary>
+    ///   Starts the player with no song: it only clears the stream player reference.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Frees the stream player, which stops the song if one is playing.
+    /// </summary>
     procedure ShutDown;
+    /// <summary>
+    ///   Converts the volume level ALevel to a percentage (TMidiVolume.PercentOfLevel), keeps it as the master volume
+    ///   and applies it to the stream player. Ignored when no song is playing.
+    /// </summary>
     procedure SetVolume(ALevel: Integer);
+    /// <summary>
+    ///   Applies the stored master volume to the stream player again; meant to be called periodically by the music
+    ///   loop. Does nothing when no song is playing.
+    /// </summary>
     procedure Process;
   end;
 

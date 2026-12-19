@@ -30,16 +30,47 @@ type
     FClock: IClock;
     FShutdown: IEngineShutdown;
   public
+    /// <summary>
+    ///   AClock times the wait for the other players and AShutdown is used to stop the game when the player aborts
+    ///   it. Both are kept; raises EArgumentNilException if either is nil.
+    /// </summary>
     /// <param name="AClock">Times the wait for the other players</param>
     /// <param name="AShutdown">Stops the game when the player aborts the wait (I_Error)</param>
     /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     constructor Create(const AClock: IClock; const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Gathers the local input: calls I_StartTic to read keyboard, mouse and joystick events and then
+    ///   D_ProcessEvents to dispatch the event queue.
+    /// </summary>
     procedure PollInput;
+    /// <summary>
+    ///   Returns the I_GameFinished flag of the system unit, true when the game has been asked to quit.
+    /// </summary>
     function IsGameFinished: Boolean;
+    /// <summary>
+    ///   Builds the ticcmd of the console player with G_BuildTiccmd from the current input (after the parity hook),
+    ///   and returns its bytes. ATic is not used: the command always comes from the current input state.
+    /// </summary>
     function BuildTicCmd(ATic: Integer): TBytes;
+    /// <summary>
+    ///   Returns the playeringame flag of player APlayer from the game session.
+    /// </summary>
     function IsPlayerInGame(APlayer: Integer): Boolean;
+    /// <summary>
+    ///   Marks APlayer as not in game, sets the message of the console player to the text Player N left the game (N
+    ///   from the number of APlayer) and, if a demo is being recorded, calls G_CheckDemoStatus.
+    /// </summary>
     procedure PlayerLeft(APlayer: Integer);
+    /// <summary>
+    ///   Writes AText to the debug file, only when the game runs with devparm and the debug file is open; otherwise
+    ///   it does nothing.
+    /// </summary>
     procedure Trace(const AText: string);
+    /// <summary>
+    ///   Called while the game waits for the other players: it waits about two tics keeping the system events pumped,
+    ///   then scans the event queue and stops the game with the error Network game synchronization aborted if a key
+    ///   down of ESC is found. It consumes the whole pending queue.
+    /// </summary>
     procedure Check;
   end;
 

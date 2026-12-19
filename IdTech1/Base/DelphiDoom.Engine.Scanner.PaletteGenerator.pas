@@ -34,6 +34,11 @@ type
     FShutdown: IEngineShutdown;
     FTempFiles: ITempFiles;
   public
+    /// <summary>
+    ///   ABuilder makes the palettes, AWithFogmap says whether FOGMAP is built (False in Hexen), ALumps gives the
+    ///   base lump and loads the result, AZone returns the cached lump, AShutdown stops the game on failure and
+    ///   ATempFiles names the temporary WAD. Raises EArgumentNilException if any interface is nil.
+    /// </summary>
     /// <param name="ABuilder">Makes the palettes of the game (profile Doom or Hexen)</param>
     /// <param name="AWithFogmap">False in Hexen, which has no FOGMAP</param>
     /// <param name="ALumps">The palette lump, and the WAD that is loaded at runtime</param>
@@ -43,6 +48,11 @@ type
     constructor Create(const ABuilder: IPaletteBuilder; AWithFogmap: Boolean;
       const ALumps: IEngineLumps; const AZone: IZoneAllocator; const AShutdown: IEngineShutdown;
       const ATempFiles: ITempFiles);
+    /// <summary>
+    ///   Implements #CREATEPALETTE: reads the palette lump AArgument (PLAYPAL if empty), builds PLAYPAL, COLORMAP and
+    ///   optionally FOGMAP with the builder, writes them to the temporary auto_palette.wad and loads that WAD at
+    ///   runtime. A palette error stops the game through the shutdown service.
+    /// </summary>
     /// <param name="AArgument">The palette lump (empty: PLAYPAL)</param>
     procedure Generate(const AArgument: string);
   end;

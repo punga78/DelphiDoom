@@ -25,15 +25,44 @@ type
   strict private
     FSector: Psector_t;
   public
+    /// <summary>
+    ///   Wraps the engine sector ASector (not copied: reads and writes go to the sector itself). Use Wrap when the
+    ///   sector may be nil.
+    /// </summary>
     constructor Create(ASector: Psector_t);
     /// <summary>The sector as an ILightSector; nil for a sector that does not exist</summary>
     class function Wrap(ASector: Psector_t): ILightSector; static;
+    /// <summary>
+    ///   Returns the lightlevel field of the wrapped sector.
+    /// </summary>
     function GetLightLevel: Integer;
+    /// <summary>
+    ///   Writes AValue to the lightlevel of the sector. The field is 16 bit, so a value that does not fit is
+    ///   truncated by the SmallInt cast.
+    /// </summary>
     procedure SetLightLevel(AValue: Integer);
+    /// <summary>
+    ///   Returns the special (sector type) field of the wrapped sector.
+    /// </summary>
     function GetSpecial: Integer;
+    /// <summary>
+    ///   Writes AValue to the special of the sector. The field is 16 bit, so a value that does not fit is truncated
+    ///   by the SmallInt cast.
+    /// </summary>
     procedure SetSpecial(AValue: Integer);
+    /// <summary>
+    ///   Returns the number of lines of the sector (linecount), which is the number of neighbor candidates.
+    /// </summary>
     function GetNeighborCount: Integer;
+    /// <summary>
+    ///   Returns the sector on the other side of the line AIndex of this sector (getNextSector), wrapped, or nil when
+    ///   the line has no other side.
+    /// </summary>
     function GetNeighbor(AIndex: Integer): ILightSector;
+    /// <summary>
+    ///   Returns the raw Psector_t pointer of the wrapped sector, used to compare sectors or to find the engine
+    ///   structure behind the interface.
+    /// </summary>
     function GetHandle: Pointer;
   end;
 

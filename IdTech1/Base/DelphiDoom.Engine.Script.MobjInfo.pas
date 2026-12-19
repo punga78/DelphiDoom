@@ -23,10 +23,27 @@ type
   /// </summary>
   TEngineScriptMobjInfo = class(TInterfacedObject, IScriptMobjInfoSource)
   public
+    /// <summary>
+    ///   Returns the number of mobj types currently defined in the engine (nummobjtypes).
+    /// </summary>
     function Count: Integer;
+    /// <summary>
+    ///   Returns the numeric field AField of mobjinfo[AType], such as state numbers, speed, radius or health; render
+    ///   style and gender are returned as ordinals and unknown fields give 0. The type index is not checked here.
+    /// </summary>
     function Number(const AType: Integer; const AField: TScriptMobjInfoField): Integer;
+    /// <summary>
+    ///   Returns the text field AField of mobjinfo[AType]: the name, obituaries, or the lump name of a sound from its
+    ///   number; unknown fields give an empty string. The type index is not checked here.
+    /// </summary>
     function Text(const AType: Integer; const AField: TScriptMobjInfoField): string;
+    /// <summary>
+    ///   Returns whether flag AFlag is set on mobj type AType, through PS_GetMobjInfoFlag of the script game imports.
+    /// </summary>
     function Flag(const AType: Integer; const AFlag: Integer): Boolean;
+    /// <summary>
+    ///   Returns the mobj type that has the editor (DoomEd) number ANumber, via Info_GetMobjNumForDoomNum.
+    /// </summary>
     function TypeFromEditorNumber(const ANumber: Integer): Integer;
   end;
 

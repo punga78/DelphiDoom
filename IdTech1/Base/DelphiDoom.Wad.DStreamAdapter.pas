@@ -25,6 +25,10 @@ type
   protected
     function GetSize: Int64; override;
   public
+    /// <summary>
+    ///   AStream is the engine stream (cached file or PAK entry) that the adapter reads through; it is not owned and
+    ///   is not closed when the adapter is freed.
+    /// </summary>
     constructor Create(AStream: TDStream);
     function Read(var ABuffer; ACount: Integer): Integer; override;
     function Write(const ABuffer; ACount: Integer): Integer; override;
