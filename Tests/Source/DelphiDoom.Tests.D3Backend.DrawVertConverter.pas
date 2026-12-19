@@ -38,6 +38,7 @@ uses
   DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.TriSurface,
   DelphiDoom.D3Render.TexturedTriSurface,
+  DelphiDoom.D3Render.DrawVertsCleanup.Types,
   DelphiDoom.D3Render.DrawVertsCleanup.Intf,
   DelphiDoom.D3Render.ModelsSurfaceCleanup,
   DelphiDoom.D3Backend.View.Types,

@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Models.DeformBuilderPolarity;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

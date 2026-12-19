@@ -15,28 +15,12 @@ unit DelphiDoom.Tests.D3Backend.DeclMaterial;
 interface
 
 uses
-  System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.Decl.Intf,
-  DelphiDoom.Decl.Material.Types,
-  DelphiDoom.D3Backend.Image.Intf,
-  DelphiDoom.D3Backend.ImageResolver.Intf,
-  DelphiDoom.D3Backend.Materials.Intf;
+  DelphiDoom.D3Backend.Materials.Intf,
+  DelphiDoom.Tests.D3Backend.FakeNamingResolver;
 
 type
-  /// <summary>An image resolver that names every image it is asked for and gives an image with its name</summary>
-  TTestD3BackendNamingResolver = class(TInterfacedObject, ID3BackendImageResolver)
-  strict private
-    FAsked: TStringList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    /// <summary>An image named as the reference, with ":cube" for a cube map, "clamp" for a clamped one</summary>
-    function ResolveImage(const AImage: TMaterialImageReference): ID3BackendImage;
-    /// <summary>The names asked, in order</summary>
-    property Asked: TStringList read FAsked;
-  end;
-
   [TestFixture]
   [Category('D3Backend')]
   TTestD3BackendDeclMaterial = class
@@ -72,21 +56,12 @@ uses
   System.SysUtils,
   DelphiDoom.Decl.Types,
   DelphiDoom.Decl.Factory,
+  DelphiDoom.Decl.Material.Types,
   DelphiDoom.Decl.Source.Memory,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.LightMaterial.Intf,
   DelphiDoom.D3Backend.DeclMaterial,
   DelphiDoom.D3Backend.DeclMaterials;
-
-type
-  TTestD3BackendNamedImage = class(TInterfacedObject, ID3BackendImage)
-  strict private
-    FName: AnsiString;
-  public
-    constructor Create(const AName: AnsiString);
-    procedure Bind;
-    function Name: AnsiString;
-  end;
 
 const
   SMaterials =
@@ -104,50 +79,6 @@ const
     '  lightFalloffImage makeIntensity( lights/falloff )' + #10 +
     '  { map _fog }' + #10 +
     '}' + #10;
-
-{ TTestD3BackendNamedImage }
-
-constructor TTestD3BackendNamedImage.Create(const AName: AnsiString);
-begin
-  inherited Create;
-  FName := AName;
-end;
-
-procedure TTestD3BackendNamedImage.Bind;
-begin
-end;
-
-function TTestD3BackendNamedImage.Name: AnsiString;
-begin
-  Result := FName;
-end;
-
-{ TTestD3BackendNamingResolver }
-
-constructor TTestD3BackendNamingResolver.Create;
-begin
-  inherited Create;
-  FAsked := TStringList.Create;
-end;
-
-destructor TTestD3BackendNamingResolver.Destroy;
-begin
-  FAsked.Free;
-  inherited Destroy;
-end;
-
-function TTestD3BackendNamingResolver.ResolveImage(const AImage: TMaterialImageReference): ID3BackendImage;
-var
-  LName: AnsiString;
-begin
-  LName := AImage.Name;
-  if AImage.CubeMap <> TMaterialCubeMap.Flat2D then
-    LName := LName + ':cube';
-  if AImage.RepeatMode = TMaterialTextureRepeat.Clamp then
-    LName := LName + ':clamp';
-  FAsked.Add(string(LName));
-  Result := TTestD3BackendNamedImage.Create(LName);
-end;
 
 { TTestD3BackendDeclMaterial }
 

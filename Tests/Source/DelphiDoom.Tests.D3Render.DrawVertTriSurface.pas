@@ -20,6 +20,7 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Models.Static.Types,
   DelphiDoom.D3Render.Geometry.Types,
+  DelphiDoom.D3Render.DrawVertsCleanup.Types,
   DelphiDoom.D3Render.DrawVertsCleanup.Intf;
 
 type

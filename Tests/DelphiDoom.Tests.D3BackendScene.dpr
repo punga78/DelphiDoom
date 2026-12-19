@@ -27,6 +27,7 @@ uses
   DelphiDoom.Tests.D3Backend.FakeMaterials in 'Source\DelphiDoom.Tests.D3Backend.FakeMaterials.pas',
   DelphiDoom.Tests.D3Backend.FakeShadowAdapter in 'Source\DelphiDoom.Tests.D3Backend.FakeShadowAdapter.pas',
   DelphiDoom.Tests.D3Backend.FakeImageNumbers in 'Source\DelphiDoom.Tests.D3Backend.FakeImageNumbers.pas',
+  DelphiDoom.Tests.D3Backend.FakeNamingResolver in 'Source\DelphiDoom.Tests.D3Backend.FakeNamingResolver.pas',
   DelphiDoom.Tests.Models.DeformBuilderPolarity in 'Source\DelphiDoom.Tests.Models.DeformBuilderPolarity.pas',
   DelphiDoom.Tests.D3Render.DrawVertTriSurface in 'Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas',
   DelphiDoom.Tests.D3Backend.DrawVertConverter in 'Source\DelphiDoom.Tests.D3Backend.DrawVertConverter.pas',

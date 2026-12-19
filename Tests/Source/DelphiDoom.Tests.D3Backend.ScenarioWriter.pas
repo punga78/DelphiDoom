@@ -49,7 +49,9 @@ type
     class function MatrixText(const AMatrix: TD3Matrix4): string; static;
     /// <summary>The commands (RC_DRAW_VIEW, RC_SET_BUFFER, RC_SWAP_BUFFERS, RC_NOP; not RC_COPY_RENDER)</summary>
     procedure AddCommands(const ACommands: TArray<TD3BackendCommand>);
-    /// <summary>The scenario: the config line, the image lines, the materials, the commands, then execute and dump</summary>
+    /// <summary>
+    ///   The scenario: the config line, the image lines, the materials, the commands, then execute and dump
+    /// </summary>
     procedure WriteTo(const ALines: TStrings; const AConfig: string; const AImageLines: TStrings);
   end;
 

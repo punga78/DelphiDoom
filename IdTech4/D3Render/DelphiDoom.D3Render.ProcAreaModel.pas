@@ -24,7 +24,8 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.DrawVertsCleanup.Intf, DelphiDoom.D3Render.Materials.Intf;
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.DrawVertsCleanup.Intf,
+  DelphiDoom.D3Render.Materials.Intf;
 
 type
   /// <summary>
@@ -82,7 +83,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Surface;
+  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Surface,
+  DelphiDoom.D3Render.DrawVertsCleanup.Types;
 
 { TD3ProcAreaModel }
 

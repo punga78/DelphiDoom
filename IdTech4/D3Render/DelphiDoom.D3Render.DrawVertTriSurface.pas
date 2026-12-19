@@ -23,7 +23,7 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Vec3, DelphiDoom.Models.Static.Types,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TexturedTriSurface, DelphiDoom.D3Render.SurfaceVertexes.Intf,
-  DelphiDoom.D3Render.DrawVertsCleanup.Intf;
+  DelphiDoom.D3Render.DrawVertsCleanup.Types;
 
 type
   /// <summary>
@@ -56,7 +56,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Models.Static.Deform.Types, DelphiDoom.Models.Static.DeformBuilder, DelphiDoom.Models.Static.TangentDeriver;
+  DelphiDoom.Models.Static.Deform.Types, DelphiDoom.Models.Static.DeformBuilder,
+  DelphiDoom.Models.Static.TangentDeriver;
 
 function PositionsOf(const AVerts: TArray<TStaticDrawVert>): TArray<TGeoVec3>;
 var

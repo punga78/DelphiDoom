@@ -24,7 +24,8 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.Models.Static.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.DrawVertsCleanup.Intf,
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.DrawVertsCleanup.Types,
+  DelphiDoom.D3Render.DrawVertsCleanup.Intf,
   DelphiDoom.D3Render.StaticFileModel.Intf;
 
 type

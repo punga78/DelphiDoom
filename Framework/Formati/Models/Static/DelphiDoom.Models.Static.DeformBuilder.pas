@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Models.Static.DeformBuilder;
 
+{$I DelphiDoom.Models.inc}
+
 interface
 
 uses

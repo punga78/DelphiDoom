@@ -22,7 +22,7 @@ interface
 uses
   DelphiDoom.IdLib.Core.Intf, DelphiDoom.Models.Static.Types, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
-  DelphiDoom.D3Render.DrawVertsCleanup.Intf;
+  DelphiDoom.D3Render.DrawVertsCleanup.Types, DelphiDoom.D3Render.DrawVertsCleanup.Intf;
 
 type
   /// <summary>
