@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.BattlescapeMessage;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

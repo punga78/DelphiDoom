@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.TextInk;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

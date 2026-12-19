@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.Dogfight.Listener.Intf;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 type

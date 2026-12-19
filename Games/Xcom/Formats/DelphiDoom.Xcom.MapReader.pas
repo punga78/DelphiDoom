@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.MapReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

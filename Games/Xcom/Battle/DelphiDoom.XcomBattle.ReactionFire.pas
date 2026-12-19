@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.ReactionFire;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

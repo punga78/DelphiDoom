@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.ArticleStateTftdArmor;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses

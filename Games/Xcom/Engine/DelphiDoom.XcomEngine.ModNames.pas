@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ModNames;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

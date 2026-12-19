@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Soldier;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.AIModule;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

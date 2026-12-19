@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.PckDecoder;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

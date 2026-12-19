@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.PngSurfaceLoader;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

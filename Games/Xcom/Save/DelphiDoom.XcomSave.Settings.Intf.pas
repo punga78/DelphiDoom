@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Settings.Intf;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 type

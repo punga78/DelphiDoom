@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattlescape.Sprites.Intf;
 
+{$I DelphiDoom.XcomBattlescape.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.BaseRadar;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

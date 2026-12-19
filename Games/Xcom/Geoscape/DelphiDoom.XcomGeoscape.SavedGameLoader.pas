@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.SavedGameLoader;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

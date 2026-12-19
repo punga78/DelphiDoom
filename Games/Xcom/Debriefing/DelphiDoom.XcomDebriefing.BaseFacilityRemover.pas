@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.BaseFacilityRemover;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

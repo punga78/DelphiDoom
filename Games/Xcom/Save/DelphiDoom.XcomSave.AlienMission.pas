@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.AlienMission;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.AllocatePsiTrainingState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

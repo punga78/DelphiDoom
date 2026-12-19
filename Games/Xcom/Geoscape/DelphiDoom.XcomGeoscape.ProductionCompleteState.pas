@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.ProductionCompleteState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

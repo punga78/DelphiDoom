@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.CommendationManager;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

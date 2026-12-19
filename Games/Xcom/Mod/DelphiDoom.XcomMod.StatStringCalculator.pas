@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.StatStringCalculator;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

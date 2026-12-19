@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.ConfirmCydoniaState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

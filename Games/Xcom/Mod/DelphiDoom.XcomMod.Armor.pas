@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.Armor;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

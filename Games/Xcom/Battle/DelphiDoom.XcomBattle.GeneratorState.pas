@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.GeneratorState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

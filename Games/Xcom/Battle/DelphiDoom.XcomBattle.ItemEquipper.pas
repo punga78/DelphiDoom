@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.ItemEquipper;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

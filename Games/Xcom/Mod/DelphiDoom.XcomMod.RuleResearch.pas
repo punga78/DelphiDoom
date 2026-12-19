@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleResearch;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

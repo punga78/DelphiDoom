@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.MeleeAttackState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.ItemsArrivingState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

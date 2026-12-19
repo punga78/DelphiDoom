@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FolderLanguageProvider;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

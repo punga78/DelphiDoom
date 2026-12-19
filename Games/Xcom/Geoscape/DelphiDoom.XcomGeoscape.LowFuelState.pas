@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.LowFuelState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

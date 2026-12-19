@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.MapGenerator;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

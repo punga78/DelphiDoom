@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.PaletteShift;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

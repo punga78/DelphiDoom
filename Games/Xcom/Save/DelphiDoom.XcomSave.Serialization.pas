@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Serialization;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

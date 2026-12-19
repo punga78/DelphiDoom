@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.StageLauncher;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

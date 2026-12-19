@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.RulesetDiaryRules;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

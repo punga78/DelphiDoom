@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.Factory;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses

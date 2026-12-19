@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.ComboBoxLink;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 type

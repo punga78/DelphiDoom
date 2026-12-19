@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.Events.Types;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 type

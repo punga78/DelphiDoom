@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.ExportArguments;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

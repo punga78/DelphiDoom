@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.SharedResources;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

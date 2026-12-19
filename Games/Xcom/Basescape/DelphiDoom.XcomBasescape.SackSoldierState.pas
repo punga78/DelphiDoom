@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.SackSoldierState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

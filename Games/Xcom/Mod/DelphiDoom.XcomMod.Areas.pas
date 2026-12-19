@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.Areas;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.BaseDefenseState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

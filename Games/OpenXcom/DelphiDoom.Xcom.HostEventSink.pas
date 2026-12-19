@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.HostEventSink;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

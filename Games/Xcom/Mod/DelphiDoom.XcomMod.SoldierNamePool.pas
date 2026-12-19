@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.SoldierNamePool;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

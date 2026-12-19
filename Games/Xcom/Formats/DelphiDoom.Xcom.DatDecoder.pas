@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.DatDecoder;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

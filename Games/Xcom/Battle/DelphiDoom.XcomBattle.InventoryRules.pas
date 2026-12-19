@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.InventoryRules;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

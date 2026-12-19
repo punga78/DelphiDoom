@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleConverter;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

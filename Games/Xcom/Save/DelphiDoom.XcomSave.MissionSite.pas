@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.MissionSite;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

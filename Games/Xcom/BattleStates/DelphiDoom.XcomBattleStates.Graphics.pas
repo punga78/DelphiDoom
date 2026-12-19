@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.Graphics;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

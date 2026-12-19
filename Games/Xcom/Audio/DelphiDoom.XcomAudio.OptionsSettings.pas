@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.OptionsSettings;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses

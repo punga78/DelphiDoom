@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.CommendationLateState;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Volume;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

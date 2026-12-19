@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FileMap;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

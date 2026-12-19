@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.FloatMode;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

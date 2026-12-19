@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.ResearchRequiredState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

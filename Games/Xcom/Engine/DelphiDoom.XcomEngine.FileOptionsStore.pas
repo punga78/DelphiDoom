@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FileOptionsStore;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

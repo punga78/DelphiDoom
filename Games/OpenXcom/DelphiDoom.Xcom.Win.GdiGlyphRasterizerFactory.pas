@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Win.GdiGlyphRasterizerFactory;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

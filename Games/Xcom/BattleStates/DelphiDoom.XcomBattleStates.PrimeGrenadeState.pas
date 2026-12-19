@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.PrimeGrenadeState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

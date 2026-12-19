@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.MissionThinker;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

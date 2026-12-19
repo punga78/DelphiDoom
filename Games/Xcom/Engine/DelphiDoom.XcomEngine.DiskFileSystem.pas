@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.DiskFileSystem;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

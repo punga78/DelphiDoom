@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.ExtraSprites;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

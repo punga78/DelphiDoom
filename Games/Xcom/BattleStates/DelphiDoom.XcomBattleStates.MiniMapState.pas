@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.MiniMapState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

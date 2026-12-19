@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.OptionsNavigator.Intf;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

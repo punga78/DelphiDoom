@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.RulesetRules;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

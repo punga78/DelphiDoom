@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.DiskSaveCatalog;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

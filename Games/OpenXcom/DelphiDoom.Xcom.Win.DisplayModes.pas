@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Win.DisplayModes;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

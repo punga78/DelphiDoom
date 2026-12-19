@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ComfortRows;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

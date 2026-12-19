@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.ModConfirmExtendedState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

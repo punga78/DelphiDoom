@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ErrorLog;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

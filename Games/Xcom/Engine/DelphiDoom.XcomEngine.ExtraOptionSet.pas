@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ExtraOptionSet;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

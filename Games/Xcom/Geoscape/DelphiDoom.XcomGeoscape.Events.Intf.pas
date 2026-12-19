@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.Events.Intf;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

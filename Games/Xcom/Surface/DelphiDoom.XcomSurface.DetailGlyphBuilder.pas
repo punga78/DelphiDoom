@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.DetailGlyphBuilder;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

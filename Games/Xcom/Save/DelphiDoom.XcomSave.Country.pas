@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Country;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.TextEdit;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

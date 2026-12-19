@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.HeldLoadTask;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

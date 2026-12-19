@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.MissionDetectedState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

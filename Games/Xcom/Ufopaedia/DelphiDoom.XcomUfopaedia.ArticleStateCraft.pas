@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUfopaedia.ArticleStateCraft;
 
+{$I DelphiDoom.XcomUfopaedia.inc}
+
 interface
 
 uses

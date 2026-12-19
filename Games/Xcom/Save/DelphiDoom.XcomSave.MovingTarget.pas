@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.MovingTarget;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

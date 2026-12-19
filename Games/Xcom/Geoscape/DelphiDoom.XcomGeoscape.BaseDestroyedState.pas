@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.BaseDestroyedState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

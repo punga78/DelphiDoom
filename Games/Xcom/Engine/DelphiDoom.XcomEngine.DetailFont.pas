@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.DetailFont;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

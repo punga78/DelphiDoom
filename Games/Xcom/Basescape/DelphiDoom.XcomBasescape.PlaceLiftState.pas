@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.PlaceLiftState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

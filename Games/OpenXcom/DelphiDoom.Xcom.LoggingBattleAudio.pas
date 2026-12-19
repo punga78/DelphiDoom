@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.LoggingBattleAudio;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

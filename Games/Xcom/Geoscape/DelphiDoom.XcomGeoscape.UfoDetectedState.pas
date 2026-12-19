@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.UfoDetectedState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.ImageExporter;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

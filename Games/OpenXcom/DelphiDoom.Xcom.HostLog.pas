@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.HostLog;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

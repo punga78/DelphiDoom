@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ImmediateLoadTask;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

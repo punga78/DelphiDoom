@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.PositionCodec;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

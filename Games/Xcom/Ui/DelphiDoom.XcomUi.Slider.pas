@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.Slider;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

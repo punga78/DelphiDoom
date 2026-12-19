@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.ResearchInfoState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

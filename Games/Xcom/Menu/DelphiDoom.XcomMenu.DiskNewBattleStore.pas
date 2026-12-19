@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.DiskNewBattleStore;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.LbmReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.OptionInfo;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

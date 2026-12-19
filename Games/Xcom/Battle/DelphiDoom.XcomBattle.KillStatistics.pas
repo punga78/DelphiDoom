@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.KillStatistics;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FontSettingsWriter;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

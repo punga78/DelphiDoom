@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Glyph.Types;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses

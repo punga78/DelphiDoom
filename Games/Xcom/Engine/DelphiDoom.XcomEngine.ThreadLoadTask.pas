@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ThreadLoadTask;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

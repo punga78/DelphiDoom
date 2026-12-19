@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Target;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

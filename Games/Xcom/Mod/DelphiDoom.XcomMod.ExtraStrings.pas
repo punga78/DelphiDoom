@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.ExtraStrings;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

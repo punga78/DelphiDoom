@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.Polygon;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.ItemContainer;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.SoundFormats.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 const

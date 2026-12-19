@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.GfxFont;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 const

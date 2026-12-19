@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.HostShaderLoader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

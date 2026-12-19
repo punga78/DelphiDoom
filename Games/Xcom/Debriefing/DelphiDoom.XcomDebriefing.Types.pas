@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.Types;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

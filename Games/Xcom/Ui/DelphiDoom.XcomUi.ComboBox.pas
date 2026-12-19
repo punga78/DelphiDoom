@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.ComboBox;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

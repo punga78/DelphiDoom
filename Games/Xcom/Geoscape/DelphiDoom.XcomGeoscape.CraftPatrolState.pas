@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.CraftPatrolState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

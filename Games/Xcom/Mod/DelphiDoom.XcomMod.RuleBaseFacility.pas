@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleBaseFacility;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

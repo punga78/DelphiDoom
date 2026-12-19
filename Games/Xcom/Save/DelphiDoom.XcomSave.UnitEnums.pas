@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.UnitEnums;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 const

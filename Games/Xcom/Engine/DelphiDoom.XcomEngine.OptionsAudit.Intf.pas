@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.OptionsAudit.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

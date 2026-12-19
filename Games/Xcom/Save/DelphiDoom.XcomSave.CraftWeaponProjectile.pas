@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.CraftWeaponProjectile;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 type

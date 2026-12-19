@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomDebriefing.CraftReequipper;
 
+{$I DelphiDoom.XcomDebriefing.inc}
+
 interface
 
 uses

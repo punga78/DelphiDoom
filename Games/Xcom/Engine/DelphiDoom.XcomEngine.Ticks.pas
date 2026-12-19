@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Ticks;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 // the milliseconds are a 32 bit counter that wraps around, as SDL_GetTicks: no overflow checks
 {$Q-}
 {$R-}

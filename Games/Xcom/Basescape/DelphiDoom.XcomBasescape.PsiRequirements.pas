@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.PsiRequirements;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Image;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

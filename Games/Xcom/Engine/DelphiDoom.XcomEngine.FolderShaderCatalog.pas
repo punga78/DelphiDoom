@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FolderShaderCatalog;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

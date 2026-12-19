@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.ListArrowTimers;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.NodeReader;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

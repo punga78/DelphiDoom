@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.ScrollBar;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

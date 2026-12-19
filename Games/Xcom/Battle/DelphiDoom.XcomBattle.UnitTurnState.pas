@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.UnitTurnState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

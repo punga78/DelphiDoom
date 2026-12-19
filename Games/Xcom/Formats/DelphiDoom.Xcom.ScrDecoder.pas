@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.ScrDecoder;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

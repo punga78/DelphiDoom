@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Win.FolderOpener;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

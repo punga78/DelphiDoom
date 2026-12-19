@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.FlcDecoder;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

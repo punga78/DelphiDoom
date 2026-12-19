@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.OffsetBlit;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

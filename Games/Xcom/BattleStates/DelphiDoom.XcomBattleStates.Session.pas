@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.Session;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

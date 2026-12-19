@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.WeightedOptions;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

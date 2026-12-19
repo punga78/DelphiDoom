@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.UiSounds.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

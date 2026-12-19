@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattlescape.ModSprites;
 
+{$I DelphiDoom.XcomBattlescape.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.PopupSimulation;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

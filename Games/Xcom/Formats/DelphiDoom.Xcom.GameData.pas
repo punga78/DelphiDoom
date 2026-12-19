@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.GameData;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

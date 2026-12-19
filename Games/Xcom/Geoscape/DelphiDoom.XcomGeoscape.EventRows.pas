@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.EventRows;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

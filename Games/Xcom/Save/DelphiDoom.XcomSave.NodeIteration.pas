@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.NodeIteration;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

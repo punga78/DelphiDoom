@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.AlienPlanner;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.Polyline;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

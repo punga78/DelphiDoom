@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.UnitPanicState;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

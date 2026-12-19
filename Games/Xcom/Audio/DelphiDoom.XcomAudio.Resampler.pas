@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.Resampler;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 type

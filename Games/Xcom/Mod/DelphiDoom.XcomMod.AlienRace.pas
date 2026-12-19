@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.AlienRace;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

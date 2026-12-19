@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.IntStringMap;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

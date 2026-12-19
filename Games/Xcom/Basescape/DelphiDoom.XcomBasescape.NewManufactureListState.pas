@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.NewManufactureListState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

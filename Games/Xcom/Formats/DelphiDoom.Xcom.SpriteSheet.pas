@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.SpriteSheet;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ReservedSaveNames;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.CraftInfoState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

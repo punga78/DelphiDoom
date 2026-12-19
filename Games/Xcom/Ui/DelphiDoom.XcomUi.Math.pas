@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.Math;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

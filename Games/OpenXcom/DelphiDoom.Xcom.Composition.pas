@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.Composition;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

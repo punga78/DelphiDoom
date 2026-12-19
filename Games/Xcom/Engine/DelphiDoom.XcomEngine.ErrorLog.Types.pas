@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ErrorLog.Types;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 type

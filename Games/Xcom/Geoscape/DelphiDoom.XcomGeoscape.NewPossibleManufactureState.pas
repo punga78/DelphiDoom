@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.NewPossibleManufactureState;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

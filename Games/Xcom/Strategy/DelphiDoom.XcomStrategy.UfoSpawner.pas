@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomStrategy.UfoSpawner;
 
+{$I DelphiDoom.XcomStrategy.inc}
+
 interface
 
 uses

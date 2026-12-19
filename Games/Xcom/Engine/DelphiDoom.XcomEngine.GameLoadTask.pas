@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.GameLoadTask;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

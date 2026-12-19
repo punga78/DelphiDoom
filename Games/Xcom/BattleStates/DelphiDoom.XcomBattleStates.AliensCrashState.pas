@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.AliensCrashState;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

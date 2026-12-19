@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.ThrowRange;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

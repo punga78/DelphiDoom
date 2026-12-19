@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.Action;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.BaseView;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

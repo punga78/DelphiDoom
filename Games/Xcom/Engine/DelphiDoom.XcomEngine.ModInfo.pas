@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.ModInfo;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

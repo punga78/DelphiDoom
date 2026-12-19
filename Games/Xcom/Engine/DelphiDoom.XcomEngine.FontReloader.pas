@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.FontReloader;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

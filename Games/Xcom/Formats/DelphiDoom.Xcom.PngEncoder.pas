@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.PngEncoder;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

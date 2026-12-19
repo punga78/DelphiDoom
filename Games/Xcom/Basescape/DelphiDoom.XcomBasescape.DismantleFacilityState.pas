@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.DismantleFacilityState;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 uses

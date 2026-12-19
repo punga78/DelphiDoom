@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomGeoscape.NewGameStarter;
 
+{$I DelphiDoom.XcomGeoscape.inc}
+
 interface
 
 uses

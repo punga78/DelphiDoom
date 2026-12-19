@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Waypoint;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

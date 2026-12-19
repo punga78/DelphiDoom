@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.LanguageProvider.Intf;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

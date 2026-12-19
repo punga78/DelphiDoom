@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.Vehicle;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

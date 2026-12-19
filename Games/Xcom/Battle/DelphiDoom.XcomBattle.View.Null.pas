@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.View.Null;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

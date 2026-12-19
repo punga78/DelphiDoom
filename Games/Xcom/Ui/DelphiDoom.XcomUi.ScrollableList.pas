@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.ScrollableList;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 type

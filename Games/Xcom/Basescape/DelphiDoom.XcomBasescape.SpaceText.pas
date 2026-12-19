@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBasescape.SpaceText;
 
+{$I DelphiDoom.XcomBasescape.inc}
+
 interface
 
 type

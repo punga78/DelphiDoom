@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMod.RuleUfo;
 
+{$I DelphiDoom.XcomMod.inc}
+
 interface
 
 uses

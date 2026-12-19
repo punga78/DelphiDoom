@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.ScriptPcmOutput;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

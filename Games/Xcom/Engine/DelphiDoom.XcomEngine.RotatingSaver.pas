@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.RotatingSaver;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

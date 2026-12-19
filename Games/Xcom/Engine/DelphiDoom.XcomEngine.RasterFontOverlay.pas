@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomEngine.RasterFontOverlay;
 
+{$I DelphiDoom.XcomEngine.inc}
+
 interface
 
 uses

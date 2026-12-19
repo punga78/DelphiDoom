@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.DelegateLog;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses

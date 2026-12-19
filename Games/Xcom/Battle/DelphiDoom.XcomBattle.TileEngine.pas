@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattle.TileEngine;
 
+{$I DelphiDoom.XcomBattle.inc}
+
 interface
 
 uses

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSave.BaseFacility;
 
+{$I DelphiDoom.XcomSave.inc}
+
 interface
 
 uses

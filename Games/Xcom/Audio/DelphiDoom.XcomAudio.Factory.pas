@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.Factory;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses

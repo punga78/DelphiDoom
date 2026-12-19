@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomBattleStates.Graphics.Intf;
 
+{$I DelphiDoom.XcomBattleStates.inc}
+
 interface
 
 uses

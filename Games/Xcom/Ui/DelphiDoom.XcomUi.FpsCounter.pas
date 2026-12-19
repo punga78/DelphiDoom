@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomUi.FpsCounter;
 
+{$I DelphiDoom.XcomUi.inc}
+
 interface
 
 uses

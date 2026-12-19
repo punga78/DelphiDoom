@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomMenu.NewGameState;
 
+{$I DelphiDoom.XcomMenu.inc}
+
 interface
 
 uses
