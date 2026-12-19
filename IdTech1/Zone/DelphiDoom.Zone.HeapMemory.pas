@@ -17,7 +17,9 @@ type
   /// <summary>The raw memory of the zone, from GetMem and FreeMem</summary>
   TZoneHeapMemory = class(TInterfacedObject, IZoneMemory)
   public
+    /// <summary>Gets the requested bytes from the Delphi heap with GetMem.</summary>
     function Allocate(ASize: NativeInt): Pointer;
+    /// <summary>Returns the block to the Delphi heap with FreeMem.</summary>
     procedure Release(APointer: Pointer; ASize: NativeInt);
   end;
 
