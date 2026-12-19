@@ -51,6 +51,8 @@ type
     procedure IlClientDovrebbePassareAlModSulPostoGiocareETornareAllaBase;
     [Test]
     procedure UnModSenzaDefaultCfgNonDovrebbeEssereUnProblemaColGiocoDiBase;
+    [Test]
+    procedure IlQ3configDelModDovrebbeEssereLettoPrimaDiEssereRiscritto;
   end;
 
 implementation
@@ -260,6 +262,32 @@ begin
   Assert.DoesNotContain(FClientOutput.ToString, 'Invalid game folder');
   Assert.AreEqual('nosuchmod', string(FClient.Parts.ClientConsole.CVars.VariableString('fs_game')));
   Assert.IsTrue(FClient.Parts.ClientUi.IsRunning);
+end;
+
+procedure TTestQ3NetGameFolder.IlQ3configDelModDovrebbeEssereLettoPrimaDiEssereRiscritto;
+var
+  LConfig, LText: string;
+begin
+  MakeMod('1');
+  MakeMod('2');
+  CreateBoth;
+  Step(10);
+  LConfig := TPath.Combine(FHome, '2\' + MOD_NAME + '\q3config.cfg');
+  // an archived variable changes before the change (as a new archived one that ui registers when it starts again
+  // from the mod): cvar_modifiedFlags has CVAR_ARCHIVE, so the next Com_WriteConfiguration writes. In the C
+  // vid_restart runs inside Cbuf_Execute, and the "exec q3config.cfg" of FS_Restart runs in the same Cbuf_Execute,
+  // before that write. A "seta" of a new variable would not do: Cvar_Set2 creates it with no flags
+  FClient.Parts.ClientConsole.Buffer.AddText('set cl_maxpackets 31'#10'set fs_game ' + MOD_NAME + #10'vid_restart'#10);
+  Step(10);
+  Assert.IsFalse(FClient.Parts.RestartRequested, Both);
+  Assert.AreEqual(MOD_NAME, string(FClient.Parts.ClientConsole.CVars.VariableString('fs_game')));
+  // the setting of the mod is read, not lost under the values of the base game
+  Assert.AreEqual<Integer>(7, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('ddtestmod_marker'), Both);
+  Assert.AreEqual<Integer>(31, FClient.Parts.ClientConsole.CVars.VariableIntegerValue('cl_maxpackets'), Both);
+  // the file of the mod is written after it is read: it keeps its own setting and gets the change
+  LText := TFile.ReadAllText(LConfig, TEncoding.ASCII);
+  Assert.Contains(LText, 'seta ddtestmod_marker "7"', LText);
+  Assert.Contains(LText, 'seta cl_maxpackets "31"', LText);
 end;
 
 end.
