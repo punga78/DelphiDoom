@@ -41,8 +41,14 @@ type
     procedure TickUp(var AState: TDoorState; ASector: Pointer; ARules: PDoorKindRules;
       var AOutcome: TDoorTickOutcome);
   public
+    /// <summary>
+    /// Takes the game profile and the plane mover, sound and option services; raises EArgumentNilException when any service is nil.
+    /// </summary>
     constructor Create(const AProfile: TDoorProfile; const AMover: IDoorPlaneMover;
       const ASounds: IDoorSounds; const AOptions: IDoorOptions);
+    /// <summary>
+    /// Runs one tic of the door state machine (wait, go down, go up) in place and returns what the engine must do next (free the door, switch lights).
+    /// </summary>
     function Tick(var AState: TDoorState; ASector: Pointer; AFloorHeight: Integer): TDoorTickOutcome;
   end;
 

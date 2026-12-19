@@ -20,6 +20,9 @@ type
   /// </summary>
   IDoorPlaneMover = interface
     ['{2D8F4A61-93B7-4E05-A1C8-5F6E0B7D3924}']
+    /// <summary>
+    /// Moves the floor or ceiling of the sector one step toward the destination and reports the outcome; the crush flag says whether things in the way are crushed.
+    /// </summary>
     /// <param name="AFloorOrCeiling">1 moves the ceiling, 0 the floor</param>
     function MovePlane(ASector: Pointer; ASpeed, ADestination: Integer; ACrush: Boolean;
       AFloorOrCeiling, ADirection: Integer): TDoorPlaneResult;
@@ -28,16 +31,21 @@ type
   /// <summary>Plays and stops the sounds of a door, at the sound origin of its sector</summary>
   IDoorSounds = interface
     ['{6B1E93C7-48DA-4F52-8E0D-C3A7195F6B48}']
+    /// <summary>Plays a door sound at the sound origin of the sector.</summary>
     /// <param name="AState">The door as it is: Strife keeps the sounds in it</param>
     procedure Play(ASector: Pointer; ASound: TDoorSound; const AState: TDoorState);
+    /// <summary>Stops the sound that the door of the sector is playing.</summary>
     procedure Stop(ASector: Pointer);
   end;
 
   /// <summary>What a new door asks about the sectors around its own</summary>
   IDoorSectorQueries = interface
+    /// <summary>The lowest ceiling among the sectors around the given one.</summary>
     ['{F4A2D86B-1C93-47E5-B07A-9E3D58C1A6F2}']
     function LowestCeilingSurrounding(ASector: Pointer): Integer;
+    /// <summary>The lowest floor among the sectors around the given one.</summary>
     function LowestFloorSurrounding(ASector: Pointer): Integer;
+    /// <summary>The highest floor among the sectors around the given one.</summary>
     function HighestFloorSurrounding(ASector: Pointer): Integer;
   end;
 
@@ -46,6 +54,7 @@ type
     ['{A93C7E15-D260-4B8F-9C41-72E5B08D3F6A}']
     /// <summary>The game runs as the original: the doors do not touch the lights</summary>
     function GetCompatibilityMode: Boolean;
+    /// <summary>True when the game runs as the original, so doors do not touch the lights.</summary>
     property CompatibilityMode: Boolean read GetCompatibilityMode;
   end;
 

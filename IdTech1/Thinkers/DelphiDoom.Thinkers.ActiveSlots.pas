@@ -28,6 +28,9 @@ type
     function GetCapacity: Integer;
     function GetItem(const AIndex: Integer): Pointer;
   public
+    /// <summary>
+    /// Creates the slots, all free; raises EArgumentOutOfRangeException when the capacity is not positive.
+    /// </summary>
     /// <param name="ACapacity">The number of slots</param>
     /// <exception cref="EArgumentOutOfRangeException">ACapacity is not positive</exception>
     constructor Create(const ACapacity: Integer);
@@ -48,6 +51,7 @@ type
     /// <summary>Frees every slot (a new level)</summary>
     procedure Clear;
 
+    /// <summary>The total number of slots, free or taken.</summary>
     property Capacity: Integer read GetCapacity;
     /// <summary>The thinker of a slot, nil if it is free</summary>
     property Items[const AIndex: Integer]: Pointer read GetItem; default;

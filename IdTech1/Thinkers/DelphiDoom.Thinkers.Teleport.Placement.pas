@@ -51,6 +51,9 @@ type
   /// </summary>
   TTeleportPlacement = class
   public
+    /// <summary>
+    /// Computes the height of a thing after a teleport: floor level, except a flying player or a missile keeping its height above the floor under the ceiling; also says whether the view height and look must be reset.
+    /// </summary>
     class procedure Settle(const AInput: TTeleportSettleInput;
       out AOutput: TTeleportSettleOutput); static;
   end;

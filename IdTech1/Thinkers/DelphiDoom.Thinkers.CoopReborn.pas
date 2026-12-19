@@ -37,6 +37,9 @@ type
     /// <summary>The host must not be nil</summary>
     constructor Create(const AHost: ICoopRebornHost);
 
+    /// <summary>
+    /// Brings a dead player back: loads the hub position or restarts in single player, spawns at a random spot in deathmatch, otherwise at a start spot keeping keys, pieces and weapons.
+    /// </summary>
     /// <param name="APlayer">The player that was killed</param>
     /// <param name="ANetGame">netgame</param>
     /// <param name="ADeathMatch">deathmatch: not 0 in a deathmatch</param>

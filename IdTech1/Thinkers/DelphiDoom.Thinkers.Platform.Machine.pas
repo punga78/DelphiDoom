@@ -39,14 +39,28 @@ type
     procedure ConfigureDownWaitUpStay(ASector: Pointer; ASpeed, AWait: Integer;
       var AState: TPlatState);
   public
+    /// <summary>
+    /// Takes the host, the surroundings, the random generator and the game profile; raises EArgumentNilException when any service is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A service is nil</exception>
     constructor Create(const AHost: IPlatHost; const ASurroundings: IPlatSurroundings;
       const ARandom: IGameRandom; const AProfile: TPlatProfile);
+    /// <summary>
+    /// Fills the state of a new platform for its kind (speed, low and high, wait, first direction), as the type switch of EV_DoPlat; plays the start or move sound.
+    /// </summary>
     procedure Configure(ASector: Pointer; AKind: TPlatKind; APictureOfLine, AAmount: Integer;
       var AState: TPlatState);
+    /// <summary>
+    /// Runs one tic (T_PlatRaise): moves the floor, changes status at the ends, plays sounds and asks the host to remove platforms that are done.
+    /// </summary>
     procedure Tick(APlat, ASector: Pointer; AKind: TPlatKind; var AState: TPlatState);
+    /// <summary>
+    /// Returns the status a platform takes when woken from stasis: the old one, or the opposite for a toggle in games that reverse it.
+    /// </summary>
     function WakeUpStatus(AKind: TPlatKind; AOldStatus: TPlatStatus): TPlatStatus;
+    /// <summary>Puts the platform in stasis, remembering its current status.</summary>
     procedure Pause(var AState: TPlatState);
+    /// <summary>True when the kind is the toggle platform and the game has it.</summary>
     function IsToggle(AKind: TPlatKind): Boolean;
   end;
 

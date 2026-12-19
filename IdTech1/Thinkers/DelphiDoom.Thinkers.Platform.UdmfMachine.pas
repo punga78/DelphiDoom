@@ -35,12 +35,22 @@ type
     procedure RaiseTo(ASector: Pointer; AHigh, AWait: Integer; var AState: TPlatState);
     procedure Perpetual(ASector: Pointer; ALowOffset, AWait: Integer; var AState: TPlatState);
   public
+    /// <summary>
+    /// Takes the host, the surroundings and the random generator; raises EArgumentNilException when any is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A service is nil</exception>
     constructor Create(const AHost: IPlatHost; const ASurroundings: IPlatSurroundings;
       const ARandom: IGameRandom);
+    /// <summary>
+    /// Fills the state of a new scripted platform of the kind from the tag and the speed, wait and amount arguments of the special.
+    /// </summary>
     procedure Configure(ASector: Pointer; AKind: TUdmfPlatKind; ATag, ASpeedArgument,
       AWaitArgument, AAmountArgument: Integer; var AState: TPlatState);
+    /// <summary>
+    /// Runs one tic (TH_PlatRaise): moves the floor, changes status at the ends, plays sounds and asks the host to remove platforms that are done.
+    /// </summary>
     procedure Tick(APlat, ASector: Pointer; AKind: TUdmfPlatKind; var AState: TPlatState);
+    /// <summary>Plays the start sound of a platform at the sector.</summary>
     procedure AnnounceStart(ASector: Pointer);
   end;
 

@@ -72,6 +72,9 @@ type
     FRemoved: TThinkerNodeProc;
     class procedure ThinkerRemovedMarker; static;
   public
+    /// <summary>
+    /// Binds the list to its head node and the owner's hooks; raises EArgumentNilException when the head or any hook is nil.
+    /// </summary>
     /// <param name="AHead">The node that is both the head and the tail of the list</param>
     /// <param name="AHooks">What the owner does; every procedure is required</param>
     /// <exception cref="EArgumentNilException">The head or a procedure is nil</exception>
@@ -93,6 +96,7 @@ type
     /// </summary>
     procedure RunFrozen;
 
+    /// <summary>The head node, which is both the start and the end of the circular list.</summary>
     property Head: PThinkerNode read FHead;
   end;
 

@@ -21,9 +21,13 @@ type
   /// </summary>
   TLightStandardFlickerRules = class(TInterfacedObject, ILightFlickerRules)
   public
+    /// <summary>Returns the next darkening: 0, 16, 32 or 48 levels, from one random draw.</summary>
     function NextAmount(const ARandom: IGameRandom): Integer;
+    /// <summary>Returns the constant 4 tics until the next change; draws no random number.</summary>
     function NextCount(const ARandom: IGameRandom): Integer;
+    /// <summary>Returns the 4 tics before the first change.</summary>
     function InitialCount: Integer;
+    /// <summary>Returns the darkest level of a new flicker: the lowest neighbor plus 16.</summary>
     function InitialMinLight(ASectorLightLevel, ALowestSurrounding: Integer): Integer;
   end;
 

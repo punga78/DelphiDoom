@@ -39,13 +39,17 @@ type
     procedure SetSpotType(const AIndex, AType: Integer);
     /// <summary>The keys of the player (a bit mask)</summary>
     function Keys(const APlayer: Integer): Integer;
+    /// <summary>Replaces the key bit mask of the player.</summary>
     procedure SetKeys(const APlayer, AKeys: Integer);
     /// <summary>The pieces of the fourth weapon of the player (a bit mask)</summary>
     function Pieces(const APlayer: Integer): Integer;
+    /// <summary>Replaces the weapon piece bit mask of the player.</summary>
     procedure SetPieces(const APlayer, APieces: Integer);
     /// <summary>NUMWEAPONS of the game</summary>
     function WeaponCount: Integer;
+    /// <summary>True when the player owns the weapon.</summary>
     function WeaponOwned(const APlayer, AWeapon: Integer): Boolean;
+    /// <summary>Gives the weapon to the player.</summary>
     procedure GiveWeapon(const APlayer, AWeapon: Integer);
     /// <summary>Both kinds of mana of the player are set (the amount is the same)</summary>
     procedure SetMana(const APlayer, AAmount: Integer);
