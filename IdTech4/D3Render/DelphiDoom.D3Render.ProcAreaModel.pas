@@ -86,6 +86,10 @@ uses
   System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.MapFile.Proc.Surface,
   DelphiDoom.D3Render.DrawVertsCleanup.Types;
 
+const
+  // vec3_origin: a typed constant lives in memory, so the subtraction from it is not folded into a negation
+  VEC3_ORIGIN: TGeoVec3 = (X: 0; Y: 0; Z: 0);
+
 { TD3ProcAreaModel }
 
 constructor TD3ProcAreaModel.Create(const AModel: TProcModel; const AIsArea: Boolean;
@@ -218,8 +222,10 @@ begin
     LVerts[LIndex].S := LSource.S;
     LVerts[LIndex].T := LSource.T;
     if FBackSides[AIndex] then
-      // R_ReverseTriangles: vec3_origin - normal (0 - 0 is +0, not -0)
-      LVerts[LIndex].Normal := TGeoVec3.Make(0 - LSource.Normal.X, 0 - LSource.Normal.Y, 0 - LSource.Normal.Z)
+      // R_ReverseTriangles: vec3_origin - normal (0 - 0 is +0, not -0; the zero is a typed constant: dcc64 folds a
+      // literal 0 - x into -x)
+      LVerts[LIndex].Normal := TGeoVec3.Make(VEC3_ORIGIN.X - LSource.Normal.X, VEC3_ORIGIN.Y - LSource.Normal.Y,
+        VEC3_ORIGIN.Z - LSource.Normal.Z)
     else
       LVerts[LIndex].Normal := LSource.Normal;
   end;

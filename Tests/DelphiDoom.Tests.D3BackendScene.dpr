@@ -30,6 +30,7 @@ uses
   DelphiDoom.Tests.D3Backend.FakeNamingResolver in 'Source\DelphiDoom.Tests.D3Backend.FakeNamingResolver.pas',
   DelphiDoom.Tests.Models.DeformBuilderPolarity in 'Source\DelphiDoom.Tests.Models.DeformBuilderPolarity.pas',
   DelphiDoom.Tests.D3Render.DrawVertTriSurface in 'Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas',
+  DelphiDoom.Tests.D3Render.ProcAreaModelDrawVerts in 'Source\DelphiDoom.Tests.D3Render.ProcAreaModelDrawVerts.pas',
   DelphiDoom.Tests.D3Backend.DrawVertConverter in 'Source\DelphiDoom.Tests.D3Backend.DrawVertConverter.pas',
   DelphiDoom.Tests.D3Backend.DeclMaterial in 'Source\DelphiDoom.Tests.D3Backend.DeclMaterial.pas',
   DelphiDoom.Tests.D3Backend.SceneAdapter in 'Source\DelphiDoom.Tests.D3Backend.SceneAdapter.pas',
