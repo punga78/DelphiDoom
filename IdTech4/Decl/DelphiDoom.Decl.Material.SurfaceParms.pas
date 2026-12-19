@@ -36,7 +36,7 @@ type
         Contents: Integer;
       end;
     class var
-      InfoParms: TArray<TInfoParm>;
+      FInfoParms: TArray<TInfoParm>;
     class function Parm(const AName: AnsiString; const AClearSolid: Boolean;
       const ASurface, AContents: Integer): TInfoParm; static;
     /// <summary>Fills the table; called by the initialization of the unit</summary>
@@ -76,7 +76,7 @@ end;
 
 class procedure TMaterialSurfaceParms.BuildTable;
 begin
-  InfoParms := [
+  FInfoParms := [
     // game relevant attributes
     Parm('solid', False, 0, CONTENTS_SOLID),
     Parm('water', True, 0, CONTENTS_WATER),
@@ -127,7 +127,7 @@ class function TMaterialSurfaceParms.Apply(const AWord: AnsiString; var ASurface
 var
   LParm: TInfoParm;
 begin
-  for LParm in InfoParms do
+  for LParm in FInfoParms do
     if TIdStrings.Icmp(AWord, LParm.Name) = 0 then
     begin
       if (LParm.SurfaceFlags and SURF_TYPE_MASK) <> 0 then
@@ -144,12 +144,12 @@ end;
 
 class function TMaterialSurfaceParms.Count: Integer;
 begin
-  Result := Length(InfoParms);
+  Result := Length(FInfoParms);
 end;
 
 class function TMaterialSurfaceParms.WordAt(const AIndex: Integer): AnsiString;
 begin
-  Result := InfoParms[AIndex].Name;
+  Result := FInfoParms[AIndex].Name;
 end;
 
 initialization
