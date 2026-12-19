@@ -24,6 +24,9 @@ type
   /// </summary>
   TGlTextureFlatPainter = class
   public
+    /// <summary>
+    /// Copies a flat into the target buffer, as palette map colors (paletted) or as R, G, B, 255; does nothing when the target pixels or the flat are nil.
+    /// </summary>
     class procedure Paint(const ATarget: TGlTextureTarget; const AFlat: PByte;
       const APalette: TGlTexturePaletteData; const APaletted: Boolean); static;
   end;
