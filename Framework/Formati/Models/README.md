@@ -319,3 +319,22 @@ cioè meno di 0,1 ms per fotogramma.
 
 A 32 bit le espressioni in virgola mobile sono quelle di prima (le `Single` si calcolano in `Extended`) e i risultati hanno gli
 stessi bit; a 64 bit i valori intermedi sono `Single` e l'ultimo bit di un piano può cambiare (i test di parità vanno rifatti).
+
+## Struttura delle cartelle (issue #257)
+
+Le unit stanno in sottocartelle per area; i nomi delle unit, il loro contenuto e le `uses` non cambiano. Nella radice restano `DelphiDoom.Models.Intf`, `.Types`, `.Factory`, `.StaticModelLoader.Intf` e `DelphiDoom.Models.inc`.
+
+| Cartella | Contenuto |
+|---|---|
+| `Anim` | animazioni dei modelli (`Models.Anim.*`) |
+| `Definition` | definizioni dei modelli e flussi di comandi (`Models.Definition.*`, `ModelDefinition*`, `CommandStream`) |
+| `Dynamic` | modelli dinamici: raggio, liquido, sprite |
+| `I3d` | modelli I3D di Speed (`Models.I3d*`) |
+| `Manager` | gestore dei modelli e caricatori |
+| `Md2` | modelli MD2 |
+| `Md5` | modelli e animazioni MD5 di id Tech 4 |
+| `Q3Player` | modello del giocatore di Quake III (`Models.Q3*`) |
+| `Source` | sorgenti dei file dei modelli |
+| `Static` | modelli statici (ASE, LWO, MA, MD3 e rifinitura delle superfici) |
+
+**Percorsi di ricerca**: un progetto che usa questa libreria elenca nel `DCC_UnitSearchPath` la radice e tutte le sottocartelle (la radice serve anche a `{$I DelphiDoom.Models.inc}`); chi aggiunge una sottocartella aggiorna i `.dproj` che le elencano.

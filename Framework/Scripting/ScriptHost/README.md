@@ -124,3 +124,18 @@ Nel motore: `psi_game` (`PS_DescribeGameClasses`) e `psi_globals` (`PS_DescribeG
 | `DelphiDoom.ScriptHost.Overlay.Functions` | `TScriptOverlayFunctions`: le 10 funzioni di `PS_OVERLAY` (`OverlayClear`, `OverlayDraw*`) |
 
 Nel motore: `IdTech1\Base\DelphiDoom.Engine.Script.Overlay.Canvas` (`TEngineOverlayCanvas`: video, palette, lump, font e thread del flash) e `...Overlay.Commands` (comandi `overlaydraw*` della console). `ComposeScriptHost` da' il canvas con `PS_ConfigureOverlay`; `psi_overlay` e' la facciata (`overlay`, `OVR_Drawer`, `A_Overlay*`). Formato dei salvataggi invariato. Dettagli, difetti e verifica: [CLAUDE.md](CLAUDE.md), fetta 2i.
+
+## Struttura delle cartelle (issue #257)
+
+Le unit stanno in sottocartelle per area; i nomi delle unit, il loro contenuto e le `uses` non cambiano. Nella radice restano `Types`, `Intf`, `Factory`, `Registry`, `CallbackGroup`, `ClassImporter`, `Compiled`, `Compiler`, `Defines`, `Exec`, `Source.Intf`, `uPSDisassembly` e `DelphiDoom.ScriptHost.inc`.
+
+| Cartella | Contenuto |
+|---|---|
+| `Actors`, `Players`, `World`, `MobjInfo` | oggetti del gioco visti dagli script e relative sorgenti (`Script*Source.Intf`) |
+| `Classes`, `Constants`, `Variables`, `Keys`, `Events` | catalogo delle classi, costanti, variabili, tasti ed eventi |
+| `Functions`, `System`, `Services`, `Game` | funzioni registrate, funzioni di sistema, servizi e informazioni di gioco |
+| `SectorSpecials`, `Overlay` | speciali dei settori e disegno in sovrimpressione |
+| `Serializer` | scrittura e lettura dello stato degli script nei salvataggi |
+| `Dll` | DLL contenute in un PAK (`ps_dll`, `uPSC_dll`, `uPSR_dll`, `Dll.*`, `ScriptDll*`) |
+
+**Percorsi di ricerca**: i progetti che compilano queste unit elencano la radice nel `DCC_UnitSearchPath` (serve a `{$I DelphiDoom.ScriptHost.inc}`) e le unit con le righe `in` del `.dpr` con il percorso della sottocartella.
