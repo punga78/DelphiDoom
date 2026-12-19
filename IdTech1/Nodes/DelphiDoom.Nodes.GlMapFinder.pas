@@ -30,7 +30,11 @@ type
     class function TrimControl(const AText: string): string; static;
     class function ParseUnsigned(const AText: string): Cardinal; static;
   public
+    /// <summary>Binds the finder to the lump source; raises EArgumentNilException when it is nil.</summary>
     constructor Create(const ASource: INodesLumpSource);
+    /// <summary>
+    /// Returns the index of the GL label whose checksum is the Adler-32 of the VERTEXES and LINEDEFS of the map, or -1 when the map has no checksum or no label matches.
+    /// </summary>
     function FindGlMapLump(AMapLump: Integer): Integer;
     /// <summary>
     ///   The checksum written in the text of a label, or 0 if it has none or the label is for

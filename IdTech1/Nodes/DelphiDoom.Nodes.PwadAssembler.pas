@@ -32,6 +32,7 @@ type
       FDataSize: Integer;
     function GetEntryCount: Integer;
   public
+    /// <summary>Creates an assembler with no entries.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a lump after the ones already added; its name is cut at 8 characters</summary>
@@ -44,6 +45,7 @@ type
     procedure AddBlankEntry;
     /// <summary>The PWAD</summary>
     function Build: TBytes;
+    /// <summary>Number of entries added so far, counting blank and absent ones.</summary>
     property EntryCount: Integer read GetEntryCount;
   end;
 

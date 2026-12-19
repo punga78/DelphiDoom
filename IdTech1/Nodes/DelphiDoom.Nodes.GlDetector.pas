@@ -23,7 +23,11 @@ type
     FSource: INodesLumpSource;
     function MagicOf(ALump: Integer): Cardinal;
   public
+    /// <summary>Binds the detector to the lump source; raises EArgumentNilException when it is nil.</summary>
     constructor Create(const ASource: INodesLumpSource);
+    /// <summary>
+    /// Returns the GL version (2, 3, 4 or 5) from the magic numbers of the four GL lumps after ABaseLump; 0 when the lumps are missing, misnamed or have no known magic number.
+    /// </summary>
     function DetectVersion(ABaseLump: Integer): Integer;
   end;
 

@@ -19,15 +19,18 @@ type
   ///   directory (the lumps of a map follow its label). The engine answers with its own directory
   /// </summary>
   INodesLumpSource = interface
+    /// <summary>Returns the number of lumps of the directory.</summary>
     ['{4E1B7A52-90C3-4D68-B2F5-6A07C1E93D84}']
     function GetLumpCount: Integer;
     /// <summary>The name of a lump without the padding (1 to 8 characters); an empty string if the number is not a lump</summary>
     function LumpName(ALump: Integer): string;
+    /// <summary>Returns the length in bytes of a lump.</summary>
     function LumpLength(ALump: Integer): Integer;
     /// <summary>All the bytes of a lump</summary>
     function ReadLump(ALump: Integer): TBytes;
     /// <summary>The last lump with that name (case does not matter), or -1</summary>
     function FindLump(const AName: string): Integer;
+    /// <summary>Number of lumps of the directory.</summary>
     property LumpCount: Integer read GetLumpCount;
   end;
 
@@ -68,19 +71,26 @@ type
 
   /// <summary>The nodes of a standalone GWA, as neutral records</summary>
   INodesGwa = interface
+    /// <summary>Returns the GL version of the GWA.</summary>
     ['{5A60D1B7-E8C2-4F93-A7B4-2D91C03E6F58}']
     function GetVersion: Integer;
+    /// <summary>Returns the extra GL vertices of the GWA.</summary>
     function GetGlVertexes: TArray<TNodesGlVertex>;
+    /// <summary>Returns the GL subsectors of the GWA.</summary>
     function GetSubsectors: TArray<TNodesGlSubsector>;
+    /// <summary>Returns the GL nodes of the GWA.</summary>
     function GetNodes: TArray<TNodesGlNode>;
+    /// <summary>Returns the GL segs of the GWA.</summary>
     function GetSegs: TArray<TNodesGlSeg>;
     /// <summary>0 for V1 (no magic number), 2..5</summary>
     property Version: Integer read GetVersion;
     /// <summary>The extra vertices, in 16.16 fixed point</summary>
     property GlVertexes: TArray<TNodesGlVertex> read GetGlVertexes;
+    /// <summary>The GL subsectors of the GWA.</summary>
     property Subsectors: TArray<TNodesGlSubsector> read GetSubsectors;
     /// <summary>Always in the V5 form: a child that is a subsector has NODES_CHILD_SUBSECTOR_V5</summary>
     property Nodes: TArray<TNodesGlNode> read GetNodes;
+    /// <summary>The GL segs of the GWA.</summary>
     property Segs: TArray<TNodesGlSeg> read GetSegs;
   end;
 
