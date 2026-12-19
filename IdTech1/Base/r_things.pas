@@ -125,6 +125,12 @@ type
     // R_DrawMaskedColumn
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws a masked column (sprites and masked mid textures made of posts) in the software renderer: for each
+    ///   post computes the screen range from sprtopscreen and spryscale, clips it with the floor and ceiling clip
+    ///   arrays and baseclip, sets dc_source and dc_texturemid and calls the current colfunc, going through the depth
+    ///   buffer check when it is active and writing the z buffer when needed. dc_texturemid is restored at the end.
+    /// </summary>
     class procedure R_DrawMaskedColumn(column: Pcolumn_t; const depthscale: fixed_t; const mo: Pmobj_t = nil;
       baseclip: integer = -1; const renderflags: Cardinal = 0); static;
     //==============================================================================
@@ -132,6 +138,11 @@ type
     // R_DrawMaskedColumn2
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws one wall column from a 32 bit source (dc_source32) of height mc2h, used for walls only: computes the
+    ///   screen range from sprtopscreen and spryscale, clips it with the floor and ceiling clip arrays, and calls
+    ///   colfunc (with a depth buffer write check if active) and the masked z buffer routine.
+    /// </summary>
     class procedure R_DrawMaskedColumn2(const mc2h: integer; const depthscale: fixed_t); static;
 {$ENDIF}
     //==============================================================================
@@ -139,30 +150,52 @@ type
     // R_AddSprites
     //
     //==============================================================================
+    /// <summary>
+    ///   Called during the BSP walk for each sector once per frame (validcount): chooses the sprite light table from
+    ///   the sector light level, extra light and fog, also the second table of a 3D floor sector, then calls
+    ///   R_ProjectSprite for each thing in the sector thing list so that vissprites are generated.
+    /// </summary>
     class procedure R_AddSprites(sec: Psector_t); static;
     //==============================================================================
     //
     // R_InitSprites
     //
     //==============================================================================
+    /// <summary>
+    ///   Called once at start: makes sure the negone array covers the screen width, creates the lists of odd sprite
+    ///   names, builds the sprite definitions for the lump names in namelist (zero terminated) and, in the software
+    ///   renderer, prepares the sprite sort.
+    /// </summary>
     class procedure R_InitSprites(namelist: PIntegerArray); static;
     //==============================================================================
     //
     // R_ConfigureSpriteDefs
     //
     //==============================================================================
+    /// <summary>
+    ///   Receives from the composition root the builder of sprite definitions (IRendererSpriteDefs); R_InitSprites
+    ///   stops the game with I_Error if it was not given.
+    /// </summary>
     class procedure R_ConfigureSpriteDefs(const ASpriteDefs: IRendererSpriteDefs); static;
     //==============================================================================
     //
     // R_InitNegoArray
     //
     //==============================================================================
+    /// <summary>
+    ///   Fills negonearray with -1 up to the current screen width when the screen got wider than before; the array is
+    ///   used as the clipping value for psprites.
+    /// </summary>
     class procedure R_InitNegoArray; static;
     //==============================================================================
     //
     // R_ClearSprites
     //
     //==============================================================================
+    /// <summary>
+    ///   Called at the start of each frame to forget the vissprites by setting vissprite_p to 0; the allocated
+    ///   vissprite records are reused.
+    /// </summary>
     class procedure R_ClearSprites; static;
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -170,24 +203,43 @@ type
     // R_DrawMasked_SingleThread
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the masked part of the frame (sprites, masked walls, player sprites) in the single thread renderer:
+    ///   sorts the vissprites, and if lightmaps are on and dynamic lights exist, draws the solid lights, then the
+    ///   masked parts, then the lights over masked; otherwise it only draws the masked part.
+    /// </summary>
     class procedure R_DrawMasked_SingleThread; static;
     //==============================================================================
     //
     // R_DrawMasked_MultiThread
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as the single thread version for the multithread renderer, but without sorting the vissprites (already
+    ///   done by R_MaskedStuffMT) and with the multithread light drawing routines.
+    /// </summary>
     class procedure R_DrawMasked_MultiThread; static;
     //==============================================================================
     //
     // R_PrepareMasked
     //
     //==============================================================================
+    /// <summary>
+    ///   Runs in the multithread renderer, from R_MaskedStuffMT: resets the sprite cache and, for each sorted
+    ///   vissprite (twice for light sprites when light boost applies), precomputes with R_PrepareSprite the clip
+    ///   operations that R_ExecuteSpriteCache will replay; stops at the end of the cache or when
+    ///   R_SignalPrepareMasked asks.
+    /// </summary>
     class procedure R_PrepareMasked; static;
     //==============================================================================
     //
     // R_SignalPrepareMasked
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the maskedpreparesignal flag that tells R_PrepareMasked, running in another thread, to stop preparing
+    ///   sprites, as the main thread has reached the point where the masked drawing starts.
+    /// </summary>
     class procedure R_SignalPrepareMasked; static;
 {$ENDIF}
     //==============================================================================
@@ -195,24 +247,43 @@ type
     // R_DrawPlayer
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the player weapon sprites on top of everything, only when the view is not shifted (viewangleoffset 0)
+    ///   and the chase camera is off; with z axis shift it restores the centered centery while drawing them and then
+    ///   puts it back.
+    /// </summary>
     class procedure R_DrawPlayer; static;
     //==============================================================================
     //
     // R_ShutDownSprites
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the vissprites pointer array, shuts the sprite sort down (software renderer) and frees the two lists
+    ///   of odd sprite names created by R_InitSprites.
+    /// </summary>
     class procedure R_ShutDownSprites; static;
     //==============================================================================
     //
     // R_NewVisSprite
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the next vissprite of the frame: grows the pointer array by 128 entries when full and allocates a
+    ///   new vissprite_t in zone memory (PU_LEVEL) the first time that index is used; later frames reuse the same
+    ///   records.
+    /// </summary>
     class function R_NewVisSprite: Pvissprite_t; static;
     //==============================================================================
     //
     // R_ProjectAdditionalThings
     //
     //==============================================================================
+    /// <summary>
+    ///   Projects the things with voxels (and with 3D models in OpenGL) whose blocks lie within MAXMODELRADIUS of the
+    ///   view, scanning the blockmap blocks around the view point, because their large models can be seen even when
+    ///   their sector is not walked by the BSP.
+    /// </summary>
     class procedure R_ProjectAdditionalThings; static;
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -220,6 +291,11 @@ type
     // R_ExecuteSpriteCache
     //
     //==============================================================================
+    /// <summary>
+    ///   Replays the clip operations stored in a sprite cache record, in order: renders thick sides and masked seg
+    ///   ranges of the drawsegs and copies their top or bottom sprite clip arrays into cliptop and clipbot where
+    ///   still unset (-2), as R_DrawSprite does without the cache.
+    /// </summary>
     class procedure R_ExecuteSpriteCache(const cache: Pvisspritecache_t); static;
 {$ENDIF}
   end;

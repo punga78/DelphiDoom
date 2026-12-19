@@ -37,8 +37,17 @@ type
   /// <summary>The console, the folder of the saved files and the disk, for the saving of the exports</summary>
   TEngineExportOutput = class(TInterfacedObject, ITableExportOutput)
   public
+    /// <summary>
+    ///   Writes AText to the console and standard output with printf, without adding a line break.
+    /// </summary>
     procedure Print(const AText: string);
+    /// <summary>
+    ///   Returns the full path in the engine save folder for the exported file AName (M_SaveFileName).
+    /// </summary>
     function SaveFileName(const AName: string): string;
+    /// <summary>
+    ///   Writes ALines, one per line, to AFileName using a temporary string list that is freed at the end.
+    /// </summary>
     procedure SaveLines(const AFileName: string; const ALines: TArray<string>);
   end;
 

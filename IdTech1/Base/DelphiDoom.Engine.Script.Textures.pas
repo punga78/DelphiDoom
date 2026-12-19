@@ -22,9 +22,22 @@ type
   /// </summary>
   TEngineScriptTextures = class(TInterfacedObject, IScriptTextureSource)
   public
+    /// <summary>
+    ///   Returns the texture number for AName using the same lookup (_textureidfromname of psi_game) as the other
+    ///   game functions of the scripts.
+    /// </summary>
     function TextureId(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the number of wall textures loaded (numtextures of r_data).
+    /// </summary>
     function TextureCount: Integer;
+    /// <summary>
+    ///   Returns the width in pixels of the texture AId in the textures array of r_data; AId must be valid.
+    /// </summary>
     function TextureWidth(const AId: Integer): Integer;
+    /// <summary>
+    ///   Returns the height in pixels of the texture AId in the textures array of r_data; AId must be valid.
+    /// </summary>
     function TextureHeight(const AId: Integer): Integer;
   end;
 

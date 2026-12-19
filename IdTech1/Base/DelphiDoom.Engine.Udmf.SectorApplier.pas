@@ -28,7 +28,16 @@ type
     procedure ApplySector(const ASectorIndex: Integer);
     procedure ApplyTriangleSlopes(const ASectorIndex: Integer);
   public
+    /// <summary>
+    ///   Keeps AInterpreter, which reads the extra sector properties, and ATriangleSlopes, which decides the slopes
+    ///   of triangular sectors; raises EArgumentNilException when either is nil.
+    /// </summary>
     constructor Create(const AInterpreter: IUdmfSectorInterpreter; const ATriangleSlopes: IUdmfTriangleSlopes);
+    /// <summary>
+    ///   Copies the extra UDMF values of every sector (panning, rotation, planes, flags, slopes of triangular
+    ///   sectors) into sectors[], once for each sector. Returns False without touching anything when there is no UDMF
+    ///   data or the number of UDMF sectors differs from the loaded sectors.
+    /// </summary>
     function Apply: Boolean;
   end;
 

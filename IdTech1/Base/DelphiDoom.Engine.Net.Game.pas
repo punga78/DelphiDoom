@@ -51,6 +51,11 @@ type
     procedure ArbitrateStart;
     procedure Fail(const AException: Exception);
   public
+    /// <summary>
+    ///   Receives the clock, the log, the game context, the console, the end screen tic and the shutdown service, all
+    ///   required: raises EArgumentNilException when any is nil. AEndScreenTick is run with the menu and console
+    ///   tickers; in Hexen it is an empty procedure.
+    /// </summary>
     /// <param name="AEndScreenTick">
     ///   The tic of the end screen (ENDOOM), run with the tickers of the menu and the console;
     ///   an empty procedure in Hexen, that has no end screen
@@ -60,15 +65,56 @@ type
     constructor Create(const AClock: IClock; const ALog: ILog; const AGame: IGameContext;
       const AConsole: IEngineConsole; const AEndScreenTick: TProc;
       const AShutdown: IEngineShutdown);
+    /// <summary>
+    ///   Replaces D_CheckNetGame: initializes the network options, copies the console player and ticdup into the game
+    ///   session, creates the network services, the winsock transport (only in a net game), the tic synchronizer, the
+    ///   planner and the consistency tracker. In a net game it sets autostart and arbitrates the start settings; then
+    ///   marks the nodes as players in game. Library errors stop the game.
+    /// </summary>
     procedure Start;
+    /// <summary>
+    ///   Drops the references to the synchronizer, the planner, the consistency tracker and the services so the
+    ///   network objects are freed; the net game must be started again before use.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   Replaces NetUpdate: passes the singletics flag of d_main to the synchronizer and lets it exchange packets
+    ///   and build the local command. Stops the game if the network was not started or a network exception is raised.
+    /// </summary>
     procedure Update;
+    /// <summary>
+    ///   Replaces D_QuitNetGame: tells the other nodes that this one leaves, but only in a net game with a user game,
+    ///   a valid console player and no demo playback; otherwise it does nothing.
+    /// </summary>
     procedure Quit;
+    /// <summary>
+    ///   Replaces D_RunMultipleTicks: asks the planner how many tics to run, waits for them while giving the menu a
+    ///   chance and drawing interpolated frames, then runs each tic ticdup times (R_Ticker, end screen, menu,
+    ///   console, G_Ticker, increment of gametic) clearing one-shot command fields on duplicated tics, and finally
+    ///   redraws. Library errors stop the game.
+    /// </summary>
     procedure RunMultipleTics;
+    /// <summary>
+    ///   Replaces D_RunSingleTick for the single player loop: builds one tic, advances the demo if requested, runs
+    ///   R_Ticker, the end screen, menu and console tickers and G_Ticker, increments gametic, ends the tic and draws
+    ///   a frame with D_Display.
+    /// </summary>
     procedure RunSingleTic;
+    /// <summary>
+    ///   Returns the consistency value the console player must send for the tic being made, computed by the tracker
+    ///   from the console player and the current MakeTic of the synchronizer.
+    /// </summary>
     function ExpectedConsistency: SmallInt;
+    /// <summary>
+    ///   Compares AReceived, the consistency value sent by APlayer, with ALocalValue for the current gametic through
+    ///   the tracker; a mismatch raises a network exception that stops the game.
+    /// </summary>
     procedure VerifyConsistency(const APlayer: Integer; const AReceived: SmallInt;
       const ALocalValue: Integer);
+    /// <summary>
+    ///   Copies the ticcmd of APlayer stored in the synchronizer buffer ABuffer into the record ACommand points to.
+    ///   Stops the game if the network was not started.
+    /// </summary>
     procedure GetCommand(const APlayer, ABuffer: Integer; const ACommand: Pticcmd_t);
   end;
 

@@ -20,6 +20,11 @@ type
   /// </summary>
   TWavBuilder = class
   public
+    /// <summary>
+    ///   Wraps the 16 bit PCM samples ASamples in a canonical 44 byte RIFF/WAVE header with AChannels channels at
+    ///   ASampleRate Hz and returns the whole file as bytes. Raises EArgumentException when AChannels is below 1 or
+    ///   above 65535 or when ASampleRate is below 1.
+    /// </summary>
     class function Build(const ASamples: TArray<SmallInt>; AChannels,
       ASampleRate: Integer): TBytes; static;
   end;

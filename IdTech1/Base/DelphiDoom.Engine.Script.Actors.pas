@@ -34,6 +34,9 @@ type
     function MobjOfKey(const AKey: Cardinal): Pmobj_t;
     function FlagWord(const AMobj: Pmobj_t; const AFlag: Cardinal; out AMask: Integer): System.PInteger;
   public
+    /// <summary>
+    ///   Keeps AContext, which converts between script keys and mobjs; raises EArgumentNilException when it is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the context is nil</exception>
     constructor Create(const AContext: IEngineScriptActorContext);
     /// <summary>Plays a sound (or a random list of sounds) by name from an origin (nil: no origin)</summary>
@@ -41,35 +44,140 @@ type
     /// <summary>Adds the keys of the actors of the selection; the sectors outside of the level are ignored</summary>
     class procedure CollectKeys(const ASelection: TScriptActorSelection; const AArgument: Integer;
       const AKeys: TScriptActorKeyList); static;
+    /// <summary>
+    ///   Returns the unique key of the mobj that AKey designates, or SCRIPT_INVALID_ID when the key is not an actor.
+    /// </summary>
     function KeyOf(const AKey: Cardinal): Cardinal;
+    /// <summary>
+    ///   Reads a numeric field of the mobj designated by AKey (position, momentum, floor and ceiling z, speed as the
+    ///   length of the momentum, angle, health, mass, args, groups, spawn health, sector id, type, editor number,
+    ///   state index, ...). Returns ANotFound when the actor does not exist or the field is unknown.
+    /// </summary>
     function GetNumber(const AKey: Cardinal; const AField: TScriptActorField;
       const ANotFound: Integer): Integer;
+    /// <summary>
+    ///   Reads a text field of the mobj designated by AKey: translation, blood color name, actor name, Strife second
+    ///   name, or the name of one of the sounds of its mobjinfo. Returns an empty string when the actor does not
+    ///   exist or the field is not a text one.
+    /// </summary>
     function GetText(const AKey: Cardinal; const AField: TScriptActorText): string;
+    /// <summary>
+    ///   Returns the key of the target, tracer or master of the actor AKey (as ARelation says; the target comes from
+    ///   P_ActorTarget), or SCRIPT_INVALID_ID when the actor or the relation is missing.
+    /// </summary>
     function RelatedKey(const AKey: Cardinal; const ARelation: TScriptActorRelation): Cardinal;
+    /// <summary>
+    ///   Reads the custom parameter AName of the actor AKey with P_GetMobjCustomParamValue; returns 0 when the actor
+    ///   does not exist.
+    /// </summary>
     function CustomParam(const AKey: Cardinal; const AName: string): Integer;
+    /// <summary>
+    ///   Tests flag number AFlag (0-31 flags, 32-63 flags2 in Heretic and Hexen, then the five extended words, 32
+    ///   flags each) on the actor AKey. Returns False for a missing actor or a flag that has no word.
+    /// </summary>
     function CheckFlag(const AKey: Cardinal; const AFlag: Cardinal): Boolean;
+    /// <summary>
+    ///   Returns the fixed point distance between the actors AKey1 and AKey2, in the plane or in 3D when AWithZ is
+    ///   true; 0 when either does not exist. The squares are 32 bit integers, so very far actors wrap as in the old
+    ///   code.
+    /// </summary>
     function Distance(const AKey1, AKey2: Cardinal; const AWithZ: Boolean): Integer;
+    /// <summary>
+    ///   Returns the index in the players array of the actor AKey when it is a player that is in the game, otherwise
+    ///   -1 (also for a missing actor).
+    /// </summary>
     function PlayerNumber(const AKey: Cardinal): Integer;
+    /// <summary>
+    ///   Returns the number of mobj types of the game (nummobjtypes of the info table).
+    /// </summary>
     function MobjTypeCount: Integer;
+    /// <summary>
+    ///   Returns the mobj type whose name is AName (Info_GetMobjNumForName), or a negative value if unknown.
+    /// </summary>
     function MobjTypeFromName(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the mobj type that has the editor number ANumber (the doomednum of the map things), via
+    ///   Info_GetMobjNumForDoomNum.
+    /// </summary>
     function MobjTypeFromEditorNumber(const ANumber: Integer): Integer;
+    /// <summary>
+    ///   Tells whether the actor AKey1 can see the actor AKey2 with P_CheckSight (blockmap and reject based line of
+    ///   sight).
+    /// </summary>
     function CheckSight(const AKey1, AKey2: Cardinal): Boolean;
+    /// <summary>
+    ///   Adds to AKeys the keys of the actors picked by ASelection (all, live or dead monsters, missiles, by editor
+    ///   number or by type, or the things of a sector or of the sectors with a tag), AArgument being the number the
+    ///   selection needs. Forwards to CollectKeys.
+    /// </summary>
     procedure Collect(const ASelection: TScriptActorSelection; const AArgument: Integer;
       const AKeys: TScriptActorKeyList);
+    /// <summary>
+    ///   Tells whether AKey designates a mobj that is still in the level.
+    /// </summary>
     function Exists(const AKey: Cardinal): Boolean;
+    /// <summary>
+    ///   Writes AValue into a numeric field of the actor AKey. Changing x or y unlinks and relinks the thing in the
+    ///   blockmap, a health of 0 or less kills it with 10000 damage, health also updates the player, speed rescales
+    ///   the momentum, custom drop item sets the MF2_EX_CUSTOMDROPITEM flag. Does nothing for a missing actor.
+    /// </summary>
     procedure SetNumber(const AKey: Cardinal; const AField: TScriptActorField; const AValue: Integer);
+    /// <summary>
+    ///   Writes a text field of the actor AKey: a new translation name (and rebuilds the actor translation) or a
+    ///   blood color by name. Other fields are ignored, as is a missing actor.
+    /// </summary>
     procedure SetText(const AKey: Cardinal; const AField: TScriptActorText; const AValue: string);
+    /// <summary>
+    ///   Sets the target, tracer or master of the actor AKey to the mobj designated by ATargetKey; the pointer
+    ///   becomes nil if that key is no actor. Does nothing for a missing source actor.
+    /// </summary>
     procedure SetRelated(const AKey: Cardinal; const ARelation: TScriptActorRelation;
       const ATargetKey: Cardinal);
+    /// <summary>
+    ///   Moves the actor AKey to AX, AY, AZ: unlinks it from the blockmap and sectors, writes the new coordinates and
+    ///   relinks it. No collision check is done.
+    /// </summary>
     procedure SetPosition(const AKey: Cardinal; const AX, AY, AZ: Integer);
+    /// <summary>
+    ///   Sets the custom parameter AName of the actor AKey to AValue with P_SetMobjCustomParam; does nothing for a
+    ///   missing actor.
+    /// </summary>
     procedure SetCustomParam(const AKey: Cardinal; const AName: string; const AValue: Integer);
+    /// <summary>
+    ///   Restores the default drop of the actor AKey: clears dropitem and the MF2_EX_CUSTOMDROPITEM flag.
+    /// </summary>
     procedure SetDefaultDropItem(const AKey: Cardinal);
+    /// <summary>
+    ///   Turns flag number AFlag of the actor AKey on or off according to AOn, using the same numbering of flag words
+    ///   as CheckFlag. Does nothing for a missing actor or a flag without a word.
+    /// </summary>
     procedure SetFlag(const AKey: Cardinal; const AFlag: Cardinal; const AOn: Boolean);
+    /// <summary>
+    ///   Returns the number of states of the game (numstates of the info table), the limit for SetState.
+    /// </summary>
     function StateCount: Integer;
+    /// <summary>
+    ///   Puts the actor AKey in state AState with P_SetMobjState, running the action of that state; does nothing for
+    ///   a missing actor. The library has already checked the range of AState.
+    /// </summary>
     procedure SetState(const AKey: Cardinal; const AState: Integer);
+    /// <summary>
+    ///   Plays the sound named AName with the actor AKey as origin (positional, may be a random sound list); does
+    ///   nothing for a missing actor.
+    /// </summary>
     procedure PlayActorSound(const AKey: Cardinal; const AName: string);
+    /// <summary>
+    ///   Plays the sound named AName without origin, so it is heard at full volume everywhere.
+    /// </summary>
     procedure PlayGlobalSound(const AName: string);
+    /// <summary>
+    ///   Spawns a mobj of type AType at AX, AY, AZ with P_SpawnMobj and returns its key, or SCRIPT_INVALID_ID if
+    ///   nothing was created.
+    /// </summary>
     function Spawn(const AX, AY, AZ: Integer; const AType: Integer): Cardinal;
+    /// <summary>
+    ///   Removes the actor AKey from the level with P_RemoveMobj; does nothing for a missing actor.
+    /// </summary>
     procedure Remove(const AKey: Cardinal);
   end;
 

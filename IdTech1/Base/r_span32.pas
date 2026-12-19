@@ -67,6 +67,12 @@ type
       ds_llzindex: fixed_t; // Lightlevel index for z axis
       ds_fog: boolean; // JVAL: Mars fog sectors
   public
+    /// <summary>
+    ///   Draws one horizontal flat span (ds_y from ds_x1 to ds_x2) of normal resolution into the 32 bit buffer,
+    ///   stepping through the flat source ds_source32 with xfrac and yfrac. With ds_lightlevel not negative it uses
+    ///   the light and fog precalculated tables for that level; otherwise the inverse colormap is used. The loop body
+    ///   is the shared include R_DrawSpanNormal.inc.
+    /// </summary>
     class procedure R_DrawSpanNormal; static;
   end;
 

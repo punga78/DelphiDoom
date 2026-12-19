@@ -70,6 +70,11 @@ type
     procedure RegisterCategories;
     function RegisterOne(const AName: string; AKind: Integer): Integer;
   public
+    /// <summary>
+    ///   Stores ASink, which receives the published values, and ARandom, the game random generator, and creates the
+    ///   dictionaries that give mobjs, holders and keys stable indexes; it registers the categories of the fields so
+    ///   that Publish can write them. Raises EArgumentNilException if a parameter is nil.
+    /// </summary>
     constructor Create(const ASink: IParityStateSink; const ARandom: IGameRandom);
     destructor Destroy; override;
     /// <summary>Tells the state after the tic ATic (call it at the end of P_Ticker)</summary>

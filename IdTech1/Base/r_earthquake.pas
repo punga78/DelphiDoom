@@ -48,6 +48,12 @@ type
     // R_AdjustGlobalEarthQuake
     //
     //==============================================================================
+    /// <summary>
+    ///   Shakes the view for an earthquake: does nothing but zero quakeintensity when the player has no quaketics
+    ///   left; otherwise it computes two jittered positions from random values seeded by the integer part of
+    ///   quaketics and the next one, and sets TRendererMain.viewx and viewy to their interpolation by the fractional
+    ///   part, with offsets scaled by quakeintensity. Called from R_SetupFrame of r_main.
+    /// </summary>
     class procedure R_AdjustGlobalEarthQuake(const player: Pplayer_t); static;
   end;
 

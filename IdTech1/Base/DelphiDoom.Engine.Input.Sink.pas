@@ -18,6 +18,10 @@ type
   /// <summary>The events of the library become event_t of the game and go to D_PostEvent</summary>
   TEngineInputSink = class(TInterfacedObject, IInputEventSink)
   public
+    /// <summary>
+    ///   Converts the library input event AEvent into an event_t of the engine (key down, key up, mouse or joystick,
+    ///   with its three data words) and queues it with D_PostEvent so the game loop sees it.
+    /// </summary>
     procedure Post(const AEvent: TInputEvent);
   end;
 

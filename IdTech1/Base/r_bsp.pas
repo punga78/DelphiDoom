@@ -87,6 +87,11 @@ type
     // BSP?
     //
     //==============================================================================
+    /// <summary>
+    ///   Resets the list of solid wall clip ranges at the start of a frame: leaves only the two sentinels (everything
+    ///   left of column 0 and everything right of viewwidth) in solidsegs, points newend after them and clears the
+    ///   solidcol flags of r_segs for the whole screen width. Software renderer only.
+    /// </summary>
     class procedure R_ClearClipSegs; static;
 {$ENDIF}
     //==============================================================================
@@ -94,18 +99,45 @@ type
     // R_ClearDrawSegs
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a new frame of wall segments by setting the drawseg counter ds_p to 0, so the drawsegs array is
+    ///   reused from the beginning.
+    /// </summary>
     class procedure R_ClearDrawSegs; static;
 {$IF DEFINED(HERETIC)}
+    /// <summary>
+    ///   Heretic version: walks the BSP tree from node bspnum front to back for the current view point
+    ///   (R_PointOnSide), descending the near child and, for the far child, only if R_CheckBBox says its bounding box
+    ///   is visible; a leaf (subsector flag) is drawn with R_Subsector. Iterative on the last child, recursive on the
+    ///   first.
+    /// </summary>
     class procedure R_RenderBSPNode(bspnum: integer); static;
 {$ELSEIF DEFINED(HEXEN)}
+    /// <summary>
+    ///   Hexen version: same traversal as the other games (near child first, far child only if its bounding box
+    ///   passes R_CheckBBox, leaves drawn by R_Subsector, root number -1 meaning subsector 0), written with both
+    ///   children as explicit recursive calls and a constant argument.
+    /// </summary>
     class procedure R_RenderBSPNode(const bspnum: integer); static;
 {$ELSE}
+    /// <summary>
+    ///   Doom and Strife version: renders all subsectors under node bspnum in front to back order from the view
+    ///   point; the side of the view point decides which child is drawn first and the far child is followed only if
+    ///   its bounding box is visible. Call it with the BSP root number; leaves go to R_Subsector.
+    /// </summary>
     class procedure R_RenderBSPNode(bspnum: integer); static;
     //==============================================================================
     //
     // R_FakeFlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Killough's fake floor and ceiling hack for deep water and similar effects (Doom and Strife only): fills the
+    ///   light levels in floorlightlevel and ceilinglightlevel (either may be nil) and, when sec has a control sector
+    ///   and the view is below its fake floor or above its fake ceiling, builds the heights, flats and light of what
+    ///   is shown in tempsec and returns it, otherwise returns sec unchanged. back says the sector is the back side
+    ///   of a line.
+    /// </summary>
     class function R_FakeFlat(sec: Psector_t; tempsec: Psector_t;
       floorlightlevel, ceilinglightlevel: PSmallInt; back: boolean): Psector_t; static;
 {$ENDIF}

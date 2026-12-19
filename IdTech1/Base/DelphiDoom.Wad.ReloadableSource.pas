@@ -26,11 +26,32 @@ type
   public
     /// <summary>ADirectory gives the names, positions and sizes; it is never used to read</summary>
     constructor Create(const APath: string; const ADirectory: IWadSource);
+    /// <summary>
+    ///   Returns the path of the file, used as the name of the source.
+    /// </summary>
     function GetName: string;
+    /// <summary>
+    ///   Always reports a plain WAD source.
+    /// </summary>
     function GetKind: TWadSourceKind;
+    /// <summary>
+    ///   Returns the number of lumps of the directory read when the file was added.
+    /// </summary>
     function GetCount: Integer;
+    /// <summary>
+    ///   Returns the directory entry AIndex (name, offset, size) from the saved directory, without touching the file.
+    /// </summary>
     function GetEntry(AIndex: Integer): TWadEntry;
+    /// <summary>
+    ///   Reads the lump AIndex from disk into a new byte array sized from the saved directory; an empty lump gives an
+    ///   empty array without opening the file.
+    /// </summary>
     function ReadEntry(AIndex: Integer): TBytes;
+    /// <summary>
+    ///   Opens the file anew, seeks to the offset of lump AIndex and reads its size into ADestination, then closes
+    ///   the file. Raises EWadException if the file is missing, cannot be opened or gives fewer bytes than the
+    ///   directory says (the editor may have shortened it).
+    /// </summary>
     procedure ReadEntryInto(AIndex: Integer; ADestination: Pointer);
   end;
 

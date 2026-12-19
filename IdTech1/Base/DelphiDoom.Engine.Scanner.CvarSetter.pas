@@ -21,11 +21,31 @@ type
   strict private
     FDefaults: IEngineDefaults;
   public
+    /// <summary>
+    ///   Keeps ADefaults, the configuration table used to force variables for #CVARFORCE; raises
+    ///   EArgumentNilException when it is nil.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if ADefaults is nil</remarks>
     constructor Create(const ADefaults: IEngineDefaults);
+    /// <summary>
+    ///   Interprets AText as a boolean with the console number rules and returns ADefault when the text is not a
+    ///   recognised boolean.
+    /// </summary>
     function EvaluateBoolean(const AText: string; ADefault: Boolean): Boolean;
+    /// <summary>
+    ///   Forces the boolean option AName to AValue through IEngineDefaults: the variable takes the value and the
+    ///   option can no longer be changed or saved. Returns False when no boolean option has that name.
+    /// </summary>
     function TrySetBoolean(const AName: string; AValue: Boolean): Boolean;
+    /// <summary>
+    ///   Forces the integer option AName to AValue through IEngineDefaults, locking it as ForceBoolean does. Returns
+    ///   False when no integer option has that name.
+    /// </summary>
     function TrySetInteger(const AName: string; AValue: Integer): Boolean;
+    /// <summary>
+    ///   Forces the string option AName to AValue through IEngineDefaults, locking it as ForceBoolean does. Returns
+    ///   False when no string option has that name.
+    /// </summary>
     function TrySetString(const AName: string; const AValue: string): Boolean;
   end;
 

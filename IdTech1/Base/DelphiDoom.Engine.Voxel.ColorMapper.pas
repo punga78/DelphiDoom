@@ -31,8 +31,16 @@ type
   strict private
     FScreens: IEngineScreens;
   public
+    /// <summary>
+    ///   Keeps AScreens, the screen service that holds the default palette; raises EArgumentNilException when it is
+    ///   nil.
+    /// </summary>
     /// <remarks>Raises EArgumentNilException if AScreens is nil</remarks>
     constructor Create(const AScreens: IEngineScreens);
+    /// <summary>
+    ///   Returns the index in the default palette of the game of the color nearest to AColor, as given by the screens
+    ///   service; called once per pixel of each voxel sprite at start.
+    /// </summary>
     function PaletteIndex(const AColor: Cardinal): Byte;
   end;
 

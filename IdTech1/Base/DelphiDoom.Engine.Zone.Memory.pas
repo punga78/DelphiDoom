@@ -20,7 +20,15 @@ type
   /// </summary>
   TEngineZoneMemory = class(TInterfacedObject, IZoneMemory)
   public
+    /// <summary>
+    ///   Gets ASize bytes with malloc of d_delphi, so that the "mem" command counts them in memoryusage; ASize is
+    ///   never 0 because the zone adds its header.
+    /// </summary>
     function Allocate(ASize: NativeInt): Pointer;
+    /// <summary>
+    ///   Returns the block APointer of ASize bytes with memfree of d_delphi, which subtracts it from the memory usage
+    ///   count.
+    /// </summary>
     procedure Release(APointer: Pointer; ASize: NativeInt);
   end;
 

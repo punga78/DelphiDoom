@@ -219,36 +219,157 @@ type
       // JVAL: batch column drawing
       num_batch_columns: integer;
   public
+    /// <summary>
+    ///   Low detail 8 bit batch column drawer: reads dc_x, dc_yl, dc_yh, dc_source, dc_colormap and dc_iscale,
+    ///   samples the source every third row and repeats each colormapped pixel on three rows of the 8 bit screen
+    ///   buffer, copying it across num_batch_columns adjacent columns.
+    /// </summary>
     class procedure R_DrawColumnLow_Batch; static;
+    /// <summary>
+    ///   8 bit batch column drawer for sprites: maps the column of dc_source through dc_colormap into the 8 bit
+    ///   screen buffer from dc_yl to dc_yh, writing each pixel into num_batch_columns adjacent columns (with 32 bit
+    ///   stores when the batch width allows it), so one call draws a wide strip of the sprite.
+    /// </summary>
     class procedure R_DrawColumnMedium_Batch; static;
+    /// <summary>
+    ///   32 bit (truecolor) batch column drawer: shades the source pixels with the light tables for the current light
+    ///   factor and writes them from dc_yl to dc_yh into the 32 bit buffer, repeating each pixel across
+    ///   num_batch_columns adjacent columns.
+    /// </summary>
     class procedure R_DrawColumnHi_Batch; static;
 {$IFNDEF STRIFE}
+    /// <summary>
+    ///   Batch version of the 8 bit spectre (partial invisibility) column: clamps dc_yl and dc_yh away from the view
+    ///   borders and replaces each pixel by colormap 6 applied to a neighbouring pixel chosen with the fuzz offset
+    ///   table, advancing fuzzpos for every pixel written, across num_batch_columns columns. Not built in Strife.
+    /// </summary>
     class procedure R_DrawFuzzColumn_Batch; static;
+    /// <summary>
+    ///   Batch spectre column for the 32 bit buffer in the 8 bit palette mode: like R_DrawFuzzColumn_Batch but each
+    ///   pixel is the neighbour fetched with the fuzz offset darkened by R_ColorLight with factor C000 in the hires
+    ///   module. Not built in Strife.
+    /// </summary>
     class procedure R_DrawFuzzColumn32_Batch; static;
+    /// <summary>
+    ///   Batch spectre column for truecolor: darkens each destination pixel already on screen by scaling its three
+    ///   channels to 7/8, from dc_yl to dc_yh across num_batch_columns columns; the source data is not read. Not
+    ///   built in Strife.
+    /// </summary>
     class procedure R_DrawFuzzColumnHi_Batch; static;
 {$ENDIF}
+    /// <summary>
+    ///   Batch version of the 8 bit translated column (player colors): each source pixel goes through dc_translation
+    ///   and then dc_colormap before being written into num_batch_columns adjacent columns from dc_yl to dc_yh.
+    /// </summary>
     class procedure R_DrawTranslatedColumn_Batch; static;
+    /// <summary>
+    ///   Batch translated column for the 32 bit buffer: source pixel goes through dc_translation and dc_colormap32
+    ///   and is stored in num_batch_columns adjacent 32 bit pixels per row.
+    /// </summary>
     class procedure R_DrawTranslatedColumnHi_Batch; static;
+    /// <summary>
+    ///   8 bit batch column with 50 percent translucency: the colormapped source color selects a row of
+    ///   averagetrans8table and each destination pixel is replaced by the table value, blending it with what was
+    ///   already drawn, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawColumnAverageMedium_Batch; static;
+    /// <summary>
+    ///   32 bit batch column that averages the colormapped source color with the pixel already on screen (per
+    ///   channel, with the average_byte table) and writes the result across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawColumnAverageHi_Batch; static;
 {$IFDEF STRIFE}
+    /// <summary>
+    ///   Strife 8 bit translucent batch column, first kind: for each pixel the colormapped source color u blends with
+    ///   the screen through xlatab indexed by destination times 256 plus u, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawFuzzColumn1_Batch; static;
+    /// <summary>
+    ///   Strife 8 bit translucent batch column, second kind: as R_DrawFuzzColumn1_Batch but xlatab is indexed by
+    ///   destination plus u (the other translucency table), across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawFuzzColumn2_Batch; static;
+    /// <summary>
+    ///   Strife 8 bit translucent batch column for translated sprites: the source pixel goes through dc_translation
+    ///   and dc_colormap, then blends with the screen via xlatab indexed by destination times 256 plus the color,
+    ///   across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawFuzzColumnTL_Batch; static;
+    /// <summary>
+    ///   Strife truecolor translucent batch column, first kind: mixes the colormapped source color at about 25
+    ///   percent with 75 percent of the pixel already on screen, per channel, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawFuzzColumn1Hi_Batch; static;
+    /// <summary>
+    ///   Strife truecolor translucent batch column, second kind: mixes the colormapped source color at about 75
+    ///   percent with 25 percent of the pixel already on screen, per channel, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawFuzzColumn2Hi_Batch; static;
+    /// <summary>
+    ///   Strife truecolor translucent batch column for translated sprites: the source goes through dc_translation and
+    ///   dc_colormap32 and is mixed at about 25 percent with 75 percent of the screen pixel, across num_batch_columns
+    ///   columns.
+    /// </summary>
     class procedure R_DrawFuzzColumnHiTL_Batch; static;
 {$ENDIF}
+    /// <summary>
+    ///   8 bit batch column with the current translucency: the colormapped source color selects a row of
+    ///   curtrans8table and the destination pixel is replaced by the blended value, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawColumnAlphaMedium_Batch; static;
+    /// <summary>
+    ///   Truecolor batch column with variable alpha: blends the colormapped source color with the screen pixel using
+    ///   dc_alpha as the weight of the source (and its complement for the destination), per channel, across
+    ///   num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawColumnAlphaHi_Batch; static;
+    /// <summary>
+    ///   Truecolor batch column for dynamic light sprites (white): reads the light factor from dc_source32 and
+    ///   brightens all three channels of the pixel already on screen by it, clamping at 255, across num_batch_columns
+    ///   columns. Body shared in R_DrawLightColumnHi_Batch.inc.
+    /// </summary>
     class procedure R_DrawWhiteLightColumnHi_Batch; static;
+    /// <summary>
+    ///   Same light column as the white one but only the red channel of the screen pixel is brightened by the factor
+    ///   read from dc_source32; the others stay as they are. Body shared in R_DrawLightColumnHi_Batch.inc.
+    /// </summary>
     class procedure R_DrawRedLightColumnHi_Batch; static;
+    /// <summary>
+    ///   Same light column as the white one but only the green channel of the screen pixel is brightened by the
+    ///   factor read from dc_source32. Body shared in R_DrawLightColumnHi_Batch.inc.
+    /// </summary>
     class procedure R_DrawGreenLightColumnHi_Batch; static;
+    /// <summary>
+    ///   Same light column as the white one but only the blue channel of the screen pixel is brightened by the factor
+    ///   read from dc_source32. Body shared in R_DrawLightColumnHi_Batch.inc.
+    /// </summary>
     class procedure R_DrawBlueLightColumnHi_Batch; static;
+    /// <summary>
+    ///   Same light column as the white one but the red and green channels are brightened by the factor read from
+    ///   dc_source32, giving a yellow light. Body shared in R_DrawLightColumnHi_Batch.inc.
+    /// </summary>
     class procedure R_DrawYellowLightColumnHi_Batch; static;
+    /// <summary>
+    ///   8 bit batch column with additive blending: the colormapped source color selects a row of curadd8table and
+    ///   the destination pixel is replaced by the table result, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawColumnAddMedium_Batch; static;
+    /// <summary>
+    ///   Truecolor batch column with additive blending: the colormapped source channels, scaled by dc_alpha when it
+    ///   is below FRACUNIT, are added to the screen pixel and clamped at 255, across num_batch_columns columns.
+    /// </summary>
     class procedure R_DrawColumnAddHi_Batch; static;
+    /// <summary>
+    ///   8 bit batch column with subtractive blending: the colormapped source color selects a row of
+    ///   cursubtract8table and the destination pixel is replaced by the table result, across num_batch_columns
+    ///   columns.
+    /// </summary>
     class procedure R_DrawColumnSubtractMedium_Batch; static;
+    /// <summary>
+    ///   Truecolor batch column with subtractive blending: the colormapped source channels, scaled by dc_alpha when
+    ///   it is below FRACUNIT, are subtracted from the screen pixel (not below zero), across num_batch_columns
+    ///   columns.
+    /// </summary>
     class procedure R_DrawColumnSubtractHi_Batch; static;
   end;
 

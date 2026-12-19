@@ -43,11 +43,27 @@ type
     FWalker: TInfoStateWalker;
     FSprites: TInfoSpriteStates;
   public
+    /// <summary>
+    ///   Builds the chain walker over AMobjs and AStates and the sprite finder over ASprites and AStates, both owned
+    ///   by this object and freed in Destroy.
+    /// </summary>
     constructor Create(const AMobjs: IInfoMobjSource; const AStates: IInfoStateSource;
       const ASprites: IInfoSpriteSource);
     destructor Destroy; override;
+    /// <summary>
+    ///   Returns the indexes of every state of the thing AMobj: the chains starting from its state fields and those
+    ///   that list it as owner.
+    /// </summary>
     function StatesOfThing(const AMobj: Integer): TArray<Integer>;
+    /// <summary>
+    ///   Returns the indexes of the states from which a chain of states with no duration never ends, which would hang
+    ///   the thinker.
+    /// </summary>
     function StatesWithEndlessChain: TArray<Integer>;
+    /// <summary>
+    ///   Returns the states that show the sprite named ASprite (four characters) or a single frame of it (five
+    ///   characters).
+    /// </summary>
     function StatesFromSprite(const ASprite: string): TArray<Integer>;
   end;
 

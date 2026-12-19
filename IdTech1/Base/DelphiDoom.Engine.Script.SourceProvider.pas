@@ -24,8 +24,16 @@ type
   strict private
     FPakFiles: IPakFileSystem;
   public
+    /// <summary>
+    ///   Keeps APakFiles, the PAK file system from which script sources are read; raises EArgumentNilException when
+    ///   it is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">If the PAK file system is nil</exception>
     constructor Create(const APakFiles: IPakFileSystem);
+    /// <summary>
+    ///   Reads the whole file AFileName (an included script, or the .ddscript and .ddout of a map) from the PAK file
+    ///   system and returns it as text.
+    /// </summary>
     function ReadText(const AFileName: string): string;
   end;
 
