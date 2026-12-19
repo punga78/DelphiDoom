@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.GameWorld;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -65,6 +67,7 @@ type
   /// <summary>The world of the server game on a map</summary>
   [TestFixture]
   [Category('Q3Host')]
+  // stile-ok: S05 due fixture sulle stesse chiamate del server, storiche in questa unit
   TTestQ3GameWorld = class
   strict private
     FConsole: TQ3Console;
@@ -110,6 +113,12 @@ type
     procedure LaListaEntitaDovrebbeFermarsiAlMassimoRichiesto;
     [Test]
     procedure PuntiNellaStessaAreaDovrebberoVedersiNelPvs;
+    [Test]
+    procedure LeDimensioniFuoriDaiLimitiDovrebberoEssereRistrettePerLaPredizione;
+    [Test]
+    procedure UnModelloDiBrushDovrebbeAvereLaSolidaDelModello;
+    [Test]
+    procedure UnModelloDiBrushRuotatoDovrebbeAvereIlBoxDellaSfera;
   end;
 
 implementation
@@ -714,6 +723,61 @@ begin
   Assert.AreEqual(1, Call([G_IN_PVS, VEC_START, VEC_END]));
   Assert.AreEqual(1, Call([G_IN_PVS_IGNORE_PORTALS, VEC_START, VEC_END]));
   Assert.AreEqual(1, Call([G_AREAS_CONNECTED, 0, 0]));
+end;
+
+procedure TTestQ3GameWorld.LeDimensioniFuoriDaiLimitiDovrebberoEssereRistrettePerLaPredizione;
+var
+  LMemory: IQvmMemory;
+  LAddress: Integer;
+begin
+  LMemory := FMachine.Memory;
+  SetEntity(1, FFree, CONTENTS_BODY);
+  LAddress := EntityAddress(1);
+  // too large: every byte stops at 255
+  PutVec(LAddress + TQ3GameWorld.OFFSET_MINS, -500, -500, -400);
+  PutVec(LAddress + TQ3GameWorld.OFFSET_MAXS, 500, 500, 400);
+  Call([G_LINKENTITY, LAddress]);
+  Assert.AreEqual((255 shl 16) or (255 shl 8) or 255, LMemory.ReadInt32(LAddress + TQ3GameWorld.OFFSET_SOLID));
+  // too small, or upside down: every byte is at least 1
+  PutVec(LAddress + TQ3GameWorld.OFFSET_MINS, 5, 5, 10);
+  PutVec(LAddress + TQ3GameWorld.OFFSET_MAXS, -5, -5, -100);
+  Call([G_LINKENTITY, LAddress]);
+  Assert.AreEqual((1 shl 16) or (1 shl 8) or 1, LMemory.ReadInt32(LAddress + TQ3GameWorld.OFFSET_SOLID));
+end;
+
+procedure TTestQ3GameWorld.UnModelloDiBrushDovrebbeAvereLaSolidaDelModello;
+var
+  LMemory: IQvmMemory;
+  LAddress: Integer;
+begin
+  LMemory := FMachine.Memory;
+  SetEntity(1, FFree, CONTENTS_SOLID);
+  LAddress := EntityAddress(1);
+  LMemory.WriteInt32(LAddress + TQ3GameWorld.OFFSET_BMODEL, 1);
+  Call([G_LINKENTITY, LAddress]);
+  Assert.AreEqual(TQ3GameWorld.SOLID_BMODEL, LMemory.ReadInt32(LAddress + TQ3GameWorld.OFFSET_SOLID));
+  // not rotated: the box is the one of the mins and maxs
+  Assert.AreEqual(Single(FFree[0] - 16), TQ3TestCalls.Float(LMemory.ReadInt32(LAddress + TQ3GameWorld.OFFSET_ABSMIN)));
+end;
+
+procedure TTestQ3GameWorld.UnModelloDiBrushRuotatoDovrebbeAvereIlBoxDellaSfera;
+var
+  LMemory: IQvmMemory;
+  LAddress: Integer;
+  LRadius: Double;
+begin
+  LMemory := FMachine.Memory;
+  SetEntity(1, FFree, CONTENTS_SOLID);
+  LAddress := EntityAddress(1);
+  LMemory.WriteInt32(LAddress + TQ3GameWorld.OFFSET_BMODEL, 1);
+  PutVec(LAddress + TQ3GameWorld.OFFSET_CURRENTANGLES, 0, 45, 0);
+  Call([G_LINKENTITY, LAddress]);
+  // the box of a rotating model holds every rotation: a sphere of the largest corner (15, 15, 32), plus one
+  LRadius := Sqrt(15.0 * 15 + 15 * 15 + 32 * 32);
+  Assert.AreEqual(FFree[0] - LRadius - 1,
+    TQ3TestCalls.Float(LMemory.ReadInt32(LAddress + TQ3GameWorld.OFFSET_ABSMIN)), 0.01);
+  Assert.AreEqual(FFree[2] + LRadius + 1,
+    TQ3TestCalls.Float(LMemory.ReadInt32(LAddress + TQ3GameWorld.OFFSET_ABSMAX + 8)), 0.01);
 end;
 
 end.

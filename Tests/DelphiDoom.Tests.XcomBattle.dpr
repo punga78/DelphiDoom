@@ -60,7 +60,10 @@ uses
   DelphiDoom.Tests.XcomBattlescape.GlowLayer in 'Source\DelphiDoom.Tests.XcomBattlescape.GlowLayer.pas',
   DelphiDoom.Tests.XcomBattlescape.TransparencyTable in 'Source\DelphiDoom.Tests.XcomBattlescape.TransparencyTable.pas',
   DelphiDoom.Tests.XcomBattlescape.TransparencyTableParity in 'Source\DelphiDoom.Tests.XcomBattlescape.TransparencyTableParity.pas',
-  DelphiDoom.Tests.XcomBattlescape.GlowLayerParity in 'Source\DelphiDoom.Tests.XcomBattlescape.GlowLayerParity.pas';
+  DelphiDoom.Tests.XcomBattlescape.GlowLayerParity in 'Source\DelphiDoom.Tests.XcomBattlescape.GlowLayerParity.pas',
+  DelphiDoom.Tests.XcomBattlescape.UnitSprite in 'Source\DelphiDoom.Tests.XcomBattlescape.UnitSprite.pas',
+  DelphiDoom.Tests.XcomBattle.KillStatistics in 'Source\DelphiDoom.Tests.XcomBattle.KillStatistics.pas',
+  DelphiDoom.Tests.XcomBattle.ShotRanges in 'Source\DelphiDoom.Tests.XcomBattle.ShotRanges.pas';
 
 var
   Runner: ITestRunner;
