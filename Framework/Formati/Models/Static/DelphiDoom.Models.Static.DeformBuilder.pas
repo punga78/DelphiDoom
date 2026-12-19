@@ -39,7 +39,8 @@ type
       const AFirstIndex: Integer): Boolean; static;
     class procedure DuplicateMirroredVertexes(var AVerts: TArray<TStaticDrawVert>;
       var AIndexes: TArray<Integer>; out AMirrored: TArray<Integer>); static;
-    class function CreateDupVerts(const ANumVerts: Integer; const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
+    class function CreateDupVerts(const ANumVerts: Integer;
+      const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
     class function BuildDominantTris(const AVerts: TArray<TStaticDrawVert>;
       const AIndexes: TArray<Integer>): TArray<TStaticDominantTri>; static;
   public
@@ -63,7 +64,8 @@ type
     class procedure SplitMirroredVertexes(var AVerts: TArray<TStaticDrawVert>;
       var AIndexes: TArray<Integer>; out AMirrored: TArray<Integer>); static;
     /// <summary>R_CreateDupVerts: the pairs of duplicated vertexes</summary>
-    class function FindDupVerts(const ANumVerts: Integer; const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
+    class function FindDupVerts(const ANumVerts: Integer;
+      const AIndexes, ASilIndexes: TArray<Integer>): TArray<Integer>; static;
     /// <summary>R_BuildDominantTris</summary>
     class function FindDominantTris(const AVerts: TArray<TStaticDrawVert>;
       const AIndexes: TArray<Integer>): TArray<TStaticDominantTri>; static;

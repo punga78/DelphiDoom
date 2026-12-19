@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the 3D models library (DUnitX)                    }
 {                                                                              }
@@ -272,7 +272,8 @@ uses
   DelphiDoom.Tests.Models.AnimatorSupport in 'Source\DelphiDoom.Tests.Models.AnimatorSupport.pas',
   DelphiDoom.Tests.Models.AnimBlend in 'Source\DelphiDoom.Tests.Models.AnimBlend.pas',
   DelphiDoom.Tests.Models.Animator in 'Source\DelphiDoom.Tests.Models.Animator.pas',
-  DelphiDoom.Tests.Models.Dynamic in 'Source\DelphiDoom.Tests.Models.Dynamic.pas';
+  DelphiDoom.Tests.Models.Dynamic in 'Source\DelphiDoom.Tests.Models.Dynamic.pas',
+  DelphiDoom.Tests.Models.DeformBuilderPolarity in 'Source\DelphiDoom.Tests.Models.DeformBuilderPolarity.pas';
 
 var
   Runner: ITestRunner;

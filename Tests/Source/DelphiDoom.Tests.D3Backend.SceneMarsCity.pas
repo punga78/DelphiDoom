@@ -78,6 +78,7 @@ uses
   DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.TriSurface.Intf,
+  DelphiDoom.D3Render.ParticleModel.Intf,
   DelphiDoom.D3Render.ViewSetup,
   DelphiDoom.D3Game.Entity,
   DelphiDoom.Doom3.Types,
@@ -365,6 +366,9 @@ var
   LEnvironment: TD3EngineEnvironment;
   LEngine: TD3Engine;
   LIndex, LStep, LCopies, LSurfaces, LLights, LInteractions, LSpaces, LGolden, LDifferences: Integer;
+  LDepthHacked: Integer;
+  LParticle: ID3ParticleRenderModel;
+  LSurface: TD3DrawSurf;
   LScenes: ID3RenderScenes;
   LDefs: ID3RenderDefs;
   LPlayer: TD3Entity;
@@ -473,6 +477,7 @@ begin
     LLights := 0;
     LInteractions := 0;
     LSpaces := 0;
+    LDepthHacked := 0;
     LAdapter.BeginFrame;
     for LStep := 0 to NUM_VIEWS - 1 do
     begin
@@ -489,6 +494,11 @@ begin
       LView.ZNear := D3_DEFAULT_ZNEAR;
       LView.Time := LEngine.Game.Game.GetTime;
       LScene := LScenes.RenderScene(LView);
+      // the particle surfaces whose model has a depthHack: the C++ draws them with modelDepthHack (not ported)
+      for LSurface in LScene.DrawSurfs do
+        if LDefs.GetRenderEntity(LSurface.EntityHandle, LParms) and Supports(LParms.Model, ID3ParticleRenderModel,
+          LParticle) and (LParticle.DepthHack <> 0) then
+          Inc(LDepthHacked);
       for LCommand in LAdapter.Commands(LScene) do
       begin
         // RC_COPY_RENDER is slice 8 and has no command in the harness
@@ -564,8 +574,9 @@ begin
     end;
     System.Writeln(Format('mars_city1 scene: %d views, %d spaces, %d ambient surfaces (%d with positions only), ' +
       '%d lights, %d interactions, %d shadows not drawn (slice 3), %d copies of a stage left out (slice 8), ' +
-      '%d guis not drawn, %d vertex blocks, %d GL lines', [NUM_VIEWS, LSpaces, LSurfaces, LAdapter.PartialSurfaces,
-      LLights, LInteractions, LShadows.Shadows, LCopies, LAdapter.GuiSurfaces, LCache.Count, LDirect.Count]));
+      '%d guis not drawn, %d particle surfaces with a depthHack drawn without it, %d vertex blocks, %d GL lines',
+      [NUM_VIEWS, LSpaces, LSurfaces, LAdapter.PartialSurfaces, LLights, LInteractions, LShadows.Shadows, LCopies,
+      LAdapter.GuiSurfaces, LDepthHacked, LCache.Count, LDirect.Count]));
     Assert.IsTrue(LSurfaces > 0);
     Assert.IsTrue(LLights > 0, 'lights in the views');
     Assert.AreEqual(0, CompareLines(LReplay, LDirect, 'adapter against the scenario'));
@@ -629,6 +640,8 @@ begin
     LBackendView := Default(TD3BackendView);
     LCommand := Default(TD3BackendCommand);
     LDeclMaterial := nil;
+    LParticle := nil;
+    LSurface := Default(TD3DrawSurf);
     LParms := Default(TD3RenderEntityParms);
     LCommands.Clear;
     LAdapter.Free;

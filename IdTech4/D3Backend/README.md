@@ -75,5 +75,5 @@ LBackend.ExecuteCommands(LCommands);
 LCache.EndFrame;
 ```
 
-Test: `Tests\DelphiDoom.Tests.D3BackendScene` (40, Win32 e Win64). Oracoli C++: `Build-Harness-Backend.ps1 -External` sullo scenario di
+Test: `Tests\DelphiDoom.Tests.D3BackendScene` (29, Win32 e Win64). Oracoli C++: `Build-Harness-Backend.ps1 -External` sullo scenario di
 mars_city1 e `Build-Harness-BackendScene.ps1` (vertici interi del `.proc`, matrici della vista e degli spazi).

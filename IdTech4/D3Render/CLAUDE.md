@@ -492,5 +492,6 @@ mover), creato da `TD3GameComposition`.
   di `Framework\Formati\Models` su file sintetici).
 - **Trappola Win64**: `0 - n` con lo zero letterale e' fuso da dcc64 in `-n` (`-0` per una componente nulla): lo zero di
   `R_ReverseTriangles` e' una costante tipizzata (`VEC3_ORIGIN`), come `vec3_origin` in `IdTech4\Decl`.
-- **Test**: `Tests\DelphiDoom.Tests.D3BackendScene` (`D3Render.DrawVertTriSurface` 6, confronto con
-  `TStaticSurfaceFinisher.Cleanup`; `D3Render.ProcAreaModelDrawVerts` 3); `Tests.D3Render` invariato (200), Win32 e Win64.
+- **Test**: `Tests.D3Render` 209 (9 nuovi: `D3Render.DrawVertTriSurface` 6, confronto con
+  `TStaticSurfaceFinisher.Cleanup`; `D3Render.ProcAreaModelDrawVerts` 3, che a Win64 fallisce con lo zero letterale), Win32
+  e Win64; i 200 di prima invariati.

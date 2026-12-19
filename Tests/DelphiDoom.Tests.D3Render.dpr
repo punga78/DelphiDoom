@@ -44,7 +44,9 @@ uses
   DelphiDoom.Tests.D3Render.RenderCrops in 'Source\DelphiDoom.Tests.D3Render.RenderCrops.pas',
   DelphiDoom.Tests.D3Render.GuiFakes in 'Source\DelphiDoom.Tests.D3Render.GuiFakes.pas',
   DelphiDoom.Tests.D3Render.GuiModel in 'Source\DelphiDoom.Tests.D3Render.GuiModel.pas',
-  DelphiDoom.Tests.D3Render.GuiModelParity in 'Source\DelphiDoom.Tests.D3Render.GuiModelParity.pas';
+  DelphiDoom.Tests.D3Render.GuiModelParity in 'Source\DelphiDoom.Tests.D3Render.GuiModelParity.pas',
+  DelphiDoom.Tests.D3Render.DrawVertTriSurface in 'Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas',
+  DelphiDoom.Tests.D3Render.ProcAreaModelDrawVerts in 'Source\DelphiDoom.Tests.D3Render.ProcAreaModelDrawVerts.pas';
 
 var
   Runner: ITestRunner;

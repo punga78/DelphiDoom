@@ -164,19 +164,27 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   ondata, MD5, particelle) da' i vertici interi; una senza (finti, `TD3SurfaceModel`) posizioni e `st` con il resto a 0
   (contate in `PartialSurfaces`); una decalcomania ha i suoi vertici in ogni vista (i colori della vista); un blocco
   della cache per superficie e per fotogramma (chiave l'indirizzo dell'`ID3TriSurface`, tenuta viva fino a `BeginFrame`).
-- **Non fatto** (dichiarato): `modelDepthHack` e `weaponDepthHack` (non sono in `TD3RenderEntityParms`; il C++ calcola
-  il primo per le particelle con `depthHack` nel frontend: non portato) restano spenti; le gui (`GuiSurfaces`) non sono
+- **Non fatto** (dichiarato): `modelDepthHack` e `weaponDepthHack` restano spenti (non sono in `TD3RenderEntityParms`).
+  Il C++ calcola il primo in `R_AddModelSurfaces` per un modello dinamico con `depthHack` (`depthHack * (1 - ndc.z)`
+  dell'origine) e la `viewEntity` lo copia quando nasce, cioe' **prima** del calcolo della vista: vale quello della vista
+  precedente, e un `UpdateEntityDef` del gioco lo rimette a quello del gioco. Va portato nel frontend (stato della
+  definizione), non nell'adattatore. **Su mars_city1 conta**: 4 superfici di particelle con `depthHack` nelle 8 viste
+  (`mc1_*` di `chang.prt` ne hanno); il C++ le disegnerebbe con `RB_EnterModelDepthHack` (una matrice di proiezione in
+  piu' a ogni cambio di spazio, anche nel riempimento della profondita'), quindi l'uguaglianza delle 2461 righe vale per
+  la scena con `modelDepthHack` 0, non per il gioco vero; le gui (`GuiSurfaces`) non sono
   superfici del frontend e non si disegnano (contate in `GuiSurfaces`); `RC_COPY_RENDER` resta l'eccezione della fetta
   8; i vertici di una superficie MD5 non illuminata hanno comunque le tangenti (il C++ le deriva solo se illuminata: non
   cambia nulla per profondita' e passate degli shader); il colore dei vertici di un `.proc` e' 0 (nel C++ memoria non
   inizializzata); nessuna fabbrica: l'adattatore si crea con le sue dipendenze (il composition root e' la fetta 9).
 - **Prova con finti**: `Tests\DelphiDoom.Tests.D3BackendScene` (progetto nuovo, in `build.bat` e nel gruppo: ha i percorsi
-  del motore intero; 40 test) `D3Backend.SceneAdapter` 17, `DeclMaterial` 7, `DrawVertConverter` 4, `D3Render.DrawVertTriSurface` 6,
-  `D3Render.ProcAreaModelDrawVerts` 3, `Models.DeformBuilderPolarity` 2, `SceneMarsCity` 1: **40 verdi a Win32 e a Win64**, con i
-  tre confronti col C++ di mars_city1 uguali a entrambe.
+  del motore intero; 29 test) `D3Backend.SceneAdapter` 17, `DeclMaterial` 7, `DrawVertConverter` 4, `SceneMarsCity` 1:
+  **29 verdi a Win32 e a Win64**, con i tre confronti col C++ di mars_city1 uguali a entrambe. I test delle librerie
+  toccate stanno nei loro progetti: `D3Render.DrawVertTriSurface` 6 e `D3Render.ProcAreaModelDrawVerts` 3 in
+  `Tests.D3Render` (209), `Models.DeformBuilderPolarity` 2 in `Tests.Models` (741).
 - **Prova su mars_city1** (`D3Backend.SceneMarsCity`, salta senza dati): motore di `Doom3 -headless`, 100 fotogrammi, le
   8 viste del riepilogo dall'occhio del giocatore: 386 spazi (378 entita' e uno del mondo per vista), 587 superfici ambiente (0 senza vertici interi), 54 luci,
-  736 interazioni, 337 ombre (non disegnate: fetta 3), 32 gui, 0 copie di stadi, 195 blocchi di vertici, 2461 righe GL.
+  736 interazioni, 337 ombre (non disegnate: fetta 3), 32 gui, 0 copie di stadi, 4 superfici di particelle con
+  `depthHack` (disegnate senza: vedi sopra), 195 blocchi di vertici, 2461 righe GL.
   (1) **Lo scenario esportato** (`TTestD3BackendScenarioWriter`) rigiocato da `TTestD3BackendScenario` da' le stesse 2461
   righe del backend sui comandi dell'adattatore. (2) Con `DD_D3BACKEND_SCENE_FOLDER=<cartella fuori dal repository>`
   (dati commerciali) e `Build-Harness-Backend.ps1 -NoBuild -External <cartella>`: **il vero backend** sullo scenario da'
@@ -200,5 +208,5 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   piu'. Ora differenze in `Single`, prodotti in `Double` (segno esatto a Win32 e Win64). Test che fallisce senza.
 - **Trappola Win64 trovata** (in `TD3ProcAreaModel`, corretta): `0 - n` di `R_ReverseTriangles` con lo zero letterale e'
   fuso da dcc64 in `-n` e dava `-0` nelle normali dei lati posteriori (1515 righe di vertici diverse dal C++ a Win64,
-  nessuna a Win32); lo zero e' una costante tipizzata. Il test `ProcAreaModelDrawVerts` e' stato scritto dopo e non e'
-  stato fatto girare sul codice di prima (la prova del difetto e' il confronto su mars_city1).
+  nessuna a Win32); lo zero e' una costante tipizzata. Il test `D3Render.ProcAreaModelDrawVerts` fallisce a Win64 con lo zero letterale
+  (provato: `-2147483648` invece di 0) e passa con la correzione.

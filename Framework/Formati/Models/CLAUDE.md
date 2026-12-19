@@ -28,5 +28,5 @@ differenze delle coordinate di texture (i `float d0[5], d1[5]` di `R_FaceNegativ
 (prodotti esatti: il segno dell'area e' quello esatto a Win32 e Win64). Prima l'x87 di Win32 teneva le differenze estese
 e una faccia con le `st` allineate aveva area negativa invece di 0: `_area12` di mars_city1 (superficie 43) separava 3
 vertici speculari in piu' del vero `R_CleanupTriangles` (trovato da `Tools\Verifica\255\Build-Harness-BackendScene.ps1`).
-Test di regressione `DelphiDoom.Tests.Models.DeformBuilderPolarity` (nel progetto `Tests.D3BackendScene`; fallisce senza
-la correzione). Il golden del deform (`Tests\Data\Models\deform`) e' rimasto uguale (vedi i numeri della suite).
+Test di regressione `DelphiDoom.Tests.Models.DeformBuilderPolarity` (2, fallisce senza la correzione); suite
+`Tests.Models` 741 verdi a Win32 e Win64 (i golden del deform e dei modelli statici uguali).
