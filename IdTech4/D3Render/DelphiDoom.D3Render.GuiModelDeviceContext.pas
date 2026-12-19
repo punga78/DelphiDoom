@@ -34,6 +34,7 @@ type
   TD3GuiModelDeviceContext = class(TInterfacedObject, IGuiDeviceContext)
   strict private
     FModel: TD3GuiModel;
+    FDrawCalls: Integer;
   public
     /// <summary>EArgumentNilException when the model is nil</summary>
     constructor Create(const AModel: TD3GuiModel);
@@ -59,6 +60,8 @@ type
     ///   clip rectangle 0, 0, 640, 480; the transformed quads of idDeviceContext are the clipped ones
     /// </summary>
     procedure DrawStretchPic(const AQuad: TGuiQuad; const AMaterial: IGuiMaterial; const ATransformed: Boolean);
+    /// <summary>The DrawStretchPic calls so far (every quad a gui drew, also those clipped away)</summary>
+    property DrawCalls: Integer read FDrawCalls;
   end;
 
 implementation
@@ -130,6 +133,7 @@ var
   LVerts: array[0..3] of TStaticDrawVert;
   LIndex: Integer;
 begin
+  Inc(FDrawCalls);
   for LIndex := 0 to 3 do
   begin
     LVerts[LIndex].Clear;

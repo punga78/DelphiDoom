@@ -70,14 +70,17 @@ emette. Segue una riga `gui warning: <testo>` per ogni avviso distinto delle gui
 `warnings:` non cambia).
 
 ```
-render guis drawn: <gui nel gestore> guis loaded (<uniche>) for <chiavi gui> gui keys of <entita'> entities (<non lette>), <materiali> materials; <superfici gui nelle viste> gui surfaces in the views, <disegnate> drawn (<senza gui>, <senza coordinate di texture>, <di decalcomanie>); the gui model emitted <superfici> surfaces, <vertici> vertexes, <indici> indexes; <avvisi> gui warnings (<distinti>)
+render guis drawn: <gui nel gestore> guis loaded (<uniche>) for <chiavi gui> gui keys of <entita'> entities (<non lette>), <materiali> materials; <superfici gui nelle viste> gui surfaces in the views, <disegnate> drawn (<senza gui>, <senza coordinate di texture>, <di decalcomanie>), <quad> quads drawn by the guis; the gui model emitted <superfici> surfaces, <vertici> vertexes, <indici> indexes; <avvisi> gui warnings (<distinti>)
 ```
 
 Su `mars_city1` (600 fotogrammi, Win32 e Win64 uguali): `96 guis loaded (46 unique) for 156 gui keys of 113 entities
 (0 not read), 64 materials; 2 gui surfaces in the views, 2 drawn (0 without a gui, 0 without texture coordinates, 0 of
-decals); the gui model emitted 28 surfaces, 2344 vertexes, 3516 indexes; 16 gui warnings (1 distinct)` e
+decals), 586 quads drawn by the guis; the gui model emitted 28 surfaces, 2344 vertexes, 3516 indexes; 16 gui warnings
+(1 distinct)` e
 `gui warning: idDict::FindKey: empty key`. Le gui sono lette alla fine dei fotogrammi (l'originale le legge allo spawn):
-cio' che il gioco fa alle gui durante la partita (stati, `Trigger`) non c'e'.
+cio' che il gioco fa alle gui durante la partita (stati, `Trigger`) non c'e', e tutte si ridisegnano al tempo di fine
+partita. I quad sono le chiamate `DrawStretchPic` del device context (anche quelli tagliati via). Le cifre di
+`mars_city1` non hanno un confronto col C++: lo hanno i pezzi (gui di `IdTech4\Gui`, gui model e `R_RenderGuiSurf`).
 
 Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
 (`IdTech4\D3Game`, collegato da `TD3GameComposition` con le `ID3RenderModels` di `TD3Md5RenderModels`) presenta al

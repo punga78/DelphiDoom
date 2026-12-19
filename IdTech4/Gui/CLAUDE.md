@@ -69,5 +69,4 @@ entita' si disegnano sulle superfici gui delle viste del riepilogo (`IdTech4\D3R
 disegnate"). Le gui di `mars_city1` (96 nel gestore, solo `windowDef`) si leggono con un solo avviso distinto (`idDict::FindKey:
 empty key`, 16 volte, origine non cercata). **Senza `IGuiTables`** le espressioni con una tabella (`pdinout[ time *
 0.001 ]`) danno "expected ','" e "Unexpected end of file" (senza tabelle e dizionario le 2 superfici visibili non emettevano
-niente): chi crea il gestore per le gui
-vere deve dare le tabelle. Resta fuori: input (`HandleEvent` dal gioco), HUD, immagini e cinematiche dei materiali.
+niente): chi crea il gestore per le gui vere deve dare le tabelle. Resta fuori: input (`HandleEvent` dal gioco), HUD, immagini e cinematiche dei materiali.

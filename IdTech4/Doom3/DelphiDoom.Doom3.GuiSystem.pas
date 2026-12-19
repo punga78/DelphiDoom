@@ -15,7 +15,8 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf, DelphiDoom.Gui.Manager,
   DelphiDoom.Gui.UserInterface, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.GuiModel, DelphiDoom.D3Render.GuiSurfaceRenderer,
+  DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.GuiModel, DelphiDoom.D3Render.GuiModelDeviceContext,
+  DelphiDoom.D3Render.GuiSurfaceRenderer,
   DelphiDoom.D3Game.Local, DelphiDoom.Doom3.GuiLog, DelphiDoom.Doom3.GuiMaterials, DelphiDoom.Doom3.EntityGuis,
   DelphiDoom.Doom3.GuiDrawing, DelphiDoom.Doom3.GuiDrawing.Types;
 
@@ -35,6 +36,8 @@ type
     FMaterials: TD3GuiMaterials;
     FMaterialsRef: IInterface;
     FModel: TD3GuiModel;
+    FDevice: TD3GuiModelDeviceContext;
+    FDeviceRef: IInterface;
     FManager: TGuiUserInterfaceManager;
     FEntityGuis: TD3EntityGuis;
     FRenderer: TD3GuiSurfaceRenderer;
@@ -46,6 +49,7 @@ type
     function GetStats: TD3GuiDrawStats;
     function GetGuiCount: Integer;
     function GetUniqueGuiCount: Integer;
+    function GetQuads: Integer;
   public
     /// <summary>EArgumentNilException when the file system or the declarations are nil</summary>
     constructor Create(const AFiles: IIdLibFileSystem; const ADeclarations: IDeclFinder);
@@ -69,6 +73,8 @@ type
     property Materials: TD3GuiMaterials read FMaterials;
     /// <summary>The counts of the drawing</summary>
     property Stats: TD3GuiDrawStats read GetStats;
+    /// <summary>The quads the guis drew (renderSystem->DrawStretchPic calls of idDeviceContext)</summary>
+    property Quads: Integer read GetQuads;
   end;
 
 implementation
@@ -76,7 +82,7 @@ implementation
 uses
   System.SysUtils, System.AnsiStrings, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Gui.Material.Intf,
   DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Cvars.Intf, DelphiDoom.Gui.Cvars,
-  DelphiDoom.D3Render.GuiModelDeviceContext, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.Doom3.GuiLanguage, DelphiDoom.Doom3.GuiTables;
 
 const
@@ -100,7 +106,9 @@ begin
   FMaterials := TD3GuiMaterials.Create;
   FMaterialsRef := FMaterials;
   FModel := TD3GuiModel.Create(FMaterials.FindMaterial(DEFAULT_MATERIAL));
-  LSurface := TD3GuiModelDeviceContext.Create(FModel);
+  FDevice := TD3GuiModelDeviceContext.Create(FModel);
+  FDeviceRef := FDevice;
+  LSurface := FDevice;
   LCvars := TGuiCvarSet.Create;
   FManager := TGuiUserInterfaceManager.Create(AFiles, FLog, LSurface, FMaterials, LCvars, nil, nil,
     TD3GuiLanguage.Create(AFiles, FLog), TD3GuiTables.Create(ADeclarations));
@@ -121,6 +129,7 @@ begin
   FEntityGuis.Free;
   // the manager frees the guis and their device context, which holds the surface over the model
   FManager.Free;
+  FDeviceRef := nil;
   FModel.Free;
   inherited Destroy;
 end;
@@ -173,6 +182,11 @@ end;
 function TD3GuiSystem.GetStats: TD3GuiDrawStats;
 begin
   Result := FDrawing.Stats;
+end;
+
+function TD3GuiSystem.GetQuads: Integer;
+begin
+  Result := FDevice.DrawCalls;
 end;
 
 function TD3GuiSystem.GetGuiCount: Integer;

@@ -196,11 +196,11 @@ Il passo successivo di allora (composition root e programma `Doom3 -headless`, f
 
 **Gui disegnate (N5, 2026-12-19)**: dalle gui di `IdTech4\Gui` (gia' portate con parita', #111) ai comandi di disegno.
 Fatti `idGuiModel` (`TD3GuiModel`), il device context del renderer (`TD3GuiModelDeviceContext`), `R_SurfaceToTextureAxis`
-e `R_RenderGuiSurf` (`TD3GuiSurfaceRenderer`) con parita' sul C++ vero (harness bcc32c, compresi i 3198 quad dei golden
-veri della gui), le coordinate di texture delle superfici pulite, e in `Doom3 -headless` le gui delle entita'
+e `R_RenderGuiSurf` (`TD3GuiSurfaceRenderer`) con parita' sul C++ vero (harness bcc32c; tra gli ingressi i 3198 quad che il
+codice vero della gui ha disegnato negli scenari scritti per i test della #111), le coordinate di texture delle superfici pulite, e in `Doom3 -headless` le gui delle entita'
 (`AddRenderGui`, `UpdateGuiParms`, tabelle delle dichiarazioni e dizionario `strings/english.lang`) disegnate sulle
-superfici gui delle 8 viste: su `mars_city1` 96 gui lette, 2 superfici disegnate, 28 superfici e 2344 vertici emessi,
-uguale a Win32 e Win64 (dettagli in `IdTech4\D3Render\CLAUDE.md` e `IdTech4\Doom3\README.md`). **Non fatto**: le
+superfici gui delle 8 viste: su `mars_city1` 96 gui lette, 2 superfici disegnate, 586 quad, 28 superfici e 2344 vertici
+emessi, uguale a Win32 e Win64 (cifre senza confronto col C++: lo hanno solo i pezzi) (dettagli in `IdTech4\D3Render\CLAUDE.md` e `IdTech4\Doom3\README.md`). **Non fatto**: le
 superfici emesse non entrano nella vista (`R_AddDrawSurf`, gui ricorsive), l'HUD del giocatore (`idPlayer::DrawHUD`,
 `EmitFullScreen`: serve il giocatore intero), il disegno vero (backend ARB2), le immagini dei materiali (larghezza 0) e
 le cinematiche delle gui, l'input delle gui (`HandleEvent` dal gioco), gli stati che il gioco scrive nelle gui durante la

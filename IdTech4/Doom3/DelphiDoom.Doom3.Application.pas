@@ -82,7 +82,8 @@ const
     'blocks (%d triangles), %d with overlays; %d subview scenes, depth %d';
   SSummaryRenderGuiDrawing = 'render guis drawn: %d guis loaded (%d unique) for %d gui keys of %d entities ' +
     '(%d not read), %d materials; %d gui surfaces in the views, %d drawn (%d without a gui, %d without texture ' +
-    'coordinates, %d of decals); the gui model emitted %d surfaces, %d vertexes, %d indexes; %d gui warnings ' +
+    'coordinates, %d of decals), %d quads drawn by the guis; the gui model emitted %d surfaces, %d vertexes, ' +
+    '%d indexes; %d gui warnings ' +
     '(%d distinct)';
   SGuiWarning = 'gui warning: %s';
   SGameEnded = 'the game ended the session after %d frames';
@@ -260,7 +261,8 @@ begin
     LDrawn := LGuis.Stats;
     LGuiLine := Format(SSummaryRenderGuiDrawing, [LGuis.GuiCount, LGuis.UniqueGuiCount, LGuis.EntityGuis.Keys,
       LGuis.EntityGuis.EntityCount, LGuis.EntityGuis.Failed, LGuis.Materials.Count, LDrawn.Surfaces, LDrawn.Drawn,
-      LDrawn.WithoutGui, LDrawn.WithoutTextureCoordinates, LDrawn.Decals, LDrawn.EmittedSurfaces, LDrawn.EmittedVerts,
+      LDrawn.WithoutGui, LDrawn.WithoutTextureCoordinates, LDrawn.Decals, LGuis.Quads, LDrawn.EmittedSurfaces,
+      LDrawn.EmittedVerts,
       LDrawn.EmittedIndexes, LGuis.Log.WarningCount, LGuis.Log.Warnings.Count]);
     LGuiWarnings := LGuis.Log.Warnings.ToStringArray;
   finally

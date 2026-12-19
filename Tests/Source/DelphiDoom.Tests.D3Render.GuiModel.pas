@@ -177,6 +177,7 @@ begin
   // a quad half off the left edge: the part left of x = 0 goes away
   LDevice.DrawStretchPic(Quad(-50, 100, 100, 50), FMaterials.FindMaterial('white'), True);
   Assert.AreEqual(Single(0), FModel.Verts[10].Xyz.X);
+  Assert.AreEqual(3, (LDevice as TD3GuiModelDeviceContext).DrawCalls, 'every quad drawn is counted');
 end;
 
 procedure TTestD3RenderGuiModel.DovrebbeScartareUnRettangoloTuttoFuori;
