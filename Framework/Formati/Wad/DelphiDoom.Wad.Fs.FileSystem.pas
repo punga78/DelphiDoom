@@ -26,7 +26,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Wad.Fs.Types,
   DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Search.Intf,
-  DelphiDoom.Wad.GameSearchFilter.Intf;
+  DelphiDoom.Wad.GameSearchFilter.Intf, DelphiDoom.Wad.Fs.GameFolder.Intf;
 
 type
   /// <summary>
@@ -40,7 +40,8 @@ type
   ///   checksum, and the paks they depend on, stay in the search list. Not ported: fs_copyfiles, the restart
   ///   in pure mode (restartChecksums), binary.conf, the journal, the keys, FindDLL and the download of paks.
   /// </summary>
-  TGameFileSystem = class(TInterfacedObject, IGameFileSystem, IGameFileSystemInspector, IGameSearchControl)
+  TGameFileSystem = class(TInterfacedObject, IGameFileSystem, IGameFileSystemInspector, IGameSearchControl,
+    IGameFolderSelection)
   strict private
     type
       TSearchEntry = record
@@ -180,6 +181,10 @@ type
     procedure SetFilter(const AFilter: IGameSearchFilter);
     /// <summary>IGameSearchControl.ReorderPacks</summary>
     function ReorderPacks(const AChecksums: TArray<Integer>): Boolean;
+    /// <summary>IGameFolderSelection.SelectedGame</summary>
+    function SelectedGame: string;
+    /// <summary>IGameFolderSelection.SelectGame</summary>
+    procedure SelectGame(const AGame: string);
   end;
 
 implementation
@@ -750,6 +755,16 @@ begin
         Inc(LInsert);
         Break;
       end;
+end;
+
+function TGameFileSystem.SelectedGame: string;
+begin
+  Result := FSettings.Game;
+end;
+
+procedure TGameFileSystem.SelectGame(const AGame: string);
+begin
+  FSettings.Game := AGame;
 end;
 
 end.
