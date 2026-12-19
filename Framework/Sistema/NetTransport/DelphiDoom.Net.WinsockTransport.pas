@@ -146,7 +146,7 @@ begin
   else
   begin
     LHostEntry := gethostbyname(PAnsiChar(AnsiString(AAddress.Host)));
-    if LHostEntry = nil then
+    if not Assigned(LHostEntry) then
       raise ENetException.CreateFmt(SNoHost, [AAddress.Host]);
     Result := u_long(PInteger(LHostEntry.h_addr_list^)^);
   end;

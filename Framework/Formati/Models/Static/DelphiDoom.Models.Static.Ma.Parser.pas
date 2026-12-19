@@ -783,7 +783,7 @@ var
   LObject, LVertex: Integer;
   LMesh: ^TMaMesh;
   LTransform: TMaTransform;
-  LSin, LCos, X, Y, Z, NX, NY, NZ: Single;
+  LSin, LCos, LX, LY, LZ, LNX, LNY, LNZ: Single;
   LRotateX, LRotateY, LRotateZ: Boolean;
   LRotX, LRotY, LRotZ: Single;
 begin
@@ -808,16 +808,16 @@ begin
       // apply the transformation to each vert
       for LVertex := 0 to High(LMesh^.Vertexes) do
       begin
-        X := LMesh^.Vertexes[LVertex].X;
-        Y := LMesh^.Vertexes[LVertex].Y;
-        Z := LMesh^.Vertexes[LVertex].Z;
+        LX := LMesh^.Vertexes[LVertex].X;
+        LY := LMesh^.Vertexes[LVertex].Y;
+        LZ := LMesh^.Vertexes[LVertex].Z;
         // scale
-        NX := LTransform.Scale.X * X + 0 * Y + 0 * Z + 0;
-        NY := 0 * X + LTransform.Scale.Y * Y + 0 * Z + 0;
-        NZ := 0 * X + 0 * Y + LTransform.Scale.Z * Z + 0;
-        X := NX;
-        Y := NY;
-        Z := NZ;
+        LNX := LTransform.Scale.X * LX + 0 * LY + 0 * LZ + 0;
+        LNY := 0 * LX + LTransform.Scale.Y * LY + 0 * LZ + 0;
+        LNZ := 0 * LX + 0 * LY + LTransform.Scale.Z * LZ + 0;
+        LX := LNX;
+        LY := LNY;
+        LZ := LNZ;
         // x rotation
         LSin := TIdMath.Sin(LRotX);
         LCos := TIdMath.Cos(LRotX);
@@ -826,12 +826,12 @@ begin
           LSin := 0;
           LCos := 1;
         end;
-        NX := 1 * X + 0 * Y + 0 * Z + 0;
-        NY := 0 * X + LCos * Y + LSin * Z + 0;
-        NZ := 0 * X + (-LSin) * Y + LCos * Z + 0;
-        X := NX;
-        Y := NY;
-        Z := NZ;
+        LNX := 1 * LX + 0 * LY + 0 * LZ + 0;
+        LNY := 0 * LX + LCos * LY + LSin * LZ + 0;
+        LNZ := 0 * LX + (-LSin) * LY + LCos * LZ + 0;
+        LX := LNX;
+        LY := LNY;
+        LZ := LNZ;
         // z rotation
         LSin := TIdMath.Sin(LRotZ);
         LCos := TIdMath.Cos(LRotZ);
@@ -840,12 +840,12 @@ begin
           LSin := 0;
           LCos := 1;
         end;
-        NX := LCos * X + LSin * Y + 0 * Z + 0;
-        NY := (-LSin) * X + LCos * Y + 0 * Z + 0;
-        NZ := 0 * X + 0 * Y + 1 * Z + 0;
-        X := NX;
-        Y := NY;
-        Z := NZ;
+        LNX := LCos * LX + LSin * LY + 0 * LZ + 0;
+        LNY := (-LSin) * LX + LCos * LY + 0 * LZ + 0;
+        LNZ := 0 * LX + 0 * LY + 1 * LZ + 0;
+        LX := LNX;
+        LY := LNY;
+        LZ := LNZ;
         // y rotation
         LSin := TIdMath.Sin(LRotY);
         LCos := TIdMath.Cos(LRotY);
@@ -854,12 +854,12 @@ begin
           LSin := 0;
           LCos := 1;
         end;
-        NX := LCos * X + 0 * Y + (-LSin) * Z + 0;
-        NY := 0 * X + 1 * Y + 0 * Z + 0;
-        NZ := LSin * X + 0 * Y + LCos * Z + 0;
-        LMesh^.Vertexes[LVertex].X := NX + LTransform.Translate.X;
-        LMesh^.Vertexes[LVertex].Y := NY + LTransform.Translate.Y;
-        LMesh^.Vertexes[LVertex].Z := NZ + LTransform.Translate.Z;
+        LNX := LCos * LX + 0 * LY + (-LSin) * LZ + 0;
+        LNY := 0 * LX + 1 * LY + 0 * LZ + 0;
+        LNZ := LSin * LX + 0 * LY + LCos * LZ + 0;
+        LMesh^.Vertexes[LVertex].X := LNX + LTransform.Translate.X;
+        LMesh^.Vertexes[LVertex].Y := LNY + LTransform.Translate.Y;
+        LMesh^.Vertexes[LVertex].Z := LNZ + LTransform.Translate.Z;
       end;
       LTransform := LTransform.Parent;
     end;

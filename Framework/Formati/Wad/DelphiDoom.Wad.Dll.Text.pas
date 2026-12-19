@@ -44,7 +44,7 @@ var
 begin
   LBytes := TEncoding.UTF8.GetBytes(AText);
   ALength := Length(LBytes);
-  if ABuffer = nil then
+  if not Assigned(ABuffer) then
     Exit(WADDLL_OK);
   if ABufferSize < ALength + 1 then
     Exit(WADDLL_ERR_BUFFER_TOO_SMALL);
@@ -56,7 +56,7 @@ end;
 
 class function TWadDllText.ToText(AText: PAnsiChar): string;
 begin
-  if AText = nil then
+  if not Assigned(AText) then
     Exit('');
   Result := UTF8ToString(RawByteString(AText));
 end;

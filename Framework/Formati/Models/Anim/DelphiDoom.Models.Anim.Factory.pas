@@ -63,7 +63,7 @@ var
   LLookup: IModelDefGameLookup;
 begin
   LLookup := ALookup;
-  if LLookup = nil then
+  if not Assigned(LLookup) then
     LLookup := CreatePermissiveLookup;
   Result := TModelDefParser.Create(ASource, AAnims, LLookup, ALog);
 end;

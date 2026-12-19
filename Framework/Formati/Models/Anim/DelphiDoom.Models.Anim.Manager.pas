@@ -192,7 +192,7 @@ begin
   if ExtractExtension(AName) <> MD5_ANIM_EXT then
     Exit(nil);
   Result := Load(AName);
-  if Result = nil then
+  if not Assigned(Result) then
     Warn(Format('Couldn''t load anim: ''%s''', [string(AName)]));
   LEntry := TEntry.Create;
   LEntry.Anim := Result;
@@ -208,10 +208,10 @@ begin
   for LName in FAnims.Keys.ToArray do
   begin
     LEntry := FAnims[LName];
-    if LEntry.Anim = nil then
+    if not Assigned(LEntry.Anim) then
       Continue;
     LNew := Load(AnsiString(LName));
-    if LNew <> nil then
+    if Assigned(LNew) then
       LEntry.Anim := LNew;
   end;
 end;
@@ -238,7 +238,7 @@ end;
 
 function TAnimManager.FindEntry(const AAnim: IMd5Anim): TEntry;
 begin
-  if (AAnim = nil) or not FAnims.TryGetValue(string(AAnim.Name), Result) then
+  if not Assigned(AAnim) or not FAnims.TryGetValue(string(AAnim.Name), Result) then
     Result := nil;
 end;
 

@@ -232,9 +232,9 @@ class function TStaticDeformBuilder.BuildDominantTris(const AVerts: TArray<TStat
   const AIndexes: TArray<Integer>): TArray<TStaticDominantTri>;
 var
   LOrder: TArray<Integer>;
-  LIndex, LRun, LVertex, LFace, I1, I2, I3: Integer;
+  LIndex, LRun, LVertex, LFace, LI1, LI2, LI3: Integer;
   LMaxArea, LArea, LLength: Single;
-  D0, D1: array[0..4] of Single;
+  LD0, LD1: array[0..4] of Single;
   LNormal, LTangent: TIdVec3;
 begin
   // indexes sorted by vertex, faces in ascending order within a vertex
@@ -261,49 +261,49 @@ begin
     while (LIndex + LRun < Length(LOrder)) and (AIndexes[LOrder[LIndex + LRun]] = LVertex) do
     begin
       LFace := LOrder[LIndex + LRun] div 3;
-      I1 := AIndexes[LFace * 3];
-      I2 := AIndexes[LFace * 3 + 1];
-      I3 := AIndexes[LFace * 3 + 2];
-      D0[0] := AVerts[I2].Xyz.X - AVerts[I1].Xyz.X;
-      D0[1] := AVerts[I2].Xyz.Y - AVerts[I1].Xyz.Y;
-      D0[2] := AVerts[I2].Xyz.Z - AVerts[I1].Xyz.Z;
-      D0[3] := AVerts[I2].St.X - AVerts[I1].St.X;
-      D0[4] := AVerts[I2].St.Y - AVerts[I1].St.Y;
-      D1[0] := AVerts[I3].Xyz.X - AVerts[I1].Xyz.X;
-      D1[1] := AVerts[I3].Xyz.Y - AVerts[I1].Xyz.Y;
-      D1[2] := AVerts[I3].Xyz.Z - AVerts[I1].Xyz.Z;
-      D1[3] := AVerts[I3].St.X - AVerts[I1].St.X;
-      D1[4] := AVerts[I3].St.Y - AVerts[I1].St.Y;
-      LNormal.X := D1[1] * D0[2] - D1[2] * D0[1];
-      LNormal.Y := D1[2] * D0[0] - D1[0] * D0[2];
-      LNormal.Z := D1[0] * D0[1] - D1[1] * D0[0];
+      LI1 := AIndexes[LFace * 3];
+      LI2 := AIndexes[LFace * 3 + 1];
+      LI3 := AIndexes[LFace * 3 + 2];
+      LD0[0] := AVerts[LI2].Xyz.X - AVerts[LI1].Xyz.X;
+      LD0[1] := AVerts[LI2].Xyz.Y - AVerts[LI1].Xyz.Y;
+      LD0[2] := AVerts[LI2].Xyz.Z - AVerts[LI1].Xyz.Z;
+      LD0[3] := AVerts[LI2].St.X - AVerts[LI1].St.X;
+      LD0[4] := AVerts[LI2].St.Y - AVerts[LI1].St.Y;
+      LD1[0] := AVerts[LI3].Xyz.X - AVerts[LI1].Xyz.X;
+      LD1[1] := AVerts[LI3].Xyz.Y - AVerts[LI1].Xyz.Y;
+      LD1[2] := AVerts[LI3].Xyz.Z - AVerts[LI1].Xyz.Z;
+      LD1[3] := AVerts[LI3].St.X - AVerts[LI1].St.X;
+      LD1[4] := AVerts[LI3].St.Y - AVerts[LI1].St.Y;
+      LNormal.X := LD1[1] * LD0[2] - LD1[2] * LD0[1];
+      LNormal.Y := LD1[2] * LD0[0] - LD1[0] * LD0[2];
+      LNormal.Z := LD1[0] * LD0[1] - LD1[1] * LD0[0];
       LArea := LNormal.Length;
       if not (LArea < LMaxArea) then
       begin
         LMaxArea := LArea;
-        if I1 = LVertex then
+        if LI1 = LVertex then
         begin
-          Result[LVertex].V2 := I2;
-          Result[LVertex].V3 := I3;
+          Result[LVertex].V2 := LI2;
+          Result[LVertex].V3 := LI3;
         end
-        else if I2 = LVertex then
+        else if LI2 = LVertex then
         begin
-          Result[LVertex].V2 := I3;
-          Result[LVertex].V3 := I1;
+          Result[LVertex].V2 := LI3;
+          Result[LVertex].V3 := LI1;
         end
         else
         begin
-          Result[LVertex].V2 := I1;
-          Result[LVertex].V3 := I2;
+          Result[LVertex].V2 := LI1;
+          Result[LVertex].V3 := LI2;
         end;
         LLength := LArea;
         if LLength < 0.001 then
           LLength := 0.001;
         Result[LVertex].NormalizationScale[2] := 1.0 / LLength;
-        LArea := D0[3] * D1[4] - D0[4] * D1[3];
-        LTangent.X := D0[0] * D1[4] - D0[4] * D1[0];
-        LTangent.Y := D0[1] * D1[4] - D0[4] * D1[1];
-        LTangent.Z := D0[2] * D1[4] - D0[4] * D1[2];
+        LArea := LD0[3] * LD1[4] - LD0[4] * LD1[3];
+        LTangent.X := LD0[0] * LD1[4] - LD0[4] * LD1[0];
+        LTangent.Y := LD0[1] * LD1[4] - LD0[4] * LD1[1];
+        LTangent.Z := LD0[2] * LD1[4] - LD0[4] * LD1[2];
         LLength := LTangent.Length;
         if LLength < 0.001 then
           LLength := 0.001;

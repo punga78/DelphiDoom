@@ -298,13 +298,13 @@ begin
   Reset(AModelDef);
   Result := False;
   AAnim := nil;
-  if AModelDef = nil then
+  if not Assigned(AModelDef) then
     Exit;
   AAnim := AModelDef.GetAnimByIndex(AAnimNum);
-  if AAnim = nil then
+  if not Assigned(AAnim) then
     Exit;
   LMd5Anim := AAnim.GetMd5Anim(0);
-  if LMd5Anim = nil then
+  if not Assigned(LMd5Anim) then
     Exit;
   if AModelDef.NumJoints <> LMd5Anim.NumJoints then
   begin
@@ -317,7 +317,7 @@ end;
 
 function TAnimBlend.Anim: IAnim;
 begin
-  if ModelDef = nil then
+  if not Assigned(ModelDef) then
     Result := nil
   else
     Result := ModelDef.GetAnimByIndex(AnimNum);
@@ -328,7 +328,7 @@ var
   LAnim: IAnim;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Result := ''
   else
     Result := LAnim.FullName;
@@ -339,7 +339,7 @@ var
   LAnim: IAnim;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Result := ''
   else
     Result := LAnim.Name;
@@ -350,7 +350,7 @@ var
   LAnim: IAnim;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Result := 0
   else
     Result := LAnim.NumFrames;
@@ -361,7 +361,7 @@ var
   LAnim: IAnim;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Result := 0
   else
     Result := LAnim.Length;
@@ -406,7 +406,7 @@ var
   LAnim: IAnim;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Result := 0
   else
     Result := LAnim.NumAnims;
@@ -418,7 +418,7 @@ var
 begin
   LAnim := Anim;
   // the original lets the number be NumAnims itself (it writes one past the anims it plays)
-  Result := (LAnim <> nil) and (ANumber >= 0) and (ANumber <= LAnim.NumAnims) and
+  Result := Assigned(LAnim) and (ANumber >= 0) and (ANumber <= LAnim.NumAnims) and
     (ANumber < ANIM_MAX_SYNCED_ANIMS);
   if Result then
     AnimWeights[ANumber] := AWeight;
@@ -539,7 +539,7 @@ var
   LBase, LScaled: Single;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
   begin
     Cycle := -1;
     EndTime := 0;
@@ -655,7 +655,7 @@ var
   LScaled: Single;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Exit(0);
   if Frame <> 0 then
     Exit(AnimFrameToMilliseconds(Frame - 1));
@@ -685,7 +685,7 @@ var
   LBlend: TMd5FrameBlend;
 begin
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Exit(1);
   if Frame <> 0 then
     Exit(Frame);
@@ -700,10 +700,10 @@ var
   LFrom, LTo: TMd5FrameBlend;
   LMd5Anim: IMd5Anim;
 begin
-  if (not AllowFrameCommands) or (ASink = nil) or (Frame <> 0) or ((EndTime > 0) and (AFromTime > EndTime)) then
+  if (not AllowFrameCommands) or not Assigned(ASink) or (Frame <> 0) or ((EndTime > 0) and (AFromTime > EndTime)) then
     Exit;
   LAnim := Anim;
-  if (LAnim = nil) or (not LAnim.HasFrameCommands) then
+  if not Assigned(LAnim) or (not LAnim.HasFrameCommands) then
     Exit;
   // do not play until the next frame or the commands would play twice
   if AToTime <= StartTime then
@@ -739,7 +739,7 @@ var
 begin
   Result := False;
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Exit;
   LWeight := GetWeight(ACurrentTime);
   if ABlendWeight > 0.0 then
@@ -846,7 +846,7 @@ begin
   if (Frame <> 0) or ((EndTime > 0) and (ACurrentTime > EndTime)) then
     Exit;
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Exit;
   if AllowMove and ARemoveOriginOffset then
     Exit;
@@ -884,7 +884,7 @@ begin
   if (Frame <> 0) or (not AllowMove) or ((EndTime > 0) and (AFromTime > EndTime)) then
     Exit;
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Exit;
   LWeight := GetWeight(AToTime);
   if LWeight = 0 then
@@ -927,7 +927,7 @@ begin
   if (Frame <> 0) or (not AllowMove) or ((EndTime > 0) and (AFromTime > EndTime)) then
     Exit;
   LAnim := Anim;
-  if (LAnim = nil) or (not LAnim.Flags.AnimTurn) then
+  if not Assigned(LAnim) or (not LAnim.Flags.AnimTurn) then
     Exit;
   LWeight := GetWeight(AToTime);
   if LWeight = 0 then
@@ -985,7 +985,7 @@ begin
   if (EndTime > 0) and (ACurrentTime > EndTime) then
     Exit;
   LAnim := Anim;
-  if LAnim = nil then
+  if not Assigned(LAnim) then
     Exit;
   if GetWeight(ACurrentTime) = 0 then
     Exit;

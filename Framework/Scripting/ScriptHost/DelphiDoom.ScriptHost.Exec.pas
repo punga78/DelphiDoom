@@ -32,13 +32,13 @@ type
     ///   the ones of the importer; with another importer AServices is needed
     /// </summary>
     /// <exception cref="EArgumentNilException">If there are no services</exception>
-    constructor CreateDoomExec(const aImporter: TPSRuntimeClassImporter;
+    constructor CreateDoomExec(const AAImporter: TPSRuntimeClassImporter;
       const AServices: IScriptHostServices = nil); virtual;
     /// <summary>
     /// Services of the script host this interpreter was created with.
     /// </summary>
     property Services: IScriptHostServices read FServices;
-    function LoadData(const pcode: TbtString): Boolean; override;
+    function LoadData(const APcode: TbtString): Boolean; override;
   end;
 
 implementation
@@ -57,19 +57,19 @@ uses
 // TDoomExec.CreateDoomExec
 //
 //==============================================================================
-constructor TDoomExec.CreateDoomExec(const aImporter: TPSRuntimeClassImporter;
+constructor TDoomExec.CreateDoomExec(const AAImporter: TPSRuntimeClassImporter;
   const AServices: IScriptHostServices);
 begin
   inherited Create;
   FServices := AServices;
-  if FServices = nil then
-    if aImporter is TPSDoomRuntimeClassImporter then
-      FServices := TPSDoomRuntimeClassImporter(aImporter).Services
+  if not Assigned(FServices) then
+    if AAImporter is TPSDoomRuntimeClassImporter then
+      FServices := TPSDoomRuntimeClassImporter(AAImporter).Services
     else
       raise EArgumentNilException.Create('AServices');
   AllowNullClasses := True;
   RegisterDLLRuntime(Self);
-  RegisterClassLibraryRuntime(Self, aImporter);
+  RegisterClassLibraryRuntime(Self, AAImporter);
   RegisterDateTimeLibrary_R(Self);
 end;
 
@@ -78,14 +78,14 @@ end;
 // TDoomExec.LoadData
 //
 //==============================================================================
-function TDoomExec.LoadData(const pcode: TbtString): Boolean;
+function TDoomExec.LoadData(const APcode: TbtString): Boolean;
 var
-  dta: TbtString;
-  unitstr: TbtString;
-  len: integer;
-  ver: integer;
-  i, x: integer;
-  lst: TStringList;
+  LDta: TbtString;
+  LUnitstr: TbtString;
+  LLen: integer;
+  LVer: integer;
+  LI, LX: integer;
+  LLst: TStringList;
 
   procedure Warn(const AText: string);
   begin
@@ -93,88 +93,88 @@ var
       FServices.Log.Warning(AText);
   end;
 
-  function RegisterRTLUnit(const s: string): boolean;
+  function RegisterRTLUnit(const AText: string): boolean;
   begin
-    if FServices.Registry.RegisterExecutor(s, Self) then
+    if FServices.Registry.RegisterExecutor(AText, Self) then
     begin
       Result := True;
     end
-    else if s = 'ALL' then
+    else if AText = 'ALL' then
     begin
       FServices.Registry.RegisterExecutorForAll(Self);
       Result := True;
     end
     else
     begin
-      Warn(Format('RegisterRTLUnit(): Unknown RTL unit %s'#13#10, [s]));
+      Warn(Format('RegisterRTLUnit(): Unknown RTL unit %s'#13#10, [AText]));
       Result := False;
     end;
   end;
 
 begin
-  len := Length(pcode);
-  if len < 4 then
+  LLen := Length(APcode);
+  if LLen < 4 then
   begin
     Result := False;
     Exit;
   end;
 
-  if PCardinal(@pcode[1])^ <> SCRIPT_COMPILED_ID then
+  if PCardinal(@APcode[1])^ <> SCRIPT_COMPILED_ID then
   begin
     RegisterRTLUnit('SYSTEM');
-    Result := inherited LoadData(pcode);
+    Result := inherited LoadData(APcode);
     Exit;
   end;
 
-  if len < 16 then
+  if LLen < 16 then
   begin
     Result := False;
     Exit;
   end;
 
-  ver := PCardinal(@pcode[5])^;
-  if ver <> SCRIPT_COMPILED_VERSION then
+  LVer := PCardinal(@APcode[5])^;
+  if LVer <> SCRIPT_COMPILED_VERSION then
   begin
     Result := False;
     Exit;
   end;
 
-  x := PCardinal(@pcode[9])^;
-  if len < 12 + x then
+  LX := PCardinal(@APcode[9])^;
+  if LLen < 12 + LX then
   begin
     Result := False;
     Exit;
   end;
 
-  SetLength(unitstr, x);
-  for i := 1 to x do
-    unitstr[i] := pcode[i + 12];
+  SetLength(LUnitstr, LX);
+  for LI := 1 to LX do
+    LUnitstr[LI] := APcode[LI + 12];
 
-  lst := TStringList.Create;
-  lst.Text := string(unitstr);
+  LLst := TStringList.Create;
+  LLst.Text := string(LUnitstr);
 
-  if lst.Count < 2 then
+  if LLst.Count < 2 then
   begin
-    lst.Free;
+    LLst.Free;
     Result := False;
     Exit;
   end;
 
-  if lst.Strings[0] <> FServices.GameName then
+  if LLst.Strings[0] <> FServices.GameName then
   begin
     Warn(Format('TDoomExec.LoadData(): Can not load "%s" compiled script while playing "%s"'#13#10,
-      [lst.Strings[0], FServices.GameName]));
-    lst.Free;
+      [LLst.Strings[0], FServices.GameName]));
+    LLst.Free;
     Result := False;
     Exit;
   end;
 
-  for i := 1 to lst.Count - 1 do
-    RegisterRTLUnit(lst.Strings[i]);
-  lst.Free;
+  for LI := 1 to LLst.Count - 1 do
+    RegisterRTLUnit(LLst.Strings[LI]);
+  LLst.Free;
 
-  dta := Copy(pcode, x + 13, len - x - 12);
-  Result := inherited LoadData(dta);
+  LDta := Copy(APcode, LX + 13, LLen - LX - 12);
+  Result := inherited LoadData(LDta);
 
   if Result then
   begin

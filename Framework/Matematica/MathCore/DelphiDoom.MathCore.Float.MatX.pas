@@ -90,29 +90,29 @@ type
     /// </summary>
     procedure SetValues(const AM1, AM2, AM3, AM4: TIdMat3); overload;
     /// <summary>operator=: takes the size and the values of another matrix</summary>
-    procedure Assign(const A: TIdMatX);
+    procedure Assign(const AValue: TIdMatX);
     /// <summary>operator*=(float)</summary>
-    procedure MultiplyAssign(const A: Single); overload;
+    procedure MultiplyAssign(const AValue: Single); overload;
     /// <summary>operator*=(idMatX)</summary>
-    procedure MultiplyAssign(const A: TIdMatX); overload;
+    procedure MultiplyAssign(const AValue: TIdMatX); overload;
     /// <summary>Adds another matrix of the same size to this one, element by element.</summary>
-    procedure AddAssign(const A: TIdMatX);
+    procedure AddAssign(const AValue: TIdMatX);
     /// <summary>Subtracts another matrix of the same size from this one, element by element.</summary>
-    procedure SubtractAssign(const A: TIdMatX);
+    procedure SubtractAssign(const AValue: TIdMatX);
     /// <summary>Returns a new matrix with every element multiplied by the number. The caller frees the result.</summary>
-    function Multiply(const A: Single): TIdMatX; overload;
+    function Multiply(const AValue: Single): TIdMatX; overload;
     /// <summary>The product with a vector as a new vector</summary>
     function Multiply(const AVector: TIdVecX): TIdVecX; overload;
-    /// <summary>Returns the matrix product with A as a new matrix (the columns of this matrix must equal the rows of A, asserted). The caller frees the result.</summary>
-    function Multiply(const A: TIdMatX): TIdMatX; overload;
-    /// <summary>Returns a new matrix, the sum with A (same size). The caller frees the result.</summary>
-    function Add(const A: TIdMatX): TIdMatX;
-    /// <summary>Returns a new matrix, the difference with A (same size). The caller frees the result.</summary>
-    function Subtract(const A: TIdMatX): TIdMatX;
+    /// <summary>Returns the matrix product with AValue as a new matrix (the columns of this matrix must equal the rows of AValue, asserted). The caller frees the result.</summary>
+    function Multiply(const AValue: TIdMatX): TIdMatX; overload;
+    /// <summary>Returns a new matrix, the sum with AValue (same size). The caller frees the result.</summary>
+    function Add(const AValue: TIdMatX): TIdMatX;
+    /// <summary>Returns a new matrix, the difference with AValue (same size). The caller frees the result.</summary>
+    function Subtract(const AValue: TIdMatX): TIdMatX;
     /// <summary>Returns the product of the transpose of this matrix with the vector as a new vector (the rows of this matrix must equal the size of the vector). The caller frees the result.</summary>
     function TransposeMultiply(const AVector: TIdVecX): TIdVecX; overload;
-    /// <summary>Returns the product of the transpose of this matrix with A as a new matrix (the rows must match, asserted). The caller frees the result.</summary>
-    function TransposeMultiply(const A: TIdMatX): TIdMatX; overload;
+    /// <summary>Returns the product of the transpose of this matrix with AValue as a new matrix (the rows must match, asserted). The caller frees the result.</summary>
+    function TransposeMultiply(const AValue: TIdMatX): TIdMatX; overload;
     /// <summary>Writes the product of this matrix with the vector into ADestination, which must already have one element per row.</summary>
     procedure Multiply(const ADestination, AVector: TIdVecX); overload;
     /// <summary>Adds the product of this matrix with the vector to the elements of ADestination.</summary>
@@ -125,14 +125,14 @@ type
     procedure TransposeMultiplyAdd(const ADestination, AVector: TIdVecX);
     /// <summary>Subtracts the product of the transpose of this matrix with the vector from the elements of ADestination.</summary>
     procedure TransposeMultiplySub(const ADestination, AVector: TIdVecX);
-    /// <summary>Writes the matrix product with A into ADestination, which must already have the size rows x columns of A; the products are accumulated in Double.</summary>
-    procedure Multiply(const ADestination, A: TIdMatX); overload;
-    /// <summary>Writes the product of the transpose of this matrix with A into ADestination, which must already have the right size.</summary>
-    procedure TransposeMultiply(const ADestination, A: TIdMatX); overload;
+    /// <summary>Writes the matrix product with AValue into ADestination, which must already have the size rows x columns of AValue; the products are accumulated in Double.</summary>
+    procedure Multiply(const ADestination, AValue: TIdMatX); overload;
+    /// <summary>Writes the product of the transpose of this matrix with AValue into ADestination, which must already have the right size.</summary>
+    procedure TransposeMultiply(const ADestination, AValue: TIdMatX); overload;
     /// <summary>Exact comparison</summary>
-    function Compare(const A: TIdMatX): Boolean; overload;
+    function Compare(const AValue: TIdMatX): Boolean; overload;
     /// <summary>Compares element by element within a tolerance: False if any pair differs by more than AEpsilon. The two matrices must have the same size (asserted).</summary>
-    function Compare(const A: TIdMatX; const AEpsilon: Single): Boolean; overload;
+    function Compare(const AValue: TIdMatX; const AEpsilon: Single): Boolean; overload;
     /// <summary>
     /// Sets the number of rows and columns without keeping the old contents in a defined layout;
     /// storage grows only if needed, and the padding at the end is cleared.
@@ -571,32 +571,32 @@ begin
   end;
 end;
 
-procedure TIdMatX.Assign(const A: TIdMatX);
+procedure TIdMatX.Assign(const AValue: TIdMatX);
 var
   LIndex: Integer;
 begin
-  SetSize(A.FRows, A.FColumns);
-  for LIndex := 0 to A.FRows * A.FColumns - 1 do
+  SetSize(AValue.FRows, AValue.FColumns);
+  for LIndex := 0 to AValue.FRows * AValue.FColumns - 1 do
   begin
-    FData^[LIndex] := A.FData^[LIndex];
+    FData^[LIndex] := AValue.FData^[LIndex];
   end;
 end;
 
-procedure TIdMatX.MultiplyAssign(const A: Single);
+procedure TIdMatX.MultiplyAssign(const AValue: Single);
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    FData^[LIndex] := FData^[LIndex] * A;
+    FData^[LIndex] := FData^[LIndex] * AValue;
   end;
 end;
 
-procedure TIdMatX.MultiplyAssign(const A: TIdMatX);
+procedure TIdMatX.MultiplyAssign(const AValue: TIdMatX);
 var
   LProduct: TIdMatX;
 begin
-  LProduct := Multiply(A);
+  LProduct := Multiply(AValue);
   try
     Assign(LProduct);
   finally
@@ -604,36 +604,36 @@ begin
   end;
 end;
 
-procedure TIdMatX.AddAssign(const A: TIdMatX);
+procedure TIdMatX.AddAssign(const AValue: TIdMatX);
 var
   LIndex: Integer;
 begin
-  Assert((FRows = A.FRows) and (FColumns = A.FColumns));
+  Assert((FRows = AValue.FRows) and (FColumns = AValue.FColumns));
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    FData^[LIndex] := FData^[LIndex] + A.FData^[LIndex];
+    FData^[LIndex] := FData^[LIndex] + AValue.FData^[LIndex];
   end;
 end;
 
-procedure TIdMatX.SubtractAssign(const A: TIdMatX);
+procedure TIdMatX.SubtractAssign(const AValue: TIdMatX);
 var
   LIndex: Integer;
 begin
-  Assert((FRows = A.FRows) and (FColumns = A.FColumns));
+  Assert((FRows = AValue.FRows) and (FColumns = AValue.FColumns));
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    FData^[LIndex] := FData^[LIndex] - A.FData^[LIndex];
+    FData^[LIndex] := FData^[LIndex] - AValue.FData^[LIndex];
   end;
 end;
 
-function TIdMatX.Multiply(const A: Single): TIdMatX;
+function TIdMatX.Multiply(const AValue: Single): TIdMatX;
 var
   LIndex: Integer;
 begin
   Result := TIdMatX.Create(FRows, FColumns);
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    Result.FData^[LIndex] := FData^[LIndex] * A;
+    Result.FData^[LIndex] := FData^[LIndex] * AValue;
   end;
 end;
 
@@ -644,34 +644,34 @@ begin
   Multiply(Result, AVector);
 end;
 
-function TIdMatX.Multiply(const A: TIdMatX): TIdMatX;
+function TIdMatX.Multiply(const AValue: TIdMatX): TIdMatX;
 begin
-  Assert(FColumns = A.FRows);
-  Result := TIdMatX.Create(FRows, A.FColumns);
-  Multiply(Result, A);
+  Assert(FColumns = AValue.FRows);
+  Result := TIdMatX.Create(FRows, AValue.FColumns);
+  Multiply(Result, AValue);
 end;
 
-function TIdMatX.Add(const A: TIdMatX): TIdMatX;
+function TIdMatX.Add(const AValue: TIdMatX): TIdMatX;
 var
   LIndex: Integer;
 begin
-  Assert((FRows = A.FRows) and (FColumns = A.FColumns));
+  Assert((FRows = AValue.FRows) and (FColumns = AValue.FColumns));
   Result := TIdMatX.Create(FRows, FColumns);
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    Result.FData^[LIndex] := FData^[LIndex] + A.FData^[LIndex];
+    Result.FData^[LIndex] := FData^[LIndex] + AValue.FData^[LIndex];
   end;
 end;
 
-function TIdMatX.Subtract(const A: TIdMatX): TIdMatX;
+function TIdMatX.Subtract(const AValue: TIdMatX): TIdMatX;
 var
   LIndex: Integer;
 begin
-  Assert((FRows = A.FRows) and (FColumns = A.FColumns));
+  Assert((FRows = AValue.FRows) and (FColumns = AValue.FColumns));
   Result := TIdMatX.Create(FRows, FColumns);
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    Result.FData^[LIndex] := FData^[LIndex] - A.FData^[LIndex];
+    Result.FData^[LIndex] := FData^[LIndex] - AValue.FData^[LIndex];
   end;
 end;
 
@@ -682,11 +682,11 @@ begin
   TransposeMultiply(Result, AVector);
 end;
 
-function TIdMatX.TransposeMultiply(const A: TIdMatX): TIdMatX;
+function TIdMatX.TransposeMultiply(const AValue: TIdMatX): TIdMatX;
 begin
-  Assert(FRows = A.FRows);
-  Result := TIdMatX.Create(FColumns, A.FColumns);
-  TransposeMultiply(Result, A);
+  Assert(FRows = AValue.FRows);
+  Result := TIdMatX.Create(FColumns, AValue.FColumns);
+  TransposeMultiply(Result, AValue);
 end;
 
 procedure TIdMatX.Multiply(const ADestination, AVector: TIdVecX);
@@ -785,68 +785,68 @@ begin
   end;
 end;
 
-procedure TIdMatX.Multiply(const ADestination, A: TIdMatX);
+procedure TIdMatX.Multiply(const ADestination, AValue: TIdMatX);
 var
   LRow, LColumn, LK: Integer;
   LSum: Double;
 begin
-  Assert(FColumns = A.FRows);
+  Assert(FColumns = AValue.FRows);
   for LRow := 0 to FRows - 1 do
   begin
-    for LColumn := 0 to A.FColumns - 1 do
+    for LColumn := 0 to AValue.FColumns - 1 do
     begin
-      LSum := FData^[LRow * FColumns] * A.FData^[LColumn];
+      LSum := FData^[LRow * FColumns] * AValue.FData^[LColumn];
       for LK := 1 to FColumns - 1 do
       begin
-        LSum := LSum + FData^[LRow * FColumns + LK] * A.FData^[LK * A.FColumns + LColumn];
+        LSum := LSum + FData^[LRow * FColumns + LK] * AValue.FData^[LK * AValue.FColumns + LColumn];
       end;
-      ADestination.FData^[LRow * A.FColumns + LColumn] := LSum;
+      ADestination.FData^[LRow * AValue.FColumns + LColumn] := LSum;
     end;
   end;
 end;
 
-procedure TIdMatX.TransposeMultiply(const ADestination, A: TIdMatX);
+procedure TIdMatX.TransposeMultiply(const ADestination, AValue: TIdMatX);
 var
   LRow, LColumn, LK: Integer;
   LSum: Double;
 begin
-  Assert(FRows = A.FRows);
+  Assert(FRows = AValue.FRows);
   for LRow := 0 to FColumns - 1 do
   begin
-    for LColumn := 0 to A.FColumns - 1 do
+    for LColumn := 0 to AValue.FColumns - 1 do
     begin
-      LSum := FData^[LRow] * A.FData^[LColumn];
+      LSum := FData^[LRow] * AValue.FData^[LColumn];
       for LK := 1 to FRows - 1 do
       begin
-        LSum := LSum + FData^[LK * FColumns + LRow] * A.FData^[LK * A.FColumns + LColumn];
+        LSum := LSum + FData^[LK * FColumns + LRow] * AValue.FData^[LK * AValue.FColumns + LColumn];
       end;
-      ADestination.FData^[LRow * A.FColumns + LColumn] := LSum;
+      ADestination.FData^[LRow * AValue.FColumns + LColumn] := LSum;
     end;
   end;
 end;
 
-function TIdMatX.Compare(const A: TIdMatX): Boolean;
+function TIdMatX.Compare(const AValue: TIdMatX): Boolean;
 var
   LIndex: Integer;
 begin
-  Assert((FRows = A.FRows) and (FColumns = A.FColumns));
+  Assert((FRows = AValue.FRows) and (FColumns = AValue.FColumns));
   Result := True;
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    if FData^[LIndex] <> A.FData^[LIndex] then
+    if FData^[LIndex] <> AValue.FData^[LIndex] then
       Exit(False);
   end;
 end;
 
-function TIdMatX.Compare(const A: TIdMatX; const AEpsilon: Single): Boolean;
+function TIdMatX.Compare(const AValue: TIdMatX; const AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
 begin
-  Assert((FRows = A.FRows) and (FColumns = A.FColumns));
+  Assert((FRows = AValue.FRows) and (FColumns = AValue.FColumns));
   Result := True;
   for LIndex := 0 to FRows * FColumns - 1 do
   begin
-    if TIdMath.Fabs(FData^[LIndex] - A.FData^[LIndex]) > AEpsilon then
+    if TIdMath.Fabs(FData^[LIndex] - AValue.FData^[LIndex]) > AEpsilon then
       Exit(False);
   end;
 end;

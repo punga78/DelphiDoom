@@ -259,7 +259,7 @@ begin
           if (FSecondStages[LClass] and (1 shl LS)) <> 0 then
           begin
             LBook := FPartBooks[LClass][LS];
-            if LBook <> nil then
+            if Assigned(LBook) then
             begin
               LData := AIn[LJ] + LOffset;
               if FKind = 0 then
@@ -335,7 +335,7 @@ begin
         if (FSecondStages[LClass] and (1 shl LS)) <> 0 then
         begin
           LBook := FPartBooks[LClass][LS];
-          if LBook <> nil then
+          if Assigned(LBook) then
             if LBook.DecodeInterleaved(AIn, LI * LSamplesPerPartition + FBegin, AChannels,
               AOpb, LSamplesPerPartition) = -1 then
               Exit;

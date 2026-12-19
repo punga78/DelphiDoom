@@ -50,7 +50,9 @@ type
     FExpression: string;
     procedure Warn(const AMessage: string);
     procedure SetExpression(const AValue: string);
+    // stile-ok: S10 the routine edits its own copy of the text
     function Validate(AText: string): string;
+    // stile-ok: S10 the routine edits its own copy of the text
     procedure Process(AText: string; ANode: TExpressionNode);
     function EvaluateNode(ANode: TExpressionNode): string;
     function CallFunction(ANode: TExpressionNode; const AArguments: string): string;
@@ -413,6 +415,7 @@ begin
   Process(FExpression, FRoot);
 end;
 
+// stile-ok: S10 the routine edits its own copy of the text
 function TExpressionEvaluator.Validate(AText: string): string;
 var
   LBracketLevel: Integer;
@@ -472,6 +475,7 @@ begin
   Result := AText;
 end;
 
+// stile-ok: S10 the routine edits its own copy of the text
 procedure TExpressionEvaluator.Process(AText: string; ANode: TExpressionNode);
 var
   LPosition: Integer;

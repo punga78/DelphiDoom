@@ -49,7 +49,7 @@ type
     /// <summary>MatrixMultiply: AOut = AIn1 * AIn2, the row of the first by the column of the second</summary>
     class procedure MatrixMultiply(const AIn1, AIn2: TQ3Axis; out AOut: TQ3Axis); static;
     /// <summary>DotProduct</summary>
-    class function Dot(const A, B: TIdVec3): Single; static;
+    class function Dot(const ALeft, ARight: TIdVec3): Single; static;
   end;
 
 implementation
@@ -197,13 +197,13 @@ begin
   AOut := LResult;
 end;
 
-class function TQ3FloatMath.Dot(const A, B: TIdVec3): Single;
+class function TQ3FloatMath.Dot(const ALeft, ARight: TIdVec3): Single;
 var
   LX, LY, LZ: Single;
 begin
-  LX := A.X * B.X;
-  LY := A.Y * B.Y;
-  LZ := A.Z * B.Z;
+  LX := ALeft.X * ARight.X;
+  LY := ALeft.Y * ARight.Y;
+  LZ := ALeft.Z * ARight.Z;
   LX := LX + LY;
   Result := LX + LZ;
 end;

@@ -256,7 +256,7 @@ begin
   Result := nil;
   if (FMapType <> 1) and (FMapType <> 2) then
     Exit;
-  LSparse := ASparseMap <> nil;
+  LSparse := Assigned(ASparseMap);
   LMinDelta := Float32Unpack(FQMin);
   LDelta := Float32Unpack(FQDelta);
   SetLength(Result, ACount * FDim);
@@ -447,7 +447,7 @@ begin
     Exit;
 
   LCodes := MakeWords(FLengthList, FEntries, FUsedEntries);
-  if LCodes = nil then
+  if not Assigned(LCodes) then
     Exit(False);
 
   SetLength(LOrder, LUsed);

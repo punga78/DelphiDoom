@@ -155,7 +155,7 @@ begin
   for LI := 0 to AChannels - 1 do
   begin
     LMemo[LI] := AFloors[FFloorSubmap[FChannelMux[LI]]].Inverse1(@ABlock.Opb, ABooks);
-    LNonZero[LI] := LMemo[LI] <> nil;
+    LNonZero[LI] := Assigned(LMemo[LI]);
     FillChar(ABlock.Pcm[LI][0], (LN div 2) * SizeOf(Single), 0);
   end;
 

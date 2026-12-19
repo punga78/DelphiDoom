@@ -204,7 +204,7 @@ end;
 class function TIdRotationConversions.MatToQuat(const AMatrix: TIdMat3): TIdQuat;
 var
   LTrace, LS, LT: Single;
-  I, J, K: Integer;
+  LI, LJ, LK: Integer;
 begin
   LTrace := AMatrix.Rows[0].X + AMatrix.Rows[1].Y + AMatrix.Rows[2].Z;
   if LTrace > 0.0 then
@@ -218,19 +218,19 @@ begin
   end
   else
   begin
-    I := 0;
+    LI := 0;
     if AMatrix.Rows[1].Y > AMatrix.Rows[0].X then
-      I := 1;
-    if AMatrix.Rows[2].Z > AMatrix.Rows[I][I] then
-      I := 2;
-    J := NEXT_INDEX[I];
-    K := NEXT_INDEX[J];
-    LT := (AMatrix.Rows[I][I] - (AMatrix.Rows[J][J] + AMatrix.Rows[K][K])) + 1.0;
+      LI := 1;
+    if AMatrix.Rows[2].Z > AMatrix.Rows[LI][LI] then
+      LI := 2;
+    LJ := NEXT_INDEX[LI];
+    LK := NEXT_INDEX[LJ];
+    LT := (AMatrix.Rows[LI][LI] - (AMatrix.Rows[LJ][LJ] + AMatrix.Rows[LK][LK])) + 1.0;
     LS := TIdMath.InvSqrt(LT) * 0.5;
-    Result[I] := LS * LT;
-    Result.W := (AMatrix.Rows[K][J] - AMatrix.Rows[J][K]) * LS;
-    Result[J] := (AMatrix.Rows[J][I] + AMatrix.Rows[I][J]) * LS;
-    Result[K] := (AMatrix.Rows[K][I] + AMatrix.Rows[I][K]) * LS;
+    Result[LI] := LS * LT;
+    Result.W := (AMatrix.Rows[LK][LJ] - AMatrix.Rows[LJ][LK]) * LS;
+    Result[LJ] := (AMatrix.Rows[LJ][LI] + AMatrix.Rows[LI][LJ]) * LS;
+    Result[LK] := (AMatrix.Rows[LK][LI] + AMatrix.Rows[LI][LK]) * LS;
   end;
 end;
 
@@ -249,7 +249,7 @@ class function TIdRotationConversions.MatToRotation(const AMatrix: TIdMat3): TId
 var
   LTrace, LS, LT, LAngle: Single;
   LVector: TIdVec3;
-  I, J, K: Integer;
+  LI, LJ, LK: Integer;
 begin
   LTrace := AMatrix.Rows[0].X + AMatrix.Rows[1].Y + AMatrix.Rows[2].Z;
   if LTrace > 0.0 then
@@ -263,19 +263,19 @@ begin
   end
   else
   begin
-    I := 0;
+    LI := 0;
     if AMatrix.Rows[1].Y > AMatrix.Rows[0].X then
-      I := 1;
-    if AMatrix.Rows[2].Z > AMatrix.Rows[I][I] then
-      I := 2;
-    J := NEXT_INDEX[I];
-    K := NEXT_INDEX[J];
-    LT := (AMatrix.Rows[I][I] - (AMatrix.Rows[J][J] + AMatrix.Rows[K][K])) + 1.0;
+      LI := 1;
+    if AMatrix.Rows[2].Z > AMatrix.Rows[LI][LI] then
+      LI := 2;
+    LJ := NEXT_INDEX[LI];
+    LK := NEXT_INDEX[LJ];
+    LT := (AMatrix.Rows[LI][LI] - (AMatrix.Rows[LJ][LJ] + AMatrix.Rows[LK][LK])) + 1.0;
     LS := TIdMath.InvSqrt(LT) * 0.5;
-    LVector[I] := LS * LT;
-    LAngle := (AMatrix.Rows[K][J] - AMatrix.Rows[J][K]) * LS;
-    LVector[J] := (AMatrix.Rows[J][I] + AMatrix.Rows[I][J]) * LS;
-    LVector[K] := (AMatrix.Rows[K][I] + AMatrix.Rows[I][K]) * LS;
+    LVector[LI] := LS * LT;
+    LAngle := (AMatrix.Rows[LK][LJ] - AMatrix.Rows[LJ][LK]) * LS;
+    LVector[LJ] := (AMatrix.Rows[LJ][LI] + AMatrix.Rows[LI][LJ]) * LS;
+    LVector[LK] := (AMatrix.Rows[LK][LI] + AMatrix.Rows[LI][LK]) * LS;
   end;
   LAngle := TIdMath.ACos(LAngle);
   if TIdMath.Fabs(LAngle) < Single(1E-10) then

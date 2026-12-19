@@ -89,7 +89,7 @@ class function TStaticTangentDeriver.DeriveFacePlanes(const AVerts: TArray<TStat
 var
   LIndex: Integer;
   LA, LB, LC: Integer;
-  D0, D1: array[0..2] of Single;
+  LD0, LD1: array[0..2] of Single;
   LNormal: TIdVec3;
   LFactor: Single;
 begin
@@ -100,15 +100,15 @@ begin
     LA := AIndexes[LIndex];
     LB := AIndexes[LIndex + 1];
     LC := AIndexes[LIndex + 2];
-    D0[0] := AVerts[LB].Xyz.X - AVerts[LA].Xyz.X;
-    D0[1] := AVerts[LB].Xyz.Y - AVerts[LA].Xyz.Y;
-    D0[2] := AVerts[LB].Xyz.Z - AVerts[LA].Xyz.Z;
-    D1[0] := AVerts[LC].Xyz.X - AVerts[LA].Xyz.X;
-    D1[1] := AVerts[LC].Xyz.Y - AVerts[LA].Xyz.Y;
-    D1[2] := AVerts[LC].Xyz.Z - AVerts[LA].Xyz.Z;
-    LNormal.X := D1[1] * D0[2] - D1[2] * D0[1];
-    LNormal.Y := D1[2] * D0[0] - D1[0] * D0[2];
-    LNormal.Z := D1[0] * D0[1] - D1[1] * D0[0];
+    LD0[0] := AVerts[LB].Xyz.X - AVerts[LA].Xyz.X;
+    LD0[1] := AVerts[LB].Xyz.Y - AVerts[LA].Xyz.Y;
+    LD0[2] := AVerts[LB].Xyz.Z - AVerts[LA].Xyz.Z;
+    LD1[0] := AVerts[LC].Xyz.X - AVerts[LA].Xyz.X;
+    LD1[1] := AVerts[LC].Xyz.Y - AVerts[LA].Xyz.Y;
+    LD1[2] := AVerts[LC].Xyz.Z - AVerts[LA].Xyz.Z;
+    LNormal.X := LD1[1] * LD0[2] - LD1[2] * LD0[1];
+    LNormal.Y := LD1[2] * LD0[0] - LD1[0] * LD0[2];
+    LNormal.Z := LD1[0] * LD0[1] - LD1[1] * LD0[0];
     LFactor := TIdMath.RSqrt(LNormal.X * LNormal.X + LNormal.Y * LNormal.Y + LNormal.Z * LNormal.Z);
     LNormal.X := LNormal.X * LFactor;
     LNormal.Y := LNormal.Y * LFactor;
@@ -123,39 +123,39 @@ class procedure TStaticTangentDeriver.DeriveUnsmoothedTangents(var AVerts: TArra
 var
   LIndex: Integer;
   LB, LC: Integer;
-  D0, D1, D2, D3, D4, D5, D6, D7, D8, D9: Single;
-  S0, S1, S2, N0, N1, N2, T0, T1, T2, T3, T4, T5: Single;
+  LD0, LD1, LD2, LD3, LD4, LD5, LD6, LD7, LD8, LD9: Single;
+  LS0, LS1, LS2, LN0, LN1, LN2, LT0, LT1, LT2, LT3, LT4, LT5: Single;
 begin
   for LIndex := 0 to High(AVerts) do
   begin
     LB := ADominantTris[LIndex].V2;
     LC := ADominantTris[LIndex].V3;
-    D0 := AVerts[LB].Xyz.X - AVerts[LIndex].Xyz.X;
-    D1 := AVerts[LB].Xyz.Y - AVerts[LIndex].Xyz.Y;
-    D2 := AVerts[LB].Xyz.Z - AVerts[LIndex].Xyz.Z;
-    D3 := AVerts[LB].St.X - AVerts[LIndex].St.X;
-    D4 := AVerts[LB].St.Y - AVerts[LIndex].St.Y;
-    D5 := AVerts[LC].Xyz.X - AVerts[LIndex].Xyz.X;
-    D6 := AVerts[LC].Xyz.Y - AVerts[LIndex].Xyz.Y;
-    D7 := AVerts[LC].Xyz.Z - AVerts[LIndex].Xyz.Z;
-    D8 := AVerts[LC].St.X - AVerts[LIndex].St.X;
-    D9 := AVerts[LC].St.Y - AVerts[LIndex].St.Y;
-    S0 := ADominantTris[LIndex].NormalizationScale[0];
-    S1 := ADominantTris[LIndex].NormalizationScale[1];
-    S2 := ADominantTris[LIndex].NormalizationScale[2];
-    N0 := S2 * (D6 * D2 - D7 * D1);
-    N1 := S2 * (D7 * D0 - D5 * D2);
-    N2 := S2 * (D5 * D1 - D6 * D0);
-    T0 := S0 * (D0 * D9 - D4 * D5);
-    T1 := S0 * (D1 * D9 - D4 * D6);
-    T2 := S0 * (D2 * D9 - D4 * D7);
+    LD0 := AVerts[LB].Xyz.X - AVerts[LIndex].Xyz.X;
+    LD1 := AVerts[LB].Xyz.Y - AVerts[LIndex].Xyz.Y;
+    LD2 := AVerts[LB].Xyz.Z - AVerts[LIndex].Xyz.Z;
+    LD3 := AVerts[LB].St.X - AVerts[LIndex].St.X;
+    LD4 := AVerts[LB].St.Y - AVerts[LIndex].St.Y;
+    LD5 := AVerts[LC].Xyz.X - AVerts[LIndex].Xyz.X;
+    LD6 := AVerts[LC].Xyz.Y - AVerts[LIndex].Xyz.Y;
+    LD7 := AVerts[LC].Xyz.Z - AVerts[LIndex].Xyz.Z;
+    LD8 := AVerts[LC].St.X - AVerts[LIndex].St.X;
+    LD9 := AVerts[LC].St.Y - AVerts[LIndex].St.Y;
+    LS0 := ADominantTris[LIndex].NormalizationScale[0];
+    LS1 := ADominantTris[LIndex].NormalizationScale[1];
+    LS2 := ADominantTris[LIndex].NormalizationScale[2];
+    LN0 := LS2 * (LD6 * LD2 - LD7 * LD1);
+    LN1 := LS2 * (LD7 * LD0 - LD5 * LD2);
+    LN2 := LS2 * (LD5 * LD1 - LD6 * LD0);
+    LT0 := LS0 * (LD0 * LD9 - LD4 * LD5);
+    LT1 := LS0 * (LD1 * LD9 - LD4 * LD6);
+    LT2 := LS0 * (LD2 * LD9 - LD4 * LD7);
     // DERIVE_UNSMOOTHED_BITANGENT is defined in the generic processor
-    T3 := S1 * (N2 * T1 - N1 * T2);
-    T4 := S1 * (N0 * T2 - N2 * T0);
-    T5 := S1 * (N1 * T0 - N0 * T1);
-    AVerts[LIndex].Normal := TIdVec3.Create(N0, N1, N2);
-    AVerts[LIndex].Tangents[0] := TIdVec3.Create(T0, T1, T2);
-    AVerts[LIndex].Tangents[1] := TIdVec3.Create(T3, T4, T5);
+    LT3 := LS1 * (LN2 * LT1 - LN1 * LT2);
+    LT4 := LS1 * (LN0 * LT2 - LN2 * LT0);
+    LT5 := LS1 * (LN1 * LT0 - LN0 * LT1);
+    AVerts[LIndex].Normal := TIdVec3.Create(LN0, LN1, LN2);
+    AVerts[LIndex].Tangents[0] := TIdVec3.Create(LT0, LT1, LT2);
+    AVerts[LIndex].Tangents[1] := TIdVec3.Create(LT3, LT4, LT5);
   end;
 end;
 
@@ -166,7 +166,7 @@ var
   LUsed: TArray<Boolean>;
   LIndex, LCorner, LVertex, LPair: Integer;
   LCorners: array[0..2] of Integer;
-  D0, D1: array[0..4] of Single;
+  LD0, LD1: array[0..4] of Single;
   LFactor, LArea: Single;
   LSign: Cardinal;
   LNormal, LT0, LT1: TIdVec3;
@@ -188,41 +188,41 @@ begin
     LCorners[0] := AIndexes[LIndex];
     LCorners[1] := AIndexes[LIndex + 1];
     LCorners[2] := AIndexes[LIndex + 2];
-    D0[0] := AVerts[LCorners[1]].Xyz.X - AVerts[LCorners[0]].Xyz.X;
-    D0[1] := AVerts[LCorners[1]].Xyz.Y - AVerts[LCorners[0]].Xyz.Y;
-    D0[2] := AVerts[LCorners[1]].Xyz.Z - AVerts[LCorners[0]].Xyz.Z;
-    D0[3] := AVerts[LCorners[1]].St.X - AVerts[LCorners[0]].St.X;
-    D0[4] := AVerts[LCorners[1]].St.Y - AVerts[LCorners[0]].St.Y;
-    D1[0] := AVerts[LCorners[2]].Xyz.X - AVerts[LCorners[0]].Xyz.X;
-    D1[1] := AVerts[LCorners[2]].Xyz.Y - AVerts[LCorners[0]].Xyz.Y;
-    D1[2] := AVerts[LCorners[2]].Xyz.Z - AVerts[LCorners[0]].Xyz.Z;
-    D1[3] := AVerts[LCorners[2]].St.X - AVerts[LCorners[0]].St.X;
-    D1[4] := AVerts[LCorners[2]].St.Y - AVerts[LCorners[0]].St.Y;
+    LD0[0] := AVerts[LCorners[1]].Xyz.X - AVerts[LCorners[0]].Xyz.X;
+    LD0[1] := AVerts[LCorners[1]].Xyz.Y - AVerts[LCorners[0]].Xyz.Y;
+    LD0[2] := AVerts[LCorners[1]].Xyz.Z - AVerts[LCorners[0]].Xyz.Z;
+    LD0[3] := AVerts[LCorners[1]].St.X - AVerts[LCorners[0]].St.X;
+    LD0[4] := AVerts[LCorners[1]].St.Y - AVerts[LCorners[0]].St.Y;
+    LD1[0] := AVerts[LCorners[2]].Xyz.X - AVerts[LCorners[0]].Xyz.X;
+    LD1[1] := AVerts[LCorners[2]].Xyz.Y - AVerts[LCorners[0]].Xyz.Y;
+    LD1[2] := AVerts[LCorners[2]].Xyz.Z - AVerts[LCorners[0]].Xyz.Z;
+    LD1[3] := AVerts[LCorners[2]].St.X - AVerts[LCorners[0]].St.X;
+    LD1[4] := AVerts[LCorners[2]].St.Y - AVerts[LCorners[0]].St.Y;
 
-    LNormal.X := D1[1] * D0[2] - D1[2] * D0[1];
-    LNormal.Y := D1[2] * D0[0] - D1[0] * D0[2];
-    LNormal.Z := D1[0] * D0[1] - D1[1] * D0[0];
+    LNormal.X := LD1[1] * LD0[2] - LD1[2] * LD0[1];
+    LNormal.Y := LD1[2] * LD0[0] - LD1[0] * LD0[2];
+    LNormal.Z := LD1[0] * LD0[1] - LD1[1] * LD0[0];
     LFactor := TIdMath.RSqrt(LNormal.X * LNormal.X + LNormal.Y * LNormal.Y + LNormal.Z * LNormal.Z);
     LNormal.X := LNormal.X * LFactor;
     LNormal.Y := LNormal.Y * LFactor;
     LNormal.Z := LNormal.Z * LFactor;
     Result[LIndex div 3] := MakePlane(AVerts[LCorners[0]], LNormal);
 
-    LArea := D0[3] * D1[4] - D0[4] * D1[3];
+    LArea := LD0[3] * LD1[4] - LD0[4] * LD1[3];
     LSign := PCardinal(@LArea)^ and $80000000;
 
-    LT0.X := D0[0] * D1[4] - D0[4] * D1[0];
-    LT0.Y := D0[1] * D1[4] - D0[4] * D1[1];
-    LT0.Z := D0[2] * D1[4] - D0[4] * D1[2];
+    LT0.X := LD0[0] * LD1[4] - LD0[4] * LD1[0];
+    LT0.Y := LD0[1] * LD1[4] - LD0[4] * LD1[1];
+    LT0.Z := LD0[2] * LD1[4] - LD0[4] * LD1[2];
     LF := TIdMath.RSqrt(LT0.X * LT0.X + LT0.Y * LT0.Y + LT0.Z * LT0.Z);
     LF := FlipSign(LF, LSign);
     LT0.X := LT0.X * LF;
     LT0.Y := LT0.Y * LF;
     LT0.Z := LT0.Z * LF;
 
-    LT1.X := D0[3] * D1[0] - D0[0] * D1[3];
-    LT1.Y := D0[3] * D1[1] - D0[1] * D1[3];
-    LT1.Z := D0[3] * D1[2] - D0[2] * D1[3];
+    LT1.X := LD0[3] * LD1[0] - LD0[0] * LD1[3];
+    LT1.Y := LD0[3] * LD1[1] - LD0[1] * LD1[3];
+    LT1.Z := LD0[3] * LD1[2] - LD0[2] * LD1[3];
     LF := TIdMath.RSqrt(LT1.X * LT1.X + LT1.Y * LT1.Y + LT1.Z * LT1.Z);
     LF := FlipSign(LF, LSign);
     LT1.X := LT1.X * LF;
@@ -283,7 +283,7 @@ var
   LFaces: TArray<TFaceTangents>;
   LIndex, LCorner, LVertex, LTangent: Integer;
   LA, LB, LC: Integer;
-  D0, D1: array[0..4] of Single;
+  LD0, LD1: array[0..4] of Single;
   LArea, LDot, LInva: Single;
   LTemp: TIdVec3;
 begin
@@ -294,17 +294,17 @@ begin
     LA := AIndexes[LIndex];
     LB := AIndexes[LIndex + 1];
     LC := AIndexes[LIndex + 2];
-    D0[0] := AVerts[LB].Xyz.X - AVerts[LA].Xyz.X;
-    D0[1] := AVerts[LB].Xyz.Y - AVerts[LA].Xyz.Y;
-    D0[2] := AVerts[LB].Xyz.Z - AVerts[LA].Xyz.Z;
-    D0[3] := AVerts[LB].St.X - AVerts[LA].St.X;
-    D0[4] := AVerts[LB].St.Y - AVerts[LA].St.Y;
-    D1[0] := AVerts[LC].Xyz.X - AVerts[LA].Xyz.X;
-    D1[1] := AVerts[LC].Xyz.Y - AVerts[LA].Xyz.Y;
-    D1[2] := AVerts[LC].Xyz.Z - AVerts[LA].Xyz.Z;
-    D1[3] := AVerts[LC].St.X - AVerts[LA].St.X;
-    D1[4] := AVerts[LC].St.Y - AVerts[LA].St.Y;
-    LArea := D0[3] * D1[4] - D0[4] * D1[3];
+    LD0[0] := AVerts[LB].Xyz.X - AVerts[LA].Xyz.X;
+    LD0[1] := AVerts[LB].Xyz.Y - AVerts[LA].Xyz.Y;
+    LD0[2] := AVerts[LB].Xyz.Z - AVerts[LA].Xyz.Z;
+    LD0[3] := AVerts[LB].St.X - AVerts[LA].St.X;
+    LD0[4] := AVerts[LB].St.Y - AVerts[LA].St.Y;
+    LD1[0] := AVerts[LC].Xyz.X - AVerts[LA].Xyz.X;
+    LD1[1] := AVerts[LC].Xyz.Y - AVerts[LA].Xyz.Y;
+    LD1[2] := AVerts[LC].Xyz.Z - AVerts[LA].Xyz.Z;
+    LD1[3] := AVerts[LC].St.X - AVerts[LA].St.X;
+    LD1[4] := AVerts[LC].St.Y - AVerts[LA].St.Y;
+    LArea := LD0[3] * LD1[4] - LD0[4] * LD1[3];
     if Abs(LArea) < 1E-20 then
     begin
       LFaces[LIndex div 3].Tangents[0].Zero;
@@ -317,14 +317,14 @@ begin
         LInva := -1
       else
         LInva := 1;
-      LTemp.X := (D0[0] * D1[4] - D0[4] * D1[0]) * LInva;
-      LTemp.Y := (D0[1] * D1[4] - D0[4] * D1[1]) * LInva;
-      LTemp.Z := (D0[2] * D1[4] - D0[4] * D1[2]) * LInva;
+      LTemp.X := (LD0[0] * LD1[4] - LD0[4] * LD1[0]) * LInva;
+      LTemp.Y := (LD0[1] * LD1[4] - LD0[4] * LD1[1]) * LInva;
+      LTemp.Z := (LD0[2] * LD1[4] - LD0[4] * LD1[2]) * LInva;
       LTemp.Normalize;
       LFaces[LIndex div 3].Tangents[0] := LTemp;
-      LTemp.X := (D0[3] * D1[0] - D0[0] * D1[3]) * LInva;
-      LTemp.Y := (D0[3] * D1[1] - D0[1] * D1[3]) * LInva;
-      LTemp.Z := (D0[3] * D1[2] - D0[2] * D1[3]) * LInva;
+      LTemp.X := (LD0[3] * LD1[0] - LD0[0] * LD1[3]) * LInva;
+      LTemp.Y := (LD0[3] * LD1[1] - LD0[1] * LD1[3]) * LInva;
+      LTemp.Z := (LD0[3] * LD1[2] - LD0[2] * LD1[3]) * LInva;
       LTemp.Normalize;
       LFaces[LIndex div 3].Tangents[1] := LTemp;
     end;

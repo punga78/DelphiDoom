@@ -537,14 +537,14 @@ end;
 function TGeoBox.IntersectsBox(const ABox: TGeoBox): Boolean;
 var
   LDir: TGeoVec3;
-  C: array[0..2, 0..2] of Single;
-  AC: array[0..2, 0..2] of Single;
+  LC: array[0..2, 0..2] of Single;
+  LAC: array[0..2, 0..2] of Single;
   LAxisDir: array[0..2] of Single;
   LRow: Integer;
   LColumn: Integer;
-  D: Single;
-  E0: Single;
-  E1: Single;
+  LD: Single;
+  LE0: Single;
+  LE1: Single;
 begin
   LDir := ABox.Center - Center;
   // axes C0 + t * A0, A1 and A2
@@ -552,78 +552,78 @@ begin
   begin
     for LColumn := 0 to 2 do
     begin
-      C[LRow, LColumn] := Axis.Rows[LRow].Dot(ABox.Axis.Rows[LColumn]);
-      AC[LRow, LColumn] := TGeoMath.Fabs(C[LRow, LColumn]);
+      LC[LRow, LColumn] := Axis.Rows[LRow].Dot(ABox.Axis.Rows[LColumn]);
+      LAC[LRow, LColumn] := TGeoMath.Fabs(LC[LRow, LColumn]);
     end;
     LAxisDir[LRow] := Axis.Rows[LRow].Dot(LDir);
-    D := TGeoMath.Fabs(LAxisDir[LRow]);
-    E0 := Extents[LRow];
-    E1 := ABox.Extents.X * AC[LRow, 0] + ABox.Extents.Y * AC[LRow, 1] + ABox.Extents.Z * AC[LRow, 2];
-    if D > E0 + E1 then
+    LD := TGeoMath.Fabs(LAxisDir[LRow]);
+    LE0 := Extents[LRow];
+    LE1 := ABox.Extents.X * LAC[LRow, 0] + ABox.Extents.Y * LAC[LRow, 1] + ABox.Extents.Z * LAC[LRow, 2];
+    if LD > LE0 + LE1 then
       Exit(False);
   end;
   // axes C0 + t * B0, B1 and B2
   for LColumn := 0 to 2 do
   begin
-    D := TGeoMath.Fabs(ABox.Axis.Rows[LColumn].Dot(LDir));
-    E0 := Extents.X * AC[0, LColumn] + Extents.Y * AC[1, LColumn] + Extents.Z * AC[2, LColumn];
-    E1 := ABox.Extents[LColumn];
-    if D > E0 + E1 then
+    LD := TGeoMath.Fabs(ABox.Axis.Rows[LColumn].Dot(LDir));
+    LE0 := Extents.X * LAC[0, LColumn] + Extents.Y * LAC[1, LColumn] + Extents.Z * LAC[2, LColumn];
+    LE1 := ABox.Extents[LColumn];
+    if LD > LE0 + LE1 then
       Exit(False);
   end;
   // axis C0 + t * A0xB0
-  D := TGeoMath.Fabs(LAxisDir[2] * C[1, 0] - LAxisDir[1] * C[2, 0]);
-  E0 := Extents.Y * AC[2, 0] + Extents.Z * AC[1, 0];
-  E1 := ABox.Extents.Y * AC[0, 2] + ABox.Extents.Z * AC[0, 1];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[2] * LC[1, 0] - LAxisDir[1] * LC[2, 0]);
+  LE0 := Extents.Y * LAC[2, 0] + Extents.Z * LAC[1, 0];
+  LE1 := ABox.Extents.Y * LAC[0, 2] + ABox.Extents.Z * LAC[0, 1];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A0xB1
-  D := TGeoMath.Fabs(LAxisDir[2] * C[1, 1] - LAxisDir[1] * C[2, 1]);
-  E0 := Extents.Y * AC[2, 1] + Extents.Z * AC[1, 1];
-  E1 := ABox.Extents.X * AC[0, 2] + ABox.Extents.Z * AC[0, 0];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[2] * LC[1, 1] - LAxisDir[1] * LC[2, 1]);
+  LE0 := Extents.Y * LAC[2, 1] + Extents.Z * LAC[1, 1];
+  LE1 := ABox.Extents.X * LAC[0, 2] + ABox.Extents.Z * LAC[0, 0];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A0xB2
-  D := TGeoMath.Fabs(LAxisDir[2] * C[1, 2] - LAxisDir[1] * C[2, 2]);
-  E0 := Extents.Y * AC[2, 2] + Extents.Z * AC[1, 2];
-  E1 := ABox.Extents.X * AC[0, 1] + ABox.Extents.Y * AC[0, 0];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[2] * LC[1, 2] - LAxisDir[1] * LC[2, 2]);
+  LE0 := Extents.Y * LAC[2, 2] + Extents.Z * LAC[1, 2];
+  LE1 := ABox.Extents.X * LAC[0, 1] + ABox.Extents.Y * LAC[0, 0];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A1xB0
-  D := TGeoMath.Fabs(LAxisDir[0] * C[2, 0] - LAxisDir[2] * C[0, 0]);
-  E0 := Extents.X * AC[2, 0] + Extents.Z * AC[0, 0];
-  E1 := ABox.Extents.Y * AC[1, 2] + ABox.Extents.Z * AC[1, 1];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[0] * LC[2, 0] - LAxisDir[2] * LC[0, 0]);
+  LE0 := Extents.X * LAC[2, 0] + Extents.Z * LAC[0, 0];
+  LE1 := ABox.Extents.Y * LAC[1, 2] + ABox.Extents.Z * LAC[1, 1];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A1xB1
-  D := TGeoMath.Fabs(LAxisDir[0] * C[2, 1] - LAxisDir[2] * C[0, 1]);
-  E0 := Extents.X * AC[2, 1] + Extents.Z * AC[0, 1];
-  E1 := ABox.Extents.X * AC[1, 2] + ABox.Extents.Z * AC[1, 0];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[0] * LC[2, 1] - LAxisDir[2] * LC[0, 1]);
+  LE0 := Extents.X * LAC[2, 1] + Extents.Z * LAC[0, 1];
+  LE1 := ABox.Extents.X * LAC[1, 2] + ABox.Extents.Z * LAC[1, 0];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A1xB2
-  D := TGeoMath.Fabs(LAxisDir[0] * C[2, 2] - LAxisDir[2] * C[0, 2]);
-  E0 := Extents.X * AC[2, 2] + Extents.Z * AC[0, 2];
-  E1 := ABox.Extents.X * AC[1, 1] + ABox.Extents.Y * AC[1, 0];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[0] * LC[2, 2] - LAxisDir[2] * LC[0, 2]);
+  LE0 := Extents.X * LAC[2, 2] + Extents.Z * LAC[0, 2];
+  LE1 := ABox.Extents.X * LAC[1, 1] + ABox.Extents.Y * LAC[1, 0];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A2xB0
-  D := TGeoMath.Fabs(LAxisDir[1] * C[0, 0] - LAxisDir[0] * C[1, 0]);
-  E0 := Extents.X * AC[1, 0] + Extents.Y * AC[0, 0];
-  E1 := ABox.Extents.Y * AC[2, 2] + ABox.Extents.Z * AC[2, 1];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[1] * LC[0, 0] - LAxisDir[0] * LC[1, 0]);
+  LE0 := Extents.X * LAC[1, 0] + Extents.Y * LAC[0, 0];
+  LE1 := ABox.Extents.Y * LAC[2, 2] + ABox.Extents.Z * LAC[2, 1];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A2xB1
-  D := TGeoMath.Fabs(LAxisDir[1] * C[0, 1] - LAxisDir[0] * C[1, 1]);
-  E0 := Extents.X * AC[1, 1] + Extents.Y * AC[0, 1];
-  E1 := ABox.Extents.X * AC[2, 2] + ABox.Extents.Z * AC[2, 0];
-  if D > E0 + E1 then
+  LD := TGeoMath.Fabs(LAxisDir[1] * LC[0, 1] - LAxisDir[0] * LC[1, 1]);
+  LE0 := Extents.X * LAC[1, 1] + Extents.Y * LAC[0, 1];
+  LE1 := ABox.Extents.X * LAC[2, 2] + ABox.Extents.Z * LAC[2, 0];
+  if LD > LE0 + LE1 then
     Exit(False);
   // A2xB2
-  D := TGeoMath.Fabs(LAxisDir[1] * C[0, 2] - LAxisDir[0] * C[1, 2]);
-  E0 := Extents.X * AC[1, 2] + Extents.Y * AC[0, 2];
-  E1 := ABox.Extents.X * AC[2, 1] + ABox.Extents.Y * AC[2, 0];
-  Result := not (D > E0 + E1);
+  LD := TGeoMath.Fabs(LAxisDir[1] * LC[0, 2] - LAxisDir[0] * LC[1, 2]);
+  LE0 := Extents.X * LAC[1, 2] + Extents.Y * LAC[0, 2];
+  LE1 := ABox.Extents.X * LAC[2, 1] + ABox.Extents.Y * LAC[2, 0];
+  Result := not (LD > LE0 + LE1);
 end;
 
 function TGeoBox.LineIntersection(const AStart, AEnd: TGeoVec3): Boolean;

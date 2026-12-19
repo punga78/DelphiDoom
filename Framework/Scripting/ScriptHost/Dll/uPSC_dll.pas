@@ -25,7 +25,7 @@ const
 // DllExternalProc
 //
 //==============================================================================
-function DllExternalProc(Sender: TPSPascalCompiler; Decl: TPSParametersDecl; const OriginalName, FExternal: TbtString): TPSRegProc;
+function DllExternalProc(ASender: TPSPascalCompiler; ADecl: TPSParametersDecl; const AOriginalName, AExternal: TbtString): TPSRegProc;
 
 type
   TDllCallingConvention = (
@@ -43,7 +43,7 @@ var
 // RegisterDll_Compiletime
 //
 //==============================================================================
-procedure RegisterDll_Compiletime(cs: TPSPascalCompiler);
+procedure RegisterDll_Compiletime(ACs: TPSPascalCompiler);
 
 implementation
 
@@ -53,14 +53,14 @@ implementation
 // rpos
 //
 //==============================================================================
-function rpos(ch: TbtChar; const s: TbtString): Longint;
+function rpos(ACh: TbtChar; const AText: TbtString): Longint;
 var
-  i: Longint;
+  LI: Longint;
 begin
-  for i := Length(s) downto 1 do
-    if s[i] = ch then
+  for LI := Length(AText) downto 1 do
+    if AText[LI] = ACh then
     begin
-      Result := i;
+      Result := LI;
       Exit;
     end;
   Result := 0;
@@ -71,9 +71,9 @@ end;
 // RemoveQuotes
 //
 //==============================================================================
-function RemoveQuotes(s: TbtString): TbtString;
+function RemoveQuotes(AText: TbtString): TbtString;
 begin
-  Result := s;
+  Result := AText;
   if Result = '' then
     Exit;
   if Result[1] = '"' then
@@ -87,103 +87,103 @@ end;
 // DllExternalProc
 //
 //==============================================================================
-function DllExternalProc(Sender: TPSPascalCompiler; Decl: TPSParametersDecl; const OriginalName, FExternal: TbtString): TPSRegProc;
+function DllExternalProc(ASender: TPSPascalCompiler; ADecl: TPSParametersDecl; const AOriginalName, AExternal: TbtString): TPSRegProc;
 var
-  FuncName,
-  Name,
-  FuncCC, s, s2: AnsiString;
-  CC: TDllCallingConvention;
-  DelayLoad, LoadWithAlteredSearchPath: Boolean;
+  LFuncName,
+  LName,
+  LFuncCC, LS, LS2: AnsiString;
+  LCC: TDllCallingConvention;
+  LDelayLoad, LLoadWithAlteredSearchPath: Boolean;
 begin
-  Name := FastUpperCase(OriginalName);
-  DelayLoad := False;
-  LoadWithAlteredSearchPath := False;
-  FuncCC := FExternal;
+  LName := FastUpperCase(AOriginalName);
+  LDelayLoad := False;
+  LLoadWithAlteredSearchPath := False;
+  LFuncCC := AExternal;
 
-  if (Pos(TbtChar('@'), FuncCC) = 0) then
+  if (Pos(TbtChar('@'), LFuncCC) = 0) then
   begin
-    Sender.MakeError('', ecCustomError, TbtString(RPS_Invalid_External));
+    ASender.MakeError('', ecCustomError, TbtString(RPS_Invalid_External));
     Result := nil;
     Exit;
   end;
-  FuncName := Copy(FuncCC, 1, rpos('@', FuncCC) - 1) + #0;
-  Delete(FuncCc, 1, Length(FuncName));
-  if PSCharPos(TbtChar(' '), Funccc) <> 0 then
+  LFuncName := Copy(LFuncCC, 1, rpos('@', LFuncCC) - 1) + #0;
+  Delete(LFuncCC, 1, Length(LFuncName));
+  if PSCharPos(TbtChar(' '), LFuncCC) <> 0 then
   begin
-    if FuncCC[1] = '"' then
+    if LFuncCC[1] = '"' then
     begin
-      Delete(FuncCC, 1, 1);
-      FuncName := RemoveQuotes(Copy(FuncCC, 1, PSCharPos(TbtChar('"'), FuncCC) - 1)) + #0 + FuncName;
-      Delete(FuncCC,1, PSCharPos(TbtChar('"'), FuncCC));
-      if (FuncCC <> '') and (FuncCC[1] = ' ') then
-        Delete(FuncCC, 1, 1);
+      Delete(LFuncCC, 1, 1);
+      LFuncName := RemoveQuotes(Copy(LFuncCC, 1, PSCharPos(TbtChar('"'), LFuncCC) - 1)) + #0 + LFuncName;
+      Delete(LFuncCC,1, PSCharPos(TbtChar('"'), LFuncCC));
+      if (LFuncCC <> '') and (LFuncCC[1] = ' ') then
+        Delete(LFuncCC, 1, 1);
     end
     else
     begin
-      FuncName := Copy(FuncCc, 1, PSCharPos(TbtChar(' '), FuncCC) - 1) + #0 + FuncName;
-      Delete(FuncCC, 1, PSCharPos(TbtChar(' '), FuncCC));
+      LFuncName := Copy(LFuncCC, 1, PSCharPos(TbtChar(' '), LFuncCC) - 1) + #0 + LFuncName;
+      Delete(LFuncCC, 1, PSCharPos(TbtChar(' '), LFuncCC));
     end;
-    if PSCharPos(TbtChar(' '), FuncCC) > 0 then
+    if PSCharPos(TbtChar(' '), LFuncCC) > 0 then
     begin
-      s := Copy(FuncCC, PSCharPos(TbtChar(' '), Funccc) + 1, MaxInt);
-      FuncCC := FastUpperCase(Copy(FuncCC, 1, PSCharPos(TbtChar(' '), FuncCC) - 1));
-      Delete(FuncCC, PSCharPos(TbtChar(' '), Funccc), MaxInt);
+      LS := Copy(LFuncCC, PSCharPos(TbtChar(' '), LFuncCC) + 1, MaxInt);
+      LFuncCC := FastUpperCase(Copy(LFuncCC, 1, PSCharPos(TbtChar(' '), LFuncCC) - 1));
+      Delete(LFuncCC, PSCharPos(TbtChar(' '), LFuncCC), MaxInt);
       repeat
-        if PSCharPos(TbtChar(' '), s) > 0 then
+        if PSCharPos(TbtChar(' '), LS) > 0 then
         begin
-          s2 := Copy(s, 1, PSCharPos(TbtChar(' '), s) - 1);
-          Delete(s, 1, PSCharPos(TbtChar(' '), s));
+          LS2 := Copy(LS, 1, PSCharPos(TbtChar(' '), LS) - 1);
+          Delete(LS, 1, PSCharPos(TbtChar(' '), LS));
         end
         else
         begin
-          s2 := s;
-          s := '';
+          LS2 := LS;
+          LS := '';
         end;
-        if FastUpperCase(s2) = 'DELAYLOAD' then
-          DelayLoad := True
+        if FastUpperCase(LS2) = 'DELAYLOAD' then
+          LDelayLoad := True
 {$IFNDEF LINUX}
         else
-        if FastUpperCase(s2) = 'LOADWITHALTEREDSEARCHPATH' then
-          LoadWithAlteredSearchPath := True
+        if FastUpperCase(LS2) = 'LOADWITHALTEREDSEARCHPATH' then
+          LLoadWithAlteredSearchPath := True
 {$ENDIF}
         else
         begin
-          Sender.MakeError('', ecCustomError, TbtString(RPS_Invalid_External));
+          ASender.MakeError('', ecCustomError, TbtString(RPS_Invalid_External));
           Result := nil;
           Exit;
         end;
-      until s = '';
+      until LS = '';
 
     end
     else
-      FuncCC := FastUpperCase(FuncCC);
-    if FuncCC = 'STDCALL' then
-      cc := ClStdCall
-    else if FuncCC = 'CDECL' then
-      cc := ClCdecl
-    else if FuncCC = 'REGISTER' then
-      cc := clRegister
-    else if FuncCC = 'PASCAL' then
-      cc := clPascal
+      LFuncCC := FastUpperCase(LFuncCC);
+    if LFuncCC = 'STDCALL' then
+      LCC := ClStdCall
+    else if LFuncCC = 'CDECL' then
+      LCC := ClCdecl
+    else if LFuncCC = 'REGISTER' then
+      LCC := clRegister
+    else if LFuncCC = 'PASCAL' then
+      LCC := clPascal
     else
     begin
-      Sender.MakeError('', ecCustomError, TbtString(RPS_InvalidCallingConvention));
+      ASender.MakeError('', ecCustomError, TbtString(RPS_InvalidCallingConvention));
       Result := nil;
       Exit;
     end;
   end
   else
   begin
-    FuncName := RemoveQuotes(FuncCC) + #0 + FuncName;
-    FuncCC := '';
-    cc := DefaultCC;
+    LFuncName := RemoveQuotes(LFuncCC) + #0 + LFuncName;
+    LFuncCC := '';
+    LCC := DefaultCC;
   end;
-  FuncName := 'dll:' + FuncName + TbtChar(cc) + TbtChar(bytebool(DelayLoad)) + TbtChar(bytebool(LoadWithAlteredSearchPath)) + declToBits(Decl);
+  LFuncName := 'dll:' + LFuncName + TbtChar(LCC) + TbtChar(bytebool(LDelayLoad)) + TbtChar(bytebool(LLoadWithAlteredSearchPath)) + declToBits(ADecl);
   Result := TPSRegProc.Create;
-  Result.ImportDecl := FuncName;
-  Result.Decl.Assign(Decl);
-  Result.Name := Name;
-  Result.OrgName := OriginalName;
+  Result.ImportDecl := LFuncName;
+  Result.Decl.Assign(ADecl);
+  Result.Name := LName;
+  Result.OrgName := AOriginalName;
   Result.ExportName := False;
 end;
 
@@ -192,11 +192,11 @@ end;
 // RegisterDll_Compiletime
 //
 //==============================================================================
-procedure RegisterDll_Compiletime(cs: TPSPascalCompiler);
+procedure RegisterDll_Compiletime(ACs: TPSPascalCompiler);
 begin
-  cs.OnExternalProc := DllExternalProc;
-  cs.AddFunction('procedure UnloadDll(S: string)');
-  cs.AddFunction('function DllGetLastError: LongInt');
+  ACs.OnExternalProc := DllExternalProc;
+  ACs.AddFunction('procedure UnloadDll(S: string)');
+  ACs.AddFunction('function DllGetLastError: LongInt');
 end;
 
 begin

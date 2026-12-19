@@ -78,7 +78,7 @@ var
   LRowStride: Integer;
 begin
   AInfo := Default(TJpegInfo);
-  if (ASource = nil) or (ASourceSize = 0) or (ASourceSize > Cardinal(High(Integer))) then
+  if not Assigned(ASource) or (ASourceSize = 0) or (ASourceSize > Cardinal(High(Integer))) then
     Exit(DDJPEG_ERR_INVALID_ARGUMENT);
 
   Result := DDJPEG_OK;
@@ -94,7 +94,7 @@ begin
         Exit;
 
       LRowStride := AInfo.Width * AInfo.Components;
-      if (ADest = nil) or
+      if not Assigned(ADest) or
          (Int64(ADestSize) < Int64(LRowStride) * Int64(AInfo.Height)) then
         Exit(DDJPEG_ERR_BUFFER_TOO_SMALL);
 

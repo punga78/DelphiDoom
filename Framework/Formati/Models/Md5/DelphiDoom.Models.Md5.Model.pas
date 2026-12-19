@@ -63,10 +63,10 @@ type
     /// </summary>
     function GetJointName(const AHandle: Integer): AnsiString;
     /// <summary>
-    /// Forwards to the mesh number AMesh: the joint of the largest weight among vertexes A, B, C.
+    /// Forwards to the mesh number AMesh: the joint of the largest weight among vertexes AFirst, ASecond, AThird.
     /// </summary>
     /// <exception cref="EModelsException">AMesh is not a mesh of the model.</exception>
-    function NearestJoint(const AMesh, A, B, C: Integer): Integer;
+    function NearestJoint(const AMesh, AFirst, ASecond, AThird: Integer): Integer;
   end;
 
 implementation
@@ -157,11 +157,11 @@ begin
     Result := FJoints[AHandle].Name;
 end;
 
-function TMd5Model.NearestJoint(const AMesh, A, B, C: Integer): Integer;
+function TMd5Model.NearestJoint(const AMesh, AFirst, ASecond, AThird: Integer): Integer;
 begin
   if (AMesh < 0) or (AMesh >= Length(FMeshes)) then
     raise EModelsException.CreateFmt(SMd5InvalidMesh, [AMesh, Length(FMeshes)]);
-  Result := FMeshes[AMesh].NearestJoint(A, B, C);
+  Result := FMeshes[AMesh].NearestJoint(AFirst, ASecond, AThird);
 end;
 
 end.

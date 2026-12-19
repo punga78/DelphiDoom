@@ -12,42 +12,42 @@ uses
 // RegisterDLLRuntime
 //
 //==============================================================================
-procedure RegisterDLLRuntime(Caller: TPSExec);
+procedure RegisterDLLRuntime(ACaller: TPSExec);
 
 //==============================================================================
 //
 // RegisterDLLRuntimeEx
 //
 //==============================================================================
-procedure RegisterDLLRuntimeEx(Caller: TPSExec; AddDllProcImport, RegisterUnloadDLL: Boolean);
+procedure RegisterDLLRuntimeEx(ACaller: TPSExec; AAddDllProcImport, ARegisterUnloadDLL: Boolean);
 
 //==============================================================================
 //
 // ProcessDllImport
 //
 //==============================================================================
-function ProcessDllImport(Caller: TPSExec; P: TPSExternalProcRec): Boolean;
+function ProcessDllImport(ACaller: TPSExec; AP: TPSExternalProcRec): Boolean;
 
 //==============================================================================
 //
 // ProcessDllImportEx
 //
 //==============================================================================
-function ProcessDllImportEx(Caller: TPSExec; P: TPSExternalProcRec; ForceDelayLoad: Boolean): Boolean;
+function ProcessDllImportEx(ACaller: TPSExec; AP: TPSExternalProcRec; AForceDelayLoad: Boolean): Boolean;
 
 //==============================================================================
 //
 // UnloadDLL
 //
 //==============================================================================
-procedure UnloadDLL(Caller: TPSExec; const sname: TbtString);
+procedure UnloadDLL(ACaller: TPSExec; const ASname: TbtString);
 
 //==============================================================================
 //
 // UnloadProc
 //
 //==============================================================================
-function UnloadProc(Caller: TPSExec; p: TPSExternalProcRec; Global, Stack: TPSStack): Boolean;
+function UnloadProc(ACaller: TPSExec; AP: TPSExternalProcRec; AGlobal, AStack: TPSStack): Boolean;
 
 implementation
 
@@ -83,9 +83,9 @@ type
 // LastErrorFree
 //
 //==============================================================================
-procedure LastErrorFree(Sender: TPSExec; P: PInteger);
+procedure LastErrorFree(ASender: TPSExec; AP: PInteger);
 begin
-  dispose(p);
+  dispose(AP);
 end;
 
 //==============================================================================
@@ -93,17 +93,17 @@ end;
 // DLLSetLastError
 //
 //==============================================================================
-procedure DLLSetLastError(Sender: TPSExec; P: Integer);
+procedure DLLSetLastError(ASender: TPSExec; AP: Integer);
 var
-  pz: PInteger;
+  LPz: PInteger;
 begin
-  pz := Sender.FindProcResource(@LastErrorFree);
-  if pz = nil then
+  LPz := ASender.FindProcResource(@LastErrorFree);
+  if not Assigned(LPz) then
   begin
-    new(pz);
-    Sender.AddResource(@LastErrorFree, PZ);
+    new(LPz);
+    ASender.AddResource(@LastErrorFree, LPz);
   end;
-  pz^ := p;
+  LPz^ := AP;
 end;
 
 //==============================================================================
@@ -111,15 +111,15 @@ end;
 // DLLGetLastError
 //
 //==============================================================================
-function DLLGetLastError(Sender: TPSExec): Integer;
+function DLLGetLastError(ASender: TPSExec): Integer;
 var
-  pz: PInteger;
+  LPz: PInteger;
 begin
-  pz := Sender.FindProcResource(@LastErrorFree);
-  if pz = nil then
+  LPz := ASender.FindProcResource(@LastErrorFree);
+  if not Assigned(LPz) then
     Result := 0
   else
-    Result := pz^;
+    Result := LPz^;
 end;
 
 //==============================================================================
@@ -127,10 +127,10 @@ end;
 // DllFree
 //
 //==============================================================================
-procedure DllFree(Sender: TPSExec; P: PLoadedDll);
+procedure DllFree(ASender: TPSExec; AP: PLoadedDll);
 begin
-  FreeLibrary(p^.dllhandle);
-  Dispose(p);
+  FreeLibrary(AP^.dllhandle);
+  Dispose(AP);
 end;
 
 //==============================================================================
@@ -138,36 +138,36 @@ end;
 // LoadDll
 //
 //==============================================================================
-function LoadDll(Caller: TPSExec; P: TPSExternalProcRec): Boolean;
+function LoadDll(ACaller: TPSExec; AP: TPSExternalProcRec): Boolean;
 var
-  s, s2, s3: TbtString;
-  h, i: Longint;
-  ph: PLoadedDll;
-  dllhandle: THandle;
-  loadwithalteredsearchpath: Boolean;
-  pakdll: boolean;
+  LS, LS2, LS3: TbtString;
+  LH, LI: Longint;
+  LPh: PLoadedDll;
+  LDllhandle: THandle;
+  LLoadwithalteredsearchpath: Boolean;
+  LPakdll: boolean;
 {$IFNDEF UNIX}
-  FileName: String;
+  LFileName: String;
 {$ENDIF}
 begin
-  s := p.Decl;
-  Delete(s, 1, 4);
-  s2 := Copy(s, 1, PSCharPos(TbtChar(#0), s) - 1);
-  Delete(s, 1, Length(s2) + 1);
-  h := makehash(s2);
-  s3 := Copy(s, 1, PSCharPos(TbtChar(#0), s) - 1);
-  Delete(s, 1, Length(s3) + 1);
-  loadwithalteredsearchpath := bytebool(s[3]);
-  i := 2147483647; // maxint
-  dllhandle := 0;
+  LS := AP.Decl;
+  Delete(LS, 1, 4);
+  LS2 := Copy(LS, 1, PSCharPos(TbtChar(#0), LS) - 1);
+  Delete(LS, 1, Length(LS2) + 1);
+  LH := makehash(LS2);
+  LS3 := Copy(LS, 1, PSCharPos(TbtChar(#0), LS) - 1);
+  Delete(LS, 1, Length(LS3) + 1);
+  LLoadwithalteredsearchpath := bytebool(LS[3]);
+  LI := 2147483647; // maxint
+  LDllhandle := 0;
   repeat
-    ph := Caller.FindProcResource2(@dllFree, i);
-    if ph = nil then
+    LPh := ACaller.FindProcResource2(@dllFree, LI);
+    if not Assigned(LPh) then
     begin
-      if s2 = '' then
+      if LS2 = '' then
       begin
         // don't pass an empty FileName to LoadLibrary, just treat it as uncallable
-        p.Ext2 := Pointer(1);
+        AP.Ext2 := Pointer(1);
         Result := False;
         Exit;
       end;
@@ -180,50 +180,50 @@ begin
 {$ENDIF}
 
 {$IFDEF UNIX_OR_KYLIX}
-      dllhandle := LoadLibrary(PChar(s2));
+      LDllhandle := LoadLibrary(PChar(LS2));
 {$ELSE}
 {$IFDEF UNICODE}
-      if Copy(s2, 1, 6) = '<utf8>' then
-        FileName := UTF8ToUnicodeString(Copy(s2, 7, Maxint))
+      if Copy(LS2, 1, 6) = '<utf8>' then
+        LFileName := UTF8ToUnicodeString(Copy(LS2, 7, Maxint))
       else
-        FileName := string(s2);
+        LFileName := string(LS2);
 {$ELSE}
-      FileName := s2;
+      LFileName := LS2;
 {$ENDIF}
-      dllhandle := PS_PAKLoadDll(FileName);
-      if dllhandle = 0 then
+      LDllhandle := PS_PAKLoadDll(LFileName);
+      if LDllhandle = 0 then
       begin
-        pakdll := false;
-        if loadwithalteredsearchpath then
-          dllhandle := LoadLibraryEx(PChar(FileName), 0, LOAD_WITH_ALTERED_SEARCH_PATH)
+        LPakdll := false;
+        if LLoadwithalteredsearchpath then
+          LDllhandle := LoadLibraryEx(PChar(LFileName), 0, LOAD_WITH_ALTERED_SEARCH_PATH)
         else
-          dllhandle := LoadLibrary(PChar(FileName));
+          LDllhandle := LoadLibrary(PChar(LFileName));
       end
       else
-        pakdll := true;
+        LPakdll := true;
 {$ENDIF}
-      if dllhandle = 0 then
+      if LDllhandle = 0 then
       begin
-        p.Ext2 := Pointer(1);
+        AP.Ext2 := Pointer(1);
         Result := False;
         Exit;
       end;
-      new(ph);
-      ph^.dllnamehash := h;
-      ph^.dllname := s2;
-      ph^.dllhandle := dllhandle;
-      ph^.pakdll := pakdll;
-      Caller.AddResource(@DllFree, ph);
+      new(LPh);
+      LPh^.dllnamehash := LH;
+      LPh^.dllname := LS2;
+      LPh^.dllhandle := LDllhandle;
+      LPh^.pakdll := LPakdll;
+      ACaller.AddResource(@DllFree, LPh);
     end;
-    if (ph^.dllnamehash = h) and (ph^.dllname = s2) then
+    if (LPh^.dllnamehash = LH) and (LPh^.dllname = LS2) then
     begin
-      dllhandle := ph^.dllhandle;
+      LDllhandle := LPh^.dllhandle;
     end;
-  until dllhandle <> 0;
-  p.Ext1 := GetProcAddress(dllhandle, pansichar(s3));
-  if p.Ext1 = nil then
+  until LDllhandle <> 0;
+  AP.Ext1 := GetProcAddress(LDllhandle, pansichar(LS3));
+  if not Assigned(AP.Ext1) then
   begin
-    p.Ext2 := Pointer(1);
+    AP.Ext2 := Pointer(1);
     Result := False;
     Exit;
   end;
@@ -235,65 +235,65 @@ end;
 // DllProc
 //
 //==============================================================================
-function DllProc(Caller: TPSExec; p: TPSExternalProcRec; Global, Stack: TPSStack): Boolean;
+function DllProc(ACaller: TPSExec; AP: TPSExternalProcRec; AGlobal, AStack: TPSStack): Boolean;
 var
-  i: Longint;
-  MyList: TIfList;
-  n: PPSVariantIFC;
-  CurrStack: Cardinal;
-  cc: TPSCallingConvention;
-  s: TbtString;
+  LI: Longint;
+  LMyList: TIfList;
+  LN: PPSVariantIFC;
+  LCurrStack: Cardinal;
+  LCc: TPSCallingConvention;
+  LS: TbtString;
 begin
-  if p.Ext2 <> nil then // error
+  if Assigned(AP.Ext2) then // error
   begin
     Result := False;
     Exit;
   end;
-  if p.Ext1 = nil then
+  if not Assigned(AP.Ext1) then
   begin
-    if not LoadDll(Caller, P) then
+    if not LoadDll(ACaller, AP) then
     begin
       Result := False;
       Exit;
     end;
   end;
-  s := p.Decl;
-  Delete(S, 1, PSCharPos(TbtChar(#0), s));
-  Delete(S, 1, PSCharPos(TbtChar(#0), s));
-  if Length(S) < 2 then
+  LS := AP.Decl;
+  Delete(LS, 1, PSCharPos(TbtChar(#0), LS));
+  Delete(LS, 1, PSCharPos(TbtChar(#0), LS));
+  if Length(LS) < 2 then
   begin
     Result := False;
     Exit;
   end;
-  cc := TPSCallingConvention(s[1]);
-  Delete(s, 1, 3); // cc + delayload + alternatesearchpath (delayload might also be forced!)
-  CurrStack := Cardinal(Stack.Count) - Cardinal(Length(s));
-  if s[1] = #0 then
-    Inc(CurrStack);
-  MyList := tIfList.Create;
-  for i := 2 to Length(s) do
+  LCc := TPSCallingConvention(LS[1]);
+  Delete(LS, 1, 3); // cc + delayload + alternatesearchpath (delayload might also be forced!)
+  LCurrStack := Cardinal(AStack.Count) - Cardinal(Length(LS));
+  if LS[1] = #0 then
+    Inc(LCurrStack);
+  LMyList := tIfList.Create;
+  for LI := 2 to Length(LS) do
   begin
-    MyList.Add(nil);
+    LMyList.Add(nil);
   end;
-  for i := Length(s) downto 2 do
+  for LI := Length(LS) downto 2 do
   begin
-    MyList[i - 2] := NewPPSVariantIFC(Stack[CurrStack], s[i] <> #0);
-    Inc(CurrStack);
+    LMyList[LI - 2] := NewPPSVariantIFC(AStack[LCurrStack], LS[LI] <> #0);
+    Inc(LCurrStack);
   end;
-  if s[1] <> #0 then
+  if LS[1] <> #0 then
   begin
-    n := NewPPSVariantIFC(Stack[CurrStack], True);
+    LN := NewPPSVariantIFC(AStack[LCurrStack], True);
   end
   else
-    n := nil;
+    LN := nil;
   try
-    TMYExec(Caller).InnerfuseCall(nil, p.Ext1, cc, MyList, n);
+    TMYExec(ACaller).InnerfuseCall(nil, AP.Ext1, LCc, LMyList, LN);
 {$IFNDEF UNIX}
-    DLLSetLastError(Caller, GetLastError);
+    DLLSetLastError(ACaller, GetLastError);
 {$ENDIF}
   finally
-    DisposePPSvariantIFC(n);
-    DisposePPSVariantIFCList(MyList);
+    DisposePPSvariantIFC(LN);
+    DisposePPSVariantIFCList(LMyList);
   end;
   Result := True;
 end;
@@ -303,9 +303,9 @@ end;
 // ProcessDllImport
 //
 //==============================================================================
-function ProcessDllImport(Caller: TPSExec; P: TPSExternalProcRec): Boolean;
+function ProcessDllImport(ACaller: TPSExec; AP: TPSExternalProcRec): Boolean;
 begin
-  Result := ProcessDllImportEx(Caller, P, False);
+  Result := ProcessDllImportEx(ACaller, AP, False);
 end;
 
 //==============================================================================
@@ -313,30 +313,30 @@ end;
 // ProcessDllImportEx
 //
 //==============================================================================
-function ProcessDllImportEx(Caller: TPSExec; P: TPSExternalProcRec; ForceDelayLoad: Boolean): Boolean;
+function ProcessDllImportEx(ACaller: TPSExec; AP: TPSExternalProcRec; AForceDelayLoad: Boolean): Boolean;
 var
-  DelayLoad: Boolean;
-  s: TbtString;
+  LDelayLoad: Boolean;
+  LS: TbtString;
 begin
-  if not ForceDelayLoad then
+  if not AForceDelayLoad then
   begin
-    s := p.Decl;
-    Delete(s, 1, PSCharPos(TbtChar(#0), s));
-    Delete(s, 1, PSCharPos(TbtChar(#0), s));
-    DelayLoad := bytebool(s[2]);
+    LS := AP.Decl;
+    Delete(LS, 1, PSCharPos(TbtChar(#0), LS));
+    Delete(LS, 1, PSCharPos(TbtChar(#0), LS));
+    LDelayLoad := bytebool(LS[2]);
   end
   else
-    DelayLoad := True;
+    LDelayLoad := True;
 
-  if DelayLoad then
+  if LDelayLoad then
   begin
-    p.ProcPtr := DllProc;
+    AP.ProcPtr := DllProc;
     Result := True;
   end
   else
   begin
-    p.ProcPtr := DllProc;
-    Result := LoadDll(Caller, p);
+    AP.ProcPtr := DllProc;
+    Result := LoadDll(ACaller, AP);
   end;
 end;
 
@@ -345,9 +345,9 @@ end;
 // GetLastErrorProc
 //
 //==============================================================================
-function GetLastErrorProc(Caller: TPSExec; p: TPSExternalProcRec; Global, Stack: TPSStack): Boolean;
+function GetLastErrorProc(ACaller: TPSExec; AP: TPSExternalProcRec; AGlobal, AStack: TPSStack): Boolean;
 begin
-  Stack.SetInt(-1, DLLGetLastError(Caller));
+  AStack.SetInt(-1, DLLGetLastError(ACaller));
   Result := True;
 end;
 
@@ -356,41 +356,41 @@ end;
 // UnloadDLL
 //
 //==============================================================================
-procedure UnloadDLL(Caller: TPSExec; const sname: TbtString);
+procedure UnloadDLL(ACaller: TPSExec; const ASname: TbtString);
 var
-  h, i: Longint;
-  pv: TPSProcRec;
-  ph: PLoadedDll;
-  s: TbtString;
+  LH, LI: Longint;
+  LPv: TPSProcRec;
+  LPh: PLoadedDll;
+  LS: TbtString;
 begin
-  for i := Caller.GetProcCount - 1 downto 0 do
+  for LI := ACaller.GetProcCount - 1 downto 0 do
   begin
-    pv := Caller.GetProcNo(i);
-    if not (pv is TPSExternalProcRec) then
+    LPv := ACaller.GetProcNo(LI);
+    if not (LPv is TPSExternalProcRec) then
       Continue;
-    if @TPSExternalProcRec(pv).ProcPtr <> @DllProc then
+    if @TPSExternalProcRec(LPv).ProcPtr <> @DllProc then
       Continue;
-    s := (TPSExternalProcRec(pv).Decl);
-    Delete(s, 1, 4);
-    if Copy(s, 1, PSCharPos(TbtChar(#0), s) - 1) = sname then
+    LS := (TPSExternalProcRec(LPv).Decl);
+    Delete(LS, 1, 4);
+    if Copy(LS, 1, PSCharPos(TbtChar(#0), LS) - 1) = ASname then
     begin
-      TPSExternalProcRec(pv).Ext1 := nil;
+      TPSExternalProcRec(LPv).Ext1 := nil;
     end;
   end;
-  h := MakeHash(sname);
-  i := 2147483647; // maxint
+  LH := MakeHash(ASname);
+  LI := 2147483647; // maxint
   repeat
-    ph := Caller.FindProcResource2(@dllFree, i);
-    if ph = nil then
+    LPh := ACaller.FindProcResource2(@dllFree, LI);
+    if not Assigned(LPh) then
       Break;
-    if (ph.dllnamehash = h) and (ph.dllname = sname) then
+    if (LPh.dllnamehash = LH) and (LPh.dllname = ASname) then
     begin
-      if ph.pakdll then
-        PS_PAKUnLoadDll(string(ph.dllname))
+      if LPh.pakdll then
+        PS_PAKUnLoadDll(string(LPh.dllname))
       else
-        FreeLibrary(ph^.dllhandle);
-      Caller.DeleteResource(ph);
-      dispose(ph);
+        FreeLibrary(LPh^.dllhandle);
+      ACaller.DeleteResource(LPh);
+      dispose(LPh);
     end;
   until False;
 end;
@@ -400,9 +400,9 @@ end;
 // UnloadProc
 //
 //==============================================================================
-function UnloadProc(Caller: TPSExec; p: TPSExternalProcRec; Global, Stack: TPSStack): Boolean;
+function UnloadProc(ACaller: TPSExec; AP: TPSExternalProcRec; AGlobal, AStack: TPSStack): Boolean;
 begin
-  UnloadDLL(Caller, Stack.GetAnsiString(-1));
+  UnloadDLL(ACaller, AStack.GetAnsiString(-1));
   Result := True;
 end;
 
@@ -411,9 +411,9 @@ end;
 // RegisterDLLRuntime
 //
 //==============================================================================
-procedure RegisterDLLRuntime(Caller: TPSExec);
+procedure RegisterDLLRuntime(ACaller: TPSExec);
 begin
-  RegisterDLLRuntimeEx(Caller, True, True);
+  RegisterDLLRuntimeEx(ACaller, True, True);
 end;
 
 //==============================================================================
@@ -421,13 +421,13 @@ end;
 // RegisterDLLRuntimeEx
 //
 //==============================================================================
-procedure RegisterDLLRuntimeEx(Caller: TPSExec; AddDllProcImport, RegisterUnloadDLL: Boolean);
+procedure RegisterDLLRuntimeEx(ACaller: TPSExec; AAddDllProcImport, ARegisterUnloadDLL: Boolean);
 begin
-  if AddDllProcImport then
-    Caller.AddSpecialProcImport('dll', @ProcessDllImport, nil);
-  if RegisterUnloadDLL then
-    Caller.RegisterFunctionName('UnloadDll', UnloadProc, nil, nil);
-  Caller.RegisterFunctionName('DllGetLastError', GetLastErrorProc, nil, nil);
+  if AAddDllProcImport then
+    ACaller.AddSpecialProcImport('dll', @ProcessDllImport, nil);
+  if ARegisterUnloadDLL then
+    ACaller.RegisterFunctionName('UnloadDll', UnloadProc, nil, nil);
+  ACaller.RegisterFunctionName('DllGetLastError', GetLastErrorProc, nil, nil);
 end;
 
 end.

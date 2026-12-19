@@ -55,37 +55,37 @@ type
     /// <summary>idVecX::ToFloatPtr</summary>
     property Data: PIdSingleArray read FData;
     /// <summary>operator=: takes the size and the values of another vector</summary>
-    procedure Assign(const A: TIdVecX);
+    procedure Assign(const AValue: TIdVecX);
     /// <summary>operator+=</summary>
-    procedure AddAssign(const A: TIdVecX);
+    procedure AddAssign(const AValue: TIdVecX);
     /// <summary>operator-=</summary>
-    procedure SubtractAssign(const A: TIdVecX);
+    procedure SubtractAssign(const AValue: TIdVecX);
     /// <summary>operator*=</summary>
-    procedure MultiplyAssign(const A: Single);
+    procedure MultiplyAssign(const AValue: Single);
     /// <summary>operator/=: multiplies by the reciprocal</summary>
-    procedure DivideAssign(const A: Single);
+    procedure DivideAssign(const AValue: Single);
     /// <summary>operator-() as a new vector</summary>
     function Negative: TIdVecX;
-    /// <summary>Returns a new vector, the component by component sum with A (same size, asserted). The caller frees the result.</summary>
-    function Add(const A: TIdVecX): TIdVecX;
-    /// <summary>Returns a new vector, the component by component difference with A (same size, asserted). The caller frees the result.</summary>
-    function Subtract(const A: TIdVecX): TIdVecX;
+    /// <summary>Returns a new vector, the component by component sum with AValue (same size, asserted). The caller frees the result.</summary>
+    function Add(const AValue: TIdVecX): TIdVecX;
+    /// <summary>Returns a new vector, the component by component difference with AValue (same size, asserted). The caller frees the result.</summary>
+    function Subtract(const AValue: TIdVecX): TIdVecX;
     /// <summary>Returns a new vector with every component multiplied by the number. The caller frees the result.</summary>
-    function Multiply(const A: Single): TIdVecX; overload;
+    function Multiply(const AValue: Single): TIdVecX; overload;
     /// <summary>
     /// Returns a new vector with every component divided by the number, computed with the
     /// reciprocal. The divisor must not be zero (asserted). The caller frees the result.
     /// </summary>
-    function Divide(const A: Single): TIdVecX;
+    function Divide(const AValue: Single): TIdVecX;
     /// <summary>The dot product (operator*(idVecX))</summary>
-    function Multiply(const A: TIdVecX): Single; overload;
+    function Multiply(const AValue: TIdVecX): Single; overload;
     /// <summary>Exact comparison</summary>
-    function Compare(const A: TIdVecX): Boolean; overload;
+    function Compare(const AValue: TIdVecX): Boolean; overload;
     /// <summary>
     /// Compares component by component, within a tolerance. The vectors must have the same size.
     /// </summary>
     /// <returns>True if every component differs by at most AEpsilon.</returns>
-    function Compare(const A: TIdVecX; const AEpsilon: Single): Boolean; overload;
+    function Compare(const AValue: TIdVecX; const AEpsilon: Single): Boolean; overload;
     /// <summary>Sets the number of components; storage grows when needed (never shrinks) and the padding after the last component is zeroed, but the values are not initialized.</summary>
     procedure SetSize(const ASize: Integer);
     /// <summary>Sets the number of components keeping the existing values; the new components are zeroed when AMakeZero is True, otherwise left undefined.</summary>
@@ -232,55 +232,55 @@ begin
   ClearEnd;
 end;
 
-procedure TIdVecX.Assign(const A: TIdVecX);
+procedure TIdVecX.Assign(const AValue: TIdVecX);
 var
   LIndex: Integer;
 begin
-  SetSize(A.FSize);
-  for LIndex := 0 to A.FSize - 1 do
+  SetSize(AValue.FSize);
+  for LIndex := 0 to AValue.FSize - 1 do
   begin
-    FData^[LIndex] := A.FData^[LIndex];
+    FData^[LIndex] := AValue.FData^[LIndex];
   end;
 end;
 
-procedure TIdVecX.AddAssign(const A: TIdVecX);
+procedure TIdVecX.AddAssign(const AValue: TIdVecX);
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   for LIndex := 0 to FSize - 1 do
   begin
-    Items[LIndex] := Items[LIndex] + A.Items[LIndex];
+    Items[LIndex] := Items[LIndex] + AValue.Items[LIndex];
   end;
 end;
 
-procedure TIdVecX.SubtractAssign(const A: TIdVecX);
+procedure TIdVecX.SubtractAssign(const AValue: TIdVecX);
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   for LIndex := 0 to FSize - 1 do
   begin
-    Items[LIndex] := Items[LIndex] - A.Items[LIndex];
+    Items[LIndex] := Items[LIndex] - AValue.Items[LIndex];
   end;
 end;
 
-procedure TIdVecX.MultiplyAssign(const A: Single);
+procedure TIdVecX.MultiplyAssign(const AValue: Single);
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to FSize - 1 do
   begin
-    Items[LIndex] := Items[LIndex] * A;
+    Items[LIndex] := Items[LIndex] * AValue;
   end;
 end;
 
-procedure TIdVecX.DivideAssign(const A: Single);
+procedure TIdVecX.DivideAssign(const AValue: Single);
 var
   LInverse: Single;
 begin
-  Assert(A <> 0.0);
-  LInverse := 1.0 / A;
+  Assert(AValue <> 0.0);
+  LInverse := 1.0 / AValue;
   MultiplyAssign(LInverse);
 end;
 
@@ -295,84 +295,84 @@ begin
   end;
 end;
 
-function TIdVecX.Add(const A: TIdVecX): TIdVecX;
+function TIdVecX.Add(const AValue: TIdVecX): TIdVecX;
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   Result := TIdVecX.Create(FSize);
   for LIndex := 0 to FSize - 1 do
   begin
-    Result.Items[LIndex] := Items[LIndex] + A.Items[LIndex];
+    Result.Items[LIndex] := Items[LIndex] + AValue.Items[LIndex];
   end;
 end;
 
-function TIdVecX.Subtract(const A: TIdVecX): TIdVecX;
+function TIdVecX.Subtract(const AValue: TIdVecX): TIdVecX;
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   Result := TIdVecX.Create(FSize);
   for LIndex := 0 to FSize - 1 do
   begin
-    Result.Items[LIndex] := Items[LIndex] - A.Items[LIndex];
+    Result.Items[LIndex] := Items[LIndex] - AValue.Items[LIndex];
   end;
 end;
 
-function TIdVecX.Multiply(const A: Single): TIdVecX;
+function TIdVecX.Multiply(const AValue: Single): TIdVecX;
 var
   LIndex: Integer;
 begin
   Result := TIdVecX.Create(FSize);
   for LIndex := 0 to FSize - 1 do
   begin
-    Result.Items[LIndex] := Items[LIndex] * A;
+    Result.Items[LIndex] := Items[LIndex] * AValue;
   end;
 end;
 
-function TIdVecX.Divide(const A: Single): TIdVecX;
+function TIdVecX.Divide(const AValue: Single): TIdVecX;
 var
   LInverse: Single;
 begin
-  Assert(A <> 0.0);
-  LInverse := 1.0 / A;
+  Assert(AValue <> 0.0);
+  LInverse := 1.0 / AValue;
   Result := Multiply(LInverse);
 end;
 
-function TIdVecX.Multiply(const A: TIdVecX): Single;
+function TIdVecX.Multiply(const AValue: TIdVecX): Single;
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   Result := 0.0;
   for LIndex := 0 to FSize - 1 do
   begin
-    Result := Result + Items[LIndex] * A.Items[LIndex];
+    Result := Result + Items[LIndex] * AValue.Items[LIndex];
   end;
 end;
 
-function TIdVecX.Compare(const A: TIdVecX): Boolean;
+function TIdVecX.Compare(const AValue: TIdVecX): Boolean;
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   Result := True;
   for LIndex := 0 to FSize - 1 do
   begin
-    if Items[LIndex] <> A.Items[LIndex] then
+    if Items[LIndex] <> AValue.Items[LIndex] then
       Exit(False);
   end;
 end;
 
-function TIdVecX.Compare(const A: TIdVecX; const AEpsilon: Single): Boolean;
+function TIdVecX.Compare(const AValue: TIdVecX; const AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
 begin
-  Assert(FSize = A.FSize);
+  Assert(FSize = AValue.FSize);
   Result := True;
   for LIndex := 0 to FSize - 1 do
   begin
-    if TIdMath.Fabs(Items[LIndex] - A.Items[LIndex]) > AEpsilon then
+    if TIdMath.Fabs(Items[LIndex] - AValue.Items[LIndex]) > AEpsilon then
       Exit(False);
   end;
 end;

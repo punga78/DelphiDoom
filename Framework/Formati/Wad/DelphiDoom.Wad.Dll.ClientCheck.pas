@@ -50,7 +50,7 @@ begin
   if ACode = WADDLL_OK then
     Exit;
   LMessage := '';
-  if (ADll <> nil) and (ADll.GetLastMessage(nil, 0, LLength) = WADDLL_OK) and (LLength > 0) then
+  if Assigned(ADll) and (ADll.GetLastMessage(nil, 0, LLength) = WADDLL_OK) and (LLength > 0) then
   begin
     SetLength(LBuffer, LLength + 1);
     if ADll.GetLastMessage(PAnsiChar(@LBuffer[0]), LLength + 1, LLength) = WADDLL_OK then

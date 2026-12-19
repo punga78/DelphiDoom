@@ -86,11 +86,11 @@ type
     /// </summary>
     function CalcBounds(const AJoints: TArray<TMd5JointMat>): TGeoBounds;
     /// <summary>
-    /// The joint carrying the largest weight of the first of A, B, C that is a valid vertex index
+    /// The joint carrying the largest weight of the first of AFirst, ASecond, AThird that is a valid vertex index
     /// (duplicated vertexes may be out of range); 0 if none is. The last weight of a vertex is never
     /// compared, as in the original, and on a tie the earlier weight wins.
     /// </summary>
-    function NearestJoint(const A, B, C: Integer): Integer;
+    function NearestJoint(const AFirst, ASecond, AThird: Integer): Integer;
   end;
 
 implementation
@@ -220,18 +220,18 @@ begin
     Result.AddPoint(TGeoVec3.Make(LVertices[LIndex].X, LVertices[LIndex].Y, LVertices[LIndex].Z));
 end;
 
-function TMd5Mesh.NearestJoint(const A, B, C: Integer): Integer;
+function TMd5Mesh.NearestJoint(const AFirst, ASecond, AThird: Integer): Integer;
 var
   LVertex, LWeightVertex, LIndex: Integer;
   LBestWeight: Single;
 begin
   // duplicated vertices might not have weights
-  if (A >= 0) and (A < Length(FTexCoords)) then
-    LVertex := A
-  else if (B >= 0) and (B < Length(FTexCoords)) then
-    LVertex := B
-  else if (C >= 0) and (C < Length(FTexCoords)) then
-    LVertex := C
+  if (AFirst >= 0) and (AFirst < Length(FTexCoords)) then
+    LVertex := AFirst
+  else if (ASecond >= 0) and (ASecond < Length(FTexCoords)) then
+    LVertex := ASecond
+  else if (AThird >= 0) and (AThird < Length(FTexCoords)) then
+    LVertex := AThird
   else
     Exit(0);
 

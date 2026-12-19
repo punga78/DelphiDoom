@@ -33,7 +33,7 @@ type
     /// <summary>Shakes the view of every player in the game</summary>
     procedure GlobalEarthQuake(const ATics: Integer);
     /// <summary>Shakes the view of the players near a point</summary>
-    procedure LocalEarthQuake(const X, Y, Z: Integer; const ATics: Integer; const AIntensity: Integer;
+    procedure LocalEarthQuake(const AX, AY, AZ: Integer; const ATics: Integer; const AIntensity: Integer;
       const AMaxDistance: Integer);
   end;
 

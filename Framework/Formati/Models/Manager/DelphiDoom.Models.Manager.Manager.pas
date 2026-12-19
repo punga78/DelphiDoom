@@ -227,7 +227,7 @@ begin
   // see if we can load it: which loader depends on the extension
   LExtension := ExtensionOf(LCanonical);
   LLoader := FLoaders.Find(LExtension);
-  if LLoader = nil then
+  if not Assigned(LLoader) then
   begin
     if (LExtension <> '') and Assigned(FLog) then
       FLog.Warning(Format('unknown model type ''%s''', [LCanonical]));
@@ -277,7 +277,7 @@ end;
 
 procedure TRenderModelManager.FreeModel(const AModel: IRenderModel);
 begin
-  if AModel = nil then
+  if not Assigned(AModel) then
     Exit;
   if AModel = FDefaultModel then
     raise EModelsException.Create(SModelManagerFreeDefault);

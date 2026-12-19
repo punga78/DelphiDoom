@@ -100,7 +100,7 @@ type
     /// <summary>The bounds of the transformed vertexes (CalcBounds)</summary>
     function CalcBounds(const AJoints: TArray<TMd5JointMat>): TGeoBounds;
     /// <summary>The joint of the largest weight of a vertex of a triangle (NearestJoint)</summary>
-    function NearestJoint(const A, B, C: Integer): Integer;
+    function NearestJoint(const AFirst, ASecond, AThird: Integer): Integer;
     /// <summary>
     /// The name of the mesh as written in the md5mesh file.
     /// </summary>
@@ -170,7 +170,7 @@ type
     /// <summary>The name of the joint, '&lt;invalid joint&gt;' out of range</summary>
     function GetJointName(const AHandle: Integer): AnsiString;
     /// <summary>The joint index of the mesh's nearest joint (idRenderModelMD5::NearestJoint)</summary>
-    function NearestJoint(const AMesh, A, B, C: Integer): Integer;
+    function NearestJoint(const AMesh, AFirst, ASecond, AThird: Integer): Integer;
     /// <summary>
     /// The name of the model, as given to the parser (normally the md5mesh file name).
     /// </summary>

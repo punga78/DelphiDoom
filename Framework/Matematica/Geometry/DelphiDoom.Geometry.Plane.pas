@@ -42,7 +42,7 @@ type
     /// <summary>
     /// The same plane facing the other way: all four coefficients negated.
     /// </summary>
-    class operator Negative(const A: TGeoPlane): TGeoPlane;
+    class operator Negative(const AValue: TGeoPlane): TGeoPlane;
 
     /// <summary>
     /// Sets all four coefficients to zero.
@@ -143,12 +143,12 @@ begin
   Result.D := -ADist;
 end;
 
-class operator TGeoPlane.Negative(const A: TGeoPlane): TGeoPlane;
+class operator TGeoPlane.Negative(const AValue: TGeoPlane): TGeoPlane;
 begin
-  Result.A := -A.A;
-  Result.B := -A.B;
-  Result.C := -A.C;
-  Result.D := -A.D;
+  Result.A := -AValue.A;
+  Result.B := -AValue.B;
+  Result.C := -AValue.C;
+  Result.D := -AValue.D;
 end;
 
 procedure TGeoPlane.Zero;

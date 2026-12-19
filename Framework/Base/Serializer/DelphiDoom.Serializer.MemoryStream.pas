@@ -26,7 +26,7 @@ type
     /// nor freed.
     /// </summary>
     constructor Create(const AMemory: Pointer; ASize: Integer);
-    function Write(const Buffer; Count: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
   end;
 
 implementation
@@ -39,17 +39,17 @@ begin
   SetPointer(AMemory, ASize);
 end;
 
-function TSerializerMemoryStream.Write(const Buffer; Count: Integer): Integer;
+function TSerializerMemoryStream.Write(const ABuffer; ACount: Integer): Integer;
 var
   LPosition: Int64;
 begin
   LPosition := Position;
-  Result := Count;
+  Result := ACount;
   if LPosition + Result > Size then
     Result := Size - LPosition;
   if Result <= 0 then
     Exit(0);
-  Move(Buffer, (PByte(Memory) + LPosition)^, Result);
+  Move(ABuffer, (PByte(Memory) + LPosition)^, Result);
   Seek(Result, soCurrent);
 end;
 

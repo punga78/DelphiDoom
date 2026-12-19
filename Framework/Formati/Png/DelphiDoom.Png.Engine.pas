@@ -118,7 +118,7 @@ var
   LDecoder: TPngDecoder;
 begin
   FillChar(AInfo, SizeOf(AInfo), 0);
-  if (ASource = nil) or (ASourceSize = 0) then
+  if not Assigned(ASource) or (ASourceSize = 0) then
     Exit(DDPNG_ERR_INVALID_ARGUMENT);
 
   try
@@ -144,7 +144,7 @@ var
   LDecoder: TPngDecoder;
 begin
   FillChar(AInfo, SizeOf(AInfo), 0);
-  if (ASource = nil) or (ASourceSize = 0) or (ADest = nil) then
+  if not Assigned(ASource) or (ASourceSize = 0) or not Assigned(ADest) then
     Exit(DDPNG_ERR_INVALID_ARGUMENT);
 
   try
@@ -171,8 +171,8 @@ var
   LDecoder: TPngDecoder;
 begin
   FillChar(AInfo, SizeOf(AInfo), 0);
-  if (ASource = nil) or (ASourceSize = 0) or (APixels = nil) or
-     (APalette = nil) then
+  if not Assigned(ASource) or (ASourceSize = 0) or not Assigned(APixels) or
+     not Assigned(APalette) then
     Exit(DDPNG_ERR_INVALID_ARGUMENT);
 
   try

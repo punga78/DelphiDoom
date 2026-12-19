@@ -157,7 +157,7 @@ begin
 
   LVariable := FCVars.Find(AArgs.Argv(1));
 
-  if LVariable = nil then
+  if not Assigned(LVariable) then
   begin
     if Assigned(FLog) then
       FLog.Warning('Toggle_f: cvar "' + string(AArgs.Argv(1)) + '" not found');
@@ -213,7 +213,7 @@ var
 begin
   SetCommand(AArgs);
   LVariable := FCVars.Find(AArgs.Argv(1));
-  if LVariable = nil then
+  if not Assigned(LVariable) then
     Exit;
   LVariable.AddFlags(CVAR_SERVERINFO or CVAR_ARCHIVE);
 end;
@@ -224,7 +224,7 @@ var
 begin
   SetCommand(AArgs);
   LVariable := FCVars.Find(AArgs.Argv(1));
-  if LVariable = nil then
+  if not Assigned(LVariable) then
     Exit;
   LVariable.AddFlags(CVAR_USERINFO or CVAR_ARCHIVE);
 end;
@@ -235,7 +235,7 @@ var
 begin
   SetCommand(AArgs);
   LVariable := FCVars.Find(AArgs.Argv(1));
-  if LVariable = nil then
+  if not Assigned(LVariable) then
     Exit;
   LVariable.AddFlags(CVAR_TOOL);
 end;
@@ -256,7 +256,7 @@ begin
     Exit;
   end;
   LVariable := FCVars.Find(AArgs.Argv(1));
-  if LVariable = nil then
+  if not Assigned(LVariable) then
     Exit;
   LVariable.Reset;
 end;

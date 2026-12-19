@@ -50,10 +50,10 @@ type
     function Compare(const AMatrix: TGeoMat3; AEpsilon: Single): Boolean; overload;
 
     /// <summary>
-    /// Matrix product; row i of the result is row i of A times B, so with the v * M convention A
-    /// is applied first and B second.
+    /// Matrix product; row i of the result is row i of ALeft times ARight, so with the v * M convention ALeft
+    /// is applied first and ARight second.
     /// </summary>
-    class operator Multiply(const A, B: TGeoMat3): TGeoMat3;
+    class operator Multiply(const ALeft, ARight: TGeoMat3): TGeoMat3;
     /// <summary>vec * mat of idlib</summary>
     class operator Multiply(const AVector: TGeoVec3; const AMatrix: TGeoMat3): TGeoVec3;
   end;
@@ -115,7 +115,7 @@ begin
     Rows[2].Compare(AMatrix.Rows[2], AEpsilon);
 end;
 
-class operator TGeoMat3.Multiply(const A, B: TGeoMat3): TGeoMat3;
+class operator TGeoMat3.Multiply(const ALeft, ARight: TGeoMat3): TGeoMat3;
 var
   LRow: Integer;
   LColumn: Integer;
@@ -123,9 +123,9 @@ begin
   for LRow := 0 to 2 do
     for LColumn := 0 to 2 do
       Result.Rows[LRow][LColumn] :=
-        A.Rows[LRow][0] * B.Rows[0][LColumn] +
-        A.Rows[LRow][1] * B.Rows[1][LColumn] +
-        A.Rows[LRow][2] * B.Rows[2][LColumn];
+        ALeft.Rows[LRow][0] * ARight.Rows[0][LColumn] +
+        ALeft.Rows[LRow][1] * ARight.Rows[1][LColumn] +
+        ALeft.Rows[LRow][2] * ARight.Rows[2][LColumn];
 end;
 
 class operator TGeoMat3.Multiply(const AVector: TGeoVec3; const AMatrix: TGeoMat3): TGeoVec3;

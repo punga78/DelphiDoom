@@ -79,7 +79,7 @@ var
   LContent: TBytes;
 begin
   Result := False;
-  if (APixels = nil) or (AWidth < 1) or (AHeight < 1) then
+  if not Assigned(APixels) or (AWidth < 1) or (AHeight < 1) then
     Exit;
 
   LRowSize := AWidth * 4;
@@ -110,7 +110,7 @@ var
   LContent: TBytes;
 begin
   Result := False;
-  if (APixels = nil) or (AWidth < 1) or (AHeight < 1) then
+  if not Assigned(APixels) or (AWidth < 1) or (AHeight < 1) then
     Exit;
 
   try

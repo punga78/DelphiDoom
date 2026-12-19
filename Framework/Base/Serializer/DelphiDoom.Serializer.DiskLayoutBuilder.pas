@@ -284,7 +284,7 @@ begin
   if FShapes.TryGetValue(ATypeInfo, Result) then
     Exit;
   LType := FContext.GetType(ATypeInfo);
-  if LType = nil then
+  if not Assigned(LType) then
     raise ESerializerException.Create(SDiskLayoutNoTypeInfo);
   case LType.TypeKind of
     tkInteger, tkChar, tkWChar, tkEnumeration, tkSet, tkInt64:
@@ -305,7 +305,7 @@ begin
     tkArray:
       begin
         LArray := TRttiArrayType(LType);
-        if LArray.ElementType = nil then
+        if not Assigned(LArray.ElementType) then
           raise ESerializerException.CreateFmt(SDiskLayoutUnsupportedType, [AField, AOwner, LType.Name]);
         Result := ArrayShape(ShapeOf(LArray.ElementType.Handle, AOwner, AField), LArray.TotalElementCount);
         if Result.NativeSize <> LType.TypeSize then
@@ -324,7 +324,7 @@ var
   LDescription: TDescription;
   LElement: TShape;
 begin
-  if AField.FieldType <> nil then
+  if Assigned(AField.FieldType) then
     Exit(ShapeOf(AField.FieldType.Handle, ARecord.Name, AField.Name));
   if not FDescriptions.TryGetValue(DescriptionKey(ARecord.Handle, AField.Name), LDescription) then
     Exit(OpaqueShape(AField.Offset, ASpan));
@@ -554,7 +554,7 @@ begin
   if not Assigned(ATypeInfo) then
     raise ESerializerException.Create(SDiskLayoutNoTypeInfo);
   LType := FContext.GetType(ATypeInfo);
-  if LType = nil then
+  if not Assigned(LType) then
     raise ESerializerException.Create(SDiskLayoutNoTypeInfo);
   if LType.TypeKind = tkRecord then
     LShape := RecordShape(LType, LLines)

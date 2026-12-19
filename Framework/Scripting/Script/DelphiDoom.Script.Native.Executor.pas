@@ -402,7 +402,7 @@ begin
         Exit(SCRIPT_ERROR_TYPE);
       LWord := GRLW(LDeclaration);
       LType := FExec.GetTypeNo(StrToInt(Copy(LWord, 2, MaxInt)));
-      if LType = nil then
+      if not Assigned(LType) then
         Exit(SCRIPT_ERROR_TYPE);
       LVariable := CreateHeapVariant(LType);
       LParameters.Add(LVariable);
@@ -416,7 +416,7 @@ begin
     if LResultType <> '-1' then
     begin
       LType := FExec.GetTypeNo(StrToInt(LResultType));
-      if LType = nil then
+      if not Assigned(LType) then
         Exit(SCRIPT_ERROR_TYPE);
       LResultVariable := CreateHeapVariant(LType);
       LParameters.Add(LResultVariable);

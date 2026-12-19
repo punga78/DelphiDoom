@@ -162,7 +162,7 @@ begin
   LNewNode.Key := AKey;
   LNewNode.Obj := AObject;
   LNode := FRoot;
-  while LNode.FirstChild <> nil do
+  while Assigned(LNode.FirstChild) do
   begin
     if FComparer.Compare(AKey, LNode.Key) > 0 then
       LNode.Key := AKey;
@@ -262,7 +262,7 @@ begin
   // free the node
   FreeNode(ANode);
   // remove the root node if it has a single internal node as child
-  if (FRoot.NumChildren = 1) and (FRoot.FirstChild.Obj = nil) then
+  if (FRoot.NumChildren = 1) and not Assigned(FRoot.FirstChild.Obj) then
   begin
     LOldRoot := FRoot;
     FRoot.FirstChild.Parent := nil;
@@ -360,7 +360,7 @@ function TIdBTree<TObj, TKey>.GetNext(ANode: TNode): TNode;
 begin
   if Assigned(ANode.FirstChild) then
     Exit(ANode.FirstChild);
-  while Assigned(ANode) and (ANode.Next = nil) do
+  while Assigned(ANode) and not Assigned(ANode.Next) do
     ANode := ANode.Parent;
   Result := ANode;
 end;
@@ -373,7 +373,7 @@ begin
       ANode := ANode.FirstChild;
     Exit(ANode);
   end;
-  while Assigned(ANode) and (ANode.Next = nil) do
+  while Assigned(ANode) and not Assigned(ANode.Next) do
     ANode := ANode.Parent;
   if Assigned(ANode) then
   begin

@@ -95,7 +95,7 @@ var
   LSource: IGameHostPcmSource;
 begin
   LSource := FSource;
-  if LSource <> nil then
+  if Assigned(LSource) then
     LSource.Render(@FBuffers[AIndex][0], Length(FBuffers[AIndex]))
   else
     FillChar(FBuffers[AIndex][0], Length(FBuffers[AIndex]), 0);

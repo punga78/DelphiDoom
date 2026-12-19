@@ -235,7 +235,7 @@ end;
 
 function TAnim.GetOrigin(const AAnimNumber, ATime, ACycleCount: Integer; out AOffset: TIdVec3): Boolean;
 begin
-  Result := GetMd5Anim(AAnimNumber) <> nil;
+  Result := Assigned(GetMd5Anim(AAnimNumber));
   if Result then
     AOffset := FAnims[AAnimNumber].GetOrigin(ATime, ACycleCount)
   else
@@ -244,7 +244,7 @@ end;
 
 function TAnim.GetOriginRotation(const AAnimNumber, ATime, ACycleCount: Integer; out ARotation: TIdQuat): Boolean;
 begin
-  Result := GetMd5Anim(AAnimNumber) <> nil;
+  Result := Assigned(GetMd5Anim(AAnimNumber));
   if Result then
     ARotation := FAnims[AAnimNumber].GetOriginRotation(ATime, ACycleCount)
   else
@@ -253,7 +253,7 @@ end;
 
 function TAnim.GetBounds(const AAnimNumber, ATime, ACycleCount: Integer; out ABounds: TGeoBounds): Boolean;
 begin
-  Result := GetMd5Anim(AAnimNumber) <> nil;
+  Result := Assigned(GetMd5Anim(AAnimNumber));
   if Result then
     ABounds := FAnims[AAnimNumber].GetBounds(ATime, ACycleCount);
 end;

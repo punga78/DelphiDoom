@@ -183,7 +183,7 @@ end;
 
 procedure TAseParser.NeedFaces(const AWhat: string);
 begin
-  if FMesh.Faces = nil then
+  if not Assigned(FMesh.Faces) then
     Fail(Format(SStaticAseBeforeFaces, [AWhat]));
 end;
 

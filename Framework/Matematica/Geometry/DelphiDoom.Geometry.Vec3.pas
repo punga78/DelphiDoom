@@ -41,23 +41,23 @@ type
     /// <summary>
     /// Component-wise sum.
     /// </summary>
-    class operator Add(const A, B: TGeoVec3): TGeoVec3;
+    class operator Add(const ALeft, ARight: TGeoVec3): TGeoVec3;
     /// <summary>
-    /// Component-wise difference A - B.
+    /// Component-wise difference ALeft - ARight.
     /// </summary>
-    class operator Subtract(const A, B: TGeoVec3): TGeoVec3;
+    class operator Subtract(const ALeft, ARight: TGeoVec3): TGeoVec3;
     /// <summary>
     /// All components negated.
     /// </summary>
-    class operator Negative(const A: TGeoVec3): TGeoVec3;
+    class operator Negative(const AValue: TGeoVec3): TGeoVec3;
     /// <summary>
     /// Every component multiplied by AScale.
     /// </summary>
-    class operator Multiply(const A: TGeoVec3; AScale: Single): TGeoVec3;
+    class operator Multiply(const AValue: TGeoVec3; AScale: Single): TGeoVec3;
     /// <summary>
     /// Every component multiplied by AScale.
     /// </summary>
-    class operator Multiply(AScale: Single; const A: TGeoVec3): TGeoVec3;
+    class operator Multiply(AScale: Single; const AValue: TGeoVec3): TGeoVec3;
 
     /// <summary>
     /// Sets the three components.
@@ -68,19 +68,19 @@ type
     /// </summary>
     procedure Zero;
     /// <summary>Exact comparison, no epsilon (idVec3::Compare)</summary>
-    function Compare(const A: TGeoVec3): Boolean; overload;
+    function Compare(const AValue: TGeoVec3): Boolean; overload;
     /// <summary>
-    /// True when each component differs from A by at most AEpsilon.
+    /// True when each component differs from AValue by at most AEpsilon.
     /// </summary>
-    function Compare(const A: TGeoVec3; AEpsilon: Single): Boolean; overload;
+    function Compare(const AValue: TGeoVec3; AEpsilon: Single): Boolean; overload;
     /// <summary>
     /// Dot product, delegated to TIdVec3.
     /// </summary>
-    function Dot(const A: TGeoVec3): Single;
+    function Dot(const AValue: TGeoVec3): Single;
     /// <summary>
-    /// Cross product Self x A, delegated to TIdVec3.
+    /// Cross product Self x AValue, delegated to TIdVec3.
     /// </summary>
-    function Cross(const A: TGeoVec3): TGeoVec3;
+    function Cross(const AValue: TGeoVec3): TGeoVec3;
     /// <summary>
     /// Euclidean length, delegated to TIdVec3.
     /// </summary>
@@ -140,39 +140,39 @@ begin
   end;
 end;
 
-class operator TGeoVec3.Add(const A, B: TGeoVec3): TGeoVec3;
+class operator TGeoVec3.Add(const ALeft, ARight: TGeoVec3): TGeoVec3;
 begin
-  Result.X := A.X + B.X;
-  Result.Y := A.Y + B.Y;
-  Result.Z := A.Z + B.Z;
+  Result.X := ALeft.X + ARight.X;
+  Result.Y := ALeft.Y + ARight.Y;
+  Result.Z := ALeft.Z + ARight.Z;
 end;
 
-class operator TGeoVec3.Subtract(const A, B: TGeoVec3): TGeoVec3;
+class operator TGeoVec3.Subtract(const ALeft, ARight: TGeoVec3): TGeoVec3;
 begin
-  Result.X := A.X - B.X;
-  Result.Y := A.Y - B.Y;
-  Result.Z := A.Z - B.Z;
+  Result.X := ALeft.X - ARight.X;
+  Result.Y := ALeft.Y - ARight.Y;
+  Result.Z := ALeft.Z - ARight.Z;
 end;
 
-class operator TGeoVec3.Negative(const A: TGeoVec3): TGeoVec3;
+class operator TGeoVec3.Negative(const AValue: TGeoVec3): TGeoVec3;
 begin
-  Result.X := -A.X;
-  Result.Y := -A.Y;
-  Result.Z := -A.Z;
+  Result.X := -AValue.X;
+  Result.Y := -AValue.Y;
+  Result.Z := -AValue.Z;
 end;
 
-class operator TGeoVec3.Multiply(const A: TGeoVec3; AScale: Single): TGeoVec3;
+class operator TGeoVec3.Multiply(const AValue: TGeoVec3; AScale: Single): TGeoVec3;
 begin
-  Result.X := A.X * AScale;
-  Result.Y := A.Y * AScale;
-  Result.Z := A.Z * AScale;
+  Result.X := AValue.X * AScale;
+  Result.Y := AValue.Y * AScale;
+  Result.Z := AValue.Z * AScale;
 end;
 
-class operator TGeoVec3.Multiply(AScale: Single; const A: TGeoVec3): TGeoVec3;
+class operator TGeoVec3.Multiply(AScale: Single; const AValue: TGeoVec3): TGeoVec3;
 begin
-  Result.X := A.X * AScale;
-  Result.Y := A.Y * AScale;
-  Result.Z := A.Z * AScale;
+  Result.X := AValue.X * AScale;
+  Result.Y := AValue.Y * AScale;
+  Result.Z := AValue.Z * AScale;
 end;
 
 procedure TGeoVec3.SetValues(AX, AY, AZ: Single);
@@ -192,24 +192,24 @@ end;
 // The functions below are the ones of TIdVec3 (Framework\Matematica\IdLib\Math): the two records have the same
 // layout (three Single), so they are called through a typecast and exist once.
 
-function TGeoVec3.Compare(const A: TGeoVec3): Boolean;
+function TGeoVec3.Compare(const AValue: TGeoVec3): Boolean;
 begin
-  Result := TIdVec3(Self) = TIdVec3(A);
+  Result := TIdVec3(Self) = TIdVec3(AValue);
 end;
 
-function TGeoVec3.Compare(const A: TGeoVec3; AEpsilon: Single): Boolean;
+function TGeoVec3.Compare(const AValue: TGeoVec3; AEpsilon: Single): Boolean;
 begin
-  Result := TIdVec3(Self).Compare(TIdVec3(A), AEpsilon);
+  Result := TIdVec3(Self).Compare(TIdVec3(AValue), AEpsilon);
 end;
 
-function TGeoVec3.Dot(const A: TGeoVec3): Single;
+function TGeoVec3.Dot(const AValue: TGeoVec3): Single;
 begin
-  Result := TIdVec3(Self) * TIdVec3(A);
+  Result := TIdVec3(Self) * TIdVec3(AValue);
 end;
 
-function TGeoVec3.Cross(const A: TGeoVec3): TGeoVec3;
+function TGeoVec3.Cross(const AValue: TGeoVec3): TGeoVec3;
 begin
-  TIdVec3(Result) := TIdVec3(Self).Cross(TIdVec3(A));
+  TIdVec3(Result) := TIdVec3(Self).Cross(TIdVec3(AValue));
 end;
 
 function TGeoVec3.Length: Single;

@@ -51,9 +51,9 @@ uses
   DelphiDoom.Models.Static.Types,
   DelphiDoom.Models.Static.ByteReader;
 
-function Id(const A, B, C, D: AnsiChar): Cardinal; inline;
+function Id(const AFirst, ASecond, AThird, AFourth: AnsiChar): Cardinal; inline;
 begin
-  Result := (Cardinal(Ord(A)) shl 24) or (Cardinal(Ord(B)) shl 16) or (Cardinal(Ord(C)) shl 8) or Cardinal(Ord(D));
+  Result := (Cardinal(Ord(AFirst)) shl 24) or (Cardinal(Ord(ASecond)) shl 16) or (Cardinal(Ord(AThird)) shl 8) or Cardinal(Ord(AFourth));
 end;
 
 function IdText(const AId: Cardinal): string;
@@ -473,16 +473,16 @@ begin
 end;
 
 /// <summary>The functions dot, cross and normalize of the SDK, which use idMath::Sqrt</summary>
-function Dot(const A, B: TIdVec3): Single;
+function Dot(const ALeft, ARight: TIdVec3): Single;
 begin
-  Result := A.X * B.X + A.Y * B.Y + A.Z * B.Z;
+  Result := ALeft.X * ARight.X + ALeft.Y * ARight.Y + ALeft.Z * ARight.Z;
 end;
 
-function Cross(const A, B: TIdVec3): TIdVec3;
+function Cross(const ALeft, ARight: TIdVec3): TIdVec3;
 begin
-  Result.X := A.Y * B.Z - A.Z * B.Y;
-  Result.Y := A.Z * B.X - A.X * B.Z;
-  Result.Z := A.X * B.Y - A.Y * B.X;
+  Result.X := ALeft.Y * ARight.Z - ALeft.Z * ARight.Y;
+  Result.Y := ALeft.Z * ARight.X - ALeft.X * ARight.Z;
+  Result.Z := ALeft.X * ARight.Y - ALeft.Y * ARight.X;
 end;
 
 procedure NormalizeVec(var AVector: TIdVec3);
