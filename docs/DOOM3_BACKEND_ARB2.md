@@ -121,7 +121,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 |---|---|---|---|
 | 0 | Registratore esteso (programmi ARB, attributi, `glDrawElements`, stencil a due facce, depth bounds, texture compresse e 3D, copia del framebuffer) | test del registratore con funzioni finte, `Tests\DelphiDoom.Tests.OpenGl` | 1 (**fatta**, nona fetta: `Framework\Sistema\OpenGlBinding\Recorder\CLAUDE.md`) |
 | 1 | `ID3GlDevice`, `TD3GlDevice`, `TD3RecordingGlDevice`, `TD3GlState`; harness bcc32c con gli stub `qgl*` (solo `tr_backend.cpp`) | golden di `GL_State` su sequenze di stati | 2 (**fatta**, 2026-12-19: vedi §8) |
-| 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 |
+| 2 | `TD3VertexCache` (array client) e `TD3ShadowCache`; `FillDepth` (`RB_STD_FillDepthBuffer`) | golden: profondita' di stanze e cubi | 2 (**fatta**, 2026-12-19, senza `TD3ShadowCache` che passa alla fetta 3: vedi §9) |
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 |
 | 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 |
 | 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
@@ -159,3 +159,22 @@ dispositivo che registra). Suite `Tests\DelphiDoom.Tests.D3Backend`: 44 test. Di
 non provate (nessun contesto vero, nessuna scena reale) in `IdTech4\D3Backend\CLAUDE.md`. Rispetto al §4: `TD3GlState`
 ha anche un'interfaccia (`ID3GlState`) perche' le passate delle fette successive dipendano dal contratto; i campi delle
 immagini di `tmu_t` restano alla fetta 4.
+
+## 9. Fetta 2 fatta (2026-12-19): comandi del fotogramma, vista, riempimento della profondita'
+
+Unit nuove in `IdTech4\D3Backend`: `TD3Backend` (`RB_ExecuteBackEndCommands`, `RB_SetBuffer`, `RB_SwapBuffers`,
+`RB_DrawView`, `RB_STD_DrawView`, `RB_BeginDrawingView`), `TD3DepthPass` (`RB_STD_FillDepthBuffer`,
+`RB_T_FillDepthBuffer`), `TD3SurfaceListRenderer`, `TD3ElementsDrawer`, `TD3StageTexturing`, `TD3LightScale`,
+`TD3VertexCache` (array client), `TD3BackendViewState`, immagini gia' caricate (`idImage::Bind`/`BindNull` in
+`TD3GlState`), `TD3BackendFactory`; ingresso `TD3BackendView`/`TD3BackendCommand` (`View.Types`). Le passate dopo la
+profondita' (fette 3-7) sono il contratto `ID3BackendViewPasses`, chiamato nell'ordine di `RB_STD_DrawView` con le
+passate di `TD3DrawViewPlan`. Rispetto al §4: `TD3ShadowCache` passa alla fetta 3 (suo unico consumatore); il §5.1
+diceva di compilare **interi** i `.cpp`: l'harness ne taglia le funzioni (come quelli delle fette precedenti),
+senza idlib, con finti dei tipi; l'encoder del registratore e' riscritto in C, quindi anche le impronte di
+`glDrawElements` (indici, posizioni, coordinate) sono confrontate. Le immagini non aspettano la fetta 4: la parte GL di
+`Bind` e' qui, il caricamento resta alla fetta 4. Oracolo `Tools\Verifica\255\Build-Harness-Backend.ps1`: 5 scenari
+sintetici (1679 righe) e mars_city1 (`-External`, 434 righe, due viste della partenza) uguali riga per riga a Win32 e
+Win64. Difetti conservati, differenze (texgen di cielo, vetro e riflesso negli stadi perforati, `RC_COPY_RENDER`:
+eccezione) e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backend`: 83 test.
+**Passo successivo**: fetta 3 (`TD3ShadowPass`, `TD3ShadowCache`, `glStencilOp`/`glActiveStencilFaceEXT`, il
+programma `shadow.vp` di prova), dentro `ID3BackendViewPasses.DrawInteractions`.
