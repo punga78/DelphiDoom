@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit m_smartpointerlist;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,21 +37,33 @@ uses
   d_delphi;
 
 type
+  /// <summary>
+  ///   A list of pointers that grows in steps and moves the items it finds towards the front, so that the next
+  ///   search of the same item is shorter
+  /// </summary>
   TSmartPointerList = class(TObject)
   private
-    fList: PPointerArray;
-    fNumItems: integer;
-    fRealSize: integer;
+    FList: PPointerArray;
+    FNumItems: integer;
+    FRealSize: integer;
   public
+    /// <summary>An empty list</summary>
     constructor Create; virtual;
     destructor Destroy; override;
-    procedure AddItem(const value: pointer);
-    function DeleteItem(const item: pointer): boolean;
-    function ItemExists(const value: pointer): boolean;
+    /// <summary>Appends the pointer (the list does not check if it is already there)</summary>
+    procedure AddItem(const AValue: pointer);
+    /// <summary>Removes the pointer, putting the last item in its place; false when it is not in the list</summary>
+    function DeleteItem(const AItem: pointer): boolean;
+    /// <summary>True when the pointer is in the list; a found item is swapped with the first one</summary>
+    function ItemExists(const AValue: pointer): boolean;
+    /// <summary>Empties the list and frees its memory</summary>
     procedure Clear;
-    procedure Priority(const index: integer);
-    property List: PPointerArray read fList;
-    property Count: integer read fNumItems;
+    /// <summary>Swaps the item with that index with the one at half the index</summary>
+    procedure Priority(const AIndex: integer);
+    /// <summary>The items, from 0 to Count - 1</summary>
+    property List: PPointerArray read FList;
+    /// <summary>The number of items</summary>
+    property Count: integer read FNumItems;
   end;
 
 implementation
@@ -64,9 +76,9 @@ implementation
 //==============================================================================
 constructor TSmartPointerList.Create;
 begin
-  fList := nil;
-  fNumItems := 0;
-  fRealSize := 0;
+  FList := nil;
+  FNumItems := 0;
+  FRealSize := 0;
   inherited;
 end;
 
@@ -86,25 +98,25 @@ end;
 // TSmartPointerList.AddItem
 //
 //==============================================================================
-procedure TSmartPointerList.AddItem(const value: pointer);
+procedure TSmartPointerList.AddItem(const AValue: pointer);
 var
-  newsize: integer;
+  LNewSize: integer;
 begin
-  if fNumItems >= fRealSize then
+  if FNumItems >= FRealSize then
   begin
-    if fRealSize < 16 then
-      newsize := fRealSize + 4
-    else if fRealSize < 128 then
-      newsize := fRealSize + 16
-    else if fRealSize < 1024 then
-      newsize := fRealSize + 128
+    if FRealSize < 16 then
+      LNewSize := FRealSize + 4
+    else if FRealSize < 128 then
+      LNewSize := FRealSize + 16
+    else if FRealSize < 1024 then
+      LNewSize := FRealSize + 128
     else
-      newsize := fRealSize + 256;
-    TDelphiRoutines.realloc(pointer(fList), fRealSize * SizeOf(pointer), newsize * SizeOf(pointer));
-    fRealSize := newsize;
+      LNewSize := FRealSize + 256;
+    TDelphiRoutines.realloc(pointer(FList), FRealSize * SizeOf(pointer), LNewSize * SizeOf(pointer));
+    FRealSize := LNewSize;
   end;
-  fList[fNumItems] := value;
-  Inc(fNumItems);
+  FList[FNumItems] := AValue;
+  Inc(FNumItems);
 end;
 
 //==============================================================================
@@ -112,15 +124,15 @@ end;
 // TSmartPointerList.DeleteItem
 //
 //==============================================================================
-function TSmartPointerList.DeleteItem(const item: pointer): boolean;
+function TSmartPointerList.DeleteItem(const AItem: pointer): boolean;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumItems - 1 do
-    if fList[i] = item then
+  for LI := 0 to FNumItems - 1 do
+    if FList[LI] = AItem then
     begin
-      fList[i] := fList[fNumItems - 1];
-      dec(fNumItems);
+      FList[LI] := FList[FNumItems - 1];
+      dec(FNumItems);
       Result := True;
       Exit;
     end;
@@ -133,19 +145,19 @@ end;
 // TSmartPointerList.ItemExists
 //
 //==============================================================================
-function TSmartPointerList.ItemExists(const value: pointer): boolean;
+function TSmartPointerList.ItemExists(const AValue: pointer): boolean;
 var
-  i: integer;
-  p: pointer;
+  LI: integer;
+  LP: pointer;
 begin
-  for i := 0 to fNumItems - 1 do
-    if fList[i] = value then
+  for LI := 0 to FNumItems - 1 do
+    if FList[LI] = AValue then
     begin
-      if i > 0 then
+      if LI > 0 then
       begin
-        p := fList[i];
-        fList[i] := fList[0];
-        fList[0] := p;
+        LP := FList[LI];
+        FList[LI] := FList[0];
+        FList[0] := LP;
       end;
       Result := True;
       Exit;
@@ -160,10 +172,10 @@ end;
 //==============================================================================
 procedure TSmartPointerList.Clear;
 begin
-  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(pointer), 0);
-  fList := nil;
-  fNumItems := 0;
-  fRealSize := 0;
+  TDelphiRoutines.realloc(pointer(FList), FNumItems * SizeOf(pointer), 0);
+  FList := nil;
+  FNumItems := 0;
+  FRealSize := 0;
 end;
 
 //==============================================================================
@@ -171,18 +183,18 @@ end;
 // TSmartPointerList.Priority
 //
 //==============================================================================
-procedure TSmartPointerList.Priority(const index: integer);
+procedure TSmartPointerList.Priority(const AIndex: integer);
 var
-  newindex: integer;
-  p: pointer;
+  LNewIndex: integer;
+  LP: pointer;
 begin
-  if index > 0 then
-    if index < fNumItems then
+  if AIndex > 0 then
+    if AIndex < FNumItems then
     begin
-      newindex := index div 2;
-      p := fList[index];
-      fList[index] := fList[newindex];
-      fList[newindex] := p;
+      LNewIndex := AIndex div 2;
+      LP := FList[AIndex];
+      FList[AIndex] := FList[LNewIndex];
+      FList[LNewIndex] := LP;
     end;
 end;
 
