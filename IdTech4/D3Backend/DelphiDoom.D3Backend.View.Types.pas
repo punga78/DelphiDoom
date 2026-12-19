@@ -26,7 +26,8 @@ uses
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.DrawPass.Types,
-  DelphiDoom.D3Backend.Material.Intf;
+  DelphiDoom.D3Backend.Material.Intf,
+  DelphiDoom.D3Backend.LightParms.Types;
 
 const
   /// <summary>SizeOf(idDrawVert): the stride of the client arrays of the vertex cache</summary>
@@ -94,6 +95,17 @@ type
     ShaderRegisters: TArray<Single>;
     /// <summary>localInteractions, globalInteractions or translucentInteractions is not empty</summary>
     HasInteractions: Boolean;
+    /// <summary>
+    ///   localInteractions (2026-12-19, the scene adapter): the lit surfaces of materials with MF_NOSELFSHADOW, in the
+    ///   order they are drawn; the geometry is the light triangles on the vertex cache of the ambient surface
+    /// </summary>
+    LocalInteractions: TArray<TD3BackendSurface>;
+    /// <summary>globalInteractions: the other lit opaque and perforated surfaces</summary>
+    GlobalInteractions: TArray<TD3BackendSurface>;
+    /// <summary>translucentInteractions</summary>
+    TranslucentInteractions: TArray<TD3BackendSurface>;
+    /// <summary>The members of the view light and of its definition that the light passes read</summary>
+    Parms: TD3BackendLightParms;
   end;
 
   /// <summary>viewDef_t as the backend reads it, with the passes of TD3DrawViewPlan</summary>

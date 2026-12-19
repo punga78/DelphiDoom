@@ -1,0 +1,68 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: unit tests of the scene adapter of the Doom 3 backend (from the }
+{  frontend of IdTech4\D3Render to the view of IdTech4\D3Backend, DUnitX)      }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+program DelphiDoom.Tests.D3BackendScene;
+
+{$APPTYPE CONSOLE}
+{$STRONGLINKTYPES ON}
+
+uses
+  System.SysUtils,
+  DUnitX.Loggers.Console,
+  DUnitX.Loggers.Xml.NUnit,
+  DUnitX.TestFramework,
+  DelphiDoom.Tests.Shared.Files in 'Source\DelphiDoom.Tests.Shared.Files.pas',
+  DelphiDoom.Tests.D3Backend.FakeRecorder in 'Source\DelphiDoom.Tests.D3Backend.FakeRecorder.pas',
+  DelphiDoom.Tests.D3Backend.LineLog in 'Source\DelphiDoom.Tests.D3Backend.LineLog.pas',
+  DelphiDoom.Tests.D3Backend.FakeMaterial in 'Source\DelphiDoom.Tests.D3Backend.FakeMaterial.pas',
+  DelphiDoom.Tests.D3Backend.FakeViewPasses in 'Source\DelphiDoom.Tests.D3Backend.FakeViewPasses.pas',
+  DelphiDoom.Tests.D3Backend.FakeWindow in 'Source\DelphiDoom.Tests.D3Backend.FakeWindow.pas',
+  DelphiDoom.Tests.D3Backend.BackendScenario in 'Source\DelphiDoom.Tests.D3Backend.BackendScenario.pas',
+  DelphiDoom.Tests.D3Backend.FakeRenderDefs in 'Source\DelphiDoom.Tests.D3Backend.FakeRenderDefs.pas',
+  DelphiDoom.Tests.D3Backend.FakeMaterials in 'Source\DelphiDoom.Tests.D3Backend.FakeMaterials.pas',
+  DelphiDoom.Tests.D3Backend.FakeShadowAdapter in 'Source\DelphiDoom.Tests.D3Backend.FakeShadowAdapter.pas',
+  DelphiDoom.Tests.D3Backend.FakeImageNumbers in 'Source\DelphiDoom.Tests.D3Backend.FakeImageNumbers.pas',
+  DelphiDoom.Tests.D3Render.DrawVertTriSurface in 'Source\DelphiDoom.Tests.D3Render.DrawVertTriSurface.pas',
+  DelphiDoom.Tests.D3Backend.DrawVertConverter in 'Source\DelphiDoom.Tests.D3Backend.DrawVertConverter.pas',
+  DelphiDoom.Tests.D3Backend.DeclMaterial in 'Source\DelphiDoom.Tests.D3Backend.DeclMaterial.pas',
+  DelphiDoom.Tests.D3Backend.SceneAdapter in 'Source\DelphiDoom.Tests.D3Backend.SceneAdapter.pas';
+
+var
+  Runner: ITestRunner;
+  Results: IRunResults;
+  Logger: ITestLogger;
+  NUnitLogger: ITestLogger;
+
+begin
+  try
+    TDUnitX.CheckCommandLine;
+    Runner := TDUnitX.CreateRunner;
+    Runner.UseRTTI := True;
+    Runner.FailsOnNoAsserts := False;
+
+    Logger := TDUnitXConsoleLogger.Create(True);
+    Runner.AddLogger(Logger);
+    NUnitLogger := TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile);
+    Runner.AddLogger(NUnitLogger);
+
+    Results := Runner.Execute;
+    if not Results.AllPassed then
+      System.ExitCode := EXIT_ERRORS;
+
+{$IFNDEF CI}
+    if TDUnitX.Options.ExitBehavior = TDUnitXExitBehavior.Pause then
+    begin
+      System.Write('Done.. press <Enter> key to quit.');
+      System.Readln;
+    end;
+{$ENDIF}
+  except
+    on E: Exception do
+      System.Writeln(E.ClassName, ': ', E.Message);
+  end;
+end.
