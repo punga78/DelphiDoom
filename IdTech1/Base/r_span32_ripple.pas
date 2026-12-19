@@ -46,6 +46,11 @@ type
   /// </summary>
   TRendererSpan32RippleDrawers = class sealed(TRendererSpan32Registers)
   public
+    /// <summary>
+    ///   Draws a flat span (ds_y, from ds_x1 to ds_x2) in the 32 bit screen with the ripple (water) effect: uses the
+    ///   ds_ripple table to shift the texture lookup, then lights with the tables of ds_lightlevel or the inverse
+    ///   colormap.
+    /// </summary>
     class procedure R_DrawSpanNormal_Ripple; static;
   end;
 

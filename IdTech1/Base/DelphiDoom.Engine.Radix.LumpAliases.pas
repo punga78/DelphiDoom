@@ -28,10 +28,24 @@ type
     FLoading: Boolean;
     procedure Load;
   public
+    /// <summary>
+    ///   Receives the lumps service and a function that makes an empty alias table of the library, and keeps them.
+    ///   The table is read from the lumps only at the first question. Raises EArgumentNilException when either is
+    ///   nil.
+    /// </summary>
     /// <param name="ALumps">The loaded files; EArgumentNilException when nil</param>
     /// <param name="ACreateTable">Gives an empty table; EArgumentNilException when nil</param>
     constructor Create(const ALumps: IEngineLumps; const ACreateTable: TFunc<IRadixLumpAliases>);
+    /// <summary>
+    ///   Looks for the alias AName and, when it maps to a lump that exists, gives its name in ALumpName and returns
+    ///   True. The table is built at the first call from the RADIXINF lumps plus the built-in names of the engine.
+    ///   While it is being built every name has no alias.
+    /// </summary>
     function TryResolve(const AName: string; out ALumpName: string): Boolean;
+    /// <summary>
+    ///   Forgets the alias table so it is read again at the next question, as needed after the loaded files change.
+    ///   Ignored while the table is being built.
+    /// </summary>
     procedure Reset;
   end;
 

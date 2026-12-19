@@ -20,6 +20,10 @@ type
   /// </summary>
   TEngineFlatCatalog = class(TInterfacedObject, ITextureDefsFlatCatalog)
   public
+    /// <summary>
+    ///   Returns the number of the flat named AUpperName, searching from the last flat to the first so that the last
+    ///   one wins when a name is repeated; -1 when there is none.
+    /// </summary>
     function LastIndexOf(const AUpperName: string): Integer;
   end;
 

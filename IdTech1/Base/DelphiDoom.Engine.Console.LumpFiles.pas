@@ -29,7 +29,16 @@ type
   public
     /// <summary>EArgumentNilException if a parameter is nil</summary>
     constructor Create(const AFiles: IEngineFiles; const ASaveFileNames: ISaveFileNames);
+    /// <summary>
+    ///   Resolves AFileName against the folder of the saved files of the command line (ISaveFileNames.ResolveName),
+    ///   giving the same path that M_SaveFileName gave. Used by the console lump commands to decide where a file is
+    ///   written.
+    /// </summary>
     function SaveFileName(const AFileName: string): string;
+    /// <summary>
+    ///   Writes the bytes of AData to the file AFileName through the engine files service (the old M_WriteFile) and
+    ///   returns its success flag. An empty array is passed as a nil pointer with length zero.
+    /// </summary>
     function WriteFile(const AFileName: string; const AData: TBytes): Boolean;
   end;
 

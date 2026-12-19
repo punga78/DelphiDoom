@@ -17,6 +17,11 @@ type
   /// </summary>
   TModuleDetector = class
   public
+    /// <summary>
+    ///   Tells whether a music lump is a tracker module that the tracker can play. Copies at most the first 1084
+    ///   bytes (enough for the MOD signature, the longest) and asks the XM, IT, S3M and ProTracker loaders to detect
+    ///   it. Returns False for a nil pointer or a size of zero or less; AData is only read.
+    /// </summary>
     /// <param name="AData">The lump; it is only read</param>
     /// <param name="ASize">Its size in bytes</param>
     class function IsModule(const AData: Pointer; const ASize: Integer): Boolean; static;

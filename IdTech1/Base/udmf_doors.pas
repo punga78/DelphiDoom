@@ -54,6 +54,11 @@ type
     // TH_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a door made by UDMF specials: runs one tic of the door state machine (DoorTickUdmf).
+    ///   When the door is finished it clears specialdata of the sector, tells the ACS system that the tag finished
+    ///   and removes the thinker.
+    /// </summary>
     class procedure TH_VerticalDoor(door: Pvldoor_t); static;
 
     //==============================================================================
@@ -61,6 +66,11 @@ type
     // EVH_DoDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves the doors of every sector with the tag args[0] that has no special data: allocates a door thinker,
+    ///   sets its function and sector, and initializes it for the kind _type with speed args[1] times 1/8 and wait
+    ///   args[2]. Returns True if any door was started.
+    /// </summary>
     class function EVH_DoDoor(line: Pline_t; args: PByteArray; _type: vldoor_e): boolean; static;
 
     //==============================================================================
@@ -68,6 +78,11 @@ type
     // EVH_VerticalDoor
     //
     //==============================================================================
+    /// <summary>
+    ///   Opens a door by using the line: the door sector is the one behind the front side. If it is busy returns
+    ///   False; otherwise it adds a door thinker initialized from the special and arguments of the line, clears the
+    ///   line special when the door is one use, and returns True.
+    /// </summary>
     class function EVH_VerticalDoor(line: Pline_t; thing: Pmobj_t): boolean; static;
   end;
 

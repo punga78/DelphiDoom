@@ -68,10 +68,32 @@ type
   /// </summary>
   TRendererAdditiveDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws an additive (translucent glow) column in the 8 bit screen at lowest detail: skips odd dc_x, steps the
+    ///   texture three rows at a time, adds the colormapped source to the screen with curadd8table and writes each
+    ///   result as two pixels wide and three rows high.
+    /// </summary>
     class procedure R_DrawColumnAddLowest; static;
+    /// <summary>
+    ///   Draws an additive column in the 8 bit screen at low detail: steps the texture three rows at a time, adds the
+    ///   lit source color to the screen pixel with curadd8table and writes the result to three consecutive rows.
+    /// </summary>
     class procedure R_DrawColumnAddLow; static;
+    /// <summary>
+    ///   Draws an additive column in the 8 bit screen at full vertical detail, from dc_yl to dc_yh at dc_x: each
+    ///   screen pixel becomes curadd8table of itself and the lit source color (dc_colormap, dc_source).
+    /// </summary>
     class procedure R_DrawColumnAddMedium; static;
+    /// <summary>
+    ///   Draws an additive column in the 32 bit screen, from dc_yl to dc_yh at dc_x: the source color lit by
+    ///   dc_colormap32 is added to the screen pixel, with the strength given by dc_alpha, clamping each channel.
+    /// </summary>
     class procedure R_DrawColumnAddHi; static;
+    /// <summary>
+    ///   Variant of R_DrawColumnAddHi for columns whose texture step is small, where one source texel covers several
+    ///   screen rows: it reads the source texels in sequence and lights each one once, then adds it to the 32 bit
+    ///   screen with dc_alpha.
+    /// </summary>
     class procedure R_DrawColumnAddHi_SmallStep; static;
   end;
 

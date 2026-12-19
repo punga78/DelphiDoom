@@ -44,9 +44,26 @@ type
   public
     /// <summary>Raises EArgumentNilException when AFormats or APakFiles is nil</summary>
     constructor Create(const AFormats: ITextureFormats; const APakFiles: IPakFileSystem);
+    /// <summary>
+    ///   Looks for an external texture AFileName: for each known extension it opens the file in the PAK file system,
+    ///   in the game folders when preferetexturesnamesingamedirectory is on, else by short name in TEXTURES. The
+    ///   first file that decodes gives a new image owned by the caller; nil if none. ASilent hides the Found message.
+    /// </summary>
     function LoadImage(const AFileName: string; ASilent: Boolean = False): TTextureImage;
+    /// <summary>
+    ///   Loads the image AFileName with LoadImage and wraps it in a new texture. Returns nil when no image was found;
+    ///   otherwise the caller owns the texture. ASilent hides the Found message.
+    /// </summary>
     function LoadTexture(const AFileName: string; ASilent: Boolean = False): PTexture;
+    /// <summary>
+    ///   Decodes the whole stream AStream with the decoder chosen by the extension of AAlias and stores the image in
+    ///   ATexture. Returns False without a known extension or when decoding fails; the texture receives the image
+    ///   even then.
+    /// </summary>
     function Decode(const AStream: TDStream; const AAlias: string; ATexture: PTexture): Boolean;
+    /// <summary>
+    ///   True when AExtension is an extension that one of the texture decoders can read.
+    /// </summary>
     function IsTextureExtension(const AExtension: string): Boolean;
   end;
 

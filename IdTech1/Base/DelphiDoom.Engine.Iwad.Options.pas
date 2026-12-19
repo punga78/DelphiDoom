@@ -22,9 +22,25 @@ type
   /// </summary>
   TEngineIwadOptions = class(TInterfacedObject, IIwadOptions)
   public
+    /// <summary>
+    ///   Returns the searchdoomwaddir option of the configuration file, read at each call, telling whether the IWAD
+    ///   search looks in the WAD directory.
+    /// </summary>
     function GetSearchWadDirectory: Boolean;
+    /// <summary>
+    ///   Returns the searchdoomwadpath option of the configuration file, read at each call, telling whether the IWAD
+    ///   search looks in the folders of the WAD path.
+    /// </summary>
     function GetSearchWadPath: Boolean;
+    /// <summary>
+    ///   Returns the searchsteampaths option of the configuration file, read at each call, telling whether the IWAD
+    ///   search looks in the Steam installation folders.
+    /// </summary>
     function GetSearchSteamPaths: Boolean;
+    /// <summary>
+    ///   Returns the additionalwadpaths option of the configuration file, read at each call: the extra folders where
+    ///   IWADs are looked for.
+    /// </summary>
     function GetAdditionalPaths: string;
   end;
 

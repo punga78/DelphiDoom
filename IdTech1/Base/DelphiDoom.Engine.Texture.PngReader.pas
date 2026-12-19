@@ -30,6 +30,11 @@ type
   /// </summary>
   TEngineTexturePngReader = class(TInterfacedObject, ITexturePngReader)
   public
+    /// <summary>
+    ///   Decodes the PNG in ASource with the PNG library. A palette file gives indices and palette (AData.Indexed),
+    ///   others give BGRA pixels; also fills size, alpha, transparent color and offsets. Returns False with AMessage
+    ///   set when the library raises EPngException.
+    /// </summary>
     function Read(const ASource: TBytes; out AData: TTexturePngData; out AMessage: string): Boolean;
   end;
 

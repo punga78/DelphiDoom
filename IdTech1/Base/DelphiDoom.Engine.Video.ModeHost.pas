@@ -38,22 +38,81 @@ type
     /// </summary>
     constructor Create(const AModes: IDisplayModeCatalog; const AResolution: IEngineDisplayResolution;
       const AFixStallHack: TFunc<Boolean>);
+    /// <summary>
+    ///   Returns the window width of the game (WINDOWWIDTH of the game definitions).
+    /// </summary>
     function GetWindowWidth: Integer;
+    /// <summary>
+    ///   Returns the window height of the game (WINDOWHEIGHT of the game definitions).
+    /// </summary>
     function GetWindowHeight: Integer;
+    /// <summary>
+    ///   Stores AWidth and AHeight as the window size of the game (WINDOWWIDTH and WINDOWHEIGHT).
+    /// </summary>
     procedure SetWindowSize(const AWidth, AHeight: Integer);
+    /// <summary>
+    ///   Returns the width of the game screen (SCREENWIDTH of the game definitions).
+    /// </summary>
     function GetScreenWidth: Integer;
+    /// <summary>
+    ///   Returns the height of the game screen (SCREENHEIGHT of the game definitions).
+    /// </summary>
     function GetScreenHeight: Integer;
+    /// <summary>
+    ///   Chooses the window size for the display mode AMode and stores it in WINDOWWIDTH and WINDOWHEIGHT: the native
+    ///   size for shared full screen, else the exact or nearest mode of the catalog for the screen size, else the
+    ///   size of the desktop.
+    /// </summary>
     procedure FindWindowSize(const AMode: Integer);
+    /// <summary>
+    ///   Limits the window size to what the video services allow (the size limiter), changing WINDOWWIDTH and
+    ///   WINDOWHEIGHT in place.
+    /// </summary>
     procedure AdjustWindowMode;
+    /// <summary>
+    ///   Puts the main window back for the mode AMode: in windowed mode it sets the window style, saved position and
+    ///   the size plus the border; in full screen it sets the full screen style at 0,0 with the window size.
+    /// </summary>
     procedure RestoreWindowPosition(const AMode: Integer);
+    /// <summary>
+    ///   Turns off Alt+Tab, by registering the hot key (Windows NT) or setting the screen saver flag (older Windows),
+    ///   so it cannot leave the game in full screen. Does nothing if already disabled.
+    /// </summary>
     procedure DisableAltTab;
+    /// <summary>
+    ///   Gives Alt+Tab back, by unregistering the hot key or clearing the screen saver flag. Does nothing if it was
+    ///   not disabled.
+    /// </summary>
     procedure EnableAltTab;
+    /// <summary>
+    ///   Changes the resolution of the desktop to AWidth by AHeight through the resolution service; returns whether
+    ///   it worked.
+    /// </summary>
     function ChangeResolution(const AWidth, AHeight: Integer): Boolean;
+    /// <summary>
+    ///   Puts back the resolution of the desktop that ChangeResolution replaced.
+    /// </summary>
     procedure RestoreResolution;
+    /// <summary>
+    ///   Applies the memory stall hack for the current screen width, when the user setting is on: a screen of 1024
+    ///   pixels is made two pixels narrower to avoid a slow access pattern. Returns the result of the hack.
+    /// </summary>
     function ApplyMemoryStallHack: Boolean;
+    /// <summary>
+    ///   Rebuilds the screen buffers with V_ReInit after a size or mode change.
+    /// </summary>
     procedure ReinitializeScreens;
+    /// <summary>
+    ///   Reads the DPI of the main window again and keeps it in the Dpi property.
+    /// </summary>
     procedure RefreshDpi;
+    /// <summary>
+    ///   Reports AMessage as a warning of the engine (I_Warning).
+    /// </summary>
     procedure Warn(const AMessage: string);
+    /// <summary>
+    ///   Prints AMessage with printf, to the console and startup output.
+    /// </summary>
     procedure Print(const AMessage: string);
     /// <summary>The DPI of the window, as RefreshDpi saw it last</summary>
     property Dpi: Integer read FDpi;

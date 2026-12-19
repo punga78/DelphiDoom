@@ -18,6 +18,10 @@ type
   /// <summary>Reads a response file from the disk: its bytes are the characters of the text (8 bit)</summary>
   TEngineResponseFileSource = class(TInterfacedObject, IResponseFileSource)
   public
+    /// <summary>
+    ///   Reads the response file AFileName into AText, one character per byte. Returns False, with an empty text,
+    ///   when the file does not exist or cannot be opened; the file is opened with shared reading.
+    /// </summary>
     function TryRead(const AFileName: string; out AText: string): Boolean;
   end;
 

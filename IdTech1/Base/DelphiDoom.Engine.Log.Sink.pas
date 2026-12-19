@@ -22,6 +22,10 @@ type
   /// </summary>
   TEngineLogSink = class(TInterfacedObject, ILogSink)
   public
+    /// <summary>
+    ///   Sends AText to the destination of AChannel: the Output channel to printf (startup window, console and stdout
+    ///   file), the ErrorFile channel to stderr, and the Dialog channel to the error message box.
+    /// </summary>
     procedure Write(AChannel: TLogChannel; const AText: string);
   end;
 

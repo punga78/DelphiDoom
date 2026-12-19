@@ -23,20 +23,79 @@ type
   /// </summary>
   TEngineScriptSectorSpecials = class(TInterfacedObject, IScriptSectorSpecials)
   public
+    /// <summary>
+    ///   Starts the ceiling special of kind AKind with the special arguments AArguments by calling EVH_DoCeiling with
+    ///   no line; the kind is translated to the engine ceiling type. Returns whether a ceiling was started.
+    /// </summary>
     function DoCeiling(var AArguments: TScriptSpecialArguments; const AKind: TScriptCeilingKind): Boolean;
+    /// <summary>
+    ///   Stops the crushing ceilings selected by AArguments (EVH_CeilingCrushStop with no line). Returns the result
+    ///   of the engine call.
+    /// </summary>
     function CeilingCrushStop(var AArguments: TScriptSpecialArguments): Boolean;
+    /// <summary>
+    ///   Starts the door special of kind AKind with the arguments AArguments (tag, speed, wait) by calling EVH_DoDoor
+    ///   with no line. Returns whether a door was started.
+    /// </summary>
     function DoDoor(var AArguments: TScriptSpecialArguments; const AKind: TScriptDoorKind): Boolean;
+    /// <summary>
+    ///   Starts the floor special of kind AKind with the arguments AArguments by calling EVH_DoFloor with no line;
+    ///   the kind is translated to the engine floor type. Returns whether a floor was started.
+    /// </summary>
     function DoFloor(var AArguments: TScriptSpecialArguments; const AKind: TScriptFloorKind): Boolean;
+    /// <summary>
+    ///   Moves the floor and the ceiling of the sectors selected by AArguments together (EVH_DoFloorAndCeiling),
+    ///   raising them when ARaise is True and lowering them otherwise.
+    /// </summary>
     function DoFloorAndCeiling(var AArguments: TScriptSpecialArguments; const ARaise: Boolean): Boolean;
+    /// <summary>
+    ///   Stops the crushing floors selected by AArguments (EVH_FloorCrushStop with no line). Returns the result of
+    ///   the engine call.
+    /// </summary>
     function FloorCrushStop(var AArguments: TScriptSpecialArguments): Boolean;
+    /// <summary>
+    ///   Starts the floor waggle effect (EVH_StartFloorWaggle) on the sectors with tag ATag, with the amplitude,
+    ///   frequency and offset given and for ATime tics. Returns whether it started.
+    /// </summary>
     function StartFloorWaggle(const ATag, AAmplitude, AFrequency, AOffset, ATime: Integer): Boolean;
+    /// <summary>
+    ///   Starts the light special of kind AKind with the arguments AArguments (EVH_SpawnLight with no line); the kind
+    ///   is translated to the engine light type. Returns whether a light effect was started.
+    /// </summary>
     function SpawnLight(var AArguments: TScriptSpecialArguments; const AKind: TScriptLightKind): Boolean;
+    /// <summary>
+    ///   Forces a lightning flash that lasts ATics tics: P_ForceLightning of p_anim in Hexen, of udmf_spec in the
+    ///   other games.
+    /// </summary>
     procedure ForceLightning(const ATics: Integer);
+    /// <summary>
+    ///   Raises a pillar in the sectors selected by AArguments (EVH_BuildPillar); ACrush says whether things in the
+    ///   way are crushed. Returns whether a pillar was started.
+    /// </summary>
     function BuildPillar(var AArguments: TScriptSpecialArguments; const ACrush: Boolean): Boolean;
+    /// <summary>
+    ///   Opens the pillars of the sectors selected by AArguments (EVH_OpenPillar). Returns whether it started.
+    /// </summary>
     function OpenPillar(var AArguments: TScriptSpecialArguments): Boolean;
+    /// <summary>
+    ///   Starts the platform special of kind AKind with the arguments AArguments (EVH_DoPlat with no line and amount
+    ///   0); the kind is translated to the engine platform type. Returns whether a platform was started.
+    /// </summary>
     function DoPlat(var AArguments: TScriptSpecialArguments; const AKind: TScriptPlatKind): Boolean;
+    /// <summary>
+    ///   Opens the polyobject door selected by AArguments, sliding or swinging according to AKind (EVH_OpenPolyDoor
+    ///   of po_man). Returns whether it started.
+    /// </summary>
     function OpenPolyDoor(var AArguments: TScriptSpecialArguments; const AKind: TScriptPolyDoorKind): Boolean;
+    /// <summary>
+    ///   Moves the polyobject selected by AArguments (EVH_MovePoly); ATimesEight multiplies the distance by eight and
+    ///   AOverride lets the move override one in progress. Returns whether it started.
+    /// </summary>
     function MovePoly(var AArguments: TScriptSpecialArguments; const ATimesEight, AOverride: Boolean): Boolean;
+    /// <summary>
+    ///   Rotates the polyobject selected by AArguments in direction ADirection (EVH_RotatePoly); AOverride lets the
+    ///   rotation override one in progress. Returns whether it started.
+    /// </summary>
     function RotatePoly(var AArguments: TScriptSpecialArguments; const ADirection: Integer;
       const AOverride: Boolean): Boolean;
   end;

@@ -18,14 +18,43 @@ type
   /// <summary>IEngineWadServices on top of TWadFactory and the sources of the library</summary>
   TEngineWadServices = class(TInterfacedObject, IEngineWadServices)
   public
+    /// <summary>
+    ///   Opens the file or folder APath as a WAD source through TWadFactory, which picks WAD, PAK, ZIP or directory
+    ///   handling.
+    /// </summary>
     function OpenPath(const APath: string): IWadSource;
+    /// <summary>
+    ///   Makes a WAD source named AName from the engine stream AStream: a single lump file when ASingleLump is True,
+    ///   a normal WAD otherwise. The source owns the adapter around the stream, not the stream.
+    /// </summary>
     function OpenStream(const AName: string; AStream: TDStream; ASingleLump: Boolean): IWadSource;
+    /// <summary>
+    ///   Wraps ADirectory in a source that can read the file APath again, so the directory can be reloaded.
+    /// </summary>
     function MakeReloadable(const APath: string; const ADirectory: IWadSource): IWadSource;
+    /// <summary>
+    ///   Creates an empty lump directory with TWadFactory.
+    /// </summary>
     function CreateDirectory: IWadDirectory;
+    /// <summary>
+    ///   Creates the object that finds lumps by name in ADirectory.
+    /// </summary>
     function CreateFinder(const ADirectory: IWadDirectory): IWadFinder;
+    /// <summary>
+    ///   Creates the object that reads the data of the lumps of ADirectory.
+    /// </summary>
     function CreateReader(const ADirectory: IWadDirectory): ILumpReader;
+    /// <summary>
+    ///   Creates a builder that writes a file of the kind AKind (WAD, PAK, ZIP and so on).
+    /// </summary>
     function CreateBuilder(AKind: TWadKind): IWadBuilder;
+    /// <summary>
+    ///   Creates an empty index of the files inside the PAK and PK3 archives.
+    /// </summary>
     function CreatePakIndex: IPakIndex;
+    /// <summary>
+    ///   Creates the resolver that turns a path into an entry of the PAK index AIndex.
+    /// </summary>
     function CreatePakResolver(const AIndex: IPakIndex): IPakPathResolver;
   end;
 

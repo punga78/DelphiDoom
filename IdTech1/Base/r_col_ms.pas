@@ -62,9 +62,29 @@ type
   /// </summary>
   TRendererColMsDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a masked (sprite or midtexture) column in the 32 bit screen from the 8 bit source column dc_source,
+    ///   from dc_yl to dc_yh at dc_x, with no interpolation. Colors come from the current palette and are lit by the
+    ///   light tables of dc_lightlevel, or by the inverse colormap when it is negative.
+    /// </summary>
     class procedure R_DrawMaskedColumnNormal; static;
+    /// <summary>
+    ///   Draws a masked column in the 32 bit screen from the 8 bit source column dc_source, from dc_yl to dc_yh at
+    ///   dc_x, blending each pixel with the next source texel through the hirestable for smoother scaling, then
+    ///   applying the light tables of dc_lightlevel (inverse colormap when negative).
+    /// </summary>
     class procedure R_DrawMaskedColumnHi; static;
+    /// <summary>
+    ///   Draws a masked column in the 32 bit screen from a hi-resolution source column, scaled by the texture factor
+    ///   bits (dc_texturefactorbits), using the shared hi-res column loop with masking, lit by dc_lightlevel or the
+    ///   inverse colormap.
+    /// </summary>
     class procedure R_DrawMaskedColumnHi32; static;
+    /// <summary>
+    ///   Draws a masked column in the 32 bit screen from a hi-resolution source with the highest quality filtering
+    ///   (half a texel shift and color averaging between texels), scaled by dc_texturefactorbits and lit by
+    ///   dc_lightlevel or the inverse colormap.
+    /// </summary>
     class procedure R_DrawMaskedColumnUltra32; static;
   end;
 
