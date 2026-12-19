@@ -144,7 +144,8 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.Projectile, DelphiDoom.D3Game.DamageEffects, DelphiDoom.D3Game.ProjectileStats, DelphiDoom.D3Game.Projectile.Classes,
-  DelphiDoom.D3Game.DamageStats, DelphiDoom.D3Game.RadiusDamage,
+  DelphiDoom.D3Game.DamageStats, DelphiDoom.D3Game.RadiusDamage, DelphiDoom.D3Game.RenderModelTrace,
+  DelphiDoom.D3Game.CombatLinkRunner,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
@@ -200,6 +201,9 @@ begin
   // before the game it reads
   FPresenter := nil;
   FRenderModels := nil;
+  // the trace of the combat models holds the render world and the catalog
+  if Assigned(FClip) then
+    FClip.RenderModels := nil;
   // the host and the world keep a bare pointer to the game
   if Assigned(FScriptHost) then
     FScriptHost.Attach(nil);
@@ -421,6 +425,10 @@ begin
     LPresent := TD3RenderPresentRunner.Create(FRunner, FLoader, LPresenter);
     FRunner := LPresent;
     FLoader := LPresent;
+    // the combat models of the actors: linked at the entity definitions just presented, traced by the clip with
+    // idRenderWorld::ModelTrace (the projectiles hit the triangles of the actors)
+    FClip.RenderModels := TD3RenderModelTrace.Create(FGame.RenderWorld, FRenderMaterials, FCatalog);
+    FRunner := TD3CombatLinkRunner.Create(FRunner, FGame, LPresenter, FGame.RenderWorld);
   end;
 end;
 

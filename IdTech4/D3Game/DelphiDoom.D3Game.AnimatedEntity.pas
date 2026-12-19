@@ -28,7 +28,8 @@ uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Models.Anim.Types,
   DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Anim.Blend.Types, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.Collision.Types;
+  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.DamageEffect.Intf, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.CombatModel;
 
 type
   /// <summary>
@@ -41,6 +42,7 @@ type
     FAnimator: TAnimator;
     FSink: IAnimatorEntity;
     FModelBounds: TGeoBounds;
+    FCombatModel: TD3CombatModel;
     procedure CreateAnimator;
     function GameTime: Integer;
     function ReturnedJoint(const AJoint: Integer; out AOffset: TIdVec3; out AAxis: TIdMat3): Boolean;
@@ -99,6 +101,11 @@ type
     property Animator: TAnimator read FAnimator;
     /// <summary>renderEntity.bounds of the model</summary>
     property ModelBounds: TGeoBounds read FModelBounds;
+    /// <summary>
+    ///   combatModel of idActor and idAFAttachment: made at the first call (nil in a game with no clip), freed with the
+    ///   entity; whoever presents the entity links it (TD3CombatLinkRunner)
+    /// </summary>
+    function CombatModel: TD3CombatModel;
   end;
 
 implementation
@@ -122,6 +129,8 @@ end;
 
 destructor TD3AnimatedEntity.Destroy;
 begin
+  // ~idActor: delete combatModel (out of the clip before the entity goes)
+  FreeAndNil(FCombatModel);
   // FreeData of the animator tells the entity, which is still whole
   FreeAndNil(FAnimator);
   FSink := nil;
@@ -160,6 +169,13 @@ begin
     end);
   FAnimator := TAnimator.Create(FAnimation.GetLog, LRandom);
   FAnimator.SetEntity(FSink);
+end;
+
+function TD3AnimatedEntity.CombatModel: TD3CombatModel;
+begin
+  if not Assigned(FCombatModel) and Assigned(Game) and Assigned(Game.GetClip) then
+    FCombatModel := TD3CombatModel.Create(Game.GetClip.Manager);
+  Result := FCombatModel;
 end;
 
 function TD3AnimatedEntity.GameTime: Integer;

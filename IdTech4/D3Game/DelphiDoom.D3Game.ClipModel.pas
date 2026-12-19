@@ -76,6 +76,7 @@ type
     FMaterial: TCollisionMaterial;
     FContents: Integer;
     FHandle: Integer;
+    FRenderModelHandle: Integer;
     FTraceModel: TTraceModel;
     FLinks: TD3ClipLink;
     FTouchCount: Integer;
@@ -100,6 +101,14 @@ type
     function LoadModel(const AName: string): Boolean; overload;
     /// <summary>idClipModel::LoadModel( trm )</summary>
     procedure LoadModel(const ATraceModel: TTraceModel); overload;
+    /// <summary>
+    ///   idClipModel::LoadModel( renderModelHandle ) with the bounds of its render entity (the original reads them
+    ///   from the render world): no collision model nor trace model, the clip traces the triangles of the entity
+    ///   definition of that handle (-1: none)
+    /// </summary>
+    procedure LoadRenderModel(const AHandle: Integer; const ABounds: TGeoBounds);
+    /// <summary>idClipModel::IsRenderModel</summary>
+    function IsRenderModel: Boolean;
     /// <summary>
     ///   idClipModel::Link( clp ): the entity and id must have been set. Computes the absolute bounds (expanded by the
     ///   box epsilon) and links into every leaf they touch, starting at the root sector.
@@ -147,6 +156,8 @@ type
     property Bounds: TGeoBounds read FBounds;
     /// <summary>The bounds in the world, computed by <c>Link</c></summary>
     property AbsBounds: TGeoBounds read FAbsBounds;
+    /// <summary>renderModelHandle: the entity definition of a combat model, -1 for a clip model that is not one</summary>
+    property RenderModelHandle: Integer read FRenderModelHandle;
     /// <summary>The material of a trace model; nil for none</summary>
     property Material: TCollisionMaterial read FMaterial write FMaterial;
     /// <summary>The content flags the queries match against</summary>
@@ -194,6 +205,7 @@ begin
   FMaterial := ASource.FMaterial;
   FContents := ASource.FContents;
   FHandle := ASource.FHandle;
+  FRenderModelHandle := ASource.FRenderModelHandle;
   FLinks := nil;
   FTouchCount := -1;
   if Assigned(ASource.FTraceModel) then
@@ -226,6 +238,7 @@ begin
   FMaterial := nil;
   FContents := CONTENTS_BODY;
   FHandle := 0;
+  FRenderModelHandle := -1;
   FTraceModel := nil;
   FLinks := nil;
   FTouchCount := -1;
@@ -235,6 +248,7 @@ function TD3ClipModel.LoadModel(const AName: string): Boolean;
 var
   LHandle: Integer;
 begin
+  FRenderModelHandle := -1;
   FreeAndNil(FTraceModel);
   LHandle := FManager.FindModel(AName);
   if LHandle < 0 then
@@ -254,9 +268,24 @@ begin
   end;
 end;
 
+procedure TD3ClipModel.LoadRenderModel(const AHandle: Integer; const ABounds: TGeoBounds);
+begin
+  FHandle := 0;
+  FRenderModelHandle := AHandle;
+  if AHandle <> -1 then
+    FBounds := ABounds;
+  FreeAndNil(FTraceModel);
+end;
+
+function TD3ClipModel.IsRenderModel: Boolean;
+begin
+  Result := FRenderModelHandle <> -1;
+end;
+
 procedure TD3ClipModel.LoadModel(const ATraceModel: TTraceModel);
 begin
   FHandle := 0;
+  FRenderModelHandle := -1;
   if FTraceModel <> ATraceModel then
   begin
     FTraceModel.Free;

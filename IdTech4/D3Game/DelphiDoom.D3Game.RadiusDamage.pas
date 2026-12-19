@@ -297,7 +297,9 @@ begin
     for LIndex := 0 to LModels.Count - 1 do
     begin
       LModel := LModels[LIndex];
-      // never push render models (the clip of the game has none)
+      // never push render models
+      if LModel.IsRenderModel then
+        Continue;
       LEntity := TD3Entity(LModel.Entity);
       // never push projectiles
       if LEntity is TD3Projectile then
