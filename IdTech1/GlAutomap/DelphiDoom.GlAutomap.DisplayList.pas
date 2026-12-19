@@ -37,14 +37,28 @@ type
     function NewItem(const AKind: TGlAutomapItemKind): PGlAutomapItem;
     class procedure SetColor(const AItem: PGlAutomapItem; const AColor: Cardinal); static;
   public
+    /// <summary>
+    /// Appends a rectangle from (0, 0) to (AWidth, AHeight) filled with AColor ($RRGGBB, stored as three floats).
+    /// </summary>
     procedure AddBackground(const AWidth, AHeight: Integer; const AColor: Cardinal);
+    /// <summary>Appends a line from (AX1, AY1) to (AX2, AY2) in AColor.</summary>
     procedure AddLine(const AX1, AY1, AX2, AY2: Integer; const AColor: Cardinal);
+    /// <summary>Appends a patch to draw at (AX, AY) from lump ALump.</summary>
     procedure AddPatch(const AX, AY, ALump: Integer);
+    /// <summary>
+    /// Appends a floor triangle: pixel corners, texture coordinates converted from 16.16 fixed point to flat units, plus flat, ripples, offsets and optional rotation (degrees) taken from AFloor.
+    /// </summary>
     procedure AddTriangle(const AX1, AY1, AU1, AV1, AX2, AY2, AU2, AV2, AX3, AY3, AU3, AV3: Integer;
       const AColor: Cardinal; const ALump: Integer; const AFloor: TGlAutomapFloor);
+    /// <summary>Returns the number of items added since the last Clear.</summary>
     function Count: Integer;
+    /// <summary>
+    /// Returns a pointer to the first item (the others follow in memory), or nil when the list is empty.
+    /// </summary>
     function First: PGlAutomapItem;
+    /// <summary>Empties the list but keeps the allocated memory for the next frame.</summary>
     procedure Clear;
+    /// <summary>Empties the list and frees the allocated memory.</summary>
     procedure Release;
   end;
 
