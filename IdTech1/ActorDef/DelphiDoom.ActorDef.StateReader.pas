@@ -33,6 +33,7 @@ type
     procedure ReadDuration(out ATics, ATics2, AFlags: Integer);
     procedure ReadAction(out AAction: string; out ABright, AFast: Boolean);
   public
+    /// <summary>Binds the reader to the scanner and the log, with room for the maximum number of states</summary>
     constructor Create(AScanner: TScriptScanner; const ALog: ILog);
     /// <summary>The states of another thing start: nothing is kept</summary>
     procedure Start(const AOwner: IActorDefStateOwner);
@@ -43,7 +44,9 @@ type
     function Read(ABase: Integer): Boolean;
     /// <summary>The state that comes next of the last one when it is the end of the definition</summary>
     procedure CloseLastState;
+    /// <summary>Returns a copy of the states read so far</summary>
     function States: TActorDefStates;
+    /// <summary>Number of states read so far</summary>
     property Count: Integer read FCount;
   end;
 

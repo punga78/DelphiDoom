@@ -33,6 +33,7 @@ type
     function MatchVariants(const AMatch: TArray<string>; const AFlag: string): Boolean;
     function StartsWithMinus: Boolean;
   public
+    /// <summary>Binds the reader to the scanner, flag catalog, game profile and log</summary>
     constructor Create(AScanner: TScriptScanner; const ACatalog: IActorDefFlagCatalog;
       const AProfile: TActorDefProfile; const ALog: ILog);
     /// <summary>The current word adds a flag of the list: it is appended to AFlags</summary>
@@ -44,6 +45,9 @@ type
     ///   (and not in the ones of the weapons), as many as the weapon flags: that is kept
     /// </summary>
     function TryAddWeapon(var AFlags: string): Boolean;
+    /// <summary>
+    /// Takes the current -FLAG word off the weapon flags, matching it against the actor flag list as the old code did; False if it is not one
+    /// </summary>
     function TryRemoveWeapon(var AFlags: string): Boolean;
   end;
 

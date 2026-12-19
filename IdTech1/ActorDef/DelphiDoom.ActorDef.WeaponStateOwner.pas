@@ -19,9 +19,17 @@ type
   private
     FWeapon: PActorDefWeapon;
   public
+    /// <summary>Binds the owner to the weapon that the reader is filling</summary>
     constructor Create(AWeapon: PActorDefWeapon);
+    /// <summary>Returns the state labels of a weapon: up, down, ready, attack, hold and flash</summary>
     function LabelTokens: TArray<string>;
+    /// <summary>
+    /// Returns the name of the state alias for the label, built from the weapon number as S_WEAPON n_LABEL
+    /// </summary>
     function AliasFor(const ALabel: string): string;
+    /// <summary>
+    /// Resolves a goto to a label this weapon defines (with an optional offset) into a state number; False if none matches
+    /// </summary>
     function TryResolveLabel(const AGoto: string; out AState: Integer): Boolean;
   end;
 

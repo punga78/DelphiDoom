@@ -22,9 +22,19 @@ type
   private
     FActor: PActorDefActor;
   public
+    /// <summary>Binds the owner to the actor that the reader is filling</summary>
     constructor Create(AActor: PActorDefActor);
+    /// <summary>
+    /// Returns the state labels of an actor: spawn, see, melee, missile, pain, death, xdeath, raise, heal, crash, interact and crush
+    /// </summary>
     function LabelTokens: TArray<string>;
+    /// <summary>
+    /// Returns the name of the state alias for the label, built as S_ plus the upper case actor name and label
+    /// </summary>
     function AliasFor(const ALabel: string): string;
+    /// <summary>
+    /// Resolves a goto to a label this actor defines (with an optional offset) into a state number; False if none matches
+    /// </summary>
     function TryResolveLabel(const AGoto: string; out AState: Integer): Boolean;
   end;
 

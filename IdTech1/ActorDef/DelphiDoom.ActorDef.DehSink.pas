@@ -24,10 +24,15 @@ type
     FWriter: TActorDefDehWriter;
     FConsumer: IActorDefDehConsumer;
   public
+    /// <summary>
+    /// Binds the sink to the writer, which it owns, and to the consumer that receives the patch text
+    /// </summary>
     /// <param name="AWriter">The sink owns it</param>
     constructor Create(AWriter: TActorDefDehWriter; const AConsumer: IActorDefDehConsumer);
     destructor Destroy; override;
+    /// <summary>Writes the actor as patch text and gives it to the consumer at once</summary>
     procedure SubmitActor(const AActor: TActorDefActor);
+    /// <summary>Writes the weapon as patch text and gives it to the consumer at once</summary>
     procedure SubmitWeapon(const AWeapon: TActorDefWeapon);
   end;
 

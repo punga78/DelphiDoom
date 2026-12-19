@@ -23,6 +23,9 @@ type
   /// </summary>
   TActorDefFlagEditor = class
   public
+    /// <summary>
+    /// Returns the list of flags without the given one, in upper case words each followed by a space; names with M prefixes follow the old rules
+    /// </summary>
     /// <param name="AHasFlags2">The game has the MF2_ list: MF2_ is a prefix of the flag to remove</param>
     class function Remove(const AFlags, AFlag: string; AHasFlags2: Boolean;
       const ALog: ILog): string; static;

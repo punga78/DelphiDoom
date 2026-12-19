@@ -63,23 +63,30 @@ type
 
   /// <summary>Gives the engine the actors and the weapons as the definition ends</summary>
   IActorDefDefinitionSink = interface
+    /// <summary>Receives a finished actor definition</summary>
     ['{7B05E3A1-D62C-4F98-8E37-A1C94D5B20F6}']
     procedure SubmitActor(const AActor: TActorDefActor);
+    /// <summary>Receives a finished weapon definition</summary>
     procedure SubmitWeapon(const AWeapon: TActorDefWeapon);
   end;
 
   /// <summary>Takes the thinkers: the engine writes each one as an actor and gives it back to the parser</summary>
   IActorDefThinkerSink = interface
+    /// <summary>
+    /// Receives a finished thinker, which the engine writes as an actor and gives back to the parser
+    /// </summary>
     ['{E19D58B6-4A20-47C3-9F85-6D3B7C0A12E4}']
     procedure SubmitThinker(const AThinker: TActorDefThinker);
   end;
 
   /// <summary>The scripts and the patches that a definition names</summary>
   IActorDefScriptSink = interface
+    /// <summary>Adds a script whose source text is in the definition</summary>
     ['{3A6F9C84-B1E7-4D50-82A3-F0D14E7B95C2}']
     procedure AddSourceScript(const AName, ASource: string; AType: TActorDefScriptType);
     /// <summary>A script that is in a file</summary>
     procedure AddExternalScript(const AName, AFileName: string; AType: TActorDefScriptType);
+    /// <summary>Adds a script that is already compiled, in a file</summary>
     procedure AddCompiledScript(const AName, AFileName: string);
     /// <summary>A patch (DEH) in a file</summary>
     procedure ParseDehFile(const AFileName: string);
@@ -89,6 +96,7 @@ type
 
   /// <summary>Prepares the text before it is read: includes, defines, directives</summary>
   IActorDefTextPreprocessor = interface
+    /// <summary>Returns the text with includes, defines and directives applied</summary>
     ['{B8D2640F-9E71-43A5-A0C6-5F17E3D984B2}']
     function Process(const AText: string): string;
   end;
@@ -106,6 +114,7 @@ type
 
   /// <summary>Takes the text of a patch (DEH) that says what a definition means for the engine</summary>
   IActorDefDehConsumer = interface
+    /// <summary>Parses the text of a patch (DEH)</summary>
     ['{19C7E5B2-D3A8-4F60-B417-8A2D90E6F5C3}']
     procedure ParseText(const AText: string);
   end;
@@ -119,6 +128,7 @@ type
 
   /// <summary>The names of SNDINFO: the resolver, with the aliases that fill it</summary>
   IActorDefSoundAliasTable = interface(IActorDefSoundResolver)
+    /// <summary>Adds the alias, kept as the line NAME=VALUE</summary>
     ['{0B5E27C9-A1D4-4F38-8C60-3D9F7E4A15B2}']
     procedure Add(const AName, AValue: string);
     /// <summary>The lines NAME=VALUE, in the order in which they were added</summary>

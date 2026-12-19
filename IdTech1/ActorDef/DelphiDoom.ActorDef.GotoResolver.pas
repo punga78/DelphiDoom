@@ -31,10 +31,14 @@ type
     function Resolve(const AGoto: string; AIsWeapon: Boolean; const AActor: TActorDefActor;
       const AWeapon: TActorDefWeapon): string;
   public
+    /// <summary>Binds the resolver to the actor and state catalogs and the log</summary>
     constructor Create(const AActors: IActorDefActorCatalog; const AStates: IActorDefStateCatalog;
       const ALog: ILog);
     /// <summary>'NewFrame n' or 'OriginalFrame n'; a warning and 'OriginalFrame 0' if it is not known</summary>
     function ResolveForActor(const AGoto: string; const AActor: TActorDefActor): string;
+    /// <summary>
+    /// Resolves a goto of a weapon to 'NewFrame n' or 'OriginalFrame n'; warns and gives 'OriginalFrame 0' if unknown
+    /// </summary>
     function ResolveForWeapon(const AGoto: string; const AWeapon: TActorDefWeapon): string;
   end;
 

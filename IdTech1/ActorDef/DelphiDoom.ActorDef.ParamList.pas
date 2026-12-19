@@ -75,15 +75,37 @@ type
     function Count: Integer;
     /// <summary>True if the parameter is a number that is known without an actor</summary>
     function IsComputed(const AIndex: Integer): Boolean;
+    /// <summary>
+    /// Returns the parameter as an integer: computes RANDOM, FRANDOM and expressions; 0 when the index is wrong
+    /// </summary>
     function GetInteger(const AIndex: Integer): Integer;
+    /// <summary>
+    /// Sets the integer value of the parameter and marks a plain number as computed; ignores a wrong index
+    /// </summary>
     procedure SetInteger(const AIndex: Integer; const AValue: Integer);
+    /// <summary>
+    /// Returns the parameter as a float: computes RANDOM, FRANDOM and expressions; 0 when the index is wrong
+    /// </summary>
     function GetFloat(const AIndex: Integer): Single;
+    /// <summary>
+    /// Sets the float value (and its fixed point value) of the parameter and marks a plain number as computed
+    /// </summary>
     procedure SetFloat(const AIndex: Integer; const AValue: Single);
+    /// <summary>
+    /// Returns the parameter as 16.16 fixed point: computes RANDOM, FRANDOM and expressions; 0 when the index is wrong
+    /// </summary>
     function GetFixed(const AIndex: Integer): Integer;
     /// <summary>A parameter written as a decimal number is read as fixed point, an integer one is not scaled</summary>
     function GetMBF21Fixed(const AIndex: Integer): Integer;
+    /// <summary>
+    /// Returns True when the evaluated text of the parameter, without quotes, is TRUE (any case); False for a wrong index
+    /// </summary>
     function GetBool(const AIndex: Integer): Boolean;
+    /// <summary>
+    /// Returns the text of the parameter without quotes; evaluated only when the parameter is a forced expression
+    /// </summary>
     function GetString(const AIndex: Integer): string;
+    /// <summary>Returns the text of the parameter without quotes, evaluating it when it is an expression</summary>
     function GetEvaluatedString(const AIndex: Integer): string;
     /// <summary>The text the list was made from</summary>
     property Declaration: string read FDeclaration;
