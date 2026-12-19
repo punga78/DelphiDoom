@@ -4,8 +4,9 @@
 {                                                                              }
 {  Reduced port of Doom 3 (id Software): game\Player.cpp (the ammo_, inclip_   }
 {  and weapon stats of idInventory::Give, WeaponIndexForAmmoClass, HasAmmo,    }
-{  UseAmmo) and                                                                }
-{  Weapon.cpp (idWeapon::GetAmmoNumForName). Health, armor and the items by    }
+{  UseAmmo, HasAmmo( weapon ), MaxAmmoForAmmoClass, the ammo and weapon part   }
+{  of RestoreInventory) and Weapon.cpp (idWeapon::GetAmmoNumForName,           }
+{  GetAmmoNameForNum). Health, armor and the items by                          }
 {  name stay in TD3Player.                                                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }

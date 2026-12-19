@@ -191,6 +191,7 @@ type
 
 const
   SWeaponClass = 'idWeapon';
+  SAmmoTypesDef = 'ammo_types';
   SWeaponKey = 'def_weapon%d';
   SBestKey = 'weapon%d_best';
   SCycleKey = 'weapon%d_cycle';
@@ -381,7 +382,9 @@ begin
     FCurrentWeapon := -1;
     Exit;
   end;
-  if not Assigned(FGame) then
+  // the original always has ammo_types (idWeapon::GetAmmoNameForNum stops the game without it); the synthetic data
+  // of the tests may not: the player then has no weapon entity, as before the weapons were ported
+  if not (Assigned(FGame) and Assigned(FWorld.FindEntityDef(SAmmoTypesDef))) then
     Exit;
   LEntity := FGame.SpawnEntityClass(SWeaponClass, nil);
   if not (Assigned(LEntity) and Supports(LEntity, ID3PlayerWeapon, LWeapon)) then

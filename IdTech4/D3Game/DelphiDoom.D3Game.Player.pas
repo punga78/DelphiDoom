@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idPlayer (the state only)                  }
 {                                                                              }
@@ -7,9 +7,9 @@
 {  the spectator flag, the angles of the view (idTrigger_Multi::CheckFacing),   }
 {  an inventory of named items (idGameLocal::RequirementMet), what a picked up  }
 {  idItem gives (health, stamina, heartRate, armor, ammo, weapons) and the      }
-{  think that touches the triggers (idEntity::TouchTriggers). No movement,      }
-{  idWeapon, powerups, view, HUD or script object: those need the engine        }
-{  around.                                                                      }
+{  think that touches the triggers (idEntity::TouchTriggers), the usercmd and   }
+{  the weapons (TD3PlayerWeapons). No movement, powerups, view, HUD or script   }
+{  object: those need the engine around.                                        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
