@@ -62,6 +62,9 @@ type
     procedure AddRowCrossings;
     function Assemble: TBlockmapData;
   public
+    /// <summary>
+    /// Builds the blockmap from the vertexes and lines, listing in each block the lines that touch it once; raises EBlockmapException when a line lies outside the blockmap area.
+    /// </summary>
     function Build(const AVertexes: TArray<TBlockmapPoint>;
       const ALines: TArray<TBlockmapLine>): TBlockmapData;
   end;

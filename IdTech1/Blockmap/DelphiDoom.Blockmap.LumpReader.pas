@@ -25,7 +25,11 @@ type
     class function ReadWord(const ALump: TBytes; const AIndex: Integer): Word; static;
     class function ReadSmallInt(const ALump: TBytes; const AIndex: Integer): SmallInt; static;
   public
+    /// <summary>Returns whether the lump has a full header and its columns times rows fit in the lump.</summary>
     function IsUsable(const ALump: TBytes): Boolean;
+    /// <summary>
+    /// Decodes the lump into a blockmap: 16 bit values (header signed, offsets and lines unsigned except the -1 list end) plus origin, columns and rows.
+    /// </summary>
     function Read(const ALump: TBytes): TBlockmapData;
   end;
 

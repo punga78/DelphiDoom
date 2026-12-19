@@ -33,6 +33,9 @@ type
   strict private
     class procedure CheckIndex(const AIndex, ACount: Integer); static;
   public
+    /// <summary>
+    /// Projects onto the line each vertex of a slanted seg that is not an end of its line and was not moved yet, correcting the vertexes in place; raises EBlockmapException on an index out of range.
+    /// </summary>
     procedure Remove(var AVertexes: TArray<TBlockmapPoint>; const ASegs: TArray<TBlockmapSeg>);
   end;
 
