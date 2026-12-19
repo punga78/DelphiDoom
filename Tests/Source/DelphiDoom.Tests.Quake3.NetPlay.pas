@@ -600,7 +600,7 @@ begin
   Assert.AreEqual(Q3_EXIT_OK, FServer.Run, FServerOutput.ToString);
   LTexts := CollectDatagrams(LMaster);
   // one at the start of the level (SV_SpawnServer), none for the next ones (300 seconds), two when the program ends
-  Assert.AreEqual(3, Length(LTexts), FServerOutput.ToString);
+  Assert.AreEqual(3, Integer(Length(LTexts)), FServerOutput.ToString);
   for LText in LTexts do
     Assert.AreEqual('heartbeat QuakeArena-1'#10, LText);
   Assert.Contains(FServerOutput.ToString, 'Resolving 10.0.0.9');
@@ -616,7 +616,7 @@ begin
   FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '-listen', '+set', 'dedicated', '1', '+set',
     'sv_master1', '10.0.0.9', '+set', 'g_gametype', '0', '+map', 'oa_dm1', '-frames', '6'], FServerOutput, 1);
   Assert.AreEqual(Q3_EXIT_OK, FServer.Run, FServerOutput.ToString);
-  Assert.AreEqual(0, Length(CollectDatagrams(LMaster)));
+  Assert.AreEqual(0, Integer(Length(CollectDatagrams(LMaster))));
   Assert.DoesNotContain(FServerOutput.ToString, 'Resolving');
 end;
 
@@ -630,11 +630,11 @@ begin
     'sv_master1', '10.0.0.9', '+set', 'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
   for LFrame := 1 to 4 do
     FServer.Parts.Loop.RunFrame;
-  Assert.AreEqual(1, Length(CollectDatagrams(LMaster)), 'partenza');
+  Assert.AreEqual(1, Integer(Length(CollectDatagrams(LMaster))), 'partenza');
   FServer.Parts.Console.Commands.ExecuteString('heartbeat');
-  Assert.AreEqual(0, Length(CollectDatagrams(LMaster)), 'il comando non invia da solo');
+  Assert.AreEqual(0, Integer(Length(CollectDatagrams(LMaster))), 'il comando non invia da solo');
   FServer.Parts.Loop.RunFrame;
-  Assert.AreEqual(1, Length(CollectDatagrams(LMaster)), 'fotogramma seguente');
+  Assert.AreEqual(1, Integer(Length(CollectDatagrams(LMaster))), 'fotogramma seguente');
 end;
 
 procedure TTestQ3NetPlay.IlMasterDelServerDovrebbeSeguireIlProtocollo;
