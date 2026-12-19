@@ -18,7 +18,11 @@ type
   strict private
     FFileSystem: IGameFileSystem;
   public
+    /// <summary>Wraps the game file system; raises EArgumentNilException when it is nil</summary>
     constructor Create(const AFileSystem: IGameFileSystem);
+    /// <summary>
+    /// Reads a file through the file system; returns False and nil data for an empty name or a missing file
+    /// </summary>
     function ReadFile(const AName: AnsiString; out AData: TBytes): Boolean;
   end;
 

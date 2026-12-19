@@ -36,6 +36,7 @@ type
   strict private
     FLog: ILog;
   public
+    /// <summary>Keeps the optional log used for the TGA warnings</summary>
     constructor Create(const ALog: ILog = nil);
     /// <summary>The name is only used in the messages</summary>
     function Read(const AName: AnsiString; const AData: TBytes): TQ3RenderImage;

@@ -32,6 +32,9 @@ type
     FFaceCulling: Integer;
     FStateBits: Cardinal;
   public
+    /// <summary>
+    /// Binds the sink that receives the GL calls; raises EArgumentNilException when nil. Starts in the default state (unit 0, GL_MODULATE, culling unknown)
+    /// </summary>
     constructor Create(const ASink: IQ3GlSink);
     /// <summary>A call that does not go through the state (the C calls qgl directly)</summary>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
@@ -47,7 +50,9 @@ type
     procedure State(AStateBits: Cardinal);
     /// <summary>glState.faceCulling = -1: the next GL_Cull sets it again</summary>
     procedure ForgetFaceCulling;
+    /// <summary>The texture unit currently selected (0 or 1)</summary>
     property CurrentTmu: Integer read FCurrentTmu;
+    /// <summary>The GLS_* state bits last applied by State</summary>
     property StateBits: Cardinal read FStateBits;
   end;
 

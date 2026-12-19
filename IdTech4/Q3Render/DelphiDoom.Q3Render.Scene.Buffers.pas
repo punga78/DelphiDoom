@@ -40,6 +40,7 @@ type
     FMaxPolyVerts: Integer;
     function FogIndexOf(const AVerts: TArray<TQ3PolyVert>): Integer;
   public
+    /// <summary>Sets the limits for polys and poly vertexes; the lists start empty</summary>
     constructor Create(AMaxPolys, AMaxPolyVerts: Integer);
     destructor Destroy; override;
     /// <summary>The fogs of the world that polys are tested against (world_t.fogs, entry 0 is no fog); empty if none</summary>
@@ -57,12 +58,17 @@ type
     ///   the shader is a table index (the check for the null shader is the caller's)
     /// </summary>
     procedure AddPolys(AShader, ANumVerts: Integer; const AVerts: TArray<TQ3PolyVert>; ANumPolys: Integer);
+    /// <summary>Number of entities added in the frame, across all scenes</summary>
     function EntityCount: Integer;
+    /// <summary>Number of dynamic lights added in the frame, across all scenes</summary>
     function DlightCount: Integer;
+    /// <summary>Number of polys added in the frame, across all scenes</summary>
     function PolyCount: Integer;
     /// <summary>The entities, dlights and polys of the open scene (from the first of it)</summary>
     function SceneEntities: TArray<TQ3RefEntity>;
+    /// <summary>The dynamic lights added since the scene was opened</summary>
     function SceneDlights: TArray<TQ3DynamicLight>;
+    /// <summary>The polys added since the scene was opened</summary>
     function ScenePolys: TArray<TQ3ScenePoly>;
     /// <summary>r_firstScene* = r_num*: the scene that was rendered is closed</summary>
     procedure CloseScene;

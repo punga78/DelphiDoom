@@ -73,6 +73,9 @@ type
     procedure AddWorldSurface(ASurface, ADlightBits: Integer);
     procedure RecursiveWorldNode(ANode, APlaneBits, ADlightBits: Integer);
   public
+    /// <summary>
+    /// Binds the world and the shader table to the adder and resolves the shader of every surface; raises EArgumentNilException when either is nil
+    /// </summary>
     constructor Create(const AWorld: IQ3RenderWorld; const AShaders: IQ3ShaderTable;
       const ASettings: TQ3RenderSettings);
     /// <summary>The shader table index of a surface (what ShaderForShaderNum resolved)</summary>
@@ -93,6 +96,7 @@ type
     ///   the viewer is the one of the orientation (tr.or.viewOrigin)
     /// </summary>
     procedure AddBrushModelSurfaces(ABrushIndex: Integer; const AOrientationViewOrigin: TQ3Vec3);
+    /// <summary>The front end statistics counted while adding the surfaces of the views</summary>
     property Stats: TQ3FrontEndStats read FStats;
     /// <summary>The number of the nodes that the last marking left visible</summary>
     function VisibleNodeCount: Integer;
