@@ -21,16 +21,17 @@ unit DelphiDoom.D3Game.EntityFx;
 interface
 
 uses
-  DelphiDoom.Decl.Fx.Types, DelphiDoom.Decl.Fx.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
+  DelphiDoom.Decl.Fx.Types, DelphiDoom.Decl.Fx.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.FxDecls.Intf,
+  DelphiDoom.D3Game.FxRenderModels.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase,
+  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
 
 type
   /// <summary>
   ///   idEntityFx (<c>func_fx</c>): plays the actions of an effect declaration. Part of what is seen is not there
-  ///   (lights, models, particles, view shake, radius push, projectiles of <c>launch</c>); the decals go to
-  ///   idGameLocal::ProjectDecal; the times, the sounds and every random number are at the same points as the
-  ///   original.
+  ///   (lights, view shake, radius push, projectiles of <c>launch</c>); the decals go to idGameLocal::ProjectDecal;
+  ///   the actions <c>model</c>, <c>particle</c> and <c>attachEntity</c> are entity definitions of the render world
+  ///   (with the render models of the effects; without them nothing is presented); the times, the sounds and every
+  ///   random number are at the same points as the original.
   /// </summary>
   TD3EntityFx = class(TD3Entity)
   strict private
@@ -41,9 +42,15 @@ type
         Start: Integer;
         SoundStarted: Boolean;
         DecalDropped: Boolean;
+        /// <summary>modelDefHandle (-1 none) and renderEntity of the model actions</summary>
+        ModelHandle: Integer;
+        ModelParms: TD3RenderEntityParms;
+        /// <summary>The name of the model gave no model (asked once until the next Setup)</summary>
+        ModelMissing: Boolean;
       end;
   strict private
     FDecls: ID3FxDecls;
+    FRenderModels: ID3FxRenderModels;
     FEffect: IDeclFx;
     FActions: TArray<TActionState>;
     FStarted: Integer;
@@ -54,27 +61,33 @@ type
     procedure Start;
     procedure Stop;
     procedure CleanUp;
+    procedure CleanUpSingleAction(const AAction: TFxAction; var AState: TActionState);
+    procedure PresentModel(const AAction: TFxAction; const AIndex, ATime, AActualStart: Integer);
+    procedure ApplyFade(const AAction: TFxAction; var AState: TActionState; const ATime, AActualStart: Integer);
     function Duration: Integer;
     function ChooseDelay(const AAction: TFxAction): Single;
     procedure Run(const ATime: Integer);
     procedure RunAction(const AIndex, ATime: Integer);
-    procedure PerformAction(const AAction: TFxAction; const AIndex: Integer);
+    procedure PerformAction(const AAction: TFxAction; const AIndex, ATime, AActualStart: Integer);
     procedure EventTrigger(const AActivator: TD3Entity);
     procedure EventClearFx;
   public
-    /// <summary>An effect over the declarations</summary>
+    /// <summary>An effect over the declarations and the render models of its actions (nil: none presented)</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-      const ADecls: ID3FxDecls);
+      const ADecls: ID3FxDecls; const ARenderModels: ID3FxRenderModels = nil);
+    /// <summary>~idEntityFx: CleanUp (the entity definitions of the actions are freed)</summary>
+    destructor Destroy; override;
     /// <summary>idEntityFx::Spawn (the spawn of idEntity runs first)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> lines: <c>activate</c> and <c>_killfx</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>
     ///   Declares <c>idEntityFx</c> (superclass <c>idEntity</c>) with its events. It is not in <c>TD3WorldClasses</c>,
-    ///   so that the numbers of the types of the golden files stay: call it before <c>TD3ClassSystem.Init</c>.
+    ///   so that the numbers of the types of the golden files stay: call it before <c>TD3ClassSystem.Init</c>. The
+    ///   render models of the actions may be nil (no model or particle action is presented).
     /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-      const AGame: TD3GameLocal; const ADecls: ID3FxDecls); static;
+      const AGame: TD3GameLocal; const ADecls: ID3FxDecls; const ARenderModels: ID3FxRenderModels = nil); static;
     /// <summary>idEntityFx::Think: the actions, then the physics (it does not run idEntity::Think)</summary>
     procedure Think; override;
     /// <summary>The time the effect started; -1 when it is not set up, 0 when it is set up and not started</summary>
@@ -85,7 +98,8 @@ implementation
 
 uses
   System.SysUtils, System.AnsiStrings, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Types;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Geometry.Mat3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
   // idPhysics_Static::GetGravity is ( 0, 0, -g_gravity ): its direction is down
@@ -97,28 +111,40 @@ const
   D3_FX_REMOVE_SECONDS = 0.1;
   D3_FX_MILLISECONDS = 1000;
   D3_SEC2MS = 1000;
+  // MS2SEC( t ) is ( t ) * 0.001f: a float factor
+  D3_MS2SEC: Single = 0.001;
 
 constructor TD3EntityFx.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-  const ADecls: ID3FxDecls);
+  const ADecls: ID3FxDecls; const ARenderModels: ID3FxRenderModels);
 begin
   inherited Create(AWorld, AEventCanceller);
   FDecls := ADecls;
+  FRenderModels := ARenderModels;
   FStarted := -1;
   FNextTriggerTime := -1;
 end;
 
+destructor TD3EntityFx.Destroy;
+begin
+  CleanUp;
+  FEffect := nil;
+  inherited Destroy;
+end;
+
 class procedure TD3EntityFx.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const AGame: TD3GameLocal; const ADecls: ID3FxDecls);
+  const AGame: TD3GameLocal; const ADecls: ID3FxDecls; const ARenderModels: ID3FxRenderModels);
 var
   LGame: TD3GameLocal;
   LDecls: ID3FxDecls;
+  LRenderModels: ID3FxRenderModels;
 begin
   LGame := AGame;
   LDecls := ADecls;
+  LRenderModels := ARenderModels;
   DeclareEvents(AClasses.Declare(SEntityFxClass, D3_ENTITY_CLASS_NAME,
     function: TD3Class
     begin
-      Result := TD3EntityFx.Create(LGame, LGame, LDecls);
+      Result := TD3EntityFx.Create(LGame, LGame, LDecls, LRenderModels);
     end, TD3EntityFx.SpawnClass), AEvents);
 end;
 
@@ -183,6 +209,8 @@ begin
     FActions[LIndex].Delay := ChooseDelay(FEffect.GetEvent(LIndex));
     FActions[LIndex].Start := -1;
     FActions[LIndex].DecalDropped := False;
+    FActions[LIndex].ModelHandle := -1;
+    FActions[LIndex].ModelMissing := False;
   end;
 end;
 
@@ -208,7 +236,19 @@ begin
   if not Assigned(FEffect) then
     Exit;
   for LIndex := 0 to FEffect.GetNumEvents - 1 do
-    FActions[LIndex].Start := -1;
+    CleanUpSingleAction(FEffect.GetEvent(LIndex), FActions[LIndex]);
+end;
+
+procedure TD3EntityFx.CleanUpSingleAction(const AAction: TFxAction; var AState: TActionState);
+begin
+  // the light definitions are not ported; a model of a sibling or of attachEntity is not freed, as the original
+  if (AState.ModelHandle <> -1) and (AAction.Sibling = -1) and (AAction.ActionType <> FX_ATTACHENTITY) then
+  begin
+    if Assigned(FRenderModels) then
+      FRenderModels.FreeEntityDef(AState.ModelHandle);
+    AState.ModelHandle := -1;
+  end;
+  AState.Start := -1;
 end;
 
 procedure TD3EntityFx.Stop;
@@ -299,14 +339,90 @@ begin
     LUse := AIndex
   else
     LUse := LAction.Sibling;
-  PerformAction(LAction, LUse);
+  PerformAction(LAction, LUse, ATime, LActualStart);
 end;
 
-procedure TD3EntityFx.PerformAction(const AAction: TFxAction; const AIndex: Integer);
+procedure TD3EntityFx.PresentModel(const AAction: TFxAction; const AIndex, ATime, AActualStart: Integer);
+var
+  LParms: TD3RenderEntityParms;
+  LAxis: TIdMat3;
+begin
+  if not Assigned(FRenderModels) then
+    Exit;
+  if AAction.ExplicitAxis then
+    LAxis := AAction.Axis
+  else
+    LAxis := GetPhysics.GetAxis;
+  if FActions[AIndex].ModelHandle = -1 then
+  begin
+    if FActions[AIndex].ModelMissing then
+      Exit;
+    LParms := Default(TD3RenderEntityParms);
+    LParms.Origin := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin + AAction.Offset);
+    LParms.Axis := TD3ClipConvert.ToGeo(LAxis);
+    LParms.Model := FRenderModels.FindModel(AAction.Data);
+    LParms.ShaderParms[D3_SHADERPARM_RED] := 1.0;
+    LParms.ShaderParms[D3_SHADERPARM_GREEN] := 1.0;
+    LParms.ShaderParms[D3_SHADERPARM_BLUE] := 1.0;
+    LParms.ShaderParms[D3_SHADERPARM_TIMEOFFSET] := -(ATime * D3_MS2SEC);
+    LParms.ShaderParms[D3_SHADERPARM_ALPHA] := 1.0;
+    LParms.ShaderParms[D3_SHADERPARM_ACTIVE] := 0.0;
+    // the original always has a model (the default one for a name it cannot find): here nothing is added
+    if not Assigned(LParms.Model) then
+    begin
+      FActions[AIndex].ModelMissing := True;
+      Exit;
+    end;
+    // renderEntity.bounds: the world takes the bounds of a model without a callback from the model itself
+    LParms.Bounds := LParms.Model.Bounds;
+    FActions[AIndex].ModelParms := LParms;
+    FActions[AIndex].ModelHandle := FRenderModels.AddEntityDef(LParms);
+  end
+  else if AAction.TrackOrigin then
+  begin
+    // as the original: the origin follows, the definition is updated only by a fade
+    FActions[AIndex].ModelParms.Origin := TD3ClipConvert.ToGeo(GetPhysics.GetOrigin + AAction.Offset);
+    FActions[AIndex].ModelParms.Axis := TD3ClipConvert.ToGeo(LAxis);
+  end;
+  ApplyFade(AAction, FActions[AIndex], ATime, AActualStart);
+end;
+
+procedure TD3EntityFx.ApplyFade(const AAction: TFxAction; var AState: TActionState; const ATime,
+  AActualStart: Integer);
+var
+  LFadeTime: Single;
+  LPercent: Single;
+  LValue: Single;
+begin
+  if (AAction.FadeInTime = 0) and (AAction.FadeOutTime = 0) then
+    Exit;
+  if AAction.FadeInTime <> 0 then
+    LFadeTime := AAction.FadeInTime
+  else
+    LFadeTime := AAction.FadeOutTime;
+  // the original divides in extended precision and stores a float
+  LPercent := (ATime - AActualStart) / (Double(D3_FX_MILLISECONDS) * Double(LFadeTime));
+  if LPercent > 1.0 then
+    LPercent := 1.0;
+  if AState.ModelHandle = -1 then
+    Exit;
+  if AAction.FadeInTime <> 0 then
+    LValue := LPercent
+  else
+    LValue := 1.0 - LPercent;
+  AState.ModelParms.ShaderParms[D3_SHADERPARM_RED] := LValue;
+  AState.ModelParms.ShaderParms[D3_SHADERPARM_GREEN] := LValue;
+  AState.ModelParms.ShaderParms[D3_SHADERPARM_BLUE] := LValue;
+  FRenderModels.UpdateEntityDef(AState.ModelHandle, AState.ModelParms);
+end;
+
+procedure TD3EntityFx.PerformAction(const AAction: TFxAction; const AIndex, ATime, AActualStart: Integer);
 var
   LLength: Integer;
 begin
   case AAction.ActionType of
+    FX_ATTACHENTITY, FX_PARTICLE, FX_MODEL:
+      PresentModel(AAction, AIndex, ATime, AActualStart);
     FX_SOUND:
       if not FActions[AIndex].SoundStarted then
       begin
