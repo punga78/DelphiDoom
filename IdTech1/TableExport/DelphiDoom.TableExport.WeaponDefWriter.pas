@@ -29,10 +29,14 @@ type
     FHasLevel: Boolean;
     function Write(const AWeapon: TExportWeapon): string;
   public
+    /// <summary>
+    /// Binds the writer to the game profile and to the weapon, state, enum and flag sources; raises EArgumentNilException when a source is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     constructor Create(const AProfile: TExportProfile; const AWeapons: IExportWeaponSource;
       const AStates: IExportStateSource; const AEnums: IExportEnumNames; const AFlags: IExportFlagNames);
     destructor Destroy; override;
+    /// <summary>Writes the WEAPON definitions of all the weapons, one after the other.</summary>
     function WriteAll: string;
   end;
 

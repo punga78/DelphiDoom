@@ -26,6 +26,7 @@ type
     class function ActionText(const AState: TExportState): string; static;
     class function DurationText(const AState: TExportState): string; static;
   public
+    /// <summary>Binds the chain writer to the state source; raises EArgumentNilException when it is nil.</summary>
     /// <exception cref="EArgumentNilException">AStates is nil</exception>
     constructor Create(const AStates: IExportStateSource);
     /// <summary>Nothing is written if AFirstState is 0 or less</summary>

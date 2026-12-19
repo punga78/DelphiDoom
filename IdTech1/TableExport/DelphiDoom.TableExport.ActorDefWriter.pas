@@ -31,11 +31,16 @@ type
     procedure AddFlags(const AText: TExportIndentedText; const AThing: TExportThing);
     procedure AddStates(const AText: TExportIndentedText; const AThing: TExportThing);
   public
+    /// <summary>
+    /// Binds the writer to the thing, state, enum name, flag name and lookup sources it formats from; raises EArgumentNilException when one is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     constructor Create(const AThings: IExportThingSource; const AStates: IExportStateSource;
       const AEnums: IExportEnumNames; const AFlags: IExportFlagNames; const ALookups: IExportLookups);
     destructor Destroy; override;
+    /// <summary>Writes the ACTOR definitions of all the things, one after the other.</summary>
     function WriteAll: string;
+    /// <summary>Writes the ACTOR definition of the thing at the index.</summary>
     function Write(AIndex: Integer): string;
   end;
 

@@ -42,11 +42,17 @@ type
     procedure AddMusic(const ALines: TList<string>);
     procedure AddSounds(const ALines: TList<string>);
   public
+    /// <summary>
+    /// Binds the writer to the game profile and to the thing, state, weapon, settings, flag name and lookup sources; raises EArgumentNilException when a source is nil.
+    /// </summary>
     /// <exception cref="EArgumentNilException">A source is nil</exception>
     constructor Create(const AProfile: TExportProfile; const AThings: IExportThingSource;
       const AStates: IExportStateSource; const AWeapons: IExportWeaponSource;
       const ASettings: IExportSettingsSource; const AFlags: IExportFlagNames;
       const ALookups: IExportLookups);
+    /// <summary>
+    /// Writes the whole patch (header, things, states, weapons, ammo, misc, pars, strings, music, sounds) as lines of text.
+    /// </summary>
     function Write: TArray<string>;
   end;
 

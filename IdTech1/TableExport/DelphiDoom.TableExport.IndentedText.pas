@@ -20,7 +20,11 @@ type
     FText: string;
     FLevel: Integer;
   public
+    /// <summary>
+    /// Appends the line with the current indentation and CR LF; a line "}" lowers the level before it is written and a line "{" raises it afterwards.
+    /// </summary>
     procedure AddLine(const ALine: string);
+    /// <summary>The text written so far.</summary>
     property Text: string read FText;
   end;
 

@@ -46,6 +46,9 @@ type
     class function PLF(const AName: string; AIndex: Integer; ASet: TExportFlagSet): TExportPascalLine; static;
     class function PLG(const AName: string; AIndex: Integer; AGroup: TExportGroup): TExportPascalLine; static;
   public
+    /// <summary>
+    /// Returns the profile of the game: its line tables for things, states, weapons, ammo and misc, and the par time layout.
+    /// </summary>
     class function ForGame(AGame: TExportGame): TExportProfile; static;
     /// <summary>DOOM, HERETIC, HEXEN or STRIFE</summary>
     class function NameOf(AGame: TExportGame): string; static;
