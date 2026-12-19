@@ -57,7 +57,8 @@ uses
   System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DummyClient,
   DelphiDoom.Quake3.Screen.Intf, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Q3Render.Host.Adapter,
-  DelphiDoom.Tests.Quake3.ScreenFake, DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.GlContextFake, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip;
+  DelphiDoom.Tests.Quake3.ScreenFake, DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.GlContextFake,
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip;
 
 procedure TTestQ3NetMarks.Setup;
 begin
