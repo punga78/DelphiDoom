@@ -172,6 +172,10 @@ type
     // A_SetFrightened
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF2_EX_FRIGHTENED in the actor's flags2_ex, which the monster AI uses to make the monster run away from
+    ///   its target. Used as a state action in ACTORDEF/DECORATE states; the opposite is A_UnSetFrightened.
+    /// </summary>
     class procedure A_SetFrightened(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -179,6 +183,9 @@ type
     // A_UnSetFrightened
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF2_EX_FRIGHTENED from the actor's flags2_ex, ending the frightened condition set by A_SetFrightened.
+    /// </summary>
     class procedure A_UnSetFrightened(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -186,6 +193,10 @@ type
     // A_SetNoDamage
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF2_EX_NODAMAGE in the actor's flags2_ex, making it ignore damage until A_UnSetNoDamage clears the
+    ///   flag.
+    /// </summary>
     class procedure A_SetNoDamage(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -193,6 +204,9 @@ type
     // A_UnSetNoDamage
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF2_EX_NODAMAGE from the actor's flags2_ex so the actor can be damaged again.
+    /// </summary>
     class procedure A_UnSetNoDamage(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -200,6 +214,10 @@ type
     // A_Missile
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF_MISSILE in the actor's flags, so it starts to behave as a projectile for collisions and damage.
+    ///   Takes no parameters; the opposite is A_NoMissile.
+    /// </summary>
     class procedure A_Missile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -207,6 +225,9 @@ type
     // A_NoMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF_MISSILE from the actor's flags so it stops being treated as a projectile.
+    /// </summary>
     class procedure A_NoMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -214,6 +235,10 @@ type
     // A_Blocking
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF_SOLID in the actor's flags so that it blocks movement again. Takes no parameters; same effect as
+    ///   A_SetSolid.
+    /// </summary>
     class procedure A_Blocking(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -221,6 +246,11 @@ type
     // A_DoNotRunScripts
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF2_EX_DONTRUNSCRIPTS in the actor's flags2_ex, so that line specials are no longer triggered by this
+    ///   actor when it crosses, shoots or uses lines (the flag is tested in the line-crossing, shoot and use code).
+    ///   Undone by A_DoRunScripts.
+    /// </summary>
     class procedure A_DoNotRunScripts(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -228,6 +258,10 @@ type
     // A_DoRunScripts
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF2_EX_DONTRUNSCRIPTS from the actor's flags2_ex, so the actor can again trigger line specials when
+    ///   it crosses, shoots or uses lines.
+    /// </summary>
     class procedure A_DoRunScripts(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -235,6 +269,9 @@ type
     // A_SetSolid
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF_SOLID in the actor's flags so that other things can no longer walk through it.
+    /// </summary>
     class procedure A_SetSolid(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -242,6 +279,9 @@ type
     // A_UnSetSolid
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF_SOLID from the actor's flags so that other things can walk through it.
+    /// </summary>
     class procedure A_UnSetSolid(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -249,6 +289,10 @@ type
     // A_SetFloat
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF_FLOAT in the actor's flags, making it a floating monster that moves freely in the vertical
+    ///   direction.
+    /// </summary>
     class procedure A_SetFloat(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -256,6 +300,9 @@ type
     // A_UnSetFloat
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears both MF_FLOAT and MF_INFLOAT from the actor's flags, so it stops floating and falls under gravity.
+    /// </summary>
     class procedure A_UnSetFloat(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -263,6 +310,10 @@ type
     // A_SetPushFactor
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's pushfactor (fixed point) to parameter 0 of the state, the multiplier applied when something
+    ///   pushes the actor. Needs one parameter.
+    /// </summary>
     class procedure A_SetPushFactor(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -270,6 +321,9 @@ type
     // A_SetGravity
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's gravity multiplier (fixed point) to parameter 0 of the state. Needs one parameter.
+    /// </summary>
     class procedure A_SetGravity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -277,6 +331,9 @@ type
     // A_SetFloorBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF3_EX_FLOORBOUNCE in the actor's flags3_ex so it bounces when it hits a floor.
+    /// </summary>
     class procedure A_SetFloorBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -284,6 +341,9 @@ type
     // A_UnSetFloorBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF3_EX_FLOORBOUNCE from the actor's flags3_ex.
+    /// </summary>
     class procedure A_UnSetFloorBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -291,6 +351,9 @@ type
     // A_SetCeilingBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF3_EX_CEILINGBOUNCE in the actor's flags3_ex so it bounces when it hits a ceiling.
+    /// </summary>
     class procedure A_SetCeilingBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -298,6 +361,9 @@ type
     // A_UnSetCeilingBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF3_EX_CEILINGBOUNCE from the actor's flags3_ex.
+    /// </summary>
     class procedure A_UnSetCeilingBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -305,6 +371,9 @@ type
     // A_SetWallBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF3_EX_WALLBOUNCE in the actor's flags3_ex so it bounces off walls.
+    /// </summary>
     class procedure A_SetWallBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -312,6 +381,9 @@ type
     // A_UnSetWallBounce
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF3_EX_WALLBOUNCE from the actor's flags3_ex.
+    /// </summary>
     class procedure A_UnSetWallBounce(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -319,6 +391,9 @@ type
     // A_SetMass
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's mass to the integer in parameter 0 of the state. Needs one parameter.
+    /// </summary>
     class procedure A_SetMass(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -326,6 +401,10 @@ type
     // A_SetTargetMass
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the mass of the actor's target to the integer in parameter 0; does nothing without a target or
+    ///   parameters.
+    /// </summary>
     class procedure A_SetTargetMass(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -333,6 +412,10 @@ type
     // A_SetTracerMass
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the mass of the actor's tracer to the integer in parameter 0; does nothing without a tracer or
+    ///   parameters.
+    /// </summary>
     class procedure A_SetTracerMass(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -340,6 +423,10 @@ type
     // A_SetMasterMass
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the mass of the actor's master to the integer in parameter 0; does nothing without a master or
+    ///   parameters.
+    /// </summary>
     class procedure A_SetMasterMass(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -347,6 +434,10 @@ type
     // A_SetFloatBobPhase
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's bob phase to parameter 0, used as the starting index in the float-bob table; values outside
+    ///   0 to FLOATBOBSIZE-1 are ignored.
+    /// </summary>
     class procedure A_SetFloatBobPhase(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -354,6 +445,11 @@ type
     // A_SetSize
     //
     //==============================================================================
+    /// <summary>
+    ///   Changes the actor's radius (parameter 0) and height (parameter 1); negative values leave that dimension
+    ///   unchanged. When the optional third parameter is true the new size is tested with P_TestMobjLocation and the
+    ///   old size is restored if it does not fit.
+    /// </summary>
     class procedure A_SetSize(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -361,6 +457,10 @@ type
     // A_SetHeight
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's height (fixed point) to parameter 0 of the state without testing whether it fits. Needs one
+    ///   parameter.
+    /// </summary>
     class procedure A_SetHeight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -368,6 +468,9 @@ type
     // A_SetFriction
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's friction (fixed point) to parameter 0 of the state. Needs one parameter.
+    /// </summary>
     class procedure A_SetFriction(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -375,6 +478,9 @@ type
     // A_SetPainChance
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's painchance to the integer in parameter 0 of the state (0-255 scale).
+    /// </summary>
     class procedure A_SetPainChance(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -382,6 +488,10 @@ type
     // A_SetInteractive
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF2_EX_INTERACTIVE in the actor's flags2_ex so the player's use action can activate it (a living actor
+    ///   whose mobjinfo has an interact state enters that state when used).
+    /// </summary>
     class procedure A_SetInteractive(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -389,6 +499,10 @@ type
     // A_UnSetInteractive
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF2_EX_INTERACTIVE from the actor's flags2_ex so the use action no longer triggers its interact
+    ///   state.
+    /// </summary>
     class procedure A_UnSetInteractive(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -396,6 +510,10 @@ type
     // A_SetMonsterInfight
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF2_EX_DONTINFIGHTMONSTERS in the actor's flags2_ex so the actor does not fight other monsters. Undone
+    ///   by A_UnSetMonsterInfight.
+    /// </summary>
     class procedure A_SetMonsterInfight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -403,6 +521,9 @@ type
     // A_UnSetMonsterInfight
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF2_EX_DONTINFIGHTMONSTERS from the actor's flags2_ex so the actor may infight again.
+    /// </summary>
     class procedure A_UnSetMonsterInfight(actor: Pmobj_t); static;
   end;
 
@@ -418,6 +539,11 @@ type
     // A_SetTranslucent
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's alpha from parameter 0 (fixed point) and adjusts MF_SHADOW and the render style: alpha at
+    ///   or below zero gives a shadow, alpha at or above one gives a normal opaque sprite, in between a translucent
+    ///   style. An optional parameter 1 names the render style (normal, translucent, add, subtract).
+    /// </summary>
     class procedure A_SetTranslucent(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -425,6 +551,10 @@ type
     // A_FadeOut
     //
     //==============================================================================
+    /// <summary>
+    ///   Reduces the actor's alpha by parameter 0 (fixed point, default 10 percent), switching a normal render style
+    ///   to translucent first. When alpha reaches zero the actor is removed with P_RemoveMobj.
+    /// </summary>
     class procedure A_FadeOut(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -432,6 +562,10 @@ type
     // A_FadeOut10
     //
     //==============================================================================
+    /// <summary>
+    ///   Fades the actor out by 10 percent of full alpha through the shared Do_FadeOut helper; the actor is removed
+    ///   when it becomes fully transparent.
+    /// </summary>
     class procedure A_FadeOut10(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -439,6 +573,10 @@ type
     // A_FadeOut20
     //
     //==============================================================================
+    /// <summary>
+    ///   Fades the actor out by 20 percent of full alpha through the shared Do_FadeOut helper; the actor is removed
+    ///   when it becomes fully transparent.
+    /// </summary>
     class procedure A_FadeOut20(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -446,6 +584,10 @@ type
     // A_FadeOut30
     //
     //==============================================================================
+    /// <summary>
+    ///   Fades the actor out by 30 percent of full alpha through the shared Do_FadeOut helper; the actor is removed
+    ///   when it becomes fully transparent.
+    /// </summary>
     class procedure A_FadeOut30(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -453,6 +595,10 @@ type
     // A_FadeIn
     //
     //==============================================================================
+    /// <summary>
+    ///   Increases the actor's alpha by parameter 0 (fixed point, default 10 percent); does nothing for a normal
+    ///   render style. When alpha reaches full it is clamped and the style returns to normal.
+    /// </summary>
     class procedure A_FadeIn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -460,6 +606,9 @@ type
     // A_FadeIn10
     //
     //==============================================================================
+    /// <summary>
+    ///   Fades the actor in by 10 percent of full alpha through the shared Do_FadeIn helper.
+    /// </summary>
     class procedure A_FadeIn10(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -467,6 +616,9 @@ type
     // A_FadeIn20
     //
     //==============================================================================
+    /// <summary>
+    ///   Fades the actor in by 20 percent of full alpha through the shared Do_FadeIn helper.
+    /// </summary>
     class procedure A_FadeIn20(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -474,6 +626,9 @@ type
     // A_FadeIn30
     //
     //==============================================================================
+    /// <summary>
+    ///   Fades the actor in by 30 percent of full alpha through the shared Do_FadeIn helper.
+    /// </summary>
     class procedure A_FadeIn30(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -481,6 +636,9 @@ type
     // A_GhostOn
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF_SHADOW in the actor's flags so it is drawn with the fuzz (partial invisibility) effect.
+    /// </summary>
     class procedure A_GhostOn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -488,6 +646,9 @@ type
     // A_GhostOff
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF_SHADOW from the actor's flags so it is drawn normally again.
+    /// </summary>
     class procedure A_GhostOff(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -495,6 +656,9 @@ type
     // A_SetScale
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's sprite scale (fixed point) to parameter 0 of the state. Needs one parameter.
+    /// </summary>
     class procedure A_SetScale(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -502,6 +666,11 @@ type
     // A_GlowLight
     //
     //==============================================================================
+    /// <summary>
+    ///   Makes the actor emit a dynamic light of the colour named in parameter 0 (WHITE, RED, GREEN, BLUE, YELLOW;
+    ///   anything else means none). Clears MF_EX_LIGHT and sets the matching MF_EX light flag in flags_ex; the colour
+    ///   name is resolved once and cached.
+    /// </summary>
     class procedure A_GlowLight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -509,6 +678,9 @@ type
     // A_FlipSprite
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF3_EX_FLIPSPRITE in the actor's flags3_ex so its sprite is drawn mirrored.
+    /// </summary>
     class procedure A_FlipSprite(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -516,6 +688,10 @@ type
     // A_RandomFlipSprite
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets MF3_EX_FLIPSPRITE when a random byte is above parameter 0 (so parameter 0 is the chance of not
+    ///   flipping, 0-255).
+    /// </summary>
     class procedure A_RandomFlipSprite(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -523,6 +699,9 @@ type
     // A_NoFlipSprite
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF3_EX_FLIPSPRITE from the actor's flags3_ex so the sprite is drawn unmirrored.
+    /// </summary>
     class procedure A_NoFlipSprite(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -530,6 +709,9 @@ type
     // A_RandomNoFlipSprite
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears MF3_EX_FLIPSPRITE when a random byte is above parameter 0 of the state.
+    /// </summary>
     class procedure A_RandomNoFlipSprite(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -537,6 +719,11 @@ type
     // A_ChangeSpriteFlip
     //
     //==============================================================================
+    /// <summary>
+    ///   Toggles the sprite flip flag. It acts always when there are no parameters or when parameter 0 is TRUE,
+    ///   otherwise with a probability given by parameter 0 (compared with a random byte). Note that the test uses the
+    ///   expression flags3_ex or MF3_EX_FLIPSPRITE which is always non zero, so as written it always clears the flag.
+    /// </summary>
     class procedure A_ChangeSpriteFlip(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -544,6 +731,10 @@ type
     // A_SetRenderStyle
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's render style from the style name in parameter 0 and, if given, its alpha from parameter 1
+    ///   (fixed point, clamped to 0..FRACUNIT).
+    /// </summary>
     class procedure A_SetRenderStyle(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -551,6 +742,11 @@ type
     // A_FadeTo
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves the actor's alpha toward the target in parameter 0 by the amount in parameter 1 per call, without
+    ///   overshooting. Optional parameter 2 holds FTF flags (or true meaning FTF_REMOVE): FTF_CLAMP clamps alpha to
+    ///   0..1, FTF_REMOVE removes the actor once the target alpha is reached.
+    /// </summary>
     class procedure A_FadeTo(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -558,6 +754,10 @@ type
     // A_SetSpriteDX
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the horizontal sprite offset (spriteDX, fixed point) of the actor to parameter 0 of the state; the
+    ///   renderer shifts the drawn sprite by this amount. Needs one parameter.
+    /// </summary>
     class procedure A_SetSpriteDX(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -565,6 +765,10 @@ type
     // A_SetSpriteDY
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the vertical sprite offset (spriteDY, fixed point) of the actor to parameter 0 of the state; the
+    ///   renderer shifts the drawn sprite by this amount. Needs one parameter.
+    /// </summary>
     class procedure A_SetSpriteDY(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -572,6 +776,10 @@ type
     // A_SetTranslation
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's translationname from the string in parameter 0 and rebuilds its colour translation with
+    ///   R_InitMobjTranslation. Uses the MBF21-style argument check.
+    /// </summary>
     class procedure A_SetTranslation(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -579,6 +787,10 @@ type
     // A_SetBloodColor
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's bloodcolor to the id of the blood colour named in parameter 0 of the state. Uses the
+    ///   MBF21-style argument check.
+    /// </summary>
     class procedure A_SetBloodColor(actor: Pmobj_t); static;
   end;
 
@@ -594,6 +806,10 @@ type
     // A_CustomSound1
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the actor's customsound1 from the mobjinfo, if it is not zero. When MF_EX_RANDOMCUSTOMSOUND1 is set
+    ///   the sound is a random list and A_RandomCustomSound1 picks one entry instead.
+    /// </summary>
     class procedure A_CustomSound1(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -601,6 +817,10 @@ type
     // A_CustomSound2
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the actor's customsound2 from the mobjinfo, if it is not zero. When MF_EX_RANDOMCUSTOMSOUND2 is set a
+    ///   random entry of the sound list is played via A_RandomCustomSound2.
+    /// </summary>
     class procedure A_CustomSound2(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -608,6 +828,10 @@ type
     // A_CustomSound3
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the actor's customsound3 from the mobjinfo, if it is not zero. When MF_EX_RANDOMCUSTOMSOUND3 is set a
+    ///   random entry of the sound list is played via A_RandomCustomSound3.
+    /// </summary>
     class procedure A_CustomSound3(mo: Pmobj_t); static;
 
     //==============================================================================
@@ -615,6 +839,11 @@ type
     // P_RandomSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound taken from the random sound list registered for ASoundNum, emitted by AActor. Does
+    ///   nothing when ASoundNum is zero or has no list; passing nil as AActor plays it at full volume with no
+    ///   position. Raises an engine error if the list is empty.
+    /// </summary>
     class procedure P_RandomSound(const actor: Pmobj_t; const soundnum: integer); static;
 
     //==============================================================================
@@ -622,6 +851,10 @@ type
     // A_RandomPainSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's painsound list through P_RandomSound. The sound is played at full volume
+    ///   (no emitter) when MF2_EX_FULLVOLPAIN is set.
+    /// </summary>
     class procedure A_RandomPainSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -629,6 +862,10 @@ type
     // A_RandomSeeSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's seesound list through P_RandomSound; at full volume with no emitter when
+    ///   MF2_EX_FULLVOLSEE is set.
+    /// </summary>
     class procedure A_RandomSeeSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -636,6 +873,10 @@ type
     // A_RandomAttackSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's attacksound list through P_RandomSound; at full volume with no emitter
+    ///   when MF2_EX_FULLVOLATTACK is set.
+    /// </summary>
     class procedure A_RandomAttackSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -643,6 +884,10 @@ type
     // A_RandomDeathSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's deathsound list through P_RandomSound; at full volume with no emitter
+    ///   when MF2_EX_FULLVOLDEATH is set.
+    /// </summary>
     class procedure A_RandomDeathSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -650,6 +895,10 @@ type
     // A_RandomActiveSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's activesound list through P_RandomSound; at full volume with no emitter
+    ///   when MF2_EX_FULLVOLACTIVE is set.
+    /// </summary>
     class procedure A_RandomActiveSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -657,6 +906,10 @@ type
     // A_RandomRipSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's ripsound list through P_RandomSound; at full volume with no emitter when
+    ///   MF4_EX_FULLVOLRIP is set in flags4_ex.
+    /// </summary>
     class procedure A_RandomRipSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -664,6 +917,10 @@ type
     // A_RandomCustomSound1
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's customsound1 list through P_RandomSound, emitted by the actor. Called by
+    ///   A_CustomSound1 when MF_EX_RANDOMCUSTOMSOUND1 is set.
+    /// </summary>
     class procedure A_RandomCustomSound1(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -671,6 +928,10 @@ type
     // A_RandomCustomSound2
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's customsound2 list through P_RandomSound, emitted by the actor. Called by
+    ///   A_CustomSound2 when MF_EX_RANDOMCUSTOMSOUND2 is set.
+    /// </summary>
     class procedure A_RandomCustomSound2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -678,6 +939,10 @@ type
     // A_RandomCustomSound3
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's customsound3 list through P_RandomSound, emitted by the actor. Called by
+    ///   A_CustomSound3 when MF_EX_RANDOMCUSTOMSOUND3 is set.
+    /// </summary>
     class procedure A_RandomCustomSound3(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -685,6 +950,10 @@ type
     // A_RandomCustomSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Picks at random one of the actor's defined custom sounds (customsound1, 2 and 3 greater than zero) and plays
+    ///   it through P_RandomSound. Does nothing if none is defined.
+    /// </summary>
     class procedure A_RandomCustomSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -692,6 +961,9 @@ type
     // A_RandomMeleeSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a random sound of the actor's meleesound list through P_RandomSound, emitted by the actor.
+    /// </summary>
     class procedure A_RandomMeleeSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -699,6 +971,11 @@ type
     // A_Playsound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the sound named by parameter 0 of the state (resolved once to a sound number and cached in the
+    ///   parameter list) from the actor. States without parameters follow the DEHEXTRA convention: misc1 is the sound
+    ///   number, played with no emitter (full volume) when misc2 is not zero.
+    /// </summary>
     class procedure A_Playsound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -706,6 +983,10 @@ type
     // A_PlayWeaponsound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays a sound like A_Playsound: it simply forwards to A_Playsound with the same actor and the same state
+    ///   parameters.
+    /// </summary>
     class procedure A_PlayWeaponsound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -713,6 +994,10 @@ type
     // A_RandomSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays one sound chosen at random among all the sound names listed in the state parameters (each resolved
+    ///   once and cached). Does nothing if the parameters are missing or the chosen sound is not valid.
+    /// </summary>
     class procedure A_RandomSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -720,6 +1005,9 @@ type
     // A_StopSound
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops any sound currently playing from the actor.
+    /// </summary>
     class procedure A_StopSound(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -727,6 +1015,10 @@ type
     // A_WeaponSound
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 weapon sound: arg 0 is the sound and arg 1 is meant to select full volume. As written, the volume flag
+    ///   is read from the same argument as the sound id, so any valid sound plays with no emitter (full volume).
+    /// </summary>
     class procedure A_WeaponSound(player: Pplayer_t; psp: Ppspdef_t); static;
   end;
 
@@ -742,6 +1034,10 @@ type
     // A_SetCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's custom parameter named by string parameter 0 to the integer in parameter 1 (creating it if
+    ///   missing).
+    /// </summary>
     class procedure A_SetCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -749,6 +1045,10 @@ type
     // A_AddCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds the integer in parameter 1 to the actor's custom parameter named by parameter 0; if the parameter does
+    ///   not exist yet it is created with that value.
+    /// </summary>
     class procedure A_AddCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -756,6 +1056,10 @@ type
     // A_SubtractCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Subtracts the integer in parameter 1 from the actor's custom parameter named by parameter 0; if missing it
+    ///   is created as the negated value.
+    /// </summary>
     class procedure A_SubtractCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -763,6 +1067,10 @@ type
     // A_SetTargetCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetCustomParam but acts on the actor's target (parameter 0 name, parameter 1 value); does nothing
+    ///   when there is no target.
+    /// </summary>
     class procedure A_SetTargetCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -770,6 +1078,9 @@ type
     // A_AddTargetCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_AddCustomParam but acts on the actor's target; does nothing when there is no target.
+    /// </summary>
     class procedure A_AddTargetCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -777,6 +1088,9 @@ type
     // A_SubtractTargetCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SubtractCustomParam but acts on the actor's target; does nothing when there is no target.
+    /// </summary>
     class procedure A_SubtractTargetCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -784,6 +1098,9 @@ type
     // A_SetMasterCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetCustomParam but acts on the actor's master; does nothing when there is no master.
+    /// </summary>
     class procedure A_SetMasterCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -791,6 +1108,9 @@ type
     // A_AddMasterCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_AddCustomParam but acts on the actor's master; does nothing when there is no master.
+    /// </summary>
     class procedure A_AddMasterCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -798,6 +1118,9 @@ type
     // A_SubtractMasterCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SubtractCustomParam but acts on the actor's master; does nothing when there is no master.
+    /// </summary>
     class procedure A_SubtractMasterCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -805,6 +1128,9 @@ type
     // A_SetTracerCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetCustomParam but acts on the actor's tracer; does nothing when there is no tracer.
+    /// </summary>
     class procedure A_SetTracerCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -812,6 +1138,9 @@ type
     // A_AddTracerCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_AddCustomParam but acts on the actor's tracer; does nothing when there is no tracer.
+    /// </summary>
     class procedure A_AddTracerCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -819,6 +1148,9 @@ type
     // A_SubtractTracerCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SubtractCustomParam but acts on the actor's tracer; does nothing when there is no tracer.
+    /// </summary>
     class procedure A_SubtractTracerCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -826,6 +1158,10 @@ type
     // A_SetMapStr
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the map-wide script string variable named in parameter 0 to the remaining string parameters joined with
+    ///   spaces. The variable is shared with the scripts of the current map.
+    /// </summary>
     class procedure A_SetMapStr(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -833,6 +1169,10 @@ type
     // A_SetWorldStr
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the world-wide script string variable named in parameter 0 to the remaining string parameters joined
+    ///   with spaces. World variables persist across maps.
+    /// </summary>
     class procedure A_SetWorldStr(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -840,6 +1180,9 @@ type
     // A_SetMapInt
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the map script integer variable named in parameter 0 to the integer in parameter 1.
+    /// </summary>
     class procedure A_SetMapInt(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -847,6 +1190,9 @@ type
     // A_SetWorldInt
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the world script integer variable named in parameter 0 to the integer in parameter 1.
+    /// </summary>
     class procedure A_SetWorldInt(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -854,6 +1200,9 @@ type
     // A_SetMapFloat
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the map script float variable named in parameter 0 to the float in parameter 1.
+    /// </summary>
     class procedure A_SetMapFloat(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -861,6 +1210,9 @@ type
     // A_SetWorldFloat
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the world script float variable named in parameter 0 to the float in parameter 1.
+    /// </summary>
     class procedure A_SetWorldFloat(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -868,6 +1220,10 @@ type
     // A_SetUserVar
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's custom (user) variable named in parameter 0 to the integer in parameter 1, creating it if
+    ///   missing (ZDoom would give an error instead). Same as A_SetCustomParam.
+    /// </summary>
     class procedure A_SetUserVar(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -875,6 +1231,10 @@ type
     // A_SetUserArray
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets one element of an actor's user array: it stores parameter 2 in the custom parameter named name[index]
+    ///   built from parameters 0 and 1. No bounds check; the array is sparse.
+    /// </summary>
     class procedure A_SetUserArray(actor: Pmobj_t); static;
   end;
 
@@ -890,6 +1250,11 @@ type
     // A_GoTo
     //
     //==============================================================================
+    /// <summary>
+    ///   Switches to a named state with a probability: parameter 0 is the chance (compared with a random byte,
+    ///   0-255), parameter 1 the target state name. The state number is resolved once and cached in the parameter
+    ///   list. Needs two parameters.
+    /// </summary>
     class procedure A_GoTo(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -897,6 +1262,10 @@ type
     // A_GoToIfCloser
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 1 when the distance to the target is less than parameter 0 (fixed
+    ///   point). For a player the target is the autoaim target found with P_BulletSlope; no target means no jump.
+    /// </summary>
     class procedure A_GoToIfCloser(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -904,6 +1273,10 @@ type
     // A_GoToIfHealthLower
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 1 when the actor's health is lower than the integer in parameter 0.
+    ///   State number is resolved once and cached.
+    /// </summary>
     class procedure A_GoToIfHealthLower(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -911,6 +1284,11 @@ type
     // A_JumpIf
     //
     //==============================================================================
+    /// <summary>
+    ///   Evaluates the boolean expression in parameter 0 and, if true, jumps to one of the state offsets listed in
+    ///   parameters 1 and following, chosen at random. Needs at least two parameters; skips the change if the picked
+    ///   state is the current one.
+    /// </summary>
     class procedure A_JumpIf(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -918,6 +1296,10 @@ type
     // A_JumpIfCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the actor's custom parameter named in parameter 0 equals the
+    ///   integer in parameter 1. No jump if the target state is the current one.
+    /// </summary>
     class procedure A_JumpIfCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -925,6 +1307,10 @@ type
     // A_JumpIfCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the actor's custom parameter named in parameter 0 is less than
+    ///   the integer in parameter 1.
+    /// </summary>
     class procedure A_JumpIfCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -932,6 +1318,10 @@ type
     // A_JumpIfCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the actor's custom parameter named in parameter 0 is greater
+    ///   than the integer in parameter 1.
+    /// </summary>
     class procedure A_JumpIfCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -939,6 +1329,10 @@ type
     // A_JumpIfTargetCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParam but reads the custom parameter of the actor's target; does nothing when there is no
+    ///   target.
+    /// </summary>
     class procedure A_JumpIfTargetCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -946,6 +1340,10 @@ type
     // A_JumpIfTargetCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParamLess but reads the custom parameter of the actor's target; does nothing when there
+    ///   is no target.
+    /// </summary>
     class procedure A_JumpIfTargetCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -953,6 +1351,10 @@ type
     // A_JumpIfTargetCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParamGreater but reads the custom parameter of the actor's target; does nothing when
+    ///   there is no target.
+    /// </summary>
     class procedure A_JumpIfTargetCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -960,6 +1362,10 @@ type
     // A_JumpIfMasterCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParam but reads the custom parameter of the actor's master; does nothing when there is no
+    ///   master.
+    /// </summary>
     class procedure A_JumpIfMasterCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -967,6 +1373,10 @@ type
     // A_JumpIfMasterCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParamLess but reads the custom parameter of the actor's master; does nothing when there
+    ///   is no master.
+    /// </summary>
     class procedure A_JumpIfMasterCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -974,6 +1384,10 @@ type
     // A_JumpIfMasterCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParamGreater but reads the custom parameter of the actor's master; does nothing when
+    ///   there is no master.
+    /// </summary>
     class procedure A_JumpIfMasterCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -981,6 +1395,10 @@ type
     // A_JumpIfTracerCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParam but reads the custom parameter of the actor's tracer; does nothing when there is no
+    ///   tracer.
+    /// </summary>
     class procedure A_JumpIfTracerCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -988,6 +1406,10 @@ type
     // A_JumpIfTracerCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParamLess but reads the custom parameter of the actor's tracer; does nothing when there
+    ///   is no tracer.
+    /// </summary>
     class procedure A_JumpIfTracerCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -995,6 +1417,10 @@ type
     // A_JumpIfTracerCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_JumpIfCustomParamGreater but reads the custom parameter of the actor's tracer; does nothing when
+    ///   there is no tracer.
+    /// </summary>
     class procedure A_JumpIfTracerCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1002,6 +1428,11 @@ type
     // A_JumpIfMapStringEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script string variable named in parameter 0 equals the
+    ///   string in parameter 1. No jump if the target state is the current one. Needs three parameters. Quirk: it
+    ///   also does nothing when the actor has no target.
+    /// </summary>
     class procedure A_JumpIfMapStringEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1009,6 +1440,10 @@ type
     // A_JumpIfMapStringLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script string variable named in parameter 0 is less
+    ///   than the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapStringLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1016,6 +1451,10 @@ type
     // A_JumpIfMapStringGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script string variable named in parameter 0 is greater
+    ///   than the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapStringGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1023,6 +1462,10 @@ type
     // A_JumpIfMapIntegerEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script integer variable named in parameter 0 equals
+    ///   the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapIntegerEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1030,6 +1473,10 @@ type
     // A_JumpIfMapIntegerLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script integer variable named in parameter 0 is less
+    ///   than the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapIntegerLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1037,6 +1484,11 @@ type
     // A_JumpIfMapIntegerGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script integer variable named in parameter 0 is
+    ///   greater than the integer in parameter 1. No jump if the target state is the current one. Needs three
+    ///   parameters.
+    /// </summary>
     class procedure A_JumpIfMapIntegerGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1044,6 +1496,10 @@ type
     // A_JumpIfMapFloatEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script float variable named in parameter 0 equals the
+    ///   float in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapFloatEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1051,6 +1507,10 @@ type
     // A_JumpIfMapFloatLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script float variable named in parameter 0 is less
+    ///   than the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapFloatLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1058,6 +1518,10 @@ type
     // A_JumpIfMapFloatGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the Map script float variable named in parameter 0 is greater
+    ///   than the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfMapFloatGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1065,6 +1529,10 @@ type
     // A_JumpIfWorldStringEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script string variable named in parameter 0 equals
+    ///   the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfWorldStringEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1072,6 +1540,10 @@ type
     // A_JumpIfWorldStringLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script string variable named in parameter 0 is less
+    ///   than the string in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfWorldStringLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1079,6 +1551,11 @@ type
     // A_JumpIfWorldStringGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script string variable named in parameter 0 is
+    ///   greater than the string in parameter 1. No jump if the target state is the current one. Needs three
+    ///   parameters.
+    /// </summary>
     class procedure A_JumpIfWorldStringGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1086,6 +1563,10 @@ type
     // A_JumpIfWorldIntegerEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script integer variable named in parameter 0 equals
+    ///   the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfWorldIntegerEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1093,6 +1574,10 @@ type
     // A_JumpIfWorldIntegerLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script integer variable named in parameter 0 is less
+    ///   than the integer in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfWorldIntegerLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1100,6 +1585,11 @@ type
     // A_JumpIfWorldIntegerGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script integer variable named in parameter 0 is
+    ///   greater than the integer in parameter 1. No jump if the target state is the current one. Needs three
+    ///   parameters.
+    /// </summary>
     class procedure A_JumpIfWorldIntegerGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1107,6 +1597,10 @@ type
     // A_JumpIfWorldFloatEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script float variable named in parameter 0 equals
+    ///   the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfWorldFloatEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1114,6 +1608,10 @@ type
     // A_JumpIfWorldFloatLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script float variable named in parameter 0 is less
+    ///   than the float in parameter 1. No jump if the target state is the current one. Needs three parameters.
+    /// </summary>
     class procedure A_JumpIfWorldFloatLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1121,6 +1619,11 @@ type
     // A_JumpIfWorldFloatGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 2 when the World script float variable named in parameter 0 is
+    ///   greater than the float in parameter 1. No jump if the target state is the current one. Needs three
+    ///   parameters.
+    /// </summary>
     class procedure A_JumpIfWorldFloatGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1128,6 +1631,10 @@ type
     // A_GoToIfCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the actor's custom parameter named in parameter 0 equals the
+    ///   integer in parameter 1. State resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1135,6 +1642,10 @@ type
     // A_GoToIfCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the actor's custom parameter named in parameter 0 is less than
+    ///   the integer in parameter 1.
+    /// </summary>
     class procedure A_GoToIfCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1142,6 +1653,10 @@ type
     // A_GoToIfCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the actor's custom parameter named in parameter 0 is greater
+    ///   than the integer in parameter 1.
+    /// </summary>
     class procedure A_GoToIfCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1149,6 +1664,10 @@ type
     // A_GoToIfTargetCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParam but reads the custom parameter of the actor's target; does nothing when there is no
+    ///   target.
+    /// </summary>
     class procedure A_GoToIfTargetCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1156,6 +1675,10 @@ type
     // A_GoToIfTargetCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParamLess but reads the custom parameter of the actor's target; does nothing when there
+    ///   is no target.
+    /// </summary>
     class procedure A_GoToIfTargetCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1163,6 +1686,10 @@ type
     // A_GoToIfTargetCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParamGreater but reads the custom parameter of the actor's target; does nothing when
+    ///   there is no target.
+    /// </summary>
     class procedure A_GoToIfTargetCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1170,6 +1697,10 @@ type
     // A_GoToIfMasterCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParam but reads the custom parameter of the actor's master; does nothing when there is no
+    ///   master.
+    /// </summary>
     class procedure A_GoToIfMasterCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1177,6 +1708,10 @@ type
     // A_GoToIfMasterCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParamLess but reads the custom parameter of the actor's master; does nothing when there
+    ///   is no master.
+    /// </summary>
     class procedure A_GoToIfMasterCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1184,6 +1719,10 @@ type
     // A_GoToIfMasterCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParamGreater but reads the custom parameter of the actor's master; does nothing when
+    ///   there is no master.
+    /// </summary>
     class procedure A_GoToIfMasterCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1191,6 +1730,10 @@ type
     // A_GoToIfTracerCustomParam
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParam but reads the custom parameter of the actor's tracer; does nothing when there is no
+    ///   tracer.
+    /// </summary>
     class procedure A_GoToIfTracerCustomParam(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1198,6 +1741,10 @@ type
     // A_GoToIfTracerCustomParamLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParamLess but reads the custom parameter of the actor's tracer; does nothing when there
+    ///   is no tracer.
+    /// </summary>
     class procedure A_GoToIfTracerCustomParamLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1205,6 +1752,10 @@ type
     // A_GoToIfTracerCustomParamGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_GoToIfCustomParamGreater but reads the custom parameter of the actor's tracer; does nothing when
+    ///   there is no tracer.
+    /// </summary>
     class procedure A_GoToIfTracerCustomParamGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1212,6 +1763,10 @@ type
     // A_GoToIfMapStringEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script string variable named in parameter 0 equals the
+    ///   string in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapStringEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1219,6 +1774,10 @@ type
     // A_GoToIfMapStringLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script string variable named in parameter 0 is less
+    ///   than the string in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapStringLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1226,6 +1785,10 @@ type
     // A_GoToIfMapStringGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script string variable named in parameter 0 is greater
+    ///   than the string in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapStringGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1233,6 +1796,10 @@ type
     // A_GoToIfMapIntegerEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script integer variable named in parameter 0 equals the
+    ///   integer in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapIntegerEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1240,6 +1807,10 @@ type
     // A_GoToIfMapIntegerLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script integer variable named in parameter 0 is less
+    ///   than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapIntegerLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1247,6 +1818,10 @@ type
     // A_GoToIfMapIntegerGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script integer variable named in parameter 0 is greater
+    ///   than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapIntegerGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1254,6 +1829,10 @@ type
     // A_GoToIfMapFloatEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script float variable named in parameter 0 equals the
+    ///   float in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapFloatEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1261,6 +1840,10 @@ type
     // A_GoToIfMapFloatLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script float variable named in parameter 0 is less than
+    ///   the float in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapFloatLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1268,6 +1851,10 @@ type
     // A_GoToIfMapFloatGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the Map script float variable named in parameter 0 is greater
+    ///   than the float in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfMapFloatGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1275,6 +1862,10 @@ type
     // A_GoToIfWorldStringEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script string variable named in parameter 0 equals
+    ///   the string in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldStringEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1282,6 +1873,10 @@ type
     // A_GoToIfWorldStringLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script string variable named in parameter 0 is less
+    ///   than the string in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldStringLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1289,6 +1884,10 @@ type
     // A_GoToIfWorldStringGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script string variable named in parameter 0 is
+    ///   greater than the string in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldStringGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1296,6 +1895,10 @@ type
     // A_GoToIfWorldIntegerEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script integer variable named in parameter 0 equals
+    ///   the integer in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldIntegerEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1303,6 +1906,10 @@ type
     // A_GoToIfWorldIntegerLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script integer variable named in parameter 0 is less
+    ///   than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldIntegerLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1310,6 +1917,10 @@ type
     // A_GoToIfWorldIntegerGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script integer variable named in parameter 0 is
+    ///   greater than the integer in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldIntegerGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1317,6 +1928,10 @@ type
     // A_GoToIfWorldFloatEqual
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script float variable named in parameter 0 equals the
+    ///   float in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldFloatEqual(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1324,6 +1939,10 @@ type
     // A_GoToIfWorldFloatLess
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script float variable named in parameter 0 is less
+    ///   than the float in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldFloatLess(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1331,6 +1950,10 @@ type
     // A_GoToIfWorldFloatGreater
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state named by parameter 2 when the World script float variable named in parameter 0 is greater
+    ///   than the float in parameter 1. State number resolved once and cached. Needs three parameters.
+    /// </summary>
     class procedure A_GoToIfWorldFloatGreater(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1338,6 +1961,11 @@ type
     // A_Jump
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to a random state offset: with a probability given by parameter 0 (compared with a random byte, 0-255)
+    ///   it picks one of the state offsets in parameters 1 and following and switches the actor to it. Needs at least
+    ///   two parameters.
+    /// </summary>
     class procedure A_Jump(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1345,6 +1973,10 @@ type
     // A_JumpIfCloser
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by a state offset (parameter 1) when the distance to the target is less than parameter 0 (fixed
+    ///   point). For a player the target comes from the autoaim (P_BulletSlope); with no target it does nothing.
+    /// </summary>
     class procedure A_JumpIfCloser(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1352,6 +1984,9 @@ type
     // A_JumpIfHealthLower
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 1 when the actor's health is lower than the integer in parameter 0.
+    /// </summary>
     class procedure A_JumpIfHealthLower(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1359,6 +1994,10 @@ type
     // A_RandomGoto
     //
     //==============================================================================
+    /// <summary>
+    ///   Switches to a state chosen at random among the state names given as parameters (resolved once and cached).
+    ///   Needs at least one parameter.
+    /// </summary>
     class procedure A_RandomGoto(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1366,6 +2005,10 @@ type
     // A_JumpIfTargetOutsideMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state offset in parameter 0 when the actor's target is NOT within melee range
+    ///   (P_CheckMeleeRange false).
+    /// </summary>
     class procedure A_JumpIfTargetOutsideMeleeRange(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1373,6 +2016,10 @@ type
     // A_JumpIfTargetInsideMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state offset in parameter 0 when the actor's target is within melee range (P_CheckMeleeRange
+    ///   true).
+    /// </summary>
     class procedure A_JumpIfTargetInsideMeleeRange(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1380,6 +2027,10 @@ type
     // A_JumpIfTracerCloser
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps by the state offset in parameter 1 when the tracer is closer than parameter 0 (fixed point). In MBF21
+    ///   mode it forwards to A_JumpIfTracerCloserMBF21; does nothing without a tracer.
+    /// </summary>
     class procedure A_JumpIfTracerCloser(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1387,6 +2038,10 @@ type
     // A_RandomJump
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to state misc1 with a probability of misc2 in 256. Works for weapon sprite states (when called with a
+    ///   player and its sprite) and for mobj states (checks that the object is a thing thinker).
+    /// </summary>
     class procedure A_RandomJump(obj: pointer; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -1394,6 +2049,10 @@ type
     // A_JumpIfHealthBelow
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state to jump to and arg 1 the threshold. Jumps when the actor's health is below the
+    ///   threshold.
+    /// </summary>
     class procedure A_JumpIfHealthBelow(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1401,6 +2060,10 @@ type
     // A_JumpIfTargetInSight
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 the field of view (0 means all directions). Jumps if the target is within
+    ///   the field of view and line of sight.
+    /// </summary>
     class procedure A_JumpIfTargetInSight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1408,6 +2071,10 @@ type
     // A_JumpIfTargetCloser
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 the distance (fixed point). Jumps when the target is closer than that
+    ///   distance.
+    /// </summary>
     class procedure A_JumpIfTargetCloser(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1415,6 +2082,10 @@ type
     // A_JumpIfTracerInSight
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 the field of view (0 means all directions). Jumps if the tracer is within
+    ///   the field of view and line of sight.
+    /// </summary>
     class procedure A_JumpIfTracerInSight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1422,6 +2093,10 @@ type
     // A_JumpIfTracerCloserMBF21
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 the distance (fixed point). Jumps when the tracer is closer than that
+    ///   distance. Called by A_JumpIfTracerCloser in MBF21 mode.
+    /// </summary>
     class procedure A_JumpIfTracerCloserMBF21(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1429,6 +2104,10 @@ type
     // A_JumpIfFlagsSet
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 standard flags and arg 2 MBF21 flags to test. Jumps when the actor has the
+    ///   flags set.
+    /// </summary>
     class procedure A_JumpIfFlagsSet(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1436,6 +2115,10 @@ type
     // A_WeaponJump
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 weapon state jump: arg 0 is the state and arg 1 the chance out of 255. Jumps the weapon sprite when a
+    ///   random byte is below the chance.
+    /// </summary>
     class procedure A_WeaponJump(player: Pplayer_t; psp: Ppspdef_t); static;
   end;
 
@@ -1451,6 +2134,9 @@ type
     // A_Stop
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets momx, momy and momz of the actor to zero, stopping it completely.
+    /// </summary>
     class procedure A_Stop(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1458,6 +2144,10 @@ type
     // A_AdjustSideSpot
     //
     //==============================================================================
+    /// <summary>
+    ///   Moves the actor sideways: adds the fixed point offset in parameter 0 along the direction of its angle to x
+    ///   and y (no collision check). Needs one parameter.
+    /// </summary>
     class procedure A_AdjustSideSpot(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1465,6 +2155,9 @@ type
     // A_ThrustZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds parameter 0 (fixed point) to the actor's vertical momentum.
+    /// </summary>
     class procedure A_ThrustZ(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1472,6 +2165,10 @@ type
     // A_ThrustXY
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds to the actor's x/y momentum the force in parameter 0 (fixed point) in the direction of its angle plus
+    ///   the degrees in parameter 1.
+    /// </summary>
     class procedure A_ThrustXY(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1479,6 +2176,10 @@ type
     // A_Turn
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the actor by the degrees in parameter 0 (float). Without a parameter list it uses misc1 as degrees
+    ///   (DEHEXTRA).
+    /// </summary>
     class procedure A_Turn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1486,6 +2187,10 @@ type
     // A_Wander
     //
     //==============================================================================
+    /// <summary>
+    ///   Random wandering step: decrements the threshold, steers the angle toward the move direction, then moves;
+    ///   when it cannot move or the count expires it picks a new random direction and adds 5 to movecount.
+    /// </summary>
     class procedure A_Wander(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1493,6 +2198,9 @@ type
     // A_Turn5
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the actor by 5 degrees by adding 5 times ANG1 to its angle.
+    /// </summary>
     class procedure A_Turn5(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1500,6 +2208,9 @@ type
     // A_Turn10
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the actor by 10 degrees by adding 10 times ANG1 to its angle.
+    /// </summary>
     class procedure A_Turn10(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1507,6 +2218,10 @@ type
     // A_Recoil
     //
     //==============================================================================
+    /// <summary>
+    ///   Pushes the actor backwards: adds to its x/y momentum parameter 0 (fixed point) in the direction opposite to
+    ///   its facing angle. Needs one parameter.
+    /// </summary>
     class procedure A_Recoil(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1514,6 +2229,9 @@ type
     // A_ScaleVelocity
     //
     //==============================================================================
+    /// <summary>
+    ///   Multiplies the actor's momx, momy and momz by parameter 0 (fixed point), for ZDoom compatibility.
+    /// </summary>
     class procedure A_ScaleVelocity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1521,6 +2239,11 @@ type
     // A_ChangeVelocity
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: velx, vely, velz, flags. Adds the velocity to the actor's momentum, or replaces it when the
+    ///   CVF_REPLACE flag (2) is set; with CVF_RELATIVE (1) the x/y part is first rotated by the actor's angle. Flags
+    ///   are given as a name list and cached.
+    /// </summary>
     class procedure A_ChangeVelocity(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1528,6 +2251,12 @@ type
     // A_TraceNearestPlayer
     //
     //==============================================================================
+    /// <summary>
+    ///   Homing step toward the nearest living player: with a probability given by parameter 0 (compared with a
+    ///   random byte) it turns the actor toward that player by at most the max turn (optional parameter 1 in degrees,
+    ///   default DEFTRACEANGLE), then sets the momentum from the new angle and nudges momz toward the player's
+    ///   height.
+    /// </summary>
     class procedure A_TraceNearestPlayer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1535,6 +2264,10 @@ type
     // A_SetAngle
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the angle of the actor selected by an optional pointer (parameter 2) to parameter 0 degrees. Flag
+    ///   parameter 1 chooses whether the render interpolation is suppressed or kept.
+    /// </summary>
     class procedure A_SetAngle(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1542,6 +2275,9 @@ type
     // A_Face
     //
     //==============================================================================
+    /// <summary>
+    ///   Turns the actor by misc1 degrees: adds misc1 times ANG1 to the actor's angle.
+    /// </summary>
     class procedure A_Face(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1549,6 +2285,11 @@ type
     // A_Tracer2
     //
     //==============================================================================
+    /// <summary>
+    ///   Homing missile step: turns the actor by TRACEANGLE2 toward its tracer, recomputes x/y momentum from the new
+    ///   angle and, unless the actor hugs floors or ceilings, nudges momz toward the tracer's height. Does nothing
+    ///   without a live tracer.
+    /// </summary>
     class procedure A_Tracer2(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1556,6 +2297,11 @@ type
     // A_Weave
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: xy speed, z speed, xy distance, z distance (defaults 2, 2, 2.0, 1.0). Makes a missile wobble
+    ///   sinusoidally by moving the actor along FloatBobOffsets with its two weave indices, tracking the position
+    ///   with P_TryMove.
+    /// </summary>
     class procedure A_Weave(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1563,6 +2309,10 @@ type
     // A_SetWeaveIndexXY
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's horizontal weave index to parameter 0 masked to the float-bob table size. Used with
+    ///   A_Weave.
+    /// </summary>
     class procedure A_SetWeaveIndexXY(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1570,6 +2320,9 @@ type
     // A_SetWeaveIndexZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's vertical weave index to parameter 0 masked to the float-bob table size. Used with A_Weave.
+    /// </summary>
     class procedure A_SetWeaveIndexZ(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1577,6 +2330,9 @@ type
     // A_SetWeaveIndexes
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets both weave indices of the actor from parameters 0 (xy) and 1 (z), masked to the float-bob table size.
+    /// </summary>
     class procedure A_SetWeaveIndexes(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1584,6 +2340,10 @@ type
     // A_MatchTargetZ
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: zspeed, threshold, optional max momz. Accelerates the actor's vertical momentum toward the
+    ///   target's height so it follows the target vertically. Does nothing without a target.
+    /// </summary>
     class procedure A_MatchTargetZ(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1591,6 +2351,10 @@ type
     // P_FaceMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes how the source must turn to face the target: sets ADelta to the angle to turn and returns 1 for
+    ///   clockwise or 0 for counter clockwise.
+    /// </summary>
     class function P_FaceMobj(source: Pmobj_t; target: Pmobj_t; var delta: angle_t): integer; static;
 
     //==============================================================================
@@ -1598,6 +2362,10 @@ type
     // P_FloatSpeed
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the actor's vertical float speed in fixed point: the mobjinfo floatspeed (scaled by FRACUNIT when it
+    ///   is below 256) or the default FLOATSPEED when none is set.
+    /// </summary>
     class function P_FloatSpeed(const actor: Pmobj_t): fixed_t; static;
 
     //==============================================================================
@@ -1605,6 +2373,9 @@ type
     // P_ThrustMobj
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds AForce along direction AAngle to the actor's x and y momentum.
+    /// </summary>
     class procedure P_ThrustMobj(actor: Pmobj_t; angle: angle_t; force: fixed_t); static;
   end;
 
@@ -1620,6 +2391,10 @@ type
     // A_GlobalEarthQuake
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts an earthquake on every player in the game: quaketics is parameter 0 and quakeintensity is set to
+    ///   FRACUNIT. Needs one parameter.
+    /// </summary>
     class procedure A_GlobalEarthQuake(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1627,6 +2402,10 @@ type
     // A_CheckFloor
     //
     //==============================================================================
+    /// <summary>
+    ///   When the actor is on the floor jumps to the state named by the first parameter (default: its death state,
+    ///   calling A_Gravity in that case). Does nothing while airborne.
+    /// </summary>
     class procedure A_CheckFloor(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1634,6 +2413,9 @@ type
     // A_CheckCeiling
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state offset named by parameter 0 when the actor's z reaches its ceiling. Needs one parameter.
+    /// </summary>
     class procedure A_CheckCeiling(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1641,6 +2423,10 @@ type
     // A_CheckSight
     //
     //==============================================================================
+    /// <summary>
+    ///   Jumps to the state offset in parameter 0 when no player can see the actor; returns without jumping as soon
+    ///   as any player (other than the actor itself) has line of sight.
+    /// </summary>
     class procedure A_CheckSight(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1648,6 +2434,10 @@ type
     // A_CheckSightOrRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: distance, offset, optional 3D flag. Jumps to the offset only when no player is within distance
+    ///   of the actor (3D if requested) and none has line of sight to it.
+    /// </summary>
     class procedure A_CheckSightOrRange(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1655,6 +2445,10 @@ type
     // A_CheckRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: distance, offset, optional 3D flag. Jumps to the offset when no player is within distance of the
+    ///   actor (3D if the third parameter is true).
+    /// </summary>
     class procedure A_CheckRange(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1662,6 +2456,10 @@ type
     // A_MonsterRefire
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: probability, state offset. Faces the target and, unless a random byte is below the probability,
+    ///   jumps to the state when the target is missing, dead or not visible.
+    /// </summary>
     class procedure A_MonsterRefire(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1669,6 +2467,10 @@ type
     // A_AlertMonsters
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: max distance, flags. Chooses the target (the actor or its target, depending on the AMF flags)
+    ///   and the emitter, then alerts monsters via P_NoiseAlertEx.
+    /// </summary>
     class procedure A_AlertMonsters(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1676,6 +2478,10 @@ type
     // A_LocalEarthQuake
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: tics, optional intensity (default 1.0), optional max distance (default unlimited). Starts a
+    ///   local quake through P_LocalEarthQuake.
+    /// </summary>
     class procedure A_LocalEarthQuake(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1683,6 +2489,9 @@ type
     // P_CheckFov
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns true when AT2 lies within the field of view AFfov centered on AT1's facing angle.
+    /// </summary>
     class function P_CheckFov(t1, t2: Pmobj_t; ffov: angle_t): boolean; static;
 
     //==============================================================================
@@ -1690,6 +2499,10 @@ type
     // P_RoughTargetSearch
     //
     //==============================================================================
+    /// <summary>
+    ///   Searches the blockmap blocks around AMo, up to ADistance blocks, for a monster or player inside the field of
+    ///   view AFfov, returning the first found or nil.
+    /// </summary>
     class function P_RoughTargetSearch(mo: Pmobj_t; ffov: angle_t; distance: integer): Pmobj_t; static;
 
     //==============================================================================
@@ -1697,6 +2510,10 @@ type
     // A_NoiseAlert
     //
     //==============================================================================
+    /// <summary>
+    ///   Alerts nearby monsters, through sound propagation, to the presence of the actor's target. Does nothing
+    ///   without a target.
+    /// </summary>
     class procedure A_NoiseAlert(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1704,6 +2521,10 @@ type
     // A_SeekTracer
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 seeker missile: arg 0 is the direct homing threshold and arg 1 the maximum turn angle (degrees in
+    ///   fixed point); steers toward the tracer with P_SeekerMissileEx.
+    /// </summary>
     class procedure A_SeekTracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1711,6 +2532,10 @@ type
     // A_FindTracer
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: if the actor has no tracer it searches for one with arg 0 as field of view (0 means all directions)
+    ///   and arg 1 as distance in map blocks.
+    /// </summary>
     class procedure A_FindTracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1718,6 +2543,9 @@ type
     // A_ClearTracer
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears the actor's tracer pointer (sets it to nil).
+    /// </summary>
     class procedure A_ClearTracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1725,6 +2553,9 @@ type
     // A_WeaponAlert
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: alerts monsters to the player's presence with P_NoiseAlert, handy with silent weapons.
+    /// </summary>
     class procedure A_WeaponAlert(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -1732,6 +2563,10 @@ type
     // P_NoiseAlertEx
     //
     //==============================================================================
+    /// <summary>
+    ///   Wakes monsters within AMaxDist of AEmmiter by propagating the noise through sectors, setting ATarget as the
+    ///   sound target.
+    /// </summary>
     class procedure P_NoiseAlertEx(target: Pmobj_t; emmiter: Pmobj_t; const maxdist: fixed_t); static;
 
     //==============================================================================
@@ -1739,6 +2574,10 @@ type
     // P_LocalEarthQuake
     //
     //==============================================================================
+    /// <summary>
+    ///   Shakes players within AMaxDist (3D distance) of AActor: raises their quaketics to ATics and quakeintensity
+    ///   to AIntensity scaled by a cosine falloff with distance.
+    /// </summary>
     class procedure P_LocalEarthQuake(const actor: Pmobj_t; const tics: integer; const intensity: fixed_t; const maxdist: fixed_t); static;
 
     //==============================================================================
@@ -1746,6 +2585,9 @@ type
     // P_NearestPlayer
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the nearest living player (other than AMo) by horizontal distance, or nil when there is none.
+    /// </summary>
     class function P_NearestPlayer(const mo: Pmobj_t): Pplayer_t; static;
   end;
 
@@ -1761,6 +2603,11 @@ type
     // P_CheckStateParams
     //
     //==============================================================================
+    /// <summary>
+    ///   Checks that the actor's current state has a parameter list with the expected count (ANumParms, -1 for any;
+    ///   AFlags CSP_AT_LEAST or CSP_AT_MOST relax the test). On failure it warns once per state
+    ///   (MF_EX_STATE_PARAMS_ERROR) and returns false.
+    /// </summary>
     class function P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: Cardinal = 0): boolean; static;
 
     //==============================================================================
@@ -1768,6 +2615,10 @@ type
     // A_ConsoleCommand
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds a console command line from all the string parameters of the state (separated by spaces) and queues
+    ///   it on the engine console. Does nothing when the state has no parameters.
+    /// </summary>
     class procedure A_ConsoleCommand(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1775,6 +2626,10 @@ type
     // A_SetDropItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Overrides the item dropped on death: sets the actor's dropitem to the thing type named in parameter 0 and
+    ///   sets MF2_EX_CUSTOMDROPITEM.
+    /// </summary>
     class procedure A_SetDropItem(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1782,6 +2637,9 @@ type
     // A_SetDefaultDropItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Restores the default death drop: clears dropitem and MF2_EX_CUSTOMDROPITEM on the actor.
+    /// </summary>
     class procedure A_SetDefaultDropItem(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1789,6 +2647,9 @@ type
     // A_TargetDropItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetDropItem but applied to the actor's target; does nothing without a target.
+    /// </summary>
     class procedure A_TargetDropItem(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1796,6 +2657,10 @@ type
     // A_DefaultTargetDropItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Restores the default death drop of the actor's target: clears its dropitem and MF2_EX_CUSTOMDROPITEM; does
+    ///   nothing without a target.
+    /// </summary>
     class procedure A_DefaultTargetDropItem(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1803,6 +2668,10 @@ type
     // P_ActorTarget
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the thing AActor is attacking: its target for monsters, or the autoaim target found with
+    ///   P_BulletSlope for players. Returns nil when AActor is nil.
+    /// </summary>
     class function P_ActorTarget(const actor: Pmobj_t): Pmobj_t; static;
 
     //==============================================================================
@@ -1810,6 +2679,10 @@ type
     // A_CountdownArg
     //
     //==============================================================================
+    /// <summary>
+    ///   Decrements the actor's arg (parameter 0, an index 0-4 or C_ARG1 to C_ARG5). When it reaches zero it jumps to
+    ///   the state in parameter 1; without that state the actor explodes if a missile or is killed if shootable.
+    /// </summary>
     class procedure A_CountdownArg(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1817,6 +2690,10 @@ type
     // A_SetArg
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets one of the actor's five args (parameter 0 is an index 0-4 or a name C_ARG1 to C_ARG5) to the integer in
+    ///   parameter 1.
+    /// </summary>
     class procedure A_SetArg(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1824,6 +2701,9 @@ type
     // A_SetMasterArg
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetArg but sets the arg on the actor's master; does nothing without a master.
+    /// </summary>
     class procedure A_SetMasterArg(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1831,6 +2711,9 @@ type
     // A_SetTargetArg
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetArg but sets the arg on the actor's target; does nothing without a target.
+    /// </summary>
     class procedure A_SetTargetArg(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1838,6 +2721,9 @@ type
     // A_SetTracerArg
     //
     //==============================================================================
+    /// <summary>
+    ///   Like A_SetArg but sets the arg on the actor's tracer; does nothing without a tracer.
+    /// </summary>
     class procedure A_SetTracerArg(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1845,6 +2731,9 @@ type
     // A_SetSpecial
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's special to parameter 0 and optionally its five args from the parameters that follow.
+    /// </summary>
     class procedure A_SetSpecial(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1852,6 +2741,9 @@ type
     // A_SetTics
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the remaining tics of the actor's current state to parameter 0.
+    /// </summary>
     class procedure A_SetTics(actor: Pmobj_t); static;
 
 {$IFNDEF HEXEN}
@@ -1860,6 +2752,11 @@ type
     // A_LineEffect
     //
     //==============================================================================
+    /// <summary>
+    ///   Fakes a linedef trigger: uses misc1 as the line special and misc2 as the tag, tries to use it and then to
+    ///   cross it on the actor with a temporary fake player. Once the special is cleared MF3_EX_LINEDONE is set so it
+    ///   fires only once.
+    /// </summary>
     class procedure A_LineEffect(actor: Pmobj_t); static;
 {$ENDIF}
 
@@ -1868,6 +2765,10 @@ type
     // A_RearrangePointers
     //
     //==============================================================================
+    /// <summary>
+    ///   Rewires the actor's target, master and tracer pointers from parameters 0-2 (AAPTR selectors) with optional
+    ///   PTROP flags in parameter 3, verifying the pointer chains unless unsafe flags are given.
+    /// </summary>
     class procedure A_RearrangePointers(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1875,6 +2776,11 @@ type
     // A_TransferPointer
     //
     //==============================================================================
+    /// <summary>
+    ///   Copies a pointer between actors: parameters select the source actor, the recipient, which field of the
+    ///   source to read and optionally which field of the recipient to write, plus flags. The recipient never
+    ///   receives a pointer to itself.
+    /// </summary>
     class procedure A_TransferPointer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1882,6 +2788,11 @@ type
     // P_CheckStateArgs
     //
     //==============================================================================
+    /// <summary>
+    ///   Validates the MBF21 argument list of AState against the registered DEHACKED action, warns once about
+    ///   unregistered actions or wrong counts and caches the outcome in the state's flags_ex. Returns true when the
+    ///   arguments are usable.
+    /// </summary>
     class function P_CheckStateArgs(state: Pstate_t): boolean; static;
 
     //==============================================================================
@@ -1889,6 +2800,10 @@ type
     // P_TicsFromState
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the tics to use for state ASt: its tics, or one of tics and tics2 at random
+    ///   (MF_EX_STATE_RANDOM_SELECT), or a random value between them (MF_EX_STATE_RANDOM_RANGE).
+    /// </summary>
     class function P_TicsFromState(const st: Pstate_t): integer; static;
 
     //==============================================================================
@@ -1896,6 +2811,10 @@ type
     // P_SetMobjRelativeState
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the state of AMo to the state whose index is the current state index plus AOffset, so a state can jump
+    ///   to a nearby state by offset. Goes through P_SetMobjState.
+    /// </summary>
     class procedure P_SetMobjRelativeState(const mo: Pmobj_t; const offset: integer); static;
   end;
 
@@ -1911,6 +2830,10 @@ type
     // A_ScreamAndUnblock
     //
     //==============================================================================
+    /// <summary>
+    ///   Plays the death scream with A_Scream and then clears the solid flag with A_NoBlocking (Heretic version for
+    ///   Heretic), so a dying monster screams and stops blocking in one action.
+    /// </summary>
     class procedure A_ScreamAndUnblock(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1918,6 +2841,10 @@ type
     // A_ResetHealth
     //
     //==============================================================================
+    /// <summary>
+    ///   Resets the actor's health to the spawn health of its mobjinfo, mirroring it into the player's health; does
+    ///   nothing if the actor is already dead.
+    /// </summary>
     class procedure A_ResetHealth(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1925,6 +2852,10 @@ type
     // A_SetHealth
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's health to parameter 0, mirrored into the player's health. A value of zero or less kills the
+    ///   actor with a huge damage; ignored when it is already dead.
+    /// </summary>
     class procedure A_SetHealth(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1932,6 +2863,9 @@ type
     // A_ResetTargetHealth
     //
     //==============================================================================
+    /// <summary>
+    ///   Resets the actor's target health to its mobjinfo spawn health; does nothing without a target.
+    /// </summary>
     class procedure A_ResetTargetHealth(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1939,6 +2873,10 @@ type
     // A_SetTargetHealth
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the target's health to parameter 0 as A_SetHealth does; zero or less kills it. Does nothing without a
+    ///   target.
+    /// </summary>
     class procedure A_SetTargetHealth(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1946,6 +2884,9 @@ type
     // A_DamageSelf
     //
     //==============================================================================
+    /// <summary>
+    ///   Damages the actor itself by parameter 0 through the shared damage helper.
+    /// </summary>
     class procedure A_DamageSelf(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1953,6 +2894,9 @@ type
     // A_DamageTarget
     //
     //==============================================================================
+    /// <summary>
+    ///   Damages the actor's target by parameter 0 through the shared damage helper; does nothing without a target.
+    /// </summary>
     class procedure A_DamageTarget(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1960,6 +2904,9 @@ type
     // A_DamageTracer
     //
     //==============================================================================
+    /// <summary>
+    ///   Damages the actor's tracer by parameter 0 through the shared damage helper; does nothing without a tracer.
+    /// </summary>
     class procedure A_DamageTracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1967,6 +2914,9 @@ type
     // A_DamageMaster
     //
     //==============================================================================
+    /// <summary>
+    ///   Damages the actor's master by parameter 0 through the shared damage helper; does nothing without a master.
+    /// </summary>
     class procedure A_DamageMaster(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1974,6 +2924,10 @@ type
     // A_KillTarget
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills the actor's target by inflicting its whole health as damage, with the actor as inflictor and source;
+    ///   does nothing without a target.
+    /// </summary>
     class procedure A_KillTarget(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1981,6 +2935,9 @@ type
     // A_KillTracer
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills the actor's tracer by inflicting its whole health as damage; does nothing without a tracer.
+    /// </summary>
     class procedure A_KillTracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1988,6 +2945,9 @@ type
     // A_KillMaster
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills the actor's master by inflicting its whole health as damage; does nothing without a master.
+    /// </summary>
     class procedure A_KillMaster(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -1995,6 +2955,9 @@ type
     // A_RemoveTarget
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the actor's target from the game using the remove flags in parameter 0; players are never removed.
+    /// </summary>
     class procedure A_RemoveTarget(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2002,6 +2965,9 @@ type
     // A_RemoveTracer
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the actor's tracer from the game using the remove flags in parameter 0; players are never removed.
+    /// </summary>
     class procedure A_RemoveTracer(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2009,6 +2975,9 @@ type
     // A_RemoveMaster
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the actor's master from the game using the remove flags in parameter 0; players are never removed.
+    /// </summary>
     class procedure A_RemoveMaster(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2016,6 +2985,9 @@ type
     // A_Remove
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the thing selected by the actor pointer in parameter 0 using the RMVF flags in parameter 1.
+    /// </summary>
     class procedure A_Remove(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2023,6 +2995,10 @@ type
     // A_RaiseMaster
     //
     //==============================================================================
+    /// <summary>
+    ///   Resurrects the actor's master through P_RaiseActor. Optional parameter 0 says whether to copy friendliness
+    ///   to it; default true. Does nothing without a master.
+    /// </summary>
     class procedure A_RaiseMaster(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2030,6 +3006,10 @@ type
     // A_RaiseChildren
     //
     //==============================================================================
+    /// <summary>
+    ///   Resurrects every corpse whose master is the actor through P_RaiseActor, optionally copying the actor's
+    ///   friendliness (parameter 0, default true).
+    /// </summary>
     class procedure A_RaiseChildren(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2037,6 +3017,10 @@ type
     // A_RaiseSiblings
     //
     //==============================================================================
+    /// <summary>
+    ///   Resurrects every corpse that shares the actor's master (except the actor), optionally copying friendliness
+    ///   (parameter 0, default true).
+    /// </summary>
     class procedure A_RaiseSiblings(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2044,6 +3028,9 @@ type
     // A_RemoveChildren
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes every thing whose master is the actor, applying the RMVF flags in parameter 0 (default 0).
+    /// </summary>
     class procedure A_RemoveChildren(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2051,6 +3038,10 @@ type
     // A_RemoveSiblings
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes every other thing that shares the actor's master, applying the RMVF flags in parameter 0; does
+    ///   nothing without a master.
+    /// </summary>
     class procedure A_RemoveSiblings(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2058,6 +3049,9 @@ type
     // A_KillChildren
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills every thing whose master is the actor by inflicting its whole health as damage.
+    /// </summary>
     class procedure A_KillChildren(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2065,6 +3059,9 @@ type
     // A_KillSiblings
     //
     //==============================================================================
+    /// <summary>
+    ///   Kills every other thing sharing the actor's master; does nothing when the actor has no master.
+    /// </summary>
     class procedure A_KillSiblings(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2072,6 +3069,11 @@ type
     // A_PlayerHurtExplode
     //
     //==============================================================================
+    /// <summary>
+    ///   Radius attack against players only: damage is parameter 0 and radius parameter 1 (needs at least two),
+    ///   attributed to the actor's target through P_RadiusAttackPlayer. If the actor is on the floor it also calls
+    ///   P_HitFloor.
+    /// </summary>
     class procedure A_PlayerHurtExplode(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2079,6 +3081,10 @@ type
     // A_RadiusDamage
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 parameterized A_Explode: arg 0 is the damage and arg 1 the radius, applied around the actor on behalf
+    ///   of its target. Does nothing without a target.
+    /// </summary>
     class procedure A_RadiusDamage(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2086,6 +3092,10 @@ type
     // P_HealCorpse
     //
     //==============================================================================
+    /// <summary>
+    ///   Looks for a raisable corpse in the blocks around the actor's move direction within ARadius. If found it
+    ///   faces the corpse, switches to AHealState, plays AHealSound on the corpse and returns true.
+    /// </summary>
     class function P_HealCorpse(actor: Pmobj_t; radius: integer; healstate: integer; healsound: integer): boolean; static;
 
     //==============================================================================
@@ -2093,6 +3103,10 @@ type
     // A_HealChase
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 version of A_VileChase: arg 0 is the state to enter and arg 1 the sound. Tries to resurrect a corpse
+    ///   through P_HealCorpse and otherwise does a normal A_Chase.
+    /// </summary>
     class procedure A_HealChase(actor: Pmobj_t); static;
   end;
 
@@ -2108,6 +3122,11 @@ type
     // A_CustomMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   ZDoom-style missile. Parameters: missile type, spawn height, spawn offset, angle, aim mode (0 to 3), pitch.
+    ///   Warns and does nothing for an unknown type; otherwise spawns it through P_CustomMissile, which aims at the
+    ///   target or along the pitch.
+    /// </summary>
     class procedure A_CustomMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2115,6 +3134,10 @@ type
     // A_RandomMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires one missile type chosen at random from the type names in the state parameters, aimed at the target.
+    ///   The missile owner is traced back to the original shooter and a seeker missile receives the actor's tracer.
+    /// </summary>
     class procedure A_RandomMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2122,6 +3145,10 @@ type
     // A_SpawnItem
     //
     //==============================================================================
+    /// <summary>
+    ///   ZDoom A_SpawnItem. Parameters: type, distance, z height, angle. Spawns the thing in front of the actor
+    ///   (distance plus the radii) with the actor's facing angle. Warns for an unknown type.
+    /// </summary>
     class procedure A_SpawnItem(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2129,6 +3156,11 @@ type
     // A_SpawnItemEx
     //
     //==============================================================================
+    /// <summary>
+    ///   ZDoom A_SpawnItemEx. Parameters: type, x/y/z offset, x/y/z momentum, angle, SIXF flags, chance. Spawns the
+    ///   thing relative to the actor, optionally with transferred pointers, translation and friendliness; skipped
+    ///   with the given chance.
+    /// </summary>
     class procedure A_SpawnItemEx(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2136,6 +3168,10 @@ type
     // A_SeekerMissile
     //
     //==============================================================================
+    /// <summary>
+    ///   Homing missile action: turns the actor toward its tracer using P_SeekerMissile with a direction threshold
+    ///   and a maximum turn angle, both given in degrees in parameters 0 and 1.
+    /// </summary>
     class procedure A_SeekerMissile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2143,6 +3179,10 @@ type
     // A_Spawn
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF spawn action: when misc1 of the state is positive it spawns the thing of type misc1 minus one at the
+    ///   actor's x,y and at z plus misc2 map units, then copies the actor's friendliness to it.
+    /// </summary>
     class procedure A_Spawn(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2150,6 +3190,10 @@ type
     // A_SpawnObject
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 spawn: args are type, angle, x/y/z offsets and x/y/z velocity (relative to the caller's angle). Spawns
+    ///   the thing, sets its angle and velocity. Does nothing when the type is not valid or the arguments fail.
+    /// </summary>
     class procedure A_SpawnObject(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2157,6 +3201,10 @@ type
     // A_MonsterProjectile
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 monster missile: args are type, angle, pitch, xy offset and z offset. Faces the target, spawns the
+    ///   missile, then adjusts its angle, vertical speed and position and sets its tracer to the actor's target.
+    /// </summary>
     class procedure A_MonsterProjectile(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2164,6 +3212,10 @@ type
     // P_SeekerMissileEx
     //
     //==============================================================================
+    /// <summary>
+    ///   Steers a seeker projectile toward ATracer: turns by the angle (limited to ATurnMax once beyond AThresh) and
+    ///   updates momentum, and vertical seeking when needed. Clears ATracer and returns false if the target died.
+    /// </summary>
     class function P_SeekerMissileEx(actor: Pmobj_t; var tracer: Pmobj_t; const thresh, turnMax: angle_t;
       const centerseek: boolean): boolean; static;
 
@@ -2172,6 +3224,10 @@ type
     // A_WeaponProjectile
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 player weapon projectile: args are type, angle, pitch, xy offset and z offset. Spawns the missile from
+    ///   the player, adjusts it, and sets its tracer to the autoaim target. No ammo is consumed.
+    /// </summary>
     class procedure A_WeaponProjectile(player: Pplayer_t; psp: Ppspdef_t); static;
   end;
 
@@ -2190,6 +3246,11 @@ type
     // A_MissileAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Fires a missile at the target: the type comes from parameter 0 or, without parameters, from the actor's
+    ///   mobjinfo missiletype. Scales a small speed to fixed point and, for seeker missiles, sets the tracer to the
+    ///   target.
+    /// </summary>
     class procedure A_MissileAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2197,6 +3258,10 @@ type
     // A_Scratch
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF melee attack: faces the target and, if it is within melee range, plays the sound in misc2 (when
+    ///   positive) and damages the target by misc1. Does nothing without a target.
+    /// </summary>
     class procedure A_Scratch(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2204,6 +3269,11 @@ type
     // A_CustomMeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: damage, hit sound, miss sound. Faces the target; if within melee range plays the hit sound and
+    ///   damages the target, otherwise plays the miss sound. Sound names are resolved once and cached; does nothing
+    ///   without a target.
+    /// </summary>
     class procedure A_CustomMeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2211,6 +3281,10 @@ type
     // A_CustomComboAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: missile type, spawn height, damage, melee sound. Faces the target; in melee range it plays the
+    ///   sound and damages the target, otherwise it fires the missile from the given height.
+    /// </summary>
     class procedure A_CustomComboAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2218,6 +3292,10 @@ type
     // A_BasicAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: melee damage, melee sound, missile type, missile height. Performs a melee attack when damage is
+    ///   non zero and fires the missile when the type is valid, via P_DoAttack. Needs four parameters.
+    /// </summary>
     class procedure A_BasicAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2225,6 +3303,10 @@ type
     // A_MonsterBulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 hitscan attack: args are horizontal spread, vertical spread, bullet count, damage base and modulus.
+    ///   Faces the target, plays the attack sound and fires the bullets with random spread.
+    /// </summary>
     class procedure A_MonsterBulletAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2232,6 +3314,10 @@ type
     // A_MonsterMeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 melee attack: args are damage base, modulus, hit sound and range. Faces the target and if within range
+    ///   plays the sound and damages the target.
+    /// </summary>
     class procedure A_MonsterMeleeAttack(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2239,6 +3325,10 @@ type
     // A_WeaponBulletAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 player hitscan: args are horizontal spread, vertical spread, bullet count, damage base and modulus.
+    ///   Fires bullets using the autoaim slope from P_BulletSlope. No ammo is consumed.
+    /// </summary>
     class procedure A_WeaponBulletAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -2246,6 +3336,11 @@ type
     // P_BulletSlope
     //
     //==============================================================================
+    /// <summary>
+    ///   Computes the vertical aim slope for the player or monster AMo and stores it in bulletslope, trying the
+    ///   facing angle and then 5.6 degrees to each side. From engine version 207 it first prefers non friendly
+    ///   targets (MF2_EX_FRIEND flag).
+    /// </summary>
     class procedure P_BulletSlope(mo: Pmobj_t); static;
   end;
 
@@ -2261,6 +3356,10 @@ type
     // P_InfightingImmune
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns true when the target has a non default infighting group equal to the source's group, i.e. it does
+    ///   not fight things of the same group (MBF21).
+    /// </summary>
     class function P_InfightingImmune(target, source: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -2268,6 +3367,11 @@ type
     // P_ProjectileImmune
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns true when the target is immune to the source's projectile because of projectile groups (MBF21): same
+    ///   type when default group, same group otherwise, and no immunity at all for the groupless unless the same
+    ///   thing.
+    /// </summary>
     class function P_ProjectileImmune(target, source: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -2275,6 +3379,10 @@ type
     // P_SplashImmune
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns true when the target is immune to splash damage from ASpot because both have the same non default
+    ///   splash group (MBF21).
+    /// </summary>
     class function P_SplashImmune(target, spot: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -2283,6 +3391,9 @@ type
     // Non MBF21 codeptrs for manupulating MBF21 features
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's projectile group from the group name in parameter 0; unknown names are ignored.
+    /// </summary>
     class procedure A_SetProjectileGroup(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2290,6 +3401,9 @@ type
     // A_SetInfightingGroup
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's infighting group from the group name in parameter 0; unknown names are ignored.
+    /// </summary>
     class procedure A_SetInfightingGroup(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2297,6 +3411,9 @@ type
     // A_SetSplashGroup
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the actor's splash group from the group name in parameter 0; unknown names are ignored.
+    /// </summary>
     class procedure A_SetSplashGroup(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2304,6 +3421,10 @@ type
     // PlayerToId
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the index of player AP in the players array, or -1 when the pointer is not one of the game's player
+    ///   slots. Used to tell a player_t from a mobj_t passed in the same untyped pointer.
+    /// </summary>
     class function PlayerToId(const p: Pplayer_t): integer; static;
   end;
 
@@ -2319,6 +3440,9 @@ type
     // A_AddFlags
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: adds to the actor the standard flags in arg 0 and the MBF21 flags in arg 1.
+    /// </summary>
     class procedure A_AddFlags(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2326,6 +3450,9 @@ type
     // A_RemoveFlags
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: removes from the actor the standard flags in arg 0 and the MBF21 flags in arg 1.
+    /// </summary>
     class procedure A_RemoveFlags(actor: Pmobj_t); static;
   end;
 
@@ -2341,6 +3468,10 @@ type
     // A_RefireTo
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 nonzero to skip the ammo check. Jumps the weapon sprite when the player
+    ///   still holds fire with no weapon change pending and is alive.
+    /// </summary>
     class procedure A_RefireTo(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -2348,6 +3479,10 @@ type
     // A_Delayfire
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets the player's nextfire to the current level time plus parameter 0 tics (default TICRATE). Accepts a
+    ///   player or a mobj.
+    /// </summary>
     class procedure A_Delayfire(player: Pplayer_t; psp: Ppspdef_t); static;
   end;
 
@@ -2363,6 +3498,10 @@ type
     // A_CStaffMissileSlither
     //
     //==============================================================================
+    /// <summary>
+    ///   Cleric staff missile wobble: moves the actor sideways by the difference of two successive FloatBobOffsets
+    ///   entries (stored in special2 on Hexen and bob elsewhere) with P_TryMove, then advances the weave index by 3.
+    /// </summary>
     class procedure A_CStaffMissileSlither(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2370,6 +3509,10 @@ type
     // A_ChangeFlag
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets or clears the named thing flag on the actor: parameter 0 is the flag name (with or without prefix),
+    ///   parameter 1 true to set or false to clear. The name is looked up in the flag tables in turn.
+    /// </summary>
     class procedure A_ChangeFlag(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2377,6 +3520,11 @@ type
     // A_CheckFlag
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: flag name, state offset, optional actor pointer selector. Looks up the flag in the thing flag
+    ///   tables (flags, flags2 on Heretic/Hexen, flags_ex and the further ex words) of the selected actor and jumps
+    ///   to the offset when it is set.
+    /// </summary>
     class procedure A_CheckFlag(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2384,6 +3532,11 @@ type
     // A_DropItem
     //
     //==============================================================================
+    /// <summary>
+    ///   Spawns an item of the type named in parameter 0 at the actor with MF_DROPPED set, tossed up with random
+    ///   horizontal speed. Parameter 2 is the drop chance compared with a random byte; parameter 1 (amount) is not
+    ///   used.
+    /// </summary>
     class procedure A_DropItem(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2391,6 +3544,10 @@ type
     // A_Detonate
     //
     //==============================================================================
+    /// <summary>
+    ///   Radius explosion centered on the actor with the actor's mobjinfo damage as both damage and radius (Hexen
+    ///   adds the extra flag), attributed to its target. Like A_Explode but the damage is variable (killough 8/9/98).
+    /// </summary>
     class procedure A_Detonate(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2398,6 +3555,11 @@ type
     // A_HealThing
     //
     //==============================================================================
+    /// <summary>
+    ///   Parameters: amount, max. Adds amount health to the actor, mirroring it into the player's health. The cap max
+    ///   is limited to the actor's spawn health, where 0 (or a non player actor) means spawn health and 1 means the
+    ///   soulsphere limit in Doom (100 elsewhere); health already at or above max is left alone.
+    /// </summary>
     class procedure A_HealThing(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2405,6 +3567,10 @@ type
     // A_SetPushable
     //
     //==============================================================================
+    /// <summary>
+    ///   Marks the actor as pushable: sets MF2_EX_PUSHABLE in flags2_ex (Doom and Strife) or MF2_PUSHABLE in flags2
+    ///   (Heretic and Hexen).
+    /// </summary>
     class procedure A_SetPushable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2412,6 +3578,10 @@ type
     // A_UnSetPushable
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears the pushable flag: MF2_EX_PUSHABLE in flags2_ex (Doom and Strife) or MF2_PUSHABLE in flags2 (Heretic
+    ///   and Hexen).
+    /// </summary>
     class procedure A_UnSetPushable(actor: Pmobj_t); static;
 
     //==============================================================================
@@ -2419,6 +3589,10 @@ type
     // P_CheckCustomMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns true if the actor's target is within AMRange horizontally, not a friend, and visible; in Doom and
+    ///   Strife with MF3_EX_MELEECHECKZ the vertical overlap is also required.
+    /// </summary>
     class function P_CheckCustomMeleeRange(actor: Pmobj_t; mrange: integer): boolean; static;
 
     //==============================================================================
@@ -2427,6 +3601,10 @@ type
     // MBF21
     //
     //==============================================================================
+    /// <summary>
+    ///   Converts the MBF21 flag bits stored in the mobjinfo into the engine's normal flag words (flags, flags2,
+    ///   flags_ex, flags2_ex, flags4_ex) using the MBF21 mask table.
+    /// </summary>
     class procedure P_ResolveMBF21Flags(const m: Pmobjinfo_t); static;
 
     //==============================================================================
@@ -2434,6 +3612,10 @@ type
     // A_WeaponMeleeAttack
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21 player melee: args are damage base, modulus, berserk factor, hit sound and range. Attacks with a
+    ///   slightly random angle and plays the hit sound when it connects.
+    /// </summary>
     class procedure A_WeaponMeleeAttack(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -2441,6 +3623,10 @@ type
     // A_ConsumeAmmo
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: removes from the player's ammo for the ready weapon the amount in arg 0 (zero means the weapon's ammo
+    ///   per shot). Per game it uses weaponinfo, the Heretic level 1 or 2 info or Hexen mana.
+    /// </summary>
     class procedure A_ConsumeAmmo(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -2448,6 +3634,10 @@ type
     // A_CheckAmmo
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the state, arg 1 the minimum ammo. Jumps when the ready weapon's ammo is lower than the
+    ///   amount (zero means the ammo per shot).
+    /// </summary>
     class procedure A_CheckAmmo(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -2455,6 +3645,10 @@ type
     // A_GunFlashTo
     //
     //==============================================================================
+    /// <summary>
+    ///   MBF21: arg 0 is the flash state, arg 1 nonzero to leave the player's mobj state alone. Otherwise it puts the
+    ///   player in its attack state; then sets the flash layer to the state.
+    /// </summary>
     class procedure A_GunFlashTo(player: Pplayer_t; psp: Ppspdef_t); static;
 
     //==============================================================================
@@ -2462,6 +3656,10 @@ type
     // P_CopyFriendliness
     //
     //==============================================================================
+    /// <summary>
+    ///   Transfers friendliness: if AOriginator is a monster, AMo copies its friend flag (and the ally flag in
+    ///   Strife); if AOriginator is a player, AMo becomes friendly to it.
+    /// </summary>
     class procedure P_CopyFriendliness(const originator, mo: Pmobj_t); static;
 
     //==============================================================================
@@ -2469,6 +3667,11 @@ type
     // P_RaiseActor
     //
     //==============================================================================
+    /// <summary>
+    ///   Resurrects AThing, a corpse, if its raise state exists and there is room (radius and height restored from
+    ///   its mobjinfo): plays the raise sound, enters the raise state, restores flags and health and clears the
+    ///   target. Optionally copies friendliness from ARaiser. Returns true on success.
+    /// </summary>
     class function P_RaiseActor(const thing, raiser: Pmobj_t): boolean; static;
 
     //==============================================================================
@@ -2476,6 +3679,10 @@ type
     // P_CheckFlag
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns true when the thing has the flag named AFlag set. The name (optional plus prefix, case insensitive)
+    ///   is looked up in the flag tables; false for nil thing or empty name.
+    /// </summary>
     class function P_CheckFlag(const mo: Pmobj_t; const aflag: string): boolean; static;
 
     //==============================================================================
@@ -2483,6 +3690,10 @@ type
     // P_GetPlayerMeleeRange
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the melee range of player AP in fixed point: the vanilla MELEERANGE (PLAYERMELEERANGE in Strife) in
+    ///   compatibility mode, otherwise the mobjinfo meleerange of the player thing.
+    /// </summary>
     class function P_GetPlayerMeleeRange(const p: Pplayer_t): fixed_t; static;
   end;
 
