@@ -20,7 +20,7 @@ uses
   DelphiDoom.Logging.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.Intf.pas',
   DelphiDoom.Logging.LogSink.Intf in '..\Framework\Base\Logging\DelphiDoom.Logging.LogSink.Intf.pas',
   DelphiDoom.BotAi.Import.Intf in '..\IdTech4\BotAi\DelphiDoom.BotAi.Import.Intf.pas',
-  DelphiDoom.Models.Q3Player.TokenReader in '..\Framework\Formati\Models\DelphiDoom.Models.Q3Player.TokenReader.pas',
+  DelphiDoom.Models.Q3Player.TokenReader in '..\Framework\Formati\Models\Q3Player\DelphiDoom.Models.Q3Player.TokenReader.pas',
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask in '..\IdTech4\Decl\DelphiDoom.Decl.Q3Shader.Calc.FloatMask.pas',
   DelphiDoom.Wad.Types in '..\Framework\Formati\Wad\DelphiDoom.Wad.Types.pas',
   DelphiDoom.Wad.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Intf.pas',
