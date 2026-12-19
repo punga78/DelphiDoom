@@ -22,8 +22,13 @@ type
   strict private
     FHandle: THandle;
   public
+    /// <summary>Starts without a target: the handle is invalid until SetTarget is called.</summary>
     constructor Create;
+    /// <summary>Stores the handle of the already opened crash file; the sink does not close it.</summary>
     procedure SetTarget(AHandle: NativeUInt);
+    /// <summary>
+    /// Writes the zero-terminated text to the file with WriteFile, without allocating memory or raising.
+    /// </summary>
     procedure Write(AText: PAnsiChar);
   end;
 

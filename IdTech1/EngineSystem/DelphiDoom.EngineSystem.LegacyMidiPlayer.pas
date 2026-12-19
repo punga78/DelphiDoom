@@ -41,15 +41,27 @@ type
     constructor Create(const ASequencer: IMciSequencer; const AWindows: IMidiNotifyWindow;
       const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>Resets the play list and forgets the notification window.</summary>
     procedure Initialize;
+    /// <summary>Stops what plays and empties the play list.</summary>
     procedure ShutDown;
+    /// <summary>Appends the file to the play list.</summary>
     procedure AddFile(const AFileName: string);
+    /// <summary>Empties the play list.</summary>
     procedure ClearPlayList;
+    /// <summary>
+    /// Stops the current song and plays the play list file at the index, opening the notification window when needed; logs the mapper message when the index does not exist.
+    /// </summary>
     procedure Play(AIndex: Integer);
+    /// <summary>Stops the song, closes the sequencer device and destroys the notification window.</summary>
     procedure Stop;
+    /// <summary>Pauses the sequencer device.</summary>
     procedure Pause;
+    /// <summary>Resumes the sequencer device.</summary>
     procedure Resume;
+    /// <summary>Does nothing: the legacy player never changed the volume.</summary>
     procedure SetVolume(ALevel: Integer);
+    /// <summary>Does nothing: the sequencer plays by itself.</summary>
     procedure Process;
   end;
 

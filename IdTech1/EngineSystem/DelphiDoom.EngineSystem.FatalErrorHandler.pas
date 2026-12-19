@@ -27,6 +27,9 @@ type
   public
     /// <summary>EArgumentNilException if ASteps is nil</summary>
     constructor Create(const ASteps: IFatalErrorSteps);
+    /// <summary>
+    /// Runs the fatal error sequence once: flashes the output, marks the engine as failing, finishes the demo, reports the message and terminates; ignored when an error is already being handled.
+    /// </summary>
     procedure Handle(const AMessage: string);
   end;
 

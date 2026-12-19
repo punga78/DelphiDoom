@@ -20,7 +20,9 @@ type
   /// </summary>
   TMikModProviderSource = class(TInterfacedObject, IMikModClientSource)
   public
+    /// <summary>Returns the MikMod client kept by TMikModProvider for the whole program.</summary>
     function Client: TMikModClient;
+    /// <summary>Releases the client held by TMikModProvider.</summary>
     procedure Release;
   end;
 

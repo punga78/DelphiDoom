@@ -24,8 +24,10 @@ type
     FCurrent: Integer;
     function GetCount: Integer;
   public
+    /// <summary>Creates an empty play list with the first file as current.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Appends a file name to the end of the list.</summary>
     procedure Add(const AFileName: string);
     /// <summary>Removes the files; the current index is not changed</summary>
     procedure Clear;
@@ -39,7 +41,9 @@ type
     function Advance: string;
     /// <summary>The ASCII upper case of a name, how the player compares the names of two songs</summary>
     class function Normalize(const AFileName: string): string; static;
+    /// <summary>The number of files in the list.</summary>
     property Count: Integer read GetCount;
+    /// <summary>The index of the current file.</summary>
     property CurrentIndex: Integer read FCurrent;
   end;
 

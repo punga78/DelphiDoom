@@ -35,14 +35,27 @@ type
     /// </summary>
     constructor Create(const AClients: IMikModClientSource; const ALog: ILog;
       const AWindow: TFunc<NativeUInt>);
+    /// <summary>
+    /// Opens the tracker at 44100 Hz with the sound window; on a MikMod error it logs a warning and stays uninitialized.
+    /// </summary>
     procedure Initialize;
+    /// <summary>Marks the player uninitialized and releases the MikMod client.</summary>
     procedure ShutDown;
+    /// <summary>Loads the module from memory and starts it looping; MikMod errors are logged as warnings.</summary>
     procedure Play(AData: Pointer; ASize: Integer);
+    /// <summary>Pauses the module; MikMod errors (nothing loaded) are ignored.</summary>
     procedure Pause;
+    /// <summary>Resumes the module; MikMod errors (nothing loaded) are ignored.</summary>
     procedure Resume;
+    /// <summary>Stops the module; MikMod errors (nothing loaded) are ignored.</summary>
     procedure Stop;
+    /// <summary>
+    /// Sets the tracker volume from the menu level, clamped to 1..15 and mapped through the volume table.
+    /// </summary>
     procedure SetVolume(ALevel: Integer);
+    /// <summary>Mixes the next block of audio (MikMod Update); MikMod errors are ignored.</summary>
     procedure Process;
+    /// <summary>True once Initialize succeeded; every other call does nothing before that.</summary>
     property IsInitialized: Boolean read FIsInitialized;
   end;
 

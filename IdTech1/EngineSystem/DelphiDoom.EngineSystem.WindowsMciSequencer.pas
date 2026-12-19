@@ -19,13 +19,25 @@ type
   /// <summary>The commands of the "sequencer" device of MCI</summary>
   TWindowsMciSequencer = class(TInterfacedObject, IMciSequencer)
   public
+    /// <summary>
+    /// Opens the file on the MCI sequencer device and returns the MCI error code (0 on success); the device id is set only on success.
+    /// </summary>
     function Open(const AFileName: string; out ADeviceId: Cardinal): Cardinal;
+    /// <summary>Asks the device which MIDI port it uses; AIsMapper is True when it is the MIDI mapper, and the MCI error code is returned (0 on success).</summary>
     function QueryMapperPort(ADeviceId: Cardinal; out AIsMapper: Boolean): Cardinal;
+    /// <summary>
+    /// Starts playing with MCI_NOTIFY so that the window is told when the song ends; returns the MCI error code.
+    /// </summary>
     function Play(ADeviceId: Cardinal; ANotifyWindow: NativeUInt): Cardinal;
+    /// <summary>Seeks to the start of the song with MCI_NOTIFY; returns the MCI error code.</summary>
     function SeekToStart(ADeviceId: Cardinal; ANotifyWindow: NativeUInt): Cardinal;
+    /// <summary>Sends MCI_STOP to the device.</summary>
     procedure Stop(ADeviceId: Cardinal);
+    /// <summary>Sends MCI_CLOSE to the device.</summary>
     procedure Close(ADeviceId: Cardinal);
+    /// <summary>Sends MCI_PAUSE to the device.</summary>
     procedure Pause(ADeviceId: Cardinal);
+    /// <summary>Sends MCI_RESUME to the device.</summary>
     procedure Resume(ADeviceId: Cardinal);
   end;
 
