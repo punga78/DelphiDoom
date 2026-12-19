@@ -31,7 +31,11 @@ type
     /// <summary>Creates the file (an existing one is overwritten); EParityException if it cannot be created</summary>
     constructor Create(const AFileName: string);
     destructor Destroy; override;
+    /// <summary>
+    /// Appends ALine and a line feed to the buffer, flushing it first when it would overflow; characters are written as their low byte
+    /// </summary>
     procedure WriteLine(const ALine: string);
+    /// <summary>Writes the buffered lines to the file</summary>
     procedure Flush;
   end;
 

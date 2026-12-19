@@ -50,7 +50,11 @@ type
     /// <summary>ATics: how many tics the pilot plays (IsFinished is true from that tic on)</summary>
     constructor Create(ASeed: Cardinal; ATics: Integer);
     destructor Destroy; override;
+    /// <summary>
+    /// Chooses the command of the tic: a new random segment when the old one ends, an escape turn when stuck, and use presses while dead
+    /// </summary>
     function NextCommand(const AView: TParityPilotView): TParityPilotCommand;
+    /// <summary>True when ATic has reached the number of tics given at creation</summary>
     function IsFinished(ATic: Integer): Boolean;
     /// <summary>Always 0: this pilot does not look at the enemies</summary>
     function EnemyRange: Integer;

@@ -24,6 +24,7 @@ type
   strict private
     FState: Cardinal;
   public
+    /// <summary>Starts the generator from ASeed; the same seed gives the same sequence</summary>
     constructor Create(ASeed: Cardinal);
     /// <summary>The next 32 bit number</summary>
     function NextCardinal: Cardinal;

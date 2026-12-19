@@ -25,6 +25,7 @@ type
     class procedure Install; static;
     /// <summary>The memory manager as it was before Install</summary>
     class procedure Uninstall; static;
+    /// <summary>True while the zeroing memory manager is installed</summary>
     class function IsInstalled: Boolean; static;
   end;
 

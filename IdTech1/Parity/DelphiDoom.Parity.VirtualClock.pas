@@ -29,10 +29,15 @@ type
   public
     /// <summary>ARate: the tics in a second of the game (35)</summary>
     constructor Create(ARate: Integer);
+    /// <summary>Seconds elapsed, as the tics gone by divided by the rate; counts as a reading</summary>
     function Seconds: Double;
+    /// <summary>Steps of ARate per second elapsed, from the tics gone by; counts as a reading</summary>
     function Steps(ARate: Integer): Integer;
+    /// <summary>Steps of ARate per second times AScale elapsed, from the tics gone by; counts as a reading</summary>
     function ScaledSteps(ARate, AScale: Integer): Integer;
+    /// <summary>Advances the clock by one tic without sleeping</summary>
     procedure Sleep(AMilliseconds: Integer);
+    /// <summary>Advances the clock by one tic without waiting</summary>
     procedure Wait(AMilliseconds: Integer);
     /// <summary>One tic goes by (the end of a frame)</summary>
     procedure AdvanceFrame;

@@ -16,6 +16,7 @@ uses
 type
   /// <summary>Where the lines of a parity log go</summary>
   IParityLog = interface
+    /// <summary>Appends one line of text to the log</summary>
     ['{3B6E1F52-8A47-4D90-B2C5-71E0F4A9D368}']
     procedure WriteLine(const ALine: string);
     /// <summary>Makes sure that everything written is in the file</summary>
@@ -31,7 +32,9 @@ type
     ['{C4A83D17-5E92-4B60-9F1D-2A7B6E0C8453}']
     /// <summary>Declares a category and the names of its fields; the answer is the number to use below</summary>
     function RegisterCategory(const AName: string; const AFieldNames: array of string): Integer;
+    /// <summary>Starts the line of tic ATic: the hashes of the previous tic are cleared</summary>
     procedure BeginTic(ATic: Integer);
+    /// <summary>Starts an object of ACategory with the number AIndex; its fields follow until EndObject</summary>
     procedure BeginObject(ACategory: Integer; AIndex: Integer);
     /// <summary>The value of a field of the object (the fields are numbered as they were declared)</summary>
     procedure Field(AField: Integer; AValue: Int64);
@@ -45,6 +48,7 @@ type
 
   /// <summary>Tells whether the parity tools are on; read when needed, because the command line is read late</summary>
   IParitySwitch = interface
+    /// <summary>True when the parity tools are on</summary>
     ['{91D5B7E0-34C8-4A1F-8E6B-D02F7A593C14}']
     function IsActive: Boolean;
   end;

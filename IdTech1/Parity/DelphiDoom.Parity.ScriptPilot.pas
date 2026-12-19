@@ -79,6 +79,9 @@ type
     ///   or gives up, when the player dies and when the script is over
     /// </summary>
     constructor Create(const ASteps: TArray<TParityScriptStep>; const AReport: IParityLog);
+    /// <summary>
+    /// Returns the command of the current script step; a pending save or load is added to it and then cleared. Returns an empty command once the script is finished or the player is dead
+    /// </summary>
     function NextCommand(const AView: TParityPilotView): TParityPilotCommand;
     /// <summary>True from the tic after the last step, after a step that gave up or after the death of the player</summary>
     function IsFinished(ATic: Integer): Boolean;
