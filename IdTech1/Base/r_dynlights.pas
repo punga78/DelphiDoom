@@ -92,6 +92,10 @@ type
     // Frees the buffer of the lights to sort (dlbuffer), at the end of the renderer
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the buffer of the dynamic lights to sort (dlbuffer) and resets the item counters; called when the
+    ///   renderer shuts down.
+    /// </summary>
     class procedure R_FreeDynamicLightItems; static;
   end;
 

@@ -18,7 +18,16 @@ type
   /// <summary>The table of the virtual keys of Windows and the KEY_* codes of the game</summary>
   TEngineKeyMap = class(TInterfacedObject, IKeyMap)
   public
+    /// <summary>
+    ///   Converts a Windows virtual key code to the KEY_* code of the game: arrows, function keys, numpad and
+    ///   navigation keys map to their game keys, letters are lowercased, other codes below 128 pass unchanged, and
+    ///   anything else gives 0.
+    /// </summary>
     function Translate(AVirtualKey: Integer): Integer;
+    /// <summary>
+    ///   Maps the Windows shift, control and menu (alt) virtual keys to KEY_RSHIFT, KEY_RCTRL and KEY_RALT; any other
+    ///   key gives 0.
+    /// </summary>
     function TranslateModifier(AVirtualKey: Integer): Integer;
   end;
 

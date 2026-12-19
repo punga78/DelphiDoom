@@ -93,6 +93,12 @@ type
     procedure DrawBackground;
     procedure FreeOwned;
   public
+    /// <summary>
+    ///   Receives the command registry, the interpreter, the standard command set, the autoexec runner, the variable
+    ///   commands, the command queue, the input line and the command line query, and keeps them. The console owns the
+    ///   Framework objects and frees them in Shutdown or its destructor. Raises EArgumentNilException when one is
+    ///   nil.
+    /// </summary>
     /// <param name="ARegistry">Where the console registers its own commands</param>
     /// <param name="AInterpreter">Runs the commands that the console calls by name (use)</param>
     /// <param name="ACommandLine">What the commands "cmdline" and "commandlineparams" show</param>
@@ -105,15 +111,54 @@ type
       const AVariables: TConsoleVariableCommands; const AQueue: TConsoleCommandQueue;
       const AInput: TConsoleInputLine; const ACommandLine: IQueriedCommandLine);
     destructor Destroy; override;
+    /// <summary>
+    ///   Creates the history, clears the 256 text lines and the input line, sizes the console for the current screen,
+    ///   enables the command queue and copies in the text already written to stdout. It hooks the d_delphi outproc so
+    ///   printf output reaches the console, and registers the console commands.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Marks the console as not initialized, disables the command queue and frees the objects the console owns.
+    /// </summary>
     procedure Shutdown;
+    /// <summary>
+    ///   Recomputes the step, maximum height and character width from the size of the console screen buffer (SCN_CON)
+    ///   and closes the console position to 0. Called at startup and when the video mode changes.
+    /// </summary>
     procedure AdjustScreenSize;
+    /// <summary>
+    ///   Puts ACommand in the command queue to be run on a later Respond call; ignored before Initialize.
+    /// </summary>
     procedure AddCommand(const ACommand: string);
+    /// <summary>
+    ///   Appends AText to the console text, one line per carriage return (line feeds reset the pending line), and
+    ///   mirrors it to stdout when mirror_stdout is on. Text is dropped from the console before Initialize.
+    /// </summary>
     procedure AddText(const AText: string);
+    /// <summary>
+    ///   Draws the console on the foreground screen buffer: when the input needs refresh it redraws the background
+    ///   and the visible text lines and input into SCN_CON, then blinks the cursor, and finally blends the visible
+    ///   part (Position pixels) into SCN_FG. Does nothing when the console is closed.
+    /// </summary>
     procedure Draw;
+    /// <summary>
+    ///   Called once per game tic: counts down delayed open or close requests, moves the console position down or up
+    ///   by the step (faster when raising) and toggles the cursor blink.
+    /// </summary>
     procedure Tick;
+    /// <summary>
+    ///   Handles an input event. It runs the autoexec on the first event, executes the pending queued commands, opens
+    ///   the console on the tilde key, and when open consumes keys for typing, editing, history, completion, paging
+    ///   and closing. Also takes a screenshot on print screen. Returns True when the event was consumed.
+    /// </summary>
     function Respond(const AEvent: Pevent_t): Boolean;
+    /// <summary>
+    ///   Returns True while the console is not fully closed, that is while it is opening, open or closing.
+    /// </summary>
     function IsActive: Boolean;
+    /// <summary>
+    ///   Returns the current height of the console in pixels (0 when closed, up to the maximum when fully open).
+    /// </summary>
     function Position: Integer;
   end;
 

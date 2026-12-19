@@ -47,10 +47,25 @@ type
     function IndexOfLump(const AName: string): Integer;
     function DrawIndex(AIndex: Integer; const ADest: PLongWordArray): Boolean;
   public
+    /// <summary>
+    ///   Receives the texture files service used to load external textures for pages. Raises EArgumentNilException
+    ///   when AFiles is nil.
+    /// </summary>
     constructor Create(const AFiles: IEngineTextureFiles);
     destructor Destroy; override;
+    /// <summary>
+    ///   Releases any texture loaded earlier (same as ShutDown) so the cache of page textures starts empty.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Destroys every loaded page texture and empties the cache; also called by the destructor.
+    /// </summary>
     procedure ShutDown;
+    /// <summary>
+    ///   Draws the external texture that replaces the page lump AName into ADest, a 32 bit buffer of the full screen:
+    ///   the texture is loaded once, scaled to the screen size with gamma and the palette color applied (and alpha
+    ///   forced to opaque in OpenGL). Returns False when the page has no external texture, which is remembered.
+    /// </summary>
     function Draw(const AName: string; const ADest: PLongWordArray): Boolean;
   end;
 

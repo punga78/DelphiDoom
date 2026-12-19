@@ -27,12 +27,37 @@ type
   strict private
     FLumps: IEngineLumps;
   public
+    /// <summary>
+    ///   Receives the lump directory of the engine, used to check that lumps exist. Raises EArgumentNilException when
+    ///   ALumps is nil.
+    /// </summary>
     constructor Create(const ALumps: IEngineLumps);
+    /// <summary>
+    ///   Asks G_ValidateMapName whether AName is a legal map name for the current game; used by the UMAPINFO parser.
+    /// </summary>
     function IsValidMapName(const AName: string): Boolean;
+    /// <summary>
+    ///   Returns True when a lump called AName is in the loaded WAD directory.
+    /// </summary>
     function LumpExists(const AName: string): Boolean;
+    /// <summary>
+    ///   Returns the index of the music called AName in the music table (S_GetMusicNumForName).
+    /// </summary>
     function MusicNumberFor(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the type number of the actor named AUpperName: first the table of built-in actor names compared in
+    ///   upper case, then the mobj names of the info table (Info_GetMobjNumForName).
+    /// </summary>
     function ActorTypeFor(const AUpperName: string): Integer;
+    /// <summary>
+    ///   Removes the episodes of the menu (M_ClearEpisodes) so UMAPINFO can define its own. Not compiled for Strife,
+    ///   which has no episodes.
+    /// </summary>
     procedure ClearEpisodes;
+    /// <summary>
+    ///   Adds an episode to the game menu with its first map, title picture, text and hot key (M_AddEpisode). Not
+    ///   compiled for Strife.
+    /// </summary>
     procedure AddEpisode(const AMapName, APicture, AText: string; AKey: Char);
   end;
 

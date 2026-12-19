@@ -48,6 +48,11 @@ type
     // TH_PlatRaise
     //
     //==============================================================================
+    /// <summary>
+    ///   Thinker function of a platform in UDMF maps: loads the plat state from the plat_t record, advances the
+    ///   platform machine one tic (moving the sector floor up or down, waiting or stopping) and stores the state
+    ///   back, so savegames keep seeing the plat_t record.
+    /// </summary>
     class procedure TH_PlatRaise(plat: Pplat_t); static;
 
     //==============================================================================
@@ -55,6 +60,11 @@ type
     // EVH_DoPlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Starts a platform of kind _type on every sector with tag args[0] that has no special thinker yet: allocates
+    ///   a plat_t in the zone, adds it as a thinker (TH_PlatRaise), configures it from the arguments, registers it as
+    ///   an active plat and announces the start. Returns True if at least one platform was started.
+    /// </summary>
     class function EVH_DoPlat(line: Pline_t; args: PByteArray; _type: plattype_e; amount: integer): boolean; static;
 
     //==============================================================================
@@ -62,6 +72,11 @@ type
     // EVH_StopPlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Stops active platforms: for the active plat entries it sets the tag from args[0] and, when args[0] is not 0,
+    ///   clears the sector special data, tells the scripts that the tag is finished, removes the thinker and releases
+    ///   the entry, then returns after the first one.
+    /// </summary>
     class procedure EVH_StopPlat(line: Pline_t; args: PByteArray); static;
 
     //==============================================================================
@@ -69,6 +84,10 @@ type
     // PH_AddActivePlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Adds the plat to the list of active plats of the world (P_World.UdmfPlats); stops with an I_Error when the
+    ///   list has no free slot.
+    /// </summary>
     class procedure PH_AddActivePlat(plat: Pplat_t); static;
 
     //==============================================================================
@@ -76,6 +95,11 @@ type
     // PH_RemoveActivePlat
     //
     //==============================================================================
+    /// <summary>
+    ///   Removes the plat from the active list: clears the specialdata of its sector, signals P_TagFinished for the
+    ///   sector tag to the scripts, removes the thinker and releases the list entry. Stops with an I_Error if the
+    ///   plat is not in the list.
+    /// </summary>
     class procedure PH_RemoveActivePlat(plat: Pplat_t); static;
   end;
 

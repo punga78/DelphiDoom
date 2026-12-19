@@ -70,6 +70,10 @@ type
     // The grower of the 64x64 flats of Framework\Formati\Imaging, given by the composition root
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the span grower that scales 64x64 flats up to 128, 256 or 512 pixels; given by the composition root
+    ///   and used by the flat cache when a larger flat is needed. Without it R_GrowSpan stops with an I_Error.
+    /// </summary>
     class procedure R_ConfigureFlatCache(const AGrower: IImagingSpanGrower); static;
     //==============================================================================
     //
@@ -77,48 +81,81 @@ type
     // The external textures (useexternaltextures), given by the composition root
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the external texture files service used to load replacement flat textures (useexternaltextures);
+    ///   given by the composition root.
+    /// </summary>
     class procedure R_ConfigureFlatTextures(const AFiles: IEngineTextureFiles); static;
     //==============================================================================
     //
     // R_ReadDS32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Prepares the 32 bit flat for FLAT before spans are drawn. It looks the flat up in the hashed cache, on a
+    ///   miss converts the lump or external texture to 32 bit pixels with the current palette and gamma (growing it
+    ///   for hires detail), and sets the span registers ds_source32, ds_scale and ds_size for the span drawers.
+    ///   Counts hits and misses in the cache statistics.
+    /// </summary>
     class procedure R_ReadDS32Cache(const flat: integer); static;
     //==============================================================================
     //
     // R_Get_ds32
     //
     //==============================================================================
+    /// <summary>
+    ///   Returns the pixel buffer of cache item P for its current scale or size, allocating it the first time it is
+    ///   needed.
+    /// </summary>
     class function R_Get_ds32(p: Pds32cacheinfo_t): Pds32_t; static;
     //==============================================================================
     //
     // R_FlatScaleFromSize
     //
     //==============================================================================
+    /// <summary>
+    ///   Determines the scale of a flat lump of SIZE bytes: if the lump size matches one of the hires flat sizes of
+    ///   the table (and the flat has no size set yet) that scale is returned, otherwise the normal 64x64 scale.
+    /// </summary>
     class function R_FlatScaleFromSize(const flat, size: integer): dsscale_t; static;
     //==============================================================================
     //
     // R_ClearDS32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Destroys the external 32 bit flat textures of all flats and frees the pixel buffers and the items of the
+    ///   span cache. Used when the cache must be rebuilt, for example at level change or when detail settings change.
+    /// </summary>
     class procedure R_ClearDS32Cache; static;
     //==============================================================================
     //
     // R_ResetDS32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Invalidates every cache item (sets its lump to -1) without freeing memory, so each flat is converted again
+    ///   the next time it is drawn.
+    /// </summary>
     class procedure R_ResetDS32Cache; static;
     //==============================================================================
     //
     // R_InitDS32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Sets all the items of the flat span cache to nil; called when the renderer starts.
+    /// </summary>
     class procedure R_InitDS32Cache; static;
     //==============================================================================
     //
     // R_ShutDownDS32Cache
     //
     //==============================================================================
+    /// <summary>
+    ///   Clears the flat cache with R_ClearDS32Cache and frees whatever cache items are left; called when the
+    ///   renderer shuts down.
+    /// </summary>
     class procedure R_ShutDownDS32Cache; static;
   end;
 

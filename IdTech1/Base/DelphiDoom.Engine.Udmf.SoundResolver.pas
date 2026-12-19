@@ -18,6 +18,10 @@ type
   /// <summary>The sound of a sector, by name, is the number that the sound table of the game gives it</summary>
   TEngineUdmfSoundResolver = class(TInterfacedObject, IUdmfSoundResolver)
   public
+    /// <summary>
+    ///   Returns the number in the sound table of the game for the sound called AName (S_GetSoundNumForName), used
+    ///   for sector sounds in UDMF maps.
+    /// </summary>
     function NumberOf(const AName: string): Integer;
   end;
 

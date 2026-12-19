@@ -22,8 +22,19 @@ type
   /// </summary>
   TEngineScriptOutput = class(TInterfacedObject, IScriptSystemOutput)
   public
+    /// <summary>
+    ///   Writes AText to the game output with printf, so it appears on the console, the startup window and the stdout
+    ///   file.
+    /// </summary>
     procedure WriteText(const AText: string);
+    /// <summary>
+    ///   Writes AText to the debug file when one is open; does nothing otherwise.
+    /// </summary>
     procedure WriteDebug(const AText: string);
+    /// <summary>
+    ///   Formats AFormat with AArguments using the engine sprintf. A bad format does not raise: an I_Warning is
+    ///   logged and AFormat is returned unchanged.
+    /// </summary>
     function FormatText(const AFormat: string; const AArguments: array of const): string;
   end;
 

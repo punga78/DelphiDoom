@@ -81,42 +81,72 @@ type
     // The composition root calls it
     //
     //==============================================================================
+    /// <summary>
+    ///   Stores the render cache of the dynamic lights (the light records read by R_MarkDLights); called by the
+    ///   composition root.
+    /// </summary>
     class procedure R_ConfigureSoftLights(const ACache: IDynLightRenderCache); static;
     //==============================================================================
     //
     // R_MarkDLights
     //
     //==============================================================================
+    /// <summary>
+    ///   For mobj MO, once per rendered frame (renderValidCount), adds to the buffer of lights to draw each dynamic
+    ///   light that its current state defines and that matches its type. A light is kept only if its squared distance
+    ///   to the view is under MAXSQRLIGHTDISTANCE; world position, radius and distance are stored in the sort item.
+    /// </summary>
     class procedure R_MarkDLights(const mo: Pmobj_t); static;
     //==============================================================================
     //
     // R_AddAdditionalLights
     //
     //==============================================================================
+    /// <summary>
+    ///   Collects the dynamic lights of the frame: walks the blockmap blocks within MAXLIGHTRADIUS of the view and
+    ///   calls R_MarkDLights for each mobj found there.
+    /// </summary>
     class procedure R_AddAdditionalLights; static;
     //==============================================================================
     //
     // R_DrawLightsSingleThread
     //
     //==============================================================================
+    /// <summary>
+    ///   Draws the dynamic lights of the given PASS (normal or masked) in the calling thread: sets up the light
+    ///   effects and the column drawer for the video mode, sorts the lights, computes their projections and draws
+    ///   each one on the frame buffer.
+    /// </summary>
     class procedure R_DrawLightsSingleThread(const pass: lightmappass_t); static;
     //==============================================================================
     //
     // R_DrawLightsMultiThread
     //
     //==============================================================================
+    /// <summary>
+    ///   Same as R_DrawLightsSingleThread for the given PASS but draws the lights with the worker threads
+    ///   (MT_Iterate): every thread draws its own share of the columns of each light.
+    /// </summary>
     class procedure R_DrawLightsMultiThread(const pass: lightmappass_t); static;
     //==============================================================================
     //
     // R_InitLightTexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Builds the circular light texture (LIGHTTEXTURESIZE squared 32 bit values) and the per row lookup of its non
+    ///   empty span. The brightness falls off with the distance from the center according to r_lightmapfadeoutfunc
+    ///   (linear, curved, persist, sigmoid or cosine) and is scaled by lightmapcolorintensity.
+    /// </summary>
     class procedure R_InitLightTexture; static;
     //==============================================================================
     //
     // R_ShutDownLightTexture
     //
     //==============================================================================
+    /// <summary>
+    ///   Frees the light texture built by R_InitLightTexture, if there is one.
+    /// </summary>
     class procedure R_ShutDownLightTexture; static;
   end;
 

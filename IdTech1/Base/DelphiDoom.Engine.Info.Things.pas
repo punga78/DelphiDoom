@@ -52,14 +52,44 @@ type
     function Lookup: TInfoMobjLookup;
     function Doomed: TInfoDoomedNumbers;
   public
+    /// <summary>
+    ///   Receives the source of the mobj tables (mobjinfo) used by the editor number and name lookups. Raises
+    ///   EArgumentNilException when ATables is nil.
+    /// </summary>
     constructor Create(const ATables: IInfoMobjSource);
     destructor Destroy; override;
+    /// <summary>
+    ///   Builds the table of editor (doomed) numbers if absent and makes a new alias list, dropping the lookup
+    ///   because it holds the aliases. Must be called before AddAlias works.
+    /// </summary>
     procedure Initialize;
+    /// <summary>
+    ///   Frees the lookup, the editor number table and the alias list. Also called by the destructor.
+    /// </summary>
     procedure ShutDown;
+    /// <summary>
+    ///   Returns the index in mobjinfo of the thing with editor number ADoomedNum, as found by the editor number
+    ///   table (created on demand if Initialize was not called).
+    /// </summary>
     function ThingForDoomedNumber(const ADoomedNum: Integer): Integer;
+    /// <summary>
+    ///   Returns the mobjinfo index of the thing called AName, using the name lookup and the registered aliases; the
+    ///   same search as NumForName.
+    /// </summary>
     function ThingForName(const AName: string): Integer;
+    /// <summary>
+    ///   Returns the mobjinfo index for AName through the name lookup (with aliases); same result as ThingForName.
+    /// </summary>
     function NumForName(const AName: string): Integer;
+    /// <summary>
+    ///   Registers AAlias1 and AAlias2 as names for the same thing: each is added as an alias of the thing that the
+    ///   other one names. Returns True if at least one of the names was known; False when Initialize has not made the
+    ///   alias list.
+    /// </summary>
     function AddAlias(const AAlias1, AAlias2: string): Boolean;
+    /// <summary>
+    ///   Returns the index of the first ancestor of the thing at AIndex, or AIndex itself when it has none.
+    /// </summary>
     function RootOf(const AIndex: Integer): Integer;
   end;
 

@@ -22,6 +22,11 @@ type
   /// </summary>
   TEngineRendererSpriteHeaders = class(TInterfacedObject, IRendererSpriteHeaders)
   public
+    /// <summary>
+    ///   Reads the width, left offset and top offset of the sprite patch of lump ALump through W_CacheSpriteNum
+    ///   (which also covers PK3 images used as sprites). The patch is cached statically while read and then returned
+    ///   to PU_CACHE.
+    /// </summary>
     procedure Header(ALump: Integer; out AWidth, ALeftOffset, ATopOffset: Integer);
   end;
 

@@ -22,8 +22,17 @@ type
   strict private
     FFolder: string;
   public
+    /// <summary>
+    ///   Keeps the folder AFolder where the PNG textures of the Speed Haste cars are looked for; the folder does not
+    ///   have to exist.
+    /// </summary>
     /// <param name="AFolder">The folder of the files; it need not exist</param>
     constructor Create(const AFolder: string);
+    /// <summary>
+    ///   Decodes the PNG AFileName from the folder with the PNG library and returns its size and pixels with red and
+    ///   blue swapped (the engine wants B, G, R, A). Returns False with zero size when the file is missing or
+    ///   invalid.
+    /// </summary>
     function TryLoad(const AFileName: string; out AWidth, AHeight: Integer; out ARgba: TBytes): Boolean;
     /// <summary>True when the folder exists and has at least one PNG file</summary>
     function HasFiles: Boolean;

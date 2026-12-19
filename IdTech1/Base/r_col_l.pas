@@ -68,10 +68,31 @@ type
   /// </summary>
   TRendererColLDrawers = class sealed
   public
+    /// <summary>
+    ///   Draws a column of the dynamic light map in 32 bit color: for each pixel of the column it multiplies all
+    ///   three color components of the frame buffer pixel by the light texture value (dc_source32, scaled by
+    ///   FRACBITS) and clamps to 255, brightening the wall or sprite already drawn. Uses the dc_* column registers.
+    /// </summary>
     class procedure R_DrawWhiteLightColumnHi; static;
+    /// <summary>
+    ///   Same as the white light column but only one color component, the red channel of the pixel, is brightened by
+    ///   the light texture value; the others are left alone. Used for red lights.
+    /// </summary>
     class procedure R_DrawRedLightColumnHi; static;
+    /// <summary>
+    ///   Same as the white light column but only the green channel of the 32 bit pixel is multiplied by the light
+    ///   texture value and clamped. Used for green lights.
+    /// </summary>
     class procedure R_DrawGreenLightColumnHi; static;
+    /// <summary>
+    ///   Same as the white light column but only the blue channel of the 32 bit pixel is multiplied by the light
+    ///   texture value and clamped. Used for blue lights.
+    /// </summary>
     class procedure R_DrawBlueLightColumnHi; static;
+    /// <summary>
+    ///   Same as the white light column but only the red and green channels (yellow) are multiplied by the light
+    ///   texture value and clamped. Used for yellow lights.
+    /// </summary>
     class procedure R_DrawYellowLightColumnHi; static;
   end;
 

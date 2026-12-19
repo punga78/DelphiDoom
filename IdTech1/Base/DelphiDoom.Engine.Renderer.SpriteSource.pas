@@ -25,11 +25,33 @@ type
   /// </summary>
   TEngineRendererSpriteSource = class(TInterfacedObject, IRendererSpriteSource)
   public
+    /// <summary>
+    ///   Returns the global firstspritelump of r_data, the first lump of the sprite marker range found by
+    ///   R_InitSpriteLumps.
+    /// </summary>
     function FirstLump: Integer;
+    /// <summary>
+    ///   Returns the global lastspritelump of r_data, the last lump of the sprite range.
+    /// </summary>
     function LastLump: Integer;
+    /// <summary>
+    ///   Returns the spritepresent flag of r_data for lump ALump, indexed relative to the first sprite lump; True
+    ///   when the lump was found as a sprite.
+    /// </summary>
     function IsPresent(ALump: Integer): Boolean;
+    /// <summary>
+    ///   Returns the 8 character name of lump ALump copied from the directory (W_GetNameForNum).
+    /// </summary>
     function LumpName(ALump: Integer): TRendererLumpName;
+    /// <summary>
+    ///   Returns the lump to use for the sprite of ALump: when the game is modified (modifiedgame) it looks the name
+    ///   up again so a PWAD lump wins, otherwise ALump itself.
+    /// </summary>
     function PatchedLump(ALump: Integer): Integer;
+    /// <summary>
+    ///   Returns the devparm flag, True when the game was started with -devparm so extra messages are shown while
+    ///   building the sprites.
+    /// </summary>
     function DeveloperMode: Boolean;
   end;
 

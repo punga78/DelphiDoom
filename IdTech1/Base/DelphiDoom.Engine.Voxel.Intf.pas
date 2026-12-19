@@ -24,6 +24,10 @@ type
   ///   each of them, written in DATA\TMP and loaded at runtime (the old VX_VoxelToSprite)
   /// </summary>
   IEngineVoxelSprites = interface
+    /// <summary>
+    ///   Writes a WAD with a generated sprite for each voxel that has no patch in the loaded WADs, into DATA\TMP, and
+    ///   loads it so the voxels can be drawn. Replaces VX_VoxelToSprite.
+    /// </summary>
     ['{C3E81A27-5F40-4B9D-A6E2-0D7B94F13C58}']
     procedure Generate;
   end;
