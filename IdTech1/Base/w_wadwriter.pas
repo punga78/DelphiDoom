@@ -27,7 +27,7 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-unit w_wadwriter; // stile-ok: S03 la unit si compila con le opzioni del progetto, senza Doom32.inc
+unit w_wadwriter; // stile-ok: S03 l'include cambierebbe le opzioni di compilazione della unit
 
 interface
 
