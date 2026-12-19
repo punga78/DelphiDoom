@@ -20,7 +20,8 @@ unit DelphiDoom.Racing.Particles;
 interface
 
 uses
-  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Effects.Intf,
+  DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Particles.Intf, DelphiDoom.Racing.RaceState.Intf;
 
 type
   /// <summary>

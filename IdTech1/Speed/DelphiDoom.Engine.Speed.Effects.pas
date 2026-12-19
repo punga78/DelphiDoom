@@ -12,7 +12,8 @@ unit DelphiDoom.Engine.Speed.Effects;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.SysUtils, DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.Effects.Intf;
 
 type
   /// <summary>

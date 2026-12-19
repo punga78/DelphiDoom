@@ -23,7 +23,9 @@ unit DelphiDoom.Racing.Physics;
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarSounds.Intf,
+  DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Particles.Intf, DelphiDoom.Racing.Physics.Intf,
+  DelphiDoom.Racing.RaceState.Intf, DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>

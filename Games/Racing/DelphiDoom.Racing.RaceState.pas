@@ -16,7 +16,8 @@ unit DelphiDoom.Racing.RaceState;
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.RaceSettings.Intf,
+  DelphiDoom.Racing.RaceState.Intf;
 
 type
   /// <summary>

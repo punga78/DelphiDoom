@@ -56,7 +56,7 @@ implementation
 
 uses
   System.IOUtils, DelphiDoom.MathCore.Types, DelphiDoom.MathCore.Intf, DelphiDoom.MathCore.Factory,
-  DelphiDoom.GameData.Factory, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.GameData.Factory, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Effects.Intf,
   DelphiDoom.Speed.RaceSimulation, DelphiDoom.Speed.Sim.Geometry, DelphiDoom.Speed.Sim.Effects,
   DelphiDoom.Speed.Types, DelphiDoom.Speed.Intf, DelphiDoom.Speed.Factory, DelphiDoom.Speed.Composition;
 

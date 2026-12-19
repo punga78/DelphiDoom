@@ -74,7 +74,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.RaceSettings.Intf;
 
 const
   MAGIC: array[0..7] of AnsiChar = ('R', 'A', 'C', 'I', 'N', 'G', 'S', 'V');

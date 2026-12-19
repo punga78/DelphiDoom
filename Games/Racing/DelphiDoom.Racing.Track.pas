@@ -21,7 +21,8 @@ unit DelphiDoom.Racing.Track;
 interface
 
 uses
-  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.MathCore.Types, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.RaceState.Intf, DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>

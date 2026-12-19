@@ -22,7 +22,8 @@ interface
 
 uses
   DelphiDoom.MathCore.Types, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.Types,
-  DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.Ground.Intf;
 
 type
   /// <summary>

@@ -11,7 +11,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.Types,
-  DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Intf,
+  DelphiDoom.Racing.GridAssigner.Intf;
 
 type
   [TestFixture]

@@ -19,7 +19,7 @@ unit DelphiDoom.Racing.CarSounds;
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.CarSounds.Intf, DelphiDoom.Racing.Effects.Intf;
 
 type
   /// <summary>

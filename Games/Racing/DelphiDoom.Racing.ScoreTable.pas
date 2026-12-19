@@ -19,7 +19,7 @@ unit DelphiDoom.Racing.ScoreTable;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.SysUtils, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.ScoreTable.Intf;
 
 type
   /// <summary>

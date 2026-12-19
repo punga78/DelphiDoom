@@ -23,7 +23,9 @@ unit DelphiDoom.Racing.PlayerDriver;
 interface
 
 uses
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Driver.Intf,
+  DelphiDoom.Racing.PlayerDriver.Intf, DelphiDoom.Racing.PlayerEvents.Intf, DelphiDoom.Racing.RaceState.Intf,
+  DelphiDoom.Racing.Track.Intf;
 
 type
   /// <summary>

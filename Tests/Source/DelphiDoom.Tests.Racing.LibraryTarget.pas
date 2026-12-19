@@ -11,7 +11,11 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.MathCore.Types, DelphiDoom.MathCore.Intf,
-  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Tests.Racing.Scenarios,
+  DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf, DelphiDoom.Racing.Driver.Intf,
+  DelphiDoom.Racing.Effects.Intf, DelphiDoom.Racing.Ground.Intf, DelphiDoom.Racing.Physics.Intf,
+  DelphiDoom.Racing.PlayerDriver.Intf, DelphiDoom.Racing.PlayerEvents.Intf,
+  DelphiDoom.Racing.RaceSettings.Intf, DelphiDoom.Racing.ScoreTable.Intf, DelphiDoom.Racing.Track.Intf,
+  DelphiDoom.Tests.Racing.Scenarios,
   DelphiDoom.Tests.Racing.Fakes;
 
 type
