@@ -39,7 +39,8 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Entity;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.Entity;
 
 class procedure TD3TargetDamage.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
@@ -61,7 +62,7 @@ begin
   begin
     LEntity := GetTarget(LIndex);
     if Assigned(LEntity) then
-      LEntity.Damage(LDamage, 1.0);
+      LEntity.Damage(Self, Self, TIdVec3.Create(0, 0, 0), LDamage, 1.0, D3_INVALID_JOINT);
   end;
 end;
 

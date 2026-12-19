@@ -265,6 +265,7 @@ begin
     LSeen.Free;
   end;
 end;
+
 procedure TD3RenderSummary.CountDecals(var AResult: TD3RenderSummaryResult);
 var
   LDecals: ID3RenderDecals;

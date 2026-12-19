@@ -191,7 +191,6 @@ type
 
 const
   SWeaponClass = 'idWeapon';
-  SAmmoTypesDef = 'ammo_types';
   SWeaponKey = 'def_weapon%d';
   SBestKey = 'weapon%d_best';
   SCycleKey = 'weapon%d_cycle';
@@ -311,11 +310,15 @@ end;
 
 destructor TD3PlayerWeapons.Destroy;
 var
-  LWeapon: ID3PlayerWeapon;
+  LEntity: TD3Entity;
 begin
-  LWeapon := GetWeapon;
-  if Assigned(LWeapon) and Assigned(FGame) and not FGame.IsShuttingDown then
-    LWeapon.GetEntity.Free;
+  // the entity, not ID3PlayerWeapon: the compiler would release the interface at the end of the method, through the
+  // interface table of the freed instance
+  if Assigned(FGame) and not FGame.IsShuttingDown then
+  begin
+    LEntity := FWeapon.GetEntity(FGame);
+    LEntity.Free;
+  end;
   TD3WeaponOwnerLink(FOwnerLink).Detach;
   FOwnerLink := nil;
   inherited Destroy;
@@ -382,9 +385,8 @@ begin
     FCurrentWeapon := -1;
     Exit;
   end;
-  // the original always has ammo_types (idWeapon::GetAmmoNameForNum stops the game without it); the synthetic data
-  // of the tests may not: the player then has no weapon entity, as before the weapons were ported
-  if not (Assigned(FGame) and Assigned(FWorld.FindEntityDef(SAmmoTypesDef))) then
+  // with no ammo_types the game stops in InitWeapons, as idWeapon::GetAmmoNameForNum in idPlayer::Init
+  if not Assigned(FGame) then
     Exit;
   LEntity := FGame.SpawnEntityClass(SWeaponClass, nil);
   if not (Assigned(LEntity) and Supports(LEntity, ID3PlayerWeapon, LWeapon)) then

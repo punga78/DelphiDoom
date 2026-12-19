@@ -216,6 +216,9 @@ begin
   // before the game it reads
   FPresenter := nil;
   FRenderModels := nil;
+  // the counters of the effects are the adapter that holds the render world of the game; the factory of idEntityFx
+  // keeps the other reference until the classes go
+  FFxRenderStats := nil;
   // the trace of the combat models holds the render world and the catalog
   if Assigned(FClip) then
     FClip.RenderModels := nil;

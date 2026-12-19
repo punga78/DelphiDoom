@@ -385,8 +385,11 @@ var
   LRoot: Single;
   LRange: Single;
   LOther: TD3Entity;
+  LAttacker: TD3Entity;
+  LModel: TD3ClipModel;
   LLength: Integer;
   LNormal: TIdVec3;
+  LDir: TIdVec3;
 begin
   LNormal := TIdVec3.Create(ACollision.C.Normal.X, ACollision.C.Normal.Y, ACollision.C.Normal.Z);
   LSpeed := -(AVelocity * LNormal);
@@ -410,7 +413,14 @@ begin
         LRange := TIdMath.Sqrt(FMaxDamageVelocity - FMinDamageVelocity);
         LScale := LRoot * (1.0 / LRange);
       end;
-      LOther.Damage(FDamageDefName, LScale);
+      LDir := AVelocity;
+      LDir.NormalizeFast;
+      // the attacker is the owner of the clip model (the thrower), nil (the world) if none
+      LModel := GetPhysics.GetClipModel;
+      LAttacker := nil;
+      if Assigned(LModel) and (LModel.Owner is TD3Entity) then
+        LAttacker := TD3Entity(LModel.Owner);
+      LOther.Damage(Self, LAttacker, LDir, FDamageDefName, LScale, D3_INVALID_JOINT);
       FNextDamageTime := Game.GetTime + D3_DAMAGE_DELAY_MSEC;
     end;
   end;

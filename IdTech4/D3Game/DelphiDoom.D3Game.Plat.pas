@@ -302,7 +302,7 @@ procedure TD3Plat.EventPartBlocked(const ABlockingEntity: TD3Entity);
 begin
   // the damage key is the scale of the damage def, as in the original
   if (FCrushDamage > 0) and Assigned(ABlockingEntity) then
-    ABlockingEntity.Damage(D3_CRUSH_DAMAGE_DEF, FCrushDamage);
+    ABlockingEntity.Damage(Self, Self, TIdVec3.Create(0, 0, 0), D3_CRUSH_DAMAGE_DEF, FCrushDamage, D3_INVALID_JOINT);
 end;
 
 end.
