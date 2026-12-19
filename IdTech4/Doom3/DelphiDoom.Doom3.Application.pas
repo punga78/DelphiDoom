@@ -78,6 +78,7 @@ const
     '%d decal surfaces in the views';
   SSummaryRenderDecals = 'render decals: the game projected %d decals and %d overlays; %d entities with %d decal ' +
     'blocks (%d triangles), %d with overlays; %d subview scenes, depth %d';
+  SSummaryProjectiles = 'projectiles: %d launched, %d exploded, %d fizzled';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -255,6 +256,9 @@ begin
   Print(Format(SSummaryRenderDecals, [LResult.GameDecals, LResult.GameOverlays, LResult.DecalEntities,
     LResult.DecalBlocks, LResult.DecalTriangles, LResult.OverlayEntities, LResult.SubviewScenes,
     LResult.SubviewDepth]));
+  if Assigned(AEngine.Game.ProjectileStats) then
+    Print(Format(SSummaryProjectiles, [AEngine.Game.ProjectileStats.GetLaunched,
+      AEngine.Game.ProjectileStats.GetExploded, AEngine.Game.ProjectileStats.GetFizzled]));
 end;
 
 end.

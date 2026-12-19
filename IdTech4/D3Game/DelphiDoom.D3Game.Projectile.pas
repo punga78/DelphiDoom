@@ -31,7 +31,8 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry, DelphiDoom.Collision.Types,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.PhysicsRigidBody,
-  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.DamageEffect.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.DamageEffect.Intf,
+  DelphiDoom.D3Game.ProjectileStats.Intf;
 
 type
   /// <summary>projectileState_t</summary>
@@ -50,6 +51,8 @@ type
   TD3Projectile = class(TD3Entity)
   strict private
     FGravity: ID3GravityCVar;
+    // nil: nothing counts the projectiles
+    FStats: ID3ProjectileStats;
     FBody: TD3PhysicsRigidBody;
     // the physics object is owned by the entity; the interface keeps it alive while it is the entity's physics
     FBodyReference: ID3Physics;
@@ -81,9 +84,12 @@ type
     procedure EventGetProjectileState;
     class function EventDefs(const ARegistry: TDoomScriptEventRegistry): TArray<TDoomScriptEventDef>; static;
   public
-    /// <summary>A projectile of the game. <c>AGravity</c> may be nil (the default gravity)</summary>
+    /// <summary>
+    ///   A projectile of the game. <c>AGravity</c> may be nil (the default gravity), <c>AStats</c> too (nothing counts
+    ///   the launches and the explosions)
+    /// </summary>
     constructor Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
-      const AGravity: ID3GravityCVar);
+      const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats = nil);
     /// <summary>idProjectile::Spawn (the spawn of idEntity runs first): the body at rest, with no contents</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> lines of idProjectile</summary>
@@ -91,7 +97,8 @@ type
       const ARegistry: TDoomScriptEventRegistry); static;
     /// <summary>Declares <c>idProjectile</c> (superclass <c>idEntity</c>) with its events</summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-      const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar);
+      const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
+      const AStats: ID3ProjectileStats = nil);
     /// <summary>
     ///   idProjectile::Create: the projectile at <c>AStart</c> with the z axis of its model along <c>ADir</c>, with
     ///   its owner (whose clip model it does not hit)
@@ -163,12 +170,13 @@ const
   DEFAULT_GRAVITY = 1066.0;
 
 constructor TD3Projectile.Create(const AGame: TD3GameLocal; const ARegistry: TDoomScriptEventRegistry;
-  const AGravity: ID3GravityCVar);
+  const AGravity: ID3GravityCVar; const AStats: ID3ProjectileStats);
 var
   LEvents: TArray<TDoomScriptEventDef>;
 begin
   inherited Create(AGame, AGame);
   FGravity := AGravity;
+  FStats := AStats;
   FState := TD3ProjectileState.Spawned;
   FDamagePower := 1.0;
   LEvents := EventDefs(ARegistry);
@@ -189,19 +197,22 @@ begin
 end;
 
 class procedure TD3Projectile.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar);
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AGravity: ID3GravityCVar;
+  const AStats: ID3ProjectileStats);
 var
   LGame: TD3GameLocal;
   LRegistry: TDoomScriptEventRegistry;
   LGravity: ID3GravityCVar;
+  LStats: ID3ProjectileStats;
 begin
   LGame := AGame;
   LRegistry := ARegistry;
   LGravity := AGravity;
+  LStats := AStats;
   DeclareEvents(AClasses.Declare(SProjectileClass, D3_ENTITY_CLASS_NAME,
     function: TD3Class
     begin
-      Result := TD3Projectile.Create(LGame, LRegistry, LGravity);
+      Result := TD3Projectile.Create(LGame, LRegistry, LGravity, LStats);
     end, TD3Projectile.SpawnClass), AEvents, ARegistry);
 end;
 
@@ -463,6 +474,8 @@ begin
   UpdateModelTransform;
 
   FState := TD3ProjectileState.Launched;
+  if Assigned(FStats) then
+    FStats.NoteLaunched;
 end;
 
 procedure TD3Projectile.Think;
@@ -614,6 +627,8 @@ begin
   Hide;
 
   FState := TD3ProjectileState.Fizzled;
+  if Assigned(FStats) then
+    FStats.NoteFizzled;
 
   CancelEvent(FFizzleEvent);
   PostEventMS(Game.GetEvents.Remove, SpawnArgs.GetInt(SRemoveTime, SDefaultRemoveTime));
@@ -698,6 +713,8 @@ begin
   end;
 
   FState := TD3ProjectileState.Exploded;
+  if Assigned(FStats) then
+    FStats.NoteExploded;
 
   // bind the projectile to the impact entity if necesary
   LHit := Game.GetEntityByNumber(ACollision.C.EntityNum);
