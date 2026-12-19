@@ -32,6 +32,8 @@ type
     FMaterials: ID3RenderMaterials;
     procedure CountDefinitions(var AResult: TD3RenderSummaryResult);
     procedure CountDecals(var AResult: TD3RenderSummaryResult);
+    procedure CountParticleEntities(var AResult: TD3RenderSummaryResult);
+    class procedure CountParticleSurface(const ASurface: TD3DrawSurf; var AResult: TD3RenderSummaryResult); static;
     procedure CountSubviews(const AScene: TD3SceneResult; const ADepth: Integer;
       var AResult: TD3RenderSummaryResult);
     class function LightShaderName(const AParms: TD3RenderLightParms): AnsiString; static;
@@ -53,7 +55,8 @@ uses
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.D3Render.Decal.Types,
-  DelphiDoom.D3Render.Decals.Intf;
+  DelphiDoom.D3Render.Decals.Intf, DelphiDoom.D3Render.ParticleModel.Intf,
+  DelphiDoom.D3Render.ParticleSurface.Intf;
 
 const
   // pm_normalviewheight of the player
@@ -123,8 +126,11 @@ begin
     end;
     Inc(Result.AmbientSurfaces, Length(LScene.DrawSurfs));
     for LSurface in LScene.DrawSurfs do
+    begin
       if LSurface.IsDecal then
         Inc(Result.DecalSurfaces);
+      CountParticleSurface(LSurface, Result);
+    end;
     Inc(Result.GuiSurfaces, Length(LScene.GuiSurfaces));
     for LGui in LScene.GuiSurfaces do
       if LGui.EntityGui > 0 then
@@ -177,6 +183,31 @@ begin
   Result.Interactions := LScenes.NumInteractions;
   CountDefinitions(Result);
   CountDecals(Result);
+  CountParticleEntities(Result);
+end;
+
+class procedure TD3RenderSummary.CountParticleSurface(const ASurface: TD3DrawSurf;
+  var AResult: TD3RenderSummaryResult);
+var
+  LParticles: ID3ParticleSurface;
+begin
+  if not Supports(ASurface.Ambient, ID3ParticleSurface, LParticles) then
+    Exit;
+  Inc(AResult.ParticleSurfaces);
+  Inc(AResult.LiveParticles, LParticles.NumParticles);
+  Inc(AResult.ParticleIndexes, ASurface.Ambient.NumIndexes);
+end;
+
+procedure TD3RenderSummary.CountParticleEntities(var AResult: TD3RenderSummaryResult);
+var
+  LDefs: ID3RenderDefs;
+  LParms: TD3RenderEntityParms;
+  LHandle: Integer;
+begin
+  LDefs := FGame.RenderWorld.Defs;
+  for LHandle := 0 to LDefs.NumEntityDefs - 1 do
+    if LDefs.GetRenderEntity(LHandle, LParms) and Supports(LParms.Model, ID3ParticleRenderModel) then
+      Inc(AResult.ParticleEntities);
 end;
 
 procedure TD3RenderSummary.CountDecals(var AResult: TD3RenderSummaryResult);

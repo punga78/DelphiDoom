@@ -1,0 +1,76 @@
+# Issue #255: parity of idRenderModelPrt::InstantiateDynamicModel (Tools\Verifica\255\Build-Harness-Particle.ps1).
+# Written for the test: a speed table, aimed trails, strip animations, entity colour, fade by index, cylinder ring, helix and
+# flies paths, x and y orientations, a cycled stage.
+decl table test_speedTable
+{ { 0, 0.5, 1, 0.25 } }
+end
+decl particle effects_mix
+{
+	{
+		count 6
+		material textures/particles/test_trail
+		time 1.5
+		bunching 1
+		distribution cylinder 4 4 10 0.6
+		direction cone 20
+		orientation aimed 3 0.3
+		speed test_speedTable
+		size 1.5
+		fadeIn 0.2
+		fadeOut 0.2
+		color 0.5 0.5 1 1
+		gravity 12
+	}
+	{
+		count 5
+		material textures/particles/test_strip
+		time 2
+		deadTime 1
+		bunching 0.8
+		distribution rect 3 3 0
+		direction cone 90
+		orientation x
+		speed 4
+		size 3 to 6
+		animationFrames 4
+		animationRate 3
+		entityColor 1
+		fadeIndex 0.6
+		fadeOut 0.5
+	}
+	{
+		count 4
+		material textures/particles/test_strip2
+		time 1
+		distribution rect 2 2 2
+		orientation y
+		animationFrames 5
+		size 2
+		color 1 0.25 0.5 1
+	}
+	{
+		count 8
+		material textures/particles/test_helix
+		time 3
+		customPath helix 6 6 20 2 4
+		orientation view
+		size 1
+		color 0.75 0.75 0.75 1
+	}
+	{
+		count 5
+		material textures/particles/test_flies
+		time 2.5
+		cycles 2
+		customPath flies 3 5 12
+		orientation view
+		size 0.5 to 1
+		fadeIn 0.5
+		color 0.2 1 0.2 1
+	}
+}
+end
+inst effects_mix 400 0.25 0.5 0.75 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst effects_mix 1730 0.25 0.5 0.75 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0.6 0.8 0 -0.8 0.6 0 0 0 1
+inst effects_mix 4100 0.9 0.1 0.3 0.6 0 0 0 0 0 0 0 0 0 1 0 -1 0 0 0 0 1 0.48 0.64 -0.6 -0.8 0.6 0 0.36 0.48 0.8
+inst effects_mix 7400 0.9 0.1 0.3 0.6 0 0 0 0 0 0 0 0 0 1 0 -1 0 0 0 0 1 1 0 0 0 1 0 0 0 1

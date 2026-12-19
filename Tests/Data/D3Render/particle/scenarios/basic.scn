@@ -1,0 +1,52 @@
+# Issue #255: parity of idRenderModelPrt::InstantiateDynamicModel (Tools\Verifica\255\Build-Harness-Particle.ps1).
+# Written for the test: two stages, standard paths, view and z orientation, fades, gravity, entity and view axes.
+decl particle basic_smoke
+{
+	{
+		count 12
+		material textures/particles/test_smoke
+		time 2
+		cycles 0
+		deadTime 0.5
+		bunching 1
+		distribution rect 8 6 4
+		direction cone 40
+		orientation view
+		speed 10 to 30
+		size 2 to 9
+		aspect 1 to 1.5
+		rotation 10 to 120
+		randomDistribution 1
+		fadeIn 0.1
+		fadeOut 0.4
+		color 0.9 0.6 0.3 1
+		fadeColor 0 0 0 0
+		offset 0 0 4
+		gravity -6
+	}
+	{
+		count 7
+		material textures/particles/test_spark
+		time 1.25
+		deadTime 0.25
+		bunching 0.5
+		distribution sphere 5 5 5 0.5
+		direction outward 0.25
+		orientation z
+		speed 20
+		size 1 to 3
+		angle 30
+		rotation 45
+		fadeOut 0.2
+		color 1 1 0.8 0.75
+		gravity world 40
+	}
+}
+end
+# identity entity and a view looking along x
+inst basic_smoke 0 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst basic_smoke 700 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+inst basic_smoke 2350 1 1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1
+# an entity turned a quarter about z, a view turned and pitched
+inst basic_smoke 5125 1 1 1 1 0 0 0 0 0 0 0 0 0 1 0 -1 0 0 0 0 1 0.6 0.8 0 -0.8 0.6 0 0 0 1
+inst basic_smoke 9999 1 1 1 1 0 0 0 0 0 0 0 0 0 1 0 -1 0 0 0 0 1 0.48 0.64 -0.6 -0.8 0.6 0 0.36 0.48 0.8

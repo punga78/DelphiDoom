@@ -19,6 +19,8 @@
 {******************************************************************************}
 unit DelphiDoom.Decl.Particle.Generator;
 
+{$I DelphiDoom.Decl.inc}
+
 {$Q-}
 {$R-}
 
@@ -671,7 +673,8 @@ var
   LRandom: TIdRandom;
   LOrigin: TIdVec3;
   LMaxMsec, LInCycleTime, LPass: Integer;
-  LLifeMsec, LSizeValue, LAspectValue, LMaxSize, LFraction: Single;
+  LSizeValue, LAspectValue, LMaxSize, LFraction: Single;
+  LLifeMsec: Double;
 begin
   AStage.Bounds.Clear;
 
@@ -679,7 +682,8 @@ begin
   LRandom := TIdRandom.Create(0);
   LGen := TParticleGen.Create(LRandom);
 
-  LLifeMsec := AStage.ParticleLife * 1000;
+  // int maxMsec = particleLife * 1000: wider than a float in the original (x87), a life of 1.050 is 1049 ms
+  LLifeMsec := Double(AStage.ParticleLife) * 1000;
   LMaxMsec := Trunc(LLifeMsec);
   // the origin of the original is a variable of the loop that is never set before the orbit path reads it: it keeps the
   // value of the previous sample, from one pass to the next too

@@ -78,6 +78,8 @@ const
     '%d decal surfaces in the views';
   SSummaryRenderDecals = 'render decals: the game projected %d decals and %d overlays; %d entities with %d decal ' +
     'blocks (%d triangles), %d with overlays; %d subview scenes, depth %d';
+  SSummaryRenderParticles = 'render particles: %d entities with a particle model; %d particle surfaces in the ' +
+    'views, %d particles alive (%d indexes)';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -255,6 +257,8 @@ begin
   Print(Format(SSummaryRenderDecals, [LResult.GameDecals, LResult.GameOverlays, LResult.DecalEntities,
     LResult.DecalBlocks, LResult.DecalTriangles, LResult.OverlayEntities, LResult.SubviewScenes,
     LResult.SubviewDepth]));
+  Print(Format(SSummaryRenderParticles, [LResult.ParticleEntities, LResult.ParticleSurfaces, LResult.LiveParticles,
+    LResult.ParticleIndexes]));
 end;
 
 end.

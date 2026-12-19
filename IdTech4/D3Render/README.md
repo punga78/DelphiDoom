@@ -362,6 +362,17 @@ LParametri.RemoteView := VistaDellaCamera;
   per una luce senza superfici illuminate, stesso ordine di disegno due volte; l'uscita stampata e' identica a Win32 e
   Win64. Nessun oracolo C++ del frontend intero: invarianti e valori osservati.
 
+## Particelle (2026-12-19)
+
+I modelli `.prt` (`idRenderModelPrt`) arrivano al mondo per nome: `FindProcModel` chiede alle strategie
+`ID3RenderModelResolver` aggiunte con `ID3RenderModelResolution` (il programma `Doom3` aggiunge
+`TD3ParticleFactory.CreateModelResolver`). Il modello e' continuo e si fa per la vista (`ID3ViewDynamicRenderModel`:
+tempo e assi della vista): `TD3ParticleRenderModel` -> `TD3ParticleSnapshotModel` (una superficie per stadio) ->
+`TD3ParticleTriSurface` (quadrati, indici, colori e coordinate per il backend; `ID3ParticleSurface`). Parita' sul vero
+`Model_prt.cpp` e `DeclParticle.cpp` con `Tools\Verifica\255\Build-Harness-Particle.ps1` (scenari in
+`Tests\Data\D3Render\particle`, e mars_city1 a richiesta). Dettagli, numeri e cosa non c'e': `CLAUDE.md`, sezione
+"Particelle".
+
 ## Licenza
 
 Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
