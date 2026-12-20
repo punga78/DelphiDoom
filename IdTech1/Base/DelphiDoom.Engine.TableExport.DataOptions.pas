@@ -29,8 +29,8 @@ type
   ///   built in ones: run without -deh, -file with patches or -nothinkers (without thinkers the
   ///   actions are not set).
   ///   -exportbuiltin file and -exportgenerated file (issue #272, slice 4) write as DDTABLES the tables
-  ///   compiled in the program (DO_states, DO_mobjinfo, ...) and the constants of the generated unit
-  ///   (DG_states, DG_mobjinfo, ...): the two files must be equal byte for byte
+  ///   compiled in the program (the tables that Info_Init copies, S_sfx and S_music) and the constants of
+  ///   the generated unit (DG_states, DG_mobjinfo, ...): the two files must be equal byte for byte
   /// </summary>
   TEngineTableDataOptions = class(TInterfacedObject, IEngineTableDataOptions)
   strict private

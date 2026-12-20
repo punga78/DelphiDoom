@@ -221,7 +221,7 @@ possono fare dopo, sopra lo stesso formato, se una misura dell'avvio lo giustifi
 | **2** | Comando nel motore (come l'harness `-exportdump` della #86) che scrive le tabelle **incorporate** (`pDO_mobjinfo`, `states` prima di DEHACKED) di ogni gioco con `TExportDataWriter`; i quattro file `IdTech1\<Gioco>\<Gioco>.ddtables` (nella cartella del gioco: sono la sorgente da cui la fetta 4 genera il codice) e una copia delle impronte in `Tests\Data\InfoTables\` come golden; il comando rilegge il file e lo confronta con le tabelle in memoria con `TExportDataComparer`. Prima: `tfMbf21Bits` nel modello | uguaglianza campo per campo con le tabelle compilate di oggi, nei quattro giochi software e GL; **zero stati con `HasAction` e `ActionName` vuoto** (un gestore assente dal registro avrebbe nome vuoto e due azioni diverse sembrerebbero uguali) e, per ogni stato, il giro nome -> gestore (`IActionRegistry`) -> nome identico | tocca `IdTech1\Base` (oggi occupato dalla #252); serve eseguire i giochi |
 | **3** | Suoni e musiche: modello `TExportSound`/`TExportMusic` (nomi, priorità, link per indice, alias, tagname, canali), sezioni `SOUNDS` e `MUSIC` nel formato | come la 2, per `S_sfx`/`S_music` | `link` da indirizzo a indice |
 | **4** | Generatore (`Tools\GeneraTabelle` o programma Pascal sopra il lettore) che scrive da `<Gioco>.ddtables` i record Pascal (una riga per record) e gli enum, in un'unit **nuova** per gioco (`DelphiDoom.<Gioco>.InfoData`), non ancora usata dalle tabelle; parità con il comando della fetta 2, che scrive anche le costanti generate (compilate nel gioco accanto a quelle di oggi) e le confronta con `TExportDataComparer` (un test DUnitX non può compilarle: `info_h` trascina il motore, sezione 4) | uguaglianza delle costanti generate con quelle di `info.pas`, nei quattro giochi | gli enum generati devono avere gli stessi nomi e lo stesso ordine (anche `DO_NUM*`); dimensione di `.data` uguale |
-| **5** | `info.pas` usa le costanti generate (cancella i record scritti a mano) | golden 88/88 (`-statehash`, fotogrammi 8 e 32 bit), salvataggi di prova caricati, `Prova-Costo.ps1`: dimensione e byte delle routine calde invariati | il `memcpy` resta uguale; rischio solo di valori diversi, coperto dalla 4 |
+| **5 (fatta, sezione 9)** | `info.pas` usa le costanti generate (cancella i record scritti a mano) | golden 88/88 (`-statehash`, fotogrammi 8 e 32 bit), salvataggi di prova caricati, `Prova-Costo.ps1`: dimensione e byte delle routine calde invariati | il `memcpy` resta uguale; rischio solo di valori diversi, coperto dalla 4 |
 | **6** | Le azioni per nome dal file di dati, risolte con `IActionRegistry` all'avvio al posto delle righe di `Info_Init` | golden 88/88; `Info_SaveActions`/`RestoreActions` invariati (i `ddc`); stessi puntatori in ogni stato (test nel comando della fetta 2) | un nome che il registro non conosce: `I_Error` all'avvio, mai un'azione nil silenziosa |
 | **7** | `info_h` e `sounddata` generati (enum e `S_sfx`/`S_music` come array statici) | golden 88/88, misura a coppie entro il 5% (`Tools\Misura-Coppie.ps1`), Win32 e Win64 | RTTI degli enum (`GetEnumName`) deve restare uguale; `{$J+}` |
 | **8 (facoltativa)** | Opzione C (risorsa) se la misura dell'avvio e dell'exe lo giustifica | come la 5 + misura dell'avvio | lettore nel percorso di avvio |
@@ -428,3 +428,56 @@ Rad-X (`IdTech1\GameData`) non hanno `DO_states`, `S_sfx` o `sounddata`: non c'e
 - **Test**: `DelphiDoom.Tests.TableExport.InfoDataWriter` (18 test: costanti, un record per riga, campi a zero, `FRACUNIT`,
   link, forma di Hexen, alias, flag senza segno di Strife, apici, azione nulla e azione, link e sprite fuori tabella,
   sorgenti nil, copertura di tutti i campi del modello per ogni gioco); progetto TableExport 189 test verdi a 32 e 64 bit.
+
+## 9. Fetta 5: `info.pas` copia le costanti generate (fatta)
+
+- **Cosa cambia**: in `info.pas` dei quattro giochi spariscono `DO_states` e `DO_mobjinfo` (sezione `implementation`) e
+  `DO_sprnames` scritti a mano (163.169 righe tolte, 98 aggiunte: Doom 25.307 -> 762, Heretic 28.104 -> 587, Hexen 67.620 ->
+  1.205, Strife 45.521 -> 927). `Info_Init` copia `DG_states`, `DG_mobjinfo` e `DG_sprnames` dell'unit generata
+  `DelphiDoom.<Gioco>.InfoData` (stessi `memcpy`, stessi conteggi `Ord(DO_NUM*)`); `pDO_states`/`pDO_mobjinfo` e, in
+  Strife, `originalstates`/`originalmobjinfo` (le velocita' dei mostri veloci di `g_game`) puntano alle costanti generate.
+- **`DO_sprnames` resta come nome**: e' una costante tipizzata `PsprnamesArray_t = @DG_sprnames` nell'interfaccia di
+  `info.pas` (che usa l'unit generata nell'interfaccia), cosi' i quattro `DelphiDoom.Engine.Dehacked.Applier` e
+  `BuiltInTables` non cambiano (toccarli li avrebbe portati a norma per intero, regola del 2026-12-09: circa 70 nomi
+  locali per unit). L'indirizzo lo scrive `System.@InitImports` all'inizializzazione di `info` (20 byte di `.itext` e una
+  `info.Finalization` nuove nel `.map`): vale prima di qualsiasi codice del gioco. La vecchia tabella aveva un nome vuoto
+  in piu' in fondo (`DO_NUMSPRITES + 1` voci) che nessuno leggeva (i lettori si fermano a `DO_NUMSPRITES - 1`).
+- **Guardia**: `{$IF}` + `{$MESSAGE FATAL}` in `info.pas` se `DG_NUMSTATES`, `DG_NUMMOBJTYPES` o `DG_NUMSPRITES` non
+  sono i valori degli enum di `info_h` (`Info_Init` copia per quei conteggi: un'unit generata da un altro file di dati
+  non deve compilare).
+- **Non in questa fetta**: `S_sfx`/`S_music` restano quelli scritti a mano in `sounddata.pas` (fetta 7: devono restare
+  array statici di dimensione fissa con i posti vuoti, e i `link` di `DG_sfx` puntano a `DG_sfx`, non a `S_sfx`); le
+  righe delle azioni in `Info_Init` restano (fetta 6, che chiede la decisione sull'ordine di `Info_Init` e `DEH_Init`);
+  gli enum di `info_h` restano scritti a mano (fetta 7). `{$I Doom32.inc}` spostata dopo `unit info;` (S03: con meno di
+  3000 righe `info.pas` non e' piu' un'unit enorme per il controllo di stile).
+- **`Confronta-InfoData.ps1` dopo la fetta 5**: `-exportbuiltin` legge ora le costanti generate per stati, cose e sprite,
+  quindi il confronto con `-exportgenerated` e' uguale per costruzione su queste tabelle; la prova che conta e'
+  "compilate = sorgente dei dati" (`IdTech1\<Gioco>\<Gioco>.ddtables`, scritta dalle tabelle a mano). `-Registra` solo
+  con un eseguibile compilato prima della fetta 5 (base `25b7d98f2`), altrimenti il file di dati si riscrive da se'.
+- **Verifiche (2026-12-20, Release)**:
+  - build Win32 e Win64 dei 10 giochi (software, GL, `Radix32`, `SpeedHaste32`) e dei quattro `ddc_*`: 0 errori;
+    avvisi Win32 uguali alla base dove misurati (Heretic 143, Hexen 123, Strife 191);
+  - `Confronta-InfoData.ps1` e `Confronta-Tabelle.ps1`: quattro giochi **UGUALI** a Win32 e a Win64 (le costanti
+    copiate sono la sorgente dei dati scritta dalle tabelle a mano; `-checktables` contro `Tests\Data\InfoTables`);
+  - golden di `Confronta-Golden.ps1` (Win32): Doom 42/42, Heretic 18/18, Hexen 16/16, Strife 12/12 (**88/88**),
+    Radix 6/6 e Speed 4/4 (**10/10**); automap `Confronta-Automap.ps1 -RefExe` con gli eseguibili della base: **18/18**
+    (stato e fotogrammi uguali al vecchio);
+  - `DelphiDoom.Tests.TableExport` 189/189 e `DelphiDoom.Tests.InfoTables` 83/83 a Win32 e Win64;
+  - `Prova-Costo.ps1` su `Doom32` (base `25b7d98f2`, build pulita): 31.210 routine, 12.284 uguali, 18.916 con byte
+    diversi perche' `.data` si accorcia di 0x29D40 byte e ogni indirizzo assoluto di dato dopo `info` si sposta; 10
+    "dimensione diversa": `ApplySprites` +60 (`DO_sprnames` ora e' un puntatore) e `Info_ResolveActordefActors` +16
+    (allineamento prima della nuova `info.Finalization`) sono vere e fredde, le altre (`M_SetSystemRandomSeed`,
+    `P_LookForMonsters`, `PS_DescribeGlobalClasses`, `BuiltInTables.Sources`, RTTI di due eccezioni, due
+    `Finalization`) sono la misura "fino al simbolo seguente" con vicini diversi: i segmenti delle unit `m_rnd`,
+    `p_friends`, `psi_globals`, `BuiltInTables` hanno la stessa dimensione. Confronto degli operandi (script di lavoro,
+    non nel repository) su 2.437 routine di `r_*`, `p_*`, `m_fixed`, `tables`, `d_think`: ogni byte diverso e' un
+    operando che punta allo stesso simbolo, o alla tabella senza nome in fondo a `.data` (dopo l'ultimo simbolo
+    pubblico, spostata di 0x29D44 come in `docs\EXE_UNICO.md`); nessuna routine calda cambia dimensione;
+  - dimensione degli exe Win32: Doom 11.059.712 -> 10.888.192 (-171.520), Heretic 10.927.104 -> 10.735.616
+    (-191.488), Hexen 11.706.368 -> 11.247.104 (-459.264), Strife 11.340.288 -> 11.013.632 (-326.656). Nel `.map` di
+    Doom il `.data` di `info` passa da 171.368 a 44 byte; resta il `.data` dell'unit generata (178.280, circa 6,9 KB
+    piu' delle tabelle tolte: soprattutto `DG_sfx`/`DG_music`, doppioni di `sounddata` fino alla fetta 7) e il codice
+    delle opzioni della fetta 4. Win64: differenza non misurata (nessuna base a 64 bit).
+- **Non verificato**: i salvataggi di prova (`Tools\Verifica\40\Prova-Salvataggi.ps1`; il formato non cambia, gli
+  stati si salvano per indice), i giochi OpenGL e i `ddc_*`/DD_IDE avviati (solo compilati), i golden a Win64,
+  `Radix32` e `SpeedHaste32` oltre ai loro golden.

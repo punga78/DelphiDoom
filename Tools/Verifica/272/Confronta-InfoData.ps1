@@ -10,6 +10,13 @@
   - con -Registra: scrive la sorgente dei dati IdTech1\<Gioco>\<Gioco>.ddtables con -exportbuiltin (solo con un
     eseguibile del codice di partenza, cioe' con le tabelle scritte a mano: e' il punto in cui il file di dati nasce).
 
+  Dalla fetta 5 info.pas copia le costanti generate: -exportbuiltin scrive gli stati, le cose e gli sprite di
+  DG_states/DG_mobjinfo/DG_sprnames (per questi il confronto con -exportgenerated e' uguale per costruzione) e i suoni
+  e le musiche di S_sfx/S_music (fino alla fetta 7 ancora scritti a mano). La prova che conta e' "compilate = sorgente
+  dei dati": la sorgente fu scritta dalle tabelle a mano (prima della fetta 5). -Registra solo con un eseguibile
+  compilato da un commit precedente alla fetta 5 (per esempio 25b7d98f2): con uno successivo il file di dati
+  verrebbe riscritto da se stesso.
+
   Uso:
     powershell -NoProfile -File Tools\Verifica\272\Confronta-InfoData.ps1 [-Game Doom,Heretic] [-Registra]
       [-Exe @{ Doom = 'percorso\Doom32.exe' }] [-WorkRoot <cartella>] [-DataRoot <bin con i WAD>]

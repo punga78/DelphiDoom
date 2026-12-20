@@ -17,10 +17,11 @@ uses
 
 type
   /// <summary>
-  ///   The tables that the program has in its data (DO_states, DO_mobjinfo, DO_sprnames, S_sfx and
-  ///   S_music up to their built in counts; the states and the things through the pointers that Info_Init sets, so it works after Info_Init), read with the same classes as the tables of the engine
-  ///   (issue #272, slice 4). They are the source of the generated units and the reference that the
-  ///   generated constants are compared with
+  ///   The tables that the program has in its data (the states, things and sprite names that Info_Init
+  ///   copies, through the pointers that it sets, so it works after Info_Init; S_sfx and S_music up to
+  ///   their built in counts), read with the same classes as the tables of the engine (issue #272,
+  ///   slice 4). Since slice 5 the states, things and sprites are the generated constants, the sounds
+  ///   and songs are still the ones of sounddata (slice 7)
   /// </summary>
   TEngineBuiltInTables = class sealed
   public
