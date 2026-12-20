@@ -216,7 +216,7 @@ uses
   System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
   DelphiDoom.IdLib.Math.Math, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Missile.Intf, DelphiDoom.D3Game.Weapon.Intf,
-  DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf;
+  DelphiDoom.D3Game.ShotWorld, DelphiDoom.D3Game.PlayerGame.Intf, DelphiDoom.D3Game.AIAlert;
 
 type
   /// <summary>The weapon and its owner as the fire sees them (idWeapon and owner of Event_LaunchProjectiles)</summary>
@@ -224,8 +224,10 @@ type
   strict private
     // the weapon owns the fire that owns the host: a bare pointer
     FWeapon: TD3Weapon;
+    // the game is not counted (it outlives its entities)
+    FGame: ID3EntityGame;
   public
-    constructor Create(const AWeapon: TD3Weapon);
+    constructor Create(const AWeapon: TD3Weapon; const AGame: ID3EntityGame);
     function GetOwner: TObject;
     function HasAmmo(const AAmmoType, AAmount: Integer): Integer;
     function UseAmmo(const AAmmoType, AAmount: Integer): Boolean;
@@ -265,10 +267,11 @@ const
 
 { TD3WeaponFireHost }
 
-constructor TD3WeaponFireHost.Create(const AWeapon: TD3Weapon);
+constructor TD3WeaponFireHost.Create(const AWeapon: TD3Weapon; const AGame: ID3EntityGame);
 begin
   inherited Create;
   FWeapon := AWeapon;
+  FGame := AGame;
 end;
 
 function TD3WeaponFireHost.GetOwner: TObject;
@@ -311,8 +314,13 @@ begin
 end;
 
 procedure TD3WeaponFireHost.AlertMonsters;
+var
+  LOwner: TObject;
 begin
-  // gameLocal.AlertAI is not ported: no monster hears the shot
+  // wake up nearby monsters (gameLocal.AlertAI( owner ))
+  LOwner := GetOwner;
+  if LOwner is TD3Entity then
+    TD3AIAlert.Notify(FGame, TD3Entity(LOwner));
 end;
 
 procedure TD3WeaponFireHost.WeaponFireFeedback;
@@ -439,7 +447,7 @@ end;
 procedure TD3Weapon.CreateFire;
 begin
   FreeAndNil(FFire);
-  FFire := TD3WeaponFire.Create(TD3GameShotWorld.Create(Game, World), TD3WeaponFireHost.Create(Self));
+  FFire := TD3WeaponFire.Create(TD3GameShotWorld.Create(Game, World), TD3WeaponFireHost.Create(Self, Game));
 end;
 
 procedure TD3Weapon.Think;

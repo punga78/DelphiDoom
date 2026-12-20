@@ -118,6 +118,16 @@ type
     function FaceEnemy: Boolean;
     /// <summary>idAI::Event_LookAtEnemy: the focus on the enemy for that many seconds (it forces a blink)</summary>
     procedure LookAtEnemy(const ADuration: Single);
+    /// <summary>
+    ///   idAI::Event_HeardSound: the actor heard in the last frame (gameLocal.GetAlertEntity) within AI_HEARING_RANGE,
+    ///   while the AI is in the PVS of the player; with <c>AIgnoreTeam</c> only an actor it attacks on sight
+    /// </summary>
+    function HeardSound(const AIgnoreTeam: Boolean): TObject;
+    /// <summary>
+    ///   The enemy of idAI::Pain: an actor that hurts the AI and that it attacks on damage is heard by the others
+    ///   (AlertAI) and becomes its enemy
+    /// </summary>
+    procedure ReactToDamage(const AAttacker: TObject);
     /// <summary>idAI::Event_EnemyRange: the distance to the enemy, idMath::INFINITY without one</summary>
     function EnemyRange: Single;
     /// <summary>idAI::Event_EnemyRange2D: the same across the gravity of the world (x and y)</summary>
@@ -386,8 +396,49 @@ begin
     if TD3AISight.CheckFov(LEye, FWorld.Describe(LEnemy).Origin) then
       FOwner.SetFlag(SEnemyInFov, True);
     SetEnemyPosition;
+  end
+  // check if we heard any sounds in the last frame
+  else if LEnemy = FWorld.GetAlertEntity then
+  begin
+    if (FWorld.Describe(LEnemy).Origin - LOrigin).LengthSqr < D3_AI_HEARING_RANGE * D3_AI_HEARING_RANGE then
+      SetEnemyPosition;
   end;
-  // the sounds heard in the last frame (gameLocal.GetAlertEntity) are not ported
+end;
+
+function TD3AIEnemy.HeardSound(const AIgnoreTeam: Boolean): TObject;
+var
+  LEye: TD3SightEye;
+  LActor: TObject;
+  LDescribed: TD3SightActor;
+begin
+  Result := nil;
+  // check if we heard any sounds in the last frame
+  LActor := FWorld.GetAlertEntity;
+  if not Assigned(LActor) then
+    Exit;
+  LEye := FOwner.GetEye();
+  LDescribed := FWorld.Describe(LActor);
+  if (AIgnoreTeam and ((TD3AISight.ReactionTo(LEye, LDescribed) and D3_ATTACK_ON_SIGHT) = 0)) or
+    not FWorld.InPlayerPVS(LEye.Entity) then
+    Exit;
+  if (LDescribed.Origin - LEye.Origin).LengthSqr < D3_AI_HEARING_RANGE * D3_AI_HEARING_RANGE then
+    Result := LActor;
+end;
+
+procedure TD3AIEnemy.ReactToDamage(const AAttacker: TObject);
+var
+  LDescribed: TD3SightActor;
+begin
+  if (GetEnemy = AAttacker) or not Assigned(AAttacker) then
+    Exit;
+  LDescribed := FWorld.Describe(AAttacker);
+  if not LDescribed.IsActor then
+    Exit;
+  if (TD3AISight.ReactionTo(FOwner.GetEye(), LDescribed) and D3_ATTACK_ON_DAMAGE) <> 0 then
+  begin
+    FWorld.AlertAI(AAttacker);
+    SetEnemy(AAttacker);
+  end;
 end;
 
 procedure TD3AIEnemy.SetEnemy(const ANewEnemy: TObject);

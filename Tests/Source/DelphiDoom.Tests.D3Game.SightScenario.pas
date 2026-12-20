@@ -66,6 +66,8 @@ type
     FPlayerPvs: Boolean;
     FView: TIdMat3;
     FFovDot: Single;
+    FAlertReference: Integer;
+    FAlertTime: Integer;
     FMovement: TD3AIMovement;
     FEnemy: TD3AIEnemy;
     function Fake(const AWord: string): TD3SightFakeEntity;
@@ -107,6 +109,10 @@ type
     function TrackEntity(const AEntity: TObject): Integer;
     /// <inheritdoc/>
     function ResolveEntity(const AReference: Integer): TObject;
+    /// <summary>idGameLocal::AlertAI of the harness (msec 16)</summary>
+    procedure AlertAI(const AEntity: TObject);
+    /// <inheritdoc/>
+    function GetAlertEntity: TObject;
   end;
 
 implementation
@@ -116,6 +122,8 @@ uses
 
 const
   WORLD_ID = 1000;
+  // gameLocal.msec of the harness
+  HARNESS_MSEC = 16;
   HIT_NONE = -1;
   SUnknownCommand = 'ERROR unknown command %s';
   SEnemyVisible = 'AI_ENEMY_VISIBLE';
@@ -399,6 +407,12 @@ begin
     FOut.Add('RETURN f ' + Bits(FEnemy.EnemyRange))
   else if LCommand = 'range2d' then
     FOut.Add('RETURN f ' + Bits(FEnemy.EnemyRange2D))
+  else if LCommand = 'alert' then
+    AlertAI(Fake(AWords[1]))
+  else if LCommand = 'heard' then
+    FOut.Add('RETURN e ' + IntToStr(IdOf(FEnemy.HeardSound(StrToInt(AWords[1]) <> 0))))
+  else if LCommand = 'painfrom' then
+    FEnemy.ReactToDamage(Fake(AWords[1]))
   else
   begin
     FOut.Add(Format(SUnknownCommand, [LCommand]));
@@ -537,6 +551,23 @@ begin
   Result := Fake(IntToStr(AReference - 1));
   if AReference = 0 then
     Result := nil;
+end;
+
+procedure TD3SightScenarioRunner.AlertAI(const AEntity: TObject);
+begin
+  // the rule of TD3AIAlert.Alert on the fakes: only an actor, heard until the next frame
+  if Assigned(AEntity) and Describe(AEntity).IsActor then
+  begin
+    FAlertTime := FTime + HARNESS_MSEC;
+    FAlertReference := TrackEntity(AEntity);
+  end;
+end;
+
+function TD3SightScenarioRunner.GetAlertEntity: TObject;
+begin
+  Result := nil;
+  if FAlertTime >= FTime then
+    Result := ResolveEntity(FAlertReference);
 end;
 
 end.

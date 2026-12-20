@@ -97,7 +97,8 @@ uses
   DelphiDoom.Tests.D3Game.BodyScenario in 'Source\DelphiDoom.Tests.D3Game.BodyScenario.pas',
   DelphiDoom.Tests.D3Game.BodyParity in 'Source\DelphiDoom.Tests.D3Game.BodyParity.pas',
   DelphiDoom.Tests.D3Game.PlayerDamageScenario in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageScenario.pas',
-  DelphiDoom.Tests.D3Game.PlayerDamageParity in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas';
+  DelphiDoom.Tests.D3Game.PlayerDamageParity in 'Source\DelphiDoom.Tests.D3Game.PlayerDamageParity.pas',
+  DelphiDoom.Tests.D3Game.AIAlert in 'Source\DelphiDoom.Tests.D3Game.AIAlert.pas';
 
 var
   Runner: ITestRunner;

@@ -142,6 +142,8 @@ type
     /// <summary>The view of the last calculation (the camera or the first person view)</summary>
     property RenderView: TD3ViewParms read FRenderView;
     function IsPlayer: Boolean; override;
+    /// <summary>idPlayer is an idActor</summary>
+    function IsActor: Boolean; override;
     function FindInventoryItem(const AName: AnsiString): Boolean; override;
     procedure RemoveInventoryItem(const AName: AnsiString); override;
     /// <summary>The names of the items, each one preceded by a space, in the order of the inventory</summary>
@@ -1000,6 +1002,11 @@ begin
 end;
 
 function TD3Player.IsPlayer: Boolean;
+begin
+  Result := True;
+end;
+
+function TD3Player.IsActor: Boolean;
 begin
   Result := True;
 end;

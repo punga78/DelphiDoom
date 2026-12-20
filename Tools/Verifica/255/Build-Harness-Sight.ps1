@@ -54,6 +54,7 @@ if (-not $NoBuild) {
 	$actor = Read-Text (Join-Path $neo 'game\Actor.cpp')
 	$ai = Read-Text (Join-Path $neo 'game\ai\AI.cpp')
 	$events = Read-Text (Join-Path $neo 'game\ai\AI_events.cpp')
+	$gl = Read-Text (Join-Path $neo 'game\Game_local.cpp')
 	$bodies = (Get-Function $entity 'idEntity::GetFloorPos') + "`n" +
 		(Get-Function $actor 'idActor::EyeOffset') + "`n" +
 		(Get-Function $actor 'idActor::GetEyePosition') + "`n" +
@@ -72,10 +73,19 @@ if (-not $NoBuild) {
 		(Get-Function $events 'idAI::Event_FindEnemyAI') + "`n" +
 		(Get-Function $events 'idAI::Event_CanSeeEntity') + "`n" +
 		(Get-Function $events 'idAI::Event_EnemyRange') + "`n" +
-		(Get-Function $events 'idAI::Event_EnemyRange2D')
+		(Get-Function $events 'idAI::Event_EnemyRange2D') + "`n" +
+		(Get-Function $events 'idAI::Event_HeardSound') + "`n" +
+		(Get-Function $gl 'idGameLocal::AlertAI') + "`n" +
+		(Get-Function $gl 'idGameLocal::GetAlertEntity')
+	$pain = Get-Function $ai 'idAI::Pain'
+	$painStart = $pain.IndexOf("		if ( enemy.GetEntity() != attacker && attacker->IsType( idActor::Type ) ) {")
+	if ($painStart -lt 0) { throw 'not found: the enemy block of idAI::Pain' }
+	$painEnd = $pain.IndexOf("SetEnemy( actor );`n			}`n		}`n", $painStart)
+	if ($painEnd -lt 0) { throw 'not found: the end of the enemy block of idAI::Pain' }
+	$painBlock = $pain.Substring($painStart, $painEnd + "SetEnemy( actor );`n			}`n		}`n".Length - $painStart)
 
 	$driver = Read-Text (Join-Path $here 'harness_sight.cpp')
-	$driver = $driver.Replace('@@AI_TYPES@@', $types).Replace('@@BODIES@@', $bodies)
+	$driver = $driver.Replace('@@AI_TYPES@@', $types).Replace('@@BODIES@@', $bodies).Replace('@@PAIN_BLOCK@@', $painBlock)
 	Write-Text (Join-Path $src 'main_sight_full.cpp') $driver
 
 	# the options of the missile harness: the C++ library headers of bcc32c need the define

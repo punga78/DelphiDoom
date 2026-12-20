@@ -33,6 +33,7 @@ type
     [TestCase('CampoVisivoLineaDiVistaEReazioni', 'sight')]
     [TestCase('SceltaDelNemicoTraClientEAttori', 'findenemy')]
     [TestCase('PosizioneDelNemicoSenzaAas', 'enemy')]
+    [TestCase('UditoAllarmeENemicoDelDolore', 'alert')]
     procedure LoScenarioDovrebbeDareLeRigheDelC(const AScenario: string);
   end;
 

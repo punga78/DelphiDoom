@@ -116,7 +116,7 @@ type
     ///   idAI::Killed: <c>AI_SPECIAL_DAMAGE</c> from the <c>special_damage</c> of the inflictor; the AI is dead, not
     ///   solid, becomes a ragdoll if it has one, its targets are activated by the attacker and its script goes to
     ///   <c>state_Killed</c>; the drops of <c>def_drops</c> are spawned. Killed again, it only feels it
-    ///   (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>). The alert of the other AIs (AlertAI) and AddAIKill are not ported.
+    ///   (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>). The attacker it attacks on damage alerts the others (AlertAI) and becomes its enemy; AddAIKill is not ported.
     /// </summary>
     procedure Killed(const AInflictor, AAttacker: TD3Entity; const ADamage: Integer; const ADir: TIdVec3;
       const ALocation: Integer); override;
@@ -193,7 +193,8 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.D3Game.AIAlert, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Geometry.Bounds,
   DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
@@ -1017,7 +1018,9 @@ begin
   if AAttacker <> Self then
   begin
     SetSpecialDamage(AInflictor);
-    // the enemy that the damage makes (ReactionTo, AlertAI, SetEnemy) is not ported
+    // an actor that hurts the AI and that it attacks on damage alerts the others and becomes its enemy
+    if Assigned(FEnemy) then
+      FEnemy.ReactToDamage(AAttacker);
   end;
 
   Result := LPain;
@@ -1070,7 +1073,7 @@ begin
     FBody.ForceDeltaMove(False);
   // end our looping ambient sound
   StopSound(D3_SND_CHANNEL_AMBIENT);
-  // gameLocal.AlertAI( attacker ) is not ported (nothing asks GetAlertEntity)
+  TD3AIAlert.Notify(Game, AAttacker);
 
   // activate targets
   ActivateTargets(AAttacker);
