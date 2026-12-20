@@ -41,7 +41,9 @@ type
   ///   <para>Differences from the original: the think flag TH_UPDATEVISUALS of the entities is not ported, so the
   ///   change is found by comparing the parameters (an animated entity changes when its animator makes a new frame);
   ///   the animator makes the frame of every animated entity at every frame (the original only for those in view);
-  ///   the player (its own view) and models that are not of the .proc or MD5 (LWO, ASE, particles) are not presented.
+  ///   the player is presented only with the model of its animations (<c>g_playerScript 1</c>), suppressed in its own
+  ///   view (viewID = number + 1), and the models that are not of the .proc or MD5 (LWO, ASE, particles) are not
+  ///   presented.
   ///   The remote view of an entity with <c>cameraTarget</c> is the eye and axis of the physics of the target (fov
   ///   120, the time of the game) in every frame (the original only while the entity is in the PVS of the player);
   ///   the aim at a <c>target_null</c> of Event_UpdateCameraTarget is not ported.
@@ -77,6 +79,7 @@ type
     function RemoteView(const AEntity: TD3Entity; out AView: TD3RenderView): Boolean;
     class function SameShaderParms(const AOld, ANew: TD3ShaderParms): Boolean; static;
     class function ModelName(const AEntity: TD3Entity): AnsiString; static;
+    function PlayerAnimator(const AEntity: TD3Entity): TObject;
   public
     /// <summary>
     ///   Over the game (not owned), the render models of the MD5 meshes and the materials of the render world they
@@ -107,7 +110,8 @@ uses
   System.SysUtils, System.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Intf, DelphiDoom.Models.Md5.Intf, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Light, DelphiDoom.D3Game.RenderLight, DelphiDoom.D3Game.AnimatedEntity, DelphiDoom.D3Game.AFAttachment,
-  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf;
+  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.PlayerBodyModel.Intf;
 
 const
   SPrelightPrefix = '_prelight_';
@@ -283,42 +287,50 @@ function TD3RenderPresenter.ModelParms(const AEntity: TD3Entity; out AParms: TD3
   ANewFrame: Boolean): Boolean;
 var
   LModelDef: IModelDef;
-  LAnimated: TD3AnimatedEntity;
+  LAnimator: TAnimator;
+  LBounds: TGeoBounds;
   LScenes: ID3RenderScenes;
   LModel: ID3RenderModel;
   LJoint, LElement: Integer;
+  LIsPlayer: Boolean;
 begin
   AParms := Default(TD3RenderEntityParms);
   AMd5 := False;
   AFound := False;
   ANewFrame := False;
-  // the player is the eye of the views (its body is suppressed in its own view)
-  Result := (AEntity <> FGame.GetLocalPlayer) and not AEntity.IsHidden and (ModelName(AEntity) <> '');
+  // the player is the eye of the views: its body is presented only with the model of its animations
+  LIsPlayer := AEntity = FGame.GetLocalPlayer;
+  LAnimator := nil;
+  if AEntity is TD3AnimatedEntity then
+    LAnimator := TD3AnimatedEntity(AEntity).Animator
+  else if LIsPlayer then
+    LAnimator := TAnimator(PlayerAnimator(AEntity));
+  Result := (not LIsPlayer or Assigned(LAnimator)) and not AEntity.IsHidden and (ModelName(AEntity) <> '');
   if not Result then
     Exit;
   LModel := nil;
   LModelDef := nil;
-  LAnimated := nil;
-  if AEntity is TD3AnimatedEntity then
-  begin
-    LAnimated := TD3AnimatedEntity(AEntity);
-    if Assigned(LAnimated.Animator) then
-      LModelDef := LAnimated.Animator.ModelDef;
-  end;
+  if Assigned(LAnimator) then
+    LModelDef := LAnimator.ModelDef;
   if Assigned(LModelDef) and Assigned(LModelDef.Model) and Assigned(FModels) then
   begin
     // the model callback: the frame of the animator now, the joints in the space of the model
     LModel := FModels.Md5Model(LModelDef.Model, FMaterials);
-    ANewFrame := LAnimated.Animator.CreateFrame(FGame.GetTime, False);
-    SetLength(AParms.Joints, Length(LAnimated.Animator.Joints));
+    ANewFrame := LAnimator.CreateFrame(FGame.GetTime, False);
+    SetLength(AParms.Joints, Length(LAnimator.Joints));
     for LJoint := 0 to High(AParms.Joints) do
       for LElement := 0 to 11 do
-        AParms.Joints[LJoint][LElement] := LAnimated.Animator.Joints[LJoint].M[LElement];
+        AParms.Joints[LJoint][LElement] := LAnimator.Joints[LJoint].M[LElement];
     AMd5 := Length(AParms.Joints) > 0;
-    // the bounds of the animation, when the entity has animated (else those of the reference pose of the model)
-    if not LAnimated.ModelBounds.IsCleared then
+    // the bounds of the animation, when the entity has animated (else those of the reference pose of the model); the
+    // player has no UpdateAnimation here: the bounds of the animator at the time of the game
+    if LIsPlayer then
+      LAnimator.GetBounds(FGame.GetTime, LBounds)
+    else
+      LBounds := TD3AnimatedEntity(AEntity).ModelBounds;
+    if not LBounds.IsCleared then
     begin
-      AParms.Bounds := LAnimated.ModelBounds;
+      AParms.Bounds := LBounds;
       AParms.HasCallback := True;
     end;
   end
@@ -349,6 +361,21 @@ begin
   AParms.Guis[2] := AEntity.SpawnArgs.GetString('gui3');
   // the camera target for remote render views (eighth slice)
   AParms.HasRemoteView := RemoteView(AEntity, AParms.RemoteView);
+  // idPlayer::Spawn and Think: the body is not drawn, and casts no shadow (g_showPlayerShadow 0), in its own view
+  if LIsPlayer then
+  begin
+    AParms.SuppressSurfaceInViewId := AEntity.EntityNumber + 1;
+    AParms.SuppressShadowInViewId := AEntity.EntityNumber + 1;
+  end;
+end;
+
+function TD3RenderPresenter.PlayerAnimator(const AEntity: TD3Entity): TObject;
+var
+  LBody: ID3PlayerBodyModel;
+begin
+  Result := nil;
+  if (AEntity is TD3Player) and Supports(TD3Player(AEntity).Animation, ID3PlayerBodyModel, LBody) then
+    Result := LBody.GetBodyAnimator;
 end;
 
 function TD3RenderPresenter.RemoteView(const AEntity: TD3Entity; out AView: TD3RenderView): Boolean;

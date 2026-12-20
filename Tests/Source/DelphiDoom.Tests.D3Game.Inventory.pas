@@ -193,11 +193,17 @@ begin
   Assert.AreEqual(12, LPlayer.Inventory.ClipAmmo(1));
 end;
 
+type
+  // the health of a player, protected in the entity
+  TD3PlayerHealth = class(TD3Player);
+
 procedure TTestD3GameInventory.UnGiocatoreMortoNonDovrebbePrendereNulla;
 var
   LPlayer: TD3Player;
 begin
-  LPlayer := TD3Player(FRig.Spawn(['classname', 'player_test', 'name', 'p1', 'health', '0']));
+  LPlayer := TD3Player(FRig.Spawn(['classname', 'player_test', 'name', 'p1']));
+  // the spawn gives at least 25 of health under skill 2 (idPlayer::Spawn): the player dies after it
+  TD3PlayerHealth(LPlayer).ChangeHealth(0);
   Assert.IsFalse(LPlayer.Give('weapon', 'weapon_pistol'));
   Assert.AreEqual(0, LPlayer.Inventory.Weapons);
 end;

@@ -30,7 +30,8 @@ uses
   System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf,
   DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script, DelphiDoom.D3Game.PlayerBodyAngles,
-  DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerAnimation.Intf;
+  DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerAnimation.Intf,
+  DelphiDoom.D3Game.PlayerAnimationStates.Intf, DelphiDoom.D3Game.PlayerBodyModel.Intf;
 
 type
   /// <summary>What the animations of the player ask to the game</summary>
@@ -52,7 +53,7 @@ type
   ///   object only. A script error stops the animations of the player with a warning (the original drops the map).
   /// </summary>
   // stile-ok: S05 i collegamenti al gioco stanno nel record dichiarato sopra
-  TD3PlayerAnimation = class(TInterfacedObject, ID3PlayerAnimation)
+  TD3PlayerAnimation = class(TInterfacedObject, ID3PlayerAnimation, ID3PlayerAnimationStates, ID3PlayerBodyModel)
   strict private
     FAnimation: ID3Animation;
     FScripts: ID3ActorScripts;
@@ -141,6 +142,14 @@ type
     property Stats: TD3PlayerAnimationStats read FStats;
     /// <summary>The state function of the script; empty before the first one</summary>
     function ScriptState: AnsiString;
+    /// <inheritdoc/>
+    function GetAllowPain: Boolean;
+    /// <inheritdoc/>
+    function GetAnimPrefix: AnsiString;
+    /// <inheritdoc/>
+    function HasAnim(const AName: AnsiString): Boolean;
+    /// <summary>The animator, once <c>Spawn</c> has given a model (ID3PlayerBodyModel); nil before</summary>
+    function GetBodyAnimator: TAnimator;
   end;
 
 implementation
@@ -515,6 +524,28 @@ end;
 procedure TD3PlayerAnimation.SetAnimPrefix(const APrefix: AnsiString);
 begin
   FAnims.Prefix := APrefix;
+end;
+
+function TD3PlayerAnimation.GetAllowPain: Boolean;
+begin
+  Result := FAnims.AllowPain;
+end;
+
+function TD3PlayerAnimation.GetAnimPrefix: AnsiString;
+begin
+  Result := FAnims.Prefix;
+end;
+
+function TD3PlayerAnimation.HasAnim(const AName: AnsiString): Boolean;
+begin
+  Result := FAnimator.HasAnim(AName);
+end;
+
+function TD3PlayerAnimation.GetBodyAnimator: TAnimator;
+begin
+  Result := nil;
+  if FActive then
+    Result := FAnimator;
 end;
 
 function TD3PlayerAnimation.ScriptState: AnsiString;

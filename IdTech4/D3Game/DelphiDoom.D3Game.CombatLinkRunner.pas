@@ -24,7 +24,7 @@ interface
 
 uses
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityRenderModels.Intf;
+  DelphiDoom.D3Game.EntityRenderModels.Intf, DelphiDoom.D3Game.CombatModel;
 
 type
   /// <summary>
@@ -43,7 +43,10 @@ type
     FGame: ID3EntityGame;
     FModels: ID3EntityRenderModels;
     FRenderWorld: ID3RenderWorld;
-    function LinkCombat(const AEntity, AOwner: TD3Entity; out APresented: Boolean): Boolean;
+    function LinkCombat(const AEntity, AOwner: TD3Entity; out APresented: Boolean): Boolean; overload;
+    function LinkCombat(const ACombat: TD3CombatModel; const AEntity, AOwner: TD3Entity;
+      out APresented: Boolean): Boolean; overload;
+    procedure LinkPlayerCombat;
     procedure UnlinkCombat(const AEntity: TD3Entity);
   public
     /// <summary>Over the runner of the game, the game, the entity definitions of the presentation and its world</summary>
@@ -57,8 +60,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.D3Render.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
-  DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.CombatModel,
-  DelphiDoom.D3Game.HeadStats.Intf;
+  DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AFAttachment,
+  DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.Player;
 
 constructor TD3CombatLinkRunner.Create(const ARunner: ID3GameRunner; const AGame: ID3EntityGame;
   const AModels: ID3EntityRenderModels; const ARenderWorld: ID3RenderWorld);
@@ -88,13 +91,19 @@ begin
 end;
 
 function TD3CombatLinkRunner.LinkCombat(const AEntity, AOwner: TD3Entity; out APresented: Boolean): Boolean;
+begin
+  Result := LinkCombat(TD3AnimatedEntity(AEntity).CombatModel, AEntity, AOwner, APresented);
+end;
+
+function TD3CombatLinkRunner.LinkCombat(const ACombat: TD3CombatModel; const AEntity, AOwner: TD3Entity;
+  out APresented: Boolean): Boolean;
 var
   LCombat: TD3CombatModel;
   LModel: TD3EntityRenderModel;
   LParms: TD3RenderEntityParms;
 begin
   APresented := not AEntity.IsHidden and FModels.FindEntityModel(AEntity.EntityNumber, LModel);
-  LCombat := TD3AnimatedEntity(AEntity).CombatModel;
+  LCombat := ACombat;
   if not Assigned(LCombat) then
     Exit(False);
   if not APresented or not FRenderWorld.Defs.GetRenderEntity(LModel.Handle, LParms) then
@@ -149,6 +158,19 @@ begin
   end;
   if Supports(FGame.GetDamageStats, ID3HeadStats, LStats) then
     LStats.NoteFrame(LHeads, LPresentedHeads, LLinkedHeads);
+  LinkPlayerCombat;
+end;
+
+procedure TD3CombatLinkRunner.LinkPlayerCombat;
+var
+  LPlayer: TD3Entity;
+  LPresented: Boolean;
+begin
+  // idPlayer::Think: LinkCombat after Present (the player is an idActor in the original); a hidden player or one
+  // that is not presented (no model of its animations) is not hit
+  LPlayer := FGame.GetLocalPlayer;
+  if LPlayer is TD3Player then
+    LinkCombat(TD3Player(LPlayer).CombatModel, LPlayer, nil, LPresented);
 end;
 
 end.

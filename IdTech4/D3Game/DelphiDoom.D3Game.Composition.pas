@@ -151,6 +151,7 @@ uses
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.UserInfoCVars, DelphiDoom.D3Game.PlayerAnimations,
+  DelphiDoom.D3Game.PlayerDamageCVars,
   DelphiDoom.D3Game.PlayerAnimation.Events,
   DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.CVars, DelphiDoom.D3Game.LogPrinter,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.LevelScripts,
@@ -375,6 +376,7 @@ begin
   FScriptWorld.Attach(FGame);
   // the animator and the script of the player, with g_playerScript (of this port) on
   FGame.PlayerAnimations := TD3PlayerAnimations.Create(ACVars, FAnimation, FGame);
+  FGame.PlayerDamageCVars := TD3PlayerDamageCVars.Create(ACVars);
   CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);

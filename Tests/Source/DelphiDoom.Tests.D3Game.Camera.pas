@@ -289,7 +289,8 @@ begin
   Assert.AreEqual(100, FPlayer.Health);
   Activate('view');
   FPlayer.Damage('damage_generic', 1);
-  Assert.AreEqual(90, FPlayer.Health);
+  // idPlayer::Damage: the armor (50 without the key) takes ceil( 10 * 0.3 ) = 3
+  Assert.AreEqual(93, FPlayer.Health);
 end;
 
 procedure TTestD3GameCamera.DovrebbeObbedireASetCameraEFirstPerson;

@@ -335,7 +335,8 @@ end;
 
 function TD3Projectile.IsActorEntity(const AEntity: TD3Entity): Boolean;
 begin
-  Result := (AEntity is TD3Actor) or
+  // idPlayer is an idActor in the original
+  Result := (AEntity is TD3Actor) or AEntity.IsPlayer or
     ((AEntity is TD3AFAttachment) and (TD3AFAttachment(AEntity).GetBody is TD3Actor));
 end;
 

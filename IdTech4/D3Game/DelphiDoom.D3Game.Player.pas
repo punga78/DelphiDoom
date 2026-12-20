@@ -37,7 +37,8 @@ uses
   DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.PlayerWeapons,
   DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Game.PlayerView.Types, DelphiDoom.D3Game.PlayerView,
   DelphiDoom.D3Game.PlayerAnimation.Intf, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.GravityCVar.Intf,
-  DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement;
+  DelphiDoom.D3Game.StaminaCVar.Intf, DelphiDoom.D3Game.PlayerMovement, DelphiDoom.D3Game.PlayerDamage,
+  DelphiDoom.D3Game.CombatModel;
 
 type
   /// <summary>
@@ -69,7 +70,10 @@ type
     FOldFlags: Integer;
     FUsercmdFlagsSet: Boolean;
     FAnimation: ID3PlayerAnimation;
-    FLastDamageTime: Integer;
+    FDamage: TD3PlayerDamage;
+    FDamageInflictor: TD3Entity;
+    FDamageAttacker: TD3Entity;
+    FCombatModel: TD3CombatModel;
     procedure SpawnAnimation;
     procedure UpdateAnimation;
     function BodyInput: TD3PlayerBodyInput;
@@ -91,6 +95,15 @@ type
     procedure BeginMove;
     procedure EndMove;
     function GetStamina: Single;
+    function DamageLinks: TD3PlayerDamageLinks;
+    function DamageParty(const AEntity: TD3Entity): TD3PlayerDamageParty;
+    procedure SetupDamage;
+    function LastDamageTime: Integer;
+  protected
+    /// <summary>
+    ///   idPlayer::GetPhysicsToVisualTransform: the model looks where the player looks (viewAxis, offsetModel)
+    /// </summary>
+    function GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean; override;
   public
     /// <summary>
     ///   A player with an empty inventory; the limits are read at the spawn. <c>AGravity</c> and <c>AStamina</c> are
@@ -110,9 +123,8 @@ type
     /// </summary>
     procedure Think; override;
     /// <summary>
-    ///   idPlayer::Damage (reduced): nothing happens to the player in a cinematic, otherwise the damage of idEntity
-    ///   (armor, knockback, damage_scale of the skill and god mode are not ported), after the kick of the view
-    ///   (idPlayerView::DamageImpulse) of a player alive
+    ///   idPlayer::Damage (TD3PlayerDamage): the skill, the armor, the knockback, the kick of the view, the dynamic
+    ///   protection, the pain or the death; nothing in a cinematic. Before the spawn, the damage of idEntity.
     /// </summary>
     procedure Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3; const ADamageDefName: AnsiString;
       const AScale: Single; const ALocation: Integer); override;
@@ -196,6 +208,13 @@ type
     ///   (<c>g_playerScript 0</c>, the rigs of the tests)
     /// </summary>
     property Animation: ID3PlayerAnimation read FAnimation;
+    /// <summary>The damage, the death and the respawn of the player (nil before the spawn)</summary>
+    property DamageRules: TD3PlayerDamage read FDamage;
+    /// <summary>
+    ///   combatModel of the idActor part: the triangles of the presented body model, made at the first request in a game
+    ///   with a clip (nil without); owned, freed with the player
+    /// </summary>
+    function CombatModel: TD3CombatModel;
   end;
 
 implementation
@@ -205,7 +224,9 @@ uses
   DelphiDoom.DoomScript.EventDef, DelphiDoom.MathCore.Float.Conversions,
   DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.PlayerGame.Intf,
   DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.WeaponView.Intf, DelphiDoom.D3Game.PlayerAnimations.Intf,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding;
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PlayerMoveRules, DelphiDoom.D3Game.PlayerLanding,
+  DelphiDoom.D3Game.PlayerDamageCVars.Intf, DelphiDoom.D3Game.PlayerAnimationStates.Intf,
+  DelphiDoom.D3Game.PlayerPhysics.Types;
 
 const
   D3_MAX_STAMINA = 100;
@@ -215,7 +236,7 @@ const
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
   SAutoSwitch = 'ui_autoSwitch';
-  SIgnorePlayer = 'ignore_player';
+  SDied = 'died';
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
   const AGravity: ID3GravityCVar; const AStamina: ID3StaminaCVar);
@@ -250,6 +271,9 @@ destructor TD3Player.Destroy;
 begin
   // ~idPlayer deletes the weapon before the members go
   FWeapons.Free;
+  FDamage.Free;
+  // the combat model leaves the sectors of the clip before the entity goes
+  FreeAndNil(FCombatModel);
   // ~idActor: the threads of the animation states and of the script
   FAnimation := nil;
   FJournal.Free;
@@ -285,6 +309,8 @@ begin
   LPlayer.FWeapons.SetupWeaponEntity;
   // the idActor part of idPlayer: the animator, the anim states and the script object
   LPlayer.SpawnAnimation;
+  // the damage, with the skill block at the end of idPlayer::Spawn
+  LPlayer.SetupDamage;
 end;
 
 procedure TD3Player.SpawnAnimation;
@@ -336,7 +362,7 @@ begin
   LInput.Buttons := FUsercmd.Buttons;
   LInput.Health := Health;
   LInput.Time := Game.GetTime;
-  LInput.LastDamageTime := FLastDamageTime;
+  LInput.LastDamageTime := LastDamageTime;
   // idPlayer::stamina, drained by AdjustSpeed
   LInput.Stamina := GetStamina;
   FAnimation.UpdateConditions(LInput);
@@ -601,7 +627,10 @@ begin
     LHasWeapon := WeaponViewOffsets(LOffsets);
     FView.BeginThink(ViewUsercmd(LOldCmd), ViewUsercmd(FUsercmd), LHasWeapon, LOffsets.ZoomFov, Game.GetTime);
   end;
-  // idPlayer::EvaluateControls: the impulses, AdjustSpeed, then the view angles
+  // idPlayer::EvaluateControls: the respawn, the impulses, AdjustSpeed, then the view angles
+  if Assigned(FDamage) and Assigned(Game) and FDamage.EvaluateRespawn((FUsercmd.Buttons and BUTTON_ATTACK) <> 0) then
+    // in single player, we let the session handle restarting the level or loading a game
+    Game.SetSessionCommand(SDied);
   EvaluateWeaponControls;
   if Assigned(Game) then
   begin
@@ -624,6 +653,13 @@ begin
     EndMove;
   if (not FSpectating) and (Health > 0) and (not IsHidden) then
     TouchTriggers;
+  // the dynamic protection, then AI_DEAD of UpdateConditions (also without the script)
+  if Assigned(FDamage) and Assigned(Game) then
+  begin
+    FDamage.ThinkProtection;
+    if not FSpectating and not Game.IsInCinematic then
+      FDamage.Dead := Health <= 0;
+  end;
   if Assigned(FAnimation) and Assigned(Game) then
   begin
     UpdateAnimation;
@@ -642,26 +678,276 @@ end;
 procedure TD3Player.Damage(const AInflictor, AAttacker: TD3Entity; const ADir: TIdVec3;
   const ADamageDefName: AnsiString; const AScale: Single; const ALocation: Integer);
 var
-  LDef: ID3EntityDef;
-  LDamageFrom: TIdVec3;
-  LLocalDamageVector: TIdVec3;
+  LInput: TD3PlayerDamageInput;
 begin
-  if Assigned(Game) and Game.IsInCinematic then
-    Exit;
-  // the kick of the view of idPlayer::Damage (armor, knockback and the damage scale of the skill are not ported):
-  // the direction of the attack in the space of the body, only while the player is alive
-  LDef := World.FindEntityDef(ADamageDefName);
-  if Assigned(Game) and Assigned(LDef) and (not LDef.GetDict.GetBool(SIgnorePlayer)) and (Health > 0) then
+  if not Assigned(FDamage) then
   begin
-    LDamageFrom := ADir;
-    LDamageFrom.Normalize;
-    FViewAxis.ProjectVector(LDamageFrom, LLocalDamageVector);
-    FView.Feedback.DamageImpulse(LLocalDamageVector, LDef.GetDict, Game.GetTime);
+    inherited Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, ALocation);
+    Exit;
   end;
-  // lastDmgTime: the legs follow the push of the damage for half a second (idPlayer::UpdateConditions)
-  if Assigned(Game) and Assigned(LDef) and (Health > 0) then
-    FLastDamageTime := Game.GetTime;
-  inherited Damage(AInflictor, AAttacker, ADir, ADamageDefName, AScale, ALocation);
+  LInput := Default(TD3PlayerDamageInput);
+  LInput.Inflictor := DamageParty(AInflictor);
+  LInput.Attacker := DamageParty(AAttacker);
+  LInput.Dir := ADir;
+  LInput.DamageDefName := ADamageDefName;
+  LInput.DamageScale := AScale;
+  LInput.Location := ALocation;
+  LInput.TakeDamage := TakeDamage;
+  LInput.Spectating := FSpectating;
+  LInput.InCinematic := Assigned(Game) and Game.IsInCinematic;
+  LInput.Origin := GetPhysics.GetOrigin;
+  // GetDamageGroup: the damage groups of the player (damage_zone) are not ported
+  LInput.DamageGroup := '';
+  // the attacker of DamageFeedback
+  FDamageInflictor := AInflictor;
+  FDamageAttacker := AAttacker;
+  try
+    FDamage.Damage(LInput);
+  finally
+    FDamageInflictor := nil;
+    FDamageAttacker := nil;
+  end;
+end;
+
+function TD3Player.DamageParty(const AEntity: TD3Entity): TD3PlayerDamageParty;
+var
+  LEntity: TD3Entity;
+  LPhysics: ID3Physics;
+begin
+  Result := Default(TD3PlayerDamageParty);
+  // a missing inflictor or attacker is the world (idPlayer::Damage)
+  LEntity := AEntity;
+  if not Assigned(LEntity) then
+    LEntity := World.GetWorldEntity;
+  Result.IsWorld := (not Assigned(LEntity)) or (LEntity = World.GetWorldEntity);
+  Result.IsSelf := LEntity = Self;
+  if not Assigned(LEntity) then
+    Exit;
+  LPhysics := LEntity.GetPhysics;
+  if Assigned(LPhysics) then
+    Result.Origin := LPhysics.GetOrigin;
+end;
+
+function TD3Player.CombatModel: TD3CombatModel;
+begin
+  if not Assigned(FCombatModel) and Assigned(Game) and Assigned(Game.GetClip) then
+    FCombatModel := TD3CombatModel.Create(Game.GetClip.Manager);
+  Result := FCombatModel;
+end;
+
+function TD3Player.GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
+begin
+  // the ragdoll of the player and the smoothing of the other clients are not ported
+  AAxis := FViewAxis;
+  AOrigin := SpawnArgs.GetVector('offsetModel', '0 0 0');
+  Result := True;
+end;
+
+function TD3Player.LastDamageTime: Integer;
+begin
+  Result := 0;
+  if Assigned(FDamage) then
+    Result := FDamage.LastDamageTime;
+end;
+
+procedure TD3Player.SetupDamage;
+var
+  LSource: ID3PlayerDamageSource;
+  LCVars: ID3PlayerDamageCVars;
+  LKeys: TD3PlayerDamageKeys;
+begin
+  LCVars := nil;
+  if Supports(Game, ID3PlayerDamageSource, LSource) then
+    LCVars := LSource.GetPlayerDamageCVars;
+  FreeAndNil(FDamage);
+  FDamage := TD3PlayerDamage.Create(DamageLinks, LCVars);
+  LKeys := Default(TD3PlayerDamageKeys);
+  // SEC2MS (idMath::FtoiFast of a float)
+  LKeys.PainDelay := Round(Single(SpawnArgs.GetFloat('pain_delay') * 1000.0));
+  LKeys.PainThreshold := SpawnArgs.GetInt('pain_threshold');
+  LKeys.RespawnDelay := SpawnArgs.GetFloat('respawn_delay');
+  FDamage.SetKeys(LKeys);
+  if Assigned(Game) then
+    FDamage.ApplySpawnSkill;
+end;
+
+function TD3Player.DamageLinks: TD3PlayerDamageLinks;
+var
+  LSelf: TD3Player;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result := Default(TD3PlayerDamageLinks);
+  Result.Time :=
+    function: Integer
+    begin
+      Result := 0;
+      if Assigned(LSelf.Game) then
+        Result := LSelf.Game.GetTime;
+    end;
+  Result.Skill :=
+    function: Integer
+    var
+      LGame: ID3PlayerGame;
+    begin
+      Result := 1;
+      if Supports(LSelf.Game, ID3PlayerGame, LGame) then
+        Result := LGame.GetPlayerSkill;
+    end;
+  Result.FindDamageDef :=
+    function(AName: AnsiString): TIdDict
+    var
+      LDef: ID3EntityDef;
+    begin
+      Result := nil;
+      LDef := LSelf.World.FindEntityDef(AName);
+      if Assigned(LDef) then
+        Result := LDef.GetDict;
+    end;
+  Result.Warning :=
+    procedure(AText: AnsiString)
+    begin
+      if Assigned(LSelf.Game) then
+        LSelf.Game.Warning(AText);
+    end;
+  Result.GetHealth :=
+    function: Integer
+    begin
+      Result := LSelf.Health;
+    end;
+  Result.SetHealth :=
+    procedure(AValue: Integer)
+    begin
+      LSelf.ChangeHealth(AValue);
+    end;
+  Result.GetArmor :=
+    function: Integer
+    begin
+      Result := LSelf.FArmor;
+    end;
+  Result.SetArmor :=
+    procedure(AValue: Integer)
+    begin
+      LSelf.FArmor := AValue;
+    end;
+  Result.DamageFeedback :=
+    procedure(var ADamage: Integer)
+    var
+      LAttacker, LInflictor: TD3Entity;
+    begin
+      LAttacker := LSelf.FDamageAttacker;
+      LInflictor := LSelf.FDamageInflictor;
+      if not Assigned(LAttacker) then
+        LAttacker := LSelf.World.GetWorldEntity;
+      if not Assigned(LInflictor) then
+        LInflictor := LSelf.World.GetWorldEntity;
+      if Assigned(LAttacker) then
+        LAttacker.DamageFeedback(LSelf, LInflictor, ADamage);
+    end;
+  Result.StartSound :=
+    procedure(AKey: AnsiString; AChannel: Integer)
+    var
+      LLength: Integer;
+    begin
+      LSelf.StartSound(AKey, AChannel, 0, LLength);
+    end;
+  Result.StopSound :=
+    procedure(AChannel: Integer)
+    begin
+      LSelf.StopSound(AChannel);
+    end;
+  Result.ViewAxis :=
+    function: TIdMat3
+    begin
+      Result := LSelf.FViewAxis;
+    end;
+  Result.DamageImpulse :=
+    procedure(ALocal: TIdVec3; ADef: TIdDict)
+    begin
+      if Assigned(LSelf.Game) then
+        LSelf.FView.Feedback.DamageImpulse(ALocal, ADef, LSelf.Game.GetTime);
+    end;
+  Result.SetViewAngles :=
+    procedure(AAngles: TIdAngles)
+    begin
+      LSelf.ViewAngles := AAngles;
+    end;
+  Result.SetPainFlag :=
+    procedure(AValue: Boolean)
+    begin
+      if Assigned(LSelf.FAnimation) then
+        LSelf.FAnimation.SetFlag(SPlayerPain, AValue);
+    end;
+  Result.SetDeadFlag :=
+    procedure(AValue: Boolean)
+    begin
+      if Assigned(LSelf.FAnimation) then
+        LSelf.FAnimation.SetFlag(SPlayerDead, AValue);
+    end;
+  Result.SetAnimState :=
+    procedure(AChannel: Integer; AName: AnsiString; ABlendFrames: Integer)
+    var
+      LStates: ID3PlayerAnimationStates;
+    begin
+      if Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) then
+        LStates.SetAnimState(AChannel, AName, ABlendFrames);
+    end;
+  Result.HasAnim :=
+    function(AName: AnsiString): Boolean
+    var
+      LStates: ID3PlayerAnimationStates;
+    begin
+      Result := Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) and LStates.HasAnim(AName);
+    end;
+  Result.AnimPrefix :=
+    function: AnsiString
+    var
+      LStates: ID3PlayerAnimationStates;
+    begin
+      Result := '';
+      if Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) then
+        Result := LStates.GetAnimPrefix;
+    end;
+  Result.AllowPain :=
+    function: Boolean
+    var
+      LStates: ID3PlayerAnimationStates;
+    begin
+      Result := Supports(LSelf.FAnimation, ID3PlayerAnimationStates, LStates) and LStates.GetAllowPain;
+    end;
+  Result.NoteDamage :=
+    procedure(ADamage: Integer; AKilled: Boolean)
+    begin
+      LSelf.NoteDamage(ADamage, AKilled);
+    end;
+  // the physics of the player (none in a game with no clip: no knockback)
+  if not Assigned(FMovement.Physics) then
+    Exit;
+  Result.GetLinearVelocity :=
+    function: TIdVec3
+    begin
+      Result := LSelf.FMovement.Physics.GetLinearVelocity;
+    end;
+  Result.SetLinearVelocity :=
+    procedure(AValue: TIdVec3)
+    begin
+      LSelf.FMovement.Physics.SetLinearVelocity(AValue);
+    end;
+  Result.SetKnockBack :=
+    procedure(AValue: Integer)
+    begin
+      LSelf.FMovement.Physics.SetKnockBack(AValue);
+    end;
+  Result.SetDeadMovement :=
+    procedure
+    begin
+      LSelf.FMovement.Physics.SetMovementType(D3_PM_DEAD);
+    end;
+  Result.SetContents :=
+    procedure(AValue: Integer)
+    begin
+      LSelf.FMovement.Physics.SetContents(AValue);
+    end;
 end;
 
 procedure TD3Player.EnterCinematic;

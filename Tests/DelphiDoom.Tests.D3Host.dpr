@@ -379,6 +379,7 @@ uses
   DelphiDoom.Tests.D3Game.MarsCitySmoke in 'Source\DelphiDoom.Tests.D3Game.MarsCitySmoke.pas',
   DelphiDoom.Tests.D3Game.MarsCityCombat in 'Source\DelphiDoom.Tests.D3Game.MarsCityCombat.pas',
   DelphiDoom.Tests.D3Game.MarsCityTurret in 'Source\DelphiDoom.Tests.D3Game.MarsCityTurret.pas',
+  DelphiDoom.Tests.D3Game.MarsCityPlayerHit in 'Source\DelphiDoom.Tests.D3Game.MarsCityPlayerHit.pas',
   DelphiDoom.Tests.D3Game.MarsCityModels in 'Source\DelphiDoom.Tests.D3Game.MarsCityModels.pas',
   DelphiDoom.Tests.D3Game.MarsCityWeapon in 'Source\DelphiDoom.Tests.D3Game.MarsCityWeapon.pas',
   DelphiDoom.Tests.D3Game.MarsCityIntro in 'Source\DelphiDoom.Tests.D3Game.MarsCityIntro.pas',
