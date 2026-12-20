@@ -149,7 +149,8 @@ uses
   System.SysUtils, DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
-  DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.UserInfoCVars,
+  DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.UserInfoCVars, DelphiDoom.D3Game.PlayerAnimations,
+  DelphiDoom.D3Game.PlayerAnimation.Events,
   DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.CVars, DelphiDoom.D3Game.LogPrinter,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
@@ -183,6 +184,7 @@ const
   // SCRIPT_DEFAULT of Game_local.h
   SDefaultScript = 'script/doom_main.script';
   SPlayerStartClass = 'idPlayerStart';
+  SPlayerClass = 'idPlayer';
   SEntityClass = 'idEntity';
 
 constructor TD3GameComposition.Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
@@ -369,6 +371,8 @@ begin
   FBridge.Attach(FGame);
   FScriptHost.Attach(FGame);
   FScriptWorld.Attach(FGame);
+  // the animator and the script of the player, with g_playerScript (of this port) on
+  FGame.PlayerAnimations := TD3PlayerAnimations.Create(ACVars, FAnimation, FGame);
   CreateSmoke(APrinter, AManager);
   // the handlers that act on the game first: the neutral ones go to what is left
   TD3SysGameEvents.Declare(FMachine, FGame);
@@ -447,6 +451,8 @@ begin
   TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity, FFigures);
   // idWeapon, under idAnimatedEntity, and the weapon events of idPlayer
   TD3WeaponClasses.Declare(FClasses, FMachine.Events, FGame, FAnimation);
+  // the animation events of idActor that the script of the player calls on itself
+  TD3PlayerAnimationEvents.Declare(FClasses.GetClass(SPlayerClass), FMachine.Events, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

@@ -1,0 +1,65 @@
+# idPlayer::UpdateConditions: the usercmd when walking, the velocity after a damage, the influence, run and stamina, death
+time 10000
+lastdmg 0
+onground 1
+xyspeed 140
+cmd 127 0 0
+conditions
+cmd -127 0 0
+conditions
+cmd 0 -127 0
+conditions
+cmd 0 127 0
+conditions
+cmd 127 127 0
+conditions
+xyspeed 5
+conditions
+xyspeed 5.0001
+conditions
+onground 0
+conditions
+onground 1
+lastdmg 9501
+physics 1 0 30 0 0 0 0 0
+conditions
+physics 1 0 0 -30 0 0 0 0
+conditions
+physics 1 0 0 30 0 0 0 0
+conditions
+physics 1 0 20.01 0 0 0 0 0
+conditions
+physics 1 0 20.02 0 0 0 0 0
+conditions
+physics 1 0 50 0 0 30 0 0
+conditions
+axis 90
+physics 1 0 0 40 0 0 0 0
+conditions
+axis 45
+physics 1 0 30 30 0 0 0 0
+conditions
+lastdmg 9500
+conditions
+influence 1
+conditions
+influence 0
+pmstamina 24 4
+stamina 24
+cmd 127 0 2
+conditions
+stamina 4
+conditions
+stamina 4.001
+conditions
+pmstamina 0 4
+stamina 0
+conditions
+cmd 127 0 0
+conditions
+health 0
+conditions
+health -5
+conditions
+health 1
+conditions

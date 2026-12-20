@@ -53,7 +53,8 @@ uses
   DelphiDoom.Doom3.GuiDrawing.Types, DelphiDoom.D3Game.HeadStats.Intf, DelphiDoom.D3Game.SmokeParticles,
   DelphiDoom.D3Game.SmokeRunner, DelphiDoom.D3Game.SmokeRenderModel,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Player, DelphiDoom.D3Game.Weapon,
-  DelphiDoom.D3Game.PlayerWeapon.Intf;
+  DelphiDoom.D3Game.PlayerWeapon.Intf, DelphiDoom.D3Game.PlayerAnimation, DelphiDoom.D3Game.PlayerAnimation.Types,
+  DelphiDoom.Models.Anim.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -105,6 +106,8 @@ const
   SSummaryPlayerView = 'player view: eye %s, fov %s x %s, %d recoil kicks, %d damage kicks, largest kick %s ' +
     'degrees; view weapon placed %d times, largest gun angle %s degrees, muzzle rise in %d frames; muzzle flash ' +
     'lights %d added, %d freed';
+  SSummaryPlayerAnimation = 'player animation: %d torso states, %d legs states, %d torso anims, %d legs anims, ' +
+    '%d turns; torso %s (%s), legs %s (%s)';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -333,6 +336,23 @@ begin
   PrintPlayerView(AEngine);
 end;
 
+function TryPlayerAnimationLine(const APlayer: TD3Player; out ALine: string): Boolean;
+var
+  LAnimation: TD3PlayerAnimation;
+  LStats: TD3PlayerAnimationStats;
+begin
+  // only with g_playerScript on: the summary of before does not change
+  ALine := '';
+  Result := Assigned(APlayer.Animation);
+  if not Result then
+    Exit;
+  LAnimation := APlayer.Animation as TD3PlayerAnimation;
+  LStats := LAnimation.Stats;
+  ALine := Format(SSummaryPlayerAnimation, [LStats.TorsoStates, LStats.LegsStates, LStats.TorsoAnims,
+    LStats.LegsAnims, LStats.Turns, string(LAnimation.Anims.Torso.State),
+    string(LAnimation.Animator.CurrentAnim(ANIMCHANNEL_TORSO).AnimName), string(LAnimation.Anims.Legs.State),
+    string(LAnimation.Animator.CurrentAnim(ANIMCHANNEL_LEGS).AnimName)]);
+end;
 
 procedure TD3HeadlessApplication.PrintPlayerView(const AEngine: TD3Engine);
 var
@@ -342,6 +362,7 @@ var
   LMuzzleRises: Integer;
   LFlashAdded: Integer;
   LFlashFreed: Integer;
+  LLine: string;
 
   // two decimals: x87 and SSE can differ in the last bit of a float
   function Round2(const AValue: Single): string;
@@ -371,6 +392,8 @@ begin
     Round2(LPlayer.RenderView.FovY), LPlayer.View.Feedback.RecoilKicks, LPlayer.View.Feedback.DamageKicks,
     Round2(LPlayer.View.LargestKick), LPlayer.View.WeaponPlacements, Round2(LPlayer.View.LargestGunAngle),
     LMuzzleRises, LFlashAdded, LFlashFreed]));
+  if TryPlayerAnimationLine(LPlayer, LLine) then
+    Print(LLine);
 end;
 
 end.

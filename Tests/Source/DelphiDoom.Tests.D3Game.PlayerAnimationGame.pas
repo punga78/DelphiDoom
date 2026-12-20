@@ -1,0 +1,313 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 game library - the animations and the       }
+{  script of the player (TD3PlayerAnimation) in a game of the composition      }
+{  root, on the synthetic md5 cube and a small object player                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.PlayerAnimationGame;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.IdLibFileSystem.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.Player,
+  DelphiDoom.Tests.IdLib.Fakes;
+
+type
+  /// <summary>
+  ///   TD3PlayerAnimation with g_playerScript on and off; the script imitates object player of ai_player.script
+  ///   (init, Torso_Idle, Legs_Idle, a turn of the legs, the fire of the torso)
+  /// </summary>
+  [TestFixture]
+  [Category('D3Game')]
+  TTestD3GamePlayerAnimationGame = class
+  strict private
+    FFiles: TIdLibMemoryFileSystem;
+    FFilesRef: IIdLibFileSystem;
+    FLog: TIdLibLogRecorder;
+    FLogRef: IIdLibLog;
+    FManager: IDeclManager;
+    FConsole: TIdTech4Console;
+    FComposition: TD3GameComposition;
+    FFrame: Integer;
+    procedure SetDataFile(const AName, AFile: string);
+    procedure Load(const AScript: Boolean);
+    procedure Frames(const ACount: Integer);
+    function LocalPlayer: TD3Player;
+    function Printed(const AText: string): Integer;
+  public
+    /// <summary>The files of a map with a player start, the cube and the script</summary>
+    [Setup]
+    procedure Setup;
+    /// <summary>Frees the game and the fakes</summary>
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure SenzaGPlayerScriptIlGiocatoreNonDovrebbeAvereAnimazioni;
+    [Test]
+    procedure IlCostruttoreDovrebbeEntrareNegliStatiDiBustoEGambe;
+    [Test]
+    procedure LoStatoDelBustoDovrebbeSuonareIlCiclo;
+    [Test]
+    procedure UnaRotazioneDellaVistaDovrebbeGirareLeGambe;
+    [Test]
+    procedure AiWeaponFiredDovrebbeFarSparareIlBusto;
+    [Test]
+    procedure IVariabiliDiInitDovrebbeAzzerarleIlCostruttore;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory,
+  DelphiDoom.Models.Anim.Types, DelphiDoom.D3Game.PlayerAnimation,
+  DelphiDoom.D3Game.PlayerAnimation.Intf,
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
+
+const
+  SMapName = 'maps/a';
+  SDecls: AnsiString =
+    'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
+    'entityDef func_door { "spawnclass" "idDoor" }'#10 +
+    'entityDef player_doommarine { "spawnclass" "idPlayer" "model" "test_cube" "scriptobject" "player" ' +
+    '"bone_hips" "arm" }'#10 +
+    'entityDef info_player_start { "spawnclass" "idPlayerStart" }'#10 +
+    'entityDef ammo_types { "ammo_bullets" "1" }'#10 +
+    'model test_cube {'#10 +
+    '  mesh models/test/cube.md5mesh'#10 +
+    '  anim idle models/test/cube.md5anim'#10 +
+    '  anim fire models/test/cube.md5anim'#10 +
+    '}'#10;
+  // the shape of object player of ai_player.script, on the one animation of the cube
+  SScript: AnsiString =
+    'scriptEvent void waitFrame();'#10 +
+    'scriptEvent void animState( float channel, string name, float blend );'#10 +
+    'scriptEvent float playAnim( float channel, string name );'#10 +
+    'scriptEvent float playCycle( float channel, string name );'#10 +
+    'scriptEvent float idleAnim( float channel, string name );'#10 +
+    'scriptEvent float animDone( float channel, float blend );'#10 +
+    'object player {'#10 +
+    '  boolean AI_TURN_LEFT; boolean AI_TURN_RIGHT; boolean AI_WEAPON_FIRED; boolean AI_ONGROUND;'#10 +
+    '  boolean AI_FORWARD;'#10 +
+    '  void init(); void Torso_Idle(); void Torso_Fire(); void Legs_Idle(); void Legs_Turn();'#10 +
+    '};'#10 +
+    'void player::init() {'#10 +
+    '  if ( !AI_ONGROUND ) { sys.println( "cleared" ); }'#10 +
+    '  animState( 1, "Torso_Idle", 0 );'#10 +
+    '  animState( 2, "Legs_Idle", 0 );'#10 +
+    '}'#10 +
+    'void player::Torso_Idle() {'#10 +
+    '  playCycle( 1, "idle" );'#10 +
+    '  while( 1 ) {'#10 +
+    '    if ( AI_WEAPON_FIRED ) { animState( 1, "Torso_Fire", 2 ); }'#10 +
+    '    waitFrame();'#10 +
+    '  }'#10 +
+    '}'#10 +
+    'void player::Torso_Fire() {'#10 +
+    '  sys.println( "torso fires" );'#10 +
+    '  AI_WEAPON_FIRED = 0;'#10 +
+    '  playAnim( 1, "fire" );'#10 +
+    '  while( !animDone( 1, 0 ) ) { waitFrame(); }'#10 +
+    '  animState( 1, "Torso_Idle", 2 );'#10 +
+    '}'#10 +
+    'void player::Legs_Idle() {'#10 +
+    '  idleAnim( 2, "idle" );'#10 +
+    '  while( 1 ) {'#10 +
+    '    if ( AI_TURN_LEFT || AI_TURN_RIGHT ) { animState( 2, "Legs_Turn", 4 ); }'#10 +
+    '    waitFrame();'#10 +
+    '  }'#10 +
+    '}'#10 +
+    'void player::Legs_Turn() {'#10 +
+    '  sys.println( "legs turn" );'#10 +
+    '  playAnim( 2, "idle" );'#10 +
+    '  while( !animDone( 2, 0 ) ) { waitFrame(); }'#10 +
+    '  animState( 2, "Legs_Idle", 4 );'#10 +
+    '}'#10;
+  // ANGLE2SHORT( 90 )
+  YAW_90 = 16384;
+  // the three frames of the cube are 83 ms: far less than 30 frames of 16 ms
+  ANIM_FRAMES = 30;
+
+procedure TTestD3GamePlayerAnimationGame.SetDataFile(const AName, AFile: string);
+var
+  LBytes: TBytes;
+  LData: AnsiString;
+begin
+  LBytes := TFile.ReadAllBytes(TTestFiles.DataFile('Models\md5', AFile));
+  SetString(LData, PAnsiChar(@LBytes[0]), Length(LBytes));
+  FFiles.SetFile(AnsiString(AName), LData);
+end;
+
+procedure TTestD3GamePlayerAnimationGame.Setup;
+begin
+  FFiles := TIdLibMemoryFileSystem.Create;
+  FFilesRef := FFiles;
+  FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
+  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SScript);
+  FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True));
+  SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
+  SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
+  FLog := TIdLibLogRecorder.Create;
+  FLogRef := FLog;
+  FFrame := 0;
+end;
+
+procedure TTestD3GamePlayerAnimationGame.TearDown;
+begin
+  FreeAndNil(FComposition);
+  FManager := nil;
+  if Assigned(FConsole) then
+    FConsole.Shutdown;
+  FreeAndNil(FConsole);
+  FLogRef := nil;
+  FFilesRef := nil;
+end;
+
+procedure TTestD3GamePlayerAnimationGame.Load(const AScript: Boolean);
+var
+  LSource: TDeclMemorySource;
+  LSourceRef: IInterface;
+begin
+  LSource := TDeclMemorySource.Create;
+  LSourceRef := LSource;
+  LSource.Add('def/maps.def', SDecls);
+  LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
+  FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
+  FConsole := TIdTech4Console.Create(FLogRef);
+  FConsole.Init;
+  FComposition := TD3GameComposition.Create(FFilesRef, FLogRef, FManager, FConsole.CVars);
+  if AScript then
+    FConsole.CVars.SetCVarString('g_playerScript', '1');
+  FComposition.Loader.LoadMap(SMapName);
+end;
+
+procedure TTestD3GamePlayerAnimationGame.Frames(const ACount: Integer);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 1 to ACount do
+  begin
+    Inc(FFrame);
+    FComposition.Runner.RunFrame(FFrame);
+  end;
+end;
+
+function TTestD3GamePlayerAnimationGame.LocalPlayer: TD3Player;
+begin
+  Result := FComposition.Game.GetLocalPlayer as TD3Player;
+end;
+
+function TTestD3GamePlayerAnimationGame.Printed(const AText: string): Integer;
+var
+  LAll: string;
+  LPosition: Integer;
+begin
+  LAll := FLog.Entries.Text;
+  Result := 0;
+  LPosition := Pos(AText, LAll);
+  while LPosition > 0 do
+  begin
+    Inc(Result);
+    LPosition := Pos(AText, LAll, LPosition + Length(AText));
+  end;
+end;
+
+procedure TTestD3GamePlayerAnimationGame.SenzaGPlayerScriptIlGiocatoreNonDovrebbeAvereAnimazioni;
+begin
+  Load(False);
+  Frames(5);
+  Assert.IsNull(LocalPlayer.Animation, FLog.Entries.Text);
+  Assert.AreEqual(0, Printed('cleared'), 'the script of the player did not run');
+end;
+
+procedure TTestD3GamePlayerAnimationGame.IlCostruttoreDovrebbeEntrareNegliStatiDiBustoEGambe;
+var
+  LAnimation: TD3PlayerAnimation;
+begin
+  Load(True);
+  Assert.IsNotNull(LocalPlayer.Animation, FLog.Entries.Text);
+  LAnimation := LocalPlayer.Animation as TD3PlayerAnimation;
+  Assert.IsTrue(LAnimation.Active);
+  // idPlayer::Init runs the constructor at once: the states are set at the spawn
+  Assert.AreEqual('Torso_Idle', string(LAnimation.Anims.Torso.State));
+  Assert.AreEqual('Legs_Idle', string(LAnimation.Anims.Legs.State));
+  Assert.AreEqual(1, LAnimation.Stats.TorsoStates);
+  Assert.AreEqual(1, LAnimation.Stats.LegsStates);
+  Assert.IsFalse(LAnimation.Failed, FLog.Entries.Text);
+end;
+
+procedure TTestD3GamePlayerAnimationGame.LoStatoDelBustoDovrebbeSuonareIlCiclo;
+var
+  LAnimation: TD3PlayerAnimation;
+begin
+  Load(True);
+  Frames(2);
+  LAnimation := LocalPlayer.Animation as TD3PlayerAnimation;
+  Assert.AreEqual('idle', string(LAnimation.Animator.CurrentAnim(ANIMCHANNEL_TORSO).AnimName), FLog.Entries.Text);
+  // a cycle never ends
+  Assert.IsFalse(LAnimation.Anims.Torso.AnimDone(0));
+  // the legs are idle: idleAnim plays on the legs and syncs the torso
+  Assert.IsTrue(LAnimation.Anims.Legs.IsIdle);
+  Assert.AreEqual(1, LAnimation.Stats.TorsoAnims);
+  Assert.AreEqual(1, LAnimation.Stats.LegsAnims);
+end;
+
+procedure TTestD3GamePlayerAnimationGame.UnaRotazioneDellaVistaDovrebbeGirareLeGambe;
+var
+  LPlayer: TD3Player;
+  LAnimation: TD3PlayerAnimation;
+begin
+  Load(True);
+  Frames(3);
+  LPlayer := LocalPlayer;
+  // the usercmd of every frame comes from the test usercmds of the composition
+  FComposition.TestUsercmds.SetYaw(YAW_90);
+  Frames(2);
+  // AdjustBodyAngles: more than 45 degrees between the view and the legs
+  LAnimation := LPlayer.Animation as TD3PlayerAnimation;
+  Assert.AreEqual(1, LAnimation.Stats.Turns, FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('legs turn'), FLog.Entries.Text);
+  Assert.AreEqual('Legs_Turn', string(LAnimation.Anims.Legs.State));
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual('Legs_Idle', string(LAnimation.Anims.Legs.State), 'back to idle when the turn is done');
+  Assert.AreEqual(3, LAnimation.Stats.LegsStates);
+end;
+
+procedure TTestD3GamePlayerAnimationGame.AiWeaponFiredDovrebbeFarSparareIlBusto;
+var
+  LAnimation: TD3PlayerAnimation;
+begin
+  Load(True);
+  Frames(2);
+  LAnimation := LocalPlayer.Animation as TD3PlayerAnimation;
+  // what idPlayer::WeaponFireFeedback writes
+  LAnimation.SetFlag(SPlayerWeaponFired, True);
+  // Torso_Idle sees it and enters Torso_Fire, which runs at the next frame
+  Frames(2);
+  Assert.AreEqual(1, Printed('torso fires'), FLog.Entries.Text);
+  Assert.AreEqual('Torso_Fire', string(LAnimation.Anims.Torso.State));
+  Assert.IsFalse(LAnimation.GetFlag(SPlayerWeaponFired), 'the script clears it');
+  Assert.AreEqual('fire', string(LAnimation.Animator.CurrentAnim(ANIMCHANNEL_TORSO).AnimName));
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual('Torso_Idle', string(LAnimation.Anims.Torso.State));
+end;
+
+procedure TTestD3GamePlayerAnimationGame.IVariabiliDiInitDovrebbeAzzerarleIlCostruttore;
+begin
+  Load(True);
+  // AI_ONGROUND = true of idPlayer::Init is cleared by ConstructScriptObject (idScriptObject::ClearObject)
+  Assert.AreEqual(1, Printed('cleared'), FLog.Entries.Text);
+  // the flags of Move write it again at the first think (the player stands on the ground)
+  Frames(1);
+  Assert.IsTrue(LocalPlayer.Animation.GetFlag(SPlayerOnGround));
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestD3GamePlayerAnimationGame);
+
+end.

@@ -54,6 +54,17 @@ type
     CalculateViewWeaponPos: TD3ViewWeaponPosProc;
     /// <summary>g_skill (weapon_nightmare at 3); 1 if missing</summary>
     Skill: TFunc<Integer>;
+    /// <summary>
+    ///   The script of the player: idActor::SetState( name ), with UpdateScript when the second argument is true;
+    ///   nil without a script
+    /// </summary>
+    ScriptState: TProc<AnsiString, Boolean>;
+    /// <summary>An AI_* variable of the script object of the player; nil without a script</summary>
+    SetScriptFlag: TProc<AnsiString, Boolean>;
+    /// <summary>The value of an AI_* variable; nil without a script (false)</summary>
+    GetScriptFlag: TFunc<AnsiString, Boolean>;
+    /// <summary>idActor::animPrefix; nil without animations</summary>
+    SetAnimPrefix: TProc<AnsiString>;
   end;
 
   /// <summary>
@@ -91,6 +102,9 @@ type
     procedure SwitchTo(const ASlot: Integer);
     procedure WeaponCombat(const AUsercmd: TD3Usercmd; const AOldButtons: Integer);
     procedure FireWeapon;
+    procedure SetScriptFlag(const AName: AnsiString; const AValue: Boolean);
+    function GetScriptFlag(const AName: AnsiString): Boolean;
+    procedure SetAnimPrefix(const AWeaponName: AnsiString);
   public
     /// <summary>The weapons of that player, over its inventory; the entity of the weapon comes with SetupWeaponEntity</summary>
     constructor Create(const APlayer: TD3Entity; const AWorld: ID3EntityWorld; const AInventory: TD3Inventory;
@@ -160,6 +174,8 @@ type
     /// <summary>idPlayer::CalculateViewWeaponPos (the view gives it); the view itself without it</summary>
     procedure CalculateViewWeaponPos(const AOffsets: TD3WeaponViewOffsets; out AOrigin: TIdVec3;
       out AAxis: TIdMat3);
+    /// <summary>idPlayer::WeaponRisingCallback and WeaponLoweringCallback: the state of the player script</summary>
+    procedure ScriptState(const AName: AnsiString; const AUpdate: Boolean);
     /// <summary>The owner the weapon entity sees</summary>
     property OwnerLink: ID3WeaponOwner read FOwnerLink;
     /// <summary>currentWeapon</summary>
@@ -216,6 +232,11 @@ const
   SNoWeaponsKey = 'no_Weapons';
   SWeaponKeyName = 'weapon';
   SNightmareWeaponKey = 'weapon_nightmare';
+  SWeaponPrefix = 'weapon_';
+  // the AI_* variables of the player script that the weapons write
+  SWeaponFiredFlag = 'AI_WEAPON_FIRED';
+  SAttackHeldFlag = 'AI_ATTACK_HELD';
+  SReloadFlag = 'AI_RELOAD';
 
   SInvalidWeapon = 'Invalid weapon' + #10;
   SNotCarrying = '%s is not carrying weapon ''%s''';
@@ -300,12 +321,14 @@ end;
 
 procedure TD3WeaponOwnerLink.WeaponRisingCallback;
 begin
-  // SetState( "RaiseWeapon" ) of the player script: not ported
+  if Assigned(FWeapons) then
+    FWeapons.ScriptState('RaiseWeapon', True);
 end;
 
 procedure TD3WeaponOwnerLink.WeaponLoweringCallback;
 begin
-  // SetState( "LowerWeapon" ) of the player script: not ported
+  if Assigned(FWeapons) then
+    FWeapons.ScriptState('LowerWeapon', True);
 end;
 
 { TD3PlayerWeapons }
@@ -659,6 +682,9 @@ procedure TD3PlayerWeapons.StopFiring;
 var
   LWeapon: ID3PlayerWeapon;
 begin
+  SetScriptFlag(SAttackHeldFlag, False);
+  SetScriptFlag(SWeaponFiredFlag, False);
+  SetScriptFlag(SReloadFlag, False);
   LWeapon := GetWeapon;
   if Assigned(LWeapon) then
     LWeapon.EndAttack;
@@ -673,6 +699,7 @@ begin
   begin
     if (LWeapon.AmmoInClip <> 0) or (LWeapon.AmmoAvailable <> 0) then
     begin
+      SetScriptFlag(SAttackHeldFlag, True);
       LWeapon.BeginAttack;
       // the soul cube is not ported: its projectile never exists
       if (FWeaponSoulcube >= 0) and (FCurrentWeapon = FWeaponSoulcube) then
@@ -696,7 +723,16 @@ begin
 
   LWeapon := GetWeapon;
   LWeapon.RaiseWeapon;
-  // AI_RELOAD and the state ReloadWeapon of the player script are not ported
+  if LWeapon.IsReloading then
+  begin
+    if not GetScriptFlag(SReloadFlag) then
+    begin
+      SetScriptFlag(SReloadFlag, True);
+      ScriptState('ReloadWeapon', True);
+    end;
+  end
+  else
+    SetScriptFlag(SReloadFlag, False);
 
   if FIdealWeapon <> FCurrentWeapon then
   begin
@@ -710,6 +746,7 @@ begin
       FCurrentWeapon := FIdealWeapon;
       FWeaponGone := False;
       LWeapon.GetWeaponDef(SlotName(FCurrentWeapon), FInventory.ClipAmmo(FCurrentWeapon));
+      SetAnimPrefix(SlotName(FCurrentWeapon));
       LWeapon.RequestRaise;
     end;
   end
@@ -723,15 +760,22 @@ begin
         // weapons can switch automatically if they have no more ammo
         NextBestWeapon
       else
+      begin
         LWeapon.RequestRaise;
+        ScriptState('RaiseWeapon', False);
+      end;
     end;
   end;
 
   // check for attack
+  SetScriptFlag(SWeaponFiredFlag, False);
   if ((AUsercmd.Buttons and BUTTON_ATTACK) <> 0) and not FWeaponGone then
     FireWeapon
   else if (AOldButtons and BUTTON_ATTACK) <> 0 then
+  begin
+    SetScriptFlag(SAttackHeldFlag, False);
     LWeapon.EndAttack;
+  end;
 
   // update our ammo clip in our inventory
   if (FCurrentWeapon >= 0) and (FCurrentWeapon < D3_MAX_WEAPONS) then
@@ -753,6 +797,9 @@ begin
     if FIdealWeapon = -1 then
       Exit;
     LWeapon.GetWeaponDef(SlotName(FIdealWeapon), FInventory.ClipAmmo(FIdealWeapon));
+    // the original assigns animPrefix here and does not strip it
+    if Assigned(FLinks.SetAnimPrefix) then
+      FLinks.SetAnimPrefix(SlotName(FIdealWeapon));
   end;
 
   if FHiddenWeapon and ((AUsercmd.Buttons and BUTTON_ATTACK) <> 0) and Assigned(FLinks.IsTipUp) and
@@ -871,6 +918,40 @@ end;
 procedure TD3PlayerWeapons.AddProjectilesFired(const ACount: Integer);
 begin
   Inc(FProjectilesFired, ACount);
+end;
+
+procedure TD3PlayerWeapons.ScriptState(const AName: AnsiString; const AUpdate: Boolean);
+begin
+  if Assigned(FLinks.ScriptState) then
+    FLinks.ScriptState(AName, AUpdate);
+end;
+
+procedure TD3PlayerWeapons.SetScriptFlag(const AName: AnsiString; const AValue: Boolean);
+begin
+  if Assigned(FLinks.SetScriptFlag) then
+    FLinks.SetScriptFlag(AName, AValue);
+end;
+
+function TD3PlayerWeapons.GetScriptFlag(const AName: AnsiString): Boolean;
+begin
+  Result := Assigned(FLinks.GetScriptFlag) and FLinks.GetScriptFlag(AName);
+end;
+
+procedure TD3PlayerWeapons.SetAnimPrefix(const AWeaponName: AnsiString);
+var
+  LPrefix: AnsiString;
+begin
+  if not Assigned(FLinks.SetAnimPrefix) then
+    Exit;
+  // animPrefix.Strip( "weapon_" ): every leading copy...
+  LPrefix := AWeaponName;
+  while (Length(LPrefix) >= Length(SWeaponPrefix)) and (Copy(LPrefix, 1, Length(SWeaponPrefix)) = SWeaponPrefix) do
+    Delete(LPrefix, 1, Length(SWeaponPrefix));
+  // and every trailing copy
+  while (Length(LPrefix) >= Length(SWeaponPrefix)) and
+    (Copy(LPrefix, Length(LPrefix) - Length(SWeaponPrefix) + 1, MaxInt) = SWeaponPrefix) do
+    SetLength(LPrefix, Length(LPrefix) - Length(SWeaponPrefix));
+  FLinks.SetAnimPrefix(LPrefix);
 end;
 
 procedure TD3PlayerWeapons.WeaponFireFeedback;
