@@ -374,15 +374,19 @@ end;
 
 procedure TTextureImage.SetPalette(const AColors: TTexturePixels);
 var
+  LColors: TTexturePixels;
   LCount: Integer;
 begin
+  // AColors can be FPalette itself (SetPalette(Palette)), given without a reference of its own: this one makes
+  // SetLength copy FPalette instead of clearing (or moving) the colours still to be read
+  LColors := AColors;
   SetLength(FPalette, TEXTURE_PALETTE_SIZE);
   FillChar(FPalette[0], TEXTURE_PALETTE_SIZE * SizeOf(Cardinal), 0);
-  LCount := Length(AColors);
+  LCount := Length(LColors);
   if LCount > TEXTURE_PALETTE_SIZE then
     LCount := TEXTURE_PALETTE_SIZE;
   if LCount > 0 then
-    Move(AColors[0], FPalette[0], LCount * SizeOf(Cardinal));
+    Move(LColors[0], FPalette[0], LCount * SizeOf(Cardinal));
   FPaletteColor := 0;
   RebuildTransformedPalette;
 end;
