@@ -238,6 +238,11 @@ type
     SingleShader: Boolean;
     /// <summary>r_shadows (0 none, 1 blobs, 2 stencil, 3 projection)</summary>
     Shadows: Integer;
+    /// <summary>
+    ///   glConfig.stencilBits: the stencil shadows want 4 or more. Default the 8 that the pixel format of the context
+    ///   asks for (r_stencilbits); the C reads what the card gave, this is the request
+    /// </summary>
+    StencilBits: Integer;
     /// <summary>r_maxpolys and r_maxpolyverts</summary>
     MaxPolys: Integer;
     MaxPolyVerts: Integer;
@@ -325,6 +330,7 @@ begin
   Result.DrawEntities := True;
   Result.DynamicLight := True;
   Result.Shadows := 1;
+  Result.StencilBits := 8;
   Result.MaxPolys := Q3_MAX_POLYS;
   Result.MaxPolyVerts := Q3_MAX_POLYVERTS;
   Result.LodCurveError := 250;

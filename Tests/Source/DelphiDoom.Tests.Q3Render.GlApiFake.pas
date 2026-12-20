@@ -98,6 +98,12 @@ type
     /// <inheritdoc/>
     procedure PolygonOffset(AFactor, AUnits: Single);
     /// <inheritdoc/>
+    procedure ColorMask(ARed, AGreen, ABlue, AAlpha: Boolean);
+    /// <inheritdoc/>
+    procedure StencilFunc(AFunction: Cardinal; AReference: Integer; AMask: Cardinal);
+    /// <inheritdoc/>
+    procedure StencilOp(AFail, ADepthFail, ADepthPass: Cardinal);
+    /// <inheritdoc/>
     procedure PushMatrix;
     /// <inheritdoc/>
     procedure PopMatrix;
@@ -333,6 +339,21 @@ end;
 procedure TQ3FakeGlApi.PolygonOffset(AFactor, AUnits: Single);
 begin
   Add(Format('PolygonOffset %s %s', [Bits(AFactor), Bits(AUnits)]));
+end;
+
+procedure TQ3FakeGlApi.ColorMask(ARed, AGreen, ABlue, AAlpha: Boolean);
+begin
+  Add(Format('ColorMask %d %d %d %d', [Ord(ARed), Ord(AGreen), Ord(ABlue), Ord(AAlpha)]));
+end;
+
+procedure TQ3FakeGlApi.StencilFunc(AFunction: Cardinal; AReference: Integer; AMask: Cardinal);
+begin
+  Add(Format('StencilFunc %.4x %d %d', [AFunction, AReference, AMask]));
+end;
+
+procedure TQ3FakeGlApi.StencilOp(AFail, ADepthFail, ADepthPass: Cardinal);
+begin
+  Add(Format('StencilOp %.4x %.4x %.4x', [AFail, ADepthFail, ADepthPass]));
 end;
 
 procedure TQ3FakeGlApi.PushMatrix;

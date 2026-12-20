@@ -162,6 +162,7 @@ begin
   LTables.Textures := ATextures;
   LTables.Settings := TQ3RenderSettings.Defaults;
   LTables.Settings.OverBrightBits := AOverBrightBits;
+  LTables.ShadowsOf := nil;
   Result := CreateAdapter(AInner, LTables, ARecorder, ALog, ANowMilliseconds, ASink, nil);
 end;
 
@@ -198,6 +199,7 @@ begin
       Result.Table := CreateShaderTable(Result.System);
       Result.Settings := TQ3RenderSettings.Defaults;
       Result.Settings.OverBrightBits := LMappings.OverBrightBits;
+      Result.ShadowsOf := LStartup.ShadowsOf;
       Result.Textures := nil;
       if Assigned(AApi) then
       begin
@@ -218,6 +220,7 @@ class function TQ3RenderFactory.CreateAdapter(const AInner: IQ3HostRenderer; con
   const ASink: IQ3GlSink; const AMaker: TQ3RenderTablesMaker): IQ3HostRenderer;
 var
   LAdapter: TQ3HostRendererAdapter;
+  LRenderer: TQ3Renderer;
   LNow: TFunc<Integer>;
 begin
   LAdapter := TQ3HostRendererAdapter.Create(AInner, ATables.System.Shaders, ATables.System.Models,
@@ -232,8 +235,7 @@ begin
         Result := Integer(TThread.GetTickCount64 and $7FFFFFFF);
       end;
   // the renderer is owned by the adapter, which the closures point at without owning
-  LAdapter.AttachRenderer(ATables.Table,
-    TQ3Renderer.Create(ARecorder, ATables.Table, ATables.System.Models,
+  LRenderer := TQ3Renderer.Create(ARecorder, ATables.Table, ATables.System.Models,
       function(AHostHandle: Integer): Integer
       begin
         Result := LAdapter.HostShaderEntry(AHostHandle);
@@ -246,7 +248,10 @@ begin
       function(AHostHandle: Integer): IQ3Skin
       begin
         Result := LAdapter.HostSkin(AHostHandle);
-      end));
+      end);
+  // the cvar of the shadows is the same at every R_Init: the first tables give it
+  LRenderer.ShadowsOf := ATables.ShadowsOf;
+  LAdapter.AttachRenderer(ATables.Table, LRenderer);
 end;
 
 end.

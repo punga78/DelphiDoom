@@ -42,6 +42,7 @@ type
     FFrameCount: Integer;
     FEndedFrameCount: Integer;
     FRestartCount: Integer;
+    FShadowsOf: TFunc<Integer>;
     procedure CreateFront(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
       const ASettings: TQ3RenderSettings; AVidHeight: Integer);
   public
@@ -104,6 +105,11 @@ type
     property Backend: TQ3Backend read FBackend;
     /// <summary>The frames that were begun</summary>
     property FrameCount: Integer read FFrameCount;
+    /// <summary>
+    ///   r_shadows (the cvar cg_shadows), read where the C reads it: by the front end at every RenderScene and by the
+    ///   backend at every EndFrame; nil: the value of the settings stays
+    /// </summary>
+    property ShadowsOf: TFunc<Integer> read FShadowsOf write FShadowsOf;
   end;
 
 implementation
@@ -226,6 +232,9 @@ end;
 
 procedure TQ3Renderer.RenderScene(const ARefDef: TQ3RefDef);
 begin
+  // R_AddMD3Surfaces reads r_shadows while the scene is rendered
+  if Assigned(FShadowsOf) then
+    FFront.SetShadows(FShadowsOf());
   FFront.RenderScene(ARefDef);
 end;
 
@@ -255,6 +264,9 @@ end;
 
 procedure TQ3Renderer.EndFrame(const ALabel: string);
 begin
+  // the backend reads r_shadows when it runs (RB_BeginDrawingView, RB_ShadowFinish)
+  if Assigned(FShadowsOf) then
+    FBackend.SetShadows(FShadowsOf());
   FCommands.AddSwapBuffers;
   FBackend.Execute(FCommands);
   FCommands.Clear;

@@ -220,6 +220,25 @@ begin
     begin
       FApi.TexEnv(Cardinal(AArguments[0].IntValue), Cardinal(AArguments[1].IntValue), AArguments[2].FloatValue);
     end);
+  // the stencil shadows (tr_shadows.c)
+  Add('glColorMask', 'iiii',
+    procedure(const AArguments: TArguments)
+    begin
+      FApi.ColorMask(AArguments[0].IntValue <> 0, AArguments[1].IntValue <> 0, AArguments[2].IntValue <> 0,
+        AArguments[3].IntValue <> 0);
+    end);
+  Add('glStencilFunc', 'eii',
+    procedure(const AArguments: TArguments)
+    begin
+      FApi.StencilFunc(Cardinal(AArguments[0].IntValue), Integer(AArguments[1].IntValue),
+        Cardinal(AArguments[2].IntValue));
+    end);
+  Add('glStencilOp', 'eee',
+    procedure(const AArguments: TArguments)
+    begin
+      FApi.StencilOp(Cardinal(AArguments[0].IntValue), Cardinal(AArguments[1].IntValue),
+        Cardinal(AArguments[2].IntValue));
+    end);
 end;
 
 procedure TQ3GlDispatchSink.RegisterGeometryCommands;
@@ -283,6 +302,12 @@ begin
     procedure(const AArguments: TArguments)
     begin
       FApi.Color3(AArguments[0].FloatValue, AArguments[1].FloatValue, AArguments[2].FloatValue);
+    end);
+  Add('glColor4f', 'ffff',
+    procedure(const AArguments: TArguments)
+    begin
+      FApi.Color4(AArguments[0].FloatValue, AArguments[1].FloatValue, AArguments[2].FloatValue,
+        AArguments[3].FloatValue);
     end);
   Add('glLineWidth', 'f',
     procedure(const AArguments: TArguments)

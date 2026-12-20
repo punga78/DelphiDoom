@@ -96,7 +96,9 @@ uses
   DelphiDoom.Tests.Quake3.NetGameFolder in 'Source\DelphiDoom.Tests.Quake3.NetGameFolder.pas',
   DelphiDoom.Tests.Quake3.MarkReach in 'Source\DelphiDoom.Tests.Quake3.MarkReach.pas',
   DelphiDoom.Tests.Quake3.NetMarks in 'Source\DelphiDoom.Tests.Quake3.NetMarks.pas',
-  DelphiDoom.Tests.Quake3.NetPortal in 'Source\DelphiDoom.Tests.Quake3.NetPortal.pas';
+  DelphiDoom.Tests.Quake3.NetPortal in 'Source\DelphiDoom.Tests.Quake3.NetPortal.pas',
+  DelphiDoom.Tests.Q3Render.ShadowCases in 'Source\DelphiDoom.Tests.Q3Render.ShadowCases.pas',
+  DelphiDoom.Tests.Quake3.NetShadow in 'Source\DelphiDoom.Tests.Quake3.NetShadow.pas';
 
 var
   Runner: ITestRunner;

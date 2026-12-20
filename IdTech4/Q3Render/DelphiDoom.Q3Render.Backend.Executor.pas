@@ -27,7 +27,7 @@ uses
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.State, DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Sky,
   DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands, DelphiDoom.Q3Render.Scene.EntityLighting,
-  DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf;
+  DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Backend.Shadows;
 
 type
   /// <summary>What the backend drew and what it left out (a surface kind that is not ported draws nothing)</summary>
@@ -64,9 +64,10 @@ type
   /// </summary>
   /// <remarks>
   ///   Not ported, and counted in the stats: flares (the original draws none with its defaults: r_flares is 0 and
-  ///   RB_AddDlightFlares is commented out) and the stencil shadows (the grids of patches, the polygons, the sprites,
+  ///   RB_AddDlightFlares is commented out). The grids of patches, the polygons, the sprites,
   ///   the beams, the rails, the lightning and the md3 models are drawn: Backend.Surfaces; the sky: Backend.Sky; the
-  ///   dynamic light pass and the fog pass: Backend.Passes). The compiled vertex array
+  ///   dynamic light pass and the fog pass: Backend.Passes; the stencil shadows: Backend.Shadows. The compiled vertex
+  ///   array
   ///   extension and two texture units are taken as there (glLockArraysEXT, the multitexture iterators), the colours
   ///   are those of the overbright bits of the settings (default 1: identity light 0.5)
   /// </remarks>
@@ -95,6 +96,7 @@ type
     FGrids: TArray<IPatchGrid>;
     FTessellator: TQ3SurfaceTessellator;
     FSky: TQ3SkyBox;
+    FShadows: TQ3StencilShadows;
     FFogs: TArray<TQ3Fog>;
     FTransformedDlights: TArray<TQ3Vec3>;
     FPassTexCoords: TArray<Single>;
@@ -217,8 +219,12 @@ type
       const ATextures: IQ3TextureStore);
     /// <summary>RB_ExecuteRenderCommands</summary>
     procedure Execute(const ACommands: TQ3CommandList);
+    /// <summary>r_shadows (cg_shadows) from the next frame on: the front end reads its own copy</summary>
+    procedure SetShadows(AShadows: Integer);
     /// <summary>What was drawn since the start</summary>
     property Stats: TQ3BackendStats read FStats;
+    /// <summary>The stencil shadows (cg_shadows 2), with their numbers</summary>
+    property Shadows: TQ3StencilShadows read FShadows;
     /// <summary>The number of images that got a texture number</summary>
     function TextureCount: Integer;
   end;
@@ -266,6 +272,16 @@ begin
   FCalc := TQ3ShaderCalc.Create;
   FTessellator := TQ3SurfaceTessellator.Create(FlushSurface, RestartSurface, FCalc.Tables.SinTable);
   FSky := TQ3SkyBox.Create;
+  // GL_Bind( tr.whiteImage ) and GL_State, through the caches of the backend
+  FShadows := TQ3StencilShadows.Create(ASink,
+    procedure
+    begin
+      BindImage('$whiteimage', 0);
+    end,
+    procedure(AState: Cardinal)
+    begin
+      FState.State(AState);
+    end);
   FLighting := TQ3EntityLighting.Create(FCalc.Tables.SinTable);
   FSettings := TQ3RenderSettings.Defaults;
   ApplyOverBright;
@@ -290,6 +306,7 @@ destructor TQ3Backend.Destroy;
 begin
   FTextureIds.Free;
   FLighting.Free;
+  FShadows.Free;
   FSky.Free;
   FTessellator.Free;
   FCalc.Free;
@@ -325,6 +342,11 @@ begin
   FLighting.SetSettings(ASettings);
   FTessellator.SetLodCurveError(ASettings.LodCurveError);
   FTessellator.SetRailSettings(ASettings.RailWidth, ASettings.RailCoreWidth, ASettings.RailSegmentLength);
+end;
+
+procedure TQ3Backend.SetShadows(AShadows: Integer);
+begin
+  FSettings.Shadows := AShadows;
 end;
 
 procedure TQ3Backend.ApplyOverBright;
@@ -596,6 +618,8 @@ begin
     FTess.Entity.AmbientLightInt := FEntityLight.AmbientLightInt;
     FTess.Entity.DirectedLight := FEntityLight.DirectedLight;
     FTess.Entity.LightDirection := FEntityLight.LightDirection;
+    // the floor of the projection shadows (deformVertexes projectionShadow, cg_shadows 3)
+    FTess.Entity.ShadowPlane := FCurrentEntity.ShadowPlane;
   end;
   for LAxis := 0 to 2 do
   begin
@@ -654,10 +678,11 @@ procedure TQ3Backend.EndSurface;
 begin
   if FTess.NumIndexes = 0 then
     Exit;
-  // the stencil shadow marker has nothing to draw here
+  // the stencil shadow marker: the volume of the batch goes into the stencil. As in the C, tess keeps its indexes:
+  // the next RB_EndSurface without a RB_BeginSurface (a StretchPic, the next view, the swap) draws it again
   if FTessShader = 1 then
   begin
-    FTess.NumIndexes := 0;
+    FShadows.TessEnd(FTess, FEntityLight.LightDirection, FView.IsMirror, FSettings.StencilBits);
     Exit;
   end;
   Inc(FStats.Batches);
@@ -1317,6 +1342,9 @@ begin
   // the depth writes are on for the depth clear
   FState.State(GLS_DEFAULT);
   LBits := GL_DEPTH_BUFFER_BIT;
+  // the stencil of the shadows starts from zero at every view
+  if FSettings.Shadows = 2 then
+    LBits := LBits or GL_STENCIL_BUFFER_BIT;
   FSink.Call('glClear', [TQ3GlArg.FromInt(LBits)]);
   FState.ForgetFaceCulling;
   // the view through a portal is clipped to the plane of the portal
@@ -1463,6 +1491,8 @@ begin
   MatrixCall('glLoadMatrixf', FView.World.ModelMatrix);
   if LDepthRange then
     FSink.Call('glDepthRange', [TQ3GlArg.FromDouble(0), TQ3GlArg.FromDouble(1)]);
+  // darken down any stencil shadows
+  FShadows.Finish(FSettings.Shadows, FSettings.StencilBits);
 end;
 
 procedure TQ3Backend.DrawSurfs(const ACommand: TQ3RenderCommand);

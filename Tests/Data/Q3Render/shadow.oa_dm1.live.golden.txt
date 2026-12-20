@@ -1,0 +1,332 @@
+case live-1
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 76 h:f0bcacb00b211c25
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 76 h:f0bcacb00b211c25
+glColorMask(1,1,1,1)
+case live-98
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 44 h:90fdb9ffbbfa2691
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 44 h:90fdb9ffbbfa2691
+glColorMask(1,1,1,1)
+case live-195
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 122 h:5e433a76d6851413
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 122 h:5e433a76d6851413
+glColorMask(1,1,1,1)
+case live-292
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 16 h:f7cd7355eeb5b60d
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 16 h:f7cd7355eeb5b60d
+glColorMask(1,1,1,1)
+case live-389
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 64 h:2240f62b3494e58b
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 64 h:2240f62b3494e58b
+glColorMask(1,1,1,1)
+case live-486
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 132 h:f562773b3db20d7b
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 132 h:f562773b3db20d7b
+glColorMask(1,1,1,1)
+case live-583
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 44 h:66cf0a58b1b5e77b
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 44 h:66cf0a58b1b5e77b
+glColorMask(1,1,1,1)
+case live-680
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 64 h:b5da02c021481b37
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 64 h:b5da02c021481b37
+glColorMask(1,1,1,1)
+case live-777
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 45 h:b5e1c1ea8a121b08
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 45 h:b5e1c1ea8a121b08
+glColorMask(1,1,1,1)
+case live-874
+case live-971
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 74 h:afeccee850bb30a1
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 74 h:afeccee850bb30a1
+glColorMask(1,1,1,1)
+case live-1068
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 44 h:183d3724f4353de1
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 44 h:183d3724f4353de1
+glColorMask(1,1,1,1)
+case live-1165
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 136 h:8efad42c579248fd
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 136 h:8efad42c579248fd
+glColorMask(1,1,1,1)
+case live-1262
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 16 h:cd9f7499c37dfea1
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 16 h:cd9f7499c37dfea1
+glColorMask(1,1,1,1)
+case live-1359
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 72 h:be8394b7a88c2d35
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 72 h:be8394b7a88c2d35
+glColorMask(1,1,1,1)
+case live-1456
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 122 h:d6703be2ed0ff381
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 122 h:d6703be2ed0ff381
+glColorMask(1,1,1,1)
+case live-1553
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 44 h:b647e6236b815bb1
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 44 h:b647e6236b815bb1
+glColorMask(1,1,1,1)
+case live-1650
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 122 h:1ca767390f68f863
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 122 h:1ca767390f68f863
+glColorMask(1,1,1,1)
+case live-1747
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 242 h:b8538960ce06d0db
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 242 h:b8538960ce06d0db
+glColorMask(1,1,1,1)
+case live-1844
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 44 h:3b08f608f4afb58d
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 44 h:3b08f608f4afb58d
+glColorMask(1,1,1,1)
+case live-1941
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 119 h:f2a271c67028b2ee
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 119 h:f2a271c67028b2ee
+glColorMask(1,1,1,1)
+case live-2038
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 116 h:a449f18e7ec9449d
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 116 h:a449f18e7ec9449d
+glColorMask(1,1,1,1)
+case live-2135
+case live-2232
+GL_Bind(white)
+glEnable($0B44)
+GL_State(18)
+glColor3f(#3E4CCCCD,#3E4CCCCD,#3E4CCCCD)
+glColorMask(0,0,0,0)
+glEnable($0B90)
+glStencilFunc($0207,1,255)
+glCullFace($0405)
+glStencilOp($1E00,$1E00,$1E02)
+strips 14 h:86147dd0c98b6965
+glCullFace($0404)
+glStencilOp($1E00,$1E00,$1E03)
+strips 14 h:86147dd0c98b6965
+glColorMask(1,1,1,1)
