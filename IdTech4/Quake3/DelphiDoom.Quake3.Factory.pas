@@ -161,7 +161,8 @@ uses
   DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiPingList,
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
-  DelphiDoom.Q3Host.PacketChannel.Dual, DelphiDoom.Q3Host.DualDatagramSocket, DelphiDoom.Quake3.Net.Ip6MasterResolver,
+  DelphiDoom.Q3Host.PacketChannel.Dual, DelphiDoom.Q3Host.PeerPins, DelphiDoom.Q3Host.DualDatagramSocket,
+  DelphiDoom.Quake3.Net.Ip6MasterResolver,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Cinematic.RoqPlayerImage,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
@@ -638,6 +639,8 @@ begin
   AServer.Parts.Peers := TQ3PeerAddressTable.Create;
   AServer.Parts.DualSocket := TQ3DualDatagramSocket.Create(AServer.Parts.ListenSocket, AServer.Parts.ListenSocket6);
   ASettings.AddressText := PeerTextOf(AServer.Parts.Peers);
+  // a connected client is never pushed out of the table by a flood of made up addresses
+  ASettings.PeerPins := TQ3PeerTablePins.Create(AServer.Parts.Peers);
 end;
 
 // SV_Init: the server, and with a client the wire to it

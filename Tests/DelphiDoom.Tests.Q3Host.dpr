@@ -204,6 +204,8 @@ uses
   DelphiDoom.Tests.Q3Host.DualDatagramSocket in 'Source\DelphiDoom.Tests.Q3Host.DualDatagramSocket.pas',
   DelphiDoom.Q3Host.PeerAddressTable in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.PeerAddressTable.pas',
   DelphiDoom.Tests.Q3Host.PeerAddressTable in 'Source\DelphiDoom.Tests.Q3Host.PeerAddressTable.pas',
+  DelphiDoom.Q3Host.PeerPins in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.PeerPins.pas',
+  DelphiDoom.Tests.Q3Host.PeerPins in 'Source\DelphiDoom.Tests.Q3Host.PeerPins.pas',
   DelphiDoom.Q3Host.PacketChannel.Dual in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.PacketChannel.Dual.pas',
   DelphiDoom.Tests.Q3Host.PacketChannelDual in 'Source\DelphiDoom.Tests.Q3Host.PacketChannelDual.pas',
   DelphiDoom.Q3Host.MasterDualServers in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.MasterDualServers.pas',
