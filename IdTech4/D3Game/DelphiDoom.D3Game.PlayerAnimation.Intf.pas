@@ -1,0 +1,75 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - what idPlayer asks of its animations      }
+{                                                                              }
+{  Written for this repository; licensed under the GNU General Public License, }
+{  version 2 or later.                                                         }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.PlayerAnimation.Intf;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.PlayerAnimation.Types, DelphiDoom.D3Game.PlayerView.Types;
+
+type
+  /// <summary>
+  ///   The idActor part of idPlayer as the player calls it: spawn, the steps of Think, the AI_* variables, the
+  ///   states of the script. The player does not know the animator (TD3PlayerAnimation implements it).
+  /// </summary>
+  ID3PlayerAnimation = interface
+    ['{6A0E3D58-C21B-4F7A-8E94-1B5D7C2F6A39}']
+    /// <summary>The spawn of the animator and of the script object; false: nothing active</summary>
+    function Spawn(const AEntityNumber: Integer; const AName: AnsiString; const ASpawnArgs: TIdDict): Boolean;
+    /// <summary>idPlayer::AdjustBodyAngles</summary>
+    procedure AdjustBodyAngles(const AInput: TD3PlayerBodyInput);
+    /// <summary>The flags of idPlayer::Move</summary>
+    procedure UpdateMoveConditions(const AFrozen: Boolean; const AMotion: TD3PlayerMotion);
+    /// <summary>idPlayer::UpdateConditions</summary>
+    procedure UpdateConditions(const AInput: TD3PlayerConditionInput);
+    /// <summary>idActor::UpdateScript</summary>
+    procedure UpdateScript;
+    /// <summary>idActor::UpdateAnimState</summary>
+    procedure UpdateAnimState;
+    /// <summary>idActor::SetState( name ), with UpdateScript when <c>AUpdate</c></summary>
+    procedure SetState(const AName: AnsiString; const AUpdate: Boolean);
+    /// <summary>The script part of idPlayer::EnterCinematic</summary>
+    procedure EnterCinematic(const ADead: Boolean);
+    /// <summary>The script part of idPlayer::ExitCinematic</summary>
+    procedure ExitCinematic;
+    /// <summary>An AI_* variable of the script object</summary>
+    procedure SetFlag(const AName: AnsiString; const AValue: Boolean);
+    /// <summary>The value of an AI_* variable</summary>
+    function GetFlag(const AName: AnsiString): Boolean;
+    /// <summary>idActor::animPrefix</summary>
+    procedure SetAnimPrefix(const APrefix: AnsiString);
+  end;
+
+const
+  /// <summary>The names of the variables of idPlayer::LinkScriptVariables</summary>
+  SPlayerForward = 'AI_FORWARD';
+  SPlayerBackward = 'AI_BACKWARD';
+  SPlayerStrafeLeft = 'AI_STRAFE_LEFT';
+  SPlayerStrafeRight = 'AI_STRAFE_RIGHT';
+  SPlayerAttackHeld = 'AI_ATTACK_HELD';
+  SPlayerWeaponFired = 'AI_WEAPON_FIRED';
+  SPlayerJump = 'AI_JUMP';
+  SPlayerDead = 'AI_DEAD';
+  SPlayerCrouch = 'AI_CROUCH';
+  SPlayerOnGround = 'AI_ONGROUND';
+  SPlayerOnLadder = 'AI_ONLADDER';
+  SPlayerHardLanding = 'AI_HARDLANDING';
+  SPlayerSoftLanding = 'AI_SOFTLANDING';
+  SPlayerRun = 'AI_RUN';
+  SPlayerPain = 'AI_PAIN';
+  SPlayerReload = 'AI_RELOAD';
+  SPlayerTeleport = 'AI_TELEPORT';
+  SPlayerTurnLeft = 'AI_TURN_LEFT';
+  SPlayerTurnRight = 'AI_TURN_RIGHT';
+
+implementation
+
+end.

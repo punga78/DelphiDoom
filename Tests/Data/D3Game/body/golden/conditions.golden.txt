@@ -1,0 +1,90 @@
+CMD time 10000
+CMD lastdmg 0
+CMD onground 1
+CMD xyspeed 140
+CMD cmd 127 0 0
+CMD conditions
+COND 1 0 0 0 0 0
+CMD cmd -127 0 0
+CMD conditions
+COND 0 1 0 0 0 0
+CMD cmd 0 -127 0
+CMD conditions
+COND 0 0 1 0 0 0
+CMD cmd 0 127 0
+CMD conditions
+COND 0 0 0 1 0 0
+CMD cmd 127 127 0
+CMD conditions
+COND 1 0 0 1 0 0
+CMD xyspeed 5
+CMD conditions
+COND 0 0 0 0 0 0
+CMD xyspeed 5.0001
+CMD conditions
+COND 1 0 0 1 0 0
+CMD onground 0
+CMD conditions
+COND 0 0 0 0 0 0
+CMD onground 1
+CMD lastdmg 9501
+CMD physics 1 0 30 0 0 0 0 0
+CMD conditions
+COND 1 0 0 0 0 0
+CMD physics 1 0 0 -30 0 0 0 0
+CMD conditions
+COND 0 0 0 1 0 0
+CMD physics 1 0 0 30 0 0 0 0
+CMD conditions
+COND 0 0 1 0 0 0
+CMD physics 1 0 20.01 0 0 0 0 0
+CMD conditions
+COND 0 0 0 0 0 0
+CMD physics 1 0 20.02 0 0 0 0 0
+CMD conditions
+COND 1 0 0 0 0 0
+CMD physics 1 0 50 0 0 30 0 0
+CMD conditions
+COND 0 0 0 0 0 0
+CMD axis 90
+CMD physics 1 0 0 40 0 0 0 0
+CMD conditions
+COND 1 0 0 0 0 0
+CMD axis 45
+CMD physics 1 0 30 30 0 0 0 0
+CMD conditions
+COND 1 0 0 0 0 0
+CMD lastdmg 9500
+CMD conditions
+COND 1 0 0 1 0 0
+CMD influence 1
+CMD conditions
+COND 0 0 0 0 0 0
+CMD influence 0
+CMD pmstamina 24 4
+CMD stamina 24
+CMD cmd 127 0 2
+CMD conditions
+COND 1 0 0 0 1 0
+CMD stamina 4
+CMD conditions
+COND 1 0 0 0 0 0
+CMD stamina 4.001
+CMD conditions
+COND 1 0 0 0 1 0
+CMD pmstamina 0 4
+CMD stamina 0
+CMD conditions
+COND 1 0 0 0 1 0
+CMD cmd 127 0 0
+CMD conditions
+COND 1 0 0 0 0 0
+CMD health 0
+CMD conditions
+COND 1 0 0 0 0 1
+CMD health -5
+CMD conditions
+COND 1 0 0 0 0 1
+CMD health 1
+CMD conditions
+COND 1 0 0 0 0 0
