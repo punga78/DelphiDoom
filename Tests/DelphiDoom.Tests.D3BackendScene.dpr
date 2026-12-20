@@ -37,7 +37,9 @@ uses
   DelphiDoom.Tests.D3Backend.GameFsProgramSource in 'Source\DelphiDoom.Tests.D3Backend.GameFsProgramSource.pas',
   DelphiDoom.Tests.D3Backend.ProgramsLog in 'Source\DelphiDoom.Tests.D3Backend.ProgramsLog.pas',
   DelphiDoom.Tests.D3Backend.ProgramsScenario in 'Source\DelphiDoom.Tests.D3Backend.ProgramsScenario.pas',
-  DelphiDoom.Tests.D3Backend.ArbProgramsRealData in 'Source\DelphiDoom.Tests.D3Backend.ArbProgramsRealData.pas';
+  DelphiDoom.Tests.D3Backend.ArbProgramsRealData in 'Source\DelphiDoom.Tests.D3Backend.ArbProgramsRealData.pas',
+  DelphiDoom.Tests.D3Backend.FakeCinematics in 'Source\DelphiDoom.Tests.D3Backend.FakeCinematics.pas',
+  DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews in 'Source\DelphiDoom.Tests.D3Backend.SceneMarsCitySubviews.pas';
 
 var
   Runner: ITestRunner;

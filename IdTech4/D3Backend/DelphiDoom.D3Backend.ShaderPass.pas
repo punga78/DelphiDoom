@@ -30,6 +30,8 @@ uses
   DelphiDoom.D3Backend.ShaderPassSettings.Intf,
   DelphiDoom.D3Backend.Images.Intf,
   DelphiDoom.D3Backend.ShaderPassImages.Intf,
+  DelphiDoom.D3Backend.DynamicImageSettings.Intf,
+  DelphiDoom.D3Backend.VariableStageImages.Intf,
   DelphiDoom.D3Backend.ProgramNumbers.Intf,
   DelphiDoom.D3Backend.VertexCache.Intf,
   DelphiDoom.D3Backend.View.Types,
@@ -58,6 +60,10 @@ type
     FElements: TD3ElementsDrawer;
     FStageTexturing: TD3StageTexturing;
     FLog: ILog;
+    FDynamicSettings: ID3DynamicImageSettings;
+    FVariableImages: ID3BackendVariableStageImages;
+    function VariableImages(const ASurface: TD3BackendSurface; const AStageIndex: Integer;
+      const AMessage: string): ID3BackendVariableStageImages;
     procedure SetProgramEnvironment;
     procedure SetProgramEnvironmentSpace;
     procedure BindVariableStageImage(const ASurface: TD3BackendSurface; const AStageIndex: Integer;
@@ -79,7 +85,20 @@ type
       const AImages: ID3BackendImages; const AShaderImages: ID3BackendShaderPassImages;
       const APrograms: ID3BackendProgramNumbers; const AVertexCache: ID3VertexCache;
       const AViewState: TD3BackendViewState; const AElements: TD3ElementsDrawer;
-      const AStageTexturing: TD3StageTexturing; const ALog: ILog);
+      const AStageTexturing: TD3StageTexturing; const ALog: ILog); overload;
+    /// <summary>
+    ///   The passes with the variable images of the stages (slice 8, 2026-12-20): the images the subviews left in
+    ///   the remote, mirror and xray stages, the cinematics, with the cvars of the dynamic images
+    ///   (EArgumentNilException if ADynamicSettings is nil). AVariableImages may be nil: a subview or cinematic stage
+    ///   is then an ED3BackendException. The constructor without them takes the defaults of the cvars and nil
+    /// </summary>
+    constructor Create(const ADevice: ID3GlDevice; const AState: ID3GlState; const ASettings: ID3BackendSettings;
+      const ADrawSettings: ID3BackendDrawSettings; const AShaderSettings: ID3ShaderPassSettings;
+      const AImages: ID3BackendImages; const AShaderImages: ID3BackendShaderPassImages;
+      const APrograms: ID3BackendProgramNumbers; const AVertexCache: ID3VertexCache;
+      const AViewState: TD3BackendViewState; const AElements: TD3ElementsDrawer;
+      const AStageTexturing: TD3StageTexturing; const ALog: ILog; const ADynamicSettings: ID3DynamicImageSettings;
+      const AVariableImages: ID3BackendVariableStageImages); overload;
     /// <summary>
     ///   RB_STD_DrawShaderPasses of ACount surfaces of the view from AFirst: the number of surfaces processed (ACount
     ///   with r_skipAmbient in a 3D view, 0 with r_skipPostProcess if the first one is a post process surface,
@@ -101,6 +120,9 @@ uses
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.Material.Intf,
   DelphiDoom.D3Backend.ShaderMaterial.Intf,
+  DelphiDoom.D3Backend.Cinematic.Types,
+  DelphiDoom.D3Backend.Cinematic.Intf,
+  DelphiDoom.D3Backend.DynamicImageSettings,
   DelphiDoom.D3Backend.DepthHack;
 
 const
@@ -126,9 +148,12 @@ resourcestring
   SShaderNoPrograms = 'RB_STD_T_RenderShaderPasses: the stage %d of %s has programs and the backend has no ' +
     'numbers of the programs (slice 4)';
   SShaderMegaTexture = 'RB_STD_T_RenderShaderPasses: the megaTexture of the stage %d of %s is not ported';
-  SShaderCinematic = 'RB_BindVariableStageImage: the cinematic of the stage %d of %s is not ported';
-  SShaderDynamicImage = 'RB_BindVariableStageImage: the dynamic image of the stage %d of %s is made by a ' +
-    'subview (slice 8)';
+  SShaderDynamicSettingsNil = 'The shader passes need the settings of the dynamic images';
+  SShaderNoCinematics = 'RB_BindVariableStageImage: the stage %d of %s has a cinematic and the shader passes have ' +
+    'no variable images';
+  SShaderNoCinematic = 'RB_BindVariableStageImage: no cinematic is given for the stage %d of %s';
+  SShaderNoDynamicImages = 'RB_BindVariableStageImage: the stage %d of %s is drawn by a subview and the shader ' +
+    'passes have no variable images';
   // the text of common->Printf in draw_common.cpp
   SShaderNoAmbientCache = 'RB_T_RenderShaderPasses: !tri->ambientCache';
 
@@ -141,7 +166,21 @@ constructor TD3ShaderPass.Create(const ADevice: ID3GlDevice; const AState: ID3Gl
   const AVertexCache: ID3VertexCache; const AViewState: TD3BackendViewState; const AElements: TD3ElementsDrawer;
   const AStageTexturing: TD3StageTexturing; const ALog: ILog);
 begin
+  Create(ADevice, AState, ASettings, ADrawSettings, AShaderSettings, AImages, AShaderImages, APrograms, AVertexCache,
+    AViewState, AElements, AStageTexturing, ALog, TD3DynamicImageSettings.Create, nil);
+end;
+
+constructor TD3ShaderPass.Create(const ADevice: ID3GlDevice; const AState: ID3GlState;
+  const ASettings: ID3BackendSettings; const ADrawSettings: ID3BackendDrawSettings;
+  const AShaderSettings: ID3ShaderPassSettings; const AImages: ID3BackendImages;
+  const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
+  const AVertexCache: ID3VertexCache; const AViewState: TD3BackendViewState; const AElements: TD3ElementsDrawer;
+  const AStageTexturing: TD3StageTexturing; const ALog: ILog; const ADynamicSettings: ID3DynamicImageSettings;
+  const AVariableImages: ID3BackendVariableStageImages);
+begin
   inherited Create;
+  if not Assigned(ADynamicSettings) then
+    raise EArgumentNilException.Create(SShaderDynamicSettingsNil);
   if not Assigned(ADevice) then
     raise EArgumentNilException.Create(SShaderDeviceNil);
   if not Assigned(AState) then
@@ -177,6 +216,16 @@ begin
   FElements := AElements;
   FStageTexturing := AStageTexturing;
   FLog := ALog;
+  FDynamicSettings := ADynamicSettings;
+  FVariableImages := AVariableImages;
+end;
+
+function TD3ShaderPass.VariableImages(const ASurface: TD3BackendSurface; const AStageIndex: Integer;
+  const AMessage: string): ID3BackendVariableStageImages;
+begin
+  if not Assigned(FVariableImages) then
+    raise ED3BackendException.CreateFmt(AMessage, [AStageIndex, string(ASurface.Material.Name)]);
+  Result := FVariableImages;
 end;
 
 function TD3ShaderPass.ShaderImages: ID3BackendShaderPassImages;
@@ -265,14 +314,46 @@ procedure TD3ShaderPass.BindVariableStageImage(const ASurface: TD3BackendSurface
   const AStage: TMaterialStage);
 var
   LImage: ID3BackendImage;
+  LImages: ID3BackendVariableStageImages;
+  LCinematic: ID3BackendCinematic;
+  LFrame: TD3BackendCinematicFrame;
+  LSeconds: Double;
 begin
   if AStage.Texture.HasCinematic then
-    raise ED3BackendException.CreateFmt(SShaderCinematic, [AStageIndex, string(ASurface.Material.Name)]);
-  // the image of a mirror, remote or xray stage is the scratch image that its subview copied into
-  if AStage.Texture.Dynamic <> TMaterialDynamicImage.Static then
-    raise ED3BackendException.CreateFmt(SShaderDynamicImage, [AStageIndex, string(ASurface.Material.Name)]);
+  begin
+    LImages := VariableImages(ASurface, AStageIndex, SShaderNoCinematics);
+    if FDynamicSettings.SkipDynamicTextures then
+    begin
+      LImages.DefaultImage.Bind;
+      Exit;
+    end;
+
+    LCinematic := LImages.Cinematic(ASurface.Material, AStageIndex);
+    if not Assigned(LCinematic) then
+      raise ED3BackendException.CreateFmt(SShaderNoCinematic, [AStageIndex, string(ASurface.Material.Name)]);
+    // offset time by shaderParm[7] (FIXME: make the time offset a parameter of the shader?) We make no attempt to
+    // optimize for multiple identical cinematics being in view, or for cinematics going at a lower framerate than
+    // the renderer. The sum of the two floats is not rounded to a float before the product: the x87 of the original
+    // keeps it in a register (bcc32c does the same: 7.777 + 0.001 gives 7777, a float sum would give 7778)
+    LSeconds := Double(FViewState.View.FloatTime) + Double(FViewState.View.CinematicTimeOffset);
+    LFrame := LCinematic.ImageForTime(Trunc(1000 * LSeconds));
+
+    if Assigned(LFrame.Pixels) then
+      LImages.CinematicImage.UploadScratch(LFrame.Pixels, LFrame.Width, LFrame.Height)
+    else
+      LImages.BlackImage.Bind;
+    Exit;
+  end;
+
+  // the image of a remote, mirror or xray stage is the one its subview left in the stage (texture->image of the
+  // shared material: the scratch image of the last capture, or nothing)
+  if AStage.Texture.Dynamic in [TMaterialDynamicImage.MirrorRender, TMaterialDynamicImage.XRayRender,
+    TMaterialDynamicImage.RemoteRender] then
+    LImage := VariableImages(ASurface, AStageIndex, SShaderNoDynamicImages).DynamicStageImage(ASurface.Material,
+      AStageIndex)
+  else
+    LImage := ASurface.Material.StageImage(AStageIndex);
   //FIXME: see why image is invalid
-  LImage := ASurface.Material.StageImage(AStageIndex);
   if Assigned(LImage) then
     LImage.Bind;
 end;

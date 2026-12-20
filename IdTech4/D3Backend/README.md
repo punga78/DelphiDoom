@@ -154,3 +154,27 @@ LBackend := LFactory.CreateBackend(LImages, LCache, LPasses, Window);   // stess
 
 Test: `Tests\DelphiDoom.Tests.D3Backend` 133 e `Tests\DelphiDoom.Tests.D3BackendScene` 32 (Win32 e Win64). Oracolo:
 `Tools\Verifica\255\Build-Harness-ShaderPasses.ps1` (con `-External` anche su mars_city1, dati fuori dal repository).
+**Fetta 8** (2026-12-20): `RC_COPY_RENDER`, le copie del framebuffer, le immagini delle sottoviste e le cinematiche (dettagli in
+`CLAUDE.md`).
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.CopyImage.Intf` | `ID3BackendCopyImage`: `CopyFramebuffer`, `UploadScratch`, dimensione di upload (`TD3GlImage` lo implementa) |
+| `.DynamicImageSettings.Intf` / `.DynamicImageSettings` | `r_skipCopyTexture`, `r_skipDynamicTextures`, `g_lowresFullscreenFX` |
+| `.DynamicStageImages.Intf` / `.DynamicStageImages` | `stage->image` degli stadi remoti, specchio e xray dopo la cattura |
+| `.Cinematic.Types`, `.Cinematic.Intf`, `.Cinematics.Intf` | `cinData_t`, `idCinematic::ImageForTime`, la cinematica di uno stadio |
+| `.VariableStageImages.Intf` / `.VariableStageImages` | cio' che `RB_BindVariableStageImage` lega oltre allo stadio |
+| `.ShaderPassImages` | `TD3ShaderPassImages`: `ID3BackendShaderPassImages` con la copia vera di `_currentRender` |
+
+```pascal
+LStages := TD3DynamicStageImages.Create(Scratch, Scratch2);
+LAdapter := TD3BackendSceneAdapter.Create(Materials, Defs, Cache, Shadows, LStages);
+LPasses := LFactory.CreateViewPasses(LImages, Cache, TD3ShaderPassImages.Create(Scratch, Scratch2, Fog, FogEnter,
+  CurrentRender, Settings), Programs, ShaderSettings, Interactions, Settings,
+  TD3VariableStageImages.Create(LStages, Cinematics, DefaultImage, BlackImage, CinematicImage));
+LBackend := LFactory.CreateBackend(LImages, Cache, LPasses, Window, Settings);
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 209 e `Tests\DelphiDoom.Tests.D3BackendScene` 36 (Win32 e Win64). Oracoli:
+`Tools\Verifica\255\Build-Harness-Images.ps1` (scenario `copy`) e `Build-Harness-Subviews.ps1` (con `-External` anche su
+mars_city1, dati fuori dal repository).

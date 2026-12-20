@@ -48,7 +48,7 @@ type
     [Test]
     procedure DovrebbeNonFareNullaConUnSoloNop;
     [Test]
-    procedure DovrebbeRifiutareLaCopiaDelRender;
+    procedure DovrebbeNonCopiareSenzaImmagineERifiutareUnImmagineSenzaCopia;
     [Test]
     procedure DovrebbeFareIlBackendUnaVolta;
     [Test]
@@ -122,12 +122,24 @@ begin
   Assert.AreEqual('glBindTexture($0DE1,0)', FRecorder.Lines[FRecorder.Lines.Count - 1]);
 end;
 
-procedure TTestD3BackendBackend.DovrebbeRifiutareLaCopiaDelRender;
+procedure TTestD3BackendBackend.DovrebbeNonCopiareSenzaImmagineERifiutareUnImmagineSenzaCopia;
+var
+  LCount: Integer;
 begin
+  // RB_CopyRender without an image copies nothing (the state is reset and the texture unbound as for a NOP)
+  FBackend.ExecuteCommands([TD3BackendCommand.Make(TD3BackendCommandKind.CopyRender),
+    TD3BackendCommand.Make(TD3BackendCommandKind.Nop)]);
+  LCount := FRecorder.Lines.Count;
+  FRecorder.Lines.Clear;
+  FBackend.ExecuteCommands([TD3BackendCommand.Make(TD3BackendCommandKind.Nop),
+    TD3BackendCommand.Make(TD3BackendCommandKind.Nop)]);
+  Assert.AreEqual(LCount, FRecorder.Lines.Count);
+  // an image that cannot receive a copy is an error, never a silent copy
   Assert.WillRaise(
     procedure
     begin
-      FBackend.ExecuteCommands([TD3BackendCommand.Make(TD3BackendCommandKind.CopyRender)]);
+      FBackend.ExecuteCommands([TD3BackendCommand.MakeCopyRender(0, 0, 64, 64,
+        FFactory.CreateImage('_scratch', TD3TextureType.Texture2D, 7))]);
     end, ED3BackendException);
 end;
 

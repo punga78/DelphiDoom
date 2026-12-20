@@ -43,6 +43,8 @@ uses
   DelphiDoom.D3Backend.ShaderPassSettings.Intf,
   DelphiDoom.D3Backend.ShaderPassImages.Intf,
   DelphiDoom.D3Backend.ProgramNumbers.Intf,
+  DelphiDoom.D3Backend.DynamicImageSettings.Intf,
+  DelphiDoom.D3Backend.VariableStageImages.Intf,
   DelphiDoom.D3Backend.ShaderPass,
   DelphiDoom.D3Backend.FogLightPass,
   DelphiDoom.D3Backend.LightScalePass,
@@ -97,7 +99,14 @@ type
     ///   The backend, made once (ED3BackendException the second time); EArgumentNilException if a collaborator is nil
     /// </summary>
     function CreateBackend(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
-      const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow): TD3Backend;
+      const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow): TD3Backend; overload;
+    /// <summary>
+    ///   The backend with the cvars of the copies of RC_COPY_RENDER (slice 8); the overload without them takes their
+    ///   defaults
+    /// </summary>
+    function CreateBackend(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+      const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow;
+      const ADynamicSettings: ID3DynamicImageSettings): TD3Backend; overload;
     /// <summary>
     ///   The light loop with the stencil shadows (slice 3), made once (ED3BackendException the second time):
     ///   the passes of ID3BackendViewPasses.DrawInteractions; EArgumentNilException if a collaborator is nil
@@ -114,7 +123,18 @@ type
     function CreateViewPasses(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
       const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
       const ASettings: ID3ShaderPassSettings;
-      const AInteractions: TD3BackendInteractionsProcedure): ID3BackendViewPasses;
+      const AInteractions: TD3BackendInteractionsProcedure): ID3BackendViewPasses; overload;
+    /// <summary>
+    ///   The passes after the light loop with the variable images of the stages (slice 8, 2026-12-20): the images
+    ///   the subviews left in their stages and the cinematics (AVariableImages may be nil: such a stage is then an
+    ///   ED3BackendException), with the cvars of the dynamic images; the overload without them takes the defaults
+    ///   and nil
+    /// </summary>
+    function CreateViewPasses(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+      const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
+      const ASettings: ID3ShaderPassSettings; const AInteractions: TD3BackendInteractionsProcedure;
+      const ADynamicSettings: ID3DynamicImageSettings;
+      const AVariableImages: ID3BackendVariableStageImages): ID3BackendViewPasses; overload;
     /// <summary>The GL state</summary>
     property State: ID3GlState read FState;
     /// <summary>The state of the view shared by the passes (tr.viewportOffset is set here)</summary>
@@ -126,6 +146,7 @@ implementation
 uses
   System.SysUtils,
   DelphiDoom.D3Backend.GlState,
+  DelphiDoom.D3Backend.DynamicImageSettings,
   DelphiDoom.D3Backend.Image,
   DelphiDoom.D3Backend.Images;
 
@@ -187,13 +208,20 @@ end;
 function TD3BackendFactory.CreateBackend(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
   const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow): TD3Backend;
 begin
+  Result := CreateBackend(AImages, AVertexCache, AViewPasses, AWindow, TD3DynamicImageSettings.Create);
+end;
+
+function TD3BackendFactory.CreateBackend(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+  const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow;
+  const ADynamicSettings: ID3DynamicImageSettings): TD3Backend;
+begin
   if Assigned(FBackend) then
     raise ED3BackendException.Create(SFactoryBackendMade);
   FDepthPass := TD3DepthPass.Create(FDevice, FState, FDrawSettings, AImages, AVertexCache, FViewState, FSurfaceList,
     FElements, StageTexturing(AImages, AVertexCache, nil), FLog);
   try
     FBackend := TD3Backend.Create(FDevice, FState, FDrawSettings, FConfig, FViewState, FDepthPass, AViewPasses,
-      AWindow);
+      AWindow, ADynamicSettings);
   except
     FreeAndNil(FDepthPass);
     raise;
@@ -248,6 +276,16 @@ function TD3BackendFactory.CreateViewPasses(const AImages: ID3BackendImages; con
   const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
   const ASettings: ID3ShaderPassSettings;
   const AInteractions: TD3BackendInteractionsProcedure): ID3BackendViewPasses;
+begin
+  Result := CreateViewPasses(AImages, AVertexCache, AShaderImages, APrograms, ASettings, AInteractions,
+    TD3DynamicImageSettings.Create, nil);
+end;
+
+function TD3BackendFactory.CreateViewPasses(const AImages: ID3BackendImages; const AVertexCache: ID3VertexCache;
+  const AShaderImages: ID3BackendShaderPassImages; const APrograms: ID3BackendProgramNumbers;
+  const ASettings: ID3ShaderPassSettings; const AInteractions: TD3BackendInteractionsProcedure;
+  const ADynamicSettings: ID3DynamicImageSettings;
+  const AVariableImages: ID3BackendVariableStageImages): ID3BackendViewPasses;
 var
   LTexturing: TD3StageTexturing;
 begin
@@ -256,7 +294,7 @@ begin
   LTexturing := StageTexturing(AImages, AVertexCache, AShaderImages);
   try
     FShaderPass := TD3ShaderPass.Create(FDevice, FState, FSettings, FDrawSettings, ASettings, AImages, AShaderImages,
-      APrograms, AVertexCache, FViewState, FElements, LTexturing, FLog);
+      APrograms, AVertexCache, FViewState, FElements, LTexturing, FLog, ADynamicSettings, AVariableImages);
     FFogPass := TD3FogLightPass.Create(FDevice, FState, ASettings, AImages, AShaderImages, AVertexCache, FViewState,
       FElements, SurfaceChain, LTexturing);
     FLightScalePass := TD3LightScalePass.Create(FDevice, FState, FSettings, ASettings, AImages, FViewState);

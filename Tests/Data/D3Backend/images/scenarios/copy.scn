@@ -1,0 +1,53 @@
+# Slice 8: idImage::CopyFramebuffer and idImage::UploadScratch. The first copy into an image not loaded binds it first
+# (R_RGBA8Image gives 16 x 16), then a size that is not a power of two makes a black texture of the next power of two and
+# copies into it with the last column and row duplicated; the oversized buffer only grows; without it every other size
+# makes the texture again; an exact power of two is glCopyTexImage2D; g_lowresFullscreenFX copies 512 x 512; a hardware
+# limit halves both the copy and the texture. UploadScratch: a 2D frame (new, then the same size as a sub upload, then
+# another size), a cube animation (rows = cols * 6: new, then sub), back to 2D (the type changes: a new upload), and an
+# image not loaded whose generator runs first.
+image 0 _currentRender
+image 1 _scratch
+image 2 _cinematic
+image 3 _scratch2
+copy 0 0 0 640 480 1
+dump 0
+copy 0 10 20 320 240 1
+dump 0
+copy 0 0 0 1024 1024 1
+dump 0
+copy 1 0 0 256 128 0
+dump 1
+copy 1 0 0 256 128 0
+copy 1 4 8 200 100 0
+dump 1
+copy 1 0 0 64 64 0
+dump 1
+cvar lowresfx 1
+copy 1 0 0 640 480 0
+dump 1
+copy 0 0 0 100 100 1
+cvar lowresfx 0
+config maxsize=256
+copy 3 0 0 640 480 0
+dump 3
+copy 3 2 2 300 100 0
+dump 3
+config maxsize=2048
+scratch 2 8 8 random 1
+dump 2
+scratch 2 8 8 random 2
+dump 2
+scratch 2 16 4 opaque 3
+dump 2
+scratch 2 4 24 random 4
+dump 2
+scratch 2 4 24 random 5
+dump 2
+tmu 1
+scratch 2 4 24 random 6
+scratch 2 16 4 random 7
+dump 2
+tmu 0
+bind 1
+scratch 1 2 12 random 8
+dump 1

@@ -30,6 +30,7 @@ type
     [TestCase('formati e riduzioni', 'generate')]
     [TestCase('cubi', 'cube')]
     [TestCase('unita ed errori', 'bind')]
+    [TestCase('copie del framebuffer e fotogrammi delle cinematiche', 'copy')]
     procedure DovrebbeFareLeStesseChiamateDellOriginale(const AName: string);
   end;
 

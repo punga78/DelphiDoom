@@ -59,6 +59,8 @@ type
     [Test]
     procedure DovrebbeRifiutarePixelDiTroppoPochiByte;
     [Test]
+    procedure DovrebbeRifiutareUnFotogrammaDiTroppoPochiByte;
+    [Test]
     procedure DovrebbeRifiutareUnCuboSenzaSeiFacce;
   end;
 
@@ -256,6 +258,27 @@ begin
       LImage.GenerateImage(Pixels(2, 1, 7), 2, 2, TMaterialTextureFilter.Default, True,
         TMaterialTextureRepeat.Repeated, TMaterialTextureDepth.Default);
     end, ED3BackendException);
+end;
+
+procedure TTestD3BackendGlImage.DovrebbeRifiutareUnFotogrammaDiTroppoPochiByte;
+var
+  LImage: TD3GlImage;
+  LReference: IInterface;
+begin
+  // the original reads the frame of a cinematic without a size: here a short frame is an error, before any call
+  LImage := CreateImage(TD3ImageConfig.Make, nil);
+  LReference := LImage;
+  Assert.WillRaise(
+    procedure
+    begin
+      LImage.UploadScratch(Pixels(4, 4, 7), 4, 24);
+    end, ED3BackendException);
+  Assert.WillRaise(
+    procedure
+    begin
+      LImage.UploadScratch(nil, 0, 0);
+    end, ED3BackendException);
+  Assert.AreEqual(0, FRecorder.Lines.Count);
 end;
 
 procedure TTestD3BackendGlImage.DovrebbeRifiutareUnCuboSenzaSeiFacce;

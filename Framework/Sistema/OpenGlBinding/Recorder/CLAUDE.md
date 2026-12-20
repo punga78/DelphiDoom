@@ -11,3 +11,6 @@
 `GL_TEXTURE_ENV_COLOR`, `GLR_TEXTURE_ENV_COLOR` in `Types`, 4 per gli altri parametri) hanno una regola dell'encoder (35
 regole) e sono aggiunte in coda a `backendNames` di `Genera-Thunks.ps1` (106 thunk). Il renderer storico non le chiama.
 `Tests.OpenGl` 260 (+2) a Win32 e Win64.
+**Backend ARB2 di Doom 3, fetta 8 (#255, 2026-12-20)**: `glReadBuffer` e `glCopyTexImage2D` aggiunti in coda a `backendNames` di
+`Genera-Thunks.ps1` (110 thunk; `glCopyTexSubImage2D` e `glTexSubImage2D` c'erano gia'). Nessuna regola nuova dell'encoder
+(`glTexSubImage2D` ha gia' l'impronta dei pixel). Il renderer storico non le chiama. `Tests.OpenGl` 260 a Win32 e Win64.

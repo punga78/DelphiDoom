@@ -29,6 +29,7 @@ uses
   DelphiDoom.D3Backend.DrawSettings.Intf,
   DelphiDoom.D3Backend.ViewPasses.Intf,
   DelphiDoom.D3Backend.Window.Intf,
+  DelphiDoom.D3Backend.DynamicImageSettings.Intf,
   DelphiDoom.D3Backend.View.Types,
   DelphiDoom.D3Backend.ViewState,
   DelphiDoom.D3Backend.DepthPass;
@@ -38,7 +39,7 @@ type
   ///   The backend of a frame: the render commands in order, and for every view the passes of RB_STD_DrawView. The
   ///   depth fill is this slice; the passes after it are the ID3BackendViewPasses given. The subviews are draw
   ///   commands of their own, before the view (their SubviewView passes are not drawn by the view). RC_COPY_RENDER
-  ///   is slice 8 and raises ED3BackendException
+  ///   (slice 8, 2026-12-20) copies the crop of a subview into the image of its stage
   /// </summary>
   TD3Backend = class sealed
   strict private
@@ -50,8 +51,10 @@ type
     FDepthPass: TD3DepthPass;
     FViewPasses: ID3BackendViewPasses;
     FWindow: ID3BackendWindow;
+    FDynamicSettings: ID3DynamicImageSettings;
     procedure SetBuffer(const ACommand: TD3BackendCommand);
     procedure SwapBuffers;
+    procedure CopyRender(const ACommand: TD3BackendCommand);
     procedure DrawView(const ACommand: TD3BackendCommand);
     procedure DrawStandardView;
     procedure BeginDrawingView;
@@ -68,7 +71,15 @@ type
     /// </summary>
     constructor Create(const ADevice: ID3GlDevice; const AState: ID3GlState; const ASettings: ID3BackendDrawSettings;
       const AConfig: TD3GlConfig; const AViewState: TD3BackendViewState; const ADepthPass: TD3DepthPass;
-      const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow);
+      const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow); overload;
+    /// <summary>
+    ///   The backend with the cvars of the copies (slice 8: r_skipCopyTexture, g_lowresFullscreenFX); the constructor
+    ///   without them takes their defaults. EArgumentNilException if a dependency is nil
+    /// </summary>
+    constructor Create(const ADevice: ID3GlDevice; const AState: ID3GlState; const ASettings: ID3BackendDrawSettings;
+      const AConfig: TD3GlConfig; const AViewState: TD3BackendViewState; const ADepthPass: TD3DepthPass;
+      const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow;
+      const ADynamicSettings: ID3DynamicImageSettings); overload;
     /// <summary>
     ///   RB_ExecuteBackEndCommands: nothing for a single RC_NOP; otherwise the default GL state, every command, and
     ///   the 2D texture of the first unit unbound
@@ -84,6 +95,9 @@ uses
   DelphiDoom.Decl.Material.Types,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Backend.Image.Intf,
+  DelphiDoom.D3Backend.CopyImage.Intf,
+  DelphiDoom.D3Backend.DynamicImageSettings,
   DelphiDoom.D3Backend.LightScale;
 
 resourcestring
@@ -94,7 +108,8 @@ resourcestring
   SBackendDepthNil = 'The backend needs the depth pass';
   SBackendPassesNil = 'The backend needs the passes after the depth';
   SBackendWindowNil = 'The backend needs the window';
-  SBackendCopyRender = 'RB_ExecuteBackEndCommands: RC_COPY_RENDER is not ported yet (slice 8)';
+  SBackendDynamicSettingsNil = 'The backend needs the settings of the copies';
+  SBackendCopyImage = 'RB_CopyRender: the image %s cannot receive a copy of the frame buffer';
 
 { TD3Backend }
 
@@ -102,7 +117,18 @@ constructor TD3Backend.Create(const ADevice: ID3GlDevice; const AState: ID3GlSta
   const ASettings: ID3BackendDrawSettings; const AConfig: TD3GlConfig; const AViewState: TD3BackendViewState;
   const ADepthPass: TD3DepthPass; const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow);
 begin
+  Create(ADevice, AState, ASettings, AConfig, AViewState, ADepthPass, AViewPasses, AWindow,
+    TD3DynamicImageSettings.Create);
+end;
+
+constructor TD3Backend.Create(const ADevice: ID3GlDevice; const AState: ID3GlState;
+  const ASettings: ID3BackendDrawSettings; const AConfig: TD3GlConfig; const AViewState: TD3BackendViewState;
+  const ADepthPass: TD3DepthPass; const AViewPasses: ID3BackendViewPasses; const AWindow: ID3BackendWindow;
+  const ADynamicSettings: ID3DynamicImageSettings);
+begin
   inherited Create;
+  if not Assigned(ADynamicSettings) then
+    raise EArgumentNilException.Create(SBackendDynamicSettingsNil);
   if not Assigned(ADevice) then
     raise EArgumentNilException.Create(SBackendDeviceNil);
   if not Assigned(AState) then
@@ -125,6 +151,7 @@ begin
   FDepthPass := ADepthPass;
   FViewPasses := AViewPasses;
   FWindow := AWindow;
+  FDynamicSettings := ADynamicSettings;
 end;
 
 class function TD3Backend.PassesOf(const APasses: TArray<TD3DrawPass>;
@@ -209,6 +236,22 @@ begin
   // don't flip if drawing to front buffer
   if not FSettings.FrontBuffer then
     FWindow.SwapBuffers;
+end;
+
+procedure TD3Backend.CopyRender(const ACommand: TD3BackendCommand);
+var
+  LImage: ID3BackendCopyImage;
+begin
+  if FDynamicSettings.SkipCopyTexture then
+    Exit;
+
+  if Assigned(ACommand.CopyImage) then
+  begin
+    if not Supports(ACommand.CopyImage, ID3BackendCopyImage, LImage) then
+      raise ED3BackendException.CreateFmt(SBackendCopyImage, [string(ACommand.CopyImage.Name)]);
+    LImage.CopyFramebuffer(ACommand.CopyX, ACommand.CopyY, ACommand.CopyWidth, ACommand.CopyHeight, False,
+      FDynamicSettings.LowResFullscreenFx);
+  end;
 end;
 
 procedure TD3Backend.BeginDrawingView;
@@ -372,7 +415,7 @@ begin
       TD3BackendCommandKind.SwapBuffers:
         SwapBuffers;
       TD3BackendCommandKind.CopyRender:
-        raise ED3BackendException.Create(SBackendCopyRender);
+        CopyRender(LCommand);
     end;
 
   // go back to the default texture so the editor doesn't mess up a bound image

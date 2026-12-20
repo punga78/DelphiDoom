@@ -32,9 +32,16 @@ uses
   DelphiDoom.D3Backend.Factory,
   DelphiDoom.D3Backend.Backend,
   DelphiDoom.D3Backend.ShaderPassSettings,
+  DelphiDoom.D3Backend.GlDevice.Intf,
+  DelphiDoom.D3Backend.Images.Intf,
+  DelphiDoom.D3Backend.ViewPasses.Intf,
+  DelphiDoom.D3Backend.ImageSettings,
+  DelphiDoom.D3Backend.DynamicImageSettings,
+  DelphiDoom.D3Backend.DynamicStageImages.Intf,
   DelphiDoom.Tests.D3Backend.FakeRecorder,
   DelphiDoom.Tests.D3Backend.FakeMaterial,
-  DelphiDoom.Tests.D3Backend.FakeShaderPassImages;
+  DelphiDoom.Tests.D3Backend.FakeShaderPassImages,
+  DelphiDoom.Tests.D3Backend.FakeCinematics;
 
 type
   TTestD3BackendScenario = class
@@ -102,7 +109,23 @@ type
     FShaderImages: TTestD3BackendShaderPassImages;
     FShaderImagesReference: IInterface;
     FWorldSpace: TD3BackendSpace;
+    // slice 8: the subviews, the copies and the cinematics (Tests\Data\D3Backend\subviews\README.txt)
+    FSubviews: Boolean;
+    FDevice: ID3GlDevice;
+    FMaxTextureSize: Integer;
+    FImageSettings: TD3ImageSettings;
+    FImageSettingsReference: IInterface;
+    FDynamicSettings: TD3DynamicImageSettings;
+    FDynamicSettingsReference: IInterface;
+    FDynamicStages: ID3BackendDynamicStageImages;
+    FCinematics: TTestD3BackendCinematics;
+    FCinematicsReference: IInterface;
     function Factory: TD3BackendFactory;
+    function DynamicStages: ID3BackendDynamicStageImages;
+    function RequiredImage(const AName: AnsiString): ID3BackendImage;
+    procedure AddGlImage(const AArguments: TArray<string>);
+    function SubviewViewPasses(const AImages: ID3BackendImages): ID3BackendViewPasses;
+    function RunSubviewCommand(const ACommand: string; const AArguments: TArray<string>): Boolean;
     function Backend: TD3Backend;
     procedure SetCvar(const AName, AValue: string);
     procedure Configure(const AArguments: TArray<string>);
@@ -136,7 +159,13 @@ type
     ///   The lines of the scenario go to AOutput (not owned); with AShaderPasses the passes after the light loop are
     ///   the real ones (the light loop writes PASS RB_ARB2_DrawInteractions)
     /// </summary>
-    constructor Create(const AOutput: TStrings; const AShaderPasses: Boolean = False);
+    constructor Create(const AOutput: TStrings; const AShaderPasses: Boolean = False); overload;
+    /// <summary>
+    ///   With ASubviews (slice 8) the shader passes are the real ones on the images of the scenario (glimage): the
+    ///   copy of _currentRender, RC_COPY_RENDER, the images of the subview stages and the cinematics, as
+    ///   harness_subviews.cpp runs them
+    /// </summary>
+    constructor Create(const AOutput: TStrings; const AShaderPasses, ASubviews: Boolean); overload;
     destructor Destroy; override;
     /// <summary>Runs every command of the scenario</summary>
     procedure ExecuteScenario(const AScenario: TStrings);
@@ -153,10 +182,14 @@ uses
   DelphiDoom.D3Backend.DrawSettings,
   DelphiDoom.D3Backend.RecordingGlDevice,
   DelphiDoom.Geometry.Plane,
-  DelphiDoom.D3Backend.Images.Intf,
   DelphiDoom.D3Backend.LightParms.Types,
-  DelphiDoom.D3Backend.ViewPasses.Intf,
   DelphiDoom.D3Backend.SkyTexGen,
+  DelphiDoom.D3Backend.Image.Types,
+  DelphiDoom.D3Backend.CopyImage.Intf,
+  DelphiDoom.D3Backend.GlImage,
+  DelphiDoom.D3Backend.DynamicStageImages,
+  DelphiDoom.D3Backend.VariableStageImages,
+  DelphiDoom.D3Backend.ShaderPassImages,
   DelphiDoom.D3Render.DrawPass.Types,
   DelphiDoom.Tests.D3Backend.FakeProgramNumbers,
   DelphiDoom.Tests.D3Backend.LineLog,
@@ -170,6 +203,7 @@ const
   SUnknownImage = 'immagine sconosciuta: %s';
   SLateConfig = 'config deve venire prima del backend';
   SNoWobbleSky = 'R_WobbleskyTexGen non e'' nel driver';
+  SNoCopyImage = 'l''immagine %s non riceve copie';
   // the handle of a cache with no vertex: never read (a surface without indexes returns before)
   NO_VERTEX_HANDLE = High(Integer);
 
@@ -177,9 +211,20 @@ const
 
 constructor TTestD3BackendScenario.Create(const AOutput: TStrings; const AShaderPasses: Boolean);
 begin
+  Create(AOutput, AShaderPasses, False);
+end;
+
+constructor TTestD3BackendScenario.Create(const AOutput: TStrings; const AShaderPasses, ASubviews: Boolean);
+begin
   inherited Create;
   FOutput := AOutput;
-  FShaderPasses := AShaderPasses;
+  FShaderPasses := AShaderPasses or ASubviews;
+  FSubviews := ASubviews;
+  FMaxTextureSize := TD3ImageConfig.Make.MaxTextureSize;
+  FImageSettings := TD3ImageSettings.Create;
+  FImageSettingsReference := FImageSettings;
+  FDynamicSettings := TD3DynamicImageSettings.Create;
+  FDynamicSettingsReference := FDynamicSettings;
   FRecorder := TTestD3BackendRecorder.Create;
   FRecorderReference := FRecorder;
   FLog := TTestD3BackendLineLog.Create(FRecorder.Lines);
@@ -201,6 +246,8 @@ begin
   FShaderSettingsReference := FShaderSettings;
   FShaderImages := TTestD3BackendShaderPassImages.Create(FRecorder.Lines, FImages);
   FShaderImagesReference := FShaderImages;
+  FCinematics := TTestD3BackendCinematics.Create(FRecorder.Lines);
+  FCinematicsReference := FCinematics;
 end;
 
 destructor TTestD3BackendScenario.Destroy;
@@ -212,6 +259,7 @@ begin
   FMaterials.Free;
   FImages.Free;
   FView := Default(TD3BackendView);
+  FDynamicStages := nil;
   FFactory.Free;
   inherited Destroy;
 end;
@@ -258,8 +306,8 @@ function TTestD3BackendScenario.Factory: TD3BackendFactory;
 begin
   if not Assigned(FFactory) then
   begin
-    FFactory := TD3BackendFactory.Create(TD3RecordingGlDevice.Create(FRecorder), FSettings, FDrawSettings, FLog,
-      FConfig);
+    FDevice := TD3RecordingGlDevice.Create(FRecorder);
+    FFactory := TD3BackendFactory.Create(FDevice, FSettings, FDrawSettings, FLog, FConfig);
     FFactory.ViewState.ViewportOffsetX := FViewportOffsetX;
     FFactory.ViewState.ViewportOffsetY := FViewportOffsetY;
   end;
@@ -278,6 +326,12 @@ begin
     FImages.TryGetValue('_white', LWhite);
     FImages.TryGetValue('_alphaNotch', LNotch);
     LImages := Factory.CreateImages(LWhite, LNotch);
+    if FSubviews then
+    begin
+      FBackend := Factory.CreateBackend(LImages, FVertexCache, SubviewViewPasses(LImages),
+        TTestD3BackendWindow.Create(FRecorder.Lines), FDynamicSettings);
+      Exit(FBackend);
+    end;
     if FShaderPasses then
     begin
       LLines := FRecorder.Lines;
@@ -294,6 +348,110 @@ begin
     FBackend := Factory.CreateBackend(LImages, FVertexCache, LPasses, TTestD3BackendWindow.Create(FRecorder.Lines));
   end;
   Result := FBackend;
+end;
+
+function TTestD3BackendScenario.RequiredImage(const AName: AnsiString): ID3BackendImage;
+begin
+  if not FImages.TryGetValue(AName, Result) then
+    raise Exception.CreateFmt(SUnknownImage, [string(AName)]);
+end;
+
+function TTestD3BackendScenario.DynamicStages: ID3BackendDynamicStageImages;
+begin
+  // the scratch images are declared before the first capture
+  if not Assigned(FDynamicStages) then
+    FDynamicStages := TD3DynamicStageImages.Create(RequiredImage('_scratch'), RequiredImage('_scratch2'));
+  Result := FDynamicStages;
+end;
+
+function TTestD3BackendScenario.SubviewViewPasses(const AImages: ID3BackendImages): ID3BackendViewPasses;
+var
+  LCurrentRender, LCinematic: ID3BackendCopyImage;
+  LLines: TStrings;
+begin
+  if not Supports(RequiredImage('_currentRender'), ID3BackendCopyImage, LCurrentRender) then
+    raise Exception.CreateFmt(SNoCopyImage, ['_currentRender']);
+  if not Supports(RequiredImage('_cinematic'), ID3BackendCopyImage, LCinematic) then
+    raise Exception.CreateFmt(SNoCopyImage, ['_cinematic']);
+  LLines := FRecorder.Lines;
+  Result := Factory.CreateViewPasses(AImages, FVertexCache, TD3ShaderPassImages.Create(RequiredImage('_scratch'),
+    RequiredImage('_scratch2'), RequiredImage('_fog'), RequiredImage('_fogEnter'), LCurrentRender, FDynamicSettings),
+    TTestD3BackendProgramNumbers.Create, FShaderSettings,
+    procedure(const AView: TD3BackendView; const ALightPasses: TArray<TD3DrawPass>)
+    begin
+      // the light loop is the stub of the harness (slices 3 and 5 have their own)
+      LLines.Add('PASS RB_ARB2_DrawInteractions');
+    end,
+    FDynamicSettings, TD3VariableStageImages.Create(DynamicStages, FCinematics, RequiredImage('_default'),
+    RequiredImage('_black'), LCinematic));
+end;
+
+procedure TTestD3BackendScenario.AddGlImage(const AArguments: TArray<string>);
+var
+  LConfig: TD3ImageConfig;
+  LImage: TD3GlImage;
+  LReference: ID3BackendImage;
+  LWidth, LHeight: Integer;
+  LPixels: TBytes;
+begin
+  // an image loaded as R_RGBA8Image leaves it (high quality, no down size) at the given upload size: the upload is
+  // made now and its calls are not written (the driver only sets the members); the texture names are 1, 2, 3...
+  LConfig := TD3ImageConfig.Make;
+  LConfig.MaxTextureSize := FMaxTextureSize;
+  // the factory makes the device
+  Factory;
+  LImage := TD3GlImage.Create(FDevice, Factory.State, FImageSettings, FLog, LConfig, AnsiString(AArguments[0]), nil);
+  LReference := LImage;
+  LWidth := Number(AArguments[1]);
+  LHeight := Number(AArguments[2]);
+  SetLength(LPixels, LWidth * LHeight * 4);
+  LImage.GenerateImage(LPixels, LWidth, LHeight, TMaterialTextureFilter.Default, False,
+    TMaterialTextureRepeat.Repeated, TMaterialTextureDepth.HighQuality);
+  FRecorder.Lines.Clear;
+  FImages.AddOrSetValue(AnsiString(AArguments[0]), LReference);
+end;
+
+function TTestD3BackendScenario.RunSubviewCommand(const ACommand: string; const AArguments: TArray<string>): Boolean;
+var
+  LStage: TMaterialStage;
+  LMaterial: TTestD3BackendMaterial;
+  LStageIndex: Integer;
+  LImage: ID3BackendImage;
+begin
+  Result := True;
+  if ACommand = 'glimage' then
+    AddGlImage(AArguments)
+  else if ACommand = 'cinematic' then
+  begin
+    LStage := FLastMaterial.Stage(FLastMaterial.NumStages - 1);
+    LStage.Texture.HasCinematic := True;
+    FLastMaterial.ReplaceLastStage(LStage);
+    FCinematics.Add(FLastMaterial.Name, FLastMaterial.NumStages - 1, Number(AArguments[0]), Number(AArguments[1]),
+      Cardinal(StrToInt64(AArguments[2])));
+  end
+  else if ACommand = 'time' then
+  begin
+    FView.FloatTime := Float(AArguments[0]);
+    FView.CinematicTimeOffset := Float(AArguments[1]);
+  end
+  else if ACommand = 'capture' then
+  begin
+    // the image the stage takes and the copy into it (the end of R_RemoteRender, R_MirrorRender, R_XrayRender)
+    LMaterial := Material(AArguments[0]);
+    LStageIndex := Number(AArguments[1]);
+    LImage := DynamicStages.CaptureImage(LMaterial, LStageIndex, LMaterial.Stage(LStageIndex).Texture.Dynamic);
+    FCommands.Add(TD3BackendCommand.MakeCopyRender(0, 0, Number(AArguments[2]), Number(AArguments[3]), LImage));
+  end
+  else if ACommand = 'copyrender' then
+  begin
+    LImage := nil;
+    if AArguments[0] <> '-' then
+      LImage := RequiredImage(AnsiString(AArguments[0]));
+    FCommands.Add(TD3BackendCommand.MakeCopyRender(Number(AArguments[1]), Number(AArguments[2]),
+      Number(AArguments[3]), Number(AArguments[4]), LImage));
+  end
+  else
+    Result := False;
 end;
 
 function TTestD3BackendScenario.Material(const AName: string): TTestD3BackendMaterial;
@@ -337,6 +495,12 @@ begin
     FShaderSettings.SetSkipBlendLights(Trunc(Float(AValue)) <> 0)
   else if AName = 'r_skipLightScale' then
     FShaderSettings.SetSkipLightScale(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_skipCopyTexture' then
+    FDynamicSettings.SetSkipCopyTexture(Trunc(Float(AValue)) <> 0)
+  else if AName = 'r_skipDynamicTextures' then
+    FDynamicSettings.SetSkipDynamicTextures(Trunc(Float(AValue)) <> 0)
+  else if AName = 'g_lowresFullscreenFX' then
+    FDynamicSettings.SetLowResFullscreenFx(Trunc(Float(AValue)) <> 0)
   else
     raise Exception.CreateFmt(SUnknownCvar, [AName]);
 end;
@@ -362,7 +526,9 @@ begin
     else if LKey = 'height' then
       FConfig.VidHeight := LValue
     else if LKey = 'stencil' then
-      FConfig.StencilBits := LValue;
+      FConfig.StencilBits := LValue
+    else if LKey = 'maxsize' then
+      FMaxTextureSize := LValue;
   end;
 end;
 
@@ -921,7 +1087,8 @@ begin
     Factory.State.SetDefaultState
   else if ACommand = 'dump' then
     Dump
-  else if not (FShaderPasses and RunShaderCommand(ACommand, AArguments)) then
+  else if not ((FSubviews and RunSubviewCommand(ACommand, AArguments)) or
+    (FShaderPasses and RunShaderCommand(ACommand, AArguments))) then
     raise Exception.CreateFmt(SUnknownCommand, [ACommand]);
 end;
 

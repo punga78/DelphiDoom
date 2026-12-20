@@ -151,7 +151,25 @@ uses
   DelphiDoom.Tests.D3Backend.ShaderPassParity in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassParity.pas',
   DelphiDoom.Tests.D3Backend.ShaderPass in 'Source\DelphiDoom.Tests.D3Backend.ShaderPass.pas',
   DelphiDoom.Tests.D3Backend.SkyTexGen in 'Source\DelphiDoom.Tests.D3Backend.SkyTexGen.pas',
-  DelphiDoom.Tests.D3Backend.ShaderPassSettings in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassSettings.pas';
+  DelphiDoom.Tests.D3Backend.ShaderPassSettings in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassSettings.pas',
+  DelphiDoom.D3Backend.CopyImage.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.CopyImage.Intf.pas',
+  DelphiDoom.D3Backend.DynamicImageSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicImageSettings.Intf.pas',
+  DelphiDoom.D3Backend.DynamicImageSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicImageSettings.pas',
+  DelphiDoom.D3Backend.Cinematic.Types in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Cinematic.Types.pas',
+  DelphiDoom.D3Backend.Cinematic.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Cinematic.Intf.pas',
+  DelphiDoom.D3Backend.Cinematics.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Cinematics.Intf.pas',
+  DelphiDoom.D3Backend.DynamicStageImages.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicStageImages.Intf.pas',
+  DelphiDoom.D3Backend.DynamicStageImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.DynamicStageImages.pas',
+  DelphiDoom.D3Backend.VariableStageImages.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.Intf.pas',
+  DelphiDoom.D3Backend.VariableStageImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.VariableStageImages.pas',
+  DelphiDoom.D3Backend.ShaderPassImages in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.pas',
+  DelphiDoom.Tests.D3Backend.FakeCinematics in 'Source\DelphiDoom.Tests.D3Backend.FakeCinematics.pas',
+  DelphiDoom.Tests.D3Backend.SubviewParity in 'Source\DelphiDoom.Tests.D3Backend.SubviewParity.pas',
+  DelphiDoom.Tests.D3Backend.FakeCopyImage in 'Source\DelphiDoom.Tests.D3Backend.FakeCopyImage.pas',
+  DelphiDoom.Tests.D3Backend.DynamicStageImages in 'Source\DelphiDoom.Tests.D3Backend.DynamicStageImages.pas',
+  DelphiDoom.Tests.D3Backend.VariableStageImages in 'Source\DelphiDoom.Tests.D3Backend.VariableStageImages.pas',
+  DelphiDoom.Tests.D3Backend.ShaderPassImages in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassImages.pas',
+  DelphiDoom.Tests.D3Backend.DynamicImageSettings in 'Source\DelphiDoom.Tests.D3Backend.DynamicImageSettings.pas';
 
 var
   Runner: ITestRunner;

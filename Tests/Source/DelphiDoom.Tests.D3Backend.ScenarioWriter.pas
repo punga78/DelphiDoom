@@ -47,6 +47,7 @@ type
     procedure AddMaterial(const AMaterial: ID3BackendMaterial);
     procedure AddView(const AView: TD3BackendView);
     procedure AddSurface(const ASurface: TD3BackendSurface);
+    procedure AddCopyRender(const ACommand: TD3BackendCommand);
   public
     /// <summary>
     ///   The vertexes come from ACache; with APrograms (the numbers of the programs of the stages) the commands of the
@@ -58,7 +59,7 @@ type
     class function Bits(const AValue: Single): string; static;
     /// <summary>The 16 floats of a matrix</summary>
     class function MatrixText(const AMatrix: TD3Matrix4): string; static;
-    /// <summary>The commands (RC_DRAW_VIEW, RC_SET_BUFFER, RC_SWAP_BUFFERS, RC_NOP; not RC_COPY_RENDER)</summary>
+    /// <summary>The commands (RC_DRAW_VIEW, RC_SET_BUFFER, RC_SWAP_BUFFERS, RC_NOP; RC_COPY_RENDER as copyrender)</summary>
     procedure AddCommands(const ACommands: TArray<TD3BackendCommand>);
     /// <summary>
     ///   The scenario: the config line, the image lines, the materials, the commands, then execute and dump
@@ -74,9 +75,6 @@ uses
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Backend.Image.Intf,
   DelphiDoom.D3Backend.ShaderMaterial.Intf;
-
-const
-  SCopyRender = 'RC_COPY_RENDER has no command in the scenarios of the harness';
 
 function RectText(const ARect: TD3ScreenRect): string;
 begin
@@ -368,6 +366,18 @@ begin
   FCommandLines.Add('drawview');
 end;
 
+procedure TTestD3BackendScenarioWriter.AddCopyRender(const ACommand: TD3BackendCommand);
+var
+  LImage: string;
+begin
+  if Assigned(ACommand.CopyImage) then
+    LImage := string(ACommand.CopyImage.Name)
+  else
+    LImage := '-';
+  FCommandLines.Add(Format('copyrender %s %d %d %d %d', [LImage, ACommand.CopyX, ACommand.CopyY, ACommand.CopyWidth,
+    ACommand.CopyHeight]));
+end;
+
 procedure TTestD3BackendScenarioWriter.AddCommands(const ACommands: TArray<TD3BackendCommand>);
 var
   LCommand: TD3BackendCommand;
@@ -383,7 +393,8 @@ begin
       TD3BackendCommandKind.SwapBuffers:
         FCommandLines.Add('swap');
       TD3BackendCommandKind.CopyRender:
-        raise Exception.Create(SCopyRender);
+        // slice 8: a command of the scenarios of harness_subviews.cpp only (Tests\Data\D3Backend\subviews)
+        AddCopyRender(LCommand);
     end;
 end;
 

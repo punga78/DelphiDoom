@@ -24,6 +24,7 @@ uses
   DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Backend.VertexCache,
   DelphiDoom.D3Backend.SceneAdapter,
+  DelphiDoom.D3Backend.DynamicStageImages.Intf,
   DelphiDoom.Tests.D3Backend.FakeRenderDefs,
   DelphiDoom.Tests.D3Backend.FakeMaterials,
   DelphiDoom.Tests.D3Backend.FakeShadowAdapter;
@@ -47,6 +48,8 @@ type
     function Surface(const AEntity: Integer; const AMaterial: AnsiString): TD3DrawSurf;
     function Scene: TD3SceneResult;
     function SceneWithLight: TD3SceneResult;
+    function SubviewScene(const AStageKind: TD3SubviewKind): TD3SceneResult;
+    function ScratchImages: ID3BackendDynamicStageImages;
   public
     [Setup]
     procedure Setup;
@@ -83,6 +86,10 @@ type
     [Test]
     procedure DovrebbeDareLeSottovistePrimaDellaVistaConLaCopiaDegliStadi;
     [Test]
+    procedure DovrebbeRifiutareLaCopiaSenzaLeImmaginiDegliStadi;
+    [Test]
+    procedure DovrebbeCopiareGliStadiNelleImmaginiDellOriginale;
+    [Test]
     procedure DovrebbeDimenticareLeManiglieDelFotogrammaPrima;
     [Test]
     procedure DovrebbeContareLeGuiNonDisegnate;
@@ -109,7 +116,11 @@ uses
   DelphiDoom.D3Render.TexturedTriSurface,
   DelphiDoom.D3Render.DrawPass.Types,
   DelphiDoom.D3Backend.Types,
-  DelphiDoom.D3Backend.View.Types;
+  DelphiDoom.D3Backend.View.Types,
+  DelphiDoom.Decl.Material.Types,
+  DelphiDoom.D3Backend.Image.Intf,
+  DelphiDoom.D3Backend.DynamicStageImages,
+  DelphiDoom.Tests.D3Backend.FakeNamingResolver;
 
 const
   ENTITY_A = 3;
@@ -512,33 +523,65 @@ begin
     end, ED3BackendException);
 end;
 
-procedure TTestD3BackendSceneAdapter.DovrebbeDareLeSottovistePrimaDellaVistaConLaCopiaDegliStadi;
+function TTestD3BackendSceneAdapter.SubviewScene(const AStageKind: TD3SubviewKind): TD3SceneResult;
 var
-  LScene, LMirror, LInner: TD3SceneResult;
+  LMirror, LInner: TD3SceneResult;
   LRequest: TD3SubviewRequest;
-  LCommands: TArray<TD3BackendCommand>;
 begin
   LInner := Scene;
-  LInner.RenderView.Viewport := TD3ScreenRect.Make(0, 0, 63, 63);
+  LInner.RenderView.Viewport := TD3ScreenRect.Make(0, 0, 63, 31);
   LMirror := Scene;
   LMirror.RenderView.IsMirror := True;
   LRequest := Default(TD3SubviewRequest);
-  LRequest.Kind := TD3SubviewKind.RemoteRender;
+  LRequest.Kind := AStageKind;
+  LRequest.MaterialName := 'textures/camera';
+  LRequest.Stage.Kind := AStageKind;
+  LRequest.Stage.StageIndex := 0;
   LRequest.SceneIndex := 0;
   LMirror.Subviews := [LRequest];
   LMirror.SubviewScenes := [LInner];
 
-  LScene := Scene;
+  Result := Scene;
+  LRequest := Default(TD3SubviewRequest);
   LRequest.Kind := TD3SubviewKind.MirrorSurface;
   LRequest.SceneIndex := 0;
-  LScene.Subviews := [LRequest];
+  Result.Subviews := [LRequest];
   // a subview without a view makes no command
   LRequest.Kind := TD3SubviewKind.MirrorRender;
   LRequest.SceneIndex := -1;
-  LScene.Subviews := LScene.Subviews + [LRequest];
-  LScene.SubviewScenes := [LMirror];
+  Result.Subviews := Result.Subviews + [LRequest];
+  Result.SubviewScenes := [LMirror];
+end;
 
-  LCommands := FAdapter.Commands(LScene);
+function TTestD3BackendSceneAdapter.ScratchImages: ID3BackendDynamicStageImages;
+var
+  LResolver: TTestD3BackendNamingResolver;
+  LReference: TMaterialImageReference;
+  LScratch: ID3BackendImage;
+begin
+  LResolver := TTestD3BackendNamingResolver.Create;
+  try
+    LReference := Default(TMaterialImageReference);
+    LReference.Name := '_scratch';
+    LScratch := LResolver.ResolveImage(LReference);
+    LReference.Name := '_scratch2';
+    Result := TD3DynamicStageImages.Create(LScratch, LResolver.ResolveImage(LReference));
+  finally
+    LResolver.Free;
+  end;
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeDareLeSottovistePrimaDellaVistaConLaCopiaDegliStadi;
+var
+  LAdapter: TD3BackendSceneAdapter;
+  LCommands: TArray<TD3BackendCommand>;
+begin
+  LAdapter := TD3BackendSceneAdapter.Create(FMaterials, FDefs, FCache, FShadows, ScratchImages);
+  try
+    LCommands := LAdapter.Commands(SubviewScene(TD3SubviewKind.RemoteRender));
+  finally
+    LAdapter.Free;
+  end;
   // the remote view of the mirror, its copy into the image, the mirror (no copy: a surface), the view
   Assert.AreEqual(4, Integer(Length(LCommands)));
   Assert.AreEqual(Ord(TD3BackendCommandKind.DrawView), Ord(LCommands[0].Kind));
@@ -548,6 +591,43 @@ begin
   Assert.IsTrue(LCommands[2].View.IsMirror);
   Assert.AreEqual(Ord(TD3BackendCommandKind.DrawView), Ord(LCommands[3].Kind));
   Assert.IsFalse(LCommands[3].View.IsMirror);
+  // CaptureRenderToImage: the crop of the subview at 0, 0, into _scratch (a remote stage without an image)
+  Assert.AreEqual(0, LCommands[1].CopyX);
+  Assert.AreEqual(0, LCommands[1].CopyY);
+  Assert.AreEqual(64, LCommands[1].CopyWidth);
+  Assert.AreEqual(32, LCommands[1].CopyHeight);
+  Assert.AreEqual('_scratch', string(LCommands[1].CopyImage.Name));
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeRifiutareLaCopiaSenzaLeImmaginiDegliStadi;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      FAdapter.Commands(SubviewScene(TD3SubviewKind.MirrorRender));
+    end, ED3BackendException);
+end;
+
+procedure TTestD3BackendSceneAdapter.DovrebbeCopiareGliStadiNelleImmaginiDellOriginale;
+var
+  LAdapter: TD3BackendSceneAdapter;
+  LImages: ID3BackendDynamicStageImages;
+  LCommands: TArray<TD3BackendCommand>;
+begin
+  LImages := ScratchImages;
+  LAdapter := TD3BackendSceneAdapter.Create(FMaterials, FDefs, FCache, FShadows, LImages);
+  try
+    // an xray stage takes _scratch2, and the stage keeps it for the surfaces of the view
+    LCommands := LAdapter.Commands(SubviewScene(TD3SubviewKind.XRayRender));
+    Assert.AreEqual('_scratch2', string(LCommands[1].CopyImage.Name));
+    Assert.AreEqual('_scratch2', string(LImages.StageImage(FMaterials.FindMaterial('textures/camera'), 0).Name));
+    // a mirror stage of the same material takes _scratch
+    LCommands := LAdapter.Commands(SubviewScene(TD3SubviewKind.MirrorRender));
+    Assert.AreEqual('_scratch', string(LCommands[1].CopyImage.Name));
+    Assert.AreEqual('_scratch', string(LImages.StageImage(FMaterials.FindMaterial('textures/camera'), 0).Name));
+  finally
+    LAdapter.Free;
+  end;
 end;
 
 procedure TTestD3BackendSceneAdapter.DovrebbeDimenticareLeManiglieDelFotogrammaPrima;

@@ -55,6 +55,7 @@ type
     FImages: array[0..63] of TD3GlImage;
     FImageReferences: array[0..63] of IInterface;
     FSeed: Cardinal;
+    FLowResFullscreenFx: Boolean;
     function GetState: ID3GlState;
     function Image(const AText: string): TD3GlImage;
     function NextByte: Byte;
@@ -308,6 +309,8 @@ begin
     FSettings.SetIgnoreGlErrors(LInteger <> 0)
   else if AName = 'developer' then
     FSettings.SetDeveloper(LInteger <> 0)
+  else if AName = 'lowresfx' then
+    FLowResFullscreenFx := LInteger <> 0
   else
     raise Exception.CreateFmt(SUnknownCommand, ['cvar ' + AName]);
 end;
@@ -359,6 +362,18 @@ begin
       LFaces[LFace] := Pattern(AArguments[5], LSize * LSize);
     Image(AArguments[0]).GenerateCubeImage(LFaces, LSize, TMaterialTextureFilter(Number(AArguments[2])),
       Number(AArguments[3]) <> 0, TMaterialTextureDepth(Number(AArguments[4])));
+  end
+  else if ACommand = 'copy' then
+    // slice 8: idImage::CopyFramebuffer with g_lowresFullscreenFX of the scenario
+    Image(AArguments[0]).CopyFramebuffer(Number(AArguments[1]), Number(AArguments[2]), Number(AArguments[3]),
+      Number(AArguments[4]), Number(AArguments[5]) <> 0, FLowResFullscreenFx)
+  else if ACommand = 'scratch' then
+  begin
+    // slice 8: idImage::UploadScratch
+    LWidth := Number(AArguments[1]);
+    LHeight := Number(AArguments[2]);
+    FSeed := Cardinal(StrToInt64(AArguments[4]));
+    Image(AArguments[0]).UploadScratch(Pattern(AArguments[3], LWidth * LHeight), LWidth, LHeight);
   end
   else if ACommand = 'default' then
     Image(AArguments[0]).MakeDefault

@@ -1,0 +1,232 @@
+# Slice 8: the subview stages. A mirror, an xray and a remote stage (without a map, and with a map that is a texture the copy
+# can write) are rendered by a subview of 128 x 64 and captured: the stage takes _scratch, _scratch2, _scratch or keeps its map
+# (the end of R_MirrorRender, R_XrayRender, R_RemoteRender), RC_COPY_RENDER copies the crop into it (the first copy makes the
+# 16 x 16 texture again at 128 x 64), and the surfaces of the view bind it. A remote stage no subview rendered binds nothing. Two
+# mirrors share _scratch: the second capture overwrites the first before the view is drawn (a defect of the original, kept). The
+# next frame captures nothing: the stages keep the images of the last capture. Then r_skipCopyTexture, a copy without image and
+# g_lowresFullscreenFX.
+config units=4 imageunits=16 width=640 height=480 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+image _fog 1 10
+image _fogEnter 1 11
+image _default 1 12
+image _black 1 13
+image textures/a 1 20
+image textures/b 1 21
+glimage _currentRender 16 16
+glimage _scratch 16 16
+glimage _scratch2 16 16
+glimage _cinematic 16 16
+glimage textures/own 64 64
+material plain 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/a 0 0 0 0 0 0 0 0 0
+material mirror 1 3 2 0 0
+stage 0 0 0 0 0 0 0 - 5 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 3
+material mirror2 1 3 2 0 0
+stage 0 0 0 0 0 0 0 - 5 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 3
+material xray 1 3 2 0 0
+stage 0 0 0 0 0 0 0 - 5 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 4
+material remote 1 3 2 0 0
+stage 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 5
+material remoteown 1 3 2 0 0
+stage 0 0 0 0 0 0 0 textures/own 0 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 5
+material never 1 3 2 0 0
+stage 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 5
+setbuffer 0x0405 1
+view 1 0 0 0 127 63 0 0 127 63
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 127 63 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+capture mirror 0 128 64
+view 1 0 0 0 127 63 0 0 127 63
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 127 63 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+capture xray 0 128 64
+view 1 0 0 0 255 127 0 0 255 127
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 255 127 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+capture remote 0 256 128
+view 1 0 0 0 63 63 0 0 63 63
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 63 63 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+capture remoteown 0 64 64
+view 1 0 0 0 127 63 0 0 127 63
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 127 63 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+capture mirror2 0 128 64
+view 1 0 0 0 639 479 0 0 639 479
+eye 10 20 30
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 mirror 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 mirror2 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 xray 10 10 300 200 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 remote 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 remoteown 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 never 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+swap
+execute
+dump
+setbuffer 0x0405 2
+view 1 0 0 0 639 479 0 0 639 479
+eye 10 20 30
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 mirror 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 xray 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 remote 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 never 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+cvar r_skipCopyTexture 1
+view 1 0 0 0 127 63 0 0 127 63
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 127 63 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+capture never 0 128 64
+copyrender _scratch 0 0 128 64
+execute
+cvar r_skipCopyTexture 0
+copyrender - 0 0 128 64
+view 1 0 0 0 127 63 0 0 127 63
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 127 63 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+copyrender _scratch 0 0 128 64
+cvar g_lowresFullscreenFX 1
+copyrender _scratch2 4 4 100 50
+execute
+cvar g_lowresFullscreenFX 0
+view 1 0 0 0 639 479 0 0 639 479
+eye 10 20 30
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 never 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute

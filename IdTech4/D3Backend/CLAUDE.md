@@ -513,3 +513,94 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   materiale delle dichiarazioni, cielo e spazio del mondo dell'adattatore; mars_city1 esteso), `Tests.OpenGl` 260 (2 nuovi:
   regole di `glColor3fv` e `glTexEnvfv`), a Win32 e Win64. `Doom3 -headless -frames 600` su mars_city1: stesse righe a
   Win32 e Win64 salvo le dimensioni in byte dei programmi degli script (puntatori), come prima.
+## Fetta 8 (2026-12-20, ondata R2): RC_COPY_RENDER, copie del framebuffer, immagini delle sottoviste, cinematiche
+
+- **Cosa c'e'**: `TD3Backend` esegue `RC_COPY_RENDER` (`RB_CopyRender`: `r_skipCopyTexture`, poi `image->CopyFramebuffer(x,
+  y, w, h, false)`; un comando senza immagine non fa nulla, un'immagine che non e' `ID3BackendCopyImage` e'
+  `ED3BackendException`); `TD3BackendCommand` porta in coda `CopyX/CopyY/CopyWidth/CopyHeight/CopyImage`
+  (`MakeCopyRender`). `TD3GlImage` ha `idImage::CopyFramebuffer` e `idImage::UploadScratch` (contratto nuovo
+  `ID3BackendCopyImage` in `CopyImage.Intf`, con `GetUploadWidth/Height`). `TD3ShaderPass.BindVariableStageImage` e' tutto
+  `RB_BindVariableStageImage`: cinematica (`r_skipDynamicTextures` -> `_default`; tempo `(int)(1000 * (floatTime +
+  shaderParms[11]))`; un fotogramma -> `_cinematic.UploadScratch`, nessuna immagine -> `_black`) e, per uno stadio
+  remoto/specchio/xray, l'immagine che la sua sottovista ha lasciato nello stadio. Unit nuove: `DynamicImageSettings(.Intf)`
+  (`r_skipCopyTexture`, `r_skipDynamicTextures`, `g_lowresFullscreenFX`), `DynamicStageImages(.Intf)` (`TD3DynamicStageImages`:
+  `stage->image` della coda di `R_RemoteRender`/`R_MirrorRender`/`R_XrayRender`, per nome del materiale e indice dello stadio,
+  mai azzerato), `VariableStageImages(.Intf)` (`TD3VariableStageImages`: immagini delle sottoviste, cinematiche, `_default`,
+  `_black`, `_cinematic`), `Cinematic.Types` (`TD3BackendCinematicFrame` = `cinData_t`), `Cinematic.Intf`
+  (`ID3BackendCinematic.ImageForTime`), `Cinematics.Intf` (`ID3BackendCinematics`: `texture->cinematic` per stadio),
+  `ShaderPassImages` (`TD3ShaderPassImages`: la prima realizzazione di `ID3BackendShaderPassImages`; la copia di
+  `_currentRender` e' `CopyFramebuffer(..., true)` vera e la dimensione di upload e' quella dell'immagine dopo la copia).
+- **Adattatore**: per ogni sottovista di uno stadio (non per lo specchio di una superficie `SS_SUBVIEW`) dopo i comandi della
+  sottovista il `RC_COPY_RENDER` del crop (0, 0, larghezza e altezza del viewport della sottovista: `FCrops.FullViewport` del
+  frontend e' il crop intero) nell'immagine che `ID3BackendDynamicStageImages.CaptureImage` da' allo stadio; senza
+  `ID3BackendDynamicStageImages` (costruttore vecchio) una copia e' `ED3BackendException`. `TD3BackendView.FloatTime` dal
+  `TD3ViewSetup`, `CinematicTimeOffset` 0.
+- **Costruttori**: overload in coda, i vecchi delegano con i valori di default delle cvar e nil: `TD3Backend.Create` e
+  `TD3BackendFactory.CreateBackend` (+ `ID3DynamicImageSettings`), `TD3ShaderPass.Create` e `CreateViewPasses` (+ impostazioni e
+  `ID3BackendVariableStageImages`), `TD3BackendSceneAdapter.Create` (+ `ID3BackendDynamicStageImages`). `ID3GlDevice` + 4 in
+  coda (62): `ReadBuffer`, `CopyTexImage2D` (formato interno `GLenum`), `CopyTexSubImage2D`, `TexSubImage2D`; registratore:
+  thunk di `glReadBuffer` e `glCopyTexImage2D` (`Genera-Thunks.ps1`, 110), nessuna regola nuova dell'encoder.
+- **Oracoli**: (1) `Build-Harness-Images.ps1` taglia anche `idImage::CopyFramebuffer` e `UploadScratch`; `harness_images.cpp` ha
+  `copy`, `scratch` e `cvar lowresfx`; scenario `images\scenarios\copy.scn` (277 righe: prima copia in un'immagine non caricata
+  dopo `R_RGBA8Image` 16 x 16, potenze di due e non, buffer sovradimensionato che cresce solo, `g_lowresFullscreenFX`, limite
+  dell'hardware, `UploadScratch` 2D e cubo nuovi e sub, cambio di tipo). (2) `Build-Harness-Subviews.ps1` + `harness_subviews.cpp`
+  (copia di `harness_shaderpasses.cpp`: il vero `RB_STD_DrawView` con `RB_CopyRender`, `RB_BindVariableStageImage` e i veri
+  `CopyFramebuffer`, `UploadScratch`, `GetDownsize`, `MakePowerOfTwo`; `idCinematic` finto; la coda di `R_*Render` che assegna
+  `stage->image` e' **riscritta** nel driver (`Capture`): quelle funzioni vogliono il frontend intero); scenari in
+  `Tests\Data\D3Backend\subviews` (grammatica in `README.txt`): `mirrors` (979 righe: specchio, xray, remota senza e con mappa,
+  remota mai resa che non lega nulla, due specchi che condividono `_scratch`, fotogramma dopo senza catture, `r_skipCopyTexture`,
+  copia senza immagine, `g_lowresFullscreenFX`), `cinematics` (1025: 2D nuovo e sub, cubo, senza immagine, `r_skipDynamicTextures`, cinque tempi non esatti,
+  stadio con cinematica e mappa), `postprocess` (659: `_currentRender` vera su quattro viste). `TTestD3BackendImagesParity`
+  (5 scenari) e `TTestD3BackendSubviewParity` (3) **uguali riga per riga a Win32 e Win64**; visti fallire cambiando un'impronta,
+  un tempo e una dimensione del golden. Il runner (`TTestD3BackendScenario.Create(Linee, True, True)`) ha i comandi `glimage`,
+  `cinematic`, `time`, `capture`, `copyrender`; le sei scene della fetta 6 restano sul finto `TTestD3BackendShaderPassImages`
+  (golden invariati).
+- **mars_city1** (dati commerciali, solo a richiesta): `TTestD3BackendSceneMarsCitySubviews` (Tests.D3BackendScene, salta senza
+  dati) rifa' le 8 viste della partenza e 3 viste dello specchio `textures/washroom/mirror` (la sola sottovista della mappa:
+  `mirror`, quindi `SS_SUBVIEW`, nessuna copia di stadio) con i `TD3GlImage` veri per `_currentRender`, `_scratch`, `_scratch2`,
+  `_cinematic`: 14 comandi di vista, 3 viste nello specchio (piano di taglio e scissor), 18 superfici post process, 0 copie di
+  stadi, 9713 righe GL; lo scenario rigiocato dal runner da' le stesse righe. Con `DD_D3SUBVIEWS_FOLDER=<cartella>` e
+  `Build-Harness-Subviews.ps1 -NoBuild -External <cartella>` il vero backend da' **9713 righe, uguali salvo 27
+  `glProgramEnvParameter4fvARB($8620,5,...)` e 31 `glTexGenfv(GL_S,GL_OBJECT_PLANE)` della nebbia**, le stesse due categorie
+  x87/bcc32c della fetta 6 (contate a parte, al piu' 27 e 31: i dati sono fissi); a Win32 e Win64, ognuno col golden del proprio
+  scenario. **Misurato** con una stampa temporanea dei quattro float su entrambi i lati (tolta): i 31 piani sono tutti nelle 3 viste
+  nello specchio (11, 10, 10: la model view specchiata non e' ad assi allineati) e differiscono **solo nella distanza, di 1-2
+  ULP** (325,662445 contro 325,662415); i 27 occhi sono 21 nelle viste della partenza e 6 in quelle nello specchio, al piu' 2 ULP
+  sulle componenti grandi (2028,54736 contro 2028,54749), scarto assoluto massimo 0,00098 (MSVC non provato). La copia vera si
+  vede: 16 x 16 -> 1024 x 512 alla prima vista, poi sub copie.
+- **Difetti conservati** (nei golden): `stage->image` non si azzera mai: uno stadio tiene l'immagine dell'ultima cattura nei
+  fotogrammi che non lo rendono; due stadi specchio condividono `_scratch` (la seconda cattura sovrascrive la prima prima che la
+  vista li disegni); uno stadio remoto con una mappa copia nella mappa (vedi sotto); `UploadScratch` di un cubo mette i filtri sul bersaglio
+  `GL_TEXTURE_2D`; `CopyFramebuffer` non cambia il tipo dell'immagine (un'immagine diventata cubo con `UploadScratch` copia nel 2D
+  legando il cubo); il buffer di `_currentRender` cresce soltanto (sovradimensionato); con `g_lowresFullscreenFX` ogni copia e'
+  512 x 512 qualunque sia il crop; `r_skipCopyTexture` lascia l'immagine dello stadio assegnata.
+- **Differenze dall'originale**: un fotogramma di cinematica piu' corto di `colonne x righe x 4` e' `ED3BackendException` (il C++
+  legge oltre); uno stadio con cinematica senza `ID3BackendCinematics` o senza una cinematica per lo stadio e' `ED3BackendException`
+  (nessun ripiego); `CinematicTimeOffset` (`renderView.shaderParms[11]`) e' sempre 0 dall'adattatore: il frontend ha 8 parametri
+  globali (`D3_MAX_GLOBAL_SHADER_PARMS`, i registri `global0..7` dei materiali), il C++ 12; una sottovista con il viewport vuoto
+  (un crop di 1 pixel) non fa la copia (il frontend non da' la scena, il C++ copia comunque: caso non raggiungibile con le misure
+  vere degli stadi); `g_lowresFullscreenFX` e' un parametro di `CopyFramebuffer` (il C++ lo legge dentro).
+  `CaptureRenderToImage` copia nell'immagine che `ImageFromFile(stage->image->imgName, TF_DEFAULT, true, TR_REPEAT, TD_DEFAULT)`
+  trova: per i nomi `_...` e per una mappa con i parametri di default dello stadio e' l'immagine dello stadio (le tre remote dei pk4,
+  `textures/cameraImg1/2` con `textures/dynamic/camera1/2.tga` e `shaderDemos/remoteCamera` senza mappa, sono in questo caso);
+  una mappa con un altro filtro o un'altra ripetizione darebbe nel C++ un'immagine **nuova** (la copia andrebbe in un'immagine che
+  lo stadio non lega): qui si copia sempre nell'immagine dello stadio, e l'oracolo non lo vede (la coda di `R_*Render` e' riscritta
+  con `cmd->image = ts->image`). La profondita' di uno stadio perforato con `*RenderMap` legherebbe nel C++ la scratch catturata:
+  qui `TD3DepthPass` legge l'immagine del materiale (nil: `ED3BackendException`); nessun materiale dei pk4 ha `alphaTest` in uno
+  stadio con `*RenderMap` (contato). Il tempo delle cinematiche: la somma `floatTime + shaderParms[11]` resta in `Double` prima del
+  prodotto per 1000, come fanno l'x87 e bcc32c (con la somma in `Single` 7,777 + 0,001 dava 7778 invece di 7777: lo scenario
+  `cinematics` ha cinque tempi non esatti e falliva prima della correzione); MSVC non provato.
+- **Non fatto (dichiarato)**: le cinematiche dei materiali veri: `TD3BackendDeclMaterial` non crea `texture->cinematic`
+  (`idCinematic::Alloc`/`InitFromFile` di `videoMap`, `idSndWindow` di `soundMap`); un `ID3BackendCinematics` sopra `IRoqPlayer` di
+  `Framework\Formati\Cinematic` e' del collegamento (fetta 9) e **non avra' la parita' dei pixel**: `TRoqPlayer` sceglie il
+  fotogramma diversamente da Doom 3 e mette alfa `$FF`/0 (vedi `Framework\Formati\Cinematic\CLAUDE.md`). Qui la cinematica e' un
+  finto su entrambi i lati: e' provata la parte GL. `megaTexture` resta l'eccezione della fetta 6 (nessun dato di Doom 3 la usa,
+  `pak000.pk4` non ha `megaTexture.vfp`). `CopyDepthbuffer` non ha chiamanti nel percorso ARB2.
+- **Non provato**: nessun contesto GL vero; nessuno stadio remoto, specchio a stadio o xray su dati veri (mars_city1 non ne ha:
+  materiali `textures/sfx/*reflect*`, `textures/cameraImg*` esistono nei pk4 ma non nella mappa); la logica di `capture` del
+  driver e' riscritta (non tagliata) dal sorgente; il frontend non e' confrontato col C++ in questa fetta (le sottoviste hanno le
+  loro parita' in `IdTech4\D3Render`).
+- **Test**: `Tests.D3Backend` 209 (184 prima di questa fetta; nuovi: parita' copy 1 e sottoviste 3, `DynamicStageImages` 8,
+  `VariableStageImages` 4, `ShaderPassImages` 4, `DynamicImageSettings` 2, `GlImage` 1, `ShaderPass` 2; `Backend` e `ShaderPass`
+  cambiati: la copia senza immagine e le immagini variabili senza le immagini degli stadi), `Tests.D3BackendScene` 36 (2 nuovi
+  nell'adattatore, 1 mars_city1), `Tests.OpenGl` 260, a Win32 e Win64.

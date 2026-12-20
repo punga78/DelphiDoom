@@ -1,0 +1,99 @@
+# Slice 8: the copy of _currentRender with the real idImage::CopyFramebuffer (oversized buffer): the first post process view of
+# 640 x 480 makes the texture again at 1024 x 512 (from the 16 x 16 of R_RGBA8Image) and RB_SetProgramEnvironment reads that
+# upload size; a smaller view in the next frame copies into it without making it again; a larger one makes it larger; a view
+# that is not at the origin copies its own rectangle; g_lowresFullscreenFX copies 512 x 512.
+config units=4 imageunits=16 width=640 height=480 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+image _fog 1 10
+image _fogEnter 1 11
+image _default 1 12
+image _black 1 13
+image textures/a 1 20
+image textures/b 1 21
+glimage _currentRender 16 16
+glimage _scratch 16 16
+glimage _scratch2 16 16
+glimage _cinematic 16 16
+image textures/n 1 22
+material plain 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/a 0 0 0 0 0 0 0 0 0
+material haze 1 3 100 0 0
+stage 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 0
+newstage 21 22 1 2 3 4 0 2 _currentRender textures/n
+material post 1 3 100 0 0
+stage 0 0 0 0 0 0 0 textures/b 5 0 0 0 0 0 0 0 0
+stagex 0 0x03 0 0
+setbuffer 0x0405 1
+view 1 0 0 0 639 479 0 0 639 479
+eye 10 20 30
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 haze 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 post 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+view 1 0 0 0 319 239 0 0 319 239
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 haze 0 0 319 239 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+view 1 0 20 30 1299 829 0 0 1279 799
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 plain 0 0 1279 799 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 haze 0 0 1279 799 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+cvar g_lowresFullscreenFX 1
+view 1 0 0 0 639 479 0 0 639 479
+eye 1 2 3
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+surf 0 haze 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
