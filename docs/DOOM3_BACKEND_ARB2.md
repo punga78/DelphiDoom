@@ -127,7 +127,7 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
 | 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 (**fatta**, 2026-12-20, con la nebbia e la fusione della fetta 7: vedi §11) |
 | 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 (**fatta con la fetta 6**: `TD3FogLightPass`, §11) |
-| 8 | Sottoviste: crop, `CaptureRenderToImage`, piano di taglio (`_alphaNotch`), `GL_Cull` invertito | golden di uno specchio e di uno stadio | 2 |
+| 8 | Sottoviste: crop, `CaptureRenderToImage`, piano di taglio (`_alphaNotch`), `GL_Cull` invertito | golden di uno specchio e di uno stadio | 2 (**fatta**, 2026-12-20: copie, immagini delle sottoviste e cinematiche, vedi §12) |
 | 9 | Collegamento: `Doom3 -render` (finestra) e mars_city1 a occhio; misure solo dopo | prova a mano (`docs\PROVE_A_MANO.md`) | 3 |
 
 Totale indicativo: 25-30 giorni. Licenza: le unit derivate dai `.cpp` del renderer sono GPL v3 o successiva con gli
@@ -257,3 +257,20 @@ superficie senza indici delle catene della nebbia non si disegnava). Restano ecc
 dinamiche (fetta 8), `megaTexture`, stadi con programmi senza numeri (fetta 4); `R_WobbleskyTexGen` non e' nell'harness.
 Dettagli, difetti conservati e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 133,
 `Tests.D3BackendScene` 32, `Tests.OpenGl` 260.
+## 12. Fetta 8 fatta (2026-12-20, ondata R2): sottoviste, copie del framebuffer, cinematiche
+
+`RC_COPY_RENDER` (`RB_CopyRender`) con il comando che porta crop e immagine; `idImage::CopyFramebuffer` e
+`idImage::UploadScratch` in `TD3GlImage` (`ID3BackendCopyImage`); `RB_BindVariableStageImage` intero in `TD3ShaderPass`
+(cinematiche e immagini degli stadi delle sottoviste, `ID3BackendVariableStageImages`); `TD3DynamicStageImages` (`stage->image`
+di `R_RemoteRender`/`R_MirrorRender`/`R_XrayRender`, condiviso e mai azzerato come nel materiale dell'originale);
+`TD3ShaderPassImages` (la prima realizzazione di `ID3BackendShaderPassImages`: `_currentRender` vera); l'adattatore emette la
+copia del crop della sottovista nell'immagine dello stadio. Rispetto al §3 e al §6: crop, piano di taglio (`_alphaNotch`) e
+`GL_Cull` invertito erano gia' della fetta 2 (scenario `depth_mirror`) e del frontend (`TD3RenderCrops`); la fetta 7 (nebbia e
+fusione) era stata fatta con la 6. Le eccezioni `ED3BackendException` lasciate per `RC_COPY_RENDER`, le immagini dinamiche e le
+cinematiche non ci sono piu'; resta `megaTexture` (nessun dato la usa). Oracoli: `Build-Harness-Images.ps1` (scenario `copy`, 277
+righe) e il nuovo `Build-Harness-Subviews.ps1` (3 scenari, 2073 righe), uguali riga per riga a Win32 e Win64; mars_city1 (8 viste
+della partenza e 3 dello specchio del bagno, `SS_SUBVIEW`: 9713 righe) uguale al vero backend salvo 27 occhi nello spazio
+dell'entita' e 31 piani della nebbia (le categorie x87 della fetta 6). **Non provato**: stadi remoti, specchio a stadio e xray
+su dati veri (mars_city1 non ne ha), le cinematiche vere (nei test sono un finto su entrambi i lati; un adattatore su
+`IRoqPlayer` e' della fetta 9 e non avra' la parita' dei pixel), un contesto GL vero. Dettagli in `IdTech4\D3Backend\CLAUDE.md`.
+Suite: `Tests.D3Backend` 209, `Tests.D3BackendScene` 36, `Tests.OpenGl` 260.

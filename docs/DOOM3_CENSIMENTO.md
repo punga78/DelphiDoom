@@ -1,4 +1,4 @@
-﻿# Doom 3: dalle librerie a un eseguibile che parte (issue #255)
+# Doom 3: dalle librerie a un eseguibile che parte (issue #255)
 
 Censimento dei moduli del C++ (`Reference\doom3\neo`, righe contate il 2026-11-17 su `.cpp` e `.h`), cosa e' gia' stato portato (verificato con `grep` sulle unit di `Framework\` e `IdTech4\`, non a memoria), cosa manca per un eseguibile `Doom3` che carica una mappa **senza renderer** (caricamento di mappa e dichiarazioni, entita' e classi del gioco, script, rete, `idCommon` e `idSys` di sistema), e le fasi con dipendenze. Modello: `docs\QUAKE3_CENSIMENTO.md`.
 
@@ -262,3 +262,10 @@ Fatto (dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "Fisica del giocatore"): 
 ### Fisica e animazioni del giocatore insieme (2026-12-20)
 
 Unione di Q3 e Q5 (dettagli in `IdTech4\D3Game\CLAUDE.md`, sezione "Unione della fisica"): i flag di `Move` dello script del giocatore vengono dalla fisica, `AI_RUN` dalla stamina vera, `testUsercmd` ha un solo insieme di comandi (`clear` rilascia anche le mosse). Su `mars_city1` le gambe camminano dopo l'intro, stesse cifre a Win32 e Win64. **Resta**: l'oracolo C++ dell'ordine di `Think`; `pm_stamina` letto in due posti (cvar per la fisica, argomenti di spawn per lo script).
+
+### Backend ARB2, fetta 8 (2026-12-20)
+
+`RC_COPY_RENDER`, `idImage::CopyFramebuffer`/`UploadScratch`, `_currentRender` vera, immagini degli stadi delle sottoviste e
+cinematiche (`RB_BindVariableStageImage`) in `IdTech4\D3Backend`, con parita' riga per riga sul C++ vero (scenari sintetici e
+mars_city1 con lo specchio del bagno); restano `megaTexture` e le cinematiche dei materiali veri (fetta 9). Dettagli in
+`docs\DOOM3_BACKEND_ARB2.md` (§12) e `IdTech4\D3Backend\CLAUDE.md`.
