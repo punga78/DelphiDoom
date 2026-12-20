@@ -50,6 +50,8 @@ type
       const ASort: Single; const AFlags: Integer; const APolygonOffset: Single);
     /// <summary>Adds a stage and its image (nil for none)</summary>
     procedure AddStage(const AStage: TMaterialStage; const AImage: ID3BackendImage);
+    /// <summary>Changes the last stage added (its image stays)</summary>
+    procedure ReplaceLastStage(const AStage: TMaterialStage);
     /// <summary>Adds an image of a fragment program to the last stage (nil for a NULL slot)</summary>
     procedure AddFragmentImage(const AImage: ID3BackendImage);
     /// <summary>The members of the shader passes</summary>
@@ -125,6 +127,11 @@ begin
   FStages := FStages + [AStage];
   FImages := FImages + [AImage];
   SetLength(FFragmentImages, Length(FStages));
+end;
+
+procedure TTestD3BackendMaterial.ReplaceLastStage(const AStage: TMaterialStage);
+begin
+  FStages[High(FStages)] := AStage;
 end;
 
 procedure TTestD3BackendMaterial.AddFragmentImage(const AImage: ID3BackendImage);

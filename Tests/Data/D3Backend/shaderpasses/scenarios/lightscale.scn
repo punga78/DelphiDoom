@@ -1,0 +1,69 @@
+# RB_STD_LightScale: a light brighter than tr.backEndRendererMaxLight (999) makes the overbright, the full screen quads until
+# it is reached (and the scissor of the view); a mirror view; r_useScissor 0; r_skipLightScale.
+config units=4 imageunits=16 width=640 height=480 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+image _currentRender 1 7
+image _scratch 1 8
+image _scratch2 1 9
+image _fog 1 10
+image _fogEnter 1 11
+upload _currentRender 1024 512
+image textures/a 1 20
+image textures/b 1 21
+image textures/n 1 22
+image textures/cube 3 23
+material plain 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/a 0 0 0 0 0 0 0 0 0
+material bright 1 1 0 0 0
+stage 0 0 0 1 2 3 0 - 0 0 0 0 0 0 0 0 0
+setbuffer 0x0405 1
+view 1 0 0 0 639 479 30 40 500 400
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+light bright 0 1 0 0 0 1 2500 3 7000
+surf 0 plain 30 40 500 400 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+view 1 1 0 0 639 479 0 0 639 479
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+light bright 0 1 0 0 0 1 1500 3 7
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+cvar r_useScissor 0
+drawview
+execute
+cvar r_useScissor 1
+cvar r_skipLightScale 1
+view 1 0 0 0 639 479 0 0 639 479
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+light bright 0 1 0 0 0 1 2500 3 7000
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+dump

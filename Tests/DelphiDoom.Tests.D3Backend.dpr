@@ -110,7 +110,10 @@ uses
   DelphiDoom.Tests.D3Backend.ShadowParity in 'Source\DelphiDoom.Tests.D3Backend.ShadowParity.pas',
   DelphiDoom.Tests.D3Backend.ShadowCache in 'Source\DelphiDoom.Tests.D3Backend.ShadowCache.pas',
   DelphiDoom.Tests.D3Backend.LightInteractionPass in 'Source\DelphiDoom.Tests.D3Backend.LightInteractionPass.pas',
-  DelphiDoom.Tests.D3Backend.MarsCityShadows in 'Source\DelphiDoom.Tests.D3Backend.MarsCityShadows.pas';
+  DelphiDoom.Tests.D3Backend.MarsCityShadows in 'Source\DelphiDoom.Tests.D3Backend.MarsCityShadows.pas',
+  DelphiDoom.Tests.D3Backend.FakeShaderPassImages in 'Source\DelphiDoom.Tests.D3Backend.FakeShaderPassImages.pas',
+  DelphiDoom.Tests.D3Backend.FakeProgramNumbers in 'Source\DelphiDoom.Tests.D3Backend.FakeProgramNumbers.pas',
+  DelphiDoom.Tests.D3Backend.ShaderPassParity in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassParity.pas';
 
 var
   Runner: ITestRunner;
