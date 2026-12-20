@@ -6,7 +6,7 @@
 {  of idImage that give a texture to GL. GenerateImage, GenerateCubeImage,     }
 {  GetDownsize, SetImageFilterAndRepeat, PurgeImage, Bind (with the load on    }
 {  demand of ActuallyLoadImage through the generator), MakeDefault of          }
-{  Image_init.cpp.                                                             }
+{  Image_init.cpp; CopyFramebuffer and UploadScratch (slice 8).               }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
 {  This unit is derived from the Doom 3 GPL source code and is therefore       }
@@ -35,6 +35,7 @@ uses
   DelphiDoom.D3Backend.ImageSettings.Intf,
   DelphiDoom.D3Backend.ImageFormatSelector,
   DelphiDoom.D3Backend.Image.Intf,
+  DelphiDoom.D3Backend.CopyImage.Intf,
   DelphiDoom.D3Backend.GeneratedImage.Intf;
 
 type
@@ -43,7 +44,7 @@ type
   ///   time (the generator gives the pixels) and binds it on the current unit; the precompressed files, the partial
   ///   images, the background loads and the statistics of the original are not here
   /// </summary>
-  TD3GlImage = class(TInterfacedObject, ID3BackendImage, ID3GeneratedImage)
+  TD3GlImage = class(TInterfacedObject, ID3BackendImage, ID3BackendCopyImage, ID3GeneratedImage)
   strict private
     FDevice: ID3GlDevice;
     FState: ID3GlState;
@@ -95,6 +96,22 @@ type
       const AFilter: TMaterialTextureFilter; const AAllowDownSize: Boolean; const ADepth: TMaterialTextureDepth);
     /// <summary>idImage::MakeDefault</summary>
     procedure MakeDefault;
+    /// <summary>
+    ///   idImage::CopyFramebuffer (slice 8): bound first (the generator gives the texture of an image not loaded),
+    ///   then the rectangle of the back buffer, the texture made again with a power of two size when it cannot hold
+    ///   it, the last column and row duplicated for the bilinear filter, linear and clamped
+    /// </summary>
+    procedure CopyFramebuffer(const AX, AY, AImageWidth, AImageHeight: Integer; const AUseOversizedBuffer,
+      ALowResFullscreenFx: Boolean);
+    /// <summary>
+    ///   idImage::UploadScratch (slice 8): the pixels of a cinematic as a 2D texture, or as a cube map when ARows is
+    ///   ACols * 6; a sub upload when the size is the same. ED3BackendException if APixels is shorter than the size
+    /// </summary>
+    procedure UploadScratch(const APixels: TBytes; const ACols, ARows: Integer);
+    /// <summary>uploadWidth</summary>
+    function GetUploadWidth: Integer;
+    /// <summary>uploadHeight</summary>
+    function GetUploadHeight: Integer;
     /// <summary>idImage::PurgeImage: the texture deleted, the bound textures of every unit forgotten</summary>
     procedure PurgeImage;
     /// <summary>A new glConfig (the context made or lost): the original reads the global at every call</summary>
@@ -141,6 +158,7 @@ resourcestring
   SGlImageNotPowerOfTwo = 'R_CreateImage: not a power of 2 image';
   // the text of common->FatalError in Image_process.cpp
   SGlImageMipMapSize = 'R_MipMap called with size %d,%d';
+  SGlImageScratchPixels = 'UploadScratch: %d bytes for %d x %d pixels';
 
 const
   // mipBlendColors of Image_load.cpp: the colour of every mip level with image_colorMipLevels
@@ -580,6 +598,158 @@ begin
   GenerateImage(LPixels, DEFAULT_SIZE, DEFAULT_SIZE, TMaterialTextureFilter.Default, True,
     TMaterialTextureRepeat.Repeated, TMaterialTextureDepth.Default);
   FDefaulted := True;
+end;
+
+procedure TD3GlImage.CopyFramebuffer(const AX, AY, AImageWidth, AImageHeight: Integer; const AUseOversizedBuffer,
+  ALowResFullscreenFx: Boolean);
+var
+  LImageWidth, LImageHeight: Integer;
+  LPotWidth, LPotHeight: Integer;
+  LJunk: TBytes;
+begin
+  Bind;
+
+  LImageWidth := AImageWidth;
+  LImageHeight := AImageHeight;
+  if ALowResFullscreenFx then
+  begin
+    LImageWidth := 512;
+    LImageHeight := 512;
+  end;
+
+  // if the size isn't a power of 2, the image must be increased in size
+  LPotWidth := MakePowerOfTwo(LImageWidth);
+  LPotHeight := MakePowerOfTwo(LImageHeight);
+
+  GetDownsize(LImageWidth, LImageHeight);
+  GetDownsize(LPotWidth, LPotHeight);
+
+  FDevice.ReadBuffer(GL_BACK);
+
+  // only resize if the current dimensions can't hold it at all, otherwise subview renderings could thrash this
+  if (AUseOversizedBuffer and ((FUploadWidth < LPotWidth) or (FUploadHeight < LPotHeight))) or
+    (not AUseOversizedBuffer and ((FUploadWidth <> LPotWidth) or (FUploadHeight <> LPotHeight))) then
+  begin
+    FUploadWidth := LPotWidth;
+    FUploadHeight := LPotHeight;
+    if (LPotWidth = LImageWidth) and (LPotHeight = LImageHeight) then
+      FDevice.CopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, AX, AY, LImageWidth, LImageHeight, 0)
+    else
+    begin
+      // we need to create a dummy image with power of two dimensions, then do a qglCopyTexSubImage2D of the data we
+      // want (the junk is black: the green strip of the original is disabled)
+      SetLength(LJunk, LPotWidth * LPotHeight * 4);
+      FillChar(Pointer(LJunk)^, Length(LJunk), 0);
+      FDevice.TexImage2D(GL_TEXTURE_2D, 0, GL_RGB, LPotWidth, LPotHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+        Pointer(LJunk));
+      FDevice.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, AX, AY, LImageWidth, LImageHeight);
+    end;
+  end
+  else
+    // otherwise, just subimage upload it so that drivers can tell we are going to be changing it and don't try and
+    // do a texture compression or some other silliness
+    FDevice.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, AX, AY, LImageWidth, LImageHeight);
+
+  // if the image isn't a full power of two, duplicate an extra row and/or column to fix bilerps
+  if LImageWidth <> LPotWidth then
+    FDevice.CopyTexSubImage2D(GL_TEXTURE_2D, 0, LImageWidth, 0, AX + LImageWidth - 1, AY, 1, LImageHeight);
+  if LImageHeight <> LPotHeight then
+    FDevice.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, LImageHeight, AX, AY + LImageHeight - 1, LImageWidth, 1);
+
+  FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+  FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+end;
+
+procedure TD3GlImage.UploadScratch(const APixels: TBytes; const ACols, ARows: Integer);
+var
+  LRows: Integer;
+  LFace: Integer;
+  LFaceBytes: Integer;
+begin
+  // the original reads the pixels it is given without a size: a short buffer would be read beyond its end
+  if (ACols < 1) or (ARows < 1) or (Int64(Length(APixels)) < Int64(ACols) * ARows * 4) then
+    raise ED3BackendException.CreateFmt(SGlImageScratchPixels, [Length(APixels), ACols, ARows]);
+  // if rows = cols * 6, assume it is a cube map animation
+  if ARows = ACols * 6 then
+  begin
+    if FTextureType <> TD3TextureType.Cubic then
+    begin
+      FTextureType := TD3TextureType.Cubic;
+      // for a non-sub upload
+      FUploadWidth := -1;
+    end;
+
+    Bind;
+
+    LRows := ARows div 6;
+    LFaceBytes := ACols * LRows * 4;
+    // if the scratchImage isn't in the format we want, specify it as a new texture
+    if (ACols <> FUploadWidth) or (LRows <> FUploadHeight) then
+    begin
+      FUploadWidth := ACols;
+      FUploadHeight := LRows;
+
+      // upload the base level
+      for LFace := 0 to 5 do
+        FDevice.TexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X_EXT + Cardinal(LFace), 0, GL_RGB8, ACols, LRows, 0,
+          GL_RGBA, GL_UNSIGNED_BYTE, @APixels[LFaceBytes * LFace]);
+    end
+    else
+      // otherwise, just subimage upload it so that drivers can tell we are going to be changing it and don't try and
+      // do a texture compression
+      for LFace := 0 to 5 do
+        FDevice.TexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X_EXT + Cardinal(LFace), 0, 0, 0, ACols, LRows, GL_RGBA,
+          GL_UNSIGNED_BYTE, @APixels[LFaceBytes * LFace]);
+    // the filters are set on the 2D target, as in the original
+    FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // no other clamp mode makes sense
+    FDevice.TexParameteri(GL_TEXTURE_CUBE_MAP_EXT, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    FDevice.TexParameteri(GL_TEXTURE_CUBE_MAP_EXT, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  end
+  else
+  begin
+    // otherwise, it is a 2D image
+    if FTextureType <> TD3TextureType.Texture2D then
+    begin
+      FTextureType := TD3TextureType.Texture2D;
+      // for a non-sub upload
+      FUploadWidth := -1;
+    end;
+
+    Bind;
+
+    // if the scratchImage isn't in the format we want, specify it as a new texture
+    if (ACols <> FUploadWidth) or (ARows <> FUploadHeight) then
+    begin
+      FUploadWidth := ACols;
+      FUploadHeight := ARows;
+      FDevice.TexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, ACols, ARows, 0, GL_RGBA, GL_UNSIGNED_BYTE, Pointer(APixels));
+    end
+    else
+      // otherwise, just subimage upload it so that drivers can tell we are going to be changing it and don't try and
+      // do a texture compression
+      FDevice.TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, ACols, ARows, GL_RGBA, GL_UNSIGNED_BYTE, Pointer(APixels));
+    FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // these probably should be clamp, but we have a lot of issues with editor geometry coming out with texcoords
+    // slightly off one side, resulting in a smear across the entire polygon
+    FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    FDevice.TexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  end;
+end;
+
+function TD3GlImage.GetUploadWidth: Integer;
+begin
+  Result := FUploadWidth;
+end;
+
+function TD3GlImage.GetUploadHeight: Integer;
+begin
+  Result := FUploadHeight;
 end;
 
 end.

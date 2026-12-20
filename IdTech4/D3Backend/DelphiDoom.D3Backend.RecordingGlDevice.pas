@@ -193,6 +193,17 @@ type
     procedure EndPrimitives;
     /// <summary>glVertex2f with the bits of the two floats</summary>
     procedure Vertex2f(const AX, AY: Single);
+    /// <summary>glReadBuffer($mode)</summary>
+    procedure ReadBuffer(const AMode: Cardinal);
+    /// <summary>glCopyTexImage2D($target,level,$internal format,x,y,width,height,border)</summary>
+    procedure CopyTexImage2D(const ATarget: Cardinal; const ALevel: Integer; const AInternalFormat: Cardinal;
+      const AX, AY, AWidth, AHeight, ABorder: Integer);
+    /// <summary>glCopyTexSubImage2D($target,level,x offset,y offset,x,y,width,height)</summary>
+    procedure CopyTexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AX, AY, AWidth,
+      AHeight: Integer);
+    /// <summary>glTexSubImage2D with the hash of the pixels (plain formats and types)</summary>
+    procedure TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth, AHeight: Integer;
+      const AFormat, AType: Cardinal; const APixels: Pointer);
   end;
 
 implementation
@@ -619,6 +630,36 @@ end;
 procedure TD3RecordingGlDevice.Vertex2f(const AX, AY: Single);
 begin
   Write('glVertex2f', [TGlValue.FromSingle(AX), TGlValue.FromSingle(AY)]);
+end;
+
+procedure TD3RecordingGlDevice.ReadBuffer(const AMode: Cardinal);
+begin
+  Write('glReadBuffer', [TGlValue.FromEnum(AMode)]);
+end;
+
+procedure TD3RecordingGlDevice.CopyTexImage2D(const ATarget: Cardinal; const ALevel: Integer;
+  const AInternalFormat: Cardinal; const AX, AY, AWidth, AHeight, ABorder: Integer);
+begin
+  Write('glCopyTexImage2D', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(ALevel),
+    TGlValue.FromEnum(AInternalFormat), TGlValue.FromInteger(AX), TGlValue.FromInteger(AY),
+    TGlValue.FromInteger(AWidth), TGlValue.FromInteger(AHeight), TGlValue.FromInteger(ABorder)]);
+end;
+
+procedure TD3RecordingGlDevice.CopyTexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AX, AY,
+  AWidth, AHeight: Integer);
+begin
+  Write('glCopyTexSubImage2D', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(ALevel),
+    TGlValue.FromInteger(AXOffset), TGlValue.FromInteger(AYOffset), TGlValue.FromInteger(AX),
+    TGlValue.FromInteger(AY), TGlValue.FromInteger(AWidth), TGlValue.FromInteger(AHeight)]);
+end;
+
+procedure TD3RecordingGlDevice.TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth,
+  AHeight: Integer; const AFormat, AType: Cardinal; const APixels: Pointer);
+begin
+  Write('glTexSubImage2D', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(ALevel),
+    TGlValue.FromInteger(AXOffset), TGlValue.FromInteger(AYOffset), TGlValue.FromInteger(AWidth),
+    TGlValue.FromInteger(AHeight), TGlValue.FromEnum(AFormat), TGlValue.FromEnum(AType),
+    TGlValue.FromPointer(APixels)]);
 end;
 
 end.

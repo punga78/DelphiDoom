@@ -158,6 +158,10 @@ type
     HasWorldSpace: Boolean;
     /// <summary>The index of the world space in Spaces, when HasWorldSpace</summary>
     WorldSpace: Integer;
+    /// <summary>floatTime (2026-12-20, slice 8): renderView.time * 0.001, the clock of the cinematics</summary>
+    FloatTime: Single;
+    /// <summary>renderView.shaderParms[11]: the time offset of the cinematics, in seconds</summary>
+    CinematicTimeOffset: Single;
   end;
 
   /// <summary>renderCommand_t</summary>
@@ -173,12 +177,23 @@ type
     Buffer: Cardinal;
     /// <summary>setBufferCommand_t.frameCount</summary>
     FrameCount: Integer;
+    /// <summary>copyRenderCommand_t.x, y (2026-12-20, slice 8): the corner of the crop in the back buffer</summary>
+    CopyX, CopyY: Integer;
+    /// <summary>copyRenderCommand_t.imageWidth, imageHeight: the size of the crop</summary>
+    CopyWidth, CopyHeight: Integer;
+    /// <summary>
+    ///   copyRenderCommand_t.image: the image the crop is copied into (an ID3BackendCopyImage); nil copies nothing
+    /// </summary>
+    CopyImage: ID3BackendImage;
     /// <summary>A command of the kind, without a view</summary>
     class function Make(const AKind: TD3BackendCommandKind): TD3BackendCommand; static;
     /// <summary>RC_DRAW_VIEW of the view</summary>
     class function MakeDrawView(const AView: TD3BackendView): TD3BackendCommand; static;
     /// <summary>RC_SET_BUFFER</summary>
     class function MakeSetBuffer(const ABuffer: Cardinal; const AFrameCount: Integer): TD3BackendCommand; static;
+    /// <summary>RC_COPY_RENDER of a crop into an image (slice 8)</summary>
+    class function MakeCopyRender(const AX, AY, AWidth, AHeight: Integer;
+      const AImage: ID3BackendImage): TD3BackendCommand; static;
   end;
 
 implementation
@@ -203,6 +218,17 @@ begin
   Result := Make(TD3BackendCommandKind.SetBuffer);
   Result.Buffer := ABuffer;
   Result.FrameCount := AFrameCount;
+end;
+
+class function TD3BackendCommand.MakeCopyRender(const AX, AY, AWidth, AHeight: Integer;
+  const AImage: ID3BackendImage): TD3BackendCommand;
+begin
+  Result := Make(TD3BackendCommandKind.CopyRender);
+  Result.CopyX := AX;
+  Result.CopyY := AY;
+  Result.CopyWidth := AWidth;
+  Result.CopyHeight := AHeight;
+  Result.CopyImage := AImage;
 end;
 
 end.

@@ -172,6 +172,18 @@ type
     procedure EndPrimitives;
     /// <summary>glVertex2f</summary>
     procedure Vertex2f(const AX, AY: Single);
+    // slice 8 (2026-12-20): the copies of the framebuffer and the uploads of the scratch images
+    /// <summary>glReadBuffer</summary>
+    procedure ReadBuffer(const AMode: Cardinal);
+    /// <summary>glCopyTexImage2D: AInternalFormat is a GLenum, as in the binding</summary>
+    procedure CopyTexImage2D(const ATarget: Cardinal; const ALevel: Integer; const AInternalFormat: Cardinal;
+      const AX, AY, AWidth, AHeight, ABorder: Integer);
+    /// <summary>glCopyTexSubImage2D</summary>
+    procedure CopyTexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AX, AY, AWidth,
+      AHeight: Integer);
+    /// <summary>glTexSubImage2D: APixels points to AWidth x AHeight pixels of the format and type</summary>
+    procedure TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth, AHeight: Integer;
+      const AFormat, AType: Cardinal; const APixels: Pointer);
   end;
 
 implementation

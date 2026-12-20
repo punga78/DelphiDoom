@@ -33,7 +33,8 @@ uses
   DelphiDoom.D3Backend.Materials.Intf,
   DelphiDoom.D3Backend.VertexCacheAllocator.Intf,
   DelphiDoom.D3Backend.SpaceMap.Intf,
-  DelphiDoom.D3Backend.ShadowAdapter.Intf;
+  DelphiDoom.D3Backend.ShadowAdapter.Intf,
+  DelphiDoom.D3Backend.DynamicStageImages.Intf;
 
 type
   /// <summary>
@@ -52,6 +53,8 @@ type
   ///   <para>2026-12-20, slice 6: the dynamic texture coordinates of a sky surface (R_SkyboxTexGen,
   ///   R_WobbleskyTexGen of R_AddDrawSurf), the eye, the xray subview and the xray index of the entities, the falloff
   ///   image of the lights, and the world space of a view with a fog light.</para>
+  ///   <para>2026-12-20, slice 8: RC_COPY_RENDER of a remote, mirror or xray stage copies the crop of its subview
+  ///   into the image the stage takes (ID3BackendDynamicStageImages); the time of the cinematics.</para>
   /// </summary>
   TD3BackendSceneAdapter = class sealed
   strict private
@@ -59,6 +62,7 @@ type
     FDefs: ID3RenderDefs;
     FCache: ID3VertexCacheAllocator;
     FShadows: ID3BackendShadowAdapter;
+    FDynamicStages: ID3BackendDynamicStageImages;
     FAmbientCaches: TDictionary<NativeInt, Integer>;
     FKeptSurfaces: TList<ID3TriSurface>;
     FPartialSurfaces: Integer;
@@ -73,6 +77,8 @@ type
     function SkyTexCoords(const ASurface: TD3DrawSurf; const ABackendSurface: TD3BackendSurface;
       const ASpace: TD3BackendSpace; const AScene: TD3SceneResult): Integer;
     procedure AddCommands(const AScene: TD3SceneResult; const ACommands: TList<TD3BackendCommand>);
+    function CopyRenderCommand(const ASubview: TD3SubviewRequest;
+      const ASubviewScene: TD3SceneResult): TD3BackendCommand;
   public
     /// <summary>
     ///   The adapter on the materials of the backend, the definitions of the world of the frontend (the entities for
@@ -80,7 +86,15 @@ type
     ///   (EArgumentNilException if one is nil); AShadows may be nil
     /// </summary>
     constructor Create(const AMaterials: ID3BackendMaterials; const ADefs: ID3RenderDefs;
-      const ACache: ID3VertexCacheAllocator; const AShadows: ID3BackendShadowAdapter);
+      const ACache: ID3VertexCacheAllocator; const AShadows: ID3BackendShadowAdapter); overload;
+    /// <summary>
+    ///   The adapter with the images of the subview stages (slice 8): the copy of a remote, mirror or xray stage
+    ///   goes into the image it gives; without them (the other constructor, or nil) such a copy is an
+    ///   ED3BackendException
+    /// </summary>
+    constructor Create(const AMaterials: ID3BackendMaterials; const ADefs: ID3RenderDefs;
+      const ACache: ID3VertexCacheAllocator; const AShadows: ID3BackendShadowAdapter;
+      const ADynamicStages: ID3BackendDynamicStageImages); overload;
     destructor Destroy; override;
     /// <summary>
     ///   A new frame: the handles of the vertex cache of the frame before are forgotten (call it with
@@ -105,6 +119,7 @@ implementation
 
 uses
   System.SysUtils,
+  DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.ViewSetup,
   DelphiDoom.D3Render.LightDef,
@@ -130,11 +145,21 @@ resourcestring
   SSceneAdapterWobbleSky = 'The wobble sky %s is not a material of the shader passes';
   SSceneAdapterNoShadows =
     'The light %d has shadows and the scene adapter has no shadow adapter (the stencil shadows are slice 3)';
+  SSceneAdapterNoDynamicStages =
+    'The stage %d of %s renders a subview and the scene adapter has no images of the subview stages';
+  SSceneAdapterSubviewKind = 'The subview of the stage %d of %s is not of a stage';
 
 { TD3BackendSceneAdapter }
 
 constructor TD3BackendSceneAdapter.Create(const AMaterials: ID3BackendMaterials; const ADefs: ID3RenderDefs;
   const ACache: ID3VertexCacheAllocator; const AShadows: ID3BackendShadowAdapter);
+begin
+  Create(AMaterials, ADefs, ACache, AShadows, nil);
+end;
+
+constructor TD3BackendSceneAdapter.Create(const AMaterials: ID3BackendMaterials; const ADefs: ID3RenderDefs;
+  const ACache: ID3VertexCacheAllocator; const AShadows: ID3BackendShadowAdapter;
+  const ADynamicStages: ID3BackendDynamicStageImages);
 begin
   inherited Create;
   if not Assigned(AMaterials) then
@@ -147,7 +172,8 @@ begin
   FDefs := ADefs;
   FCache := ACache;
   FShadows := AShadows;
-  FAmbientCaches := TDictionary<NativeInt, Integer>.Create;
+  FDynamicStages := ADynamicStages;
+  FAmbientCaches :=TDictionary<NativeInt, Integer>.Create;
   FKeptSurfaces := TList<ID3TriSurface>.Create;
 end;
 
@@ -361,6 +387,9 @@ begin
     Result.Viewport := AScene.RenderView.Viewport;
     Result.Scissor := LSetup.Scissor;
     Result.ProjectionMatrix := LSetup.ProjectionMatrix;
+    // the clock of the cinematics; renderView.shaderParms[11] is not among the 8 parameters of the frontend: 0
+    Result.FloatTime := LSetup.FloatTime;
+    Result.CinematicTimeOffset := 0;
     if AScene.RenderView.HasClipPlane then
     begin
       Result.NumClipPlanes := 1;
@@ -410,9 +439,36 @@ begin
     AddCommands(AScene.SubviewScenes[LSubview.SceneIndex], ACommands);
     // R_RemoteRender, R_MirrorRender, R_XrayRender: CaptureRenderToImage of the image of the stage
     if LSubview.Kind <> TD3SubviewKind.MirrorSurface then
-      ACommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.CopyRender));
+      ACommands.Add(CopyRenderCommand(LSubview, AScene.SubviewScenes[LSubview.SceneIndex]));
   end;
   ACommands.Add(TD3BackendCommand.MakeDrawView(View(AScene)));
+end;
+
+function TD3BackendSceneAdapter.CopyRenderCommand(const ASubview: TD3SubviewRequest;
+  const ASubviewScene: TD3SceneResult): TD3BackendCommand;
+var
+  LKind: TMaterialDynamicImage;
+  LViewport: TD3ScreenRect;
+begin
+  if not Assigned(FDynamicStages) then
+    raise ED3BackendException.CreateFmt(SSceneAdapterNoDynamicStages, [ASubview.Stage.StageIndex,
+      string(ASubview.MaterialName)]);
+  case ASubview.Kind of
+    TD3SubviewKind.RemoteRender:
+      LKind := TMaterialDynamicImage.RemoteRender;
+    TD3SubviewKind.MirrorRender:
+      LKind := TMaterialDynamicImage.MirrorRender;
+    TD3SubviewKind.XRayRender:
+      LKind := TMaterialDynamicImage.XRayRender;
+  else
+    raise ED3BackendException.CreateFmt(SSceneAdapterSubviewKind, [ASubview.Stage.StageIndex,
+      string(ASubview.MaterialName)]);
+  end;
+  // the crop of the subview is the whole viewport of its view (x and y of the crop are 0); the stage takes its
+  // image now, before the view of the surface is drawn
+  LViewport := ASubviewScene.RenderView.Viewport;
+  Result := TD3BackendCommand.MakeCopyRender(0, 0, LViewport.X2 - LViewport.X1 + 1, LViewport.Y2 - LViewport.Y1 + 1,
+    FDynamicStages.CaptureImage(FMaterials.FindMaterial(ASubview.MaterialName), ASubview.Stage.StageIndex, LKind));
 end;
 
 function TD3BackendSceneAdapter.Commands(const AScene: TD3SceneResult): TArray<TD3BackendCommand>;

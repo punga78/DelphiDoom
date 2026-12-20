@@ -171,6 +171,17 @@ type
     procedure EndPrimitives;
     /// <summary>glVertex2f</summary>
     procedure Vertex2f(const AX, AY: Single);
+    /// <summary>glReadBuffer</summary>
+    procedure ReadBuffer(const AMode: Cardinal);
+    /// <summary>glCopyTexImage2D</summary>
+    procedure CopyTexImage2D(const ATarget: Cardinal; const ALevel: Integer; const AInternalFormat: Cardinal;
+      const AX, AY, AWidth, AHeight, ABorder: Integer);
+    /// <summary>glCopyTexSubImage2D</summary>
+    procedure CopyTexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AX, AY, AWidth,
+      AHeight: Integer);
+    /// <summary>glTexSubImage2D</summary>
+    procedure TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth, AHeight: Integer;
+      const AFormat, AType: Cardinal; const APixels: Pointer);
   end;
 
 implementation
@@ -537,6 +548,29 @@ end;
 procedure TD3GlDevice.Vertex2f(const AX, AY: Single);
 begin
   glVertex2f(AX, AY);
+end;
+
+procedure TD3GlDevice.ReadBuffer(const AMode: Cardinal);
+begin
+  glReadBuffer(AMode);
+end;
+
+procedure TD3GlDevice.CopyTexImage2D(const ATarget: Cardinal; const ALevel: Integer;
+  const AInternalFormat: Cardinal; const AX, AY, AWidth, AHeight, ABorder: Integer);
+begin
+  glCopyTexImage2D(ATarget, ALevel, AInternalFormat, AX, AY, AWidth, AHeight, ABorder);
+end;
+
+procedure TD3GlDevice.CopyTexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AX, AY, AWidth,
+  AHeight: Integer);
+begin
+  glCopyTexSubImage2D(ATarget, ALevel, AXOffset, AYOffset, AX, AY, AWidth, AHeight);
+end;
+
+procedure TD3GlDevice.TexSubImage2D(const ATarget: Cardinal; const ALevel, AXOffset, AYOffset, AWidth,
+  AHeight: Integer; const AFormat, AType: Cardinal; const APixels: Pointer);
+begin
+  glTexSubImage2D(ATarget, ALevel, AXOffset, AYOffset, AWidth, AHeight, AFormat, AType, APixels);
 end;
 
 end.

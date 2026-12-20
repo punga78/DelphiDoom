@@ -93,7 +93,7 @@ type
     [Test]
     [TestCase('cinematica', 'True,False')]
     [TestCase('immagine dinamica', 'False,True')]
-    procedure DovrebbeRifiutareLeImmaginiNonPortate(const ACinematic, ADynamic: Boolean);
+    procedure DovrebbeRifiutareLeImmaginiVariabiliSenzaLeImmaginiDegliStadi(const ACinematic, ADynamic: Boolean);
     [Test]
     procedure DovrebbeRifiutareIProgrammiSenzaINumeri;
     [Test]
@@ -345,7 +345,8 @@ begin
     end, ED3BackendException);
 end;
 
-procedure TTestD3BackendShaderPass.DovrebbeRifiutareLeImmaginiNonPortate(const ACinematic, ADynamic: Boolean);
+procedure TTestD3BackendShaderPass.DovrebbeRifiutareLeImmaginiVariabiliSenzaLeImmaginiDegliStadi(const ACinematic,
+  ADynamic: Boolean);
 var
   LStage: TMaterialStage;
   LView: TD3BackendView;
