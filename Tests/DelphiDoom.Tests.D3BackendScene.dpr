@@ -43,8 +43,7 @@ uses
   DelphiDoom.Tests.D3Backend.FakeInteractionImages in 'Source\DelphiDoom.Tests.D3Backend.FakeInteractionImages.pas',
   DelphiDoom.Tests.D3Backend.InteractionScenario in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenario.pas',
   DelphiDoom.Tests.D3Backend.InteractionImageNames in 'Source\DelphiDoom.Tests.D3Backend.InteractionImageNames.pas',
-  DelphiDoom.Tests.D3Backend.InteractionScenarioWriter in
-    'Source\DelphiDoom.Tests.D3Backend.InteractionScenarioWriter.pas',
+  DelphiDoom.Tests.D3Backend.InteractionScenarioWriter in 'Source\DelphiDoom.Tests.D3Backend.InteractionScenarioWriter.pas',
   DelphiDoom.Tests.D3Backend.InteractionMarsCity in 'Source\DelphiDoom.Tests.D3Backend.InteractionMarsCity.pas';
 
 var
