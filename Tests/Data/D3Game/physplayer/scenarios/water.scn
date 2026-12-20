@@ -1,0 +1,26 @@
+# wade at the feet, swim at the waist and under the head, sink, swim up; a water jump on a ledge out of the water
+box 1 0 0 -2048 -64 2048 2048 0
+box 4 0 0 -512 0 1024 512 20
+box 4 0 1024 -512 0 1890 512 45
+box 4 0 -1024 -512 -256 0 512 100
+box 1 0 -1024 -512 -256 0 512 -200
+box 1 0 1880 -512 0 2048 512 12
+gravity 0 0 -1066
+spawn 100 0 0.25
+msec 16
+cmd 127 0 0 0
+think 20
+spawn 1100 0 0.25
+think 10
+cmd 127 0 127 0
+think 10
+spawn -500 0 0
+cmd 0 0 0 0
+think 40
+cmd 127 0 127 0
+angles -30 0 0
+think 30
+spawn 1700 0 0.25
+angles 0 0 0
+cmd 127 0 0 0
+think 200
