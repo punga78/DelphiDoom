@@ -1,0 +1,94 @@
+# The texgens of the stages on the ARB2 path: the diffuse cube (normals as coordinates), the skybox (the vertexes from the eye
+# in the space of the surface, R_SkyboxTexGen), the screen and screen2 (the planes of modelview x projection), the glass warp
+# (fragment program 18 on the scratch images, the texture matrix loaded again on unit 1), the reflection without and with a
+# bump stage (environment programs 2/12 and bumpy 3/13, the tangents as attributes 9 and 10); a perforated material whose
+# alpha tested stage is a skybox (the depth fill uses the same texturing).
+config units=4 imageunits=16 width=640 height=480 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+image _currentRender 1 7
+image _scratch 1 8
+image _scratch2 1 9
+image _fog 1 10
+image _fogEnter 1 11
+upload _currentRender 1024 512
+image textures/a 1 20
+image textures/b 1 21
+image textures/n 1 22
+image textures/cube 3 23
+material diffuse 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/cube 1 0 0 0 0 0 0 0 0
+material sky 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/cube 3 0 0 0 0 0 0 0 0
+material screen 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/a 5 0 0 0 0 0 0 0 0
+stage 0 0 0 0 0 0 0 textures/b 6 1 0 1 2 1 0 3 0
+stagex 0 0x20 0 0
+material glass 1 3 3 0 0
+stage 0 0 0 0 0 0 0 textures/n 7 1 2 0 3 0 2 1 0
+stagex 0 0x65 0 0
+stage 0 0 0 0 0 0 0 textures/b 7 0 0 0 0 0 0 0 0
+stagex 0 0x20 0 0
+material reflect 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/cube 2 0 0 0 0 0 0 0 0
+material bumpy 1 1 2 0 0
+shader 1 0 0 0 0
+stage 0 0 0 0 0 0 0 textures/n 0 0 0 0 0 0 0 0 0
+stagex 1 0 0 0
+stage 0 0 0 0 0 0 0 textures/cube 2 0 0 0 0 0 0 0 0
+stagex 0 0x20 0 0
+material skygrate 1 2 2 0 0
+stage 0 1 2 0 0 0 3 textures/cube 3 0 0 0 0 0 0 0 0
+setbuffer 0x0405 1
+view 1 0 0 0 639 479 0 0 639 479
+eye 10 20 30
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+surf 0 diffuse 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 sky 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 screen 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 2 glass 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 3 reflect 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 0 bumpy 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 skygrate 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 2 1 0
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+drawview
+execute
+dump

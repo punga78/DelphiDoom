@@ -165,6 +165,34 @@ type
     procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
     /// <summary>glTexParameterfv($target,$name,ptr): the encoder has no rule for it</summary>
     procedure TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glColorPointer: the encoder follows the array</summary>
+    procedure ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glNormalPointer: the encoder follows the array</summary>
+    procedure NormalPointer(const AType: Cardinal; const AStride: Integer; const APointer: Pointer);
+    /// <summary>glVertexAttribPointerARB with normalized as 0 or 1: the encoder follows the array</summary>
+    procedure VertexAttribPointer(const AIndex: Cardinal; const ASize: Integer; const AType: Cardinal;
+      const ANormalized: Boolean; const AStride: Integer; const APointer: Pointer);
+    /// <summary>glEnableVertexAttribArrayARB(index)</summary>
+    procedure EnableVertexAttribArray(const AIndex: Cardinal);
+    /// <summary>glDisableVertexAttribArrayARB(index)</summary>
+    procedure DisableVertexAttribArray(const AIndex: Cardinal);
+    /// <summary>glProgramLocalParameter4fvARB($target,index,hash of the 4 floats)</summary>
+    procedure ProgramLocalParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+    /// <summary>glTexEnvfv($target,$name,hash of the floats)</summary>
+    procedure TexEnvfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glColor3fv(hash of the 3 floats)</summary>
+    procedure Color3fv(const AColor: PSingle);
+    /// <summary>glPushMatrix()</summary>
+    procedure PushMatrix;
+    /// <summary>glPopMatrix()</summary>
+    procedure PopMatrix;
+    /// <summary>glBegin($mode)</summary>
+    procedure BeginPrimitives(const AMode: Cardinal);
+    /// <summary>glEnd()</summary>
+    procedure EndPrimitives;
+    /// <summary>glVertex2f with the bits of the two floats</summary>
+    procedure Vertex2f(const AX, AY: Single);
   end;
 
 implementation
@@ -520,6 +548,75 @@ end;
 procedure TD3RecordingGlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
 begin
   Write('glTexParameterfv', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromPointer(AParameters)]);
+procedure TD3RecordingGlDevice.ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+  const APointer: Pointer);
+begin
+  Write('glColorPointer', [TGlValue.FromInteger(ASize), TGlValue.FromEnum(AType), TGlValue.FromInteger(AStride),
+    TGlValue.FromPointer(APointer)]);
+end;
+
+procedure TD3RecordingGlDevice.NormalPointer(const AType: Cardinal; const AStride: Integer; const APointer: Pointer);
+begin
+  Write('glNormalPointer', [TGlValue.FromEnum(AType), TGlValue.FromInteger(AStride), TGlValue.FromPointer(APointer)]);
+end;
+
+procedure TD3RecordingGlDevice.VertexAttribPointer(const AIndex: Cardinal; const ASize: Integer;
+  const AType: Cardinal; const ANormalized: Boolean; const AStride: Integer; const APointer: Pointer);
+begin
+  Write('glVertexAttribPointerARB', [TGlValue.FromInteger(Int64(AIndex)), TGlValue.FromInteger(ASize),
+    TGlValue.FromEnum(AType), TGlValue.FromInteger(Ord(ANormalized)), TGlValue.FromInteger(AStride),
+    TGlValue.FromPointer(APointer)]);
+end;
+
+procedure TD3RecordingGlDevice.EnableVertexAttribArray(const AIndex: Cardinal);
+begin
+  Write('glEnableVertexAttribArrayARB', [TGlValue.FromInteger(Int64(AIndex))]);
+end;
+
+procedure TD3RecordingGlDevice.DisableVertexAttribArray(const AIndex: Cardinal);
+begin
+  Write('glDisableVertexAttribArrayARB', [TGlValue.FromInteger(Int64(AIndex))]);
+end;
+
+procedure TD3RecordingGlDevice.ProgramLocalParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+begin
+  Write('glProgramLocalParameter4fvARB', [TGlValue.FromEnum(ATarget), TGlValue.FromInteger(Int64(AIndex)),
+    TGlValue.FromPointer(AParameters)]);
+end;
+
+procedure TD3RecordingGlDevice.TexEnvfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+begin
+  Write('glTexEnvfv', [TGlValue.FromEnum(ATarget), TGlValue.FromEnum(AName), TGlValue.FromPointer(AParameters)]);
+end;
+
+procedure TD3RecordingGlDevice.Color3fv(const AColor: PSingle);
+begin
+  Write('glColor3fv', [TGlValue.FromPointer(AColor)]);
+end;
+
+procedure TD3RecordingGlDevice.PushMatrix;
+begin
+  Write('glPushMatrix', []);
+end;
+
+procedure TD3RecordingGlDevice.PopMatrix;
+begin
+  Write('glPopMatrix', []);
+end;
+
+procedure TD3RecordingGlDevice.BeginPrimitives(const AMode: Cardinal);
+begin
+  Write('glBegin', [TGlValue.FromEnum(AMode)]);
+end;
+
+procedure TD3RecordingGlDevice.EndPrimitives;
+begin
+  Write('glEnd', []);
+end;
+
+procedure TD3RecordingGlDevice.Vertex2f(const AX, AY: Single);
+begin
+  Write('glVertex2f', [TGlValue.FromSingle(AX), TGlValue.FromSingle(AY)]);
 end;
 
 end.

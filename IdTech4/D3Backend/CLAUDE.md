@@ -390,3 +390,126 @@ Backend ARB2 di Doom 3 (issue #255, fase 8; progetto e fette in `docs\DOOM3_BACK
   `ImageFormatSelector` 6, `ImageGenerators` 4, `GlErrorCheck` 3, `GlDeviceResources` 4, `ConsolePrinter` 3,
   `GlDriverAnswers` 2, `ImageSettings` 1), Win32 e Win64; `Tests.D3BackendScene` 30 (1 nuovo, salta senza
   `DD_D3PROGRAMS_FOLDER`), `Tests.OpenGl` 258 a Win32 e Win64.
+## Fetta 6 (2026-12-20, ondata Q2): passate degli shader, texgen, nebbia, fusione e scala della luce
+
+- **Cosa c'e'**: `TD3ShaderPass` (`ShaderPass`: `RB_STD_DrawShaderPasses`, `RB_STD_T_RenderShaderPasses`,
+  `RB_SetProgramEnvironment`, `RB_SetProgramEnvironmentSpace`, `RB_BindVariableStageImage`), `TD3FogLightPass`
+  (`FogLightPass`: `RB_STD_FogAllLights`, `RB_FogPass`, `RB_T_BasicFog`, `RB_BlendLight`, `RB_T_BlendLight`,
+  `RB_RenderTriangleSurface`), `TD3LightScalePass` (`LightScalePass`: `RB_STD_LightScale`), `TD3BackendViewPasses`
+  (`ViewPasses`: `ID3BackendViewPasses` sulle tre classi e sul ciclo delle luci dato come `TD3BackendInteractionsProcedure`,
+  cioe' `TD3LightInteractionPass.Draw` o un finto), `TD3SkyTexGen` (`SkyTexGen`: `R_SkyboxTexGen`, `R_WobbleskyTexGen` e
+  l'impacchettamento delle coordinate nei blocchi della cache), `TD3ShaderPassSettings` (`r_skipAmbient`,
+  `r_skipPostProcess`, `r_skipNewAmbient`, `r_skipFogLights`, `r_skipBlendLights`, `r_skipLightScale`), e
+  `TD3BackendFactory.CreateViewPasses(Images, Cache, ShaderImages, Programs, Settings, Interactions)` (da chiamare prima di
+  `CreateBackend` con le stesse immagini e la stessa cache: la tessitura degli stadi e' condivisa con la profondita').
+  `TD3StageTexturing` ha ora **tutti i texgen del percorso ARB2**: cielo e cielo ondulato (`TexCoordPointer(3, GL_FLOAT,
+  0, dynamicTexCoords)`), schermo e schermo2, vetro (programma frammento `FPROG_GLASSWARP` 18 sulle immagini scratch, la
+  matrice ricaricata sull'unita' 1 alla fine), riflesso senza bump (`VPROG/FPROG_ENVIRONMENT` 2/12) e con bump
+  (`..._BUMPY_ENVIRONMENT` 3/13, tangenti come attributi 9 e 10); le `ED3BackendException` della fetta 2 per questi texgen
+  (anche negli stadi perforati della profondita') non ci sono piu'. I numeri dei programmi fissi sono quelli di `program_t`
+  (come `VPROG_STENCIL_SHADOW` della fetta 3): si legano, il caricamento e' la fetta 4.
+- **Il numero di superfici fatte** (il limite del contratto della fetta 2): `ID3BackendViewPasses.DrawShaderPasses(Vista,
+  Prima, Quante): Integer` e' `RB_STD_DrawShaderPasses`; `TD3Backend` la chiama con tutte le superfici e poi con il resto se
+  il numero e' minore, come `RB_STD_DrawView` (non piu' con le passate `ShaderPasses` del piano). `FogAllLights` scorre
+  tutte le luci della vista come l'originale (le passate `FogLight`/`BlendLight` del piano restano un argomento non letto).
+  Il finto `TTestD3BackendViewPasses` calcola il numero come lo stub di `harness_backend.cpp`: i 5 golden della fetta 2,
+  mars_city1 della fetta 2 e la scena dell'adattatore sono rimasti uguali.
+- **Contratti nuovi** (unit nuove): `ID3BackendShaderMaterial` (`ShaderMaterial.Intf`, letto con `Supports`: `HasAmbient`,
+  `IsPortalSky`, `SuppressInSubview`, `CullType`, `BumpStageIndex`, `TexGenRegister`, `FragmentProgramImage`; un materiale
+  senza e' `ED3BackendException`, mai un default; lo implementano `TD3BackendDeclMaterial` e il finto),
+  `ID3BackendShaderPassImages` (`ShaderPassImages.Intf`: scratch, scratch2, fog, fogEnter, la copia in `_currentRender` e la
+  sua dimensione di upload), `ID3BackendProgramNumbers` (`ProgramNumbers.Intf`: `R_FindARBProgram` per nome; **la
+  realizzazione e' della fetta 4**, altro agente), `ID3ShaderPassSettings`. **`ID3GlDevice` + 13 funzioni in coda** (58):
+  `ColorPointer`, `NormalPointer`, `VertexAttribPointer`, `EnableVertexAttribArray`, `DisableVertexAttribArray`,
+  `ProgramLocalParameter4fv`, `TexEnvfv`, `Color3fv`, `PushMatrix`, `PopMatrix`, `BeginPrimitives` (`glBegin`),
+  `EndPrimitives` (`glEnd`), `Vertex2f`; provate sotto i thunk del registratore come le altre. **Registratore**:
+  `glColor3fv` (12 byte) e `glTexEnvfv` (16 byte per `GL_TEXTURE_ENV_COLOR`, 4 altrimenti) hanno una regola dell'encoder
+  (35) e un thunk (`Genera-Thunks.ps1` rilanciato: 106).
+- **`View.Types` cambiata** (campi in coda): `TD3BackendSpace.HasEntityDef`/`XrayIndex`, `TD3BackendSurface.DynamicTexCoords`
+  (maniglia di `numVerts` `idVec3` impacchettati), `TD3BackendLight.FalloffImage`, `TD3BackendView.IsXraySubview`,
+  `ViewOrigin`, `HasWorldSpace`/`WorldSpace`. **Adattatore**: coordinate del cielo calcolate come `R_AddDrawSurf`
+  (`idMaterial::Texgen`, il primo stadio con un texgen; tempo `renderView.time * 0.001f`), occhio, xray della vista e indice
+  xray delle entita', falloff dal materiale della luce, spazio del mondo aggiunto per una luce di nebbia
+  (`TD3BackendViewSpaces.WorldSpace`).
+- **Oracolo**: `Tools\Verifica\255\Build-Harness-ShaderPasses.ps1` + `harness_shaderpasses.cpp` (copia di
+  `harness_backend.cpp`, non condiviso: la grammatica e' un soprainsieme) tagliano dal sorgente vero l'intero
+  `RB_STD_DrawView` con le funzioni elencate sopra, `R_SkyboxTexGen` di `tr_light.cpp`, `RB_RenderDrawSurfChainWithFunction`,
+  `RB_BindVariableStageImage`, `R_GlobalPointToLocal` e le costanti `DEFAULT_FOG_DISTANCE`/`FOG_ENTER` di `tr_local.h`; solo
+  `RB_ARB2_DrawInteractions` e' uno stub (`PASS`), `idImage::CopyFramebuffer` scrive `COPYFRAMEBUFFER` (la copia e' della
+  fetta 4). Scenari in `Tests\Data\D3Backend\shaderpasses\scenarios` (grammatica in `README.txt`): `stages` (condizione,
+  stadio di luce, maschera (GL_ZERO, GL_ONE), add nero, blend trasparente, matrice, offset privato, colore dei vertici
+  modulato e inverso con la seconda unita' e `glTexEnvfv`, stadio senza immagine, due facce e dietro, senza ambiente, portal
+  sky, soppresso nella sottovista, spazi, scissor, depth hack, senza indici, senza cache, sottovista xray), `texgens`,
+  `newstages` (parametri locali, immagini del programma con uno slot NULL, `r_skipNewAmbient`), `postprocess` (prima
+  chiamata fino al primo post process, copia e seconda chiamata, prima superficie post process, `r_skipPostProcess`,
+  `r_skipAmbient`, vista 2D, viewport non all'origine), `fog` (nebbia con frustum, distanza dall'alfa e di default, frustum
+  senza cache, fusione con matrice e stadio spento, fusione senza superfici globali, `r_skipFogLights`, xray,
+  `r_skipBlendLights`), `lightscale` (overbright da una luce oltre 999, specchio, `r_useScissor` 0, `r_skipLightScale`).
+  `TTestD3BackendShaderPassParity` (con `TTestD3BackendScenario.Create(Linee, True)`: le passate vere di
+  `CreateViewPasses`): **6 scenari uguali riga per riga (3305 righe) a Win32 e Win64**; il test e' stato visto fallire
+  cambiando un bit di un `glTexGenfv` della nebbia e dell'impronta delle coordinate del cielo (`texcoord=.../36` dopo
+  `glTexCoordPointer(3,$1406,0,ptr)`, la riga che prova `R_SkyboxTexGen`).
+- **mars_city1** (dati commerciali, solo a richiesta): `TTestD3BackendSceneMarsCity` (Tests.D3BackendScene) rifa' le 8 viste
+  della partenza e 8 viste dalle due piccole luci di nebbia della mappa (`light_5610`/`light_5614`, `fogs/basicfog`, raggio
+  18 20 38; la mappa ha 3 luci `fogs/basicfog` e nessuna luce di fusione su 465 contate nel `.map`): 4 viste da 120 unita'
+  e 4 dall'origine di `light_5610`; con un secondo backend con le passate vere (fattoria propria: le immagini dei materiali
+  si legano allo stato della loro fattoria) le confronta con lo scenario scritto da `TTestD3BackendScenarioWriter` in modo
+  shader (comandi della fetta 6, vertici interi) e rigiocato dal runner: 12967 righe uguali. Con
+  `DD_D3SHADERPASSES_FOLDER=<cartella fuori dal repository>` (una cartella sua: l'harness esegue ogni `.scn` della
+  cartella) scrive `mars_city1_shaderpasses.scn`, `Build-Harness-ShaderPasses.ps1 -NoBuild -External <cartella>` scrive il
+  golden del C++: **12922 righe su 12967 uguali; le 45 diverse sono 34 `glProgramEnvParameter4fvARB($8620,5,...)`**
+  (l'occhio nello spazio dell'entita' di `RB_SetProgramEnvironmentSpace`) **e 11 `glTexGenfv(GL_S,GL_OBJECT_PLANE)` di
+  `RB_T_BasicFog`** (il piano dell'attenuazione nello spazio della superficie): somme di prodotti di migliaia, dove l'x87 di
+  Delphi e il codice di bcc32c arrotondano in modo diverso. Misurato con una stampa (tolta): sulle prime 8 viste 30
+  componenti dell'occhio su 387 diverse, scarto massimo 2,4E-5 su un valore di 2,67; i piani della nebbia diversi solo
+  nella distanza, di 1-3 ULP. Provati anche l'occhio con ogni operazione in float (18 righe diverse su 22) e con il primo
+  prodotto in float (12): nessuno coincide; il compilatore dell'originale non e' bcc32c e `TD3Transform` resta quello
+  comune. Il confronto conta queste righe a parte (al massimo 34 e 11: i dati sono fissi) e fallisce su ogni altra. Stesso
+  esito a Win32 e Win64, ognuno con il golden del proprio scenario. Contenuto: 5 superfici di cielo
+  (`textures/skies/commoutside`, skybox: coordinate calcolate dal C++ e dal Delphi ognuno per se'), 22 superfici post
+  process (`glass2`, `vp1`: copia in `_currentRender` e seconda chiamata), riflessi (`glass2`, `outfactory_new2`,
+  `dropshipglassns`), programmi `heatHaze`/`heatHazeWithMask`, colore dei vertici, 7 luci di nebbia nelle viste con 19
+  superfici illuminate e il loro frustum.
+- **Difetto trovato e corretto** (in `TD3ElementsDrawer`, fetta 2): una superficie senza indici non si disegnava ("i
+  chiamanti saltano le superfici senza indici"); le catene della nebbia e della fusione non lo controllano e il C++ chiama
+  `glDrawElements(GL_TRIANGLES, 0, GL_UNSIGNED_INT, NULL)`: su mars_city1 7 righe in meno. Ora `DrawElements` senza array
+  di indici; lo scenario `fog` ha una superficie illuminata senza indici e falliva prima della correzione (riga 191). Le
+  passate della profondita' e degli shader saltano ancora quelle superfici prima di disegnare: i golden delle fette 2 e 3
+  non cambiano.
+- **Trovato e non corretto** (fuori da questa fetta, `IdTech4\D3Render`): le normali e le tangenti dei vertici di
+  `models/mapobjects/base/chairs/chair3` (4 superfici) cambiano da un'esecuzione all'altra della stessa build (due
+  esportazioni Win32 di seguito: 1900 righe `vertx` diverse, posizioni e `st` uguali): memoria non inizializzata o un ordine
+  non deterministico nel calcolo dei vertici del modello. Le righe GL non cambiano (quei materiali non leggono normali e
+  tangenti), ma un materiale con riflesso o programmi su quel modello le leggerebbe. Le viste dalle luci di nebbia (yaw
+  multipli di 90 gradi) hanno assi della vista diversi tra Win32 e Win64 (`Sin`/`Cos` del test in `Extended` e in
+  `Double`): ogni piattaforma e' confrontata col golden del proprio scenario.
+- **Cosa e' provato con dati indipendenti e cosa no**: indipendenti dal Delphi sono le operazioni del C++ (piani dei
+  texgen, piani della nebbia, coordinate del cielo, ambiente dei programmi, matrici delle texture, scala della luce, numero
+  di superfici e seconda chiamata); **condivisi** sono gli stadi, i registri, i vertici, le superfici e le luci della scena
+  (scritti dal Delphi nello scenario: la logica del frontend e dei materiali non e' confrontata qui) e i numeri dei
+  programmi (`TTestD3BackendProgramNumbers`: un numero per nome da 100).
+- **Difetti conservati** (nei golden): `RB_BlendLight` esce se non ci sono superfici globali anche con superfici locali;
+  il colore dei vertici con colore 1 non attiva la seconda unita'; uno stadio senza immagine non lega nulla (la profondita'
+  lo rifiuta); la matrice di uno spazio si carica solo dopo `HasAmbient`/`IsPortalSky` ma prima del controllo degli indici e
+  della cache; il vetro ricarica la matrice dello stadio sull'unita' 1 alla fine; con `r_skipPostProcess` e una prima
+  superficie post process la seconda chiamata riparte da 0 e da' ancora 0; una vista 2D segna `_currentRender` copiato
+  senza copiarlo; la nebbia in una sottovista xray non si disegna.
+- **Differenze dall'originale** (eccezioni dichiarate, `ED3BackendException`): uno stadio con cinematica
+  (`RB_BindVariableStageImage`: le cinematiche non sono portate), uno stadio con immagine dinamica (specchio, remoto, xray:
+  la loro immagine e' quella copiata dalla sottovista, fetta 8), un `megaTexture`, uno stadio con programmi senza
+  `ID3BackendProgramNumbers` (fetta 4), un cielo senza coordinate dinamiche, un vetro o una copia di `_currentRender` senza
+  `ID3BackendShaderPassImages`, un riflesso con un bump senza immagine, una luce di fusione senza falloff o con uno stadio
+  senza immagine (il C++ dereferenzia NULL), una nebbia senza spazio del mondo, una superficie di nebbia senza cache
+  (`RB_DrawElementsImmediate` non portata). `glConfig.ARBVertexProgramAvailable` e `tr.backEndRenderer == BE_ARB2` sono veri
+  (i rami degli altri backend non ci sono). Il falloff di default di `R_DeriveLightData` (il materiale di default se la
+  luce non ne ha) non c'e': l'adattatore da' il falloff del materiale o nil.
+- **Non provato**: nessun contesto GL vero; `R_WobbleskyTexGen` non e' nell'harness (vuole `idMath::InvSqrt` e gli
+  operatori di `idVec3`): provato solo con attesi calcolati a mano (senza ondulazione e rotazione da' il cielo, un quarto di
+  giro in 15 secondi ruota gli assi) e nessun cielo ondulato in mars_city1; la copia vera di `_currentRender`
+  (`idImage::CopyFramebuffer`) e la sua dimensione di upload (data dal chiamante); i programmi veri; la fusione su dati
+  veri (mars_city1 non ha luci di fusione); `Doom3 -headless` non usa il backend (nessun eseguibile lo collega: fetta 9).
+- **Test**: `Tests.D3Backend` 133 (106 prima; nuovi: parita' 6, passate con finti, cielo 4, impostazioni 2; tessitura degli stadi
+  cambiata: 8 al posto di 6 che rifiutavano i texgen), `Tests.D3BackendScene` 32 (3 nuovi: membri delle passate del
+  materiale delle dichiarazioni, cielo e spazio del mondo dell'adattatore; mars_city1 esteso), `Tests.OpenGl` 260 (2 nuovi:
+  regole di `glColor3fv` e `glTexEnvfv`), a Win32 e Win64. `Doom3 -headless -frames 600` su mars_city1: stesse righe a
+  Win32 e Win64 salvo le dimensioni in byte dei programmi degli script (puntatori), come prima.

@@ -70,15 +70,17 @@ procedure TD3ElementsDrawer.Draw(const ATriangles: TD3BackendTriangles);
 var
   LCount: Integer;
 begin
-  // the callers skip the surfaces without indexes; a nil array has no address to give
-  if Length(ATriangles.Indexes) = 0 then
-    Exit;
   if FSettings.SingleTriangle then
     LCount := 3
   else
     LCount := Length(ATriangles.Indexes);
-  // glIndex_t is int: GL_INDEX_TYPE is GL_UNSIGNED_INT
-  FDevice.DrawElements(GL_TRIANGLES, LCount, GL_UNSIGNED_INT, @ATriangles.Indexes[0]);
+  // glIndex_t is int: GL_INDEX_TYPE is GL_UNSIGNED_INT. The chains of the fog and blend lights draw a lit surface
+  // without indexes too (the original does not test numIndexes there): glDrawElements with no index array, as the
+  // NULL tri->indexes of the original (2026-12-20, slice 6: before it was not drawn)
+  if Length(ATriangles.Indexes) = 0 then
+    FDevice.DrawElements(GL_TRIANGLES, LCount, GL_UNSIGNED_INT, nil)
+  else
+    FDevice.DrawElements(GL_TRIANGLES, LCount, GL_UNSIGNED_INT, @ATriangles.Indexes[0]);
 end;
 
 end.

@@ -7,3 +7,7 @@
 **Backend ARB2 di Doom 3, fetta 2 (#255, 2026-12-19)**: glClearStencil, glDepthRange e glDrawBuffer aggiunti a ackendNames di Genera-Thunks.ps1 (104 thunk; gli indici dei thunk dopo di loro cambiano, il testo delle righe no). Nessuna regola nuova dell'encoder. Tests.OpenGl 258 verdi a Win32; il flusso del renderer storico non chiama nessuna delle tre funzioni (non riprovato con Tools\Verifica\opengl).
 
 **Backend ARB2 di Doom 3, fetta 4 (#255, 2026-12-20)**: `glGetError` e `glTexParameterfv` aggiunti a `backendNames` di `Genera-Thunks.ps1` (106 thunk); il generatore chiama con `()` una funzione senza argomenti (il thunk di `glGetError` sarebbe stato un cast). Nessuna regola nuova dell'encoder: `glTexParameterfv` e' scritto con `ptr`, `glGetIntegerv` e `glGenTextures` (puntatori di uscita) con `ptr` come prima. `Tests.OpenGl` 258 verdi a Win32 e Win64; il flusso del renderer storico non chiama le due funzioni (non riprovato con `Tools\Verifica\opengl`).
+**Backend ARB2 di Doom 3, fetta 6 (#255, 2026-12-20)**: `glColor3fv` (impronta di 12 byte) e `glTexEnvfv` (16 byte per
+`GL_TEXTURE_ENV_COLOR`, `GLR_TEXTURE_ENV_COLOR` in `Types`, 4 per gli altri parametri) hanno una regola dell'encoder (35
+regole) e sono aggiunte in coda a `backendNames` di `Genera-Thunks.ps1` (106 thunk). Il renderer storico non le chiama.
+`Tests.OpenGl` 260 (+2) a Win32 e Win64.

@@ -25,7 +25,7 @@ $backendNames = @(
   'glCopyTexSubImage2D', 'glDeleteProgramsARB', 'glDepthBoundsEXT', 'glDisableVertexAttribArrayARB', 'glDrawElements',
   'glEnableVertexAttribArrayARB', 'glGenProgramsARB', 'glGetError', 'glLoadMatrixf', 'glNormalPointer', 'glPolygonOffset',
   'glProgramEnvParameter4fvARB', 'glProgramLocalParameter4fvARB', 'glProgramStringARB', 'glStencilMask', 'glTexParameterfv',
-  'glVertexAttribPointerARB')
+  'glVertexAttribPointerARB', 'glColor3fv', 'glTexEnvfv')
 $legacyFound = @($names | Where-Object { $binding -match "(?m)^\s*$_\s*:\s*T$_\s*;" })
 $extra = @($backendNames | Sort-Object -Unique | Where-Object { $legacyFound -notcontains $_ })
 $names = @($names) + $extra

@@ -33,6 +33,8 @@ uses
   System.Classes,
   DUnitX.TestFramework,
   DelphiDoom.D3Render.Types,
+  DelphiDoom.Geometry.Vec3,
+  DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Render.Scenes.Intf,
   DelphiDoom.D3Backend.View.Types;
 
@@ -44,9 +46,12 @@ type
   strict private
     class function Base: string; static;
     class function CompareLines(const AExpected, AActual: TStrings; const AWhat: string): Integer; static;
+    class function CompareShaderLines(const AExpected, AActual: TStrings): Integer; static;
     class function CompareVertexLines(const AExpected, AActual: TStrings): Integer; static;
     class function CompareSpaceLines(const AExpected, AActual: TStrings): Integer; static;
     class procedure DumpProcVertexes(const AScenes: ID3RenderScenes; const ALines: TStrings); static;
+    class procedure RunShaderPasses(const AEngine: TObject; const AScenes: ID3RenderScenes; const ADefs: ID3RenderDefs;
+      const AEye: TGeoVec3); static;
   public
     /// <summary>
     ///   The views of the start of mars_city1 with entities and lights, from the adapter to the backend, and the
@@ -68,13 +73,12 @@ uses
   DelphiDoom.Clock.ManualClock,
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
-  DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.Mat3,
   DelphiDoom.Decl.Types,
+  DelphiDoom.Decl.Material.Types,
   DelphiDoom.Decl.Material.Intf,
   DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Defs.Intf,
   DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.TriSurface.Intf,
@@ -101,7 +105,14 @@ uses
   DelphiDoom.Tests.D3Backend.FakeShadowAdapter,
   DelphiDoom.Tests.D3Backend.FakeImageNumbers,
   DelphiDoom.Tests.D3Backend.ScenarioWriter,
-  DelphiDoom.Tests.D3Backend.BackendScenario;
+  DelphiDoom.Tests.D3Backend.BackendScenario,
+  DelphiDoom.D3Backend.ViewPasses.Intf,
+  DelphiDoom.D3Backend.Images.Intf,
+  DelphiDoom.D3Backend.ProgramNumbers.Intf,
+  DelphiDoom.D3Backend.ShaderPassSettings,
+  DelphiDoom.D3Render.DrawPass.Types,
+  DelphiDoom.Tests.D3Backend.FakeShaderPassImages,
+  DelphiDoom.Tests.D3Backend.FakeProgramNumbers;
 
 const
   SPak = 'base\pak000.pk4';
@@ -119,6 +130,23 @@ const
   SVertexesDelphi = 'proc_vertexes.delphi.txt';
   SVertexesCpp = 'proc_vertexes.cpp.txt';
   SConfig = 'config units=8 imageunits=16 width=640 height=480 stencil=8';
+  // slice 6: the shader passes of the same views, with DD_D3SHADERPASSES_FOLDER (a folder of its own: the harness of
+  // the shader passes runs every scenario of its folder)
+  SShaderFolderVariable = 'DD_D3SHADERPASSES_FOLDER';
+  SShaderScenario = 'mars_city1_shaderpasses.scn';
+  SShaderGolden = 'mars_city1_shaderpasses.golden.txt';
+  SShaderDelphiLines = 'mars_city1_shaderpasses.delphi.txt';
+  // the images of globalImages of the shader passes (texnum) and the upload size of _currentRender for 640x480
+  SHADER_IMAGE_NAMES: array[0..4] of AnsiString = ('_currentRender', '_scratch', '_scratch2', '_fog', '_fogEnter');
+  FIRST_SHADER_TEXTURE = 7;
+  CURRENT_RENDER_WIDTH = 1024;
+  CURRENT_RENDER_HEIGHT = 512;
+  // the origin of light_5610 (fogs/basicfog, radius 18 20 38) of mars_city1.map, and the views from it
+  FOG_EYE_X = -2401;
+  FOG_EYE_Y = -2680;
+  FOG_EYE_Z = 254;
+  FOG_EYE_DISTANCE = 120;
+  FOG_VIEWS = 4;
   // the player is spawned and the scripts of the start have run (as the tests of D3Game)
   START_FRAMES = 100;
   // the render summary of Doom3 -headless: eight views, fov 90, 640x480, the eye of the player
@@ -189,6 +217,43 @@ begin
     end;
   Inc(Result, Abs(AExpected.Count - AActual.Count));
   System.Writeln(Format('%s: %d and %d lines, %d different', [AWhat, AExpected.Count, AActual.Count, Result]));
+end;
+
+class function TTestD3BackendSceneMarsCity.CompareShaderLines(const AExpected, AActual: TStrings): Integer;
+const
+  // PP 5 of RB_SetProgramEnvironmentSpace (the eye in the space of an entity) and the S plane of RB_T_BasicFog (the
+  // falloff plane of the view in the space of a surface): sums of products of the size of the coordinates of mars_city1
+  // (thousands), where the x87 of Delphi and the code of bcc32c differ in the last bits (measured with a print: the
+  // distance of the plane by 1 to 3 ULP, the eye by up to 2.4E-5). The lines are fixed by the data: no more than these
+  SLocalEye = 'glProgramEnvParameter4fvARB($8620,5,';
+  SFogPlane = 'glTexGenfv($2000,$2501,';
+  MAX_LOCAL_EYES = 34;
+  MAX_FOG_PLANES = 11;
+var
+  LIndex, LEyes, LPlanes: Integer;
+begin
+  Result := Abs(AExpected.Count - AActual.Count);
+  LEyes := 0;
+  LPlanes := 0;
+  for LIndex := 0 to Min(AExpected.Count, AActual.Count) - 1 do
+    if AExpected[LIndex] <> AActual[LIndex] then
+      if AExpected[LIndex].StartsWith(SLocalEye) and AActual[LIndex].StartsWith(SLocalEye) then
+        Inc(LEyes)
+      else if AExpected[LIndex].StartsWith(SFogPlane) and AActual[LIndex].StartsWith(SFogPlane) then
+        Inc(LPlanes)
+      else
+      begin
+        if Result = 0 then
+          System.Writeln(Format('real shader passes: first difference at line %d: [%s] [%s]', [LIndex + 1,
+            AExpected[LIndex], AActual[LIndex]]));
+        Inc(Result);
+      end;
+  System.Writeln(Format('real shader passes against the adapter: %d and %d lines, %d different, %d eyes in local ' +
+    'space and %d fog planes with other bits', [AExpected.Count, AActual.Count, Result, LEyes, LPlanes]));
+  if LEyes > MAX_LOCAL_EYES then
+    Inc(Result, LEyes - MAX_LOCAL_EYES);
+  if LPlanes > MAX_FOG_PLANES then
+    Inc(Result, LPlanes - MAX_FOG_PLANES);
 end;
 
 class function TTestD3BackendSceneMarsCity.CompareVertexLines(const AExpected, AActual: TStrings): Integer;
@@ -356,6 +421,213 @@ begin
     end;
   finally
     LText.Free;
+  end;
+end;
+
+class procedure TTestD3BackendSceneMarsCity.RunShaderPasses(const AEngine: TObject; const AScenes: ID3RenderScenes;
+  const ADefs: ID3RenderDefs; const AEye: TGeoVec3);
+var
+  LEngine: TD3Engine;
+  LRecorder: TTestD3BackendRecorder;
+  LRecorderReference: IInterface;
+  LFactory: TD3BackendFactory;
+  LImages: TTestD3BackendImageNumbers;
+  LImagesReference: IInterface;
+  LCache: TD3VertexCache;
+  LCacheReference: IInterface;
+  LShadows: TTestD3BackendShadowAdapter;
+  LShadowsReference: IInterface;
+  LAdapter: TD3BackendSceneAdapter;
+  LBackend: TD3Backend;
+  LShaderImages: TTestD3BackendShaderPassImages;
+  LShaderImagesReference: IInterface;
+  LNamedImages: TDictionary<AnsiString, ID3BackendImage>;
+  LPrograms: ID3BackendProgramNumbers;
+  LPasses: ID3BackendViewPasses;
+  LViewImages: ID3BackendImages;
+  LCommands: TList<TD3BackendCommand>;
+  LCommand: TD3BackendCommand;
+  LDirect, LScenario, LReplay, LImageLines, LOther: TStringList;
+  LWriter: TTestD3BackendScenarioWriter;
+  LRunner: TTestD3BackendScenario;
+  LStep, LIndex, LSkies, LPostProcess, LCopies, LFogLights, LFogSurfaces: Integer;
+  LEyes: array[0..2] of TGeoVec3;
+  LEye: TGeoVec3;
+  LYaw, LSin, LCos: Single;
+  LView: TD3RenderView;
+  LScene: TD3SceneResult;
+  LBackendView: TD3BackendView;
+  LLines: TStrings;
+  LFolder: string;
+begin
+  LEngine := AEngine as TD3Engine;
+  LFolder := GetEnvironmentVariable(SShaderFolderVariable);
+  LCommands := TList<TD3BackendCommand>.Create;
+  LNamedImages := TDictionary<AnsiString, ID3BackendImage>.Create;
+  LDirect := TStringList.Create;
+  LScenario := TStringList.Create;
+  LReplay := TStringList.Create;
+  LImageLines := TStringList.Create;
+  LOther := TStringList.Create;
+  LFactory := nil;
+  LAdapter := nil;
+  try
+    // a backend of its own: the images of the materials bind through the GL state of their factory
+    LRecorder := TTestD3BackendRecorder.Create;
+    LRecorderReference := LRecorder;
+    LFactory := TD3BackendFactory.Create(TD3RecordingGlDevice.Create(LRecorder), TD3BackendSettings.Create,
+      TD3BackendDrawSettings.Create, TTestD3BackendLineLog.Create(LRecorder.Lines), TD3GlConfig.Make(640, 480, 8, 16));
+    LImages := TTestD3BackendImageNumbers.Create(LFactory);
+    LImagesReference := LImages;
+    LCache := TD3VertexCache.Create;
+    LCacheReference := LCache;
+    LShadows := TTestD3BackendShadowAdapter.Create;
+    LShadowsReference := LShadows;
+    LAdapter := TD3BackendSceneAdapter.Create(TD3BackendDeclMaterials.Create(LEngine.DeclManager, LImages), ADefs,
+      LCache, LShadows);
+    for LIndex := 0 to High(SHADER_IMAGE_NAMES) do
+    begin
+      LNamedImages.Add(SHADER_IMAGE_NAMES[LIndex], LFactory.CreateImage(SHADER_IMAGE_NAMES[LIndex],
+        TD3TextureType.Texture2D, FIRST_SHADER_TEXTURE + LIndex));
+      LImageLines.Add(Format('image %s 1 %d', [string(SHADER_IMAGE_NAMES[LIndex]), FIRST_SHADER_TEXTURE + LIndex]));
+    end;
+    LImageLines.Add(Format('upload _currentRender %d %d', [CURRENT_RENDER_WIDTH, CURRENT_RENDER_HEIGHT]));
+    LShaderImages := TTestD3BackendShaderPassImages.Create(LRecorder.Lines, LNamedImages);
+    LShaderImagesReference := LShaderImages;
+    LShaderImages.SetUpload(CURRENT_RENDER_WIDTH, CURRENT_RENDER_HEIGHT);
+    LPrograms := TTestD3BackendProgramNumbers.Create;
+    LLines := LRecorder.Lines;
+    LViewImages := LFactory.CreateImages(LFactory.CreateImage('_white', TD3TextureType.Texture2D, WHITE_TEXTURE),
+      LFactory.CreateImage('_alphaNotch', TD3TextureType.Texture2D, ALPHA_NOTCH_TEXTURE));
+    LPasses := LFactory.CreateViewPasses(LViewImages, LCache, LShaderImages, LPrograms, TD3ShaderPassSettings.Create,
+      procedure(const AView: TD3BackendView; const ALightPasses: TArray<TD3DrawPass>)
+      begin
+        LLines.Add('PASS RB_ARB2_DrawInteractions');
+      end);
+    LBackend := LFactory.CreateBackend(LViewImages, LCache, LPasses, TTestD3BackendWindow.Create(LRecorder.Lines));
+
+    // the same eight views as the backend of slice 2, then eight views from the two small fog lights of the map
+    // (light_5610 and light_5614, fogs/basicfog): one beside them, one inside the first
+    LCommands.Add(TD3BackendCommand.MakeSetBuffer($0405, 1));
+    LSkies := 0;
+    LPostProcess := 0;
+    LCopies := 0;
+    LFogLights := 0;
+    LFogSurfaces := 0;
+    LEyes[0] := AEye;
+    LEyes[1] := TGeoVec3.Make(FOG_EYE_X, FOG_EYE_Y - FOG_EYE_DISTANCE, FOG_EYE_Z);
+    LEyes[2] := TGeoVec3.Make(FOG_EYE_X, FOG_EYE_Y, FOG_EYE_Z);
+    LAdapter.BeginFrame;
+    for LStep := 0 to NUM_VIEWS + 2 * FOG_VIEWS - 1 do
+    begin
+      if LStep < NUM_VIEWS then
+      begin
+        LEye := LEyes[0];
+        LYaw := DegToRad(LStep * 360 / NUM_VIEWS);
+      end
+      else
+      begin
+        LEye := LEyes[1 + (LStep - NUM_VIEWS) div FOG_VIEWS];
+        LYaw := DegToRad(((LStep - NUM_VIEWS) mod FOG_VIEWS) * 360 / FOG_VIEWS);
+      end;
+      LSin := Sin(LYaw);
+      LCos := Cos(LYaw);
+      LView := Default(TD3RenderView);
+      LView.ViewOrigin := LEye;
+      LView.InitialViewAreaOrigin := LEye;
+      LView.ViewAxis := TGeoMat3.Make(LCos, LSin, 0, -LSin, LCos, 0, 0, 0, 1);
+      LView.FovX := 90;
+      LView.FovY := 90;
+      LView.Viewport := TD3ScreenRect.Make(0, 0, 639, 479);
+      LView.ZNear := D3_DEFAULT_ZNEAR;
+      LView.Time := LEngine.Game.Game.GetTime;
+      LScene := AScenes.RenderScene(LView);
+      for LCommand in LAdapter.Commands(LScene) do
+      begin
+        if LCommand.Kind = TD3BackendCommandKind.CopyRender then
+        begin
+          Inc(LCopies);
+          Continue;
+        end;
+        LCommands.Add(LCommand);
+      end;
+      LBackendView := LCommands.Last.View;
+      for LIndex := 0 to High(LBackendView.DrawSurfs) do
+      begin
+        if LBackendView.DrawSurfs[LIndex].DynamicTexCoords <> D3_NO_VERTEX_CACHE then
+          Inc(LSkies);
+        if LBackendView.DrawSurfs[LIndex].Material.Sort >= SS_POST_PROCESS then
+          Inc(LPostProcess);
+      end;
+      for LIndex := 0 to High(LBackendView.Lights) do
+        if LBackendView.Lights[LIndex].Parms.FogLight or LBackendView.Lights[LIndex].Parms.BlendLight then
+        begin
+          Inc(LFogLights);
+          Inc(LFogSurfaces, Length(LBackendView.Lights[LIndex].GlobalInteractions) +
+            Length(LBackendView.Lights[LIndex].LocalInteractions));
+        end;
+    end;
+    LCommands.Add(TD3BackendCommand.Make(TD3BackendCommandKind.SwapBuffers));
+    Assert.AreEqual(0, LCopies, 'RC_COPY_RENDER (slice 8)');
+
+    LDirect.Add('> execute');
+    LBackend.ExecuteCommands(LCommands.ToArray);
+    LDirect.AddStrings(LRecorder.Lines);
+    LRecorder.Lines.Clear;
+
+    // the same commands as a scenario of the shader passes, replayed by the runner with the real passes
+    LWriter := TTestD3BackendScenarioWriter.Create(LCache, LPrograms);
+    try
+      LWriter.AddCommands(LCommands.ToArray);
+      LImageLines.Insert(0, Format('image _white 1 %d', [WHITE_TEXTURE]));
+      LImageLines.Insert(1, Format('image _alphaNotch 1 %d', [ALPHA_NOTCH_TEXTURE]));
+      LImageLines.AddStrings(LImages.Lines);
+      LScenario.Add('# mars_city1: the shader passes of the eight views of the render summary after 100 frames, written ' +
+        'by TTestD3BackendSceneMarsCity (commercial data: never in the repository)');
+      LWriter.WriteTo(LScenario, SConfig, LImageLines);
+    finally
+      LWriter.Free;
+    end;
+    // the scenario ends with execute and dump: the dump is not in the direct lines
+    LScenario.Delete(LScenario.Count - 1);
+    LRunner := TTestD3BackendScenario.Create(LReplay, True);
+    try
+      LRunner.ExecuteScenario(LScenario);
+    finally
+      LRunner.Free;
+    end;
+    System.Writeln(Format('mars_city1 shader passes: %d views, %d sky surfaces, %d post process surfaces, %d fog and ' +
+      'blend lights in the views with %d lit surfaces, %d GL lines', [NUM_VIEWS + 2 * FOG_VIEWS, LSkies, LPostProcess,
+      LFogLights, LFogSurfaces, LDirect.Count]));
+    Assert.AreEqual(0, CompareLines(LReplay, LDirect, 'shader passes of the adapter against the scenario'));
+
+    if LFolder = '' then
+      Exit;
+    ForceDirectories(LFolder);
+    LScenario.SaveToFile(TPath.Combine(LFolder, SShaderScenario), TEncoding.ASCII);
+    LDirect.SaveToFile(TPath.Combine(LFolder, SShaderDelphiLines), TEncoding.ASCII);
+    if TFile.Exists(TPath.Combine(LFolder, SShaderGolden)) then
+    begin
+      LOther.LoadFromFile(TPath.Combine(LFolder, SShaderGolden));
+      System.Writeln(Format('mars_city1 shader passes: the answer of the C++ found in %s', [LFolder]));
+      Assert.AreEqual(0, CompareShaderLines(LOther, LDirect));
+    end;
+  finally
+    LScene := Default(TD3SceneResult);
+    LBackendView := Default(TD3BackendView);
+    LCommand := Default(TD3BackendCommand);
+    LCommands.Clear;
+    LPasses := nil;
+    LViewImages := nil;
+    LAdapter.Free;
+    LFactory.Free;
+    LOther.Free;
+    LImageLines.Free;
+    LReplay.Free;
+    LScenario.Free;
+    LDirect.Free;
+    LNamedImages.Free;
+    LCommands.Free;
   end;
 end;
 
@@ -580,6 +852,8 @@ begin
     Assert.IsTrue(LSurfaces > 0);
     Assert.IsTrue(LLights > 0, 'lights in the views');
     Assert.AreEqual(0, CompareLines(LReplay, LDirect, 'adapter against the scenario'));
+
+    RunShaderPasses(LEngine, LScenes, LDefs, LEye);
 
     if LFolder = '' then
       Exit;

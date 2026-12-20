@@ -125,8 +125,8 @@ programma va nel repository; i test usano programmi minimi scritti per il test.
 | 3 | `TD3ShadowPass` (z-pass/z-fail, due facce e due passate, `shadow.vp` di prova) | golden degli scenari delle ombre esistenti | 2-3 (**fatta**, 2026-12-19: vedi Â§10) |
 | 4 | `TD3ImageManager` (immagini generate e da file, DDS compresse) e `TD3ArbPrograms` | test con finti; golden del caricamento dei programmi | 3 (**fatta in parte**, 2026-12-20: programmi e immagini generate, senza file, DDS e tabella dei nomi: vedi §11) |
 | 5 | `TD3InteractionPass` (`interaction.vfp`, i 32 parametri, `RB_CreateSingleDrawInteractions` con gli stadi di bump/diffuse/specular) e `TD3StageEvaluator` | golden delle interazioni (luci puntiformi e proiettate) | 4-5 |
-| 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 |
-| 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 |
+| 6 | `TD3ShaderPass` (stadi, texgen, programmi degli stadi, specchi a texgen di schermo), `LightScale` | golden per stadio | 4 (**fatta**, 2026-12-20, con la nebbia e la fusione della fetta 7: vedi §11) |
+| 7 | `TD3FogBlendPass` (nebbia e fusione) | golden con una luce di nebbia e una di fusione | 2 (**fatta con la fetta 6**: `TD3FogLightPass`, §11) |
 | 8 | Sottoviste: crop, `CaptureRenderToImage`, piano di taglio (`_alphaNotch`), `GL_Cull` invertito | golden di uno specchio e di uno stadio | 2 |
 | 9 | Collegamento: `Doom3 -render` (finestra) e mars_city1 a occhio; misure solo dopo | prova a mano (`docs\PROVE_A_MANO.md`) | 3 |
 
@@ -235,3 +235,25 @@ provate in `IdTech4\D3Backend\CLAUDE.md`. Suite `Tests\DelphiDoom.Tests.D3Backen
 e 9**: gli identificativi dei programmi dei materiali dipendono dall'ordine delle prime ricerche (nel C++ l'analisi dei
 materiali). Il compito nominava programmi `diffuse` e `skybox`: in `progs[]` del sorgente GPL non ci sono (vedi
 `IdTech4\D3Backend\CLAUDE.md`).
+## 11. Fetta 6 fatta (2026-12-20, ondata Q2): passate degli shader, texgen, nebbia, fusione, scala della luce
+
+Unit nuove in `IdTech4\D3Backend`: `TD3ShaderPass` (`RB_STD_DrawShaderPasses`, `RB_STD_T_RenderShaderPasses`,
+`RB_SetProgramEnvironment(Space)`), `TD3FogLightPass` (`RB_STD_FogAllLights`, `RB_FogPass`, `RB_BlendLight`: la fetta 7),
+`TD3LightScalePass` (`RB_STD_LightScale`), `TD3BackendViewPasses` (il contratto `ID3BackendViewPasses` sulle passate, con il
+ciclo delle luci della fetta 3 dato), `TD3SkyTexGen` (`R_SkyboxTexGen`, `R_WobbleskyTexGen`, chiamate dall'adattatore come
+`R_AddDrawSurf`), `ID3ShaderPassSettings`; contratti `ID3BackendShaderMaterial`, `ID3BackendShaderPassImages` (immagini di
+`globalImages` e copia di `_currentRender`: fetta 4), `ID3BackendProgramNumbers` (`R_FindARBProgram`: fetta 4). Rispetto al
+§2 e al §4: `TD3StageTexturing` ha tutti i texgen del percorso ARB2 (i programmi fissi si legano con i numeri di
+`program_t`); `DrawShaderPasses` restituisce il numero di superfici fatte e `TD3Backend` decide la seconda chiamata come
+`RB_STD_DrawView` (non piu' dal piano); `FogAllLights` scorre le luci della vista come l'originale; `ID3GlDevice` + 13
+funzioni (58), il registratore + `glColor3fv` e `glTexEnvfv` (regole dell'encoder e thunk). Oracolo
+`Tools\Verifica\255\Build-Harness-ShaderPasses.ps1` (il vero `RB_STD_DrawView` intero, solo il ciclo delle luci e' uno
+stub): 6 scenari sintetici (3305 righe) uguali a Win32 e Win64; mars_city1 (`-External`, 16 viste: le 8 della partenza e
+8 dalle luci di nebbia `fogs/basicfog`; 12967 righe: 5 cieli, 22 superfici post process, riflessi, `heatHaze`, 7 luci di
+nebbia con 19 superfici) uguale salvo 34 righe dell'occhio nello spazio dell'entita' (`PP 5`) e 11 piani della nebbia di
+`RB_T_BasicFog` (somme di prodotti di migliaia: x87 di Delphi e bcc32c differiscono nell'ultimo bit). mars_city1 non ha luci
+di fusione: la fusione e' provata sugli scenari sintetici. Trovato e corretto un difetto di `TD3ElementsDrawer` (una
+superficie senza indici delle catene della nebbia non si disegnava). Restano eccezioni dichiarate: cinematiche, immagini
+dinamiche (fetta 8), `megaTexture`, stadi con programmi senza numeri (fetta 4); `R_WobbleskyTexGen` non e' nell'harness.
+Dettagli, difetti conservati e cose non provate in `IdTech4\D3Backend\CLAUDE.md`. Suite: `Tests.D3Backend` 133,
+`Tests.D3BackendScene` 32, `Tests.OpenGl` 260.

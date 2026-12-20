@@ -36,7 +36,7 @@ type
     /// <summary>PASS RB_STD_LightScale with the bits of the two scales</summary>
     procedure LightScale(const AView: TD3BackendView; const ALightScale, AOverBright: Single);
     /// <summary>PASS RB_STD_DrawShaderPasses with the first surface and the number drawn</summary>
-    procedure DrawShaderPasses(const AView: TD3BackendView; const APass: TD3DrawPass);
+    function DrawShaderPasses(const AView: TD3BackendView; const AFirst, ACount: Integer): Integer;
     /// <summary>PASS RB_STD_FogAllLights</summary>
     procedure FogAllLights(const AView: TD3BackendView; const AFogPasses: TArray<TD3DrawPass>);
     /// <summary>The light passes of the last DrawInteractions</summary>
@@ -50,7 +50,8 @@ type
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DelphiDoom.Decl.Material.Types;
 
 { TTestD3BackendViewPasses }
 
@@ -79,10 +80,19 @@ begin
     PCardinal(@LOverBright)^]));
 end;
 
-procedure TTestD3BackendViewPasses.DrawShaderPasses(const AView: TD3BackendView; const APass: TD3DrawPass);
+function TTestD3BackendViewPasses.DrawShaderPasses(const AView: TD3BackendView; const AFirst,
+  ACount: Integer): Integer;
+var
+  LCopied: Boolean;
 begin
   Inc(FCalls);
-  FLines.Add(Format('PASS RB_STD_DrawShaderPasses first=%d drawn=%d', [APass.FirstSurface, APass.NumSurfaces]));
+  // the surfaces the stub of harness_backend.cpp counts: up to the first post process one, unless the first one is
+  // (then _currentRender is copied); within a view the second call starts at a post process surface
+  LCopied := AView.DrawSurfs[AFirst].Material.Sort >= SS_POST_PROCESS;
+  Result := 0;
+  while (Result < ACount) and (LCopied or (AView.DrawSurfs[AFirst + Result].Material.Sort < SS_POST_PROCESS)) do
+    Inc(Result);
+  FLines.Add(Format('PASS RB_STD_DrawShaderPasses first=%d drawn=%d', [AFirst, Result]));
 end;
 
 procedure TTestD3BackendViewPasses.FogAllLights(const AView: TD3BackendView; const AFogPasses: TArray<TD3DrawPass>);

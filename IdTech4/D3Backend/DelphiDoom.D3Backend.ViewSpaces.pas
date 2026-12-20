@@ -54,6 +54,8 @@ type
     function SpaceOf(const AEntityHandle: Integer): Integer;
     /// <summary>The spaces, in the order of their indexes</summary>
     function Spaces: TArray<TD3BackendSpace>;
+    /// <summary>The index of the world space, D3_NO_SPACE if no surface asked for it</summary>
+    function WorldSpace: Integer;
   end;
 
 implementation
@@ -93,6 +95,9 @@ begin
     LSpace := Default(TD3BackendSpace);
     LSpace.ModelMatrix := TD3Transform.AxisToModelMatrix(LParms.Axis, LParms.Origin);
     LSpace.ModelViewMatrix := TD3MatrixProduct.Multiply(LSpace.ModelMatrix, FWorldModelView);
+    // the xray subviews draw only the entities of index 2 (slice 6)
+    LSpace.HasEntityDef := True;
+    LSpace.XrayIndex := LParms.XrayIndex;
     FIndexes.AddOrSetValue(LEntity.Handle, FSpaces.Count);
     FSpaces.Add(LSpace);
   end;
@@ -132,6 +137,11 @@ end;
 function TD3BackendViewSpaces.Spaces: TArray<TD3BackendSpace>;
 begin
   Result := FSpaces.ToArray;
+end;
+
+function TD3BackendViewSpaces.WorldSpace: Integer;
+begin
+  Result := FWorldSpace;
 end;
 
 end.

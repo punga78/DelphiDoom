@@ -287,8 +287,8 @@ end;
 procedure TD3Backend.DrawStandardView;
 var
   LPasses: TArray<TD3DrawPass>;
-  LShaderPasses: TArray<TD3DrawPass>;
   LPass: TD3DrawPass;
+  LNumSurfaces, LProcessed: Integer;
 begin
   FViewState.DepthFunc := GLS_DEPTHFUNC_EQUAL;
   LPasses := FViewState.View.Passes;
@@ -313,18 +313,18 @@ begin
   // uplight the entire screen to crutch up not having better blending range
   FViewPasses.LightScale(FViewState.View, FViewState.LightScale, FViewState.OverBright);
 
-  // now draw any non-light dependent shading passes
-  LShaderPasses := PassesOf(LPasses, [TD3DrawPassKind.ShaderPasses]);
-  if Length(LShaderPasses) > 0 then
-    FViewPasses.DrawShaderPasses(FViewState.View, LShaderPasses[0]);
+  // now draw any non-light dependent shading passes (every surface: the number processed decides the second call,
+  // not the passes of the plan)
+  LNumSurfaces := Length(FViewState.View.DrawSurfs);
+  LProcessed := FViewPasses.DrawShaderPasses(FViewState.View, 0, LNumSurfaces);
 
   // fob and blend lights
   FViewPasses.FogAllLights(FViewState.View, PassesOf(LPasses, [TD3DrawPassKind.FogLight,
     TD3DrawPassKind.BlendLight]));
 
   // now draw any post-processing effects using _currentRender
-  if Length(LShaderPasses) > 1 then
-    FViewPasses.DrawShaderPasses(FViewState.View, LShaderPasses[1]);
+  if LProcessed < LNumSurfaces then
+    FViewPasses.DrawShaderPasses(FViewState.View, LProcessed, LNumSurfaces - LProcessed);
 
   RenderDebugTools;
 end;

@@ -143,6 +143,34 @@ type
     procedure TexParameteri(const ATarget, AName: Cardinal; const AParameter: Integer);
     /// <summary>glTexParameterfv</summary>
     procedure TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glColorPointer</summary>
+    procedure ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+      const APointer: Pointer);
+    /// <summary>glNormalPointer</summary>
+    procedure NormalPointer(const AType: Cardinal; const AStride: Integer; const APointer: Pointer);
+    /// <summary>glVertexAttribPointerARB, normalized GL_TRUE (1) or GL_FALSE (0)</summary>
+    procedure VertexAttribPointer(const AIndex: Cardinal; const ASize: Integer; const AType: Cardinal;
+      const ANormalized: Boolean; const AStride: Integer; const APointer: Pointer);
+    /// <summary>glEnableVertexAttribArrayARB</summary>
+    procedure EnableVertexAttribArray(const AIndex: Cardinal);
+    /// <summary>glDisableVertexAttribArrayARB</summary>
+    procedure DisableVertexAttribArray(const AIndex: Cardinal);
+    /// <summary>glProgramLocalParameter4fvARB</summary>
+    procedure ProgramLocalParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+    /// <summary>glTexEnvfv</summary>
+    procedure TexEnvfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+    /// <summary>glColor3fv</summary>
+    procedure Color3fv(const AColor: PSingle);
+    /// <summary>glPushMatrix</summary>
+    procedure PushMatrix;
+    /// <summary>glPopMatrix</summary>
+    procedure PopMatrix;
+    /// <summary>glBegin</summary>
+    procedure BeginPrimitives(const AMode: Cardinal);
+    /// <summary>glEnd</summary>
+    procedure EndPrimitives;
+    /// <summary>glVertex2f</summary>
+    procedure Vertex2f(const AX, AY: Single);
   end;
 
 implementation
@@ -442,6 +470,71 @@ end;
 procedure TD3GlDevice.TexParameterfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
 begin
   glTexParameterfv(ATarget, AName, PGLfloat(AParameters));
+procedure TD3GlDevice.ColorPointer(const ASize: Integer; const AType: Cardinal; const AStride: Integer;
+  const APointer: Pointer);
+begin
+  glColorPointer(ASize, AType, AStride, APointer);
+end;
+
+procedure TD3GlDevice.NormalPointer(const AType: Cardinal; const AStride: Integer; const APointer: Pointer);
+begin
+  glNormalPointer(AType, AStride, APointer);
+end;
+
+procedure TD3GlDevice.VertexAttribPointer(const AIndex: Cardinal; const ASize: Integer; const AType: Cardinal;
+  const ANormalized: Boolean; const AStride: Integer; const APointer: Pointer);
+begin
+  glVertexAttribPointerARB(AIndex, ASize, AType, GLboolean(ToGlBoolean(ANormalized)), AStride, APointer);
+end;
+
+procedure TD3GlDevice.EnableVertexAttribArray(const AIndex: Cardinal);
+begin
+  glEnableVertexAttribArrayARB(AIndex);
+end;
+
+procedure TD3GlDevice.DisableVertexAttribArray(const AIndex: Cardinal);
+begin
+  glDisableVertexAttribArrayARB(AIndex);
+end;
+
+procedure TD3GlDevice.ProgramLocalParameter4fv(const ATarget, AIndex: Cardinal; const AParameters: PSingle);
+begin
+  glProgramLocalParameter4fvARB(ATarget, AIndex, PGLfloat(AParameters));
+end;
+
+procedure TD3GlDevice.TexEnvfv(const ATarget, AName: Cardinal; const AParameters: PSingle);
+begin
+  glTexEnvfv(ATarget, AName, PGLfloat(AParameters));
+end;
+
+procedure TD3GlDevice.Color3fv(const AColor: PSingle);
+begin
+  glColor3fv(PGLfloat(AColor));
+end;
+
+procedure TD3GlDevice.PushMatrix;
+begin
+  glPushMatrix;
+end;
+
+procedure TD3GlDevice.PopMatrix;
+begin
+  glPopMatrix;
+end;
+
+procedure TD3GlDevice.BeginPrimitives(const AMode: Cardinal);
+begin
+  glBegin(AMode);
+end;
+
+procedure TD3GlDevice.EndPrimitives;
+begin
+  glEnd;
+end;
+
+procedure TD3GlDevice.Vertex2f(const AX, AY: Single);
+begin
+  glVertex2f(AX, AY);
 end;
 
 end.

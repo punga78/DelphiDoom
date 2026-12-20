@@ -1,0 +1,251 @@
+# The fog and blend lights of RB_STD_FogAllLights: a fog light with a frustum (the falloff planes from the world space and the
+# fog distance of the alpha, the entering plane from the fog plane and the eye, the global then the local surfaces, then the
+# frustum back sided with GLS_DEPTHFUNC_LESS), a fog light with the default distance and no frustum in the cache (skipped), a
+# blend light (a stage conditioned off, a stage with a texture matrix, the projection of the light brought into every space,
+# the falloff image on unit 1), a blend light without global surfaces (skipped, even with a local one), a light that is
+# neither; a lit surface without indexes (glDrawElements without an index array, as the NULL of the original).
+# Then the same lights with r_skipFogLights, in an xray subview, and with r_skipBlendLights.
+config units=4 imageunits=16 width=640 height=480 stencil=8
+image _white 1 5
+image _alphaNotch 1 6
+image _currentRender 1 7
+image _scratch 1 8
+image _scratch2 1 9
+image _fog 1 10
+image _fogEnter 1 11
+upload _currentRender 1024 512
+image textures/a 1 20
+image textures/b 1 21
+image textures/n 1 22
+image textures/cube 3 23
+material plain 1 1 2 0 0
+stage 0 0 0 0 0 0 0 textures/a 0 0 0 0 0 0 0 0 0
+material white 1 1 0 0 0
+stage 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0
+material fogmat 1 1 0 0 0
+stage 0 0 0 1 2 3 4 - 0 0 0 0 0 0 0 0 0
+material blendmat 1 1 0 0 0
+stage 5 0 0 1 2 3 0 textures/a 0 0 0 0 0 0 0 0 0
+stage 0 0 0 1 2 3 0 textures/b 0 1 0 1 2 1 0 3 0
+stagex 0 0x03 0 0
+stage 0 0 0 3 3 3 3 textures/n 0 0 0 0 0 0 0 0 0
+stagex 0 0x65 0 0
+setbuffer 0x0405 1
+view 1 0 0 0 639 479 0 0 639 479
+eye 100 -50 70
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+world 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 plain 10 10 600 400 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+light white 0 1 0 0 0 1 1 1
+light fogmat 1 2 0 1 0 1 0.5 0.25 0.75 600
+lightx - 0 0 1 -64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+fvert -100 -100 0
+fvert 100 -100 0
+fvert 100 100 64
+fvert -100 100 64
+fidx 0 1 2 0 2 3
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 1 plain 10 10 600 400 1
+litidx 2 1 0
+litsurf global 2 plain 0 0 639 479 1
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 2 1
+light fogmat 0 1 0 1 0 1 0.5 0.25 0.5 0.5
+lightx - 0.5 0.25 -1 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+litsurf global 3 plain 0 0 639 479 0
+litidx 0 1 2
+light blendmat 0 2 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/a 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 2 plain 20 20 300 300 1
+litidx 0 1 2
+light blendmat 1 0 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/b 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 1 2
+drawview
+execute
+dump
+cvar r_skipFogLights 1
+view 1 0 0 0 639 479 0 0 639 479
+eye 100 -50 70
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+world 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 plain 10 10 600 400 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+light white 0 1 0 0 0 1 1 1
+light fogmat 1 2 0 1 0 1 0.5 0.25 0.75 600
+lightx - 0 0 1 -64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+fvert -100 -100 0
+fvert 100 -100 0
+fvert 100 100 64
+fvert -100 100 64
+fidx 0 1 2 0 2 3
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 1 plain 10 10 600 400 1
+litidx 2 1 0
+litsurf global 2 plain 0 0 639 479 1
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 2 1
+light fogmat 0 1 0 1 0 1 0.5 0.25 0.5 0.5
+lightx - 0.5 0.25 -1 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+litsurf global 3 plain 0 0 639 479 0
+litidx 0 1 2
+light blendmat 0 2 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/a 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 2 plain 20 20 300 300 1
+litidx 0 1 2
+light blendmat 1 0 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/b 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 1 2
+drawview
+execute
+cvar r_skipFogLights 0
+view 1 0 0 0 639 479 0 0 639 479
+xray
+eye 100 -50 70
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+world 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 plain 10 10 600 400 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+light white 0 1 0 0 0 1 1 1
+light fogmat 1 2 0 1 0 1 0.5 0.25 0.75 600
+lightx - 0 0 1 -64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+fvert -100 -100 0
+fvert 100 -100 0
+fvert 100 100 64
+fvert -100 100 64
+fidx 0 1 2 0 2 3
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 1 plain 10 10 600 400 1
+litidx 2 1 0
+litsurf global 2 plain 0 0 639 479 1
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 2 1
+light fogmat 0 1 0 1 0 1 0.5 0.25 0.5 0.5
+lightx - 0.5 0.25 -1 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+litsurf global 3 plain 0 0 639 479 0
+litidx 0 1 2
+light blendmat 0 2 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/a 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 2 plain 20 20 300 300 1
+litidx 0 1 2
+light blendmat 1 0 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/b 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 1 2
+drawview
+execute
+cvar r_skipBlendLights 1
+view 1 0 0 0 639 479 0 0 639 479
+eye 100 -50 70
+projection 1 0 0 0 0 2 0 0 0 0 -1 -1 0 0 -2 0
+world 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 0 0 0 1
+space 0 0 1 0 0 0 0 1 0 0 0 0 1 0 16 8 4 1 0 0 -1 0 -1 0 0 0 0 1 0 0 -8 4 -16 1
+space 1 0 0 1 0 0 -1 0 0 0 0 0 1 0 2 4 8 1 1 0 0 0 0 0 -1 0 0 1 0 0 4 2 -32 1
+space 0 0.5 1 0 0 0 0 1 0 0 0 0 1 0 -32 0 0 1 0 0 -1 0 -1 0 0 0 0 1 0 0 32 0 0 1
+surf 0 plain 0 0 639 479 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+surf 1 plain 10 10 600 400 1
+regs 1 0 0.5 0.75 2 -1
+idx 0 1 2
+vertx 0 0 0 0 0 0 0 1 1 0 0 0 1 0 255 128 64 32
+vertx 64 0 0 1 0 0 0 1 1 0 0 0 1 0 10 20 30 40
+vertx 0 64 8 0 1 0.5 0 0.5 0 1 0 -1 0 0 200 100 50 255
+light white 0 1 0 0 0 1 1 1
+light fogmat 1 2 0 1 0 1 0.5 0.25 0.75 600
+lightx - 0 0 1 -64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+fvert -100 -100 0
+fvert 100 -100 0
+fvert 100 100 64
+fvert -100 100 64
+fidx 0 1 2 0 2 3
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 1 plain 10 10 600 400 1
+litidx 2 1 0
+litsurf global 2 plain 0 0 639 479 1
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 2 1
+light fogmat 0 1 0 1 0 1 0.5 0.25 0.5 0.5
+lightx - 0.5 0.25 -1 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+frustum
+litsurf global 3 plain 0 0 639 479 0
+litidx 0 1 2
+light blendmat 0 2 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/a 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf global 0 plain 0 0 639 479 0
+litidx 0 1 2
+litsurf global 2 plain 20 20 300 300 1
+litidx 0 1 2
+light blendmat 1 0 0 0 1 1 0.5 0.25 0.75 600 0
+lightx textures/b 0 0 0 0 0.01 0 0 0.5 0 0.01 0 0.5 0 0 0.02 1 0 0 0.005 0
+litsurf local 0 plain 0 0 639 479 0
+litidx 0 1 2
+drawview
+execute
+dump

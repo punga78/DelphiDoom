@@ -130,3 +130,27 @@ LWhite.Bind;                                                    // al primo bind
 
 Test: `Tests\DelphiDoom.Tests.D3Backend` 155 (Win32 e Win64). Oracoli C++: `Tools\Verifica\255\Build-Harness-Programs.ps1`
 (con `-External` anche sui `glprogs` di `pak000.pk4`, dati fuori dal repository) e `Build-Harness-Images.ps1`.
+**Fetta 6** (2026-12-20): le passate degli shader, i texgen degli stadi, la nebbia, la fusione e la scala della luce
+(dettagli in `CLAUDE.md`).
+
+| Unit | Contenuto |
+|---|---|
+| `DelphiDoom.D3Backend.ShaderPass` | `TD3ShaderPass`: `RB_STD_DrawShaderPasses` (il numero di superfici fatte), `RB_STD_T_RenderShaderPasses`, l'ambiente dei programmi |
+| `DelphiDoom.D3Backend.FogLightPass` | `TD3FogLightPass`: `RB_STD_FogAllLights`, `RB_FogPass`, `RB_BlendLight` |
+| `DelphiDoom.D3Backend.LightScalePass` | `TD3LightScalePass`: `RB_STD_LightScale` |
+| `DelphiDoom.D3Backend.ViewPasses` | `TD3BackendViewPasses`: `ID3BackendViewPasses` sulle passate, con il ciclo delle luci dato |
+| `DelphiDoom.D3Backend.SkyTexGen` | `TD3SkyTexGen`: `R_SkyboxTexGen`, `R_WobbleskyTexGen` (usate dall'adattatore) |
+| `.ShaderPassSettings.Intf` / `.ShaderPassSettings` | i `r_skip*` delle passate con i default dell'originale |
+| `.ShaderMaterial.Intf`, `.ShaderPassImages.Intf`, `.ProgramNumbers.Intf` | i membri del materiale delle passate, le immagini di `globalImages` e la copia di `_currentRender`, i numeri dei programmi (fetta 4) |
+
+```pascal
+LPasses := LFactory.CreateViewPasses(LImages, LCache, ShaderImages, Programs, TD3ShaderPassSettings.Create,
+  procedure(const AView: TD3BackendView; const ALightPasses: TArray<TD3DrawPass>)
+  begin
+    LLightPass.Draw(AView, ALightPasses);                       // la fetta 3
+  end);
+LBackend := LFactory.CreateBackend(LImages, LCache, LPasses, Window);   // stesse immagini e stessa cache
+```
+
+Test: `Tests\DelphiDoom.Tests.D3Backend` 133 e `Tests\DelphiDoom.Tests.D3BackendScene` 32 (Win32 e Win64). Oracolo:
+`Tools\Verifica\255\Build-Harness-ShaderPasses.ps1` (con `-External` anche su mars_city1, dati fuori dal repository).

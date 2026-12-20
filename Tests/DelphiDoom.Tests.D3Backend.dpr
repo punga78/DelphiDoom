@@ -71,6 +71,16 @@ uses
   DelphiDoom.D3Backend.InteractionDrawer.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.InteractionDrawer.Intf.pas',
   DelphiDoom.D3Backend.LightInteractionPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightInteractionPass.pas',
   DelphiDoom.D3Backend.Factory in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.Factory.pas',
+  DelphiDoom.D3Backend.ShaderPassSettings.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassSettings.Intf.pas',
+  DelphiDoom.D3Backend.ShaderPassSettings in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassSettings.pas',
+  DelphiDoom.D3Backend.ShaderMaterial.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderMaterial.Intf.pas',
+  DelphiDoom.D3Backend.ProgramNumbers.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ProgramNumbers.Intf.pas',
+  DelphiDoom.D3Backend.ShaderPassImages.Intf in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPassImages.Intf.pas',
+  DelphiDoom.D3Backend.ShaderPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ShaderPass.pas',
+  DelphiDoom.D3Backend.FogLightPass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.FogLightPass.pas',
+  DelphiDoom.D3Backend.LightScalePass in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.LightScalePass.pas',
+  DelphiDoom.D3Backend.ViewPasses in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.ViewPasses.pas',
+  DelphiDoom.D3Backend.SkyTexGen in '..\IdTech4\D3Backend\DelphiDoom.D3Backend.SkyTexGen.pas',
   DelphiDoom.Tests.Shared.Files in 'Source\DelphiDoom.Tests.Shared.Files.pas',
   DelphiDoom.Tests.Shared.Golden in 'Source\DelphiDoom.Tests.Shared.Golden.pas',
   DelphiDoom.Tests.D3Backend.FakeRecorder in 'Source\DelphiDoom.Tests.D3Backend.FakeRecorder.pas',
@@ -135,7 +145,13 @@ uses
   DelphiDoom.Tests.D3Backend.ImageGenerators in 'Source\DelphiDoom.Tests.D3Backend.ImageGenerators.pas',
   DelphiDoom.Tests.D3Backend.ImageFormatSelector in 'Source\DelphiDoom.Tests.D3Backend.ImageFormatSelector.pas',
   DelphiDoom.Tests.D3Backend.GlErrorCheck in 'Source\DelphiDoom.Tests.D3Backend.GlErrorCheck.pas',
-  DelphiDoom.Tests.D3Backend.ImageSettings in 'Source\DelphiDoom.Tests.D3Backend.ImageSettings.pas';
+  DelphiDoom.Tests.D3Backend.ImageSettings in 'Source\DelphiDoom.Tests.D3Backend.ImageSettings.pas',
+  DelphiDoom.Tests.D3Backend.FakeShaderPassImages in 'Source\DelphiDoom.Tests.D3Backend.FakeShaderPassImages.pas',
+  DelphiDoom.Tests.D3Backend.FakeProgramNumbers in 'Source\DelphiDoom.Tests.D3Backend.FakeProgramNumbers.pas',
+  DelphiDoom.Tests.D3Backend.ShaderPassParity in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassParity.pas',
+  DelphiDoom.Tests.D3Backend.ShaderPass in 'Source\DelphiDoom.Tests.D3Backend.ShaderPass.pas',
+  DelphiDoom.Tests.D3Backend.SkyTexGen in 'Source\DelphiDoom.Tests.D3Backend.SkyTexGen.pas',
+  DelphiDoom.Tests.D3Backend.ShaderPassSettings in 'Source\DelphiDoom.Tests.D3Backend.ShaderPassSettings.pas';
 
 var
   Runner: ITestRunner;
