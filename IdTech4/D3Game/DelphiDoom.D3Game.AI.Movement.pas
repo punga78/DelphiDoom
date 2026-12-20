@@ -4,7 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (StopMove, ReachedPos,         }
 {  PointReachableAreaNum, PathToGoal, MoveToEntity, MoveToPosition,            }
-{  GetMovePos, WanderAround) and AI_events.cpp (SaveMove, RestoreMove). The   }
+{  GetMovePos, WanderAround, the move state of FaceEnemy and FaceEntity) and    }
+{  AI_events.cpp (SaveMove, RestoreMove). The                                  }
 {  wandering is in AI.Wander; the other commands are not ported.             }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -78,7 +79,14 @@ type
     /// <summary>idAI::ReachedPos (a monster that does not slide)</summary>
     function ReachedPos(const APosition: TIdVec3; const ACommand: TD3MoveCommand): Boolean;
     /// <summary>idAI::PointReachableAreaNum; 0 without navigation</summary>
-    function PointReachableAreaNum(const APosition: TIdVec3): Integer;
+    function PointReachableAreaNum(const APosition: TIdVec3): Integer; overload;
+    /// <summary>idAI::PointReachableAreaNum with the scale of the bounds of the search (2 by default)</summary>
+    function PointReachableAreaNum(const APosition: TIdVec3; const ABoundsScale: Single): Integer; overload;
+    /// <summary>
+    ///   The move state of idAI::FaceEnemy and FaceEntity: the AI waits where it is, facing that entity (the
+    ///   turn itself is the caller's)
+    /// </summary>
+    procedure FaceEntity(const ACommand: TD3MoveCommand; const AEntity: TD3Entity);
     /// <summary>idAI::PathToGoal</summary>
     function PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
       const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
@@ -273,6 +281,11 @@ begin
 end;
 
 function TD3AIMovement.PointReachableAreaNum(const APosition: TIdVec3): Integer;
+begin
+  Result := PointReachableAreaNum(APosition, D3_SEARCH_SCALE);
+end;
+
+function TD3AIMovement.PointReachableAreaNum(const APosition: TIdVec3; const ABoundsScale: Single): Integer;
 var
   LSize: TGeoVec3;
   LBounds: TGeoBounds;
@@ -281,7 +294,7 @@ begin
   if not Assigned(FAas) then
     Exit(0);
   LSize := FAas.GetSettings.BoundingBoxes[0].Maxs;
-  LSize := TGeoVec3.Make(LSize.X * D3_SEARCH_SCALE, LSize.Y * D3_SEARCH_SCALE, LSize.Z * D3_SEARCH_SCALE);
+  LSize := TGeoVec3.Make(LSize.X * ABoundsScale, LSize.Y * ABoundsScale, LSize.Z * ABoundsScale);
   LBounds.Mins := TGeoVec3.Make(-LSize.X, -LSize.Y, -LSize.Z);
   LBounds.Maxs := TGeoVec3.Make(LSize.X, LSize.Y, D3_SEARCH_HEIGHT);
   LAreaFlags := AREA_REACHABLE_WALK;
@@ -306,6 +319,19 @@ begin
     Result := FAas.FlyPathToGoal(APath, AAreaNum, LOrigin, AGoalAreaNum, LGoal, TravelFlags)
   else
     Result := FAas.WalkPathToGoal(APath, AAreaNum, LOrigin, AGoalAreaNum, LGoal, TravelFlags);
+end;
+
+procedure TD3AIMovement.FaceEntity(const ACommand: TD3MoveCommand; const AEntity: TD3Entity);
+begin
+  FState.GoalEntity := TD3EntityPtr.Make(FGame, AEntity);
+  FState.Destination := FBody.GetPhysics().GetOrigin;
+  FState.Command := ACommand;
+  FState.Status := TD3MoveStatus.Waiting;
+  FState.StartTime := CurrentTime;
+  FState.Speed := 0;
+  FBody.SetFlag(SMoveDone, True);
+  FBody.SetFlag(SForward, False);
+  FBody.SetFlag(SDestinationUnreachable, False);
 end;
 
 procedure TD3AIMovement.StartMove(const AEntity: TD3Entity; const APosition: TIdVec3);
